@@ -1,0 +1,283 @@
+{
+  "archive_type": "KORE_COLLECTIVE_ALL_INSTRUMENTS_PACK",
+  "generated_at": "2026-04-24T23:45:18Z",
+  "kore_reg": "2020/118214/07",
+  "ncds_bank": [
+    {
+      "bank": "National Bank of Canada",
+      "swift": "BNDCCAMM",
+      "ncd_id": "NBC-NCD-20260424-65E5CE03",
+      "isin": "83304FDD567F",
+      "amount": "CAD 300,000,000,000.00",
+      "files": [
+        "national_bank_canada_300b_cad_ncd_certificate_20260424_234518.json",
+        "national_bank_canada_300b_cad_NCD_Proof_Pack_20260424_234518.pdf",
+        "national_bank_canada_300b_cad_NCD_Final_Pack_20260424_234518.pdf"
+      ]
+    },
+    {
+      "bank": "Caisse Financial Group",
+      "swift": "CAISFGXX",
+      "ncd_id": "CFG-NCD-100MUSD-5Y-20260310-A5A75CB5",
+      "isin": "CA1749875631",
+      "amount": "USD 100,000,000.00",
+      "files": [
+        "caisse_financial_group_100m_usd_ncd_certificate_20260424_234518.json",
+        "caisse_financial_group_100m_usd_NCD_Proof_Pack_20260424_234518.pdf",
+        "caisse_financial_group_100m_usd_NCD_Final_Pack_20260424_234518.pdf"
+      ]
+    },
+    {
+      "bank": "Caisse Financial Group",
+      "swift": "CAISFGXX",
+      "ncd_id": "CFG15B-NCD-20260424-C560A9E0",
+      "isin": "115AD639F523",
+      "amount": "USD 15,000,000,000.00",
+      "files": [
+        "caisse_financial_group_15b_usd_ncd_certificate_20260424_234518.json",
+        "caisse_financial_group_15b_usd_NCD_Proof_Pack_20260424_234518.pdf",
+        "caisse_financial_group_15b_usd_NCD_Final_Pack_20260424_234518.pdf"
+      ]
+    },
+    {
+      "bank": "Fifth Third Bank, N.A.",
+      "swift": "FTBCUS3C",
+      "ncd_id": "FTB-NCD-20260424-1AD528C2",
+      "isin": "EE0E53ACA6A5",
+      "amount": "USD 150,000,000,000.00",
+      "files": [
+        "fifth_third_bank_150b_usd_ncd_certificate_20260424_234518.json",
+        "fifth_third_bank_150b_usd_NCD_Proof_Pack_20260424_234518.pdf",
+        "fifth_third_bank_150b_usd_NCD_Final_Pack_20260424_234518.pdf"
+      ]
+    },
+    {
+      "bank": "Wells Fargo Bank, N.A.",
+      "swift": "WFBIUS6S",
+      "ncd_id": "WF-NCD-20260424-20322006",
+      "isin": "2FE06EF65D73",
+      "amount": "USD 500,000,000,000.00",
+      "files": [
+        "wells_fargo_500b_usd_ncd_certificate_20260424_234518.json",
+        "wells_fargo_500b_usd_NCD_Proof_Pack_20260424_234518.pdf",
+        "wells_fargo_500b_usd_NCD_Final_Pack_20260424_234518.pdf"
+      ]
+    },
+    {
+      "bank": "ABN AMRO Bank N.V.",
+      "swift": "ABNANL2A",
+      "ncd_id": "ABN-NCD-20260424-56793461",
+      "isin": "B074A3B23046",
+      "amount": "EUR 1,150,000,000,000.00",
+      "files": [
+        "abn_amro_1_15t_eur_ncd_certificate_20260424_234518.json",
+        "abn_amro_1_15t_eur_NCD_Proof_Pack_20260424_234518.pdf",
+        "abn_amro_1_15t_eur_NCD_Final_Pack_20260424_234518.pdf"
+      ]
+    },
+    {
+      "bank": "Citibank, N.A.",
+      "swift": "CITIUS33",
+      "ncd_id": "CITI-NCD-20260424-415D490D",
+      "isin": "8098077005D6",
+      "amount": "USD 2,600,000,000,000.00",
+      "files": [
+        "citibank_2_6t_usd_ncd_certificate_20260424_234518.json",
+        "citibank_2_6t_usd_NCD_Proof_Pack_20260424_234518.pdf",
+        "citibank_2_6t_usd_NCD_Final_Pack_20260424_234518.pdf"
+      ]
+    }
+  ],
+  "ncds_priority": [
+    {
+      "file": "master_manifest_20260424_233247.json"
+    },
+    {
+      "file": "goldman_sachs\\goldman_sachs_500b_usd_ncd_certificate_20260424_233247.json"
+    },
+    {
+      "file": "goldman_sachs\\Goldman_Sachs_500B_USD_NCD_Genesis_Pack_20260424_233247.pdf"
+    },
+    {
+      "file": "goldman_sachs\\Goldman_Sachs_500B_USD_NCD_Proof_Pack_20260424_233247.pdf"
+    },
+    {
+      "file": "korechain_io\\korechain_io_500m_usd_ncd_certificate_20260424_233247.json"
+    },
+    {
+      "file": "korechain_io\\KoreChain_io_500M_USD_NCD_Final_Pack_20260424_233247.pdf"
+    },
+    {
+      "file": "korechain_io\\KoreChain_io_500M_USD_NCD_Proof_Pack_20260424_233247.pdf"
+    },
+    {
+      "file": "koreconx\\koreconx_500m_usd_ncd_certificate_20260424_233247.json"
+    },
+    {
+      "file": "koreconx\\KoreConX_500M_USD_NCD_Final_Pack_20260424_233247.pdf"
+    },
+    {
+      "file": "koreconx\\KoreConX_500M_USD_NCD_Proof_Pack_20260424_233247.pdf"
+    },
+    {
+      "file": "korelynx\\korelynx_500m_usd_ncd_certificate_20260424_233247.json"
+    },
+    {
+      "file": "korelynx\\KoreLynx_500M_USD_NCD_Final_Pack_20260424_233247.pdf"
+    },
+    {
+      "file": "korelynx\\KoreLynx_500M_USD_NCD_Proof_Pack_20260424_233247.pdf"
+    },
+    {
+      "file": "kore_ai\\kore_ai_2_5b_usd_ncd_certificate_20260424_233247.json"
+    },
+    {
+      "file": "kore_ai\\Kore_ai_2_5B_USD_NCD_Final_Pack_20260424_233247.pdf"
+    },
+    {
+      "file": "kore_ai\\Kore_ai_2_5B_USD_NCD_Proof_Pack_20260424_233247.pdf"
+    }
+  ],
+  "treasuries": [
+    {
+      "name": "Goldman Sachs T-Bill 25B USD",
+      "isin": "ZA38141GKN30",
+      "amount": "USD 25,000,000,000.00",
+      "holder": "Empresa Durese, S.A.",
+      "files": [
+        "goldman_sachs_tbill_25b_usd_certificate_20260424_234518.json",
+        "goldman_sachs_tbill_25b_usd_Proof_Pack_20260424_234518.pdf"
+      ]
+    },
+    {
+      "name": "Genesis Solutions AP T-Bill 50B USD",
+      "isin": "US949746WF07",
+      "amount": "USD 50,000,000,000.00",
+      "holder": "Genesis Solutions A&P LLC",
+      "files": [
+        "genesis_solutions_tbill_50b_usd_certificate_20260424_234518.json",
+        "genesis_solutions_tbill_50b_usd_Proof_Pack_20260424_234518.pdf"
+      ]
+    },
+    {
+      "name": "Genesis Solutions AP T-Bill Reissue Tranche 1/5",
+      "isin": "US5682049979",
+      "amount": "USD 10,000,000,000.00",
+      "holder": "Genesis Solutions A&P LLC",
+      "files": [
+        "genesis_solutions_tbill_reissue_t1_10b_usd_certificate_20260424_234518.json",
+        "genesis_solutions_tbill_reissue_t1_10b_usd_Proof_Pack_20260424_234518.pdf"
+      ]
+    },
+    {
+      "name": "Genesis Solutions AP T-Bill Reissue Tranche 2/5",
+      "isin": "US5682049980",
+      "amount": "USD 10,000,000,000.00",
+      "holder": "Genesis Solutions A&P LLC",
+      "files": [
+        "genesis_solutions_tbill_reissue_t2_10b_usd_certificate_20260424_234518.json",
+        "genesis_solutions_tbill_reissue_t2_10b_usd_Proof_Pack_20260424_234518.pdf"
+      ]
+    },
+    {
+      "name": "Genesis Solutions AP T-Bill Reissue Tranche 3/5",
+      "isin": "US5682049981",
+      "amount": "USD 10,000,000,000.00",
+      "holder": "Genesis Solutions A&P LLC",
+      "files": [
+        "genesis_solutions_tbill_reissue_t3_10b_usd_certificate_20260424_234518.json",
+        "genesis_solutions_tbill_reissue_t3_10b_usd_Proof_Pack_20260424_234518.pdf"
+      ]
+    },
+    {
+      "name": "Genesis Solutions AP T-Bill Reissue Tranche 4/5",
+      "isin": "US5682049982",
+      "amount": "USD 10,000,000,000.00",
+      "holder": "Genesis Solutions A&P LLC",
+      "files": [
+        "genesis_solutions_tbill_reissue_t4_10b_usd_certificate_20260424_234518.json",
+        "genesis_solutions_tbill_reissue_t4_10b_usd_Proof_Pack_20260424_234518.pdf"
+      ]
+    },
+    {
+      "name": "Genesis Solutions AP T-Bill Reissue Tranche 5/5",
+      "isin": "US5682049983",
+      "amount": "USD 10,000,000,000.00",
+      "holder": "Genesis Solutions A&P LLC",
+      "files": [
+        "genesis_solutions_tbill_reissue_t5_10b_usd_certificate_20260424_234518.json",
+        "genesis_solutions_tbill_reissue_t5_10b_usd_Proof_Pack_20260424_234518.pdf"
+      ]
+    }
+  ],
+  "bonds": [
+    {
+      "name": "Sovereign Surety Bond #1",
+      "type": "SOVEREIGN SURETY BOND",
+      "amount": "USD 1,000,000,000.00",
+      "beneficiary": "Kore Collective Pty Ltd (Primary Beneficiary)",
+      "files": [
+        "sovereign_surety_bond_1_1b_usd_certificate_20260424_234518.json",
+        "sovereign_surety_bond_1_1b_usd_Proof_Pack_20260424_234518.pdf"
+      ]
+    },
+    {
+      "name": "Sovereign Surety Bond #2",
+      "type": "SOVEREIGN SURETY BOND",
+      "amount": "USD 10,000,000.00",
+      "beneficiary": "Kore Collective Pty Ltd (Secondary Surety)",
+      "files": [
+        "sovereign_surety_bond_2_10m_usd_certificate_20260424_234518.json",
+        "sovereign_surety_bond_2_10m_usd_Proof_Pack_20260424_234518.pdf"
+      ]
+    },
+    {
+      "name": "Sovereign Surety Bond #3",
+      "type": "SOVEREIGN SURETY BOND",
+      "amount": "USD 60,000,000.00",
+      "beneficiary": "Kore Collective Pty Ltd (Tertiary Surety)",
+      "files": [
+        "sovereign_surety_bond_3_60m_usd_certificate_20260424_234518.json",
+        "sovereign_surety_bond_3_60m_usd_Proof_Pack_20260424_234518.pdf"
+      ]
+    },
+    {
+      "name": "Kairos 5B USD Sovereign Surety Bond",
+      "type": "SOVEREIGN SURETY BOND",
+      "amount": "USD 5,000,000,000.00",
+      "beneficiary": "Kairos Investment Group",
+      "files": [
+        "kairos_sovereign_surety_bond_5b_usd_certificate_20260424_234518.json",
+        "kairos_sovereign_surety_bond_5b_usd_Proof_Pack_20260424_234518.pdf"
+      ]
+    },
+    {
+      "name": "Catherine McLeod Surety Bond 250B USD",
+      "type": "SOVEREIGN SURETY BOND",
+      "amount": "USD 250,000,000,000.00",
+      "beneficiary": "Catherine McLeod",
+      "files": [
+        "catherine_mcleod_surety_bond_250b_usd_certificate_20260424_234518.json",
+        "catherine_mcleod_surety_bond_250b_usd_Proof_Pack_20260424_234518.pdf"
+      ]
+    },
+    {
+      "name": "KoreChain / KoreConX Acquisition Bond",
+      "type": "ACQUISITION BOND",
+      "amount": "USD 225,000.00",
+      "beneficiary": "korechain.cloud Ltd / KoreConX Inc.",
+      "files": [
+        "korechain_koreconx_acquisition_bond_225k_usd_certificate_20260424_234518.json",
+        "korechain_koreconx_acquisition_bond_225k_usd_Proof_Pack_20260424_234518.pdf"
+      ]
+    }
+  ],
+  "total_files": 63,
+  "summary": {
+    "ncd_bank_count": 7,
+    "ncd_priority_count": 16,
+    "treasury_count": 7,
+    "bond_count": 6,
+    "total_file_count": 63
+  }
+}

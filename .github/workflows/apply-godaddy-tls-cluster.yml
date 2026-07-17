@@ -1,0 +1,50 @@
+name: Apply GoDaddy TLS cluster-wide
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/apply-godaddy-tls-cluster.yml'
+      - 'Infrastructure/scripts/apply-godaddy-tls-aks.sh'
+      - 'Infrastructure/scripts/fetch-godaddy-tls-from-keyvault.sh'
+      - 'Infrastructure/scripts/patch-all-ingresses-tls.sh'
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: apply-godaddy-tls-cluster
+  cancel-in-progress: false
+
+jobs:
+  apply-tls:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/login@v2
+        with:
+          creds: |
+            {
+              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
+              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
+              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
+              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
+            }
+
+      - uses: azure/aks-set-context@v4
+        with:
+          resource-group: korenetprod
+          cluster-name: akskoreneet
+
+      - name: Install jq
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq jq
+
+      - name: Apply GoDaddy full-chain TLS to entire cluster
+        env:
+          CERT_PFX_PASSWORD: ${{ secrets.CERT_PFX_PASSWORD }}
+          TLS_PFX_PASSWORD: ${{ secrets.CERT_PFX_PASSWORD }}
+        run: bash Infrastructure/scripts/apply-godaddy-tls-aks.sh

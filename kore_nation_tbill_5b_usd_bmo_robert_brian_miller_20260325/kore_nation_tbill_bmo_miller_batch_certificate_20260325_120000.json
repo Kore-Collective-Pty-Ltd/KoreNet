@@ -1,0 +1,53 @@
+{
+  "batch_certificate": {
+    "batch_id": "KORE-TBILL-BMO-20260325-5B",
+    "instrument_type": "TREASURY_BILL",
+    "isin": "ZAKN4TBILL71",
+    "cusip": "KN4TBILL7",
+    "cins": "SKN4TBIL3",
+    "total_bills": 1,
+    "denomination": 5000000000,
+    "total_value": 5000000000,
+    "coupon": "7.5%",
+    "currency": "USD",
+    "issue_date": "2026-03-25",
+    "maturity_date": "2036-03-24",
+    "issuer": {
+      "legal_name": "Kore Collective Pty Ltd",
+      "trading_name": "Kore Nation",
+      "jurisdiction": "South Africa",
+      "registration_number": "2020/118214/07",
+      "address": "Johannesburg, Gauteng, South Africa",
+      "swift_bic": "ABORJJXX",
+      "lei": "549300KORE2020118214",
+      "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4",
+      "regulator": "South African Reserve Bank (SARB) / Financial Sector Conduct Authority (FSCA)",
+      "fsca_reference": "FSP-2020-118214",
+      "treasury_account": "KORE-TREASURY-USD-TBILL-BMO",
+      "vault_id": "KORE-SOVEREIGN-VAULT-ZA-KN4TBIL"
+    },
+    "holder": {
+      "name": "Bank of Montreal",
+      "jurisdiction": "Canada",
+      "lei": "NQQ6HPCNCCU6TUTQYE16",
+      "swift_bic": "BOFMCAM2XXX",
+      "registered_address": "129 rue Saint-Jacques, Montreal, Quebec H2Y 1L6, Canada"
+    },
+    "blockchain_anchor": "0ff2b71d773fd7ace92cdb2781c90517444596c8e1b3710411ce41a7ae7a2f97",
+    "batch_uetr": "c4d4ed27-dae8-541a-8908-3a6cda50d006",
+    "status": "ISSUED"
+  },
+  "bills": [
+    {
+      "bill_number": 1,
+      "bill_id": "KORE-TBILL-BMO-001-20260325",
+      "uetr": "34a4fb55-6140-5ab4-9c96-2dd622eef1b6"
+    }
+  ],
+  "beneficiary": {
+    "name": "Robert Brian Miller",
+    "role": "Designated Beneficiary",
+    "jurisdiction": "Canada",
+    "status": "CONFIRMED"
+  }
+}

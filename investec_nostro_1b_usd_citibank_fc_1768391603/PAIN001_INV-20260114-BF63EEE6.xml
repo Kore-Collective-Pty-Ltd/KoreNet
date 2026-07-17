@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <CstmrCdtTrfInitn>
+    <GrpHdr>
+      <MsgId>PAIN001-20260114115323-6DEA6D</MsgId>
+      <CreDtTm>2026-01-14T11:53:23.000Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <CtrlSum>1000000000.00</CtrlSum>
+      <InitgPty>
+        <Nm>Kore Collective Pty Ltd</Nm>
+        <Id>
+          <OrgId>
+            <Othr>
+              <Id>2020/118214/07</Id>
+              <SchmeNm>
+                <Cd>CUST</Cd>
+              </SchmeNm>
+            </Othr>
+          </OrgId>
+        </Id>
+      </InitgPty>
+    </GrpHdr>
+    <PmtInf>
+      <PmtInfId>PID-P-7C1925015BAB</PmtInfId>
+      <PmtMtd>TRF</PmtMtd>
+      <BtchBookg>false</BtchBookg>
+      <NbOfTxs>1</NbOfTxs>
+      <CtrlSum>1000000000.00</CtrlSum>
+      <PmtTpInf>
+        <InstrPrty>HIGH</InstrPrty>
+        <SvcLvl>
+          <Cd>URGP</Cd>
+        </SvcLvl>
+        <LclInstrm>
+          <Cd>CORE</Cd>
+        </LclInstrm>
+        <CtgyPurp>
+          <Cd>TREA</Cd>
+        </CtgyPurp>
+      </PmtTpInf>
+      <ReqdExctnDt>
+        <Dt>2026-01-14</Dt>
+      </ReqdExctnDt>
+      <Dbtr>
+        <Nm>Kore Collective Pty Ltd</Nm>
+        <PstlAdr>
+          <Ctry>ZA</Ctry>
+          <AdrLine>70 Kruger St, President Park AH, Midrand, 1685</AdrLine>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>INVESTEC-NOSTRO-MARJORIE-20B</Id>
+          </Othr>
+        </Id>
+        <Ccy>USD</Ccy>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>ABORNETVXXX</BICFI>
+          <Nm>Investec Bank Limited</Nm>
+        </FinInstnId>
+      </DbtrAgt>
+      <ChrgBr>DEBT</ChrgBr>
+      <CdtTrfTxInf>
+        <PmtId>
+          <InstrId>PID-P-7C1925015BAB</InstrId>
+          <EndToEndId>KORE-TXN-F2EB448D-26011411</EndToEndId>
+          <UETR>84bb8aea-7461-4da5-b728-ded1dc157780</UETR>
+        </PmtId>
+        <PmtTpInf>
+          <InstrPrty>HIGH</InstrPrty>
+          <SvcLvl>
+            <Cd>URGP</Cd>
+          </SvcLvl>
+        </PmtTpInf>
+        <Amt>
+          <InstdAmt Ccy="USD">1000000000.00</InstdAmt>
+        </Amt>
+        <ChrgBr>DEBT</ChrgBr>
+        <IntrmyAgt1>
+          <FinInstnId>
+            <BICFI>IVESZAJJXXX</BICFI>
+            <Nm>Investec Bank Limited</Nm>
+            <PstlAdr>
+              <Ctry>ZA</Ctry>
+              <AdrLine>100 Grayston Drive, Sandown, Sandton, 2196, South Africa</AdrLine>
+            </PstlAdr>
+          </FinInstnId>
+        </IntrmyAgt1>
+        <CdtrAgt>
+          <FinInstnId>
+            <BICFI>CITIUS33</BICFI>
+            <Nm>CITIBANK N.A.</Nm>
+            <PstlAdr>
+              <Ctry>US</Ctry>
+              <AdrLine>1748, Broadway New York NY 10019 USA</AdrLine>
+            </PstlAdr>
+          </FinInstnId>
+        </CdtrAgt>
+        <Cdtr>
+          <Nm>Elaine D. Papas, Attorney at Law</Nm>
+          <PstlAdr>
+            <Ctry>US</Ctry>
+            <AdrLine>1748, Broadway New York NY 10019 USA</AdrLine>
+          </PstlAdr>
+        </Cdtr>
+        <CdtrAcct>
+          <Id>
+            <Othr>
+              <Id>6877035346</Id>
+            </Othr>
+          </Id>
+        </CdtrAcct>
+        <Purp>
+          <Cd>TREA</Cd>
+        </Purp>
+        <RmtInf>
+          <Ustrd>/KORE/KORE-TXN-F2EB448D-26011411/UETR/84bb8aea-7461-4da5-b728-ded1dc157780/PID/PID-P-7C1925015BAB/FC/US ENERGY GROUP INC</Ustrd>
+        </RmtInf>
+      </CdtTrfTxInf>
+    </PmtInf>
+  </CstmrCdtTrfInitn>
+</Document>

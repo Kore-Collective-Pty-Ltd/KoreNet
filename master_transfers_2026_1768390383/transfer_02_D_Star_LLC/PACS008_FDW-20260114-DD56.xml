@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>MX-MSG-7F09F3CAC53F</MsgId>
+      <CreDtTm>2026-01-14T11:33:03.000Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+        <ClrSys>
+          <Cd>FDW</Cd>
+        </ClrSys>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>FDW-20260114-DD56</InstrId>
+        <EndToEndId>KORE-TXN-32A028FD-26011411</EndToEndId>
+        <UETR>4C4435D1-637A-4BA5-BF0C-AED32EA0582D</UETR>
+        <TxId>FDW-20260114-DD56</TxId>
+      </PmtId>
+      <PmtTpInf>
+        <SvcLvl>
+          <Cd>URGP</Cd>
+        </SvcLvl>
+        <LclInstrm>
+          <Cd>FDWI</Cd>
+        </LclInstrm>
+      </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="USD">10000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <SttlmTmIndctn>
+        <DbtDtTm>2026-01-14T11:33:03.000Z</DbtDtTm>
+      </SttlmTmIndctn>
+      <SttlmTmReq>
+        <CLSTm>17:00:00</CLSTm>
+      </SttlmTmReq>
+      <InstdAmt Ccy="USD">10000000.00</InstdAmt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>CITIUS33XXX</BICFI>
+          <Nm>Citibank N.A.</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>BOFAUS3N</BICFI>
+          <Nm>Bank of America</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>Citibank Treasury Account - Kore Collective Pty Ltd</Nm>
+        <PstlAdr>
+          <AdrLine>388 Greenwich Street, New York, NY 10013, United States</AdrLine>
+          <Ctry>US</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>CITI-TREASURY-VAULT-001</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>CITIUS33XXX</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>BOFAUS3N</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>D Star LLC</Nm>
+        <PstlAdr>
+          <AdrLine>United States</AdrLine>
+          <Ctry>US</Ctry>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr><Id>325192735230</Id></Othr>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>D Star LLC Business Transfer</Ustrd>
+        <Ustrd>KoreID: KORE-TXN-32A028FD-26011411</Ustrd>
+        <Ustrd>/ACK/REQUEST ACKNOWLEDGMENT</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

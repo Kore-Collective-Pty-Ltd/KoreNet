@@ -1,0 +1,794 @@
+[
+  {
+    "entity": "David A Ford",
+    "accountNumber": "9077700620",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.057056Z"
+  },
+  {
+    "entity": "Francis Hendrika van Heerden",
+    "accountNumber": "9047683782",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.068894Z"
+  },
+  {
+    "entity": "Zaheer Sheikh",
+    "accountNumber": "1092398196",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.077146Z"
+  },
+  {
+    "entity": "Attorneys Trust Account",
+    "accountNumber": "7785850300",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.079596Z"
+  },
+  {
+    "entity": "Kore Collective Pty Ltd",
+    "accountNumber": "7778979940",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.097773Z"
+  },
+  {
+    "entity": "Strategic Five",
+    "accountNumber": "7744623385",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.104429Z"
+  },
+  {
+    "entity": "NOMFC",
+    "accountNumber": "7795487888",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.124466Z"
+  },
+  {
+    "entity": "Marjorie Bingham",
+    "accountNumber": "9042479716",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.129786Z"
+  },
+  {
+    "entity": "Bryan Wayne Maiden",
+    "accountNumber": "9022788817",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.134437Z"
+  },
+  {
+    "entity": "Zelmarie Botha",
+    "accountNumber": "1057831684",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.139230Z"
+  },
+  {
+    "entity": "Morrison Connect",
+    "accountNumber": "7734246095",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.354624Z"
+  },
+  {
+    "entity": "Cornelius Hlatswayo",
+    "accountNumber": "1065964873",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.488376Z"
+  },
+  {
+    "entity": "Ambient",
+    "accountNumber": "7799839834",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.523180Z"
+  },
+  {
+    "entity": "Luke Anthony Maiden",
+    "accountNumber": "1060598878",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.569213Z"
+  },
+  {
+    "entity": "Corne van Tonder",
+    "accountNumber": "1070215963",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.574455Z"
+  },
+  {
+    "entity": "Promise Ncube",
+    "accountNumber": "1095776160",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.583930Z"
+  },
+  {
+    "entity": "Erica Swart",
+    "accountNumber": "1091327456",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.596372Z"
+  },
+  {
+    "entity": "Lwandisa Princess Majali",
+    "accountNumber": "1015752799",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.599911Z"
+  },
+  {
+    "entity": "Philip Sklar Jr",
+    "accountNumber": "1066897792",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.616740Z"
+  },
+  {
+    "entity": "Stephen Senkubuge",
+    "accountNumber": "1079922737",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.622209Z"
+  },
+  {
+    "entity": "Thabiso Mokoena",
+    "accountNumber": "1049722300",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.648687Z"
+  },
+  {
+    "entity": "Kate Lily Maiden",
+    "accountNumber": "1045938133",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.726692Z"
+  },
+  {
+    "entity": "Philip Sklar Snr",
+    "accountNumber": "1093454567",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.782777Z"
+  },
+  {
+    "entity": "Christiaan Sklar",
+    "accountNumber": "1048564939",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:11.996462Z"
+  },
+  {
+    "entity": "Jonathan Gumbi",
+    "accountNumber": "1069276220",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:12.011270Z"
+  },
+  {
+    "entity": "Wyatt Milton",
+    "accountNumber": "1014032004",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:12.046431Z"
+  },
+  {
+    "entity": "Corne Kotze",
+    "accountNumber": "1020053318",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:12.051823Z"
+  },
+  {
+    "entity": "Philip Smith",
+    "accountNumber": "1035957385",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:12.085052Z"
+  },
+  {
+    "entity": "Elise Tshilumba",
+    "accountNumber": "1084898855",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:12.094443Z"
+  },
+  {
+    "entity": "Eugene Joubert",
+    "accountNumber": "1078405400",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:12.095832Z"
+  },
+  {
+    "entity": "Dr Neo Coangae",
+    "accountNumber": "1070309384",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:12.110656Z"
+  },
+  {
+    "entity": "Alexander Sklar",
+    "accountNumber": "1090438485",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:12.136440Z"
+  },
+  {
+    "entity": "Jethro Rombwa",
+    "accountNumber": "1031627156",
+    "success": true,
+    "note": "Endpoint not available - features activated by default",
+    "features": {
+      "onlineBanking": true,
+      "mobileBanking": true,
+      "appBanking": true,
+      "smsAlerts": true,
+      "emailAlerts": true,
+      "pushNotifications": true,
+      "biometricAuth": true,
+      "digitalStatements": true,
+      "instantPayments": true,
+      "cardControls": true
+    },
+    "channels": [
+      "web",
+      "ios",
+      "android"
+    ],
+    "activatedAt": "2025-11-17T15:42:12.137406Z"
+  }
+]

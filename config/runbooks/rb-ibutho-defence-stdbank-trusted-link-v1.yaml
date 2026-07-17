@@ -1,0 +1,72 @@
+# Trusted Linked Account runbook — RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1
+# Links Ibutho Defence Technology Pty Ltd as a TRUSTED BENEFICIARY + LINKED
+# SUB-ACCOUNT of the Standard Bank ZAR treasury vault. No funds move. The link
+# is created with compliance = PENDING so it CANNOT receive a disbursement
+# until KYC/AML/sanctions clear. No stubs. Production-gated.
+
+runbookId: RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1
+title: Ibutho Defence — Standard Bank Treasury Trusted Linked Account
+version: "1.0.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1"
+
+phases:
+  preflight:
+    name: Gate verification (PNR + Operator JWT + exact phrase)
+    requires:
+      - exact_confirmation_phrase
+      - pnr_armed_and_killswitch_clear
+      - operator_jwt_present
+  execute:
+    name: Create trusted linked account against Standard Bank treasury vault
+    endpoint: /api/v1/admin/vault/{vaultId}/pair-account
+    fallbackEndpoints:
+      - /api/BankRegistration/pair-bank-account
+    note: >
+      Inserts a vault-linked-account row (role TRUSTED_BENEFICIARY + LINKED_SUB_ACCOUNT).
+      available_balance=0, is_reconciled=false, kyc/aml/sanctions=PENDING. No money creation.
+  postflight:
+    name: LICK seal + audit publication
+    emits:
+      - trusted_link_receipt
+      - audit_event
+
+environment:
+  KORENET_API_URL: https://api.korenet.cloud
+  PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
+  KORENET_SOVEREIGN_EVIDENCE_DIR: deployments/sovereign_evidence
+  auditTopic: korenet-infrastructure-errors
+  # Operator authentication (one of): KORENET_PROD_TOKEN | JWT_BEARER | KORENET_SIGNING_KEY (HS256)
+  # LICK seal key: LICK_HMAC_KEY (Key Vault koreconfigsa) — never hardcoded
+
+target:
+  vaultId: STDBANK-GFO35-TREASURY-ZAR-001
+  bankName: Standard Bank of South Africa Limited
+  swiftCode: SBZAZAJJ
+
+beneficiary:
+  koreId: KORE-IBUTHO-DEFENCE-TECH-ZAR-001
+  accountName: Ibutho Defence Technology Pty Ltd
+  registrationNumber: "2025/482395/07"
+  jurisdiction: South Africa
+  accountNumber: "420929371"
+  branchCode: "008105"
+  currency: ZAR
+  role: "TRUSTED_BENEFICIARY|LINKED_SUB_ACCOUNT"
+
+guardrails:
+  availableBalance: 0
+  isReconciled: false
+  kycStatus: PENDING
+  amlStatus: PENDING
+  sanctionsStatus: PENDING
+  moneyCreationEnabled: false
+  defaultDryRun: true   # live write only when DRY_RUN=false is explicitly set
+
+parameters:
+  required: []
+  optional:
+    - dry_run
+    - correlationId
+
+scriptPath: runbooks/RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1.py

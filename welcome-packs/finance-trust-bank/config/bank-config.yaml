@@ -1,0 +1,39 @@
+bank:
+  name: Finance Trust Bank Ltd
+  swiftCode: FTBLUGKA
+  branchCode: '000140'
+  country: UG
+  currency: UGX
+  jurisdiction: BOU
+  riskClass: MEDIUM
+  slaPostingMaxHours: 6
+  earlyEscalationEnabled: true
+integration:
+  apiEndpoint: https://api.korenet.cloud
+  vaultType: INSTITUTIONAL
+  complianceLevel: TIER_1_REGIONAL
+  weeklyLimit: 100000000000.0
+  dailyLimit: 20000000000.0
+  singleTransactionLimit: 5000000000.0
+  multiSigThreshold: 3
+paymentRails:
+- type: UNISS
+  enabled: true
+- type: EFT
+  enabled: true
+- type: RTGS
+  enabled: true
+- type: SWIFT
+  enabled: true
+- type: EAPS
+  enabled: true
+- type: PAPSS
+  enabled: true
+regulators:
+- BOU
+- FIA
+- URBRA
+- CMA
+branding:
+  primaryColorHex: '#FCDC04'
+  secondaryColorHex: '#000000'

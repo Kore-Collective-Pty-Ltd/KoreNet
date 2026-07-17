@@ -1,0 +1,15 @@
+# v3 extensions for the Vector Zulu mTLS client leaf (CA-generation-agnostic).
+# Fail-closed client-auth profile. No CA rights. Applied via `openssl x509 -req -extfile`.
+# authorityKeyIdentifier links the leaf to whichever issuing CA signs it (G1 or G2).
+basicConstraints       = critical, CA:FALSE
+keyUsage               = critical, digitalSignature, keyEncipherment
+extendedKeyUsage       = clientAuth
+subjectKeyIdentifier   = hash
+authorityKeyIdentifier = keyid:always,issuer
+subjectAltName         = @alt_names
+
+[alt_names]
+DNS.1   = vector.korenet.cloud
+DNS.2   = *.vector.korenet.cloud
+DNS.3   = api.korenet.cloud
+email.1 = ops@vector.korenet.cloud

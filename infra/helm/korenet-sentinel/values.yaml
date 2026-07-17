@@ -1,0 +1,45 @@
+global:
+  namespace: korenet
+  imagePullSecrets:
+    - name: korenetsacr-secret
+
+image:
+  registry: korenetsaacr.azurecr.io
+  pullPolicy: Always
+  tag: "7.7.7"
+
+serviceAccount:
+  create: false
+  name: "Korenet-deploy"
+
+replicaCount: 1
+
+service:
+  type: ClusterIP
+  port: 8080
+  grpcPort: 50051
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+  hosts:
+    - host: sentinel.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: wildcardcloudcert-fullchain
+      hosts:
+        - sentinel.korenet.cloud
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi

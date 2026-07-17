@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-509702",
+  "fullName": "Antonia Maria van den Bedem (Lois)",
+  "folder": "Antonia_Maria_van_den_Bedem_(Lois)_EMP-509702",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": "ACK-GPI-D0F24E7937D0",
+  "grossAmount": 25212.0,
+  "netPay": 19665.36,
+  "currency": "EUR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-509702-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "22615.16",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-509702-6C434DBE",
+    "bankReference": "BK-REF-89D05EAD1F5D",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-509702-EUR",
+    "creditLineTokens": [
+      "CLT-DISB-509702-EBEDBD84",
+      "CLT-STAT-509702-3DB7D9A8"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-509702-EBEDBD84"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-509702-3DB7D9A8"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-509702-CPR-202606",
+    "korechainAnchor": "4d3896c5ad926e4c8cac4aaf6281c09b2f81264a4baf68827c5594d606f16f9e",
+    "uetr": "fc4ebe1a-1b23-e2ad-f00d-4bccb75c0609",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-509702",
+    "amount": 19665.36,
+    "currency": "EUR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-509702",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 25212.0,
+    "currency": "EUR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-D0F24E7937D0"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-900D0EE2F9A3",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "fc4ebe1a-1b23-e2ad-f00d-4bccb75c0609"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-509702",
+    "fullName": "Antonia Maria van den Bedem (Lois)",
+    "currency": "EUR",
+    "grossAmount": 25212.0,
+    "netPay": 19665.36,
+    "settledAmount": 19665.36,
+    "availableM1": 19665.36,
+    "expectedM1": 19665.36,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 19665.36,
+      "beneficiaryBankCredit": 19665.36,
+      "outstandingBalance": 0.0,
+      "availableM1": 19665.36,
+      "m1ReducedBy": 0.0,
+      "currency": "EUR",
+      "employeeId": "EMP-509702",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-509702-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-509702-EBEDBD84",
+      "CLT-STAT-509702-3DB7D9A8"
+    ],
+    "bankReference": "BK-REF-89D05EAD1F5D",
+    "bankConfirmationId": "CLCONF-509702-6C434DBE",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-900D0EE2F9A3",
+    "uetr": "fc4ebe1a-1b23-e2ad-f00d-4bccb75c0609",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

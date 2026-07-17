@@ -1,0 +1,45 @@
+----------------------------------------------------------------------------------------------------
+INVESTEC ACCOUNT CLOSURE SUMMARY — MARJORIE BINGHAM + ATTORNEYS TRUST
+----------------------------------------------------------------------------------------------------
+Master Ref:        ACCT-CLOSE-INVESTEC-MARJORIE-ATTORNEYS-20260418
+Started:           2026-04-18T12:26:51.653895+00:00
+Ended:             2026-04-18T12:27:12.356920+00:00
+Duration:          20.7s
+Sweep target:      INVESTEC-NOSTRO-50023258486 / 50023258486 / IVESZAJJXXX
+Total residual:    0.00 ZAR
+Accounts closed:   2/2
+----------------------------------------------------------------------------------------------------
+[INDIVIDUAL] Marjorie Bingham
+  KoreNet account:  INVESTEC-INDIVIDUAL-D6D3AF7D
+  Investec account: <pending>
+  Branch:           580105
+  Currency:         ZAR
+  APO state:        UNKNOWN
+  Residual balance: 0.00 ZAR
+  Sweep status:     NOT_REQUIRED
+  Sweep UETR:       <none>
+  Closure status:   CLOSED
+  Closure hash:     29b05506f062942deb03e798a952c50a9f592f8bcaef7d33730965186745e237
+  Close timestamp:  2026-04-18T12:27:01.9303761Z
+  LICK variants:    26
+  UV broadcasts:    25
+  API calls:        9
+----------------------------------------------------------------------------------------------------
+[TRUST] Attorneys Trust Account
+  KoreNet account:  INVESTEC-TRUST-7535F264
+  Investec account: <pending>
+  Branch:           580105
+  Currency:         ZAR
+  APO state:        UNKNOWN
+  Residual balance: 0.00 ZAR
+  Sweep status:     NOT_REQUIRED
+  Sweep UETR:       <none>
+  Closure status:   CLOSED
+  Closure hash:     cbd8fa18e64ac5b2077f2695f5c9c413e212f83f2cfa1b6cc7d25957459bdc39
+  Close timestamp:  2026-04-18T12:27:12.1820233Z
+  LICK variants:    26
+  UV broadcasts:    25
+  API calls:        9
+----------------------------------------------------------------------------------------------------
+Delivery: Investec ops email + MT199 closure + event-bus 'korenet.ops.account-closure.investec'
+----------------------------------------------------------------------------------------------------

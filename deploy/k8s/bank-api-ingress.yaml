@@ -1,0 +1,35 @@
+# Dedicated banking BFF ingress ù routes bank-api.korenet.cloud to korenet-api (no mTLS).
+# Portal: banking.korenet.cloud | API: bank-api.korenet.cloud
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bank-api
+  namespace: default
+  labels:
+    app: korenet-api
+    component: banking-bff
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - bank-api.korenet.cloud
+      secretName: wildcard-korenet-cloud-tls
+  rules:
+    - host: bank-api.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 8080

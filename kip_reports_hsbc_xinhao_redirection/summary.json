@@ -1,0 +1,14 @@
+{
+  "total_transactions": 4,
+  "total_amount": 34999929997.0,
+  "currency": "USD",
+  "original_beneficiary": "LINGLAN GROUP LIMITED",
+  "new_beneficiary": "XINHAO TECHNOLOGY (HONG KONG) LIMITED",
+  "generated_at": "2025-10-27T00:24:18.531459+00:00",
+  "reports": [
+    "KIP-REDIRECT-20251027_002418-1",
+    "KIP-REDIRECT-20251027_002418-2",
+    "KIP-REDIRECT-20251027_002418-3",
+    "KIP-REDIRECT-20251027_002418-4"
+  ]
+}

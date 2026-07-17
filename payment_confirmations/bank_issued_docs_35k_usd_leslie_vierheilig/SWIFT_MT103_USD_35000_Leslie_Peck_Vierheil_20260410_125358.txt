@@ -1,0 +1,48 @@
+===============================================================================
+                        SWIFT MT103 - SINGLE CUSTOMER CREDIT TRANSFER
+                              BANK-ISSUED CUSTOMER COPY
+===============================================================================
+
+{1:F01IVESZAJJAXXX0000000000}
+{2:O1031253260410UPNBUS44AXXX000000000012002604101200N}
+{3:{108:92e3f3a6-bef7-496d-827a-0aa8a66937b4}}
+{4:
+:20:KORE-TXN-37B6F5B5-C17E
+:23B:CRED
+:26T:K11
+:32A:260625USD35000.00
+:33B:USD35000.00
+:50K:/50023258486
+KORE COLLECTIVE PTY LTD
+100 Grayston Drive, Sandown, Sandton, 2196, South Africa
+:52A:IVESZAJJ
+:53A:IVESZAJJ
+:56A:UPNBUS44
+:57A:UPNBUS44
+:59:/0213393650
+Leslie Peck Vierheilig
+1900 Fifth Avenue North, Birmingham, AL 35203
+:70:Treasury Settlement - Infinity Fund
+KOREID: KORE-TXN-37B6F5B5-C17E
+UETR: 92e3f3a6-bef7-496d-827a-0aa8a66937b4
+:71A:OUR
+:72:/ACC/KORE-TXN-37B6F5B5-C17E
+/REC/OMNIFINAL-MX-T0
+/INS/GODMODE-SOVEREIGN
+:86:/KORE/KORE-TXN-37B6F5B5-C17E/VAL/260625/CHGS/OUR/RMT/TREASURY SETTLEMENT - INFINITY FUND
+-}
+{5:{MAC:00000000}{CHK:A2432295E53A}}
+
+===============================================================================
+UETR: 92e3f3a6-bef7-496d-827a-0aa8a66937b4  (OPEN / VISIBLE / SEARCHABLE BY RECEIVER)
+KoreID: KORE-TXN-37B6F5B5-C17E
+TRN: MX-20260410-VIERHEILIG35K
+Message ID: PACS008-20260410-FFA7B80D
+Settlement: T+0 SWIFT International Wire
+Generated: 2026-04-10 12:53:59 UTC
+Status: ACCEPTED / SETTLED / CREDITED
+===============================================================================
+BANK CERTIFICATION: This MT103 message has been generated and transmitted by
+INVESTEC BANK LIMITED (SWIFT: IVESZAJJ) through the SWIFT network.
+This document is an official bank-issued customer copy for record-keeping.
+===============================================================================

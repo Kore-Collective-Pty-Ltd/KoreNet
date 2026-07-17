@@ -1,0 +1,39 @@
+bank:
+  name: Bank of Uganda
+  swiftCode: UGBAUGKA
+  branchCode: '000001'
+  country: UG
+  currency: UGX
+  jurisdiction: BOU
+  riskClass: SOVEREIGN
+  slaPostingMaxHours: 2
+  earlyEscalationEnabled: true
+integration:
+  apiEndpoint: https://api.korenet.cloud
+  vaultType: INSTITUTIONAL
+  complianceLevel: TIER_0_CENTRAL_BANK
+  weeklyLimit: 1000000000000.0
+  dailyLimit: 200000000000.0
+  singleTransactionLimit: 50000000000.0
+  multiSigThreshold: 5
+paymentRails:
+- type: UNISS
+  enabled: true
+- type: EFT
+  enabled: true
+- type: RTGS
+  enabled: true
+- type: SWIFT
+  enabled: true
+- type: EAPS
+  enabled: true
+- type: PAPSS
+  enabled: true
+regulators:
+- BOU
+- FIA
+- URBRA
+- CMA
+branding:
+  primaryColorHex: '#FCDC04'
+  secondaryColorHex: '#000000'

@@ -1,0 +1,12 @@
+clusters:
+  - name: korenet-prod
+    kubeconfig: /kube/config/korenet
+  - name: korevault
+    kubeconfig: /kube/config/korevault
+sonnet_version: "4.5"
+auto_heal_backlog: true
+enable_compliance_audit: true
+log_level: debug
+backlog_check_interval: 300
+rabbitmq_max_age_seconds: 3600
+enable_predictive_healing: true

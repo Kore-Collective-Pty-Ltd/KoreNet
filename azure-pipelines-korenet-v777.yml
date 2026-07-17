@@ -1,0 +1,564 @@
+# KoreNet v7.7.7 Azure DevOps CI/CD Pipeline
+# Infrastructure as Code deployment with security scanning
+# Implements GitOps workflow with automated testing and compliance checks
+
+trigger:
+  branches:
+    include:
+    - main
+    - develop
+    - release/*
+  paths:
+    include:
+    - 'src/*'
+    - 'infrastructure/*'
+    - 'k8s/*'
+    - 'azure-functions/*'
+    - 'Dockerfile*'
+    - '*.yaml'
+    - '*.yml'
+
+variables:
+  # Build Configuration
+  buildConfiguration: 'Release'
+  dockerRegistryServiceConnection: 'korenet-acr-connection'
+  imageRepository: 'korenet'
+  containerRegistry: 'korenetsacrv7.azurecr.io'
+  dockerfilePath: '$(Build.SourcesDirectory)/Dockerfile.korenet-integrated'
+  tag: 'v7.7.7-$(Build.BuildId)'
+  
+  # Azure Configuration
+  azureServiceConnection: 'korenet-azure-connection'
+  resourceGroupName: 'korenet-production-rg'
+  aksClusterName: 'korenet-aks-prod'
+  keyVaultName: 'korenet-keyvault-prod'
+  
+  # Security and Compliance
+  sonarCloudServiceConnection: 'korenet-sonarcloud'
+  snykServiceConnection: 'korenet-snyk'
+  checkmarxServiceConnection: 'korenet-checkmarx'
+  
+  # Environment Configuration
+  vmImageName: 'ubuntu-22.04'
+  kubernetesNamespace: 'korenet-production'
+  deploymentEnvironment: 'production'
+
+pool:
+  vmImage: $(vmImageName)
+
+stages:
+- stage: SecurityScan
+  displayName: 'Security and Compliance Scanning'
+  jobs:
+  - job: StaticAnalysis
+    displayName: 'Static Code Analysis'
+    steps:
+    - task: UseDotNet@2
+      displayName: 'Install .NET 8 SDK'
+      inputs:
+        packageType: 'sdk'
+        version: '8.0.x'
+        
+    - task: SonarCloudPrepare@1
+      displayName: 'Prepare SonarCloud Analysis'
+      inputs:
+        SonarCloud: $(sonarCloudServiceConnection)
+        organization: 'kore-collective'
+        scannerMode: 'MSBuild'
+        projectKey: 'korenet-v777'
+        projectName: 'KoreNet v7.7.7'
+        projectVersion: '7.7.7'
+        extraProperties: |
+          sonar.exclusions=**/node_modules/**,**/coverage/**,**/*.min.js
+          sonar.coverage.exclusions=**/*.test.js,**/*.spec.js
+          sonar.javascript.lcov.reportPaths=coverage/lcov.info
+          sonar.cs.opencover.reportsPaths=$(Agent.TempDirectory)/**/coverage.opencover.xml
+          
+    - task: DotNetCoreCLI@2
+      displayName: 'Restore NuGet Packages'
+      inputs:
+        command: 'restore'
+        projects: '**/*.csproj'
+        
+    - task: DotNetCoreCLI@2
+      displayName: 'Build Solution'
+      inputs:
+        command: 'build'
+        projects: '**/*.csproj'
+        arguments: '--configuration $(buildConfiguration) --no-restore'
+        
+    - task: DotNetCoreCLI@2
+      displayName: 'Run Unit Tests'
+      inputs:
+        command: 'test'
+        projects: '**/*Tests/*.csproj'
+        arguments: '--configuration $(buildConfiguration) --no-build --collect:"XPlat Code Coverage" --logger trx --results-directory $(Agent.TempDirectory)'
+        
+    - task: PublishTestResults@2
+      displayName: 'Publish Test Results'
+      inputs:
+        testResultsFormat: 'VSTest'
+        testResultsFiles: '$(Agent.TempDirectory)/**/*.trx'
+        failTaskOnFailedTests: true
+        
+    - task: PublishCodeCoverageResults@1
+      displayName: 'Publish Code Coverage'
+      inputs:
+        codeCoverageTool: 'Cobertura'
+        summaryFileLocation: '$(Agent.TempDirectory)/**/coverage.cobertura.xml'
+        
+    - task: SonarCloudAnalyze@1
+      displayName: 'Run SonarCloud Analysis'
+      
+    - task: SonarCloudPublish@1
+      displayName: 'Publish SonarCloud Results'
+      inputs:
+        pollingTimeoutSec: '300'
+        
+  - job: VulnerabilityScanning
+    displayName: 'Vulnerability Scanning'
+    steps:
+    - task: SnykSecurityScan@1
+      displayName: 'Snyk Security Scan'
+      inputs:
+        serviceConnectionEndpoint: $(snykServiceConnection)
+        testType: 'code'
+        monitorWhen: 'always'
+        failOnIssues: true
+        projectName: 'KoreNet-v7.7.7'
+        organization: 'kore-collective'
+        
+    - task: CheckmarxCxSAST@2020
+      displayName: 'Checkmarx SAST Scan'
+      inputs:
+        CheckmarxService: $(checkmarxServiceConnection)
+        projectName: 'KoreNet-v7.7.7'
+        fullTeamName: 'CxServer\SP\Company\Financial-Services'
+        preset: 'Checkmarx Default'
+        folderExclusion: 'node_modules,test,coverage,.git'
+        fileExtension: '*.cs,*.js,*.ts,*.yaml,*.yml'
+        isIncremental: false
+        isSynchronous: true
+        enableSastResultsInBuild: true
+        vulnerabilityThreshold: true
+        highThreshold: 0
+        mediumThreshold: 5
+        lowThreshold: 10
+        
+  - job: ContainerScanning
+    displayName: 'Container Security Scanning'
+    steps:
+    - task: Docker@2
+      displayName: 'Build Docker Image'
+      inputs:
+        containerRegistry: $(dockerRegistryServiceConnection)
+        repository: $(imageRepository)
+        command: 'build'
+        Dockerfile: $(dockerfilePath)
+        tags: |
+          $(tag)
+          latest
+        arguments: '--build-arg VERSION=7.7.7 --build-arg BUILD_ID=$(Build.BuildId)'
+        
+    - task: CmdLine@2
+      displayName: 'Install Trivy'
+      inputs:
+        script: |
+          sudo apt-get update
+          sudo apt-get install wget apt-transport-https gnupg lsb-release
+          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo apt-key add -
+          echo "deb https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | sudo tee -a /etc/apt/sources.list.d/trivy.list
+          sudo apt-get update
+          sudo apt-get install trivy
+          
+    - task: CmdLine@2
+      displayName: 'Run Trivy Container Scan'
+      inputs:
+        script: |
+          trivy image --format sarif --output trivy-results.sarif $(containerRegistry)/$(imageRepository):$(tag)
+          trivy image --severity HIGH,CRITICAL --exit-code 1 $(containerRegistry)/$(imageRepository):$(tag)
+          
+    - task: PublishBuildArtifacts@1
+      displayName: 'Publish Trivy Results'
+      inputs:
+        PathtoPublish: 'trivy-results.sarif'
+        ArtifactName: 'CodeAnalysisLogs'
+        
+- stage: Build
+  displayName: 'Build and Push Images'
+  dependsOn: SecurityScan
+  condition: succeeded()
+  jobs:
+  - job: BuildAndPush
+    displayName: 'Build and Push Container Images'
+    steps:
+    - task: Docker@2
+      displayName: 'Build and Push Main Image'
+      inputs:
+        containerRegistry: $(dockerRegistryServiceConnection)
+        repository: $(imageRepository)/main
+        command: 'buildAndPush'
+        Dockerfile: $(dockerfilePath)
+        tags: |
+          $(tag)
+          latest
+        arguments: '--build-arg VERSION=7.7.7 --build-arg BUILD_ID=$(Build.BuildId)'
+        
+    - task: Docker@2
+      displayName: 'Build and Push Ledger Watcher'
+      inputs:
+        containerRegistry: $(dockerRegistryServiceConnection)
+        repository: $(imageRepository)/ledger-watcher
+        command: 'buildAndPush'
+        Dockerfile: 'Dockerfile.ledger-watcher'
+        tags: |
+          $(tag)
+          latest
+          
+    - task: Docker@2
+      displayName: 'Build and Push Payment Processor'
+      inputs:
+        containerRegistry: $(dockerRegistryServiceConnection)
+        repository: $(imageRepository)/payment-processor
+        command: 'buildAndPush'
+        Dockerfile: 'Dockerfile.payment-processor'
+        tags: |
+          $(tag)
+          latest
+          
+    - task: Docker@2
+      displayName: 'Build and Push Transaction Processor'
+      inputs:
+        containerRegistry: $(dockerRegistryServiceConnection)
+        repository: $(imageRepository)/transaction-processor
+        command: 'buildAndPush'
+        Dockerfile: 'Dockerfile.transaction-processor'
+        tags: |
+          $(tag)
+          latest
+          
+    - task: Docker@2
+      displayName: 'Build and Push Event Processor'
+      inputs:
+        containerRegistry: $(dockerRegistryServiceConnection)
+        repository: $(imageRepository)/event-processor
+        command: 'buildAndPush'
+        Dockerfile: 'Dockerfile.event-processor'
+        tags: |
+          $(tag)
+          latest
+          
+- stage: InfrastructureDeploy
+  displayName: 'Deploy Infrastructure'
+  dependsOn: Build
+  condition: succeeded()
+  jobs:
+  - deployment: DeployInfrastructure
+    displayName: 'Deploy Azure Infrastructure'
+    environment: $(deploymentEnvironment)
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: AzureCLI@2
+            displayName: 'Deploy Bicep Infrastructure'
+            inputs:
+              azureSubscription: $(azureServiceConnection)
+              scriptType: 'bash'
+              scriptLocation: 'inlineScript'
+              inlineScript: |
+                # Deploy main infrastructure
+                az deployment group create \
+                  --resource-group $(resourceGroupName) \
+                  --template-file infrastructure/main.bicep \
+                  --parameters @infrastructure/parameters.prod.json \
+                  --parameters version=7.7.7 buildId=$(Build.BuildId)
+                
+                # Deploy Key Vault secrets
+                az deployment group create \
+                  --resource-group $(resourceGroupName) \
+                  --template-file infrastructure/keyvault.bicep \
+                  --parameters keyVaultName=$(keyVaultName) \
+                  --parameters principalId=$(Build.RequestedForId)
+                  
+          - task: Kubernetes@1
+            displayName: 'Deploy Kubernetes Manifests'
+            inputs:
+              connectionType: 'Azure Resource Manager'
+              azureSubscriptionEndpoint: $(azureServiceConnection)
+              azureResourceGroup: $(resourceGroupName)
+              kubernetesCluster: $(aksClusterName)
+              namespace: $(kubernetesNamespace)
+              command: 'apply'
+              arguments: '-f k8s-korenet-production-v777.yaml'
+              
+          - task: Kubernetes@1
+            displayName: 'Deploy Network Policies'
+            inputs:
+              connectionType: 'Azure Resource Manager'
+              azureSubscriptionEndpoint: $(azureServiceConnection)
+              azureResourceGroup: $(resourceGroupName)
+              kubernetesCluster: $(aksClusterName)
+              namespace: $(kubernetesNamespace)
+              command: 'apply'
+              arguments: '-f network-policies-korenet-v777.yaml'
+              
+          - task: Kubernetes@1
+            displayName: 'Deploy RBAC Configuration'
+            inputs:
+              connectionType: 'Azure Resource Manager'
+              azureSubscriptionEndpoint: $(azureServiceConnection)
+              azureResourceGroup: $(resourceGroupName)
+              kubernetesCluster: $(aksClusterName)
+              namespace: $(kubernetesNamespace)
+              command: 'apply'
+              arguments: '-f rbac-korenet-v777.yaml'
+              
+          - task: Kubernetes@1
+            displayName: 'Deploy Key Vault Integration'
+            inputs:
+              connectionType: 'Azure Resource Manager'
+              azureSubscriptionEndpoint: $(azureServiceConnection)
+              azureResourceGroup: $(resourceGroupName)
+              kubernetesCluster: $(aksClusterName)
+              namespace: $(kubernetesNamespace)
+              command: 'apply'
+              arguments: '-f keyvault-integration-v777.yaml'
+              
+- stage: ApplicationDeploy
+  displayName: 'Deploy Applications'
+  dependsOn: InfrastructureDeploy
+  condition: succeeded()
+  jobs:
+  - deployment: DeployApplications
+    displayName: 'Deploy KoreNet Applications'
+    environment: $(deploymentEnvironment)
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: AzureFunctionApp@1
+            displayName: 'Deploy Azure Functions'
+            inputs:
+              azureSubscription: $(azureServiceConnection)
+              appType: 'functionApp'
+              appName: 'korenet-functions-prod'
+              package: '$(Pipeline.Workspace)/drop/azure-functions.zip'
+              deploymentMethod: 'auto'
+              appSettings: |
+                -FUNCTIONS_EXTENSION_VERSION "~4"
+                -FUNCTIONS_WORKER_RUNTIME "dotnet-isolated"
+                -AzureWebJobsStorage "$(storage-connection-string)"
+                -APPINSIGHTS_INSTRUMENTATIONKEY "$(appinsights-key)"
+                -KeyVaultUri "https://$(keyVaultName).vault.azure.net/"
+                -KORENET_VERSION "7.7.7"
+                -BUILD_ID "$(Build.BuildId)"
+                
+          - task: Kubernetes@1
+            displayName: 'Update Image Tags'
+            inputs:
+              connectionType: 'Azure Resource Manager'
+              azureSubscriptionEndpoint: $(azureServiceConnection)
+              azureResourceGroup: $(resourceGroupName)
+              kubernetesCluster: $(aksClusterName)
+              namespace: $(kubernetesNamespace)
+              command: 'patch'
+              arguments: 'deployment ledger-watcher -p {"spec":{"template":{"spec":{"containers":[{"name":"ledger-watcher","image":"$(containerRegistry)/$(imageRepository)/ledger-watcher:$(tag)"}]}}}}'
+              
+          - task: Kubernetes@1
+            displayName: 'Deploy Event Grid Configuration'
+            inputs:
+              connectionType: 'Azure Resource Manager'
+              azureSubscriptionEndpoint: $(azureServiceConnection)
+              azureResourceGroup: $(resourceGroupName)
+              kubernetesCluster: $(aksClusterName)
+              namespace: $(kubernetesNamespace)
+              command: 'apply'
+              arguments: '-f eventgrid-servicebus-v777.yaml'
+              
+          - task: Kubernetes@1
+            displayName: 'Deploy Security Configuration'
+            inputs:
+              connectionType: 'Azure Resource Manager'
+              azureSubscriptionEndpoint: $(azureServiceConnection)
+              azureResourceGroup: $(resourceGroupName)
+              kubernetesCluster: $(aksClusterName)
+              namespace: $(kubernetesNamespace)
+              command: 'apply'
+              arguments: '-f security-compliance-v777.yaml'
+              
+          - task: Kubernetes@1
+            displayName: 'Deploy Monitoring Stack'
+            inputs:
+              connectionType: 'Azure Resource Manager'
+              azureSubscriptionEndpoint: $(azureServiceConnection)
+              azureResourceGroup: $(resourceGroupName)
+              kubernetesCluster: $(aksClusterName)
+              namespace: $(kubernetesNamespace)
+              command: 'apply'
+              arguments: '-f monitoring-observability-v777.yaml'
+              
+- stage: PostDeploymentTests
+  displayName: 'Post-Deployment Testing'
+  dependsOn: ApplicationDeploy
+  condition: succeeded()
+  jobs:
+  - job: IntegrationTests
+    displayName: 'Integration Testing'
+    steps:
+    - task: PowerShell@2
+      displayName: 'Run Integration Tests'
+      inputs:
+        targetType: 'filePath'
+        filePath: 'tests/integration-tests.ps1'
+        arguments: '-Environment production -Version 7.7.7'
+        
+    - task: PowerShell@2
+      displayName: 'Validate Deployment'
+      inputs:
+        targetType: 'filePath'
+        filePath: 'validate-korenet-deployment.ps1'
+        arguments: '-Environment production -Namespace $(kubernetesNamespace)'
+        
+  - job: SecurityValidation
+    displayName: 'Security Validation'
+    steps:
+    - task: AzureCLI@2
+      displayName: 'Validate Security Policies'
+      inputs:
+        azureSubscription: $(azureServiceConnection)
+        scriptType: 'bash'
+        scriptLocation: 'inlineScript'
+        inlineScript: |
+          # Check Azure Policy compliance
+          az policy state list --resource-group $(resourceGroupName) --query "[?complianceState=='NonCompliant']" --output table
+          
+          # Validate Security Center recommendations
+          az security task list --resource-group $(resourceGroupName) --query "[?state=='Active']" --output table
+          
+          # Check Key Vault access policies
+          az keyvault show --name $(keyVaultName) --query "properties.accessPolicies" --output table
+          
+  - job: PerformanceTesting
+    displayName: 'Performance Testing'
+    steps:
+    - task: AzureLoadTest@1
+      displayName: 'Run Load Tests'
+      inputs:
+        azureSubscription: $(azureServiceConnection)
+        loadTestConfigFile: 'tests/load-test-config.yaml'
+        resourceGroup: $(resourceGroupName)
+        loadTestResource: 'korenet-load-test'
+        
+- stage: BackupValidation
+  displayName: 'Backup and DR Validation'
+  dependsOn: PostDeploymentTests
+  condition: succeeded()
+  jobs:
+  - job: BackupTesting
+    displayName: 'Backup and Recovery Testing'
+    steps:
+    - task: Kubernetes@1
+      displayName: 'Deploy Backup Configuration'
+      inputs:
+        connectionType: 'Azure Resource Manager'
+        azureSubscriptionEndpoint: $(azureServiceConnection)
+        azureResourceGroup: $(resourceGroupName)
+        kubernetesCluster: $(aksClusterName)
+        namespace: $(kubernetesNamespace)
+        command: 'apply'
+        arguments: '-f backup-disaster-recovery-v777.yaml'
+        
+    - task: AzureCLI@2
+      displayName: 'Trigger Test Backup'
+      inputs:
+        azureSubscription: $(azureServiceConnection)
+        scriptType: 'bash'
+        scriptLocation: 'inlineScript'
+        inlineScript: |
+          # Trigger Kubernetes backup
+          kubectl create backup test-backup-$(Build.BuildId) --include-namespaces korenet-production -n velero
+          
+          # Wait for backup completion
+          kubectl wait --for=condition=Completed backup/test-backup-$(Build.BuildId) -n velero --timeout=1800s
+          
+          # Verify backup success
+          kubectl get backup test-backup-$(Build.BuildId) -n velero -o jsonpath='{.status.phase}'
+          
+    - task: PowerShell@2
+      displayName: 'Validate Backup Integrity'
+      inputs:
+        targetType: 'inlineScript'
+        script: |
+          # Validate backup files in storage
+          az storage blob list --account-name korenetbackupprod777 --container-name kubernetes-backups --auth-mode login --output table
+          
+          # Check backup size and timestamp
+          $backupBlobs = az storage blob list --account-name korenetbackupprod777 --container-name kubernetes-backups --auth-mode login | ConvertFrom-Json
+          $latestBackup = $backupBlobs | Sort-Object properties.lastModified -Descending | Select-Object -First 1
+          
+          Write-Host "Latest backup: $($latestBackup.name)"
+          Write-Host "Size: $($latestBackup.properties.contentLength) bytes"
+          Write-Host "Last modified: $($latestBackup.properties.lastModified)"
+          
+          # Verify backup is recent (within last hour)
+          $backupTime = [DateTime]::Parse($latestBackup.properties.lastModified)
+          $timeDiff = (Get-Date) - $backupTime
+          
+          if ($timeDiff.TotalHours -gt 1) {
+              Write-Error "Backup is too old: $($timeDiff.TotalHours) hours"
+              exit 1
+          }
+          
+          Write-Host "Backup validation completed successfully"
+
+- stage: ComplianceReporting
+  displayName: 'Compliance and Audit Reporting'
+  dependsOn: BackupValidation
+  condition: succeeded()
+  jobs:
+  - job: GenerateComplianceReports
+    displayName: 'Generate Compliance Reports'
+    steps:
+    - task: AzureCLI@2
+      displayName: 'Generate Security Compliance Report'
+      inputs:
+        azureSubscription: $(azureServiceConnection)
+        scriptType: 'bash'
+        scriptLocation: 'inlineScript'
+        inlineScript: |
+          # Generate comprehensive compliance report
+          echo "# KoreNet v7.7.7 Compliance Report" > compliance-report.md
+          echo "## Deployment Date: $(date)" >> compliance-report.md
+          echo "## Build ID: $(Build.BuildId)" >> compliance-report.md
+          echo "## Version: 7.7.7" >> compliance-report.md
+          echo "" >> compliance-report.md
+          
+          # Azure Policy Compliance
+          echo "## Azure Policy Compliance" >> compliance-report.md
+          az policy state list --resource-group $(resourceGroupName) --output table >> compliance-report.md
+          echo "" >> compliance-report.md
+          
+          # Security Center Status
+          echo "## Security Center Recommendations" >> compliance-report.md
+          az security task list --resource-group $(resourceGroupName) --output table >> compliance-report.md
+          echo "" >> compliance-report.md
+          
+          # Backup Status
+          echo "## Backup Status" >> compliance-report.md
+          kubectl get backups -n velero --sort-by=.metadata.creationTimestamp --output wide >> compliance-report.md
+          echo "" >> compliance-report.md
+          
+          # Upload report to storage
+          az storage blob upload \
+            --account-name korenetbackupprod777 \
+            --container-name compliance-reports \
+            --name "compliance-report-$(date +%Y%m%d)-$(Build.BuildId).md" \
+            --file compliance-report.md \
+            --auth-mode login
+            
+    - task: PublishBuildArtifacts@1
+      displayName: 'Publish Compliance Report'
+      inputs:
+        PathtoPublish: 'compliance-report.md'
+        ArtifactName: 'ComplianceReports'

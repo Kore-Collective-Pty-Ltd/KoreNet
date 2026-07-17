@@ -1,0 +1,11 @@
+{
+  "reconId": "RECON-NOSTRO-EMP-866958",
+  "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+  "corridorNostro": "NOSTRO-STD-ZAR-001",
+  "debitAccount": "62792142095",
+  "corridorAccount": "421058796",
+  "employeeCredit": 856400.0,
+  "currency": "ZAR",
+  "status": "BALANCED",
+  "bankAck": "ACK-GPI-CC533F63C5B9"
+}

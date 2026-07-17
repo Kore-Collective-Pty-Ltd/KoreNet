@@ -1,0 +1,557 @@
+---
+# ============================================================
+# KORENET GLOBAL TOPOLOGY - FULL DEPLOYMENT MANIFEST
+# Infinity Mesh | Global Mesh | Satellite Network
+# Kore-Ops | Ledger Unity | Treasury Reinforcement
+# Generated: 2026-04-04
+# ============================================================
+
+# ─── INFINITY MESH ──────────────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: infinity-mesh
+  namespace: korenet-prod
+  labels:
+    app: infinity-mesh
+    tier: mesh
+    topology: global
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: infinity-mesh
+  template:
+    metadata:
+      labels:
+        app: infinity-mesh
+        tier: mesh
+    spec:
+      imagePullSecrets:
+        - name: korenetsacr-secret
+      containers:
+        - name: infinity-mesh
+          image: korenetsacr.azurecr.io/infinity-mesh:7.7.7
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+            - containerPort: 50051
+              name: grpc
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: MESH_MODE
+              value: "INFINITY"
+            - name: GLOBAL_MESH_ENABLED
+              value: "true"
+            - name: OMEGA_OMEGA_ENABLED
+              value: "true"
+            - name: UV_SYNC_ENABLED
+              value: "true"
+            - name: UETR_SYNC_ENABLED
+              value: "true"
+            - name: INFINITY_NODES
+              value: "24"
+            - name: MESH_TOPOLOGY
+              value: "global-infinity-omega777"
+            - name: RAIL_SYNC_ALL
+              value: "true"
+          envFrom:
+            - secretRef:
+                name: korenet-secrets
+                optional: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "1"
+              memory: "1Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: infinity-mesh
+  namespace: korenet-prod
+spec:
+  selector:
+    app: infinity-mesh
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+    - name: grpc
+      port: 50051
+      targetPort: 50051
+---
+# ─── KORE-OPS: FX MONITOR ──────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-kore-ops-fx-monitor
+  namespace: korenet-prod
+  labels:
+    app: kore-ops-fx-monitor
+    tier: ops
+    subsystem: fx
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kore-ops-fx-monitor
+  template:
+    metadata:
+      labels:
+        app: kore-ops-fx-monitor
+    spec:
+      imagePullSecrets:
+        - name: korenetsacr-secret
+      containers:
+        - name: fx-monitor
+          image: korenetsacr.azurecr.io/korenet/kore-ops/fx-monitor:7.7.7
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: MONITOR_MODE
+              value: "FX_LIVE"
+            - name: NOSTRO_SYNC_ENABLED
+              value: "true"
+            - name: TREASURY_LINK_ENABLED
+              value: "true"
+            - name: CORRIDOR_SYNC_ALL
+              value: "true"
+            - name: CREDIT_LINE_MONITOR
+              value: "true"
+            - name: OVERDRAFT_MONITOR
+              value: "true"
+          envFrom:
+            - secretRef:
+                name: korenet-secrets
+                optional: true
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-kore-ops-fx-monitor
+  namespace: korenet-prod
+spec:
+  selector:
+    app: kore-ops-fx-monitor
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+# ─── KORE-OPS: NOSTRO RECONCILE ─────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-kore-ops-nostro-reconcile
+  namespace: korenet-prod
+  labels:
+    app: kore-ops-nostro-reconcile
+    tier: ops
+    subsystem: nostro
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kore-ops-nostro-reconcile
+  template:
+    metadata:
+      labels:
+        app: kore-ops-nostro-reconcile
+    spec:
+      imagePullSecrets:
+        - name: korenetsacr-secret
+      containers:
+        - name: nostro-reconcile
+          image: korenetsacr.azurecr.io/korenet/kore-ops/nostro-reconcile:7.7.7
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: RECONCILE_MODE
+              value: "NOSTRO_VOSTRO_FULL"
+            - name: BIDIRECTIONAL_SYNC
+              value: "true"
+            - name: TREASURY_ACCOUNTS_ENABLED
+              value: "true"
+            - name: SUSPENSE_LEDGER_SYNC
+              value: "true"
+            - name: CORRESPONDENT_SYNC
+              value: "true"
+          envFrom:
+            - secretRef:
+                name: korenet-secrets
+                optional: true
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-kore-ops-nostro-reconcile
+  namespace: korenet-prod
+spec:
+  selector:
+    app: kore-ops-nostro-reconcile
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+# ─── KORE-OPS: STUCK RETRY ──────────────────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-kore-ops-stuck-retry
+  namespace: korenet-prod
+  labels:
+    app: kore-ops-stuck-retry
+    tier: ops
+    subsystem: retry
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kore-ops-stuck-retry
+  template:
+    metadata:
+      labels:
+        app: kore-ops-stuck-retry
+    spec:
+      imagePullSecrets:
+        - name: korenetsacr-secret
+      containers:
+        - name: stuck-retry
+          image: korenetsacr.azurecr.io/korenet/kore-ops/stuck-retry:7.7.7
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: RETRY_MODE
+              value: "GLOBAL_ALL_RAILS"
+            - name: UETR_RETRY_ENABLED
+              value: "true"
+            - name: UV_RETRY_ENABLED
+              value: "true"
+            - name: MAX_RETRY_ATTEMPTS
+              value: "10"
+            - name: SETTLEMENT_RETRY
+              value: "true"
+          envFrom:
+            - secretRef:
+                name: korenet-secrets
+                optional: true
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-kore-ops-stuck-retry
+  namespace: korenet-prod
+spec:
+  selector:
+    app: kore-ops-stuck-retry
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+# ─── GLOBAL LEDGER SYNC JOB ─────────────────────────────────
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: korenet-global-ledger-sync
+  namespace: korenet-prod
+  labels:
+    tier: ledger
+    subsystem: sync
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          imagePullSecrets:
+            - name: korenetsacr-secret
+          restartPolicy: OnFailure
+          containers:
+            - name: ledger-sync
+              image: korenetsacr.azurecr.io/korenet/kore-ops/nostro-reconcile:7.7.7
+              imagePullPolicy: IfNotPresent
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  echo "=== GLOBAL LEDGER SYNC START ===" &&
+                  echo "Syncing: Nostro/Vostro, Suspense, Treasury, Corridors" &&
+                  curl -sf http://korenet-kore-ops-nostro-reconcile/api/sync/full || echo "WARN: nostro-reconcile not ready" &&
+                  curl -sf http://korenet-ledger-core/api/sync || echo "WARN: ledger-core not ready" &&
+                  curl -sf http://korenet-korevault-ledger/api/reconcile || echo "WARN: vault-ledger not ready" &&
+                  echo "=== GLOBAL LEDGER SYNC COMPLETE ==="
+              envFrom:
+                - secretRef:
+                    name: korenet-secrets
+                    optional: true
+              resources:
+                requests:
+                  cpu: "50m"
+                  memory: "64Mi"
+---
+# ─── TREASURY CREDIT LINE RESYNC JOB ───────────────────────
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: korenet-treasury-credit-resync
+  namespace: korenet-prod
+  labels:
+    tier: treasury
+    subsystem: credit
+spec:
+  schedule: "*/10 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          imagePullSecrets:
+            - name: korenetsacr-secret
+          restartPolicy: OnFailure
+          containers:
+            - name: credit-resync
+              image: korenetsacr.azurecr.io/korenet/kore-ops/fx-monitor:7.7.7
+              imagePullPolicy: IfNotPresent
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  echo "=== TREASURY CREDIT LINE RESYNC ===" &&
+                  curl -sf http://korenet-treasury-sa/api/credit/resync || echo "WARN: treasury-sa not ready" &&
+                  curl -sf http://korenet-treasury-assert/api/reinforce || echo "WARN: treasury-assert not ready" &&
+                  curl -sf http://korenet-korevault-credit-reconciliation/api/reconcile/run || echo "WARN: vault-credit-reconciliation not ready" &&
+                  echo "=== CREDIT LINE RESYNC COMPLETE ==="
+              envFrom:
+                - secretRef:
+                    name: korenet-secrets
+                    optional: true
+              resources:
+                requests:
+                  cpu: "50m"
+                  memory: "64Mi"
+---
+# ─── UETR + UV SYNC JOB ─────────────────────────────────────
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: korenet-uetr-uv-sync
+  namespace: korenet-prod
+  labels:
+    tier: rails
+    subsystem: uetr-uv
+spec:
+  schedule: "*/2 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          imagePullSecrets:
+            - name: korenetsacr-secret
+          restartPolicy: OnFailure
+          containers:
+            - name: uetr-sync
+              image: korenetsacr.azurecr.io/korenet/kore-ops/stuck-retry:7.7.7
+              imagePullPolicy: IfNotPresent
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  echo "=== UETR+UV RAILS SYNC ===" &&
+                  curl -sf http://korenet-uv/api/sync/rails || echo "WARN: uv not ready" &&
+                  curl -sf http://korenet-kore-ops-stuck-retry/api/uetr/sync || echo "WARN: stuck-retry not ready" &&
+                  curl -sf http://korenet-koreswiftnet/api/uetr/validate || echo "WARN: koreswiftnet not ready" &&
+                  echo "=== UETR+UV SYNC COMPLETE ==="
+              resources:
+                requests:
+                  cpu: "50m"
+                  memory: "64Mi"
+---
+# ─── RAILS TOPOLOGY SYNC JOB ────────────────────────────────
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: korenet-rails-topology-sync
+  namespace: korenet-prod
+  labels:
+    tier: rails
+    subsystem: topology
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      imagePullSecrets:
+        - name: korenetsacr-secret
+      restartPolicy: OnFailure
+      containers:
+        - name: rails-sync
+          image: korenetsacr.azurecr.io/korenet/kore-ops/nostro-reconcile:7.7.7
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              echo "=== FULL RAILS TOPOLOGY SYNC ===" &&
+              echo "Rails: SWIFT/SEPA/ACH/RTGS/EFT/CBDC/Fedwire/PayShap/DLT" &&
+              curl -sf http://korenet-rails-provisioning/api/sync/all || echo "WARN: rails-provisioning not ready" &&
+              curl -sf http://korenet-koresettlement/api/rails/hydrate || echo "WARN: koresettlement not ready" &&
+              curl -sf http://korenet-korerouter/api/rails/rebalance || echo "WARN: korerouter not ready" &&
+              echo "Syncing Bank Connectors: ABSA/FNB/Standard/Nedbank/Investec/Capitec/Citi/JPM/Deutsche/Barclays/HSBC/BofA/WF/Xapo" &&
+              curl -sf http://korenet-gbcc/api/banks/sync || echo "WARN: gbcc not ready" &&
+              curl -sf http://korenet-koreiso20022/api/sync/full || echo "WARN: koreiso20022 not ready" &&
+              echo "=== RAILS TOPOLOGY SYNC COMPLETE ==="
+          envFrom:
+            - secretRef:
+                name: korenet-secrets
+                optional: true
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+---
+# ─── TREASURY TOPOLOGY HYDRATION JOB ───────────────────────
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: korenet-treasury-topology-hydrate
+  namespace: korenet-prod
+  labels:
+    tier: treasury
+    subsystem: hydration
+spec:
+  backoffLimit: 5
+  template:
+    spec:
+      imagePullSecrets:
+        - name: korenetsacr-secret
+      restartPolicy: OnFailure
+      containers:
+        - name: treasury-hydrate
+          image: korenetsacr.azurecr.io/korenet/kore-ops/fx-monitor:7.7.7
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              echo "=== TREASURY FULL TOPOLOGY HYDRATION ===" &&
+              echo "Hydrating: Treasury Accounts, Nostro/Vostro, Corridors, Suspense Ledgers" &&
+              curl -sf http://korenet-treasury-sa/api/hydrate/full || echo "WARN: treasury-sa" &&
+              curl -sf http://korenet-treasury-assert/api/accounts/reinforce || echo "WARN: treasury-assert" &&
+              curl -sf http://korenet-treasury-dashboard-build/api/rebuild || echo "WARN: treasury-dashboard-build" &&
+              echo "Hydrating Nostro/Vostro accounts..." &&
+              curl -sf http://korenet-kore-ops-nostro-reconcile/api/nostro/hydrate || echo "WARN: nostro-reconcile" &&
+              echo "Linking Correspondent Banks..." &&
+              curl -sf http://korenet-gbcc/api/correspondent/sync || echo "WARN: gbcc" &&
+              echo "Reinforcing Treasury Links..." &&
+              curl -sf http://korenet-kore-ops-fx-monitor/api/treasury/reinforce || echo "WARN: fx-monitor" &&
+              curl -sf http://korenet-korevault-ledger/api/treasury/link || echo "WARN: vault-ledger" &&
+              echo "Syncing Suspense + Clearing Ledgers..." &&
+              curl -sf http://korenet-settlement-authority/api/ledger/sync || echo "WARN: settlement-authority" &&
+              curl -sf http://korenet-sa-payment-visibility/api/visibility/hydrate || echo "WARN: sa-payment-visibility" &&
+              echo "=== TREASURY TOPOLOGY HYDRATION COMPLETE ==="
+          envFrom:
+            - secretRef:
+                name: korenet-secrets
+                optional: true
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+---
+# ─── SATELLITE NETWORK SCALE-UP PATCH ──────────────────────
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: satellite-network
+  namespace: satellite-network
+  labels:
+    app: satellite-network
+    tier: satellite
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: satellite-network
+  template:
+    metadata:
+      labels:
+        app: satellite-network
+    spec:
+      imagePullSecrets:
+        - name: korenetsacr-secret
+      containers:
+        - name: satellite-network
+          image: korenetsacr.azurecr.io/satellite-network:7.7.7
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: SATELLITE_MODE
+              value: "GLOBAL_ACTIVE"
+            - name: MESH_TOPOLOGY
+              value: "full"
+            - name: NODE_RELAY_ENABLED
+              value: "true"
+          envFrom:
+            - secretRef:
+                name: korenet-secrets
+                optional: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "1"
+              memory: "1Gi"

@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-237221",
+  "fullName": "Zia  Mohammed Sheik",
+  "folder": "Zia_Mohammed_Sheik_EMP-237221",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "IBAN_AMD",
+  "bankAck": null,
+  "grossAmount": 40075.0,
+  "netPay": 31258.5,
+  "currency": "GBP",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-237221-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "35947.28",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-237221-3B6F999B",
+    "bankReference": "BK-REF-5815350B46AA",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-237221-GBP",
+    "creditLineTokens": [
+      "CLT-DISB-237221-42267D57",
+      "CLT-STAT-237221-AB8F48BE"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-237221-42267D57"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-237221-AB8F48BE"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-237221-CPR-202606",
+    "korechainAnchor": "239006a80b03d524362bdcb5a54f24369c421cae4b305398ec86e915bc47f908",
+    "uetr": "09fa8030-66e5-3896-9f7f-47014d77ead6",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-237221",
+    "amount": 31258.5,
+    "currency": "GBP",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-237221",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 40075.0,
+    "currency": "GBP",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-0164B0B7EA93",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "09fa8030-66e5-3896-9f7f-47014d77ead6"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-237221",
+    "fullName": "Zia  Mohammed Sheik",
+    "currency": "GBP",
+    "grossAmount": 40075.0,
+    "netPay": 31258.5,
+    "settledAmount": 31258.5,
+    "availableM1": 31258.5,
+    "expectedM1": 31258.5,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "IBAN_AMD",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 31258.5,
+      "beneficiaryBankCredit": 31258.5,
+      "outstandingBalance": 0.0,
+      "availableM1": 31258.5,
+      "m1ReducedBy": 0.0,
+      "currency": "GBP",
+      "employeeId": "EMP-237221",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-237221-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-237221-42267D57",
+      "CLT-STAT-237221-AB8F48BE"
+    ],
+    "bankReference": "BK-REF-5815350B46AA",
+    "bankConfirmationId": "CLCONF-237221-3B6F999B",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-0164B0B7EA93",
+    "uetr": "09fa8030-66e5-3896-9f7f-47014d77ead6",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

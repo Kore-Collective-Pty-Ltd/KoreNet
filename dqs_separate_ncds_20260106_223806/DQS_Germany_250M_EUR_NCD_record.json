@@ -1,0 +1,64 @@
+{
+  "ncd_number": "NCD-20260106-4CAA51",
+  "isin": "DEA089788B88",
+  "kore_id": "KORE-NCD-6EB61123-5B22",
+  "issuer": {
+    "name": "DQS Holding GmbH",
+    "legal_name": "DQS Holding GmbH",
+    "country_code": "DE",
+    "address": "August-Schanz-Strasse 21, 60433 Frankfurt am Main, Germany",
+    "registration": "HRB 50975 (Frankfurt am Main)",
+    "department": "Treasury Operations - NCD Desk"
+  },
+  "holder": {
+    "name": "Kore Collective Pty Ltd",
+    "registration": "2020/118214/07"
+  },
+  "terms": {
+    "principal": 250000000.0,
+    "currency": "EUR",
+    "interest_rate": 0.0,
+    "term_years": 5,
+    "type": "IMMEDIATELY_CALLABLE",
+    "stake_equivalent": "67%",
+    "stake_description": "67% stake equivalent in DQS Holding GmbH"
+  },
+  "dates": {
+    "issue_date": "2026-01-06T22:38:06.214381+00:00",
+    "maturity_date": "2031-01-05T22:38:06.214381+00:00"
+  },
+  "clearstream": {
+    "depository": "Clearstream Banking S.A.",
+    "depository_code": "CEDELULLXXX",
+    "reference": "CEDEL-4AB1B30D",
+    "participant_id": "DEDQS 001",
+    "status": "REGISTERED",
+    "registration_timestamp": "2026-01-06T22:38:06.214381+00:00"
+  },
+  "signatories": [
+    {
+      "name": "Bryan Wayne Maiden",
+      "title": "Governor"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "title": "Sovereign DAO"
+    },
+    {
+      "name": "General Benjii",
+      "title": "Chief Operations Officer"
+    },
+    {
+      "name": "Digital Notary Public",
+      "title": "Notary Public"
+    }
+  ],
+  "lick_signature": {
+    "signature": "0b0ca100aea867da0698c0732b915c6688381219e880ea7345ecb0ee62766627",
+    "timestamp": "2026-01-06T22:38:06.214381+00:00",
+    "signature_id": "c1bdc08aa3c646a2af7633f012a88f00"
+  },
+  "blockchain_anchor": "87204c5a303929b99d7516545cc38cbcfc844d1e2c675f55b5cc26c9913ef0d3",
+  "status": "ISSUED",
+  "run_id": "DQS-SEPARATE-20260106223806-378EB7"
+}

@@ -1,0 +1,27 @@
+================================================================================
+KORENET VAULT RECONCILIATION REPORT
+================================================================================
+
+Timestamp: 2025-11-11T00:37:25.910543
+
+SUMMARY
+--------------------------------------------------------------------------------
+Total Vaults: 2
+Completed: 0
+Errors: 2
+Changes Needed: 0
+
+VAULT DETAILS
+--------------------------------------------------------------------------------
+
+Vault ID: INFINITY_MASTER_VAULT
+Type: institutional
+Status: error
+Errors:
+  - Could not fetch vault details
+
+Vault ID: 1560706447
+Type: standard
+Status: error
+Errors:
+  - Could not fetch vault details

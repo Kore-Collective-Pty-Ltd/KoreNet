@@ -1,0 +1,41 @@
+{
+  "document_id": "EU-ACL1-20260118_181656-283DAA24",
+  "document_type": "TARGET2_CUSTOMER_POSTING_ASSERTION",
+  "region": "MIDDLE_EAST",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ACL1",
+    "name": "AARNA CAPITAL LIMITED",
+    "swift": "AARPAEAA",
+    "country": "AE",
+    "currency": "AED",
+    "region": "MIDDLE_EAST",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 24,
+    "settlement_rail": "UAEFTS/SWIFT"
+  },
+  "settlement_system": "SEPA",
+  "settlement_finality": {
+    "status": "FINAL_IRREVOCABLE",
+    "legal_basis": "Settlement Finality Directive 98/26/EC",
+    "cannot_be_unwound": true
+  },
+  "customer_posting": {
+    "status": "OVERDUE",
+    "compliance_blocking_permitted": false,
+    "exceptions": [
+      "REGULATORY_INSTRUCTION",
+      "COURT_ORDER",
+      "SAR_FILED"
+    ]
+  },
+  "diversion_emphasis": [
+    "UAEFTS finality vs customer posting",
+    "Regional compliance requirements"
+  ],
+  "default_action": "ESCALATE BEFORE WITHDRAWAL",
+  "lick_signature": "LICK-133EC2A1CDF119C562E73658CA9DD5B6",
+  "confirmation_hash": "3f16acc56b9de178f8d376be221779e06932afa034b010dacb058759ce096957"
+}

@@ -1,0 +1,78 @@
+# OmniView Staging Values
+# Version: 7.7.7 - Omega Ultra Sovereign Edition
+
+replicaCount: 1
+
+image:
+  repository: korenetsacr.azurecr.io/korenet/omniview
+  pullPolicy: Always
+  tag: "7.7.7"
+
+imagePullSecrets:
+  - name: acr-secret
+
+fullnameOverride: "omniview"
+
+serviceAccount:
+  create: true
+  name: "omniview-sa"
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+  hosts:
+    - host: omniview-staging.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: wildcardcloudcert
+      hosts:
+        - omniview-staging.korenet.cloud
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+autoscaling:
+  enabled: false
+
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: "Staging"
+  - name: OmniView__Version
+    value: "7.7.7"
+  - name: OmniView__Edition
+    value: "Omega Ultra Sovereign Edition"
+  - name: OmniView__FabricDataEndpoint
+    value: "http://fabric-data.default.svc.cluster.local"
+  - name: OmniView__KoreLedgerEndpoint
+    value: "http://koreledger.default.svc.cluster.local"
+  - name: OmniView__KoreVaultEndpoint
+    value: "http://korevault-master.default.svc.cluster.local"
+  - name: OmniView__KoreIdEndpoint
+    value: "http://koreid.default.svc.cluster.local"
+  - name: OmniView__KorePulseEndpoint
+    value: "http://korepulse.default.svc.cluster.local"
+  - name: OmniView__KoreChainEndpoint
+    value: "http://korechain-validators.default.svc.cluster.local"
+  - name: OmniView__SentinelEndpoint
+    value: "http://sentinel.default.svc.cluster.local"
+  - name: OmniView__KRPTEndpoint
+    value: "http://krpt.default.svc.cluster.local"
+  - name: OmniView__ULLEndpoint
+    value: "http://ull.default.svc.cluster.local"
+  - name: OmniView__ChainId
+    value: "korenet-testnet-1"

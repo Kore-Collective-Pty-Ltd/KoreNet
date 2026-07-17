@@ -1,0 +1,35 @@
+# Cross-namespace aliases so korenet-api (korenet ns) resolves blockchainmonitor (default ns).
+# correlationId: SOV-DEPLOY-REPAIR-20260521
+apiVersion: v1
+kind: Service
+metadata:
+  name: blockchainmonitor
+  namespace: korenet
+  labels:
+    app: blockchainmonitor
+    korenet.cloud/managed-by: sovereign-repair
+spec:
+  type: ExternalName
+  externalName: blockchainmonitor.default.svc.cluster.local
+  ports:
+    - port: 80
+      targetPort: 80
+      protocol: TCP
+      name: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-blockchainmonitor
+  namespace: korenet
+  labels:
+    app: blockchainmonitor
+    korenet.cloud/managed-by: sovereign-repair
+spec:
+  type: ExternalName
+  externalName: blockchainmonitor.default.svc.cluster.local
+  ports:
+    - port: 80
+      targetPort: 80
+      protocol: TCP
+      name: http

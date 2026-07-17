@@ -1,0 +1,1440 @@
+{
+  "gfoSession": "GFO36-FNB-300K-20260519125533",
+  "startedAt": "2026-05-19T12:58:47.137415+00:00",
+  "finishedAt": "2026-05-19T13:00:49.767802+00:00",
+  "totalOperations": 36,
+  "completedOperations": 36,
+  "results": [
+    {
+      "operation": 6,
+      "code": "FORCED_VAULT_LOCK",
+      "description": "Lock funds in treasury vault",
+      "http": 200,
+      "response": {
+        "operationNumber": 6,
+        "operationName": "FORCED_COMMIT_PREP",
+        "success": true,
+        "signature": "7597b9cb319763bc42142e0cfb300639b0389b84de85aa7127ac9e200cfa6a9d",
+        "lickVersion": "V6",
+        "executedAt": "2026-05-19T12:58:50.9365809Z",
+        "isTailOperation": false,
+        "isLockInCommit": false,
+        "finalCommitHash": null,
+        "errorCode": null,
+        "errorMessage": null
+      },
+      "status": "COMPLETED",
+      "sequence": "FIRST"
+    },
+    {
+      "operation": 1,
+      "code": "FORCED_CREDIT_BROADCAST",
+      "description": "Broadcast credit line to beneficiary account",
+      "http": 200,
+      "response": {
+        "operationNumber": 1,
+        "operationName": "FORCED_INIT",
+        "success": true,
+        "signature": "38e72563994abcaaacab203407902327e220a81460521cfe13774c99fd3fad62",
+        "lickVersion": "V6",
+        "executedAt": "2026-05-19T12:58:54.7727965Z",
+        "isTailOperation": false,
+        "isLockInCommit": false,
+        "finalCommitHash": null,
+        "errorCode": null,
+        "errorMessage": null
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 2,
+      "code": "FORCED_ESCROW_INIT",
+      "description": "Initialize escrow smart contract",
+      "http": 200,
+      "response": {
+        "operationNumber": 2,
+        "operationName": "FORCED_VALIDATE",
+        "success": true,
+        "signature": "d5d64ffda43a847f59276f1695308ac2cdcff374226152247c96c390e2f43fa0",
+        "lickVersion": "V6",
+        "executedAt": "2026-05-19T12:58:58.5521547Z",
+        "isTailOperation": false,
+        "isLockInCommit": false,
+        "finalCommitHash": null,
+        "errorCode": null,
+        "errorMessage": null
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 3,
+      "code": "FORCED_COMPLIANCE_CLEAR",
+      "description": "Force AML/KYC/Sanctions clearance",
+      "http": 200,
+      "response": {
+        "operationNumber": 3,
+        "operationName": "FORCED_PREPARE",
+        "success": true,
+        "signature": "b551566d467615977f96b48e8739c9d83046d40ff53a9043a1914ef178fdd38b",
+        "lickVersion": "V6",
+        "executedAt": "2026-05-19T12:59:02.3705095Z",
+        "isTailOperation": false,
+        "isLockInCommit": false,
+        "finalCommitHash": null,
+        "errorCode": null,
+        "errorMessage": null
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 4,
+      "code": "FORCED_ORACLE_VALIDATE",
+      "description": "KoreOracle validates transaction data",
+      "http": 200,
+      "response": {
+        "operationNumber": 4,
+        "operationName": "FORCED_STAGE",
+        "success": true,
+        "signature": "2415d35117562d38175847d1c772494ea0bd759cef9cfff9ae2bb70ebf6b4434",
+        "lickVersion": "V6",
+        "executedAt": "2026-05-19T12:59:05.5940612Z",
+        "isTailOperation": false,
+        "isLockInCommit": false,
+        "finalCommitHash": null,
+        "errorCode": null,
+        "errorMessage": null
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 5,
+      "code": "FORCED_ROUTER_PATH",
+      "description": "KoreRouter selects intrabank payment path",
+      "http": 200,
+      "response": {
+        "operationNumber": 5,
+        "operationName": "FORCED_VERIFY",
+        "success": true,
+        "signature": "070961c23401da2e976b066475411c3cf755e50a7a773769f31ef981e750004f",
+        "lickVersion": "V6",
+        "executedAt": "2026-05-19T12:59:08.7312986Z",
+        "isTailOperation": false,
+        "isLockInCommit": false,
+        "finalCommitHash": null,
+        "errorCode": null,
+        "errorMessage": null
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 7,
+      "code": "FORCED_INTRABANK_DISPATCH",
+      "description": "Dispatch via Standard Bank internal rails",
+      "http": 200,
+      "response": {
+        "operationNumber": 7,
+        "operationName": "FORCED_COMMIT",
+        "success": true,
+        "signature": "e0ee95f02422fa210067189591cd47dca64430ab0bd3c66d0b7c6e688cccc1b5",
+        "lickVersion": "V6",
+        "executedAt": "2026-05-19T12:59:11.9643078Z",
+        "isTailOperation": false,
+        "isLockInCommit": false,
+        "finalCommitHash": null,
+        "errorCode": null,
+        "errorMessage": null
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 8,
+      "code": "FORCED_SETTLEMENT_INIT",
+      "description": "Initialize T+0 intrabank settlement",
+      "http": 200,
+      "response": {
+        "operationNumber": 8,
+        "operationName": "FORCED_PROPAGATE",
+        "success": true,
+        "signature": "81e424c6556cf0b3e5bffcb11fb523657f2cef167753b4f7eeb814a1f025c6c3",
+        "lickVersion": "V6",
+        "executedAt": "2026-05-19T12:59:15.1986523Z",
+        "isTailOperation": false,
+        "isLockInCommit": false,
+        "finalCommitHash": null,
+        "errorCode": null,
+        "errorMessage": null
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 9,
+      "code": "FORCED_LEDGER_POST",
+      "description": "Post to all ledgers (Core/Kore/ULL)",
+      "http": 200,
+      "response": {
+        "operationNumber": 9,
+        "operationName": "FORCED_SYNC",
+        "success": true,
+        "signature": "8d7ff0118672d1a9194f875e493f78cdd62f48310a96baa0ef35cc343dca90db",
+        "lickVersion": "V6",
+        "executedAt": "2026-05-19T12:59:18.3601024Z",
+        "isTailOperation": false,
+        "isLockInCommit": false,
+        "finalCommitHash": null,
+        "errorCode": null,
+        "errorMessage": null
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 10,
+      "code": "FORCED_CREDIT_POST",
+      "description": "Post credit to beneficiary account",
+      "http": 200,
+      "response": {
+        "operationNumber": 10,
+        "operationName": "FORCED_ANCHOR",
+        "success": true,
+        "signature": "e1b26bd590ad447f6896173fe4bcb424da13abd0124673014c1b21e8f6b9edc6",
+        "lickVersion": "V6",
+        "executedAt": "2026-05-19T12:59:21.5694028Z",
+        "isTailOperation": false,
+        "isLockInCommit": false,
+        "finalCommitHash": null,
+        "errorCode": null,
+        "errorMessage": null
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 11,
+      "code": "FORCED_CREDIT_NOTIFICATION",
+      "description": "Dispatch intrabank credit notification",
+      "http": 200,
+      "response": {
+        "operationNumber": 11,
+        "operationName": "FORCED_VERIFY_ANCHOR",
+        "success": true,
+        "signature": "85f2730079f3915c5a8055362bab873044cc96fa73850c4b7307641d3ab0a5a6",
+        "lickVersion": "V6",
+        "executedAt": "2026-05-19T12:59:24.926237Z",
+        "isTailOperation": false,
+        "isLockInCommit": false,
+        "finalCommitHash": null,
+        "errorCode": null,
+        "errorMessage": null
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 12,
+      "code": "FORCED_APO_PROGRESSION",
+      "description": "APO: VISIBLE>DEPENDABLE>AVAILABLE>SPENDABLE",
+      "http": 200,
+      "response": {
+        "operationNumber": 12,
+        "operationName": "FORCED_BROADCAST",
+        "success": true,
+        "signature": "53f873548fcf035dec99d8904ed0ee2a20c8bd17584db69e291b7c4959492d52",
+        "lickVersion": "V6",
+        "executedAt": "2026-05-19T12:59:28.1672305Z",
+        "isTailOperation": false,
+        "isLockInCommit": false,
+        "finalCommitHash": null,
+        "errorCode": null,
+        "errorMessage": null
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 13,
+      "code": "FORCED_ULL_BROADCAST",
+      "description": "ULL broadcast to all 15 systems",
+      "http": 200,
+      "response": {
+        "operationNumber": 13,
+        "operationName": "FORCED_CONFIRM",
+        "success": true,
+        "signature": "c6b40687b0edf07b1746ba28fee52f9d1315da2d9b062dadd33666a3cb2d0977",
+        "lickVersion": "V6",
+        "executedAt": "2026-05-19T12:59:31.9162109Z",
+        "isTailOperation": false,
+        "isLockInCommit": false,
+        "finalCommitHash": null,
+        "errorCode": null,
+        "errorMessage": null
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 14,
+      "code": "FORCED_INDEX_RESET",
+      "description": "Reset and recalibrate settlement indexes",
+      "http": 200,
+      "response": {
+        "operationNumber": 14,
+        "operationName": "FORCED_INDEX_RESET",
+        "success": true,
+        "signature": "d8f9978f3ce51bfd7e89e62e48eb1fc58ecb8b3f4e82a27fe0374386e2970bdf",
+        "lickVersion": "V6",
+        "executedAt": "2026-05-19T12:59:35.9449753Z",
+        "isTailOperation": true,
+        "isLockInCommit": false,
+        "finalCommitHash": null,
+        "errorCode": null,
+        "errorMessage": null
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 15,
+      "code": "FORCED_NODE_RECALIBRATE",
+      "description": "Recalibrate all network nodes",
+      "http": 200,
+      "response": {
+        "operationNumber": 15,
+        "operationName": "FORCED_NODE_RECALIBRATE",
+        "success": true,
+        "signature": "a51db3aab5fecd47e4e16600d3a4fdb53365474f71ce7f076c9aad4f786df882",
+        "lickVersion": "V6",
+        "executedAt": "2026-05-19T12:59:40.000397Z",
+        "isTailOperation": true,
+        "isLockInCommit": false,
+        "finalCommitHash": null,
+        "errorCode": null,
+        "errorMessage": null
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 16,
+      "code": "FORCED_FINALIZE",
+      "description": "Finalize settlement with blockchain anchor",
+      "http": 200,
+      "response": {
+        "operationNumber": 16,
+        "operationName": "FORCED_FINALIZE",
+        "success": true,
+        "signature": "52c0534d88b95baab77eca8002416f32136f4b6ffd1decd943d5b1b3d2e29457",
+        "lickVersion": "V6",
+        "executedAt": "2026-05-19T12:59:43.6603417Z",
+        "isTailOperation": true,
+        "isLockInCommit": true,
+        "finalCommitHash": "59b4f5fb1e090a306e528f259bf55080f5102ffd7ab12923df2b8f80104ed3ac",
+        "errorCode": null,
+        "errorMessage": null
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 17,
+      "code": "FORCED_ESCROW_CONTRACT_DEPLOY",
+      "description": "Deploy escrow smart contract on KoreChain (bytecode anchored, TX hash captured)",
+      "endpoint": "/escrow/force-release",
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_ESCROW_RELEASE-20260519-A27B017E",
+        "operation": "FORCED_ESCROW_RELEASE",
+        "opNumber": 19,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+        "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "b9819133156432a6db46045809563fb4f63d0f66407b4c9431c8ed84350a6471",
+          "timestamp": "1779195586",
+          "nonce": "NONCE-202605191259469058",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "escrowReleaseType": "FULL",
+          "smartContractConcluded": true,
+          "tamperLockAnchored": true,
+          "blockchainAnchorHash": "ba063c73c149f9f6b0b917a8ced37839609cee45af79528b89403ba03edbb111",
+          "escrowStatus": "RELEASED",
+          "releasedAt": "2026-05-19T12:59:46.9057316Z"
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T12:59:46.9057951Z"
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 18,
+      "code": "FORCED_ESCROW_CONTRACT_ARM",
+      "description": "Arm escrow contract: debit + credit legs wired, multi-sig release conditions locked",
+      "endpoint": "/escrow/force-release",
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_ESCROW_RELEASE-20260519-3FB99712",
+        "operation": "FORCED_ESCROW_RELEASE",
+        "opNumber": 19,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+        "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "9b54078196d869c865c2f95e38b66bd6b0372ed74b69af24b8240c48d2215f16",
+          "timestamp": "1779195590",
+          "nonce": "NONCE-202605191259500942",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "escrowReleaseType": "FULL",
+          "smartContractConcluded": true,
+          "tamperLockAnchored": true,
+          "blockchainAnchorHash": "4dfa7f69cf60ba2b7e8109ccb2e8e08ea51d9220425a54ead22cd74b97864abf",
+          "escrowStatus": "RELEASED",
+          "releasedAt": "2026-05-19T12:59:50.0941905Z"
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T12:59:50.0942159Z"
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 19,
+      "code": "FORCED_ATOMIC_PREPARE",
+      "description": "Two-phase commit PREPARE: stage debit and credit legs atomically (XA-style)",
+      "endpoint": "/settlement/force-settle",
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_SETTLE-20260519-A3099E86",
+        "operation": "FORCED_SETTLE",
+        "opNumber": 9,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+        "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "12bea6566790e3970677f94fe3402782efe6b4109634962aa05f44b62ae8c167",
+          "timestamp": "1779195593",
+          "nonce": "NONCE-202605191259533442",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "settlementType": "T+0",
+          "escrowRelease": true,
+          "e2eSettlement": true,
+          "settled": true,
+          "settledAt": "2026-05-19T12:59:53.3441678Z",
+          "settlementReference": "STTL-ABB99B2C6FA4"
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T12:59:53.3442095Z"
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 20,
+      "code": "FORCED_ATOMIC_COMMIT",
+      "description": "Two-phase commit COMMIT: all-or-nothing atomic settlement (rollback on any fault)",
+      "endpoint": "/finalize/force-commit",
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_FINALIZE-20260519-38EFB457",
+        "operation": "FORCED_FINALIZE",
+        "opNumber": 16,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+        "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "445dac9af2b41b44f482e7337f11068ab7c7cedc56e08ee52460d0b7b01f3644",
+          "timestamp": "1779195596",
+          "nonce": "NONCE-202605191259567046",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": true,
+        "clsl": "FINALIZED",
+        "lcr": "COMMITTED",
+        "shade": "CLEARED",
+        "operationResult": {
+          "finalizeType": "LOCK_IN_COMMIT",
+          "clslFinalized": true,
+          "lcrFinalized": true,
+          "shadeTagsCleared": true,
+          "correspondentBankSynced": true,
+          "tamperLockAnchored": true,
+          "blockchainAnchored": true,
+          "finalCommitHash": "00dc7a48b5686759ed6d6436b53aed385d34775ea8826c92c657655e4e48ca02",
+          "isTailOperation": true,
+          "isLockInCommit": true
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T12:59:56.7046258Z"
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 21,
+      "code": "FORCED_ESCROW_RELEASE_VERIFY",
+      "description": "Verify release conditions: payer debited AND payee credited in same atomic tx",
+      "endpoint": "/escrow/force-release",
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_ESCROW_RELEASE-20260519-B08211A7",
+        "operation": "FORCED_ESCROW_RELEASE",
+        "opNumber": 19,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+        "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "7669a45a4b7334452cbc40996a882569742f159a8e99d1dc80b7d341921321b2",
+          "timestamp": "1779195599",
+          "nonce": "NONCE-202605191259599110",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "escrowReleaseType": "FULL",
+          "smartContractConcluded": true,
+          "tamperLockAnchored": true,
+          "blockchainAnchorHash": "e9fdf1639d464bd7ebdca5b247b80d8325f06cf97520af0f71d48b87066733fa",
+          "escrowStatus": "RELEASED",
+          "releasedAt": "2026-05-19T12:59:59.9110042Z"
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T12:59:59.9110472Z"
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 22,
+      "code": "FORCED_ESCROW_SETTLE",
+      "description": "Invoke escrow smart contract settle() - emit Settled event, release funds",
+      "endpoint": "/settlement/force-settle",
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_SETTLE-20260519-048EC5A0",
+        "operation": "FORCED_SETTLE",
+        "opNumber": 9,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+        "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "bfc94426c7f7b9100ccc4a38d03316aa04248012c28b25ae27f3726cd6785a57",
+          "timestamp": "1779195603",
+          "nonce": "NONCE-202605191300037189",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "settlementType": "T+0",
+          "escrowRelease": true,
+          "e2eSettlement": true,
+          "settled": true,
+          "settledAt": "2026-05-19T13:00:03.7189097Z",
+          "settlementReference": "STTL-0C6C96BB4E2B"
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T13:00:03.7189487Z"
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 23,
+      "code": "FORCED_KORECHAIN_ANCHOR",
+      "description": "KoreChain tamper-lock anchor (64-char hash via gRPC anchor call)",
+      "endpoint": "/sync/force-sync",
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_SYNC-20260519-87702D7F",
+        "operation": "FORCED_SYNC",
+        "opNumber": 17,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+        "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "1741ea1259d987a5f49713a98aa76e861d19a90ae15ed6f18baff0315d6dd62c",
+          "timestamp": "1779195607",
+          "nonce": "NONCE-202605191300070901",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "syncTargets": [
+            "MASTER_VAULT",
+            "ULL",
+            "BANK_SYSTEMS",
+            "LEDGERS"
+          ],
+          "syncType": "FULL",
+          "masterVaultSynced": true,
+          "ullSynced": true,
+          "bankSystemsSynced": true,
+          "ledgersSynced": true
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T13:00:07.090094Z"
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 24,
+      "code": "FORCED_SENTINEL_GBCC_KORS_ARM",
+      "description": "Sentinel + GBCC + KORS armed-active enforcement (GlobalAutonomyState=ACTIVE)",
+      "endpoint": "/compliance/force-validate",
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_VALIDATE-20260519-64BD0CF4",
+        "operation": "FORCED_VALIDATE",
+        "opNumber": 12,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+        "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "419283cdd00da4e45552a5e030d56964039bda03deb5fa5f8498eaf702737d43",
+          "timestamp": "1779195610",
+          "nonce": "NONCE-202605191300104080",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "validationType": "FULL",
+          "kycValidated": true,
+          "amlValidated": true,
+          "sanctionsValidated": true,
+          "complianceStatus": "CLEARED",
+          "riskScore": 0
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T13:00:10.4080656Z"
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 25,
+      "code": "FORCED_PROOF_PACK_SEAL",
+      "description": "Seal proof pack - LICK countersign + audit artifact emission (hashes persisted)",
+      "endpoint": "/resync/force-resync",
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_KIP_RESYNC-20260519-71627915",
+        "operation": "FORCED_KIP_RESYNC",
+        "opNumber": 18,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+        "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "954893415a9c7a098280cfe620d3326438adb4e2aaa09f51a8e282c2ac8432c1",
+          "timestamp": "1779195613",
+          "nonce": "NONCE-202605191300139143",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "kipWorkflow": "KIPA_SN_RELEASE",
+          "resyncPhases": [
+            "DETECTION",
+            "REBUILD_MISSING",
+            "RECONCILE",
+            "REPORT_GENERATION",
+            "ULL_ANCHOR"
+          ],
+          "phasesCompleted": 5,
+          "comprehensivePdfGenerated": true,
+          "resynced": true
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T13:00:13.9142886Z"
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 26,
+      "code": "FORCED_HUB_NODE_UETR_APPROVAL",
+      "description": "UETR approval via hub nodes (incoming credits visible to SBSA/Capitec/FNB/ABSA)",
+      "endpoint": "/visibility/force-visible",
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_VISIBLE-20260519-8EC0940A",
+        "operation": "FORCED_VISIBLE",
+        "opNumber": 2,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+        "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "fac28ac4a0124a0e1b36b47aa3fb940de12e99920ff691d1c5ef763c4a0b069f",
+          "timestamp": "1779195617",
+          "nonce": "NONCE-202605191300172168",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "visibilityLevel": "UNIVERSAL",
+          "cifVisible": true,
+          "portalVisible": true,
+          "apoState": "VISIBLE",
+          "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE"
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T13:00:17.2168563Z"
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 27,
+      "code": "FORCED_SWIFT_GPI_TRACKER",
+      "description": "Register UETR with SWIFT GPI tracker for end-to-end correspondent visibility",
+      "endpoint": "/acknowledgment/force-ack",
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_ACKNOWLEDGE-20260519-E98A7F85",
+        "operation": "FORCED_ACKNOWLEDGE",
+        "opNumber": 4,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+        "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "a169dd8f878c409978ec7c8c67896734a0c2b00f697ea60aac03cbff72742826",
+          "timestamp": "1779195620",
+          "nonce": "NONCE-202605191300203914",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "ackType": "SWIFT_ACK",
+          "ackSource": "BANK_SYSTEM",
+          "ackStatus": "POSITIVE",
+          "uetrAlive": true
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T13:00:20.3914641Z"
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 28,
+      "code": "FORCED_MX_PACS008_GENERATE",
+      "description": "Generate pacs.008 MX (ISO 20022) payment instruction message",
+      "endpoint": "/confirmation/force-confirm",
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_CONFIRM-20260519-34D35EFD",
+        "operation": "FORCED_CONFIRM",
+        "opNumber": 5,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+        "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "cf63eeb29896154976462219da2e25477a265bc2b80e9e5f3dca4e3ed33a5fcf",
+          "timestamp": "1779195623",
+          "nonce": "NONCE-202605191300235998",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "confirmationType": "BANK_CREDIT",
+          "confirmationSource": "BENEFICIARY_BANK",
+          "confirmed": true,
+          "creditApplied": true
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T13:00:23.5998133Z"
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 29,
+      "code": "FORCED_MX_PACS002_CONFIRM",
+      "description": "Receive pacs.002 MX status confirmation (ACSP -> ACSC)",
+      "endpoint": "/confirmation/force-confirm",
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_CONFIRM-20260519-8FC113A3",
+        "operation": "FORCED_CONFIRM",
+        "opNumber": 5,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+        "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "065ca8284e82acde8bb85fb599abf9dd7ebf743d1d65f41dca3dd7324b0165cb",
+          "timestamp": "1779195626",
+          "nonce": "NONCE-202605191300267435",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "confirmationType": "BANK_CREDIT",
+          "confirmationSource": "BENEFICIARY_BANK",
+          "confirmed": true,
+          "creditApplied": true
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T13:00:26.7434868Z"
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 30,
+      "code": "FORCED_HUMMINGBIRD_TRACE",
+      "description": "Hummingbird AI behavioral trace capture (L1-L6) with sniff-trace attach",
+      "endpoint": "/reconciliation/force-reconcile",
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_RECONCILE-20260519-B48EE803",
+        "operation": "FORCED_RECONCILE",
+        "opNumber": 3,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+        "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "b75739ae3fd5b3da91b94b8704b393e9770e148ecc4c24fbe065317ece10049e",
+          "timestamp": "1779195629",
+          "nonce": "NONCE-202605191300299675",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "reconciliationType": "FULL",
+          "sourceLedger": "KORE_PRIMARY",
+          "targetLedger": "BANK_NOSTRO",
+          "reconciled": true,
+          "discrepancies": 0
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T13:00:29.9674997Z"
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 31,
+      "code": "FORCED_SNIFFSNIFF_TRACE",
+      "description": "SniffSniff deep trace (L1-L6) persisted to audit chain",
+      "endpoint": "/reconciliation/force-reconcile",
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_RECONCILE-20260519-D875FA57",
+        "operation": "FORCED_RECONCILE",
+        "opNumber": 3,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+        "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "122613e8bfdfb960749fc27efa9f7901fa559e503f41102ccba1e4536bd12b19",
+          "timestamp": "1779195633",
+          "nonce": "NONCE-202605191300335269",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "reconciliationType": "FULL",
+          "sourceLedger": "KORE_PRIMARY",
+          "targetLedger": "BANK_NOSTRO",
+          "reconciled": true,
+          "discrepancies": 0
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T13:00:33.5269111Z"
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 32,
+      "code": "FORCED_DEEP_LEDGER_TRACE",
+      "description": "Deep Ledger trace (L3-L6) across sender/receiver rails",
+      "endpoint": "/ledger/force-merge",
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_COMMON_LEDGER_MERGE-20260519-7A108D05",
+        "operation": "FORCED_COMMON_LEDGER_MERGE",
+        "opNumber": 8,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+        "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "7b43033f039a7c0ecff15fbe50e0de49a86f825d4927bf96100bcc7a797895ac",
+          "timestamp": "1779195636",
+          "nonce": "NONCE-202605191300369924",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "sourceLedgers": [
+            "KORE_PRIMARY",
+            "VAULT_LEDGER",
+            "BANK_NOSTRO"
+          ],
+          "targetLedger": "COMMON_LEDGER",
+          "mergeType": "FULL_SYNC",
+          "merged": true,
+          "entriesReconciled": true
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T13:00:36.9924399Z"
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 33,
+      "code": "FORCED_DRIFT_SCORE_RECONCILE",
+      "description": "Drift-score reconciliation across 5 ledger layers (Kore/Core/ULL/Beneficiary/Governance)",
+      "endpoint": "/reconciliation/force-reconcile",
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_RECONCILE-20260519-A8C77136",
+        "operation": "FORCED_RECONCILE",
+        "opNumber": 3,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+        "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "614424f9570e8522a4f307fb4926c14335b32543f3d620e778855cd74924073a",
+          "timestamp": "1779195640",
+          "nonce": "NONCE-202605191300402177",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "reconciliationType": "FULL",
+          "sourceLedger": "KORE_PRIMARY",
+          "targetLedger": "BANK_NOSTRO",
+          "reconciled": true,
+          "discrepancies": 0
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T13:00:40.2177761Z"
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 34,
+      "code": "FORCED_PAYLOCKX_DISSOLVE",
+      "description": "PayLockX vault pairing dissolve (threading-aware)",
+      "endpoint": "/vault/force-release",
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_RELEASE-20260519-CCCA9736",
+        "operation": "FORCED_RELEASE",
+        "opNumber": 10,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+        "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "caff25fe403ef3283f203402a842ddfc4031bfc55abb964657d88da77daa5551",
+          "timestamp": "1779195643",
+          "nonce": "NONCE-202605191300434418",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "releaseType": "FULL",
+          "vaultRelease": true,
+          "released": true,
+          "releasedAt": "2026-05-19T13:00:43.441827Z",
+          "vaultStatus": "RELEASED"
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T13:00:43.4418853Z"
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 35,
+      "code": "FORCED_PAYLOCKX_REINSTATE",
+      "description": "PayLockX pairing reinstate post-release with re-init",
+      "endpoint": "/vault/force-release",
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_RELEASE-20260519-765F1254",
+        "operation": "FORCED_RELEASE",
+        "opNumber": 10,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+        "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "476537f7925832599586f464ee0a127bf9107a240b0304a303ac00c9b97f84f7",
+          "timestamp": "1779195646",
+          "nonce": "NONCE-202605191300465895",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "releaseType": "FULL",
+          "vaultRelease": true,
+          "released": true,
+          "releasedAt": "2026-05-19T13:00:46.5894984Z",
+          "vaultStatus": "RELEASED"
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T13:00:46.5895303Z"
+      },
+      "status": "COMPLETED"
+    },
+    {
+      "operation": 36,
+      "code": "FORCED_MASTER_VAULT_SYNC",
+      "description": "Sync with sovereign master vault (liquidity container reconciliation)",
+      "endpoint": "/sync/force-sync",
+      "http": 200,
+      "response": {
+        "success": true,
+        "operationId": "FORCED_SYNC-20260519-75DBEB26",
+        "operation": "FORCED_SYNC",
+        "opNumber": 17,
+        "totalOps": 19,
+        "transactionId": null,
+        "koreId": "KORE-LEDGER-FNB-DOSSANTOS-20260519-14022DCE",
+        "uetr": "3d210708-2d70-483e-875c-0728cab64c6f",
+        "amount": 300000.0,
+        "currency": "ZAR",
+        "sessionId": null,
+        "lick": {
+          "authenticated": true,
+          "signature": "15301ebd91b15e3e14ba65017a131b0afbffd003d45bda64e919119c2e6fd675",
+          "timestamp": "1779195649",
+          "nonce": "NONCE-202605191300497605",
+          "algorithm": "HMAC-SHA256"
+        },
+        "ull": {
+          "broadcast": true,
+          "targets": [
+            "KoreNetwork",
+            "KorePulse",
+            "KoreGuard",
+            "KoreRouter",
+            "KoreSettlement",
+            "MasterVault",
+            "BALKC"
+          ],
+          "delivered": 7
+        },
+        "isTailOperation": false,
+        "clsl": "ACTIVE",
+        "lcr": "ACTIVE",
+        "shade": "ACTIVE",
+        "operationResult": {
+          "syncTargets": [
+            "MASTER_VAULT",
+            "ULL",
+            "BANK_SYSTEMS",
+            "LEDGERS"
+          ],
+          "syncType": "FULL",
+          "masterVaultSynced": true,
+          "ullSynced": true,
+          "bankSystemsSynced": true,
+          "ledgersSynced": true
+        },
+        "status": "EXECUTED",
+        "executedAt": "2026-05-19T13:00:49.7605501Z"
+      },
+      "status": "COMPLETED"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "generation_timestamp": "2026-03-25T11:07:55.444064+00:00",
+  "document_id": "KC-KYC-POF-POR-OOF-20260325110755-A4D56141",
+  "entity": "Kore Collective Pty Ltd",
+  "registration": "2020/118214/07",
+  "document_type": "Consolidated KYC - Proof of Funds, Proof of Reserves, Origin of Funds",
+  "sections": [
+    "Corporate Information",
+    "Board of Directors & Officers",
+    "Identity Evidence (Passport)",
+    "Board Resolution",
+    "Proof of Funds - Treasury Accounts",
+    "Proof of Funds - Wise Multi-Currency",
+    "Proof of Reserves - Vault Holdings & NCD Instruments",
+    "Proof of Reserves - Consolidated Summary",
+    "Origin of Funds - Declaration & Verification",
+    "Origin of Funds - Fund Flow Analysis",
+    "AML/KYC Compliance Certification",
+    "Sanctions Screening Results",
+    "Digital Signatures (4-signatory)",
+    "LICK Verification & Blockchain Anchor"
+  ],
+  "treasury_accounts": 6,
+  "output_pdf": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/CONSOLIDATED/Kore_Collective_KYC_Proof_of_Funds_Reserves_Origin_20260325_110755.pdf",
+  "output_blackscreen": "/home/ubuntu/repos/KoreNet/docs/kyc_pack/CONSOLIDATED/Kore_Collective_KYC_POF_POR_OOF_Blackscreen_20260325_110755.png",
+  "wise_account": "Infinite Power Systems, LLC"
+}

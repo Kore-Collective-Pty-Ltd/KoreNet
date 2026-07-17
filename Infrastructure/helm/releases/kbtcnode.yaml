@@ -1,0 +1,38 @@
+enabled: true
+image:
+  repository: korenetsacr.azurecr.io/korebtc-node
+  tag: 27.0-1.0.0
+network: signet
+rpcCredentialsSecret: korebtc-rpc-auth
+rpcUserKey: KOREBTC_RPC_USER
+rpcPasswordKey: KOREBTC_RPC_PASSWORD
+nameOverride: korebtc-node
+federation:
+  enabled: true
+  skipChallenge: "true"
+  threshold: 2
+  totalKeys: 3
+  pubkeysSecret: korebtc-federation
+  pubkeysKey: pubkeys
+  skipChallenge: 'false'
+service:
+  type: ClusterIP
+  rpcPort: 38332
+  p2pPort: 38333
+  zmqPort: 28332
+persistence:
+  enabled: true
+  storageClass: managed-csi-premium
+  size: 2Ti
+imagePullSecrets:
+- name: korenetsacr-secret
+namespaceOverride: korebtc
+resources:
+  requests:
+    cpu: '2'
+    memory: 8Gi
+  limits:
+    cpu: '8'
+    memory: 16Gi
+helmInstance: korebtc-node
+fullnameOverride: korebtc-node-korebtc-node

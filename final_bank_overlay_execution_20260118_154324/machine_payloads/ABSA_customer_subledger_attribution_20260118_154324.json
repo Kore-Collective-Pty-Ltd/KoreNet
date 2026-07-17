@@ -1,0 +1,31 @@
+{
+  "document_id": "SA-ABSA-20260118_154324-6BC2F9CF",
+  "document_type": "CUSTOMER_SUBLEDGER_ATTRIBUTION_DIRECTIVE",
+  "region": "SOUTH_AFRICA",
+  "version": "10.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_154324-4E5AE347",
+  "timestamp": "2026-01-18T15:43:24.027059+00:00",
+  "bank": {
+    "code": "ABSA",
+    "name": "ABSA Bank",
+    "swift": "ABSAZAJJ",
+    "country": "ZA",
+    "core_system": "SAP Banking",
+    "risk_class": "MEDIUM",
+    "sla_posting_max_hours": 24
+  },
+  "directive": {
+    "force_gl_promotion": true,
+    "override_manual_deferral": true,
+    "sla_breach_notice": true,
+    "visibility_required": true,
+    "spendability_required": true
+  },
+  "diversion_emphasis": [
+    "Nostro/Vostro reconciliation delay",
+    "Compliance queue exposure"
+  ],
+  "default_action": "IF REPEAT_BREACH THEN ROUTE_DOWNGRADE(ABSA)",
+  "lick_signature": "LICK-6E2018FAF6685155B83D737A8CFADE57",
+  "confirmation_hash": "18a294db597bc79250a2e9b49da9eea9b24e8535f9ca68b129f117256e6e996c"
+}

@@ -1,0 +1,42 @@
+{
+  "runbookId": "RB-EMP001-JAN-PAYROLL-VERIFY-001",
+  "mode": "VERIFICATION_ONLY",
+  "ranAt": "2026-06-30T08:51:05.488243+00:00",
+  "moneyMoved": false,
+  "visibilityChanged": false,
+  "preflight": {
+    "kyc_verified": true,
+    "sanctions_clear": true,
+    "standard_bank_credit_confirmed": false,
+    "standard_bank_confirmation_detail": "No KORENET_STDBANK_CREDIT_CONFIRMATION evidence provided."
+  },
+  "kmirror_eth_leg": {
+    "token": "KMIRROR (ERC-20, self-issued)",
+    "contract": "0xcbEAF3BDe82155F56486Fb5a1072cb8baAf547cc",
+    "on_chain_status": "CONFIRMED",
+    "on_chain_meaning": "An on-chain transfer of the self-issued KMIRROR token confirmed on Ethereum. Verifiable on-chain.",
+    "fiat_settlement_status": "NOT_SETTLED",
+    "standard_bank_confirmation": "NONE",
+    "customer_available": false,
+    "note": "KMIRROR is issued by the operator. On-chain confirmation of a self-issued token is NOT equivalent to a fiat ZAR credit and does not make funds available at Standard Bank. This leg MUST NOT be used to assert customer-visible/spendable fiat."
+  },
+  "customer_visible_eligible": false,
+  "determination": "NOT ELIGIBLE \u2014 customer-visible withheld. Requires independent Standard Bank credit confirmation; KMIRROR/ETH on-chain confirmation and ASSUMED_FULL_BANK_CREDIT do NOT satisfy this.",
+  "reconciliation_artifact": "artifacts/reconciliation/emp001_january_honest_reconciliation.json",
+  "open_variances": [
+    {
+      "type": "UNCONFIRMED_BANK_CREDIT",
+      "severity": "HIGH",
+      "internal_claimed_credit": 9530500.0,
+      "bank_confirmed_credit": 0,
+      "delta": 9530500.0,
+      "currency": "ZAR",
+      "detail": "Internal record claims ASSUMED_FULL_BANK_CREDIT of 9530500.0 ZAR but no independent Standard Bank attestation is on file. Resolve via real settlement + bank confirmation (MT940/credit advice) before any customer-visible state."
+    },
+    {
+      "type": "ONCHAIN_VS_FIAT_NONEQUIVALENCE",
+      "severity": "HIGH",
+      "detail": "KMIRROR/ETH leg is on-chain confirmed but is not a fiat settlement; it cannot reconcile to or substitute for a Standard Bank fiat credit."
+    }
+  ]
+}

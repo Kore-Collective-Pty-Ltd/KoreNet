@@ -1,0 +1,49 @@
+{
+  "notarizationId": "NOT-E3C8E7C8",
+  "timestamp": "2026-01-08T11:46:07.117892+00:00",
+  "transferId": "WISE-20260108-9D97",
+  "koreId": "KORE-TXN-2314CD8F-08012611",
+  "uetr": "D10C8E7F-5F04-4D14-9F6B-65126F549747",
+  "signatories": [
+    {
+      "name": "BW Maiden",
+      "role": "Governor",
+      "authority": "Primary",
+      "signatureHash": "5cc3d6ceda206c5571990fc945daace6c5459e2a1a29964f75aeb4b9af4c017a",
+      "signedAt": "2026-01-08T11:46:07.117892+00:00",
+      "status": "SIGNED"
+    },
+    {
+      "name": "General Benjii",
+      "role": "Military Signatory",
+      "authority": "Secondary",
+      "signatureHash": "9e4a689f29a463282f1c866fdd23a0020b9f1ce08c2390de95f07be1df88b9dd",
+      "signedAt": "2026-01-08T11:46:07.117892+00:00",
+      "status": "SIGNED"
+    },
+    {
+      "name": "Kore Society Sovereign DAO Cooperative",
+      "role": "DAO Authority",
+      "authority": "Tertiary",
+      "signatureHash": "374241582d1997d762109e809d2b98e281c5db9ef9fe3648af47abd233fe3cf3",
+      "signedAt": "2026-01-08T11:46:07.117892+00:00",
+      "status": "SIGNED"
+    },
+    {
+      "name": "Notary Public",
+      "role": "Notary",
+      "authority": "Certification",
+      "signatureHash": "ca54ec1184bbcb4be08ed46338712a47694a2fba84f6ad1c38a7548138e3b38c",
+      "signedAt": "2026-01-08T11:46:07.117892+00:00",
+      "status": "SIGNED"
+    }
+  ],
+  "blockchainAnchor": {
+    "chain": "KoreChain",
+    "blockNumber": 1767872767,
+    "transactionHash": "0x35e3b7d8f9e69595b96a547bf63474daa6e27de54e5f438aae41da866257aec0",
+    "anchorTimestamp": "2026-01-08T11:46:07.117892+00:00"
+  },
+  "certificationAuthority": "KoreNet Sovereign Authority",
+  "documentHash": "a539404bbc88b0af846a3a8c5cc5bce56e717130bf03212b00613f0d1ebba890"
+}

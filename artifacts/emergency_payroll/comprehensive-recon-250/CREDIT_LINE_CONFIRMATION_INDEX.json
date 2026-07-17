@@ -1,0 +1,6502 @@
+[
+  {
+    "employeeId": "EMP-001",
+    "fullName": "Bryan Wayne Maiden",
+    "creditLineId": "CL-EMP-001-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "8220056.25",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-001-C5A2F272",
+    "bankReference": "BK-REF-9DCD211A9492",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-001-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-MP-001-B433DC73",
+        "CLT-STAT-MP-001-B673206D"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-MP-001-B433DC73"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-MP-001-B673206D"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-002",
+    "fullName": "David Andrew Ford",
+    "creditLineId": "CL-EMP-002-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "4615039.12",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-002-16B146E2",
+    "bankReference": "BK-REF-732B98C05415",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-002-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-MP-002-B9BB6534",
+        "CLT-STAT-MP-002-36A7AA59"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-MP-002-B9BB6534"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-MP-002-36A7AA59"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-003",
+    "fullName": "Zaheer Mohammed Sheikh",
+    "creditLineId": "CL-EMP-003-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "193303.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-003-F17E6E2B",
+    "bankReference": "BK-REF-D1A14282FC7C",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-003-GBP",
+      "creditLineTokens": [
+        "CLT-DISB-MP-003-EB89C86F",
+        "CLT-STAT-MP-003-9AA34020"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-MP-003-EB89C86F"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-MP-003-9AA34020"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-004",
+    "fullName": "Lara Lavi",
+    "creditLineId": "CL-EMP-004-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "138496.80",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-004-3F4BB53A",
+    "bankReference": "BK-REF-75DD808F8E0E",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-004-USD",
+      "creditLineTokens": [
+        "CLT-DISB-MP-004-759FAD30",
+        "CLT-STAT-MP-004-AE0520CD"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-MP-004-759FAD30"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-MP-004-AE0520CD"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-005",
+    "fullName": "Guy R Vandal",
+    "creditLineId": "CL-EMP-005-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "193304.40",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-005-05406847",
+    "bankReference": "BK-REF-7C4695F3CA4E",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-005-GBP",
+      "creditLineTokens": [
+        "CLT-DISB-MP-005-3B7C79AE",
+        "CLT-STAT-MP-005-47DDF0A5"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-MP-005-3B7C79AE"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-MP-005-47DDF0A5"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-006",
+    "fullName": "Thabiso Morrison Mokoena",
+    "creditLineId": "CL-EMP-006-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "3081885.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-006-F7E3285A",
+    "bankReference": "BK-REF-5CF6E31162DC",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-006-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-MP-006-B4BB018F",
+        "CLT-STAT-MP-006-B4102228"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-MP-006-B4BB018F"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-MP-006-B4102228"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-007",
+    "fullName": "Brett Riley",
+    "creditLineId": "CL-EMP-007-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "3076308.08",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-007-9FDEB03C",
+    "bankReference": "BK-REF-9D551F19B9D8",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-007-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-MP-007-46597FDC",
+        "CLT-STAT-MP-007-41E0C960"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-MP-007-46597FDC"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-MP-007-41E0C960"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-008",
+    "fullName": "Millicent E Bozeman",
+    "creditLineId": "CL-EMP-008-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "187281.94",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-008-29A65D60",
+    "bankReference": "BK-REF-0FF1272CA7D1",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-008-USD",
+      "creditLineTokens": [
+        "CLT-DISB-MP-008-0AFC01F2",
+        "CLT-STAT-MP-008-794ABD3C"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-MP-008-0AFC01F2"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-MP-008-794ABD3C"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-009",
+    "fullName": "Etienne Dundee Walters-Du Plooy",
+    "creditLineId": "CL-EMP-009-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "1043021.25",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-009-92BC079E",
+    "bankReference": "BK-REF-882055C49C7B",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-009-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-MP-009-3EF26986",
+        "CLT-STAT-MP-009-3412502D"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-MP-009-3EF26986"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-MP-009-3412502D"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-010",
+    "fullName": "Robert Duran",
+    "creditLineId": "CL-EMP-010-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "61852.64",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-010-6A4FE94A",
+    "bankReference": "BK-REF-50F63507312D",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-010-USD",
+      "creditLineTokens": [
+        "CLT-DISB-MP-010-3A67DDA9",
+        "CLT-STAT-MP-010-C3C94C5D"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-MP-010-3A67DDA9"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-MP-010-C3C94C5D"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-011",
+    "fullName": "Albert P Vandal",
+    "creditLineId": "CL-EMP-011-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "130671.37",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-011-86D7EC41",
+    "bankReference": "BK-REF-C4E719EFC025",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-011-USD",
+      "creditLineTokens": [
+        "CLT-DISB-MP-011-79D82354",
+        "CLT-STAT-MP-011-D1F8DB46"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-MP-011-79D82354"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-MP-011-D1F8DB46"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-012",
+    "fullName": "Robert Terhune III",
+    "creditLineId": "CL-EMP-012-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "142431.94",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-012-9DEDAD71",
+    "bankReference": "BK-REF-94DD5A3B56F7",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-012-USD",
+      "creditLineTokens": [
+        "CLT-DISB-MP-012-56C9D49D",
+        "CLT-STAT-MP-012-BDE51D70"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-MP-012-56C9D49D"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-MP-012-BDE51D70"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-013",
+    "fullName": "Sarah Thompson",
+    "creditLineId": "CL-EMP-013-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "68250.04",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-013-72D714CB",
+    "bankReference": "BK-REF-EBF800F1DCF5",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-013-USD",
+      "creditLineTokens": [
+        "CLT-DISB-MP-013-B521E89E",
+        "CLT-STAT-MP-013-EA61FC3E"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-MP-013-B521E89E"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-MP-013-EA61FC3E"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-014",
+    "fullName": "Kris William Barrett",
+    "creditLineId": "CL-EMP-014-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "67773.73",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-014-D9DCB385",
+    "bankReference": "BK-REF-8C8BAD6963C1",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-014-USD",
+      "creditLineTokens": [
+        "CLT-DISB-MP-014-B322D9E9",
+        "CLT-STAT-MP-014-B4920FB7"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-MP-014-B322D9E9"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-MP-014-B4920FB7"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-015",
+    "fullName": "Michael Joseph Iuliuicci",
+    "creditLineId": "CL-EMP-015-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "67762.07",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-MP-015-B22DF843",
+    "bankReference": "BK-REF-06A2C978330A",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-015-USD",
+      "creditLineTokens": [
+        "CLT-DISB-MP-015-348CFD33",
+        "CLT-STAT-MP-015-C7D6F2F4"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-MP-015-348CFD33"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-MP-015-C7D6F2F4"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-106523",
+    "fullName": "Shani Naidoo",
+    "creditLineId": "CL-EMP-106523-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "680555.62",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-106523-5AE5505F",
+    "bankReference": "BK-REF-B23345568D7F",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-106523-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-106523-3C82E27E",
+        "CLT-STAT-106523-2E5B8D38"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-106523-3C82E27E"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-106523-2E5B8D38"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-110028",
+    "fullName": "Deon Nico Strydom",
+    "creditLineId": "CL-EMP-110028-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "652481.25",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-110028-FC9AE073",
+    "bankReference": "BK-REF-C6FC63F80A0D",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-110028-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-110028-893A3494",
+        "CLT-STAT-110028-E9130E35"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-110028-893A3494"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-110028-E9130E35"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-110513",
+    "fullName": "Daniel Venges",
+    "creditLineId": "CL-EMP-110513-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "1423125.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-110513-D032B70A",
+    "bankReference": "BK-REF-27C2DAC5B3BE",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-110513-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-110513-B7352B45",
+        "CLT-STAT-110513-738EA0AB"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-110513-B7352B45"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-110513-738EA0AB"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-117433",
+    "fullName": "Leon Perumal",
+    "creditLineId": "CL-EMP-117433-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "677579.14",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-117433-AA8C9627",
+    "bankReference": "BK-REF-496E20DA0DB1",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-117433-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-117433-CBA6614D",
+        "CLT-STAT-117433-34B371EB"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-117433-CBA6614D"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-117433-34B371EB"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-118522",
+    "fullName": "Mncedisi Mlilo",
+    "creditLineId": "CL-EMP-118522-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691724.14",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:12Z",
+    "bankConfirmationId": "CLCONF-118522-CB6C29B2",
+    "bankReference": "BK-REF-F3C56CE545FD",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-118522-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-118522-1E7AF6C2",
+        "CLT-STAT-118522-87AE1819"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-118522-1E7AF6C2"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-118522-87AE1819"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-120067",
+    "fullName": "Mogau Mathe",
+    "creditLineId": "CL-EMP-120067-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "43773.60",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-120067-AF843C9E",
+    "bankReference": "BK-REF-EA6DCF1E6ABA",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-120067-USD",
+      "creditLineTokens": [
+        "CLT-DISB-120067-62F00DDC",
+        "CLT-STAT-120067-2D8082CF"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-120067-62F00DDC"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-120067-2D8082CF"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-120789",
+    "fullName": "Michael Strasser",
+    "creditLineId": "CL-EMP-120789-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44491.19",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-120789-F6A42A3F",
+    "bankReference": "BK-REF-232121CB0C93",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-120789-USD",
+      "creditLineTokens": [
+        "CLT-DISB-120789-3DBCED7A",
+        "CLT-STAT-120789-147FBF25"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-120789-3DBCED7A"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-120789-147FBF25"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-128622",
+    "fullName": "Ernest Saunders",
+    "creditLineId": "CL-EMP-128622-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "710268.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-128622-8C63B601",
+    "bankReference": "BK-REF-327826328D48",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-128622-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-128622-62B08DFA",
+        "CLT-STAT-128622-CC33FFE9"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-128622-62B08DFA"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-128622-CC33FFE9"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-130308",
+    "fullName": "E Silosky",
+    "creditLineId": "CL-EMP-130308-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "699486.64",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-130308-F9514216",
+    "bankReference": "BK-REF-23F94FA3A900",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-130308-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-130308-9DF3453C",
+        "CLT-STAT-130308-5DEE84EB"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-130308-9DF3453C"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-130308-5DEE84EB"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-130602",
+    "fullName": "Erwin Da Gama",
+    "creditLineId": "CL-EMP-130602-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691724.14",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-130602-B379A8DD",
+    "bankReference": "BK-REF-8B39642D6CB2",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-130602-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-130602-EAB7C376",
+        "CLT-STAT-130602-A0414F6C"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-130602-EAB7C376"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-130602-A0414F6C"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-132681",
+    "fullName": "Mfundo Nela",
+    "creditLineId": "CL-EMP-132681-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "727260.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-132681-31A06DC9",
+    "bankReference": "BK-REF-BAABAD593553",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-132681-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-132681-26624067",
+        "CLT-STAT-132681-A62F5505"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-132681-26624067"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-132681-A62F5505"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-143105",
+    "fullName": "Moegammad Zieyaad Hattas",
+    "creditLineId": "CL-EMP-143105-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "217867.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-143105-7B7E2584",
+    "bankReference": "BK-REF-0A210342E882",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-143105-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-143105-D109F1DF",
+        "CLT-STAT-143105-D24FCD00"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-143105-D109F1DF"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-143105-D24FCD00"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-145062",
+    "fullName": "Eric Xander Striger",
+    "creditLineId": "CL-EMP-145062-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "30187.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-145062-844D164D",
+    "bankReference": "BK-REF-A33A4A7B5F1F",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-145062-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-145062-238CD531",
+        "CLT-STAT-145062-FD4DD804"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-145062-238CD531"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-145062-FD4DD804"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-159104",
+    "fullName": "Monyameli Mosoeu",
+    "creditLineId": "CL-EMP-159104-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "690659.81",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-159104-71833057",
+    "bankReference": "BK-REF-950515FBEC75",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-159104-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-159104-102F4178",
+        "CLT-STAT-159104-8BE6C9CA"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-159104-102F4178"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-159104-8BE6C9CA"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-159585",
+    "fullName": "MP BESTER",
+    "creditLineId": "CL-EMP-159585-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "700552.69",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-159585-365FF9AC",
+    "bankReference": "BK-REF-84B4E29F4180",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-159585-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-159585-DA4D3D9D",
+        "CLT-STAT-159585-D47B6516"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-159585-DA4D3D9D"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-159585-D47B6516"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-160975",
+    "fullName": "Wouterus Wilhelmus Maria van den Bedem",
+    "creditLineId": "CL-EMP-160975-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "46132.71",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-160975-8ED50F43",
+    "bankReference": "BK-REF-490C93724175",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-160975-EUR",
+      "creditLineTokens": [
+        "CLT-DISB-160975-0947DD15",
+        "CLT-STAT-160975-66911284"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-160975-0947DD15"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-160975-66911284"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-161767",
+    "fullName": "Willem Adriaan Bezuidenhout",
+    "creditLineId": "CL-EMP-161767-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691724.14",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-161767-E815EC7C",
+    "bankReference": "BK-REF-08CC5FE11AFE",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-161767-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-161767-625E3E94",
+        "CLT-STAT-161767-06B146CB"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-161767-625E3E94"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-161767-06B146CB"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-163536",
+    "fullName": "Wafa Iqbal",
+    "creditLineId": "CL-EMP-163536-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "44850.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-163536-6A9EFF7E",
+    "bankReference": "BK-REF-26FC4125BBE2",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-163536-GBP",
+      "creditLineTokens": [
+        "CLT-DISB-163536-88318EFE",
+        "CLT-STAT-163536-1441354B"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-163536-88318EFE"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-163536-1441354B"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-163941",
+    "fullName": "Luke Maiden",
+    "creditLineId": "CL-EMP-163941-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "22532.64",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-163941-E37E097A",
+    "bankReference": "BK-REF-7CAD0CB2D2F6",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-163941-EUR",
+      "creditLineTokens": [
+        "CLT-DISB-163941-E8F8A173",
+        "CLT-STAT-163941-8D121A96"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-163941-E8F8A173"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-163941-8D121A96"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-167835",
+    "fullName": "Tzaphah P P Mathe",
+    "creditLineId": "CL-EMP-167835-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691293.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-167835-E8AA6A5C",
+    "bankReference": "BK-REF-036C2078FEE4",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-167835-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-167835-8AB7436D",
+        "CLT-STAT-167835-C1086C04"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-167835-8AB7436D"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-167835-C1086C04"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-170543",
+    "fullName": "Evelyn Nompumelelo Kunene",
+    "creditLineId": "CL-EMP-170543-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "690508.88",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-170543-4680A1ED",
+    "bankReference": "BK-REF-E18910460851",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-170543-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-170543-711801B8",
+        "CLT-STAT-170543-253B4457"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-170543-711801B8"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-170543-253B4457"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-179450",
+    "fullName": "Mthunzi Zazu Mthimkhulu",
+    "creditLineId": "CL-EMP-179450-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "712187.81",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-179450-B980D7FD",
+    "bankReference": "BK-REF-4157F8621942",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-179450-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-179450-3EB99D26",
+        "CLT-STAT-179450-6A0582E7"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-179450-3EB99D26"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-179450-6A0582E7"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-180054",
+    "fullName": "Odwa Oscar Gxumisa",
+    "creditLineId": "CL-EMP-180054-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691858.69",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-180054-1DEAF77D",
+    "bankReference": "BK-REF-E8A501C560F1",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-180054-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-180054-3D03EC03",
+        "CLT-STAT-180054-66C6E200"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-180054-3D03EC03"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-180054-66C6E200"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-181911",
+    "fullName": "Kathleen-Ann Mariano",
+    "creditLineId": "CL-EMP-181911-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "39417.08",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-181911-098D58E5",
+    "bankReference": "BK-REF-32C9D25708B0",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-181911-CAD",
+      "creditLineTokens": [
+        "CLT-DISB-181911-56BBF039",
+        "CLT-STAT-181911-42CE35E5"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-181911-56BBF039"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-181911-42CE35E5"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-185581",
+    "fullName": "Jonathan Mduduzi Gumbi",
+    "creditLineId": "CL-EMP-185581-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "660588.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-185581-94A38F31",
+    "bankReference": "BK-REF-82CCFAAC2541",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-185581-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-185581-885F6B4C",
+        "CLT-STAT-185581-CD0EB044"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-185581-885F6B4C"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-185581-CD0EB044"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-190564",
+    "fullName": "Wakhe Mahamba",
+    "creditLineId": "CL-EMP-190564-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "712269.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-190564-D6CBFFCC",
+    "bankReference": "BK-REF-B8F3B1BBF514",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-190564-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-190564-5531C85E",
+        "CLT-STAT-190564-D69878FC"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-190564-5531C85E"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-190564-D69878FC"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-191538",
+    "fullName": "Millicent Eason Bozeman",
+    "creditLineId": "CL-EMP-191538-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "88712.40",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-191538-40CB5001",
+    "bankReference": "BK-REF-EB631BBDF382",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-191538-USD",
+      "creditLineTokens": [
+        "CLT-DISB-191538-00904B80",
+        "CLT-STAT-191538-B969644F"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-191538-00904B80"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-191538-B969644F"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-199932",
+    "fullName": "HKK Nkuna",
+    "creditLineId": "CL-EMP-199932-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "717684.52",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-199932-116B5264",
+    "bankReference": "BK-REF-D6C082617287",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-199932-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-199932-4FCE4E9E",
+        "CLT-STAT-199932-1725375B"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-199932-4FCE4E9E"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-199932-1725375B"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-201436",
+    "fullName": "Simphwevi Vilakazi",
+    "creditLineId": "CL-EMP-201436-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "712187.81",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-201436-257DB8AC",
+    "bankReference": "BK-REF-58082CFDD377",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-201436-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-201436-5734907F",
+        "CLT-STAT-201436-939AA099"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-201436-5734907F"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-201436-939AA099"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-204929",
+    "fullName": "KMS Mogomotsi",
+    "creditLineId": "CL-EMP-204929-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "699486.64",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-204929-2D322A51",
+    "bankReference": "BK-REF-1B3625F2FB93",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-204929-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-204929-00827169",
+        "CLT-STAT-204929-107E9F9E"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-204929-00827169"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-204929-107E9F9E"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-206049",
+    "fullName": "Jabulani J Dhludhlu",
+    "creditLineId": "CL-EMP-206049-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "718678.12",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-206049-1657118D",
+    "bankReference": "BK-REF-C70B47DC1AB8",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-206049-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-206049-1F25B032",
+        "CLT-STAT-206049-D29391C9"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-206049-1F25B032"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-206049-D29391C9"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-206771",
+    "fullName": "Dominique Bester",
+    "creditLineId": "CL-EMP-206771-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "689912.89",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-206771-5F3B0E47",
+    "bankReference": "BK-REF-A802ECED6C76",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-206771-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-206771-715B6E3B",
+        "CLT-STAT-206771-AA63C915"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-206771-715B6E3B"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-206771-AA63C915"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-209706",
+    "fullName": "Andrea Marie Rahme",
+    "creditLineId": "CL-EMP-209706-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "40959.71",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-209706-A68F65A2",
+    "bankReference": "BK-REF-4C96D38C3C64",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-209706-USD",
+      "creditLineTokens": [
+        "CLT-DISB-209706-A10B5061",
+        "CLT-STAT-209706-7E84508C"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-209706-A10B5061"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-209706-7E84508C"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-217511",
+    "fullName": "Nomfefe Zintle Mokoena",
+    "creditLineId": "CL-EMP-217511-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "708134.17",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-217511-0E67C7BB",
+    "bankReference": "BK-REF-0D17517C0299",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-217511-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-217511-041C2E20",
+        "CLT-STAT-217511-8C8BCA47"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-217511-041C2E20"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-217511-8C8BCA47"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-225297",
+    "fullName": "Pule Mokoena",
+    "creditLineId": "CL-EMP-225297-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "689912.02",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-225297-30CB0E78",
+    "bankReference": "BK-REF-3C0151CC3170",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-225297-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-225297-59D899B8",
+        "CLT-STAT-225297-EDF0584E"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-225297-59D899B8"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-225297-EDF0584E"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-231181",
+    "fullName": "Promise Ncube",
+    "creditLineId": "CL-EMP-231181-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "747316.58",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-231181-13CE2C4A",
+    "bankReference": "BK-REF-40543C62DB39",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-231181-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-231181-2EC35755",
+        "CLT-STAT-231181-4FF715BB"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-231181-2EC35755"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-231181-4FF715BB"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-236355",
+    "fullName": "Rueben Martin",
+    "creditLineId": "CL-EMP-236355-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "686079.08",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-236355-2080FEEB",
+    "bankReference": "BK-REF-EEAA375A01F0",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-236355-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-236355-915F6884",
+        "CLT-STAT-236355-03CE4679"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-236355-915F6884"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-236355-03CE4679"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-237221",
+    "fullName": "Zia  Mohammed Sheik",
+    "creditLineId": "CL-EMP-237221-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "35947.28",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-237221-3B6F999B",
+    "bankReference": "BK-REF-5815350B46AA",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-237221-GBP",
+      "creditLineTokens": [
+        "CLT-DISB-237221-42267D57",
+        "CLT-STAT-237221-AB8F48BE"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-237221-42267D57"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-237221-AB8F48BE"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-238490",
+    "fullName": "Princess Majali",
+    "creditLineId": "CL-EMP-238490-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "712187.81",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-238490-1A8EBFF3",
+    "bankReference": "BK-REF-33181E1616AC",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-238490-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-238490-39867E55",
+        "CLT-STAT-238490-7D95EF5D"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-238490-39867E55"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-238490-7D95EF5D"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-243160",
+    "fullName": "Tiffani Terhune",
+    "creditLineId": "CL-EMP-243160-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "43950.31",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-243160-0A4F41EB",
+    "bankReference": "BK-REF-7D94CFEC0426",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-243160-USD",
+      "creditLineTokens": [
+        "CLT-DISB-243160-93BF22AD",
+        "CLT-STAT-243160-F4CA8755"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-243160-93BF22AD"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-243160-F4CA8755"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-244653",
+    "fullName": "Roma Charline James",
+    "creditLineId": "CL-EMP-244653-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "13455.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-244653-C657EE05",
+    "bankReference": "BK-REF-34148B379D96",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-244653-GBP",
+      "creditLineTokens": [
+        "CLT-DISB-244653-00EA795F",
+        "CLT-STAT-244653-281FAB40"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-244653-00EA795F"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-244653-281FAB40"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-258069",
+    "fullName": "Hlanganisile A Ngwenya",
+    "creditLineId": "CL-EMP-258069-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "680210.62",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-258069-65017D34",
+    "bankReference": "BK-REF-96A3B41ADDD2",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-258069-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-258069-66606EC9",
+        "CLT-STAT-258069-F49B02D7"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-258069-66606EC9"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-258069-F49B02D7"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-264795",
+    "fullName": "JM Wilken",
+    "creditLineId": "CL-EMP-264795-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "745458.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-264795-3553FDBF",
+    "bankReference": "BK-REF-A1967DE4D3DF",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-264795-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-264795-42CC4E45",
+        "CLT-STAT-264795-A275CBAE"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-264795-42CC4E45"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-264795-A275CBAE"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-267344",
+    "fullName": "Nthabiseng D Mashego",
+    "creditLineId": "CL-EMP-267344-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "705901.91",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-267344-ED69F8A2",
+    "bankReference": "BK-REF-CCF62D998963",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-267344-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-267344-E50F448B",
+        "CLT-STAT-267344-3B47F16A"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-267344-E50F448B"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-267344-3B47F16A"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-268769",
+    "fullName": "Shela FM Moyo",
+    "creditLineId": "CL-EMP-268769-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "681727.76",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-268769-B8BA7303",
+    "bankReference": "BK-REF-23DD0ACD779B",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-268769-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-268769-969C1612",
+        "CLT-STAT-268769-904591D2"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-268769-969C1612"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-268769-904591D2"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-276770",
+    "fullName": "Linh Pham",
+    "creditLineId": "CL-EMP-276770-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "71132.10",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-276770-5DF2B511",
+    "bankReference": "BK-REF-DA1E1AB42326",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-276770-USD",
+      "creditLineTokens": [
+        "CLT-DISB-276770-E74B5372",
+        "CLT-STAT-276770-EFC9FB81"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-276770-E74B5372"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-276770-EFC9FB81"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-279075",
+    "fullName": "Manuel Portes Medina",
+    "creditLineId": "CL-EMP-279075-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "68889.60",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-279075-5677F0F1",
+    "bankReference": "BK-REF-DFB6DFA9165E",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-279075-USD",
+      "creditLineTokens": [
+        "CLT-DISB-279075-762C0AF5",
+        "CLT-STAT-279075-462668F8"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-279075-762C0AF5"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-279075-462668F8"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-282783",
+    "fullName": "Eugene Joubert",
+    "creditLineId": "CL-EMP-282783-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "709147.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-282783-0691CBBA",
+    "bankReference": "BK-REF-4808D841EC83",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-282783-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-282783-94EFD36C",
+        "CLT-STAT-282783-F2281B1F"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-282783-94EFD36C"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-282783-F2281B1F"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-284096",
+    "fullName": "Bhekithemba Cele",
+    "creditLineId": "CL-EMP-284096-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691724.14",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-284096-2871A30E",
+    "bankReference": "BK-REF-EABA06F74FC7",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-284096-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-284096-057DD62A",
+        "CLT-STAT-284096-161C8C5B"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-284096-057DD62A"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-284096-161C8C5B"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-290085",
+    "fullName": "Solomon Kofi Nimako",
+    "creditLineId": "CL-EMP-290085-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691724.14",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-290085-5F028677",
+    "bankReference": "BK-REF-7C5A70AFF951",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-290085-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-290085-E0006B61",
+        "CLT-STAT-290085-255DA42C"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-290085-E0006B61"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-290085-255DA42C"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-291442",
+    "fullName": "Connor Ford",
+    "creditLineId": "CL-EMP-291442-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "621991.88",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-291442-99D9C002",
+    "bankReference": "BK-REF-E88276487AED",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-291442-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-291442-367ED1EA",
+        "CLT-STAT-291442-3D5D68C3"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-291442-367ED1EA"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-291442-3D5D68C3"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-294392",
+    "fullName": "Tressia Ann Harman",
+    "creditLineId": "CL-EMP-294392-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "26910.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-294392-78783279",
+    "bankReference": "BK-REF-BE4BC5DCC3B3",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-294392-USD",
+      "creditLineTokens": [
+        "CLT-DISB-294392-580B8491",
+        "CLT-STAT-294392-BF161349"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-294392-580B8491"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-294392-BF161349"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-299451",
+    "fullName": "Lucas Ebersohn",
+    "creditLineId": "CL-EMP-299451-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "692975.62",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-299451-CB21683F",
+    "bankReference": "BK-REF-6CD12B3C817D",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-299451-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-299451-B09674E5",
+        "CLT-STAT-299451-83CEFAC8"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-299451-B09674E5"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-299451-83CEFAC8"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-308736",
+    "fullName": "Jesse Brookes",
+    "creditLineId": "CL-EMP-308736-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "136657.95",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-308736-C7D2EBE2",
+    "bankReference": "BK-REF-5F37B7CF1DAA",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-308736-USD",
+      "creditLineTokens": [
+        "CLT-DISB-308736-8A554D1B",
+        "CLT-STAT-308736-2FF3DACF"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-308736-8A554D1B"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-308736-2FF3DACF"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-308924",
+    "fullName": "Christopher Smith",
+    "creditLineId": "CL-EMP-308924-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "64676.39",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-308924-1E65D619",
+    "bankReference": "BK-REF-F8881FE6BD7A",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-308924-EUR",
+      "creditLineTokens": [
+        "CLT-DISB-308924-58B7FC10",
+        "CLT-STAT-308924-B5943E3A"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-308924-58B7FC10"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-308924-B5943E3A"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-310525",
+    "fullName": "Micheal Ma",
+    "creditLineId": "CL-EMP-310525-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44848.21",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-310525-29F8CF3B",
+    "bankReference": "BK-REF-F336350B99E1",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-310525-USD",
+      "creditLineTokens": [
+        "CLT-DISB-310525-BCD21A3B",
+        "CLT-STAT-310525-A94620D8"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-310525-BCD21A3B"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-310525-A94620D8"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-311256",
+    "fullName": "Quyen Huynh",
+    "creditLineId": "CL-EMP-311256-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "94382.34",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-311256-4D344A7D",
+    "bankReference": "BK-REF-D8B4BFF3DAD5",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-311256-USD",
+      "creditLineTokens": [
+        "CLT-DISB-311256-0BE543B6",
+        "CLT-STAT-311256-4019937F"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-311256-0BE543B6"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-311256-4019937F"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-311660",
+    "fullName": "Johan Nicolaas Bouwer",
+    "creditLineId": "CL-EMP-311660-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "661020.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-311660-393E31EA",
+    "bankReference": "BK-REF-4473FC08F7D4",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-311660-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-311660-69527374",
+        "CLT-STAT-311660-841F949B"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-311660-69527374"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-311660-841F949B"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-314663",
+    "fullName": "Shaheed Desai",
+    "creditLineId": "CL-EMP-314663-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "711562.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-314663-2EFE496E",
+    "bankReference": "BK-REF-887440AEE450",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-314663-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-314663-A2B3A5AB",
+        "CLT-STAT-314663-2ADAAF84"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-314663-A2B3A5AB"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-314663-2ADAAF84"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-315487",
+    "fullName": "BONGIWE BC MBONGWE",
+    "creditLineId": "CL-EMP-315487-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691742.25",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-315487-1298C2FD",
+    "bankReference": "BK-REF-516E3318D6E7",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-315487-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-315487-2207DEB1",
+        "CLT-STAT-315487-4EC9C6F0"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-315487-2207DEB1"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-315487-4EC9C6F0"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-321908",
+    "fullName": "AJC Wilken",
+    "creditLineId": "CL-EMP-321908-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "688792.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-321908-A370B296",
+    "bankReference": "BK-REF-2F91DF17F4E6",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-321908-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-321908-2102639B",
+        "CLT-STAT-321908-F6F56B6C"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-321908-2102639B"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-321908-F6F56B6C"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-322473",
+    "fullName": "Anastasia Alexander",
+    "creditLineId": "CL-EMP-322473-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "712187.81",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-322473-BF23D30B",
+    "bankReference": "BK-REF-777AB720BB4E",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-322473-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-322473-2685A87C",
+        "CLT-STAT-322473-315F357A"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-322473-2685A87C"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-322473-315F357A"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-328366",
+    "fullName": "Corne Van Tonder",
+    "creditLineId": "CL-EMP-328366-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "709276.88",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-328366-124385AA",
+    "bankReference": "BK-REF-6570E9709239",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-328366-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-328366-FB2CFE52",
+        "CLT-STAT-328366-BFD103E3"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-328366-FB2CFE52"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-328366-BFD103E3"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-332930",
+    "fullName": "Erica Swart",
+    "creditLineId": "CL-EMP-332930-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "46957.95",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-332930-F67F8606",
+    "bankReference": "BK-REF-4F85AAFB7C0C",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-332930-EUR",
+      "creditLineTokens": [
+        "CLT-DISB-332930-048E20B6",
+        "CLT-STAT-332930-123096B4"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-332930-048E20B6"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-332930-123096B4"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-333910",
+    "fullName": "Mounkala Nkatansi Las Rudolph Steiner",
+    "creditLineId": "CL-EMP-333910-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "692932.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-333910-29839F19",
+    "bankReference": "BK-REF-4253DAFE68C5",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-333910-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-333910-97E1FC37",
+        "CLT-STAT-333910-EBC8CBEA"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-333910-97E1FC37"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-333910-EBC8CBEA"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-334202",
+    "fullName": "Jan Hendrik Wilken",
+    "creditLineId": "CL-EMP-334202-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "688792.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-334202-CBD9E7AC",
+    "bankReference": "BK-REF-9E1C714FA3B0",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-334202-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-334202-09EE94BA",
+        "CLT-STAT-334202-AB8BB16B"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-334202-09EE94BA"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-334202-AB8BB16B"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-335703",
+    "fullName": "Francois Kotze",
+    "creditLineId": "CL-EMP-335703-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691724.14",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-335703-76C5D427",
+    "bankReference": "BK-REF-37298D5C5EF1",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-335703-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-335703-5C17C526",
+        "CLT-STAT-335703-5F5058B1"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-335703-5C17C526"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-335703-5F5058B1"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-340196",
+    "fullName": "Maxmillian HA Van Wyk",
+    "creditLineId": "CL-EMP-340196-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "690862.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-340196-0C64DEA9",
+    "bankReference": "BK-REF-87951DF53259",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-340196-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-340196-BE85C91E",
+        "CLT-STAT-340196-F2D50EF0"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-340196-BE85C91E"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-340196-F2D50EF0"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-355287",
+    "fullName": "Jonathan Adam",
+    "creditLineId": "CL-EMP-355287-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "77590.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-355287-82D052C3",
+    "bankReference": "BK-REF-07ADA27CC0DA",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-355287-USD",
+      "creditLineTokens": [
+        "CLT-DISB-355287-6DFD65C4",
+        "CLT-STAT-355287-BAF31F7A"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-355287-6DFD65C4"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-355287-BAF31F7A"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-366705",
+    "fullName": "Guy Vandal",
+    "creditLineId": "CL-EMP-366705-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44715.45",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-366705-2488CE09",
+    "bankReference": "BK-REF-89B4C460DCC6",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-366705-USD",
+      "creditLineTokens": [
+        "CLT-DISB-366705-E605F812",
+        "CLT-STAT-366705-F97FD8C3"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-366705-E605F812"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-366705-F97FD8C3"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-374197",
+    "fullName": "Moeketsi Valashiya",
+    "creditLineId": "CL-EMP-374197-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "712187.81",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-374197-9F71F9B7",
+    "bankReference": "BK-REF-753F32AADA11",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-374197-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-374197-D0E2A8FC",
+        "CLT-STAT-374197-EAC09419"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-374197-D0E2A8FC"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-374197-EAC09419"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-381933",
+    "fullName": "John A. Goldring",
+    "creditLineId": "CL-EMP-381933-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "50214.06",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-381933-39742C17",
+    "bankReference": "BK-REF-8FC382EA2054",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-381933-USD",
+      "creditLineTokens": [
+        "CLT-DISB-381933-0FEF3F4E",
+        "CLT-STAT-381933-2E1E644F"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-381933-0FEF3F4E"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-381933-2E1E644F"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-382517",
+    "fullName": "Jody Bloch",
+    "creditLineId": "CL-EMP-382517-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "711045.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-382517-B2EF967C",
+    "bankReference": "BK-REF-869CFD350458",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-382517-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-382517-A3F5421B",
+        "CLT-STAT-382517-6A37F504"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-382517-A3F5421B"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-382517-6A37F504"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-386428",
+    "fullName": "Jerome Van Der Byl",
+    "creditLineId": "CL-EMP-386428-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691724.14",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-386428-DF5BD735",
+    "bankReference": "BK-REF-953F6A452A04",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-386428-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-386428-A4BB8846",
+        "CLT-STAT-386428-94CE6231"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-386428-A4BB8846"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-386428-94CE6231"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-387406",
+    "fullName": "Antonio M F Dos Santos",
+    "creditLineId": "CL-EMP-387406-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "724068.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-387406-F0249BF1",
+    "bankReference": "BK-REF-07734B782AF7",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-387406-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-387406-3589E2C4",
+        "CLT-STAT-387406-F8F20B1D"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-387406-3589E2C4"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-387406-F8F20B1D"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-387890",
+    "fullName": "N.M Kamoto",
+    "creditLineId": "CL-EMP-387890-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "692889.38",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-387890-09E13C8F",
+    "bankReference": "BK-REF-7DA792F9BCA6",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-387890-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-387890-2EE4E91F",
+        "CLT-STAT-387890-B9861F10"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-387890-2EE4E91F"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-387890-B9861F10"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-388448",
+    "fullName": "Oath Bonkolo",
+    "creditLineId": "CL-EMP-388448-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "689827.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-388448-5F4B9B12",
+    "bankReference": "BK-REF-394C63B75D9C",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-388448-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-388448-8FFCC0EC",
+        "CLT-STAT-388448-2368645E"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-388448-8FFCC0EC"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-388448-2368645E"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-388952",
+    "fullName": "Robert Beringer",
+    "creditLineId": "CL-EMP-388952-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "47271.90",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-388952-63BB3E8F",
+    "bankReference": "BK-REF-77A23D46F803",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-388952-USD",
+      "creditLineTokens": [
+        "CLT-DISB-388952-CD2839D8",
+        "CLT-STAT-388952-A6F15121"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-388952-CD2839D8"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-388952-A6F15121"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-396062",
+    "fullName": "Silumko Bushula",
+    "creditLineId": "CL-EMP-396062-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "71644.29",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-396062-4CDC9B3F",
+    "bankReference": "BK-REF-872AF6FCAAD5",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-396062-USD",
+      "creditLineTokens": [
+        "CLT-DISB-396062-5168FA5E",
+        "CLT-STAT-396062-17D007AA"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-396062-5168FA5E"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-396062-17D007AA"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-396879",
+    "fullName": "LMA Badenhorst",
+    "creditLineId": "CL-EMP-396879-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691637.89",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-396879-CB27A247",
+    "bankReference": "BK-REF-6A29A335A399",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-396879-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-396879-6975F7B8",
+        "CLT-STAT-396879-940A1F24"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-396879-6975F7B8"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-396879-940A1F24"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-398832",
+    "fullName": "Jemayne Andrews",
+    "creditLineId": "CL-EMP-398832-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "715788.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-398832-E196D926",
+    "bankReference": "BK-REF-220ABD4EE6CB",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-398832-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-398832-D14F3716",
+        "CLT-STAT-398832-745F18B6"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-398832-D14F3716"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-398832-745F18B6"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-406077",
+    "fullName": "Joy I Hughes",
+    "creditLineId": "CL-EMP-406077-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "78816.40",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-406077-8A632631",
+    "bankReference": "BK-REF-EFC441241F5B",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-406077-CAD",
+      "creditLineTokens": [
+        "CLT-DISB-406077-FFFF0D5D",
+        "CLT-STAT-406077-1B255F5B"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-406077-FFFF0D5D"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-406077-1B255F5B"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-409804",
+    "fullName": "Sarah Puckett",
+    "creditLineId": "CL-EMP-409804-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44759.40",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-409804-338C3CAB",
+    "bankReference": "BK-REF-29F9496E0123",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-409804-USD",
+      "creditLineTokens": [
+        "CLT-DISB-409804-996A11CF",
+        "CLT-STAT-409804-E9E9FF15"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-409804-996A11CF"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-409804-E9E9FF15"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-412967",
+    "fullName": "Brian Miller",
+    "creditLineId": "CL-EMP-412967-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44840.13",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-412967-7206C28A",
+    "bankReference": "BK-REF-2CFF68FE28C2",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-412967-USD",
+      "creditLineTokens": [
+        "CLT-DISB-412967-B57EAE80",
+        "CLT-STAT-412967-0E223139"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-412967-B57EAE80"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-412967-0E223139"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-420258",
+    "fullName": "Tahlia Torcat Iannucci",
+    "creditLineId": "CL-EMP-420258-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "23730.14",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-420258-67AF56D0",
+    "bankReference": "BK-REF-265B44FF742E",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-420258-USD",
+      "creditLineTokens": [
+        "CLT-DISB-420258-02F36F3C",
+        "CLT-STAT-420258-25F745AF"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-420258-02F36F3C"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-420258-25F745AF"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-435922",
+    "fullName": "Christo Sean Visser",
+    "creditLineId": "CL-EMP-435922-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "688706.25",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-435922-6F98A292",
+    "bankReference": "BK-REF-69F98F687D75",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-435922-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-435922-C47FEA80",
+        "CLT-STAT-435922-651C82EE"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-435922-C47FEA80"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-435922-651C82EE"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-436908",
+    "fullName": "Dewald Reyenders",
+    "creditLineId": "CL-EMP-436908-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691724.14",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-436908-D4008A0A",
+    "bankReference": "BK-REF-140C18EDFBBA",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-436908-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-436908-6E3FA985",
+        "CLT-STAT-436908-77C1D96C"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-436908-6E3FA985"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-436908-77C1D96C"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-444615",
+    "fullName": "Francis Hendrika Van Heerden",
+    "creditLineId": "CL-EMP-444615-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "1436571.38",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-444615-25E4ABCB",
+    "bankReference": "BK-REF-F50F0D9C3A19",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-444615-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-444615-C0987EB2",
+        "CLT-STAT-444615-F8C73FC7"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-444615-C0987EB2"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-444615-F8C73FC7"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-445563",
+    "fullName": "Is Kgomo",
+    "creditLineId": "CL-EMP-445563-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "699486.64",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-445563-52A53E50",
+    "bankReference": "BK-REF-849F36E7D3E2",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-445563-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-445563-4C726206",
+        "CLT-STAT-445563-FC1C4CC2"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-445563-4C726206"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-445563-FC1C4CC2"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-447049",
+    "fullName": "JJ Muller",
+    "creditLineId": "CL-EMP-447049-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "699486.64",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-447049-FAA5D38D",
+    "bankReference": "BK-REF-6980CB3B765E",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-447049-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-447049-7B08AF2F",
+        "CLT-STAT-447049-8DF8E96E"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-447049-7B08AF2F"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-447049-8DF8E96E"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-451950",
+    "fullName": "SYLVESTER C JEWELL",
+    "creditLineId": "CL-EMP-451950-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "710044.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-451950-FC5588BE",
+    "bankReference": "BK-REF-A4D17347B2B7",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-451950-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-451950-6A1C68AC",
+        "CLT-STAT-451950-A4605C02"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-451950-6A1C68AC"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-451950-A4605C02"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-455192",
+    "fullName": "Jackie Van Tonder",
+    "creditLineId": "CL-EMP-455192-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "642821.25",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-455192-BFB5A211",
+    "bankReference": "BK-REF-FBB6D3226FA5",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-455192-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-455192-BF41AFA4",
+        "CLT-STAT-455192-28A04635"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-455192-BF41AFA4"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-455192-28A04635"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-457020",
+    "fullName": "April Peebles",
+    "creditLineId": "CL-EMP-457020-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "41760.73",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-457020-ED4E4162",
+    "bankReference": "BK-REF-D8A27A39B3E3",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-457020-USD",
+      "creditLineTokens": [
+        "CLT-DISB-457020-F68E1D66",
+        "CLT-STAT-457020-892E9EC0"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-457020-F68E1D66"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-457020-892E9EC0"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-457485",
+    "fullName": "Johannes P Jordaan",
+    "creditLineId": "CL-EMP-457485-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "660071.25",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-457485-A0B49DE1",
+    "bankReference": "BK-REF-08E199BBE529",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-457485-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-457485-524482DE",
+        "CLT-STAT-457485-B7D34029"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-457485-524482DE"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-457485-B7D34029"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-457552",
+    "fullName": "Deuron Ntshingila",
+    "creditLineId": "CL-EMP-457552-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "693018.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-457552-22A2C110",
+    "bankReference": "BK-REF-6325BC33B2A3",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-457552-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-457552-8795E17E",
+        "CLT-STAT-457552-533A4DBA"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-457552-8795E17E"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-457552-533A4DBA"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-466482",
+    "fullName": "LMA Badenhorst",
+    "creditLineId": "CL-EMP-466482-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "709061.25",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-466482-57A1CCB8",
+    "bankReference": "BK-REF-FCFDE13132BB",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-466482-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-466482-1EFCC21D",
+        "CLT-STAT-466482-EED705BB"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-466482-1EFCC21D"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-466482-EED705BB"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-480554",
+    "fullName": "Millicent Bozeman",
+    "creditLineId": "CL-EMP-480554-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "141726.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-480554-F18465F0",
+    "bankReference": "BK-REF-D6BCE8797E43",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-480554-USD",
+      "creditLineTokens": [
+        "CLT-DISB-480554-F5CD70E5",
+        "CLT-STAT-480554-2E6B75DE"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-480554-F5CD70E5"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-480554-2E6B75DE"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-483642",
+    "fullName": "Sheree Carla Lavin",
+    "creditLineId": "CL-EMP-483642-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "623302.88",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-483642-778C8564",
+    "bankReference": "BK-REF-A3C6B7ECA07B",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-483642-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-483642-10601E3C",
+        "CLT-STAT-483642-A0AF9EA2"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-483642-10601E3C"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-483642-A0AF9EA2"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-484172",
+    "fullName": "Kate Maiden",
+    "creditLineId": "CL-EMP-484172-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "22532.64",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-484172-339CFDC5",
+    "bankReference": "BK-REF-24EF26249D0F",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-484172-EUR",
+      "creditLineTokens": [
+        "CLT-DISB-484172-DD533680",
+        "CLT-STAT-484172-F54705B1"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-484172-DD533680"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-484172-F54705B1"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-484554",
+    "fullName": "Nathaniel Kofi Kwei Smith",
+    "creditLineId": "CL-EMP-484554-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "692026.88",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-484554-F413C630",
+    "bankReference": "BK-REF-0473D5D6E059",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-484554-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-484554-FCCAC20E",
+        "CLT-STAT-484554-C201D59B"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-484554-FCCAC20E"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-484554-C201D59B"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-488431",
+    "fullName": "Naledi Bolita",
+    "creditLineId": "CL-EMP-488431-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "712269.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-488431-A008F41D",
+    "bankReference": "BK-REF-6F77A8679335",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-488431-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-488431-346FF948",
+        "CLT-STAT-488431-B3928FF0"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-488431-346FF948"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-488431-B3928FF0"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-494692",
+    "fullName": "Smith Phillippus Lodewyk Jacobus",
+    "creditLineId": "CL-EMP-494692-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "46913.10",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-494692-608DD0E8",
+    "bankReference": "BK-REF-EA001FD94897",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-494692-USD",
+      "creditLineTokens": [
+        "CLT-DISB-494692-9781B551",
+        "CLT-STAT-494692-E24AB8BF"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-494692-9781B551"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-494692-E24AB8BF"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-500204",
+    "fullName": "Mazhar Iqbal",
+    "creditLineId": "CL-EMP-500204-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "698702.62",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-500204-D2ABDB94",
+    "bankReference": "BK-REF-E66B7FFC728D",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-500204-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-500204-C8F645F2",
+        "CLT-STAT-500204-9B035391"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-500204-C8F645F2"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-500204-9B035391"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-509203",
+    "fullName": "Johannes France Ford",
+    "creditLineId": "CL-EMP-509203-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "237187.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-509203-10AB6319",
+    "bankReference": "BK-REF-91D6CA03D01F",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-509203-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-509203-14A4BB93",
+        "CLT-STAT-509203-AE3472D9"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-509203-14A4BB93"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-509203-AE3472D9"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-509702",
+    "fullName": "Antonia Maria van den Bedem (Lois)",
+    "creditLineId": "CL-EMP-509702-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "22615.16",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-509702-6C434DBE",
+    "bankReference": "BK-REF-89D05EAD1F5D",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-509702-EUR",
+      "creditLineTokens": [
+        "CLT-DISB-509702-EBEDBD84",
+        "CLT-STAT-509702-3DB7D9A8"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-509702-EBEDBD84"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-509702-3DB7D9A8"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-515044",
+    "fullName": "Adriaan Van Eeden",
+    "creditLineId": "CL-EMP-515044-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "700522.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-515044-B4D08462",
+    "bankReference": "BK-REF-92C7C0F725B5",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-515044-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-515044-2BF92E08",
+        "CLT-STAT-515044-4B9F16A8"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-515044-2BF92E08"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-515044-4B9F16A8"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-516825",
+    "fullName": "CBB Mahlati",
+    "creditLineId": "CL-EMP-516825-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "717945.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-516825-6360CCC5",
+    "bankReference": "BK-REF-2BF134B7EC26",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-516825-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-516825-800EF5C7",
+        "CLT-STAT-516825-06600804"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-516825-800EF5C7"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-516825-06600804"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-518112",
+    "fullName": "Arista Williams",
+    "creditLineId": "CL-EMP-518112-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "624915.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-518112-6F195C46",
+    "bankReference": "BK-REF-3278F76555DA",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-518112-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-518112-A9FEEF35",
+        "CLT-STAT-518112-101F6904"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-518112-A9FEEF35"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-518112-101F6904"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-518155",
+    "fullName": "Rian Van Der Walt",
+    "creditLineId": "CL-EMP-518155-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691293.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-518155-3545130F",
+    "bankReference": "BK-REF-43547C1345B9",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-518155-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-518155-A399C298",
+        "CLT-STAT-518155-5879BCBC"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-518155-A399C298"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-518155-5879BCBC"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-518510",
+    "fullName": "Robert Terhune IV",
+    "creditLineId": "CL-EMP-518510-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "22825.96",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-518510-9849F6E8",
+    "bankReference": "BK-REF-528127CE1BDE",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-518510-USD",
+      "creditLineTokens": [
+        "CLT-DISB-518510-0A192480",
+        "CLT-STAT-518510-0A6BD59F"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-518510-0A192480"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-518510-0A6BD59F"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-523141",
+    "fullName": "Dan Plato",
+    "creditLineId": "CL-EMP-523141-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "709078.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-523141-3703B14A",
+    "bankReference": "BK-REF-EE59C5DAE187",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-523141-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-523141-F0964FCB",
+        "CLT-STAT-523141-FEF35C60"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-523141-F0964FCB"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-523141-FEF35C60"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-523696",
+    "fullName": "Ashley Stringer",
+    "creditLineId": "CL-EMP-523696-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "624079.12",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-523696-CC47F8C1",
+    "bankReference": "BK-REF-6F1E48A7D66E",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-523696-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-523696-54E90D62",
+        "CLT-STAT-523696-A3F2F2D9"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-523696-54E90D62"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-523696-A3F2F2D9"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-532273",
+    "fullName": "Tumeka Nangu",
+    "creditLineId": "CL-EMP-532273-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "688792.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-532273-D396FFC3",
+    "bankReference": "BK-REF-00EAEAC7981F",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-532273-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-532273-58F681B9",
+        "CLT-STAT-532273-1EA9A4B2"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-532273-58F681B9"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-532273-1EA9A4B2"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-536072",
+    "fullName": "N Manaka",
+    "creditLineId": "CL-EMP-536072-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "699486.64",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-536072-03A24198",
+    "bankReference": "BK-REF-4EA375D87A9E",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-536072-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-536072-AD42961E",
+        "CLT-STAT-536072-B0811969"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-536072-AD42961E"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-536072-B0811969"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-547289",
+    "fullName": "Neliswa Sobukwe",
+    "creditLineId": "CL-EMP-547289-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "690966.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-547289-B009F0F9",
+    "bankReference": "BK-REF-2963019F7ED8",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-547289-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-547289-5526CF43",
+        "CLT-STAT-547289-97504E89"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-547289-5526CF43"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-547289-97504E89"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-547711",
+    "fullName": "Dr. Thele L N Moema",
+    "creditLineId": "CL-EMP-547711-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "651485.06",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-547711-394C2BEC",
+    "bankReference": "BK-REF-EDF2D2682006",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-547711-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-547711-4BE2AB67",
+        "CLT-STAT-547711-37FB4DFD"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-547711-4BE2AB67"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-547711-37FB4DFD"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-551423",
+    "fullName": "Piliswa Makubalo",
+    "creditLineId": "CL-EMP-551423-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "688792.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-551423-8AEADFFF",
+    "bankReference": "BK-REF-9A9B37D67ABF",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-551423-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-551423-EE7788E2",
+        "CLT-STAT-551423-ADF81216"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-551423-EE7788E2"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-551423-ADF81216"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-554665",
+    "fullName": "Rokiah Binte Ahamed",
+    "creditLineId": "CL-EMP-554665-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44670.60",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-554665-ABF934BF",
+    "bankReference": "BK-REF-7A7AD360B809",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-554665-USD",
+      "creditLineTokens": [
+        "CLT-DISB-554665-6AFA083A",
+        "CLT-STAT-554665-3238C01A"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-554665-6AFA083A"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-554665-3238C01A"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-555654",
+    "fullName": "Jacobus Van Der Merwe",
+    "creditLineId": "CL-EMP-555654-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "690862.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-555654-E67BBA82",
+    "bankReference": "BK-REF-FF2FDDB16235",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-555654-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-555654-46175502",
+        "CLT-STAT-555654-5534AFEE"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-555654-46175502"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-555654-5534AFEE"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-557505",
+    "fullName": "Willem Jan Scheele",
+    "creditLineId": "CL-EMP-557505-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "47330.20",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-557505-DE1B95FE",
+    "bankReference": "BK-REF-7ACCF0C27E81",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-557505-EUR",
+      "creditLineTokens": [
+        "CLT-DISB-557505-9B53BCE7",
+        "CLT-STAT-557505-5B2D8AF3"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-557505-9B53BCE7"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-557505-5B2D8AF3"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-565211",
+    "fullName": "Leslie Peck Vierheilig",
+    "creditLineId": "CL-EMP-565211-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "87457.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-565211-1D0871C2",
+    "bankReference": "BK-REF-7441F6482A78",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-565211-USD",
+      "creditLineTokens": [
+        "CLT-DISB-565211-C7FE98A0",
+        "CLT-STAT-565211-C3426C64"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-565211-C7FE98A0"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-565211-C3426C64"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-569101",
+    "fullName": "Innocent Mabaso",
+    "creditLineId": "CL-EMP-569101-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "719699.32",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-569101-AA5DE02F",
+    "bankReference": "BK-REF-10E7B3F521EC",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-569101-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-569101-77D6FB14",
+        "CLT-STAT-569101-92138932"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-569101-77D6FB14"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-569101-92138932"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-580720",
+    "fullName": "Willem Adriaan Bezuidenhout",
+    "creditLineId": "CL-EMP-580720-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691724.14",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-580720-8352F1F0",
+    "bankReference": "BK-REF-F7C24FAECA09",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-580720-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-580720-0A3EB7BB",
+        "CLT-STAT-580720-2F4204DB"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-580720-0A3EB7BB"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-580720-2F4204DB"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-583352",
+    "fullName": "Mbulelo Mfuku",
+    "creditLineId": "CL-EMP-583352-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691811.25",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-583352-04D6F8C1",
+    "bankReference": "BK-REF-134DB1E69DC6",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-583352-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-583352-5E1D0DBC",
+        "CLT-STAT-583352-378A6080"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-583352-5E1D0DBC"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-583352-378A6080"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-589181",
+    "fullName": "Donna Riley",
+    "creditLineId": "CL-EMP-589181-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "88601.18",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-589181-65DDFCFD",
+    "bankReference": "BK-REF-B88079EBD475",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-589181-USD",
+      "creditLineTokens": [
+        "CLT-DISB-589181-D2497680",
+        "CLT-STAT-589181-186801B0"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-589181-D2497680"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-589181-186801B0"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-589457",
+    "fullName": "Katrina Giebelhaus",
+    "creditLineId": "CL-EMP-589457-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "78815.65",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-589457-F560FFEE",
+    "bankReference": "BK-REF-52064BD500E8",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-589457-CAD",
+      "creditLineTokens": [
+        "CLT-DISB-589457-350034C0",
+        "CLT-STAT-589457-167B5770"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-589457-350034C0"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-589457-167B5770"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-600634",
+    "fullName": "Phillip Vandal",
+    "creditLineId": "CL-EMP-600634-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "51883.40",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-600634-B4CDE71E",
+    "bankReference": "BK-REF-A0F7445746F3",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-600634-CAD",
+      "creditLineTokens": [
+        "CLT-DISB-600634-16CFC019",
+        "CLT-STAT-600634-92364A23"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-600634-16CFC019"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-600634-92364A23"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-608725",
+    "fullName": "Zelmari Botha",
+    "creditLineId": "CL-EMP-608725-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "712187.81",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-608725-69959930",
+    "bankReference": "BK-REF-527882D940BF",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-608725-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-608725-D336D74E",
+        "CLT-STAT-608725-C5F51BAA"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-608725-D336D74E"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-608725-C5F51BAA"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-612512",
+    "fullName": "Monjenverley Mcs Van Heerden",
+    "creditLineId": "CL-EMP-612512-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "712274.06",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-612512-D90946A1",
+    "bankReference": "BK-REF-F424E7AA68E1",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-612512-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-612512-6BAD7530",
+        "CLT-STAT-612512-E091FEF0"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-612512-6BAD7530"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-612512-E091FEF0"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-618936",
+    "fullName": "Steve Tshupo",
+    "creditLineId": "CL-EMP-618936-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691293.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-618936-763A239E",
+    "bankReference": "BK-REF-CABD923C6893",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-618936-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-618936-625CCAD8",
+        "CLT-STAT-618936-CB30A7EA"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-618936-625CCAD8"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-618936-CB30A7EA"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-623879",
+    "fullName": "Lungile John Fisanti",
+    "creditLineId": "CL-EMP-623879-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "688792.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-623879-FC6FAA61",
+    "bankReference": "BK-REF-181B77D7FDB8",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-623879-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-623879-80921B5A",
+        "CLT-STAT-623879-048C76CF"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-623879-80921B5A"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-623879-048C76CF"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-630002",
+    "fullName": "Wyatt Unoxio",
+    "creditLineId": "CL-EMP-630002-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "689912.89",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-630002-88E1C6CB",
+    "bankReference": "BK-REF-6551AD76ABBA",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-630002-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-630002-EDE04142",
+        "CLT-STAT-630002-438EBB9C"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-630002-EDE04142"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-630002-438EBB9C"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-638081",
+    "fullName": "Asindile E Sipungu",
+    "creditLineId": "CL-EMP-638081-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "722372.21",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-638081-65DC7076",
+    "bankReference": "BK-REF-1571D4EA4463",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-638081-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-638081-4C09BF76",
+        "CLT-STAT-638081-3184A967"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-638081-4C09BF76"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-638081-3184A967"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-640177",
+    "fullName": "Thabani Mabizela",
+    "creditLineId": "CL-EMP-640177-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "695969.78",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-640177-34A0C7FE",
+    "bankReference": "BK-REF-BBC3F21895EC",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-640177-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-640177-55903FAB",
+        "CLT-STAT-640177-DFF01832"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-640177-55903FAB"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-640177-DFF01832"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-642619",
+    "fullName": "Mosebjadi M M Mathe",
+    "creditLineId": "CL-EMP-642619-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "718945.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-642619-A030103B",
+    "bankReference": "BK-REF-41F0A694BA2F",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-642619-USD",
+      "creditLineTokens": [
+        "CLT-DISB-642619-EB0107D3",
+        "CLT-STAT-642619-7BF9AE00"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-642619-EB0107D3"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-642619-7BF9AE00"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-642968",
+    "fullName": "GS Zwane",
+    "creditLineId": "CL-EMP-642968-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "690483.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:14Z",
+    "bankConfirmationId": "CLCONF-642968-28CF44AB",
+    "bankReference": "BK-REF-0E199C24452A",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-642968-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-642968-6E169EB6",
+        "CLT-STAT-642968-C8843B27"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-642968-6E169EB6"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-642968-C8843B27"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-644622",
+    "fullName": "Leslie P Vierheilig",
+    "creditLineId": "CL-EMP-644622-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "33637.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-644622-FB103172",
+    "bankReference": "BK-REF-5CB986B2B190",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-644622-USD",
+      "creditLineTokens": [
+        "CLT-DISB-644622-FBD8519C",
+        "CLT-STAT-644622-5B046C73"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-644622-FBD8519C"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-644622-5B046C73"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-649117",
+    "fullName": "Wakhe Mahamba",
+    "creditLineId": "CL-EMP-649117-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "708490.28",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-649117-3BC92401",
+    "bankReference": "BK-REF-D619AB887994",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-649117-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-649117-286ACA11",
+        "CLT-STAT-649117-54EE8595"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-649117-286ACA11"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-649117-54EE8595"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-651474",
+    "fullName": "Mandisa Sibongile Mashego",
+    "creditLineId": "CL-EMP-651474-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "706107.19",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-651474-F594281E",
+    "bankReference": "BK-REF-56FBA6D0D243",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-651474-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-651474-F8FD910A",
+        "CLT-STAT-651474-F1131E68"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-651474-F8FD910A"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-651474-F1131E68"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-651744",
+    "fullName": "A Nkosi",
+    "creditLineId": "CL-EMP-651744-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "720808.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-651744-EB06581A",
+    "bankReference": "BK-REF-A65416FF7CFA",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-651744-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-651744-A12D082A",
+        "CLT-STAT-651744-C86F8AD0"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-651744-A12D082A"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-651744-C86F8AD0"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-653293",
+    "fullName": "Jeffrey Pey",
+    "creditLineId": "CL-EMP-653293-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "47944.65",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-653293-0C523F40",
+    "bankReference": "BK-REF-FDD59F166DCA",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-653293-USD",
+      "creditLineTokens": [
+        "CLT-DISB-653293-50B0F3EA",
+        "CLT-STAT-653293-91E4FCF0"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-653293-50B0F3EA"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-653293-91E4FCF0"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-656468",
+    "fullName": "Linda Madikizela",
+    "creditLineId": "CL-EMP-656468-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "695969.78",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-656468-C43F3173",
+    "bankReference": "BK-REF-118CA758A035",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-656468-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-656468-9A802226",
+        "CLT-STAT-656468-E99D6E40"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-656468-9A802226"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-656468-E99D6E40"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-659993",
+    "fullName": "Rabichunderan Selvanathan",
+    "creditLineId": "CL-EMP-659993-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "710182.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-659993-260C8A26",
+    "bankReference": "BK-REF-30DC6C3B3E5E",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-659993-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-659993-979E7468",
+        "CLT-STAT-659993-63A24A35"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-659993-979E7468"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-659993-63A24A35"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-660774",
+    "fullName": "Ike Olekaibe",
+    "creditLineId": "CL-EMP-660774-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "42666.70",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-660774-45231B9E",
+    "bankReference": "BK-REF-39B0BA0F1BF1",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-660774-USD",
+      "creditLineTokens": [
+        "CLT-DISB-660774-02DFE248",
+        "CLT-STAT-660774-A3CBE22D"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-660774-02DFE248"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-660774-A3CBE22D"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-660782",
+    "fullName": "Khutjo Kevin Moloto",
+    "creditLineId": "CL-EMP-660782-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "715788.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-660782-D7EAA537",
+    "bankReference": "BK-REF-0E890F2D226F",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-660782-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-660782-216ED1EE",
+        "CLT-STAT-660782-4A7F9DA0"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-660782-216ED1EE"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-660782-4A7F9DA0"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-660964",
+    "fullName": "Grant Hudson Veale",
+    "creditLineId": "CL-EMP-660964-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "695969.78",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-660964-2CAF91D8",
+    "bankReference": "BK-REF-7EFA763BCE7C",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-660964-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-660964-9324CD7F",
+        "CLT-STAT-660964-81255A57"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-660964-9324CD7F"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-660964-81255A57"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-663215",
+    "fullName": "James S Chapman",
+    "creditLineId": "CL-EMP-663215-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "755248.12",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-663215-A1823CE2",
+    "bankReference": "BK-REF-931B7187204A",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-663215-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-663215-42027D36",
+        "CLT-STAT-663215-F0D5BF8E"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-663215-42027D36"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-663215-F0D5BF8E"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-668960",
+    "fullName": "Rita Jolicoeur",
+    "creditLineId": "CL-EMP-668960-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "65550.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-668960-E660CADD",
+    "bankReference": "BK-REF-E6DE6CE081FA",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-668960-CAD",
+      "creditLineTokens": [
+        "CLT-DISB-668960-5C76F3EA",
+        "CLT-STAT-668960-B48D2A39"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-668960-5C76F3EA"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-668960-B48D2A39"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-669320",
+    "fullName": "Gregory Vierheilig",
+    "creditLineId": "CL-EMP-669320-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "67723.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-669320-59049279",
+    "bankReference": "BK-REF-2D92BF181402",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-669320-USD",
+      "creditLineTokens": [
+        "CLT-DISB-669320-F150A1A2",
+        "CLT-STAT-669320-BD2D0DD7"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-669320-F150A1A2"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-669320-BD2D0DD7"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-669744",
+    "fullName": "W Bozeman",
+    "creditLineId": "CL-EMP-669744-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "29151.60",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-669744-2FB460F1",
+    "bankReference": "BK-REF-AB79FE54A640",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-669744-EUR",
+      "creditLineTokens": [
+        "CLT-DISB-669744-134EF81A",
+        "CLT-STAT-669744-865F4C81"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-669744-134EF81A"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-669744-865F4C81"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-670742",
+    "fullName": "Awanyo Mensah Vovo",
+    "creditLineId": "CL-EMP-670742-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "46957.95",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-670742-850CE0D0",
+    "bankReference": "BK-REF-BAD65A1B7810",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-670742-USD",
+      "creditLineTokens": [
+        "CLT-DISB-670742-BB5CFD75",
+        "CLT-STAT-670742-7D1138A8"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-670742-BB5CFD75"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-670742-7D1138A8"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-670858",
+    "fullName": "Z Shabangu",
+    "creditLineId": "CL-EMP-670858-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "699486.64",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-670858-8DAA2EB8",
+    "bankReference": "BK-REF-95EDE45C6D0E",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-670858-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-670858-4EB05118",
+        "CLT-STAT-670858-3791A150"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-670858-4EB05118"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-670858-3791A150"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-671624",
+    "fullName": "Victor Mudau",
+    "creditLineId": "CL-EMP-671624-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "709147.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-671624-C43DDDCB",
+    "bankReference": "BK-REF-1BDBAB46877F",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-671624-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-671624-2F984BA7",
+        "CLT-STAT-671624-C08FDDAD"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-671624-2F984BA7"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-671624-C08FDDAD"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-673441",
+    "fullName": "Monique Mulder",
+    "creditLineId": "CL-EMP-673441-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "46150.65",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-673441-38F39773",
+    "bankReference": "BK-REF-60CC276C1F56",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-673441-EUR",
+      "creditLineTokens": [
+        "CLT-DISB-673441-176708CA",
+        "CLT-STAT-673441-BA5369FA"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-673441-176708CA"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-673441-BA5369FA"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-674114",
+    "fullName": "Max Macauley",
+    "creditLineId": "CL-EMP-674114-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "23310.34",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-674114-78642464",
+    "bankReference": "BK-REF-9949CD73B784",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-674114-GBP",
+      "creditLineTokens": [
+        "CLT-DISB-674114-B443ED48",
+        "CLT-STAT-674114-4749E22F"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-674114-B443ED48"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-674114-4749E22F"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-682523",
+    "fullName": "Manasvi Atrey",
+    "creditLineId": "CL-EMP-682523-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "46285.20",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-682523-CC48504D",
+    "bankReference": "BK-REF-F4DE1CBA6670",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-682523-USD",
+      "creditLineTokens": [
+        "CLT-DISB-682523-B82EFC85",
+        "CLT-STAT-682523-176C2B4D"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-682523-B82EFC85"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-682523-176C2B4D"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-685119",
+    "fullName": "Mazwi Lunga Genius Gono",
+    "creditLineId": "CL-EMP-685119-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "690948.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-685119-42B28A8B",
+    "bankReference": "BK-REF-41C0908137BF",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-685119-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-685119-227EEEC8",
+        "CLT-STAT-685119-EE097AB6"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-685119-227EEEC8"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-685119-EE097AB6"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-696386",
+    "fullName": "G Modimoeng",
+    "creditLineId": "CL-EMP-696386-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "689818.88",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-696386-EB888A6B",
+    "bankReference": "BK-REF-C8D9CA25571A",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-696386-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-696386-1A920CD2",
+        "CLT-STAT-696386-A41FE898"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-696386-1A920CD2"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-696386-A41FE898"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-696850",
+    "fullName": "Zethu Damane",
+    "creditLineId": "CL-EMP-696850-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691147.12",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-696850-915B7A2E",
+    "bankReference": "BK-REF-8979F69D892E",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-696850-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-696850-8D5EBA88",
+        "CLT-STAT-696850-3CE85547"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-696850-8D5EBA88"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-696850-3CE85547"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-704462",
+    "fullName": "Nadia Tetrault",
+    "creditLineId": "CL-EMP-704462-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "33180.93",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-704462-F26A4151",
+    "bankReference": "BK-REF-B6E2235D7745",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-704462-GBP",
+      "creditLineTokens": [
+        "CLT-DISB-704462-BE19FE07",
+        "CLT-STAT-704462-19BF246F"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-704462-BE19FE07"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-704462-19BF246F"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-715100",
+    "fullName": "TB Septipa",
+    "creditLineId": "CL-EMP-715100-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "699486.64",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-715100-3C0588DE",
+    "bankReference": "BK-REF-962A0335577B",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-715100-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-715100-95808B63",
+        "CLT-STAT-715100-B214C04A"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-715100-95808B63"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-715100-B214C04A"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-717931",
+    "fullName": "Evette Nareen De Beer",
+    "creditLineId": "CL-EMP-717931-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "383208.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-717931-FCB9B8CD",
+    "bankReference": "BK-REF-05A3EB5EE8DF",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-717931-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-717931-35C5A2C0",
+        "CLT-STAT-717931-A903BD07"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-717931-35C5A2C0"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-717931-A903BD07"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-720997",
+    "fullName": "Basmah Rakad Abdelhadi Aldairiah",
+    "creditLineId": "CL-EMP-720997-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44848.21",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-720997-D461F72F",
+    "bankReference": "BK-REF-7C9EE8853D63",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-720997-USD",
+      "creditLineTokens": [
+        "CLT-DISB-720997-46E40643",
+        "CLT-STAT-720997-513723BA"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-720997-46E40643"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-720997-513723BA"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-725504",
+    "fullName": "Anton P Vidima",
+    "creditLineId": "CL-EMP-725504-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "705901.91",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-725504-A1C47076",
+    "bankReference": "BK-REF-4649824CC083",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-725504-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-725504-11062A4D",
+        "CLT-STAT-725504-D79296D8"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-725504-11062A4D"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-725504-D79296D8"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-725665",
+    "fullName": "Adam Fowler",
+    "creditLineId": "CL-EMP-725665-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44670.60",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-725665-2E0B77E8",
+    "bankReference": "BK-REF-47F9F31A126D",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-725665-USD",
+      "creditLineTokens": [
+        "CLT-DISB-725665-09D446ED",
+        "CLT-STAT-725665-11A4BE6B"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-725665-09D446ED"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-725665-11A4BE6B"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-726869",
+    "fullName": "Steve Crawford",
+    "creditLineId": "CL-EMP-726869-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "708453.19",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-726869-55EE68FD",
+    "bankReference": "BK-REF-DE16F94B9FC8",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-726869-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-726869-2BCB2136",
+        "CLT-STAT-726869-04A37233"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-726869-2BCB2136"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-726869-04A37233"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-732172",
+    "fullName": "Suzanne Juliet Felix",
+    "creditLineId": "CL-EMP-732172-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44737.88",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-732172-68E66A0F",
+    "bankReference": "BK-REF-57FECA8A7DD7",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-732172-EUR",
+      "creditLineTokens": [
+        "CLT-DISB-732172-F8349977",
+        "CLT-STAT-732172-D4EDA78A"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-732172-F8349977"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-732172-D4EDA78A"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-735074",
+    "fullName": "Timothy Siganga",
+    "creditLineId": "CL-EMP-735074-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "692825.55",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-735074-F7C6C16C",
+    "bankReference": "BK-REF-9F126A2912F4",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-735074-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-735074-78CE473B",
+        "CLT-STAT-735074-6366C03D"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-735074-78CE473B"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-735074-6366C03D"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-748726",
+    "fullName": "Maruma Holdings Ltd",
+    "creditLineId": "CL-EMP-748726-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "42149.13",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-748726-79EF3AF2",
+    "bankReference": "BK-REF-2C170585318E",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-748726-USD",
+      "creditLineTokens": [
+        "CLT-DISB-748726-AAB3082B",
+        "CLT-STAT-748726-65D30AA4"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-748726-AAB3082B"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-748726-65D30AA4"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-753139",
+    "fullName": "Abigail C Bozeman",
+    "creditLineId": "CL-EMP-753139-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "58753.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-753139-9EB3159C",
+    "bankReference": "BK-REF-52A00A07BF36",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-753139-USD",
+      "creditLineTokens": [
+        "CLT-DISB-753139-FECF09F9",
+        "CLT-STAT-753139-7F599842"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-753139-FECF09F9"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-753139-7F599842"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-759150",
+    "fullName": "Adv R Thulare",
+    "creditLineId": "CL-EMP-759150-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "712187.81",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-759150-F9985129",
+    "bankReference": "BK-REF-B4011F257744",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-759150-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-759150-320842E2",
+        "CLT-STAT-759150-6F8BAE3D"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-759150-320842E2"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-759150-6F8BAE3D"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-761748",
+    "fullName": "Nj Nkosi",
+    "creditLineId": "CL-EMP-761748-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691724.14",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-761748-8C905896",
+    "bankReference": "BK-REF-BCC49A7C87DE",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-761748-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-761748-29405217",
+        "CLT-STAT-761748-393A126E"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-761748-29405217"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-761748-393A126E"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-761967",
+    "fullName": "M Ngoasheng",
+    "creditLineId": "CL-EMP-761967-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "641784.52",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-761967-F1A4F6C0",
+    "bankReference": "BK-REF-D3F0FE639244",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-761967-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-761967-1FE2456E",
+        "CLT-STAT-761967-8833E00F"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-761967-1FE2456E"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-761967-8833E00F"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-762056",
+    "fullName": "Thembelani S Mbolekwana",
+    "creditLineId": "CL-EMP-762056-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "699486.64",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-762056-2959BC08",
+    "bankReference": "BK-REF-CEE3BD3A44F1",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-762056-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-762056-146A942F",
+        "CLT-STAT-762056-5621305D"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-762056-146A942F"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-762056-5621305D"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-772411",
+    "fullName": "Erwin Mulder",
+    "creditLineId": "CL-EMP-772411-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "97378.32",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-772411-323AA7CD",
+    "bankReference": "BK-REF-003A8C268F84",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-772411-EUR",
+      "creditLineTokens": [
+        "CLT-DISB-772411-28EE3C33",
+        "CLT-STAT-772411-6E69A4AF"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-772411-28EE3C33"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-772411-6E69A4AF"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-776165",
+    "fullName": "Jan Willem de Boer",
+    "creditLineId": "CL-EMP-776165-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "46943.60",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-776165-174C5BF3",
+    "bankReference": "BK-REF-4581E29FF246",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-776165-EUR",
+      "creditLineTokens": [
+        "CLT-DISB-776165-0E758203",
+        "CLT-STAT-776165-733CA3B2"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-776165-0E758203"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-776165-733CA3B2"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-778718",
+    "fullName": "Muhammad Bilal",
+    "creditLineId": "CL-EMP-778718-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "45971.25",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-778718-E2EBE1EE",
+    "bankReference": "BK-REF-46AF2B720B9D",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-778718-USD",
+      "creditLineTokens": [
+        "CLT-DISB-778718-81A3D519",
+        "CLT-STAT-778718-D07CE42C"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-778718-81A3D519"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-778718-D07CE42C"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-780478",
+    "fullName": "Mark Andrew Greenslade",
+    "creditLineId": "CL-EMP-780478-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "659812.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-780478-69959E96",
+    "bankReference": "BK-REF-63BAA030E48B",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-780478-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-780478-D4703FF5",
+        "CLT-STAT-780478-6E093C98"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-780478-D4703FF5"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-780478-6E093C98"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-783484",
+    "fullName": "William Bozeman III",
+    "creditLineId": "CL-EMP-783484-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "58753.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-783484-9C67B225",
+    "bankReference": "BK-REF-2E752DE5DF7A",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-783484-USD",
+      "creditLineTokens": [
+        "CLT-DISB-783484-1F5DAE2E",
+        "CLT-STAT-783484-C32F9ED8"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-783484-1F5DAE2E"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-783484-C32F9ED8"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-784656",
+    "fullName": "Richard Rudolf Ruijtenbeek",
+    "creditLineId": "CL-EMP-784656-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "23318.41",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-784656-D266B828",
+    "bankReference": "BK-REF-D11F7C458E88",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-784656-EUR",
+      "creditLineTokens": [
+        "CLT-DISB-784656-F21DB07C",
+        "CLT-STAT-784656-94B862CA"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-784656-F21DB07C"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-784656-94B862CA"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-790746",
+    "fullName": "Max Dino Salazar",
+    "creditLineId": "CL-EMP-790746-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "77591.40",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-790746-62D2B790",
+    "bankReference": "BK-REF-5144F7C364A6",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-790746-USD",
+      "creditLineTokens": [
+        "CLT-DISB-790746-602812E5",
+        "CLT-STAT-790746-F5A95FD8"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-790746-602812E5"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-790746-F5A95FD8"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-790816",
+    "fullName": "Leslie Loggenberg",
+    "creditLineId": "CL-EMP-790816-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "359567.62",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-790816-1F6A4C43",
+    "bankReference": "BK-REF-EEBD1AF50DC5",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-790816-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-790816-68F5CAF9",
+        "CLT-STAT-790816-E5E08618"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-790816-68F5CAF9"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-790816-E5E08618"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-797228",
+    "fullName": "Mbuleo M Singaphi",
+    "creditLineId": "CL-EMP-797228-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "708453.19",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-797228-9E699EF9",
+    "bankReference": "BK-REF-18D3BB48662B",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-797228-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-797228-B057DD5A",
+        "CLT-STAT-797228-A7BDE958"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-797228-B057DD5A"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-797228-A7BDE958"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-805272",
+    "fullName": "Zain Sheikh",
+    "creditLineId": "CL-EMP-805272-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "37090.95",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-805272-991B1036",
+    "bankReference": "BK-REF-2A7DDE26C417",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-805272-GBP",
+      "creditLineTokens": [
+        "CLT-DISB-805272-D62BC947",
+        "CLT-STAT-805272-D5819663"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-805272-D62BC947"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-805272-D5819663"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-809316",
+    "fullName": "EC Smith",
+    "creditLineId": "CL-EMP-809316-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "631638.94",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-809316-0D0DD0DD",
+    "bankReference": "BK-REF-A5100C014E5A",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-809316-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-809316-F67329A7",
+        "CLT-STAT-809316-9D07D67B"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-809316-F67329A7"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-809316-9D07D67B"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-810285",
+    "fullName": "Cameron Lavi-Jones",
+    "creditLineId": "CL-EMP-810285-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44553.99",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-810285-1BE590EC",
+    "bankReference": "BK-REF-1CD597D6067A",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-810285-USD",
+      "creditLineTokens": [
+        "CLT-DISB-810285-E897738A",
+        "CLT-STAT-810285-751DE14F"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-810285-E897738A"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-810285-751DE14F"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-810945",
+    "fullName": "Zaib Mohammed Sheikh",
+    "creditLineId": "CL-EMP-810945-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "36364.38",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-810945-B6A85F57",
+    "bankReference": "BK-REF-12EAEF2A5B9C",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-810945-GBP",
+      "creditLineTokens": [
+        "CLT-DISB-810945-5B9D53A8",
+        "CLT-STAT-810945-299F104E"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-810945-5B9D53A8"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-810945-299F104E"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-811549",
+    "fullName": "Latham William Dixon",
+    "creditLineId": "CL-EMP-811549-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "670076.25",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-811549-46889BFD",
+    "bankReference": "BK-REF-AED14622FED0",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-811549-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-811549-8DF573D9",
+        "CLT-STAT-811549-9A4BA90F"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-811549-8DF573D9"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-811549-9A4BA90F"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-816729",
+    "fullName": "Winny WM Ramoloto",
+    "creditLineId": "CL-EMP-816729-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "687317.62",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-816729-161593E3",
+    "bankReference": "BK-REF-CCCB555BBDE2",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-816729-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-816729-1A7AF149",
+        "CLT-STAT-816729-07B125B1"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-816729-1A7AF149"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-816729-07B125B1"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-817167",
+    "fullName": "Irma Du Toit",
+    "creditLineId": "CL-EMP-817167-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "705901.91",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-817167-6888CAC1",
+    "bankReference": "BK-REF-E4A896DA5694",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-817167-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-817167-01A2E32F",
+        "CLT-STAT-817167-745F6B29"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-817167-01A2E32F"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-817167-745F6B29"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-826071",
+    "fullName": "Swinny Maudi Mogale",
+    "creditLineId": "CL-EMP-826071-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691069.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-826071-C287F8EC",
+    "bankReference": "BK-REF-CC30EC0AC3E9",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-826071-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-826071-494186E6",
+        "CLT-STAT-826071-A20ED75C"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-826071-494186E6"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-826071-A20ED75C"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-829087",
+    "fullName": "Chen Wei",
+    "creditLineId": "CL-EMP-829087-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44838.34",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-829087-B1589EAA",
+    "bankReference": "BK-REF-19A0B7E0E446",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-829087-USD",
+      "creditLineTokens": [
+        "CLT-DISB-829087-5A74EA1F",
+        "CLT-STAT-829087-564C39A8"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-829087-5A74EA1F"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-829087-564C39A8"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-839218",
+    "fullName": "Elise Tshilumba",
+    "creditLineId": "CL-EMP-839218-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "688323.30",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-839218-D3180786",
+    "bankReference": "BK-REF-2B020E2C7489",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-839218-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-839218-257F308A",
+        "CLT-STAT-839218-A3D29315"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-839218-257F308A"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-839218-A3D29315"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-842947",
+    "fullName": "Dr Gloria Neo Coangae",
+    "creditLineId": "CL-EMP-842947-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "665763.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-842947-ECB21CA8",
+    "bankReference": "BK-REF-CC4C9DC66541",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-842947-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-842947-F24757EA",
+        "CLT-STAT-842947-81717BE8"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-842947-F24757EA"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-842947-81717BE8"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-844692",
+    "fullName": "Nene  Reginald",
+    "creditLineId": "CL-EMP-844692-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "633371.70",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-844692-2322DF21",
+    "bankReference": "BK-REF-C76F681AA4C6",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-844692-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-844692-D14A6E1A",
+        "CLT-STAT-844692-DB7440BE"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-844692-D14A6E1A"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-844692-DB7440BE"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-846649",
+    "fullName": "Marcus van Nierop",
+    "creditLineId": "CL-EMP-846649-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "22832.24",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-846649-D4BD7655",
+    "bankReference": "BK-REF-87A4EE5B56C7",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-846649-EUR",
+      "creditLineTokens": [
+        "CLT-DISB-846649-8CA3EFE4",
+        "CLT-STAT-846649-2804BFF3"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-846649-8CA3EFE4"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-846649-2804BFF3"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-852730",
+    "fullName": "KL Matseke",
+    "creditLineId": "CL-EMP-852730-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "699486.64",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-852730-387BE59B",
+    "bankReference": "BK-REF-6BF7AE3C4A94",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-852730-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-852730-1C3E6489",
+        "CLT-STAT-852730-63D4C864"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-852730-1C3E6489"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-852730-63D4C864"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-854309",
+    "fullName": "Peter Nienaber",
+    "creditLineId": "CL-EMP-854309-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "707146.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-854309-F67FCA32",
+    "bankReference": "BK-REF-54D3F57A5F7D",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-854309-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-854309-06D44DFC",
+        "CLT-STAT-854309-F17F70DA"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-854309-06D44DFC"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-854309-F17F70DA"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-855182",
+    "fullName": "Dawn Ford",
+    "creditLineId": "CL-EMP-855182-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "1346276.25",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-855182-8E7BAB97",
+    "bankReference": "BK-REF-A19A2E093569",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-855182-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-855182-37C3A577",
+        "CLT-STAT-855182-83BEAB84"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-855182-37C3A577"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-855182-83BEAB84"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-856569",
+    "fullName": "Jana Wilken",
+    "creditLineId": "CL-EMP-856569-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "688792.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-856569-BE5549A5",
+    "bankReference": "BK-REF-FF3CD2CA9FBA",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-856569-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-856569-2B5EC573",
+        "CLT-STAT-856569-A6C49605"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-856569-2B5EC573"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-856569-A6C49605"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-863032",
+    "fullName": "Paul Reichman",
+    "creditLineId": "CL-EMP-863032-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44670.60",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-863032-E58C4F41",
+    "bankReference": "BK-REF-ABE377F9F17E",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-863032-USD",
+      "creditLineTokens": [
+        "CLT-DISB-863032-08D7FC82",
+        "CLT-STAT-863032-2294D510"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-863032-08D7FC82"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-863032-2294D510"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-866958",
+    "fullName": "Cornelius T Hlatsiwayo",
+    "creditLineId": "CL-EMP-866958-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "738645.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-866958-9195FFC2",
+    "bankReference": "BK-REF-6C77A1223039",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-866958-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-866958-A3323507",
+        "CLT-STAT-866958-DA39DFAD"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-866958-A3323507"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-866958-DA39DFAD"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-867624",
+    "fullName": "Sikhumbuzo Bhekinkosi Renold Kunene",
+    "creditLineId": "CL-EMP-867624-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "689816.29",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-867624-C4FE8445",
+    "bankReference": "BK-REF-DBB3B488441D",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-867624-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-867624-76A16620",
+        "CLT-STAT-867624-97A07DAE"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-867624-76A16620"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-867624-97A07DAE"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-868882",
+    "fullName": "Corn\u00e9 Kotze",
+    "creditLineId": "CL-EMP-868882-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "1070276.25",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-868882-A9ED17FE",
+    "bankReference": "BK-REF-A9146792AC78",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-868882-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-868882-C101FCAE",
+        "CLT-STAT-868882-69FA03A3"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-868882-C101FCAE"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-868882-69FA03A3"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-882899",
+    "fullName": "Nhlanhla Xakaza",
+    "creditLineId": "CL-EMP-882899-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "652618.39",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-882899-61ABE3D3",
+    "bankReference": "BK-REF-8EF1CD5679C4",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-882899-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-882899-BD95DCB0",
+        "CLT-STAT-882899-0FA2B9A7"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-882899-BD95DCB0"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-882899-0FA2B9A7"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-882972",
+    "fullName": "Sandra Coetzee",
+    "creditLineId": "CL-EMP-882972-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "42625.44",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-882972-18680C8E",
+    "bankReference": "BK-REF-3C6BA9B136CF",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-882972-EUR",
+      "creditLineTokens": [
+        "CLT-DISB-882972-730FB811",
+        "CLT-STAT-882972-B507CC18"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-882972-730FB811"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-882972-B507CC18"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-885943",
+    "fullName": "Daniel Sekudu",
+    "creditLineId": "CL-EMP-885943-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "700781.25",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-885943-525037D1",
+    "bankReference": "BK-REF-94A0315CCEF9",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-885943-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-885943-68AEF8E3",
+        "CLT-STAT-885943-F641279D"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-885943-68AEF8E3"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-885943-F641279D"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-889662",
+    "fullName": "King Dwafiba Ongama Koyana",
+    "creditLineId": "CL-EMP-889662-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "1345569.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-889662-132FA3F5",
+    "bankReference": "BK-REF-C27D50ACAAF2",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-889662-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-889662-6E5B3D7A",
+        "CLT-STAT-889662-1F4093D3"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-889662-6E5B3D7A"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-889662-1F4093D3"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-892579",
+    "fullName": "Caitlin Riley",
+    "creditLineId": "CL-EMP-892579-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44732.49",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-892579-2726D9A7",
+    "bankReference": "BK-REF-BE211CBF5C2C",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-892579-USD",
+      "creditLineTokens": [
+        "CLT-DISB-892579-56D3D116",
+        "CLT-STAT-892579-80E5F15F"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-892579-56D3D116"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-892579-80E5F15F"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-893038",
+    "fullName": "Christiaan Sklar",
+    "creditLineId": "CL-EMP-893038-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "415033.28",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-893038-4854E6FF",
+    "bankReference": "BK-REF-924C9F578D93",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-893038-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-893038-0F339696",
+        "CLT-STAT-893038-C73107DF"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-893038-0F339696"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-893038-C73107DF"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-893130",
+    "fullName": "Johannes Michael Wilken",
+    "creditLineId": "CL-EMP-893130-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "727570.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-893130-D6DE293D",
+    "bankReference": "BK-REF-9DFF0B6E808B",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-893130-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-893130-94D84715",
+        "CLT-STAT-893130-495B35FF"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-893130-94D84715"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-893130-495B35FF"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-896610",
+    "fullName": "Themba Hilton Sukumani",
+    "creditLineId": "CL-EMP-896610-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691724.14",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-896610-C565AF56",
+    "bankReference": "BK-REF-D6E0811A2AD6",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-896610-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-896610-E83DD73C",
+        "CLT-STAT-896610-FF64A837"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-896610-E83DD73C"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-896610-FF64A837"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-902618",
+    "fullName": "Thato Nono Motswetla",
+    "creditLineId": "CL-EMP-902618-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "45935.37",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-902618-0A0F5788",
+    "bankReference": "BK-REF-1A44C84F7308",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-902618-USD",
+      "creditLineTokens": [
+        "CLT-DISB-902618-096AF09F",
+        "CLT-STAT-902618-F1BEF005"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-902618-096AF09F"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-902618-F1BEF005"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-908049",
+    "fullName": "Katrina Catherine Nandipha Gogela",
+    "creditLineId": "CL-EMP-908049-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "688792.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-908049-1C2EAC55",
+    "bankReference": "BK-REF-5BE80D2D68AF",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-908049-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-908049-3B1ACF22",
+        "CLT-STAT-908049-ED5DD99B"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-908049-3B1ACF22"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-908049-ED5DD99B"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-910412",
+    "fullName": "Duduzile E. Mnqayi",
+    "creditLineId": "CL-EMP-910412-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691724.14",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-910412-26F187F3",
+    "bankReference": "BK-REF-AEEF0EB7AFF2",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-910412-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-910412-A2D384CB",
+        "CLT-STAT-910412-B25658F9"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-910412-A2D384CB"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-910412-B25658F9"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-919906",
+    "fullName": "L Shabalala",
+    "creditLineId": "CL-EMP-919906-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "703420.50",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-919906-9E04F36B",
+    "bankReference": "BK-REF-48DED80E8BEA",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-919906-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-919906-E5A41DC2",
+        "CLT-STAT-919906-209FA064"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-919906-E5A41DC2"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-919906-209FA064"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-923811",
+    "fullName": "Sharon Mashinya",
+    "creditLineId": "CL-EMP-923811-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691293.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-923811-F1F9791A",
+    "bankReference": "BK-REF-EB718C942505",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-923811-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-923811-5667694F",
+        "CLT-STAT-923811-A18EE3CD"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-923811-5667694F"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-923811-A18EE3CD"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-925835",
+    "fullName": "Mkhululi N Mtakatya",
+    "creditLineId": "CL-EMP-925835-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "708453.19",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-925835-6CEEB649",
+    "bankReference": "BK-REF-9EEEDCEE3723",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-925835-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-925835-49046E77",
+        "CLT-STAT-925835-2541D05B"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-925835-49046E77"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-925835-2541D05B"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-929401",
+    "fullName": "Brittny Anderson",
+    "creditLineId": "CL-EMP-929401-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "26910.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-929401-5CBB9800",
+    "bankReference": "BK-REF-57F740C35D5C",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-929401-USD",
+      "creditLineTokens": [
+        "CLT-DISB-929401-C498ACBA",
+        "CLT-STAT-929401-ED357921"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-929401-C498ACBA"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-929401-ED357921"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-937760",
+    "fullName": "Samuel Fidelis",
+    "creditLineId": "CL-EMP-937760-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "755627.62",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-937760-8E99E5E6",
+    "bankReference": "BK-REF-A06648C47158",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-937760-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-937760-6C83DAF3",
+        "CLT-STAT-937760-4431D8FC"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-937760-6C83DAF3"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-937760-4431D8FC"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-940133",
+    "fullName": "DS Mathe",
+    "creditLineId": "CL-EMP-940133-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691293.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-940133-78063A8D",
+    "bankReference": "BK-REF-0D007C9D853E",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-940133-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-940133-270B846A",
+        "CLT-STAT-940133-BB5DC93A"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-940133-270B846A"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-940133-BB5DC93A"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-945150",
+    "fullName": "Neville S Peterson",
+    "creditLineId": "CL-EMP-945150-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "701583.38",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-945150-9C2DCA9C",
+    "bankReference": "BK-REF-D5B434538D0E",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-945150-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-945150-90A594BE",
+        "CLT-STAT-945150-6039C97D"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-945150-90A594BE"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-945150-6039C97D"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-951788",
+    "fullName": "Liezl Saunders",
+    "creditLineId": "CL-EMP-951788-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "690077.62",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-951788-4A99484C",
+    "bankReference": "BK-REF-F079F61C9D56",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-951788-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-951788-E454A0AE",
+        "CLT-STAT-951788-0F2DA650"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-951788-E454A0AE"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-951788-0F2DA650"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-951812",
+    "fullName": "Frans M.J. van Rijn",
+    "creditLineId": "CL-EMP-951812-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44888.57",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-951812-89EC92C4",
+    "bankReference": "BK-REF-EEA6015915ED",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-951812-EUR",
+      "creditLineTokens": [
+        "CLT-DISB-951812-6D0FA760",
+        "CLT-STAT-951812-7EBDEDF8"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-951812-6D0FA760"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-951812-7EBDEDF8"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-954948",
+    "fullName": "Tandeka Toni",
+    "creditLineId": "CL-EMP-954948-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "688965.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-954948-E716B07E",
+    "bankReference": "BK-REF-F05F34DD2181",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-954948-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-954948-A13666AD",
+        "CLT-STAT-954948-01F94340"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-954948-A13666AD"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-954948-01F94340"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-958810",
+    "fullName": "Tina Sutcliffe",
+    "creditLineId": "CL-EMP-958810-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "44848.21",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-958810-0D0C4B75",
+    "bankReference": "BK-REF-33542FE6AC48",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-958810-GBP",
+      "creditLineTokens": [
+        "CLT-DISB-958810-5364350F",
+        "CLT-STAT-958810-AABBF8AD"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-958810-5364350F"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-958810-AABBF8AD"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-964152",
+    "fullName": "Matthew C Long",
+    "creditLineId": "CL-EMP-964152-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "129729.91",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-964152-CA49CF0B",
+    "bankReference": "BK-REF-5B85B96AA3CD",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-964152-USD",
+      "creditLineTokens": [
+        "CLT-DISB-964152-74F86160",
+        "CLT-STAT-964152-C97AE7AF"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-964152-74F86160"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-964152-C97AE7AF"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-967716",
+    "fullName": "Gilbert T Makotore",
+    "creditLineId": "CL-EMP-967716-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "688878.75",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-967716-4E816EDA",
+    "bankReference": "BK-REF-8312D7170EF7",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-967716-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-967716-813F4282",
+        "CLT-STAT-967716-17742C25"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-967716-813F4282"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-967716-17742C25"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-972025",
+    "fullName": "CN Jasper",
+    "creditLineId": "CL-EMP-972025-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691923.38",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-972025-73227AC6",
+    "bankReference": "BK-REF-E3BCDB18DFF3",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-972025-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-972025-84A8DBA6",
+        "CLT-STAT-972025-5BFC9CD3"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-972025-84A8DBA6"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-972025-5BFC9CD3"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-972306",
+    "fullName": "Itumeleng Mokoena",
+    "creditLineId": "CL-EMP-972306-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "689990.51",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-972306-6F91F38E",
+    "bankReference": "BK-REF-C79AE56AD88B",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-972306-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-972306-AFC5D4B9",
+        "CLT-STAT-972306-3B9E4033"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-972306-AFC5D4B9"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-972306-3B9E4033"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-982501",
+    "fullName": "Talitha Roxanne Du Rand",
+    "creditLineId": "CL-EMP-982501-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "624065.32",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-982501-E97F331B",
+    "bankReference": "BK-REF-094EC92594C9",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-982501-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-982501-23BBB91C",
+        "CLT-STAT-982501-C86A43F0"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-982501-23BBB91C"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-982501-C86A43F0"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-987497",
+    "fullName": "Naledi Boltina",
+    "creditLineId": "CL-EMP-987497-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "708262.89",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-987497-92C3E4C9",
+    "bankReference": "BK-REF-840B6BF04D9D",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-987497-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-987497-AB5B6DE5",
+        "CLT-STAT-987497-E0DD18F0"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-987497-AB5B6DE5"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-987497-E0DD18F0"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-988624",
+    "fullName": "Janine Lynn Moulton",
+    "creditLineId": "CL-EMP-988624-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "45745.21",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-988624-E453DE62",
+    "bankReference": "BK-REF-9240E00BE516",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-988624-USD",
+      "creditLineTokens": [
+        "CLT-DISB-988624-835D613D",
+        "CLT-STAT-988624-E830ED69"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-988624-835D613D"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-988624-E830ED69"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-993518",
+    "fullName": "Iain J L Sturgeon",
+    "creditLineId": "CL-EMP-993518-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "517500.00",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-993518-DFCFD88A",
+    "bankReference": "BK-REF-687AF91DA39D",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-993518-ZAR",
+      "creditLineTokens": [
+        "CLT-DISB-993518-5204410D",
+        "CLT-STAT-993518-9682928D"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-993518-5204410D"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-993518-9682928D"
+      ]
+    }
+  },
+  {
+    "employeeId": "EMP-996444",
+    "fullName": "S.E Dawkins",
+    "creditLineId": "CL-EMP-996444-R-202606",
+    "bankName": "Correspondent Banking Partner",
+    "bankSwift": "CHASUS33",
+    "creditLimit": "19016.40",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:16Z",
+    "bankConfirmationId": "CLCONF-996444-4CCFE71A",
+    "bankReference": "BK-REF-CB215F8F1B0D",
+    "bankStamp": "CORRESPONDENT BANKING PARTNER - STAMPED AND SEALED",
+    "tokens": {
+      "m1Token": "M1-EMP-996444-GBP",
+      "creditLineTokens": [
+        "CLT-DISB-996444-2C87EBFC",
+        "CLT-STAT-996444-FB5C2F3D"
+      ],
+      "disbursementTokens": [
+        "CLT-DISB-996444-2C87EBFC"
+      ],
+      "statutoryTokens": [
+        "CLT-STAT-996444-FB5C2F3D"
+      ]
+    }
+  }
+]

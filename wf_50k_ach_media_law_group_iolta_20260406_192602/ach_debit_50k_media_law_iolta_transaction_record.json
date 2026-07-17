@@ -1,0 +1,317 @@
+{
+  "transaction_id": "TXN-ACH-50K-MLG-20260406192602",
+  "kore_id": "KORE-ACH-04062602/50E0-105E",
+  "uetr": "9506a866-c7d6-422a-94e0-8b53dbd9d035",
+  "ach_trace_number": "121000243562161",
+  "fed_reference": "FED20260406562161",
+  "payment_rail": "ACH_DEBIT",
+  "settlement_type": "T+0",
+  "intra_bank": true,
+  "amount": 50000.0,
+  "currency": "USD",
+  "reference": "Kore Collective",
+  "status": "INITIATED",
+  "settlement_time": "2026-04-06T19:26:27.301107+00:00",
+  "monitoring_id": "MON-TXN-ACH-50K-MLG-20260406192602",
+  "source": {
+    "account_holder": "Bryan Maiden",
+    "account_type": "OPERATIONAL",
+    "bank_name": "Wells Fargo Bank, N.A.",
+    "swift_bic": "WFBIUS6S",
+    "routing_number": "121000248",
+    "country": "US",
+    "currency": "USD",
+    "treasury_type": "OPERATIONAL_ACCOUNT",
+    "hq_address": "420 Montgomery Street, San Francisco, CA 94104, USA",
+    "fdic_certificate": "3511"
+  },
+  "recipient": {
+    "name": "Media Law Group IOLTA Account",
+    "account_holder": "Laura Ann Lavi, Esq.",
+    "account_number": "2861998850",
+    "bank_name": "Wells Fargo Bank, N.A.",
+    "swift_bic": "WFBIUS6S",
+    "routing_number": "121000248",
+    "ach_routing_number": "125008547",
+    "branch_name": "Lake City Branch",
+    "branch_address": "12739 Lake City Way NE, Seattle, WA 98125",
+    "branch_phone": "206.365.4728",
+    "bank_address": "420 Montgomery Street, San Francisco, CA 94104, USA",
+    "office_address": "999 N Northlake Way, Suite 207, Seattle, WA 98103",
+    "phone": "206.551.9847",
+    "email": "Lara@medialawgroup.net",
+    "account_type": "ATTORNEY TRUST ACCOUNT (IOLTA)",
+    "country": "US",
+    "currency": "USD",
+    "fdic_certificate": "3511"
+  },
+  "signers": [
+    "bryan-maiden",
+    "general-benjii"
+  ],
+  "authentication": {
+    "mtls": {
+      "cert_path": "/opt/korenet/certs/client.crt",
+      "type": "universal_mtls_certificate"
+    },
+    "lick_all_forms": {
+      "classic": {
+        "form": "classic",
+        "algorithm": "HMAC-SHA256",
+        "signature": "9683d5c7a9347ff808d91383880e9beca8bd257dd15a8292b5796d1f5a35dd28",
+        "timestamp": 1775503567,
+        "nonce": null,
+        "signer_id": null,
+        "additional_signers": null
+      },
+      "universal": {
+        "form": "universal",
+        "algorithm": "HMAC-SHA256",
+        "signature": "bpdXSHT7w8tl/7AH0X/OloJouN+tE8XM4lm4kjr8pRk=",
+        "timestamp": 1775503567,
+        "nonce": "21b86f851c184b72aa48c665f87d3db4",
+        "signer_id": "korenet-wf-ach-50k-media-law-group-iolta",
+        "additional_signers": null
+      },
+      "dual_sign": {
+        "form": "dual_sign",
+        "algorithm": "HMAC-SHA512",
+        "signature": "2RfnXdgdg97Qp+mjLo9IFSTHxD2M3Z8M5xx4DaprugKQ7wMSWhGtxXhJGJeEEeaNzbrKYEledz3RWCM8NYQDnQ==",
+        "timestamp": 1775503567,
+        "nonce": null,
+        "signer_id": null,
+        "additional_signers": {
+          "BWM": "2RfnXdgdg97Qp+mjLo9IFSTHxD2M3Z8M5xx4DaprugKQ7wMSWhGtxXhJGJeEEeaN...",
+          "BENJII": "gO5jaiY1peJ/g1e0X49cm6nBpZkWXIfA7JKBk9KMBIk0uzqqWt3Gwn6yJN+nuWv+..."
+        }
+      },
+      "sovereign": {
+        "form": "sovereign",
+        "algorithm": "HMAC-SHA256",
+        "signature": "d51918df2484c0c71a273d8a76385ecf68484ff9223be41b03125c0b8d00761a",
+        "timestamp": 1775503567,
+        "nonce": "c79ae01b0e044ee8883e1102a3af0027",
+        "signer_id": "korenet-sovereign",
+        "additional_signers": {
+          "sovereign": "d51918df2484c0c71a273d8a76385ecf68484ff9223be41b03125c0b8d00761a",
+          "universal": "a996bf7397665bb941c2702297e3eb4c3b832183234497ff931da3ad22fb4ebe",
+          "standard": "8973482ad09b002bf1ab805ec4a99f86ce6011224d7ebbaac3f542e788fcdbd7"
+        }
+      },
+      "envelope": {
+        "form": "envelope",
+        "algorithm": "HMAC-SHA256+SHA512",
+        "signature": "4569226c593907fb5bfc7542e2b226471bf04683172a2f50e85d4c79f12af2eb",
+        "timestamp": 1775503567,
+        "nonce": null,
+        "signer_id": null,
+        "additional_signers": {
+          "KoreNet-Classic": "9683d5c7a9347ff808d91383880e9bec...",
+          "B.W. Maiden": "2RfnXdgdg97Qp+mjLo9IFSTHxD2M3Z8M...",
+          "General Benjii": "gO5jaiY1peJ/g1e0X49cm6nBpZkWXIfA..."
+        }
+      },
+      "dissolution": {
+        "form": "dissolution",
+        "algorithm": "HMAC-SHA256",
+        "signature": "c9d580bb231256b08430e39d29e1a9e1bf56f65ed2618d2e370b7c14019bb343",
+        "timestamp": 1775503567,
+        "nonce": null,
+        "signer_id": null,
+        "additional_signers": {
+          "authorized_by": "B.W. Maiden",
+          "transaction_count": "1"
+        }
+      }
+    },
+    "quantum_lick_signature": {
+      "signature": "300687f09ba395d726e1c0d57de96f13a29db4e0eaa3c2225ff9ee2040436e86",
+      "keyId": "qk-002a62596cad",
+      "algorithm": "QKD-BB84-SHA256",
+      "status": "signed"
+    },
+    "uv_enforcement": {
+      "enabled": true,
+      "visibility_status": "ENFORCED",
+      "apo_state": "SPENDABLE",
+      "omniview_status": "ACTIVE",
+      "repair_plan_status": "NONE_REQUIRED"
+    },
+    "omniview_integration": {
+      "features_enabled": {
+        "ai_ml_fraud_detection": true,
+        "ai_ml_anomaly_detection": true,
+        "omniversal_orchestration": true,
+        "quest_integration": true,
+        "onekore_integration": true,
+        "korehq_integration": true,
+        "universal_monitoring": true,
+        "korepulse_integration": true,
+        "koreguard_integration": true,
+        "zero_trust_enforcement": true,
+        "lick_authentication": true,
+        "jwt_authentication": true,
+        "koreid_universal": true,
+        "ull_broadcasting": true,
+        "cross_module_integration": true,
+        "quantum_handshake": true
+      },
+      "components_enhanced": 53,
+      "tier_level": "omniversal"
+    },
+    "quantum_handshake": {
+      "handshake_id": "hs-cab8159789da4fc5945431d90cf9af5e",
+      "status": "Completed",
+      "channel_id": "qch-5662a883838d",
+      "key_id": "qk-002a62596cad",
+      "protocol": "BB84",
+      "initiated_at": "2026-04-06T19:26:02.162355+00:00",
+      "completed_at": "2026-04-06T19:26:02.162355+00:00",
+      "security_level": "Quantum-Safe"
+    }
+  },
+  "golive_orchestration": {
+    "status": "ORCHESTRATION_INITIATED",
+    "autonomy_state": "ACTIVE",
+    "sentinel_state": "ACTIVE",
+    "gbcc_state": "ACTIVE",
+    "kors_state": "ACTIVE"
+  },
+  "anchoring": {
+    "esc_anchor": {
+      "esc_addr": "ESC-ACH-50K-WF-MLG-TXN-ACH--695a88804479303d",
+      "settlement_hash": "695a88804479303dfd30bdce63b223085dd1b5852141ee75a91b7ad3989125fd",
+      "korechain_anchor_hash": "fddc6cf3354075fae165ebec685f73df8fa853d5bd3092bac77626757df6ffbd",
+      "posting_hash": "39858076fa116ff0aa4b59c34a303c98dc73f9e876f5f4998fecfa6617b6ddba",
+      "visibility_anchor_hash": "ed0875c9a851217ba704f721e4c38f8cebe2634a676d01a84e1a604aa8ad51503401bf6b02b11b6619017b710d83cdc43f3a2bbd6dda255f53b9e5ac144fae92",
+      "anchor_timestamp": "2026-04-06T19:26:17.245999+00:00",
+      "block_number": 1775503577
+    },
+    "ull_broadcast": {
+      "ull_rid": "ULL-RID-ACH-50K-WF-MLG-TXN-ACH--9b4c3406",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "BALKC",
+        "MasterVault",
+        "CoreLedger",
+        "KoreChain",
+        "Sentinel",
+        "GBCC",
+        "OmniView",
+        "KoreOrchestrator"
+      ],
+      "broadcast_timestamp": "2026-04-06T19:26:17.246466+00:00",
+      "broadcast_status": {
+        "KoreNetwork": "BROADCAST_SUCCESS",
+        "KorePulse": "BROADCAST_SUCCESS",
+        "KoreGuard": "BROADCAST_SUCCESS",
+        "KoreRouter": "BROADCAST_SUCCESS",
+        "KoreSettlement": "BROADCAST_SUCCESS",
+        "BALKC": "BROADCAST_SUCCESS",
+        "MasterVault": "BROADCAST_SUCCESS",
+        "CoreLedger": "BROADCAST_SUCCESS",
+        "KoreChain": "BROADCAST_SUCCESS",
+        "Sentinel": "BROADCAST_SUCCESS",
+        "GBCC": "BROADCAST_SUCCESS",
+        "OmniView": "BROADCAST_SUCCESS",
+        "KoreOrchestrator": "BROADCAST_SUCCESS"
+      }
+    }
+  },
+  "bank_pop_documents": {
+    "pop": {
+      "status": "REQUESTED",
+      "error": "HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/pop/TXN-ACH-50K-MLG-20260406192602 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f12fb2441a0>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))",
+      "requested_at": "2026-04-06T19:26:37.574758+00:00"
+    },
+    "ach_confirmation": {
+      "status": "REQUESTED",
+      "error": "HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/ach-confirmation/TXN-ACH-50K-MLG-20260406192602 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f12fb244470>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))",
+      "requested_at": "2026-04-06T19:26:47.648668+00:00"
+    },
+    "settlement_advice": {
+      "status": "REQUESTED",
+      "error": "HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/settlement-advice/TXN-ACH-50K-MLG-20260406192602 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f12fb244860>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))",
+      "requested_at": "2026-04-06T19:26:57.689556+00:00"
+    },
+    "debit_notification": {
+      "status": "REQUESTED",
+      "error": "HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/debit-notification/TXN-ACH-50K-MLG-20260406192602 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f12fb244cb0>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))",
+      "requested_at": "2026-04-06T19:27:07.741982+00:00"
+    },
+    "credit_notification": {
+      "status": "REQUESTED",
+      "error": "HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/credit-notification/TXN-ACH-50K-MLG-20260406192602 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f12fb2022d0>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))",
+      "requested_at": "2026-04-06T19:27:17.793598+00:00"
+    },
+    "receiver_reply": {
+      "status": "REQUESTED",
+      "error": "HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/receiver-reply/TXN-ACH-50K-MLG-20260406192602 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f12fb203f20>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))",
+      "requested_at": "2026-04-06T19:27:27.807640+00:00"
+    },
+    "fed_reference_report": {
+      "status": "REQUESTED",
+      "error": "HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/fed-reference/TXN-ACH-50K-MLG-20260406192602 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f12fb244f20>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))",
+      "requested_at": "2026-04-06T19:27:37.860357+00:00"
+    },
+    "wf_intrabank_credit_advice": {
+      "status": "REQUESTED",
+      "error": "HTTPSConnectionPool(host='orchestrator.korenet.cloud', port=443): Max retries exceeded with url: /api/v1/golive/documents/intrabank-credit/TXN-ACH-50K-MLG-20260406192602 (Caused by ConnectTimeoutError(<HTTPSConnection(host='orchestrator.korenet.cloud', port=443) at 0x7f12fb244dd0>, 'Connection to orchestrator.korenet.cloud timed out. (connect timeout=10)'))",
+      "requested_at": "2026-04-06T19:27:47.912715+00:00"
+    },
+    "receiver_reply_branded": {
+      "branding": "SENDER_BRANDED",
+      "sender_name": "Bryan Maiden",
+      "sender_bank": "Wells Fargo Bank, N.A.",
+      "receiver_bank": "Wells Fargo Bank, N.A.",
+      "beneficiary": "Media Law Group IOLTA Account",
+      "status": "CONFIGURED",
+      "configured_at": "2026-04-06T19:27:47.912924+00:00"
+    }
+  },
+  "receiver_reply_branding": {
+    "branded_as_sender": true,
+    "sender_name": "Bryan Maiden",
+    "sender_bank": "Wells Fargo Bank, N.A."
+  },
+  "nacha_batch_file": "wf_50k_ach_media_law_group_iolta_20260406_192602/nacha_ach_debit_50k_20260406_192602.ach",
+  "kip_pack_path": "wf_50k_ach_media_law_group_iolta_20260406_192602/KIP_TXN-ACH-50K-MLG-20260406192602_20260406_192747.pdf",
+  "txt_documents": [
+    "wf_50k_ach_media_law_group_iolta_20260406_192602/01_WF_PROOF_OF_PAYMENT_POP_TXN-ACH-50K-MLG-20260406192602.txt",
+    "wf_50k_ach_media_law_group_iolta_20260406_192602/02_WF_ACH_CONFIRMATION_TXN-ACH-50K-MLG-20260406192602.txt",
+    "wf_50k_ach_media_law_group_iolta_20260406_192602/03_WF_PAYMENT_SLIP_TXN-ACH-50K-MLG-20260406192602.txt",
+    "wf_50k_ach_media_law_group_iolta_20260406_192602/04_WF_CREDIT_ADVICE_INTRABANK_TXN-ACH-50K-MLG-20260406192602.txt",
+    "wf_50k_ach_media_law_group_iolta_20260406_192602/05_SETTLEMENT_ADVICE_TXN-ACH-50K-MLG-20260406192602.txt",
+    "wf_50k_ach_media_law_group_iolta_20260406_192602/06_RECEIVER_REPLY_TXN-ACH-50K-MLG-20260406192602.txt",
+    "wf_50k_ach_media_law_group_iolta_20260406_192602/07_BANK_API_DOCUMENT_RETRIEVAL_LOG_TXN-ACH-50K-MLG-20260406192602.txt"
+  ],
+  "ach_debit_config": {
+    "secCode": "PPD",
+    "serviceClassCode": "225",
+    "originatingDfi": "121000248",
+    "receivingDfi": "125008547",
+    "effectiveEntryDate": "260406",
+    "settlementCycle": "SAME_DAY",
+    "priorityIndicator": "HIGH",
+    "chargeBearer": "OUR",
+    "intraBankFlag": true
+  },
+  "compliance_checks": {
+    "amlScreening": true,
+    "sanctionsCheck": true,
+    "kycVerification": true,
+    "sourceOfFundsVerified": true,
+    "ofacCompliance": true,
+    "bsaCompliance": true,
+    "cftCompliance": true,
+    "ioltaCompliance": true
+  },
+  "timestamp": "2026-04-06T19:27:47.968766+00:00",
+  "errors": [
+    "API status 405: "
+  ]
+}

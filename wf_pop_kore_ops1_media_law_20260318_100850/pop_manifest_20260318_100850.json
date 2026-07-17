@@ -1,0 +1,50 @@
+{
+  "manifestVersion": "7.7.7",
+  "documentType": "PROOF_OF_PAYMENT",
+  "branding": "KORE NATION",
+  "generatedAt": "2026-03-18T10:08:50.883Z",
+  "transaction": {
+    "amount": "100000000.00",
+    "amountFormatted": "USD 100,000,000.00",
+    "currency": "USD",
+    "reference": "Kore Collective",
+    "valueDate": "2026-03-18",
+    "settlementType": "T+0",
+    "rail": "ACH Direct Debit"
+  },
+  "identifiers": {
+    "koreId": "18032602/01140001-840c-0a1b-03e8-00010dae09ff5",
+    "uetr": "af2c6bdf-a0ef-449c-92da-948a4479ff8a",
+    "trn": "KOPS1-ACH-20260318-7BEF8A",
+    "popReference": "WF-POP-20260318-1720072D"
+  },
+  "source": {
+    "accountName": "Kore ops1",
+    "entity": "Kore Collective Pty Ltd",
+    "bank": "Wells Fargo Bank, N.A.",
+    "swift": "WFBIUS6SXXX"
+  },
+  "beneficiary": {
+    "accountName": "Media Law Group IOLTA Account",
+    "accountNumber": "2861998850",
+    "bank": "Wells Fargo Bank, N.A."
+  },
+  "wellsFargoApi": {
+    "endpoint": "https://api.wellsfargo.com/ach/v2/payments/direct-debits/ACH-BATCH-20260318-22E8836C/proof-of-payment",
+    "httpStatus": 400,
+    "popRetrieved": false,
+    "mTlsCert": "SUPERADMIN (entity-level)"
+  },
+  "authentication": {
+    "lickVariants": 17,
+    "uvModes": 6,
+    "omnivisionModes": 6,
+    "lickPackSignature": "402783f78ecb815df363a524d2dbd8a6"
+  },
+  "outputFiles": {
+    "pdf": "WF_POP_PayPack_v777_Kore_ops1_Media_Law_20260318_100850.pdf",
+    "blackscreen": "WF_POP_Kore_ops1_Media_Law_20260318_100850_blackscreen.png",
+    "apiStatus": "wf_api_pop_status_20260318_100850.json"
+  },
+  "status": "SETTLED \u2014 AUTHORISED"
+}

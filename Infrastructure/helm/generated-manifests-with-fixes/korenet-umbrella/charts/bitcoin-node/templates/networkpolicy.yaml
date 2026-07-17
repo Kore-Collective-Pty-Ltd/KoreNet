@@ -1,0 +1,37 @@
+---
+# Source: korenet-umbrella/charts/bitcoin-node/templates/networkpolicy.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: korenet-bitcoin-node
+  labels:
+    helm.sh/chart: bitcoin-node-1.0.0
+    app.kubernetes.io/name: bitcoin-node
+    app.kubernetes.io/instance: korenet
+    app.kubernetes.io/version: "27.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: bitcoin-node
+      app.kubernetes.io/instance: korenet
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+      - namespaceSelector:
+          matchLabels:
+            name: korenet
+      ports:
+      - port: 8332
+        protocol: TCP
+    - from: []
+      ports:
+      - port: 8333
+        protocol: TCP
+  egress:
+    - ports:
+      - port: 8333
+        protocol: TCP
+      to: []

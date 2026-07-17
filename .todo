@@ -1,0 +1,74 @@
+{
+  "tasks": [
+    {
+      "id": "1776980617934sfg4uu",
+      "title": "Review blocked/reverted work in Untitled-1",
+      "category": "Blocked",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1777091912412nanfrj",
+      "title": "Review blocked/reverted work in KoreNet.Blockchain/contracts/monetary/MonetaryLayerV2.sol",
+      "category": "Blocked",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1777091913551m66jf",
+      "title": "Review blocked/reverted work in KoreNet.Blockchain/scripts/deploy-monetary-layer-v2.js",
+      "category": "Blocked",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1777091921391wios9",
+      "title": "Review blocked/reverted work in KoreNet.Blockchain/test/MonetaryLayerV2.test.js",
+      "category": "Blocked",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "17773013469639cz9f",
+      "title": "Review blocked/reverted work in docs/whitepapers/courses/korechain-dlt/validator-operations/architect/03-lab-runbook.md",
+      "category": "Blocked",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1777305815547vr75ad",
+      "title": "Review blocked/reverted work in docs/whitepapers/courses/korechain-dlt/bridge-atomic-swap/engineer/06-instructor-guide.md",
+      "category": "Blocked",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1777447342551i6sru",
+      "title": "Review blocked/reverted work in docs/whitepapers/courses/korechain-dlt/mesh-transport/architect/06-instructor-guide.md",
+      "category": "Blocked",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1777447343666n20d5r",
+      "title": "Review blocked/reverted work in docs/whitepapers/courses/korechain-dlt/mesh-transport/architect/04-mock-exam.md",
+      "category": "Blocked",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1777447344728hm5c8k",
+      "title": "Review blocked/reverted work in docs/whitepapers/courses/korechain-dlt/mesh-transport/architect/05-case-scenarios.md",
+      "category": "Blocked",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "17776759612262mhxpp",
+      "title": "Review blocked/reverted work in generate_ecb_1_7t_eur_sovereign_grant_pack.py",
+      "category": "Blocked",
+      "dueDate": null,
+      "completed": false
+    }
+  ]
+}

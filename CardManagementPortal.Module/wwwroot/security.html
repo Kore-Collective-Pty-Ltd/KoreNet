@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNet Security - World Expert Security & Authorization Portal</title>
+    <link rel="stylesheet" href="/css/kore.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+        }
+        
+        .security-card {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            margin-bottom: 15px;
+            transition: all var(--transition-base);
+        }
+        
+        .security-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .permission-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: var(--radius-full);
+            font-size: 11px;
+            font-weight: 600;
+            margin: 3px;
+            background: var(--kore-gray-100);
+            color: var(--kore-gray-700);
+        }
+        
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .role-superadmin {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .role-operations {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .role-corporate {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        .role-cardholder {
+            background: var(--kore-gray-200);
+            color: var(--kore-gray-700);
+        }
+        
+        .audit-log {
+            background: var(--kore-gray-50);
+            padding: 15px;
+            border-radius: var(--radius-md);
+            margin-bottom: 10px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+        }
+        
+        .security-level {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: var(--radius-full);
+            font-size: 14px;
+            font-weight: 700;
+        }
+        
+        .level-military {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+        
+        .level-enterprise {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+            color: white;
+        }
+        
+        .level-standard {
+            background: var(--kore-gray-200);
+            color: var(--kore-gray-700);
+        }
+    </style>
+
+<style id="korenet-ecosystem-inject">
+.kn-eco-bar{background:linear-gradient(135deg,#0a0e27 0%,#1a1f3a 100%);border-top:2px solid #00d4ff;padding:20px;margin-top:30px;border-radius:0 0 12px 12px}
+.kn-eco-bar h3{color:#00d4ff;margin-bottom:12px;font-size:1.1em}
+.kn-eco-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.kn-eco-svc{background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-radius:6px;padding:6px 4px;text-align:center;font-size:10px}
+.kn-eco-svc .n{color:#8b9dc3;font-weight:600}.kn-eco-svc .s{margin-top:2px}
+.kn-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px}
+.kn-dot.live{background:#00ff88}.kn-dot.down{background:#ff4444}.kn-dot.checking{background:#ffaa00;animation:kn-pulse 1s infinite}
+@keyframes kn-pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.kn-sentinel-bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.kn-tier{padding:4px 8px;border-radius:4px;font-size:9px;font-weight:700;color:#fff}
+.kn-t0{background:#38a169}.kn-t1{background:#3182ce}.kn-t2{background:#d69e2e}.kn-t3{background:#dd6b20}.kn-t4{background:#e53e3e}.kn-t5{background:#9b2c2c}
+.kn-apo-bar{display:flex;gap:4px;margin:8px 0}
+.kn-apo-stage{flex:1;text-align:center;padding:6px 2px;border-radius:4px;font-size:9px;font-weight:700;color:#fff}
+.kn-apo-v{background:#805ad5}.kn-apo-d{background:#3182ce}.kn-apo-a{background:#38a169}.kn-apo-s{background:#00ff88;color:#000}
+.kn-quest-bar{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+.kn-quest-item{background:rgba(102,126,234,0.15);border:1px solid rgba(102,126,234,0.3);border-radius:4px;padding:3px 6px;font-size:9px;color:#667eea;font-weight:600}
+.kn-nav-strip{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;padding:10px 0;border-top:1px solid rgba(0,212,255,0.15)}
+.kn-nav-link{background:linear-gradient(135deg,#00d4ff 0%,#0099cc 100%);color:#fff;padding:5px 10px;border-radius:4px;text-decoration:none;font-size:10px;font-weight:600;transition:all 0.2s}
+.kn-nav-link:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,212,255,0.3)}
+.kn-toast-c{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.kn-toast{padding:10px 16px;border-radius:6px;color:#fff;font-size:12px;font-weight:600;animation:kn-slidein 0.3s ease}
+.kn-toast-info{background:#3182ce}.kn-toast-warn{background:#d69e2e}.kn-toast-error{background:#e53e3e}.kn-toast-success{background:#38a169}
+@keyframes kn-slidein{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.kn-gbcc-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px;margin:8px 0}
+.kn-gbcc-bank{background:rgba(0,0,0,0.2);border-radius:4px;padding:4px 6px;font-size:9px;display:flex;justify-content:space-between;align-items:center}
+.kn-gbcc-bank .risk{font-weight:700;font-size:8px;padding:1px 4px;border-radius:2px}
+.risk-h{background:#e53e3e;color:#fff}.risk-vh{background:#9b2c2c;color:#fff}.risk-m{background:#d69e2e;color:#000}.risk-ml{background:#38a169;color:#fff}.risk-l{background:#3182ce;color:#fff}
+.kn-lick-mini{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:8px 0}
+.kn-lick-op{background:rgba(102,126,234,0.1);border:1px solid rgba(102,126,234,0.2);border-radius:3px;padding:3px;text-align:center;font-size:8px;color:#667eea;font-weight:700}
+.kn-refresh-ts{font-size:10px;color:#8b9dc3;margin-top:8px;text-align:center}
+</style>
+
+</head>
+<body>
+    <div class="container">
+        <div id="headerContainer"></div>
+        
+        <h1 class="page-title">🔒 World Expert Security & Authorization Portal</h1>
+        
+        <!-- Statistics Dashboard -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Users</div>
+                <div class="stat-value" id="totalUsers">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Roles</div>
+                <div class="stat-value" id="activeRoles">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Security Events (24h)</div>
+                <div class="stat-value" id="securityEvents">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Failed Logins (24h)</div>
+                <div class="stat-value" id="failedLogins">0</div>
+            </div>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-tab="users">Users & Roles</button>
+            <button class="tab" data-tab="permissions">Permissions</button>
+            <button class="tab" data-tab="koreid">KoreID Integration</button>
+            <button class="tab" data-tab="audit">Audit Logs</button>
+            <button class="tab" data-tab="mfa">MFA & Security</button>
+        </div>
+        
+        <div id="alertContainer"></div>
+        
+        <!-- Users & Roles Tab -->
+        <div id="tab-users" class="tab-content active">
+            <div class="kore-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">Users & Role Management</h2>
+                    <button class="btn" onclick="openUserModal()">+ Add User</button>
+                </div>
+                <div id="usersContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading users...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Permissions Tab -->
+        <div id="tab-permissions" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Role-Based Access Control (RBAC)</h2>
+                
+                <div class="grid grid-2">
+                    <div class="kore-card">
+                        <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">SuperAdmin</h3>
+                        <div class="security-level level-military">🛡️ Military Grade</div>
+                        <div id="superadminPermissions" style="margin-top: 15px;"></div>
+                    </div>
+                    
+                    <div class="kore-card">
+                        <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">Operations</h3>
+                        <div class="security-level level-enterprise">🏢 Enterprise Grade</div>
+                        <div id="operationsPermissions" style="margin-top: 15px;"></div>
+                    </div>
+                    
+                    <div class="kore-card">
+                        <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">CorporateAdmin</h3>
+                        <div class="security-level level-enterprise">🏢 Enterprise Grade</div>
+                        <div id="corporatePermissions" style="margin-top: 15px;"></div>
+                    </div>
+                    
+                    <div class="kore-card">
+                        <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">Cardholder</h3>
+                        <div class="security-level level-standard">👤 Standard</div>
+                        <div id="cardholderPermissions" style="margin-top: 15px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- KoreID Integration Tab -->
+        <div id="tab-koreid" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">KoreID Integration & SSO</h2>
+                
+                <div class="alert alert-info" style="margin-bottom: 20px;">
+                    <strong>KoreID Status:</strong> Integrated with military-grade authentication and universal identity management
+                </div>
+                
+                <div class="grid grid-2">
+                    <div class="kore-card">
+                        <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">SSO Configuration</h3>
+                        <div style="margin-top: 15px;">
+                            <div style="margin-bottom: 15px;">
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">SSO Provider</div>
+                                <div style="font-size: 14px; font-weight: 600;">KoreID</div>
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">Authentication Method</div>
+                                <div style="font-size: 14px; font-weight: 600;">OAuth 2.0 + OpenID Connect</div>
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">Token Expiry</div>
+                                <div style="font-size: 14px; font-weight: 600;">24 hours</div>
+                            </div>
+                        </div>
+                        <button class="btn" onclick="testKoreIDConnection()">Test Connection</button>
+                    </div>
+                    
+                    <div class="kore-card">
+                        <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">Identity Providers</h3>
+                        <div id="identityProviders"></div>
+                    </div>
+                </div>
+                
+                <div class="kore-card" style="margin-top: 20px;">
+                    <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">Active Sessions</h3>
+                    <div id="activeSessions">
+                        <div class="loading-spinner">
+                            <div class="spinner"></div>
+                            <p>Loading active sessions...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Audit Logs Tab -->
+        <div id="tab-audit" class="tab-content">
+            <div class="kore-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--kore-gray-700); margin: 0;">Security Audit Logs</h2>
+                    <div>
+                        <select id="auditFilter" class="form-select" style="display: inline-block; width: auto; margin-right: 10px;">
+                            <option value="all">All Events</option>
+                            <option value="login">Login Events</option>
+                            <option value="permission">Permission Changes</option>
+                            <option value="security">Security Events</option>
+                        </select>
+                        <button class="btn btn-small" onclick="exportAuditLogs()">Export</button>
+                    </div>
+                </div>
+                <div id="auditLogsContainer">
+                    <div class="loading-spinner">
+                        <div class="spinner"></div>
+                        <p>Loading audit logs...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- MFA & Security Tab -->
+        <div id="tab-mfa" class="tab-content">
+            <div class="kore-card">
+                <h2 style="margin-bottom: 20px; color: var(--kore-gray-700);">Multi-Factor Authentication & Security</h2>
+                
+                <div class="grid grid-2">
+                    <div class="kore-card">
+                        <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">MFA Status</h3>
+                        <div style="margin-top: 15px;">
+                            <div style="margin-bottom: 15px;">
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">MFA Enabled Users</div>
+                                <div style="font-size: 24px; font-weight: 800; color: var(--kore-success);" id="mfaEnabledUsers">0</div>
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <div style="font-size: 12px; color: var(--kore-gray-500);">MFA Methods</div>
+                                <div style="font-size: 14px; font-weight: 600;">TOTP, SMS, Email, Biometric</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kore-card">
+                        <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">Security Policies</h3>
+                        <div style="margin-top: 15px;">
+                            <div style="margin-bottom: 10px;">
+                                <span class="permission-badge">✓ Password Complexity Required</span>
+                            </div>
+                            <div style="margin-bottom: 10px;">
+                                <span class="permission-badge">✓ Session Timeout: 24h</span>
+                            </div>
+                            <div style="margin-bottom: 10px;">
+                                <span class="permission-badge">✓ IP Whitelisting Enabled</span>
+                            </div>
+                            <div style="margin-bottom: 10px;">
+                                <span class="permission-badge">✓ Brute Force Protection</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="kore-card" style="margin-top: 20px;">
+                    <h3 style="color: var(--kore-gray-700); margin-bottom: 15px;">Security Recommendations</h3>
+                    <div id="securityRecommendations"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/kore-core.js"></script>
+    <script src="/js/kore-ui.js"></script>
+    <script src="/js/portals.js"></script>
+    <script src="/js/omega-portal-sdk.js"></script>
+    <script>
+        // Initialize portal
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initializePortal();
+        });
+        
+        async function initializePortal() {
+            try {
+                // Authenticate user
+                const user = await KoreCore.whoAmI();
+                
+                if (!user) {
+                    window.location.href = '/index.html';
+                    return;
+                }
+                
+                // Check RBAC - only SuperAdmin can access
+                if (!KoreCore.hasRole('SuperAdmin')) {
+                    KoreUI.Toast.error('Access denied - SuperAdmin role required');
+                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    return;
+                }
+                
+                // Initialize OmegaPortalSDK with current user
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    OmegaPortalSDK.setCurrentUser(user);
+                }
+                
+                // Inject header
+                KoreUI.injectHeader('headerContainer', {
+                    title: 'KORENET SECURITY',
+                    gradient: 'linear-gradient(135deg, #30cfd0 0%, #330867 100%)'
+                });
+                
+                // Initialize tabs
+                KoreUI.TabManager.init('tabs', 'tab-');
+                
+                // Load data using parallel loading for better performance
+                await Promise.all([
+                    loadUsers(),
+                    loadPermissions(),
+                    loadActiveSessions(),
+                    loadAuditLogs(),
+                    loadStatistics(),
+                    loadSecurityRecommendations(),
+                    loadSecurityIntegration()
+                ]);
+                
+                // Setup audit filter
+                document.getElementById('auditFilter').addEventListener('change', loadAuditLogs);
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                KoreUI.Toast.error('Failed to initialize portal: ' + KoreCore.mapError(error));
+            }
+        }
+        
+        async function loadUsers() {
+            try {
+                const container = document.getElementById('usersContainer');
+                container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p>Loading users...</p></div>';
+                
+                const users = await KoreCore.bffFetch('/security/users');
+                
+                if (!users || users.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No users found</div>';
+                    return;
+                }
+                
+                container.innerHTML = users.map(user => {
+                    const roleClass = user.role === 'SuperAdmin' ? 'role-superadmin' : 
+                                     user.role === 'Operations' ? 'role-operations' : 
+                                     user.role === 'CorporateAdmin' ? 'role-corporate' : 'role-cardholder';
+                    
+                    return `
+                        <div class="security-card">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                                <div>
+                                    <div style="font-size: 18px; font-weight: 700; color: var(--kore-gray-700);">
+                                        ${user.name || 'N/A'}
+                                    </div>
+                                    <div style="color: var(--kore-gray-500); font-size: 14px; margin-top: 5px;">
+                                        ${user.email || 'N/A'}
+                                    </div>
+                                </div>
+                                <span class="role-badge ${roleClass}">
+                                    ${user.role || 'N/A'}
+                                </span>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 15px;">
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Last Login</div>
+                                    <div style="font-size: 14px; font-weight: 600;">
+                                        ${user.lastLogin ? KoreCore.formatRelativeTime(user.lastLogin) : 'Never'}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">MFA Status</div>
+                                    <div style="font-size: 14px; font-weight: 600;">
+                                        ${user.mfaEnabled ? '✓ Enabled' : '✗ Disabled'}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: var(--kore-gray-500);">Status</div>
+                                    <div style="font-size: 14px; font-weight: 600;">
+                                        ${user.active ? '✓ Active' : '✗ Inactive'}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            ${user.permissions && user.permissions.length > 0 ? `
+                                <div style="margin-top: 15px;">
+                                    ${user.permissions.slice(0, 5).map(perm => `
+                                        <span class="permission-badge">${perm}</span>
+                                    `).join('')}
+                                    ${user.permissions.length > 5 ? `<span class="permission-badge">+${user.permissions.length - 5} more</span>` : ''}
+                                </div>
+                            ` : ''}
+                            
+                            <div style="margin-top: 15px; display: flex; gap: 10px;">
+                                <button class="btn btn-small" onclick="editUser('${user.id}')">Edit</button>
+                                <button class="btn btn-small" onclick="viewUserAudit('${user.id}')">View Audit</button>
+                                ${!user.active ? `
+                                    <button class="btn btn-small btn-success" onclick="activateUser('${user.id}')">Activate</button>
+                                ` : `
+                                    <button class="btn btn-small btn-error" onclick="deactivateUser('${user.id}')">Deactivate</button>
+                                `}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+            } catch (error) {
+                console.error('Users loading error:', error);
+                const container = document.getElementById('usersContainer');
+                container.innerHTML = '<div class="alert alert-error">Failed to load users</div>';
+            }
+        }
+        
+        async function loadPermissions() {
+            try {
+                const permissions = await KoreCore.bffFetch('/security/permissions');
+                
+                // SuperAdmin permissions
+                const superadminContainer = document.getElementById('superadminPermissions');
+                if (permissions.SuperAdmin && permissions.SuperAdmin.length > 0) {
+                    superadminContainer.innerHTML = permissions.SuperAdmin.map(perm => `
+                        <span class="permission-badge">${perm}</span>
+                    `).join('');
+                }
+                
+                // Operations permissions
+                const operationsContainer = document.getElementById('operationsPermissions');
+                if (permissions.Operations && permissions.Operations.length > 0) {
+                    operationsContainer.innerHTML = permissions.Operations.map(perm => `
+                        <span class="permission-badge">${perm}</span>
+                    `).join('');
+                }
+                
+                // CorporateAdmin permissions
+                const corporateContainer = document.getElementById('corporatePermissions');
+                if (permissions.CorporateAdmin && permissions.CorporateAdmin.length > 0) {
+                    corporateContainer.innerHTML = permissions.CorporateAdmin.map(perm => `
+                        <span class="permission-badge">${perm}</span>
+                    `).join('');
+                }
+                
+                // Cardholder permissions
+                const cardholderContainer = document.getElementById('cardholderPermissions');
+                if (permissions.Cardholder && permissions.Cardholder.length > 0) {
+                    cardholderContainer.innerHTML = permissions.Cardholder.map(perm => `
+                        <span class="permission-badge">${perm}</span>
+                    `).join('');
+                }
+                
+            } catch (error) {
+                console.error('Permissions loading error:', error);
+                // Silently fail - permissions are not critical for display
+            }
+        }
+        
+        async function loadActiveSessions() {
+            try {
+                const container = document.getElementById('activeSessions');
+                container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p>Loading active sessions...</p></div>';
+                
+                const sessions = await KoreCore.bffFetch('/security/sessions');
+                
+                if (!sessions || sessions.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No active sessions</div>';
+                    return;
+                }
+                
+                container.innerHTML = sessions.map(session => `
+                    <div style="background: white; padding: 15px; border-radius: var(--radius-md); margin-bottom: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">${session.userEmail || 'N/A'}</div>
+                                <div style="font-size: 13px; color: var(--kore-gray-500);">
+                                    ${session.ipAddress || 'N/A'} • ${session.userAgent || 'N/A'}
+                                </div>
+                                <div style="font-size: 12px; color: var(--kore-gray-500); margin-top: 5px;">
+                                    Started: ${session.startedAt ? KoreCore.formatRelativeTime(session.startedAt) : 'N/A'}
+                                </div>
+                            </div>
+                            <button class="btn btn-small btn-error" onclick="terminateSession('${session.id}')">Terminate</button>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Sessions loading error:', error);
+                const container = document.getElementById('activeSessions');
+                container.innerHTML = '<div class="alert alert-error">Failed to load active sessions</div>';
+            }
+        }
+        
+        async function loadAuditLogs() {
+            try {
+                const container = document.getElementById('auditLogsContainer');
+                container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p>Loading audit logs...</p></div>';
+                
+                const filter = document.getElementById('auditFilter').value;
+                const logs = await KoreCore.bffFetch(`/security/audit?filter=${filter}`);
+                
+                if (!logs || logs.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No audit logs found</div>';
+                    return;
+                }
+                
+                container.innerHTML = logs.map(log => `
+                    <div class="audit-log">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span style="color: var(--kore-gray-500);">[${log.timestamp ? KoreCore.formatDateTime(log.timestamp) : 'N/A'}]</span>
+                            <span style="font-weight: 600;">${log.eventType || 'N/A'}</span>
+                        </div>
+                        <div style="margin-bottom: 5px;">
+                            <strong>User:</strong> ${log.userEmail || 'N/A'} • 
+                            <strong>IP:</strong> ${log.ipAddress || 'N/A'}
+                        </div>
+                        <div style="color: var(--kore-gray-600);">
+                            ${log.description || 'N/A'}
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Audit logs loading error:', error);
+                const container = document.getElementById('auditLogsContainer');
+                container.innerHTML = '<div class="alert alert-error">Failed to load audit logs</div>';
+            }
+        }
+        
+        async function loadStatistics() {
+            try {
+                const stats = await KoreCore.bffFetch('/security/statistics');
+                
+                document.getElementById('totalUsers').textContent = stats.totalUsers || 0;
+                document.getElementById('activeRoles').textContent = stats.activeRoles || 0;
+                document.getElementById('securityEvents').textContent = stats.securityEvents || 0;
+                document.getElementById('failedLogins').textContent = stats.failedLogins || 0;
+                document.getElementById('mfaEnabledUsers').textContent = stats.mfaEnabledUsers || 0;
+                
+            } catch (error) {
+                console.error('Statistics loading error:', error);
+                // Silently fail - statistics are not critical
+            }
+        }
+        
+        async function loadSecurityRecommendations() {
+            try {
+                const container = document.getElementById('securityRecommendations');
+                const recommendations = await KoreCore.bffFetch('/security/recommendations');
+                
+                if (!recommendations || recommendations.length === 0) {
+                    container.innerHTML = '<div class="alert alert-success">No security recommendations at this time</div>';
+                    return;
+                }
+                
+                container.innerHTML = recommendations.map(rec => `
+                    <div class="alert alert-${rec.severity || 'info'}" style="margin-bottom: 10px;">
+                        <strong>${rec.title || 'Recommendation'}</strong>
+                        <div style="margin-top: 5px;">${rec.description || 'N/A'}</div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Recommendations loading error:', error);
+                // Silently fail
+            }
+        }
+        
+        async function loadSecurityIntegration() {
+            try {
+                if (typeof OmegaPortalSDK !== 'undefined') {
+                    const questStatus = await OmegaPortalSDK.getQuestStatus().catch(() => null);
+                    if (questStatus) {
+                        console.log('Security QUEST integration status:', questStatus.status || 'connected');
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load security integration status:', error);
+            }
+        }
+        
+        async function testKoreIDConnection() {
+            try {
+                KoreUI.Toast.info('Testing KoreID connection...');
+                
+                const result = await KoreCore.bffFetch('/security/koreid/test');
+                
+                if (result.success) {
+                    KoreUI.Toast.success('KoreID connection successful');
+                } else {
+                    KoreUI.Toast.error('KoreID connection failed');
+                }
+                
+            } catch (error) {
+                console.error('KoreID test error:', error);
+                KoreUI.Toast.error('KoreID connection test failed');
+            }
+        }
+        
+        function openUserModal() {
+            KoreUI.Toast.info('Add user form would open here');
+        }
+        
+        function editUser(userId) {
+            window.location.href = `/security/users/${userId}/edit`;
+        }
+        
+        function viewUserAudit(userId) {
+            window.location.href = `/security/users/${userId}/audit`;
+        }
+        
+        async function activateUser(userId) {
+            try {
+                await KoreCore.bffFetch(`/security/users/${userId}/activate`, {
+                    method: 'POST'
+                });
+                
+                KoreUI.Toast.success('User activated');
+                await loadUsers();
+                
+            } catch (error) {
+                console.error('Activation error:', error);
+                KoreUI.Toast.error('Failed to activate user');
+            }
+        }
+        
+        async function deactivateUser(userId) {
+            try {
+                await KoreCore.bffFetch(`/security/users/${userId}/deactivate`, {
+                    method: 'POST'
+                });
+                
+                KoreUI.Toast.success('User deactivated');
+                await loadUsers();
+                
+            } catch (error) {
+                console.error('Deactivation error:', error);
+                KoreUI.Toast.error('Failed to deactivate user');
+            }
+        }
+        
+        async function terminateSession(sessionId) {
+            try {
+                await KoreCore.bffFetch(`/security/sessions/${sessionId}/terminate`, {
+                    method: 'POST'
+                });
+                
+                KoreUI.Toast.success('Session terminated');
+                await loadActiveSessions();
+                
+            } catch (error) {
+                console.error('Session termination error:', error);
+                KoreUI.Toast.error('Failed to terminate session');
+            }
+        }
+        
+        function exportAuditLogs() {
+            const filter = document.getElementById('auditFilter').value;
+            window.open(`/api/bff/security/audit/export?filter=${filter}`, '_blank');
+        }
+        
+        // Setup tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.getAttribute('data-tab');
+                KoreUI.TabManager.switchTab(tabName, 'tab-');
+            });
+        });
+    </script>
+    <script src="/js/kore-chat-widget.js"></script>
+
+<div id="kn-toast-container" class="kn-toast-c"></div>
+<div class="kn-eco-bar" id="kn-ecosystem-section">
+  <h3>KoreNet Ecosystem Integration</h3>
+  <div class="kn-sentinel-bar">
+    <span class="kn-tier kn-t0">T0: OBSERVE 24h</span>
+    <span class="kn-tier kn-t1">T1: NUDGE 48h</span>
+    <span class="kn-tier kn-t2">T2: OPS 72h</span>
+    <span class="kn-tier kn-t3">T3: COMPLIANCE 120h</span>
+    <span class="kn-tier kn-t4">T4: EXECUTIVE 168h</span>
+    <span class="kn-tier kn-t5">T5: REGULATORY</span>
+  </div>
+  <div class="kn-apo-bar">
+    <div class="kn-apo-stage kn-apo-v">VISIBLE</div>
+    <div class="kn-apo-stage kn-apo-d">DEPENDABLE</div>
+    <div class="kn-apo-stage kn-apo-a">AVAILABLE</div>
+    <div class="kn-apo-stage kn-apo-s">SPENDABLE</div>
+  </div>
+  <div class="kn-quest-bar">
+    <span class="kn-quest-item">General Benjii</span>
+    <span class="kn-quest-item">Admiral Togo</span>
+    <span class="kn-quest-item">Captain Benton</span>
+    <span class="kn-quest-item">King Kong</span>
+    <span class="kn-quest-item">Hachiko</span>
+    <span class="kn-quest-item">MASS</span>
+    <span class="kn-quest-item">QuantumSatelliteMesh</span>
+    <span class="kn-quest-item">KoreMesh</span>
+  </div>
+  <div class="kn-gbcc-mini">
+    <div class="kn-gbcc-bank"><span>FNB</span><span class="risk risk-h">HIGH 6h</span></div>
+    <div class="kn-gbcc-bank"><span>ABSA</span><span class="risk risk-m">MED 24h</span></div>
+    <div class="kn-gbcc-bank"><span>CAPITEC</span><span class="risk risk-vh">VHIGH 2h</span></div>
+    <div class="kn-gbcc-bank"><span>DEUTSCHE</span><span class="risk risk-ml">M-LOW 24h</span></div>
+    <div class="kn-gbcc-bank"><span>ABN AMRO</span><span class="risk risk-l">LOW 36h</span></div>
+    <div class="kn-gbcc-bank"><span>JPMORGAN</span><span class="risk risk-m">MED 6h</span></div>
+    <div class="kn-gbcc-bank"><span>CITIBANK</span><span class="risk risk-h">HIGH 24h</span></div>
+  </div>
+  <div class="kn-lick-mini">
+    <div class="kn-lick-op">GFO-01</div><div class="kn-lick-op">GFO-02</div><div class="kn-lick-op">GFO-03</div><div class="kn-lick-op">GFO-04</div>
+    <div class="kn-lick-op">GFO-05</div><div class="kn-lick-op">GFO-06</div><div class="kn-lick-op">GFO-07</div><div class="kn-lick-op">GFO-08</div>
+    <div class="kn-lick-op">GFO-09</div><div class="kn-lick-op">GFO-10</div><div class="kn-lick-op">GFO-11</div><div class="kn-lick-op">GFO-12</div>
+    <div class="kn-lick-op">GFO-13</div><div class="kn-lick-op">GFO-14</div><div class="kn-lick-op">GFO-15</div><div class="kn-lick-op">GFO-16</div>
+  </div>
+  <h3>Ecosystem Health (30s auto-refresh)</h3>
+  <div class="kn-eco-grid" id="kn-eco-grid"></div>
+  <div class="kn-refresh-ts" id="kn-eco-ts">Checking...</div>
+  <div class="kn-nav-strip">
+    <a href="https://api.korenet.cloud/unified-dashboard.html" class="kn-nav-link">Hub</a>
+    <a href="https://api.korenet.cloud/bonds-dashboard.html" class="kn-nav-link">Bonds</a>
+    <a href="https://api.korenet.cloud/crypto-dashboard.html" class="kn-nav-link">Crypto</a>
+    <a href="https://api.korenet.cloud/payments-dashboard.html" class="kn-nav-link">Payments</a>
+    <a href="https://api.korenet.cloud/vaults-dashboard.html" class="kn-nav-link">Vaults</a>
+    <a href="https://api.korenet.cloud/monitoring-dashboard.html" class="kn-nav-link">Monitoring</a>
+    <a href="https://api.korenet.cloud/security-dashboard.html" class="kn-nav-link">Security</a>
+    <a href="https://api.korenet.cloud/korehq-dashboard.html" class="kn-nav-link">KoreHQ</a>
+    <a href="https://api.korenet.cloud/treasury-dashboard.html" class="kn-nav-link">Treasury</a>
+    <a href="https://api.korenet.cloud/swift-dashboard.html" class="kn-nav-link">SWIFT</a>
+    <a href="https://api.korenet.cloud/koreops-dashboard.html" class="kn-nav-link">KoreOps</a>
+    <a href="https://gadget.korenet.cloud" class="kn-nav-link">InspectorGadget</a>
+    <a href="https://globalmesh.korenet.cloud" class="kn-nav-link">GlobalMesh</a>
+    <a href="https://cards.korenet.cloud" class="kn-nav-link">Cards</a>
+    <a href="https://kma.korenet.cloud" class="kn-nav-link">KMA</a>
+    <a href="https://admin.korenet.cloud" class="kn-nav-link">Admin</a>
+    <a href="https://sentinel.korenet.cloud" class="kn-nav-link">Sentinel</a>
+  </div>
+</div>
+
+
+<script id="korenet-ecosystem-js">
+(function(){
+const KN_ECO=[
+{n:'API',u:'https://api.korenet.cloud/health'},{n:'Sentinel',u:'https://sentinel.korenet.cloud/health'},
+{n:'KMA',u:'https://kma.korenet.cloud/health'},{n:'KoreMesh',u:'https://koremesh.korenet.cloud/health'},
+{n:'KoreRouter',u:'https://korerouter.korenet.cloud/health'},{n:'KoreOracle',u:'https://koreoracle.korenet.cloud/health'},
+{n:'KoreChain',u:'https://korechain.korenet.cloud/health'},{n:'LICK',u:'https://lick.korenet.cloud/health'},
+{n:'Escrow',u:'https://escrow.korenet.cloud/health'},{n:'PayLockX',u:'https://paylockx.korenet.cloud/health'},
+{n:'PayBlockX',u:'https://command.korenet.cloud/health'},{n:'Stripe',u:'https://stripe.korenet.cloud/health'},
+{n:'Wise',u:'https://wise.korenet.cloud/health'},{n:'Treasury',u:'https://treasury.korenet.cloud/health'},
+{n:'Watchdog',u:'https://watchdog.korenet.cloud/health'},{n:'Doctor',u:'https://doctor.korenet.cloud/health'},
+{n:'InspectorGadget',u:'https://gadget.korenet.cloud/health'},{n:'GlobalMesh',u:'https://globalmesh.korenet.cloud/health'},
+{n:'KoreID',u:'https://koreid.korenet.cloud/health'},{n:'Quest',u:'https://quest.korenet.cloud/health'},
+{n:'SwiftBridge',u:'https://swift.korenet.cloud/health'},{n:'KoreVault',u:'https://vault.korenet.cloud/health'},
+{n:'KoreNow',u:'https://korenow.korenet.cloud/health'},{n:'KoreNation',u:'https://korenation.korenet.cloud/health'},
+{n:'KoreTunnel',u:'https://koretunnel.korenet.cloud/health'},{n:'KoreHQ',u:'https://korehq.korenet.cloud/health'},
+{n:'Hummingbird',u:'https://hummingbird.korenet.cloud/health'},{n:'KoreGuard',u:'https://koreguard.korenet.cloud/health'},
+{n:'KorePulse',u:'https://korepulse.korenet.cloud/health'},{n:'FlashMint',u:'https://flashmint.korenet.cloud/health'}
+];
+function knToast(msg,level){
+var c=document.getElementById('kn-toast-container');if(!c)return;
+var t=document.createElement('div');t.className='kn-toast kn-toast-'+level;t.textContent=msg;
+c.appendChild(t);setTimeout(function(){t.remove()},4000);
+}
+async function knCheck(url){try{var r=await fetch(url,{mode:'cors',signal:AbortSignal.timeout(5000)});return r.ok?'live':'down'}catch(e){return 'down'}}
+async function knRefresh(){
+var g=document.getElementById('kn-eco-grid');if(!g)return;
+var results=await Promise.allSettled(KN_ECO.map(async function(s){return{n:s.n,st:await knCheck(s.u)}}));
+var live=0,down=0;
+results.forEach(function(r){if(r.status!=='fulfilled')return;var d=r.value;if(d.st==='live')live++;else down++;
+var el=document.getElementById('kn-e-'+d.n.replace(/\s/g,''));
+if(el){var dot=el.querySelector('.kn-dot');if(dot)dot.className='kn-dot '+d.st;
+var st=el.querySelector('.s');if(st)st.textContent=d.st==='live'?'LIVE':'DOWN'}});
+var ts=document.getElementById('kn-eco-ts');
+if(ts)ts.textContent='Last: '+new Date().toLocaleTimeString()+' | '+live+' live, '+down+' down ('+Math.round(live/KN_ECO.length*100)+'%)';
+}
+function knRender(){
+var g=document.getElementById('kn-eco-grid');if(!g)return;
+g.innerHTML=KN_ECO.map(function(s){return '<div class="kn-eco-svc" id="kn-e-'+s.n.replace(/\s/g,'')+'"><div class="n">'+s.n+'</div><div class="s"><span class="kn-dot checking"></span>...</div></div>'}).join('');
+knRefresh();
+}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',knRender)}else{knRender()}
+setInterval(knRefresh,30000);
+knToast('Ecosystem integration loaded','success');
+})();
+</script>
+
+</body>
+</html>

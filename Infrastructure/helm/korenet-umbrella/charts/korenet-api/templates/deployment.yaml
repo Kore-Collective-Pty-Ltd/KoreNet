@@ -1,0 +1,694 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "korenet-api.fullname" . }}
+  labels: {{ include "korenet-api.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  # The zero-trust validate endpoint served here is the external-auth backend for
+  # every gated fleet ingress. All pod volumes are emptyDir/configMap/secret/CSI
+  # (no ReadWriteOnce PVC is mounted), so Recreate is unnecessary and was the sole
+  # cause of fleet-wide 500s during image rollouts (single pod torn down with zero
+  # overlap). RollingUpdate with maxUnavailable=0 keeps the auth endpoint serving
+  # across deploys.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels: {{ include "korenet-api.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+        {{- if .Values.metrics.enabled }}
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "{{ .Values.metrics.port }}"
+        prometheus.io/path: {{ .Values.metrics.path | quote }}
+        {{- end }}
+      labels: {{ include "korenet-api.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "korenet-api.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- if .Values.sentinel.enabled }}
+      initContainers:
+        - name: apk-setup
+          image: busybox:1.35
+          command:
+            - /bin/sh
+            - -c
+            - |
+              mkdir -p /app/wwwroot/mobile
+              touch /app/wwwroot/mobile/SentinelMobileApp-latest.apk
+              touch /app/wwwroot/mobile/SentinelMobileApp-20250706-191254.apk
+              chmod 644 /app/wwwroot/mobile/*.apk
+          volumeMounts:
+            - name: sentinel-apk-storage
+              mountPath: /app/wwwroot/mobile
+      {{- end }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.http.targetPort | default 8080 }}
+              protocol: TCP
+          {{- if kindIs "slice" .Values.env }}
+          env:
+            {{- toYaml .Values.env | nindent 12 }}
+            - name: SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            - name: AZURE_SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            - name: Events__ServiceBus__BondConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-bond-connection-string
+                  optional: true
+            - name: AZURE_SERVICEBUS_BOND_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-bond-connection-string
+                  optional: true
+            - name: DATABASE_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: encryption-key
+            - name: HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: UNIVERSAL_LICK_HMAC_KEY
+          {{- end }}
+            - name: ASPNETCORE_URLS
+              value: "http://0.0.0.0:8080"
+            - name: ZeroTrust__Enabled
+              value: {{ .Values.zeroTrust.enabled | quote }}
+            - name: Fleet__ManifestsRoot
+              value: "/app/MSTeamsNotification.Module/TeamsAgentManifests"
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORE_LICK_HMAC_KEY
+            - name: ConnectionStrings__FabricDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: ConnectionStrings__Default
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: KORENET_SERVICE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_SERVICE_SECRET
+            - name: Authentication__Banking__InternalToken
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_SERVICE_SECRET
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: KORENET_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_PG_CONNECTION_STRING
+            - name: ConnectionStrings__GenesisDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: GENESIS_DB_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: JWT__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret-key
+            - name: Encryption__Key
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: encryption-key
+            - name: PayLockX__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: paylockx-api-key
+            - name: AzureServiceBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: servicebus-connection-string
+            - name: ConnectionStrings__ServiceBus
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: servicebus-connection-string
+            - name: Events__ServiceBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: servicebus-connection-string
+            - name: Events__ServiceBus__TopicName
+              value: "korenet-events"
+            # Sovereign corridor (USDT / Kraken / Web3) — secret-backed, non-overridable
+            - name: REDIS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: REDIS_CONNECTION_STRING
+                  optional: true
+            - name: ConnectionStrings__Redis
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: REDIS_CONNECTION_STRING
+                  optional: true
+            - name: Redis__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: REDIS_CONNECTION_STRING
+                  optional: true
+            - name: KRAKEN_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KRAKEN_API_KEY
+                  optional: true
+            - name: KRAKEN_API_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KRAKEN_API_SECRET
+                  optional: true
+            - name: Kraken__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KRAKEN_API_KEY
+                  optional: true
+            - name: Kraken__ApiSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KRAKEN_API_SECRET
+                  optional: true
+            {{- if .Values.fnbBankCredentials.enabled }}
+            {{- $fnbCredSecret := .Values.fnbBankCredentials.secretName }}
+            {{- $fnbClientIdKey := "FnbApi__ClientId" }}
+            {{- $fnbClientSecretKey := "FnbApi__ClientSecret" }}
+            {{- if not .Values.fnbBankCredentials.useKeyVaultCsi }}
+            {{- $fnbCredSecret = .Values.fnbBankCredentials.fallbackSecretName }}
+            {{- $fnbClientIdKey = .Values.fnbBankCredentials.fallbackClientIdKey }}
+            {{- $fnbClientSecretKey = .Values.fnbBankCredentials.fallbackClientSecretKey }}
+            {{- end }}
+            - name: FNB_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $fnbCredSecret }}
+                  key: {{ $fnbClientIdKey }}
+                  optional: {{ .Values.fnbBankCredentials.optional }}
+            - name: FNB_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $fnbCredSecret }}
+                  key: {{ $fnbClientSecretKey }}
+                  optional: {{ .Values.fnbBankCredentials.optional }}
+            {{- if and .Values.fnbBankCredentials.useKeyVaultCsi .Values.fnbBankCredentials.baseUrlKey }}
+            - name: FnbApi__BaseUrl
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.fnbBankCredentials.secretName }}
+                  key: FnbApi__BaseUrl
+                  optional: true
+            {{- end }}
+            {{- end }}
+            {{- if .Values.standardBankCredentials.enabled }}
+            {{- $sbCredSecret := .Values.standardBankCredentials.secretName }}
+            {{- $sbClientIdKey := "StandardBankApi__ClientId" }}
+            {{- $sbClientSecretKey := "StandardBankApi__ClientSecret" }}
+            {{- $sbApiKeyKey := "StandardBankApi__ApiKey" }}
+            {{- if not .Values.standardBankCredentials.useKeyVaultCsi }}
+            {{- $sbCredSecret = .Values.standardBankCredentials.fallbackSecretName }}
+            {{- $sbClientIdKey = .Values.standardBankCredentials.fallbackClientIdKey }}
+            {{- $sbClientSecretKey = .Values.standardBankCredentials.fallbackClientSecretKey }}
+            {{- $sbApiKeyKey = .Values.standardBankCredentials.fallbackApiKeyKey }}
+            {{- end }}
+            - name: StandardBankApi__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $sbCredSecret }}
+                  key: {{ $sbClientIdKey }}
+                  optional: {{ .Values.standardBankCredentials.optional }}
+            - name: STANDARD_BANK_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $sbCredSecret }}
+                  key: {{ $sbClientIdKey }}
+                  optional: {{ .Values.standardBankCredentials.optional }}
+            - name: StandardBankApi__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $sbCredSecret }}
+                  key: {{ $sbClientSecretKey }}
+                  optional: {{ .Values.standardBankCredentials.optional }}
+            - name: STANDARD_BANK_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $sbCredSecret }}
+                  key: {{ $sbClientSecretKey }}
+                  optional: {{ .Values.standardBankCredentials.optional }}
+            - name: StandardBankApi__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $sbCredSecret }}
+                  key: {{ $sbApiKeyKey }}
+                  optional: {{ .Values.standardBankCredentials.optional }}
+            - name: STANDARD_BANK_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $sbCredSecret }}
+                  key: {{ $sbApiKeyKey }}
+                  optional: {{ .Values.standardBankCredentials.optional }}
+            {{- if and .Values.standardBankCredentials.useKeyVaultCsi .Values.standardBankCredentials.baseUrlKey }}
+            - name: StandardBankApi__BaseUrl
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.standardBankCredentials.secretName }}
+                  key: StandardBankApi__BaseUrl
+                  optional: true
+            {{- end }}
+            {{- end }}
+            {{- if .Values.citibankBankCredentials.enabled }}
+            {{- $citiCredSecret := .Values.citibankBankCredentials.secretName }}
+            {{- $citiClientIdKey := "CITIBANK_CLIENT_ID" }}
+            {{- $citiClientSecretKey := "CITIBANK_CLIENT_SECRET" }}
+            {{- $citiApiKeyKey := "CITIBANK_API_KEY" }}
+            {{- if not .Values.citibankBankCredentials.useKeyVaultCsi }}
+            {{- $citiCredSecret = .Values.citibankBankCredentials.fallbackSecretName }}
+            {{- $citiClientIdKey = .Values.citibankBankCredentials.fallbackClientIdKey }}
+            {{- $citiClientSecretKey = .Values.citibankBankCredentials.fallbackClientSecretKey }}
+            {{- $citiApiKeyKey = .Values.citibankBankCredentials.fallbackApiKeyEnvKey }}
+            {{- end }}
+            - name: CITIBANK_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $citiCredSecret }}
+                  key: {{ $citiClientIdKey }}
+                  optional: {{ .Values.citibankBankCredentials.optional }}
+            - name: CITIBANK_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $citiCredSecret }}
+                  key: {{ $citiClientSecretKey }}
+                  optional: {{ .Values.citibankBankCredentials.optional }}
+            - name: CITIBANK_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $citiCredSecret }}
+                  key: {{ $citiApiKeyKey }}
+                  optional: {{ .Values.citibankBankCredentials.optional }}
+            - name: CITIBANK_API_BASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $citiCredSecret }}
+                  key: {{ .Values.citibankBankCredentials.fallbackBaseUrlKey }}
+                  optional: true
+            - name: CITIBANK_AUTH_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $citiCredSecret }}
+                  key: {{ .Values.citibankBankCredentials.fallbackAuthUrlKey }}
+                  optional: true
+            - name: CITIBANK_OPERATOR_APPROVAL_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $citiCredSecret }}
+                  key: {{ .Values.citibankBankCredentials.fallbackOperatorApprovalKey }}
+                  optional: true
+            - name: CITIBANK_MTLS_REQUIRED
+              value: "1"
+            {{- end }}
+            {{- if .Values.payshapBankCredentials.enabled }}
+            {{- $psCredSecret := .Values.payshapBankCredentials.secretName }}
+            {{- $psApiKeyKey := "PAYSHAP_API_KEY" }}
+            {{- $psApiSecretKey := "PAYSHAP_API_SECRET" }}
+            {{- $psBankBicKey := "PAYSHAP_BANK_BIC" }}
+            {{- if not .Values.payshapBankCredentials.useKeyVaultCsi }}
+            {{- $psCredSecret = .Values.payshapBankCredentials.fallbackSecretName }}
+            {{- $psApiKeyKey = .Values.payshapBankCredentials.fallbackApiKeyKey }}
+            {{- $psApiSecretKey = .Values.payshapBankCredentials.fallbackApiSecretKey }}
+            {{- $psBankBicKey = .Values.payshapBankCredentials.fallbackBankBicKey }}
+            {{- end }}
+            - name: PAYSHAP_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $psCredSecret }}
+                  key: {{ $psApiKeyKey }}
+                  optional: {{ .Values.payshapBankCredentials.optional }}
+            - name: PayShap__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $psCredSecret }}
+                  key: {{ $psApiKeyKey }}
+                  optional: {{ .Values.payshapBankCredentials.optional }}
+            - name: PAYSHAP_API_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $psCredSecret }}
+                  key: {{ $psApiSecretKey }}
+                  optional: {{ .Values.payshapBankCredentials.optional }}
+            - name: PayShap__ApiSecret
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $psCredSecret }}
+                  key: {{ $psApiSecretKey }}
+                  optional: {{ .Values.payshapBankCredentials.optional }}
+            - name: PAYSHAP_BANK_BIC
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $psCredSecret }}
+                  key: {{ $psBankBicKey }}
+                  optional: {{ .Values.payshapBankCredentials.optional }}
+            - name: PayShap__BankBic
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $psCredSecret }}
+                  key: {{ $psBankBicKey }}
+                  optional: {{ .Values.payshapBankCredentials.optional }}
+            {{- if and .Values.payshapBankCredentials.useKeyVaultCsi .Values.payshapBankCredentials.baseUrlKey }}
+            - name: PAYSHAP_API_BASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.payshapBankCredentials.secretName }}
+                  key: PAYSHAP_API_BASE_URL
+                  optional: true
+            - name: PayShap__ApiBaseUrl
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.payshapBankCredentials.secretName }}
+                  key: PayShap__ApiBaseUrl
+                  optional: true
+            {{- end }}
+            {{- end }}
+            - name: INFURA_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: INFURA_API_KEY
+            - name: ETHEREUM_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ETHEREUM_PRIVATE_KEY
+            - name: WiseBusiness__ApiToken
+              valueFrom:
+                secretKeyRef:
+                  name: wise-business-secrets
+                  key: wise-api-token
+            - name: WiseBusiness__ProfileId
+              valueFrom:
+                secretKeyRef:
+                  name: wise-business-secrets
+                  key: wise-profile-id
+            - name: Storage__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: Azure__Storage__ConnectionString
+            - name: Idempotency__Blob__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: Azure__Storage__ConnectionString
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: AZURE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
+            - name: SUPERADMIN_EMAIL
+              value: "bryan@korenet.cloud"
+            - name: SuperAdmin__Email
+              value: "bryan@korenet.cloud"
+            - name: SuperAdmin__Password
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_ADMIN_PASSWORD
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret-key
+            - name: VECTOR_ZULU_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.vectorZuluCredentials.secretName }}
+                  key: VECTOR_ZULU_JWT_SECRET
+            - name: VECTOR_ZULU_LICK_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.vectorZuluCredentials.secretName }}
+                  key: VECTOR_ZULU_LICK_KEY
+            {{- if .Values.swiftGpi.enabled }}
+            - name: SwiftGpi__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.swiftGpi.secretName }}
+                  key: {{ .Values.swiftGpi.apiKeySecretKey }}
+                  optional: {{ .Values.swiftGpi.optional | default true }}
+            - name: SWIFT_GPI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.swiftGpi.secretName }}
+                  key: {{ .Values.swiftGpi.apiKeySecretKey }}
+                  optional: {{ .Values.swiftGpi.optional | default true }}
+            {{- end }}
+            - name: FnbApi__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: bank-fnb-client-id
+                  optional: true
+            - name: FnbApi__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: bank-fnb-client-secret
+                  optional: true
+            - name: FABRIC_DATA_API_ENDPOINT
+              value: "http://localhost:8080/api/v1"
+          envFrom:
+            - configMapRef:
+                name: korenet-topology-hydration
+            - configMapRef:
+                name: korenet-uv-hydration
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          {{- with .Values.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: krpt-config
+              mountPath: /config/krpt
+              readOnly: true
+            - name: sentinel-config
+              mountPath: /config/sentinel
+              readOnly: true
+            {{- if .Values.emergencyPayrollPairing.enabled }}
+            - name: payroll-pairing-config
+              mountPath: /config/vaults
+              readOnly: true
+            {{- end }}
+            {{- if .Values.regionalEdgeRouting.enabled }}
+            - name: regional-edge-routing-config
+              mountPath: {{ .Values.regionalEdgeRouting.mountPath }}
+              readOnly: true
+            {{- end }}
+            - name: tmp
+              mountPath: /tmp
+            - name: var-log
+              mountPath: /var/log
+            {{- if .Values.sentinel.enabled }}
+            - name: sentinel-apk-storage
+              mountPath: /app/wwwroot/mobile
+            {{- end }}
+            {{- if .Values.clientMtls.enabled }}
+            - name: korenet-client-mtls
+              mountPath: {{ .Values.clientMtls.mountPath }}
+              readOnly: true
+            {{- end }}
+            {{- if and .Values.fnbBankCredentials.enabled .Values.fnbBankCredentials.useKeyVaultCsi }}
+            - name: fnb-credentials-store
+              mountPath: /mnt/fnb-credentials
+              readOnly: true
+            {{- end }}
+            {{- if and .Values.standardBankCredentials.enabled .Values.standardBankCredentials.useKeyVaultCsi }}
+            - name: standardbank-credentials-store
+              mountPath: /mnt/standardbank-credentials
+              readOnly: true
+            {{- end }}
+            {{- if and .Values.citibankBankCredentials.enabled .Values.citibankBankCredentials.useKeyVaultCsi }}
+            - name: citibank-credentials-store
+              mountPath: /mnt/citibank-credentials
+              readOnly: true
+            {{- end }}
+            {{- if and .Values.payshapBankCredentials.enabled .Values.payshapBankCredentials.useKeyVaultCsi }}
+            - name: payshap-credentials-store
+              mountPath: /mnt/payshap-credentials
+              readOnly: true
+            {{- end }}
+            {{- if .Values.vectorZuluCredentials.enabled }}
+            - name: vector-zulu-credentials-store
+              mountPath: /mnt/vector-zulu-credentials
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: krpt-config
+          configMap:
+            name: korenet-krpt-yaml
+        - name: sentinel-config
+          configMap:
+            name: korenet-sentinel-yaml
+        {{- if .Values.emergencyPayrollPairing.enabled }}
+        - name: payroll-pairing-config
+          configMap:
+            name: korenet-payroll-pairing
+        {{- end }}
+        {{- if .Values.regionalEdgeRouting.enabled }}
+        - name: regional-edge-routing-config
+          configMap:
+            name: {{ include "korenet-api.fullname" . }}-regional-edge-routing
+        {{- end }}
+        - name: tmp
+          emptyDir: {}
+        - name: var-log
+          emptyDir: {}
+        {{- if .Values.sentinel.enabled }}
+        - name: sentinel-apk-storage
+          {{- if .Values.sentinel.useEmptyDir }}
+          emptyDir: {}
+          {{- else }}
+          persistentVolumeClaim:
+            claimName: {{ include "korenet-api.fullname" . }}-sentinel-apk
+          {{- end }}
+        {{- end }}
+        {{- if .Values.clientMtls.enabled }}
+        - name: korenet-client-mtls
+          secret:
+            secretName: {{ .Values.clientMtls.secretName }}
+        {{- end }}
+        {{- if and .Values.fnbBankCredentials.enabled .Values.fnbBankCredentials.useKeyVaultCsi }}
+        - name: fnb-credentials-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ include "korenet-api.fullname" . }}-fnb-credentials
+        {{- end }}
+        {{- if and .Values.standardBankCredentials.enabled .Values.standardBankCredentials.useKeyVaultCsi }}
+        - name: standardbank-credentials-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ include "korenet-api.fullname" . }}-standardbank-credentials
+        {{- end }}
+        {{- if and .Values.citibankBankCredentials.enabled .Values.citibankBankCredentials.useKeyVaultCsi }}
+        - name: citibank-credentials-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ include "korenet-api.fullname" . }}-citibank-credentials
+        {{- end }}
+        {{- if and .Values.payshapBankCredentials.enabled .Values.payshapBankCredentials.useKeyVaultCsi }}
+        - name: payshap-credentials-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ include "korenet-api.fullname" . }}-payshap-credentials
+        {{- end }}
+        {{- if .Values.vectorZuluCredentials.enabled }}
+        - name: vector-zulu-credentials-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ include "korenet-api.fullname" . }}-vector-zulu-credentials
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

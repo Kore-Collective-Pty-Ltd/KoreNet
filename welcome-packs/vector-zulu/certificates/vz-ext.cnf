@@ -1,0 +1,5 @@
+authorityKeyIdentifier=keyid,issuer
+basicConstraints=CA:FALSE
+keyUsage=digitalSignature,keyEncipherment
+extendedKeyUsage=clientAuth
+subjectAltName=DNS:vector.korenet.cloud,DNS:*.vector.korenet.cloud,DNS:api.korenet.cloud,email:ops@vector.korenet.cloud

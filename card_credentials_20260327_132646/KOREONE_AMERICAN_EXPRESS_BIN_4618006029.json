@@ -1,0 +1,30 @@
+{
+  "bin_number": "378256",
+  "network": "American Express",
+  "issuer_name": "KoreOne Universal Banking Card Services",
+  "issuer_ica": "ICA-378256",
+  "card_type": "Charge",
+  "product_category": "Green",
+  "bin_range_start": "3782566000",
+  "bin_range_end": "37825615999",
+  "country_code": "ZA",
+  "currency_code": "ZAR",
+  "authorized_services": [
+    "Contactless payments (EMV)",
+    "Online transactions (CNP)",
+    "ATM cash advances",
+    "Global acceptance network",
+    "SafeKey authentication",
+    "Corporate card programs",
+    "Membership Rewards",
+    "Travel and lifestyle benefits",
+    "AMEX Tokenization",
+    "3D Secure 2.0"
+  ],
+  "issuing_authority": "American Express Company Card Programs Division",
+  "regulatory_framework": "ISO/IEC 7812, American Express Card Acceptance Agreement",
+  "issuance_date": "2026-03-27T13:26:46.029699+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "AMERICAN_EXPRESS-BIN-HMAC-4EEF6618FF093676584C6F228D0FF7AC158BA62208F2A91332B909DF1AB93E82",
+  "network_reference": "AMERICAN_EXPRESS/BIN/2026/958DE4BC991E"
+}

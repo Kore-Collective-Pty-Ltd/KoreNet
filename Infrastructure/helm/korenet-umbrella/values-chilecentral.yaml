@@ -1,0 +1,25 @@
+global:
+  environment: "production"
+  region: "chilecentral"
+  imageTag: "7.7.7"
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  hostMap:
+    api: "api-chilecentral.korenet.cloud"
+    command: "command-chilecentral.korenet.cloud"
+    treasury: "treasury-chilecentral.korenet.cloud"
+    vault: "vault-chilecentral.korenet.cloud"
+    settlement: "settlement-chilecentral.korenet.cloud"
+    openbanking: "openbanking-chilecentral.korenet.cloud"
+    bond: "bond-chilecentral.korenet.cloud"
+    crypto: "crypto-chilecentral.korenet.cloud"
+    one: "one-chilecentral.korenet.cloud"
+    globalmesh: "globalmesh-chilecentral.korenet.cloud"
+    governance: "governance-chilecentral.korenet.cloud"
+    compliance: "compliance-chilecentral.korenet.cloud"
+    security: "security-chilecentral.korenet.cloud"

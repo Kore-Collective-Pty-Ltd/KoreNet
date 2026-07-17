@@ -1,0 +1,20 @@
+{
+  "messageType": "MT199",
+  "description": "Free Format Message - Payment Confirmation & Nudge",
+  "basicHeader": {
+    "applicationId": "F",
+    "serviceId": "01",
+    "logicalTerminal": "WFBIUS6SAXXX"
+  },
+  "textBlock": {
+    "field20": "MT199-KOPS1-ACH-20260317-95FCCE",
+    "field21": "KOPS1-ACH-20260317-95FCCE",
+    "field79": "ATTN: OPERATIONS DEPARTMENT\nRE: ACH DIRECT DEBIT USD 100,000,000.00\nREFERENCE: Kore Collective\nUETR: acb4bfe4-c3d3-4eb6-af41-24b46232f1ae\nTRN: KOPS1-ACH-20260317-95FCCE\nKOREID: 17032602/01140001-840c-0a1b-03e8-00010da5a93c2\nSOURCE: Kore ops1 (Wells Fargo)\nBENEFICIARY: Media Law Group IOLTA Account\nACCOUNT: 2861998850\nPLEASE CONFIRM RECEIPT AND CREDIT\nT+0 SETTLEMENT REQUIRED\nAUTHORIZED BY: BW MAIDEN, GOVERNOR (SUPERADMIN)\n"
+  },
+  "koreNetMetadata": {
+    "koreId": "17032602/01140001-840c-0a1b-03e8-00010da5a93c2",
+    "uetr": "acb4bfe4-c3d3-4eb6-af41-24b46232f1ae",
+    "trn": "KOPS1-ACH-20260317-95FCCE",
+    "reference": "Kore Collective"
+  }
+}

@@ -1,0 +1,185 @@
+{{- if .Values.enabled }}
+{{- range $key, $mod := .Values.modules }}
+{{- if $mod.enabled }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $mod.name }}
+  labels:
+    app: {{ $mod.name }}
+    {{- include "fleet-persona-modules.labels" $ | nindent 4 }}
+spec:
+  replicas: {{ $mod.replicas | default 1 }}
+  selector:
+    matchLabels:
+      app: {{ $mod.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ $mod.name }}
+    spec:
+      containers:
+        - name: {{ $mod.name }}
+          image: "{{ $.Values.registry }}/{{ $mod.image }}:{{ $.Values.tag }}"
+          imagePullPolicy: {{ $.Values.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ $mod.port | default 8080 }}
+          env:
+            {{- toYaml $.Values.productionEnv | nindent 12 }}
+            - name: SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            - name: AZURE_SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            - name: AzureServiceBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            - name: ConnectionStrings__ServiceBus
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ConnectionStrings__ServiceBus
+            - name: MessageBus__ServiceBusConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: MessageBus__ServiceBusConnectionString
+            - name: MessageBus__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            - name: JWT__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret
+            - name: JWT__Issuer
+              value: korenet.cloud
+            - name: JWT__Audience
+              value: api.korenet.cloud
+            - name: MessageBus__Type
+              value: AzureServiceBus
+            - name: MessageBus__Namespace
+              value: korenet-servicebus.servicebus.windows.net
+            - name: MessageBus__Port
+              value: "5671"
+            - name: DATABASE_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: ConnectionStrings__FabricDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: BRYAN_DB_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: ETERNAL_DRAGON_DB_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: ETERNAL_GATEWAY_DB_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: FASTPASS_DB_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: LICK__HmacKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: UNIVERSAL_LICK_HMAC_KEY
+            - name: ConnectionStrings__Redis
+              valueFrom:
+                secretKeyRef:
+                  name: koreconfigsa
+                  key: REDIS_CONNECTION_STRING
+            - name: REDIS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: koreconfigsa
+                  key: REDIS_CONNECTION_STRING
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $mod.name }}
+  labels:
+    app: {{ $mod.name }}
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app: {{ $mod.name }}
+---
+{{- if $mod.ingressHost }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $mod.name }}
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - {{ $mod.ingressHost }}
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: {{ $mod.ingressHost }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $mod.name }}
+                port:
+                  number: 80
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

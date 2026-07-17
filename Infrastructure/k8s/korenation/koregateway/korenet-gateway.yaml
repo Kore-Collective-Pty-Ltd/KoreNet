@@ -1,0 +1,339 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-gateway
+  labels:
+    app: koregateway
+    component: api-gateway
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: koregateway
+      component: api-gateway
+  template:
+    metadata:
+      labels:
+        app: koregateway
+        component: api-gateway
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "koregateway"
+    spec:
+      serviceAccountName: koregateway-sa
+      containers:
+      - name: envoy
+        image: envoyproxy/envoy:v1.24.0
+        ports:
+        - name: http
+          containerPort: 8080
+        - name: https
+          containerPort: 8443
+        - name: admin
+          containerPort: 8001
+        - name: metrics
+          containerPort: 9001
+        volumeMounts:
+        - name: envoy-config
+          mountPath: /etc/envoy
+        - name: tls-certs
+          mountPath: /etc/tls
+          readOnly: true
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "1"
+          limits:
+            memory: "4Gi"
+            cpu: "2"
+        livenessProbe:
+          httpGet:
+            path: /ready
+            port: 8001
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8001
+          initialDelaySeconds: 5
+          periodSeconds: 5
+      - name: rate-limiter
+        image: korenetsacr.azurecr.io/korenet/rate-limiter:7.7.7
+        ports:
+        - containerPort: 8081
+        env:
+        - name: REDIS_URL
+          value: "rediss://korenet-redis.redis.cache.windows.net:6380"
+        - name: RATE_LIMIT_CONFIG
+          value: "/etc/rate-limit/config.yaml"
+        volumeMounts:
+        - name: rate-limit-config
+          mountPath: /etc/rate-limit
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "500m"
+          limits:
+            memory: "2Gi"
+            cpu: "1"
+      volumes:
+      - name: envoy-config
+        configMap:
+          name: envoy-config
+      - name: rate-limit-config
+        configMap:
+          name: rate-limit-config
+      - name: tls-certs
+        secret:
+          secretName: wildcardcloudcert-fullchain
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-gateway
+  labels:
+    app: koregateway
+    component: api-gateway
+spec:
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+  - name: https
+    port: 8443
+    targetPort: 8443
+    protocol: TCP
+  - name: admin
+    port: 8001
+    targetPort: 8001
+    protocol: TCP
+  - name: metrics
+    port: 9001
+    targetPort: 9001
+    protocol: TCP
+  selector:
+    app: koregateway
+    component: api-gateway
+  type: LoadBalancer
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: envoy-config
+data:
+  envoy.yaml: |
+    admin:
+      access_log_path: /tmp/admin_access.log
+      address:
+        socket_address: { address: 0.0.0.0, port_value: 8001 }
+    
+    static_resources:
+      listeners:
+      - name: listener_http
+        address:
+          socket_address: { address: 0.0.0.0, port_value: 8080 }
+        filter_chains:
+        - filters:
+          - name: envoy.filters.network.http_connection_manager
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+              stat_prefix: ingress_http
+              route_config:
+                name: local_route
+                virtual_hosts:
+                - name: korenation
+                  domains: ["*"]
+                  routes:
+                  - match: { prefix: "/api/v1/transactions" }
+                    route: 
+                      cluster: korebridge
+                      timeout: 30s
+                    typed_per_filter_config:
+                      envoy.filters.http.ext_authz:
+                        "@type": type.googleapis.com/envoy.extensions.filters.http.ext_authz.v3.ExtAuthzPerRoute
+                        check_settings:
+                          context_extensions:
+                            operation: "transaction_submit"
+                  - match: { prefix: "/api/v1/ledger" }
+                    route: { cluster: korechain }
+                  - match: { prefix: "/api/v1/vault" }
+                    route: { cluster: korevault }
+                  - match: { prefix: "/api/v1/ai" }
+                    route: { cluster: livinci }
+                  - match: { prefix: "/api/v1/ops" }
+                    route: { cluster: benjii }
+                  cors:
+                    allow_origin_string_match:
+                    - prefix: "*"
+                    allow_methods: GET, POST, PUT, DELETE, OPTIONS
+                    allow_headers: keep-alive,user-agent,cache-control,content-type,content-transfer-encoding,x-accept-content-transfer-encoding,x-accept-response-streaming,x-user-agent,x-grpc-web,grpc-timeout
+                    max_age: "1728000"
+                    expose_headers: grpc-status,grpc-message
+              http_filters:
+              - name: envoy.filters.http.ext_authz
+                typed_config:
+                  "@type": type.googleapis.com/envoy.extensions.filters.http.ext_authz.v3.ExtAuthz
+                  transport_api_version: V3
+                  grpc_service:
+                    envoy_grpc:
+                      cluster_name: ext-authz
+              - name: envoy.filters.http.ratelimit
+                typed_config:
+                  "@type": type.googleapis.com/envoy.extensions.filters.http.ratelimit.v3.RateLimit
+                  domain: korenation
+                  stage: 0
+                  timeout: 0.25s
+                  rate_limit_service:
+                    grpc_service:
+                      envoy_grpc:
+                        cluster_name: rate_limit_service
+              - name: envoy.filters.http.router
+                typed_config:
+                  "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+      
+      clusters:
+      - name: korebridge
+        connect_timeout: 1s
+        type: STRICT_DNS
+        lb_policy: ROUND_ROBIN
+        load_assignment:
+          cluster_name: korebridge
+          endpoints:
+          - lb_endpoints:
+            - endpoint:
+                address:
+                  socket_address:
+                    address: korebridge
+                    port_value: 8080
+      - name: korechain
+        connect_timeout: 1s
+        type: STRICT_DNS
+        lb_policy: ROUND_ROBIN
+        load_assignment:
+          cluster_name: korechain
+          endpoints:
+          - lb_endpoints:
+            - endpoint:
+                address:
+                  socket_address:
+                    address: kore-validator
+                    port_value: 26657
+      - name: korevault
+        connect_timeout: 1s
+        type: STRICT_DNS
+        lb_policy: ROUND_ROBIN
+        load_assignment:
+          cluster_name: korevault
+          endpoints:
+          - lb_endpoints:
+            - endpoint:
+                address:
+                  socket_address:
+                    address: korevault
+                    port_value: 8080
+      - name: livinci
+        connect_timeout: 1s
+        type: STRICT_DNS
+        lb_policy: ROUND_ROBIN
+        load_assignment:
+          cluster_name: livinci
+          endpoints:
+          - lb_endpoints:
+            - endpoint:
+                address:
+                  socket_address:
+                    address: livinci-orchestrator
+                    port_value: 8080
+      - name: benjii
+        connect_timeout: 1s
+        type: STRICT_DNS
+        lb_policy: ROUND_ROBIN
+        load_assignment:
+          cluster_name: benjii
+          endpoints:
+          - lb_endpoints:
+            - endpoint:
+                address:
+                  socket_address:
+                    address: benjii-controlplane
+                    port_value: 8080
+      - name: ext-authz
+        connect_timeout: 0.25s
+        type: STRICT_DNS
+        lb_policy: ROUND_ROBIN
+        http2_protocol_options: {}
+        load_assignment:
+          cluster_name: ext-authz
+          endpoints:
+          - lb_endpoints:
+            - endpoint:
+                address:
+                  socket_address:
+                    address: ext-authz
+                    port_value: 9000
+      - name: rate_limit_service
+        connect_timeout: 0.25s
+        type: STRICT_DNS
+        lb_policy: ROUND_ROBIN
+        http2_protocol_options: {}
+        load_assignment:
+          cluster_name: rate_limit_service
+          endpoints:
+          - lb_endpoints:
+            - endpoint:
+                address:
+                  socket_address:
+                    address: rate-limiter
+                    port_value: 8081
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rate-limit-config
+data:
+  config.yaml: |
+    domain: korenation
+    descriptors:
+      - key: remote_address
+        rate_limit:
+          unit: minute
+          requests_per_unit: 1000
+      - key: header_match
+        value: api_key
+        rate_limit:
+          unit: hour
+          requests_per_unit: 10000
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-gateway-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - gateway.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: gateway.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-gateway
+            port:
+              number: 8080

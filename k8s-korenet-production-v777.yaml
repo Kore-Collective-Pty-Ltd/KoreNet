@@ -1,0 +1,747 @@
+# KoreNet v7.7.7 Production AKS Deployment
+# Follows Azure best practices for security, scalability, and reliability
+# Multi-service deployment with proper resource management and monitoring
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: korenet-production
+  labels:
+    app: korenet
+    version: v7.7.7
+    environment: production
+    tier: financial-services
+  annotations:
+    azure.workload.identity/use: "true"
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-config
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: configuration
+data:
+  # Application configuration
+  KORENET_VERSION: "7.7.7"
+  KORENET_ENVIRONMENT: "production"
+  NODE_ENV: "production"
+  
+  # Logging configuration
+  LOG_LEVEL: "info"
+  LOG_FORMAT: "json"
+  ENABLE_STRUCTURED_LOGGING: "true"
+  
+  # Monitoring configuration
+  METRICS_ENABLED: "true"
+  TRACING_ENABLED: "true"
+  HEALTH_CHECK_INTERVAL: "30"
+  
+  # Service discovery
+  LEDGER_WATCHER_SERVICE: "ledger-watcher-service"
+  PAYMENT_PROCESSOR_SERVICE: "payment-processor-service"
+  TRANSACTION_PROCESSOR_SERVICE: "transaction-processor-service"
+  
+  # Azure specific configuration
+  AZURE_REGION: "australiaeast"
+  AZURE_TENANT_ID: "your-tenant-id"
+  USE_MANAGED_IDENTITY: "true"
+  
+  # Performance tuning
+  MAX_CONCURRENT_REQUESTS: "100"
+  REQUEST_TIMEOUT: "30000"
+  CONNECTION_POOL_SIZE: "10"
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: korenet-secrets
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: secrets
+type: Opaque
+# Secrets will be managed through Azure Key Vault CSI driver
+# This is a placeholder for the secret structure
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ledger-watcher
+  namespace: korenet-production
+  labels:
+    app: ledger-watcher
+    component: monitoring
+    tier: backend
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: ledger-watcher
+  template:
+    metadata:
+      labels:
+        app: ledger-watcher
+        version: v7.7.7
+        component: monitoring
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9100"
+        prometheus.io/path: "/metrics"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: korenet-workload-identity
+      securityContext:
+        fsGroup: 1001
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: ledger-watcher
+        image: korenetsacrv7.azurecr.io/korenet/ledger-watcher:v7.7.7
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 9100
+          name: metrics
+          protocol: TCP
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        env:
+        - name: SERVICE_NAME
+          value: "ledger-watcher"
+        - name: SKIP_CONNECTIVITY_CHECK
+          value: "false"
+        - name: DISCOVERY_MODE
+          value: "production"
+        envFrom:
+        - configMapRef:
+            name: korenet-config
+        - secretRef:
+            name: korenet-secrets
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+            ephemeral-storage: "1Gi"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+            ephemeral-storage: "2Gi"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 30
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: cache
+          mountPath: /app/cache
+        - name: secrets-store
+          mountPath: /mnt/secrets-store
+          readOnly: true
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      - name: cache
+        emptyDir: {}
+      - name: secrets-store
+        csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: korenet-secrets
+      nodeSelector:
+        kubernetes.io/arch: amd64
+        kubernetes.io/os: linux
+        agentpool: user
+      tolerations:
+      - key: "CriticalAddonsOnly"
+        operator: "Equal"
+        value: "true"
+        effect: "NoSchedule"
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - ledger-watcher
+              topologyKey: kubernetes.io/hostname
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-processor
+  namespace: korenet-production
+  labels:
+    app: payment-processor
+    component: payments
+    tier: backend
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 2
+  selector:
+    matchLabels:
+      app: payment-processor
+  template:
+    metadata:
+      labels:
+        app: payment-processor
+        version: v7.7.7
+        component: payments
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: korenet-workload-identity
+      securityContext:
+        fsGroup: 1001
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: payment-processor
+        image: korenetsacrv7.azurecr.io/korenet/payment-processor:v7.7.7
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        - containerPort: 8081
+          name: health
+          protocol: TCP
+        env:
+        - name: SERVICE_NAME
+          value: "payment-processor"
+        - name: LEDGER_WATCHER_URL
+          value: "http://ledger-watcher-service:9100"
+        - name: TRANSACTION_PROCESSOR_URL
+          value: "http://transaction-processor-service:8081"
+        envFrom:
+        - configMapRef:
+            name: korenet-config
+        - secretRef:
+            name: korenet-secrets
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+            ephemeral-storage: "2Gi"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+            ephemeral-storage: "4Gi"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8081
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8081
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8081
+          initialDelaySeconds: 15
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 30
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: cache
+          mountPath: /app/cache
+        - name: secrets-store
+          mountPath: /mnt/secrets-store
+          readOnly: true
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      - name: cache
+        emptyDir: {}
+      - name: secrets-store
+        csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: korenet-secrets
+      nodeSelector:
+        kubernetes.io/arch: amd64
+        kubernetes.io/os: linux
+        agentpool: user
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - payment-processor
+              topologyKey: kubernetes.io/hostname
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: transaction-processor
+  namespace: korenet-production
+  labels:
+    app: transaction-processor
+    component: transactions
+    tier: backend
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: transaction-processor
+  template:
+    metadata:
+      labels:
+        app: transaction-processor
+        version: v7.7.7
+        component: transactions
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8081"
+        prometheus.io/path: "/metrics"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: korenet-workload-identity
+      securityContext:
+        fsGroup: 1001
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: transaction-processor
+        image: korenetsacrv7.azurecr.io/korenet/transaction-processor:v7.7.7
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8081
+          name: http
+          protocol: TCP
+        - containerPort: 8082
+          name: health
+          protocol: TCP
+        env:
+        - name: SERVICE_NAME
+          value: "transaction-processor"
+        - name: PAYMENT_PROCESSOR_URL
+          value: "http://payment-processor-service:8080"
+        - name: LEDGER_WATCHER_URL
+          value: "http://ledger-watcher-service:9100"
+        envFrom:
+        - configMapRef:
+            name: korenet-config
+        - secretRef:
+            name: korenet-secrets
+        resources:
+          requests:
+            memory: "384Mi"
+            cpu: "200m"
+            ephemeral-storage: "1Gi"
+          limits:
+            memory: "768Mi"
+            cpu: "750m"
+            ephemeral-storage: "3Gi"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8082
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8082
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8082
+          initialDelaySeconds: 15
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 30
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: cache
+          mountPath: /app/cache
+        - name: secrets-store
+          mountPath: /mnt/secrets-store
+          readOnly: true
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      - name: cache
+        emptyDir: {}
+      - name: secrets-store
+        csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: korenet-secrets
+      nodeSelector:
+        kubernetes.io/arch: amd64
+        kubernetes.io/os: linux
+        agentpool: user
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - transaction-processor
+              topologyKey: kubernetes.io/hostname
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ledger-watcher-service
+  namespace: korenet-production
+  labels:
+    app: ledger-watcher
+    component: monitoring
+spec:
+  type: ClusterIP
+  selector:
+    app: ledger-watcher
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+  - name: metrics
+    port: 9100
+    targetPort: 9100
+    protocol: TCP
+  sessionAffinity: None
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-processor-service
+  namespace: korenet-production
+  labels:
+    app: payment-processor
+    component: payments
+spec:
+  type: ClusterIP
+  selector:
+    app: payment-processor
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+  - name: health
+    port: 8081
+    targetPort: 8081
+    protocol: TCP
+  sessionAffinity: ClientIP
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 300
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: transaction-processor-service
+  namespace: korenet-production
+  labels:
+    app: transaction-processor
+    component: transactions
+spec:
+  type: ClusterIP
+  selector:
+    app: transaction-processor
+  ports:
+  - name: http
+    port: 8081
+    targetPort: 8081
+    protocol: TCP
+  - name: health
+    port: 8082
+    targetPort: 8082
+    protocol: TCP
+  sessionAffinity: None
+
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-ingress
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: ingress
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+    nginx.ingress.kubernetes.io/rate-limit-window: "1m"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/auth-type: "basic"
+    nginx.ingress.kubernetes.io/auth-secret: "korenet-basic-auth"
+    nginx.ingress.kubernetes.io/auth-realm: "Authentication Required - KoreNet"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  tls:
+  - hosts:
+    - api.korenet.cloud
+    - bank.korenet.cloud
+    secretName: korenet-tls-secret
+  rules:
+  - host: api.korenet.cloud
+    http:
+      paths:
+      - path: /ledger(/|$)(.*)
+        pathType: Prefix
+        backend:
+          service:
+            name: ledger-watcher-service
+            port:
+              number: 8080
+      - path: /payments(/|$)(.*)
+        pathType: Prefix
+        backend:
+          service:
+            name: payment-processor-service
+            port:
+              number: 8080
+      - path: /transactions(/|$)(.*)
+        pathType: Prefix
+        backend:
+          service:
+            name: transaction-processor-service
+            port:
+              number: 8081
+      - path: /metrics(/|$)(.*)
+        pathType: Prefix
+        backend:
+          service:
+            name: ledger-watcher-service
+            port:
+              number: 9100
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korenet-workload-identity
+  namespace: korenet-production
+  labels:
+    app: korenet
+    component: identity
+  annotations:
+    azure.workload.identity/client-id: "your-managed-identity-client-id"
+    azure.workload.identity/tenant-id: "your-tenant-id"
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ledger-watcher-pdb
+  namespace: korenet-production
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: ledger-watcher
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: payment-processor-pdb
+  namespace: korenet-production
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: payment-processor
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: transaction-processor-pdb
+  namespace: korenet-production
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: transaction-processor
+
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: payment-processor-hpa
+  namespace: korenet-production
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: payment-processor
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 60
+      policies:
+      - type: Percent
+        value: 100
+        periodSeconds: 15
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+      - type: Percent
+        value: 10
+        periodSeconds: 60
+
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: ledger-watcher-hpa
+  namespace: korenet-production
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: ledger-watcher
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 75
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 85

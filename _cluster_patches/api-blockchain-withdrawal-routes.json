@@ -1,0 +1,44 @@
+[
+  {
+    "op": "add",
+    "path": "/spec/rules/0/http/paths/-",
+    "value": {
+      "path": "/api/v1/universal-ledger/blockchain-bridge",
+      "pathType": "Prefix",
+      "backend": {
+        "service": {
+          "name": "korenet-korenet-api",
+          "port": { "number": 8080 }
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/rules/0/http/paths/-",
+    "value": {
+      "path": "/api/v1/crypto",
+      "pathType": "Prefix",
+      "backend": {
+        "service": {
+          "name": "korenet-korenet-api",
+          "port": { "number": 8080 }
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/rules/0/http/paths/-",
+    "value": {
+      "path": "/api/v1/vaults/withdraw",
+      "pathType": "Prefix",
+      "backend": {
+        "service": {
+          "name": "korenet-korenet-api",
+          "port": { "number": 8080 }
+        }
+      }
+    }
+  }
+]

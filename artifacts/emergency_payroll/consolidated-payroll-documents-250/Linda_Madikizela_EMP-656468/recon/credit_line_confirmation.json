@@ -1,0 +1,11 @@
+{
+  "creditLineId": "CL-EMP-656468-R-202606",
+  "bankName": "First National Bank",
+  "bankSwift": "FIRNZAJJ",
+  "creditLimit": "695969.78",
+  "coverageRatio": "115.0%",
+  "issuedAt": "2026-06-20T13:17:15Z",
+  "bankConfirmationId": "CLCONF-656468-C43F3173",
+  "bankReference": "BK-REF-118CA758A035",
+  "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+}

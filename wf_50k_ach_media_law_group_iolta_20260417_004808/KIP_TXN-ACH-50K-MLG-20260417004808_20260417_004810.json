@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "report_id": "KIP_TXN-ACH-50K-MLG-20260417004808_20260417_004810",
+    "timestamp": "2026-04-17T00:48:10.951713+00:00Z",
+    "compliance_status": "Approved"
+  },
+  "transaction_core": {
+    "pid": "TXN-ACH-50K-MLG-20260417004808",
+    "uetr": "e45a9e97-44f3-40da-a518-24286dc325a7",
+    "trn": "TRN20260417004810",
+    "amount": "USD 50,000.00",
+    "beneficiary": "Media Law Group IOLTA Account",
+    "beneficiary_account": "2861998850",
+    "risk_classification": "international"
+  },
+  "messaging": {
+    "mt103": ":20:TRN20260417004810\n:23B:CRED\n:32A:260625USD50000.00\n:50K:Bryan Maiden\n:52A:WFBIUS6S\n:57A:WFBIUS6S\n:59:/2861998850\nMedia Law Group IOLTA Account\n:70:/KORE/KORE-ACH-04172608/7CCF-BBC5\n/UETR/e45a9e97-44f3-40da-a518-24286dc325a7\n/PID/TXN-ACH-50K-MLG-20260417004808\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n:121:e45a9e97-44f3-40da-a518-24286dc325a7\n:86:/KORE/TRN20260417004810/VAL/260625/CHGS/OUR/RMT//KORE/KORE-ACH-04172608/7CCF-BBC5\n",
+    "pacs008": ""
+  },
+  "vault_evidence": {
+    "certificate_hash": "CC-20260417-FE9454",
+    "settlement_tx_id": "KESF-20260417-A2EFDBC3"
+  },
+  "compliance": {
+    "certificate": "CC-20260417-FE9454",
+    "status": "PASSED"
+  },
+  "ledgers": {
+    "sender_gl": "debit applied",
+    "receiver_gl": "credit applied"
+  },
+  "traces": {
+    "status": "disabled",
+    "reason": "SENTINEL_BEARER not set",
+    "uetr": "e45a9e97-44f3-40da-a518-24286dc325a7",
+    "levels": [
+      "hummingbird:3",
+      "sniffsniff:3",
+      "ledger:4"
+    ],
+    "tags": [
+      "swift",
+      "usd"
+    ],
+    "generated_at": "2026-04-17T00:48:10.951622+00:00Z"
+  },
+  "confirmations": {
+    "wire_confirmation": "generated",
+    "remittance_id": "KORE-ACH-04172608/7CCF-BBC5"
+  },
+  "assurance": {
+    "release_id": "REL-20260417004810",
+    "verification_hash": ""
+  },
+  "signatures": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "signature_override_applied": false
+}

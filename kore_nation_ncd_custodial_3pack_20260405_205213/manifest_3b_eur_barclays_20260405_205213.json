@@ -1,0 +1,47 @@
+{
+  "ncd_number": "NCD-BLKS-20260326-AAF16254",
+  "isin": "GBBLKST310138",
+  "cusip": "BLKST011905626",
+  "isin_status": "IMMUTABLE",
+  "cusip_status": "IMMUTABLE",
+  "principal": 3000000000.0,
+  "principal_formatted": "EUR \u20ac3.00 Billion",
+  "currency": "EUR",
+  "issue_date": "26 March 2026",
+  "maturity_date": "25 March 2031",
+  "interest_rate": "3.75% per annum",
+  "custody_ref": "BARC-CUST-20260404-EUR310138",
+  "custody_transfer_ref": "KN-XFER-20260404-BARC-3B-EUR",
+  "transfer_date": "04 April 2026",
+  "custodian": {
+    "name": "Barclays Bank UK PLC \u2014 Custody & Securities Services",
+    "swift": "BARCGB22XXX",
+    "lei": "G5GSEF7VJP5I7OUK5573",
+    "address": "1 Churchill Place, London E14 5HP, United Kingdom",
+    "custody_account": "BARC-SEC-ACC-2026-EUR-BLKS",
+    "vault": "Barclays Securities Vault, London \u2014 Global Custody Division"
+  },
+  "issuer": {
+    "name": "Barclays Bank UK PLC",
+    "swift": "BARCGB22XXX",
+    "lei": "G5GSEF7VJP5I7OUK5573",
+    "jurisdiction": "United Kingdom",
+    "address": "1 Churchill Place, London E14 5HP, United Kingdom"
+  },
+  "holder": {
+    "name": "BLACKSTONE UK INVESTMENTS LIMITED",
+    "registration": "09475253",
+    "jurisdiction": "United Kingdom",
+    "address": "1 Concord Business Centre, London, UK, W3 0TJ",
+    "account_gbp": "GBP:GB13TRWI23080192461400",
+    "account_eur": "EUR:GB29NWBK60161331926819"
+  },
+  "euroclear_ref": "ECL-GBBLKST310138-A419AC25",
+  "clearstream_ref": "CST-GBBLKST310138-C9206922",
+  "binance_ref": "BNC-BLKST011905626-609C4B0B",
+  "token_symbol": "BLKS3BEER",
+  "token_address": "0x3B0A11cE2F41dF8ba8b7c3E9FdD204100E3A7B2C",
+  "doc_hash": "5324a663fb3171cd5ceb570add69b4100e51e779fa64d49e1dae47188b7bf4d8",
+  "generated": "05 April 2026 20:52:13 UTC",
+  "pdf_file": "KORE_NATION_NcD_FINAL_PACK_3B_EUR_BARCLAYS_20260405_205213.pdf"
+}

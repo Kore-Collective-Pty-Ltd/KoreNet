@@ -1,0 +1,21 @@
+{
+  "runbookId": "RB-ETH-KKUSD-TRANSFER-100K-001",
+  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-ETH-KKUSD-TRANSFER-100K-001",
+  "token": {
+    "symbol": "kKUSD",
+    "contract": "0x144319b2c2c150DC1702086ec591c171Bcd487bB",
+    "decimals": 6,
+    "network": "ethereum",
+    "chainId": 1
+  },
+  "parameters": {
+    "to_address": "0xbF84A2aD67DEC0FfFb2B9B8a7928a30cf4A49A3d",
+    "amount_kkusd": 100000,
+    "correlationId": "replace-with-uuid",
+    "dryRun": true
+  },
+  "notes": [
+    "0x144319b2c2c150DC1702086ec591c171Bcd487bB is the kKUSD token contract — not a valid recipient.",
+    "Set dryRun to false only after PNR is Armed and operator confirmation is supplied."
+  ]
+}

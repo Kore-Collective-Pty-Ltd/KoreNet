@@ -1,0 +1,2365 @@
+---
+# SA bank LOCAL_EDGE gateways on akskoreneet (southafricanorth)
+# kubectl apply -f k8s-deploy/local-edge-nodes-southafrica-banks.yaml -n korenet
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: regional-edge-routing-sa
+  namespace: korenet
+  labels:
+    app.kubernetes.io/part-of: regional-edge-mesh
+    region: south_africa
+data:
+  bankCount: "18"
+  edgeImage: korenetsacr.azurecr.io/edge-gateway-<bank-slug>:77.7.40
+  upstreamCaSecret: regional-edge-upstream-ca
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: regional-edge-nginx-sa
+  namespace: korenet
+  labels:
+    app.kubernetes.io/part-of: regional-edge-mesh
+    region: south_africa
+data:
+  standardbank.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-standardbank-southafricanorth","region":"south_africa","bank":"Standard Bank of South Africa","bic":"SBZAZAJJ","bankSlug":"standardbank","status":"LIVE"}';
+        }
+        location / {
+          proxy_pass https://api-southafricanorth.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-southafricanorth.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-standardbank-southafricanorth;
+          proxy_set_header X-KoreNet-Edge-Region south_africa;
+          proxy_set_header X-KoreNet-Corridor-BIC SBZAZAJJ;
+          proxy_set_header X-KoreNet-Bank-Slug standardbank;
+        }
+      }
+    }
+  fnb.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-fnb-southafricanorth","region":"south_africa","bank":"First National Bank","bic":"FIRNZAJJ","bankSlug":"fnb","status":"LIVE"}';
+        }
+        location / {
+          proxy_pass https://api-southafricanorth.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-southafricanorth.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-fnb-southafricanorth;
+          proxy_set_header X-KoreNet-Edge-Region south_africa;
+          proxy_set_header X-KoreNet-Corridor-BIC FIRNZAJJ;
+          proxy_set_header X-KoreNet-Bank-Slug fnb;
+        }
+      }
+    }
+  nedbank.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-nedbank-southafricanorth","region":"south_africa","bank":"Nedbank Limited","bic":"NEDSZAJJ","bankSlug":"nedbank","status":"LIVE"}';
+        }
+        location / {
+          proxy_pass https://api-southafricanorth.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-southafricanorth.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-nedbank-southafricanorth;
+          proxy_set_header X-KoreNet-Edge-Region south_africa;
+          proxy_set_header X-KoreNet-Corridor-BIC NEDSZAJJ;
+          proxy_set_header X-KoreNet-Bank-Slug nedbank;
+        }
+      }
+    }
+  absa.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-absa-southafricanorth","region":"south_africa","bank":"Absa Bank Limited","bic":"ABSAZAJJ","bankSlug":"absa","status":"LIVE"}';
+        }
+        location / {
+          proxy_pass https://api-southafricanorth.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-southafricanorth.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-absa-southafricanorth;
+          proxy_set_header X-KoreNet-Edge-Region south_africa;
+          proxy_set_header X-KoreNet-Corridor-BIC ABSAZAJJ;
+          proxy_set_header X-KoreNet-Bank-Slug absa;
+        }
+      }
+    }
+  investec.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-investec-southafricanorth","region":"south_africa","bank":"Investec Bank Limited","bic":"IVESZAJJ","bankSlug":"investec","status":"LIVE"}';
+        }
+        location / {
+          proxy_pass https://api-southafricanorth.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-southafricanorth.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-investec-southafricanorth;
+          proxy_set_header X-KoreNet-Edge-Region south_africa;
+          proxy_set_header X-KoreNet-Corridor-BIC IVESZAJJ;
+          proxy_set_header X-KoreNet-Bank-Slug investec;
+        }
+      }
+    }
+  capitec.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-capitec-southafricanorth","region":"south_africa","bank":"Capitec Business Bank","bic":"CABLZAJJ","bankSlug":"capitec","status":"LIVE"}';
+        }
+        location / {
+          proxy_pass https://api-southafricanorth.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-southafricanorth.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-capitec-southafricanorth;
+          proxy_set_header X-KoreNet-Edge-Region south_africa;
+          proxy_set_header X-KoreNet-Corridor-BIC CABLZAJJ;
+          proxy_set_header X-KoreNet-Bank-Slug capitec;
+        }
+      }
+    }
+  african-bank.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-african-bank-southafricanorth","region":"south_africa","bank":"African Bank Limited","bic":"AFRCZAJJ","bankSlug":"african-bank","status":"LIVE"}';
+        }
+        location / {
+          proxy_pass https://api-southafricanorth.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-southafricanorth.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-african-bank-southafricanorth;
+          proxy_set_header X-KoreNet-Edge-Region south_africa;
+          proxy_set_header X-KoreNet-Corridor-BIC AFRCZAJJ;
+          proxy_set_header X-KoreNet-Bank-Slug african-bank;
+        }
+      }
+    }
+  tymebank.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-tymebank-southafricanorth","region":"south_africa","bank":"TymeBank Limited","bic":"CBZAZAJJ","bankSlug":"tymebank","status":"LIVE"}';
+        }
+        location / {
+          proxy_pass https://api-southafricanorth.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-southafricanorth.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-tymebank-southafricanorth;
+          proxy_set_header X-KoreNet-Edge-Region south_africa;
+          proxy_set_header X-KoreNet-Corridor-BIC CBZAZAJJ;
+          proxy_set_header X-KoreNet-Bank-Slug tymebank;
+        }
+      }
+    }
+  discovery.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-discovery-southafricanorth","region":"south_africa","bank":"Discovery Bank Limited","bic":"LOYDZA2X","bankSlug":"discovery","status":"LIVE"}';
+        }
+        location / {
+          proxy_pass https://api-southafricanorth.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-southafricanorth.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-discovery-southafricanorth;
+          proxy_set_header X-KoreNet-Edge-Region south_africa;
+          proxy_set_header X-KoreNet-Corridor-BIC LOYDZA2X;
+          proxy_set_header X-KoreNet-Bank-Slug discovery;
+        }
+      }
+    }
+  bidvest.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-bidvest-southafricanorth","region":"south_africa","bank":"Bidvest Bank Limited","bic":"BIDVZAJJ","bankSlug":"bidvest","status":"LIVE"}';
+        }
+        location / {
+          proxy_pass https://api-southafricanorth.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-southafricanorth.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-bidvest-southafricanorth;
+          proxy_set_header X-KoreNet-Edge-Region south_africa;
+          proxy_set_header X-KoreNet-Corridor-BIC BIDVZAJJ;
+          proxy_set_header X-KoreNet-Bank-Slug bidvest;
+        }
+      }
+    }
+  grindrod.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-grindrod-southafricanorth","region":"south_africa","bank":"Grindrod Bank Limited","bic":"GRIDZAJJ","bankSlug":"grindrod","status":"LIVE"}';
+        }
+        location / {
+          proxy_pass https://api-southafricanorth.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-southafricanorth.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-grindrod-southafricanorth;
+          proxy_set_header X-KoreNet-Edge-Region south_africa;
+          proxy_set_header X-KoreNet-Corridor-BIC GRIDZAJJ;
+          proxy_set_header X-KoreNet-Bank-Slug grindrod;
+        }
+      }
+    }
+  sasfin.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-sasfin-southafricanorth","region":"south_africa","bank":"Sasfin Bank Limited","bic":"SASFZAJJ","bankSlug":"sasfin","status":"LIVE"}';
+        }
+        location / {
+          proxy_pass https://api-southafricanorth.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-southafricanorth.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-sasfin-southafricanorth;
+          proxy_set_header X-KoreNet-Edge-Region south_africa;
+          proxy_set_header X-KoreNet-Corridor-BIC SASFZAJJ;
+          proxy_set_header X-KoreNet-Bank-Slug sasfin;
+        }
+      }
+    }
+  mercantile.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-mercantile-southafricanorth","region":"south_africa","bank":"Mercantile Bank Limited","bic":"LISAZAJJ","bankSlug":"mercantile","status":"LIVE"}';
+        }
+        location / {
+          proxy_pass https://api-southafricanorth.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-southafricanorth.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-mercantile-southafricanorth;
+          proxy_set_header X-KoreNet-Edge-Region south_africa;
+          proxy_set_header X-KoreNet-Corridor-BIC LISAZAJJ;
+          proxy_set_header X-KoreNet-Bank-Slug mercantile;
+        }
+      }
+    }
+  ubank.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-ubank-southafricanorth","region":"south_africa","bank":"uBank Limited","bic":"UBANZAJJ","bankSlug":"ubank","status":"LIVE"}';
+        }
+        location / {
+          proxy_pass https://api-southafricanorth.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-southafricanorth.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-ubank-southafricanorth;
+          proxy_set_header X-KoreNet-Edge-Region south_africa;
+          proxy_set_header X-KoreNet-Corridor-BIC UBANZAJJ;
+          proxy_set_header X-KoreNet-Bank-Slug ubank;
+        }
+      }
+    }
+  eml-mutual.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-eml-mutual-southafricanorth","region":"south_africa","bank":"EML Mutual Bank","bic":"EMLMZAJJ","bankSlug":"eml-mutual","status":"LIVE"}';
+        }
+        location / {
+          proxy_pass https://api-southafricanorth.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-southafricanorth.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-eml-mutual-southafricanorth;
+          proxy_set_header X-KoreNet-Edge-Region south_africa;
+          proxy_set_header X-KoreNet-Corridor-BIC EMLMZAJJ;
+          proxy_set_header X-KoreNet-Bank-Slug eml-mutual;
+        }
+      }
+    }
+  ithala.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-ithala-southafricanorth","region":"south_africa","bank":"Ithala Development Finance Corporation","bic":"ITHLZAJJ","bankSlug":"ithala","status":"LIVE"}';
+        }
+        location / {
+          proxy_pass https://api-southafricanorth.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-southafricanorth.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-ithala-southafricanorth;
+          proxy_set_header X-KoreNet-Edge-Region south_africa;
+          proxy_set_header X-KoreNet-Corridor-BIC ITHLZAJJ;
+          proxy_set_header X-KoreNet-Bank-Slug ithala;
+        }
+      }
+    }
+  stanlib.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-stanlib-southafricanorth","region":"south_africa","bank":"STANLIB","bic":"SLIBZAJJ","bankSlug":"stanlib","status":"LIVE"}';
+        }
+        location / {
+          proxy_pass https://api-southafricanorth.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-southafricanorth.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-stanlib-southafricanorth;
+          proxy_set_header X-KoreNet-Edge-Region south_africa;
+          proxy_set_header X-KoreNet-Corridor-BIC SLIBZAJJ;
+          proxy_set_header X-KoreNet-Bank-Slug stanlib;
+        }
+      }
+    }
+  rmb.conf: |
+    worker_processes 1;
+    events { worker_connections 256; }
+    http {
+      server {
+        listen 8080;
+        location /health {
+          default_type application/json;
+          return 200 '{"edgeId":"edge-rmb-southafricanorth","region":"south_africa","bank":"Rand Merchant Bank","bic":"FIRNZAJJ","bankSlug":"rmb","status":"LIVE"}';
+        }
+        location / {
+          proxy_pass https://api-southafricanorth.korenet.cloud;
+          proxy_ssl_server_name on;
+          proxy_ssl_verify on;
+          proxy_ssl_trusted_certificate /etc/nginx/godaddy-fullchain.pem;
+          proxy_set_header Host api-southafricanorth.korenet.cloud;
+          proxy_set_header X-KoreNet-Edge-Node edge-rmb-southafricanorth;
+          proxy_set_header X-KoreNet-Edge-Region south_africa;
+          proxy_set_header X-KoreNet-Corridor-BIC FIRNZAJJ;
+          proxy_set_header X-KoreNet-Bank-Slug rmb;
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-standardbank-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: standardbank
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: standardbank
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: south_africa
+        bank: standardbank
+        edge-id: edge-standardbank-southafricanorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-standardbank:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-standardbank-southafricanorth
+            - name: KORENET_EDGE_REGION
+              value: south_africa
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-southafricanorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: standardbank
+            - name: KORENET_BANK_KEY
+              value: STANDARD_BANK
+            - name: KORENET_BANK_BIC
+              value: SBZAZAJJ
+            - name: KORENET_BANK_BRANCH_CODE
+              value: "051001"
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-sa
+            items:
+              - key: standardbank.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-standardbank-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: standardbank
+spec:
+  selector:
+    app: regional-edge
+    region: south_africa
+    bank: standardbank
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-fnb-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: fnb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: fnb
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: south_africa
+        bank: fnb
+        edge-id: edge-fnb-southafricanorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-fnb:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-fnb-southafricanorth
+            - name: KORENET_EDGE_REGION
+              value: south_africa
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-southafricanorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: fnb
+            - name: KORENET_BANK_KEY
+              value: FNB
+            - name: KORENET_BANK_BIC
+              value: FIRNZAJJ
+            - name: KORENET_BANK_BRANCH_CODE
+              value: "250655"
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-sa
+            items:
+              - key: fnb.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-fnb-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: fnb
+spec:
+  selector:
+    app: regional-edge
+    region: south_africa
+    bank: fnb
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-nedbank-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: nedbank
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: nedbank
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: south_africa
+        bank: nedbank
+        edge-id: edge-nedbank-southafricanorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-nedbank:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-nedbank-southafricanorth
+            - name: KORENET_EDGE_REGION
+              value: south_africa
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-southafricanorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: nedbank
+            - name: KORENET_BANK_KEY
+              value: NEDBANK
+            - name: KORENET_BANK_BIC
+              value: NEDSZAJJ
+            - name: KORENET_BANK_BRANCH_CODE
+              value: "198765"
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-sa
+            items:
+              - key: nedbank.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-nedbank-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: nedbank
+spec:
+  selector:
+    app: regional-edge
+    region: south_africa
+    bank: nedbank
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-absa-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: absa
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: absa
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: south_africa
+        bank: absa
+        edge-id: edge-absa-southafricanorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-absa:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-absa-southafricanorth
+            - name: KORENET_EDGE_REGION
+              value: south_africa
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-southafricanorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: absa
+            - name: KORENET_BANK_KEY
+              value: ABSA
+            - name: KORENET_BANK_BIC
+              value: ABSAZAJJ
+            - name: KORENET_BANK_BRANCH_CODE
+              value: "632005"
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-sa
+            items:
+              - key: absa.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-absa-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: absa
+spec:
+  selector:
+    app: regional-edge
+    region: south_africa
+    bank: absa
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-investec-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: investec
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: investec
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: south_africa
+        bank: investec
+        edge-id: edge-investec-southafricanorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-investec:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-investec-southafricanorth
+            - name: KORENET_EDGE_REGION
+              value: south_africa
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-southafricanorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: investec
+            - name: KORENET_BANK_KEY
+              value: INVESTEC
+            - name: KORENET_BANK_BIC
+              value: IVESZAJJ
+            - name: KORENET_BANK_BRANCH_CODE
+              value: "580105"
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-sa
+            items:
+              - key: investec.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-investec-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: investec
+spec:
+  selector:
+    app: regional-edge
+    region: south_africa
+    bank: investec
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-capitec-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: capitec
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: capitec
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: south_africa
+        bank: capitec
+        edge-id: edge-capitec-southafricanorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-capitec:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-capitec-southafricanorth
+            - name: KORENET_EDGE_REGION
+              value: south_africa
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-southafricanorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: capitec
+            - name: KORENET_BANK_KEY
+              value: CAPITEC_BUSINESS
+            - name: KORENET_BANK_BIC
+              value: CABLZAJJ
+            - name: KORENET_BANK_BRANCH_CODE
+              value: "470010"
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-sa
+            items:
+              - key: capitec.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-capitec-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: capitec
+spec:
+  selector:
+    app: regional-edge
+    region: south_africa
+    bank: capitec
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-african-bank-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: african-bank
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: african-bank
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: south_africa
+        bank: african-bank
+        edge-id: edge-african-bank-southafricanorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-african-bank:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-african-bank-southafricanorth
+            - name: KORENET_EDGE_REGION
+              value: south_africa
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-southafricanorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: african-bank
+            - name: KORENET_BANK_KEY
+              value: AFRICAN_BANK
+            - name: KORENET_BANK_BIC
+              value: AFRCZAJJ
+            - name: KORENET_BANK_BRANCH_CODE
+              value: "430000"
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-sa
+            items:
+              - key: african-bank.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-african-bank-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: african-bank
+spec:
+  selector:
+    app: regional-edge
+    region: south_africa
+    bank: african-bank
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-tymebank-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: tymebank
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: tymebank
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: south_africa
+        bank: tymebank
+        edge-id: edge-tymebank-southafricanorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-tyme:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-tymebank-southafricanorth
+            - name: KORENET_EDGE_REGION
+              value: south_africa
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-southafricanorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: tymebank
+            - name: KORENET_BANK_KEY
+              value: TYMEBANK
+            - name: KORENET_BANK_BIC
+              value: CBZAZAJJ
+            - name: KORENET_BANK_BRANCH_CODE
+              value: "678910"
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-sa
+            items:
+              - key: tymebank.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-tymebank-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: tymebank
+spec:
+  selector:
+    app: regional-edge
+    region: south_africa
+    bank: tymebank
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-discovery-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: discovery
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: discovery
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: south_africa
+        bank: discovery
+        edge-id: edge-discovery-southafricanorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-discovery:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-discovery-southafricanorth
+            - name: KORENET_EDGE_REGION
+              value: south_africa
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-southafricanorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: discovery
+            - name: KORENET_BANK_KEY
+              value: DISCOVERY_BANK
+            - name: KORENET_BANK_BIC
+              value: LOYDZA2X
+            - name: KORENET_BANK_BRANCH_CODE
+              value: "679000"
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-sa
+            items:
+              - key: discovery.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-discovery-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: discovery
+spec:
+  selector:
+    app: regional-edge
+    region: south_africa
+    bank: discovery
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-bidvest-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: bidvest
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: bidvest
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: south_africa
+        bank: bidvest
+        edge-id: edge-bidvest-southafricanorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-bidvest:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-bidvest-southafricanorth
+            - name: KORENET_EDGE_REGION
+              value: south_africa
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-southafricanorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: bidvest
+            - name: KORENET_BANK_KEY
+              value: BIDVEST
+            - name: KORENET_BANK_BIC
+              value: BIDVZAJJ
+            - name: KORENET_BANK_BRANCH_CODE
+              value: "462005"
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-sa
+            items:
+              - key: bidvest.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-bidvest-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: bidvest
+spec:
+  selector:
+    app: regional-edge
+    region: south_africa
+    bank: bidvest
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-grindrod-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: grindrod
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: grindrod
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: south_africa
+        bank: grindrod
+        edge-id: edge-grindrod-southafricanorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-grindrod:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-grindrod-southafricanorth
+            - name: KORENET_EDGE_REGION
+              value: south_africa
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-southafricanorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: grindrod
+            - name: KORENET_BANK_KEY
+              value: GRINDROD_BANK
+            - name: KORENET_BANK_BIC
+              value: GRIDZAJJ
+            - name: KORENET_BANK_BRANCH_CODE
+              value: "584000"
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-sa
+            items:
+              - key: grindrod.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-grindrod-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: grindrod
+spec:
+  selector:
+    app: regional-edge
+    region: south_africa
+    bank: grindrod
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-sasfin-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: sasfin
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: sasfin
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: south_africa
+        bank: sasfin
+        edge-id: edge-sasfin-southafricanorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-sasfin:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-sasfin-southafricanorth
+            - name: KORENET_EDGE_REGION
+              value: south_africa
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-southafricanorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: sasfin
+            - name: KORENET_BANK_KEY
+              value: SASFIN_BANK
+            - name: KORENET_BANK_BIC
+              value: SASFZAJJ
+            - name: KORENET_BANK_BRANCH_CODE
+              value: "683000"
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-sa
+            items:
+              - key: sasfin.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-sasfin-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: sasfin
+spec:
+  selector:
+    app: regional-edge
+    region: south_africa
+    bank: sasfin
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-mercantile-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: mercantile
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: mercantile
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: south_africa
+        bank: mercantile
+        edge-id: edge-mercantile-southafricanorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-mercantile:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-mercantile-southafricanorth
+            - name: KORENET_EDGE_REGION
+              value: south_africa
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-southafricanorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: mercantile
+            - name: KORENET_BANK_KEY
+              value: MERCANTILE_BANK
+            - name: KORENET_BANK_BIC
+              value: LISAZAJJ
+            - name: KORENET_BANK_BRANCH_CODE
+              value: "450905"
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-sa
+            items:
+              - key: mercantile.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-mercantile-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: mercantile
+spec:
+  selector:
+    app: regional-edge
+    region: south_africa
+    bank: mercantile
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-ubank-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: ubank
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: ubank
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: south_africa
+        bank: ubank
+        edge-id: edge-ubank-southafricanorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-ubank:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-ubank-southafricanorth
+            - name: KORENET_EDGE_REGION
+              value: south_africa
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-southafricanorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: ubank
+            - name: KORENET_BANK_KEY
+              value: UBANK
+            - name: KORENET_BANK_BIC
+              value: UBANZAJJ
+            - name: KORENET_BANK_BRANCH_CODE
+              value: "431010"
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-sa
+            items:
+              - key: ubank.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-ubank-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: ubank
+spec:
+  selector:
+    app: regional-edge
+    region: south_africa
+    bank: ubank
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-eml-mutual-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: eml-mutual
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: eml-mutual
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: south_africa
+        bank: eml-mutual
+        edge-id: edge-eml-mutual-southafricanorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-eml:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-eml-mutual-southafricanorth
+            - name: KORENET_EDGE_REGION
+              value: south_africa
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-southafricanorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: eml-mutual
+            - name: KORENET_BANK_KEY
+              value: EML_MUTUAL_BANK
+            - name: KORENET_BANK_BIC
+              value: EMLMZAJJ
+            - name: KORENET_BANK_BRANCH_CODE
+              value: "590200"
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-sa
+            items:
+              - key: eml-mutual.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-eml-mutual-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: eml-mutual
+spec:
+  selector:
+    app: regional-edge
+    region: south_africa
+    bank: eml-mutual
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-ithala-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: ithala
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: ithala
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: south_africa
+        bank: ithala
+        edge-id: edge-ithala-southafricanorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-ithala:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-ithala-southafricanorth
+            - name: KORENET_EDGE_REGION
+              value: south_africa
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-southafricanorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: ithala
+            - name: KORENET_BANK_KEY
+              value: ITHALA
+            - name: KORENET_BANK_BIC
+              value: ITHLZAJJ
+            - name: KORENET_BANK_BRANCH_CODE
+              value: "754800"
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-sa
+            items:
+              - key: ithala.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-ithala-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: ithala
+spec:
+  selector:
+    app: regional-edge
+    region: south_africa
+    bank: ithala
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-stanlib-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: stanlib
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: stanlib
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: south_africa
+        bank: stanlib
+        edge-id: edge-stanlib-southafricanorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-stanlib:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-stanlib-southafricanorth
+            - name: KORENET_EDGE_REGION
+              value: south_africa
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-southafricanorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: stanlib
+            - name: KORENET_BANK_KEY
+              value: STANLIB
+            - name: KORENET_BANK_BIC
+              value: SLIBZAJJ
+            - name: KORENET_BANK_BRANCH_CODE
+              value: "051001"
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-sa
+            items:
+              - key: stanlib.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-stanlib-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: stanlib
+spec:
+  selector:
+    app: regional-edge
+    region: south_africa
+    bank: stanlib
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-rmb-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: rmb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: rmb
+  template:
+    metadata:
+      labels:
+        app: regional-edge
+        region: south_africa
+        bank: rmb
+        edge-id: edge-rmb-southafricanorth
+    spec:
+      containers:
+        - name: edge-gateway
+          image: korenetsacr.azurecr.io/edge-gateway-rmb:77.7.40
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: edge-rmb-southafricanorth
+            - name: KORENET_EDGE_REGION
+              value: south_africa
+            - name: KORENET_EDGE_UPSTREAM
+              value: https://api-southafricanorth.korenet.cloud
+            - name: KORENET_BANK_SLUG
+              value: rmb
+            - name: KORENET_BANK_KEY
+              value: RMB
+            - name: KORENET_BANK_BIC
+              value: FIRNZAJJ
+            - name: KORENET_BANK_BRANCH_CODE
+              value: "250655"
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: upstream-ca
+              mountPath: /etc/nginx/godaddy-fullchain.pem
+              subPath: godaddy-fullchain.pem
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: regional-edge-nginx-sa
+            items:
+              - key: rmb.conf
+                path: nginx.conf
+        - name: upstream-ca
+          secret:
+            secretName: regional-edge-upstream-ca
+            items:
+              - key: godaddy-fullchain.pem
+                path: godaddy-fullchain.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-rmb-southafricanorth
+  namespace: korenet
+  labels:
+    app: regional-edge
+    region: south_africa
+    bank: rmb
+spec:
+  selector:
+    app: regional-edge
+    region: south_africa
+    bank: rmb
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http

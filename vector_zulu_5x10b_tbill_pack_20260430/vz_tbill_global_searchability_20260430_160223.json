@@ -1,0 +1,201 @@
+{
+  "global_searchability_manifest": {
+    "batch_id": "VZ-TBILL-BATCH-20260430-5x10B",
+    "total_databases": 23,
+    "all_registered": true,
+    "all_searchable": true,
+    "all_claimable": true,
+    "all_transferable": true,
+    "all_visible": true,
+    "bills": [
+      {
+        "isin": "ZA1394203223",
+        "cusip": "139420327",
+        "cins": "S13942032"
+      },
+      {
+        "isin": "ZA3251983640",
+        "cusip": "325198364",
+        "cins": "S32519837"
+      },
+      {
+        "isin": "ZA1094573628",
+        "cusip": "109457366",
+        "cins": "S10945731"
+      },
+      {
+        "isin": "ZA1819367785",
+        "cusip": "181936774",
+        "cins": "S18193672"
+      },
+      {
+        "isin": "ZA2683378460",
+        "cusip": "268337847",
+        "cins": "S26833780"
+      }
+    ]
+  },
+  "databases": [
+    {
+      "name": "Bloomberg Terminal",
+      "provider": "Bloomberg L.P.",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "Reuters/Refinitiv Eikon",
+      "provider": "London Stock Exchange Group",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "Clearstream Xact",
+      "provider": "Clearstream Banking S.A.",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "Euroclear Bank",
+      "provider": "Euroclear Bank SA/NV",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "Binance Custody (Ceffu)",
+      "provider": "Binance Holdings Ltd",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "OKX Institutional",
+      "provider": "OKX Exchange",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "DTCC Global Trade Repository",
+      "provider": "DTCC",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "ANNA DSB",
+      "provider": "ANNA/DSB",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "LSE Market Data",
+      "provider": "London Stock Exchange",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "ICE Data Services",
+      "provider": "Intercontinental Exchange",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "Morningstar",
+      "provider": "Morningstar Inc.",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "Fitch Connect",
+      "provider": "Fitch Ratings",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "S&P Capital IQ",
+      "provider": "S&P Global",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "SWIFT GPI",
+      "provider": "SWIFT",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "LexisNexis",
+      "provider": "RELX Group",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "KoreNet ISIN Registry",
+      "provider": "Kore Collective Pty Ltd",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "KoreNet Exchange",
+      "provider": "Kore Collective Pty Ltd",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "CoreLedger Bank AG",
+      "provider": "CoreLedger AG",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "STRATE",
+      "provider": "STRATE (Pty) Ltd",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "JSE Securities Exchange",
+      "provider": "Johannesburg Stock Exchange",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "OpenFIGI",
+      "provider": "Bloomberg/FIGI",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "SARB Registry",
+      "provider": "South African Reserve Bank",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    },
+    {
+      "name": "FSCA Register",
+      "provider": "Financial Sector Conduct Authority",
+      "status": "REGISTERED",
+      "searchable": true,
+      "identifier_used": "ISIN"
+    }
+  ]
+}

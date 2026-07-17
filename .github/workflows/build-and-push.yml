@@ -1,0 +1,531 @@
+name: KoreNet Build, Push & Deploy
+
+on:
+  # `push` trigger removed 2026-07-15 — it re-deployed the whole service catalog into
+  # ns korenet on every merge to main (placeholder-tag stub releases, colliding with the
+  # ArgoCD-managed korenet-akskoreneet umbrella). Manual-dispatch only from now on.
+  workflow_dispatch:
+    inputs:
+      services_json:
+        description: 'Optional JSON array of module names to build and deploy'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+env:
+  REGISTRY: korenetsacr.azurecr.io
+
+jobs:
+  discover-and-set-matrix:
+    runs-on: self-hosted
+    outputs:
+      matrix_json: ${{ steps.set-matrix.outputs.matrix_json }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Check if only documentation changed
+        id: docs-check
+        run: |
+          set +e
+          if git rev-parse HEAD^ >/dev/null 2>&1; then
+            CHANGED="$(git diff --name-only HEAD^ HEAD 2>/dev/null || true)"
+          else
+            CHANGED=""
+          fi
+          if [[ -z "${CHANGED}" ]]; then
+            echo "docs_only=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          DOCS_ONLY=true
+          while IFS= read -r f; do
+            [[ -n "$f" ]] || continue
+            if [[ ! "$f" =~ \.(md|txt|csv|pdf|png|jpg|jpeg|gif|svg)$ ]] && [[ ! "$f" =~ ^docs/ ]]; then
+              DOCS_ONLY=false
+              break
+            fi
+          done <<< "${CHANGED}"
+          echo "docs_only=$DOCS_ONLY" >> $GITHUB_OUTPUT
+
+      - name: Set static service matrix
+        id: set-matrix
+        env:
+          TARGET_SERVICES_JSON: ${{ inputs.services_json }}
+        run: |
+          set +e  # Don't exit on error
+
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" && -n "${TARGET_SERVICES_JSON}" ]]; then
+            if ! jq -e 'type == "array" and length > 0 and all(.[]; type == "string" and length > 0)' \
+              <<< "${TARGET_SERVICES_JSON}" >/dev/null; then
+              echo "services_json must be a non-empty JSON array of service names"
+              exit 1
+            fi
+            echo "matrix_json=$(jq -c . <<< "${TARGET_SERVICES_JSON}")" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          # Skip full matrix for docs-only changes
+          if [[ "${{ steps.docs-check.outputs.docs_only }}" == "true" ]]; then
+            echo "Only documentation changed, using minimal matrix"
+            echo 'matrix_json=["korenet-api"]' >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          # Extract service names from modules.json (flat array of module objects)
+          if [[ ! -f modules.json ]]; then
+            echo "modules.json not found, using fallback matrix"
+            echo 'matrix_json=["korenet-api"]' >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          
+          # Try to parse modules.json, with multiple fallback approaches
+          SERVICES=$(jq -r '.[].name' modules.json 2>/dev/null | grep -v '^$' | jq -R -s -c 'split("\n")[:-1]' 2>/dev/null)
+          
+          # Validate the result
+          if [[ -z "$SERVICES" || "$SERVICES" == "[]" || "$SERVICES" == "null" || "$SERVICES" == '[""]' ]]; then
+            echo "Matrix generation failed or empty, using fallback"
+            SERVICES='["korenet-api"]'
+          fi
+          
+          # Ensure we always have valid JSON array
+          if ! echo "$SERVICES" | jq empty 2>/dev/null; then
+            echo "Invalid JSON, using fallback"
+            SERVICES='["korenet-api"]'
+          fi
+          
+          echo "matrix_json=$SERVICES" >> $GITHUB_OUTPUT
+          echo "Generated matrix: $SERVICES"
+          echo "Service count: $(echo $SERVICES | jq '. | length' 2>/dev/null || echo 1)"
+
+  build-push-deploy:
+    needs: discover-and-set-matrix
+    if: needs['discover-and-set-matrix'].outputs.matrix_json != '' && needs['discover-and-set-matrix'].outputs.matrix_json != 'null'
+    runs-on: self-hosted
+    concurrency:
+      group: helm-${{ github.ref_name }}-${{ matrix.service }}
+      cancel-in-progress: false
+    env:
+      IMAGE_TAG: "7777.7.7"
+      DEPLOY_TO_AKS: ${{ github.ref == 'refs/heads/main' }}
+      AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ strategy.job-index }}
+    strategy:
+      matrix:
+        service: ${{ fromJSON(needs['discover-and-set-matrix'].outputs.matrix_json || '["korenet-api"]') }}
+      fail-fast: false
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Check if only documentation changed
+        id: docs-check
+        run: |
+          set -euo pipefail
+          if git rev-parse HEAD^ >/dev/null 2>&1; then
+            CHANGED="$(git diff --name-only HEAD^ HEAD || true)"
+          else
+            CHANGED=""
+          fi
+          
+          if [[ -z "${CHANGED}" ]]; then
+            echo "skip_build=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          
+          # Check if all changes are documentation files
+          DOCS_ONLY=true
+          while IFS= read -r f; do
+            [[ -n "$f" ]] || continue
+            # Skip if file is not a documentation file
+            if [[ ! "$f" =~ \.(md|txt|pdf|png|jpg|jpeg|gif|svg)$ ]] && [[ ! "$f" =~ ^docs/ ]] && [[ ! "$f" =~ ^bsuki_advanced_integration/ ]]; then
+              DOCS_ONLY=false
+              break
+            fi
+          done <<< "${CHANGED}"
+          
+          if [[ "$DOCS_ONLY" == "true" ]]; then
+            echo "skip_build=true" >> $GITHUB_OUTPUT
+            echo "Only documentation files changed, skipping build/deploy steps"
+          else
+            echo "skip_build=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Fail on unresolved merge conflict markers
+        if: steps.docs-check.outputs.skip_build == 'false'
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            BASE="${{ github.base_ref }}"
+            git fetch origin "$BASE" --depth=2 || true
+            CHANGED="$(git diff --name-only "origin/${BASE}"...HEAD || true)"
+          else
+            if git rev-parse HEAD^ >/dev/null 2>&1; then
+              CHANGED="$(git diff --name-only HEAD^ HEAD || true)"
+            else
+              CHANGED=""
+            fi
+          fi
+          if [[ -z "${CHANGED}" ]]; then
+            exit 0
+          fi
+          FILTERED="$(printf '%s\n' "${CHANGED}" | grep -Ev '\.lock$|\.tgz$|^bin/|^obj/|^vendor/' || true)"
+          if [[ -z "${FILTERED}" ]]; then
+            exit 0
+          fi
+          FOUND=0
+          while IFS= read -r f; do
+            [[ -n "$f" && -f "$f" ]] || continue
+            if grep -nE '^(<<<<<<< |=======$|>>>>>>> )' -H -- "$f"; then
+              FOUND=1
+            fi
+          done <<< "${FILTERED}"
+          if [[ "$FOUND" -eq 1 ]]; then
+            echo "Conflict markers found in changed files. Please resolve before pushing."
+            exit 1
+          fi
+
+      - name: Setup .NET
+        if: steps.docs-check.outputs.skip_build == 'false'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Azure Login
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Login to Azure Container Registry
+        if: steps.docs-check.outputs.skip_build == 'false'
+        run: az acr login --name korenetsacr
+
+      - name: Set container version
+        id: chart-version
+        run: |
+          # Get version from modules.json for the current service, fallback to IMAGE_TAG env var
+          SERVICE="${{ matrix.service }}"
+          VERSION=$(jq -r ".[] | select(.name==\"$SERVICE\") | .version" modules.json 2>/dev/null || echo "")
+          if [[ -z "$VERSION" || "$VERSION" == "null" ]]; then
+            VERSION="${{ env.IMAGE_TAG }}"
+          fi
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Building $SERVICE with version $VERSION"
+
+      - name: Build Docker Image
+        if: steps.docs-check.outputs.skip_build == 'false'
+        continue-on-error: ${{ !contains(fromJSON('["koremessages","koretradex"]'), matrix.service) }}
+        run: |
+          set -euo pipefail
+          SERVICE=${{ matrix.service }}
+          VERSION=${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}
+
+          # Dynamically look up Dockerfile path and image name from modules.json
+          DOCKERFILE_PATH=$(jq -r ".[] | select(.name==\"$SERVICE\") | .dockerfile" modules.json 2>/dev/null || echo "")
+          IMAGE_FROM_MODULES=$(jq -r ".[] | select(.name==\"$SERVICE\") | .image" modules.json 2>/dev/null || echo "")
+
+          if [[ -z "$DOCKERFILE_PATH" || "$DOCKERFILE_PATH" == "null" ]]; then
+            if [[ "$SERVICE" == "koremessages" || "$SERVICE" == "koretradex" ]]; then
+              echo "Required state service $SERVICE has no modules.json build mapping"
+              exit 1
+            fi
+            echo "Skipping Docker build for $SERVICE (no entry found in modules.json)"
+            exit 0
+          fi
+
+          # Use image path from modules.json if available, otherwise fall back to default pattern
+          if [[ -n "$IMAGE_FROM_MODULES" && "$IMAGE_FROM_MODULES" != "null" ]]; then
+            IMAGE_NAME="${IMAGE_FROM_MODULES}:${VERSION}"
+          else
+            IMAGE_NAME="${{ env.REGISTRY }}/korenet/${SERVICE}:${VERSION}"
+          fi
+
+          # Build from repo root with explicit Dockerfile path (all modules use repo root as build context)
+          if [[ -f "$DOCKERFILE_PATH" ]]; then
+            echo "Building Docker image $IMAGE_NAME from repo root using Dockerfile at $DOCKERFILE_PATH"
+            docker build -f "$DOCKERFILE_PATH" -t "$IMAGE_NAME" .
+            docker push "$IMAGE_NAME"
+          else
+            if [[ "$SERVICE" == "koremessages" || "$SERVICE" == "koretradex" ]]; then
+              echo "Required state service Dockerfile not found: $DOCKERFILE_PATH"
+              exit 1
+            fi
+            echo "Skipping Docker build for $SERVICE (Dockerfile not found at $DOCKERFILE_PATH)"
+          fi
+
+      - name: SBOM (syft) and vulnerability (grype) scan (non-blocking)
+        if: always()
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin || true
+          curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin || true
+          # Use image path from modules.json if available, otherwise use korenet/ prefix
+          IMAGE_FROM_MODULES=$(jq -r ".[] | select(.name==\"${{ matrix.service }}\") | .image" modules.json 2>/dev/null || echo "")
+          if [[ -n "$IMAGE_FROM_MODULES" ]]; then
+            IMAGE="${IMAGE_FROM_MODULES}:${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}"
+          else
+            IMAGE="${{ env.REGISTRY }}/korenet/${{ matrix.service }}:${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}"
+          fi
+          # Check if image exists before scanning
+          if docker manifest inspect "$IMAGE" >/dev/null 2>&1; then
+            if command -v syft >/dev/null 2>&1; then
+              syft packages "$IMAGE" -o spdx-json > "sbom-${{ matrix.service }}.spdx.json" || true
+            fi
+            if command -v grype >/dev/null 2>&1; then
+              grype "$IMAGE" -o json > "vuln-${{ matrix.service }}.json" || true
+            fi
+          else
+            echo "Image $IMAGE not found, skipping security scan"
+            echo "{}" > "sbom-${{ matrix.service }}.spdx.json"
+            echo "{}" > "vuln-${{ matrix.service }}.json"
+          fi
+
+      - name: Notify Teams (non-blocking)
+        if: always()
+        continue-on-error: true
+        env:
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+        run: |
+          STATUS="${{ job.status }}"
+          SVC="${{ matrix.service }}"
+          VER="${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}"
+          REF="${GITHUB_REF}"
+          MSG="build-push-deploy: ${STATUS} for ${SVC} version ${VER} on ${REF}"
+          WEBHOOK="${TEAMS_WEBHOOK_URL}"
+          if [[ -z "${WEBHOOK}" ]]; then
+            echo "TEAMS_WEBHOOK_URL secret not configured, skipping notification"
+            exit 0
+          fi
+          PAYLOAD=$(jq -n \
+            --arg title "KoreNet Build/Push/Deploy" \
+            --arg text "${MSG}" \
+            '{
+              "type": "message",
+              "attachments": [{
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": {
+                  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                  "type": "AdaptiveCard",
+                  "version": "1.4",
+                  "body": [
+                    {"type": "TextBlock", "text": $title, "weight": "Bolder", "size": "Medium"},
+                    {"type": "TextBlock", "text": $text, "wrap": true}
+                  ]
+                }
+              }]
+            }')
+          curl -X POST -H 'Content-Type: application/json' --data "${PAYLOAD}" "${WEBHOOK}" || true
+      - name: Upload scan artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-scans-${{ matrix.service }}
+          path: |
+            sbom-${{ matrix.service }}.spdx.json
+            vuln-${{ matrix.service }}.json
+
+      - name: Setup kubectl
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
+        uses: azure/setup-kubectl@v4
+
+      - name: Set up Helm
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
+        uses: azure/setup-helm@v4
+        with:
+          version: '3.12.0'
+
+      - name: Install kubelogin
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
+        continue-on-error: true
+        run: |
+          # Install kubelogin directly from GitHub releases (more reliable than az aks install-cli)
+          KUBELOGIN_VERSION="v0.1.4"
+          curl -LO "https://github.com/Azure/kubelogin/releases/download/${KUBELOGIN_VERSION}/kubelogin-linux-amd64.zip" || {
+            echo "Failed to download kubelogin, trying az aks install-cli as fallback..."
+            for i in 1 2 3; do
+              az aks install-cli && break || sleep 10
+            done
+          }
+          if [[ -f "kubelogin-linux-amd64.zip" ]]; then
+            unzip -o kubelogin-linux-amd64.zip -d /usr/local/bin/
+            chmod +x /usr/local/bin/bin/linux_amd64/kubelogin
+            ln -sf /usr/local/bin/bin/linux_amd64/kubelogin /usr/local/bin/kubelogin
+          fi
+          echo "/usr/local/bin" >> $GITHUB_PATH
+          export PATH="/usr/local/bin:$PATH"
+          which kubelogin || echo "kubelogin not found in PATH"
+
+      - name: Get AKS credentials
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
+        run: |
+          az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing
+
+      - name: Convert kubeconfig for non-interactive auth
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
+        env:
+          AAD_SERVICE_PRINCIPAL_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+        run: |
+          kubelogin convert-kubeconfig -l spn \
+            --client-id ${{ secrets.AZURE_CLIENT_ID }} \
+            --tenant-id ${{ secrets.AZURE_TENANT_ID }} \
+            --client-secret "$AAD_SERVICE_PRINCIPAL_CLIENT_SECRET"
+
+      - name: Verify kubectl connectivity
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
+        continue-on-error: true
+        run: |
+          kubectl version --client
+          # Retry kubectl get ns with exponential backoff for transient network issues
+          for i in 1 2 3 4 5; do
+            kubectl get ns && break || {
+              echo "Attempt $i failed, retrying in $((i * 10)) seconds..."
+              sleep $((i * 10))
+            }
+          done
+
+      - name: Check chart type and skip library charts
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true'
+        id: chart-check
+        run: |
+          RELEASE=${{ matrix.service }}
+          CHART_DIR="Infrastructure/helm/korenet-umbrella/charts/$RELEASE"
+          
+          if [[ -f "$CHART_DIR/Chart.yaml" ]]; then
+            CHART_TYPE=$(grep "^type:" "$CHART_DIR/Chart.yaml" | awk '{print $2}' || echo "application")
+            echo "chart_type=$CHART_TYPE" >> $GITHUB_OUTPUT
+            echo "Chart type for $RELEASE: $CHART_TYPE"
+            
+            if [[ "$CHART_TYPE" == "library" ]]; then
+              echo "skip_deployment=true" >> $GITHUB_OUTPUT
+              echo "Skipping $RELEASE - library charts are not deployable"
+            else
+              echo "skip_deployment=false" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "skip_deployment=true" >> $GITHUB_OUTPUT
+            echo "Skipping $RELEASE - no Chart.yaml found"
+          fi
+
+      - name: Check existing Helm release
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true' && steps.chart-check.outputs.skip_deployment == 'false'
+        run: |
+          NAMESPACE=korenet
+          RELEASE=${{ matrix.service }}
+
+          if helm status "$RELEASE" --namespace "$NAMESPACE" >/dev/null 2>&1; then
+            echo "Existing Helm release $RELEASE will be upgraded atomically"
+            helm status "$RELEASE" --namespace "$NAMESPACE"
+          else
+            echo "No existing Helm release $RELEASE; Helm will install it atomically"
+          fi
+
+      - name: Build Helm Dependencies
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true' && steps.chart-check.outputs.skip_deployment == 'false'
+        run: |
+          NAMESPACE=korenet
+          RELEASE=${{ matrix.service }}
+          CHART_DIR="Infrastructure/helm/korenet-umbrella/charts/$RELEASE"
+
+          if [[ -d "$CHART_DIR" && -f "$CHART_DIR/Chart.yaml" ]]; then
+            echo "Checking for Helm dependencies in $CHART_DIR"
+            if grep -q "dependencies:" "$CHART_DIR/Chart.yaml"; then
+              echo "Building Helm dependencies for $RELEASE"
+              cd "$CHART_DIR"
+              helm dependency build
+              cd -
+            else
+              echo "No dependencies found for $RELEASE"
+            fi
+          else
+            echo "Skipping dependency build for $RELEASE (no chart found at $CHART_DIR)"
+          fi
+
+      - name: Helm Upgrade/Install
+        if: steps.docs-check.outputs.skip_build == 'false' && env.DEPLOY_TO_AKS == 'true' && steps.chart-check.outputs.skip_deployment == 'false'
+        run: |
+          NAMESPACE=korenet
+          RELEASE=${{ matrix.service }}
+          CHART_DIR="Infrastructure/helm/korenet-umbrella/charts/$RELEASE"
+
+          if [[ -d "$CHART_DIR" ]]; then
+            echo "Deploying $RELEASE with Helm chart from $CHART_DIR"
+            
+            # Check if container image exists for services that need it
+            VERSION="${{ steps.chart-version.outputs.version || env.IMAGE_TAG }}"
+
+            # Resolve image repository: prefer modules.json entry to avoid /korenet/ prefix mismatch
+            IMAGE_FROM_MODULES=$(jq -r ".[] | select(.name==\"$RELEASE\") | .image" modules.json 2>/dev/null || echo "")
+            if [[ -n "$IMAGE_FROM_MODULES" && "$IMAGE_FROM_MODULES" != "null" ]]; then
+              IMAGE_REPO="$IMAGE_FROM_MODULES"
+            else
+              IMAGE_REPO="${{ env.REGISTRY }}/korenet/$RELEASE"
+            fi
+
+            if [[ "$RELEASE" =~ ^(korenet-api|fabric-data|bitcoin-service|cryptohost-service|korepulse|koreid|korevalues|stripehook|koredoctor|stablecoin|lick|mesh|atomicswap|bitcoin-node|charts|common-fabric|compliance|controlcenter|docs|flashloan|flashmint|governance|isdo|keymanager|korebridge|korehq|koreledger|korenow|koreoracle|korerouter|koretunnel|korevault-master|paylockx-monitor|quest|security|smartcontract|treasury|unify)$ ]]; then
+              echo "Verifying container image exists for $RELEASE at $IMAGE_REPO:$VERSION"
+              if ! docker manifest inspect "$IMAGE_REPO:$VERSION" > /dev/null 2>&1; then
+                echo "Warning: Container image not found for $RELEASE, but proceeding with Helm deployment"
+              fi
+            fi
+            
+            # Deploy with extended timeout and better error handling
+            helm upgrade --install $RELEASE $CHART_DIR \
+              --namespace $NAMESPACE \
+              --create-namespace \
+              --values $CHART_DIR/values.yaml \
+              --set image.repository=$IMAGE_REPO \
+              --set image.tag=$VERSION \
+              --timeout 20m \
+              --wait \
+              --atomic \
+              --debug || {
+                echo "Helm deployment failed for $RELEASE, checking status..."
+                kubectl get pods --namespace $NAMESPACE -l app.kubernetes.io/name=$RELEASE || true
+                kubectl describe pods --namespace $NAMESPACE -l app.kubernetes.io/name=$RELEASE || true
+                exit 1
+              }
+              
+            echo "Successfully deployed $RELEASE"
+          else
+            echo "Skipping Helm deployment for $RELEASE (no chart found at $CHART_DIR)"
+          fi
+
+  deployment-summary:
+    needs: [discover-and-set-matrix, build-push-deploy]
+    runs-on: self-hosted
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Gather deployment info
+        env:
+          MATRIX_JSON: ${{ needs['discover-and-set-matrix'].outputs.matrix_json }}
+        run: |
+          SUMMARY_FILE=deployment_summary.txt
+          echo "KoreNet Deployment Summary" > "$SUMMARY_FILE"
+          echo "=========================" >> "$SUMMARY_FILE"
+          echo "Matrix JSON: ${MATRIX_JSON:-[]}"
+          echo "${MATRIX_JSON:-[]}" | jq -r '.[]? // empty' | while read -r SERVICE; do
+            echo "- Service: $SERVICE, Version: 7777.7.7" >> "$SUMMARY_FILE"
+          done
+          cat "$SUMMARY_FILE"
+
+      - name: Upload summary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kore-net-deployment-summary
+          path: deployment_summary.txt
+# Container build trigger Sat Aug 30 22:37:35 UTC 2025
+# Force Container Build Workflow Trigger Sat Aug 30 23:12:01 UTC 2025
+# Fix workflow build context paths Sat Aug 30 23:25:00 UTC 2025
+# Fix Helm deployment issues with ingress conflicts and timeouts Sat Aug 31 01:56:15 UTC 2025

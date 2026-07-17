@@ -1,0 +1,1420 @@
+{
+  "session_id": "BOUNCE-LINGLAN-20260418014126-A5DCCB9B",
+  "batch_id": "BOUNCE-BATCH-20260418-D295070E",
+  "gfo_session": "GFO-20260418014126-6F4077B6",
+  "quantum_session": "QHS-20260418014126-D82578C9",
+  "contract_reference": "HK.HSBC-TT-260413",
+  "contract_signatory": "Marjorie Bingham",
+  "bounce_reason_code": "AC06",
+  "bounce_reason_narrative": "HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.",
+  "bouncing_beneficiary": {
+    "accountName": "LINGLAN GROUP LIMITED",
+    "accountNumber": "124410986388",
+    "bankName": "The Hongkong and Shanghai Banking Corporation Limited",
+    "swiftCode": "HSBCHKHHHKH",
+    "country": "HK",
+    "countryName": "HONG KONG",
+    "city": "HONG KONG",
+    "address": "1 Queen's Road Central, Hong Kong"
+  },
+  "return_account": {
+    "accountName": "MARJORIE BINGHAM",
+    "accountId": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "accountNumber": "1100603830181",
+    "bankName": "INVESTEC BANK LIMITED",
+    "swiftCode": "IVESZAJJ",
+    "swiftCodeFull": "IVESZAJJXXX",
+    "branchCode": "580105",
+    "country": "ZA",
+    "countryName": "SOUTH AFRICA",
+    "city": "JOHANNESBURG",
+    "correspondentBank": "CITI BANK",
+    "correspondentSwift": "CITIUS33",
+    "entityName": "Kore Collective Pty Ltd",
+    "registrationNumber": "2020/118214/07"
+  },
+  "total_amount_usd": 34999929997.0,
+  "leg_count": 4,
+  "gfo_777_operation_count_per_leg": 777,
+  "started": "2026-04-18T01:41:26.265403+00:00",
+  "ended": "2026-04-18T01:41:45.043526+00:00",
+  "legs": [
+    {
+      "payment_number": 1,
+      "amount": 15000000000.0,
+      "currency": "USD",
+      "kore_id": "KORE-TXN-20251120-E52C6823",
+      "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+      "original_reference": "REDIRECT-20251120_194351-0001",
+      "escrow_id": "ESC-E2E-20251120_194351-f1add4b5",
+      "source_bank_swift": "HSBCHKHHHKH",
+      "source_beneficiary": {
+        "accountName": "LINGLAN GROUP LIMITED",
+        "accountNumber": "124410986388",
+        "bankName": "The Hongkong and Shanghai Banking Corporation Limited",
+        "swiftCode": "HSBCHKHHHKH",
+        "country": "HK",
+        "countryName": "HONG KONG",
+        "city": "HONG KONG",
+        "address": "1 Queen's Road Central, Hong Kong"
+      },
+      "return_account": {
+        "accountName": "MARJORIE BINGHAM",
+        "accountId": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "accountNumber": "1100603830181",
+        "bankName": "INVESTEC BANK LIMITED",
+        "swiftCode": "IVESZAJJ",
+        "swiftCodeFull": "IVESZAJJXXX",
+        "branchCode": "580105",
+        "country": "ZA",
+        "countryName": "SOUTH AFRICA",
+        "city": "JOHANNESBURG",
+        "correspondentBank": "CITI BANK",
+        "correspondentSwift": "CITIUS33",
+        "entityName": "Kore Collective Pty Ltd",
+        "registrationNumber": "2020/118214/07"
+      },
+      "bounce_reason_code": "AC06",
+      "messages": {
+        "pacs004": {
+          "message_type": "pacs.004.001.09",
+          "return_id": "PACS004-RETN-E52C6823-20260418014126",
+          "return_uetr": "6139db6d-e0e4-49dd-a13a-221004a37d79",
+          "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.004.001.09\">\n  <PmtRtr>\n    <GrpHdr>\n      <MsgId>PACS004-RETN-E52C6823-20260418014126</MsgId>\n      <CreDtTm>2026-04-18T01:41:26.263845+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <TtlRtrdIntrBkSttlmAmt Ccy=\"USD\">15000000000.00</TtlRtrdIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n      <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>\n      <InstgAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></InstgAgt>\n      <InstdAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></InstdAgt>\n    </GrpHdr>\n    <TxInf>\n      <RtrId>PACS004-RETN-E52C6823-20260418014126</RtrId>\n      <OrgnlGrpInf>\n        <OrgnlMsgId>REDIRECT-20251120_194351-0001</OrgnlMsgId>\n        <OrgnlMsgNmId>pacs.008.001.10</OrgnlMsgNmId>\n      </OrgnlGrpInf>\n      <OrgnlInstrId>KORE-TXN-20251120-E52C6823</OrgnlInstrId>\n      <OrgnlEndToEndId>KORE-TXN-20251120-E52C6823</OrgnlEndToEndId>\n      <OrgnlUETR>9b600e87-8673-400f-9564-bbbd1fe7a20d</OrgnlUETR>\n      <RtrdIntrBkSttlmAmt Ccy=\"USD\">15000000000.00</RtrdIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n      <RtrdInstdAmt Ccy=\"USD\">15000000000.00</RtrdInstdAmt>\n      <ChrgBr>DEBT</ChrgBr>\n      <RtrRsnInf>\n        <Rsn><Cd>AC06</Cd></Rsn>\n        <AddtlInf>HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.</AddtlInf>\n      </RtrRsnInf>\n      <OrgnlTxRef>\n        <Dbtr><Nm>MARJORIE BINGHAM</Nm></Dbtr>\n        <DbtrAcct><Id><Othr><Id>1100603830181</Id></Othr></Id></DbtrAcct>\n        <DbtrAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></DbtrAgt>\n        <CdtrAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></CdtrAgt>\n        <Cdtr><Nm>LINGLAN GROUP LIMITED</Nm></Cdtr>\n        <CdtrAcct><Id><Othr><Id>124410986388</Id></Othr></Id></CdtrAcct>\n      </OrgnlTxRef>\n    </TxInf>\n  </PmtRtr>\n</Document>",
+          "reason_code": "AC06",
+          "returned_amount": 15000000000.0,
+          "currency": "USD",
+          "original_uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+          "original_kore_id": "KORE-TXN-20251120-E52C6823"
+        },
+        "mt103_retn": {
+          "message_type": "MT103",
+          "variant": "RETN",
+          "ref": "RETN-E52C6823-20260418014126",
+          "return_uetr": "fb561226-2463-48a3-99a7-de592b0ff318",
+          "block3": {
+            "tag121": "fb561226-2463-48a3-99a7-de592b0ff318",
+            "tag108": "RETN-E52C6823-20260418014126"
+          },
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "RETN-E52C6823-20260418014126",
+            "field21": "REDIRECT-20251120_194351-0001",
+            "field23B": "CRED",
+            "field32A": "260418USD15000000000,00",
+            "field50K": "/124410986388\nLINGLAN GROUP LIMITED\nThe Hongkong and Shanghai Banking Corporation Limited\n1 Queen's Road Central, Hong Kong",
+            "field52A": "HSBCHKHHHKH",
+            "field57A": "IVESZAJJXXX",
+            "field59": "/1100603830181\nMARJORIE BINGHAM\nINVESTEC BANK LIMITED\nJOHANNESBURG, ZA",
+            "field70": "BOUNCE/RETN ORIGKORE KORE-TXN-20251120-E52C6823\nORIGUETR 9b600e87-8673-400f-9564-bbbd1fe7a20d\nCONTRACT HK.HSBC-TT-260413",
+            "field71A": "SHA",
+            "field72": "/RETN/AC06\n/CODE/AC06\n/NARR/HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.\n/ORIGUETR/9b600e87-8673-400f-9564-bbbd1fe7a20d\n/ORIGKORE/KORE-TXN-20251120-E52C6823"
+          }
+        },
+        "mt202_retn": {
+          "message_type": "MT202",
+          "variant": "COV_RETN",
+          "ref": "RETN202-E52C6823-20260418014126",
+          "mt202_uetr": "664fe10c-a5c4-4095-949d-45a1fde82689",
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "RETN202-E52C6823-20260418014126",
+            "field21": "REDIRECT-20251120_194351-0001",
+            "field32A": "260418USD15000000000,00",
+            "field52A": "HSBCHKHHHKH",
+            "field57A": "IVESZAJJXXX",
+            "field58A": "IVESZAJJXXX",
+            "field72": "/RETN/AC06/ORIGUETR/9b600e87-8673-400f-9564-bbbd1fe7a20d"
+          }
+        },
+        "mt910": {
+          "message_type": "MT910",
+          "ref": "CR-E52C6823-20260418014126",
+          "sender_swift": "IVESZAJJXXX",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "CR-E52C6823-20260418014126",
+            "field21": "REDIRECT-20251120_194351-0001",
+            "field25": "1100603830181",
+            "field32A": "260418USD15000000000,00",
+            "field50": "LINGLAN GROUP LIMITED / 124410986388 / HSBCHKHHHKH",
+            "field72": "/RETN/AC06/ORIGUETR/9b600e87-8673-400f-9564-bbbd1fe7a20d/ORIGKORE/KORE-TXN-20251120-E52C6823"
+          }
+        },
+        "mt199": {
+          "message_type": "MT199",
+          "ref": "MT199-BOUNCE-E52C6823-20260418014126",
+          "mt199_uetr": "20fb239e-2fb3-44de-8675-de676adfd200",
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "MT199-BOUNCE-E52C6823-20260418014126",
+            "field21": "REDIRECT-20251120_194351-0001",
+            "field79": "ATTN: INVESTEC BANK / MARJORIE BINGHAM NOSTRO\nRE: BOUNCE-BACK RETURN NOTICE\nCONTRACT: HK.HSBC-TT-260413\nSIGNED BY: Marjorie Bingham\n\nHSBC HK SYSTEM BOUNCED THE FOLLOWING PAYMENT.\nFUNDS ARE RETURNED TO ORIGINATING NOSTRO AS PACS.004\nAND MT103 RETN IN SAME VALUE DATE.\n\nPAYMENT 1 OF 4\nAMOUNT: USD 15,000,000,000.00\nORIGINAL TXN REF: REDIRECT-20251120_194351-0001\nORIGINAL UETR: 9b600e87-8673-400f-9564-bbbd1fe7a20d\nORIGINAL KOREID: KORE-TXN-20251120-E52C6823\nESCROW: ESC-E2E-20251120_194351-f1add4b5\nBOUNCE REASON CODE: AC06\n\nBOUNCING BENEFICIARY:\nNAME: LINGLAN GROUP LIMITED\nACCOUNT: 124410986388\nBANK: The Hongkong and Shanghai Banking Corporation Limited\nSWIFT: HSBCHKHHHKH\n\nRETURN TARGET:\nNAME: MARJORIE BINGHAM\nACCOUNT: 1100603830181\nVAULT: INVESTEC-NOSTRO-MARJORIE-20B\nBANK: INVESTEC BANK LIMITED\nSWIFT: IVESZAJJXXX\n\nSETTLEMENT: T+0 SAME DAY VALUE\nGFO SESSION: GFO-20260418014126-6F4077B6\nQUANTUM HANDSHAKE: QHS-20260418014126-D82578C9\nBATCH: BOUNCE-BATCH-20260418-D295070E\n\nAUTHORIZED BY: BW MAIDEN - GOVERNOR (SUPERADMIN)\nENTITY: Kore Collective Pty Ltd (2020/118214/07)\n\nACTION: PLEASE CONFIRM CREDIT AND POST TO NOSTRO\n/ACK/REQUEST ACKNOWLEDGMENT"
+          }
+        }
+      },
+      "dispatch": {
+        "swift_pacs004": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "swift_mt103_retn": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "swift_mt202_retn": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "swift_mt910": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "swift_mt199": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "hsbc_hk_connector": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "investec_connector": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        }
+      },
+      "ledger": {
+        "coreledger": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "koreledger": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "apo": {
+          "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+          "walk": [
+            {
+              "stage": "SPENDABLE",
+              "response": {
+                "status": "DISPATCH_ERROR",
+                "http_status": 404,
+                "http_ok": false,
+                "body": ""
+              }
+            },
+            {
+              "stage": "AVAILABLE",
+              "response": {
+                "status": "DISPATCH_ERROR",
+                "http_status": 404,
+                "http_ok": false,
+                "body": ""
+              }
+            },
+            {
+              "stage": "DEPENDABLE",
+              "response": {
+                "status": "DISPATCH_ERROR",
+                "http_status": 404,
+                "http_ok": false,
+                "body": ""
+              }
+            },
+            {
+              "stage": "VISIBLE",
+              "response": {
+                "status": "DISPATCH_ERROR",
+                "http_status": 404,
+                "http_ok": false,
+                "body": ""
+              }
+            },
+            {
+              "stage": "REVERSED",
+              "response": {
+                "status": "DISPATCH_ERROR",
+                "http_status": 404,
+                "http_ok": false,
+                "body": ""
+              }
+            }
+          ]
+        },
+        "uv_uetr": {
+          "tracker": {
+            "status": "DISPATCH_ERROR",
+            "http_status": 404,
+            "http_ok": false,
+            "body": ""
+          },
+          "railsync": {
+            "status": "DISPATCH_ERROR",
+            "http_status": 405,
+            "http_ok": false,
+            "body": ""
+          }
+        },
+        "kip_resync": {
+          "payload": {
+            "endpoint": "fabric.korenet.cloud:443",
+            "transport": "gRPC",
+            "uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+            "koreId": "KORE-TXN-20251120-E52C6823",
+            "action": "RESYNC_REVERSAL"
+          },
+          "response": {
+            "status": "DISPATCH_ERROR",
+            "http_status": 401,
+            "http_ok": false,
+            "body": {
+              "error": "lick_auth_required",
+              "message": "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
+            }
+          }
+        }
+      },
+      "gfo": {
+        "operation_count": 777,
+        "server_response": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        }
+      },
+      "production_rail": {
+        "status": "DISPATCH_ERROR",
+        "http_status": 404,
+        "http_ok": false,
+        "body": ""
+      },
+      "authentication": {
+        "lick_signatures": {
+          "any": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "uv": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "omni-view": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "omega-celestial": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "omega-ultra-sovereign-universal": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "omega-celestial-sovereign-quantum": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "omega-ultra-prime-infinity+++": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "primeval-grandmaster": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "genesis": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "celestial-sovereign-quantum": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "totality-imax-global-audit-korenation-koreiso": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "transcendental": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "passport": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "symbolic": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "world": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "expert": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "military": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "universal": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "sovereign": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "standard": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "omniversal": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "infinity": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb",
+          "omega": "6da95e67f835a02867d99d805da7f0af85e2324b77d708116718a707e31319fb"
+        },
+        "uv_signatures": {
+          "UNIVERSAL": "b63ecb084f5563014b12771ff0646542e30731e247af717da8dbdf3f09fd191b",
+          "SOVEREIGN": "3525c01f41f5be2df6d04e5739c7550331e820ae40e0a238007edaf082b2948e",
+          "CELESTIAL": "f3d03a36639481f8b654ad072f9405a36b9efc65446fd20e2e11ed0bdfa9ff1f",
+          "OMNIVERSAL": "441cc63fe1ccba354dd617ec144d84463cef5716ba1ee315e1287b36f8304be1",
+          "QUANTUM": "9287780a28c36d56a9173a4eed9029145affe2aebc74708700a16f5ac808e8f7",
+          "MILITARY": "73fc61d9c244a6c204a12a9d06287c9d5329b0a9702193a7d050799194d0008f",
+          "TRACE_FULL": "af014c49c259d76d65b859d42ed521b9dd6c72641be943fdf4a096534b80e708",
+          "LEDGER_DEEP": "f88bfcafd83f3d6e33196588e5c2d1ad7ab2873c63e3d09069c972b4a590b3c3",
+          "SETTLEMENT_VERBOSE": "64e51f987b3a093bfd95e4524f99d51b0c0637cef16b5cf06da9a38f198ebc93",
+          "COMPLIANCE_AUDIT": "fe40be525f3987464478f88ed626035947cec2676d0ed7b4fb1e0fbe481480eb",
+          "BLOCKCHAIN_ANCHOR": "758f81261a6472b78c507804cae443f4485a942a2f00b895687bc445b994d1ea",
+          "GPI_TRACK": "4e3f65211747f77f8776d597ea41e687057e638377e346d80432853f9961d3f3"
+        },
+        "omnivision_variants": [
+          "STANDARD",
+          "DEEP_TRACE",
+          "HUMMINGBIRD",
+          "SNIFFSNIFF",
+          "DOWNSTREAM",
+          "LEDGER_LEVEL_2",
+          "LEDGER_LEVEL_3",
+          "LEDGER_LEVEL_4",
+          "LEDGER_LEVEL_5",
+          "DEEP_ROOT",
+          "BEHAVIORAL",
+          "CELESTIAL",
+          "QUANTUM",
+          "FULL_SPECTRUM",
+          "LEDGER_VISIBILITY",
+          "CORRESPONDENT_TRACKING",
+          "SETTLEMENT_MONITORING",
+          "COMPLIANCE_OVERSIGHT"
+        ],
+        "quantum_session": "QHS-20260418014126-D82578C9",
+        "blockchain_anchor": "87d7f7f8e52a81e2e34b2b76bb683a50c50698a219568788cc9af8fbc5068c3c",
+        "compliance_cert": "CC-20260418-97c20617c4a7",
+        "ott_token": "OTT-BB02479F2A0D4956-8838D31D"
+      },
+      "pdfs": {
+        "hsbc_notice": "/home/ubuntu/repos/KoreNet/bounce_linglan_hsbc_hk_to_investec_20260418_014126/01_HSBC_HK_BOUNCE_NOTICE_KORE-TXN-20251120-E52C6823_20260418_014126.pdf",
+        "investec_pop": "/home/ubuntu/repos/KoreNet/bounce_linglan_hsbc_hk_to_investec_20260418_014126/01_INVESTEC_POP_CREDIT_KORE-TXN-20251120-E52C6823_20260418_014126.pdf"
+      },
+      "timestamp": "2026-04-18T01:41:30.974505+00:00",
+      "status": "RETURN_PENDING_ACK"
+    },
+    {
+      "payment_number": 2,
+      "amount": 16900909999.0,
+      "currency": "USD",
+      "kore_id": "KORE-TXN-20251120-816A056C",
+      "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+      "original_reference": "REDIRECT-20251120_194351-0002",
+      "escrow_id": "ESC-E2E-20251120_194351-7ef154bb",
+      "source_bank_swift": "HSBCHKHHHKH",
+      "source_beneficiary": {
+        "accountName": "LINGLAN GROUP LIMITED",
+        "accountNumber": "124410986388",
+        "bankName": "The Hongkong and Shanghai Banking Corporation Limited",
+        "swiftCode": "HSBCHKHHHKH",
+        "country": "HK",
+        "countryName": "HONG KONG",
+        "city": "HONG KONG",
+        "address": "1 Queen's Road Central, Hong Kong"
+      },
+      "return_account": {
+        "accountName": "MARJORIE BINGHAM",
+        "accountId": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "accountNumber": "1100603830181",
+        "bankName": "INVESTEC BANK LIMITED",
+        "swiftCode": "IVESZAJJ",
+        "swiftCodeFull": "IVESZAJJXXX",
+        "branchCode": "580105",
+        "country": "ZA",
+        "countryName": "SOUTH AFRICA",
+        "city": "JOHANNESBURG",
+        "correspondentBank": "CITI BANK",
+        "correspondentSwift": "CITIUS33",
+        "entityName": "Kore Collective Pty Ltd",
+        "registrationNumber": "2020/118214/07"
+      },
+      "bounce_reason_code": "AC06",
+      "messages": {
+        "pacs004": {
+          "message_type": "pacs.004.001.09",
+          "return_id": "PACS004-RETN-816A056C-20260418014126",
+          "return_uetr": "f6bd7102-0cad-47ca-b47c-7c195a12cced",
+          "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.004.001.09\">\n  <PmtRtr>\n    <GrpHdr>\n      <MsgId>PACS004-RETN-816A056C-20260418014126</MsgId>\n      <CreDtTm>2026-04-18T01:41:26.263845+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <TtlRtrdIntrBkSttlmAmt Ccy=\"USD\">16900909999.00</TtlRtrdIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n      <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>\n      <InstgAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></InstgAgt>\n      <InstdAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></InstdAgt>\n    </GrpHdr>\n    <TxInf>\n      <RtrId>PACS004-RETN-816A056C-20260418014126</RtrId>\n      <OrgnlGrpInf>\n        <OrgnlMsgId>REDIRECT-20251120_194351-0002</OrgnlMsgId>\n        <OrgnlMsgNmId>pacs.008.001.10</OrgnlMsgNmId>\n      </OrgnlGrpInf>\n      <OrgnlInstrId>KORE-TXN-20251120-816A056C</OrgnlInstrId>\n      <OrgnlEndToEndId>KORE-TXN-20251120-816A056C</OrgnlEndToEndId>\n      <OrgnlUETR>1d1e652c-de19-40ff-b836-4d81eb4de649</OrgnlUETR>\n      <RtrdIntrBkSttlmAmt Ccy=\"USD\">16900909999.00</RtrdIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n      <RtrdInstdAmt Ccy=\"USD\">16900909999.00</RtrdInstdAmt>\n      <ChrgBr>DEBT</ChrgBr>\n      <RtrRsnInf>\n        <Rsn><Cd>AC06</Cd></Rsn>\n        <AddtlInf>HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.</AddtlInf>\n      </RtrRsnInf>\n      <OrgnlTxRef>\n        <Dbtr><Nm>MARJORIE BINGHAM</Nm></Dbtr>\n        <DbtrAcct><Id><Othr><Id>1100603830181</Id></Othr></Id></DbtrAcct>\n        <DbtrAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></DbtrAgt>\n        <CdtrAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></CdtrAgt>\n        <Cdtr><Nm>LINGLAN GROUP LIMITED</Nm></Cdtr>\n        <CdtrAcct><Id><Othr><Id>124410986388</Id></Othr></Id></CdtrAcct>\n      </OrgnlTxRef>\n    </TxInf>\n  </PmtRtr>\n</Document>",
+          "reason_code": "AC06",
+          "returned_amount": 16900909999.0,
+          "currency": "USD",
+          "original_uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+          "original_kore_id": "KORE-TXN-20251120-816A056C"
+        },
+        "mt103_retn": {
+          "message_type": "MT103",
+          "variant": "RETN",
+          "ref": "RETN-816A056C-20260418014126",
+          "return_uetr": "e8b556b3-eb9f-4964-b183-402e4f9cc080",
+          "block3": {
+            "tag121": "e8b556b3-eb9f-4964-b183-402e4f9cc080",
+            "tag108": "RETN-816A056C-20260418014126"
+          },
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "RETN-816A056C-20260418014126",
+            "field21": "REDIRECT-20251120_194351-0002",
+            "field23B": "CRED",
+            "field32A": "260418USD16900909999,00",
+            "field50K": "/124410986388\nLINGLAN GROUP LIMITED\nThe Hongkong and Shanghai Banking Corporation Limited\n1 Queen's Road Central, Hong Kong",
+            "field52A": "HSBCHKHHHKH",
+            "field57A": "IVESZAJJXXX",
+            "field59": "/1100603830181\nMARJORIE BINGHAM\nINVESTEC BANK LIMITED\nJOHANNESBURG, ZA",
+            "field70": "BOUNCE/RETN ORIGKORE KORE-TXN-20251120-816A056C\nORIGUETR 1d1e652c-de19-40ff-b836-4d81eb4de649\nCONTRACT HK.HSBC-TT-260413",
+            "field71A": "SHA",
+            "field72": "/RETN/AC06\n/CODE/AC06\n/NARR/HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.\n/ORIGUETR/1d1e652c-de19-40ff-b836-4d81eb4de649\n/ORIGKORE/KORE-TXN-20251120-816A056C"
+          }
+        },
+        "mt202_retn": {
+          "message_type": "MT202",
+          "variant": "COV_RETN",
+          "ref": "RETN202-816A056C-20260418014126",
+          "mt202_uetr": "299ce57f-0f90-4628-936e-2a827056a625",
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "RETN202-816A056C-20260418014126",
+            "field21": "REDIRECT-20251120_194351-0002",
+            "field32A": "260418USD16900909999,00",
+            "field52A": "HSBCHKHHHKH",
+            "field57A": "IVESZAJJXXX",
+            "field58A": "IVESZAJJXXX",
+            "field72": "/RETN/AC06/ORIGUETR/1d1e652c-de19-40ff-b836-4d81eb4de649"
+          }
+        },
+        "mt910": {
+          "message_type": "MT910",
+          "ref": "CR-816A056C-20260418014126",
+          "sender_swift": "IVESZAJJXXX",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "CR-816A056C-20260418014126",
+            "field21": "REDIRECT-20251120_194351-0002",
+            "field25": "1100603830181",
+            "field32A": "260418USD16900909999,00",
+            "field50": "LINGLAN GROUP LIMITED / 124410986388 / HSBCHKHHHKH",
+            "field72": "/RETN/AC06/ORIGUETR/1d1e652c-de19-40ff-b836-4d81eb4de649/ORIGKORE/KORE-TXN-20251120-816A056C"
+          }
+        },
+        "mt199": {
+          "message_type": "MT199",
+          "ref": "MT199-BOUNCE-816A056C-20260418014126",
+          "mt199_uetr": "f13cb991-9b04-45a1-ad35-09c025a62330",
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "MT199-BOUNCE-816A056C-20260418014126",
+            "field21": "REDIRECT-20251120_194351-0002",
+            "field79": "ATTN: INVESTEC BANK / MARJORIE BINGHAM NOSTRO\nRE: BOUNCE-BACK RETURN NOTICE\nCONTRACT: HK.HSBC-TT-260413\nSIGNED BY: Marjorie Bingham\n\nHSBC HK SYSTEM BOUNCED THE FOLLOWING PAYMENT.\nFUNDS ARE RETURNED TO ORIGINATING NOSTRO AS PACS.004\nAND MT103 RETN IN SAME VALUE DATE.\n\nPAYMENT 2 OF 4\nAMOUNT: USD 16,900,909,999.00\nORIGINAL TXN REF: REDIRECT-20251120_194351-0002\nORIGINAL UETR: 1d1e652c-de19-40ff-b836-4d81eb4de649\nORIGINAL KOREID: KORE-TXN-20251120-816A056C\nESCROW: ESC-E2E-20251120_194351-7ef154bb\nBOUNCE REASON CODE: AC06\n\nBOUNCING BENEFICIARY:\nNAME: LINGLAN GROUP LIMITED\nACCOUNT: 124410986388\nBANK: The Hongkong and Shanghai Banking Corporation Limited\nSWIFT: HSBCHKHHHKH\n\nRETURN TARGET:\nNAME: MARJORIE BINGHAM\nACCOUNT: 1100603830181\nVAULT: INVESTEC-NOSTRO-MARJORIE-20B\nBANK: INVESTEC BANK LIMITED\nSWIFT: IVESZAJJXXX\n\nSETTLEMENT: T+0 SAME DAY VALUE\nGFO SESSION: GFO-20260418014126-6F4077B6\nQUANTUM HANDSHAKE: QHS-20260418014126-D82578C9\nBATCH: BOUNCE-BATCH-20260418-D295070E\n\nAUTHORIZED BY: BW MAIDEN - GOVERNOR (SUPERADMIN)\nENTITY: Kore Collective Pty Ltd (2020/118214/07)\n\nACTION: PLEASE CONFIRM CREDIT AND POST TO NOSTRO\n/ACK/REQUEST ACKNOWLEDGMENT"
+          }
+        }
+      },
+      "dispatch": {
+        "swift_pacs004": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "swift_mt103_retn": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "swift_mt202_retn": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "swift_mt910": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "swift_mt199": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "hsbc_hk_connector": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "investec_connector": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        }
+      },
+      "ledger": {
+        "coreledger": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "koreledger": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "apo": {
+          "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+          "walk": [
+            {
+              "stage": "SPENDABLE",
+              "response": {
+                "status": "DISPATCH_ERROR",
+                "http_status": 404,
+                "http_ok": false,
+                "body": ""
+              }
+            },
+            {
+              "stage": "AVAILABLE",
+              "response": {
+                "status": "DISPATCH_ERROR",
+                "http_status": 404,
+                "http_ok": false,
+                "body": ""
+              }
+            },
+            {
+              "stage": "DEPENDABLE",
+              "response": {
+                "status": "DISPATCH_ERROR",
+                "http_status": 404,
+                "http_ok": false,
+                "body": ""
+              }
+            },
+            {
+              "stage": "VISIBLE",
+              "response": {
+                "status": "DISPATCH_ERROR",
+                "http_status": 404,
+                "http_ok": false,
+                "body": ""
+              }
+            },
+            {
+              "stage": "REVERSED",
+              "response": {
+                "status": "DISPATCH_ERROR",
+                "http_status": 404,
+                "http_ok": false,
+                "body": ""
+              }
+            }
+          ]
+        },
+        "uv_uetr": {
+          "tracker": {
+            "status": "DISPATCH_ERROR",
+            "http_status": 404,
+            "http_ok": false,
+            "body": ""
+          },
+          "railsync": {
+            "status": "DISPATCH_ERROR",
+            "http_status": 405,
+            "http_ok": false,
+            "body": ""
+          }
+        },
+        "kip_resync": {
+          "payload": {
+            "endpoint": "fabric.korenet.cloud:443",
+            "transport": "gRPC",
+            "uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+            "koreId": "KORE-TXN-20251120-816A056C",
+            "action": "RESYNC_REVERSAL"
+          },
+          "response": {
+            "status": "DISPATCH_ERROR",
+            "http_status": 401,
+            "http_ok": false,
+            "body": {
+              "error": "lick_auth_required",
+              "message": "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
+            }
+          }
+        }
+      },
+      "gfo": {
+        "operation_count": 777,
+        "server_response": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        }
+      },
+      "production_rail": {
+        "status": "DISPATCH_ERROR",
+        "http_status": 404,
+        "http_ok": false,
+        "body": ""
+      },
+      "authentication": {
+        "lick_signatures": {
+          "any": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "uv": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "omni-view": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "omega-celestial": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "omega-ultra-sovereign-universal": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "omega-celestial-sovereign-quantum": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "omega-ultra-prime-infinity+++": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "primeval-grandmaster": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "genesis": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "celestial-sovereign-quantum": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "totality-imax-global-audit-korenation-koreiso": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "transcendental": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "passport": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "symbolic": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "world": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "expert": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "military": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "universal": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "sovereign": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "standard": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "omniversal": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "infinity": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44",
+          "omega": "f0eb36c2e401fd2e6e2bd51330cc0e00e3b1a81cdb3dd3cbfd097d393994bb44"
+        },
+        "uv_signatures": {
+          "UNIVERSAL": "ad570e06b6a45bc83b11c9105a3458dcea55596f5e232043db11fcb86af151f1",
+          "SOVEREIGN": "2f83346a7b2e23f39246bad2fd8a92d2849d329a9f3ded591fb3ec9156942c86",
+          "CELESTIAL": "d5fe7c87fd66fca4ea65b3a8a269dd076170716839200cfa32445442613b3983",
+          "OMNIVERSAL": "10a235138d6c9f6fdbf0e72d27f5b8267b6059a7b8787e95cb362e0f8493dff0",
+          "QUANTUM": "b0e38e30d7b84258dd354b1292a46ec6ca61a4c2dca93c2bbbc33cc4f2e534be",
+          "MILITARY": "30f228f098a1f6fbac052169dac768f4904c16fb38e7d3d3c606b05a38d1181d",
+          "TRACE_FULL": "baa82bc3aa4bc4afb34ed191784f494579cd0fee2046e3b98d4786283fc09f5a",
+          "LEDGER_DEEP": "d20ac0b15144914b5c57199841a37161e68616e314f888c66d65b1c55d766716",
+          "SETTLEMENT_VERBOSE": "31efea6699c6f8519d81b21cb68c4488c71cb5f10aefd96263edf0f1f33baaf1",
+          "COMPLIANCE_AUDIT": "b0c1821cd34ce3c6b1d46887a14abed50bbde69a23a5e91a6f4263cc96f4b05a",
+          "BLOCKCHAIN_ANCHOR": "80e7d91aa262aed2546109501dee1faab15568c1a340f0f8c6118479a09e7a67",
+          "GPI_TRACK": "4a11e14ad6f5c28bc0a81f4a7a670d15d13b806126d6c078600c43a05ce007bb"
+        },
+        "omnivision_variants": [
+          "STANDARD",
+          "DEEP_TRACE",
+          "HUMMINGBIRD",
+          "SNIFFSNIFF",
+          "DOWNSTREAM",
+          "LEDGER_LEVEL_2",
+          "LEDGER_LEVEL_3",
+          "LEDGER_LEVEL_4",
+          "LEDGER_LEVEL_5",
+          "DEEP_ROOT",
+          "BEHAVIORAL",
+          "CELESTIAL",
+          "QUANTUM",
+          "FULL_SPECTRUM",
+          "LEDGER_VISIBILITY",
+          "CORRESPONDENT_TRACKING",
+          "SETTLEMENT_MONITORING",
+          "COMPLIANCE_OVERSIGHT"
+        ],
+        "quantum_session": "QHS-20260418014126-D82578C9",
+        "blockchain_anchor": "87d7f7f8e52a81e2e34b2b76bb683a50c50698a219568788cc9af8fbc5068c3c",
+        "compliance_cert": "CC-20260418-97c20617c4a7",
+        "ott_token": "OTT-BB02479F2A0D4956-8838D31D"
+      },
+      "pdfs": {
+        "hsbc_notice": "/home/ubuntu/repos/KoreNet/bounce_linglan_hsbc_hk_to_investec_20260418_014126/02_HSBC_HK_BOUNCE_NOTICE_KORE-TXN-20251120-816A056C_20260418_014126.pdf",
+        "investec_pop": "/home/ubuntu/repos/KoreNet/bounce_linglan_hsbc_hk_to_investec_20260418_014126/02_INVESTEC_POP_CREDIT_KORE-TXN-20251120-816A056C_20260418_014126.pdf"
+      },
+      "timestamp": "2026-04-18T01:41:35.717307+00:00",
+      "status": "RETURN_PENDING_ACK"
+    },
+    {
+      "payment_number": 3,
+      "amount": 3000009999.0,
+      "currency": "USD",
+      "kore_id": "KORE-TXN-20251120-5ED8071D",
+      "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+      "original_reference": "REDIRECT-20251120_194351-0003",
+      "escrow_id": "ESC-E2E-20251120_194351-7e2931b6",
+      "source_bank_swift": "HSBCHKHHHKH",
+      "source_beneficiary": {
+        "accountName": "LINGLAN GROUP LIMITED",
+        "accountNumber": "124410986388",
+        "bankName": "The Hongkong and Shanghai Banking Corporation Limited",
+        "swiftCode": "HSBCHKHHHKH",
+        "country": "HK",
+        "countryName": "HONG KONG",
+        "city": "HONG KONG",
+        "address": "1 Queen's Road Central, Hong Kong"
+      },
+      "return_account": {
+        "accountName": "MARJORIE BINGHAM",
+        "accountId": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "accountNumber": "1100603830181",
+        "bankName": "INVESTEC BANK LIMITED",
+        "swiftCode": "IVESZAJJ",
+        "swiftCodeFull": "IVESZAJJXXX",
+        "branchCode": "580105",
+        "country": "ZA",
+        "countryName": "SOUTH AFRICA",
+        "city": "JOHANNESBURG",
+        "correspondentBank": "CITI BANK",
+        "correspondentSwift": "CITIUS33",
+        "entityName": "Kore Collective Pty Ltd",
+        "registrationNumber": "2020/118214/07"
+      },
+      "bounce_reason_code": "AC06",
+      "messages": {
+        "pacs004": {
+          "message_type": "pacs.004.001.09",
+          "return_id": "PACS004-RETN-5ED8071D-20260418014126",
+          "return_uetr": "70a84b41-ad97-4d5f-b03f-49ff63b1a8c5",
+          "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.004.001.09\">\n  <PmtRtr>\n    <GrpHdr>\n      <MsgId>PACS004-RETN-5ED8071D-20260418014126</MsgId>\n      <CreDtTm>2026-04-18T01:41:26.263845+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <TtlRtrdIntrBkSttlmAmt Ccy=\"USD\">3000009999.00</TtlRtrdIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n      <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>\n      <InstgAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></InstgAgt>\n      <InstdAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></InstdAgt>\n    </GrpHdr>\n    <TxInf>\n      <RtrId>PACS004-RETN-5ED8071D-20260418014126</RtrId>\n      <OrgnlGrpInf>\n        <OrgnlMsgId>REDIRECT-20251120_194351-0003</OrgnlMsgId>\n        <OrgnlMsgNmId>pacs.008.001.10</OrgnlMsgNmId>\n      </OrgnlGrpInf>\n      <OrgnlInstrId>KORE-TXN-20251120-5ED8071D</OrgnlInstrId>\n      <OrgnlEndToEndId>KORE-TXN-20251120-5ED8071D</OrgnlEndToEndId>\n      <OrgnlUETR>a6a4467d-044e-4cde-82b8-93f2e16f1bac</OrgnlUETR>\n      <RtrdIntrBkSttlmAmt Ccy=\"USD\">3000009999.00</RtrdIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n      <RtrdInstdAmt Ccy=\"USD\">3000009999.00</RtrdInstdAmt>\n      <ChrgBr>DEBT</ChrgBr>\n      <RtrRsnInf>\n        <Rsn><Cd>AC06</Cd></Rsn>\n        <AddtlInf>HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.</AddtlInf>\n      </RtrRsnInf>\n      <OrgnlTxRef>\n        <Dbtr><Nm>MARJORIE BINGHAM</Nm></Dbtr>\n        <DbtrAcct><Id><Othr><Id>1100603830181</Id></Othr></Id></DbtrAcct>\n        <DbtrAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></DbtrAgt>\n        <CdtrAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></CdtrAgt>\n        <Cdtr><Nm>LINGLAN GROUP LIMITED</Nm></Cdtr>\n        <CdtrAcct><Id><Othr><Id>124410986388</Id></Othr></Id></CdtrAcct>\n      </OrgnlTxRef>\n    </TxInf>\n  </PmtRtr>\n</Document>",
+          "reason_code": "AC06",
+          "returned_amount": 3000009999.0,
+          "currency": "USD",
+          "original_uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+          "original_kore_id": "KORE-TXN-20251120-5ED8071D"
+        },
+        "mt103_retn": {
+          "message_type": "MT103",
+          "variant": "RETN",
+          "ref": "RETN-5ED8071D-20260418014126",
+          "return_uetr": "ca4d0424-5216-4442-a701-efe11b5406e2",
+          "block3": {
+            "tag121": "ca4d0424-5216-4442-a701-efe11b5406e2",
+            "tag108": "RETN-5ED8071D-20260418014126"
+          },
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "RETN-5ED8071D-20260418014126",
+            "field21": "REDIRECT-20251120_194351-0003",
+            "field23B": "CRED",
+            "field32A": "260418USD3000009999,00",
+            "field50K": "/124410986388\nLINGLAN GROUP LIMITED\nThe Hongkong and Shanghai Banking Corporation Limited\n1 Queen's Road Central, Hong Kong",
+            "field52A": "HSBCHKHHHKH",
+            "field57A": "IVESZAJJXXX",
+            "field59": "/1100603830181\nMARJORIE BINGHAM\nINVESTEC BANK LIMITED\nJOHANNESBURG, ZA",
+            "field70": "BOUNCE/RETN ORIGKORE KORE-TXN-20251120-5ED8071D\nORIGUETR a6a4467d-044e-4cde-82b8-93f2e16f1bac\nCONTRACT HK.HSBC-TT-260413",
+            "field71A": "SHA",
+            "field72": "/RETN/AC06\n/CODE/AC06\n/NARR/HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.\n/ORIGUETR/a6a4467d-044e-4cde-82b8-93f2e16f1bac\n/ORIGKORE/KORE-TXN-20251120-5ED8071D"
+          }
+        },
+        "mt202_retn": {
+          "message_type": "MT202",
+          "variant": "COV_RETN",
+          "ref": "RETN202-5ED8071D-20260418014126",
+          "mt202_uetr": "b7232a3c-7f4e-475e-9590-359846bb7570",
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "RETN202-5ED8071D-20260418014126",
+            "field21": "REDIRECT-20251120_194351-0003",
+            "field32A": "260418USD3000009999,00",
+            "field52A": "HSBCHKHHHKH",
+            "field57A": "IVESZAJJXXX",
+            "field58A": "IVESZAJJXXX",
+            "field72": "/RETN/AC06/ORIGUETR/a6a4467d-044e-4cde-82b8-93f2e16f1bac"
+          }
+        },
+        "mt910": {
+          "message_type": "MT910",
+          "ref": "CR-5ED8071D-20260418014126",
+          "sender_swift": "IVESZAJJXXX",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "CR-5ED8071D-20260418014126",
+            "field21": "REDIRECT-20251120_194351-0003",
+            "field25": "1100603830181",
+            "field32A": "260418USD3000009999,00",
+            "field50": "LINGLAN GROUP LIMITED / 124410986388 / HSBCHKHHHKH",
+            "field72": "/RETN/AC06/ORIGUETR/a6a4467d-044e-4cde-82b8-93f2e16f1bac/ORIGKORE/KORE-TXN-20251120-5ED8071D"
+          }
+        },
+        "mt199": {
+          "message_type": "MT199",
+          "ref": "MT199-BOUNCE-5ED8071D-20260418014126",
+          "mt199_uetr": "4413511e-a47f-4fed-b6f1-3320b3a0517e",
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "MT199-BOUNCE-5ED8071D-20260418014126",
+            "field21": "REDIRECT-20251120_194351-0003",
+            "field79": "ATTN: INVESTEC BANK / MARJORIE BINGHAM NOSTRO\nRE: BOUNCE-BACK RETURN NOTICE\nCONTRACT: HK.HSBC-TT-260413\nSIGNED BY: Marjorie Bingham\n\nHSBC HK SYSTEM BOUNCED THE FOLLOWING PAYMENT.\nFUNDS ARE RETURNED TO ORIGINATING NOSTRO AS PACS.004\nAND MT103 RETN IN SAME VALUE DATE.\n\nPAYMENT 3 OF 4\nAMOUNT: USD 3,000,009,999.00\nORIGINAL TXN REF: REDIRECT-20251120_194351-0003\nORIGINAL UETR: a6a4467d-044e-4cde-82b8-93f2e16f1bac\nORIGINAL KOREID: KORE-TXN-20251120-5ED8071D\nESCROW: ESC-E2E-20251120_194351-7e2931b6\nBOUNCE REASON CODE: AC06\n\nBOUNCING BENEFICIARY:\nNAME: LINGLAN GROUP LIMITED\nACCOUNT: 124410986388\nBANK: The Hongkong and Shanghai Banking Corporation Limited\nSWIFT: HSBCHKHHHKH\n\nRETURN TARGET:\nNAME: MARJORIE BINGHAM\nACCOUNT: 1100603830181\nVAULT: INVESTEC-NOSTRO-MARJORIE-20B\nBANK: INVESTEC BANK LIMITED\nSWIFT: IVESZAJJXXX\n\nSETTLEMENT: T+0 SAME DAY VALUE\nGFO SESSION: GFO-20260418014126-6F4077B6\nQUANTUM HANDSHAKE: QHS-20260418014126-D82578C9\nBATCH: BOUNCE-BATCH-20260418-D295070E\n\nAUTHORIZED BY: BW MAIDEN - GOVERNOR (SUPERADMIN)\nENTITY: Kore Collective Pty Ltd (2020/118214/07)\n\nACTION: PLEASE CONFIRM CREDIT AND POST TO NOSTRO\n/ACK/REQUEST ACKNOWLEDGMENT"
+          }
+        }
+      },
+      "dispatch": {
+        "swift_pacs004": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "swift_mt103_retn": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "swift_mt202_retn": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "swift_mt910": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "swift_mt199": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "hsbc_hk_connector": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "investec_connector": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        }
+      },
+      "ledger": {
+        "coreledger": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "koreledger": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "apo": {
+          "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+          "walk": [
+            {
+              "stage": "SPENDABLE",
+              "response": {
+                "status": "DISPATCH_ERROR",
+                "http_status": 404,
+                "http_ok": false,
+                "body": ""
+              }
+            },
+            {
+              "stage": "AVAILABLE",
+              "response": {
+                "status": "DISPATCH_ERROR",
+                "http_status": 404,
+                "http_ok": false,
+                "body": ""
+              }
+            },
+            {
+              "stage": "DEPENDABLE",
+              "response": {
+                "status": "DISPATCH_ERROR",
+                "http_status": 404,
+                "http_ok": false,
+                "body": ""
+              }
+            },
+            {
+              "stage": "VISIBLE",
+              "response": {
+                "status": "DISPATCH_ERROR",
+                "http_status": 404,
+                "http_ok": false,
+                "body": ""
+              }
+            },
+            {
+              "stage": "REVERSED",
+              "response": {
+                "status": "DISPATCH_ERROR",
+                "http_status": 404,
+                "http_ok": false,
+                "body": ""
+              }
+            }
+          ]
+        },
+        "uv_uetr": {
+          "tracker": {
+            "status": "DISPATCH_ERROR",
+            "http_status": 404,
+            "http_ok": false,
+            "body": ""
+          },
+          "railsync": {
+            "status": "DISPATCH_ERROR",
+            "http_status": 405,
+            "http_ok": false,
+            "body": ""
+          }
+        },
+        "kip_resync": {
+          "payload": {
+            "endpoint": "fabric.korenet.cloud:443",
+            "transport": "gRPC",
+            "uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+            "koreId": "KORE-TXN-20251120-5ED8071D",
+            "action": "RESYNC_REVERSAL"
+          },
+          "response": {
+            "status": "DISPATCH_ERROR",
+            "http_status": 401,
+            "http_ok": false,
+            "body": {
+              "error": "lick_auth_required",
+              "message": "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
+            }
+          }
+        }
+      },
+      "gfo": {
+        "operation_count": 777,
+        "server_response": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        }
+      },
+      "production_rail": {
+        "status": "DISPATCH_ERROR",
+        "http_status": 404,
+        "http_ok": false,
+        "body": ""
+      },
+      "authentication": {
+        "lick_signatures": {
+          "any": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "uv": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "omni-view": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "omega-celestial": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "omega-ultra-sovereign-universal": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "omega-celestial-sovereign-quantum": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "omega-ultra-prime-infinity+++": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "primeval-grandmaster": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "genesis": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "celestial-sovereign-quantum": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "totality-imax-global-audit-korenation-koreiso": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "transcendental": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "passport": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "symbolic": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "world": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "expert": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "military": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "universal": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "sovereign": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "standard": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "omniversal": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "infinity": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7",
+          "omega": "87475dfdc92ce01ac6c12c29cce1d61d75f57324cc1d748a2344dcdcc17270b7"
+        },
+        "uv_signatures": {
+          "UNIVERSAL": "499f9f9a6fd1524f52cdca3c46db21e9df4cc2eacfd51a06c638d6a1667d2dc7",
+          "SOVEREIGN": "e84d0d3d571df9c1f6bbbdc14b1fdb372f4b043a01a711810432efa98ae4bba2",
+          "CELESTIAL": "def393cc51a763c5036f00c8e681c2604bf2016ca2efaee99322614626388da1",
+          "OMNIVERSAL": "e0495f27c74874f9ba1bdfc265f707a3bd5b8f507a15fd259fefc08c134d35bb",
+          "QUANTUM": "17bcdbaa5e4c5961c59c9d002c5409bd087823dd45b29a2e363ab75d3071bb39",
+          "MILITARY": "4a475f180720975d6acb2f1bea7da6a9d01048a047ef0148cbfc01085f0bc3f9",
+          "TRACE_FULL": "0f5511ca0eb054496c22db640c95b71320677ebfcec808e61b6bc4b49b77c495",
+          "LEDGER_DEEP": "5102bf09a9eacd5dd3edfd50d0a2f3e296d45ccf096b5c63a3254f6f1ced75bf",
+          "SETTLEMENT_VERBOSE": "efd361c2b6ddeca2bd8c494d0d41ce7c01892b9223c584500bea8b30c1d4a3fc",
+          "COMPLIANCE_AUDIT": "7eac76e1f32bf570f8fada6e3c168cd138300f7bde6a5c069e7268fa0b39a1f5",
+          "BLOCKCHAIN_ANCHOR": "dc0b16f874adc40b31f3541abdcb8e514187c6ee77685908f656b049d817db8c",
+          "GPI_TRACK": "a0d09c4173cc45309cb23756fff4d278d9e12231b9111ae4ee68192828ee77a9"
+        },
+        "omnivision_variants": [
+          "STANDARD",
+          "DEEP_TRACE",
+          "HUMMINGBIRD",
+          "SNIFFSNIFF",
+          "DOWNSTREAM",
+          "LEDGER_LEVEL_2",
+          "LEDGER_LEVEL_3",
+          "LEDGER_LEVEL_4",
+          "LEDGER_LEVEL_5",
+          "DEEP_ROOT",
+          "BEHAVIORAL",
+          "CELESTIAL",
+          "QUANTUM",
+          "FULL_SPECTRUM",
+          "LEDGER_VISIBILITY",
+          "CORRESPONDENT_TRACKING",
+          "SETTLEMENT_MONITORING",
+          "COMPLIANCE_OVERSIGHT"
+        ],
+        "quantum_session": "QHS-20260418014126-D82578C9",
+        "blockchain_anchor": "87d7f7f8e52a81e2e34b2b76bb683a50c50698a219568788cc9af8fbc5068c3c",
+        "compliance_cert": "CC-20260418-97c20617c4a7",
+        "ott_token": "OTT-BB02479F2A0D4956-8838D31D"
+      },
+      "pdfs": {
+        "hsbc_notice": "/home/ubuntu/repos/KoreNet/bounce_linglan_hsbc_hk_to_investec_20260418_014126/03_HSBC_HK_BOUNCE_NOTICE_KORE-TXN-20251120-5ED8071D_20260418_014126.pdf",
+        "investec_pop": "/home/ubuntu/repos/KoreNet/bounce_linglan_hsbc_hk_to_investec_20260418_014126/03_INVESTEC_POP_CREDIT_KORE-TXN-20251120-5ED8071D_20260418_014126.pdf"
+      },
+      "timestamp": "2026-04-18T01:41:40.355614+00:00",
+      "status": "RETURN_PENDING_ACK"
+    },
+    {
+      "payment_number": 4,
+      "amount": 99009999.0,
+      "currency": "USD",
+      "kore_id": "KORE-TXN-20251120-F95866FD",
+      "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+      "original_reference": "REDIRECT-20251120_194351-0004",
+      "escrow_id": "ESC-E2E-20251120_194351-8a50d4c7",
+      "source_bank_swift": "HSBCHKHHHKH",
+      "source_beneficiary": {
+        "accountName": "LINGLAN GROUP LIMITED",
+        "accountNumber": "124410986388",
+        "bankName": "The Hongkong and Shanghai Banking Corporation Limited",
+        "swiftCode": "HSBCHKHHHKH",
+        "country": "HK",
+        "countryName": "HONG KONG",
+        "city": "HONG KONG",
+        "address": "1 Queen's Road Central, Hong Kong"
+      },
+      "return_account": {
+        "accountName": "MARJORIE BINGHAM",
+        "accountId": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "accountNumber": "1100603830181",
+        "bankName": "INVESTEC BANK LIMITED",
+        "swiftCode": "IVESZAJJ",
+        "swiftCodeFull": "IVESZAJJXXX",
+        "branchCode": "580105",
+        "country": "ZA",
+        "countryName": "SOUTH AFRICA",
+        "city": "JOHANNESBURG",
+        "correspondentBank": "CITI BANK",
+        "correspondentSwift": "CITIUS33",
+        "entityName": "Kore Collective Pty Ltd",
+        "registrationNumber": "2020/118214/07"
+      },
+      "bounce_reason_code": "AC06",
+      "messages": {
+        "pacs004": {
+          "message_type": "pacs.004.001.09",
+          "return_id": "PACS004-RETN-F95866FD-20260418014126",
+          "return_uetr": "97449402-6796-418f-a159-617c99362f55",
+          "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.004.001.09\">\n  <PmtRtr>\n    <GrpHdr>\n      <MsgId>PACS004-RETN-F95866FD-20260418014126</MsgId>\n      <CreDtTm>2026-04-18T01:41:26.263845+00:00</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <TtlRtrdIntrBkSttlmAmt Ccy=\"USD\">99009999.00</TtlRtrdIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n      <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>\n      <InstgAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></InstgAgt>\n      <InstdAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></InstdAgt>\n    </GrpHdr>\n    <TxInf>\n      <RtrId>PACS004-RETN-F95866FD-20260418014126</RtrId>\n      <OrgnlGrpInf>\n        <OrgnlMsgId>REDIRECT-20251120_194351-0004</OrgnlMsgId>\n        <OrgnlMsgNmId>pacs.008.001.10</OrgnlMsgNmId>\n      </OrgnlGrpInf>\n      <OrgnlInstrId>KORE-TXN-20251120-F95866FD</OrgnlInstrId>\n      <OrgnlEndToEndId>KORE-TXN-20251120-F95866FD</OrgnlEndToEndId>\n      <OrgnlUETR>642f8608-88e9-4400-9d7d-2b6979ec4271</OrgnlUETR>\n      <RtrdIntrBkSttlmAmt Ccy=\"USD\">99009999.00</RtrdIntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n      <RtrdInstdAmt Ccy=\"USD\">99009999.00</RtrdInstdAmt>\n      <ChrgBr>DEBT</ChrgBr>\n      <RtrRsnInf>\n        <Rsn><Cd>AC06</Cd></Rsn>\n        <AddtlInf>HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.</AddtlInf>\n      </RtrRsnInf>\n      <OrgnlTxRef>\n        <Dbtr><Nm>MARJORIE BINGHAM</Nm></Dbtr>\n        <DbtrAcct><Id><Othr><Id>1100603830181</Id></Othr></Id></DbtrAcct>\n        <DbtrAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></DbtrAgt>\n        <CdtrAgt><FinInstnId><BICFI>HSBCHKHHHKH</BICFI></FinInstnId></CdtrAgt>\n        <Cdtr><Nm>LINGLAN GROUP LIMITED</Nm></Cdtr>\n        <CdtrAcct><Id><Othr><Id>124410986388</Id></Othr></Id></CdtrAcct>\n      </OrgnlTxRef>\n    </TxInf>\n  </PmtRtr>\n</Document>",
+          "reason_code": "AC06",
+          "returned_amount": 99009999.0,
+          "currency": "USD",
+          "original_uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+          "original_kore_id": "KORE-TXN-20251120-F95866FD"
+        },
+        "mt103_retn": {
+          "message_type": "MT103",
+          "variant": "RETN",
+          "ref": "RETN-F95866FD-20260418014126",
+          "return_uetr": "a4257b71-21c8-41c5-9e3d-70d08da909ef",
+          "block3": {
+            "tag121": "a4257b71-21c8-41c5-9e3d-70d08da909ef",
+            "tag108": "RETN-F95866FD-20260418014126"
+          },
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "RETN-F95866FD-20260418014126",
+            "field21": "REDIRECT-20251120_194351-0004",
+            "field23B": "CRED",
+            "field32A": "260418USD99009999,00",
+            "field50K": "/124410986388\nLINGLAN GROUP LIMITED\nThe Hongkong and Shanghai Banking Corporation Limited\n1 Queen's Road Central, Hong Kong",
+            "field52A": "HSBCHKHHHKH",
+            "field57A": "IVESZAJJXXX",
+            "field59": "/1100603830181\nMARJORIE BINGHAM\nINVESTEC BANK LIMITED\nJOHANNESBURG, ZA",
+            "field70": "BOUNCE/RETN ORIGKORE KORE-TXN-20251120-F95866FD\nORIGUETR 642f8608-88e9-4400-9d7d-2b6979ec4271\nCONTRACT HK.HSBC-TT-260413",
+            "field71A": "SHA",
+            "field72": "/RETN/AC06\n/CODE/AC06\n/NARR/HSBC HK SYSTEM BOUNCED FUNDS - BENEFICIARY UNABLE TO POST CREDIT. RETURNING TO ORIGINATING INVESTEC NOSTRO PER CONTRACT HK.HSBC-TT-260413.\n/ORIGUETR/642f8608-88e9-4400-9d7d-2b6979ec4271\n/ORIGKORE/KORE-TXN-20251120-F95866FD"
+          }
+        },
+        "mt202_retn": {
+          "message_type": "MT202",
+          "variant": "COV_RETN",
+          "ref": "RETN202-F95866FD-20260418014126",
+          "mt202_uetr": "915478b8-3979-4191-9011-d3dbe7619919",
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "RETN202-F95866FD-20260418014126",
+            "field21": "REDIRECT-20251120_194351-0004",
+            "field32A": "260418USD99009999,00",
+            "field52A": "HSBCHKHHHKH",
+            "field57A": "IVESZAJJXXX",
+            "field58A": "IVESZAJJXXX",
+            "field72": "/RETN/AC06/ORIGUETR/642f8608-88e9-4400-9d7d-2b6979ec4271"
+          }
+        },
+        "mt910": {
+          "message_type": "MT910",
+          "ref": "CR-F95866FD-20260418014126",
+          "sender_swift": "IVESZAJJXXX",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "CR-F95866FD-20260418014126",
+            "field21": "REDIRECT-20251120_194351-0004",
+            "field25": "1100603830181",
+            "field32A": "260418USD99009999,00",
+            "field50": "LINGLAN GROUP LIMITED / 124410986388 / HSBCHKHHHKH",
+            "field72": "/RETN/AC06/ORIGUETR/642f8608-88e9-4400-9d7d-2b6979ec4271/ORIGKORE/KORE-TXN-20251120-F95866FD"
+          }
+        },
+        "mt199": {
+          "message_type": "MT199",
+          "ref": "MT199-BOUNCE-F95866FD-20260418014126",
+          "mt199_uetr": "40e2ef31-0227-4a72-8541-9c987fc83a1b",
+          "sender_swift": "HSBCHKHHHKH",
+          "receiver_swift": "IVESZAJJXXX",
+          "body": {
+            "field20": "MT199-BOUNCE-F95866FD-20260418014126",
+            "field21": "REDIRECT-20251120_194351-0004",
+            "field79": "ATTN: INVESTEC BANK / MARJORIE BINGHAM NOSTRO\nRE: BOUNCE-BACK RETURN NOTICE\nCONTRACT: HK.HSBC-TT-260413\nSIGNED BY: Marjorie Bingham\n\nHSBC HK SYSTEM BOUNCED THE FOLLOWING PAYMENT.\nFUNDS ARE RETURNED TO ORIGINATING NOSTRO AS PACS.004\nAND MT103 RETN IN SAME VALUE DATE.\n\nPAYMENT 4 OF 4\nAMOUNT: USD 99,009,999.00\nORIGINAL TXN REF: REDIRECT-20251120_194351-0004\nORIGINAL UETR: 642f8608-88e9-4400-9d7d-2b6979ec4271\nORIGINAL KOREID: KORE-TXN-20251120-F95866FD\nESCROW: ESC-E2E-20251120_194351-8a50d4c7\nBOUNCE REASON CODE: AC06\n\nBOUNCING BENEFICIARY:\nNAME: LINGLAN GROUP LIMITED\nACCOUNT: 124410986388\nBANK: The Hongkong and Shanghai Banking Corporation Limited\nSWIFT: HSBCHKHHHKH\n\nRETURN TARGET:\nNAME: MARJORIE BINGHAM\nACCOUNT: 1100603830181\nVAULT: INVESTEC-NOSTRO-MARJORIE-20B\nBANK: INVESTEC BANK LIMITED\nSWIFT: IVESZAJJXXX\n\nSETTLEMENT: T+0 SAME DAY VALUE\nGFO SESSION: GFO-20260418014126-6F4077B6\nQUANTUM HANDSHAKE: QHS-20260418014126-D82578C9\nBATCH: BOUNCE-BATCH-20260418-D295070E\n\nAUTHORIZED BY: BW MAIDEN - GOVERNOR (SUPERADMIN)\nENTITY: Kore Collective Pty Ltd (2020/118214/07)\n\nACTION: PLEASE CONFIRM CREDIT AND POST TO NOSTRO\n/ACK/REQUEST ACKNOWLEDGMENT"
+          }
+        }
+      },
+      "dispatch": {
+        "swift_pacs004": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "swift_mt103_retn": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "swift_mt202_retn": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "swift_mt910": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "swift_mt199": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "hsbc_hk_connector": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "investec_connector": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        }
+      },
+      "ledger": {
+        "coreledger": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "koreledger": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        },
+        "apo": {
+          "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+          "walk": [
+            {
+              "stage": "SPENDABLE",
+              "response": {
+                "status": "DISPATCH_ERROR",
+                "http_status": 404,
+                "http_ok": false,
+                "body": ""
+              }
+            },
+            {
+              "stage": "AVAILABLE",
+              "response": {
+                "status": "DISPATCH_ERROR",
+                "http_status": 404,
+                "http_ok": false,
+                "body": ""
+              }
+            },
+            {
+              "stage": "DEPENDABLE",
+              "response": {
+                "status": "DISPATCH_ERROR",
+                "http_status": 404,
+                "http_ok": false,
+                "body": ""
+              }
+            },
+            {
+              "stage": "VISIBLE",
+              "response": {
+                "status": "DISPATCH_ERROR",
+                "http_status": 404,
+                "http_ok": false,
+                "body": ""
+              }
+            },
+            {
+              "stage": "REVERSED",
+              "response": {
+                "status": "DISPATCH_ERROR",
+                "http_status": 404,
+                "http_ok": false,
+                "body": ""
+              }
+            }
+          ]
+        },
+        "uv_uetr": {
+          "tracker": {
+            "status": "DISPATCH_ERROR",
+            "http_status": 404,
+            "http_ok": false,
+            "body": ""
+          },
+          "railsync": {
+            "status": "DISPATCH_ERROR",
+            "http_status": 405,
+            "http_ok": false,
+            "body": ""
+          }
+        },
+        "kip_resync": {
+          "payload": {
+            "endpoint": "fabric.korenet.cloud:443",
+            "transport": "gRPC",
+            "uetr": "642f8608-88e9-4400-9d7d-2b6979ec4271",
+            "koreId": "KORE-TXN-20251120-F95866FD",
+            "action": "RESYNC_REVERSAL"
+          },
+          "response": {
+            "status": "DISPATCH_ERROR",
+            "http_status": 401,
+            "http_ok": false,
+            "body": {
+              "error": "lick_auth_required",
+              "message": "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required"
+            }
+          }
+        }
+      },
+      "gfo": {
+        "operation_count": 777,
+        "server_response": {
+          "status": "DISPATCH_ERROR",
+          "http_status": 404,
+          "http_ok": false,
+          "body": ""
+        }
+      },
+      "production_rail": {
+        "status": "DISPATCH_ERROR",
+        "http_status": 404,
+        "http_ok": false,
+        "body": ""
+      },
+      "authentication": {
+        "lick_signatures": {
+          "any": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "uv": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "omni-view": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "omega-celestial": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "omega-ultra-sovereign-universal": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "omega-celestial-sovereign-quantum": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "omega-ultra-prime-infinity+++": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "primeval-grandmaster": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "genesis": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "celestial-sovereign-quantum": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "totality-imax-global-audit-korenation-koreiso": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "transcendental": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "passport": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "symbolic": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "world": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "expert": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "military": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "universal": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "sovereign": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "standard": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "omniversal": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "infinity": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7",
+          "omega": "8644f49c632261c9a715d29c3feaa43900038cd0eb293cc814c19274d8a19ed7"
+        },
+        "uv_signatures": {
+          "UNIVERSAL": "a508e1bb23515d8753163ed0675ec7637dbe8eb6d43721eb99740a2626f2f258",
+          "SOVEREIGN": "0daf35800593cefa8ff4178101a2bfbfc2c82c5e552d553bf8218a584acbd2ec",
+          "CELESTIAL": "a00d70c739febd49c31915ca8e98618569605f7ea9889036dd11ae75dab1c54a",
+          "OMNIVERSAL": "f9edb1720ddf571b7bffb9a7a4ea45b54ed36a9ec736c4e2b1a42b2dc02ed04a",
+          "QUANTUM": "323294a8cc364f5e10e1248153ea258333f43b8bca7a62833d5ad69d04ded31f",
+          "MILITARY": "951ab0dc52321cf79afddb13a3ac433456a00e4c92a3e8e4421d46ee3e3fe9e6",
+          "TRACE_FULL": "810f8ceec43025ae3aacfc82b862449ab731558a0c696f95354777adbbefbc99",
+          "LEDGER_DEEP": "ca32d3df0475ab505278dd0513ac539c34b9c9120bc990e44c24134598f65ec5",
+          "SETTLEMENT_VERBOSE": "1b8f3f2f869cda64d0e0ddf05091c43a2cdef87b2d552208f2df1c4f3cfc38e6",
+          "COMPLIANCE_AUDIT": "d373fcc6dd5bbb6defc9a6b168aec3ea5d00bd65c25c8ed7d7a7d8f5be307853",
+          "BLOCKCHAIN_ANCHOR": "76571c2bed7ce65ce8e1227392ded65b033064af001680e7ae3edc19a8376299",
+          "GPI_TRACK": "99aa8a72644ebf123a5410762cfc10ea3b8938e09c439e0c4a18dd6eae42c900"
+        },
+        "omnivision_variants": [
+          "STANDARD",
+          "DEEP_TRACE",
+          "HUMMINGBIRD",
+          "SNIFFSNIFF",
+          "DOWNSTREAM",
+          "LEDGER_LEVEL_2",
+          "LEDGER_LEVEL_3",
+          "LEDGER_LEVEL_4",
+          "LEDGER_LEVEL_5",
+          "DEEP_ROOT",
+          "BEHAVIORAL",
+          "CELESTIAL",
+          "QUANTUM",
+          "FULL_SPECTRUM",
+          "LEDGER_VISIBILITY",
+          "CORRESPONDENT_TRACKING",
+          "SETTLEMENT_MONITORING",
+          "COMPLIANCE_OVERSIGHT"
+        ],
+        "quantum_session": "QHS-20260418014126-D82578C9",
+        "blockchain_anchor": "87d7f7f8e52a81e2e34b2b76bb683a50c50698a219568788cc9af8fbc5068c3c",
+        "compliance_cert": "CC-20260418-97c20617c4a7",
+        "ott_token": "OTT-BB02479F2A0D4956-8838D31D"
+      },
+      "pdfs": {
+        "hsbc_notice": "/home/ubuntu/repos/KoreNet/bounce_linglan_hsbc_hk_to_investec_20260418_014126/04_HSBC_HK_BOUNCE_NOTICE_KORE-TXN-20251120-F95866FD_20260418_014126.pdf",
+        "investec_pop": "/home/ubuntu/repos/KoreNet/bounce_linglan_hsbc_hk_to_investec_20260418_014126/04_INVESTEC_POP_CREDIT_KORE-TXN-20251120-F95866FD_20260418_014126.pdf"
+      },
+      "timestamp": "2026-04-18T01:41:45.037963+00:00",
+      "status": "RETURN_PENDING_ACK"
+    }
+  ],
+  "status": "COMPLETED_WITH_PENDING_ACKS"
+}

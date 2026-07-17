@@ -1,0 +1,51 @@
+═══════════════════════════════════════════════════════════════
+                    KORE COLLECTIVE PTY LTD
+                        DEPOSIT SLIP
+                     EMIRATES 10M USD
+═══════════════════════════════════════════════════════════════
+
+DEPOSIT CONFIRMATION
+Date: 2025-10-02 14:13:13 UTC
+Deposit ID: WISE-EMIRATES-10M-USD-RELEASE-1759414393
+Reference: EMIRATES-10M-USD-COMPREHENSIVE
+
+ACCOUNT DETAILS
+Account Holder: KHADIJA ISLAM PERFUME TRADING L.L.C
+Account Number: 3708501517102
+IBAN: AE070330003708501517102
+Bank: Emirates Islamic Bank
+SWIFT Code: MEBLAEADXXX
+Country: AE
+
+DEPOSIT AMOUNT
+Currency: USD
+Amount: 10,000,000.00
+Amount in Words: TEN MILLION US DOLLARS
+Value Date: 2025-10-02
+Settlement: T+0 (Same Day)
+
+SOURCE DETAILS
+Source: Emirates-USD-Vault
+Transfer Type: Flash Settlement
+Priority: Emergency
+Authorization: Superadmin Override
+
+VERIFICATION
+✓ Amount Verified: USD 10,000,000.00
+✓ Account Verified: 3708501517102
+✓ Settlement Confirmed: T+0
+✓ Deposit Completed: IMMEDIATE
+
+AUTHORIZATION
+Authorized By: bryan@korechain.cloud
+Authorization Level: Superadmin
+Digital Signature: APPLIED
+Timestamp: 2025-10-02T14:13:13.217095+00:00Z
+
+═══════════════════════════════════════════════════════════════
+This deposit slip confirms the successful credit of funds to
+the specified Emirates account with immediate settlement (T+0).
+
+Security Features: Watermark, Digital Signature, QR Code
+Verification: https://verify.korenet.cloud/WISE-EMIRATES-10M-USD-RELEASE-1759414393
+═══════════════════════════════════════════════════════════════

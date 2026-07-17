@@ -1,0 +1,58 @@
+{
+  "timestamp": "2026-02-01T05:20:00.663387+00:00",
+  "account": "T0-SETTLEMENT-24B-USD",
+  "account_holder": "Michael Ma",
+  "swift_bic": "CSCHUS6S",
+  "bank": "Charles Schwab & Co., Inc.",
+  "grpc_endpoint": "localhost:50051",
+  "services": [
+    "fabric.payments.v1.Payments",
+    "fabricdata.CardOperations",
+    "fabricdata.FabricData",
+    "fabricdata.FabricData",
+    "grpc.reflection.v1alpha.ServerReflection"
+  ],
+  "mt950_calls": [
+    {
+      "method": "fabric.payments.v1.Payments/GetAccountStatement",
+      "result": {
+        "success": false,
+        "error": "Error invoking method \"fabric.payments.v1.Payments/GetAccountStatement\": service \"fabric.payments.v1.Payments\" does not include a method named \"GetAccountStatement\"\n",
+        "raw": ""
+      }
+    },
+    {
+      "method": "fabric.payments.v1.Payments/GenerateMT950",
+      "result": {
+        "success": false,
+        "error": "Error invoking method \"fabric.payments.v1.Payments/GenerateMT950\": service \"fabric.payments.v1.Payments\" does not include a method named \"GenerateMT950\"\n",
+        "raw": ""
+      }
+    },
+    {
+      "method": "fabric.statements.v1.Statements/GetMT950",
+      "result": {
+        "success": false,
+        "error": "Error invoking method \"fabric.statements.v1.Statements/GetMT950\": target server does not expose service \"fabric.statements.v1.Statements\"\n",
+        "raw": ""
+      }
+    },
+    {
+      "method": "fabric.ledger.v1.Ledger/GetAccountStatement",
+      "result": {
+        "success": false,
+        "error": "Error invoking method \"fabric.ledger.v1.Ledger/GetAccountStatement\": target server does not expose service \"fabric.ledger.v1.Ledger\"\n",
+        "raw": ""
+      }
+    },
+    {
+      "method": "fabric.vault.v1.Vault/GetStatement",
+      "result": {
+        "success": false,
+        "error": "Error invoking method \"fabric.vault.v1.Vault/GetStatement\": target server does not expose service \"fabric.vault.v1.Vault\"\n",
+        "raw": ""
+      }
+    }
+  ],
+  "mt950_data": null
+}

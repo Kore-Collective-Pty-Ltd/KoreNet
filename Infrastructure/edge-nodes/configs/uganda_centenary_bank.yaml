@@ -1,0 +1,86 @@
+bank:
+  code: CENTENARY_BANK
+  name: Centenary Rural Development Bank Group Limited
+  swiftBic: CERBUGKA
+  bouLicense: BOU-LIC-CENTENARY_BANK
+  tier: standard
+replicaCount: 2
+edgeNode:
+  centralCluster:
+    endpoint: https://api.korenet.cloud
+    grpcEndpoint: grpc.korenet.cloud:443
+    tunnelType: wireguard
+    heartbeatIntervalSeconds: 30
+  compliance:
+    bouEnabled: true
+    fiaEnabled: true
+    urbraEnabled: true
+    cmaEnabled: true
+    dataResidency: UG
+    auditRetentionDays: 1825
+    realTimeReporting: true
+    reportingEndpoint: https://reporting.bou.or.ug/api/v2
+    fiaReportingEndpoint: https://reporting.fia.go.ug/api/v1
+  transactionRelay:
+    maxTpsPerBank: 10000
+    batchSize: 100
+    retryAttempts: 3
+    timeoutMs: 5000
+    iso20022Enabled: true
+    swiftEnabled: true
+  dataSovereignty:
+    encryptionAtRest: true
+    encryptionInTransit: true
+    keyRotationHours: 24
+    dataClassification: confidential
+    crossBorderBlocked: true
+  routing:
+    enforceJurisdictionRouting: true
+    allowTransitNodes: true
+    maxIntermediaryHops: 3
+    defaultSettlementCurrency: UGX
+    rails:
+    - UNISS
+    - EFT
+    - RTGS
+    - SWIFT
+    - EAPS
+    - PAPSS
+    primaryRtgs: UNISS
+    centralHub: UGBAUGKA
+  sovereignOverride:
+    armedEnvKey: KORENET_UG_SOVEREIGN_OVERRIDE
+    authorityChain:
+    - KORENET_SOVEREIGN
+    - MTLS_SUPERADMIN
+    - UNIVERSAL_QUANTUM
+    - BOU_PRESIDENT
+    - FIA_DIRECTOR
+    - UG_FINANCE_MINISTRY
+    adminApprovalBypass: true
+  health:
+    livenessPath: /health/live
+    readinessPath: /health/ready
+    startupPath: /health/startup
+    periodSeconds: 10
+    failureThreshold: 3
+ingress:
+  hosts:
+  - host: centenary-bank.edge.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: centenary-bank-edge-tls
+    hosts:
+    - centenary-bank.edge.korenet.cloud
+database:
+  host: korenetprog.postgres.database.azure.com
+  name: db-edge-ledger-centenary-bank
+resources:
+  limits:
+    cpu: 2000m
+    memory: 4Gi
+  requests:
+    cpu: 500m
+    memory: 1Gi

@@ -1,0 +1,53 @@
+{
+  "issuedBy": "KoreNet mTLS CA G2",
+  "generatedAt": "2026-06-09T18:08:33.5535359+02:00",
+  "validityDays": 365,
+  "notBefore": "Jun  9 16:05:56 2026 GMT",
+  "country": "ZA",
+  "organization": "KoreNet Rails",
+  "pfxPassword": "B0zzwell",
+  "clusterSecrets": {
+    "korenet/korenet-client-mtls": "updated",
+    "default/korenet-client-mtls": "updated",
+    "korenet/korenetcloud": "updated"
+  },
+  "signatureAlgorithm": "SHA256withRSA",
+  "serialNumber": "377498D30F143B5B3C26B59EBDECEC542F220BC8",
+  "organizationalUnit": "Vector Zulu",
+  "notAfter": "Jun  9 16:05:56 2027 GMT",
+  "files": {
+    "crt": "vector-zulu-client.crt",
+    "key": "vector-zulu-client.key",
+    "pfx": "vector-zulu-client.pfx",
+    "caCert": "korenet-mtls-ca.crt",
+    "fullchain": "vector-zulu-client.fullchain.pem"
+  },
+  "keyAlgorithm": "RSA",
+  "extendedKeyUsage": [
+    "clientAuth"
+  ],
+  "tenant": "vector-zulu",
+  "sha256Fingerprint": "8E:91:56:5B:D5:F0:70:19:E5:F4:F2:96:D3:7B:47:52:46:BA:56:BB:F2:79:98:9A:A2:87:5D:FE:61:4E:96:6D",
+  "subjectAltNames": [
+    "DNS:vector.korenet.cloud",
+    "DNS:*.vector.korenet.cloud",
+    "DNS:api.korenet.cloud",
+    "email:ops@vector.korenet.cloud"
+  ],
+  "pendingReissue": {
+    "reason": "api.korenet.cloud SAN added so the client leaf works for both the tenant rails (vector.korenet.cloud) and the KoreNet API (api.korenet.cloud).",
+    "action": "Re-issue the leaf off KoreNet mTLS CA G2 via the gated issue-vector-zulu-mtls workflow (CSR already updated with all 3 SANs; signing profile vz-mtls-ext.cnf enforces them).",
+    "onDiskLeafStillSupersedes": "serialNumber + sha256Fingerprint above describe the prior 2-SAN leaf and will change on re-issue; update KoreNet.API/appsettings.Production.json vector-zulu-mtls fingerprint+serial after re-issue."
+  },
+  "subject": "C=ZA, ST=Gauteng, L=Johannesburg, O=KoreNet Rails, OU=Vector Zulu, CN=vector.korenet.cloud",
+  "commonName": "vector.korenet.cloud",
+  "keySize": 4096,
+  "generatedBy": "copilot-reissue-2026-06-09",
+  "locality": "Johannesburg",
+  "keyUsage": [
+    "digitalSignature",
+    "keyEncipherment"
+  ],
+  "state": "Gauteng",
+  "emailAddress": "ops@vector.korenet.cloud"
+}

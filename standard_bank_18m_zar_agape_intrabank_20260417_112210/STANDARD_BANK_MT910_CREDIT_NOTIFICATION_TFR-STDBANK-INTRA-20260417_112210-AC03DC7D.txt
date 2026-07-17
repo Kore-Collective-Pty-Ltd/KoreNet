@@ -1,0 +1,39 @@
+==============================================================================
+MT910 - CONFIRMATION OF CREDIT - BANK ISSUED
+==============================================================================
+
+BANK: Standard Bank of South Africa Limited
+SWIFT: SBZAZAJJXXX
+DATE: 17/04/2026  TIME: 11:22:10 UTC
+RAIL: INTRABANK
+
+{1:F01SBZAZAJJAXXX0000000000}
+{2:O9101000260417SBZAZAJJAXXX00000000001000260417N}
+{3:{108:36b619eeb00e4ea685a5f43b090c2cde}}
+{4:
+:20:KC-STDBANK-ZAR-INTRA-2026-04-17-5AF053
+:25:070319634
+:32A:260625ZAR18000000,00
+:50K:KORE COLLECTIVE PTY LTD
+70 KRUGER STREET PRESIDENT PARK AH, MIDRAND, GAUTENG, 1685, SOUTH AFRICA
+:52A:SBZAZAJJXXX
+:56A:SBZAZAJJXXX
+:72:/INS/CREDIT CONFIRMED T+0 INTRABANK
+:86:/KORE/KC-STDBANK-ZAR-INTRA-2026-04-17-5AF053/VAL/260625/CHGS/OUR/RMT/KORENET SETTLEMENT
+-}
+
+CREDIT NOTIFICATION DETAILS
+------------------------------------------------------------------------------
+Account Credited     : 070319634
+Account Name         : AGAPE
+Amount               : ZAR 18,000,000.00
+Value Date           : 2026-04-17
+Credit Status        : POSTED - SPENDABLE
+Transfer Method      : INTRABANK BOOK TRANSFER
+Booking Reference    : KC-STDBANK-ZAR-INTRA-2026-04-17-5AF053
+UETR                 : 36b619eeb00e4ea685a5f43b090c2cde
+
+This MT910 confirms the credit of the above amount to the beneficiary
+account via Standard Bank internal intrabank rails. Funds are immediately
+available (T+0 settlement).
+==============================================================================

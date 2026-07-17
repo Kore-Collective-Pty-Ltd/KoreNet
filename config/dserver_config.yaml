@@ -1,0 +1,65 @@
+
+dserver:
+  base_url: "https://api.korenet.cloud/api/payments"
+  inbound_endpoint: "/inbound/iso20022"
+  status_endpoint: "/status"
+  health_endpoint: "/health"
+  
+certificates:
+  client_cert_path: "/opt/korenet/certs/client.crt"
+  client_key_path: "/opt/korenet/certs/client.key"
+  ca_bundle_path: "/opt/korenet/certs/ca_bundle.pem"
+  
+  azure_keyvault:
+    vault_url: "https://korenet-kv.vault.azure.net"
+    client_cert_secret: "korenet-client-cert"
+    client_key_secret: "korenet-client-key"
+    ca_bundle_secret: "korenet-ca-bundle"
+
+hmac:
+  secret_env_var: "KORENET_HMAC_SECRET"
+  algorithm: "SHA256"
+  
+  azure_keyvault:
+    vault_url: "https://koreconfigsa.vault.azure.net"
+    secret_name: "KORE-LICK-HMAC-KEY"
+
+request:
+  timeout: 30  # seconds
+  max_retries: 6
+  initial_backoff: 1  # seconds
+  max_backoff: 64  # seconds
+  
+headers:
+  content_type: "application/xml"
+  accept: "application/xml"
+  user_agent: "KoreNet-ISO20022-Client/1.0"
+  
+logging:
+  level: "INFO"
+  file: "iso20022_production_submission.log"
+  format: "%(asctime)s - %(levelname)s - %(message)s"
+  
+defaults:
+  sender_iban: "DE89370400440532013000"
+  sender_name: "Your Company Ltd"
+  sender_swift: "DEUTDEFF"
+  
+  beneficiary_iban: "FR7630006000011234567890189"
+  beneficiary_name: "Beneficiary Name"
+  beneficiary_swift: "BNPAFRPP"
+  
+  currency: "EUR"
+  amount: "1700000000000.00"
+  
+compliance:
+  iban_validation: true
+  hmac_signing: true
+  idempotency_keys: true
+  request_timestamps: true
+  
+production:
+  enabled: true
+  mtls_required: true
+  hmac_required: true
+  strict_validation: true

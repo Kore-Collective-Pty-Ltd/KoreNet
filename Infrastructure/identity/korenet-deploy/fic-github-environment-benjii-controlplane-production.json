@@ -1,0 +1,9 @@
+{
+  "name": "benjii-controlplane-production",
+  "issuer": "https://token.actions.githubusercontent.com",
+  "subject": "repo:Kore-Collective-Pty-Ltd/KoreNet:environment:benjii-controlplane-production",
+  "description": "KoreNet-Deploy OIDC federated credential for GitHub Actions jobs running under the gated 'benjii-controlplane-production' environment (Benjii control-plane deploy). Environment-scoped subject; no client secret.",
+  "audiences": [
+    "api://AzureADTokenExchange"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "count": 3,
+  "skipped": 0,
+  "packs": [
+    {
+      "pid": "PID-20250922-001",
+      "uetr": "12345678-1234-1234-1234-123456789012",
+      "paths": {
+        "json": "kip_reports/KIP_20250922_151452.json",
+        "csv": "kip_reports/KIP_20250922_151452.csv",
+        "pdf": "kip_reports/KIP_20250922_151452.pdf",
+        "docx": "kip_reports/KIP_20250922_151452.docx"
+      },
+      "status": "success"
+    },
+    {
+      "pid": "PID-20250922-002",
+      "uetr": "87654321-4321-4321-4321-210987654321",
+      "paths": {
+        "json": "kip_reports/KIP_20250922_151452.json",
+        "csv": "kip_reports/KIP_20250922_151452.csv",
+        "pdf": "kip_reports/KIP_20250922_151452.pdf",
+        "docx": "kip_reports/KIP_20250922_151452.docx"
+      },
+      "status": "success"
+    },
+    {
+      "pid": "PID-20250922-003",
+      "uetr": "11111111-2222-3333-4444-555555555555",
+      "paths": {
+        "json": "kip_reports/KIP_20250922_151452.json",
+        "csv": "kip_reports/KIP_20250922_151452.csv",
+        "pdf": "kip_reports/KIP_20250922_151452.pdf",
+        "docx": "kip_reports/KIP_20250922_151452.docx"
+      },
+      "status": "success"
+    }
+  ]
+}

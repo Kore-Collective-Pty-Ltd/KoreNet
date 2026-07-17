@@ -1,0 +1,15 @@
+PAYMENT SLIP - Bank of Namibia
+============================================================
+Date: 2026-04-25 01:59:03 UTC
+Payment Reference: MX-20260425-CBKNNA-BWLINANX-1BNAD
+UETR: e4dbd302-f5f0-4a21-9e11-ef1774d92ba1
+KoreID: KORE-LEG2-04252657/5DAD-09C1
+Amount: NAD 1,000,000,000.00
+Payer: Central Bank of Namibia - Sovereign Vault
+Payer Account: BON-VAULT-SOVEREIGN-NAD-0010001
+Payer Bank: Bank of Namibia (CBKNNANB)
+Beneficiary: Bank of Windhoek Limited - Nostro Account
+Beneficiary Account: BWL-NOSTRO-NAD-8002300456
+Beneficiary Bank: Bank Windhoek Limited (BWLINANX)
+Settlement Type: T+0 OmniFinal-MX GFO 777
+Escrow ID: ESC-20260425-2668D81CD258

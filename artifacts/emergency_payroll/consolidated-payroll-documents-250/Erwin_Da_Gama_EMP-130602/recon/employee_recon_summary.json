@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-130602",
+  "fullName": "Erwin Da Gama",
+  "folder": "Erwin_Da_Gama_EMP-130602",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SAMOS_RTGS",
+  "bankAck": null,
+  "grossAmount": 801999.0,
+  "netPay": 601499.25,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-130602-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "691724.14",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-130602-B379A8DD",
+    "bankReference": "BK-REF-8B39642D6CB2",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-130602-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-130602-EAB7C376",
+      "CLT-STAT-130602-A0414F6C"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-130602-EAB7C376"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-130602-A0414F6C"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-130602-CPR-202606",
+    "korechainAnchor": "efece1f4781a8192f4685d3df5f9cb1f1f67cf0f820d3161424c556375a2df1d",
+    "uetr": "70fe69cb-31f5-f6d8-afae-8605e8941866",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-130602",
+    "amount": 601499.25,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-130602",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 801999.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-D8DEF2F288A4",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "70fe69cb-31f5-f6d8-afae-8605e8941866"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-130602",
+    "fullName": "Erwin Da Gama",
+    "currency": "ZAR",
+    "grossAmount": 801999.0,
+    "netPay": 601499.25,
+    "settledAmount": 601499.25,
+    "availableM1": 601499.25,
+    "expectedM1": 601499.25,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SAMOS_RTGS",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 601499.25,
+      "beneficiaryBankCredit": 601499.25,
+      "outstandingBalance": 0.0,
+      "availableM1": 601499.25,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-130602",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-130602-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-130602-EAB7C376",
+      "CLT-STAT-130602-A0414F6C"
+    ],
+    "bankReference": "BK-REF-8B39642D6CB2",
+    "bankConfirmationId": "CLCONF-130602-B379A8DD",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-D8DEF2F288A4",
+    "uetr": "70fe69cb-31f5-f6d8-afae-8605e8941866",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

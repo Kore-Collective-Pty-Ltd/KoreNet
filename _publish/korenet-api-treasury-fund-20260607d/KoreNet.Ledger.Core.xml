@@ -1,0 +1,2051 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.Ledger.Core</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.Ledger.Core.Data.Migrations.InitialLedgerSchema">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Data.Migrations.InitialLedgerSchema.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Data.Migrations.InitialLedgerSchema.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Data.Migrations.InitialLedgerSchema.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Data.Migrations.SyncAllPendingModelChanges">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Data.Migrations.SyncAllPendingModelChanges.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Data.Migrations.SyncAllPendingModelChanges.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Data.Migrations.SyncAllPendingModelChanges.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Data.Migrations.EFSyncUpdate">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Data.Migrations.EFSyncUpdate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Data.Migrations.EFSyncUpdate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Data.Migrations.EFSyncUpdate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Data.Migrations.AzurePostgreSQLUpdate">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Data.Migrations.AzurePostgreSQLUpdate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Data.Migrations.AzurePostgreSQLUpdate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Data.Migrations.AzurePostgreSQLUpdate.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Data.Migrations.ProductionSync_20260217">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Data.Migrations.ProductionSync_20260217.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Data.Migrations.ProductionSync_20260217.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Data.Migrations.ProductionSync_20260217.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.AuditHashChain">
+            <summary>
+            Audit hash chain for append-only audit logs with Merkle tree support.
+            Provides legal replay engine capabilities for court evidence.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.Id">
+            <summary>Unique identifier for this chain</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.ChainId">
+            <summary>Chain identifier (e.g., OPERATIONAL-2024, SETTLEMENT-2024)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.ChainName">
+            <summary>Chain name</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.Layer">
+            <summary>Ledger layer this chain belongs to</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.GenesisHash">
+            <summary>Genesis block hash</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.HeadHash">
+            <summary>Current head hash</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.MerkleRoot">
+            <summary>Current Merkle root</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.BlockCount">
+            <summary>Total number of blocks in the chain</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.LastBlockNumber">
+            <summary>Last block number</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.IsActive">
+            <summary>Whether the chain is active</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.IsSealed">
+            <summary>Whether the chain is sealed (no more blocks can be added)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.SealedAtUtc">
+            <summary>Sealed at timestamp</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.SealedBy">
+            <summary>Sealed by</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.SealSignature">
+            <summary>Seal signature</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.SealReason">
+            <summary>Seal reason</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.CreatedAtUtc">
+            <summary>Chain creation timestamp</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.LastBlockAtUtc">
+            <summary>Last block timestamp</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.CreatedBy">
+            <summary>Chain creator</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.HashAlgorithm">
+            <summary>Hash algorithm used</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.Blocks">
+            <summary>Blocks in this chain</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditHashChain.Checkpoints">
+            <summary>Verification checkpoints</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.AuditBlock">
+            <summary>
+            Individual block in the audit hash chain.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditBlock.Id">
+            <summary>Unique identifier for this block</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditBlock.ChainId">
+            <summary>Chain ID this block belongs to</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditBlock.BlockNumber">
+            <summary>Block number (sequential)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditBlock.BlockHash">
+            <summary>Block hash</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditBlock.PreviousBlockHash">
+            <summary>Previous block hash</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditBlock.MerkleRoot">
+            <summary>Merkle root of entries in this block</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditBlock.TimestampUtc">
+            <summary>Block timestamp</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditBlock.CreatedAtUtc">
+            <summary>Block creation timestamp</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditBlock.EntryCount">
+            <summary>Number of entries in this block</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditBlock.BlockSizeBytes">
+            <summary>Block size in bytes</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditBlock.CreatedBy">
+            <summary>Block creator</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditBlock.LickSignature">
+            <summary>LICK signature for the block</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditBlock.Nonce">
+            <summary>Nonce used for block creation</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditBlock.Entries">
+            <summary>Entries in this block</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditBlock.IsVerified">
+            <summary>Whether this block has been verified</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditBlock.LastVerifiedAtUtc">
+            <summary>Last verification timestamp</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditBlock.VerificationResult">
+            <summary>Verification result</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.AuditEntry">
+            <summary>
+            Individual audit entry within a block.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.Id">
+            <summary>Unique identifier for this entry</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.BlockId">
+            <summary>Block ID this entry belongs to</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.Sequence">
+            <summary>Entry sequence within the block</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.EntryHash">
+            <summary>Entry hash</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.PreviousEntryHash">
+            <summary>Previous entry hash</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.EventType">
+            <summary>Event type</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.EntityType">
+            <summary>Related entity type</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.EntityId">
+            <summary>Related entity ID</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.KoreId">
+            <summary>Related KoreID</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.ActorId">
+            <summary>Actor ID</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.ActorName">
+            <summary>Actor name</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.ActorRole">
+            <summary>Actor role</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.Action">
+            <summary>Action performed</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.Description">
+            <summary>Action description</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.OldValue">
+            <summary>Old value (for modifications)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.NewValue">
+            <summary>New value (for modifications)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.TimestampUtc">
+            <summary>Entry timestamp</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.IpAddress">
+            <summary>IP address</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.UserAgent">
+            <summary>User agent</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.SessionId">
+            <summary>Session ID</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.CorrelationId">
+            <summary>Correlation ID</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.Metadata">
+            <summary>Additional metadata</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.AuditEntry.LickSignature">
+            <summary>LICK signature</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.ChainCheckpoint">
+            <summary>
+            Verification checkpoint for the audit chain.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.LegalReplayRequest">
+            <summary>
+            Legal replay request for court evidence.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.LegalReplayStatus">
+            <summary>
+            Legal replay status.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.LegalReplayResult">
+            <summary>
+            Legal replay result.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.SovereignRepositoryEntry">
+            <summary>
+            Public sovereign repository entry.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.HashChainUtility">
+            <summary>
+            Utility class for hash chain operations.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Domain.HashChainUtility.ComputeSha256Hash(System.String)">
+            <summary>
+            Computes SHA256 hash of the input string.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Domain.HashChainUtility.ComputeEntryHash(KoreNet.Ledger.Core.Domain.AuditEntry)">
+            <summary>
+            Computes the hash of an audit entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Domain.HashChainUtility.ComputeBlockHash(KoreNet.Ledger.Core.Domain.AuditBlock)">
+            <summary>
+            Computes the hash of an audit block.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Domain.HashChainUtility.ComputeMerkleRoot(System.Collections.Generic.List{System.String})">
+            <summary>
+            Computes the Merkle root of a list of hashes.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Domain.HashChainUtility.VerifyBlockIntegrity(KoreNet.Ledger.Core.Domain.AuditBlock)">
+            <summary>
+            Verifies the integrity of a block.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Domain.HashChainUtility.VerifyChainIntegrity(KoreNet.Ledger.Core.Domain.AuditHashChain)">
+            <summary>
+            Verifies the integrity of a chain.
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "T:KoreNet.Ledger.Core.Domain.InstitutionalIdentity" -->
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.Id">
+            <summary>Unique identifier for this identity</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.InstitutionCode">
+            <summary>Institution code</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.InstitutionName">
+            <summary>Institution name</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.InstitutionType">
+            <summary>Institution type (BANK, CORPORATE, SOVEREIGN, etc.)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.Lei">
+            <summary>LEI (Legal Entity Identifier)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.BicCode">
+            <summary>BIC/SWIFT code</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.Jurisdiction">
+            <summary>Jurisdiction</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.RegulatoryStatus">
+            <summary>Regulatory status</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.IsActive">
+            <summary>Whether the institution is active</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.IsSuspended">
+            <summary>Whether the institution is suspended</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.SuspensionReason">
+            <summary>Suspension reason if suspended</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.SuspendedAtUtc">
+            <summary>Suspended at timestamp</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.SuspendedBy">
+            <summary>Suspended by user</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.Country">
+            <summary>Country of the institution</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.CreatedAtUtc">
+            <summary>Timestamp when identity was created</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.ModifiedAtUtc">
+            <summary>Timestamp when identity was last modified</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.CreatedBy">
+            <summary>User/system that created the identity</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.ModifiedBy">
+            <summary>User/system that last modified the identity</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.Signatories">
+            <summary>List of authorized signatories</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.Mandates">
+            <summary>Signing mandates for different operation types</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.InstitutionalIdentity.RoleAssignments">
+            <summary>Role assignments for users</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.AuthorizedSignatory">
+            <summary>
+            Authorized signatory for an institution.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.SigningMandate">
+            <summary>
+            Signing mandate defining dual control and threshold requirements.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.RoleAssignment">
+            <summary>
+            Role assignment for a user within an institution.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.SigningSession">
+            <summary>
+            Signing session for collecting signatures under a mandate.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.SigningSessionStatus">
+            <summary>
+            Status of a signing session.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.SignatureRecord">
+            <summary>
+            Individual signature record within a signing session.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.LedgerEntry">
+            <summary>
+            Base ledger entry for the Three-Layer Ledger Model.
+            Represents a single financial event that flows through Operational -> Recognition -> Settlement layers.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.Id">
+            <summary>Unique identifier for this entry</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.KoreId">
+            <summary>KoreID following the display specification (34-character pattern)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.ParentEntryId">
+            <summary>Parent entry ID if this is a derived entry</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.CorrelationId">
+            <summary>Correlation ID for tracking related entries</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.Uetr">
+            <summary>UETR for SWIFT tracking</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.Layer">
+            <summary>Current ledger layer</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.LegalStatus">
+            <summary>Legal status of this entry</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.PromotionState">
+            <summary>Promotion state in the financial state machine</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.RecognitionState">
+            <summary>Recognition state</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.EntryType">
+            <summary>Entry type (DEBIT, CREDIT, MEMO)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.Amount">
+            <summary>Amount in base currency</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.OriginalAmount">
+            <summary>Original amount before conversion</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.ExchangeRate">
+            <summary>Exchange rate used for conversion</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.Currency">
+            <summary>Currency code (ISO 4217)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.SourceAccountId">
+            <summary>Source account/vault ID</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.TargetAccountId">
+            <summary>Target account/vault ID</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.ValueDate">
+            <summary>Value date for the entry</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.BookingDate">
+            <summary>Booking date for the entry</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.Narrative">
+            <summary>Narrative/description</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.ExternalReference">
+            <summary>External reference (bank reference, SWIFT reference, etc.)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.InternalReference">
+            <summary>Internal reference</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.CreatedAtUtc">
+            <summary>Timestamp when entry was created</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.ModifiedAtUtc">
+            <summary>Timestamp when entry was last modified</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.RecognizedAtUtc">
+            <summary>Timestamp when entry was recognized</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.PromotedAtUtc">
+            <summary>Timestamp when entry was promoted</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.SettledAtUtc">
+            <summary>Timestamp when entry was settled</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.ImmutableAtUtc">
+            <summary>Timestamp when entry became immutable</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.CreatedBy">
+            <summary>User/system that created the entry</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.ModifiedBy">
+            <summary>User/system that last modified the entry</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.EntryHash">
+            <summary>Hash of this entry for audit chain</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.PreviousEntryHash">
+            <summary>Hash of the previous entry in the chain</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.MerkleRoot">
+            <summary>Merkle root for this entry's subtree</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.LickSignature">
+            <summary>LICK signature for authentication</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.SequenceNumber">
+            <summary>Sequence number within the ledger</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.Version">
+            <summary>Version for optimistic concurrency</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.Metadata">
+            <summary>Additional metadata as JSON</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.SourceVaultId">
+            <summary>Source vault ID for vault-to-vault transfers</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.DestinationVaultId">
+            <summary>Destination vault ID for vault-to-vault transfers</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.IsDeleted">
+            <summary>Soft delete flag</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.DeletedAtUtc">
+            <summary>Timestamp when entry was soft deleted</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.DeletedBy">
+            <summary>User who soft deleted the entry</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.DeletionReason">
+            <summary>Reason for soft deletion</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.CapitalImpact">
+            <summary>Capital impact assessment</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.Approvals">
+            <summary>List of approvals for this entry</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.AuditTrail">
+            <summary>Audit trail for this entry</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LedgerEntry.PromotionHistory">
+            <summary>Promotion history for this entry</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.PromotionHistoryEntry">
+            <summary>
+            Records a state transition in the promotion state machine.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.EntryApproval">
+            <summary>
+            Approval record for a ledger entry.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.AuditRecord">
+            <summary>
+            Audit record for tracking all changes to a ledger entry.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.CapitalImpact">
+            <summary>
+            Capital impact assessment for a ledger entry.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.CapitalImpact.RwaAmount">
+            <summary>Risk-Weighted Asset amount</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.CapitalImpact.RiskWeight">
+            <summary>Risk weight percentage (0-150%+)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.CapitalImpact.ImpactClass">
+            <summary>Capital impact classification</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.CapitalImpact.LiquidityUsage">
+            <summary>Liquidity usage amount</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.CapitalImpact.LcrImpact">
+            <summary>Liquidity coverage ratio impact</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.CapitalImpact.NsfrImpact">
+            <summary>Net stable funding ratio impact</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.CapitalImpact.ExposureAmount">
+            <summary>Exposure amount</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.CapitalImpact.ExposureAtDefault">
+            <summary>Exposure at default</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.CapitalImpact.ProbabilityOfDefault">
+            <summary>Probability of default</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.CapitalImpact.LossGivenDefault">
+            <summary>Loss given default</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.CapitalImpact.ExpectedLoss">
+            <summary>Expected loss</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.CapitalImpact.UnexpectedLoss">
+            <summary>Unexpected loss</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.CapitalImpact.StressTestResults">
+            <summary>Stress test results</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.CapitalImpact.AssessedAtUtc">
+            <summary>Timestamp of assessment</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.CapitalImpact.AssessedBy">
+            <summary>Assessor ID</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.StressTestResult">
+            <summary>
+            Stress test result for capital impact assessment.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.LiquidityFacility">
+            <summary>
+            Liquidity facility representing Infinity/Omega as balance-sheet principals.
+            Manages exposure limits, pricing, and ageing for recognized liquidity deposits.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.Id">
+            <summary>Unique identifier for this facility</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.FacilityCode">
+            <summary>Facility code (e.g., INFINITY-001, OMEGA-SOVEREIGN-001)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.Name">
+            <summary>Facility name</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.FacilityType">
+            <summary>Facility type</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.PrincipalInstitutionId">
+            <summary>Principal institution ID</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.PrincipalInstitutionName">
+            <summary>Principal institution name</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.Currency">
+            <summary>Currency of the facility</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.TotalLimit">
+            <summary>Total facility limit</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.UtilizedAmount">
+            <summary>Current utilized amount</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.AvailableAmount">
+            <summary>Available amount (TotalLimit - UtilizedAmount)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.UtilizationPercentage">
+            <summary>Utilization percentage</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.SingleCounterpartyLimit">
+            <summary>Exposure limit for single counterparty</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.ConnectedCounterpartyLimit">
+            <summary>Exposure limit for connected counterparties</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.DailyDrawdownLimit">
+            <summary>Daily drawdown limit</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.CurrentDailyDrawdown">
+            <summary>Current daily drawdown</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.Pricing">
+            <summary>Pricing model</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.Ageing">
+            <summary>Ageing configuration</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.IsActive">
+            <summary>Whether the facility is active</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.IsFrozen">
+            <summary>Whether the facility is frozen</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.FreezeReason">
+            <summary>Reason for freeze if frozen</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.FrozenAtUtc">
+            <summary>Timestamp when facility was frozen</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.FrozenBy">
+            <summary>User who froze the facility</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.EffectiveDate">
+            <summary>Effective date of the facility</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.ExpiryDate">
+            <summary>Expiry date of the facility</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.CreatedAtUtc">
+            <summary>Timestamp when facility was created</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.ModifiedAtUtc">
+            <summary>Timestamp when facility was last modified</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.CreatedBy">
+            <summary>User/system that created the facility</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.ModifiedBy">
+            <summary>User/system that last modified the facility</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.Deposits">
+            <summary>List of recognized liquidity deposits</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.Drawdowns">
+            <summary>List of drawdowns from this facility</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.LiquidityFacility.Exposures">
+            <summary>Exposure tracking</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.FacilityPricing">
+            <summary>
+            Pricing model for a liquidity facility.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.FacilityPricing.BaseRate">
+            <summary>Base rate (e.g., SOFR, EURIBOR)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.FacilityPricing.BaseRateValue">
+            <summary>Current base rate value</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.FacilityPricing.SpreadBps">
+            <summary>Spread over base rate (basis points)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.FacilityPricing.CommitmentFeeBps">
+            <summary>Commitment fee (basis points on undrawn)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.FacilityPricing.UtilizationFeeBps">
+            <summary>Utilization fee (basis points when utilization > threshold)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.FacilityPricing.UtilizationFeeThreshold">
+            <summary>Utilization threshold for fee</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.FacilityPricing.ArrangementFee">
+            <summary>Arrangement fee (one-time)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.FacilityPricing.AnnualFacilityFee">
+            <summary>Annual facility fee</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.FacilityPricing.DayCountConvention">
+            <summary>Day count convention (ACT/360, ACT/365, 30/360)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.FacilityPricing.InterestFrequency">
+            <summary>Interest calculation frequency</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.FacilityPricing.EffectiveRate">
+            <summary>Effective all-in rate</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.FacilityAgeing">
+            <summary>
+            Ageing configuration for a liquidity facility.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.FacilityAgeing.MaxTenorDays">
+            <summary>Maximum tenor in days</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.FacilityAgeing.GracePeriodDays">
+            <summary>Grace period in days</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.FacilityAgeing.OverduePenaltyBps">
+            <summary>Penalty rate for overdue (basis points)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.FacilityAgeing.Buckets">
+            <summary>Ageing buckets for reporting</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.AgeingBucket">
+            <summary>
+            Ageing bucket for facility reporting.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.RecognizedLiquidityDeposit">
+            <summary>
+            Recognized liquidity deposit in a facility.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.DrawdownStatus">
+            <summary>
+            Drawdown status for tracking lifecycle.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.FacilityDrawdown">
+            <summary>
+            Drawdown from a liquidity facility.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.CounterpartyExposure">
+            <summary>
+            Counterparty exposure tracking.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.SentinelAlert">
+            <summary>
+            Sentinel SIEM alert for security monitoring.
+            Detects: illegal promotion, recognition bypass, stuck backlog, privileged override, capital shock, hash break.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.Id">
+            <summary>Unique identifier for this alert</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.AlertReference">
+            <summary>Alert reference number</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.AlertType">
+            <summary>Alert type</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.Severity">
+            <summary>Severity level</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.Title">
+            <summary>Alert title</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.Description">
+            <summary>Alert description</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.Amount">
+            <summary>Amount involved in the alert</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.AffectedKoreIds">
+            <summary>Affected KoreIDs</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.Tags">
+            <summary>Tags for categorization</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.RelatedEntryId">
+            <summary>Related entry ID if applicable</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.RelatedKoreId">
+            <summary>Related KoreID if applicable</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.RelatedFacilityId">
+            <summary>Related facility ID if applicable</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.RelatedInstitutionId">
+            <summary>Related institution ID if applicable</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.ActorId">
+            <summary>Actor who triggered the alert (if known)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.ActorName">
+            <summary>Actor name</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.ActorIpAddress">
+            <summary>IP address of the actor</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.Status">
+            <summary>Alert status</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.IsAcknowledged">
+            <summary>Whether the alert is acknowledged</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.AcknowledgedBy">
+            <summary>Acknowledged by</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.AcknowledgedAtUtc">
+            <summary>Acknowledged at</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.IsResolved">
+            <summary>Whether the alert is resolved</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.ResolvedBy">
+            <summary>Resolved by</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.ResolvedAtUtc">
+            <summary>Resolved at</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.ResolutionNotes">
+            <summary>Resolution notes</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.IsFalsePositive">
+            <summary>Whether the alert is a false positive</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.FalsePositiveReason">
+            <summary>False positive reason</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.FalsePositiveMarkedBy">
+            <summary>User who marked as false positive</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.FalsePositiveMarkedAtUtc">
+            <summary>Timestamp when marked as false positive</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.AssignedTo">
+            <summary>Assigned to user</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.AssignedBy">
+            <summary>Assigned by user</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.AssignedAtUtc">
+            <summary>Timestamp when assigned</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.EscalationTier">
+            <summary>Escalation tier (0-5 for 6-tier system)</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.EscalatedBy">
+            <summary>Escalated by user</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.EscalatedAtUtc">
+            <summary>Timestamp when escalated</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.EscalationReason">
+            <summary>Escalation reason</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.Resolution">
+            <summary>Resolution description</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.ClosedBy">
+            <summary>Closed by user</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.ClosedAtUtc">
+            <summary>Timestamp when closed</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.CloseReason">
+            <summary>Close reason</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.DetectionRule">
+            <summary>Detection rule that triggered the alert</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.DetectionRuleVersion">
+            <summary>Detection rule version</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.Evidence">
+            <summary>Evidence collected for this alert</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.SoarActions">
+            <summary>SOAR actions triggered by this alert</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.CreatedAtUtc">
+            <summary>Timestamp when alert was created</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.UpdatedAtUtc">
+            <summary>Timestamp when alert was last updated</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.AlertHash">
+            <summary>Alert hash for integrity</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelAlert.Metadata">
+            <summary>Additional metadata as JSON</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.AlertSeverity">
+            <summary>
+            Alert severity levels.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.AlertSeverity.INFO">
+            <summary>Informational alert</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.AlertSeverity.LOW">
+            <summary>Low severity - monitor</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.AlertSeverity.MEDIUM">
+            <summary>Medium severity - investigate</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.AlertSeverity.HIGH">
+            <summary>High severity - action required</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.AlertSeverity.CRITICAL">
+            <summary>Critical severity - immediate action</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.AlertStatus">
+            <summary>
+            Alert status.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.AlertStatus.NEW">
+            <summary>New alert - not yet reviewed</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.AlertStatus.OPEN">
+            <summary>Alert is open and active</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.AlertStatus.ACKNOWLEDGED">
+            <summary>Alert is acknowledged</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.AlertStatus.INVESTIGATING">
+            <summary>Alert is being investigated</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.AlertStatus.PENDING_ACTION">
+            <summary>Alert is pending action</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.AlertStatus.ESCALATED">
+            <summary>Alert is escalated</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.AlertStatus.RESOLVED">
+            <summary>Alert is resolved</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.AlertStatus.CLOSED">
+            <summary>Alert is closed</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.AlertStatus.FALSE_POSITIVE">
+            <summary>Alert is marked as false positive</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.AlertStatus.DISMISSED">
+            <summary>Alert is dismissed</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.AlertEvidence">
+            <summary>
+            Evidence collected for an alert.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.SoarAction">
+            <summary>
+            SOAR (Security Orchestration, Automation and Response) action.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.SoarActionStatus">
+            <summary>
+            SOAR action status.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.SoarActionStatus.PENDING">
+            <summary>Action is pending execution</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.SoarActionStatus.IN_PROGRESS">
+            <summary>Action is in progress</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.SoarActionStatus.COMPLETED">
+            <summary>Action completed successfully</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.SoarActionStatus.FAILED">
+            <summary>Action failed</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.SoarActionStatus.CANCELLED">
+            <summary>Action was cancelled</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.SoarActionStatus.AWAITING_APPROVAL">
+            <summary>Action requires approval</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Domain.SoarActionStatus.SKIPPED">
+            <summary>Action was skipped</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Domain.SentinelDetectionRule">
+            <summary>
+            Sentinel detection rule for SIEM.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelDetectionRule.EnabledBy">
+            <summary>User who enabled the rule</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelDetectionRule.EnabledAtUtc">
+            <summary>Timestamp when rule was enabled</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelDetectionRule.DisabledBy">
+            <summary>User who disabled the rule</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelDetectionRule.DisabledAtUtc">
+            <summary>Timestamp when rule was disabled</summary>
+        </member>
+        <member name="P:KoreNet.Ledger.Core.Domain.SentinelDetectionRule.DisabledReason">
+            <summary>Reason for disabling the rule</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Enums.LegalStatus">
+            <summary>
+            Legal status of a ledger entry - determines its admissibility as court evidence.
+            LOCKED - DO NOT MODIFY VALUES. These values are used in legal proceedings.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.LegalStatus.DRAFT">
+            <summary>Entry created but not yet legally recognized</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.LegalStatus.PENDING_RECOGNITION">
+            <summary>Entry has been validated but awaiting legal recognition</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.LegalStatus.RECOGNIZED">
+            <summary>Entry is legally recognized and binding</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.LegalStatus.DISPUTED">
+            <summary>Entry is under legal dispute</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.LegalStatus.VOIDED">
+            <summary>Entry has been legally voided</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.LegalStatus.SEALED">
+            <summary>Entry is sealed and immutable - court admissible</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.LegalStatus.ARCHIVED">
+            <summary>Entry is archived with full legal protection</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.LegalStatus.UNDER_INVESTIGATION">
+            <summary>Entry is under regulatory investigation</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.LegalStatus.SUPERSEDED">
+            <summary>Entry has been legally superseded by another entry</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Enums.PromotionState">
+            <summary>
+            Promotion state in the financial state machine.
+            Enforces: Event -> Recognized -> Legally Pending -> Promoted -> Settled -> Immutable
+            LOCKED - DO NOT MODIFY VALUES. No bypass paths allowed.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.PromotionState.EVENT">
+            <summary>Initial event captured - not yet processed</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.PromotionState.RECOGNIZED">
+            <summary>Event has been recognized by the system</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.PromotionState.LEGALLY_PENDING">
+            <summary>Entry is pending legal validation</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.PromotionState.PROMOTED">
+            <summary>Entry has been promoted to settlement layer</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.PromotionState.SETTLED">
+            <summary>Entry has been settled and confirmed</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.PromotionState.IMMUTABLE">
+            <summary>Entry is immutable - cannot be modified</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.PromotionState.REJECTED">
+            <summary>Entry promotion was rejected</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.PromotionState.SUSPENDED">
+            <summary>Entry is suspended pending review</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.PromotionState.MANUAL_REVIEW">
+            <summary>Entry requires manual intervention</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Enums.RecognitionState">
+            <summary>
+            Recognition state for the Recognition Ledger.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.RecognitionState.UNRECOGNIZED">
+            <summary>Entry not yet recognized</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.RecognitionState.PENDING">
+            <summary>Entry is pending recognition</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.RecognitionState.PARTIAL">
+            <summary>Entry has been partially recognized</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.RecognitionState.FULL">
+            <summary>Entry is fully recognized</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.RecognitionState.DEFERRED">
+            <summary>Recognition was deferred</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.RecognitionState.REJECTED">
+            <summary>Recognition was rejected</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.RecognitionState.EVIDENCE_REQUIRED">
+            <summary>Recognition requires additional evidence</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.RecognitionState.COMPLIANCE_REVIEW">
+            <summary>Recognition is under compliance review</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Enums.LedgerLayer">
+            <summary>
+            Ledger layer type in the Three-Layer Model.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.LedgerLayer.OPERATIONAL">
+            <summary>Operational Ledger - event sourced, real-time</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.LedgerLayer.RECOGNITION">
+            <summary>Recognition Ledger - validated entries</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.LedgerLayer.SETTLEMENT">
+            <summary>Settlement Ledger - append-only, immutable</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Enums.CapitalImpactClass">
+            <summary>
+            Capital impact classification for RWA calculations.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.CapitalImpactClass.NONE">
+            <summary>No capital impact</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.CapitalImpactClass.LOW">
+            <summary>Low risk weight (0-20%)</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.CapitalImpactClass.MEDIUM">
+            <summary>Medium risk weight (20-50%)</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.CapitalImpactClass.HIGH">
+            <summary>High risk weight (50-100%)</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.CapitalImpactClass.VERY_HIGH">
+            <summary>Very high risk weight (100-150%)</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.CapitalImpactClass.MAXIMUM">
+            <summary>Maximum risk weight (150%+)</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Enums.LiquidityFacilityType">
+            <summary>
+            Liquidity facility type.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.LiquidityFacilityType.INFINITY">
+            <summary>Infinity facility - unlimited theoretical capacity</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.LiquidityFacilityType.OMEGA">
+            <summary>Omega facility - sovereign-backed</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.LiquidityFacilityType.STANDARD">
+            <summary>Standard facility - normal limits</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.LiquidityFacilityType.EMERGENCY">
+            <summary>Emergency facility - crisis use only</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.LiquidityFacilityType.INTRADAY">
+            <summary>Intraday facility - same-day settlement</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.LiquidityFacilityType.OVERNIGHT">
+            <summary>Overnight facility - overnight borrowing</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Enums.StressScenarioType">
+            <summary>
+            Stress scenario type for capital impact calculations.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.StressScenarioType.BASELINE">
+            <summary>Baseline scenario - normal conditions</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.StressScenarioType.ADVERSE">
+            <summary>Adverse scenario - moderate stress</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.StressScenarioType.SEVERELY_ADVERSE">
+            <summary>Severely adverse scenario - extreme stress</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.StressScenarioType.IDIOSYNCRATIC">
+            <summary>Idiosyncratic scenario - institution-specific</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.StressScenarioType.SYSTEMIC">
+            <summary>Systemic scenario - market-wide stress</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.StressScenarioType.COMBINED">
+            <summary>Combined scenario - multiple stress factors</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.StressScenarioType.LIQUIDITY_CRISIS">
+            <summary>Liquidity crisis scenario</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.StressScenarioType.MARKET_SHOCK">
+            <summary>Market shock scenario</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Enums.CreditRating">
+            <summary>
+            Credit rating for counterparty risk assessment.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.CreditRating.AAA">
+            <summary>AAA - Highest quality</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.CreditRating.AA">
+            <summary>AA - Very high quality</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.CreditRating.A">
+            <summary>A - High quality</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.CreditRating.BBB">
+            <summary>BBB - Good quality</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.CreditRating.BB">
+            <summary>BB - Speculative</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.CreditRating.B">
+            <summary>B - Highly speculative</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.CreditRating.CCC">
+            <summary>CCC - Substantial risk</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.CreditRating.CC">
+            <summary>CC - Very high risk</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.CreditRating.C">
+            <summary>C - Near default</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.CreditRating.D">
+            <summary>D - Default</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.CreditRating.NR">
+            <summary>NR - Not rated</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Enums.MandateType">
+            <summary>
+            Mandate type for signing requirements.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.MandateType.STANDARD">
+            <summary>Standard mandate - normal signing requirements</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.MandateType.HIGH_VALUE">
+            <summary>High value mandate - enhanced signing requirements</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.MandateType.EMERGENCY">
+            <summary>Emergency mandate - expedited signing</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.MandateType.REGULATORY">
+            <summary>Regulatory mandate - compliance-driven signing</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.MandateType.SINGLE_SIGNATURE">
+            <summary>Single signature mandate</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.MandateType.DUAL_CONTROL">
+            <summary>Dual control mandate - requires two signatories</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.MandateType.MULTI_SIGNATURE">
+            <summary>Multi-signature mandate - requires multiple signatories</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.MandateType.BOARD_APPROVAL">
+            <summary>Board approval mandate - requires board-level approval</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Enums.SentinelAlertType">
+            <summary>
+            Sentinel SIEM alert type.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SentinelAlertType.ILLEGAL_PROMOTION">
+            <summary>Illegal promotion attempt detected</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SentinelAlertType.RECOGNITION_BYPASS">
+            <summary>Recognition bypass attempt detected</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SentinelAlertType.STUCK_BACKLOG">
+            <summary>Stuck backlog detected</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SentinelAlertType.PRIVILEGED_OVERRIDE">
+            <summary>Privileged override detected</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SentinelAlertType.CAPITAL_SHOCK">
+            <summary>Capital shock detected</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SentinelAlertType.HASH_BREAK">
+            <summary>Hash chain break detected</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SentinelAlertType.UNAUTHORIZED_ACCESS">
+            <summary>Unauthorized access attempt</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SentinelAlertType.DUAL_CONTROL_VIOLATION">
+            <summary>Dual control violation</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SentinelAlertType.SIGNING_THRESHOLD_BREACH">
+            <summary>Signing threshold breach</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SentinelAlertType.AUDIT_TAMPERING">
+            <summary>Audit trail tampering detected</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SentinelAlertType.LIQUIDITY_BREACH">
+            <summary>Liquidity limit breach</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SentinelAlertType.EXPOSURE_BREACH">
+            <summary>Exposure limit breach</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Enums.SoarActionType">
+            <summary>
+            Logic Apps SOAR action type.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SoarActionType.QUARANTINE_TX">
+            <summary>Quarantine the transaction</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SoarActionType.FREEZE_PROMOTIONS">
+            <summary>Freeze all promotions</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SoarActionType.EVIDENCE_BUNDLE">
+            <summary>Generate evidence bundle</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SoarActionType.APPROVAL_WORKFLOW">
+            <summary>Initiate approval workflow</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SoarActionType.SOC_NOTIFICATION">
+            <summary>Send SOC notification</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SoarActionType.ESCALATE_COMPLIANCE">
+            <summary>Escalate to compliance</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SoarActionType.ESCALATE_LEGAL">
+            <summary>Escalate to legal</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SoarActionType.ESCALATE_EXECUTIVE">
+            <summary>Escalate to executive</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SoarActionType.REGULATORY_REPORT">
+            <summary>Generate regulatory report</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SoarActionType.INITIATE_ROLLBACK">
+            <summary>Initiate rollback</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SoarActionType.LOCK_ACCOUNT">
+            <summary>Lock account</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SoarActionType.SUSPEND_USER">
+            <summary>Suspend user</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Enums.InstitutionalRole">
+            <summary>
+            Institutional role type for identity and mandates.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.InstitutionalRole.TREASURY_OPERATOR">
+            <summary>Treasury operator</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.InstitutionalRole.TREASURY_SIGNER">
+            <summary>Treasury signer</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.InstitutionalRole.LEGAL_SIGNER">
+            <summary>Legal signer</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.InstitutionalRole.COMPLIANCE_OFFICER">
+            <summary>Compliance officer</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.InstitutionalRole.RISK_OFFICER">
+            <summary>Risk officer</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.InstitutionalRole.EXECUTIVE_APPROVER">
+            <summary>Executive approver</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.InstitutionalRole.AUDITOR">
+            <summary>Auditor</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.InstitutionalRole.REGULATOR">
+            <summary>Regulator</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.InstitutionalRole.SYSTEM_ADMIN">
+            <summary>System administrator</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.InstitutionalRole.VIEWER">
+            <summary>Read-only viewer</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Enums.SigningThresholdType">
+            <summary>
+            Signing threshold type for dual control.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SigningThresholdType.SINGLE">
+            <summary>Single signature required</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SigningThresholdType.DUAL">
+            <summary>Dual signature required (2 of N)</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SigningThresholdType.MULTI">
+            <summary>Multi-signature required (M of N)</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SigningThresholdType.QUORUM">
+            <summary>Quorum required (majority)</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.SigningThresholdType.UNANIMOUS">
+            <summary>Unanimous approval required</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Enums.AuditEventType">
+            <summary>
+            Audit event type for the audit hash chain.
+            LOCKED - DO NOT MODIFY VALUES.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.ENTRY_CREATED">
+            <summary>Entry created</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.ENTRY_MODIFIED">
+            <summary>Entry modified</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.ENTRY_PROMOTED">
+            <summary>Entry promoted</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.ENTRY_SETTLED">
+            <summary>Entry settled</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.ENTRY_SEALED">
+            <summary>Entry sealed</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.ENTRY_VOIDED">
+            <summary>Entry voided</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.ACCESS_GRANTED">
+            <summary>Access granted</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.ACCESS_REVOKED">
+            <summary>Access revoked</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.SIGNATURE_ADDED">
+            <summary>Signature added</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.APPROVAL_GRANTED">
+            <summary>Approval granted</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.APPROVAL_DENIED">
+            <summary>Approval denied</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.ALERT_TRIGGERED">
+            <summary>Alert triggered</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.SOAR_ACTION_EXECUTED">
+            <summary>SOAR action executed</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.HASH_CHAIN_VERIFIED">
+            <summary>Hash chain verified</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.LEGAL_REPLAY_EXECUTED">
+            <summary>Legal replay executed</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.FACILITY_CREATED">
+            <summary>Facility created</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.FACILITY_FROZEN">
+            <summary>Facility frozen</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.FACILITY_UNFROZEN">
+            <summary>Facility unfrozen</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.DEPOSIT_RECOGNIZED">
+            <summary>Deposit recognized</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.DRAWDOWN_EXECUTED">
+            <summary>Drawdown executed</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.REPAYMENT_RECEIVED">
+            <summary>Repayment received</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.IDENTITY_CREATED">
+            <summary>Identity created</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.IDENTITY_UPDATED">
+            <summary>Identity updated</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.IDENTITY_SUSPENDED">
+            <summary>Identity suspended</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.IDENTITY_REACTIVATED">
+            <summary>Identity reactivated</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.SIGNATORY_ADDED">
+            <summary>Signatory added</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.SIGNATORY_UPDATED">
+            <summary>Signatory updated</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.SIGNATORY_SUSPENDED">
+            <summary>Signatory suspended</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.SIGNATORY_REACTIVATED">
+            <summary>Signatory reactivated</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.MANDATE_CREATED">
+            <summary>Mandate created</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.MANDATE_UPDATED">
+            <summary>Mandate updated</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.SIGNING_SESSION_INITIATED">
+            <summary>Signing session initiated</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.SIGNING_SESSION_COMPLETED">
+            <summary>Signing session completed</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.SIGNING_SESSION_CANCELLED">
+            <summary>Signing session cancelled</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.ROLE_ASSIGNED">
+            <summary>Role assigned</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.ROLE_REVOKED">
+            <summary>Role revoked</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.ALERT_RAISED">
+            <summary>Alert raised</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.ALERT_ACKNOWLEDGED">
+            <summary>Alert acknowledged</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.ALERT_RESOLVED">
+            <summary>Alert resolved</summary>
+        </member>
+        <member name="F:KoreNet.Ledger.Core.Enums.AuditEventType.ALERT_DISMISSED">
+            <summary>Alert dismissed</summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Extensions.ServiceCollectionExtensions">
+            <summary>
+            Extension methods for registering Ledger Core services with dependency injection.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Extensions.ServiceCollectionExtensions.AddLedgerCore(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds all Ledger Core services to the service collection.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Extensions.ServiceCollectionExtensions.AddPromotionEngine(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds the Promotion Engine service.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Extensions.ServiceCollectionExtensions.AddCapitalImpactEngine(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds the Capital Impact Engine service.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Extensions.ServiceCollectionExtensions.AddSentinelService(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds the Sentinel SIEM service.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Extensions.ServiceCollectionExtensions.AddLiquidityFacilityService(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds the Liquidity Facility service.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Extensions.ServiceCollectionExtensions.AddAuditHashChainService(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds the Audit Hash Chain service.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Extensions.ServiceCollectionExtensions.AddIdentityMandateService(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds the Identity and Mandate service.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.IAuditHashChainService">
+            <summary>
+            Audit Hash Chain service interface for append-only audit logs and Merkle hash chains.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.CreateChainRequest">
+            <summary>
+            Request to create a new audit hash chain.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.AppendEntryRequest">
+            <summary>
+            Request to append an entry to the audit chain.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ChainIntegrityResult">
+            <summary>
+            Result of chain integrity verification.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.IntegrityIssue">
+            <summary>
+            Integrity issue found during verification.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.MerkleProof">
+            <summary>
+            Merkle proof for an entry.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.MerkleProofNode">
+            <summary>
+            Node in a Merkle proof path.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.IAuditService">
+            <summary>
+            Audit service interface for logging and tracking all system events.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ISigningService">
+            <summary>
+            Signing service interface for LICK signature operations.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.AuditQueryRequest">
+            <summary>
+            Audit query request.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ICapitalImpactEngine">
+            <summary>
+            Capital Impact Engine interface for RWA, liquidity, exposure, and stress scenario calculations.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.ICapitalImpactEngine.CalculateImpactAsync(KoreNet.Ledger.Core.Domain.LedgerEntry)">
+            <summary>
+            Calculates the capital impact for a ledger entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.ICapitalImpactEngine.CalculateRwaAsync(KoreNet.Ledger.Core.Domain.LedgerEntry)">
+            <summary>
+            Calculates Risk-Weighted Assets for an entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.ICapitalImpactEngine.CalculateLiquidityUsageAsync(KoreNet.Ledger.Core.Domain.LedgerEntry)">
+            <summary>
+            Calculates liquidity usage for an entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.ICapitalImpactEngine.CalculateExposureAsync(KoreNet.Ledger.Core.Domain.LedgerEntry)">
+            <summary>
+            Calculates exposure for an entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.ICapitalImpactEngine.RunStressScenariosAsync(KoreNet.Ledger.Core.Domain.LedgerEntry)">
+            <summary>
+            Runs stress scenarios for an entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.ICapitalImpactEngine.RunStressScenarioAsync(KoreNet.Ledger.Core.Domain.LedgerEntry,KoreNet.Ledger.Core.Enums.StressScenarioType)">
+            <summary>
+            Runs a specific stress scenario.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.ICapitalImpactEngine.GetImpactClass(System.Decimal)">
+            <summary>
+            Gets the capital impact classification for an amount and risk weight.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.ICapitalImpactEngine.ValidateCapitalRequirementsAsync(KoreNet.Ledger.Core.Domain.LedgerEntry)">
+            <summary>
+            Validates if an entry passes capital requirements.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.ICapitalImpactEngine.CalculateAggregateImpactAsync(System.Collections.Generic.List{KoreNet.Ledger.Core.Domain.LedgerEntry})">
+            <summary>
+            Calculates aggregate capital impact for multiple entries.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.RwaCalculationResult">
+            <summary>
+            Result of RWA calculation.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.LiquidityCalculationResult">
+            <summary>
+            Result of liquidity calculation.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ExposureCalculationResult">
+            <summary>
+            Result of exposure calculation.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.CapitalValidationResult">
+            <summary>
+            Result of capital validation.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.AggregateCapitalImpact">
+            <summary>
+            Aggregate capital impact for multiple entries.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.IIdentityMandateService">
+            <summary>
+            Identity and Mandate service interface for institutional identity, dual control, and signing thresholds.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.CreateInstitutionRequest">
+            <summary>
+            Request to create a new institution.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.UpdateInstitutionRequest">
+            <summary>
+            Request to update an institution.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.AddSignatoryRequest">
+            <summary>
+            Request to add a signatory.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.UpdateSignatoryRequest">
+            <summary>
+            Request to update a signatory.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.CreateMandateRequest">
+            <summary>
+            Request to create a mandate.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.UpdateMandateRequest">
+            <summary>
+            Request to update a mandate.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.AddSignatureRequest">
+            <summary>
+            Request to add a signature.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.AssignRoleRequest">
+            <summary>
+            Request to assign a role.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.DualControlValidationResult">
+            <summary>
+            Result of dual control validation.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ILedgerRepository">
+            <summary>
+            Repository interface for ledger operations with full CRUD, pagination, and transaction support.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ILiquidityFacilityRepository">
+            <summary>
+            Repository interface for liquidity facility operations with full lifecycle management.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.IInstitutionalIdentityRepository">
+            <summary>
+            Repository interface for institutional identity operations with dual control and mandate management.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.IAuditHashChainRepository">
+            <summary>
+            Repository interface for audit hash chain operations with legal replay and sovereign repository support.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ISentinelAlertRepository">
+            <summary>
+            Repository interface for Sentinel alert operations with 6-tier escalation and SOAR integration.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ILiquidityFacilityService">
+            <summary>
+            Liquidity Facility service interface for Infinity/Omega principals.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.CreateFacilityRequest">
+            <summary>
+            Request to create a new liquidity facility.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.RecognizeDepositRequest">
+            <summary>
+            Request to recognize a liquidity deposit.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.DrawdownRequest">
+            <summary>
+            Request to draw down from a facility.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.FacilityUtilizationReport">
+            <summary>
+            Facility utilization report.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.AgeingBucketReport">
+            <summary>
+            Ageing bucket report.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ExposureValidationResult">
+            <summary>
+            Exposure validation result.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.FacilityPricingResult">
+            <summary>
+            Facility pricing result.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.IPromotionEngine">
+            <summary>
+            Promotion Engine interface for the financial state machine.
+            Enforces: Event -> Recognized -> Legally Pending -> Promoted -> Settled -> Immutable
+            No bypass paths allowed.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.PromoteAsync(System.Guid,System.String,System.String)">
+            <summary>
+            Attempts to promote an entry to the next state.
+            Returns the result of the promotion attempt.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.ValidatePromotionAsync(System.Guid)">
+            <summary>
+            Validates if an entry can be promoted to the next state.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.GetPromotionStateAsync(System.Guid)">
+            <summary>
+            Gets the current promotion state of an entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.GetNextState(KoreNet.Ledger.Core.Enums.PromotionState)">
+            <summary>
+            Gets the next valid promotion state for an entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.IsValidTransition(KoreNet.Ledger.Core.Enums.PromotionState,KoreNet.Ledger.Core.Enums.PromotionState)">
+            <summary>
+            Checks if a transition from one state to another is valid.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.RejectAsync(System.Guid,System.String,System.String)">
+            <summary>
+            Rejects a promotion, moving the entry to REJECTED state.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.SuspendAsync(System.Guid,System.String,System.String)">
+            <summary>
+            Suspends an entry, moving it to SUSPENDED state.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.ResumeAsync(System.Guid,System.String,System.String)">
+            <summary>
+            Resumes a suspended entry, returning it to its previous state.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.RequestManualReviewAsync(System.Guid,System.String,System.String)">
+            <summary>
+            Requests manual review for an entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.CompleteManualReviewAsync(System.Guid,System.String,System.Boolean,System.String)">
+            <summary>
+            Completes manual review and continues promotion.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.GetPromotionHistoryAsync(System.Guid)">
+            <summary>
+            Gets the promotion history for an entry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Interfaces.IPromotionEngine.PromoteBatchAsync(System.Collections.Generic.List{System.Guid},System.String)">
+            <summary>
+            Processes a batch of entries for promotion.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.PromotionResult">
+            <summary>
+            Result of a promotion attempt.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.PromotionValidationResult">
+            <summary>
+            Result of promotion validation.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.BatchPromotionResult">
+            <summary>
+            Result of batch promotion.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ISentinelService">
+            <summary>
+            Sentinel SIEM service interface for security monitoring and alerting.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.SentinelAlertRequest">
+            <summary>
+            Request to raise a Sentinel alert.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.SentinelHealthStatus">
+            <summary>
+            Sentinel health status.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.ISoarService">
+            <summary>
+            Logic Apps SOAR service interface for automated response orchestration.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Interfaces.SoarPlaybook">
+            <summary>
+            SOAR playbook definition.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Migrations.ProductionSync_20260217034012">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Migrations.ProductionSync_20260217034012.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Migrations.ProductionSync_20260217034012.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Migrations.ProductionSync_20260217034012.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Migrations.WorldExpertEnhancement">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Migrations.WorldExpertEnhancement.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Migrations.WorldExpertEnhancement.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:KoreNet.Ledger.Core.Migrations.WorldExpertEnhancement.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Services.AuditHashChainService">
+            <summary>
+            Audit Hash Chain service implementation for append-only audit logs and Merkle hash chains.
+            Provides legal replay engine and sovereign repository publishing.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Services.CapitalImpactEngine">
+            <summary>
+            Capital Impact Engine implementation for RWA, liquidity, exposure, and stress scenario calculations.
+            Provides Basel III/IV compliant capital calculations for regulatory reporting.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Services.IdentityMandateService">
+            <summary>
+            Identity and Mandate service implementation for institutional identity, dual control, and signing thresholds.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Services.LiquidityFacilityService">
+            <summary>
+            Liquidity Facility service implementation for Infinity/Omega principals.
+            Manages balance-sheet principals, exposure limits, pricing, and ageing.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Services.PromotionEngine">
+            <summary>
+            Promotion Engine implementation for the financial state machine.
+            Enforces strict state transitions: Event -> Recognized -> Legally Pending -> Promoted -> Settled -> Immutable
+            NO BYPASS PATHS ALLOWED.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ledger.Core.Services.SentinelService">
+            <summary>
+            Sentinel SIEM service implementation for security monitoring and alerting.
+            Implements 6-tier escalation system with SOAR integration.
+            </summary>
+        </member>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+    </members>
+</doc>

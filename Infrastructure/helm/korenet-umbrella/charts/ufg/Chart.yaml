@@ -1,0 +1,7 @@
+apiVersion: v2
+name: ufg
+description: UFG Module - Military-Grade Enterprise Integration
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+category: financial

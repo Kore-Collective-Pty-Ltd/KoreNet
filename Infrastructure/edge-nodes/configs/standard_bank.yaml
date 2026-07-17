@@ -1,0 +1,51 @@
+# Standard Bank Edge Node Configuration
+bank:
+  code: "STD"
+  name: "Standard Bank"
+  swiftBic: "SBZAZAJJ"
+  sarbLicense: "SARB-BL-STD-005"
+  tier: "premium"
+
+replicaCount: 3
+
+edgeNode:
+  centralCluster:
+    endpoint: "https://api.korenet.cloud"
+    grpcEndpoint: "grpc.korenet.cloud:443"
+    tunnelType: "wireguard"
+  compliance:
+    sarbEnabled: true
+    popiaEnabled: true
+    realTimeReporting: true
+  transactionRelay:
+    maxTpsPerBank: 20000
+    iso20022Enabled: true
+    swiftEnabled: true
+  routing:
+    enforceJurisdictionRouting: true
+    allowTransitNodes: true
+    maxIntermediaryHops: 3
+    defaultSettlementCurrency: "ZAR"
+
+ingress:
+  hosts:
+    - host: standardbank.edge.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: standardbank-edge-tls
+      hosts:
+        - standardbank.edge.korenet.cloud
+
+database:
+  host: "sql-korenet-edge-standard-bank.database.windows.net"
+  name: "db-edge-ledger-standard-bank"
+
+resources:
+  limits:
+    cpu: 4000m
+    memory: 8Gi
+  requests:
+    cpu: 1000m
+    memory: 2Gi

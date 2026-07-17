@@ -1,0 +1,202 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "serviceBusConnectionString": {
+      "type": "securestring",
+      "metadata": {
+        "description": "Azure Service Bus connection string for regulator-pack topic"
+      }
+    },
+    "forensicPackEndpoint": {
+      "type": "string",
+      "defaultValue": "https://forensic.korenet.cloud/api/generate"
+    },
+    "blobStorageConnectionString": {
+      "type": "securestring",
+      "metadata": {
+        "description": "Azure Blob Storage connection string for storing generated packs"
+      }
+    },
+    "teamsWebhookUrl": {
+      "type": "string",
+      "defaultValue": "https://outlook.office.com/webhook/PLACEHOLDER"
+    }
+  },
+  "triggers": {
+    "When_regulator_pack_requested": {
+      "type": "ServiceBusTopic",
+      "inputs": {
+        "host": {
+          "connection": {
+            "name": "@parameters('$connections')['servicebus']['connectionId']"
+          }
+        },
+        "method": "get",
+        "path": "/@{encodeURIComponent('regulator-pack-requests')}/subscriptions/@{encodeURIComponent('pack-generator')}/messages/head",
+        "queries": {
+          "subscriptionType": "Main"
+        }
+      },
+      "recurrence": {
+        "frequency": "Minute",
+        "interval": 5
+      }
+    }
+  },
+  "actions": {
+    "Parse_Pack_Request": {
+      "type": "ParseJson",
+      "inputs": {
+        "content": "@triggerBody()?['ContentData']",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "koreId": { "type": "string" },
+            "correlationId": { "type": "string" },
+            "packType": { "type": "string" },
+            "targetRegulator": { "type": "string" },
+            "sourceBank": { "type": "string" },
+            "amount": { "type": "number" },
+            "currency": { "type": "string" },
+            "incidentSummary": { "type": "string" },
+            "requestedBy": { "type": "string" },
+            "timestamp": { "type": "string" }
+          }
+        }
+      },
+      "runAfter": {}
+    },
+    "Generate_Regulator_Pack": {
+      "type": "Http",
+      "inputs": {
+        "method": "POST",
+        "uri": "@parameters('forensicPackEndpoint')",
+        "headers": {
+          "Content-Type": "application/json",
+          "x-lick-variant": "sovereign"
+        },
+        "body": {
+          "koreId": "@body('Parse_Pack_Request')?['koreId']",
+          "correlationId": "@body('Parse_Pack_Request')?['correlationId']",
+          "packType": "@body('Parse_Pack_Request')?['packType']",
+          "targetRegulator": "@body('Parse_Pack_Request')?['targetRegulator']",
+          "sourceBank": "@body('Parse_Pack_Request')?['sourceBank']",
+          "amount": "@body('Parse_Pack_Request')?['amount']",
+          "currency": "@body('Parse_Pack_Request')?['currency']",
+          "incidentSummary": "@body('Parse_Pack_Request')?['incidentSummary']",
+          "sections": {
+            "executiveSummary": true,
+            "transactionTimeline": true,
+            "suppressionEvidence": true,
+            "bankObligations": true,
+            "legalAnnex": true
+          },
+          "digitalNotarization": {
+            "enabled": true,
+            "signatories": [
+              "BW Maiden Governor",
+              "Kore Society Sovereign DAO Cooperative",
+              "General Benjii",
+              "Notary Public"
+            ]
+          },
+          "blockchainAnchoring": {
+            "enabled": true,
+            "network": "KoreChain",
+            "hashAlgorithm": "SHA256"
+          },
+          "outputFormat": "PDF",
+          "letterhead": {
+            "template": "korecollective",
+            "registrationNumber": "2020/118214/07"
+          },
+          "timestamp": "@utcNow()"
+        }
+      },
+      "runAfter": {
+        "Parse_Pack_Request": ["Succeeded"]
+      }
+    },
+    "Store_Pack_To_Blob": {
+      "type": "ApiConnection",
+      "inputs": {
+        "host": {
+          "connection": {
+            "name": "@parameters('$connections')['azureblob']['connectionId']"
+          }
+        },
+        "method": "post",
+        "path": "/v2/datasets/@{encodeURIComponent('korenetprod')}/files",
+        "queries": {
+          "folderPath": "/regulator-packs/@{body('Parse_Pack_Request')?['targetRegulator']}/@{formatDateTime(utcNow(), 'yyyy-MM')}",
+          "name": "@{body('Parse_Pack_Request')?['koreId']}_@{body('Parse_Pack_Request')?['packType']}.pdf",
+          "queryParametersSingleEncoded": true
+        },
+        "body": "@body('Generate_Regulator_Pack')?['pdfContent']"
+      },
+      "runAfter": {
+        "Generate_Regulator_Pack": ["Succeeded"]
+      }
+    },
+    "Notify_Pack_Generated": {
+      "type": "Http",
+      "inputs": {
+        "method": "POST",
+        "uri": "@parameters('teamsWebhookUrl')",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "type": "message",
+          "attachments": [
+            {
+              "contentType": "application/vnd.microsoft.card.adaptive",
+              "content": {
+                "type": "AdaptiveCard",
+                "version": "1.4",
+                "body": [
+                  {
+                    "type": "TextBlock",
+                    "text": "Regulator Pack Generated",
+                    "weight": "bolder",
+                    "size": "medium"
+                  },
+                  {
+                    "type": "FactSet",
+                    "facts": [
+                      { "title": "KoreID", "value": "@{body('Parse_Pack_Request')?['koreId']}" },
+                      { "title": "Regulator", "value": "@{body('Parse_Pack_Request')?['targetRegulator']}" },
+                      { "title": "Bank", "value": "@{body('Parse_Pack_Request')?['sourceBank']}" },
+                      { "title": "Pack Type", "value": "@{body('Parse_Pack_Request')?['packType']}" },
+                      { "title": "Amount", "value": "@{body('Parse_Pack_Request')?['currency']} @{body('Parse_Pack_Request')?['amount']}" }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "runAfter": {
+        "Store_Pack_To_Blob": ["Succeeded"]
+      }
+    },
+    "Log_Pack_Generation": {
+      "type": "Compose",
+      "inputs": {
+        "status": "generated",
+        "koreId": "@body('Parse_Pack_Request')?['koreId']",
+        "correlationId": "@body('Parse_Pack_Request')?['correlationId']",
+        "targetRegulator": "@body('Parse_Pack_Request')?['targetRegulator']",
+        "packType": "@body('Parse_Pack_Request')?['packType']",
+        "generatedAt": "@utcNow()",
+        "storagePath": "/regulator-packs/@{body('Parse_Pack_Request')?['targetRegulator']}/@{formatDateTime(utcNow(), 'yyyy-MM')}/@{body('Parse_Pack_Request')?['koreId']}_@{body('Parse_Pack_Request')?['packType']}.pdf"
+      },
+      "runAfter": {
+        "Notify_Pack_Generated": ["Succeeded"]
+      }
+    }
+  },
+  "outputs": {}
+}

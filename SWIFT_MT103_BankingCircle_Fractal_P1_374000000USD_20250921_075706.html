@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>SWIFT MT103 - KoreNet to Banking Circle for Fractal Payment 1</title>
+    <style>
+        body { font-family: 'Courier New', monospace; font-size: 12pt; margin: 1in; }
+        .header { text-align: center; font-weight: bold; margin-bottom: 20px; }
+        .mt103-block { border: 1px solid #000; padding: 10px; margin: 10px 0; }
+        .field-label { font-weight: bold; }
+        .field-value { margin-left: 20px; }
+        .signature-block { margin-top: 30px; border-top: 1px solid #000; padding-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>SWIFT MT103 CREDIT TRANSFER</h1>
+        <h2>T+0 SETTLEMENT - PAYMENT 1 of 2</h2>
+        <p>KoreNet to Banking Circle for Fractal Pty Ltd - USD 374,000,000.00</p>
+    </div>
+
+    <div class="mt103-block">
+        <div class="field-label">:20: Transaction Reference Number:</div>
+        <div class="field-value">KORENET-FRACTAL-BC-P1-20250921075706-374000000USD</div>
+    </div>
+
+    <div class="mt103-block">
+        <div class="field-label">:23B: Bank Operation Code:</div>
+        <div class="field-value">CRED</div>
+    </div>
+
+    <div class="mt103-block">
+        <div class="field-label">:32A: Value Date, Currency Code, Amount:</div>
+        <div class="field-value">250921USD374000000.00</div>
+    </div>
+
+    <div class="mt103-block">
+        <div class="field-label">:50K: Ordering Customer:</div>
+        <div class="field-value">
+            /BCSLLULL<br>
+            Banking Circle S.A.<br>
+            Luxembourg
+        </div>
+    </div>
+
+    <div class="mt103-block">
+        <div class="field-label">:53B: Sender's Correspondent:</div>
+        <div class="field-value">/CHASUS33</div>
+    </div>
+
+    <div class="mt103-block">
+        <div class="field-label">:59: Beneficiary Customer:</div>
+        <div class="field-value">
+            /3200708998<br>
+            CITIBANK N.A.<br>
+            Citibank N.A.<br>
+            United States
+        </div>
+    </div>
+
+    <div class="mt103-block">
+        <div class="field-label">:70: Remittance Information:</div>
+        <div class="field-value">Banking Circle to Citibank Transfer 1 - 374M USD</div>
+    </div>
+
+    <div class="mt103-block">
+        <div class="field-label">:71A: Details of Charges:</div>
+        <div class="field-value">OUR</div>
+    </div>
+
+    <div class="mt103-block">
+        <div class="field-label">:72: Sender to Receiver Information:</div>
+        <div class="field-value">/UETR/e7f6f81f-e55c-4e40-8789-64ab8afc69bb</div>
+    </div>
+
+    <div class="signature-block">
+        <div class="field-label">Settlement Details:</div>
+        <div class="field-value">
+            <strong>Settlement Type:</strong> T+0 (Same Day)<br>
+            <strong>Priority:</strong> HIGH<br>
+            <strong>Routing:</strong> BCSLLULL → CHASUS33 → CITIUS33<br>
+            <strong>Correspondent Bank:</strong> JPMorgan Chase Bank, New York
+        </div>
+    </div>
+
+    <div class="signature-block">
+        <div class="field-label">Authorization Required:</div>
+        <div class="field-value">
+            This payment instruction requires authorized signatures<br>
+            Multi-signature validation required for execution<br>
+            Generated: 2025-09-21 07:57:06 UTC
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,508 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: korenet-validators
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korechain-validator
+  namespace: korenet-validators
+  labels:
+    app: korechain-validator
+    chain: korechain
+spec:
+  replicas: 77
+  selector:
+    matchLabels:
+      app: korechain-validator
+  template:
+    metadata:
+      labels:
+        app: korechain-validator
+        chain: korechain
+    spec:
+      containers:
+      - name: validator
+        image: korenetsacr.azurecr.io/validator:7.7.7
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 50051
+          name: grpc
+        env:
+        - name: CHAIN_TYPE
+          value: "KORECHAIN"
+        - name: VALIDATOR_MODE
+          value: "PRODUCTION"
+        - name: KORECHAIN_ENDPOINT
+          value: "http://korechain.korenet.svc.cluster.local:8080"
+        - name: SUPERSONIC_ENABLED
+          value: "true"
+        - name: SUPERSONIC_PARALLEL_VALIDATION
+          value: "true"
+        - name: SUPERSONIC_BATCH_SIZE
+          value: "1000"
+        - name: SUPERSONIC_CACHE_ENABLED
+          value: "true"
+        - name: SUPERSONIC_COMPRESSION
+          value: "true"
+        - name: KORESAFE_WALLET_ENABLED
+          value: "true"
+        - name: KORESAFE_ENDPOINT
+          value: "http://koresafe-wallet-service.koresafe-wallets.svc.cluster.local:8080"
+        - name: VALE_INTEGRATION_ENABLED
+          value: "true"
+        - name: VALE_ENDPOINT
+          value: "http://vale-network-integration.koresafe-wallets.svc.cluster.local:8080"
+        resources:
+          requests:
+            cpu: "500m"
+            memory: "1Gi"
+          limits:
+            cpu: "2"
+            memory: "4Gi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ethereum-validator
+  namespace: korenet-validators
+  labels:
+    app: ethereum-validator
+    chain: ethereum
+spec:
+  replicas: 12
+  selector:
+    matchLabels:
+      app: ethereum-validator
+  template:
+    metadata:
+      labels:
+        app: ethereum-validator
+        chain: ethereum
+    spec:
+      containers:
+      - name: validator
+        image: korenetsacr.azurecr.io/validator:7.7.7
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 50051
+          name: grpc
+        env:
+        - name: CHAIN_TYPE
+          value: "ETHEREUM"
+        - name: VALIDATOR_MODE
+          value: "PRODUCTION"
+        - name: ETH_RPC_ENDPOINT
+          value: "https://mainnet.infura.io/v3/${INFURA_API_KEY}"
+        - name: KORECHAIN_VALIDATOR_ENDPOINT
+          value: "http://validator.korenet.svc.cluster.local:8080"
+        resources:
+          requests:
+            cpu: "1"
+            memory: "2Gi"
+          limits:
+            cpu: "4"
+            memory: "8Gi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bsc-validator
+  namespace: korenet-validators
+  labels:
+    app: bsc-validator
+    chain: bsc
+spec:
+  replicas: 12
+  selector:
+    matchLabels:
+      app: bsc-validator
+  template:
+    metadata:
+      labels:
+        app: bsc-validator
+        chain: bsc
+    spec:
+      containers:
+      - name: validator
+        image: korenetsacr.azurecr.io/validator:7.7.7
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 50051
+          name: grpc
+        env:
+        - name: CHAIN_TYPE
+          value: "BSC"
+        - name: VALIDATOR_MODE
+          value: "PRODUCTION"
+        - name: BSC_RPC_ENDPOINT
+          value: "https://bsc-dataseed.binance.org/"
+        - name: KORECHAIN_VALIDATOR_ENDPOINT
+          value: "http://validator.korenet.svc.cluster.local:8080"
+        resources:
+          requests:
+            cpu: "1"
+            memory: "2Gi"
+          limits:
+            cpu: "4"
+            memory: "8Gi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tron-validator
+  namespace: korenet-validators
+  labels:
+    app: tron-validator
+    chain: tron
+spec:
+  replicas: 12
+  selector:
+    matchLabels:
+      app: tron-validator
+  template:
+    metadata:
+      labels:
+        app: tron-validator
+        chain: tron
+    spec:
+      containers:
+      - name: validator
+        image: korenetsacr.azurecr.io/validator:7.7.7
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 50051
+          name: grpc
+        env:
+        - name: CHAIN_TYPE
+          value: "TRON"
+        - name: VALIDATOR_MODE
+          value: "PRODUCTION"
+        - name: TRON_RPC_ENDPOINT
+          value: "https://api.trongrid.io"
+        - name: KORECHAIN_VALIDATOR_ENDPOINT
+          value: "http://validator.korenet.svc.cluster.local:8080"
+        resources:
+          requests:
+            cpu: "1"
+            memory: "2Gi"
+          limits:
+            cpu: "4"
+            memory: "8Gi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: polygon-validator
+  namespace: korenet-validators
+  labels:
+    app: polygon-validator
+    chain: polygon
+spec:
+  replicas: 12
+  selector:
+    matchLabels:
+      app: polygon-validator
+  template:
+    metadata:
+      labels:
+        app: polygon-validator
+        chain: polygon
+    spec:
+      containers:
+      - name: validator
+        image: korenetsacr.azurecr.io/validator:7.7.7
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 50051
+          name: grpc
+        env:
+        - name: CHAIN_TYPE
+          value: "POLYGON"
+        - name: VALIDATOR_MODE
+          value: "PRODUCTION"
+        - name: POLYGON_RPC_ENDPOINT
+          value: "https://polygon-rpc.com"
+        - name: KORECHAIN_VALIDATOR_ENDPOINT
+          value: "http://validator.korenet.svc.cluster.local:8080"
+        resources:
+          requests:
+            cpu: "1"
+            memory: "2Gi"
+          limits:
+            cpu: "4"
+            memory: "8Gi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: avalanche-validator
+  namespace: korenet-validators
+  labels:
+    app: avalanche-validator
+    chain: avalanche
+spec:
+  replicas: 12
+  selector:
+    matchLabels:
+      app: avalanche-validator
+  template:
+    metadata:
+      labels:
+        app: avalanche-validator
+        chain: avalanche
+    spec:
+      containers:
+      - name: validator
+        image: korenetsacr.azurecr.io/validator:7.7.7
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 50051
+          name: grpc
+        env:
+        - name: CHAIN_TYPE
+          value: "AVALANCHE"
+        - name: VALIDATOR_MODE
+          value: "PRODUCTION"
+        - name: AVALANCHE_RPC_ENDPOINT
+          value: "https://api.avax.network/ext/bc/C/rpc"
+        - name: KORECHAIN_VALIDATOR_ENDPOINT
+          value: "http://validator.korenet.svc.cluster.local:8080"
+        resources:
+          requests:
+            cpu: "1"
+            memory: "2Gi"
+          limits:
+            cpu: "4"
+            memory: "8Gi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: arbitrum-validator
+  namespace: korenet-validators
+  labels:
+    app: arbitrum-validator
+    chain: arbitrum
+spec:
+  replicas: 12
+  selector:
+    matchLabels:
+      app: arbitrum-validator
+  template:
+    metadata:
+      labels:
+        app: arbitrum-validator
+        chain: arbitrum
+    spec:
+      containers:
+      - name: validator
+        image: korenetsacr.azurecr.io/validator:7.7.7
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 50051
+          name: grpc
+        env:
+        - name: CHAIN_TYPE
+          value: "ARBITRUM"
+        - name: VALIDATOR_MODE
+          value: "PRODUCTION"
+        - name: ARBITRUM_RPC_ENDPOINT
+          value: "https://arb1.arbitrum.io/rpc"
+        - name: KORECHAIN_VALIDATOR_ENDPOINT
+          value: "http://validator.korenet.svc.cluster.local:8080"
+        resources:
+          requests:
+            cpu: "1"
+            memory: "2Gi"
+          limits:
+            cpu: "4"
+            memory: "8Gi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bitcoin-validator
+  namespace: korenet-validators
+  labels:
+    app: bitcoin-validator
+    chain: bitcoin
+spec:
+  replicas: 12
+  selector:
+    matchLabels:
+      app: bitcoin-validator
+  template:
+    metadata:
+      labels:
+        app: bitcoin-validator
+        chain: bitcoin
+    spec:
+      containers:
+      - name: validator
+        image: korenetsacr.azurecr.io/validator:7.7.7
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 50051
+          name: grpc
+        env:
+        - name: CHAIN_TYPE
+          value: "BITCOIN"
+        - name: VALIDATOR_MODE
+          value: "PRODUCTION"
+        - name: BITCOIN_RPC_ENDPOINT
+          value: "http://bitcoin-core.blockchain.svc.cluster.local:8332"
+        - name: KORECHAIN_VALIDATOR_ENDPOINT
+          value: "http://validator.korenet.svc.cluster.local:8080"
+        resources:
+          requests:
+            cpu: "1"
+            memory: "2Gi"
+          limits:
+            cpu: "4"
+            memory: "8Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korechain-validator
+  namespace: korenet-validators
+spec:
+  selector:
+    app: korechain-validator
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+  - name: grpc
+    port: 50051
+    targetPort: 50051
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ethereum-validator
+  namespace: korenet-validators
+spec:
+  selector:
+    app: ethereum-validator
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+  - name: grpc
+    port: 50051
+    targetPort: 50051
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bsc-validator
+  namespace: korenet-validators
+spec:
+  selector:
+    app: bsc-validator
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+  - name: grpc
+    port: 50051
+    targetPort: 50051
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tron-validator
+  namespace: korenet-validators
+spec:
+  selector:
+    app: tron-validator
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+  - name: grpc
+    port: 50051
+    targetPort: 50051
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: polygon-validator
+  namespace: korenet-validators
+spec:
+  selector:
+    app: polygon-validator
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+  - name: grpc
+    port: 50051
+    targetPort: 50051
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: avalanche-validator
+  namespace: korenet-validators
+spec:
+  selector:
+    app: avalanche-validator
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+  - name: grpc
+    port: 50051
+    targetPort: 50051
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: arbitrum-validator
+  namespace: korenet-validators
+spec:
+  selector:
+    app: arbitrum-validator
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+  - name: grpc
+    port: 50051
+    targetPort: 50051
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bitcoin-validator
+  namespace: korenet-validators
+spec:
+  selector:
+    app: bitcoin-validator
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+  - name: grpc
+    port: 50051
+    targetPort: 50051
+  type: ClusterIP

@@ -1,0 +1,19 @@
+{
+  "asn": 400004,
+  "entity_id": "THE_VAULT_SERVER",
+  "entity_name": "The Vault Banking Server",
+  "entity_legal_name": "The Vault Banking Infrastructure",
+  "entity_type": "VAULT_SERVER",
+  "location": "London, United Kingdom",
+  "country_code": "GB",
+  "ipv4_range": "185.73.64.0/18",
+  "ipv6_range": "2a0e:1bc0::/29",
+  "issuing_authority": "Internet Assigned Numbers Authority (IANA)",
+  "regional_authority": "African Network Information Centre (AfriNIC)",
+  "issuance_date": "2026-03-26T21:43:08.027311+00:00",
+  "effective_date": "2026-03-26T21:43:08.027311+00:00",
+  "status": "ACTIVE",
+  "hmac_signature": "AP-HMAC-B74E73A84794CC6084FDAF783F60908E2782528B205A76AA6295C9CC23621583",
+  "iana_reference": "IANA/ASN/2026/7B2E76596E7B",
+  "afrinic_reference": "AFRINIC/ASN/2026/C7135AF9E7F9"
+}

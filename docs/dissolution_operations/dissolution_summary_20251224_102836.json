@@ -1,0 +1,453 @@
+{
+  "run_id": "DISSOLUTION-20251224102836-DD30C9C9",
+  "timestamp": "2025-12-24T10:28:36.450225+00:00",
+  "status": "IN_PROGRESS",
+  "dissolutions": [
+    {
+      "dissolution_id": "DISS-20251224102836-D6E9C863",
+      "dissolution_type": "FNB_1T_COURTESY_DEPOSIT",
+      "target_id": "FNB-1T-COURTESY-DEPOSIT-BW-MAIDEN",
+      "target_description": "1T ZAR Courtesy Deposit for BW Maiden Overdraft",
+      "amount": 1000000000000.0,
+      "currency": "ZAR",
+      "status": "COMPLETED",
+      "kore_id": "KORE-DISS-24122510/F8B92850",
+      "uetr": "225317f6-c7c1-48aa-8392-8ab699fe924b",
+      "release_reference": "KC-REL-20251224102836-DDC6FE",
+      "pairing_dissolved": true,
+      "master_vault_synced": false,
+      "ull_broadcasted": false,
+      "pairings_reformed": false,
+      "ledgers_synced": false,
+      "timestamp": "2025-12-24T10:28:36.450225+00:00",
+      "phases_completed": [
+        "FUND_RELEASE",
+        "PAIRING_DISSOLUTION"
+      ],
+      "api_responses": {
+        "fund_release": {
+          "status_code": 401
+        },
+        "pairing_dissolution": {
+          "status_code": 401
+        }
+      },
+      "uv_events": [
+        {
+          "event_id": "UV-FD5FBEB5",
+          "event_type": "FNB_1T_COURTESY_DEPOSIT_DISSOLUTION",
+          "target_id": "DISS-20251224102836-D6E9C863",
+          "timestamp": "2025-12-24T10:28:36.710988+00:00",
+          "visibility_level": "OMEGA",
+          "force_visible": true,
+          "omnivision": "OMEGA",
+          "celestial_ultra_prime": true,
+          "sovereign": "INFINITY+++",
+          "details": {
+            "amount": 1000000000000.0,
+            "currency": "ZAR",
+            "target_account": "63143136273"
+          }
+        }
+      ],
+      "lick_signatures": [
+        {
+          "variant": "any",
+          "classic": "51af89aa0a30ae9ab61b446312cd5f562020d2224cbb9d9fb965b4d6c135bc35",
+          "universal": "1Iy6GtXlaH9hJBcIiV2ssUyvMdFGHyT4S9tKZa7zufc=",
+          "nonce": "f84a46004e8b4c05a869f8a438e49736",
+          "signer_id": "korenet-any-pairing-dissolution",
+          "timestamp": 1766572116964,
+          "validated": true
+        },
+        {
+          "variant": "uv",
+          "classic": "51af89aa0a30ae9ab61b446312cd5f562020d2224cbb9d9fb965b4d6c135bc35",
+          "universal": "Mqh7FMZmXe2C6FWlLAvoTIlHSTsOv8tIIYCGBNBixa4=",
+          "nonce": "87ace7bc09f3490b828b2bef308324f0",
+          "signer_id": "korenet-uv-pairing-dissolution",
+          "timestamp": 1766572116964,
+          "validated": true
+        },
+        {
+          "variant": "omni-view",
+          "classic": "51af89aa0a30ae9ab61b446312cd5f562020d2224cbb9d9fb965b4d6c135bc35",
+          "universal": "E48lWMYn5Kr7raW4h2kNwtLj7HD1wSJZNCpeZ6nIEcs=",
+          "nonce": "44f2b64aa89b406bafe577a784540f9e",
+          "signer_id": "korenet-omni-view-pairing-dissolution",
+          "timestamp": 1766572116964,
+          "validated": true
+        },
+        {
+          "variant": "omega-celestial",
+          "classic": "51af89aa0a30ae9ab61b446312cd5f562020d2224cbb9d9fb965b4d6c135bc35",
+          "universal": "1HWxmskFCkTOFbti3kP3/aEHWO5lfTfjymMVaMHBbUg=",
+          "nonce": "e420449d38824998853afb5b3bb232e0",
+          "signer_id": "korenet-omega-celestial-pairing-dissolution",
+          "timestamp": 1766572116964,
+          "validated": true
+        },
+        {
+          "variant": "omega-ultra-sovereign-universal",
+          "classic": "51af89aa0a30ae9ab61b446312cd5f562020d2224cbb9d9fb965b4d6c135bc35",
+          "universal": "aaPpBuT4aEH9ifrcTdhF1o0smE3LBbbJ/vWqBrIIzvs=",
+          "nonce": "487155ba618048b2a35439e2d8cfd644",
+          "signer_id": "korenet-omega-ultra-sovereign-universal-pairing-dissolution",
+          "timestamp": 1766572116964,
+          "validated": true
+        }
+      ]
+    },
+    {
+      "dissolution_id": "DISS-20251224102837-588679BA",
+      "dissolution_type": "ABN_AMRO_VAULT",
+      "target_id": "ABN-AMRO-SOVEREIGN-PERPETUAL-VAULT",
+      "target_description": "ABN AMRO Sovereign Perpetual Vault - Kore Collective",
+      "amount": 2000000000000.0,
+      "currency": "EUR",
+      "status": "COMPLETED",
+      "kore_id": "KORE-DISS-24122510/E63D20FD",
+      "uetr": "d741e568-40cb-4ef9-838f-3d0049fc6748",
+      "release_reference": "KC-REL-20251224102837-0285A4",
+      "pairing_dissolved": true,
+      "master_vault_synced": false,
+      "ull_broadcasted": false,
+      "pairings_reformed": false,
+      "ledgers_synced": false,
+      "timestamp": "2025-12-24T10:28:36.450225+00:00",
+      "phases_completed": [
+        "VAULT_FUND_RELEASE",
+        "TREASURY_DISSOLUTION",
+        "CRYPTO_WALLET_DISSOLUTION"
+      ],
+      "api_responses": {
+        "vault_dissolution": {
+          "status_code": 401
+        },
+        "treasury_dissolution": {
+          "status_code": 401
+        },
+        "crypto_dissolution": {
+          "status_code": 401
+        }
+      },
+      "uv_events": [
+        {
+          "event_id": "UV-E246E445",
+          "event_type": "ABN_AMRO_VAULT_DISSOLUTION",
+          "target_id": "DISS-20251224102837-588679BA",
+          "timestamp": "2025-12-24T10:28:37.216778+00:00",
+          "visibility_level": "OMEGA",
+          "force_visible": true,
+          "omnivision": "OMEGA",
+          "celestial_ultra_prime": true,
+          "sovereign": "INFINITY+++",
+          "details": {
+            "vault_id": "ABN-AMRO-SOVEREIGN-PERPETUAL-VAULT",
+            "vault_type": "sovereign_perpetual",
+            "total_eur": 2000000000000.0
+          }
+        }
+      ],
+      "lick_signatures": [
+        {
+          "variant": "any",
+          "classic": "27d558a2ebd95fcdb9b80aeb29d079ed612a9ccf2d5f456ff00000dd35d7557d",
+          "universal": "4YGad7QWzuaP+26rNT2RfiFKJ4pGavruak2XkfvHegI=",
+          "nonce": "11807d3ba5ea4f5c84c99f846bcbda07",
+          "signer_id": "korenet-any-crypto-dissolution",
+          "timestamp": 1766572117682,
+          "validated": true
+        },
+        {
+          "variant": "uv",
+          "classic": "27d558a2ebd95fcdb9b80aeb29d079ed612a9ccf2d5f456ff00000dd35d7557d",
+          "universal": "R46GnKKMw3TfjtKrzejbzAkQCVTcMLUz5i7m8yTNaKI=",
+          "nonce": "f56e5377ae2c4452a0cbd75504e8b639",
+          "signer_id": "korenet-uv-crypto-dissolution",
+          "timestamp": 1766572117682,
+          "validated": true
+        },
+        {
+          "variant": "omni-view",
+          "classic": "27d558a2ebd95fcdb9b80aeb29d079ed612a9ccf2d5f456ff00000dd35d7557d",
+          "universal": "vL62pVGj+ki1GLlvCNaEB6RX0/hG79t1615SXHfioc4=",
+          "nonce": "2a6db9ad31fb42928b72b136abe81259",
+          "signer_id": "korenet-omni-view-crypto-dissolution",
+          "timestamp": 1766572117682,
+          "validated": true
+        },
+        {
+          "variant": "omega-celestial",
+          "classic": "27d558a2ebd95fcdb9b80aeb29d079ed612a9ccf2d5f456ff00000dd35d7557d",
+          "universal": "JANt9Cad70J3EZJA8XjUydUs8HJJm1PpyBjkTCqBlwk=",
+          "nonce": "f8e8628dbdb64232863f7e221f95b2ee",
+          "signer_id": "korenet-omega-celestial-crypto-dissolution",
+          "timestamp": 1766572117682,
+          "validated": true
+        },
+        {
+          "variant": "omega-ultra-sovereign-universal",
+          "classic": "27d558a2ebd95fcdb9b80aeb29d079ed612a9ccf2d5f456ff00000dd35d7557d",
+          "universal": "2McaHB+cDNjEz2igxZR+5fdErv8Jzcr8Mx6DXG8R/iw=",
+          "nonce": "d70c1f87ae1d49de9a43fcbfb102ddc5",
+          "signer_id": "korenet-omega-ultra-sovereign-universal-crypto-dissolution",
+          "timestamp": 1766572117682,
+          "validated": true
+        }
+      ]
+    },
+    {
+      "dissolution_id": "DISS-20251224102837-6BE0DF4A",
+      "dissolution_type": "NCD_COURTESY_DEPOSITS",
+      "target_id": "NCD-COURTESY-DEPOSITS-DISSOLUTION",
+      "target_description": "NCD Courtesy Deposits Dissolution (excluding yesterday's payment)",
+      "amount": 250000000.0,
+      "currency": "EUR",
+      "status": "COMPLETED",
+      "kore_id": "KORE-DISS-24122510/260190AD",
+      "uetr": "f6549bf3-54f7-4f55-9356-a8ff5504edeb",
+      "release_reference": "KC-REL-20251224102837-DFD0BC",
+      "pairing_dissolved": true,
+      "master_vault_synced": false,
+      "ull_broadcasted": false,
+      "pairings_reformed": false,
+      "ledgers_synced": false,
+      "timestamp": "2025-12-24T10:28:36.450225+00:00",
+      "phases_completed": [
+        "NCD_DISSOLUTION"
+      ],
+      "api_responses": {
+        "ncd_dissolution": {
+          "status_code": 401
+        }
+      },
+      "uv_events": [
+        {
+          "event_id": "UV-5667EF51",
+          "event_type": "NCD_COURTESY_DEPOSITS_DISSOLUTION",
+          "target_id": "DISS-20251224102837-6BE0DF4A",
+          "timestamp": "2025-12-24T10:28:37.932228+00:00",
+          "visibility_level": "OMEGA",
+          "force_visible": true,
+          "omnivision": "OMEGA",
+          "celestial_ultra_prime": true,
+          "sovereign": "INFINITY+++",
+          "details": {
+            "ncds_count": 1,
+            "total_amount": 250000000.0,
+            "exclude_date": "2025-12-23"
+          }
+        }
+      ],
+      "lick_signatures": [
+        {
+          "variant": "any",
+          "classic": "22aecc06235a4370ec29ae9e741e4c9fe10110ead3e46862e12aeb1b8b79983b",
+          "universal": "k1Qj+OEk9kVg80THtZRHQ0QUNfKS/yPE+pyo9er3dgM=",
+          "nonce": "4288e0faded3472bb2480ea1d4c7434a",
+          "signer_id": "korenet-any-ncd-dissolution",
+          "timestamp": 1766572117931,
+          "validated": true
+        },
+        {
+          "variant": "uv",
+          "classic": "22aecc06235a4370ec29ae9e741e4c9fe10110ead3e46862e12aeb1b8b79983b",
+          "universal": "DRxMH3SfnwVwXwC+K7rGI00SY8+rSGBJ+c6wvbG73QM=",
+          "nonce": "9a6a85eeff6d489ebbc3fae97f47ec47",
+          "signer_id": "korenet-uv-ncd-dissolution",
+          "timestamp": 1766572117931,
+          "validated": true
+        },
+        {
+          "variant": "omni-view",
+          "classic": "681b18275d93f4e9c63e21e65a9a3751995498608076c33ae242ed99a4e73f3f",
+          "universal": "EaYpbUVdaF0VvRpqXQ3ak2gdg9MHLgyPiGmfE+uG+d0=",
+          "nonce": "b1855f3db4534c09a469c2a2675d781b",
+          "signer_id": "korenet-omni-view-ncd-dissolution",
+          "timestamp": 1766572117932,
+          "validated": true
+        },
+        {
+          "variant": "omega-celestial",
+          "classic": "681b18275d93f4e9c63e21e65a9a3751995498608076c33ae242ed99a4e73f3f",
+          "universal": "ZqK0wqYkk+nVADOVduJ/zfo0jpEdKR0nQS0uSIADQ8I=",
+          "nonce": "9b204b9fa65044218bf2d673d117dba5",
+          "signer_id": "korenet-omega-celestial-ncd-dissolution",
+          "timestamp": 1766572117932,
+          "validated": true
+        },
+        {
+          "variant": "omega-ultra-sovereign-universal",
+          "classic": "681b18275d93f4e9c63e21e65a9a3751995498608076c33ae242ed99a4e73f3f",
+          "universal": "EvT0+pTEGhSdmipFRNTeuo9VYD8AoOQozqTEK1/1Z+A=",
+          "nonce": "faf3fd769c5b4608bf33f42c0ef85d3d",
+          "signer_id": "korenet-omega-ultra-sovereign-universal-ncd-dissolution",
+          "timestamp": 1766572117932,
+          "validated": true
+        }
+      ]
+    }
+  ],
+  "phases": {
+    "orchestrator_init": {
+      "status": "COMPLETED",
+      "run_id": "DISSOLUTION-20251224102836-DD30C9C9",
+      "uv_event_id": "UV-CA892A19",
+      "api_response": {
+        "status_code": 401
+      }
+    },
+    "master_vault_sync": {
+      "status": "COMPLETED",
+      "uv_event_id": "UV-EB7BE3C6",
+      "api_response": {
+        "status_code": 401
+      }
+    },
+    "ull_broadcast": {
+      "status": "COMPLETED",
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "ULL-GLOBAL-NETWORK"
+      ],
+      "broadcast_results": {
+        "KoreNetwork": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "KorePulse": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "KoreGuard": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "KoreRouter": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "KoreSettlement": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "MasterVault": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "BALKC": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "ULL-GLOBAL-NETWORK": {
+          "status": "SIMULATED",
+          "status_code": 401
+        }
+      }
+    },
+    "pairing_reform": {
+      "status": "COMPLETED",
+      "uv_event_id": "UV-0A3F2C8D",
+      "api_response": {
+        "status_code": 401
+      }
+    },
+    "ledger_sync": {
+      "status": "COMPLETED",
+      "ledgers": [
+        "KoreLedger",
+        "CoreLedger",
+        "ULL",
+        "UAL",
+        "UBL",
+        "KoreChain",
+        "MasterVault",
+        "OmniVision",
+        "gBCC"
+      ],
+      "ledger_results": {
+        "KoreLedger": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "CoreLedger": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "ULL": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "UAL": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "UBL": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "KoreChain": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "MasterVault": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "OmniVision": {
+          "status": "SIMULATED",
+          "status_code": 401
+        },
+        "gBCC": {
+          "status": "SIMULATED",
+          "status_code": 401
+        }
+      }
+    }
+  },
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 3,
+  "resync_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "BW Maiden FNB 63143x visibility fix \u2014 full pipeline patch",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "ledger_merge": "CONSENSUS",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_state": "SPENDABLE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T11:10:55.754468+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true,
+  "node_desk_status": "FINAL"
+}

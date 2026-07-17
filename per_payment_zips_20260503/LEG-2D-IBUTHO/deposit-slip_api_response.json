@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "documentId": "DS-20260503022309-E9E9C2",
+  "documentType": "DEPOSIT_SLIP",
+  "branding": "Standard Bank",
+  "registrationNumber": "2020/118214/07",
+  "accountNumber": "",
+  "amount": 100000000000,
+  "currency": "ZAR",
+  "depositDate": "2026-05-03",
+  "referenceNumber": "DEP-5DD15F6F",
+  "status": "GENERATED",
+  "generatedAt": "2026-05-03T02:23:09.8634422Z"
+}

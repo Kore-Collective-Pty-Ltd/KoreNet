@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: korenet-copilot
+resources:
+  - service.yaml
+  - deployment.yaml
+  - ingress.yaml
+# teams-eventbus-channels ConfigMap: kubectl apply -f deploy/k8s/configmaps/teams-eventbus-channels.yaml

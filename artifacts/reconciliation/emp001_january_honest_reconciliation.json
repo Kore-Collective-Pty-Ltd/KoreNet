@@ -1,0 +1,85 @@
+{
+  "document": "EMP-001 January Payroll \u2014 Honest Reconciliation",
+  "generatedAt": "2026-06-30T08:51:05.488178+00:00",
+  "generatedBy": "honest-reconciliation-generator",
+  "subject": {
+    "employeeId": "EMP-001",
+    "name": "Bryan Wayne Maiden",
+    "destinationBank": "Standard Bank of South Africa Limited",
+    "destinationAccount": "10277185279",
+    "destinationBic": "SBZAZAJJ",
+    "amount": 9530500.0,
+    "currency": "ZAR"
+  },
+  "integrityStatement": "A leg is CONFIRMED only with an independent external/bank attestation. On-chain confirmation of a self-issued token is NOT a fiat settlement and does not make funds customer-available. No customer-visibility is asserted off the KMIRROR/ETH leg.",
+  "legs": {
+    "account_reconciliation": {
+      "internal_account_of_record": "10277185279",
+      "beneficiary_registered": true,
+      "beneficiary_id": "BEN-BWMAIDEN-STDBANK-SIG-001",
+      "kyc_status": "VERIFIED",
+      "sanctions_status": "CLEAR",
+      "bank_account_independently_verified": false,
+      "status": "REGISTERED_NOT_BANK_VERIFIED",
+      "note": "Account exists/onboarded in CRM; no independent Standard Bank account-existence/credit confirmation on file."
+    },
+    "ledger_reconciliation": {
+      "internal_settled_amount": 9530500.0,
+      "internal_outstanding_balance": 0.0,
+      "internal_source": "ASSUMED_FULL_BANK_CREDIT",
+      "status": "INTERNAL_ONLY",
+      "note": "Internal ledger entries only; reconciled against bank statement: NO (no bank statement on file)"
+    },
+    "nostro_reconciliation": {
+      "nostro_movement_recorded": false,
+      "correspondent_confirmation": null,
+      "status": "NO_NOSTRO_MOVEMENT_ON_FILE",
+      "note": "No correspondent/nostro debit-credit advice recorded for this leg."
+    },
+    "credit_line_reconciliation": {
+      "credit_line_drawn": null,
+      "status": "NOT_APPLICABLE_OR_UNRECORDED",
+      "note": "No credit-line drawdown recorded as the funding basis for this payroll leg."
+    },
+    "m1_token_reconciliation": {
+      "internal_available_m1": 9530500.0,
+      "m1_backed_by_confirmed_fiat": false,
+      "status": "M1_INTERNAL_UNCOLLATERALISED",
+      "note": "M1 token figure equals the internal settled amount but is NOT backed by an independently confirmed fiat bank credit."
+    },
+    "kmirror_eth_leg": {
+      "token": "KMIRROR (ERC-20, self-issued)",
+      "contract": "0xcbEAF3BDe82155F56486Fb5a1072cb8baAf547cc",
+      "on_chain_status": "CONFIRMED",
+      "on_chain_meaning": "An on-chain transfer of the self-issued KMIRROR token confirmed on Ethereum. Verifiable on-chain.",
+      "fiat_settlement_status": "NOT_SETTLED",
+      "standard_bank_confirmation": "NONE",
+      "customer_available": false,
+      "note": "KMIRROR is issued by the operator. On-chain confirmation of a self-issued token is NOT equivalent to a fiat ZAR credit and does not make funds available at Standard Bank. This leg MUST NOT be used to assert customer-visible/spendable fiat."
+    }
+  },
+  "variances": [
+    {
+      "type": "UNCONFIRMED_BANK_CREDIT",
+      "severity": "HIGH",
+      "internal_claimed_credit": 9530500.0,
+      "bank_confirmed_credit": 0,
+      "delta": 9530500.0,
+      "currency": "ZAR",
+      "detail": "Internal record claims ASSUMED_FULL_BANK_CREDIT of 9530500.0 ZAR but no independent Standard Bank attestation is on file. Resolve via real settlement + bank confirmation (MT940/credit advice) before any customer-visible state."
+    },
+    {
+      "type": "ONCHAIN_VS_FIAT_NONEQUIVALENCE",
+      "severity": "HIGH",
+      "detail": "KMIRROR/ETH leg is on-chain confirmed but is not a fiat settlement; it cannot reconcile to or substitute for a Standard Bank fiat credit."
+    }
+  ],
+  "overall": {
+    "fiat_settlement_confirmed_by_bank": false,
+    "customer_visible_eligible": false,
+    "confirmed_legs": 0,
+    "total_legs": 6,
+    "open_variances": 2,
+    "determination": "CUSTOMER-VISIBLE NOT ELIGIBLE: no independent Standard Bank credit confirmation. On-chain KMIRROR confirmation does not satisfy fiat settlement. Resolve open variances via real settlement + bank attestation."
+  }
+}

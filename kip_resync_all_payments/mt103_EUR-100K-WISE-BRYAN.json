@@ -1,0 +1,29 @@
+{
+  "message_type": "MT103",
+  "sender_bic": "KORENETZ",
+  "receiver_bic": "TRWIGB2L",
+  "transaction_reference": "WIS250925-BRYAN",
+  "bank_operation_code": "CRED",
+  "instructed_amount": {
+    "currency": "EUR",
+    "amount": "100000.00"
+  },
+  "sender_correspondent": {
+    "account": "/D/KORENET-VAULT-MAIN",
+    "name": "KORENET ENTERPRISE"
+  },
+  "receiver_correspondent": {
+    "account": "/D/WISE-EUR-ACCOUNT",
+    "name": "Bryan Wise Account"
+  },
+  "beneficiary_bank": {
+    "bic": "TRWIGB2L",
+    "name": "Wise",
+    "country": "DE"
+  },
+  "remittance_information": "KIP RESYNC - INTERNATIONAL",
+  "regulatory_reporting": "ECB_COMPLIANT",
+  "charges": "OUR",
+  "generated_at": "2025-09-25T13:52:24.631411+00:00",
+  "kip_protocol_version": "2.1"
+}

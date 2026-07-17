@@ -1,0 +1,317 @@
+@page "/vault-identity"
+@using OmegaOmega.KoreNet.Infrastructure.Services.Integration
+@inject IKoreIDClient KoreIDClient
+@inject IKoreGuardClient GuardClient
+
+<h1>Vault / KoreID / KoreGuard</h1>
+<p class="subtitle">Identity Management & Security Operations</p>
+
+<div class="dashboard-grid">
+    <section class="koreid-dashboard-panel">
+        <h2>KoreID Dashboard</h2>
+        @if (_idDashboard is null)
+        {
+            <p>Loading KoreID data...</p>
+        }
+        else
+        {
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <span class="stat-value">@_idDashboard.TotalIdentities</span>
+                    <span class="stat-label">Total Identities</span>
+                </div>
+                <div class="stat-card status-active">
+                    <span class="stat-value">@_idDashboard.VerifiedIdentities</span>
+                    <span class="stat-label">Verified</span>
+                </div>
+                <div class="stat-card status-warning">
+                    <span class="stat-value">@_idDashboard.PendingVerifications</span>
+                    <span class="stat-label">Pending</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value">@_idDashboard.KYCApproved</span>
+                    <span class="stat-label">KYC Approved</span>
+                </div>
+            </div>
+        }
+    </section>
+
+    <section class="guard-dashboard-panel">
+        <h2>KoreGuard Security</h2>
+        @if (_guardDashboard is null)
+        {
+            <p>Loading security data...</p>
+        }
+        else
+        {
+            <div class="security-overview">
+                <div class="security-indicator @GetSecurityClass(_guardDashboard.ThreatLevel.ToString("F0"))">
+                    Threat Level: @_guardDashboard.ThreatLevel.ToString("F1")
+                </div>
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <span class="stat-value">@_guardDashboard.ActivePolicies</span>
+                        <span class="stat-label">Active Policies</span>
+                    </div>
+                    <div class="stat-card status-warning">
+                        <span class="stat-value">@_guardDashboard.SecurityEventsToday</span>
+                        <span class="stat-label">Events Today</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value">@_guardDashboard.BlockedAccessAttempts</span>
+                        <span class="stat-label">Blocked</span>
+                    </div>
+                </div>
+            </div>
+        }
+    </section>
+
+    <section class="identity-search-panel">
+        <h2>Identity Search</h2>
+        <div class="search-form">
+            <div class="form-row">
+                <input type="text" @bind="_searchQuery.DisplayName" placeholder="Display Name" />
+                <input type="text" @bind="_searchQuery.Email" placeholder="Email" />
+                <select @bind="_searchQuery.EntityType">
+                    <option value="">All Types</option>
+                    <option value="INDIVIDUAL">Individual</option>
+                    <option value="CORPORATE">Corporate</option>
+                    <option value="INSTITUTION">Institution</option>
+                    <option value="SOVEREIGN">Sovereign</option>
+                </select>
+                <button class="btn btn-primary" @onclick="SearchIdentities">Search</button>
+            </div>
+        </div>
+        @if (_identities is not null)
+        {
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>KoreID</th>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>KYC</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var identity in _identities)
+                {
+                    <tr>
+                        <td class="monospace">@identity.KoreId</td>
+                        <td>@identity.DisplayName</td>
+                        <td>@identity.EntityType</td>
+                        <td><span class="badge @GetStatusBadge(identity.Status)">@identity.Status</span></td>
+                        <td><span class="badge @GetKYCBadge(identity.KYCStatus.Status)">@identity.KYCStatus.Status</span></td>
+                        <td>
+                            <button class="btn btn-sm" @onclick="() => ViewIdentity(identity.KoreId)">View</button>
+                            @if (identity.Status != "VERIFIED")
+                            {
+                                <button class="btn btn-sm btn-success" @onclick="() => VerifyIdentity(identity.KoreId)">Verify</button>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </section>
+
+    <section class="security-policies-panel">
+        <h2>Security Policies</h2>
+        @if (_policies is null)
+        {
+            <p>Loading policies...</p>
+        }
+        else
+        {
+            <div class="policies-list">
+                @foreach (var policy in _policies)
+                {
+                    <div class="policy-card @(policy.IsActive ? "active" : "inactive")">
+                        <div class="policy-header">
+                            <strong>@policy.Name</strong>
+                            <span class="policy-type">@policy.PolicyType</span>
+                        </div>
+                        <p>@policy.Description</p>
+                        <div class="policy-meta">
+                            <span>Type: @policy.PolicyType</span>
+                            <span>Rules: @policy.Rules.Count</span>
+                            <span class="badge @(policy.IsActive ? "badge-success" : "badge-default")">@(policy.IsActive ? "Active" : "Inactive")</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="multisig-panel">
+        <h2>Multi-Signature Configuration</h2>
+        <div class="form-group">
+            <label>Vault ID</label>
+            <div class="input-group">
+                <input type="text" @bind="_vaultIdForMultisig" placeholder="VAULT-XXX" />
+                <button class="btn" @onclick="LoadMultiSigConfig">Load Config</button>
+            </div>
+        </div>
+        @if (_multiSigConfig is not null)
+        {
+            <div class="multisig-details">
+                <div class="config-item">
+                    <span class="config-label">Vault:</span>
+                    <span class="config-value">@_multiSigConfig.VaultId</span>
+                </div>
+                <div class="config-item">
+                    <span class="config-label">Required Signatures:</span>
+                    <span class="config-value">@_multiSigConfig.RequiredSignatures of @_multiSigConfig.AuthorizedSigners.Count</span>
+                </div>
+                <div class="config-item">
+                    <span class="config-label">Thresholds:</span>
+                    <span class="config-value">@_multiSigConfig.Thresholds.Count configured</span>
+                </div>
+                <h4>Authorized Signers</h4>
+                @foreach (var signer in _multiSigConfig.AuthorizedSigners)
+                {
+                    <div class="signer-item">
+                        <span class="signer-name">@signer.Name</span>
+                        <span class="signer-role">@signer.Role</span>
+                        <span class="badge @(signer.IsActive ? "badge-success" : "badge-default")">@(signer.IsActive ? "Active" : "Inactive")</span>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="security-events-panel">
+        <h2>Recent Security Events</h2>
+        @if (_securityEvents is null)
+        {
+            <p>Loading events...</p>
+        }
+        else
+        {
+            <div class="events-list">
+                @foreach (var evt in _securityEvents.Take(10))
+                {
+                    <div class="event-item @GetEventSeverityClass(evt.Severity)">
+                        <div class="event-header">
+                            <span class="event-type">@evt.EventType</span>
+                            <span class="event-time">@evt.Timestamp.ToLocalTime().ToString("g")</span>
+                        </div>
+                        <p>@evt.Description</p>
+                        <div class="event-meta">
+                            <span>Resource: @evt.Resource</span>
+                            @if (!string.IsNullOrEmpty(evt.UserId))
+                            {
+                                <span>User: @evt.UserId</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</div>
+
+@if (!string.IsNullOrEmpty(_statusMessage))
+{
+    <div class="status-message @_statusClass">@_statusMessage</div>
+}
+
+@code {
+    private KoreIDDashboard? _idDashboard;
+    private GuardDashboard? _guardDashboard;
+    private List<KoreIdentity>? _identities;
+    private List<SecurityPolicy>? _policies;
+    private List<SecurityEvent>? _securityEvents;
+    private MultiSignatureConfig? _multiSigConfig;
+    private IdentitySearchQuery _searchQuery = new();
+    private string _vaultIdForMultisig = string.Empty;
+    private string _statusMessage = string.Empty;
+    private string _statusClass = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDataAsync();
+    }
+
+    private async Task LoadDataAsync()
+    {
+        var idTask = KoreIDClient.GetDashboardAsync();
+        var guardTask = GuardClient.GetDashboardAsync();
+        var policiesTask = GuardClient.GetPoliciesAsync();
+        var eventsTask = GuardClient.GetSecurityEventsAsync(new SecurityEventQuery { PageSize = 10 });
+
+        await Task.WhenAll(idTask, guardTask, policiesTask, eventsTask);
+
+        _idDashboard = await idTask;
+        _guardDashboard = await guardTask;
+        _policies = await policiesTask;
+        _securityEvents = await eventsTask;
+    }
+
+    private async Task SearchIdentities()
+    {
+        _identities = await KoreIDClient.SearchIdentitiesAsync(_searchQuery);
+    }
+
+    private async Task ViewIdentity(string koreId)
+    {
+        var identity = await KoreIDClient.GetIdentityAsync(koreId);
+        ShowStatus(true, $"Identity: {identity.DisplayName}, Status: {identity.Status}, KYC: {identity.KYCStatus.Status}");
+    }
+
+    private async Task VerifyIdentity(string koreId)
+    {
+        var result = await KoreIDClient.VerifyIdentityAsync(koreId);
+        ShowStatus(result.Success, result.Success ? $"Identity {koreId} verified" : result.ErrorMessage);
+        if (result.Success) await SearchIdentities();
+    }
+
+    private async Task LoadMultiSigConfig()
+    {
+        if (string.IsNullOrEmpty(_vaultIdForMultisig)) return;
+        _multiSigConfig = await GuardClient.GetMultiSignatureConfigAsync(_vaultIdForMultisig);
+    }
+
+    private void ShowStatus(bool success, string message)
+    {
+        _statusMessage = message;
+        _statusClass = success ? "status-success" : "status-error";
+        StateHasChanged();
+    }
+
+    private static string GetSecurityClass(string level) => level.ToUpper() switch
+    {
+        "HIGH" or "MAXIMUM" => "security-high",
+        "MEDIUM" or "STANDARD" => "security-medium",
+        "LOW" => "security-low",
+        _ => "security-unknown"
+    };
+
+    private static string GetStatusBadge(string status) => status.ToUpper() switch
+    {
+        "VERIFIED" or "ACTIVE" => "badge-success",
+        "PENDING" => "badge-warning",
+        "SUSPENDED" or "REJECTED" => "badge-danger",
+        _ => "badge-default"
+    };
+
+    private static string GetKYCBadge(string status) => status.ToUpper() switch
+    {
+        "COMPLETED" or "VERIFIED" => "badge-success",
+        "IN_PROGRESS" or "PENDING" => "badge-warning",
+        "FAILED" or "REJECTED" => "badge-danger",
+        _ => "badge-default"
+    };
+
+    private static string GetEventSeverityClass(string severity) => severity.ToUpper() switch
+    {
+        "CRITICAL" => "event-critical",
+        "HIGH" => "event-high",
+        "MEDIUM" => "event-medium",
+        "LOW" => "event-low",
+        _ => "event-info"
+    };
+}

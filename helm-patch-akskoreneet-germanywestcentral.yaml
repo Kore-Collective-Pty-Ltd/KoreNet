@@ -1,0 +1,22 @@
+global:
+  region: germanywestcentral
+ingress-nginx:
+  controller:
+    service:
+      loadBalancerIP: ""
+      annotations:
+        service.beta.kubernetes.io/azure-load-balancer-resource-group: MC_korenetprod_akskoreneet-germanywestcentral_germanywestcentral
+networking:
+  loadBalancerIP: ""
+mesh:
+  env:
+  - name: MESH_ENABLED
+    value: "true"
+  - name: GLOBAL_MESH_DASHBOARD
+    value: "true"
+  - name: BLOCKCHAIN_MODE
+    value: PRODUCTION
+  - name: REGION
+    value: germanywestcentral
+  - name: INVESTEC_HUB_ENABLED
+    value: "true"

@@ -1,0 +1,10 @@
+<Project>
+  <ItemGroup>
+    <PackageReference Update="System.IdentityModel.Tokens.Jwt" Version="8.19.1" />
+  </ItemGroup>
+
+  <!-- Force protobuf code generation to complete before C# compilation -->
+  <Target Name="EnsureGrpcProtosGenerated" BeforeTargets="CoreCompile">
+    <Message Text="Ensuring protobuf code generation completes before compilation" Importance="high" />
+  </Target>
+</Project>

@@ -1,0 +1,75 @@
+{
+  "title": "Van Tonder Trust Post-Payment Release Workflow",
+  "timestamp": "2025-10-17T07:35:50.055421+00:00",
+  "workflow_steps": [
+    {
+      "step": 1,
+      "name": "Fund Release",
+      "description": "Release funds from Investec Nostro vault",
+      "command": "release_single_vault_funds()",
+      "vault": "INVESTEC-NOSTRO-MARJORIE-20B"
+    },
+    {
+      "step": 2,
+      "name": "Pairing Dissolution",
+      "description": "Dissolve vault pairings (preserve escrow accounts)",
+      "command": "dissolve_vault_pairings()",
+      "preserved": [
+        "Investec Nostro 50023258486",
+        "BOC Escrow 20B"
+      ]
+    },
+    {
+      "step": 3,
+      "name": "Master Vault Sync",
+      "description": "Synchronize with master vault",
+      "command": "sync_with_master_vault()",
+      "broadcast_targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement"
+      ]
+    },
+    {
+      "step": 4,
+      "name": "ULL Broadcasting",
+      "description": "Broadcast released transaction to Universal Ledger Layer",
+      "command": "broadcast_to_all_systems()",
+      "status": "completion"
+    },
+    {
+      "step": 5,
+      "name": "Pairing Reinstatement",
+      "description": "Reinstate vault pairings with full configuration",
+      "command": "reinstate_vault_pairings()"
+    },
+    {
+      "step": 6,
+      "name": "Final Sync",
+      "description": "Final synchronization and initialization",
+      "command": "sync_and_initialize()"
+    },
+    {
+      "step": 7,
+      "name": "Documentation Generation",
+      "description": "Generate comprehensive PDF with release notes and digital notarization",
+      "components": [
+        "MT103 confirmations",
+        "Payment slips",
+        "Deep ledger traces",
+        "Compliance certificates",
+        "Release notes with timestamps",
+        "Digital notarization (blockchain anchored)"
+      ]
+    }
+  ],
+  "notes": [
+    "Execute workflow after all 12 payments arrive",
+    "Preserve Investec Nostro and BOC escrow accounts",
+    "Generate individual PDFs for each payment with release notes",
+    "Blockchain anchor all notarizations",
+    "Broadcast to all ULL systems"
+  ]
+}

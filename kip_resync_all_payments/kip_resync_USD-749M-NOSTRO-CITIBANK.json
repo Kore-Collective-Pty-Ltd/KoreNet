@@ -1,0 +1,102 @@
+{
+  "kip_context": {
+    "payment_id": "USD-749M-NOSTRO-CITIBANK",
+    "kip_resync_timestamp": "2025-09-25T13:52:24.846668+00:00",
+    "original_payment": {
+      "payment_id": "USD-749M-NOSTRO-CITIBANK",
+      "amount": 749000000.0,
+      "currency": "USD",
+      "beneficiary_account": "CITI-NOSTRO-USD",
+      "beneficiary_name": "Citibank Nostro Account",
+      "bank": "Citibank",
+      "swift_code": "CITIUS33",
+      "branch_code": "N/A",
+      "payment_type": "NOSTRO_RELEASE",
+      "status": "EXECUTED",
+      "execution_date": "2025-09-10T14:11:19Z"
+    },
+    "kip_protocol_version": "2.1",
+    "resync_mode": "COMPREHENSIVE",
+    "documentation_level": "INSTITUTIONAL_GRADE"
+  },
+  "mt103_message": {
+    "message_type": "MT103",
+    "sender_bic": "KORENETZ",
+    "receiver_bic": "CITIUS33",
+    "transaction_reference": "CIT250925TIBANK",
+    "bank_operation_code": "CRED",
+    "instructed_amount": {
+      "currency": "USD",
+      "amount": "749000000.00"
+    },
+    "sender_correspondent": {
+      "account": "/D/KORENET-VAULT-MAIN",
+      "name": "KORENET ENTERPRISE"
+    },
+    "receiver_correspondent": {
+      "account": "/D/CITI-NOSTRO-USD",
+      "name": "Citibank Nostro Account"
+    },
+    "beneficiary_bank": {
+      "bic": "CITIUS33",
+      "name": "Citibank",
+      "country": "US"
+    },
+    "remittance_information": "KIP RESYNC - NOSTRO_RELEASE",
+    "regulatory_reporting": "OFAC_COMPLIANT",
+    "charges": "OUR",
+    "generated_at": "2025-09-25T13:52:24.846798+00:00",
+    "kip_protocol_version": "2.1"
+  },
+  "payment_confirmation": {
+    "confirmation_id": "CONF-USD-749M-NOSTRO-CITIBANK-KIP",
+    "payment_details": {
+      "payment_id": "USD-749M-NOSTRO-CITIBANK",
+      "amount": 749000000.0,
+      "currency": "USD",
+      "beneficiary_account": "CITI-NOSTRO-USD",
+      "beneficiary_name": "Citibank Nostro Account",
+      "bank": "Citibank",
+      "swift_code": "CITIUS33",
+      "branch_code": "N/A",
+      "payment_type": "NOSTRO_RELEASE",
+      "status": "EXECUTED",
+      "execution_date": "2025-09-10T14:11:19Z"
+    },
+    "confirmation_timestamp": "2025-09-25T13:52:24.846813+00:00",
+    "status": "CONFIRMED_KIP_RESYNC",
+    "authorization": {
+      "authorized_by": "KIP Resync System",
+      "authorization_level": "SYSTEM_AUTOMATED",
+      "multi_sig_compliance": true
+    },
+    "settlement_confirmation": {
+      "settlement_network": "Citibank",
+      "settlement_reference": "USD-749M-NOSTRO-CITIBANK",
+      "estimated_settlement": "T+1"
+    },
+    "kip_metadata": {
+      "protocol_version": "2.1",
+      "resync_mode": "COMPREHENSIVE",
+      "documentation_complete": true
+    }
+  },
+  "compliance_verification": {
+    "sarb_compliant": true,
+    "aml_checked": true,
+    "kyc_verified": true,
+    "regulatory_reporting": "OFAC_COMPLIANT",
+    "purpose_code": "TRAD"
+  },
+  "settlement_details": {
+    "settlement_mode": "T+1",
+    "correspondent_bank": "CITIUS33",
+    "routing_instructions": "Via Citibank correspondent network"
+  },
+  "technical_metadata": {
+    "generated_at": "2025-09-25T13:52:24.846833+00:00",
+    "generator": "KoreNet KIP Resync v2.1",
+    "workspace_mode": "COMPREHENSIVE_RESYNC",
+    "validation_status": "COMPLETE"
+  }
+}

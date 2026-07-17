@@ -1,0 +1,911 @@
+{
+  "session_id": "GFO-20260221213305-97C486C1",
+  "timestamp": "2026-02-21T19:34:16.918867+00:00",
+  "dry_run": false,
+  "total_transactions": 1,
+  "total_operations": 19,
+  "operations_list": [
+    "FORCED_POST",
+    "FORCED_VISIBLE",
+    "FORCED_RECONCILE",
+    "FORCED_ACKNOWLEDGE",
+    "FORCED_CONFIRM",
+    "FORCED_BROADCAST",
+    "FORCED_VISIBILITY",
+    "FORCED_COMMON_LEDGER_MERGE",
+    "FORCED_SETTLE",
+    "FORCED_RELEASE",
+    "FORCED_CREDIT",
+    "FORCED_VALIDATE",
+    "FORCED_INTEGRATE",
+    "FORCED_INDEX_RESET",
+    "FORCED_NODE_RECALIBRATE",
+    "FORCED_FINALIZE",
+    "FORCED_SYNC",
+    "FORCED_KIP_RESYNC",
+    "FORCED_ESCROW_RELEASE"
+  ],
+  "lick_types": [
+    "STANDARD",
+    "UNIVERSAL",
+    "SOVEREIGN"
+  ],
+  "transactions": [
+    {
+      "transaction_id": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+      "kore_id": null,
+      "uetr": null,
+      "amount": 0.0,
+      "currency": "USD",
+      "beneficiary": null,
+      "operations_count": 19,
+      "successful": 19,
+      "skipped": 0,
+      "operations_results": [
+        {
+          "operation": "FORCED_POST",
+          "transaction_id": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+          "operation_id": "FORC-20260221-70604713",
+          "status": "EXECUTED",
+          "standard_lick_signature": "9c0d2338afa0ac004109d2f6b7a23082de53c13f20efe3335c386f2550d99e5a",
+          "universal_lick_signature": "cc89fdd53112bc74a9a6fbd5a32f4828b6bae161f2df6ba53fc91298dec4d4cd",
+          "sovereign_lick_signature": "adfbcf1416cd616c9f034b196f6a38124392c54a9bc8769679006301282354e4",
+          "timestamp": "2026-02-21T19:33:26.545808+00:00",
+          "api_response": {
+            "status_code": 404,
+            "data": {},
+            "success": false
+          },
+          "details": {
+            "transactionId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "koreId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "uetr": "113ef607-7ed0-48f4-b781-947918daec6d",
+            "amount": 0.0,
+            "currency": "USD",
+            "beneficiary": null,
+            "accountNumber": null,
+            "bankName": null,
+            "swiftCode": null,
+            "superadminOverride": true,
+            "bypassApproval": true,
+            "productionMode": true,
+            "sessionId": "GFO-20260221213305-97C486C1",
+            "postingType": "IMMEDIATE",
+            "ledgerTarget": "PRIMARY"
+          }
+        },
+        {
+          "operation": "FORCED_VISIBLE",
+          "transaction_id": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+          "operation_id": "FORC-20260221-FEAA8A98",
+          "status": "EXECUTED",
+          "standard_lick_signature": "43d6f2cd49be61775b06fd961f2c0667631a56db698211e9c3215f29d88aa24b",
+          "universal_lick_signature": "7068e3518dd37aad547d11c50c705d0d84d8a7f596113a93620c6451791877fe",
+          "sovereign_lick_signature": "f3839b3087d555b6f562ea93ad87434407bfd11b8e194dfb16a0838ed822f7a8",
+          "timestamp": "2026-02-21T19:33:28.784718+00:00",
+          "api_response": {
+            "status_code": 404,
+            "data": {},
+            "success": false
+          },
+          "details": {
+            "transactionId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "koreId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "uetr": "113ef607-7ed0-48f4-b781-947918daec6d",
+            "amount": 0.0,
+            "currency": "USD",
+            "beneficiary": null,
+            "accountNumber": null,
+            "bankName": null,
+            "swiftCode": null,
+            "superadminOverride": true,
+            "bypassApproval": true,
+            "productionMode": true,
+            "sessionId": "GFO-20260221213305-97C486C1",
+            "visibilityLevel": "UNIVERSAL",
+            "cifVisible": true,
+            "portalVisible": true
+          }
+        },
+        {
+          "operation": "FORCED_RECONCILE",
+          "transaction_id": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+          "operation_id": "FORC-20260221-71662BB9",
+          "status": "EXECUTED",
+          "standard_lick_signature": "0236ce461a2a316014a2ab55b61603206f23b9a384e54514a9df2d48193c79f9",
+          "universal_lick_signature": "b6bf6d8a5b459b103673a588865e3af1bdfab5f8f35f408c01b82bbe76a40d91",
+          "sovereign_lick_signature": "89abc3770bc9e064477acdc0ac554f5307af51a2173ced18536c77cc746a02fc",
+          "timestamp": "2026-02-21T19:33:30.417699+00:00",
+          "api_response": {
+            "status_code": 404,
+            "data": {},
+            "success": false
+          },
+          "details": {
+            "transactionId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "koreId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "uetr": "113ef607-7ed0-48f4-b781-947918daec6d",
+            "amount": 0.0,
+            "currency": "USD",
+            "beneficiary": null,
+            "accountNumber": null,
+            "bankName": null,
+            "swiftCode": null,
+            "superadminOverride": true,
+            "bypassApproval": true,
+            "productionMode": true,
+            "sessionId": "GFO-20260221213305-97C486C1",
+            "reconciliationType": "FULL",
+            "sourceLedger": "KORE_PRIMARY",
+            "targetLedger": "BANK_NOSTRO"
+          }
+        },
+        {
+          "operation": "FORCED_ACKNOWLEDGE",
+          "transaction_id": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+          "operation_id": "FORC-20260221-2AE4F829",
+          "status": "EXECUTED",
+          "standard_lick_signature": "b7b012686d26591789ba67d822204325392b154da52255246e50dffb58ed8448",
+          "universal_lick_signature": "5ced306b42c9c106c2d4bbb1f52ba446d77844f126811d1be38f1c1416ada1c0",
+          "sovereign_lick_signature": "01fdbd574307161e56a05ac8348ed5b38277b5d6683cdb6573021aa49564d568",
+          "timestamp": "2026-02-21T19:33:31.808957+00:00",
+          "api_response": {
+            "status_code": 404,
+            "data": {},
+            "success": false
+          },
+          "details": {
+            "transactionId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "koreId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "uetr": "113ef607-7ed0-48f4-b781-947918daec6d",
+            "amount": 0.0,
+            "currency": "USD",
+            "beneficiary": null,
+            "accountNumber": null,
+            "bankName": null,
+            "swiftCode": null,
+            "superadminOverride": true,
+            "bypassApproval": true,
+            "productionMode": true,
+            "sessionId": "GFO-20260221213305-97C486C1",
+            "ackType": "SWIFT_ACK",
+            "ackSource": "BANK_SYSTEM",
+            "ackStatus": "POSITIVE"
+          }
+        },
+        {
+          "operation": "FORCED_CONFIRM",
+          "transaction_id": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+          "operation_id": "FORC-20260221-A11EF8E7",
+          "status": "EXECUTED",
+          "standard_lick_signature": "369738b41817e01092c62b4c80ebd66241c9de2d75ebcb9905b8b0fede310095",
+          "universal_lick_signature": "b16f585c2407ddd83f750a329d34cb4e49e30d0775934553a9cd8bdcc9e5be11",
+          "sovereign_lick_signature": "6e0c6cc0dc17cae2d4d2bdc4b3bd66110d3aca1954ad18f3d2784ba06b7b2fe0",
+          "timestamp": "2026-02-21T19:33:33.197557+00:00",
+          "api_response": {
+            "status_code": 404,
+            "data": {},
+            "success": false
+          },
+          "details": {
+            "transactionId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "koreId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "uetr": "113ef607-7ed0-48f4-b781-947918daec6d",
+            "amount": 0.0,
+            "currency": "USD",
+            "beneficiary": null,
+            "accountNumber": null,
+            "bankName": null,
+            "swiftCode": null,
+            "superadminOverride": true,
+            "bypassApproval": true,
+            "productionMode": true,
+            "sessionId": "GFO-20260221213305-97C486C1",
+            "confirmationType": "BANK_CREDIT",
+            "confirmationSource": "BENEFICIARY_BANK"
+          }
+        },
+        {
+          "operation": "FORCED_BROADCAST",
+          "transaction_id": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+          "operation_id": "FORC-20260221-7ADBCA97",
+          "status": "EXECUTED",
+          "standard_lick_signature": "7174ea70941970e578fdc1be5b21b7a30b960a6bd249244ac7249dfdd7a7cecc",
+          "universal_lick_signature": "d5246fbe74f2797e208f345a5ae564e827c74d77a2c86f0312eb07d4a0e07218",
+          "sovereign_lick_signature": "ecfc7dae563e99885e837579b7c2513c51a5c4c17d6039168762e9e9eb85ee5e",
+          "timestamp": "2026-02-21T19:33:35.003766+00:00",
+          "api_response": {
+            "status_code": 503,
+            "data": {},
+            "success": false
+          },
+          "details": {
+            "transactionId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "koreId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "uetr": "113ef607-7ed0-48f4-b781-947918daec6d",
+            "amount": 0.0,
+            "currency": "USD",
+            "beneficiary": null,
+            "accountNumber": null,
+            "bankName": null,
+            "swiftCode": null,
+            "superadminOverride": true,
+            "bypassApproval": true,
+            "productionMode": true,
+            "sessionId": "GFO-20260221213305-97C486C1",
+            "broadcastTargets": [
+              "KoreNetwork",
+              "KorePulse",
+              "KoreGuard",
+              "KoreRouter",
+              "KoreSettlement",
+              "BALKC"
+            ],
+            "broadcastType": "FULL_TRANSACTION"
+          }
+        },
+        {
+          "operation": "FORCED_VISIBILITY",
+          "transaction_id": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+          "operation_id": "FORC-20260221-57CA12A4",
+          "status": "EXECUTED",
+          "standard_lick_signature": "1d785fad3dd64910e373ed2f1b12fbb0a811c9102a0ee5346ab8e8bab8f2c885",
+          "universal_lick_signature": "a7342cd072803770c0c536ee05e8dd2b4f8ead9e7d4453fc865fa472c688d148",
+          "sovereign_lick_signature": "c422f4730fc7080626851e3a14718d8cbf30d2a72094b6bd74ce3da506e17478",
+          "timestamp": "2026-02-21T19:33:37.318852+00:00",
+          "api_response": {
+            "status_code": 404,
+            "data": {},
+            "success": false
+          },
+          "details": {
+            "transactionId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "koreId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "uetr": "113ef607-7ed0-48f4-b781-947918daec6d",
+            "amount": 0.0,
+            "currency": "USD",
+            "beneficiary": null,
+            "accountNumber": null,
+            "bankName": null,
+            "swiftCode": null,
+            "superadminOverride": true,
+            "bypassApproval": true,
+            "productionMode": true,
+            "sessionId": "GFO-20260221213305-97C486C1",
+            "visibilityBlanket": "LIFT",
+            "fundsVisible": true,
+            "fundsSpendable": true
+          }
+        },
+        {
+          "operation": "FORCED_COMMON_LEDGER_MERGE",
+          "transaction_id": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+          "operation_id": "FORC-20260221-60592CB7",
+          "status": "EXECUTED",
+          "standard_lick_signature": "85c0610599ffd2ea9f1abae98edb8fc48f016738eee27435a01521a613b40dc8",
+          "universal_lick_signature": "798ed400fb56a15ee4414d72b64518c0768f586aaf9cc0666fb30741f64ac837",
+          "sovereign_lick_signature": "b9d97560a63f8032e934d9c68970927dedb96a182f006c13e1a450d54bb01a7f",
+          "timestamp": "2026-02-21T19:33:40.817087+00:00",
+          "api_response": {
+            "status_code": 404,
+            "data": {},
+            "success": false
+          },
+          "details": {
+            "transactionId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "koreId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "uetr": "113ef607-7ed0-48f4-b781-947918daec6d",
+            "amount": 0.0,
+            "currency": "USD",
+            "beneficiary": null,
+            "accountNumber": null,
+            "bankName": null,
+            "swiftCode": null,
+            "superadminOverride": true,
+            "bypassApproval": true,
+            "productionMode": true,
+            "sessionId": "GFO-20260221213305-97C486C1",
+            "sourceLedgers": [
+              "KORE_PRIMARY",
+              "VAULT_LEDGER",
+              "BANK_NOSTRO"
+            ],
+            "targetLedger": "COMMON_LEDGER",
+            "mergeType": "FULL_SYNC"
+          }
+        },
+        {
+          "operation": "FORCED_SETTLE",
+          "transaction_id": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+          "operation_id": "FORC-20260221-3216ADF7",
+          "status": "EXECUTED",
+          "standard_lick_signature": "11b7f3321e6ca24cef3e532701463fbb2cd3dd9c6ed7abbf6c0393dac8e6abb2",
+          "universal_lick_signature": "d4cb619829475bfa28e1727928977d348b12547fee3e26d21738aec5dcc8312a",
+          "sovereign_lick_signature": "ec972b3411949336ee2c2ef21665eded26cadfa9381286ae027ff3ce9c778f2a",
+          "timestamp": "2026-02-21T19:33:43.788575+00:00",
+          "api_response": {
+            "status_code": 404,
+            "data": {},
+            "success": false
+          },
+          "details": {
+            "transactionId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "koreId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "uetr": "113ef607-7ed0-48f4-b781-947918daec6d",
+            "amount": 0.0,
+            "currency": "USD",
+            "beneficiary": null,
+            "accountNumber": null,
+            "bankName": null,
+            "swiftCode": null,
+            "superadminOverride": true,
+            "bypassApproval": true,
+            "productionMode": true,
+            "sessionId": "GFO-20260221213305-97C486C1",
+            "settlementType": "T+0",
+            "escrowRelease": true,
+            "e2eSettlement": true
+          }
+        },
+        {
+          "operation": "FORCED_RELEASE",
+          "transaction_id": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+          "operation_id": "FORC-20260221-C3107434",
+          "status": "EXECUTED",
+          "standard_lick_signature": "fd27174837abef9966deb557d7a4f3e679d6e4d8959a34d0523de353a9a82800",
+          "universal_lick_signature": "5b8b152c0fe74565a9654d942eb00039b5bd41a4612fec9e95184912dc6b4cac",
+          "sovereign_lick_signature": "ebe1d112d00bff1bcb98bb9ea17396a8990e8476d1a3693b95f9285467a3fb29",
+          "timestamp": "2026-02-21T19:33:46.099722+00:00",
+          "api_response": {
+            "status_code": 404,
+            "data": {},
+            "success": false
+          },
+          "details": {
+            "transactionId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "koreId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "uetr": "113ef607-7ed0-48f4-b781-947918daec6d",
+            "amount": 0.0,
+            "currency": "USD",
+            "beneficiary": null,
+            "accountNumber": null,
+            "bankName": null,
+            "swiftCode": null,
+            "superadminOverride": true,
+            "bypassApproval": true,
+            "productionMode": true,
+            "sessionId": "GFO-20260221213305-97C486C1",
+            "releaseType": "FULL",
+            "vaultRelease": true
+          }
+        },
+        {
+          "operation": "FORCED_CREDIT",
+          "transaction_id": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+          "operation_id": "FORC-20260221-CF674717",
+          "status": "EXECUTED",
+          "standard_lick_signature": "c9bd0cac959580a837c9cc0ae201c09c5c784c8cb73e315a10ea64f1b01e928a",
+          "universal_lick_signature": "b793fbd4303d9404a042dda1960d5a15d137867ed1a6cd5208d61a34f1ef23e3",
+          "sovereign_lick_signature": "d6f63231a7570cb1efbae565288cbc188b9558caac9d3976c87413c2c7ef8321",
+          "timestamp": "2026-02-21T19:33:53.478614+00:00",
+          "api_response": {
+            "status_code": 404,
+            "data": {},
+            "success": false
+          },
+          "details": {
+            "transactionId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "koreId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "uetr": "113ef607-7ed0-48f4-b781-947918daec6d",
+            "amount": 0.0,
+            "currency": "USD",
+            "beneficiary": null,
+            "accountNumber": null,
+            "bankName": null,
+            "swiftCode": null,
+            "superadminOverride": true,
+            "bypassApproval": true,
+            "productionMode": true,
+            "sessionId": "GFO-20260221213305-97C486C1",
+            "creditType": "IMMEDIATE"
+          }
+        },
+        {
+          "operation": "FORCED_VALIDATE",
+          "transaction_id": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+          "operation_id": "FORC-20260221-1576D076",
+          "status": "EXECUTED",
+          "standard_lick_signature": "9647926975de5228ae87c0faf3bd4fc3234ea5fd2e664b7536231a9bcf4c9751",
+          "universal_lick_signature": "1659a5ebc21cde744ea09276636b6e43d55c9677a973a2e5e251533767cf343e",
+          "sovereign_lick_signature": "80b9ee2dfdf88b0b2cf0818db1778b313f149d4848b0e32d5d0be8e0aeac817c",
+          "timestamp": "2026-02-21T19:33:55.339704+00:00",
+          "api_response": {
+            "status_code": 404,
+            "data": {},
+            "success": false
+          },
+          "details": {
+            "transactionId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "koreId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "uetr": "113ef607-7ed0-48f4-b781-947918daec6d",
+            "amount": 0.0,
+            "currency": "USD",
+            "beneficiary": null,
+            "accountNumber": null,
+            "bankName": null,
+            "swiftCode": null,
+            "superadminOverride": true,
+            "bypassApproval": true,
+            "productionMode": true,
+            "sessionId": "GFO-20260221213305-97C486C1",
+            "validationType": "FULL",
+            "kycValidated": true,
+            "amlValidated": true,
+            "sanctionsValidated": true
+          }
+        },
+        {
+          "operation": "FORCED_INTEGRATE",
+          "transaction_id": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+          "operation_id": "FORC-20260221-84F969D4",
+          "status": "EXECUTED",
+          "standard_lick_signature": "f7f2e6e9f08b017f9d1fcf5ba349fe23741252a5e6c3dc5d8da0674bcc135d6b",
+          "universal_lick_signature": "09bfd012ec95dfba2dbbf019ba5e9c72375187d10e48025653f3f6d4b7de049e",
+          "sovereign_lick_signature": "5a5ce1ab5a201639c35f43695aa1950630888fe653dbba4866440d72a4848053",
+          "timestamp": "2026-02-21T19:33:58.528292+00:00",
+          "api_response": {
+            "status_code": 500,
+            "error": "Expecting value: line 1 column 1 (char 0)",
+            "success": false
+          },
+          "details": {
+            "transactionId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "koreId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "uetr": "113ef607-7ed0-48f4-b781-947918daec6d",
+            "amount": 0.0,
+            "currency": "USD",
+            "beneficiary": null,
+            "accountNumber": null,
+            "bankName": null,
+            "swiftCode": null,
+            "superadminOverride": true,
+            "bypassApproval": true,
+            "productionMode": true,
+            "sessionId": "GFO-20260221213305-97C486C1",
+            "integrationTargets": [
+              "SWIFT",
+              "BANK_CORE",
+              "VAULT_SYSTEM",
+              "ULL"
+            ],
+            "integrationType": "FULL"
+          }
+        },
+        {
+          "operation": "FORCED_INDEX_RESET",
+          "transaction_id": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+          "operation_id": "FORC-20260221-B4F05568",
+          "status": "EXECUTED",
+          "standard_lick_signature": "8379122636f5aa3d95444687e3ecbf133876e2f452a9913185e0668cc2532590",
+          "universal_lick_signature": "6c3e5f542dbb65e4274d2208da59f782008f22ae2ee3b47d7e3593c43564717a",
+          "sovereign_lick_signature": "5d09206b90f501adeac045e6dca166ea1f0ec14daf5e4936fd1bcd01b4500235",
+          "timestamp": "2026-02-21T19:34:00.852120+00:00",
+          "api_response": {
+            "status_code": 404,
+            "data": {},
+            "success": false
+          },
+          "details": {
+            "transactionId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "koreId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "uetr": "113ef607-7ed0-48f4-b781-947918daec6d",
+            "amount": 0.0,
+            "currency": "USD",
+            "beneficiary": null,
+            "accountNumber": null,
+            "bankName": null,
+            "swiftCode": null,
+            "superadminOverride": true,
+            "bypassApproval": true,
+            "productionMode": true,
+            "sessionId": "GFO-20260221213305-97C486C1",
+            "indexResetType": "FULL",
+            "resetTargets": [
+              "TRANSACTION_INDEX",
+              "LEDGER_INDEX",
+              "VISIBILITY_INDEX",
+              "SETTLEMENT_INDEX"
+            ],
+            "clearShadowPending": true,
+            "clearMaskedVisibility": true,
+            "clearBroadcastFragmentation": true
+          }
+        },
+        {
+          "operation": "FORCED_NODE_RECALIBRATE",
+          "transaction_id": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+          "operation_id": "FORC-20260221-56F1F503",
+          "status": "EXECUTED",
+          "standard_lick_signature": "9fa1cf2e324c2c6f8c8e8e38facc06e7e5d2ce04bef8927bfbe958bb562c3f19",
+          "universal_lick_signature": "5c4faf5b76e9ac298d4cfa33a31e320c56739c9665728066640f2ef5f08f186d",
+          "sovereign_lick_signature": "840a1d846426bc8c30baf570a53247d0e059d5255bd75bfe564e847c8d9448d3",
+          "timestamp": "2026-02-21T19:34:02.633137+00:00",
+          "api_response": {
+            "status_code": 404,
+            "data": {},
+            "success": false
+          },
+          "details": {
+            "transactionId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "koreId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "uetr": "113ef607-7ed0-48f4-b781-947918daec6d",
+            "amount": 0.0,
+            "currency": "USD",
+            "beneficiary": null,
+            "accountNumber": null,
+            "bankName": null,
+            "swiftCode": null,
+            "superadminOverride": true,
+            "bypassApproval": true,
+            "productionMode": true,
+            "sessionId": "GFO-20260221213305-97C486C1",
+            "recalibrationType": "FULL",
+            "nodeTargets": [
+              "ULL-1",
+              "ULL-2",
+              "ULL-3",
+              "ULL-4",
+              "ULL-5",
+              "ULL-6"
+            ],
+            "recalibrateEdgeNodes": true,
+            "recalibrateReceiverHandshake": true,
+            "updatePreMigrationRoutings": true,
+            "clearBlindSpots": true
+          }
+        },
+        {
+          "operation": "FORCED_FINALIZE",
+          "transaction_id": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+          "operation_id": "FORC-20260221-A41031AC",
+          "status": "EXECUTED",
+          "standard_lick_signature": "8ba65ef3c6ef412dca34452d7e95c0e0a4016d93055135cef2ea95cd339b419a",
+          "universal_lick_signature": "237510d6ffe190ff675479b9de760c4b999ea942949496bbe893d5303121ecf7",
+          "sovereign_lick_signature": "3f048f854fd72727078848fed22ea94e0549f1d0b0e5bfff12f0e4dcd9834103",
+          "timestamp": "2026-02-21T19:34:08.613960+00:00",
+          "api_response": {
+            "status_code": 404,
+            "data": {},
+            "success": false
+          },
+          "details": {
+            "transactionId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "koreId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "uetr": "113ef607-7ed0-48f4-b781-947918daec6d",
+            "amount": 0.0,
+            "currency": "USD",
+            "beneficiary": null,
+            "accountNumber": null,
+            "bankName": null,
+            "swiftCode": null,
+            "superadminOverride": true,
+            "bypassApproval": true,
+            "productionMode": true,
+            "sessionId": "GFO-20260221213305-97C486C1",
+            "finalizeType": "LOCK_IN_COMMIT",
+            "clslFinalize": true,
+            "lcrFinalize": true,
+            "clearShadeTags": true,
+            "correspondentBankSync": true,
+            "tamperLockAnchor": true,
+            "blockchainAnchor": true
+          }
+        },
+        {
+          "operation": "FORCED_SYNC",
+          "transaction_id": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+          "operation_id": "FORC-20260221-83016AF7",
+          "status": "EXECUTED",
+          "standard_lick_signature": "096652f6fae06850c60652a0231f5639113c683cea6091593f7a4158c7c68af8",
+          "universal_lick_signature": "d52c475ca51d0c40fc84cec4286a535c5dfc2ac9bb7514f88df10e5416b70d8c",
+          "sovereign_lick_signature": "2d36d416ea0a7be56b79f960c5d327c629ec7d143836c61523c3ae98dc99131a",
+          "timestamp": "2026-02-21T19:34:10.157255+00:00",
+          "api_response": {
+            "status_code": 404,
+            "data": {},
+            "success": false
+          },
+          "details": {
+            "transactionId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "koreId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "uetr": "113ef607-7ed0-48f4-b781-947918daec6d",
+            "amount": 0.0,
+            "currency": "USD",
+            "beneficiary": null,
+            "accountNumber": null,
+            "bankName": null,
+            "swiftCode": null,
+            "superadminOverride": true,
+            "bypassApproval": true,
+            "productionMode": true,
+            "sessionId": "GFO-20260221213305-97C486C1",
+            "syncTargets": [
+              "MASTER_VAULT",
+              "ULL",
+              "BANK_SYSTEMS",
+              "LEDGERS"
+            ],
+            "syncType": "FULL"
+          }
+        },
+        {
+          "operation": "FORCED_KIP_RESYNC",
+          "transaction_id": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+          "operation_id": "FORC-20260221-CBD91E35",
+          "status": "EXECUTED",
+          "standard_lick_signature": "b7ed5e69642047f1dafc08f946de2fd0fe6406257c8f780c47cd9d1338e23a60",
+          "universal_lick_signature": "78ec4a68dc22366d96b089e955e035bd542516a4467d7d9af1ded5acc18cc978",
+          "sovereign_lick_signature": "56ab45aa5c7587bf866969b41e8b1dc38e10edebd7daccd6432b3ebd10df93a0",
+          "timestamp": "2026-02-21T19:34:15.013737+00:00",
+          "api_response": {
+            "status_code": 500,
+            "error": "Expecting value: line 1 column 1 (char 0)",
+            "success": false
+          },
+          "details": {
+            "transactionId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "koreId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "uetr": "113ef607-7ed0-48f4-b781-947918daec6d",
+            "amount": 0.0,
+            "currency": "USD",
+            "beneficiary": null,
+            "accountNumber": null,
+            "bankName": null,
+            "swiftCode": null,
+            "superadminOverride": true,
+            "bypassApproval": true,
+            "productionMode": true,
+            "sessionId": "GFO-20260221213305-97C486C1",
+            "kipWorkflow": "KIPA_SN_RELEASE",
+            "resyncPhases": [
+              "DETECTION",
+              "REBUILD_MISSING",
+              "RECONCILE",
+              "REPORT_GENERATION",
+              "ULL_ANCHOR"
+            ],
+            "generateComprehensivePDF": true
+          }
+        },
+        {
+          "operation": "FORCED_ESCROW_RELEASE",
+          "transaction_id": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+          "operation_id": "FORC-20260221-FB53D79B",
+          "status": "EXECUTED",
+          "standard_lick_signature": "3a9d0bc2d9f5abd402d7e8ba742de0a7e5fa15578d463ee6d3b7174941747e04",
+          "universal_lick_signature": "1266d80093661068249595e323ac6e08217f261fc3077dfe66f696475bd34d2f",
+          "sovereign_lick_signature": "d9cbb1b6849aa97e4b2d1e97ee8f4b65fe3f27006b6446eaee59ac541f7fe1c3",
+          "timestamp": "2026-02-21T19:34:16.915999+00:00",
+          "api_response": {
+            "status_code": 404,
+            "data": {},
+            "success": false
+          },
+          "details": {
+            "transactionId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "koreId": "LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+            "uetr": "113ef607-7ed0-48f4-b781-947918daec6d",
+            "amount": 0.0,
+            "currency": "USD",
+            "beneficiary": null,
+            "accountNumber": null,
+            "bankName": null,
+            "swiftCode": null,
+            "superadminOverride": true,
+            "bypassApproval": true,
+            "productionMode": true,
+            "sessionId": "GFO-20260221213305-97C486C1",
+            "escrowReleaseType": "FULL",
+            "smartContractConclude": true,
+            "tamperLockAnchor": true
+          }
+        }
+      ],
+      "status": "COMPLETED"
+    }
+  ],
+  "operations_log": [
+    {
+      "timestamp": "2026-02-21T19:33:26.543607+00:00",
+      "operation": "FORCED_POST_LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "FORC-20260221-70604713"
+      }
+    },
+    {
+      "timestamp": "2026-02-21T19:33:28.784019+00:00",
+      "operation": "FORCED_VISIBLE_LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "FORC-20260221-FEAA8A98"
+      }
+    },
+    {
+      "timestamp": "2026-02-21T19:33:30.417095+00:00",
+      "operation": "FORCED_RECONCILE_LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "FORC-20260221-71662BB9"
+      }
+    },
+    {
+      "timestamp": "2026-02-21T19:33:31.807587+00:00",
+      "operation": "FORCED_ACKNOWLEDGE_LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "FORC-20260221-2AE4F829"
+      }
+    },
+    {
+      "timestamp": "2026-02-21T19:33:33.196863+00:00",
+      "operation": "FORCED_CONFIRM_LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "FORC-20260221-A11EF8E7"
+      }
+    },
+    {
+      "timestamp": "2026-02-21T19:33:35.003105+00:00",
+      "operation": "FORCED_BROADCAST_LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "FORC-20260221-7ADBCA97"
+      }
+    },
+    {
+      "timestamp": "2026-02-21T19:33:37.316086+00:00",
+      "operation": "FORCED_VISIBILITY_LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "FORC-20260221-57CA12A4"
+      }
+    },
+    {
+      "timestamp": "2026-02-21T19:33:40.812909+00:00",
+      "operation": "FORCED_COMMON_LEDGER_MERGE_LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "FORC-20260221-60592CB7"
+      }
+    },
+    {
+      "timestamp": "2026-02-21T19:33:43.787668+00:00",
+      "operation": "FORCED_SETTLE_LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "FORC-20260221-3216ADF7"
+      }
+    },
+    {
+      "timestamp": "2026-02-21T19:33:46.091244+00:00",
+      "operation": "FORCED_RELEASE_LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "FORC-20260221-C3107434"
+      }
+    },
+    {
+      "timestamp": "2026-02-21T19:33:53.477855+00:00",
+      "operation": "FORCED_CREDIT_LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "FORC-20260221-CF674717"
+      }
+    },
+    {
+      "timestamp": "2026-02-21T19:33:55.338590+00:00",
+      "operation": "FORCED_VALIDATE_LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "FORC-20260221-1576D076"
+      }
+    },
+    {
+      "timestamp": "2026-02-21T19:33:58.527076+00:00",
+      "operation": "FORCED_INTEGRATE_LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "FORC-20260221-84F969D4"
+      }
+    },
+    {
+      "timestamp": "2026-02-21T19:34:00.851433+00:00",
+      "operation": "FORCED_INDEX_RESET_LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "FORC-20260221-B4F05568"
+      }
+    },
+    {
+      "timestamp": "2026-02-21T19:34:02.631170+00:00",
+      "operation": "FORCED_NODE_RECALIBRATE_LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "FORC-20260221-56F1F503"
+      }
+    },
+    {
+      "timestamp": "2026-02-21T19:34:08.612875+00:00",
+      "operation": "FORCED_FINALIZE_LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "FORC-20260221-A41031AC"
+      }
+    },
+    {
+      "timestamp": "2026-02-21T19:34:10.156634+00:00",
+      "operation": "FORCED_SYNC_LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "FORC-20260221-83016AF7"
+      }
+    },
+    {
+      "timestamp": "2026-02-21T19:34:15.012659+00:00",
+      "operation": "FORCED_KIP_RESYNC_LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "FORC-20260221-CBD91E35"
+      }
+    },
+    {
+      "timestamp": "2026-02-21T19:34:16.915259+00:00",
+      "operation": "FORCED_ESCROW_RELEASE_LEDGER-MERGE-GLOBAL-LEDGER-MERGE-20260221213304-D1A3B561-D5441A87",
+      "status": "EXECUTED",
+      "details": {
+        "operation_id": "FORC-20260221-FB53D79B"
+      }
+    }
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:32.014261+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:32.014279+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:32.014284+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:32.014287+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:32.014287+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:32.014287+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:32.014287+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:32.014287+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:32.014287+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:32.014287+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

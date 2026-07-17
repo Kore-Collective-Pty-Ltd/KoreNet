@@ -1,0 +1,182 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: database-service-ingress
+  namespace: korenet-database
+  labels:
+    app: database-service
+    component: ingress
+    korenet.cloud/zero-trust: "enabled"
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    cert-manager.io/acme-challenge-type: "http01"
+    # Zero-trust — auth-url → korenet-api validate endpoint
+    nginx.ingress.kubernetes.io/auth-url: "http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
+    nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
+    nginx.ingress.kubernetes.io/auth-snippet: |
+      proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Original-URI $request_uri;
+    # WAF
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/modsecurity-snippet: |
+      SecRuleEngine On
+      SecRequestBodyAccess On
+      SecResponseBodyAccess Off
+      SecAuditEngine RelevantOnly
+    # Rate limiting
+    nginx.ingress.kubernetes.io/limit-rps: "100"
+    nginx.ingress.kubernetes.io/limit-connections: "30"
+    # GRPC backend
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/grpc-backend: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    # Azure AppGateway
+    appgw.ingress.kubernetes.io/backend-protocol: "grpc"
+    appgw.ingress.kubernetes.io/connection-draining: "true"
+    appgw.ingress.kubernetes.io/connection-draining-timeout: "30"
+    appgw.ingress.kubernetes.io/request-timeout: "300"
+    # Sovereign security headers + correlation ID injection
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      set $corr_id $http_x_correlation_id;
+      if ($corr_id = "") { set $corr_id $request_id; }
+      more_set_headers "X-Correlation-Id: $corr_id";
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: DENY";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: no-referrer";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+      more_set_headers "Content-Security-Policy: default-src 'self'; frame-ancestors 'none'";
+      more_set_headers "Permissions-Policy: geolocation=(), microphone=(), camera=()";
+      more_set_headers "X-Zero-Trust-Gateway: korenet-nginx";
+spec:
+  tls:
+  - hosts:
+    - api.korenet.cloud
+    - database-api.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+  rules:
+  - host: api.korenet.cloud
+    http:
+      paths:
+      - path: /korenet.database.DatabaseService
+        pathType: Prefix
+        backend:
+          service:
+            name: database-service
+            port:
+              number: 50051
+      - path: /health
+        pathType: Prefix
+        backend:
+          service:
+            name: database-service
+            port:
+              number: 8080
+      - path: /metrics
+        pathType: Prefix
+        backend:
+          service:
+            name: database-service
+            port:
+              number: 9090
+  - host: database-api.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: database-service
+            port:
+              number: 50051
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: database-service-netpol
+  namespace: korenet-database
+  labels:
+    app: database-service
+    component: security
+spec:
+  podSelector:
+    matchLabels:
+      app: database-service
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    # Allow ingress from NGINX ingress controller
+    - namespaceSelector:
+        matchLabels:
+          name: ingress-nginx
+    # Allow ingress from monitoring namespace
+    - namespaceSelector:
+        matchLabels:
+          name: monitoring
+    # Allow ingress from the same namespace
+    - namespaceSelector:
+        matchLabels:
+          name: korenet-database
+    ports:
+    - protocol: TCP
+      port: 50051  # gRPC
+    - protocol: TCP
+      port: 8080   # Health checks
+    - protocol: TCP
+      port: 9090   # Metrics
+  egress:
+  # Allow egress to Azure Cache for Redis (managed; no in-cluster redis pods)
+  - to: []
+    ports:
+    - protocol: TCP
+      port: 6380
+  # Allow egress to Azure Database for PostgreSQL (managed; no in-cluster postgres pods)
+  - to: []
+    ports:
+    - protocol: TCP
+      port: 5432
+  # Allow egress to MongoDB
+  - to:
+    - podSelector:
+        matchLabels:
+          app: mongodb
+    ports:
+    - protocol: TCP
+      port: 27017
+  # Allow egress to Azure Service Bus (managed; no in-cluster RabbitMQ pods)
+  - to: []
+    ports:
+    - protocol: TCP
+      port: 443
+    - protocol: TCP
+      port: 5671
+  # Allow egress to DNS
+  - to: []
+    ports:
+    - protocol: UDP
+      port: 53
+    - protocol: TCP
+      port: 53
+  # Allow egress to Kubernetes API
+  - to: []
+    ports:
+    - protocol: TCP
+      port: 443
+  # Allow egress for Hyperledger Fabric (external)
+  - to: []
+    ports:
+    - protocol: TCP
+      port: 7051  # Peer
+    - protocol: TCP
+      port: 7050  # Orderer
+    - protocol: TCP
+      port: 7054  # CA

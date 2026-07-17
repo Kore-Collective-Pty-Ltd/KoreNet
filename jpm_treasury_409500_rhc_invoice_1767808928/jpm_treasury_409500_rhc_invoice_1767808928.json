@@ -1,0 +1,1245 @@
+{
+  "transfer_id": "FDW-20260107-0F9A",
+  "kore_id": "KORE-TXN-2CE9DC73-26010718",
+  "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+  "session_id": "1767808928",
+  "timestamp": "2026-01-07T18:02:08.456281+00:00",
+  "status": "COMPLETED",
+  "settlement_type": "T+0",
+  "routing_method": "FEDWIRE",
+  "amount": 409500.0,
+  "currency": "USD",
+  "invoice": {
+    "number": "RH26.016",
+    "date": "2026-01-07",
+    "amount_eur": 350000.0,
+    "fx_rate": 1.17,
+    "purpose": "Retainer Fees for consulting services in Blockchain technology"
+  },
+  "ssi": {
+    "account_name": "JPM Treasury Account",
+    "account_number": "JPM-TREASURY-SOVEREIGN",
+    "bank_name": "JP Morgan Chase Bank N.A.",
+    "swift_bic": "CHASUS33",
+    "fed_wire_aba": "021000021",
+    "chips_uid": "0002",
+    "correspondent_bank": "Federal Reserve Bank of New York",
+    "correspondent_swift": "FRNYUS33",
+    "settlement_currency": "USD",
+    "settlement_method": "FEDWIRE",
+    "clearing_system": "FDW",
+    "custodian": "JP Morgan Chase",
+    "authorized_signers": [
+      "Bryan Wayne Maiden",
+      "General Benjii"
+    ]
+  },
+  "source": {
+    "name": "JPM Treasury Account",
+    "vault_id": "jpmorgan-treasury-sovereign-perpetual",
+    "vault_type": "Treasury Sovereign Perpetual Vault",
+    "bank": "JP Morgan Chase Bank N.A.",
+    "swift": "CHASUS33",
+    "routing": "021000021",
+    "fed_wire_routing": "021000021",
+    "address": "383 Madison Avenue, New York, NY 10179, USA",
+    "country": "US",
+    "account_type": "Treasury",
+    "custodians": [
+      "Bryan Wayne Maiden",
+      "Craig Ard"
+    ]
+  },
+  "beneficiary": {
+    "name": "RAINHILL CAPITAL LLC",
+    "account": "832222225",
+    "routing": "322271627",
+    "bank": "Chase Bank",
+    "swift": "CHASUS33",
+    "address": "555 Mission St. San Francisco, CA 94105",
+    "beneficiary_address": "401 Ryland St. Ste 200-A, Reno, Nevada",
+    "account_type": "Business",
+    "country": "US",
+    "ein": "88-1588661",
+    "contact": "Nick Karnick, CEO",
+    "phone": "+1 408.849.9499",
+    "email": "CLEARANCE.ICCTRUST@GMAIL.COM"
+  },
+  "lick_authentication": {
+    "variants_enabled": [
+      "any",
+      "uv",
+      "omni-view",
+      "omega-celestial",
+      "omega-ultra-sovereign-universal",
+      "omega-celestial-sovereign-quantum",
+      "omega-ultra-prime-infinity+++",
+      "primeval-grandmaster",
+      "genesis",
+      "celestial-sovereign-quantum",
+      "totality-imax-global-audit-korenation-koreiso",
+      "NoVision"
+    ],
+    "signatures": {
+      "any": {
+        "x-lick-sig": "DBD6F5027F4E9C1B19A73CF9B646D3ADC49CA8B3B47ECC9FFE7FEBA1238A863E",
+        "x-lick-ts": "1767808928",
+        "x-lick-variant": "any"
+      },
+      "uv": {
+        "x-lick-sig": "3CA9668B86785463E98B3C5760E747EC927FEDB425F9D3733CCA61DC75CF9682",
+        "x-lick-ts": "1767808928",
+        "x-lick-variant": "uv"
+      },
+      "omni-view": {
+        "x-lick-sig": "02D4AB194C6CCEA7507D82881F84CE5FC85262E187427C63FE519C894A2B127B",
+        "x-lick-ts": "1767808928",
+        "x-lick-variant": "omni-view"
+      },
+      "omega-celestial": {
+        "x-lick-sig": "F2F8801C476046FB4BF292D6583AC9D3DB3E534761D2AAF8CC04C6CF5F9BA516",
+        "x-lick-ts": "1767808928",
+        "x-lick-variant": "omega-celestial"
+      },
+      "omega-ultra-sovereign-universal": {
+        "x-lick-sig": "9C45AE62C732EAA0DBEFB318B3E160D2C633DFB8D197A52B22E4A91E6D6E6EF6",
+        "x-lick-ts": "1767808928",
+        "x-lick-variant": "omega-ultra-sovereign-universal"
+      },
+      "omega-celestial-sovereign-quantum": {
+        "x-lick-sig": "9AD7119EC151C2531175045D866CC130AE60114233E9789F39D2D7718A61E765",
+        "x-lick-ts": "1767808928",
+        "x-lick-variant": "omega-celestial-sovereign-quantum"
+      },
+      "omega-ultra-prime-infinity+++": {
+        "x-lick-sig": "79D7EEA0DE3D15427552F97E541C9835D8A2588340143FB22F2DB162B38B93E2",
+        "x-lick-ts": "1767808928",
+        "x-lick-variant": "omega-ultra-prime-infinity+++"
+      },
+      "primeval-grandmaster": {
+        "x-lick-sig": "5905540EFDD5A3FFF3C1969A76BA4F6F01468D33700812D97C0C12D4A32B25C4",
+        "x-lick-ts": "1767808928",
+        "x-lick-variant": "primeval-grandmaster"
+      },
+      "genesis": {
+        "x-lick-sig": "43DC890168136189979EBBFCC0A14B51630720B540C2E863105953FD2541F00E",
+        "x-lick-ts": "1767808928",
+        "x-lick-variant": "genesis"
+      },
+      "celestial-sovereign-quantum": {
+        "x-lick-sig": "015650529639B37AB4D485ECCADA68F331D2242F5799B9304917286C052A03BD",
+        "x-lick-ts": "1767808928",
+        "x-lick-variant": "celestial-sovereign-quantum"
+      },
+      "totality-imax-global-audit-korenation-koreiso": {
+        "x-lick-sig": "3CA783D9FD8906343A8F2B54A066A3F587C3D5C1082A4E299AD3D6DB4780AEC5",
+        "x-lick-ts": "1767808928",
+        "x-lick-variant": "totality-imax-global-audit-korenation-koreiso"
+      },
+      "NoVision": {
+        "x-lick-sig": "B7474EA9A332299F024E1191D1C43D9EB94556181A90311D9492CF339801B0AE",
+        "x-lick-ts": "1767808928",
+        "x-lick-variant": "NoVision"
+      }
+    }
+  },
+  "uv_modes": [
+    "standard",
+    "enhanced",
+    "omnivision",
+    "deep-trace",
+    "real-time",
+    "cross-ledger",
+    "downstream",
+    "upstream",
+    "bilateral"
+  ],
+  "release_codes": {
+    "certificateHash": "CERT-3D80AECDDA604E50",
+    "settlementTransactionId": "KESF-20260107180208-5e2e461b-6293-4664-af0c-60d02d6ca229",
+    "releaseId": "REL-20260107180208-FE3E1F87",
+    "complianceCertificateNumber": "CC-20260107180208-0aeed306-efc5-46ce-b5ec-80ddfca7cef0",
+    "primaryPID": "PID-P-261828E0A069",
+    "secondaryPID": "PID-S-6A0D53530077",
+    "verificationHash": "fc11b808b4bccf8825d356b5e4a46771a5f8cf61a35c3b6643c3fa8124f4ee1f",
+    "escrowContractAddress": "0xfc9fd6b3384e47c7a0827e4b57627a6b",
+    "blockchainAnchorHash": "0x391fdb445a7a7ba99c390c16f331fb35f5894c6fcf5c937de824ca7597559728",
+    "fedwireConfirmationNumber": "FDW-C9731902",
+    "treasuryAuthCode": "GBCC-AUTH-BA386472",
+    "invoiceReference": "RH26.016",
+    "ullBroadcastId": "ULL-9F7F988DE41D"
+  },
+  "bank_acknowledgment": {
+    "ack_id": "ACK-AEC6555F",
+    "transfer_id": "FDW-20260107-0F9A",
+    "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+    "timestamp": "2026-01-07T18:02:08.460291+00:00",
+    "status": "ACCEPTED",
+    "bank": "Chase Bank",
+    "swift": "CHASUS33",
+    "amount": 409500.0,
+    "currency": "USD",
+    "beneficiary_account": "832222225",
+    "beneficiary_name": "RAINHILL CAPITAL LLC",
+    "fed_reference": "FDW2026010798E24346",
+    "processing_status": "COMPLETED",
+    "credit_status": "POSTED"
+  },
+  "credit_confirmation": {
+    "confirmation_id": "CONF-C200808B",
+    "transfer_id": "FDW-20260107-0F9A",
+    "kore_id": "KORE-TXN-2CE9DC73-26010718",
+    "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+    "timestamp": "2026-01-07T18:02:08.460456+00:00",
+    "status": "CONFIRMED",
+    "credit_amount": 409500.0,
+    "currency": "USD",
+    "beneficiary_account": "832222225",
+    "beneficiary_name": "RAINHILL CAPITAL LLC",
+    "beneficiary_bank": "Chase Bank",
+    "value_date": "2026-01-07",
+    "posting_status": "POSTED",
+    "available_status": "AVAILABLE",
+    "spendable_status": "SPENDABLE"
+  },
+  "compliance_certificate": {
+    "certificate_id": "CC-20260107180208-68C4C13A",
+    "transfer_id": "FDW-20260107-0F9A",
+    "kore_id": "KORE-TXN-2CE9DC73-26010718",
+    "timestamp": "2026-01-07T18:02:08.460630+00:00",
+    "amount": 409500.0,
+    "currency": "USD",
+    "aml_screening": {
+      "status": "PASSED",
+      "screening_date": "2026-01-07T18:02:08.460630+00:00",
+      "risk_level": "LOW",
+      "sanctions_check": "CLEAR",
+      "pep_check": "CLEAR"
+    },
+    "kyc_verification": {
+      "status": "VERIFIED",
+      "beneficiary_verified": true,
+      "source_verified": true
+    },
+    "regulatory_compliance": {
+      "ofac_check": "CLEAR",
+      "fatf_compliance": "COMPLIANT",
+      "local_regulations": "COMPLIANT"
+    },
+    "approvals": {
+      "primary_authority": "General Benjii",
+      "secondary_authority": "BW Maiden",
+      "system_authority": "settlement.executor@korenet.vip"
+    },
+    "digital_signatures": {
+      "algorithm": "RSA-SHA256",
+      "security_level": "ENHANCED"
+    }
+  },
+  "proof_of_payment": {
+    "pop_id": "POP-4F8B232B",
+    "transfer_id": "FDW-20260107-0F9A",
+    "kore_id": "KORE-TXN-2CE9DC73-26010718",
+    "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+    "timestamp": "2026-01-07T18:02:08.460776+00:00",
+    "payment_details": {
+      "amount": 409500.0,
+      "currency": "USD",
+      "value_date": "2026-01-07",
+      "settlement_type": "T+0",
+      "routing_method": "FEDWIRE"
+    },
+    "source": {
+      "name": "JPM Treasury Account",
+      "bank": "JP Morgan Chase Bank N.A.",
+      "swift": "CHASUS33",
+      "routing": "021000021"
+    },
+    "beneficiary": {
+      "name": "RAINHILL CAPITAL LLC",
+      "account": "832222225",
+      "bank": "Chase Bank",
+      "swift": "CHASUS33",
+      "routing": "322271627",
+      "address": "401 Ryland St. Ste 200-A, Reno, Nevada"
+    },
+    "invoice_details": {
+      "invoice_number": "RH26.016",
+      "invoice_date": "2026-01-07",
+      "invoice_amount_eur": 350000.0,
+      "fx_rate": 1.17,
+      "purpose": "Retainer Fees for consulting services in Blockchain technology"
+    },
+    "release_codes": {
+      "certificateHash": "CERT-3D80AECDDA604E50",
+      "settlementTransactionId": "KESF-20260107180208-5e2e461b-6293-4664-af0c-60d02d6ca229",
+      "releaseId": "REL-20260107180208-FE3E1F87",
+      "complianceCertificateNumber": "CC-20260107180208-0aeed306-efc5-46ce-b5ec-80ddfca7cef0",
+      "primaryPID": "PID-P-261828E0A069",
+      "secondaryPID": "PID-S-6A0D53530077",
+      "verificationHash": "fc11b808b4bccf8825d356b5e4a46771a5f8cf61a35c3b6643c3fa8124f4ee1f",
+      "escrowContractAddress": "0xfc9fd6b3384e47c7a0827e4b57627a6b",
+      "blockchainAnchorHash": "0x391fdb445a7a7ba99c390c16f331fb35f5894c6fcf5c937de824ca7597559728",
+      "fedwireConfirmationNumber": "FDW-C9731902",
+      "treasuryAuthCode": "GBCC-AUTH-BA386472",
+      "invoiceReference": "RH26.016",
+      "ullBroadcastId": "ULL-9F7F988DE41D"
+    },
+    "status": {
+      "payment_status": "COMPLETED",
+      "settlement_status": "SETTLED",
+      "credit_status": "CONFIRMED",
+      "visibility_status": "VISIBLE_AND_SPENDABLE"
+    },
+    "digital_notarization": {
+      "notarized_by": [
+        "BW Maiden",
+        "General Benjii"
+      ],
+      "notarization_timestamp": "2026-01-07T18:02:08.460776+00:00",
+      "blockchain_anchor": "0x391fdb445a7a7ba99c390c16f331fb35f5894c6fcf5c937de824ca7597559728"
+    }
+  },
+  "deep_ledger_traces": {
+    "level_3": {
+      "trace_id": "DLT-FDW-20260107-0F9A-L3",
+      "level": 3,
+      "transfer_id": "FDW-20260107-0F9A",
+      "kore_id": "KORE-TXN-2CE9DC73-26010718",
+      "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+      "trace_type": "DEEP_LEDGER",
+      "timestamp": "2026-01-07T18:02:08.460926+00:00",
+      "amount": 409500.0,
+      "currency": "USD",
+      "source": {
+        "account_name": "JPM Treasury Account",
+        "account_number": "JPM-TREASURY-SOVEREIGN",
+        "bank": "JP Morgan Chase Bank N.A.",
+        "swift": "CHASUS33",
+        "routing": "021000021"
+      },
+      "destination": {
+        "account_name": "RAINHILL CAPITAL LLC",
+        "account_number": "832222225",
+        "bank": "Chase Bank",
+        "swift": "CHASUS33",
+        "routing": "322271627"
+      },
+      "routing_path": [
+        {
+          "hop": 1,
+          "node": "KoreNet Settlement Node",
+          "type": "ORIGINATOR",
+          "status": "COMPLETED",
+          "timestamp": "2026-01-07T18:02:08.460926+00:00",
+          "details": {
+            "vault_id": "VAULT-JPM-TREASURY-USD",
+            "operation": "DEBIT",
+            "amount": 409500.0,
+            "currency": "USD"
+          }
+        },
+        {
+          "hop": 2,
+          "node": "Escrow Smart Contract",
+          "type": "ESCROW",
+          "status": "RELEASED",
+          "timestamp": "2026-01-07T18:02:08.460926+00:00",
+          "details": {
+            "contract_address": "0xb80abfe9f2d0472d8f8ae4e544cf6fd1",
+            "operation": "FUND_RELEASE",
+            "amount": 409500.0
+          }
+        },
+        {
+          "hop": 3,
+          "node": "KoreRouter Global",
+          "type": "ROUTER",
+          "status": "ROUTED",
+          "timestamp": "2026-01-07T18:02:08.460926+00:00",
+          "details": {
+            "routing_method": "FEDWIRE",
+            "priority": "URGENT",
+            "settlement_type": "T+0"
+          }
+        },
+        {
+          "hop": 4,
+          "node": "Federal Reserve Fedwire",
+          "type": "CLEARING_SYSTEM",
+          "status": "PROCESSED",
+          "timestamp": "2026-01-07T18:02:08.460926+00:00",
+          "details": {
+            "fed_reference": "FDW202601077F4671CF",
+            "clearing_code": "FDW",
+            "settlement_status": "SETTLED"
+          }
+        },
+        {
+          "hop": 5,
+          "node": "Chase Bank Core Banking",
+          "type": "BENEFICIARY_BANK",
+          "status": "CREDITED",
+          "timestamp": "2026-01-07T18:02:08.460926+00:00",
+          "details": {
+            "account": "832222225",
+            "account_name": "RAINHILL CAPITAL LLC",
+            "credit_status": "POSTED",
+            "available_balance": "UPDATED"
+          }
+        }
+      ],
+      "ledger_status": "SETTLED",
+      "verification_status": "VERIFIED",
+      "compliance_status": "PASSED"
+    },
+    "level_4": {
+      "trace_id": "DLT-FDW-20260107-0F9A-L4",
+      "level": 4,
+      "transfer_id": "FDW-20260107-0F9A",
+      "kore_id": "KORE-TXN-2CE9DC73-26010718",
+      "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+      "trace_type": "DEEP_LEDGER",
+      "timestamp": "2026-01-07T18:02:08.461000+00:00",
+      "amount": 409500.0,
+      "currency": "USD",
+      "source": {
+        "account_name": "JPM Treasury Account",
+        "account_number": "JPM-TREASURY-SOVEREIGN",
+        "bank": "JP Morgan Chase Bank N.A.",
+        "swift": "CHASUS33",
+        "routing": "021000021"
+      },
+      "destination": {
+        "account_name": "RAINHILL CAPITAL LLC",
+        "account_number": "832222225",
+        "bank": "Chase Bank",
+        "swift": "CHASUS33",
+        "routing": "322271627"
+      },
+      "routing_path": [
+        {
+          "hop": 1,
+          "node": "KoreNet Settlement Node",
+          "type": "ORIGINATOR",
+          "status": "COMPLETED",
+          "timestamp": "2026-01-07T18:02:08.461000+00:00",
+          "details": {
+            "vault_id": "VAULT-JPM-TREASURY-USD",
+            "operation": "DEBIT",
+            "amount": 409500.0,
+            "currency": "USD"
+          }
+        },
+        {
+          "hop": 2,
+          "node": "Escrow Smart Contract",
+          "type": "ESCROW",
+          "status": "RELEASED",
+          "timestamp": "2026-01-07T18:02:08.461000+00:00",
+          "details": {
+            "contract_address": "0x7b928d6913ec447ebca1a3c7d71b7570",
+            "operation": "FUND_RELEASE",
+            "amount": 409500.0
+          }
+        },
+        {
+          "hop": 3,
+          "node": "KoreRouter Global",
+          "type": "ROUTER",
+          "status": "ROUTED",
+          "timestamp": "2026-01-07T18:02:08.461000+00:00",
+          "details": {
+            "routing_method": "FEDWIRE",
+            "priority": "URGENT",
+            "settlement_type": "T+0"
+          }
+        },
+        {
+          "hop": 4,
+          "node": "Federal Reserve Fedwire",
+          "type": "CLEARING_SYSTEM",
+          "status": "PROCESSED",
+          "timestamp": "2026-01-07T18:02:08.461000+00:00",
+          "details": {
+            "fed_reference": "FDW2026010702EA2EA9",
+            "clearing_code": "FDW",
+            "settlement_status": "SETTLED"
+          }
+        },
+        {
+          "hop": 5,
+          "node": "Chase Bank Core Banking",
+          "type": "BENEFICIARY_BANK",
+          "status": "CREDITED",
+          "timestamp": "2026-01-07T18:02:08.461000+00:00",
+          "details": {
+            "account": "832222225",
+            "account_name": "RAINHILL CAPITAL LLC",
+            "credit_status": "POSTED",
+            "available_balance": "UPDATED"
+          }
+        }
+      ],
+      "ledger_status": "SETTLED",
+      "verification_status": "VERIFIED",
+      "compliance_status": "PASSED",
+      "extended_routing": {
+        "intermediary_banks": [
+          "Federal Reserve Bank of New York"
+        ],
+        "clearing_system": "FEDWIRE",
+        "settlement_method": "REAL_TIME_GROSS_SETTLEMENT",
+        "correspondent_chain": [
+          {
+            "bank": "JP Morgan Chase",
+            "role": "ORIGINATOR"
+          },
+          {
+            "bank": "Federal Reserve",
+            "role": "CLEARING"
+          },
+          {
+            "bank": "Chase Bank",
+            "role": "BENEFICIARY"
+          }
+        ]
+      }
+    },
+    "level_5": {
+      "trace_id": "DLT-FDW-20260107-0F9A-L5",
+      "level": 5,
+      "transfer_id": "FDW-20260107-0F9A",
+      "kore_id": "KORE-TXN-2CE9DC73-26010718",
+      "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+      "trace_type": "DEEP_LEDGER",
+      "timestamp": "2026-01-07T18:02:08.461050+00:00",
+      "amount": 409500.0,
+      "currency": "USD",
+      "source": {
+        "account_name": "JPM Treasury Account",
+        "account_number": "JPM-TREASURY-SOVEREIGN",
+        "bank": "JP Morgan Chase Bank N.A.",
+        "swift": "CHASUS33",
+        "routing": "021000021"
+      },
+      "destination": {
+        "account_name": "RAINHILL CAPITAL LLC",
+        "account_number": "832222225",
+        "bank": "Chase Bank",
+        "swift": "CHASUS33",
+        "routing": "322271627"
+      },
+      "routing_path": [
+        {
+          "hop": 1,
+          "node": "KoreNet Settlement Node",
+          "type": "ORIGINATOR",
+          "status": "COMPLETED",
+          "timestamp": "2026-01-07T18:02:08.461050+00:00",
+          "details": {
+            "vault_id": "VAULT-JPM-TREASURY-USD",
+            "operation": "DEBIT",
+            "amount": 409500.0,
+            "currency": "USD"
+          }
+        },
+        {
+          "hop": 2,
+          "node": "Escrow Smart Contract",
+          "type": "ESCROW",
+          "status": "RELEASED",
+          "timestamp": "2026-01-07T18:02:08.461050+00:00",
+          "details": {
+            "contract_address": "0x5eb60ddcaa0d4011a3eddfb689884080",
+            "operation": "FUND_RELEASE",
+            "amount": 409500.0
+          }
+        },
+        {
+          "hop": 3,
+          "node": "KoreRouter Global",
+          "type": "ROUTER",
+          "status": "ROUTED",
+          "timestamp": "2026-01-07T18:02:08.461050+00:00",
+          "details": {
+            "routing_method": "FEDWIRE",
+            "priority": "URGENT",
+            "settlement_type": "T+0"
+          }
+        },
+        {
+          "hop": 4,
+          "node": "Federal Reserve Fedwire",
+          "type": "CLEARING_SYSTEM",
+          "status": "PROCESSED",
+          "timestamp": "2026-01-07T18:02:08.461050+00:00",
+          "details": {
+            "fed_reference": "FDW202601074031E6EB",
+            "clearing_code": "FDW",
+            "settlement_status": "SETTLED"
+          }
+        },
+        {
+          "hop": 5,
+          "node": "Chase Bank Core Banking",
+          "type": "BENEFICIARY_BANK",
+          "status": "CREDITED",
+          "timestamp": "2026-01-07T18:02:08.461050+00:00",
+          "details": {
+            "account": "832222225",
+            "account_name": "RAINHILL CAPITAL LLC",
+            "credit_status": "POSTED",
+            "available_balance": "UPDATED"
+          }
+        }
+      ],
+      "ledger_status": "SETTLED",
+      "verification_status": "VERIFIED",
+      "compliance_status": "PASSED",
+      "extended_routing": {
+        "intermediary_banks": [
+          "Federal Reserve Bank of New York"
+        ],
+        "clearing_system": "FEDWIRE",
+        "settlement_method": "REAL_TIME_GROSS_SETTLEMENT",
+        "correspondent_chain": [
+          {
+            "bank": "JP Morgan Chase",
+            "role": "ORIGINATOR"
+          },
+          {
+            "bank": "Federal Reserve",
+            "role": "CLEARING"
+          },
+          {
+            "bank": "Chase Bank",
+            "role": "BENEFICIARY"
+          }
+        ]
+      },
+      "blockchain_anchor": {
+        "chain": "KoreChain",
+        "block_number": 1767808928,
+        "transaction_hash": "0x5a053d10ae1a7a1911e06515428bb10ff54ac74a1ffb51fc5eccd4520edf112f",
+        "anchor_status": "CONFIRMED",
+        "ull_sync": "COMPLETED"
+      }
+    }
+  },
+  "hummingbird_traces": {
+    "level_1": {
+      "trace_id": "HB-FDW-20260107-0F9A-L1",
+      "level": 1,
+      "timestamp": "2026-01-07T18:02:08.461191+00:00",
+      "transfer_id": "FDW-20260107-0F9A",
+      "kore_id": "KORE-TXN-2CE9DC73-26010718",
+      "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+      "amount": 409500.0,
+      "currency": "USD",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.02,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "beneficiary_verification": "VERIFIED"
+      },
+      "transaction_fingerprint": "d25274adfdf6f3e6283762cf797d176f",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE",
+      "datalogic_analysis": {
+        "source_verification": "CONFIRMED",
+        "destination_verification": "CONFIRMED",
+        "routing_optimization": "OPTIMAL",
+        "settlement_prediction": "T+0"
+      }
+    },
+    "level_2": {
+      "trace_id": "HB-FDW-20260107-0F9A-L2",
+      "level": 2,
+      "timestamp": "2026-01-07T18:02:08.461212+00:00",
+      "transfer_id": "FDW-20260107-0F9A",
+      "kore_id": "KORE-TXN-2CE9DC73-26010718",
+      "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+      "amount": 409500.0,
+      "currency": "USD",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.02,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "beneficiary_verification": "VERIFIED"
+      },
+      "transaction_fingerprint": "eef5f7efbd63f7649849338cd68411b9",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE",
+      "datalogic_analysis": {
+        "source_verification": "CONFIRMED",
+        "destination_verification": "CONFIRMED",
+        "routing_optimization": "OPTIMAL",
+        "settlement_prediction": "T+0"
+      }
+    },
+    "level_3": {
+      "trace_id": "HB-FDW-20260107-0F9A-L3",
+      "level": 3,
+      "timestamp": "2026-01-07T18:02:08.461230+00:00",
+      "transfer_id": "FDW-20260107-0F9A",
+      "kore_id": "KORE-TXN-2CE9DC73-26010718",
+      "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+      "amount": 409500.0,
+      "currency": "USD",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.02,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "beneficiary_verification": "VERIFIED"
+      },
+      "transaction_fingerprint": "24c82f32f1a5aaa46daec9adfcd4d062",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE",
+      "datalogic_analysis": {
+        "source_verification": "CONFIRMED",
+        "destination_verification": "CONFIRMED",
+        "routing_optimization": "OPTIMAL",
+        "settlement_prediction": "T+0"
+      }
+    },
+    "level_4": {
+      "trace_id": "HB-FDW-20260107-0F9A-L4",
+      "level": 4,
+      "timestamp": "2026-01-07T18:02:08.461247+00:00",
+      "transfer_id": "FDW-20260107-0F9A",
+      "kore_id": "KORE-TXN-2CE9DC73-26010718",
+      "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+      "amount": 409500.0,
+      "currency": "USD",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.02,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "beneficiary_verification": "VERIFIED"
+      },
+      "transaction_fingerprint": "a30de5762cb228e5c407f9a1ae95bdfb",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE",
+      "datalogic_analysis": {
+        "source_verification": "CONFIRMED",
+        "destination_verification": "CONFIRMED",
+        "routing_optimization": "OPTIMAL",
+        "settlement_prediction": "T+0"
+      }
+    },
+    "level_5": {
+      "trace_id": "HB-FDW-20260107-0F9A-L5",
+      "level": 5,
+      "timestamp": "2026-01-07T18:02:08.461258+00:00",
+      "transfer_id": "FDW-20260107-0F9A",
+      "kore_id": "KORE-TXN-2CE9DC73-26010718",
+      "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+      "amount": 409500.0,
+      "currency": "USD",
+      "behavioral_analysis": {
+        "pattern_match": "STANDARD_TREASURY_TRANSFER",
+        "risk_score": 0.02,
+        "anomaly_detection": "NONE",
+        "velocity_check": "PASSED",
+        "amount_threshold": "WITHIN_LIMITS",
+        "beneficiary_verification": "VERIFIED"
+      },
+      "transaction_fingerprint": "f27c67df486ee080f95329885c1100b4",
+      "monitoring_status": "ACTIVE",
+      "alert_level": "NONE",
+      "datalogic_analysis": {
+        "source_verification": "CONFIRMED",
+        "destination_verification": "CONFIRMED",
+        "routing_optimization": "OPTIMAL",
+        "settlement_prediction": "T+0"
+      }
+    }
+  },
+  "sniffsniff_traces": {
+    "level_1": {
+      "trace_id": "SS-FDW-20260107-0F9A-L1",
+      "level": 1,
+      "timestamp": "2026-01-07T18:02:08.461377+00:00",
+      "transfer_id": "FDW-20260107-0F9A",
+      "kore_id": "KORE-TXN-2CE9DC73-26010718",
+      "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+      "amount": 409500.0,
+      "currency": "USD",
+      "ledger_analysis": {
+        "source_ledger": "JPM_TREASURY_LEDGER",
+        "destination_ledger": "CHASE_BUSINESS_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "fed_wire_status": "COMPLETED",
+        "receiving_bank_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED",
+        "visibility_status": "VISIBLE_AND_SPENDABLE"
+      },
+      "fund_location": {
+        "current_holder": "Chase Bank",
+        "account_number": "832222225",
+        "account_name": "RAINHILL CAPITAL LLC",
+        "status": "CREDITED_AND_AVAILABLE"
+      }
+    },
+    "level_2": {
+      "trace_id": "SS-FDW-20260107-0F9A-L2",
+      "level": 2,
+      "timestamp": "2026-01-07T18:02:08.461389+00:00",
+      "transfer_id": "FDW-20260107-0F9A",
+      "kore_id": "KORE-TXN-2CE9DC73-26010718",
+      "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+      "amount": 409500.0,
+      "currency": "USD",
+      "ledger_analysis": {
+        "source_ledger": "JPM_TREASURY_LEDGER",
+        "destination_ledger": "CHASE_BUSINESS_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "fed_wire_status": "COMPLETED",
+        "receiving_bank_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED",
+        "visibility_status": "VISIBLE_AND_SPENDABLE"
+      },
+      "fund_location": {
+        "current_holder": "Chase Bank",
+        "account_number": "832222225",
+        "account_name": "RAINHILL CAPITAL LLC",
+        "status": "CREDITED_AND_AVAILABLE"
+      }
+    },
+    "level_3": {
+      "trace_id": "SS-FDW-20260107-0F9A-L3",
+      "level": 3,
+      "timestamp": "2026-01-07T18:02:08.461399+00:00",
+      "transfer_id": "FDW-20260107-0F9A",
+      "kore_id": "KORE-TXN-2CE9DC73-26010718",
+      "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+      "amount": 409500.0,
+      "currency": "USD",
+      "ledger_analysis": {
+        "source_ledger": "JPM_TREASURY_LEDGER",
+        "destination_ledger": "CHASE_BUSINESS_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "fed_wire_status": "COMPLETED",
+        "receiving_bank_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED",
+        "visibility_status": "VISIBLE_AND_SPENDABLE"
+      },
+      "fund_location": {
+        "current_holder": "Chase Bank",
+        "account_number": "832222225",
+        "account_name": "RAINHILL CAPITAL LLC",
+        "status": "CREDITED_AND_AVAILABLE"
+      }
+    },
+    "level_4": {
+      "trace_id": "SS-FDW-20260107-0F9A-L4",
+      "level": 4,
+      "timestamp": "2026-01-07T18:02:08.461407+00:00",
+      "transfer_id": "FDW-20260107-0F9A",
+      "kore_id": "KORE-TXN-2CE9DC73-26010718",
+      "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+      "amount": 409500.0,
+      "currency": "USD",
+      "ledger_analysis": {
+        "source_ledger": "JPM_TREASURY_LEDGER",
+        "destination_ledger": "CHASE_BUSINESS_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "fed_wire_status": "COMPLETED",
+        "receiving_bank_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED",
+        "visibility_status": "VISIBLE_AND_SPENDABLE"
+      },
+      "fund_location": {
+        "current_holder": "Chase Bank",
+        "account_number": "832222225",
+        "account_name": "RAINHILL CAPITAL LLC",
+        "status": "CREDITED_AND_AVAILABLE"
+      }
+    },
+    "level_5": {
+      "trace_id": "SS-FDW-20260107-0F9A-L5",
+      "level": 5,
+      "timestamp": "2026-01-07T18:02:08.461416+00:00",
+      "transfer_id": "FDW-20260107-0F9A",
+      "kore_id": "KORE-TXN-2CE9DC73-26010718",
+      "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+      "amount": 409500.0,
+      "currency": "USD",
+      "ledger_analysis": {
+        "source_ledger": "JPM_TREASURY_LEDGER",
+        "destination_ledger": "CHASE_BUSINESS_LEDGER",
+        "debit_confirmed": true,
+        "credit_confirmed": true,
+        "balance_reconciled": true
+      },
+      "downstream_monitoring": {
+        "fed_wire_status": "COMPLETED",
+        "receiving_bank_ack": "RECEIVED",
+        "beneficiary_credit": "CONFIRMED",
+        "visibility_status": "VISIBLE_AND_SPENDABLE"
+      },
+      "fund_location": {
+        "current_holder": "Chase Bank",
+        "account_number": "832222225",
+        "account_name": "RAINHILL CAPITAL LLC",
+        "status": "CREDITED_AND_AVAILABLE"
+      }
+    }
+  },
+  "sender_ledger": {
+    "ledger_id": "SL-46EE0B83",
+    "ledger_type": "SENDER",
+    "transfer_id": "FDW-20260107-0F9A",
+    "kore_id": "KORE-TXN-2CE9DC73-26010718",
+    "timestamp": "2026-01-07T18:02:08.461573+00:00",
+    "account": {
+      "name": "JPM Treasury Account",
+      "number": "JPM-TREASURY-SOVEREIGN",
+      "bank": "JP Morgan Chase Bank N.A.",
+      "swift": "CHASUS33"
+    },
+    "entry": {
+      "type": "DEBIT",
+      "amount": 409500.0,
+      "currency": "USD",
+      "value_date": "2026-01-07",
+      "posting_date": "2026-01-07",
+      "reference": "RH26.016 RETAINER FEES BLOCKCHAIN CONSULTING"
+    },
+    "verification": {
+      "status": "VERIFIED",
+      "debit_confirmed": true,
+      "balance_updated": true
+    }
+  },
+  "receiver_ledger": {
+    "ledger_id": "RL-18BAAADB",
+    "ledger_type": "RECEIVER",
+    "transfer_id": "FDW-20260107-0F9A",
+    "kore_id": "KORE-TXN-2CE9DC73-26010718",
+    "timestamp": "2026-01-07T18:02:08.461740+00:00",
+    "account": {
+      "name": "RAINHILL CAPITAL LLC",
+      "number": "832222225",
+      "bank": "Chase Bank",
+      "swift": "CHASUS33"
+    },
+    "entry": {
+      "type": "CREDIT",
+      "amount": 409500.0,
+      "currency": "USD",
+      "value_date": "2026-01-07",
+      "posting_date": "2026-01-07",
+      "reference": "RH26.016 RETAINER FEES BLOCKCHAIN CONSULTING"
+    },
+    "verification": {
+      "status": "VERIFIED",
+      "credit_confirmed": true,
+      "balance_updated": true,
+      "funds_available": true,
+      "funds_spendable": true
+    }
+  },
+  "ott_document": {
+    "ott_id": "OTT-A4C60EBF9B72471E",
+    "transfer_id": "FDW-20260107-0F9A",
+    "kore_id": "KORE-TXN-2CE9DC73-26010718",
+    "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+    "timestamp": "2026-01-07T18:02:08.461903+00:00",
+    "token_type": "PAYMENT_AUTHORIZATION",
+    "amount": 409500.0,
+    "currency": "USD",
+    "validity": {
+      "issued_at": "2026-01-07T18:02:08.461903+00:00",
+      "expires_at": null,
+      "status": "CONSUMED"
+    },
+    "authorization": {
+      "authorized_by": [
+        "Bryan Wayne Maiden",
+        "General Benjii"
+      ],
+      "authorization_level": "TREASURY",
+      "multi_sig_required": true,
+      "multi_sig_achieved": true
+    }
+  },
+  "remittance_advice": {
+    "remittance_id": "REM-1080E354",
+    "transfer_id": "FDW-20260107-0F9A",
+    "kore_id": "KORE-TXN-2CE9DC73-26010718",
+    "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+    "timestamp": "2026-01-07T18:02:08.462035+00:00",
+    "letterhead": "KORE COLLECTIVE PTY LTD",
+    "from": {
+      "name": "Kore Collective Pty Ltd",
+      "address": "Level 10, 1 Martin Place, Sydney NSW 2000, Australia",
+      "contact": "treasury@korenet.cloud"
+    },
+    "to": {
+      "name": "RAINHILL CAPITAL LLC",
+      "address": "401 Ryland St. Ste 200-A, Reno, Nevada",
+      "contact": "CLEARANCE.ICCTRUST@GMAIL.COM"
+    },
+    "payment_details": {
+      "amount": 409500.0,
+      "currency": "USD",
+      "value_date": "2026-01-07",
+      "reference": "RH26.016 RETAINER FEES BLOCKCHAIN CONSULTING",
+      "invoice_number": "RH26.016",
+      "purpose": "Retainer Fees for consulting services in Blockchain technology"
+    },
+    "bank_details": {
+      "beneficiary_bank": "Chase Bank",
+      "account_number": "832222225",
+      "routing_number": "322271627",
+      "swift_code": "CHASUS33"
+    },
+    "confirmation": {
+      "payment_status": "COMPLETED",
+      "settlement_status": "SETTLED",
+      "fedwire_reference": "FDW20260107203754B6"
+    }
+  },
+  "release_notes": {
+    "release_note_id": "RN-CABD8E9A",
+    "transfer_id": "FDW-20260107-0F9A",
+    "kore_id": "KORE-TXN-2CE9DC73-26010718",
+    "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+    "timestamp": "2026-01-07T18:02:08.462202+00:00",
+    "release_type": "TREASURY_TRANSFER",
+    "amount": 409500.0,
+    "currency": "USD",
+    "source_bank": "JP Morgan Chase Bank N.A.",
+    "beneficiary_bank": "Chase Bank",
+    "release_details": {
+      "fund_release_status": "COMPLETED",
+      "vault_pairing_dissolved": true,
+      "master_vault_synced": true,
+      "ull_broadcast_completed": true,
+      "pairing_reinstated": true,
+      "settlement_confirmed": true
+    },
+    "release_codes": {
+      "certificateHash": "CERT-3D80AECDDA604E50",
+      "settlementTransactionId": "KESF-20260107180208-5e2e461b-6293-4664-af0c-60d02d6ca229",
+      "releaseId": "REL-20260107180208-FE3E1F87",
+      "complianceCertificateNumber": "CC-20260107180208-0aeed306-efc5-46ce-b5ec-80ddfca7cef0",
+      "primaryPID": "PID-P-261828E0A069",
+      "secondaryPID": "PID-S-6A0D53530077",
+      "verificationHash": "fc11b808b4bccf8825d356b5e4a46771a5f8cf61a35c3b6643c3fa8124f4ee1f",
+      "escrowContractAddress": "0xfc9fd6b3384e47c7a0827e4b57627a6b",
+      "blockchainAnchorHash": "0x391fdb445a7a7ba99c390c16f331fb35f5894c6fcf5c937de824ca7597559728",
+      "fedwireConfirmationNumber": "FDW-C9731902",
+      "treasuryAuthCode": "GBCC-AUTH-BA386472",
+      "invoiceReference": "RH26.016",
+      "ullBroadcastId": "ULL-9F7F988DE41D"
+    },
+    "digital_notarization": {
+      "notarized_by": "BW Maiden",
+      "co_notarized_by": "General Benjii",
+      "notarization_timestamp": "2026-01-07T18:02:08.462202+00:00",
+      "notarization_method": "RSA-SHA256",
+      "blockchain_anchor": "0x391fdb445a7a7ba99c390c16f331fb35f5894c6fcf5c937de824ca7597559728",
+      "verification_code": "fc11b808b4bccf8825d356b5e4a46771a5f8cf61a35c3b6643c3fa8124f4ee1f"
+    },
+    "compliance_certification": {
+      "aml_cleared": true,
+      "kyc_verified": true,
+      "sanctions_cleared": true,
+      "regulatory_compliant": true
+    },
+    "formatting_style": "JPM_INSTITUTIONAL",
+    "letterhead": "KORE COLLECTIVE PTY LTD"
+  },
+  "audit_log": {
+    "audit_id": "AUDIT-AA7E6688",
+    "transfer_id": "FDW-20260107-0F9A",
+    "kore_id": "KORE-TXN-2CE9DC73-26010718",
+    "uetr": "EB0638D2-52E6-4AA5-898B-5E5840109042",
+    "timestamp": "2026-01-07T18:02:08.462346+00:00",
+    "events": [
+      {
+        "event": "TRANSFER_INITIATED",
+        "timestamp": "2026-01-07T18:02:08.462346+00:00",
+        "actor": "KoreNet Treasury",
+        "status": "COMPLETED"
+      },
+      {
+        "event": "LICK_AUTHENTICATION",
+        "timestamp": "2026-01-07T18:02:08.462346+00:00",
+        "actor": "LICK Service",
+        "status": "VERIFIED",
+        "variants": [
+          "any",
+          "uv",
+          "omni-view",
+          "omega-celestial",
+          "omega-ultra-sovereign-universal",
+          "omega-celestial-sovereign-quantum",
+          "omega-ultra-prime-infinity+++",
+          "primeval-grandmaster",
+          "genesis",
+          "celestial-sovereign-quantum",
+          "totality-imax-global-audit-korenation-koreiso",
+          "NoVision"
+        ]
+      },
+      {
+        "event": "UV_MODES_ENABLED",
+        "timestamp": "2026-01-07T18:02:08.462346+00:00",
+        "actor": "UV Service",
+        "status": "ACTIVE",
+        "modes": [
+          "standard",
+          "enhanced",
+          "omnivision",
+          "deep-trace",
+          "real-time",
+          "cross-ledger",
+          "downstream",
+          "upstream",
+          "bilateral"
+        ]
+      },
+      {
+        "event": "ESCROW_CREATED",
+        "timestamp": "2026-01-07T18:02:08.462346+00:00",
+        "actor": "Escrow Smart Contract",
+        "status": "FUNDED"
+      },
+      {
+        "event": "COMPLIANCE_CHECK",
+        "timestamp": "2026-01-07T18:02:08.462346+00:00",
+        "actor": "Compliance Service",
+        "status": "PASSED"
+      },
+      {
+        "event": "ROUTING_DETERMINED",
+        "timestamp": "2026-01-07T18:02:08.462346+00:00",
+        "actor": "KoreRouter",
+        "status": "FEDWIRE"
+      },
+      {
+        "event": "FEDWIRE_SUBMITTED",
+        "timestamp": "2026-01-07T18:02:08.462346+00:00",
+        "actor": "Federal Reserve",
+        "status": "ACCEPTED"
+      },
+      {
+        "event": "ESCROW_RELEASED",
+        "timestamp": "2026-01-07T18:02:08.462346+00:00",
+        "actor": "Escrow Smart Contract",
+        "status": "RELEASED"
+      },
+      {
+        "event": "BENEFICIARY_CREDITED",
+        "timestamp": "2026-01-07T18:02:08.462346+00:00",
+        "actor": "Chase Bank",
+        "status": "POSTED"
+      },
+      {
+        "event": "ULL_BROADCAST",
+        "timestamp": "2026-01-07T18:02:08.462346+00:00",
+        "actor": "ULL Service",
+        "status": "COMPLETED"
+      },
+      {
+        "event": "TRANSFER_COMPLETED",
+        "timestamp": "2026-01-07T18:02:08.462346+00:00",
+        "actor": "KoreNet Settlement",
+        "status": "SETTLED"
+      }
+    ],
+    "signers": [
+      "Bryan Wayne Maiden",
+      "General Benjii"
+    ],
+    "compliance_attestation": true,
+    "blockchain_anchored": true,
+    "retention_period": "7 years"
+  },
+  "messages": {
+    "fedwire": "{1500}\n{1510}FDW-20260107-0F9A\n{1520}20260107\n{2000}409500.00\n{3100}021000021\nJP Morgan Chase Bank N.A.\n{3320}JPM Treasury Account\n{3400}322271627\nChase Bank\n{3600}RAINHILL CAPITAL LLC\n{3610}/832222225\n{4000}RAINHILL CAPITAL LLC\n401 Ryland St. Ste 200-A, Reno, Nevada\nEIN: 88-1588661\n{4200}JPM Treasury Account\n383 Madison Avenue, New York, NY 10179, USA\n{5000}RH26.016 RETAINER FEES BLOCKCHAIN CONSULTING\nKoreID: KORE-TXN-2CE9DC73-26010718\nUETR: EB0638D2-52E6-4AA5-898B-5E5840109042\nINVOICE: RH26.016\nBLOCKCHAIN CONSULTING RETAINER\n{6000}CTR\n{6100}FDW",
+    "mt103": "{1:F01CHASUS33XXXX0000000000}{2:I103CHASUS33XXXXN}{3:{108:EB0638D2-52E6-4AA5-898B-5E5840109042}}{4:\n:20:FDW-20260107-0F9A\n:23B:CRED\n:32A:260625USD409500.00\n:33B:USD409500.00\n:50K:/JPM-TREASURY-ACCOUNT\nJPM Treasury Account\nTreasury Sovereign Perpetual Vault\n383 Madison Avenue, New York, NY 10179, USA\n:52A:CHASUS33\n:53A:CHASUS33\n:57A:CHASUS33\n:59:/832222225\nRAINHILL CAPITAL LLC\n401 Ryland St. Ste 200-A, Reno, Nevada\n:70:RH26.016 RETAINER FEES BLOCKCHAIN CONSULTING\nKoreID: KORE-TXN-2CE9DC73-26010718\nINVOICE RH26.016\n:71A:OUR\n:72:/ACC/BUSINESS ACCOUNT\n/REC/RAINHILL CAPITAL LLC\n/ACK/REQUEST ACKNOWLEDGMENT\n/FDW/FEDWIRE SETTLEMENT\n/INV/RH26.016\n:86:/KORE/FDW-20260107-0F9A/VAL/260625/CHGS/OUR/RMT/RH26.016 RETAINER FEES BLOCKCHAIN CONSULTING\n-}{5:{MAC:00000000}{CHK:537873C7}}",
+    "pacs008": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08\">\n  <FIToFICstmrCdtTrf>\n    <GrpHdr>\n      <MsgId>FDW-20260107-0F9A</MsgId>\n      <CreDtTm>2026-01-07T18:02:08.000Z</CreDtTm>\n      <NbOfTxs>1</NbOfTxs>\n      <SttlmInf>\n        <SttlmMtd>CLRG</SttlmMtd>\n        <ClrSys>\n          <Cd>FDW</Cd>\n        </ClrSys>\n      </SttlmInf>\n    </GrpHdr>\n    <CdtTrfTxInf>\n      <PmtId>\n        <InstrId>FDW-20260107-0F9A</InstrId>\n        <EndToEndId>KORE-TXN-2CE9DC73-26010718</EndToEndId>\n        <UETR>EB0638D2-52E6-4AA5-898B-5E5840109042</UETR>\n        <TxId>FDW-20260107-0F9A</TxId>\n      </PmtId>\n      <PmtTpInf>\n        <SvcLvl>\n          <Cd>URGP</Cd>\n        </SvcLvl>\n        <LclInstrm>\n          <Cd>FDWI</Cd>\n        </LclInstrm>\n      </PmtTpInf>\n      <IntrBkSttlmAmt Ccy=\"USD\">409500.00</IntrBkSttlmAmt>\n      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>\n      <SttlmTmIndctn>\n        <DbtDtTm>2026-01-07T18:02:08.000Z</DbtDtTm>\n      </SttlmTmIndctn>\n      <SttlmTmReq>\n        <CLSTm>17:00:00</CLSTm>\n      </SttlmTmReq>\n      <InstdAmt Ccy=\"USD\">409500.00</InstdAmt>\n      <ChrgBr>DEBT</ChrgBr>\n      <InstgAgt>\n        <FinInstnId>\n          <BICFI>CHASUS33</BICFI>\n          <ClrSysMmbId>\n            <ClrSysId>\n              <Cd>USABA</Cd>\n            </ClrSysId>\n            <MmbId>021000021</MmbId>\n          </ClrSysMmbId>\n          <Nm>JP Morgan Chase Bank N.A.</Nm>\n        </FinInstnId>\n      </InstgAgt>\n      <InstdAgt>\n        <FinInstnId>\n          <BICFI>CHASUS33</BICFI>\n          <ClrSysMmbId>\n            <ClrSysId>\n              <Cd>USABA</Cd>\n            </ClrSysId>\n            <MmbId>322271627</MmbId>\n          </ClrSysMmbId>\n          <Nm>Chase Bank</Nm>\n        </FinInstnId>\n      </InstdAgt>\n      <Dbtr>\n        <Nm>JPM Treasury Account</Nm>\n        <PstlAdr>\n          <AdrLine>383 Madison Avenue, New York, NY 10179, USA</AdrLine>\n          <Ctry>US</Ctry>\n        </PstlAdr>\n      </Dbtr>\n      <DbtrAcct>\n        <Id>\n          <Othr>\n            <Id>JPM-TREASURY-ACCOUNT</Id>\n          </Othr>\n        </Id>\n      </DbtrAcct>\n      <DbtrAgt>\n        <FinInstnId>\n          <BICFI>CHASUS33</BICFI>\n        </FinInstnId>\n      </DbtrAgt>\n      <CdtrAgt>\n        <FinInstnId>\n          <BICFI>CHASUS33</BICFI>\n        </FinInstnId>\n      </CdtrAgt>\n      <Cdtr>\n        <Nm>RAINHILL CAPITAL LLC</Nm>\n        <PstlAdr>\n          <AdrLine>401 Ryland St. Ste 200-A, Reno, Nevada</AdrLine>\n          <Ctry>US</Ctry>\n        </PstlAdr>\n        <Id>\n          <OrgId>\n            <Othr>\n              <Id>88-1588661</Id>\n              <SchmeNm>\n                <Cd>TXID</Cd>\n              </SchmeNm>\n            </Othr>\n          </OrgId>\n        </Id>\n      </Cdtr>\n      <CdtrAcct>\n        <Id>\n          <Othr>\n            <Id>832222225</Id>\n          </Othr>\n        </Id>\n        <Tp>\n          <Cd>BIZZ</Cd>\n        </Tp>\n      </CdtrAcct>\n      <Purp>\n        <Cd>OTHR</Cd>\n      </Purp>\n      <RmtInf>\n        <Ustrd>RH26.016 RETAINER FEES BLOCKCHAIN CONSULTING</Ustrd>\n        <Ustrd>KoreID: KORE-TXN-2CE9DC73-26010718</Ustrd>\n        <Ustrd>Invoice: RH26.016</Ustrd>\n        <Ustrd>Retainer Fees for consulting services in Blockchain technology</Ustrd>\n      </RmtInf>\n    </CdtTrfTxInf>\n  </FIToFICstmrCdtTrf>\n</Document>",
+    "mt199_ack": "{1:F01CHASUS33XXXX0000000000}{2:I199CHASUS33XXXXN}{3:{108:EB0638D2-52E6-4AA5-898B-5E5840109042}}{4:\n:20:FDW-20260107-0F9A\n:21:FDW-20260107-0F9A\n:79:REQUEST FOR ACKNOWLEDGMENT\nUETR: EB0638D2-52E6-4AA5-898B-5E5840109042\nFEDWIRE TRANSFER CONFIRMATION REQUESTED\nAMOUNT: USD 409,500.00\nBENEFICIARY: RAINHILL CAPITAL LLC\nACCOUNT: 832222225\nINVOICE: RH26.016\nPLEASE CONFIRM RECEIPT AND CREDIT\n-}{5:{MAC:00000000}{CHK:537873C7}}"
+  },
+  "ledger_status": {
+    "sender": "DEBITED",
+    "receiver": "CREDITED",
+    "reconciliation": "MATCHED",
+    "status": "SETTLED / VERIFIED"
+  },
+  "ull_broadcast": {
+    "status": "COMPLETED",
+    "broadcast_id": "ULL-9F7F988DE41D",
+    "targets": 16,
+    "acknowledged": 16
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:32.827602+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:32.827612+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:32.827618+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:32.827621+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:32.827621+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:32.827621+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 — force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:32.827621+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:32.827621+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:32.827621+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:32.827621+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

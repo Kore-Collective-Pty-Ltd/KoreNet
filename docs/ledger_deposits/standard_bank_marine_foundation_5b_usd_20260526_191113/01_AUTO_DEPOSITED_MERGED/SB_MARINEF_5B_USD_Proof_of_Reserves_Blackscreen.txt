@@ -1,0 +1,14 @@
+
+==============================================================================
+STANDARD BANK TREASURY  -  SYSTEM LEDGER PROOF OF RESERVES (BLACKSCREEN)
+Timestamp: 2026-05-26T19:11:13.721231+00:00
+Origin:    Standard Bank Treasury | SBZAZAJJ
+Beneficiary: Marine Foundation | SMBC 4108061 | SMBCJPJT
+Branch:    200 Head Office
+Amount:    $ 5,000,000,000.00 USD
+Status:    MERGED
+KoreID:    KORE-LEDGER-SB-MARINEF-5BUSD-20260526-805D7C5F
+UETR:      64251382-011e-454e-b048-ef2ddc4c2d11
+MergeRef:  MERGE-SMBC-4108061-20260526-805D7C5F
+SHA256:    67ec2e283445f84a87c4575671cf2d0664be5585e4664cef229d819c5c8402b8
+==============================================================================

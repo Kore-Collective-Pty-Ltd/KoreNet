@@ -1,0 +1,60 @@
+# KoreNet Rails — Tenant Configuration
+# Tenant: African Banking Corporation Ltd
+# Subdomain: african-banking-corporation.korenet.cloud
+# Generated: May 27, 2026
+
+tenant:
+  id: african-banking-corporation
+  name: "African Banking Corporation Ltd"
+  type: "Commercial Bank"
+  subdomain: african-banking-corporation.korenet.cloud
+  registration: "Kore Collective (Pty) Ltd · 2020/118214/07"
+  swift_code:        ABCLKENA
+  branch_code:       "000040"
+  jurisdiction:      CBK
+  regulatory_tier:   TIER_1_INSTITUTIONAL
+  weekly_limit:      "500000000.00"
+  settlement_currency: KES
+
+endpoints:
+  portal: https://korenet.cloud
+  rails:  https://african-banking-corporation.korenet.cloud
+  api:    https://api.korenet.cloud
+  oauth:  https://auth.korenet.cloud
+  token_url: https://auth.korenet.cloud/oauth2/token
+  jwks_url: https://auth.korenet.cloud/.well-known/jwks.json
+  openid_configuration: https://auth.korenet.cloud/.well-known/openid-configuration
+
+oauth2:
+  grant_type: client_credentials
+  client_id: "af_b066b75a6e2555fa105053a29c5f4443"
+  client_secret: REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT
+  audience:
+    - https://api.korenet.cloud
+    - https://african-banking-corporation.korenet.cloud
+  scope: "rails:read rails:write transfers:read transfers:write vault:read ledger:read sentinel:read kip:submit vault:write vault:pair transfers:bulk compliance:read"
+
+mtls:
+  enabled: true
+  client_certificate: certificates/african-banking-corporation-client.crt
+  client_key:         certificates/african-banking-corporation-client.key
+  client_bundle_pem:  certificates/african-banking-corporation-client.pem
+  client_bundle_pfx:  certificates/african-banking-corporation-client.pfx
+  client_fullchain:   certificates/african-banking-corporation-client.fullchain.pem
+  pfx_passphrase:     "REDACTED_PROVIDED_AT_BUILD_FROM_KEY_VAULT"
+  issuing_ca:         certificates/korenet-issuing-ca.crt
+  sha256_fingerprint: "39:BB:3E:FA:4C:60:0C:D4:C0:ED:F2:7D:39:D5:8C:55:09:30:98:45:81:C5:38:32:67:21:A6:80:74:C0:9F:40"
+  sha1_fingerprint:   "16:FE:1B:DF:F0:66:9B:29:55:DB:BD:43:75:0A:29:10:9E:D6:4A:E0"
+  subject_dn:         "KE, ST = Nairobi, L = Nairobi, O = KoreNet Rails, OU = African Banking Corporation Ltd, CN = african-banking-corporation.korenet.cloud, emailAddress = ops@african-banking-corporation.korenet.cloud"
+  valid_from:         "May 27, 2026"
+  valid_until:        "May 27, 2027"
+
+security:
+  jwt_algorithm: HS256
+  jwt_kid: korenet-rails-hs256-g1
+  jwt_secret_env: AFRICAN_BANKING_CORPORATION_JWT_SECRET
+  bearer_token_env: AFRICAN_BANKING_CORPORATION_JWT
+  fail_closed: true
+  lick_signing: required
+  sentinel_tier: B
+  signatories_required: 2

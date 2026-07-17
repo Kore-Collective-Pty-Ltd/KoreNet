@@ -1,0 +1,57 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: probe-sovereign-kusd-balances-20260612
+  namespace: korenet
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: probe
+          image: python:3.12-slim
+          command:
+            - /bin/sh
+            - -c
+            - |
+              pip install --no-cache-dir web3 >/dev/null
+              python - <<'PY'
+              from web3 import Web3
+              w3 = Web3(Web3.HTTPProvider("http://korechain-besu.korenet.svc.cluster.local:8545"))
+              kusdv2 = Web3.to_checksum_address("0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512")
+              ksafe = Web3.to_checksum_address("0x5b73C48d5829F8454B4f7087535480B55EA1Fc25")
+              deployer = Web3.to_checksum_address("0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266")
+              master = Web3.to_checksum_address("0xa513E6E4b8f2a923D98304ec87F64353C4D5C853")
+              addrs = {
+                  "KoreSafe": ksafe,
+                  "Deployer": deployer,
+                  "MasterWallet": master,
+                  "ACB": "0x03d458a953308271f5d7f57abb45b5ece5fbaa72",
+                  "AFRA": "0x812a7ed7732d71428ac0eeba66a92529094b83bb",
+                  "IFICH": "0x3ed6c7d052b979f69f891483662635abde3c2696",
+                  "FHIR": "0x49ee186412c5c64b4e4ba0555b9f8c9b37ba785a",
+                  "SOVEREIGN_RESERVE": "0xfe9e54a9a59c76bef46f0d0f609473dbeb04ecf4",
+                  "KORENET_TREASURY": "0x1723c3f8145a8f540650aaa817af80b36bb45de6",
+              }
+              abi = [{
+                  "constant": True,
+                  "inputs": [{"name": "account", "type": "address"}],
+                  "name": "balanceOf",
+                  "outputs": [{"name": "", "type": "uint256"}],
+                  "type": "function",
+              }, {
+                  "inputs": [],
+                  "name": "totalSupply",
+                  "outputs": [{"type": "uint256"}],
+                  "stateMutability": "view",
+                  "type": "function",
+              }]
+              c = w3.eth.contract(address=kusdv2, abi=abi)
+              print("total_supply_kusdv2", c.functions.totalSupply().call() / 1e6)
+              for name, addr in addrs.items():
+                  bal = c.functions.balanceOf(Web3.to_checksum_address(addr)).call() / 1e6
+                  if bal > 0:
+                      print(f"{name} {addr} kusdv2={bal}")
+              PY

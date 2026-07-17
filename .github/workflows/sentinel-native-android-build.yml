@@ -1,0 +1,167 @@
+name: Sentinel Native Android Build
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'Sentinel/Mobile/**'
+      - '.github/workflows/sentinel-native-android-build.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'Sentinel/Mobile/**'
+      - '.github/workflows/sentinel-native-android-build.yml'
+  workflow_dispatch:
+
+env:
+  JAVA_VERSION: '17'
+  ANDROID_API_LEVEL: '34'
+  BUILD_TOOLS_VERSION: '34.0.0'
+
+jobs:
+  build-android:
+    runs-on: self-hosted
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Java
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: ${{ env.JAVA_VERSION }}
+        
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v3
+      
+    - name: Accept Android SDK licenses
+      run: yes | sdkmanager --licenses || true
+        
+    - name: Cache Gradle packages
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+        restore-keys: |
+          ${{ runner.os }}-gradle-
+          
+    - name: Generate keystore for signing
+      run: |
+        mkdir -p ~/.android
+        if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+          echo "Using repository keystore secrets"
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > ~/.android/sentinel.keystore
+          KEYSTORE_PATH="$HOME/.android/sentinel.keystore"
+          KEYSTORE_PASS="${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
+          KEY_ALIAS="${{ secrets.ANDROID_KEY_ALIAS }}"
+          KEY_PASS="${{ secrets.ANDROID_KEY_PASSWORD }}"
+        else
+          echo "Generating temporary keystore for CI build"
+          keytool -genkey -v -keystore ~/.android/sentinel.keystore -alias sentinel -keyalg RSA -keysize 2048 -validity 10000 -storepass sentinel123 -keypass sentinel123 -dname "CN=Sentinel CI, OU=Development, O=KoreNet, L=Sydney, S=NSW, C=AU"
+          KEYSTORE_PATH="$HOME/.android/sentinel.keystore"
+          KEYSTORE_PASS="sentinel123"
+          KEY_ALIAS="sentinel"
+          KEY_PASS="sentinel123"
+        fi
+        
+        # Create signing config in gradle.properties
+        echo "RELEASE_STORE_FILE=${KEYSTORE_PATH}" >> Sentinel/Mobile/gradle.properties
+        echo "RELEASE_STORE_PASSWORD=${KEYSTORE_PASS}" >> Sentinel/Mobile/gradle.properties
+        echo "RELEASE_KEY_ALIAS=${KEY_ALIAS}" >> Sentinel/Mobile/gradle.properties
+        echo "RELEASE_KEY_PASSWORD=${KEY_PASS}" >> Sentinel/Mobile/gradle.properties
+        
+    - name: Update build.gradle with signing config
+      run: |
+        cd Sentinel/Mobile/app
+        # Add signing config to build.gradle if not present
+        if ! grep -q "signingConfigs" build.gradle; then
+          sed -i '/buildTypes {/i\    signingConfigs {\n        release {\n            storeFile file(project.property("RELEASE_STORE_FILE"))\n            storePassword project.property("RELEASE_STORE_PASSWORD")\n            keyAlias project.property("RELEASE_KEY_ALIAS")\n            keyPassword project.property("RELEASE_KEY_PASSWORD")\n        }\n    }\n' build.gradle
+          sed -i 's/signingConfig signingConfigs.debug/signingConfig signingConfigs.release/' build.gradle
+        fi
+        
+    - name: Build Release APK
+      run: |
+        cd Sentinel/Mobile
+        chmod +x gradlew
+        ./gradlew assembleRelease --stacktrace
+        
+    - name: Find and rename APK
+      run: |
+        cd Sentinel/Mobile
+        find . -name "*.apk" -type f
+        APK_FILE=$(find ./app/build/outputs/apk/release -name "*.apk" -type f | head -1)
+        if [ -f "$APK_FILE" ]; then
+          TIMESTAMP=$(date +%Y%m%d-%H%M%S)
+          NEW_NAME="SentinelNative-Release-${TIMESTAMP}.apk"
+          mkdir -p ./artifacts
+          cp "$APK_FILE" "./artifacts/${NEW_NAME}"
+          echo "APK_PATH=artifacts/${NEW_NAME}" >> $GITHUB_ENV
+          echo "APK_NAME=${NEW_NAME}" >> $GITHUB_ENV
+        else
+          echo "❌ APK not found"
+          exit 1
+        fi
+        
+    - name: Verify APK signature
+      run: |
+        cd Sentinel/Mobile
+        if [ -f "${{ env.APK_PATH }}" ]; then
+          echo "✅ APK file exists: ${{ env.APK_PATH }}"
+          ls -lh "${{ env.APK_PATH }}"
+          file "${{ env.APK_PATH }}"
+          # Verify signature
+          jarsigner -verify -verbose -certs "${{ env.APK_PATH }}"
+        else
+          echo "❌ APK file not found"
+          exit 1
+        fi
+        
+    - name: Upload signed APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: sentinel-native-android-apk
+        path: Sentinel/Mobile/${{ env.APK_PATH }}
+        retention-days: 90
+        
+    - name: Create release notes
+      run: |
+        echo "# Sentinel Native Android APK Build" > release-notes.md
+        echo "**Build Date:** $(date)" >> release-notes.md
+        echo "**Commit:** ${{ github.sha }}" >> release-notes.md
+        echo "**Branch:** ${{ github.ref_name }}" >> release-notes.md
+        echo "**APK:** ${{ env.APK_NAME }}" >> release-notes.md
+        echo "**APK Size:** $(du -h Sentinel/Mobile/${{ env.APK_PATH }} | cut -f1)" >> release-notes.md
+        echo "" >> release-notes.md
+        echo "## Installation Instructions" >> release-notes.md
+        echo "1. Download the APK file" >> release-notes.md
+        echo "2. Enable 'Unknown Sources' in Android settings" >> release-notes.md
+        echo "3. Install the APK file" >> release-notes.md
+        echo "" >> release-notes.md
+        echo "## Features" >> release-notes.md
+        echo "- KoreNet service integrations" >> release-notes.md
+        echo "- Vault management" >> release-notes.md
+        echo "- Payment processing" >> release-notes.md
+        echo "- Card management" >> release-notes.md
+        echo "- Blockchain operations" >> release-notes.md
+        
+    - name: Upload release notes
+      uses: actions/upload-artifact@v4
+      with:
+        name: sentinel-native-release-notes
+        path: release-notes.md
+        retention-days: 90
+        
+    - name: Notify build success
+      if: success()
+      run: |
+        echo "✅ Sentinel Native Android APK build completed successfully"
+        echo "📱 Signed APK: ${{ env.APK_NAME }}"
+        
+    - name: Notify build failure
+      if: failure()
+      run: |
+        echo "❌ Sentinel Native Android APK build failed"
+        exit 1

@@ -1,0 +1,104 @@
+{
+  "timestamp": "2025-11-03T23:08:21.338323",
+  "operation": "TymeBank Card Pairing with KoreCard API",
+  "status": "completed",
+  "card": {
+    "cardKoreId": "KORE-CRD-00DE0209-251C",
+    "last4": "4426",
+    "network": 0,
+    "status": 0,
+    "expiryMonth": "04",
+    "expiryYear": "26",
+    "provider": "tyme",
+    "cardholderName": "THABISO M MOKOENA",
+    "cardholderEmail": "thabiso@korenet.cloud",
+    "bankAccount": "510-022-85785",
+    "branchCode": "678910"
+  },
+  "vault": {
+    "vaultId": "strategic5-sovereign-perpetual-vault",
+    "isPrimaryFunding": true
+  },
+  "configuration": {
+    "threeDSecure": {
+      "success": true,
+      "cardKoreId": "KORE-CRD-00DE0209-251C",
+      "threeDSecureEnabled": true,
+      "otpDeliveryMethod": "email",
+      "otpEmail": "thabiso@korenet.cloud",
+      "otpPhone": "",
+      "configuredAt": "2025-11-03T23:08:20.4995966Z"
+    },
+    "fundingSource": {
+      "success": true,
+      "cardKoreId": "KORE-CRD-00DE0209-251C",
+      "vaultId": "strategic5-sovereign-perpetual-vault",
+      "isPrimaryFunding": true,
+      "enableAutoTopUp": true,
+      "autoTopUpThreshold": 1000000,
+      "autoTopUpAmount": 5000000,
+      "registeredAt": "2025-11-03T23:08:20.7170713Z"
+    },
+    "spendingLimits": "UNLIMITED",
+    "autoTopUp": {
+      "enabled": true,
+      "threshold": 1000000,
+      "amount": 5000000
+    }
+  },
+  "loading": {
+    "amount": 10000000.0,
+    "currency": "ZAR",
+    "result": {
+      "loadKoreId": "KORE-TXN-055A63FC-1EB6",
+      "accountKoreId": "KORE-CRD-00DE0209-251C",
+      "amount": 10000000.0,
+      "currency": "ZAR",
+      "status": "completed",
+      "loadedAt": "2025-11-03T23:08:21.2319666Z"
+    }
+  },
+  "balance": {
+    "accountKoreId": "KORE-CRD-00DE0209-251C",
+    "availableBalance": 10000000,
+    "ledgerBalance": 10000000,
+    "pendingBalance": 0,
+    "currency": "ZAR",
+    "lastUpdated": "2025-11-03T23:08:21.171476"
+  },
+  "apiEndpoints": {
+    "baseUrl": "https://korecard.korenet.cloud",
+    "koreCardUrl": "https://korecard.korenet.cloud/v1/cards"
+  },
+  "visibility_state": "SPENDABLE",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "node_desk_status": "FINAL",
+  "repaired_at": "2026-03-12T09:36:31.786370+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.118764+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:56:04.707701+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

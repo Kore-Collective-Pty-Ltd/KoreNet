@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-649117",
+  "fullName": "Wakhe Mahamba",
+  "folder": "Wakhe_Mahamba_EMP-649117",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "PASA",
+  "bankAck": "ACK-GPI-4DAEB9E0CC30",
+  "grossAmount": 821438.0,
+  "netPay": 616078.5,
+  "currency": "ZAR",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-649117-R-202606",
+    "bankName": "First National Bank",
+    "bankSwift": "FIRNZAJJ",
+    "creditLimit": "708490.28",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:15Z",
+    "bankConfirmationId": "CLCONF-649117-3BC92401",
+    "bankReference": "BK-REF-D619AB887994",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-649117-ZAR",
+    "creditLineTokens": [
+      "CLT-DISB-649117-286ACA11",
+      "CLT-STAT-649117-54EE8595"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-649117-286ACA11"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-649117-54EE8595"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-649117-CPR-202606",
+    "korechainAnchor": "88d88bca9ba78d92431616a243e7812e5c0588b22ac3b6f460a9e174711d40e6",
+    "uetr": "3f1f5a7a-d4e4-b13c-b623-b625043de672",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-649117",
+    "amount": 616078.5,
+    "currency": "ZAR",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-649117",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 821438.0,
+    "currency": "ZAR",
+    "status": "BALANCED",
+    "bankAck": "ACK-GPI-4DAEB9E0CC30"
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-679432C6D5BF",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "3f1f5a7a-d4e4-b13c-b623-b625043de672"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-649117",
+    "fullName": "Wakhe Mahamba",
+    "currency": "ZAR",
+    "grossAmount": 821438.0,
+    "netPay": 616078.5,
+    "settledAmount": 616078.5,
+    "availableM1": 616078.5,
+    "expectedM1": 616078.5,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "PASA",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 616078.5,
+      "beneficiaryBankCredit": 616078.5,
+      "outstandingBalance": 0.0,
+      "availableM1": 616078.5,
+      "m1ReducedBy": 0.0,
+      "currency": "ZAR",
+      "employeeId": "EMP-649117",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-649117-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-649117-286ACA11",
+      "CLT-STAT-649117-54EE8595"
+    ],
+    "bankReference": "BK-REF-D619AB887994",
+    "bankConfirmationId": "CLCONF-649117-3BC92401",
+    "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-679432C6D5BF",
+    "uetr": "3f1f5a7a-d4e4-b13c-b623-b625043de672",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

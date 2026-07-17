@@ -1,0 +1,121 @@
+{
+  "employeeId": "EMP-310525",
+  "fullName": "Micheal Ma",
+  "folder": "Micheal_Ma_EMP-310525",
+  "paymentStatus": "SETTLED",
+  "paymentRail": "SWIFT_MX",
+  "bankAck": null,
+  "grossAmount": 49998.0,
+  "netPay": 38998.44,
+  "currency": "USD",
+  "creditLineConfirmation": {
+    "creditLineId": "CL-EMP-310525-R-202606",
+    "bankName": "Morgan Stanley Bank, N.A.",
+    "bankSwift": "MSNYUS33",
+    "creditLimit": "44848.21",
+    "coverageRatio": "115.0%",
+    "issuedAt": "2026-06-20T13:17:13Z",
+    "bankConfirmationId": "CLCONF-310525-29F8CF3B",
+    "bankReference": "BK-REF-F336350B99E1",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED"
+  },
+  "tokensIssued": {
+    "m1Token": "M1-EMP-310525-USD",
+    "creditLineTokens": [
+      "CLT-DISB-310525-BCD21A3B",
+      "CLT-STAT-310525-A94620D8"
+    ],
+    "disbursementTokens": [
+      "CLT-DISB-310525-BCD21A3B"
+    ],
+    "statutoryTokens": [
+      "CLT-STAT-310525-A94620D8"
+    ]
+  },
+  "ledgerCredit": {
+    "ledgerId": "KORE-PAYROLL-202606",
+    "postingRef": "PAY-EMP-310525-CPR-202606",
+    "korechainAnchor": "8d80c6f8d2be02b9aeb61fef6d41c0c9f9376a77dd36529f249b9ff2608d3b0a",
+    "uetr": "39edf262-cef8-bce1-886f-4774b9bd67b1",
+    "debitAccount": "PAYROLL-TREASURY",
+    "creditAccount": "BENEFICIARY-EMP-310525",
+    "amount": 38998.44,
+    "currency": "USD",
+    "status": "BALANCED"
+  },
+  "nostroReconciliation": {
+    "reconId": "RECON-NOSTRO-EMP-310525",
+    "sourceNostro": "NOSTRO-FNB-ZAR-PRIMARY",
+    "corridorNostro": "NOSTRO-STD-ZAR-001",
+    "debitAccount": "62792142095",
+    "corridorAccount": "421058796",
+    "employeeCredit": 49998.0,
+    "currency": "USD",
+    "status": "BALANCED",
+    "bankAck": null
+  },
+  "vaultReconciliation": {
+    "pairingChain": [
+      "FNB_ZAR_NOMFC_PRIMARY",
+      "STANDBANK_ZAR_CORRIDOR",
+      "EMPLOYEE_ACCOUNT"
+    ],
+    "executionStatus": "CREDITED",
+    "runbookId": "EPR-RB-20260607211128-BCB3D24B"
+  },
+  "finalityCertificate": {
+    "certificateId": "FIN-CERT-B2B38663E5B8",
+    "isFinal": true,
+    "settlementFinality": "IRREVOCABLE",
+    "uetr": "39edf262-cef8-bce1-886f-4774b9bd67b1"
+  },
+  "m1TokenReconciliation": {
+    "employeeId": "EMP-310525",
+    "fullName": "Micheal Ma",
+    "currency": "USD",
+    "grossAmount": 49998.0,
+    "netPay": 38998.44,
+    "settledAmount": 38998.44,
+    "availableM1": 38998.44,
+    "expectedM1": 38998.44,
+    "m1Delta": 0.0,
+    "m1PolicyMode": "M1_LEDGER",
+    "paymentStatus": "SETTLED",
+    "paymentCohort": "FLEET_250",
+    "rail": "SWIFT_MX",
+    "paymentReconciliationStatus": "MATCHED",
+    "beneficiaryBankReconciliation": {
+      "status": "FULL_BANK_CREDIT",
+      "settledAmount": 38998.44,
+      "beneficiaryBankCredit": 38998.44,
+      "outstandingBalance": 0.0,
+      "availableM1": 38998.44,
+      "m1ReducedBy": 0.0,
+      "currency": "USD",
+      "employeeId": "EMP-310525",
+      "uetr": "",
+      "beneficiaryAccount": "",
+      "beneficiaryBic": "",
+      "bankName": null,
+      "source": "ASSUMED_FULL_BANK_CREDIT",
+      "evidence": "korenet_settlement_equals_beneficiary_credit",
+      "notes": "No partial beneficiary bank credit recorded; M1 availability equals settled amount.",
+      "koreNetSettlementStatus": "SETTLED",
+      "bankAck": null
+    },
+    "creditLineId": "CL-EMP-310525-R-202606",
+    "creditLineTokens": [
+      "CLT-DISB-310525-BCD21A3B",
+      "CLT-STAT-310525-A94620D8"
+    ],
+    "bankReference": "BK-REF-F336350B99E1",
+    "bankConfirmationId": "CLCONF-310525-29F8CF3B",
+    "bankStamp": "MORGAN STANLEY BANK, N.A. - STAMPED AND SEALED",
+    "finalityCertificateId": "FIN-CERT-B2B38663E5B8",
+    "uetr": "39edf262-cef8-bce1-886f-4774b9bd67b1",
+    "status": "MATCHED",
+    "issues": []
+  },
+  "reconciliationStatus": "MATCHED",
+  "issues": []
+}

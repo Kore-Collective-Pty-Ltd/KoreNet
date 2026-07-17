@@ -1,0 +1,172 @@
+{
+  "koreId": "08122501/E8D46435-F45A-A095-948B",
+  "uetr": "1c440d9a-af20-4af1-8b23-a20519688e3e",
+  "trn": "CAPITEC-TREASURY-20251208-3B21",
+  "timestamp": "2025-12-08T13:21:11.159453+00:00",
+  "source": {
+    "accountName": "KoreNet Master Vault Treasury",
+    "vaultId": "MASTER-VAULT-ZAR-TREASURY",
+    "bankName": "ABSA Bank",
+    "swiftCode": "ABSAZAJJ",
+    "accountType": "Treasury Nostro",
+    "currency": "ZAR"
+  },
+  "destination": {
+    "accountName": "Kore Collective (Pty) Ltd",
+    "accountNumber": "1053597150",
+    "bankName": "Capitec Business Bank",
+    "swiftCode": "CABLZAJJ",
+    "branchCode": "470010",
+    "accountType": "Commercial Treasury",
+    "registrationNumber": "2020/118214/07"
+  },
+  "amount": 50000000.0,
+  "currency": "ZAR",
+  "reference": "KORE-TREASURY-LIQUIDITY-TRANSFER",
+  "settlementType": "T+0",
+  "lickAuthentication": {
+    "universal": {
+      "signature": "d7fdd5d9c0a294f90da603e4c050efc5b1643aea94647614e2a6aa99fbbb414c",
+      "timestamp": "2025-12-08T13:21:11.159556+00:00",
+      "variant": "universal",
+      "algorithm": "HMAC-SHA256"
+    },
+    "sovereign": {
+      "signature": "8a251b3f9ae254a4e57387c1b603cbab64a15dbf42a66fd4c49f2ab7259f462f",
+      "timestamp": "2025-12-08T13:21:11.159651+00:00",
+      "variant": "sovereign",
+      "algorithm": "HMAC-SHA256"
+    },
+    "omegaUltra": {
+      "signature": "ce0016629da3352dd853009ffd6cdbf96d2e3cf6e5c5efe51ae608fa39162b56",
+      "timestamp": "2025-12-08T13:21:11.159694+00:00",
+      "variant": "omega_ultra",
+      "algorithm": "HMAC-SHA256"
+    }
+  },
+  "uvTracking": {
+    "trackingId": "UV-08122501/E8D46435-F4",
+    "status": "TRACKED",
+    "visibility": "FULL",
+    "timestamp": "2025-12-08T13:21:11.159453+00:00"
+  },
+  "omniVision": {
+    "syncId": "OMNI-08122501/E8D464",
+    "status": "SYNCHRONIZED",
+    "beneficiaryVisible": true,
+    "timestamp": "2025-12-08T13:21:11.159453+00:00"
+  },
+  "escrowSettlement": {
+    "escrowAddress": "0x6ee6bd9e03c20a99b3037585ff8eb966bc5e368d",
+    "settlementTxId": "KESF-20251208132111-1E085487",
+    "status": "SETTLED",
+    "settlementType": "T+0",
+    "timestamp": "2025-12-08T13:21:11.159453+00:00"
+  },
+  "fsoOrchestrator": {
+    "orchestratorId": "FSO-C49F22B6",
+    "bankPaymentInitiated": true,
+    "openBankingStatus": "COMPLETED",
+    "webhookRegistered": true,
+    "timestamp": "2025-12-08T13:21:11.159453+00:00"
+  },
+  "approvals": [
+    {
+      "approverId": "compliance-officer-001",
+      "approverName": "Compliance Officer",
+      "approverRole": "Compliance",
+      "approvalTimestamp": "2025-12-08T13:21:11.159453+00:00",
+      "signature": "f864efd59fb75b9b9c2d6c36c9adc53092a54aa33ea0f149060ba05b474a0b4a"
+    },
+    {
+      "approverId": "operations-lead-001",
+      "approverName": "Operations Lead",
+      "approverRole": "Operations",
+      "approvalTimestamp": "2025-12-08T13:21:11.159453+00:00",
+      "signature": "35799c4cae4d042e1e34265d5d5d32d4572a789077ecb9712bbb2cfd15a78330"
+    },
+    {
+      "approverId": "legal-counsel-001",
+      "approverName": "Legal Counsel",
+      "approverRole": "Legal",
+      "approvalTimestamp": "2025-12-08T13:21:11.159453+00:00",
+      "signature": "56858eb21d1287cd9c330da35c5f3e16d11b9d5587902e4158baabc0108de8ab"
+    }
+  ],
+  "digitalSignatures": [
+    {
+      "signatory": "BW Maiden Governor",
+      "role": "Governor",
+      "status": "SIGNED",
+      "timestamp": "2025-12-08T13:21:11.159453+00:00"
+    },
+    {
+      "signatory": "General Benjii",
+      "role": "General",
+      "status": "SIGNED",
+      "timestamp": "2025-12-08T13:21:11.159453+00:00"
+    },
+    {
+      "signatory": "Kore Society Sovereign DAO Cooperative",
+      "role": "DAO Cooperative",
+      "status": "SIGNED",
+      "timestamp": "2025-12-08T13:21:11.159453+00:00"
+    },
+    {
+      "signatory": "Notary Public",
+      "role": "Notary",
+      "status": "SIGNED",
+      "timestamp": "2025-12-08T13:21:11.159453+00:00"
+    }
+  ],
+  "status": "TRANSFER_COMPLETED",
+  "fundsStatus": "CREDITED_TO_BENEFICIARY",
+  "evidenceHash": "3cc72868e09f1d333cc07af5a99930c45022ade876fcd5deebe0964b78c5e92c",
+  "chainAnchor": {
+    "blockNumber": 814619,
+    "txHash": "2a7219f3962c95536c2320813762f55123ff2fc4110c96b87b9ac15637d36656",
+    "anchoredAt": "2025-12-08T13:21:11.159453+00:00"
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_rail_crossed": true,
+  "requires_pasa_crossing": true,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.640601+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "pasa_crossing_confirmed": "2026-03-12T10:02:31.640601+00:00",
+  "pasa_post_sequence": "PASA_CROSSED -> FORCE_LOCAL_POST -> SPENDABLE",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.640608+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.640611+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.640613+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.640613+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.640613+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.640613+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.640613+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.640613+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.640613+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

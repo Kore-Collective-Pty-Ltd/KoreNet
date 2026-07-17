@@ -1,0 +1,308 @@
+{
+  "executionId": "EXEC-20260122190203-1384DD",
+  "executionTimestamp": "2026-01-22T19:02:03.188598Z",
+  "status": "SETTLED - CREDITED - SPENDABLE",
+  "transferDetails": {
+    "koreId": "22012601/C01D7938-9A90-471A-8D5D",
+    "uetr": "7CFDBF464202482DA893733EF8CA100D",
+    "trn": "SWIFT-INT-20260122-4CBF",
+    "amount": 250000000.0,
+    "currency": "USD",
+    "settlementType": "T+0_UNIVERSAL",
+    "transferType": "DOMESTIC_WIRE",
+    "riskClassification": "DOMESTIC",
+    "chargeBearer": "OUR",
+    "sourceAccount": {
+      "accountName": "JPMorgan Chase Treasury",
+      "accountNumber": "JPM-TREASURY-USD-001",
+      "bankName": "JPMorgan Chase Bank N.A.",
+      "swiftCode": "CHASUS33",
+      "branchCode": "021000021",
+      "branchName": "New York Main",
+      "country": "United States",
+      "city": "New York"
+    },
+    "beneficiaryAccount": {
+      "accountName": "EDWARD F. VALDESPINO IOLTA",
+      "accountNumber": "1440020358436",
+      "bankName": "Truist Bank",
+      "swiftCode": "BRBTUS33",
+      "routingNumber": "061000104",
+      "iban": "",
+      "sortCode": ""
+    }
+  },
+  "escrowDetails": {
+    "escrowId": "ESC-WIRE-20260122-22A8BCB1",
+    "escrowAddress": "0x662f5fb647594ccd63c7060a40c8f35d204ba8c4",
+    "status": "RELEASED",
+    "releaseCodes": {
+      "certificateHash": "127F85733D4C3AAA2D61A37E343B25CD",
+      "settlementTxId": "KESF-20260122-d2f5074f",
+      "releaseId": "REL-20260122190203-CC2FAB",
+      "complianceCertNo": "CC-20260122-108e21e2",
+      "primaryPidCode": "PID-P-E7B54FB44E49",
+      "secondaryPidCode": "PID-S-107070A75828",
+      "verificationHash": "35F0C60FDF467C35CB1B26C0B5837D112C2FEBF31EC40D85"
+    }
+  },
+  "gbccConfig": {
+    "bank": "JPMORGAN",
+    "riskClass": "MEDIUM",
+    "slaPostingMax": "6h",
+    "earlyEscalation": "ENABLED",
+    "escalationTimeline": {
+      "t_plus_1h": "MONITOR",
+      "t_plus_2h": "OPS_ALERT",
+      "t_plus_4h": "TREASURY_ESCALATION",
+      "t_plus_6h": "GBCC_FORCE_PREP"
+    }
+  },
+  "results": {
+    "gbcc_monitoring": {
+      "gbccMonitoringId": "GBCC-20260122190203-FACB5A",
+      "monitoringTimestamp": "2026-01-22T19:02:03.188672Z",
+      "koreId": "22012601/C01D7938-9A90-471A-8D5D",
+      "uetr": "7CFDBF464202482DA893733EF8CA100D",
+      "transactionAmount": 250000000.0,
+      "currency": "USD",
+      "beneficiaryName": "EDWARD F. VALDESPINO IOLTA",
+      "beneficiaryAccount": "1440020358436",
+      "currentEscalationLevel": "NONE",
+      "monitoringStatus": {
+        "postingConfirmed": true,
+        "creditConfirmed": true,
+        "fundsAvailable": true,
+        "fundsSpendable": true,
+        "slaBreached": false
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "monitoring": {
+      "monitoringId": "MON-20260122190203-76B595",
+      "monitoringTimestamp": "2026-01-22T19:02:03.188694Z",
+      "sentinelTraceId": "SENT-CE8CC080A51646C4",
+      "apoStatus": {
+        "visible": true,
+        "dependable": true,
+        "available": true,
+        "spendable": true
+      },
+      "transactionState": "SPENDABLE",
+      "settlementConfirmation": {
+        "debitConfirmed": true,
+        "creditConfirmed": true,
+        "settlementTimestamp": "2026-01-22T19:02:03.188700Z"
+      },
+      "traces": {
+        "hummingbirdTrace": {
+          "status": "COMPLETE",
+          "levels": 6
+        },
+        "deepLedgerTrace": {
+          "status": "COMPLETE",
+          "levels": 5
+        },
+        "sniffSniffTrace": {
+          "status": "COMPLETE",
+          "levels": 6
+        },
+        "deepRootTrace": {
+          "status": "COMPLETE",
+          "levels": 5
+        }
+      },
+      "status": "MONITORING_COMPLETE"
+    },
+    "nostro_reconciliation": {
+      "reconciliationId": "RECON-20260122190203-2493B9",
+      "reconciliationTimestamp": "2026-01-22T19:02:03.188713Z",
+      "status": "RECONCILED",
+      "nostroAccount": "JPM-NOSTRO-MULTI-001",
+      "vaultId": "VAULT-JPM-E817EABB",
+      "koreId": "22012601/C01D7938-9A90-471A-8D5D",
+      "uetr": "7CFDBF464202482DA893733EF8CA100D",
+      "debitReconciliation": {
+        "expectedDebit": 250000000.0,
+        "actualDebit": 250000000.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "creditReconciliation": {
+        "expectedCredit": 250000000.0,
+        "actualCredit": 250000000.0,
+        "variance": 0.0,
+        "status": "MATCHED"
+      },
+      "ledgerBalance": {
+        "before": 50000000000.0,
+        "after": 49750000000.0,
+        "movement": -250000000.0
+      },
+      "mirrorLedgerSync": {
+        "status": "SYNCED"
+      }
+    },
+    "debit_advice": {
+      "adviceId": "DEB-20260122190203-02C8F9",
+      "adviceType": "DEBIT",
+      "generatedAt": "2026-01-22T19:02:03.188734Z",
+      "accountName": "JPMorgan Chase Treasury",
+      "accountNumber": "JPM-TREASURY-USD-001",
+      "bankName": "JPMorgan Chase Bank N.A.",
+      "koreId": "22012601/C01D7938-9A90-471A-8D5D",
+      "uetr": "7CFDBF464202482DA893733EF8CA100D",
+      "currency": "USD",
+      "amount": 250000000.0,
+      "valueDate": "2026-01-22",
+      "balanceBefore": 50000000000.0,
+      "balanceAfter": 49750000000.0,
+      "narrative": "Wire transfer to EDWARD F. VALDESPINO IOLTA"
+    },
+    "credit_advice": {
+      "adviceId": "CRE-20260122190203-2E7C5B",
+      "adviceType": "CREDIT",
+      "generatedAt": "2026-01-22T19:02:03.188751Z",
+      "accountName": "EDWARD F. VALDESPINO IOLTA",
+      "accountNumber": "1440020358436",
+      "bankName": "Truist Bank",
+      "koreId": "22012601/C01D7938-9A90-471A-8D5D",
+      "uetr": "7CFDBF464202482DA893733EF8CA100D",
+      "currency": "USD",
+      "amount": 250000000.0,
+      "valueDate": "2026-01-22",
+      "balanceBefore": 0.0,
+      "balanceAfter": 250000000.0,
+      "narrative": "Wire transfer from JPMorgan Chase Treasury"
+    },
+    "compliance": {
+      "certificateId": "COMP-20260122190203-0FC51F",
+      "koreId": "22012601/C01D7938-9A90-471A-8D5D",
+      "uetr": "7CFDBF464202482DA893733EF8CA100D",
+      "approvalTimestamp": "2026-01-22T19:02:03.188767Z",
+      "approvedBy": "KoreNet Compliance Engine",
+      "complianceStatus": "APPROVED",
+      "riskClassification": "MEDIUM",
+      "riskScore": 15,
+      "amlStatus": "CLEARED",
+      "kycStatus": "VERIFIED",
+      "sanctionsScreening": {
+        "ofac": "CLEARED",
+        "eu": "CLEARED",
+        "un": "CLEARED",
+        "local": "CLEARED"
+      },
+      "regulatoryCompliance": {
+        "fed": "COMPLIANT",
+        "occ": "COMPLIANT",
+        "fincen": "COMPLIANT"
+      },
+      "digitalSignature": "3912b53e90ec887f9259079262a4f31f6ce0e7ab142d641d97c1168fd2b8003d"
+    },
+    "release_workflow": {
+      "releaseId": "REL-20260122190203-306674",
+      "releaseTimestamp": "2026-01-22T19:02:03.188780Z",
+      "escrowId": "ESC-WIRE-20260122-131B9256",
+      "status": "RELEASED",
+      "releaseCodes": {
+        "certificateHash": "127F85733D4C3AAA2D61A37E343B25CD",
+        "settlementTxId": "KESF-20260122-3a6f06bc",
+        "complianceCertNo": "CC-20260122-a40ee414",
+        "primaryPidCode": "PID-P-B095CFBF85E6",
+        "secondaryPidCode": "PID-S-F3BBC8959AE8"
+      },
+      "releaseSteps": [
+        {
+          "step": 1,
+          "action": "ESCROW_LOCK",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 2,
+          "action": "COMPLIANCE_CHECK",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 3,
+          "action": "SWIFT_DISPATCH",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 4,
+          "action": "SETTLEMENT_EXECUTE",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 5,
+          "action": "DEBIT_POSTING",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 6,
+          "action": "CREDIT_POSTING",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 7,
+          "action": "ESCROW_RELEASE",
+          "status": "COMPLETED"
+        },
+        {
+          "step": 8,
+          "action": "ULL_BROADCAST",
+          "status": "COMPLETED"
+        }
+      ]
+    },
+    "ull_broadcast": {
+      "broadcastId": "ULL-20260122190203-F74E12",
+      "broadcastTimestamp": "2026-01-22T19:02:03.188858Z",
+      "targets": [
+        "KoreNetwork",
+        "KorePulse",
+        "KoreGuard",
+        "KoreRouter",
+        "KoreSettlement",
+        "MasterVault",
+        "BALKC",
+        "KoreChain.Validators",
+        "EscrowRegistry",
+        "ComplianceEngine"
+      ],
+      "status": "BROADCAST_COMPLETE"
+    }
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.670082+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.062370+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.670082+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.670082+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.670082+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.670082+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

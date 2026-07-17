@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "report_id": "KIP_EMIRATES-19M-USD-1759358417_20251001_224759",
+    "timestamp": "2025-10-01T22:47:59.259376Z",
+    "compliance_status": "Approved"
+  },
+  "transaction_core": {
+    "pid": "EMIRATES-19M-USD-1759358417",
+    "uetr": "e9afc56b-4a53-41df-8b43-9371ec840552",
+    "trn": "TRN-EMIRATES-19M-USD-1759358417",
+    "amount": "USD 19,000,000.00",
+    "beneficiary": "KHADIJA ISLAM PERFUME TRADING L.L.C",
+    "beneficiary_account": "3708501517102",
+    "risk_classification": "international"
+  },
+  "messaging": {
+    "mt103": ":20:TRN-EMIRATES-19M-USD-1759358417\n:23B:CRED\n:32A:260625USD19000000.00\n:50K:KORE COLLECTIVE PTY LTD\nEmergency Transfer Settlement\nEntry-to-Entry Settlement\n:52A:KORECTZAXXX\n:57A:MEBLAEADXXX\n:59:/3708501517102\nKHADIJA ISLAM PERFUME TRADING L.L.C\n:70:/KORE/KORE-TXN-10012517/F7B5-DBA1\n/UETR/e9afc56b-4a53-41df-8b43-9371ec840552\n/PID/EMIRATES-19M-USD-1759358417\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n:121:e9afc56b-4a53-41df-8b43-9371ec840552\n:86:/KORE/TRN-EMIRATES-19M-USD-1759358417/VAL/260625/CHGS/OUR/RMT//KORE/KORE-TXN-10012517/F7B5-DBA1\n",
+    "pacs008": ""
+  },
+  "vault_evidence": {
+    "certificate_hash": "CC-20251001-7ECF02",
+    "settlement_tx_id": "KESF-20251001-49AD8047"
+  },
+  "compliance": {
+    "certificate": "CC-20251001-7ECF02",
+    "status": "PASSED"
+  },
+  "ledgers": {
+    "sender_gl": "debit applied",
+    "receiver_gl": "credit applied"
+  },
+  "traces": {
+    "status": "disabled",
+    "reason": "SENTINEL_BEARER not set",
+    "uetr": "e9afc56b-4a53-41df-8b43-9371ec840552",
+    "levels": [
+      "hummingbird:3",
+      "sniffsniff:3",
+      "ledger:4"
+    ],
+    "tags": [
+      "swift",
+      "usd"
+    ],
+    "generated_at": "2025-10-01T22:47:59.259303Z"
+  },
+  "confirmations": {
+    "wire_confirmation": "generated",
+    "remittance_id": "KORE-TXN-10012517/F7B5-DBA1"
+  },
+  "assurance": {
+    "release_id": "REL-20251001224759",
+    "verification_hash": ""
+  },
+  "signatures": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "signature_override_applied": false
+}

@@ -1,0 +1,20 @@
+enabled: true
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/cardcorrespondence
+  tag: 7.7.7
+  pullPolicy: Always
+env:
+- name: ASPNETCORE_ENVIRONMENT
+  value: Production
+- name: SOVEREIGN_MODE
+  value: 'true'
+resources:
+  limits:
+    cpu: 500m
+    memory: 1Gi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+helmInstance: korenet-akskoreneet
+fullnameOverride: korenet-akskoreneet-cardcorrespondence

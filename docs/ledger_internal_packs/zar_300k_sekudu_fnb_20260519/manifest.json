@@ -1,0 +1,36 @@
+{
+  "pack_id": "zar_300k_sekudu_fnb_internal_20260519",
+  "pack_type": "INTERNAL_LEDGER_ONLY",
+  "generated_at_utc": "2026-05-19T13:18:16.006044+00:00",
+  "bank_evidence_status": "MISSING_POP_AND_STATEMENT",
+  "amount": {
+    "value": "300000.00",
+    "currency": "ZAR"
+  },
+  "beneficiary": {
+    "name": "Daniel Sekudu",
+    "bank": "FNB",
+    "account_masked": "****5498"
+  },
+  "bank_reference": "Kore Collective for ledger beneficiary",
+  "entry_id": "INT-LED-20260519-A33F2A43",
+  "row_sha256": "45e77c68c041f6792e18b87f702418b49c209ef6b67055e2cc135e2dd6bd4384",
+  "files": [
+    {
+      "name": "ledger.csv",
+      "sha256": "35dc219fd6618015d05921de29db3a42e55dd05f4647581f1740609956c861e6"
+    },
+    {
+      "name": "verification.md",
+      "sha256": "6328e69c58b5c86df6f637d5b4546e9eb871f3e1f53179311bbb68a5756d4ce0"
+    },
+    {
+      "name": "runbook.md",
+      "sha256": "c748500c2caddc431322ea96739146c00484cbe46b78674081ecc00522df24b7"
+    },
+    {
+      "name": "manifest.json",
+      "sha256": "0ff0a16522dd09409645889ca733ba6e14ddf3afcd065c94f96d281a5e93400b"
+    }
+  ]
+}

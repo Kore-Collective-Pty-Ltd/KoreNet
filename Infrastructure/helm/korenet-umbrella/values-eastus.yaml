@@ -1,0 +1,281 @@
+
+
+global:
+
+  environment: "production"
+
+  region: "eastus"
+
+  imageTag: "20260429-live1"
+
+
+
+ingress:
+
+  enabled: true
+
+  className: nginx
+
+  annotations:
+
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+
+  hosts:
+
+    api: "api.korenet.cloud"
+
+    command: "command.korenet.cloud"
+
+    treasury: "treasury.korenet.cloud"
+
+    vault: "vault.korenet.cloud"
+
+    settlement: "settlement.korenet.cloud"
+
+    openbanking: "openbanking.korenet.cloud"
+
+    bond: "bond.korenet.cloud"
+
+    crypto: "crypto.korenet.cloud"
+
+    one: "one.korenet.cloud"
+
+    globalmesh: "globalmesh.korenet.cloud"
+
+    governance: "governance.korenet.cloud"
+
+    compliance: "compliance.korenet.cloud"
+
+    security: "security.korenet.cloud"
+
+
+
+bitcoin-node:
+
+  enabled: true
+
+  image:
+
+    repository: korenetsacr.azurecr.io/korebtc-node
+
+    tag: "27.0-1.0.0"
+
+  persistence:
+
+    enabled: true
+
+    size: "16Ti"
+
+    # Must match the live PVC storage class (managed-csi-premium); part of the
+    # immutable volumeClaimTemplates, so a mismatch fails ArgoCD apply.
+    storageClass: "managed-csi-premium"
+
+    accessMode: ReadWriteOnce
+
+  resources:
+
+    requests:
+
+      cpu: "2"
+
+      memory: "8Gi"
+
+    limits:
+
+      cpu: "4"
+
+      memory: "16Gi"
+
+  config:
+
+    network: "mainnet"
+
+    rpcuser: "korenet"
+
+    rpcpassword: "korenet-btc-rpc-prod"
+
+    maxconnections: 125
+
+    dbcache: 8192
+
+
+
+globalmeshDashboard:
+
+  enabled: true
+
+  image:
+
+    repository: korenetsacr.azurecr.io/korenet/globalmesh-dashboard
+
+    tag: "77.7.7"
+
+    pullPolicy: Always
+
+  ingress:
+
+    enabled: true
+
+    className: nginx
+
+    hosts:
+
+      - host: "globalmesh.korenet.cloud"
+
+        paths:
+
+          - path: /
+
+            pathType: Prefix
+
+
+
+mesh:
+
+  enabled: true
+
+  image:
+
+    repository: korenetsacr.azurecr.io/korenet/api
+
+    tag: "77.7.7"
+
+  env:
+
+    - name: MESH_ENABLED
+
+      value: "true"
+
+    - name: GLOBAL_MESH_DASHBOARD
+
+      value: "true"
+
+    - name: BLOCKCHAIN_MODE
+
+      value: "PRODUCTION"
+
+    - name: REGION
+
+      value: "eastus"
+
+    - name: INVESTEC_HUB_ENABLED
+
+      value: "true"
+
+
+
+monitoring:
+
+  enabled: true
+
+  prometheus:
+
+    enabled: true
+
+  grafana:
+
+    enabled: true
+
+  alertmanager:
+
+    enabled: true
+
+
+
+resources:
+
+  korenet-api:
+
+    requests:
+
+      cpu: "1"
+
+      memory: "2Gi"
+
+    limits:
+
+      cpu: "2"
+
+      memory: "4Gi"
+
+  
+
+  postgresql:
+
+    requests:
+
+      cpu: "500m"
+
+      memory: "1Gi"
+
+    limits:
+
+      cpu: "1"
+
+      memory: "2Gi"
+
+  
+
+  redis:
+
+    requests:
+
+      cpu: "250m"
+
+      memory: "512Mi"
+
+    limits:
+
+      cpu: "500m"
+
+      memory: "1Gi"
+
+
+
+storageClasses:
+
+  premium: "managed-premium"
+
+  standard: "managed"
+
+
+
+ingress-nginx:
+
+  controller:
+
+    service:
+
+      loadBalancerIP: "172.191.98.135"
+
+      annotations:
+
+        service.beta.kubernetes.io/azure-load-balancer-resource-group: "MC_korenetprod_akskoreneet_eastus"
+
+
+networking:
+
+  loadBalancerIP: "172.191.98.135"
+
+  serviceType: "LoadBalancer"
+
+  
+
+replication:
+
+  enabled: true
+
+  regions:
+
+    - "southafricanorth"
+
+    - "australiaeast"
+
+    - "australiasoutheast"
+
+    - "westeurope"
+
+    - "westus"
+

@@ -1,0 +1,162 @@
+# LICK Key Sync CronJob
+# Syncs the LICK HMAC key from Azure Key Vault (koreconfigsa) into the
+# korenet-secrets K8s secret and rolls the korenet-api deployment if the
+# key has changed, ensuring pods always carry the current signing key.
+#
+# Deploy:
+#   kubectl apply -f Infrastructure/k8s/lick-key-sync-cronjob.yaml
+#
+# Manual trigger:
+#   kubectl create job --from=cronjob/lick-key-sync lick-key-sync-manual-$(date +%s) -n default
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: lick-key-sync-sa
+  namespace: default
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: lick-key-sync-role
+  namespace: default
+rules:
+  # Read the current secret value and patch it
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "patch"]
+    resourceNames: ["korenet-secrets"]
+  # Read the deployment; trigger rollout restart via patch
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "patch"]
+    resourceNames: ["korenet-api"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: lick-key-sync-rolebinding
+  namespace: default
+subjects:
+  - kind: ServiceAccount
+    name: lick-key-sync-sa
+    namespace: default
+roleRef:
+  kind: Role
+  name: lick-key-sync-role
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: lick-key-sync
+  namespace: default
+  labels:
+    app: lick-key-sync
+    component: security
+spec:
+  # Every 5 minutes — keeps the key fresh and rotations propagate quickly
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      # Allow up to 4 minutes per run before declaring failure
+      activeDeadlineSeconds: 240
+      template:
+        metadata:
+          labels:
+            app: lick-key-sync
+        spec:
+          serviceAccountName: lick-key-sync-sa
+          restartPolicy: OnFailure
+          containers:
+            - name: lick-key-sync
+              image: mcr.microsoft.com/azure-cli:2.61.0
+              command: ["/bin/bash", "-c"]
+              args:
+                - |
+                  set -euo pipefail
+
+                  echo "[lick-key-sync] $(date -u) — start"
+
+                  # ── 1. Install kubectl ──────────────────────────────────────
+                  KUBECTL_VERSION=$(curl -fsSL https://dl.k8s.io/release/stable.txt)
+                  curl -fsSLo /usr/local/bin/kubectl \
+                    "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
+                  chmod +x /usr/local/bin/kubectl
+                  echo "[lick-key-sync] kubectl ${KUBECTL_VERSION} ready"
+
+                  # ── 2. Azure login ─────────────────────────────────────────
+                  az login \
+                    --service-principal \
+                    --tenant  "${AZURE_TENANT_ID}" \
+                    --username "${AZURE_CLIENT_ID}" \
+                    --password "${AZURE_CLIENT_SECRET}" \
+                    --output none
+                  echo "[lick-key-sync] Azure login OK"
+
+                  # ── 3. Fetch LICK key from Key Vault ───────────────────────
+                  KV_VALUE=$(az keyvault secret show \
+                    --vault-name koreconfigsa \
+                    --name KORE-LICK-HMAC-KEY \
+                    --query value \
+                    --output tsv)
+
+                  if [ -z "${KV_VALUE}" ]; then
+                    echo "[lick-key-sync] ERROR: Key Vault returned empty value — aborting"
+                    exit 1
+                  fi
+                  echo "[lick-key-sync] Key Vault value retrieved (length=${#KV_VALUE})"
+
+                  # ── 4. Read current K8s secret value ──────────────────────
+                  CURRENT_B64=$(kubectl get secret korenet-secrets \
+                    -n default \
+                    -o jsonpath='{.data.UNIVERSAL_LICK_HMAC_KEY}')
+                  CURRENT_VALUE=$(echo "${CURRENT_B64}" | base64 -d 2>/dev/null || true)
+
+                  # ── 5. Compare and patch if changed ───────────────────────
+                  if [ "${CURRENT_VALUE}" = "${KV_VALUE}" ]; then
+                    echo "[lick-key-sync] Key unchanged — no action needed"
+                    exit 0
+                  fi
+
+                  echo "[lick-key-sync] Key has changed — patching korenet-secrets"
+                  NEW_B64=$(printf '%s' "${KV_VALUE}" | base64 -w 0)
+                  kubectl patch secret korenet-secrets \
+                    -n default \
+                    --type merge \
+                    --patch "{\"data\":{\"UNIVERSAL_LICK_HMAC_KEY\":\"${NEW_B64}\",\"KORE_LICK_HMAC_KEY\":\"${NEW_B64}\"}}"
+                  echo "[lick-key-sync] korenet-secrets patched (UNIVERSAL_LICK_HMAC_KEY + KORE_LICK_HMAC_KEY)"
+
+                  # ── 6. Roll korenet-api to pick up new key ─────────────────
+                  echo "[lick-key-sync] Triggering korenet-api rollout restart"
+                  kubectl patch deployment korenet-api \
+                    -n default \
+                    --type merge \
+                    --patch "{\"spec\":{\"template\":{\"metadata\":{\"annotations\":{\"lick-key-sync/restartedAt\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}}}}}"
+                  echo "[lick-key-sync] Rollout triggered — done"
+              env:
+                - name: AZURE_TENANT_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: azure-credentials
+                      key: tenantId
+                - name: AZURE_CLIENT_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: azure-credentials
+                      key: clientId
+                - name: AZURE_CLIENT_SECRET
+                  valueFrom:
+                    secretKeyRef:
+                      name: azure-credentials
+                      key: clientSecret
+              resources:
+                requests:
+                  cpu: "50m"
+                  memory: "128Mi"
+                limits:
+                  cpu: "200m"
+                  memory: "256Mi"

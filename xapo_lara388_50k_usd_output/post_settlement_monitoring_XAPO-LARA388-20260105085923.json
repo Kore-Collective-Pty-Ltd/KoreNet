@@ -1,0 +1,129 @@
+{
+  "monitoring_id": "PSM-1CAE5772",
+  "timestamp": "2026-01-05T08:59:23.150890+00:00Z",
+  "kore_id": "KORE-TXN-05012608/7283A12E-1641",
+  "uetr": "EB2E91B1-2973-4612-949D-391D354CE82C",
+  "settlement_status": {
+    "core_status": "SETTLED",
+    "kore_status": "VERIFIED",
+    "swift_status": "ACKNOWLEDGED",
+    "visibility_status": "SPENDABLE"
+  },
+  "deep_ledger_traces": {
+    "level_3": {
+      "status": "VERIFIED",
+      "entries": 2
+    },
+    "level_4": {
+      "status": "VERIFIED",
+      "entries": 2
+    },
+    "level_5": {
+      "status": "VERIFIED",
+      "entries": 2
+    }
+  },
+  "hummingbird_traces": {
+    "level_1": {
+      "pattern": "NORMAL",
+      "risk": "LOW"
+    },
+    "level_2": {
+      "pattern": "NORMAL",
+      "risk": "LOW"
+    },
+    "level_3": {
+      "pattern": "NORMAL",
+      "risk": "LOW"
+    },
+    "level_4": {
+      "pattern": "NORMAL",
+      "risk": "LOW"
+    },
+    "level_5": {
+      "pattern": "NORMAL",
+      "risk": "LOW"
+    },
+    "level_6": {
+      "pattern": "NORMAL",
+      "risk": "LOW"
+    }
+  },
+  "sniffsniff_traces": {
+    "level_1": {
+      "status": "ACTIVE",
+      "anomalies": 0
+    },
+    "level_2": {
+      "status": "ACTIVE",
+      "anomalies": 0
+    },
+    "level_3": {
+      "status": "ACTIVE",
+      "anomalies": 0
+    },
+    "level_4": {
+      "status": "ACTIVE",
+      "anomalies": 0
+    },
+    "level_5": {
+      "status": "ACTIVE",
+      "anomalies": 0
+    },
+    "level_6": {
+      "status": "ACTIVE",
+      "anomalies": 0
+    }
+  },
+  "ledger_status": {
+    "sender_ledger": "DEBITED",
+    "receiver_ledger": "CREDITED",
+    "reconciliation": "COMPLETE"
+  },
+  "compliance_status": {
+    "aml_check": "PASSED",
+    "kyc_check": "VERIFIED",
+    "sanctions_check": "CLEARED",
+    "fatf_compliance": "COMPLIANT"
+  },
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:35.140103+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:35.140112+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:35.140116+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:35.140119+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:35.140119+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:35.140119+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:35.140119+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:35.140119+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:35.140119+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:35.140119+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

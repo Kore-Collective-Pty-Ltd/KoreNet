@@ -1,0 +1,114 @@
+treasury:
+
+  enabled: true
+
+  replicaCount: 1
+
+  image:
+
+    repository: korenetsacr.azurecr.io/korenet/api
+
+    tag: "7.7.7"
+
+    pullPolicy: Always
+
+  service:
+
+    type: ClusterIP
+
+    port: 80
+
+    targetPort: 5000
+
+  ingress:
+
+    enabled: true
+
+    className: "nginx"
+
+    hosts:
+
+      - host: koretreasury.korenet.cloud
+
+        paths:
+
+          - path: /
+
+            pathType: Prefix
+
+
+
+# Enable all services for production flawless distribution
+
+korenet-api:
+
+  enabled: true
+
+postgresql:
+
+  enabled: false
+
+redis:
+
+  enabled: false
+
+rabbitmq:
+
+  enabled: false
+
+bitcoin-node:
+
+  enabled: true
+
+monitoring:
+
+  enabled: true
+
+fabric-data:
+
+  enabled: true
+
+controlcenter:
+
+  enabled: true
+
+koreid:
+
+  enabled: true
+
+korepulse:
+
+  enabled: true
+
+korevalues:
+
+  enabled: true
+
+lick:
+
+  enabled: true
+
+stablecoin:
+
+  enabled: true
+
+koredoctor:
+
+  enabled: true
+
+koreoracle:
+
+  enabled: true
+
+korebridge:
+
+  enabled: true
+
+korerouter:
+
+  enabled: true
+
+paylockx-monitor:
+
+  enabled: true
+

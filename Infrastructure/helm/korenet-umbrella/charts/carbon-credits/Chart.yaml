@@ -1,0 +1,7 @@
+apiVersion: v2
+name: carbon-credits
+description: Carbon Credits - Carbon Credit Trading & Management
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+category: environmental

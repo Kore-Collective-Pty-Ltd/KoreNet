@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "report_id": "KIP_PID-ABSA-2_5M-DR-STRYDOM-C6E14200_20251003_001435",
+    "timestamp": "2025-10-03T00:14:35.955135Z",
+    "compliance_status": "Approved"
+  },
+  "transaction_core": {
+    "pid": "PID-ABSA-2_5M-DR-STRYDOM-C6E14200",
+    "uetr": "21bdc2c5-24d0-4ca6-a4cc-b7066042988e",
+    "trn": "TRN-20251003001435",
+    "amount": "ZAR 2,500,000.00",
+    "beneficiary": "DR LI STRYDOM",
+    "beneficiary_account": "4051895797",
+    "risk_classification": "domestic"
+  },
+  "messaging": {
+    "mt103": ":20:TRN-20251003001435\n:23B:CRED\n:32A:260625ZAR2500000.00\n:50K:KORE COLLECTIVE PTY LTD\n:52A:ABSAZAJJ\n:57A:ABSAZAJJ\n:59:/4051895797\nDR LI STRYDOM\n:70:/KORE/KORE-TXN-F17A8748-B3B7\n/UETR/21bdc2c5-24d0-4ca6-a4cc-b7066042988e\n/PID/PID-ABSA-2_5M-DR-STRYDOM-C6E14200\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n:121:21bdc2c5-24d0-4ca6-a4cc-b7066042988e\n:86:/KORE/TRN-20251003001435/VAL/260625/CHGS/OUR/RMT//KORE/KORE-TXN-F17A8748-B3B7\n",
+    "pacs008": ""
+  },
+  "vault_evidence": {
+    "certificate_hash": "CC-20251003-E218CB",
+    "settlement_tx_id": "KESF-20251003-D511FAC3"
+  },
+  "compliance": {
+    "certificate": "CC-20251003-E218CB",
+    "status": "PASSED"
+  },
+  "ledgers": {
+    "sender_gl": "debit applied",
+    "receiver_gl": "credit applied"
+  },
+  "traces": {
+    "status": "disabled",
+    "reason": "SENTINEL_BEARER not set",
+    "uetr": "21bdc2c5-24d0-4ca6-a4cc-b7066042988e",
+    "levels": [
+      "hummingbird:3",
+      "sniffsniff:3",
+      "ledger:4"
+    ],
+    "tags": [
+      "swift",
+      "zar"
+    ],
+    "generated_at": "2025-10-03T00:14:35.955071Z"
+  },
+  "confirmations": {
+    "wire_confirmation": "generated",
+    "remittance_id": "KORE-TXN-F17A8748-B3B7"
+  },
+  "assurance": {
+    "release_id": "REL-20251003001435",
+    "verification_hash": ""
+  },
+  "signatures": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "signature_override_applied": false
+}

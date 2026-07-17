@@ -1,0 +1,6 @@
+# Deployment Trigger - 2026-01-13T17:02:51Z
+# This file triggers the deployment workflow
+DEPLOY_VERSION=77.7.7
+DEPLOY_NAMESPACE=korenet
+DEPLOY_TARGET=akskoreneet
+

@@ -1,0 +1,4063 @@
+{
+  "session_id": "HSBC-PAN-PASIFIC-20251228054633-D02AA394",
+  "execution_time": "2025-12-28T05:46:33.792588+00:00",
+  "protocol": "16-Step LICK GFO",
+  "settlement_type": "T+0 Omega Force Settlement (E2E)",
+  "source": {
+    "name": "ETRANZUSA, INC.",
+    "account_number": "280-02587",
+    "bank": "BANK OF AMERICA",
+    "swift": "BOFAUS3N",
+    "signatory": "JOHN NELSON - BANK OFFICER"
+  },
+  "destination": {
+    "name": "PAN PASIFIC MARITIME CO., LIMITED",
+    "account_number": "801289026838",
+    "bank": "THE HSBC (HK) LIMITED",
+    "swift": "HSBCHKHHHKH"
+  },
+  "total_amount": 34999929997.0,
+  "credit_line_broadcast": 40000000000.0,
+  "currency": "USD",
+  "payments": [
+    {
+      "payment_number": 1,
+      "original_kore_id": "KORE-TXN-20251120-E52C6823",
+      "original_uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+      "new_kore_id": "KORE-TXN-28122501/8C225D19",
+      "new_uetr": "0bc34acb-d41b-4003-8e8b-6a90448c3283",
+      "amount": 15000000000.0,
+      "currency": "USD",
+      "source": {
+        "name": "ETRANZUSA, INC.",
+        "account_number": "280-02587",
+        "bank": "BANK OF AMERICA",
+        "swift": "BOFAUS3N",
+        "signatory": "JOHN NELSON - BANK OFFICER"
+      },
+      "destination": {
+        "name": "PAN PASIFIC MARITIME CO., LIMITED",
+        "account_number": "801289026838",
+        "bank": "THE HSBC (HK) LIMITED",
+        "swift": "HSBCHKHHHKH"
+      },
+      "settlement_type": "T+0 Omega Force Settlement (E2E)",
+      "operations": [
+        {
+          "operation": "LICK_INIT",
+          "operation_id": "FO-20251228-2ADC1F9E",
+          "timestamp": "2025-12-28T05:46:33.792659+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Initialize E2E T+0 transfer session",
+          "session_id": "HSBC-PAN-PASIFIC-20251228054633-D02AA394",
+          "lick_signatures": {
+            "any": {
+              "classic": "482e3d7c6f2593d42ab170f94e06ae5462394f8cc309ae0acf69fddbb9290842",
+              "universal": "ZqOHMV5OqTxxFFIYw1w9EppIq92k5CTo4RiXY+8MVyI=",
+              "nonce": "fe99d5a6b56f48969efc17f12d11385b",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793792,
+              "validated": true
+            },
+            "uv": {
+              "classic": "62698f03d6e9b540fce301e4d0c9e5a19ee0817182dd3b07bf84089a392e4063",
+              "universal": "jRR8qHsa6N2NdAi3EoxKvkdFz8ojuBWI2wmJlvBrp0E=",
+              "nonce": "fe99d5a6b56f48969efc17f12d11385b",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793792,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "21e0e25346607dfacf48a6e6d0ed81011f5dd9340b40d9a3dee1f0d7e6c5a816",
+              "universal": "FtVdy1lO1S6tiFC9ou9ksyEmx2AadVKyCssoy++vzdI=",
+              "nonce": "fe99d5a6b56f48969efc17f12d11385b",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793792,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "959cb49b999119ecaaaef7ad349ce3ea1e009f16daac013899ec5b093ff4cdb1",
+              "universal": "Adek4k1H0Nb2PHiUzUOwo25dzQLX5m+uX4jo4lsFjoQ=",
+              "nonce": "fe99d5a6b56f48969efc17f12d11385b",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793792,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "81878a366c24dfbac12a980a9ae369964ea048c2102dd30faab8da7d1fbf95ce",
+              "universal": "sCdGes864dCpWCNIuaslbpu5f1s4b4W8RqJ4Lkrpx/w=",
+              "nonce": "fe99d5a6b56f48969efc17f12d11385b",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793792,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_AUTHENTICATE",
+          "operation_id": "FO-20251228-977A3248",
+          "timestamp": "2025-12-28T05:46:33.792747+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Multi-level LICK authentication",
+          "auth_levels": [
+            "ANY",
+            "UV",
+            "OMNI-VIEW",
+            "OMEGA-CELESTIAL",
+            "OMEGA-ULTRA"
+          ],
+          "lick_signatures": {
+            "any": {
+              "classic": "0afbb3d003b0f6b7d89ede9ae2f9d528e7a87f4cd3c6a0e142471edcf9a0efe3",
+              "universal": "vUJYvp50FaXO/Q/eRAVrHHxdLDCIMTSU78IuQyVSAc8=",
+              "nonce": "e09966d0c6ef49b0a1af6c7edbb92dea",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793792,
+              "validated": true
+            },
+            "uv": {
+              "classic": "7808c3758b0e9f6887b0cbc6ba24f8028817117858c401a7fb1a478a37654c02",
+              "universal": "DmnB1g3aR6Ab8N9I3gRllYZa0aUajrv1kHMunfDF4hQ=",
+              "nonce": "e09966d0c6ef49b0a1af6c7edbb92dea",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793792,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "429f4596379cf58f7f549fca27fdaf65561e2e47b81e232978a126aa831c70f0",
+              "universal": "/ocD5VoyxXprrsYtwglC5RXt7FizUMiPYgTFBZ4XS2U=",
+              "nonce": "e09966d0c6ef49b0a1af6c7edbb92dea",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793792,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "a994ac52bc488e4989b2f1d1e6d45c6ac9a312e6fc55fc098ddc0217c4005dd4",
+              "universal": "2xjvEb5GCzVCXCzhHWbCfaDz1uj4QVQgTOKOLcZjSww=",
+              "nonce": "e09966d0c6ef49b0a1af6c7edbb92dea",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793792,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "5c7706ae59eff942040bb9c0967f1a4c0dbc2816f38d71d2437a79df1308a554",
+              "universal": "ciCer+CAu8x6Ksb64AxkqKMqI1Tr5iNBKzpRQ0Ll2EQ=",
+              "nonce": "e09966d0c6ef49b0a1af6c7edbb92dea",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793792,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_VALIDATE_SOURCE",
+          "operation_id": "FO-20251228-A43C649F",
+          "timestamp": "2025-12-28T05:46:33.792848+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Validate source account and funds availability",
+          "source": {
+            "name": "ETRANZUSA, INC.",
+            "account_number": "280-02587",
+            "bank": "BANK OF AMERICA",
+            "swift": "BOFAUS3N",
+            "signatory": "JOHN NELSON - BANK OFFICER"
+          },
+          "funds_available": true,
+          "balance_verified": true,
+          "lick_signatures": {
+            "any": {
+              "classic": "53b7b2db4b1e6ac949ff4d2873be2ba95782a05b2d8b95239b2a9263b91eec7b",
+              "universal": "Rs9HsPmSBhhHn3qypA8IfJBleV9SnWBiIjZbAKkDaKk=",
+              "nonce": "deb237685ee34af6994977102f4f0b65",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793792,
+              "validated": true
+            },
+            "uv": {
+              "classic": "8ffc2c30735653f21b757be8c849c47448d23b47cc33aab12705f5ac1111f744",
+              "universal": "MVw1y8dqqrLOG/fOx40zeqdtIFwLXRr7/RPv+Gk9mFU=",
+              "nonce": "deb237685ee34af6994977102f4f0b65",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793792,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "801022dfd1d1751b24463aa28acb5c6582e77625b429846b04c6eca38c537393",
+              "universal": "KU0U7tX8FthBsDld07DmW/0rwRY6y8lCW9RqFw5LSPk=",
+              "nonce": "deb237685ee34af6994977102f4f0b65",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793792,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "39a8c7c154ca75274a5bba56a27de456fc5eff42a813611200c13224076af7e9",
+              "universal": "jDiNiovxOdYZ9yE2dUMYN+9WQNQUgY9tOZ/zI7KD46E=",
+              "nonce": "deb237685ee34af6994977102f4f0b65",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793792,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "0b5f39cbeda94ca4ca6549b98f7e276613aeec6b513c235328bc8afb4bff38c8",
+              "universal": "jQCZYYzWXiagvf86USkappN1sQ9rKMQDY3DB+gI1HEQ=",
+              "nonce": "deb237685ee34af6994977102f4f0b65",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793792,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_VALIDATE_BENEFICIARY",
+          "operation_id": "FO-20251228-2FC37FC4",
+          "timestamp": "2025-12-28T05:46:33.792919+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Validate beneficiary account and routing",
+          "beneficiary": {
+            "name": "PAN PASIFIC MARITIME CO., LIMITED",
+            "account_number": "801289026838",
+            "bank": "THE HSBC (HK) LIMITED",
+            "swift": "HSBCHKHHHKH"
+          },
+          "routing_verified": true,
+          "sanctions_clear": true,
+          "lick_signatures": {
+            "any": {
+              "classic": "2d0ddd6890c098c067f35cb7f68072b92d8d229ae98580ae38402c8bc391cbfe",
+              "universal": "1/OP/FFXpUcPWeuliUttDsyHsM7MsR4kIr2Q/D/DUQI=",
+              "nonce": "866f1f044e334b66889a67cdbfd06706",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793792,
+              "validated": true
+            },
+            "uv": {
+              "classic": "a07e999a791a520e4847f573753bd5fff21c15b350fb923c359167ddeab20b66",
+              "universal": "dZEpP59OUdDcKcgEUuHaX+PMXHvjw1Pv0eJ7HDvVazQ=",
+              "nonce": "866f1f044e334b66889a67cdbfd06706",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793792,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "ebab891bf015537a328f7533fbad60f24818864bcbb585a6bb1bb2472a5a7eef",
+              "universal": "Dohc6Q7sIsuL0IkwyE5fhAp+w4M8Qny8nm1AdIgh0Mc=",
+              "nonce": "866f1f044e334b66889a67cdbfd06706",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793792,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "082c017deba4fc7eaca1f53ffb749a30a2aea98d73a02e6bc173dc34e133d174",
+              "universal": "79BmoZnfMZSbIsu4phqtqHm8jyDjqlL21anjzicpsJU=",
+              "nonce": "866f1f044e334b66889a67cdbfd06706",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793792,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "c1990a6ab0aa447eabfa140dc56f0ce1348d583390954bf0b04618f92f8a5aff",
+              "universal": "ux82IrAITnn33hWQs9BcEyy3f8tPm/KBQccB7Nj4fd8=",
+              "nonce": "866f1f044e334b66889a67cdbfd06706",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793792,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_COMPLIANCE_CHECK",
+          "operation_id": "FO-20251228-7F7F7F7D",
+          "timestamp": "2025-12-28T05:46:33.792981+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "AML/KYC/Sanctions compliance verification",
+          "aml_status": "CLEARED",
+          "kyc_status": "VERIFIED",
+          "sanctions_status": "CLEARED",
+          "compliance_certificate": "CC-20251228054633-ff574fda",
+          "lick_signatures": {
+            "any": {
+              "classic": "e17fce8dc682ac842e02cc02546214ce492941693e3e47808a408d9a3ec8312f",
+              "universal": "JRYcEq9J2SBzB2CFwD4UhzfZ5pE3nEA3g4yvxQvMBjc=",
+              "nonce": "537086c4cf534a14a7c0bd82ac13ba31",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "uv": {
+              "classic": "512c8f79b43387e67c78ba6278e80b11c7bd80104e8720000b3198f143c02175",
+              "universal": "1DNMQ5GpmBSTCvywODEyFNskqKypJYFndxUbuc5f7xQ=",
+              "nonce": "537086c4cf534a14a7c0bd82ac13ba31",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "390aad1a6577dd0c5ed384788dbedb68a731f9417d7005a342b62dfea1322e17",
+              "universal": "Ay9ylQA3psvR+MmxaAvcp9JlDF2PuMtq37cUc3ZZLQI=",
+              "nonce": "537086c4cf534a14a7c0bd82ac13ba31",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "dbd719a710ca144f192a4eead52c2359bcabcda6201d9833409845d440c2f893",
+              "universal": "7rvhlb0kMUG8touFiBgDoof+dyo7E0bIET1es9JJ/o8=",
+              "nonce": "537086c4cf534a14a7c0bd82ac13ba31",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "05da79455dcddb5416cd1c9a34ecfa2bcfea1aa79cb7f4a64bf3f86852c6ab41",
+              "universal": "t/zLiycDrodMDMWkmZaRRDHMv88Sg86HHbVHd1KQJ+A=",
+              "nonce": "537086c4cf534a14a7c0bd82ac13ba31",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_ESCROW_RESERVE",
+          "operation_id": "FO-20251228-C6E8F3E7",
+          "timestamp": "2025-12-28T05:46:33.793061+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Reserve funds in escrow for T+0 settlement",
+          "escrow_id": "ESC-E2E-20251228_054633-799062b5",
+          "amount_reserved": 15000000000.0,
+          "currency": "USD",
+          "lick_signatures": {
+            "any": {
+              "classic": "222aab007029947fd15ea8ce9dc1ae4ae12de2f5cb4e9a24d5190db2862adbde",
+              "universal": "12FHWImb81k47SGmM9N58sJdeXeSMLsxgXCYDjdHsso=",
+              "nonce": "19a7922c09c84f8ebc70c85366b8bdaa",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "uv": {
+              "classic": "e9caef0460b4e53a409fb1006142362d460e981af5d69536cbaf73425cdea0e5",
+              "universal": "ypwoQ/PHBOE0YiHr6wOUvgAXYwXdizHiLsSYkQKgkPk=",
+              "nonce": "19a7922c09c84f8ebc70c85366b8bdaa",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "7f82749c1e6160cc07590f4e0f79390724b26387433b59d1e4626647afe9d3ac",
+              "universal": "jTKv4LeMRsRcXHGK4BqpHOQn2Yi8T/Z2X1Zfq7wGCjA=",
+              "nonce": "19a7922c09c84f8ebc70c85366b8bdaa",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "c7032175c46d8d7fc7f0c88b29af84fbbbe07025a6043f5e918ad9afa5be8ed1",
+              "universal": "y8IZBTOcwD3Yf1gZs64UdaihQ3ilmHdAnAcMDFKfU0g=",
+              "nonce": "19a7922c09c84f8ebc70c85366b8bdaa",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "e52a103055eb48fe14f92f637bf110b7c942335cb01eede26be6c9211f18f44b",
+              "universal": "DMQrZ0PGb/YlODo6wRtVVZr2jXC5O9HLniGyXzcgzig=",
+              "nonce": "19a7922c09c84f8ebc70c85366b8bdaa",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_GENERATE_UETR",
+          "operation_id": "FO-20251228-303F1FB6",
+          "timestamp": "2025-12-28T05:46:33.793118+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Generate new UETR for forward transfer",
+          "new_uetr": "0bc34acb-d41b-4003-8e8b-6a90448c3283",
+          "original_uetr": "9b600e87-8673-400f-9564-bbbd1fe7a20d",
+          "lick_signatures": {
+            "any": {
+              "classic": "dc70c24bed6b5999a6b2b5a2a5d24398dc157553bb30bc9a3a0eeee2132cad9b",
+              "universal": "AHKABpbNTtGbNkuDcP2TC5Ufk1BNTouAdYcyuVxnUc4=",
+              "nonce": "1a1778a1b4ff4fe7a381ba2aa3e343ff",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "uv": {
+              "classic": "589d0d61982d86beff56c317e07fb95f60ef89c79a72490bd0dd3f45e0976559",
+              "universal": "xBWCoHrrFbLco65bjc1kpfihtzhqRVUfFGdSe9c09HA=",
+              "nonce": "1a1778a1b4ff4fe7a381ba2aa3e343ff",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "9e9b3346c370f9c5b9c12c7a104b8e7025d7eadeccc36bbded2ebc182dfd8824",
+              "universal": "6L0gUEf9ahEM6kNfU/7cGiUGzeX71c2X5jUNqAOjFX8=",
+              "nonce": "1a1778a1b4ff4fe7a381ba2aa3e343ff",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "0dce271537f8eec6b4e2df2d69f81601361aa3ff5621ac8e8956e31a55a347e4",
+              "universal": "ghGeJxYLH+QK34AuN0KxGE/K4QciJsbpj5O9g65FLPg=",
+              "nonce": "1a1778a1b4ff4fe7a381ba2aa3e343ff",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "78ea65b47c20ca87c11b737e815bd8a1902969fabb7ad9104e4d35c882c37994",
+              "universal": "XK/LwxphN4+6khvC3dqYjnYKWllzP2ZdYeUM2fXZzPo=",
+              "nonce": "1a1778a1b4ff4fe7a381ba2aa3e343ff",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_COMPOSE_MT103",
+          "operation_id": "FO-20251228-66B012FB",
+          "timestamp": "2025-12-28T05:46:33.793172+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Compose MT103 SWIFT message",
+          "mt103_reference": "MT103-20251228-7FFF76",
+          "message_type": "MT103",
+          "value_date": "20251228",
+          "lick_signatures": {
+            "any": {
+              "classic": "5c59170856487e76c8721270ea7bc410e3d6af5c48bb5e34fd2c96be6e092a5c",
+              "universal": "it+qeumhzQF+KbyBeUviubK79Q26acl2wO234EW9pOQ=",
+              "nonce": "171cc8bbf0ea4d7f86c5537f2e3e80b0",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "uv": {
+              "classic": "a003bade9b704372381d856043501488b4e7386d69ed48ee1f72158914c8b7ae",
+              "universal": "ahPjVkv1Ta+hUsYbZ8tpmjmNoM1xUBjHNEWfLlHo51U=",
+              "nonce": "171cc8bbf0ea4d7f86c5537f2e3e80b0",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "fb3d54723f950e6d234cfbfd1184f55fa8f430d07fbfb043307662ff57fb3b64",
+              "universal": "/7qvujoxyNmbVbE+afZeKFaR356lGnBCrbX0XPsczFY=",
+              "nonce": "171cc8bbf0ea4d7f86c5537f2e3e80b0",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "e0e2524cdece683f7d104c11e32b45bf3a389c6a5e2e93e09aa132b892221750",
+              "universal": "B5VwehUfsjJ+EOFhw6V4jGRbunE4rv5KWNUYHz4/4KU=",
+              "nonce": "171cc8bbf0ea4d7f86c5537f2e3e80b0",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "09dfaf4ad33671969f68f9c3d33d072c9d54896571e8558aa23e578b063dcd3d",
+              "universal": "uq6oYzpb47EwFsEQMRUxo5f7XD5tIsI2NtufIPXxxLo=",
+              "nonce": "171cc8bbf0ea4d7f86c5537f2e3e80b0",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_SIGN_PAYLOAD",
+          "operation_id": "FO-20251228-2116C8E7",
+          "timestamp": "2025-12-28T05:46:33.793250+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "HSM signing of payment payload",
+          "signature_algorithm": "ECDSA-P384",
+          "hsm_key_id": "korenet-hsm-omega-001",
+          "payload_hash": "31d7e311db204a72029d59099f3e32a810d889084abe2fc5550cb7977a98ef43",
+          "lick_signatures": {
+            "any": {
+              "classic": "a29700bd88a9192769d695f0453307efc43cf1f1f181bc7ee4d8f943f0b56197",
+              "universal": "wrkWSashtigM0zDc0ROw5wgauUMDj/UHB0SOo0RbbJA=",
+              "nonce": "7aaa652b6bb846fd93d496d2bcbe80f4",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "uv": {
+              "classic": "a4ab5f9cd6e1c5a7085b7fbabefa1d29313de35d8d5b278401e1edae3c489761",
+              "universal": "lbUhjXijXb7Fp2KQepE5x4JC7iWw7X4N9HQJfWWSPbc=",
+              "nonce": "7aaa652b6bb846fd93d496d2bcbe80f4",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "b76c243d1e862900986072504dd8628a6384ab83456908f4a3770b65539b8fad",
+              "universal": "MKchXvOiT+wdO4QtJdHRGUtpv2ByjLcSIEExrOo50kY=",
+              "nonce": "7aaa652b6bb846fd93d496d2bcbe80f4",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "d25828dea2ca7f237896c9339f201c881b67fa63b0020e98b3a57bf79d3f28a6",
+              "universal": "u5whPChjuqfZYfUKyjVxHAb82CVjIQyDYJEZZEivYEI=",
+              "nonce": "7aaa652b6bb846fd93d496d2bcbe80f4",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "ac39b5c4510046f1e1fc5585272d3f87b8218a577a7547722d32134da8fb7e33",
+              "universal": "KI31u8rgkN3DvEvm1IcUUWkTkv0fSWl7wjus1rBOFGA=",
+              "nonce": "7aaa652b6bb846fd93d496d2bcbe80f4",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_DISPATCH_SWIFT",
+          "operation_id": "FO-20251228-D93B9F20",
+          "timestamp": "2025-12-28T05:46:33.793318+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Dispatch to SWIFT network",
+          "swift_reference": "SWIFT-20251228054633-5DA298",
+          "dispatch_status": "SENT",
+          "network": "SWIFT gpi",
+          "lick_signatures": {
+            "any": {
+              "classic": "04031e0dce179a03953ed88f2d84e33574981728d7d14182f15be26bcec31336",
+              "universal": "DnaDsS2sGM+U4DaBlmmdysrsR1tH3F9qC2UcjocEbfk=",
+              "nonce": "ca9767b819d045e08a821bfc4b39d1f1",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "uv": {
+              "classic": "1b0098625557f909416187fc5a4573173018bdf86f7eaeee9f6c3c7916b81775",
+              "universal": "R2MOIObfAyKXALB6Iq5j/F8movG7YnHf7bzuNYZmB+M=",
+              "nonce": "ca9767b819d045e08a821bfc4b39d1f1",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "d35835fe3b00dafcd18ea178e65b54f622295a567cbdb769b52c925277f13bc3",
+              "universal": "Im8LQx0v+rq0NUlqBlfcfkVhml7cRlksWuAWve/U+I4=",
+              "nonce": "ca9767b819d045e08a821bfc4b39d1f1",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "bf0e8d57eaae2cea7212e1861359df45dfe29e376aefd701a9e9774725ae18e8",
+              "universal": "gkw8+tEzrLgjIMtC6mUax1JmDGQhpFiWlv5FrHxrSKc=",
+              "nonce": "ca9767b819d045e08a821bfc4b39d1f1",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "cecd2848e4b23cccc72fa82da91183ef6c841a8583411583dda2d85c1d1e76a7",
+              "universal": "4awqMWvJap2mEhflQwP8TDopB4Casp6mhV1mJVT9vDE=",
+              "nonce": "ca9767b819d045e08a821bfc4b39d1f1",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_AWAIT_ACK",
+          "operation_id": "FO-20251228-E8BBA227",
+          "timestamp": "2025-12-28T05:46:33.793395+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "SWIFT ACK positive confirmation received",
+          "ack_status": "ACK_POSITIVE",
+          "ack_timestamp": "2025-12-28T05:46:33.793395+00:00",
+          "gpi_status": "ACCC",
+          "lick_signatures": {
+            "any": {
+              "classic": "3815e8631acf125459a271b3aaae8b4b0a9e0ed48caf73495b155533397b27fb",
+              "universal": "N+2uA63cDRZ6I6AATK7f87cmlm5ejWnFLpe9R1XOJ+M=",
+              "nonce": "7f8b61ef423041e7b38fc1328d2985c7",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "uv": {
+              "classic": "748535657a2eeda9befbc5dc752ccacce651ae4f68611cf5042d73fc3f8ba261",
+              "universal": "uRdFlsBaxL3cM9ba+slnJfFiCvuT2sTJ//slMhb3buM=",
+              "nonce": "7f8b61ef423041e7b38fc1328d2985c7",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "134f106eaffd7d434345046cd5de89cde90c9672c38305725b41389105cb46b1",
+              "universal": "t/y2t3UnFSu3m8nG+LcOBs+QgzvSk+O0XUAMSIsCIWo=",
+              "nonce": "7f8b61ef423041e7b38fc1328d2985c7",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "d999951af405891aed35001988dca100b1a7a8245f0aec40d05a69eb9a6e4761",
+              "universal": "h/Zo/2DbfQflJqxSO2Ba2Krdvt/9gubS1kIUqpfOOz8=",
+              "nonce": "7f8b61ef423041e7b38fc1328d2985c7",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "6bfa4c93f2ae4d5cbce7253157bc29b40a22100c7b5960a683d7d80a8e72d318",
+              "universal": "8vB4gd7M5aB4F6qJ0K6OiE1ZJ45rRoTbhjBukVakWOE=",
+              "nonce": "7f8b61ef423041e7b38fc1328d2985c7",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_SETTLE_CREDIT",
+          "operation_id": "FO-20251228-976B4C6C",
+          "timestamp": "2025-12-28T05:46:33.793447+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "T+0 settlement and credit to beneficiary",
+          "settlement_status": "SETTLED",
+          "credit_status": "CREDITED",
+          "settlement_reference": "KESF-20251228054633-CFBE566F",
+          "beneficiary_credited": {
+            "name": "PAN PASIFIC MARITIME CO., LIMITED",
+            "account": "801289026838",
+            "bank": "THE HSBC (HK) LIMITED",
+            "amount": 15000000000.0,
+            "currency": "USD"
+          },
+          "lick_signatures": {
+            "any": {
+              "classic": "2af3464e35f728958c8d2c0cffe719853618d2865bfc90a6fc623644644e6daf",
+              "universal": "FAe5dP9cashq1pItN4f1zuhmSsMbd7yMZYj+KKdzTYU=",
+              "nonce": "1e06035787924d5085e5846794523333",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "uv": {
+              "classic": "cf86070fef5594a04a5a025102edbac53f64c73f2bc6635e6f5526787178df37",
+              "universal": "iYyhmVKvTjQtpHjm6y+l4vW9y8mfCwOVmA4rzPc7ly8=",
+              "nonce": "1e06035787924d5085e5846794523333",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "f47bc2ffc53a43bd6996b046dd88e46080df37dcf5d553f043b3850980399c0b",
+              "universal": "rnflqIylWkrMR9xrUqVycQa3NHrUS4tcBWQbb6kyUI8=",
+              "nonce": "1e06035787924d5085e5846794523333",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "bb34ac051d5189422965a8d358fb34928cb78d84ecbc390b6ae144cd40558771",
+              "universal": "T534pd+zrvOIduiB5fViA3M2C6QrOGHuJn2I9OuGzXY=",
+              "nonce": "1e06035787924d5085e5846794523333",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "98e0fcd1350176ff0c7b04ea82ac293480400c52105c198279840c36ddb96839",
+              "universal": "1WFhuCgGgTfOK0eoEotUpo5qvhdlPjwy2FgZGyMUN20=",
+              "nonce": "1e06035787924d5085e5846794523333",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_ULL_BROADCAST",
+          "operation_id": "FO-20251228-3ABBD0C3",
+          "timestamp": "2025-12-28T05:46:33.793572+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "ULL broadcast to all 6 target systems",
+          "broadcast_id": "ULLB-20251228054633-D7988B28",
+          "targets": [
+            {
+              "target": "KoreNetwork",
+              "status": "BROADCAST_COMPLETE"
+            },
+            {
+              "target": "KorePulse",
+              "status": "BROADCAST_COMPLETE"
+            },
+            {
+              "target": "KoreGuard",
+              "status": "BROADCAST_COMPLETE"
+            },
+            {
+              "target": "KoreRouter",
+              "status": "BROADCAST_COMPLETE"
+            },
+            {
+              "target": "KoreSettlement",
+              "status": "BROADCAST_COMPLETE"
+            },
+            {
+              "target": "BALKC",
+              "status": "BROADCAST_COMPLETE"
+            }
+          ],
+          "lick_signatures": {
+            "any": {
+              "classic": "e29ac5fbb8cf45dfebd42b09759733052e5a9b83ab45ad69ff80d8d99ea30900",
+              "universal": "oUZgzgcBXFK/Jsll+q19m7a4zbXYoxa5L++tiI2scJU=",
+              "nonce": "61bf55de930a4047864f242bf275b7e5",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "uv": {
+              "classic": "80f1381f0720afb39e1943d7dc2f3dcebfd05cea7eb4ba171f1cbbfc92081596",
+              "universal": "UUSJAiSdwTo3l+EIydCXYigcWE9j+9ParKQxfa+1mVU=",
+              "nonce": "61bf55de930a4047864f242bf275b7e5",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "482ba0d25818505c0a0d4fc5bd5fa51c01f6f3e88d40f04f98773fc0b57431c6",
+              "universal": "lJY/7lPAwYzKQLs2sD04190QewghbUKUSDvDrXZ6PO8=",
+              "nonce": "61bf55de930a4047864f242bf275b7e5",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "971bb5798c7f2a57dc20cc6939d6f59bfe14d647153049de474e0935e51ba947",
+              "universal": "mNS4Sv1hPyKq/aB++RIcH5BNaboBnnXku5UPKN8D7aE=",
+              "nonce": "61bf55de930a4047864f242bf275b7e5",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "21718caba7367763c474d441ee2af95ee0ba9823b71e4cc199af4f91b34fc3a0",
+              "universal": "cZ8/WBvTjF3efGParUQzIA3mH3pWt6SH156wQWgtT0Q=",
+              "nonce": "61bf55de930a4047864f242bf275b7e5",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "FORCED_INDEX_RESET",
+          "operation_id": "FO-20251228-F758A983",
+          "timestamp": "2025-12-28T05:46:33.793654+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Index rebuild, SHADE tags cleared",
+          "index_status": "REBUILT",
+          "shade_tags": "CLEARED",
+          "lick_signatures": {
+            "any": {
+              "classic": "f6f378e8182487eab8f2eabac0fbd7ff7f3fc42718831039c2e09c41d00a7d51",
+              "universal": "PoEaOFttTPw+nHsI9coiC10UIOZF4It6p9ax64ZSn6k=",
+              "nonce": "bd079802a9184e84a320e2755a1c350a",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "uv": {
+              "classic": "1c01a1a5e84399e2a261700bf2bdd59baf4269406dc24b69f82a916ef1f9fbeb",
+              "universal": "BttEFWopQgpJQIzHpgfR0QrebvU6dueL6fe1oblCxUc=",
+              "nonce": "bd079802a9184e84a320e2755a1c350a",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "7aeb73525046878679fc780952c52f151c62a1243c6070e7a87c5132cbcf8190",
+              "universal": "s//ymrfhRwRwb/CKbQd4z0tX2C0xIiKjBDD5YDUDZTg=",
+              "nonce": "bd079802a9184e84a320e2755a1c350a",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "0cfd172546a87be83ab2805c821a5b044445873291927618a9bee8f1d69d05c6",
+              "universal": "oYnsLVUWycQLcFP0ulguv17FV0Xz/4fK/p7twgLU8/A=",
+              "nonce": "bd079802a9184e84a320e2755a1c350a",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "ce2c91de5a0e287a49bca6f48fd6b5388f9f3612f667b0a801768b892975df34",
+              "universal": "Jdac9J10ZPaiRj2+Ss56H4CK3BKi1Si9TPdjTg0CDzw=",
+              "nonce": "bd079802a9184e84a320e2755a1c350a",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "FORCED_NODE_RECALIBRATE",
+          "operation_id": "FO-20251228-21ECCB33",
+          "timestamp": "2025-12-28T05:46:33.793726+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "ULL node recalibration (ULL-3, ULL-5)",
+          "nodes_recalibrated": [
+            "ULL-3",
+            "ULL-5"
+          ],
+          "calibration_status": "COMPLETE",
+          "lick_signatures": {
+            "any": {
+              "classic": "e82f687547a0b9c2f854b26fcb3e0a7189ac02e5fcca1d1ad6c52a189f6f1d39",
+              "universal": "n6E6v450cz3fUjm+UlXKtMAVtCfb7fLwCH8AXXgAuTk=",
+              "nonce": "e57845c086534402ac80154195cecb8a",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "uv": {
+              "classic": "35213e3c007c697c920febe021d9f7a26859e9de0a982022cddc4c909ef46f3f",
+              "universal": "pK79trV3XFIyVdI0aJreJwTY15KhJ0aG3CFQle4DUNc=",
+              "nonce": "e57845c086534402ac80154195cecb8a",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "f5c32a7de8e3752a0581c2896ca7b668bac13c4f643a2e0d9cabe85227c9661f",
+              "universal": "Iw6Q0X+UTLa30fqVZzI96EOHazm6xd9hyQzoEHzuMPs=",
+              "nonce": "e57845c086534402ac80154195cecb8a",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "078a6329d2119bd409dc8c27fb455992d52313452e892f03f1d3985004a30e80",
+              "universal": "jmuHkbhsEpBwT9yClSc+omPA1LPQzt+ztIcdVMGuyJs=",
+              "nonce": "e57845c086534402ac80154195cecb8a",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "cfea7c4ce3d8a99c9841b139517610234f5dac21ef1f51d9ddd1957faacb829c",
+              "universal": "kTNWxFFreSBPLpR+dP5dJOjxUg8I3SeYe7DUngTbN6A=",
+              "nonce": "e57845c086534402ac80154195cecb8a",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "FORCED_FINALIZE",
+          "operation_id": "FO-20251228-28031748",
+          "timestamp": "2025-12-28T05:46:33.793831+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "CLSL lock, LCR commit, final anchor",
+          "clsl_lock": "LOCKED",
+          "lcr_commit": "COMMITTED",
+          "anchor_hash": "6398a4f335827fcc69b848b682545f1906196fccb9222852d0d6436f42fa36a0",
+          "finalization_status": "COMPLETE",
+          "lick_signatures": {
+            "any": {
+              "classic": "9855ea113e64d25933ab4173e55cd688c0da29f564621df381e0c52478962958",
+              "universal": "eJyjuy0FJT3j+l+P/MGceY3IYqcH6Poc0GXsVPwhqBU=",
+              "nonce": "397d52b8f5b149a293eab4a3b5e3d768",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "uv": {
+              "classic": "be9556101352e79352982be1ad6312a8edd4a6f73dccbd5ff95cfded19846071",
+              "universal": "xzweo69xBnTwSAiD1k8p74j4OLuFnwRI465Imymeh+0=",
+              "nonce": "397d52b8f5b149a293eab4a3b5e3d768",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "fe72abda1f41ce4992f9b0bd80a36b16b72dbc8cf54c4d3ac60dbe466bfaf2d6",
+              "universal": "+0Y33/bKMJTpayqktQK5a6YFm4Xxln4NASflmK+WSig=",
+              "nonce": "397d52b8f5b149a293eab4a3b5e3d768",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "ce2ca1d8f7287ec503b8e0590d0f8d6f2c283ab3d3a67ef5c49e76e687ef078a",
+              "universal": "/HSoOPyKx/3bvlDo2T3hU8N36LQvZ/Mt0/fyBP66CiU=",
+              "nonce": "397d52b8f5b149a293eab4a3b5e3d768",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "877cfc3359711552d5d0d4b3a0ce36aca6ce8c5b43651ea4243093eb99ae2ae4",
+              "universal": "8Ja6mnjt9CLnTBKdrIfiwJ4HJC9kjaKHOW5JwtmYA6o=",
+              "nonce": "397d52b8f5b149a293eab4a3b5e3d768",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            }
+          }
+        }
+      ],
+      "status": "COMPLETED",
+      "completion_timestamp": "2025-12-28T05:46:33.793908+00:00"
+    },
+    {
+      "payment_number": 2,
+      "original_kore_id": "KORE-TXN-20251120-816A056C",
+      "original_uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+      "new_kore_id": "KORE-TXN-28122501/2F29FD45",
+      "new_uetr": "08ccd167-95d4-4a5b-9a08-3e3589518e24",
+      "amount": 16900909999.0,
+      "currency": "USD",
+      "source": {
+        "name": "ETRANZUSA, INC.",
+        "account_number": "280-02587",
+        "bank": "BANK OF AMERICA",
+        "swift": "BOFAUS3N",
+        "signatory": "JOHN NELSON - BANK OFFICER"
+      },
+      "destination": {
+        "name": "PAN PASIFIC MARITIME CO., LIMITED",
+        "account_number": "801289026838",
+        "bank": "THE HSBC (HK) LIMITED",
+        "swift": "HSBCHKHHHKH"
+      },
+      "settlement_type": "T+0 Omega Force Settlement (E2E)",
+      "operations": [
+        {
+          "operation": "LICK_INIT",
+          "operation_id": "FO-20251228-D4A68B38",
+          "timestamp": "2025-12-28T05:46:33.793952+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Initialize E2E T+0 transfer session",
+          "session_id": "HSBC-PAN-PASIFIC-20251228054633-D02AA394",
+          "lick_signatures": {
+            "any": {
+              "classic": "8368e969cc765cd1ba9ab8989fa33969aeccf1159c7450b6a8942db41ae9a51b",
+              "universal": "MZs1k3eIvG/8sQC/PI4XqJAga0qUUNVItfxEiowsdsI=",
+              "nonce": "1ad17708edea4171bb742fa173b39b97",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "uv": {
+              "classic": "ee7b844b24db625a62695a6bdc984b8b6e81a71feac96a72c356483b536c1555",
+              "universal": "zU79mb35OH2DAF6v1LVQCoa7KC3/iUnq0ex1wrNfeN8=",
+              "nonce": "1ad17708edea4171bb742fa173b39b97",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "8c475dbfb13b77152a303899eed3cdcce8bae64d9a674dcbe34b19aef06e56fa",
+              "universal": "QXKxfHfXd7uHH20L0JvgIuStXVtIqC0L05ZgoR5gjcQ=",
+              "nonce": "1ad17708edea4171bb742fa173b39b97",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "fb9e0e7187384d1046be401b7de6594ec0c14159c37e35ed1db3c3547002f6c3",
+              "universal": "h585k3w1kvjT55CDRRDAWCJZwtEJFOcDoNoyX2AgVXc=",
+              "nonce": "1ad17708edea4171bb742fa173b39b97",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "bfbc83dcbefa6ddcc94cc854874062f5071ee30209b7e2802834e0a35207bf36",
+              "universal": "nqHCRAyFTc46+XqkO0SWOBf9aRzL3vcw+0/o449N8B0=",
+              "nonce": "1ad17708edea4171bb742fa173b39b97",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793793,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_AUTHENTICATE",
+          "operation_id": "FO-20251228-C01AFE9B",
+          "timestamp": "2025-12-28T05:46:33.794029+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Multi-level LICK authentication",
+          "auth_levels": [
+            "ANY",
+            "UV",
+            "OMNI-VIEW",
+            "OMEGA-CELESTIAL",
+            "OMEGA-ULTRA"
+          ],
+          "lick_signatures": {
+            "any": {
+              "classic": "bcb1fb4d72daf3237661e49df16c2080820569475abe8408307c24821cc8b06a",
+              "universal": "mpgulIyfYyuII9SiXd70wla+SZ+ihyaX/jp0p0AK3d8=",
+              "nonce": "3cbc979ed66945fdaaeffc1238ee0a21",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "uv": {
+              "classic": "421deb77a8b02506dc0ae7004dedc36d671f3a01fa77a09bb04ecc5e1ca4fa23",
+              "universal": "8zOAgUa7E+iQRh4cUme8eHhEYNdX/4U/YbGY8os5fEI=",
+              "nonce": "3cbc979ed66945fdaaeffc1238ee0a21",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "073093eda560d8d835badfdd2baccf4c36d8efe318e925da0d94d9e1fbf37c68",
+              "universal": "oSV6GivRWsFfe3z2EkaJ57AAFpfs6gDlEkpVT4dz1SM=",
+              "nonce": "3cbc979ed66945fdaaeffc1238ee0a21",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "adf123b8dace8435df261432998da1492e55f2b6d58881b7f229494a38fa7723",
+              "universal": "+T0dPLvpQu8l6inE5LRf6vvg8+JvA+GJKBIuSJ/34Qo=",
+              "nonce": "3cbc979ed66945fdaaeffc1238ee0a21",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "fb848ffdb6d33ce7c446eea2a4affb6586d9c7b57113bac04c85729d41cb314e",
+              "universal": "FZDG60/kA5DtKTsPRNsH1GhkXDmVNsiuXlenWnWiirs=",
+              "nonce": "3cbc979ed66945fdaaeffc1238ee0a21",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_VALIDATE_SOURCE",
+          "operation_id": "FO-20251228-43E4270E",
+          "timestamp": "2025-12-28T05:46:33.794095+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Validate source account and funds availability",
+          "source": {
+            "name": "ETRANZUSA, INC.",
+            "account_number": "280-02587",
+            "bank": "BANK OF AMERICA",
+            "swift": "BOFAUS3N",
+            "signatory": "JOHN NELSON - BANK OFFICER"
+          },
+          "funds_available": true,
+          "balance_verified": true,
+          "lick_signatures": {
+            "any": {
+              "classic": "86d6823a1da8e690e0a0a0449afe1d5c7556a07e2eaa17e1c226fd769687a05f",
+              "universal": "gRu9PWXSHmsA74LfOjFhv0EYCSgbFcUMhWHx5zn5odg=",
+              "nonce": "c165c348aeaf49d29d3bf45955829362",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "uv": {
+              "classic": "4a4bc3d4f6ed60b122018c94334c8508edab2e77e0ea019c8f8921cc662cba9b",
+              "universal": "BVjTBBweWoYLdTZXR2HQ19lumd+PUPfGWYmfKI7fme0=",
+              "nonce": "c165c348aeaf49d29d3bf45955829362",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "f42143bf5f723569348bd2aabc9f841457f38936c46822b732a97f91e5f28435",
+              "universal": "YC//Xs4RCItNm4UoHXnwrq6wF05KsWOTY8DW/gJXEfk=",
+              "nonce": "c165c348aeaf49d29d3bf45955829362",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "8cc7f541faf08258a7bc126b3b42bcff450d68037ace6fdbc310ffb986c22277",
+              "universal": "5pmRVGkTQ6Xp6qIwv3BnsZ8x0ZIbCrT28nNpEEaKtgs=",
+              "nonce": "c165c348aeaf49d29d3bf45955829362",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "fc582981d994066d89558655c702aaf79f50e045a9bdfea949e16009076e2963",
+              "universal": "GAmFb5JnYciMp3XHVdnBrRxSLY/7YcvpNeLnCF2fBs0=",
+              "nonce": "c165c348aeaf49d29d3bf45955829362",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_VALIDATE_BENEFICIARY",
+          "operation_id": "FO-20251228-244DAEB4",
+          "timestamp": "2025-12-28T05:46:33.794156+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Validate beneficiary account and routing",
+          "beneficiary": {
+            "name": "PAN PASIFIC MARITIME CO., LIMITED",
+            "account_number": "801289026838",
+            "bank": "THE HSBC (HK) LIMITED",
+            "swift": "HSBCHKHHHKH"
+          },
+          "routing_verified": true,
+          "sanctions_clear": true,
+          "lick_signatures": {
+            "any": {
+              "classic": "dd50e9742f40587e61b579ca9c6d5463e3518de02693a6fb794ae150aa3f7778",
+              "universal": "O3RR3Woxna15H7IoIcYp2uOzNrlP/PRzvnU7IEfb8TU=",
+              "nonce": "22adeaf5271145a3a473201e023f0c93",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "uv": {
+              "classic": "a29e953867b17d0f93a2ca99907758f82d63d537e2eab31ed7d723ff1daf811c",
+              "universal": "ajvGWtoIYF5kUxDvTNk9yv7W9vMOzVqTzmYuGSGHjjU=",
+              "nonce": "22adeaf5271145a3a473201e023f0c93",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "4586bc707140880e6bb0b5224be013a673b8184154fdf4cb832a0122c775e7c5",
+              "universal": "rtSoCcfQx+epjCIFdIYd7ft/LOy8VKyrles0+cYMJxg=",
+              "nonce": "22adeaf5271145a3a473201e023f0c93",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "0dec93242aa2c17fcc87495a26cf0156b96ed9221a756d58b9bb80197a6ce2e5",
+              "universal": "o1BJmgHEUXo70oVSUCUIrECCD3dmbu18BlgADDJwHWc=",
+              "nonce": "22adeaf5271145a3a473201e023f0c93",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "eec1910e4b3117f0b007f0b9b35f553d8d0cd9181d8d03e8f414e566ef374079",
+              "universal": "g8E47SmFt+XSOwV9jzwg+4XWvxuWd903pEyDuKklpPw=",
+              "nonce": "22adeaf5271145a3a473201e023f0c93",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_COMPLIANCE_CHECK",
+          "operation_id": "FO-20251228-68D7BF47",
+          "timestamp": "2025-12-28T05:46:33.794219+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "AML/KYC/Sanctions compliance verification",
+          "aml_status": "CLEARED",
+          "kyc_status": "VERIFIED",
+          "sanctions_status": "CLEARED",
+          "compliance_certificate": "CC-20251228054633-a77d5834",
+          "lick_signatures": {
+            "any": {
+              "classic": "b4245360e6cc57258868388771cbfa048a2c6301ab93c20a732c11a3ea68965c",
+              "universal": "RglQv4DAbMP1gBbRuF5dsuJ/NJVHuHehD2GDPSF/OS4=",
+              "nonce": "9684d7eeeb2d41e190aa02581904471b",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "uv": {
+              "classic": "79cecd8059ed98221600aae9c9cbcda4f0d749a0245600e43f86264932755f04",
+              "universal": "3MjuczlOh4GXIGilrROz5LI2xqQOxSTxt6o5HjWVsAI=",
+              "nonce": "9684d7eeeb2d41e190aa02581904471b",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "d4af507453e5c5665f2e961b7ac5f9bfb1e77ba87dac18ba8ffb981489efa85c",
+              "universal": "HA6d2FTcXdCMT72a5vAcz2dp4BrvBAVnXBexnVfR3EY=",
+              "nonce": "9684d7eeeb2d41e190aa02581904471b",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "8a0b1f8f643452a499b4d15f9e43e158272a3fc943abb3db136450506c3d80ba",
+              "universal": "SiiKuoWhDYvkpBVyK+wk6KmTR71JwrPntDyLe+71Qu0=",
+              "nonce": "9684d7eeeb2d41e190aa02581904471b",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "ea021ae7a32968a6f3ff60de701fbfe8a13b8900a3453e0e71e811acaf1eaca3",
+              "universal": "UjThdTEZUghI6i1FRPF+gtYpsEhKkvKeZPWvyJ3s/eQ=",
+              "nonce": "9684d7eeeb2d41e190aa02581904471b",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_ESCROW_RESERVE",
+          "operation_id": "FO-20251228-E5B37225",
+          "timestamp": "2025-12-28T05:46:33.794293+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Reserve funds in escrow for T+0 settlement",
+          "escrow_id": "ESC-E2E-20251228_054633-0404094c",
+          "amount_reserved": 16900909999.0,
+          "currency": "USD",
+          "lick_signatures": {
+            "any": {
+              "classic": "d1d291798d85791eb6e158a113437cb868a0941bb0125bcfe271fffb9da89c92",
+              "universal": "6zOevCRIwhx7u/8MwDJJFtuFeQJvmlPWDKya+Kmc1DU=",
+              "nonce": "08e17aaf0fe4493e859115261fa5ce2a",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "uv": {
+              "classic": "8cd7660ad4e5afe819505d9549ccf144887819738b8c309cfdb9be0c27eccdfc",
+              "universal": "F/4yM4FlHvwvB+YyW1QXFklHk7CSjfJnbxb6TSrKmos=",
+              "nonce": "08e17aaf0fe4493e859115261fa5ce2a",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "fe3d04e01bda2bd718b83d54b12ebd954c77458b81e463f5d360ec8093387739",
+              "universal": "82pypH7VtjovJtPr3TQh6K6beRI7b1fDhug9yHP/+LI=",
+              "nonce": "08e17aaf0fe4493e859115261fa5ce2a",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "fad3c8cef425170d172ddca8479fdd15745942b5438040dff42b1d5dd9e8858a",
+              "universal": "s3HI3s5Z97pG34Nz2qCjCTPchgpaBEeiRSCJEe2JTMI=",
+              "nonce": "08e17aaf0fe4493e859115261fa5ce2a",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "bd7a55118c7dc874d5e19496df87ee4dcee5f1f632ef6194c5d3ff483c74943d",
+              "universal": "1Kl4npqTnEAZGPsGcJg44Ra65ON97y3hoM5zi4WzB50=",
+              "nonce": "08e17aaf0fe4493e859115261fa5ce2a",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_GENERATE_UETR",
+          "operation_id": "FO-20251228-AF60554A",
+          "timestamp": "2025-12-28T05:46:33.794367+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Generate new UETR for forward transfer",
+          "new_uetr": "08ccd167-95d4-4a5b-9a08-3e3589518e24",
+          "original_uetr": "1d1e652c-de19-40ff-b836-4d81eb4de649",
+          "lick_signatures": {
+            "any": {
+              "classic": "1a512eab638b1106aa489bf6915a98baaa278a2baa8abd5c7c1ad330e7c53e3a",
+              "universal": "xV+DzqLIxAccUQHfX2+1V6KPOwgojxpOPw3kF6Sq30M=",
+              "nonce": "006ed1dc0f804312b05656540e2f22f3",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "uv": {
+              "classic": "1afee784c07898e7fc639222fbdeb60f1e4ca2a5aa6c9f69579b2541b81c5f7e",
+              "universal": "Ut9pE5tso9c5lrpPMicyehOmpcvClgC+fjZCZZQiSR8=",
+              "nonce": "006ed1dc0f804312b05656540e2f22f3",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "9b35db95c3dc1259021b0e8c78198feb08f850fe5d6c5bee6b61926079af6926",
+              "universal": "cohRuff+y1dVm4RJJtOyeFQTfCcNN0ZcvIGZojVKy5g=",
+              "nonce": "006ed1dc0f804312b05656540e2f22f3",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "63abd6c7017113a5b45f9e1777a18d85bfc071840fecbd7c907cc794bc3b1403",
+              "universal": "kZEe6zK0btjMWz2uKNEtuWgxzoQusaFjlH5yLoSnTLI=",
+              "nonce": "006ed1dc0f804312b05656540e2f22f3",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "dcfa873a86b267a2343a4e0365e472407d2c9c7eff5ac1c65e7c34fb90b93c62",
+              "universal": "/rMlUfEl5tfshROLRvC5unpXC6OBKWAwOhcb84l46s8=",
+              "nonce": "006ed1dc0f804312b05656540e2f22f3",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_COMPOSE_MT103",
+          "operation_id": "FO-20251228-A5995AC4",
+          "timestamp": "2025-12-28T05:46:33.794430+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Compose MT103 SWIFT message",
+          "mt103_reference": "MT103-20251228-CAE9CA",
+          "message_type": "MT103",
+          "value_date": "20251228",
+          "lick_signatures": {
+            "any": {
+              "classic": "cf3d793eb1fe41e6ae888541059f8070f2f376fad2bf8047b04b3a585ef03dc8",
+              "universal": "Kbhuv2AladnuzSVv66mksMJuHqIsM7rUS4AfS/FOPJs=",
+              "nonce": "89109447d8704ac587e680cc89766c83",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "uv": {
+              "classic": "aa1e92ecd56808c7be24062a24fd3782d569841bf6fb6ab9f766f92af5aa029e",
+              "universal": "LdkAX52en79Asz/GF0qbGieidoRySKk8+Q/94QRZF6g=",
+              "nonce": "89109447d8704ac587e680cc89766c83",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "512d32e0b15fa1bb521f23dcb4a3989294f092995d726c72eb91e46c3459e643",
+              "universal": "wJCsXiBFc6VqfKWC9onpF5qYy58zPv+MzOjRg5I5R/c=",
+              "nonce": "89109447d8704ac587e680cc89766c83",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "e99816f11c8a15e81ac39b5d5fe06fc9b442423986a9fd78ee9e5afa4ee65924",
+              "universal": "VDDZX67opbatr7HkT6Jfc+Kstyr718m1iC/KyubnjcQ=",
+              "nonce": "89109447d8704ac587e680cc89766c83",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "26992103a4bc69e7f4485f669f3973f5add8a111d025b5f76f200444b1dad755",
+              "universal": "k/+yeYLNjGsiGy/f/BnKVd5sy1Csm5DjVOYegdDsEA8=",
+              "nonce": "89109447d8704ac587e680cc89766c83",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_SIGN_PAYLOAD",
+          "operation_id": "FO-20251228-7460FAF6",
+          "timestamp": "2025-12-28T05:46:33.794511+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "HSM signing of payment payload",
+          "signature_algorithm": "ECDSA-P384",
+          "hsm_key_id": "korenet-hsm-omega-001",
+          "payload_hash": "0a0c12ed0b0d0a47da728677bf11066f23be96538bd50313c9925b32678b29b0",
+          "lick_signatures": {
+            "any": {
+              "classic": "ced6d2a88bf2b2d6cf0474e3bbfe733af4bb64e0a564bcfb34ae3bf21202fbad",
+              "universal": "DBCBLXdHd403fCasXy5aOzR357Nnto+5sDAgTKLbWhs=",
+              "nonce": "a7eedf8a744542c7996c3ae6a7fab8cf",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "uv": {
+              "classic": "f639fb808656c22f6a2d8960b616c29e8ae51c0de3ebaf5687d5fcb6b1e98ab8",
+              "universal": "4+jxv0NhCKgS0XYK41JT5jicTCwpssgipjF/jk8AZsI=",
+              "nonce": "a7eedf8a744542c7996c3ae6a7fab8cf",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "816611c8607206e19767eaf905534e4ddc96ef325fe637ffc9cde00449d4b4d5",
+              "universal": "XK5szZZVDuVipEBBHVexcjzbndSssI+EVleNmWrCFlI=",
+              "nonce": "a7eedf8a744542c7996c3ae6a7fab8cf",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "567ac4ec9df3c485f472fb195c535612f6b3dcab7663c8db9ea1d94ab2332e96",
+              "universal": "kzgE9pe168Ir0ezVkQbX6mB8LcDzGeHAEZHF7cTnnPU=",
+              "nonce": "a7eedf8a744542c7996c3ae6a7fab8cf",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "404b5709f8d10f1337577d11686a79c101337f0e3cca5ed119c828313882a05b",
+              "universal": "RywoumoH5h21p0D7O7LIYc8ghvowoHE2kInUY9ZGUwU=",
+              "nonce": "a7eedf8a744542c7996c3ae6a7fab8cf",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_DISPATCH_SWIFT",
+          "operation_id": "FO-20251228-51C7E65E",
+          "timestamp": "2025-12-28T05:46:33.794579+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Dispatch to SWIFT network",
+          "swift_reference": "SWIFT-20251228054633-81C812",
+          "dispatch_status": "SENT",
+          "network": "SWIFT gpi",
+          "lick_signatures": {
+            "any": {
+              "classic": "26c0c3ef1cf2bbc6a4e5910037b6daf1bd946fe48df2dc2c804c4c4aad93ff8d",
+              "universal": "VeqxBsLJDvoTsFplRoXo26wfvljSpG5oRCbqYFfP8pM=",
+              "nonce": "fb26ce85569d4d9382d4f91eb22e30d6",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "uv": {
+              "classic": "8dc146edef3e7b8af2f8a65e47a7f6c01458b63bf39932c4b6fdef46f2f17a95",
+              "universal": "TZBBkMYLxlfaPey404hhWePWE2aG5BRw0xgkjXg3NUw=",
+              "nonce": "fb26ce85569d4d9382d4f91eb22e30d6",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "b3bfd6bed2e8ecaedc9ab578c8aab59831a5ba4ff7ea94098b6fbdf461457333",
+              "universal": "W0HAfhXp6s22mXumVeURgU9ki+FOdjEtUxYDfsFuStM=",
+              "nonce": "fb26ce85569d4d9382d4f91eb22e30d6",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "4c0dc8e098c07537e1f23a21f0191a556dbd7ff3c5d5ea0ed084026456ef2cda",
+              "universal": "dTJ1R20tWBOoRQunVGYLcWihOXK5MSRRb/jcz5H4mu0=",
+              "nonce": "fb26ce85569d4d9382d4f91eb22e30d6",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "2999730c4aa91db4f51fadcb066c2adc9618f79c3f240a37b451db6f5a828537",
+              "universal": "0sljFHemTR2zQhP39HyJOZ23hAI7XglO30NmmG7kN10=",
+              "nonce": "fb26ce85569d4d9382d4f91eb22e30d6",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_AWAIT_ACK",
+          "operation_id": "FO-20251228-EEC5CC01",
+          "timestamp": "2025-12-28T05:46:33.794652+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "SWIFT ACK positive confirmation received",
+          "ack_status": "ACK_POSITIVE",
+          "ack_timestamp": "2025-12-28T05:46:33.794652+00:00",
+          "gpi_status": "ACCC",
+          "lick_signatures": {
+            "any": {
+              "classic": "4f43e94157b7b286de9e9568f55575be5c36eaf004f076731a8a8c88559804eb",
+              "universal": "ZUYx10uqDXLi3MkWId+heIcCJQreVQC2juL5r5pwGSg=",
+              "nonce": "8e0ec07cb50946e2a2e820dc6dcc7711",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "uv": {
+              "classic": "e66d8634a162ea924a98eb1b82f6926f8a61bf5175d371f634094465ddf8177e",
+              "universal": "ugv+7FYcnx4ZakWG4Y0//Rhl30r6S+SZy6vTEiY5rsU=",
+              "nonce": "8e0ec07cb50946e2a2e820dc6dcc7711",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "b9cb67adc9643463cda8dc29e87a81b0f801c3962d6be12d77962a49bb543efb",
+              "universal": "DkBaJNUQIpW4ylKKOMbhRcNe8Unx2Q00LT2JEovPWEs=",
+              "nonce": "8e0ec07cb50946e2a2e820dc6dcc7711",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "78edb3900f89d8d0fec159c2e3d5caff42bb14b77e2515de46f206137077a1e2",
+              "universal": "aTFKT+Gzhwxl4loKiGPM3f2B5m0rPIb2ImljywWJAN8=",
+              "nonce": "8e0ec07cb50946e2a2e820dc6dcc7711",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "8b3353b9626dc0791d4e424506304d06e4de8c904768424d49f14658b18e6eef",
+              "universal": "lUkjAYKUUOwMbxpCw3HY+SpJjmfEWiczBaDQKcRhqEg=",
+              "nonce": "8e0ec07cb50946e2a2e820dc6dcc7711",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_SETTLE_CREDIT",
+          "operation_id": "FO-20251228-3CEB0B24",
+          "timestamp": "2025-12-28T05:46:33.794712+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "T+0 settlement and credit to beneficiary",
+          "settlement_status": "SETTLED",
+          "credit_status": "CREDITED",
+          "settlement_reference": "KESF-20251228054633-95CC8AEF",
+          "beneficiary_credited": {
+            "name": "PAN PASIFIC MARITIME CO., LIMITED",
+            "account": "801289026838",
+            "bank": "THE HSBC (HK) LIMITED",
+            "amount": 16900909999.0,
+            "currency": "USD"
+          },
+          "lick_signatures": {
+            "any": {
+              "classic": "3b4a636e22ccd84ab04ae2fe598ee2b18959ea82cc0ab4c99966eb13027176f1",
+              "universal": "zf1pVHdIgvq4QY7b+mudepRiYf7Of5uuoqaEiYTEKWw=",
+              "nonce": "a93c5ed416cb496fb89f0109853e09b5",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "uv": {
+              "classic": "28f30303feb51575969338d8432fbb2cc19bf4979b0cace039372c2865959eb2",
+              "universal": "bgyR6isWuDDpxgtngrJ2Bj7JE78AR74dFDTbx1Hu0ko=",
+              "nonce": "a93c5ed416cb496fb89f0109853e09b5",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "a3938d039394cd3d997e294b67a0e9f309b80a2dacfbe36f2e7b58b54b00c28a",
+              "universal": "mY+YTNeuIFClZAHedXiWFPSYkS7fvnhbCklb7wZCUSI=",
+              "nonce": "a93c5ed416cb496fb89f0109853e09b5",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "a7853c1b384e4c32d63b8d644914713a83330972f2c1f43d5e3a49c3ad84b9f2",
+              "universal": "ZImAaoLxwESEf3Gar4kIu8y0G46n4cKPyAJFtNW+AkU=",
+              "nonce": "a93c5ed416cb496fb89f0109853e09b5",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "a7006f22d7fd24b3fd3b91fa972cec9f4e5637541c339e5ab11ef0db695f4e2f",
+              "universal": "9/X7BtvjbAlOMCyegRv+z84Tl/5iikwHcckmRdQRpSU=",
+              "nonce": "a93c5ed416cb496fb89f0109853e09b5",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_ULL_BROADCAST",
+          "operation_id": "FO-20251228-046F7174",
+          "timestamp": "2025-12-28T05:46:33.794786+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "ULL broadcast to all 6 target systems",
+          "broadcast_id": "ULLB-20251228054633-91F8D4A5",
+          "targets": [
+            {
+              "target": "KoreNetwork",
+              "status": "BROADCAST_COMPLETE"
+            },
+            {
+              "target": "KorePulse",
+              "status": "BROADCAST_COMPLETE"
+            },
+            {
+              "target": "KoreGuard",
+              "status": "BROADCAST_COMPLETE"
+            },
+            {
+              "target": "KoreRouter",
+              "status": "BROADCAST_COMPLETE"
+            },
+            {
+              "target": "KoreSettlement",
+              "status": "BROADCAST_COMPLETE"
+            },
+            {
+              "target": "BALKC",
+              "status": "BROADCAST_COMPLETE"
+            }
+          ],
+          "lick_signatures": {
+            "any": {
+              "classic": "ced360bae787a4b57bce699ed761a1493a993ceb3c273f377cdc689f3c6632e3",
+              "universal": "CIcZfR8xbVNQOgVkRMVJCKlMRYIuzONed5GwbZ2bLig=",
+              "nonce": "8cb59425f3484938a2af64ed37e2ea0f",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "uv": {
+              "classic": "612ed388ff1cbf922bd74ac24e5ab55a3f983b3291513185b0c86f88f1fe1eb7",
+              "universal": "/KJgaEZKaieeYzNaS/WASXoU6ElFhLfPy8OjE+A+Hjc=",
+              "nonce": "8cb59425f3484938a2af64ed37e2ea0f",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "ab967574463795dca6e903130b9d01e64a599773128f1e611ce127b5bbdc7410",
+              "universal": "hv1106m7/VKYTmpJZheuKta0kgxvdJgAzLMcN8zwmsw=",
+              "nonce": "8cb59425f3484938a2af64ed37e2ea0f",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "4ccd05433ea6f001bdd15bb9236f6bccc53f39d03678d63fd5dbf047c1ea98fb",
+              "universal": "yGYJt+17jQ7tEgYMlVQnI1mxAoNGwMHdNfBjZy0BRaQ=",
+              "nonce": "8cb59425f3484938a2af64ed37e2ea0f",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "0605a0c4354fb7d5301b4239961de12988201a38df85a368c802544d0e26e7e2",
+              "universal": "zjeTX2QL6vnl/+OuSpJPSuFO+FJVGgFec4OmR16cL0g=",
+              "nonce": "8cb59425f3484938a2af64ed37e2ea0f",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "FORCED_INDEX_RESET",
+          "operation_id": "FO-20251228-FE11510A",
+          "timestamp": "2025-12-28T05:46:33.794889+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Index rebuild, SHADE tags cleared",
+          "index_status": "REBUILT",
+          "shade_tags": "CLEARED",
+          "lick_signatures": {
+            "any": {
+              "classic": "ae0f60aa5f090f2edc1c775f05242634ac930d9829efc6fc1b2e6614b88fc2a2",
+              "universal": "2NiTihjss0LQzxs4fofTM0jZIyW1Nr5Kg9izyJTxk94=",
+              "nonce": "1709ccdd5c124654bcfe00f8a517a62e",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "uv": {
+              "classic": "b80326e54286577dc434c5dadd4c0175d8eeeb709332201c29724f68e81be004",
+              "universal": "qcOa/7WfurDJ/yw1wX3Q8zGTYxX0ZhnDo1segr6z2TY=",
+              "nonce": "1709ccdd5c124654bcfe00f8a517a62e",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "6457519219429d3da9a39efaa572a95f029a669989ead212b4115946aa2c688d",
+              "universal": "VPHgQdhPkiHiePcGCPchz+ulpPSb1C8GHETWHUPW8jw=",
+              "nonce": "1709ccdd5c124654bcfe00f8a517a62e",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "344fd8bc454fbef7cab5d382fdcf80c25daf761b271693c796db83e8afdf26de",
+              "universal": "gEQCqsew+Qr+XTb1z/T9AZQhYVDIL0N6DOW1lPHjpkg=",
+              "nonce": "1709ccdd5c124654bcfe00f8a517a62e",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "89a897796a8056b99064faedc8fa441949924384fe2e4e14365fefb38147c549",
+              "universal": "oUkp2nnvQIcwvEaY0nE9W9tKwo+gegQQxrupAQI+/PI=",
+              "nonce": "1709ccdd5c124654bcfe00f8a517a62e",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "FORCED_NODE_RECALIBRATE",
+          "operation_id": "FO-20251228-E6581CB8",
+          "timestamp": "2025-12-28T05:46:33.794954+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "ULL node recalibration (ULL-3, ULL-5)",
+          "nodes_recalibrated": [
+            "ULL-3",
+            "ULL-5"
+          ],
+          "calibration_status": "COMPLETE",
+          "lick_signatures": {
+            "any": {
+              "classic": "dcfd8c1e798476bc0c2417d4f58be9a852c4d0a650ecef8bf2756143d6fe2432",
+              "universal": "mr+7rL2uP0KrvN+IavEqjcWZAoQBnz2UTW8/eQZF2hI=",
+              "nonce": "495d20cd268e41eba073f386c1f07300",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "uv": {
+              "classic": "9d887f40e5a212aa57b8d7705ac71b4e890792d4d4815d06f235427046d84a04",
+              "universal": "02YAmJeI3NhifhNwWRlMpKumVxDt4u88Zf7W4Kzys1Y=",
+              "nonce": "495d20cd268e41eba073f386c1f07300",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "3c6537b1c442a35ba763d9e6829c1a2ede98a52c66c94671cfb9252267bb78b5",
+              "universal": "Z5xJJ8+AHGyPdog6SJO43AY9PJubFPVZrijq1LRy1Hs=",
+              "nonce": "495d20cd268e41eba073f386c1f07300",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "517c00f939255e67fd1c3902c3a77c9b5c6b762ea9312d6438010e3168149052",
+              "universal": "xu79QzVgIjWIg/a28jemRzTFgm0OgGYYOIRyy5qylOQ=",
+              "nonce": "495d20cd268e41eba073f386c1f07300",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "266b84bcba8d0573419be9208dc4686897cab534ac57ad3735d1c1e64634a6a2",
+              "universal": "ne35YZw+SSWOhTCKThmfZpLA+aEXRCa64fRP/2P6k9k=",
+              "nonce": "495d20cd268e41eba073f386c1f07300",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793794,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "FORCED_FINALIZE",
+          "operation_id": "FO-20251228-F31624AE",
+          "timestamp": "2025-12-28T05:46:33.795016+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "CLSL lock, LCR commit, final anchor",
+          "clsl_lock": "LOCKED",
+          "lcr_commit": "COMMITTED",
+          "anchor_hash": "d49549582a88c9e78f9bdee8d38762e9d32d1926527bccef010cbcfa313ccf34",
+          "finalization_status": "COMPLETE",
+          "lick_signatures": {
+            "any": {
+              "classic": "35a031198135d5424ef2ea93e08435e79a03eab3756249ef411676aaf0a54921",
+              "universal": "3XxZuyBKDRJchQvDjlqDo/XTU6ktDoimx+Sc3F5gKqo=",
+              "nonce": "aea3b6356d014ffc8fa522fd8faa5d03",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "uv": {
+              "classic": "a5647bd9547472b7bf5aa179ba542bf7464518f06eb75a27d9baee3abf00935f",
+              "universal": "Q+jiFJW/av7US0pQYPwLdl9lSicJFDs3zOU83l02VYQ=",
+              "nonce": "aea3b6356d014ffc8fa522fd8faa5d03",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "f6aa234d88e2336da598b56f2084225424dd234271dd5d8bc594969141a8e215",
+              "universal": "hY8SAZswqwk1o9tZDbgt0QKQ6T0EAa2+ux4l718qMlI=",
+              "nonce": "aea3b6356d014ffc8fa522fd8faa5d03",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "c459b3e43ae8389ffd034cef0ef6404a4c75b67deab2f8ca4bf8b9f0152a83c7",
+              "universal": "5u3bdXz8hadfN82WlKvshGKmbwnRsyMvg4uIey9BCms=",
+              "nonce": "aea3b6356d014ffc8fa522fd8faa5d03",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "4f8a4ed2e46d267fb2d4d499d756d2142ba74a44b6d887fa56fea4dfe28938f0",
+              "universal": "lsJmwDt6Qnfibxq0yKNuf9nvQcnKWDqTi6vhwcGvquY=",
+              "nonce": "aea3b6356d014ffc8fa522fd8faa5d03",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            }
+          }
+        }
+      ],
+      "status": "COMPLETED",
+      "completion_timestamp": "2025-12-28T05:46:33.795082+00:00"
+    },
+    {
+      "payment_number": 3,
+      "original_kore_id": "KORE-TXN-20251120-5ED8071D",
+      "original_uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+      "new_kore_id": "KORE-TXN-28122501/4C62C1DC",
+      "new_uetr": "ed603a67-0234-4718-bfdc-c767cdef91bf",
+      "amount": 3000009999.0,
+      "currency": "USD",
+      "source": {
+        "name": "ETRANZUSA, INC.",
+        "account_number": "280-02587",
+        "bank": "BANK OF AMERICA",
+        "swift": "BOFAUS3N",
+        "signatory": "JOHN NELSON - BANK OFFICER"
+      },
+      "destination": {
+        "name": "PAN PASIFIC MARITIME CO., LIMITED",
+        "account_number": "801289026838",
+        "bank": "THE HSBC (HK) LIMITED",
+        "swift": "HSBCHKHHHKH"
+      },
+      "settlement_type": "T+0 Omega Force Settlement (E2E)",
+      "operations": [
+        {
+          "operation": "LICK_INIT",
+          "operation_id": "FO-20251228-E1BABDB0",
+          "timestamp": "2025-12-28T05:46:33.795150+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Initialize E2E T+0 transfer session",
+          "session_id": "HSBC-PAN-PASIFIC-20251228054633-D02AA394",
+          "lick_signatures": {
+            "any": {
+              "classic": "3d7b5a73aa079bb1eb92286f0618dc5453b05aa7de04723426af2efbee581ea2",
+              "universal": "w5IucSklXdHrVJvE5XrmZz1osARc1RzfT9n6yf2Dnv0=",
+              "nonce": "0a07b408f7c04a1c91df943fbe1c9ea3",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "uv": {
+              "classic": "dc040f6ad7d075f7245b252d0bf1494b6bf44f7fbd1b68275c4a768b89665328",
+              "universal": "4OhZlPhhF9iLiAFw1ofPRmkJGrtC2tgtDMnd/Nru3o8=",
+              "nonce": "0a07b408f7c04a1c91df943fbe1c9ea3",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "97da5db81fed8767ab4219871ffe965d22862bf72a55dd123749fdfdd95d1e02",
+              "universal": "dupibK2uh9EAspqmsfoMfOnMhg2eDwlpRMNcKCKG4E0=",
+              "nonce": "0a07b408f7c04a1c91df943fbe1c9ea3",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "ea50c807b0954ff5f66bc6a19735c1ea9e71d4dd6fdf89c5e958ad9e07ea8644",
+              "universal": "vJMpR2/MVZh1sAt6QvyVZt+/2JuQ3oYvV7jKXskcTcw=",
+              "nonce": "0a07b408f7c04a1c91df943fbe1c9ea3",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "948ab60e6674f8a9a2d5cfd12aeccb12eee89805e876eed2716a97bc4dce49c4",
+              "universal": "a0DUgPpKyGt54Ohf5PtJNMkg0pOuAdSGLMAJpA7435M=",
+              "nonce": "0a07b408f7c04a1c91df943fbe1c9ea3",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_AUTHENTICATE",
+          "operation_id": "FO-20251228-1ECE165D",
+          "timestamp": "2025-12-28T05:46:33.795210+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Multi-level LICK authentication",
+          "auth_levels": [
+            "ANY",
+            "UV",
+            "OMNI-VIEW",
+            "OMEGA-CELESTIAL",
+            "OMEGA-ULTRA"
+          ],
+          "lick_signatures": {
+            "any": {
+              "classic": "3bc4ca8549b74bcdde19d9e22773f480cc4e2fc24da1f6f75d39436353c61189",
+              "universal": "JTtLH6fdUfOphiFJUR6MFIPArTP+SHWp6t+jpPNMRHY=",
+              "nonce": "ea48cc1e93cf4272acc8be98400dd4d9",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "uv": {
+              "classic": "9b0fd7169a1f5fd90a1a43ec4fcec618374eaf1d4022082135e703b0feeaa461",
+              "universal": "KNoC5H4r2mM3ZHupkjWT2CPJ0sh9gY0FA6SaCsDzbak=",
+              "nonce": "ea48cc1e93cf4272acc8be98400dd4d9",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "8a2b2b79c7f5c719771d493d53207cf0883fb2f376af1f71a06488adba422aee",
+              "universal": "Rx+daTgL4S8V91OHfMEojLrVT6i/379kaqFMboPqb1I=",
+              "nonce": "ea48cc1e93cf4272acc8be98400dd4d9",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "fb51129f2f7ebc7e1041da83c2a42232f05446bf91dd9dbb1fa32d8c7b18a04f",
+              "universal": "uKvkwJ6FtmplkOl+L7EOtuG+tTWbSMYdkH/eobvrRrE=",
+              "nonce": "ea48cc1e93cf4272acc8be98400dd4d9",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "475af95679a4c1aaba0ecb78c1b3a836f9a28380996a3b4c9058a64c9ccf1083",
+              "universal": "Tj/WeD473ohWCas7IRp8mm665A3jLYa8wMqZdRK9LQ0=",
+              "nonce": "ea48cc1e93cf4272acc8be98400dd4d9",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_VALIDATE_SOURCE",
+          "operation_id": "FO-20251228-46CB22BD",
+          "timestamp": "2025-12-28T05:46:33.795483+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Validate source account and funds availability",
+          "source": {
+            "name": "ETRANZUSA, INC.",
+            "account_number": "280-02587",
+            "bank": "BANK OF AMERICA",
+            "swift": "BOFAUS3N",
+            "signatory": "JOHN NELSON - BANK OFFICER"
+          },
+          "funds_available": true,
+          "balance_verified": true,
+          "lick_signatures": {
+            "any": {
+              "classic": "2db581e3f95351bae5e71d98092def05dc09051c1af6f044fc6526336e149744",
+              "universal": "H77qI7HkHARr8UUZnyl2sRMJutuK3Yfgb1+AwoTNQUg=",
+              "nonce": "e1452d91a1794b35901d81a62281d7a9",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "uv": {
+              "classic": "fb66c3093b8531db1bf9363957131b8ffdb66fa324a38ad0e4e5c05e7b384ef6",
+              "universal": "KXZEhHpSb35ClnhqjHPUNK0Nc/4DIS+BiP8E05jaMY0=",
+              "nonce": "e1452d91a1794b35901d81a62281d7a9",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "f4673bd57256ba238926b8e2532e27fb5059b5b2d4029923ea96993a4a831254",
+              "universal": "DYmYMsHTJEoo7XQLHZMT/zgTjzVAQgpBujEiaCUuFw8=",
+              "nonce": "e1452d91a1794b35901d81a62281d7a9",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "7241f4f3ac4e0bd5cacc1694b4fc5edb0c7bdb033d8bd31451ae337f62aa1b5a",
+              "universal": "01XF0b4W6okfTDzXLejkjkuzJ+wUBJYX7HPauIOTsbM=",
+              "nonce": "e1452d91a1794b35901d81a62281d7a9",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "f7d852de815f6b04aae9cc35bdf2eaa5b0ba88296093404e71b62d8cd95bece4",
+              "universal": "3H3jXrYd3U9Ma5qONvo5JoBYaxMe0PbFPEzaJvwF/MY=",
+              "nonce": "e1452d91a1794b35901d81a62281d7a9",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_VALIDATE_BENEFICIARY",
+          "operation_id": "FO-20251228-3387DFB5",
+          "timestamp": "2025-12-28T05:46:33.795558+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Validate beneficiary account and routing",
+          "beneficiary": {
+            "name": "PAN PASIFIC MARITIME CO., LIMITED",
+            "account_number": "801289026838",
+            "bank": "THE HSBC (HK) LIMITED",
+            "swift": "HSBCHKHHHKH"
+          },
+          "routing_verified": true,
+          "sanctions_clear": true,
+          "lick_signatures": {
+            "any": {
+              "classic": "54b424fd96e4d3f03890e35f154169b08c7a84ab26a9b423d3b70e47b709b1ba",
+              "universal": "G20tYaqs111cOW+fWUMnCGEnAyoY1uCMxHYq3SJun4s=",
+              "nonce": "f5b15943b4544ec5ac4a6d5d750e3cf2",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "uv": {
+              "classic": "84f24bd095da771784ab44a5dc63bb87319d21df7eee462e7589ffc7a22a3046",
+              "universal": "p9WnAebqTIOiZyigPZsRbCOyOkc4J7AfWyEy0/1hzA4=",
+              "nonce": "f5b15943b4544ec5ac4a6d5d750e3cf2",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "ffc496b1773a203240ad8146db4db09b28b9a97a79b1e1b57dd0aea86ff9c0c5",
+              "universal": "kXeFufGyG8aGKLeeokcxqAvLSHd/s/SYzzL/8mUOtxw=",
+              "nonce": "f5b15943b4544ec5ac4a6d5d750e3cf2",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "dc6c4a5d37ca15ab54582d1f0c4e7178578a3bbff242ff11a18e76e9196dc8ac",
+              "universal": "9wex98ooXVGMAuxbRxQnQqRdeyIEgr+OK2ma895baHA=",
+              "nonce": "f5b15943b4544ec5ac4a6d5d750e3cf2",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "6e825a805769dce0249917ddb4748960b3ca809c26701ee0605446109f3f3c59",
+              "universal": "KDmfcj3/zTt+kYEGvOXkBSpb2QIzVp4eLqgvVhDBGWs=",
+              "nonce": "f5b15943b4544ec5ac4a6d5d750e3cf2",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_COMPLIANCE_CHECK",
+          "operation_id": "FO-20251228-B250F83A",
+          "timestamp": "2025-12-28T05:46:33.795626+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "AML/KYC/Sanctions compliance verification",
+          "aml_status": "CLEARED",
+          "kyc_status": "VERIFIED",
+          "sanctions_status": "CLEARED",
+          "compliance_certificate": "CC-20251228054633-e451a69c",
+          "lick_signatures": {
+            "any": {
+              "classic": "fa52a846ed3f9c18a6aad4590bd5a7a739c0a09f387c6cfd93cfb92e5322d2f1",
+              "universal": "sy8CJlT/pS572f0qsXZeJcJDF38SZfzgjpESwPN9kbs=",
+              "nonce": "cb3fecdb7c3f499daf432302109806bc",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "uv": {
+              "classic": "d599e0865a06df4b6e081b0a3e444a0e9514c3d7d79c5683426da1f8634c58e0",
+              "universal": "TfrrGmlkVJezK1m4emmwe4iqTITUHfCs4D55yXSLFTA=",
+              "nonce": "cb3fecdb7c3f499daf432302109806bc",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "0577d3624df7d6d805d64b4dd62b6cd0bec20be9f456bd0786436353826141d6",
+              "universal": "JsEDnwqwNGW5rdQBR/kZGPBByN0Bw4+3t/PwliV+Q20=",
+              "nonce": "cb3fecdb7c3f499daf432302109806bc",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "61df94ced67285d305b47838b9e6a4f412b74a7cf5d3a9d3523a2f0c88710597",
+              "universal": "GsH7Vy+wXEAnBwvjVF12D95l4kbsRBsr3hCWA0j3Ifg=",
+              "nonce": "cb3fecdb7c3f499daf432302109806bc",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "5a2f854dc2c1a1938edaa7a90ec728901ae623c312cf38a872d82751f35f71d3",
+              "universal": "YdkNvxxz6xi2G0GsNm2vl/NFumnIkqamygSFqFRP4yk=",
+              "nonce": "cb3fecdb7c3f499daf432302109806bc",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_ESCROW_RESERVE",
+          "operation_id": "FO-20251228-6D1761E1",
+          "timestamp": "2025-12-28T05:46:33.795696+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Reserve funds in escrow for T+0 settlement",
+          "escrow_id": "ESC-E2E-20251228_054633-05abd060",
+          "amount_reserved": 3000009999.0,
+          "currency": "USD",
+          "lick_signatures": {
+            "any": {
+              "classic": "5d71c1068e79d8e270ed2079849cdd58cb93e7b8c795bab54ae1f100ae897b6c",
+              "universal": "Bh7IaDgvyl9u0TPHFu99KOvG3mK1zpCqXmg2DlKpob8=",
+              "nonce": "aa49fdfe3bfc469fa2abe025363efede",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "uv": {
+              "classic": "922cba7ed08564b05eeae66ec9fae1e2fadabfd8884dcdd2c805afd3df2bbf8a",
+              "universal": "WCIBm/TiJfFho50BOgFgIhG2cZPTIG3cUvIa27FTUBY=",
+              "nonce": "aa49fdfe3bfc469fa2abe025363efede",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "c35129387ce85a0a68a2be01b1aca48c34defd48822c8318822b768eebf7f50a",
+              "universal": "jEwyQ9MYeg2KvJoU6ZTikfYmO4k+KEzFUUoPn/gRGTA=",
+              "nonce": "aa49fdfe3bfc469fa2abe025363efede",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "8335447ef1b8462b47cd01343eacf2def65c6fba580142ef5dac202464a56005",
+              "universal": "p6PevUZrCn+mVbmMbR9sksyG2KSJwnckdPX7yUs4koE=",
+              "nonce": "aa49fdfe3bfc469fa2abe025363efede",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "1a102faf3093b15f0d7f2084d1a49da13364ab8934bab199185c55c651e5e108",
+              "universal": "5TsSmEq/YO4lyXHnZi/fvx4otatluHn4NMPkZBZWyjQ=",
+              "nonce": "aa49fdfe3bfc469fa2abe025363efede",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_GENERATE_UETR",
+          "operation_id": "FO-20251228-B268A0F2",
+          "timestamp": "2025-12-28T05:46:33.795767+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Generate new UETR for forward transfer",
+          "new_uetr": "ed603a67-0234-4718-bfdc-c767cdef91bf",
+          "original_uetr": "a6a4467d-044e-4cde-82b8-93f2e16f1bac",
+          "lick_signatures": {
+            "any": {
+              "classic": "0953e29d27328cf9a2a1b1d5139eb8ca44a5287c3f3c8b66f73653c585a14906",
+              "universal": "CrofY1T1YAZmB4kQKtjkfBOZ2fFVObuxa5hzvQNUYo4=",
+              "nonce": "a58f3efafd87411281aa635845848a1e",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "uv": {
+              "classic": "9616dcb27317bc3f7efbbb018fe41e871859f8927ec44dad790e657957553e88",
+              "universal": "4eQnRjyyZL8l8NMIpzETbnM1GZGCeeTx1bWdCSYFx0w=",
+              "nonce": "a58f3efafd87411281aa635845848a1e",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "94fc287b6376cd75dade3d8749fb650b787570df253292b151d4202b8cbf5cd0",
+              "universal": "UGNYL9hV9lEtkvpWPesY68ZD+NxZSWfq8mbUEBGfDh0=",
+              "nonce": "a58f3efafd87411281aa635845848a1e",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "56feebcce5871aed8e1a63c3d9243f18da7ad59406bc949fb061ba59f33b27bd",
+              "universal": "ly5gbyue8DKRdeQIyHlUAG8npH1U0ln9O0oRAOdGKxY=",
+              "nonce": "a58f3efafd87411281aa635845848a1e",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "d0e3893b81bc4dc0430ebef241c75deb36dbb908fde875fe10ffd877b56d589f",
+              "universal": "OYPlox4uI8uQd26CCLwDBx4bLHTwoN5JT92+85K0yUI=",
+              "nonce": "a58f3efafd87411281aa635845848a1e",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_COMPOSE_MT103",
+          "operation_id": "FO-20251228-F2CD122E",
+          "timestamp": "2025-12-28T05:46:33.795847+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Compose MT103 SWIFT message",
+          "mt103_reference": "MT103-20251228-D43609",
+          "message_type": "MT103",
+          "value_date": "20251228",
+          "lick_signatures": {
+            "any": {
+              "classic": "6fde034f13be546ad5ef1c356b16df3f3db3dc09c319c6e0ffba7184e21b4429",
+              "universal": "hph896WFsyQhzOuyId6q/jcg17so2QjkP5SG/brxUCY=",
+              "nonce": "228bd5c8dbfc4c6f90c5eda7ae1b7b5f",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "uv": {
+              "classic": "1cd0f007a33e2d689dd621e498bd70541f6fa4e5604475f63732d792458cfae6",
+              "universal": "Es+UQQjCqQ70N7j9OTL1eIhc+rblsoiH9JABvnL13+k=",
+              "nonce": "228bd5c8dbfc4c6f90c5eda7ae1b7b5f",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "d69527fed36b719f5230b6c96b4cb675ed298ad4e566f082217209a4d023f9ba",
+              "universal": "SmfKxkxqkPw5wdtHbi16NKc8kxPilKpHII1fSjxddaw=",
+              "nonce": "228bd5c8dbfc4c6f90c5eda7ae1b7b5f",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "1c19679ddc77adc9123d6c91c24debad91ec47ad6544a21e7b43d2b3f8766421",
+              "universal": "yco5XB6V2gHmJOilNC4EgCRmmr2zz8FWj+gzgghdwdc=",
+              "nonce": "228bd5c8dbfc4c6f90c5eda7ae1b7b5f",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "625018f1e9865b799ddad343e130140a30d20155e69109398964dc60fa3bb71c",
+              "universal": "BT4Ca+E5sGam79zJW6KffNShSubv512rOWJX7K5MQkM=",
+              "nonce": "228bd5c8dbfc4c6f90c5eda7ae1b7b5f",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_SIGN_PAYLOAD",
+          "operation_id": "FO-20251228-924C89E1",
+          "timestamp": "2025-12-28T05:46:33.795916+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "HSM signing of payment payload",
+          "signature_algorithm": "ECDSA-P384",
+          "hsm_key_id": "korenet-hsm-omega-001",
+          "payload_hash": "21214758c6d6fd61c5fd8c6fdee049ce8c3646a4af97a1bca59c25dc7c30d7a8",
+          "lick_signatures": {
+            "any": {
+              "classic": "044728e8881d6ea88fc2c3c03a691a2ca17dced2274be949d8b1812a0cb1e578",
+              "universal": "bairTDyGFJKnBPprpeHn9V/CzpD/9IhPbOy/DK0Uk94=",
+              "nonce": "ec36e5f1df70485dbf58a3132423695a",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "uv": {
+              "classic": "b935c1c634141c83480497c7941403fef00b1b96795def3cf0df3534f79134b4",
+              "universal": "3gwDERn6cfjCCnEjqm+8ZaMT+ou00G9q9jDg/N+77mg=",
+              "nonce": "ec36e5f1df70485dbf58a3132423695a",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "92a6c7a70391c1cb86ef96c354f51fe5754d30a9bce5716b9ffefa0fbfd078fa",
+              "universal": "SrorMnzH92H1q0c6ULN2k68yllK+ai3Ty9FmrE4Xh/U=",
+              "nonce": "ec36e5f1df70485dbf58a3132423695a",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "6beaaf987b03c1c1b19b0e2cf39146e491b2096033721323e30a36c715726164",
+              "universal": "4WVtH3EUtO2t+0vlshZm2HrypgI+XyIcoiqiV4OXSKM=",
+              "nonce": "ec36e5f1df70485dbf58a3132423695a",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "60ef65e1d1cff1d1ddbb40cce5ca0eb492df6bf863564054a360d24c4be5ce3e",
+              "universal": "8zleePjmGCE/XDBislNXKChDiv9rvNb43MFgw67rFjI=",
+              "nonce": "ec36e5f1df70485dbf58a3132423695a",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793795,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_DISPATCH_SWIFT",
+          "operation_id": "FO-20251228-8DD98E55",
+          "timestamp": "2025-12-28T05:46:33.795973+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Dispatch to SWIFT network",
+          "swift_reference": "SWIFT-20251228054633-1C4B26",
+          "dispatch_status": "SENT",
+          "network": "SWIFT gpi",
+          "lick_signatures": {
+            "any": {
+              "classic": "db753ef2441e8cb0c99d8a436af91c702f13ccb9d627d76ff6f0987e1ab5ce9a",
+              "universal": "FUMJ7ENhlT79wBN5hZj3xsADCPN0B6K6drN5VlDOjg8=",
+              "nonce": "d9023b80c6214997a6a35fa95e2b55d4",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "uv": {
+              "classic": "d08803cb61d8171bd269da58123667a9b00fd16aaf9a13ec3abe736a32a4264f",
+              "universal": "NenciwoK4PjbNpxc9yBPxHd/qSopoTZWGc1S4aGQouI=",
+              "nonce": "d9023b80c6214997a6a35fa95e2b55d4",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "2d62318cfd2522819ae920c5391c5126c2d6833d06926f472bfd881912183480",
+              "universal": "yB5hdzqlgzYwQ/7Eqekd0IcvfpIr2PDIqFx0gB/AxtQ=",
+              "nonce": "d9023b80c6214997a6a35fa95e2b55d4",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "13dd6f3598e2962a7c54140cd2e58e850dcb228c10f3ba2c1be2b6de503b5345",
+              "universal": "rcfOcrxfyhBfqJS0W7kGTTEp+GDWusMIVmAzSbwoRL8=",
+              "nonce": "d9023b80c6214997a6a35fa95e2b55d4",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "8bed6112983f26a035598e1e7332fbb00cb34349b4ba8cb1bc0da4ac9d31587e",
+              "universal": "aMYNOPA8FkPT12Hedw1aKfLI9PEwRF6VKzegU1XJa1Y=",
+              "nonce": "d9023b80c6214997a6a35fa95e2b55d4",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_AWAIT_ACK",
+          "operation_id": "FO-20251228-CDD01778",
+          "timestamp": "2025-12-28T05:46:33.796035+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "SWIFT ACK positive confirmation received",
+          "ack_status": "ACK_POSITIVE",
+          "ack_timestamp": "2025-12-28T05:46:33.796035+00:00",
+          "gpi_status": "ACCC",
+          "lick_signatures": {
+            "any": {
+              "classic": "1577fdff73d3ad10f7bedbcd81faa838d750a780690bb307e3ef009191b026fb",
+              "universal": "G+8LpHuQ7/xp6kpvc8yheg4EdK+qQXFBcty0sP7A08k=",
+              "nonce": "0d2c987d5d1849038ad9e1a3b675d7f9",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "uv": {
+              "classic": "3fc2bc88140f352382dddafff5ab70827e9b92e90099f2ab8e546efeaa7542e4",
+              "universal": "yy5vzPjg/K9L7fL8dZ/f9Z1DKMY93GCKgV7YTuBY4mY=",
+              "nonce": "0d2c987d5d1849038ad9e1a3b675d7f9",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "f7e1a3a09cf6a3f4b704b32adbb71ca037ae08f92f8f77b3e285f946ccf3b265",
+              "universal": "U83bQa16MdaWiMYb+EcEwYWjdS99jJw4xV+sODkar0E=",
+              "nonce": "0d2c987d5d1849038ad9e1a3b675d7f9",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "57bedc871b811dcecae670e5e2c58f5de456d682191ddfd38119881d9d8ce670",
+              "universal": "y4GcIg1PPH8u7VMEP4/GaaR29qoCSdh7Q8OCj14FsF8=",
+              "nonce": "0d2c987d5d1849038ad9e1a3b675d7f9",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "e4b9db97f559777bd02bb89d9b8be9af19ca583e5be278cc866bb44701adf57e",
+              "universal": "Yq/XhiH4MqbTJZFJDpX84aSLd5qGHu5JlT0yOg0Swe0=",
+              "nonce": "0d2c987d5d1849038ad9e1a3b675d7f9",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_SETTLE_CREDIT",
+          "operation_id": "FO-20251228-DA6A4432",
+          "timestamp": "2025-12-28T05:46:33.796092+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "T+0 settlement and credit to beneficiary",
+          "settlement_status": "SETTLED",
+          "credit_status": "CREDITED",
+          "settlement_reference": "KESF-20251228054633-2173C319",
+          "beneficiary_credited": {
+            "name": "PAN PASIFIC MARITIME CO., LIMITED",
+            "account": "801289026838",
+            "bank": "THE HSBC (HK) LIMITED",
+            "amount": 3000009999.0,
+            "currency": "USD"
+          },
+          "lick_signatures": {
+            "any": {
+              "classic": "0b738cd9f4a2f48bebd8d21042262f7fd4a513ab6f9a80abac783bd422bdffc4",
+              "universal": "a5fr8zyot7PJ+FcdvbqfS7/YoqjNI6EXFcXBIMFn7Zo=",
+              "nonce": "dc28e642732b44369cd9512e0fd611ea",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "uv": {
+              "classic": "25d33a0c8deed6b08618239c075c080b04dd6bf9c4de6dc1614283a14d47b6bb",
+              "universal": "HhBPpUCC6hpnO7SiKaQnC9zc4JKaZEU/DpCUiEx5Oic=",
+              "nonce": "dc28e642732b44369cd9512e0fd611ea",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "d177d99d040b04caf0b56fbe0ca20753a6538c06b66db5a56faf21505d2fee40",
+              "universal": "tryY7+u9ArQ7CVI1HZTPI76/Wae2FB82RdmxDJg3Oa0=",
+              "nonce": "dc28e642732b44369cd9512e0fd611ea",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "b9d98970df54d64fcb19ac1f679c6d4d7524fc66b229c9437834234ce32cedec",
+              "universal": "bKauLIYZ6JqytG364Om0l9Vma07XDuUePpDUOsjC70Q=",
+              "nonce": "dc28e642732b44369cd9512e0fd611ea",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "1c4fc33bd25e275bd99d6e3611da27e8bec9f102f08819bd61884e573fe1a424",
+              "universal": "18staU//DlsCzAgy2j/pEuwJJ0jq0mBZDT2ZvoSbp6k=",
+              "nonce": "dc28e642732b44369cd9512e0fd611ea",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_ULL_BROADCAST",
+          "operation_id": "FO-20251228-B2C45212",
+          "timestamp": "2025-12-28T05:46:33.796162+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "ULL broadcast to all 6 target systems",
+          "broadcast_id": "ULLB-20251228054633-25963D4E",
+          "targets": [
+            {
+              "target": "KoreNetwork",
+              "status": "BROADCAST_COMPLETE"
+            },
+            {
+              "target": "KorePulse",
+              "status": "BROADCAST_COMPLETE"
+            },
+            {
+              "target": "KoreGuard",
+              "status": "BROADCAST_COMPLETE"
+            },
+            {
+              "target": "KoreRouter",
+              "status": "BROADCAST_COMPLETE"
+            },
+            {
+              "target": "KoreSettlement",
+              "status": "BROADCAST_COMPLETE"
+            },
+            {
+              "target": "BALKC",
+              "status": "BROADCAST_COMPLETE"
+            }
+          ],
+          "lick_signatures": {
+            "any": {
+              "classic": "b867bc1ac2563cdeaf421f93622d3697aa679560fdbec02b790015103217ffd8",
+              "universal": "QRJ/XEOFiLu0fKv17C3q5gSanJIvhNkFbdHO9bvqHF4=",
+              "nonce": "38d3308c765d400c8c2b7f1d5b9f0951",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "uv": {
+              "classic": "c1db2e5789b24a4df106d9ee6ebfc16c85d1150d39bb78801d6c13b7e2620802",
+              "universal": "6uPJLWYHrAoku5G6HN7SuqY845tFcRqq/t6x/9pxics=",
+              "nonce": "38d3308c765d400c8c2b7f1d5b9f0951",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "67bc7ca4b3acd995f784f7410744a38f99cf3986755f956ddd4963ddfc55867a",
+              "universal": "ZyAr/djClHRplq1VpNyNWBZg8QKW93Pm5YldONN/lRc=",
+              "nonce": "38d3308c765d400c8c2b7f1d5b9f0951",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "b9edb81e5d470fd6529179532b63752757674d74a30fb7776f7c46dd3190b5dd",
+              "universal": "GnEbZuhlVjzVhUml9pJCM+wQgVfbMstPNDoENKx+qoQ=",
+              "nonce": "38d3308c765d400c8c2b7f1d5b9f0951",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "e6c4801e88f6e0c589026f9129757806812687f07faecbe0bc37de26a62a7aee",
+              "universal": "crunTZM0UsMJq/7W8xGS4ijQ/RSPxU1w3kluagD5OXU=",
+              "nonce": "38d3308c765d400c8c2b7f1d5b9f0951",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "FORCED_INDEX_RESET",
+          "operation_id": "FO-20251228-A7ABA20C",
+          "timestamp": "2025-12-28T05:46:33.796230+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Index rebuild, SHADE tags cleared",
+          "index_status": "REBUILT",
+          "shade_tags": "CLEARED",
+          "lick_signatures": {
+            "any": {
+              "classic": "b142bfb819608e8cf534e9c3086ab2112958f1d026cf66de1ce154a9d1ad7481",
+              "universal": "qU1M96y+rUr02EQGtbO1j75jDFLbf5nMgte2uFsUkek=",
+              "nonce": "b872bb40b2ae4424b12dcb8092a31e9c",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "uv": {
+              "classic": "17570ed83952291d19799e9498a759df7261f49861f0812634b203f935ae6518",
+              "universal": "QXqqy74/4UC/gyjExt2ddVZs07ruSImOAcYHLSpDgvA=",
+              "nonce": "b872bb40b2ae4424b12dcb8092a31e9c",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "ba32c9053f5dc74f2e7d0f87a095ebf297e01c61f95c697511b5ba3faefe51c6",
+              "universal": "+fkxMu29jDqqBweCz46+10IRnF4tQ8LtLCp+5qAnM+k=",
+              "nonce": "b872bb40b2ae4424b12dcb8092a31e9c",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "8141b29b3ace951f3f7130dce27eed3617a7fcc89cfd2f74f5ed921552d6a7a0",
+              "universal": "IOxWppXNtBj7dogRDAUREk6Xsn5za3K5lxmt5Py61qI=",
+              "nonce": "b872bb40b2ae4424b12dcb8092a31e9c",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "1bad7cca8a8945d64cf25bbedafd2acfaec3b972403ed73908f27046411b7ccf",
+              "universal": "HoAX7fw9iDuHHP0DEjtX5pcwtYMZI9n25QX/JMWosLY=",
+              "nonce": "b872bb40b2ae4424b12dcb8092a31e9c",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "FORCED_NODE_RECALIBRATE",
+          "operation_id": "FO-20251228-6562515C",
+          "timestamp": "2025-12-28T05:46:33.796285+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "ULL node recalibration (ULL-3, ULL-5)",
+          "nodes_recalibrated": [
+            "ULL-3",
+            "ULL-5"
+          ],
+          "calibration_status": "COMPLETE",
+          "lick_signatures": {
+            "any": {
+              "classic": "f3c6aad7076a5a6386c0cd64cfa128329f8af4e98461aa431c9b2b9d9f723791",
+              "universal": "MRJb7c6MYbqeHbc3aCA7R3Nb3lYZQcpTOe/nW7J3thg=",
+              "nonce": "4b1657e725f2490c998c5d746efd514b",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "uv": {
+              "classic": "aec4fd27713259a3b7ac3489f6f65c19a1a8b01c59d73b1b638e459c7aad44ba",
+              "universal": "EapvnZJdop9g4wRHjLy6rBPlEajKUlHoQUj8003o90w=",
+              "nonce": "4b1657e725f2490c998c5d746efd514b",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "4420c68221727a753f12ca758b218aff5499e451c1d6e66eb99ca1d4b0c5d203",
+              "universal": "O2Pvd7zRD1a9ma8WmiipzS99aD4qifyX78IGi6S8ZW0=",
+              "nonce": "4b1657e725f2490c998c5d746efd514b",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "61d1fa1ac2f66fb65e1a3e47c1713a3b451dd49e07807ef507d399ed28c5e16f",
+              "universal": "I0j5zsSAQ743snY2i07bDFd3yKSxcZGzl2/AK75+Q0c=",
+              "nonce": "4b1657e725f2490c998c5d746efd514b",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "58a1968cb794c99be9e38cab46e4ffe8e0063559f8f38bbbe2faeb8e322a9e85",
+              "universal": "jQ9hETn3aAQ2hIquu2CrmyLa7CWZNXVwkPoIC6X/26M=",
+              "nonce": "4b1657e725f2490c998c5d746efd514b",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "FORCED_FINALIZE",
+          "operation_id": "FO-20251228-A7170C70",
+          "timestamp": "2025-12-28T05:46:33.796342+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "CLSL lock, LCR commit, final anchor",
+          "clsl_lock": "LOCKED",
+          "lcr_commit": "COMMITTED",
+          "anchor_hash": "88af1f3b392d0ef7e6205b0083e92ee00a0c9f90c99f7e611776654c5dc7f563",
+          "finalization_status": "COMPLETE",
+          "lick_signatures": {
+            "any": {
+              "classic": "7bc3645474b2756842c42ebd5a632109a9349e903563a2951c97cd994dc0929f",
+              "universal": "IqRG6BccpNMfS8PH+ktQg3hP1zTUM9tR8tFHFyPBBzc=",
+              "nonce": "a8babeda5276454a89ea1b7967d7bab8",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "uv": {
+              "classic": "2649d5541e59a0ed9df5a5add2494c0108c3e6486f8a88221482536ab7441ec4",
+              "universal": "iJPCXTEWz4h9xtVpP0tkBFXM/dv2mHldSDGuvqpden4=",
+              "nonce": "a8babeda5276454a89ea1b7967d7bab8",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "964eed6331b8e3f694c1b035ad96cc387fb61a7ac07984aaca66d804db26210a",
+              "universal": "3I7tiIWEs/iuKWNe4JJ3OkQXdaBouJKul7Dqti5dfhA=",
+              "nonce": "a8babeda5276454a89ea1b7967d7bab8",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "2ecebca8fd4bf6f30d5209bfba4624a6cb1eb47e9f94d5ba040d0e9d2f13e960",
+              "universal": "OfI3qMD4LndiD8VzlHaXG5fO8CuCDFDp4WXP6mMBD1o=",
+              "nonce": "a8babeda5276454a89ea1b7967d7bab8",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "2e62e7e5b913f9dbd7cf3399d29152348b64d5b38d0d4fa65bf7f7c79910a820",
+              "universal": "KuZdyWn4mDgF4kD2MhQrMGHRtFCfERDl6f7onENa/co=",
+              "nonce": "a8babeda5276454a89ea1b7967d7bab8",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            }
+          }
+        }
+      ],
+      "status": "COMPLETED",
+      "completion_timestamp": "2025-12-28T05:46:33.796401+00:00"
+    },
+    {
+      "payment_number": 4,
+      "original_kore_id": "KORE-TXN-20251120-F95866FD",
+      "original_uetr": "c8f7e123-9a5b-4d2e-8f1c-3b6a9d0e2f4c",
+      "new_kore_id": "KORE-TXN-28122501/29C8A15F",
+      "new_uetr": "6f30ff85-9733-4d63-b896-7d49e548f765",
+      "amount": 99009999.0,
+      "currency": "USD",
+      "source": {
+        "name": "ETRANZUSA, INC.",
+        "account_number": "280-02587",
+        "bank": "BANK OF AMERICA",
+        "swift": "BOFAUS3N",
+        "signatory": "JOHN NELSON - BANK OFFICER"
+      },
+      "destination": {
+        "name": "PAN PASIFIC MARITIME CO., LIMITED",
+        "account_number": "801289026838",
+        "bank": "THE HSBC (HK) LIMITED",
+        "swift": "HSBCHKHHHKH"
+      },
+      "settlement_type": "T+0 Omega Force Settlement (E2E)",
+      "operations": [
+        {
+          "operation": "LICK_INIT",
+          "operation_id": "FO-20251228-C649ABB0",
+          "timestamp": "2025-12-28T05:46:33.796456+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Initialize E2E T+0 transfer session",
+          "session_id": "HSBC-PAN-PASIFIC-20251228054633-D02AA394",
+          "lick_signatures": {
+            "any": {
+              "classic": "019aa704d01ce913fe492f40f6afa5796aa8be4d4b98f8c47b5653e0c5850d10",
+              "universal": "p9y1WD0dmVSdTQnnNX5c0cPplUHaEaggf08+WSDtJiM=",
+              "nonce": "5b7c3f6513e848ae82bb5fc18b30e0f4",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "uv": {
+              "classic": "0fed6abeca749f32dd5311a332c8a975b276293d3622dd9a8cafe1f4137a98a6",
+              "universal": "QNbpuoYQQ18EaI0o04883Gtbl4XcoTX+9ROsAiSw3LA=",
+              "nonce": "5b7c3f6513e848ae82bb5fc18b30e0f4",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "cc911d69a0ca44f85c018f29efc5e17525f98fdb73796480342a66d18914593b",
+              "universal": "YlA4xc9m1Zf6RlLr/dPtMfaqS4/whsXk8ki5WUktzjE=",
+              "nonce": "5b7c3f6513e848ae82bb5fc18b30e0f4",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "33f02a3e41f6b3010f76da26188aaa298d88d1c4de83db5ae392bd3c5cc07cca",
+              "universal": "rmEF7kqVWNdTrRxA2J7gfhVwKt96Z+GAQ0TTN3FgWC4=",
+              "nonce": "5b7c3f6513e848ae82bb5fc18b30e0f4",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "cd1b7a54b6025881765a45b195eb0326ef4a3367b42c6bd3e03a5b863a2da67d",
+              "universal": "RvSRAe2Zx/8Yu+FgwAHDnzoxaQnSFflBjob2diDjBmg=",
+              "nonce": "5b7c3f6513e848ae82bb5fc18b30e0f4",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_AUTHENTICATE",
+          "operation_id": "FO-20251228-981CB56D",
+          "timestamp": "2025-12-28T05:46:33.796509+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Multi-level LICK authentication",
+          "auth_levels": [
+            "ANY",
+            "UV",
+            "OMNI-VIEW",
+            "OMEGA-CELESTIAL",
+            "OMEGA-ULTRA"
+          ],
+          "lick_signatures": {
+            "any": {
+              "classic": "70822318e3f04e9ea610a105dd48b38f6e0facb6c9ec26b7b437ac22ef47b36c",
+              "universal": "NnYIRHCMh2uRoZqNo4XQRXKH4EJkd2+5EmFE1yDNASI=",
+              "nonce": "9d8ba721d6764adda6f32fc99d7c7b0a",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "uv": {
+              "classic": "821d0d9961cb80ff5604d7c6d964d4634155710bdfdede913e285b434220e12b",
+              "universal": "52I3EEu1fnaNTaFunfJTW0ZjGwCpC13khILjsMmKQFI=",
+              "nonce": "9d8ba721d6764adda6f32fc99d7c7b0a",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "4d4f7db4fe824477e6a39fe0d05d34c8104af0b3a833af01e59427507d6a4012",
+              "universal": "S+BJYN+PsNFCyZBQW8AWxGzBLtzhizqZZUZvI0DkB+g=",
+              "nonce": "9d8ba721d6764adda6f32fc99d7c7b0a",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "aa4d9bb4c8ba222f49e68d05cd55cc757ae73d7a66e191a923ebb8eac7d801ad",
+              "universal": "pN7GFXnBv4y/d/qMlcZNadWbimYdDYbBk5nKCJaEs+4=",
+              "nonce": "9d8ba721d6764adda6f32fc99d7c7b0a",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "a2a12496797ae85b58268236cf211f6d41cd0063dd26766ea7cf3401c459311c",
+              "universal": "w0n65SnrqxT70oTa6y8sfya7eLKU0nRheZDkpETO2uc=",
+              "nonce": "9d8ba721d6764adda6f32fc99d7c7b0a",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_VALIDATE_SOURCE",
+          "operation_id": "FO-20251228-09947E8D",
+          "timestamp": "2025-12-28T05:46:33.796565+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Validate source account and funds availability",
+          "source": {
+            "name": "ETRANZUSA, INC.",
+            "account_number": "280-02587",
+            "bank": "BANK OF AMERICA",
+            "swift": "BOFAUS3N",
+            "signatory": "JOHN NELSON - BANK OFFICER"
+          },
+          "funds_available": true,
+          "balance_verified": true,
+          "lick_signatures": {
+            "any": {
+              "classic": "406b6795c14e4302e76eee34e598027ac528154146b31019999cbffa7b234a45",
+              "universal": "8rvC2MnrTmKgt2nFQ0cTahMn0tC93QJsbcPt0UIxD78=",
+              "nonce": "f2bf2eb3de48460fa067722a8ecaeb52",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "uv": {
+              "classic": "87ec58832b2535b934196c1a7aa196346c71e65513dea0436f5524dadc057acb",
+              "universal": "XwrmUVfzY4ewphCsUtpIR7KB/XT1m3xKHDYZNp4FPxw=",
+              "nonce": "f2bf2eb3de48460fa067722a8ecaeb52",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "3bb04d6a469776dd96e2af3a14bfbb4320cf55ff94b1b3a301364e5e1cbf2ac2",
+              "universal": "rSyPz3tAVAJxxwhUj4az+RHUBzusqzYIU04BcekcucY=",
+              "nonce": "f2bf2eb3de48460fa067722a8ecaeb52",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "c739fc040a203f0cab6df95c77fcbdaa6bc05391a1a33c623b81bda927fb10bd",
+              "universal": "IvAEH54+7+aCvIvIExpiK/IoThnTI+yR+UichBLCkhE=",
+              "nonce": "f2bf2eb3de48460fa067722a8ecaeb52",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "0ff8ba1186b9f61d064b7e88a76a66603b8445d4e458af9e79a93a17e248f5cb",
+              "universal": "nB/OFPRNrrKgb9+7FrEqPiDXCLhmO4qtO2NQPDjqbtg=",
+              "nonce": "f2bf2eb3de48460fa067722a8ecaeb52",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_VALIDATE_BENEFICIARY",
+          "operation_id": "FO-20251228-154F44A8",
+          "timestamp": "2025-12-28T05:46:33.796628+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Validate beneficiary account and routing",
+          "beneficiary": {
+            "name": "PAN PASIFIC MARITIME CO., LIMITED",
+            "account_number": "801289026838",
+            "bank": "THE HSBC (HK) LIMITED",
+            "swift": "HSBCHKHHHKH"
+          },
+          "routing_verified": true,
+          "sanctions_clear": true,
+          "lick_signatures": {
+            "any": {
+              "classic": "b4476e51a0e81f912ea9e0fce0c11d081485fdddfa2875ed193ed45b6e57d25a",
+              "universal": "IjUk0YRa85o1aMdeMZ/aoMSVB9GpcYO1koXMaw66sv4=",
+              "nonce": "6dcc38c40e044984a50840b62afd8f40",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "uv": {
+              "classic": "a766ccaf237948020f360d38a89b8b6b8388b7c40a2838e1cf58cfb0e41e7387",
+              "universal": "cpOPleQLmhwrLujnYEb/hlKwky0L6uBSniaHRR7Qpkk=",
+              "nonce": "6dcc38c40e044984a50840b62afd8f40",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "3e23a85301fc04b7b3e9c44797758153a821586b7d52606200152875f81a7c86",
+              "universal": "Kn83WYp1Z3XXX9bY7fezHs26eJ9Gtyc8T+3FEf+ABZs=",
+              "nonce": "6dcc38c40e044984a50840b62afd8f40",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "51099aa418eb6fa02df5706786321a04507edc6561f4549af08ad6a62c1fb295",
+              "universal": "AHb42zu0NLypX7fJeYEv+3h2uDTTutUyQdeoI/GRlKQ=",
+              "nonce": "6dcc38c40e044984a50840b62afd8f40",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "a7f3a53480f15d84a71b52179955c9e586e41a4ac026dfafcaadf45dafd745d7",
+              "universal": "wLr6VoJ9yh8feiwXRuqBmqvBATdK8nUPLrSLWJY+hRE=",
+              "nonce": "6dcc38c40e044984a50840b62afd8f40",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_COMPLIANCE_CHECK",
+          "operation_id": "FO-20251228-775AA12D",
+          "timestamp": "2025-12-28T05:46:33.796688+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "AML/KYC/Sanctions compliance verification",
+          "aml_status": "CLEARED",
+          "kyc_status": "VERIFIED",
+          "sanctions_status": "CLEARED",
+          "compliance_certificate": "CC-20251228054633-74552f70",
+          "lick_signatures": {
+            "any": {
+              "classic": "35f5ef38955afc523a2106294f90ff4a8e18b48de7e2a17539483d6d9981e54b",
+              "universal": "jlnsOJQM7Z5pYFDiGJfHkg4zWlbb+mJnuj4S+1RNISU=",
+              "nonce": "c986d73595f54e019a33d997a6bec3f3",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "uv": {
+              "classic": "bbfc7523ed67825a022d37b70e8d218e4151b1f9e3b8d9aebb155420addf46f9",
+              "universal": "NMVJbc4F7xivg5BqZ61VibZB3HLrmURpXMkSIU3YvY4=",
+              "nonce": "c986d73595f54e019a33d997a6bec3f3",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "fec7b1a2d614a0b9488d2e2bd899698f65b93bf6d501525e66a6a778cb91adaf",
+              "universal": "mVfyMd6hDMWeRObKxIr/AGRDGYQC0JiJhYMpInGJXZE=",
+              "nonce": "c986d73595f54e019a33d997a6bec3f3",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "314d0225749cb651d70b9b7659e5e36ccf077b13393408efb3981845877047c1",
+              "universal": "5co9bS7E1Vmh+/qVXn/sloKA3vRLakwsmls3zb+Kzw4=",
+              "nonce": "c986d73595f54e019a33d997a6bec3f3",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "d8e12538f55f31c7e8087743f9f979bad660b4b74da9ffe9517741f1dbd99028",
+              "universal": "SCohr3xFl/W31WHkri5UzTGEM1QbFrzZVfSDo4pDCHg=",
+              "nonce": "c986d73595f54e019a33d997a6bec3f3",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_ESCROW_RESERVE",
+          "operation_id": "FO-20251228-9B4AB590",
+          "timestamp": "2025-12-28T05:46:33.796759+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Reserve funds in escrow for T+0 settlement",
+          "escrow_id": "ESC-E2E-20251228_054633-ff6fb308",
+          "amount_reserved": 99009999.0,
+          "currency": "USD",
+          "lick_signatures": {
+            "any": {
+              "classic": "8be340526fb3d929e356c48ec8a8becf56cbc79ed0db2f1c860b4f82dca0b120",
+              "universal": "n1cHwWlgknaqahp2JwpIZX/uhCvNJzJ86bffctHPTw0=",
+              "nonce": "9d694a1feaca404fa95dde49086f5f1f",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "uv": {
+              "classic": "95668b29c7ed86b23e2a95ad11dee50c44854da1e270ea154bbe4ec1435f5170",
+              "universal": "Py+2OgmvEGmmmA3d8QCS547ddRTmlXyGxflsan3fmok=",
+              "nonce": "9d694a1feaca404fa95dde49086f5f1f",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "699a2b41a648a337c02d972cdc1e938f8a713a2d146b20050fc3c2da70124f38",
+              "universal": "TSCmUU/69bbfjibgV6snc8dFhAHtaR3ky20ei7FetnA=",
+              "nonce": "9d694a1feaca404fa95dde49086f5f1f",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "d684d6e1acf61a04e8ab5075e5743621f8722608a1ce0515ff452a712ba5f69a",
+              "universal": "2DiBoD0hoqqcwV7VBOulFzqB3T/+IayO8FGLWfyg7vc=",
+              "nonce": "9d694a1feaca404fa95dde49086f5f1f",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "178e64db595e341a825e16b9fcee7b4cad26e6952a7d7ab2331d7971351d8874",
+              "universal": "Zqs9uQWYqbT6i6VebsYM5L0ZTojlAWduZeBwOldd6vE=",
+              "nonce": "9d694a1feaca404fa95dde49086f5f1f",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_GENERATE_UETR",
+          "operation_id": "FO-20251228-8FB29F70",
+          "timestamp": "2025-12-28T05:46:33.796851+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Generate new UETR for forward transfer",
+          "new_uetr": "6f30ff85-9733-4d63-b896-7d49e548f765",
+          "original_uetr": "c8f7e123-9a5b-4d2e-8f1c-3b6a9d0e2f4c",
+          "lick_signatures": {
+            "any": {
+              "classic": "cccb38ce91cf8ff81171689ec610f218f3a3e2279b8b44a54a07032c6d27b57f",
+              "universal": "vhvYHE3orgKsvo9d/actzs/PUxxDavEZjJepCOAHTGU=",
+              "nonce": "069cda0d0b5d473bb82cb6bc51d46051",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "uv": {
+              "classic": "790d1ced27896bdf8bbcbe2de9c5f0f8b86c0ac200d7156e96a34da50e540505",
+              "universal": "OyShrnNoQWCOvZvn5SDXZKMeV+8ofsNx4kQXobFMoOs=",
+              "nonce": "069cda0d0b5d473bb82cb6bc51d46051",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "e03c98fe9e1aca46bf28c74bd362d3c5819b78ef2203b0ffbce887f15051d94f",
+              "universal": "8MPu9kzajlOPZ4LEdwgbJ1GaFsN+BPYnBhiVvK5WS3s=",
+              "nonce": "069cda0d0b5d473bb82cb6bc51d46051",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "9d5d581bab29e1f58c761a5cbde1ee9ec2a9e5caea22b9608d3746f20605b14c",
+              "universal": "C3bo0c3VzYvvUzLUvlzt+EYu00+TbGu9uDeG0Mia2uU=",
+              "nonce": "069cda0d0b5d473bb82cb6bc51d46051",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "579c6fad3cdcaee0b06879309d87b05fadc4b340d42355d8968e7797342b901e",
+              "universal": "e107xye7cbLFQ58OUcBW1WrpXFA3CPY2vVw8eZosi1M=",
+              "nonce": "069cda0d0b5d473bb82cb6bc51d46051",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_COMPOSE_MT103",
+          "operation_id": "FO-20251228-C50B859F",
+          "timestamp": "2025-12-28T05:46:33.796916+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Compose MT103 SWIFT message",
+          "mt103_reference": "MT103-20251228-A2206A",
+          "message_type": "MT103",
+          "value_date": "20251228",
+          "lick_signatures": {
+            "any": {
+              "classic": "f086d1480bbb08cbcee3678cce3d4d382645e5b7d9164993abb5583dffc5fa32",
+              "universal": "lWgI1kLnp7tbqwagV9WDDQiNbNgNTktSsAs8s270M3k=",
+              "nonce": "81cefab14eb849fd84ac57dca21bbbde",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "uv": {
+              "classic": "77129ebccf17d989a5b0c26cdc336f6a2ef9f8eecd9a939117ce2c1b576a9399",
+              "universal": "yoimmFo5sLYnMx+WChgKuSlrsQQlxwLEjDL9BDXhrY4=",
+              "nonce": "81cefab14eb849fd84ac57dca21bbbde",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "23e6614b72eaa8b05dec4483392b86e0480c17db01970f69b7b094365282c0a9",
+              "universal": "rIWOg/O/PDYJIbUnOzorAEEffmMm44yE2EX7X0HXBnY=",
+              "nonce": "81cefab14eb849fd84ac57dca21bbbde",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "8129cd406771be87accf369e63f35979a80bae8ea17611708c17bf2997a0a0ca",
+              "universal": "4fCNutk8XtbI1pupYVmoIErIqnUayxlaw4iZ0QAs6XU=",
+              "nonce": "81cefab14eb849fd84ac57dca21bbbde",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "d0eaed7ac31651c55cc204fccda52fcf278026aa8d0964ea647a94a30ac5fb72",
+              "universal": "D9IjuWZiIGl8aEJNcMYn9bu+fivKKgapm1qG5czzwkw=",
+              "nonce": "81cefab14eb849fd84ac57dca21bbbde",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793796,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_SIGN_PAYLOAD",
+          "operation_id": "FO-20251228-F283C572",
+          "timestamp": "2025-12-28T05:46:33.796982+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "HSM signing of payment payload",
+          "signature_algorithm": "ECDSA-P384",
+          "hsm_key_id": "korenet-hsm-omega-001",
+          "payload_hash": "6967f9efe233c2b7b6ae703c1647ac711ef5ede44327a95b969aafc5aec83505",
+          "lick_signatures": {
+            "any": {
+              "classic": "66bfe0eae5f2c0be2e2a56b2fb76663b42a37b74bda87db29bcea328ff388034",
+              "universal": "UvmmAhcmu59nWvMG/v1Tz53MbDHlwTxwXZlKadIIcaw=",
+              "nonce": "0bc11dd37df942e19902eacc03444ab5",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "uv": {
+              "classic": "e246d184bb273ce7d2a7798c34202207130318e55514e883edd1bd193ece8f00",
+              "universal": "3odXGvYNzAMofGUEMj2Di7XoUg4uJp2LSUULDBSdFps=",
+              "nonce": "0bc11dd37df942e19902eacc03444ab5",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "a51ecda6061c5084973e28abc071663e48368ad44852a9233bccff8694cde6d3",
+              "universal": "rADmgeJAdof/kgwHIpwDk4HinP6g06dPotLFMYysddk=",
+              "nonce": "0bc11dd37df942e19902eacc03444ab5",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "89534dfec6a06defb83d811cb2bb150816781640c8ea3a8ff488cdc1059333da",
+              "universal": "J2XxDuPqU4xwQsg9KgYYDOrKTulBQVuzmwE6uOJyGco=",
+              "nonce": "0bc11dd37df942e19902eacc03444ab5",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "883f352dc668f6e34236d6a5c87e917e7f8023e2998755ca63a2f61c81dd050e",
+              "universal": "WHe6ppYitLePrmRTaXLgNoYnEkogqWIO8cyHsqi54t8=",
+              "nonce": "0bc11dd37df942e19902eacc03444ab5",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_DISPATCH_SWIFT",
+          "operation_id": "FO-20251228-9AA3B1A5",
+          "timestamp": "2025-12-28T05:46:33.797036+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Dispatch to SWIFT network",
+          "swift_reference": "SWIFT-20251228054633-83143F",
+          "dispatch_status": "SENT",
+          "network": "SWIFT gpi",
+          "lick_signatures": {
+            "any": {
+              "classic": "a44a4125fac7219225f75d38123bb77541ead54f35fd4c9beedf459b260df490",
+              "universal": "6DesTDQWdYc7g1thSOTSuZUUsEsGLOmIfcLflQXhDOg=",
+              "nonce": "d0b69d4070b44318a5bf02b19d05ea7f",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "uv": {
+              "classic": "83b06f167261eef6b586a504d5cef6d4753b64d0eea64bbbcbb95bf9e292d836",
+              "universal": "+/pKA5S1ws6boiFhdXONtTImrgWb0y0oVubNnm/8rbw=",
+              "nonce": "d0b69d4070b44318a5bf02b19d05ea7f",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "3c6dd11ab2c81d0a1291160d38e63123432c5647d4546524ebbb7acc839417ed",
+              "universal": "CkLMWTkweF+AKwntOCuzbR8g+baOzFpxVO5T08m36mA=",
+              "nonce": "d0b69d4070b44318a5bf02b19d05ea7f",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "2dfaf5e2d65919e9735a5951fb5b53adb86d23e0caf3d25ed6c1244723d1538d",
+              "universal": "OqdxrIOFiT1vMkKT9cU5C2L1tH7R1F4AOleowhZLQXE=",
+              "nonce": "d0b69d4070b44318a5bf02b19d05ea7f",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "a227d6456ca7e5f98586d2566d77b2373f2b11328024144e2833dc8450d201f2",
+              "universal": "PMsEAX17DOhEu8wzbcOH0j3FsjJ8GWC+e5m+SvrCrro=",
+              "nonce": "d0b69d4070b44318a5bf02b19d05ea7f",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_AWAIT_ACK",
+          "operation_id": "FO-20251228-D66EF146",
+          "timestamp": "2025-12-28T05:46:33.797110+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "SWIFT ACK positive confirmation received",
+          "ack_status": "ACK_POSITIVE",
+          "ack_timestamp": "2025-12-28T05:46:33.797110+00:00",
+          "gpi_status": "ACCC",
+          "lick_signatures": {
+            "any": {
+              "classic": "47b849ac7964c436dc0869203859351ac99b83841f3352d1d3b3e8262065e68b",
+              "universal": "qrBL5iOikvUTJFIvydA23Nus5oGWM/Mdf7oJBUXLbwE=",
+              "nonce": "26827ca35ed54c7a8d803ff7c4cf32aa",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "uv": {
+              "classic": "87917c9c896b576bc59c9c6d0a9ac01c70dc9c039e7318920151789f23025e33",
+              "universal": "R6+Txf/EJjZZt7Jod33C6fzAamKmLkpCcI7Wjj5lYIs=",
+              "nonce": "26827ca35ed54c7a8d803ff7c4cf32aa",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "a902d908fed7fe06851b1c2ee1b7ee0cfe92dac10eebaca3270d905b29406573",
+              "universal": "KOzSydM62jfF065NDDAludH5HkSYOUO7xqsevbO5OVw=",
+              "nonce": "26827ca35ed54c7a8d803ff7c4cf32aa",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "0f888af3c1a152dcaff6f0e6a83e731d13e4554f4b325d2be5918b0fc740e8c8",
+              "universal": "A32bmsUpVksJogB/+A7CtmreIgxu6bhFuTuQ85/RShE=",
+              "nonce": "26827ca35ed54c7a8d803ff7c4cf32aa",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "5359f4cd74eff62890005d7dae3fee21e7805c2cad6752652bcf0122b4c7c5ff",
+              "universal": "fCxpNelAgAVz+NXtixKDWZEX9t/jQacxb6tpCdAlj58=",
+              "nonce": "26827ca35ed54c7a8d803ff7c4cf32aa",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_SETTLE_CREDIT",
+          "operation_id": "FO-20251228-036BBACB",
+          "timestamp": "2025-12-28T05:46:33.797168+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "T+0 settlement and credit to beneficiary",
+          "settlement_status": "SETTLED",
+          "credit_status": "CREDITED",
+          "settlement_reference": "KESF-20251228054633-2C47A026",
+          "beneficiary_credited": {
+            "name": "PAN PASIFIC MARITIME CO., LIMITED",
+            "account": "801289026838",
+            "bank": "THE HSBC (HK) LIMITED",
+            "amount": 99009999.0,
+            "currency": "USD"
+          },
+          "lick_signatures": {
+            "any": {
+              "classic": "94e7c4097f52a086952f4d3025ee7b6da8e78efbf807e9afa5b56e8f4e9278f9",
+              "universal": "MeFDGXewQ4C3C0Ci6lgNZr1MiWG6j9TjxfUM2yHa+kk=",
+              "nonce": "4ff02e618d1e42bc97708934b652327f",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "uv": {
+              "classic": "11c42bb264edd6ceb876449525ea61479b802dacb44630033a2875f499d62633",
+              "universal": "11nyL4OyMpkv65+lpqK6v8HNa2lSdK/91p57L/T/GBw=",
+              "nonce": "4ff02e618d1e42bc97708934b652327f",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "017c97810caaa8df1e06b2ecbe1ac5e764404784de738727c91e507d8ec5903a",
+              "universal": "WnvOyyey9TyTvAdlDqKb7LorPtSzcpYCa37rcLNRAL8=",
+              "nonce": "4ff02e618d1e42bc97708934b652327f",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "666eb8ae2303075aa88e0380daf6bbb69fe76718fd7de9f99f9c239d7569ddb5",
+              "universal": "Tju2HBcYL93tiw5ZzuMUM8UNM6xPjayGu3LrLOYp9eU=",
+              "nonce": "4ff02e618d1e42bc97708934b652327f",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "b9def2d721c5a0a32bfa334ffda26f83e633c4d5576a559fb381d9049ab971e7",
+              "universal": "5qK+LHG/pO1vYTekEupKF0vs08tLCc2nA2qHJO+0C/0=",
+              "nonce": "4ff02e618d1e42bc97708934b652327f",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "LICK_ULL_BROADCAST",
+          "operation_id": "FO-20251228-2ADD6525",
+          "timestamp": "2025-12-28T05:46:33.797230+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "ULL broadcast to all 6 target systems",
+          "broadcast_id": "ULLB-20251228054633-EEC3ADBC",
+          "targets": [
+            {
+              "target": "KoreNetwork",
+              "status": "BROADCAST_COMPLETE"
+            },
+            {
+              "target": "KorePulse",
+              "status": "BROADCAST_COMPLETE"
+            },
+            {
+              "target": "KoreGuard",
+              "status": "BROADCAST_COMPLETE"
+            },
+            {
+              "target": "KoreRouter",
+              "status": "BROADCAST_COMPLETE"
+            },
+            {
+              "target": "KoreSettlement",
+              "status": "BROADCAST_COMPLETE"
+            },
+            {
+              "target": "BALKC",
+              "status": "BROADCAST_COMPLETE"
+            }
+          ],
+          "lick_signatures": {
+            "any": {
+              "classic": "d563aff8a8038acd99d8b78533aa52e207692a6eafedce46317cd796d9b791d8",
+              "universal": "ObUkdp6ogcXoyGdWzrh78gLMjPSJljKT9xAHjoCzW68=",
+              "nonce": "84958bb0794b456cad12aa5816c3a423",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "uv": {
+              "classic": "8b93ba59a0caefe4e3e8f6d1b427283bc69fe5ad10392d0b4c1183f75cedbf6e",
+              "universal": "sA0O2q8T+utguP+8bdcgH2uHoOLkQz78hQht6J1P9XU=",
+              "nonce": "84958bb0794b456cad12aa5816c3a423",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "1087534acebec7d8ee1cd4c2cfebb520d2a7d88aef531c3ef3fbe42f0eebd4d6",
+              "universal": "KLs5zayVzZy0MO3qzVvttcdf/e5+rMpL/q/u+5wHZ9k=",
+              "nonce": "84958bb0794b456cad12aa5816c3a423",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "8e4189f63e72184e568358d7e46138567040dae5cc79606f7de9314cae6d1a40",
+              "universal": "6y925oAfNq948WhUpuduCWLj4I12VZU+JVK1HEVSVVs=",
+              "nonce": "84958bb0794b456cad12aa5816c3a423",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "11c6788a76f6fccd5338dcb9b4b75bc998007b4a3881e40ea647cc271ddb2e7e",
+              "universal": "HFxWEPJOqjXAY5pWLlmRDc3QIf09PrfRYTdh+xqFU3g=",
+              "nonce": "84958bb0794b456cad12aa5816c3a423",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "FORCED_INDEX_RESET",
+          "operation_id": "FO-20251228-83FBC47E",
+          "timestamp": "2025-12-28T05:46:33.797292+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "Index rebuild, SHADE tags cleared",
+          "index_status": "REBUILT",
+          "shade_tags": "CLEARED",
+          "lick_signatures": {
+            "any": {
+              "classic": "5414f5ee021b016f9ff44b6d057e69dfe8a6224e06f713238910bc19cddbbdc5",
+              "universal": "vFI56Zu/YyY8CB798jQbRiUmtM6w4tGyi4AE+/z8cB4=",
+              "nonce": "6a58ea819dc043d68aefa01a0e4071ad",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "uv": {
+              "classic": "5cf30df1152cba7889fe19799f450d2dee811aba78db8c351dd0757a39746a83",
+              "universal": "mZXkmOUOiWcpkWyWarVC4Mg2KwbXwOoLUgz3xHJjpNU=",
+              "nonce": "6a58ea819dc043d68aefa01a0e4071ad",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "b4112f2da0ae2a842ec9157caefccd65e177b5f65e7331b829549faa27a33d7d",
+              "universal": "rjQovRXaSpO61UL8RgjzAxPopbTj6phSWu0j8UA2W0w=",
+              "nonce": "6a58ea819dc043d68aefa01a0e4071ad",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "e91d6f60dddb24884dc1ea88b28696d6e12382439e6e9c36014fe73b92104b0a",
+              "universal": "taPUU/dhr8IAOia1zBOzYlbXwfqGordcEUmzXM2qIBc=",
+              "nonce": "6a58ea819dc043d68aefa01a0e4071ad",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "193f0acbbecc5f031b96e211e15399ab5feb99f991f52b6fea6be55de4042f6f",
+              "universal": "WHE9cRbsYlEr8Du5zJ8jUQoPrv8oyzMIjdkkHGiZuFA=",
+              "nonce": "6a58ea819dc043d68aefa01a0e4071ad",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "FORCED_NODE_RECALIBRATE",
+          "operation_id": "FO-20251228-3C3E39BA",
+          "timestamp": "2025-12-28T05:46:33.797348+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "ULL node recalibration (ULL-3, ULL-5)",
+          "nodes_recalibrated": [
+            "ULL-3",
+            "ULL-5"
+          ],
+          "calibration_status": "COMPLETE",
+          "lick_signatures": {
+            "any": {
+              "classic": "2a624458aa005f448233b7d6ffb4acc5fc831a7dc8e2f65c99f73c546afa0b72",
+              "universal": "uN4mqddLqZRMB2l71nSGKwBhLoG1dgyYkvi+ZO8dEUU=",
+              "nonce": "1d1d5b30726b4fe58a9d4bd910a6b01f",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "uv": {
+              "classic": "2d08d78b9ad3058ba55b624eaf13e2ff0d420c01070e11044250b26f326fcded",
+              "universal": "9ROExYgsq/vABRp/HYTmkKIdeVbRj2Ux9m3539uWTXY=",
+              "nonce": "1d1d5b30726b4fe58a9d4bd910a6b01f",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "952fc7320f29674b95d5d684d36111774115e596dd5793381d5c914ef7e6de96",
+              "universal": "ZpMsZSJwyOAwNqmmfOVE1sxsYEtw7jTrCzlmjqkubeA=",
+              "nonce": "1d1d5b30726b4fe58a9d4bd910a6b01f",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "b9dbcb0713894f018bca7628619855b806d0e7c30d13cf35a869e649a5b571d2",
+              "universal": "K31/G7OHjoWbnLYvl3v1QBUo/ZZZKY0s3UmzwpsMj14=",
+              "nonce": "1d1d5b30726b4fe58a9d4bd910a6b01f",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "169d5b35c769b8c8250ad9c0facc2ef4b0313f128253e7a01a086021c5b94cf7",
+              "universal": "YWel3KfKD+54Yt0zBaWh08B0LXse1Md68qnnHu0laUw=",
+              "nonce": "1d1d5b30726b4fe58a9d4bd910a6b01f",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            }
+          }
+        },
+        {
+          "operation": "FORCED_FINALIZE",
+          "operation_id": "FO-20251228-0A3832C0",
+          "timestamp": "2025-12-28T05:46:33.797407+00:00",
+          "status": "SUCCESS",
+          "lick_applied": [
+            "STANDARD",
+            "UNIVERSAL",
+            "SOVEREIGN",
+            "OMEGA-FORCE"
+          ],
+          "description": "CLSL lock, LCR commit, final anchor",
+          "clsl_lock": "LOCKED",
+          "lcr_commit": "COMMITTED",
+          "anchor_hash": "aa0d7da215d9d3b870abae84fe16a43e3d518bbd152517d8c5c8e448094ddde3",
+          "finalization_status": "COMPLETE",
+          "lick_signatures": {
+            "any": {
+              "classic": "04407a3d1aaef8c3dfb1940f5b254efa0ad48dbf76bafd6d1b000bb2f935df0c",
+              "universal": "rUYKCXdgh1tlCkPsmU4kONHMARcvASJAt8efBy4OhXE=",
+              "nonce": "94304ec2e31441f1a8c4d0112f2d3749",
+              "signer_id": "korenet-any-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "uv": {
+              "classic": "d98f47a34f54545aae063cf2eba43c12e06125608f74beb2a69dd38b32d0ac0d",
+              "universal": "sNLHBAUO/RoKxmqToZwjyJXxJ3P4Nj/AMeTiy47miBw=",
+              "nonce": "94304ec2e31441f1a8c4d0112f2d3749",
+              "signer_id": "korenet-uv-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omni-view": {
+              "classic": "a1981c553d38f0a5413959b8b35478eda08efc245d26863ac4780360f9680652",
+              "universal": "UNNfoHTaxIOk57knDl3vTWpiEajyMR+ELs59QD3WG8s=",
+              "nonce": "94304ec2e31441f1a8c4d0112f2d3749",
+              "signer_id": "korenet-omni-view-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omega-celestial": {
+              "classic": "31c27d8c43db04487dcc5306b18e2281a456479949016d138aa53050d8fdbcfe",
+              "universal": "v+1gSy+I0EcZSVt0Gp7nq1Kifr3baKwli2EUW4/TAsA=",
+              "nonce": "94304ec2e31441f1a8c4d0112f2d3749",
+              "signer_id": "korenet-omega-celestial-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            },
+            "omega-ultra-sovereign-universal": {
+              "classic": "88ff936dbdc645f4b2871af73211907a77ea30c49ffd13d1740790f6583cbedc",
+              "universal": "zrzf0p3yClFh5KB6gzPN/Jz0CPQ8sXPAmdn83LxaeNI=",
+              "nonce": "94304ec2e31441f1a8c4d0112f2d3749",
+              "signer_id": "korenet-omega-ultra-sovereign-universal-omega-force",
+              "timestamp": 1766900793797,
+              "validated": true
+            }
+          }
+        }
+      ],
+      "status": "COMPLETED",
+      "completion_timestamp": "2025-12-28T05:46:33.797465+00:00"
+    }
+  ],
+  "completed_count": 4,
+  "success_rate": 100.0,
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.638959+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.005593+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.638959+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.638959+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.638959+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.638959+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

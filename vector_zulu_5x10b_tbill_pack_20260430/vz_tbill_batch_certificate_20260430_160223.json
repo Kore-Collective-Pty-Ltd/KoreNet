@@ -1,0 +1,78 @@
+{
+  "batch_certificate": {
+    "batch_id": "VZ-TBILL-BATCH-20260430-5x10B",
+    "instrument_type": "TREASURY_BILL",
+    "total_bills": 5,
+    "denomination": 10000000000.0,
+    "total_value": 50000000000.0,
+    "coupon": "5.0%",
+    "currency": "USD",
+    "issue_date": "2026-04-30",
+    "maturity_date": "2031-04-30",
+    "callable": true,
+    "puttable": true,
+    "issuer": {
+      "legal_name": "Kore Collective Pty Ltd",
+      "trading_name": "Kore Nation",
+      "jurisdiction": "South Africa",
+      "registration_number": "2020/118214/07",
+      "lei": "KORECOLLECTIVE001LEI",
+      "kore_id": "06122501/69936189-C860-4D4C-9B19-E4A4"
+    },
+    "holder": {
+      "name": "Vector Zulu Treasury Management Services",
+      "tenant_id": "vector-zulu",
+      "kore_id": "VZ-TREASURY-MGMT-001"
+    },
+    "blockchain_anchor": "aa9ae30688d9b13c36002e8bb18a36bf4362317a56f68f73ec4fccb955e60dc3",
+    "batch_uetr": "9493402a-aecb-475b-a40d-7a8e584c197b",
+    "status": "ISSUED"
+  },
+  "bills": [
+    {
+      "bill_number": 1,
+      "bill_id": "VZ-TBILL-001-20260430-0AE55AAD",
+      "isin": "ZA1394203223",
+      "cusip": "139420327",
+      "cins": "S13942032",
+      "uetr": "9493402a-aecb-475b-a40d-7a8e584c197b",
+      "smart_contract": "0xc9780a52fd154c65b3a59d313e357af9f66aa899"
+    },
+    {
+      "bill_number": 2,
+      "bill_id": "VZ-TBILL-002-20260430-F5564A53",
+      "isin": "ZA3251983640",
+      "cusip": "325198364",
+      "cins": "S32519837",
+      "uetr": "9493402a-aecb-475b-a40d-7a8e584c197b",
+      "smart_contract": "0xd0ce20a7ed3b4f4bb81a399043788931ca4305bb"
+    },
+    {
+      "bill_number": 3,
+      "bill_id": "VZ-TBILL-003-20260430-8838A6E6",
+      "isin": "ZA1094573628",
+      "cusip": "109457366",
+      "cins": "S10945731",
+      "uetr": "9493402a-aecb-475b-a40d-7a8e584c197b",
+      "smart_contract": "0x0d3a58fdd2c64bea80cc77da596e23f432aa4e96"
+    },
+    {
+      "bill_number": 4,
+      "bill_id": "VZ-TBILL-004-20260430-C2F438C3",
+      "isin": "ZA1819367785",
+      "cusip": "181936774",
+      "cins": "S18193672",
+      "uetr": "9493402a-aecb-475b-a40d-7a8e584c197b",
+      "smart_contract": "0xcba0ee11358d44ae824a4f1b974af2e96addf063"
+    },
+    {
+      "bill_number": 5,
+      "bill_id": "VZ-TBILL-005-20260430-BC408F0B",
+      "isin": "ZA2683378460",
+      "cusip": "268337847",
+      "cins": "S26833780",
+      "uetr": "9493402a-aecb-475b-a40d-7a8e584c197b",
+      "smart_contract": "0x876fc5a18d72407b9b153ece5c44d4a20b241109"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>TXN-KCSA-INCESTEC-20251029011609</MsgId>
+      <CreDtTm>2025-10-29T01:16:09.896255</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <TtlIntrBkSttlmAmt Ccy="ZAR">30000000000.00</TtlIntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>KCSA-SASFIN-TO-INCESTEC-30B-20250908</InstrId>
+        <EndToEndId>c4027de3-b8a2-4d8a-aa67-5a592bbc1bf7</EndToEndId>
+        <UETR>c4027de3-b8a2-4d8a-aa67-5a592bbc1bf7</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="ZAR">30000000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <SttlmTmIndctn>
+        <DbtDtTm>2025-09-08T09:00:00</DbtDtTm>
+        <CdtDtTm>2025-09-08T09:00:00</CdtDtTm>
+      </SttlmTmIndctn>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>SASFZAJJ</BICFI>
+          <Nm>Sasfin Bank Limited</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>IVESZAJJXXX</BICFI>
+          <Nm>Investec Bank Limited</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>KCSA-SASFIN-TREASURY</Nm>
+        <Id>
+          <OrgId>
+            <Othr>
+              <Id>kcsa-sasfin-vault-30b-zar</Id>
+            </Othr>
+          </OrgId>
+        </Id>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>KCSA-SASFIN-TREASURY-001</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <Cdtr>
+        <Nm>INCESTEC-NOSTRO-ACCOUNT</Nm>
+        <Id>
+          <OrgId>
+            <Othr>
+              <Id>incestec-nostro-vault-zar</Id>
+            </Othr>
+          </OrgId>
+        </Id>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>INCESTEC-NOSTRO-001</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>30 Billion ZAR Transfer from KCSA Sasfin Vault to Incestec Nostro Vault</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

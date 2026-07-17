@@ -1,0 +1,20 @@
+apiVersion: v2
+name: superadmin-dashboard
+description: KoreNet Superadmin Dashboard - Celestial Sovereign Quantum Omega Ultra Prime Infinity+++ Totality Cinematic IMAX Primeval Grandmaster World Expert Military Audit Global Passport Omnivision Omniversal Universal Passport Symbolic AI/ML Personas Sentinel OneKore KoreHQ KoreNow Kore Nation Kore Society KoreUp KoreISO KESF Quest Vale Big Game Omega-Omega AfriCommodity Nexus Dashboard
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - superadmin
+  - dashboard
+  - omniversal
+  - military-grade
+  - sovereign
+  - quantum
+  - ai-ml
+  - sentinel
+  - passport
+maintainers:
+  - name: KoreNet Team
+    email: admin@korenet.cloud

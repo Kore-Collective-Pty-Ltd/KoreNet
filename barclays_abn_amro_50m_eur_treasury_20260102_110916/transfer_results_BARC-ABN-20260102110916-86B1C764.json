@@ -1,0 +1,114 @@
+{
+  "session_id": "BARC-ABN-20260102110916-86B1C764",
+  "timestamp": "2026-01-02T11:09:16.911169+00:00",
+  "transfer": {
+    "kore_id": "KORE-TXN-7AB7CD36-76F2",
+    "uetr": "68dc09c9-1f72-4010-a70a-fb30a925fc73",
+    "trn": "TT-20260102-CF444AEA",
+    "amount": 50000000.0,
+    "currency": "EUR",
+    "value_date": "20260102",
+    "settlement_type": "T+0",
+    "message_type": "MT202 COV",
+    "status": "COMPLETED"
+  },
+  "ordering_party": {
+    "entityName": "Kore Collective Pty Ltd",
+    "registrationNumber": "2020/118214/07",
+    "address": "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa"
+  },
+  "ordering_bank": {
+    "bankName": "Barclays Bank PLC",
+    "swiftCode": "BARCGB22",
+    "accountNumber": "BARC-TREASURY-KORE-COLLECTIVE",
+    "iban": "GB82BARC20000012345678",
+    "bankAddress": "1 Churchill Place, Canary Wharf, London E14 5HP, United Kingdom",
+    "treasuryDept": "Barclays Treasury Settlements / Nostro Control"
+  },
+  "beneficiary": {
+    "name": "Wieglia Beheer B.V.",
+    "iban": "NL12ABNA0555670082",
+    "status": "PRE-CLEARED",
+    "kycStatus": "COMPLETE"
+  },
+  "beneficiary_bank": {
+    "bankName": "ABN AMRO Bank N.V.",
+    "swiftCode": "ABNANL2A",
+    "bankAddress": "Gustav Mahlerlaan 10, 1082 PP Amsterdam, Netherlands"
+  },
+  "prior_transaction": {
+    "kore_id": "KORE-TXN-012BEC93-1709",
+    "uetr": "3c226aa6-f09c-4fad-b407-dc6cedf79561",
+    "amount": 250000000.0,
+    "currency": "EUR"
+  },
+  "release_codes": {
+    "settlement_tx": "KESF-20260102110916-55D44451",
+    "release_code": "REL-20260102110916-DF8B3205F97F",
+    "compliance_cert": "CC-20260102110916-31793241-6b6f-49b0-841d-b97f61c7a691",
+    "pid_code": "PID-20260102-91F78D30"
+  },
+  "settlement_status": {
+    "status": "SETTLED",
+    "clsl": "LOCKED",
+    "lcr": "COMMITTED",
+    "apo_state": "SPENDABLE"
+  },
+  "gpi_tracker": {
+    "status": "ACCC",
+    "bank_ack_received": true
+  },
+  "documents_generated": [
+    "MT202_COV_TT-20260102-CF444AEA.txt",
+    "TREASURY_INSTRUCTION_MEMO_TT-20260102-CF444AEA.txt",
+    "BARCLAYS_OPS_COVER_NOTE_TT-20260102-CF444AEA.txt",
+    "ABN_AMRO_CREDIT_ADVISORY_TT-20260102-CF444AEA.txt",
+    "EXECUTION_STATUS_CERTIFICATE_PRE_TT-20260102-CF444AEA.txt",
+    "LEDGER_SYNC_RECORD_TT-20260102-CF444AEA.txt",
+    "PAYMENT_INSTRUCTION_LETTER_TT-20260102-CF444AEA.pdf",
+    "GPI_TRACKER_REPORT_TT-20260102-CF444AEA.txt",
+    "EXECUTION_STATUS_CERTIFICATE_POST_TT-20260102-CF444AEA.txt",
+    "COMPREHENSIVE_REPORT_BARC-ABN-20260102110916-86B1C764.txt"
+  ],
+  "blockchain_anchor": "85a5323bc3f30562c17fcf40c4fd552b046323a6cf28fa0599f5cd75646ce9e3",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "requires_pasa_crossing": false,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.224289+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.224298+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.224301+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.224304+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.224304+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.224304+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.224304+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.224304+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.224304+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.224304+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

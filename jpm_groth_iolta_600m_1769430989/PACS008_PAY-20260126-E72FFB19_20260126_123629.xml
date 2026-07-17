@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PAY-20260126-E72FFB19</MsgId>
+      <CreDtTm>2026-01-26T12:36:29.000Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+        <ClrSys><Cd>FDW</Cd></ClrSys>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>PAY-20260126-E72FFB19</InstrId>
+        <EndToEndId>KORE-TXN-26012612-2907DB46</EndToEndId>
+        <UETR>d46060de-21ca-4aad-b3ad-44669c6ea540</UETR>
+        <TxId>PAY-20260126-E72FFB19</TxId>
+      </PmtId>
+      <PmtTpInf>
+        <SvcLvl><Cd>URGP</Cd></SvcLvl>
+        <LclInstrm><Cd>FDWI</Cd></LclInstrm>
+      </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="USD">600000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <InstdAmt Ccy="USD">600000000.00</InstdAmt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>CHASUS33</BICFI>
+          <ClrSysMmbId><ClrSysId><Cd>USABA</Cd></ClrSysId><MmbId>021000021</MmbId></ClrSysMmbId>
+          <Nm>JPMorgan Chase Bank, N.A.</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>CHASUS33</BICFI>
+          <ClrSysMmbId><ClrSysId><Cd>USABA</Cd></ClrSysId><MmbId>021000021</MmbId></ClrSysMmbId>
+          <Nm>JP Morgan Chase Bank, N.A.</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>Kore Collective Treasury Account</Nm>
+        <PstlAdr><AdrLine>383 Madison Avenue, New York, NY 10179, USA</AdrLine><Ctry>US</Ctry></PstlAdr>
+      </Dbtr>
+      <DbtrAcct><Id><Othr><Id>JPM-KORE-COLLECTIVE-TREASURY-VAULT</Id></Othr></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>CHASUS33</BICFI><Nm>JPMorgan Chase Bank, N.A.</Nm></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>CHASUS33</BICFI><Nm>JP Morgan Chase Bank, N.A.</Nm></FinInstnId></CdtrAgt>
+      <Cdtr>
+        <Nm>Groth Law Firm, Ltd.</Nm>
+        <PstlAdr><AdrLine>Suite 304, 8525 Edinbrook Crossing, Brooklyn Park, MN 55443</AdrLine><Ctry>US</Ctry></PstlAdr>
+      </Cdtr>
+      <CdtrAcct><Id><Othr><Id>755201590</Id></Othr></Id></CdtrAcct>
+      <UltmtCdtr>
+        <Nm>Urbyasa - Mr. Jesus Mercado</Nm>
+      </UltmtCdtr>
+      <Purp><Cd>OTHR</Cd></Purp>
+      <RmtInf>
+        <Ustrd>ESCROW PAYMENT - KORE-TXN-26012612-2907DB46</Ustrd>
+        <Ustrd>FOR BENEFIT OF: Urbyasa - Mr. Jesus Mercado</Ustrd>
+        <Ustrd>IOLTA ESCROW ATTORNEY SETTLEMENT</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

@@ -1,0 +1,14 @@
+{{- if .Values.metrics.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "governance.fullname" . }}
+  labels: {{ include "governance.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels: {{ include "governance.selectorLabels" . | nindent 6 }}
+  endpoints:
+  - port: metrics
+    interval: 30s
+    path: {{ .Values.metrics.path }}
+{{- end }}

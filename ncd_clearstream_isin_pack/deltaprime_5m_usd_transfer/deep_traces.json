@@ -1,0 +1,152 @@
+{
+  "timestamp": "2026-02-09T10:47:33.678204+00:00",
+  "kore_id": "KORE-TXN-64A133E2-D02F",
+  "uetr": "5eb54330e3fe4fc59a0c841a802d63a1",
+  "hummingbird_traces": {
+    "level_2": {
+      "trace_id": "HB-L2-1893F2C2",
+      "layer": "Transaction Initiation",
+      "status": "VERIFIED",
+      "details": {
+        "kore_id": "KORE-TXN-64A133E2-D02F",
+        "uetr": "5eb54330e3fe4fc59a0c841a802d63a1",
+        "amount": 5000000.0,
+        "currency": "USD"
+      }
+    },
+    "level_3": {
+      "trace_id": "HB-L3-8E81D57F",
+      "layer": "Routing & Correspondent",
+      "status": "VERIFIED",
+      "details": {
+        "source_swift": "BARCUGKX",
+        "correspondent_swift": "CITIUS33",
+        "beneficiary_swift": "AFBLMUMU"
+      }
+    },
+    "level_4": {
+      "trace_id": "HB-L4-06270EF2",
+      "layer": "Settlement & Clearing",
+      "status": "VERIFIED",
+      "details": {
+        "settlement_method": "INDA",
+        "clearing_system": "SWIFT",
+        "settlement_date": "2026-02-09"
+      }
+    },
+    "level_5": {
+      "trace_id": "HB-L5-D8C3E8F6",
+      "layer": "Final Credit & Posting",
+      "status": "VERIFIED",
+      "details": {
+        "beneficiary_account": "09032900000017",
+        "beneficiary_name": "DELTAPRIME TRADING LTD",
+        "credit_status": "POSTED"
+      }
+    }
+  },
+  "deep_ledger_traces": {
+    "level_3": {
+      "trace_id": "DL-L3-0A4F5F33",
+      "layer": "Ledger Reconciliation",
+      "status": "RECONCILED",
+      "sender_entry": {
+        "account": "INVESTEC-NOSTRO-MARJORIE-20B",
+        "type": "DEBIT",
+        "amount": 5000000.0,
+        "balance_after": "UPDATED"
+      },
+      "receiver_entry": {
+        "account": "09032900000017",
+        "type": "CREDIT",
+        "amount": 5000000.0,
+        "balance_after": "UPDATED"
+      }
+    },
+    "level_4": {
+      "trace_id": "DL-L4-09D6F8FF",
+      "layer": "Common Ledger Merge",
+      "status": "MERGED",
+      "goba_status": "COMPLETE",
+      "common_account_synced": true
+    }
+  },
+  "sniffsniff_traces": {
+    "level_2": {
+      "trace_id": "SS-L2-8CB3F7FC",
+      "layer": "Message Validation",
+      "status": "VALID",
+      "pacs008_validated": true,
+      "mt103_validated": true
+    },
+    "level_3": {
+      "trace_id": "SS-L3-BA314A00",
+      "layer": "Compliance Check",
+      "status": "PASSED",
+      "aml_check": "PASSED",
+      "kyc_check": "PASSED",
+      "sanctions_check": "PASSED"
+    },
+    "level_4": {
+      "trace_id": "SS-L4-03B11BD6",
+      "layer": "Routing Verification",
+      "status": "VERIFIED",
+      "correspondent_chain_valid": true
+    },
+    "level_5": {
+      "trace_id": "SS-L5-5565B681",
+      "layer": "Settlement Verification",
+      "status": "VERIFIED",
+      "settlement_finality": true
+    }
+  },
+  "deep_downstream_traces": {
+    "trace_id": "DD-CEE6B4CB",
+    "timestamp": "2026-02-09T10:47:33.678204+00:00",
+    "verbose_mode": true,
+    "stages": [
+      {
+        "stage": 1,
+        "name": "Initiation",
+        "status": "COMPLETE",
+        "details": "Payment initiated by Bryan Wayne Maiden from ABSA Bank Uganda Limited"
+      },
+      {
+        "stage": 2,
+        "name": "Validation",
+        "status": "COMPLETE",
+        "details": "PACS.008 and MT103 messages validated against ISO 20022 schema"
+      },
+      {
+        "stage": 3,
+        "name": "Compliance",
+        "status": "COMPLETE",
+        "details": "AML/KYC/Sanctions screening passed - FATF/OFAC/EU/UN compliant"
+      },
+      {
+        "stage": 4,
+        "name": "Routing",
+        "status": "COMPLETE",
+        "details": "Routed via Citibank N.A. (CITIUS33)"
+      },
+      {
+        "stage": 5,
+        "name": "Settlement",
+        "status": "COMPLETE",
+        "details": "T+0 settlement achieved via SWIFT gpi"
+      },
+      {
+        "stage": 6,
+        "name": "Credit",
+        "status": "COMPLETE",
+        "details": "Funds credited to DELTAPRIME TRADING LTD at AfrAsia Bank Ltd"
+      },
+      {
+        "stage": 7,
+        "name": "Confirmation",
+        "status": "COMPLETE",
+        "details": "MT910 credit confirmation received, funds visible and spendable"
+      }
+    ]
+  }
+}

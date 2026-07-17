@@ -1,0 +1,167 @@
+# Sovereign four-bank hub/corridor vault pairing (SBZAZAJJ, FIRNZAJJ, ABSAZAJJ, CITIUS33)
+# Pattern: emergency-payroll-sovereign-vault-pairing.yaml - payroll hub FNB -> corridor banks
+# Full activated set: config/vaults/sovereign-activated-corridor-vault-pairing.yaml
+version: "1.0.0"
+pairingId: SOVEREIGN-FOUR-BANK-VAULT-PAIRING-001
+activatedCorridorRegistry: config/vaults/sovereign-activated-corridor-vault-pairing.yaml
+emergencyPayrollPairingId: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
+mode: FAIL_CLOSED
+tag: SOVEREIGN_GLOBAL
+
+vaults:
+  - vault_id: FNB_ZAR_NOMFC_PRIMARY
+    currency: ZAR
+    role: payroll_origin
+    state: ACTIVE
+    entity: The 4one7 Movement NPO
+    trading_as: NOMFC
+    ssi_ref: KORE-FNB-TREASURY-ZAR-001
+    bank_name: First National Bank
+    bic: FIRNZAJJ
+    account_ref: "62792142095"
+    corridor_id: FIRNZAJJ_CORRIDOR
+    liquidity_pool_id: POOL-FIRNZAJJ
+
+  - vault_id: STANDBANK_ZAR_CORRIDOR
+    currency: ZAR
+    role: payroll_execution_corridor
+    state: ACTIVE
+    ssi_ref: KORE-STD-SETTLEMENT-ZAR-001
+    swift_bic: SBZAZAJJ
+    bank_name: Standard Bank
+    account_ref: "421058796"
+    treasury_account_id: SOV-SBZAZAJJ-421058796
+    rails:
+      - RTGS
+      - EFT
+    liquidity_pool_id: POOL-SBZAZAJJ
+    overdraft_limit_zar: 50000000
+
+  - vault_id: ABSAZAJJ_CORRIDOR
+    currency: ZAR
+    role: settlement_corridor
+    state: ACTIVE
+    ssi_ref: KORE-ABSA-SETTLEMENT-ZAR-001
+    swift_bic: ABSAZAJJ
+    bank_name: Absa Bank
+    account_ref: "4110296083"
+    rails:
+      - RTGS
+      - EFT
+    liquidity_pool_id: POOL-ABSAZAJJ
+    overdraft_limit_zar: 50000000
+
+  - vault_id: CITIUS33_USD_CORRIDOR
+    currency: USD
+    role: international_corridor
+    state: ACTIVE
+    ssi_ref: KORE-CITI-SETTLEMENT-USD-001
+    settlement_ref: KORE-CITI-SETTLEMENT-USD-001
+    treasury_ref: KORE-CITI-TREASURY-USD-001
+    nostro_ref: NOSTRO-CITI-USD-001
+    vostro_ref: KORE-CITI-VOSTRO-USD-001
+    swift_bic: CITIUS33
+    bank_name: Citibank, N.A.
+    account_ref: "10958274"
+    treasury_account_id: SOV-CITIUS33-USD-TREASURY
+    settlement_account_id: SOV-CITIUS33-USD-SETTLEMENT
+    nostro_account_id: SOV-CITIUS33-10958274
+    vostro_account_id: SOV-CITIUS33-USD-VOSTRO
+    edge_node_id: edge-citibank-ny-eastus
+    rails:
+      - FEDWIRE
+      - SWIFT_GPI
+    liquidity_pool_id: POOL-CITIUS33-USD
+    overdraft_limit_usd: 100000000
+
+  - vault_id: CITIUS33_ZAR_CORRIDOR
+    currency: ZAR
+    role: international_corridor
+    state: ACTIVE
+    ssi_ref: KORE-CITI-SETTLEMENT-ZAR-001
+    swift_bic: CITIUS33
+    bank_name: Citibank, N.A.
+    account_ref: "1095827501"
+    treasury_account_id: SOV-CITIUS33-ZAR-TREASURY
+    settlement_account_id: SOV-CITIUS33-ZAR-SETTLEMENT
+    nostro_account_id: SOV-CITIUS33-ZAR-1095827501
+    liquidity_pool_id: POOL-CITIUS33-ZAR
+
+  - vault_id: CITIUS33_EUR_CORRIDOR
+    currency: EUR
+    role: international_corridor
+    state: ACTIVE
+    ssi_ref: KORE-CITI-SETTLEMENT-EUR-001
+    swift_bic: CITIUS33
+    bank_name: Citibank, N.A.
+    account_ref: "1095827502"
+    treasury_account_id: SOV-CITIUS33-EUR-TREASURY
+    settlement_account_id: SOV-CITIUS33-EUR-SETTLEMENT
+    nostro_account_id: SOV-CITIUS33-EUR-1095827502
+    liquidity_pool_id: POOL-CITIUS33-EUR
+
+  - vault_id: CITIUS33_GBP_CORRIDOR
+    currency: GBP
+    role: international_corridor
+    state: ACTIVE
+    ssi_ref: KORE-CITI-SETTLEMENT-GBP-001
+    swift_bic: CITIUS33
+    bank_name: Citibank, N.A.
+    account_ref: "1095827503"
+    treasury_account_id: SOV-CITIUS33-GBP-TREASURY
+    settlement_account_id: SOV-CITIUS33-GBP-SETTLEMENT
+    nostro_account_id: SOV-CITIUS33-GBP-1095827503
+    liquidity_pool_id: POOL-CITIUS33-GBP
+
+  - vault_id: FIRNZAJJ_CORRIDOR
+    currency: ZAR
+    role: settlement_corridor
+    state: ACTIVE
+    ssi_ref: KORE-FNB-TREASURY-ZAR-001
+    swift_bic: FIRNZAJJ
+    bank_name: First National Bank
+    account_ref: "62890547123"
+    treasury_account_id: SOV-FIRNZAJJ-62890547123
+    nostro_ref: NOSTRO-FNB-ZAR-001
+    liquidity_pool_id: POOL-FIRNZAJJ
+
+hubToCorridors:
+  - pairing_id: SOVEREIGN-FOUR-BANK-VAULT-PAIRING-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: STANDBANK_ZAR_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: SBZAZAJJ
+  - pairing_id: SOVEREIGN-FOUR-BANK-VAULT-PAIRING-001
+    from_vault_id: FNB_ZAR_NOMFC_PRIMARY
+    to_vault_id: ABSAZAJJ_CORRIDOR
+    direction: HUB_TO_CORRIDOR
+    settlement_mode: T+0
+    sender_bic: FIRNZAJJ
+    receiver_bic: ABSAZAJJ
+
+coreLedgerPairing:
+  signatoryName: Bryan Maiden
+  signatureAccountId: KORE-OPS-1-STD
+  signatureAccountNumber: "000411071"
+  treasuryAccountId: SOV-SBZAZAJJ-421058796
+  treasuryAccountNumber: "421058796"
+  treasuryVaultId: STANDBANK_ZAR_CORRIDOR
+  swiftCode: SBZAZAJJ
+  linkMode: TREASURY_SIGNATURE_PAIR
+  apiStep: /api/v1/admin/treasury/link-account
+  pairingConfig: config/coreledger/bryan-maiden-standard-treasury-pairing.yaml
+
+rails:
+  za_local:
+    rail: SAMOS_RTGS
+    settlementMethod: RTGS
+    clearingSystem: SAMOS
+    settlementCycle: T+0
+
+authorisers:
+  ceo: Bryan Maiden
+  cfo_primary: Zaheer Sheikh
+  four_signatory_quorum: Vector Zulu 4-signatory
+  bank_officers: welcome_pack_officer_1_and_2

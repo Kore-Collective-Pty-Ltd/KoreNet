@@ -1,0 +1,71 @@
+{
+  "timestamp": "2025-10-13T08:34:03.398713Z",
+  "endpoints": {
+    "controlcenter_api": {
+      "name": "controlcenter_api",
+      "type": "endpoint",
+      "url": "https://controlcenter-backend.azurewebsites.net/",
+      "status": "healthy",
+      "status_code": 200,
+      "response_time_ms": 1270.38,
+      "timestamp": "2025-10-13T08:34:04.669167Z",
+      "critical": true
+    },
+    "sentinel_api": {
+      "name": "sentinel_api",
+      "type": "endpoint",
+      "url": "https://sentinelapi.korenet.cloud",
+      "status": "unhealthy",
+      "error": "HTTPSConnectionPool(host='sentinelapi.korenet.cloud', port=443): Max retries exceeded with url: /health (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f6b399df0e0>: Failed to resolve 'sentinelapi.korenet.cloud' ([Errno -2] Name or service not known)\"))",
+      "timestamp": "2025-10-13T08:34:03.457550Z",
+      "critical": true
+    },
+    "paylockx_engine": {
+      "name": "paylockx_engine",
+      "type": "endpoint",
+      "url": "https://paylockx.korenet.cloud",
+      "status": "unhealthy",
+      "error": "HTTPSConnectionPool(host='paylockx.korenet.cloud', port=443): Max retries exceeded with url: /api/health (Caused by NameResolutionError(\"<urllib3.connection.HTTPSConnection object at 0x7f6b399b9090>: Failed to resolve 'paylockx.korenet.cloud' ([Errno -2] Name or service not known)\"))",
+      "timestamp": "2025-10-13T08:34:03.445820Z",
+      "critical": true
+    }
+  },
+  "local_components": {
+    "controlcenter_dll": {
+      "name": "controlcenter_dll",
+      "type": "local_component",
+      "path": "/home/ubuntu/repos/KoreOps/bin/controlcenter.dll",
+      "status": "healthy",
+      "timestamp": "2025-10-13T08:34:04.670136Z",
+      "critical": true,
+      "size_bytes": 1870,
+      "modified_at": "2025-10-13T08:16:26.038446Z",
+      "hash_verified": true
+    },
+    "korevault_modules": {
+      "name": "korevault_modules",
+      "type": "local_component",
+      "path": "/home/ubuntu/repos/KoreVault/modules",
+      "status": "healthy",
+      "timestamp": "2025-10-13T08:34:04.670332Z",
+      "critical": true,
+      "file_count": 1,
+      "total_size_bytes": 1870
+    },
+    "orchestration_state": {
+      "name": "orchestration_state",
+      "type": "local_component",
+      "path": "/home/ubuntu/repos/KoreOps/state/orchestration_state.json",
+      "status": "unhealthy",
+      "timestamp": "2025-10-13T08:34:04.670427Z",
+      "critical": false,
+      "error": "Path does not exist"
+    }
+  },
+  "overall_status": "unhealthy",
+  "critical_failures": [
+    "sentinel_api",
+    "paylockx_engine"
+  ],
+  "warnings": []
+}

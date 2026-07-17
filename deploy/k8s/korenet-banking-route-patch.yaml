@@ -1,0 +1,11 @@
+spec:
+  template:
+    spec:
+      containers:
+        - name: banking
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              cp -a /app /tmp/app
+              sed -i 's|/api/korepayx/payment-rails|/api/payment-rails|; s|/api/v1/payments/forumpay/currencies|/api/currencies|; s|/api/v1/fx/rates|/api/fx/rates|; s|/api/v1/fx/convert|/api/fx/convert|' /tmp/app/api_routes.py
+              cd /tmp/app && exec gunicorn --bind 0.0.0.0:8080 --workers 4 --timeout 120 app:app

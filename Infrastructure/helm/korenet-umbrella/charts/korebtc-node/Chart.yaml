@@ -1,0 +1,18 @@
+apiVersion: v2
+name: korebtc-node
+description: KoreBTC sovereign Bitcoin Core signet node (federation-gated PoW)
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - bitcoin
+  - signet
+  - korebtc
+  - sovereign
+  - blockchain
+home: https://korenet.cloud
+sources:
+  - https://github.com/bitcoin/bitcoin
+maintainers:
+  - name: KoreNet Team
+    email: bryan@korenet.cloud

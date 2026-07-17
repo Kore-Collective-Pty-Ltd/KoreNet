@@ -1,0 +1,16 @@
+apiVersion: v2
+name: unify
+description: KoreNet Unify Module Helm Chart
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - unify
+  - integration
+home: https://korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+maintainers:
+  - name: KoreNet Team
+    email: bryan@korenet.cloud

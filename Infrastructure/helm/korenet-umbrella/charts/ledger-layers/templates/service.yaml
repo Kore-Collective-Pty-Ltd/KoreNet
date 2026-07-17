@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "ledger-layers.fullname" . }}
+  labels: {{ include "ledger-layers.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+  - port: 80
+    targetPort: {{ .Values.service.http.targetPort }}
+    protocol: TCP
+    name: http
+  - port: 50051
+    targetPort: {{ .Values.service.grpc.targetPort }}
+    protocol: TCP
+    name: grpc
+  selector: {{ include "ledger-layers.selectorLabels" . | nindent 4 }}

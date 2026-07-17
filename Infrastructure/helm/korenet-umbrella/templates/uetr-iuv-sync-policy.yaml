@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-uetr-iuv-sync-policy
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: korenet
+    component: payment-policy
+    policy-type: uetr-iuv-sync
+    app.kubernetes.io/part-of: korenet
+data:
+  policy.json: |
+    {
+      "policyVersion": "1.0.0",
+      "uetr": {
+        "enabled": {{ (.Values.topologyHydration | default dict).uetrSyncEnabled | default true }},
+        "generationMode": "ON_SEND",
+        "propagationEnabled": true,
+        "validationOnReceive": true,
+        "syncMode": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).syncMode | default "REALTIME" | quote }},
+        "deduplicationWindowSeconds": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).deduplicationWindowSeconds | default 300 }},
+        "correlationMode": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).correlationMode | default "STRICT" | quote }},
+        "storageBackend": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).storageBackend | default "POSTGRES" | quote }},
+        "retentionDays": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).retentionDays | default 365 }},
+        "crossRegionSyncEnabled": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).crossRegionSyncEnabled | default true }},
+        "syncIntervalSeconds": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).syncIntervalSeconds | default 30 }},
+        "conflictResolution": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).conflictResolution | default "LAST_WRITER_WINS" | quote }},
+        "auditAllSyncOps": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).auditAllSyncOps | default true }}
+      },
+      "iuv": {
+        "enabled": {{ (.Values.topologyHydration | default dict).iuvSyncEnabled | default true }},
+        "generationMode": "ON_SEND",
+        "validationOnReceive": true,
+        "syncMode": {{ ((.Values.paymentPolicy | default dict).iuv | default dict).syncMode | default "REALTIME" | quote }},
+        "applicableRails": ["SEPA", "TARGET2"],
+        "deduplicationWindowSeconds": {{ ((.Values.paymentPolicy | default dict).iuv | default dict).deduplicationWindowSeconds | default 300 }},
+        "retentionDays": {{ ((.Values.paymentPolicy | default dict).iuv | default dict).retentionDays | default 365 }},
+        "crossRegionSyncEnabled": {{ ((.Values.paymentPolicy | default dict).iuv | default dict).crossRegionSyncEnabled | default true }},
+        "auditAllSyncOps": {{ ((.Values.paymentPolicy | default dict).iuv | default dict).auditAllSyncOps | default true }}
+      },
+      "globalSync": {
+        "crossRegionSyncEnabled": true,
+        "syncIntervalSeconds": 30,
+        "conflictResolution": "LAST_WRITER_WINS",
+        "auditAllSyncOps": true,
+        "healthCheckIntervalSeconds": 60,
+        "maxSyncLagSeconds": 90
+      }
+    }

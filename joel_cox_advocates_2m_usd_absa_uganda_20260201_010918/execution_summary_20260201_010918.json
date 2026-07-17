@@ -1,0 +1,395 @@
+{
+  "transfer": {
+    "transfer_id": "CITI-ABSA-UG-2M-20260201010918-97A9F5EA",
+    "kore_id": "KORE-TXN-EC2FDF33-020126/1E2B-AB6C",
+    "uetr": "43889B5B-8912-4344-ACC3-1F4615308F2C",
+    "trn": "TRN-CITI-ABSA-2M-20260201010918",
+    "message_id": "PAY-20260201-DF236AA9",
+    "amount": "2000000.00",
+    "currency": "USD",
+    "source": {
+      "name": "Citibank Treasury Account",
+      "bank": "Citibank N.A.",
+      "swift": "CITIUS33XXX",
+      "entity_name": "KORE COLLECTIVE PTY LTD",
+      "entity_registration": "2020/118214/07",
+      "address": "388 Greenwich Street, New York, NY 10013, United States",
+      "bank_color": "#003087"
+    },
+    "beneficiary": {
+      "name": "Joel Cox Advocates",
+      "account_number": "6009525287",
+      "currency": "USD",
+      "bank": "ABSA Bank Uganda Limited",
+      "swift": "BARCUGKX",
+      "branch": "069",
+      "address": "Kampala, Uganda",
+      "country": "Uganda",
+      "country_code": "UG"
+    },
+    "correspondent": {
+      "bank": "Citibank N.A.",
+      "swift": "CITIUS33XXX"
+    }
+  },
+  "lick_authentication": {
+    "session_id": "LICK-0C057F59CA9B43D3",
+    "variants_authenticated": 21,
+    "variants": {
+      "LICK_STANDARD": {
+        "status": "AUTHENTICATED",
+        "signature": "2d58cab8aa5b48067e6d50b2204d79f7"
+      },
+      "LICK_ENHANCED": {
+        "status": "AUTHENTICATED",
+        "signature": "03f7563db72958610d1122b60b184d79"
+      },
+      "LICK_SOVEREIGN": {
+        "status": "AUTHENTICATED",
+        "signature": "b854f4cc881a467eb74831e00bd31fad"
+      },
+      "LICK_CELESTIAL": {
+        "status": "AUTHENTICATED",
+        "signature": "04dba5def679d709acf8346db8939f4a"
+      },
+      "LICK_QUANTUM": {
+        "status": "AUTHENTICATED",
+        "signature": "607c6ebc2e17eaa0cb1cc26286b2a2f2"
+      },
+      "LICK_OMEGA": {
+        "status": "AUTHENTICATED",
+        "signature": "987b81a5e1c5d31156f3584e72167b2d"
+      },
+      "LICK_ULTRA": {
+        "status": "AUTHENTICATED",
+        "signature": "4ae95cdc0788c40c85ed6f8ae252fb77"
+      },
+      "LICK_INFINITY": {
+        "status": "AUTHENTICATED",
+        "signature": "59073b0e1388cc1d2627457c91edaf45"
+      },
+      "LICK_PRIME": {
+        "status": "AUTHENTICATED",
+        "signature": "4df3c0eccc1ad3f16ef980c2d1c467ae"
+      },
+      "LICK_GENESIS": {
+        "status": "AUTHENTICATED",
+        "signature": "cb88f66e5ed5a911198b7ea2625e4298"
+      },
+      "LICK_TRANSCENDENTAL": {
+        "status": "AUTHENTICATED",
+        "signature": "75a75446f42e4507e78fc8cdb531283f"
+      },
+      "LICK_PASSPORT": {
+        "status": "AUTHENTICATED",
+        "signature": "d54b1a39e9911bf53a82c8a36b8c592e"
+      },
+      "LICK_SYMBOLIC": {
+        "status": "AUTHENTICATED",
+        "signature": "6c61b26e9573a4dfbbf5c70203b154b2"
+      },
+      "LICK_WORLD_EXPERT": {
+        "status": "AUTHENTICATED",
+        "signature": "3732c22e28d5821a0c17a9f881b5fba4"
+      },
+      "LICK_MILITARY": {
+        "status": "AUTHENTICATED",
+        "signature": "5c813101d6d1f19877836cbade3900f6"
+      },
+      "LICK_OMEGA_CELESTIAL": {
+        "status": "AUTHENTICATED",
+        "signature": "8e70f4f9ab721baced0e3e00705f47dd"
+      },
+      "LICK_OMEGA_ULTRA_SOVEREIGN_UNIVERSAL": {
+        "status": "AUTHENTICATED",
+        "signature": "91467880efaf163470bb026bf221cd86"
+      },
+      "LICK_OMEGA_CELESTIAL_SOVEREIGN_QUANTUM": {
+        "status": "AUTHENTICATED",
+        "signature": "50ee61c308e75f9c3f5308c7c4eab0db"
+      },
+      "LICK_OMEGA_ULTRA_PRIME_INFINITY": {
+        "status": "AUTHENTICATED",
+        "signature": "5b095ef14cd67faf71da08f72ab083a0"
+      },
+      "LICK_PRIMEVAL_GRANDMASTER": {
+        "status": "AUTHENTICATED",
+        "signature": "9a50b95755d3bf4480dec45209184057"
+      },
+      "LICK_TOTALITY_IMAX_GLOBAL_AUDIT": {
+        "status": "AUTHENTICATED",
+        "signature": "0235c4bd7a1257bcdad18b5aed4c4a6b"
+      }
+    },
+    "status": "ALL_21_VARIANTS_AUTHENTICATED",
+    "timestamp": "2026-02-01T01:09:18.543442+00:00"
+  },
+  "uv_modes": {
+    "session_id": "UV-15473C33BE3A46C3",
+    "modes_activated": 16,
+    "modes": {
+      "UV_STANDARD": {
+        "status": "ACTIVE",
+        "visibility": "FULL"
+      },
+      "UV_ENHANCED": {
+        "status": "ACTIVE",
+        "visibility": "FULL"
+      },
+      "UV_OMNIVISION": {
+        "status": "ACTIVE",
+        "visibility": "FULL"
+      },
+      "UV_CELESTIAL": {
+        "status": "ACTIVE",
+        "visibility": "FULL"
+      },
+      "UV_SOVEREIGN": {
+        "status": "ACTIVE",
+        "visibility": "FULL"
+      },
+      "UV_QUANTUM": {
+        "status": "ACTIVE",
+        "visibility": "FULL"
+      },
+      "UV_GLOBAL": {
+        "status": "ACTIVE",
+        "visibility": "FULL"
+      },
+      "UV_AUDIT": {
+        "status": "ACTIVE",
+        "visibility": "FULL"
+      },
+      "UV_ULTRA": {
+        "status": "ACTIVE",
+        "visibility": "FULL"
+      },
+      "UV_INFINITY": {
+        "status": "ACTIVE",
+        "visibility": "FULL"
+      },
+      "UV_PRIME": {
+        "status": "ACTIVE",
+        "visibility": "FULL"
+      },
+      "UV_GENESIS": {
+        "status": "ACTIVE",
+        "visibility": "FULL"
+      },
+      "UV_TRANSCENDENTAL": {
+        "status": "ACTIVE",
+        "visibility": "FULL"
+      },
+      "UV_NOVISION": {
+        "status": "ACTIVE",
+        "visibility": "FULL"
+      },
+      "UV_CELESTIAL_SOVEREIGN_QUANTUM": {
+        "status": "ACTIVE",
+        "visibility": "FULL"
+      },
+      "UV_PRIME_INFINITY_PRIMEVAL_GRANDMASTER": {
+        "status": "ACTIVE",
+        "visibility": "FULL"
+      }
+    },
+    "omnivision_godmode": true,
+    "status": "ALL_16_MODES_ACTIVE",
+    "timestamp": "2026-02-01T01:09:18.543442+00:00"
+  },
+  "african_rails_sync": {
+    "sync_id": "ABRS-E99C790CF982",
+    "kore_id": "KORE-TXN-EC2FDF33-020126/1E2B-AB6C",
+    "uetr": "43889B5B-8912-4344-ACC3-1F4615308F2C",
+    "beneficiary_bank": "ABSA Bank Uganda Limited",
+    "beneficiary_swift": "BARCUGKX",
+    "beneficiary_account": "6009525287",
+    "beneficiary_name": "Joel Cox Advocates",
+    "amount": "2000000.00",
+    "currency": "USD",
+    "lick_authentication": {
+      "variants_authenticated": 21,
+      "status": "ALL_21_VARIANTS_AUTHENTICATED"
+    },
+    "uv_activation": {
+      "modes_activated": 16,
+      "omnivision_godmode": true,
+      "status": "ALL_16_MODES_ACTIVE"
+    },
+    "papss_sync": {
+      "status": "SYNC_COMPLETED",
+      "settlement_type": "INSTANT",
+      "clearing_time_ms": 892
+    },
+    "eac_rtgs_sync": {
+      "status": "SYNC_COMPLETED",
+      "settlement_type": "SAME_DAY",
+      "node": "Kampala Node",
+      "node_desk_crossed": true
+    },
+    "hub_nodes": [
+      {
+        "hub": "EAC-HUB-KAMPALA",
+        "status": "CONNECTED"
+      },
+      {
+        "hub": "PAPSS-HUB-ACCRA",
+        "status": "CONNECTED"
+      },
+      {
+        "hub": "SWIFT-GPI-HUB",
+        "status": "CONNECTED"
+      },
+      {
+        "hub": "KORENET-HUB-MASTER",
+        "status": "CONNECTED"
+      }
+    ],
+    "node_desk_crossed": true,
+    "funds_available": true,
+    "apo_state": "SPENDABLE",
+    "gbcc_monitoring": {
+      "bank": "ABSA Bank Uganda (BARCUGKX)",
+      "risk_classification": "MEDIUM",
+      "current_status": "WITHIN_SLA"
+    },
+    "status": "AFRICAN_RAILS_SYNC_COMPLETE",
+    "timestamp": "2026-02-01T01:09:18.543442+00:00"
+  },
+  "release_workflow": {
+    "release_id": "REL-WF-AAEF58290469",
+    "kore_id": "KORE-TXN-EC2FDF33-020126/1E2B-AB6C",
+    "steps": [
+      {
+        "step": 1,
+        "name": "FUND_RELEASE",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 2,
+        "name": "VAULT_PAIRING_DISSOLVE",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 3,
+        "name": "MASTER_VAULT_SYNC",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 4,
+        "name": "ULL_BROADCAST",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 5,
+        "name": "PAIRING_REINSTATE",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 6,
+        "name": "SETTLEMENT_CONFIRM",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 7,
+        "name": "DOCUMENTATION",
+        "status": "COMPLETED"
+      },
+      {
+        "step": 8,
+        "name": "FINAL_ULL_SYNC",
+        "status": "COMPLETED"
+      }
+    ],
+    "status": "RELEASE_WORKFLOW_COMPLETED",
+    "timestamp": "2026-02-01T01:09:18.543442+00:00"
+  },
+  "digital_notarization": {
+    "notarization_id": "DN-012F0661DFCB",
+    "kore_id": "KORE-TXN-EC2FDF33-020126/1E2B-AB6C",
+    "signers": [
+      {
+        "name": "BW Maiden",
+        "role": "Governor",
+        "status": "SIGNED",
+        "timestamp": "2026-02-01T01:09:18.543442+00:00"
+      },
+      {
+        "name": "General Benjii",
+        "role": "Military Signatory",
+        "status": "SIGNED",
+        "timestamp": "2026-02-01T01:09:18.543442+00:00"
+      },
+      {
+        "name": "Kore Society Sovereign DAO Cooperative",
+        "role": "DAO Authority",
+        "status": "SIGNED",
+        "timestamp": "2026-02-01T01:09:18.543442+00:00"
+      },
+      {
+        "name": "Notary Public",
+        "role": "Legal Witness",
+        "status": "SIGNED",
+        "timestamp": "2026-02-01T01:09:18.543442+00:00"
+      }
+    ],
+    "blockchain_anchor": {
+      "chain": "KoreChain",
+      "block_hash": "998ce3979fe5fc237f695eb214c1bc418ec50fe43548280a9f1bc72d72bb7f02",
+      "status": "ANCHORED"
+    },
+    "status": "NOTARIZATION_COMPLETE",
+    "timestamp": "2026-02-01T01:09:18.543442+00:00"
+  },
+  "ull_broadcast": {
+    "broadcast_id": "ULL-BC-B9428CCECE45",
+    "hubs": [
+      "EAC-HUB-KAMPALA",
+      "PAPSS-HUB-ACCRA",
+      "SWIFT-GPI-HUB",
+      "KORENET-HUB-MASTER",
+      "ABSA-HUB-JOHANNESBURG",
+      "CITIBANK-HUB-NYC"
+    ],
+    "status": "ALL_HUBS_NOTIFIED",
+    "timestamp": "2026-02-01T01:09:18.543442+00:00"
+  },
+  "status": "TRANSFER_COMPLETE",
+  "apo_state": "SPENDABLE",
+  "funds_credited": true,
+  "node_desk_crossed": true,
+  "timestamp": "2026-02-01T01:09:18.543442+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.642705+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:32.016569+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.642705+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.642705+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.642705+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.642705+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

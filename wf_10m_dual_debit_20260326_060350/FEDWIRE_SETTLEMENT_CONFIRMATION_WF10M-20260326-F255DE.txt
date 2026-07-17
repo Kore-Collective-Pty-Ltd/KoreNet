@@ -1,0 +1,46 @@
+FEDERAL RESERVE BANK
+FEDWIRE FUNDS SERVICE - SETTLEMENT CONFIRMATION
+================================================================
+
+FEDWIRE MESSAGE REFERENCE: FRB-WF10M-20260326-F255DE-20260326061304
+SETTLEMENT DATE: 2026-03-26
+SETTLEMENT TIME: 06:13:04 UTC
+
+ORIGINATOR:
+  Institution: Wells Fargo Bank, N.A.
+  ABA/Routing: 121000248
+  SWIFT/BIC:   WFBIUS6SXXX
+  Account:     1301599765
+  Name:        Bryan Maiden - Wells Fargo Treasury Operational
+
+BENEFICIARY:
+  Institution: Fidelity (via JP Morgan Chase Bank, N.A.)
+  ABA/Routing: 021000021
+  SWIFT/BIC:   CHASUS33
+  Account:     Z33400122
+  Name:        Infinite Power Systems LLC
+
+TRANSACTION DETAILS:
+  Amount:       USD 10,000,000.00
+  Type Tag:     1000  (Customer Transfer)
+  Sub-Type:     10    (Funds Transfer)
+  IMAD:         20260326MMQFMPW756D43
+  OMAD:         20260326MMQFMPW480559
+  Reference:    WF10M-20260326-F255DE
+  UETR:         5DAE1EB72E674C5984971AAE92B01B2A
+
+SETTLEMENT STATUS:
+  Status:        SETTLED
+  Finality:      IRREVOCABLE
+  Settlement:    REAL-TIME (T+0)
+  Cycle:         CURRENT DAY
+
+FEDERAL RESERVE NOTES:
+  This settlement is final and irrevocable under Regulation J
+  and the Federal Reserve Banks' Operating Circular 6.
+  Fedwire Funds Service operates under 12 CFR Part 210.
+
+================================================================
+FEDERAL RESERVE BANK - AUTOMATED CONFIRMATION
+Generated: 2026-03-26 06:13:04 UTC
+================================================================

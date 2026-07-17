@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+    <FIToFICstmrCdtTrf>
+        <GrpHdr>
+            <MsgId>JPM20260126121531002292</MsgId>
+            <CreDtTm>2026-01-26T12:15:31.340014+00:00</CreDtTm>
+            <NbOfTxs>1</NbOfTxs>
+            <SttlmInf>
+                <SttlmMtd>INDA</SttlmMtd>
+            </SttlmInf>
+        </GrpHdr>
+        <CdtTrfTxInf>
+            <PmtId>
+                <InstrId>PAY-20260126-AA7A9293</InstrId>
+                <EndToEndId>KORE-TXN-26012612-8D2384EE</EndToEndId>
+                <UETR>e93515cc-cc38-4917-962a-c27b03798d55</UETR>
+            </PmtId>
+            <PmtTpInf>
+                <SvcLvl>
+                    <Cd>URGP</Cd>
+                </SvcLvl>
+            </PmtTpInf>
+            <IntrBkSttlmAmt Ccy="USD">50000000000.00</IntrBkSttlmAmt>
+            <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+            <ChrgBr>DEBT</ChrgBr>
+            <InstgAgt>
+                <FinInstnId>
+                    <BICFI>CHASUS33</BICFI>
+                    <Nm>JPMorgan Chase Bank, N.A.</Nm>
+                </FinInstnId>
+            </InstgAgt>
+            <InstdAgt>
+                <FinInstnId>
+                    <BICFI>CHASUS33</BICFI>
+                    <Nm>JPMorgan Chase Bank, N.A.</Nm>
+                </FinInstnId>
+            </InstdAgt>
+            <Dbtr>
+                <Nm>Kore Collective Treasury Account</Nm>
+                <PstlAdr>
+                    <Ctry>US</Ctry>
+                </PstlAdr>
+            </Dbtr>
+            <DbtrAcct>
+                <Id>
+                    <Othr>
+                        <Id>JPM-KORE-COLLECTIVE-TREASURY-VAULT</Id>
+                    </Othr>
+                </Id>
+            </DbtrAcct>
+            <DbtrAgt>
+                <FinInstnId>
+                    <BICFI>CHASUS33</BICFI>
+                </FinInstnId>
+            </DbtrAgt>
+            <CdtrAgt>
+                <FinInstnId>
+                    <BICFI>CHASUS33</BICFI>
+                </FinInstnId>
+            </CdtrAgt>
+            <Cdtr>
+                <Nm>Nordic Trust Alliance KB</Nm>
+                <PstlAdr>
+                    <StrtNm>121 S Orange Ave, Suite 1527, Orlando, FL 32801</StrtNm>
+                    <Ctry>US</Ctry>
+                </PstlAdr>
+            </Cdtr>
+            <CdtrAcct>
+                <Id>
+                    <Othr>
+                        <Id>595097828</Id>
+                    </Othr>
+                </Id>
+            </CdtrAcct>
+            <RmtInf>
+                <Ustrd>T+0 Ledger Deposit - JPM Treasury for Kore Collective</Ustrd>
+                <Ustrd>Reference: NTA392635429</Ustrd>
+                <Ustrd>KOREID: KORE-TXN-26012612-8D2384EE</Ustrd>
+            </RmtInf>
+        </CdtTrfTxInf>
+    </FIToFICstmrCdtTrf>
+</Document>

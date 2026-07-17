@@ -1,0 +1,208 @@
+{
+  "validation_record": {
+    "validation_id": "SARB-VAL-SASFIN-511C645A92E6",
+    "run_id": "SA-UG-VISIBILITY-20260327132758-56EDAD08",
+    "bank_name": "Sasfin Bank Limited",
+    "bank_swift_code": "SASFZAJJ",
+    "bank_branch_code": "683000",
+    "account_number": "6830001203134905",
+    "vault_id": "VAULT-SASFIN-COMMERCIAL-TREASURY-1764769745",
+    "kore_id": "03122501/01140001-710c-0a1b-03e8-00010dae353b0",
+    "uetr": "4e61b8fd-a265-4a12-80ba-17d23cee1f94",
+    "sarb_bic": "RESAZAJJ",
+    "sarb_validation_status": "VALIDATED",
+    "sarb_reference": "SARB-REF-4B597B05D4",
+    "sarb_report_format": "SARB-BA610",
+    "sarb_submission_timestamp": "2026-03-27T11:29:09.854823+00:00",
+    "currencies_validated": [
+      "ZAR",
+      "USD",
+      "EUR",
+      "USDT",
+      "USDC",
+      "BTC",
+      "ETH",
+      "BNB",
+      "SOL"
+    ],
+    "lick_variants_active": [
+      "any",
+      "uv",
+      "omni-view",
+      "omega-celestial",
+      "omega-ultra-prime-infinity++",
+      "omega-celestial-sovereign0",
+      "universal",
+      "sovereign"
+    ],
+    "uv_variants_active": [
+      "UV-Core",
+      "UV-Settlement",
+      "UV-Compliance",
+      "UV-Audit",
+      "UV-Treasury",
+      "UV-Nostro",
+      "UV-Vostro",
+      "UV-Escrow"
+    ],
+    "omega_variants_active": [
+      "OMEGA-CELESTIAL",
+      "OMEGA-SOVEREIGN",
+      "OMEGA-QUANTUM",
+      "OMEGA-GLOBAL-AUDIT",
+      "OMEGA-ULTRA-PRIME",
+      "OMEGA-INFINITY",
+      "OMEGA-ULTRA-PRIME-INFINITY+++",
+      "OMEGA-CELESTIAL-SOVEREIGN-QUANTUM-GLOBAL"
+    ],
+    "modifiers_active": [
+      "STANDARD",
+      "PROVISIONAL",
+      "INTERBANK",
+      "SOVEREIGN",
+      "CROSS-BORDER",
+      "DIGITAL-ASSET",
+      "NOSTRO",
+      "VOSTRO",
+      "ESCROW",
+      "CREDIT-LINE",
+      "LIQUIDITY-POOL",
+      "SETTLEMENT",
+      "REAL-TIME-GROSS-SETTLEMENT",
+      "DEFERRED-NET-SETTLEMENT",
+      "INWARD-REMITTANCE",
+      "OUTWARD-REMITTANCE",
+      "QUANTUM-GLOBAL-AUDIT-GENESIS"
+    ],
+    "omnivision_enabled": true,
+    "omnivision_feed_id": "OMNI-SARB-C0BF2653",
+    "omnivision_real_time_attestation": true,
+    "quantum_global_audit_genesis": {
+      "enabled": true,
+      "audit_layer": "GENESIS",
+      "quantum_entropy_source": "KORENET-QUANTUM-RNG",
+      "genesis_block_reference": "SASFIN-GENESIS-0x0000000000000000",
+      "audit_depth": "FULL",
+      "audit_scope": "ALL_INSERTIONS",
+      "immutable_ledger": true,
+      "cross_chain_anchor": true,
+      "anchor_networks": [
+        "KoreChain-Mainnet",
+        "Ethereum-Mainnet",
+        "Polygon-Mainnet"
+      ],
+      "real_time_attestation": true,
+      "sarb_submission": true,
+      "sarb_report_format": "SARB-BA610",
+      "omnivision_feed": true,
+      "quantum_signature_scheme": "CRYSTALS-DILITHIUM",
+      "genesis_timestamp": "2025-12-03T13:49:06.072067+00:00"
+    },
+    "genesis_anchor_hash": "0xdd64e1f4fce5aa36fbb1dffcc94b9cd74f054eca28ccdcce5c340a2a2e17408d",
+    "trigger_mode": "AT_INSERTION",
+    "force_validation": true,
+    "compliance_authority": "SARB",
+    "korechain_anchor_hash": "0x2ee3d98123cbf6210809afacbae9972669bfb7a93ec3504938788d45c722e541",
+    "dlt_network": "korenet-mainnet-1",
+    "validated_at": "2026-03-27T11:29:09.854823+00:00",
+    "validated_by": "System - Auto SARB Validation"
+  },
+  "modifier_results": [
+    {
+      "modifier": "STANDARD",
+      "http_status": 404,
+      "ok": false
+    },
+    {
+      "modifier": "PROVISIONAL",
+      "http_status": 404,
+      "ok": false
+    },
+    {
+      "modifier": "INTERBANK",
+      "http_status": 404,
+      "ok": false
+    },
+    {
+      "modifier": "SOVEREIGN",
+      "http_status": 404,
+      "ok": false
+    },
+    {
+      "modifier": "CROSS-BORDER",
+      "http_status": 404,
+      "ok": false
+    },
+    {
+      "modifier": "DIGITAL-ASSET",
+      "http_status": 404,
+      "ok": false
+    },
+    {
+      "modifier": "NOSTRO",
+      "http_status": 404,
+      "ok": false
+    },
+    {
+      "modifier": "VOSTRO",
+      "http_status": 404,
+      "ok": false
+    },
+    {
+      "modifier": "ESCROW",
+      "http_status": 404,
+      "ok": false
+    },
+    {
+      "modifier": "CREDIT-LINE",
+      "http_status": 404,
+      "ok": false
+    },
+    {
+      "modifier": "LIQUIDITY-POOL",
+      "http_status": 404,
+      "ok": false
+    },
+    {
+      "modifier": "SETTLEMENT",
+      "http_status": 404,
+      "ok": false
+    },
+    {
+      "modifier": "REAL-TIME-GROSS-SETTLEMENT",
+      "http_status": 404,
+      "ok": false
+    },
+    {
+      "modifier": "DEFERRED-NET-SETTLEMENT",
+      "http_status": 404,
+      "ok": false
+    },
+    {
+      "modifier": "INWARD-REMITTANCE",
+      "http_status": 404,
+      "ok": false
+    },
+    {
+      "modifier": "OUTWARD-REMITTANCE",
+      "http_status": 404,
+      "ok": false
+    },
+    {
+      "modifier": "QUANTUM-GLOBAL-AUDIT-GENESIS",
+      "http_status": 404,
+      "ok": false
+    }
+  ],
+  "omnivision_feed_ok": false,
+  "quantum_genesis_anchored": false,
+  "summary": {
+    "modifiers_validated": 17,
+    "modifiers_ok": 0,
+    "total_lick_variants": 8,
+    "total_uv_variants": 8,
+    "total_omega_variants": 8,
+    "omnivision_attested": false,
+    "quantum_genesis_anchored": false
+  }
+}

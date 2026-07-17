@@ -1,0 +1,7 @@
+# DO NOT APPLY — Redis runs only as Azure Cache for Redis (managed service).
+# Endpoint: korenet-redis.redis.cache.windows.net:6380 (SSL)
+# Connection string secret: koreconfigsa / REDIS_CONNECTION_STRING
+#
+# If in-cluster redis Service/Deployment resources exist, remove them:
+#   kubectl delete deployment,statefulset,svc,pvc -n korenet -l app=redis --ignore-not-found
+#   kubectl delete deployment,statefulset,svc,pvc -n korenet-database -l app=redis --ignore-not-found

@@ -1,0 +1,1010 @@
+{
+  "validation_id": "TOP-VAL-AF39C2CC657D",
+  "started_at": "2026-03-22T17:00:04.212712+00:00",
+  "completed_at": "2026-03-22T17:13:24.343703+00:00",
+  "status": "FAILED",
+  "statistics": {
+    "total_checks": 78,
+    "passed": 35,
+    "failed": 22,
+    "warnings": 21,
+    "errors": 0
+  },
+  "component_counts": {
+    "regions": 8,
+    "banks": 50,
+    "controllers": 2,
+    "services": 7
+  },
+  "checks": [
+    {
+      "check_id": "VAL-A2C4EC18",
+      "category": "TOPOLOGY",
+      "component": "REGION_SOUTH_AFRICA",
+      "check_name": "CONTENT_VALIDATION",
+      "status": "WARN",
+      "message": "Missing expected features: SAMOS, PayShap, SARB, PASA",
+      "details": {
+        "missing": [
+          "SAMOS",
+          "PayShap",
+          "SARB",
+          "PASA"
+        ],
+        "placeholders": []
+      },
+      "timestamp": "2026-03-22T17:00:04.538906+00:00"
+    },
+    {
+      "check_id": "VAL-42498060",
+      "category": "TOPOLOGY",
+      "component": "REGION_SOUTH_AFRICA",
+      "check_name": "FILE_EXISTS",
+      "status": "PASS",
+      "message": "Region 'South Africa' topology file found",
+      "details": {
+        "path": "c:\\Code\\KoreNet\\KoreNet\\korenet_infrastructure\\sovereign\\sa_bank_topology.py",
+        "expected_banks": 18
+      },
+      "timestamp": "2026-03-22T17:00:04.257381+00:00"
+    },
+    {
+      "check_id": "VAL-DCBDBDA5",
+      "category": "TOPOLOGY",
+      "component": "REGION_AFRICA_COMMERCIAL",
+      "check_name": "CONTENT_VALIDATION",
+      "status": "WARN",
+      "message": "Missing expected features: SADC-RTGS",
+      "details": {
+        "missing": [
+          "SADC-RTGS"
+        ],
+        "placeholders": [
+          "PENDING"
+        ]
+      },
+      "timestamp": "2026-03-22T17:00:04.654931+00:00"
+    },
+    {
+      "check_id": "VAL-2547FA3C",
+      "category": "TOPOLOGY",
+      "component": "REGION_AFRICA_COMMERCIAL",
+      "check_name": "FILE_EXISTS",
+      "status": "PASS",
+      "message": "Region 'Africa Commercial' topology file found",
+      "details": {
+        "path": "c:\\Code\\KoreNet\\KoreNet\\korenet_infrastructure\\sovereign\\africa_commercial_topology.py",
+        "expected_banks": 25
+      },
+      "timestamp": "2026-03-22T17:00:04.543891+00:00"
+    },
+    {
+      "check_id": "VAL-D230425C",
+      "category": "TOPOLOGY",
+      "component": "REGION_CANADA",
+      "check_name": "CONTENT_VALIDATION",
+      "status": "WARN",
+      "message": "Missing expected features: ACSS, Interac",
+      "details": {
+        "missing": [
+          "ACSS",
+          "Interac"
+        ],
+        "placeholders": []
+      },
+      "timestamp": "2026-03-22T17:00:04.722259+00:00"
+    },
+    {
+      "check_id": "VAL-25E606BA",
+      "category": "TOPOLOGY",
+      "component": "REGION_CANADA",
+      "check_name": "FILE_EXISTS",
+      "status": "PASS",
+      "message": "Region 'Canada' topology file found",
+      "details": {
+        "path": "c:\\Code\\KoreNet\\KoreNet\\korenet_infrastructure\\sovereign\\canada_topology.py",
+        "expected_banks": 8
+      },
+      "timestamp": "2026-03-22T17:00:04.659711+00:00"
+    },
+    {
+      "check_id": "VAL-48C9A22B",
+      "category": "TOPOLOGY",
+      "component": "REGION_USA",
+      "check_name": "CONTENT_VALIDATION",
+      "status": "WARN",
+      "message": "Found placeholder patterns: PENDING",
+      "details": {
+        "placeholders": [
+          "PENDING"
+        ]
+      },
+      "timestamp": "2026-03-22T17:00:04.792383+00:00"
+    },
+    {
+      "check_id": "VAL-BFB8A4A3",
+      "category": "TOPOLOGY",
+      "component": "REGION_USA",
+      "check_name": "FILE_EXISTS",
+      "status": "PASS",
+      "message": "Region 'United States' topology file found",
+      "details": {
+        "path": "c:\\Code\\KoreNet\\KoreNet\\korenet_infrastructure\\sovereign\\usa_topology.py",
+        "expected_banks": 30
+      },
+      "timestamp": "2026-03-22T17:00:04.723261+00:00"
+    },
+    {
+      "check_id": "VAL-91A1A33B",
+      "category": "TOPOLOGY",
+      "component": "REGION_EUROPE",
+      "check_name": "CONTENT_VALIDATION",
+      "status": "WARN",
+      "message": "Found placeholder patterns: PENDING",
+      "details": {
+        "placeholders": [
+          "PENDING"
+        ]
+      },
+      "timestamp": "2026-03-22T17:00:04.857792+00:00"
+    },
+    {
+      "check_id": "VAL-BA5B584C",
+      "category": "TOPOLOGY",
+      "component": "REGION_EUROPE",
+      "check_name": "FILE_EXISTS",
+      "status": "PASS",
+      "message": "Region 'Europe' topology file found",
+      "details": {
+        "path": "c:\\Code\\KoreNet\\KoreNet\\korenet_infrastructure\\sovereign\\europe_topology.py",
+        "expected_banks": 30
+      },
+      "timestamp": "2026-03-22T17:00:04.794378+00:00"
+    },
+    {
+      "check_id": "VAL-B6A5358C",
+      "category": "TOPOLOGY",
+      "component": "REGION_ASIA_PACIFIC",
+      "check_name": "CONTENT_VALIDATION",
+      "status": "WARN",
+      "message": "Found placeholder patterns: PENDING",
+      "details": {
+        "placeholders": [
+          "PENDING"
+        ]
+      },
+      "timestamp": "2026-03-22T17:00:04.936135+00:00"
+    },
+    {
+      "check_id": "VAL-FD73AD61",
+      "category": "TOPOLOGY",
+      "component": "REGION_ASIA_PACIFIC",
+      "check_name": "FILE_EXISTS",
+      "status": "PASS",
+      "message": "Region 'Asia-Pacific' topology file found",
+      "details": {
+        "path": "c:\\Code\\KoreNet\\KoreNet\\korenet_infrastructure\\sovereign\\asia_pacific_topology.py",
+        "expected_banks": 25
+      },
+      "timestamp": "2026-03-22T17:00:04.857792+00:00"
+    },
+    {
+      "check_id": "VAL-14F197BE",
+      "category": "TOPOLOGY",
+      "component": "REGION_MIDDLE_EAST",
+      "check_name": "CONTENT_VALIDATION",
+      "status": "WARN",
+      "message": "Missing expected features: UAE-RTGS",
+      "details": {
+        "missing": [
+          "UAE-RTGS"
+        ],
+        "placeholders": [
+          "PENDING"
+        ]
+      },
+      "timestamp": "2026-03-22T17:00:04.987203+00:00"
+    },
+    {
+      "check_id": "VAL-E0323511",
+      "category": "TOPOLOGY",
+      "component": "REGION_MIDDLE_EAST",
+      "check_name": "FILE_EXISTS",
+      "status": "PASS",
+      "message": "Region 'Middle East' topology file found",
+      "details": {
+        "path": "c:\\Code\\KoreNet\\KoreNet\\korenet_infrastructure\\sovereign\\middle_east_topology.py",
+        "expected_banks": 15
+      },
+      "timestamp": "2026-03-22T17:00:04.938135+00:00"
+    },
+    {
+      "check_id": "VAL-7DD2A196",
+      "category": "TOPOLOGY",
+      "component": "REGION_LATIN_AMERICA",
+      "check_name": "CONTENT_VALIDATION",
+      "status": "WARN",
+      "message": "Found placeholder patterns: PENDING",
+      "details": {
+        "placeholders": [
+          "PENDING"
+        ]
+      },
+      "timestamp": "2026-03-22T17:00:05.046150+00:00"
+    },
+    {
+      "check_id": "VAL-CFD7CBB7",
+      "category": "TOPOLOGY",
+      "component": "REGION_LATIN_AMERICA",
+      "check_name": "FILE_EXISTS",
+      "status": "PASS",
+      "message": "Region 'Latin America' topology file found",
+      "details": {
+        "path": "c:\\Code\\KoreNet\\KoreNet\\korenet_infrastructure\\sovereign\\latin_america_topology.py",
+        "expected_banks": 15
+      },
+      "timestamp": "2026-03-22T17:00:04.988225+00:00"
+    },
+    {
+      "check_id": "VAL-549A7073",
+      "category": "BANK_COMPONENT",
+      "component": "BANK_CONFIG",
+      "check_name": "FILE_INTEGRITY",
+      "status": "WARN",
+      "message": "Bank component may be incomplete",
+      "details": {
+        "size": 4187,
+        "has_class": false
+      },
+      "timestamp": "2026-03-22T17:02:39.690098+00:00"
+    },
+    {
+      "check_id": "VAL-1287EB42",
+      "category": "BANK_COMPONENT",
+      "component": "ACTIVATE_ALL_CARDS_AND_ENABLE_EBANKING",
+      "check_name": "FILE_INTEGRITY",
+      "status": "WARN",
+      "message": "Bank component may be incomplete",
+      "details": {
+        "size": 18744,
+        "has_class": false
+      },
+      "timestamp": "2026-03-22T17:02:40.771522+00:00"
+    },
+    {
+      "check_id": "VAL-9CFBEC7F",
+      "category": "BANK_COMPONENT",
+      "component": "AUDIT_EUROPEAN_BANK_INTERFERENCE_COMPREHENSIVE",
+      "check_name": "FILE_INTEGRITY",
+      "status": "PASS",
+      "message": "Bank component validated",
+      "details": {
+        "size": 48032,
+        "has_class": true,
+        "has_bic": true
+      },
+      "timestamp": "2026-03-22T17:02:41.556391+00:00"
+    },
+    {
+      "check_id": "VAL-D8CFB1DB",
+      "category": "BANK_COMPONENT",
+      "component": "CREATE_BOTSWANA_CENTRAL_BANK_VAULT",
+      "check_name": "FILE_INTEGRITY",
+      "status": "WARN",
+      "message": "Bank component may be incomplete",
+      "details": {
+        "size": 12069,
+        "has_class": false
+      },
+      "timestamp": "2026-03-22T17:02:41.955372+00:00"
+    },
+    {
+      "check_id": "VAL-10E50956",
+      "category": "BANK_COMPONENT",
+      "component": "CREATE_KOREONE_BLACK_SERIES_CITIBANK_NY",
+      "check_name": "FILE_INTEGRITY",
+      "status": "WARN",
+      "message": "Bank component may be incomplete",
+      "details": {
+        "size": 21897,
+        "has_class": false
+      },
+      "timestamp": "2026-03-22T17:02:42.702685+00:00"
+    },
+    {
+      "check_id": "VAL-DDB10CE1",
+      "category": "BANK_COMPONENT",
+      "component": "ACTIVATE_CREDIT_LINE_BANK_FIXED",
+      "check_name": "FILE_INTEGRITY",
+      "status": "WARN",
+      "message": "Bank component may be incomplete",
+      "details": {
+        "size": 13810,
+        "has_class": false
+      },
+      "timestamp": "2026-03-22T17:02:43.187650+00:00"
+    },
+    {
+      "check_id": "VAL-921F95B6",
+      "category": "BANK_COMPONENT",
+      "component": "DEUTSCHE_BANK_UNIVERSAL_LEDGER_CLEARANCE_FUNDS_RELEASE",
+      "check_name": "FILE_INTEGRITY",
+      "status": "PASS",
+      "message": "Bank component validated",
+      "details": {
+        "size": 34066,
+        "has_class": true,
+        "has_bic": true
+      },
+      "timestamp": "2026-03-22T17:02:43.363051+00:00"
+    },
+    {
+      "check_id": "VAL-79319FBD",
+      "category": "BANK_COMPONENT",
+      "component": "DEUTSCHE_BANK_UNIVERSAL_LEDGER_FUNDS_AUDIT",
+      "check_name": "FILE_INTEGRITY",
+      "status": "PASS",
+      "message": "Bank component validated",
+      "details": {
+        "size": 37787,
+        "has_class": true,
+        "has_bic": true
+      },
+      "timestamp": "2026-03-22T17:02:43.917504+00:00"
+    },
+    {
+      "check_id": "VAL-EA8CAF82",
+      "category": "BANK_COMPONENT",
+      "component": "EXECUTE_DASHBOARD_BANK_RAILS_ORCHESTRATION_5X_PARALLEL80",
+      "check_name": "FILE_INTEGRITY",
+      "status": "PASS",
+      "message": "Bank component validated",
+      "details": {
+        "size": 37409,
+        "has_class": true,
+        "has_bic": true
+      },
+      "timestamp": "2026-03-22T17:02:44.259985+00:00"
+    },
+    {
+      "check_id": "VAL-22E7B7C8",
+      "category": "BANK_COMPONENT",
+      "component": "EXECUTE_PAYMENT_BANK_RAILS_ORCHESTRATION_5X_PARALLEL80",
+      "check_name": "FILE_INTEGRITY",
+      "status": "PASS",
+      "message": "Bank component validated",
+      "details": {
+        "size": 57551,
+        "has_class": true,
+        "has_bic": true
+      },
+      "timestamp": "2026-03-22T17:02:44.465114+00:00"
+    },
+    {
+      "check_id": "VAL-A6C73673",
+      "category": "BANK_COMPONENT",
+      "component": "GENERATE_FNB_TREASURY_OPENBANKING_STATEMENT_NV_GROUP",
+      "check_name": "FILE_INTEGRITY",
+      "status": "WARN",
+      "message": "Bank component may be incomplete",
+      "details": {
+        "size": 36606,
+        "has_class": false
+      },
+      "timestamp": "2026-03-22T17:02:44.714759+00:00"
+    },
+    {
+      "check_id": "VAL-3701B6B2",
+      "category": "BANK_COMPONENT",
+      "component": "GENERATE_OPENBANKING_STATEMENTS_WITH_DEDUCTIONS",
+      "check_name": "FILE_INTEGRITY",
+      "status": "WARN",
+      "message": "Bank component may be incomplete",
+      "details": {
+        "size": 31452,
+        "has_class": false
+      },
+      "timestamp": "2026-03-22T17:02:44.895771+00:00"
+    },
+    {
+      "check_id": "VAL-1F654041",
+      "category": "BANK_COMPONENT",
+      "component": "SYNC_HSBC_ACCOUNTS_WITH_BANK",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x8f in position 2687: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:45.134023+00:00"
+    },
+    {
+      "check_id": "VAL-57E12451",
+      "category": "BANK_COMPONENT",
+      "component": "UNIVERSAL_BANK_LEDGER_FUNDS_AUDIT_FORENSIC",
+      "check_name": "FILE_INTEGRITY",
+      "status": "PASS",
+      "message": "Bank component validated",
+      "details": {
+        "size": 54134,
+        "has_class": true,
+        "has_bic": true
+      },
+      "timestamp": "2026-03-22T17:02:45.244117+00:00"
+    },
+    {
+      "check_id": "VAL-1C3C2EE1",
+      "category": "BANK_COMPONENT",
+      "component": "ACTIVATE_CITIBANK_HARVER_PORTES_100B_CREDIT_LINE",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x9d in position 4648: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:45.246131+00:00"
+    },
+    {
+      "check_id": "VAL-495646F4",
+      "category": "BANK_COMPONENT",
+      "component": "ADVANCED_BANK_ORCHESTRATION",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x8f in position 31: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:45.248136+00:00"
+    },
+    {
+      "check_id": "VAL-CED2CD06",
+      "category": "BANK_COMPONENT",
+      "component": "APPOINT_APOLLO_NDIRITU_BANK_OFFICER_ABC",
+      "check_name": "FILE_INTEGRITY",
+      "status": "PASS",
+      "message": "Bank component validated",
+      "details": {
+        "size": 28916,
+        "has_class": true,
+        "has_bic": true
+      },
+      "timestamp": "2026-03-22T17:02:45.254133+00:00"
+    },
+    {
+      "check_id": "VAL-52CE97EC",
+      "category": "BANK_COMPONENT",
+      "component": "ASSIGN_JPM_BANK_OFFICER_DEAN_FUENTES",
+      "check_name": "FILE_INTEGRITY",
+      "status": "PASS",
+      "message": "Bank component validated",
+      "details": {
+        "size": 26553,
+        "has_class": true,
+        "has_bic": true
+      },
+      "timestamp": "2026-03-22T17:02:45.257357+00:00"
+    },
+    {
+      "check_id": "VAL-C62F4567",
+      "category": "BANK_COMPONENT",
+      "component": "ASSIGN_STANDARD_BANK_OFFICERS_KORE_OPS",
+      "check_name": "FILE_INTEGRITY",
+      "status": "PASS",
+      "message": "Bank component validated",
+      "details": {
+        "size": 40000,
+        "has_class": true,
+        "has_bic": true
+      },
+      "timestamp": "2026-03-22T17:02:45.263661+00:00"
+    },
+    {
+      "check_id": "VAL-7AD1FB2D",
+      "category": "BANK_COMPONENT",
+      "component": "BANK_OF_AMERICA_2B_BAML_LEDGER",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x8f in position 12855: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:45.267231+00:00"
+    },
+    {
+      "check_id": "VAL-30A74239",
+      "category": "BANK_COMPONENT",
+      "component": "BANK_OF_AMERICA_2B_LEDGER_SYSTEM",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x8f in position 31: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:45.269242+00:00"
+    },
+    {
+      "check_id": "VAL-795B6176",
+      "category": "BANK_COMPONENT",
+      "component": "BANK_OF_AMERICA_8_5M_PAYMENT_TRACE",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x8f in position 14707: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:45.270245+00:00"
+    },
+    {
+      "check_id": "VAL-B4191180",
+      "category": "BANK_COMPONENT",
+      "component": "BANK_WITHHOLDING_MANAGER",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x8f in position 10433: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:45.272698+00:00"
+    },
+    {
+      "check_id": "VAL-807041B2",
+      "category": "BANK_COMPONENT",
+      "component": "CAPITEC_CELLPHONE_BANKING_ACTIVATION_SYSTEM",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x9d in position 5629: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:45.273675+00:00"
+    },
+    {
+      "check_id": "VAL-68C73582",
+      "category": "BANK_COMPONENT",
+      "component": "CITIBANK_200M_PAYMENT_TRACE",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x8f in position 15275: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:45.278579+00:00"
+    },
+    {
+      "check_id": "VAL-B608F3E6",
+      "category": "BANK_COMPONENT",
+      "component": "COMPREHENSIVE_MULTI_BANK_HIDDEN_WITHDRAWALS_INVESTIGATION",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x8f in position 13676: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:45.284128+00:00"
+    },
+    {
+      "check_id": "VAL-0A86DA8E",
+      "category": "BANK_COMPONENT",
+      "component": "CREATE_AFRICAN_BANKING_CORP_TREASURY_KORE_COLLECTIVE",
+      "check_name": "FILE_INTEGRITY",
+      "status": "PASS",
+      "message": "Bank component validated",
+      "details": {
+        "size": 40500,
+        "has_class": true,
+        "has_bic": true
+      },
+      "timestamp": "2026-03-22T17:02:45.292758+00:00"
+    },
+    {
+      "check_id": "VAL-1A88BAAC",
+      "category": "BANK_COMPONENT",
+      "component": "CREATE_BANK_OF_UGANDA_50B_VAULT",
+      "check_name": "FILE_INTEGRITY",
+      "status": "WARN",
+      "message": "Bank component may be incomplete",
+      "details": {
+        "size": 10054,
+        "has_class": false
+      },
+      "timestamp": "2026-03-22T17:02:45.293758+00:00"
+    },
+    {
+      "check_id": "VAL-55B6A24D",
+      "category": "BANK_COMPONENT",
+      "component": "CREATE_BANKING_CIRCLE_DUAL_VAULTS",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x9d in position 596: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:45.295760+00:00"
+    },
+    {
+      "check_id": "VAL-826C0AC9",
+      "category": "BANK_COMPONENT",
+      "component": "CREATE_BANKING_CIRCLE_VAULT_INFRASTRUCTURE",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x9d in position 6529: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:45.299760+00:00"
+    },
+    {
+      "check_id": "VAL-028DC7DD",
+      "category": "BANK_COMPONENT",
+      "component": "CREATE_CENTRAL_BANK_GHANA_VAULT",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x8f in position 3103: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:45.306769+00:00"
+    },
+    {
+      "check_id": "VAL-B51B2301",
+      "category": "BANK_COMPONENT",
+      "component": "CREATE_CITIBANK_INSTITUTIONAL_VAULT",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x9d in position 608: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:45.313201+00:00"
+    },
+    {
+      "check_id": "VAL-B98311D7",
+      "category": "BANK_COMPONENT",
+      "component": "CREATE_KORE_COLLECTIVE_CITIBANK_SINGAPORE",
+      "check_name": "FILE_INTEGRITY",
+      "status": "WARN",
+      "message": "Bank component may be incomplete",
+      "details": {
+        "size": 29752,
+        "has_class": false
+      },
+      "timestamp": "2026-03-22T17:02:45.314193+00:00"
+    },
+    {
+      "check_id": "VAL-B176BD2A",
+      "category": "BANK_COMPONENT",
+      "component": "CREATE_MULTI_BANK_SOVEREIGN_TREASURIES",
+      "check_name": "FILE_INTEGRITY",
+      "status": "PASS",
+      "message": "Bank component validated",
+      "details": {
+        "size": 32977,
+        "has_class": true,
+        "has_bic": true
+      },
+      "timestamp": "2026-03-22T17:02:45.322496+00:00"
+    },
+    {
+      "check_id": "VAL-ECB8DF89",
+      "category": "BANK_COMPONENT",
+      "component": "CREATE_NATURE_ENVIRONMENTAL_CITIBANK_SINGAPORE",
+      "check_name": "FILE_INTEGRITY",
+      "status": "WARN",
+      "message": "Bank component may be incomplete",
+      "details": {
+        "size": 30311,
+        "has_class": false
+      },
+      "timestamp": "2026-03-22T17:02:45.329888+00:00"
+    },
+    {
+      "check_id": "VAL-32289EC5",
+      "category": "BANK_COMPONENT",
+      "component": "CREATE_NEDBANK_INSTITUTIONAL_VAULT",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x8f in position 897: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:45.334269+00:00"
+    },
+    {
+      "check_id": "VAL-64E8FBC7",
+      "category": "BANK_COMPONENT",
+      "component": "CREATE_TD_BANK_SOVEREIGN_TREASURY",
+      "check_name": "FILE_INTEGRITY",
+      "status": "PASS",
+      "message": "Bank component validated",
+      "details": {
+        "size": 27771,
+        "has_class": true,
+        "has_bic": true
+      },
+      "timestamp": "2026-03-22T17:02:45.346931+00:00"
+    },
+    {
+      "check_id": "VAL-0777111F",
+      "category": "BANK_COMPONENT",
+      "component": "DEPLOY_GLOBAL_TREASURY_ACCOUNTS_ALL_BANKS",
+      "check_name": "FILE_INTEGRITY",
+      "status": "PASS",
+      "message": "Bank component validated",
+      "details": {
+        "size": 85611,
+        "has_class": true,
+        "has_bic": true
+      },
+      "timestamp": "2026-03-22T17:02:45.365667+00:00"
+    },
+    {
+      "check_id": "VAL-4E70AEC7",
+      "category": "BANK_COMPONENT",
+      "component": "DEPLOY_UAE_BANKS_VAULT_SYNC_PRODUCTION",
+      "check_name": "FILE_INTEGRITY",
+      "status": "PASS",
+      "message": "Bank component validated",
+      "details": {
+        "size": 78678,
+        "has_class": true,
+        "has_bic": true
+      },
+      "timestamp": "2026-03-22T17:02:45.381458+00:00"
+    },
+    {
+      "check_id": "VAL-BDD703D3",
+      "category": "BANK_COMPONENT",
+      "component": "DISPLAY_CAPITEC_10B_ACCOUNT_BANK_LEDGERS",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x8f in position 5660: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:45.386926+00:00"
+    },
+    {
+      "check_id": "VAL-CED11AFD",
+      "category": "BANK_COMPONENT",
+      "component": "DISSOLVE_HSBC_HK_CITIBANK_PAIRING",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x8f in position 603: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:45.388921+00:00"
+    },
+    {
+      "check_id": "VAL-F7C2ECEF",
+      "category": "BANK_COMPONENT",
+      "component": "EMIRATES_ISLAMIC_BANK_10B_LEDGER_SYSTEM",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x8f in position 31: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:45.390926+00:00"
+    },
+    {
+      "check_id": "VAL-4FA2C532",
+      "category": "BANK_COMPONENT",
+      "component": "EXECUTE_100M_USD_CITIBANK_COMPREHENSIVE_T0",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x90 in position 3872: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:45.546902+00:00"
+    },
+    {
+      "check_id": "VAL-BFDFC68A",
+      "category": "BANK_COMPONENT",
+      "component": "EXECUTE_100M_USDT_ERC20_STANDARD_BANK_INFINITY_DRAWDOWN",
+      "check_name": "FILE_INTEGRITY",
+      "status": "PASS",
+      "message": "Bank component validated",
+      "details": {
+        "size": 53692,
+        "has_class": true,
+        "has_bic": true
+      },
+      "timestamp": "2026-03-22T17:02:45.715504+00:00"
+    },
+    {
+      "check_id": "VAL-8B0A9A33",
+      "category": "BANK_COMPONENT",
+      "component": "EXECUTE_100M_ZAR_NEDBANK_PERMAVERT_ESCROW_SETTLEMENT",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x8f in position 3320: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:46.099971+00:00"
+    },
+    {
+      "check_id": "VAL-25498E01",
+      "category": "BANK_COMPONENT",
+      "component": "EXECUTE_10_BANKS_FORCED_OPS",
+      "check_name": "FILE_INTEGRITY",
+      "status": "WARN",
+      "message": "Bank component may be incomplete",
+      "details": {
+        "size": 24385,
+        "has_class": false
+      },
+      "timestamp": "2026-03-22T17:02:46.260306+00:00"
+    },
+    {
+      "check_id": "VAL-3DB7C8E3",
+      "category": "BANK_COMPONENT",
+      "component": "EXECUTE_10M_CITIBANK_LOCAL_BOOK_TRANSFER",
+      "check_name": "FILE_INTEGRITY",
+      "status": "WARN",
+      "message": "Bank component may be incomplete",
+      "details": {
+        "size": 22356,
+        "has_class": false
+      },
+      "timestamp": "2026-03-22T17:02:46.373281+00:00"
+    },
+    {
+      "check_id": "VAL-34B0AE52",
+      "category": "BANK_COMPONENT",
+      "component": "EXECUTE_10M_ZAR_KORENOW_SHELA_MOYO_NEDBANK",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x9d in position 2081: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:46.589106+00:00"
+    },
+    {
+      "check_id": "VAL-1E8C4AB8",
+      "category": "BANK_COMPONENT",
+      "component": "EXECUTE_14_BANKS_FORCED_OPS",
+      "check_name": "FILE_INTEGRITY",
+      "status": "WARN",
+      "message": "Bank component may be incomplete",
+      "details": {
+        "size": 27704,
+        "has_class": false
+      },
+      "timestamp": "2026-03-22T17:02:46.754565+00:00"
+    },
+    {
+      "check_id": "VAL-C66CFFB2",
+      "category": "BANK_COMPONENT",
+      "component": "EXECUTE_1B_USD_CITIBANK_PAPPAS_KIP_WITHDRAWAL",
+      "check_name": "FILE_INTEGRITY",
+      "status": "FAIL",
+      "message": "Failed to validate: 'charmap' codec can't decode byte 0x8f in position 3305: character maps to <undefined>",
+      "details": {},
+      "timestamp": "2026-03-22T17:02:46.862390+00:00"
+    },
+    {
+      "check_id": "VAL-C3EFA776",
+      "category": "CONTROLLER",
+      "component": "TENANT_PASSPORT_ACCESS_CONTROLLER",
+      "check_name": "FILE_EXISTS",
+      "status": "PASS",
+      "message": "Controller validated",
+      "details": {
+        "has_class": true,
+        "has_route": true,
+        "size": 2576
+      },
+      "timestamp": "2026-03-22T17:02:47.444597+00:00"
+    },
+    {
+      "check_id": "VAL-8B2E9A11",
+      "category": "CONTROLLER",
+      "component": "KOREDOCTOR_CONTROLLER",
+      "check_name": "FILE_EXISTS",
+      "status": "PASS",
+      "message": "Controller validated",
+      "details": {
+        "has_class": false,
+        "has_route": true,
+        "size": 14395
+      },
+      "timestamp": "2026-03-22T17:02:47.741606+00:00"
+    },
+    {
+      "check_id": "VAL-218E2BAC",
+      "category": "SERVICE",
+      "component": "PAYMENT_RETRY_ORCHESTRATOR",
+      "check_name": "SERVICE_VALIDATION",
+      "status": "PASS",
+      "message": "Service validated",
+      "details": {
+        "path": "korenet_infrastructure\\services\\payment_retry_orchestrator.py",
+        "has_class": true,
+        "has_async": false
+      },
+      "timestamp": "2026-03-22T17:03:49.411141+00:00"
+    },
+    {
+      "check_id": "VAL-6D31E4BC",
+      "category": "SERVICE",
+      "component": "WEBHOOK_RETRY_WORKER",
+      "check_name": "SERVICE_VALIDATION",
+      "status": "PASS",
+      "message": "Service validated",
+      "details": {
+        "path": "korenet_infrastructure\\services\\webhook_retry_worker.py",
+        "has_class": true,
+        "has_async": false
+      },
+      "timestamp": "2026-03-22T17:04:42.593215+00:00"
+    },
+    {
+      "check_id": "VAL-0DB7FD3A",
+      "category": "SERVICE",
+      "component": "PAYMENT_CLEARING_RETRY_ENGINE_R124",
+      "check_name": "SERVICE_VALIDATION",
+      "status": "PASS",
+      "message": "Service validated",
+      "details": {
+        "path": "korenet_infrastructure\\services\\payment_clearing_retry_engine_r124.py",
+        "has_class": true,
+        "has_async": false
+      },
+      "timestamp": "2026-03-22T17:05:42.647781+00:00"
+    },
+    {
+      "check_id": "VAL-BE19A041",
+      "category": "SERVICE",
+      "component": "PAYMENT_INFINITE_RETRY_ENGINE",
+      "check_name": "SERVICE_VALIDATION",
+      "status": "PASS",
+      "message": "Service validated",
+      "details": {
+        "path": "korenet_infrastructure\\services\\payment_infinite_retry_engine.py",
+        "has_class": true,
+        "has_async": false
+      },
+      "timestamp": "2026-03-22T17:07:43.386708+00:00"
+    },
+    {
+      "check_id": "VAL-3B817551",
+      "category": "SERVICE",
+      "component": "TOPOLOGY_MANAGER",
+      "check_name": "SERVICE_VALIDATION",
+      "status": "PASS",
+      "message": "Service validated",
+      "details": {
+        "path": "korenet_infrastructure\\topology\\topology_manager.py",
+        "has_class": true,
+        "has_async": false
+      },
+      "timestamp": "2026-03-22T17:08:18.064592+00:00"
+    },
+    {
+      "check_id": "VAL-FA5D5652",
+      "category": "SERVICE",
+      "component": "TOPOLOGY_ORCHESTRATOR",
+      "check_name": "SERVICE_VALIDATION",
+      "status": "PASS",
+      "message": "Service validated",
+      "details": {
+        "path": "korenet_infrastructure\\sovereign\\topology_orchestrator.py",
+        "has_class": true,
+        "has_async": false
+      },
+      "timestamp": "2026-03-22T17:08:38.587716+00:00"
+    },
+    {
+      "check_id": "VAL-C1C64B1B",
+      "category": "SERVICE",
+      "component": "TOPOLOGY_VERIFICATION",
+      "check_name": "SERVICE_VALIDATION",
+      "status": "PASS",
+      "message": "Service validated",
+      "details": {
+        "path": "korenet_infrastructure\\sovereign\\topology_verification.py",
+        "has_class": true,
+        "has_async": false
+      },
+      "timestamp": "2026-03-22T17:09:22.432839+00:00"
+    },
+    {
+      "check_id": "VAL-D87C065D",
+      "category": "INTEGRATION",
+      "component": "TOPOLOGY_ORCHESTRATOR",
+      "check_name": "REGIONAL_INTEGRATION",
+      "status": "PASS",
+      "message": "Topology orchestrator references 8/8 regions",
+      "details": {
+        "regions": 8
+      },
+      "timestamp": "2026-03-22T17:09:23.203048+00:00"
+    },
+    {
+      "check_id": "VAL-B6F3ADE6",
+      "category": "DEPLOYMENT",
+      "component": "DEPLOYMENT_SCRIPTS",
+      "check_name": "READINESS",
+      "status": "PASS",
+      "message": "Found 17 deployment scripts",
+      "details": {
+        "count": 17
+      },
+      "timestamp": "2026-03-22T17:11:16.253601+00:00"
+    },
+    {
+      "check_id": "VAL-BF71E1D1",
+      "category": "DEPLOYMENT",
+      "component": "RETRY_INFRASTRUCTURE",
+      "check_name": "READINESS",
+      "status": "PASS",
+      "message": "Found 8 retry/resend scripts",
+      "details": {
+        "count": 8
+      },
+      "timestamp": "2026-03-22T17:13:24.276037+00:00"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{{- if .Values.regionalEdgeRouting.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "korenet-api.fullname" . }}-regional-edge-routing
+  labels: {{ include "korenet-api.labels" . | nindent 4 }}
+  annotations:
+    korenet.cloud/config-type: regional-edge-routing
+    korenet.cloud/mesh-id: regional-edge-mesh
+binaryData:
+  regional-edge-routes.json: {{ .Files.Get "files/regional-edge-routes.json" | b64enc }}
+  regional-edge-routes-us-correspondents.json: {{ .Files.Get "files/regional-edge-routes-us-correspondents.json" | b64enc }}
+{{- end }}
