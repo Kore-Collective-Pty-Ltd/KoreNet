@@ -7,7 +7,9 @@ name: KoreNet Brain Layer — Build & Push
 # manifests (deploy/k8s/mcp-brain-layer.yaml) is a separate operator action.
 #
 # Governance: builds only. No image is deployed and no runbook is executed by
-# this workflow. OIDC federated login (no static cloud creds in the repo).
+# this workflow. Fleet-standard service-principal login (secrets.AZURE_CREDENTIALS),
+# matching build-and-push.yml. Each matrix job isolates its Azure CLI config dir so
+# concurrent logins on shared self-hosted runners never clobber each other's cache.
 
 on:
   workflow_dispatch:
@@ -85,6 +87,18 @@ jobs:
           test -f "${CTX}/package.json" || { echo "Missing ${CTX}/package.json"; exit 1; }
           echo "context=${CTX}" >> "$GITHUB_ENV"
 
+      # Shared self-hosted runners reuse one HOME/~/.azure. Concurrent matrix jobs each
+      # calling `az login` would overwrite the same credential cache, causing later
+      # `az acr build` steps to fail with "Could not retrieve credential from local
+      # cache for service principal". Give every job its own AZURE_CONFIG_DIR so the
+      # login + build pair reads/writes an isolated, per-job credential cache.
+      - name: Isolate Azure CLI config dir
+        run: |
+          set -euo pipefail
+          DIR="${RUNNER_TEMP}/azure-cli/${{ matrix.server }}-${{ github.run_id }}-${{ github.run_attempt }}"
+          mkdir -p "${DIR}"
+          echo "AZURE_CONFIG_DIR=${DIR}" >> "$GITHUB_ENV"
+
       # Fleet-standard auth: service-principal creds secret (matches build-and-push.yml).
       - name: Azure login
         uses: azure/login@v2
@@ -109,3 +123,7 @@ jobs:
           echo "- registry: ${REGISTRY}" >> "$GITHUB_STEP_SUMMARY"
           echo "- also tagged: mcp/${{ matrix.server }}:${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"
           echo "- deploy (gated, operator): kubectl apply -f deploy/k8s/mcp-brain-layer.yaml" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Clean up isolated Azure CLI config dir
+        if: always()
+        run: rm -rf "${AZURE_CONFIG_DIR:-}" || true
