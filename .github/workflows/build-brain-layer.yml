@@ -44,7 +44,7 @@ env:
 
 jobs:
   set-matrix:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     outputs:
       matrix_json: ${{ steps.m.outputs.matrix_json }}
     steps:
