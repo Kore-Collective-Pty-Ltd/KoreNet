@@ -1,0 +1,99 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudevents/spec/v1.0.2/cloudevents/formats/cloudevents.json",
+  "description": "KoreNet Omega 20 — API Contract Intelligence Event Grid schemas, expressed as CloudEvents 1.0. The service emits notification/insight events only; it never emits an execution command. All state changes remain PROPOSE-ONLY: each insight event names the gated runbook a human may confirm via the runbook executor (which additionally enforces the PNR preflight gate). Delivered to Event Grid topic korenet-omega20-apicontract; also mirrored to the Service Bus event topic (default sentinel-events).",
+  "specVersion": "1.0",
+  "cloudEventEnvelope": {
+    "specversion": "1.0",
+    "type": "KoreNet.ApiContract.<Event>",
+    "source": "/korenet/omega20/api-contract-intelligence",
+    "id": "uuid",
+    "subject": "apicontract/<operationId> | report/<correlationId>",
+    "time": "ISO8601",
+    "datacontenttype": "application/json",
+    "data": {}
+  },
+  "events": [
+    {
+      "type": "KoreNet.ApiContract.ReportProduced",
+      "description": "A LICK-signed API-contract report was produced (mirrors the api.report EventBus event).",
+      "subject": "report/<correlationId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "operationCount", "timestamp"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "operationCount": { "type": "integer" },
+          "allCompatible": { "type": "boolean" },
+          "breakingCount": { "type": "integer" },
+          "proposalCount": { "type": "integer" },
+          "source": { "type": "string", "enum": ["request", "upstream"] },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.ApiContract.BreakingChangeDetected",
+      "description": "An operation change was classified BREAKING (removed operation, new required parameter, removed response field, or auth newly required) and impacts live consumers; block proposed.",
+      "subject": "apicontract/<operationId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "operationId", "breakingReasons"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "operationId": { "type": "string" },
+          "method": { "type": "string" },
+          "path": { "type": "string" },
+          "breakingReasons": { "type": "array", "items": { "type": "string" } },
+          "impactedConsumers": { "type": "array", "items": { "type": "string" } },
+          "proposedRunbookId": { "type": "string", "const": "RB-API-BLOCK-BREAKING-CHANGE-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.ApiContract.VersionBumpProposed",
+      "description": "One or more breaking changes are present on the surface; a major API version bump is owed before release.",
+      "subject": "report/<correlationId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "breakingCount"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "breakingCount": { "type": "integer" },
+          "proposedRunbookId": { "type": "string", "const": "RB-API-VERSION-BUMP-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.ApiContract.ConsumersImpacted",
+      "description": "A breaking or deprecating change affects one or more named consumers; consumer notification proposed.",
+      "subject": "apicontract/<operationId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "operationId", "impactedConsumers"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "operationId": { "type": "string" },
+          "impactedConsumers": { "type": "array", "items": { "type": "string" } },
+          "proposedRunbookId": { "type": "string", "const": "RB-API-NOTIFY-CONSUMERS-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.ApiContract.DeprecationOverdue",
+      "description": "A deprecated operation is past its declared sunset date (beyond API_SUNSET_GRACE_DAYS); sunset enforcement proposed.",
+      "subject": "apicontract/<operationId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "operationId", "overdue"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "operationId": { "type": "string" },
+          "sunsetDate": { "type": "string", "format": "date" },
+          "overdue": { "type": "boolean", "const": true },
+          "impactedConsumers": { "type": "array", "items": { "type": "string" } },
+          "proposedRunbookId": { "type": "string", "const": "RB-API-ENFORCE-SUNSET-001" }
+        }
+      }
+    }
+  ]
+}
