@@ -1,0 +1,110 @@
+"""KoreTradeX — HTTP integration tests (FastAPI TestClient).
+
+Run:
+    cd services/koretradex-platform
+    PYTHONPATH="$PWD" pytest test_api.py -v
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app import app  # noqa: E402
+
+client = TestClient(app)
+
+
+def test_health_ready():
+    assert client.get("/healthz").json()["status"] == "ok"
+    assert client.get("/readyz").json()["executionMode"] == "propose-only"
+
+
+def test_letter_of_credit_flow_over_http():
+    r = client.post("/api/v1/letters-of-credit", json={
+        "applicant": "Importer Co", "beneficiary": "Exporter Ltd", "issuing_bank": "KoreBank",
+        "amount": {"amount": "100000.00", "currency": "USD"},
+        "expiry_date": "2026-12-31", "latest_shipment_date": "2026-12-10",
+        "required_documents": ["Commercial Invoice", "Bill of Lading"], "tolerance_pct": 5})
+    assert r.status_code == 200, r.text
+    lc_id = r.json()["letterOfCredit"]["aggregateId"]
+
+    assert client.post(f"/api/v1/letters-of-credit/{lc_id}/issue").status_code == 200
+    pr = client.post(f"/api/v1/letters-of-credit/{lc_id}/present", json={
+        "presentation_date": "2026-12-15", "shipment_date": "2026-12-05",
+        "drawn_amount": {"amount": "100000.00", "currency": "USD"},
+        "documents": [{"doc_type": "Commercial Invoice"}, {"doc_type": "Bill of Lading"}],
+        "partial_shipment": False})
+    assert pr.status_code == 200, pr.text
+
+    ex = client.post(f"/api/v1/letters-of-credit/{lc_id}/examine",
+                     json={"examination_date": "2026-12-16"})
+    assert ex.status_code == 200 and ex.json()["compliant"] is True
+
+    pay = client.post(f"/api/v1/letters-of-credit/{lc_id}/propose-payment")
+    assert pay.status_code == 200, pay.text
+    body = pay.json()
+    assert body["letterOfCredit"]["state"] == "payment_proposed"
+    assert body["gatedExecution"]["confirmationPhrase"].startswith("CONFIRM RUNBOOK EXECUTION:")
+
+    trail = client.get(f"/api/v1/letters-of-credit/{lc_id}/audit").json()["events"]
+    assert [e["eventType"] for e in trail] == [
+        "korenet.trade.lc_drafted.v1", "korenet.trade.lc_issued.v1",
+        "korenet.trade.documents_presented.v1", "korenet.trade.lc_examined.v1",
+        "korenet.trade.lc_payment_proposed.v1"]
+
+
+def test_discrepant_lc_cannot_be_paid_over_http():
+    r = client.post("/api/v1/letters-of-credit", json={
+        "applicant": "Importer Co", "beneficiary": "Exporter Ltd", "issuing_bank": "KoreBank",
+        "amount": {"amount": "100000.00", "currency": "USD"},
+        "expiry_date": "2026-12-31", "latest_shipment_date": "2026-12-10",
+        "required_documents": ["Commercial Invoice", "Bill of Lading"]})
+    lc_id = r.json()["letterOfCredit"]["aggregateId"]
+    client.post(f"/api/v1/letters-of-credit/{lc_id}/issue")
+    client.post(f"/api/v1/letters-of-credit/{lc_id}/present", json={
+        "presentation_date": "2026-12-15", "shipment_date": "2026-12-05",
+        "drawn_amount": {"amount": "100000.00", "currency": "USD"},
+        "documents": [{"doc_type": "Commercial Invoice"}]})  # missing BoL
+    ex = client.post(f"/api/v1/letters-of-credit/{lc_id}/examine",
+                     json={"examination_date": "2026-12-16"})
+    assert ex.json()["compliant"] is False
+    assert client.post(f"/api/v1/letters-of-credit/{lc_id}/propose-payment").status_code == 409
+
+
+def test_invoice_finance_over_http_is_propose_only():
+    r = client.post("/api/v1/invoices", json={
+        "seller": "Exporter Ltd", "debtor": "Importer Co",
+        "face_amount": {"amount": "50000.00", "currency": "USD"},
+        "issue_date": "2026-06-01", "due_date": "2026-09-01", "program": "receivables"})
+    assert r.status_code == 200, r.text
+    inv_id = r.json()["invoice"]["aggregateId"]
+    client.post(f"/api/v1/invoices/{inv_id}/verify")
+    fin = client.post(f"/api/v1/invoices/{inv_id}/propose-finance", json={
+        "as_of": "2026-07-01", "advance_rate_bps": 8000, "discount_rate_bps": 1000})
+    assert fin.status_code == 200, fin.text
+    body = fin.json()
+    assert body["invoice"]["state"] == "finance_proposed"
+    assert body["quote"]["advance"]["amount"] == "40000.00"
+    assert body["gatedExecution"]["confirmationPhrase"].startswith("CONFIRM RUNBOOK EXECUTION:")
+
+
+def test_counterparty_assess_and_limit_over_http():
+    r = client.post("/api/v1/counterparties",
+                    json={"name": "Exporter Ltd", "country": "ZA", "kore_id": "KID-1"})
+    cp_id = r.json()["counterparty"]["aggregateId"]
+    a = client.post(f"/api/v1/counterparties/{cp_id}/assess", json={"features": {
+        "country_risk": 20, "years_trading": 12, "on_time_payment_rate": 0.97,
+        "leverage_ratio": 1.2, "current_ratio": 1.8, "disputes_last_12m": 0}})
+    assert a.status_code == 200, a.text
+    assert 0 <= a.json()["counterparty"]["score"] <= 100
+
+    client.post(f"/api/v1/counterparties/{cp_id}/limit",
+                json={"amount": "100000.00", "currency": "USD"})
+    e = client.post(f"/api/v1/counterparties/{cp_id}/exposure",
+                    json={"amount": "120000.00", "currency": "USD"})
+    assert e.json()["overLimit"] is True
