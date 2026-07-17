@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Security.Claims;
+using System.Reflection;
 using Common.Fabric.Security;
 using Fabric.Data.Data;
 using Fabric.Data.Entities;
@@ -11,6 +12,7 @@ using KoreNet.API.Middleware;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -21,6 +23,21 @@ namespace KoreNet.API.Tests;
 
 public sealed class VectorZuluFlowCompatibilityTests
 {
+    [Theory]
+    [InlineData(nameof(VectorZuluFlowCompatibilityController.GetProposalApprovalInstructions), "GET")]
+    [InlineData(nameof(VectorZuluFlowCompatibilityController.AuthorizeProposal), "POST")]
+    public void ProposalRoutesExplicitlyOutrankYarpCatchAll(
+        string methodName,
+        string httpMethod)
+    {
+        var method = typeof(VectorZuluFlowCompatibilityController).GetMethod(methodName);
+        var route = Assert.Single(
+            method!.GetCustomAttributes<HttpMethodAttribute>(),
+            attribute => attribute.HttpMethods.Contains(httpMethod));
+
+        Assert.Equal(-100, route.Order);
+    }
+
     [Fact]
     public async Task InvalidLickIsRejectedWithoutPersistingProposal()
     {
@@ -118,6 +135,12 @@ public sealed class VectorZuluFlowCompatibilityTests
         Assert.Equal("PENDING_APPROVAL", proposal.MovementStatus);
         Assert.Equal("ACH", proposal.Provider);
         Assert.Null(proposal.ProviderReference);
+        context.Response.Body.Position = 0;
+        using var reader = new StreamReader(context.Response.Body);
+        var response = await reader.ReadToEndAsync();
+        Assert.Contains("\"proposalOnly\":true", response);
+        Assert.Contains("\"executionEnabled\":false", response);
+        Assert.Contains("PROGRAMMATIC_AUTH_THEN_RUNBOOK", response);
     }
 
     [Fact]
@@ -147,7 +170,7 @@ public sealed class VectorZuluFlowCompatibilityTests
         var (context, db) = CreateContext(keys.Object, BuildPayload(), "/api/swift/pacs008/submit");
         await CreateMiddleware().InvokeAsync(context);
         var vaultHandler = new Mock<IVaultHandler>();
-        var controller = new VectorZuluFlowCompatibilityController(db, vaultHandler.Object);
+        var controller = CreateController(db, vaultHandler.Object);
 
         var result = await controller.GetPacs002Status(
             "cf404e1a-455b-4a87-a74e-ca81a17c6260",
@@ -157,6 +180,128 @@ public sealed class VectorZuluFlowCompatibilityTests
         Assert.Equal(StatusCodes.Status200OK, ok.StatusCode);
         Assert.Contains("PENDING_APPROVAL", JsonSerializer.Serialize(ok.Value));
         Assert.Contains("PDNG", JsonSerializer.Serialize(ok.Value));
+        Assert.Contains("\"proposalOnly\":true", JsonSerializer.Serialize(ok.Value));
+        Assert.Contains("\"executionEnabled\":false", JsonSerializer.Serialize(ok.Value));
+        Assert.Contains("PROGRAMMATIC_AUTH_THEN_RUNBOOK", JsonSerializer.Serialize(ok.Value));
+    }
+
+    [Fact]
+    public async Task ProposalAuthorizationInstructionsRequireRegisteredRunbookAndNeverEnableExecution()
+    {
+        var options = new DbContextOptionsBuilder<FabricDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        await using var db = new FabricDbContext(options);
+        db.TreasuryTransfers.Add(new Fabric.Data.Data.Models.TreasuryTransfer
+        {
+            TransferId = "VZ-PROP-a77a1edcbe7d435eb1907aa0",
+            FromVaultId = "VECTOR-ZULU-PROPOSAL",
+            ToRecipientCode = "PENDING-APPROVAL",
+            Amount = 1m,
+            Currency = "USD",
+            TransferType = "treasury.reservation.prepare",
+            Status = "PENDING_APPROVAL",
+            MovementStatus = "PENDING_APPROVAL",
+            Provider = "TREASURY",
+            Method = "RESERVATION",
+            Uetr = "d13a4cb3-518d-4eeb-84d6-b117c198159d",
+            InitiatedBy = "vector-zulu"
+        });
+        await db.SaveChangesAsync();
+        var controller = CreateController(db);
+
+        var result = await controller.GetProposalApprovalInstructions(
+            "VZ-PROP-a77a1edcbe7d435eb1907aa0",
+            CancellationToken.None);
+
+        var ok = Assert.IsType<OkObjectResult>(result);
+        var json = JsonSerializer.Serialize(ok.Value);
+        Assert.Contains("\"proposalOnly\":true", json);
+        Assert.Contains("\"executionEnabled\":false", json);
+        Assert.Contains("\"runbookRegistered\":false", json);
+        Assert.Contains("PROGRAMMATIC_AUTH_THEN_RUNBOOK", json);
+        Assert.Contains("canonical LICK", json);
+        Assert.Contains("humanApprovalRequired\":false", json);
+    }
+
+    [Fact]
+    public async Task ProgrammaticAuthorizationReturnsRunbookProposalWithoutReleasingMovement()
+    {
+        var options = new DbContextOptionsBuilder<FabricDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        await using var db = new FabricDbContext(options);
+        var transfer = new Fabric.Data.Data.Models.TreasuryTransfer
+        {
+            TransferId = "VZ-PROP-a77a1edcbe7d435eb1907aa0",
+            FromVaultId = "VECTOR-ZULU-PROPOSAL",
+            ToRecipientCode = "PENDING-APPROVAL",
+            Amount = 1m,
+            Currency = "USD",
+            TransferType = "treasury.reservation.prepare",
+            Status = "PENDING_APPROVAL",
+            MovementStatus = "PENDING_APPROVAL",
+            Provider = "TREASURY",
+            Method = "RESERVATION",
+            Uetr = "d13a4cb3-518d-4eeb-84d6-b117c198159d",
+            InitiatedBy = "vector-zulu"
+        };
+        db.TreasuryTransfers.Add(transfer);
+        await db.SaveChangesAsync();
+
+        var keys = new Mock<ILickKeyService>();
+        keys.Setup(service => service.ValidateLickSignatureAsync(
+                It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), "vector-zulu", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        var publisher = new Mock<IEventPublisher>();
+        publisher.Setup(service => service.PublishAsync(
+                "sentinel-events", It.IsAny<object>(), It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+        var authentication = new Mock<Microsoft.AspNetCore.Authentication.IAuthenticationService>();
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            new[] { new Claim(ClaimTypes.NameIdentifier, "vector-zulu"), new Claim("tenant", "vector-zulu") },
+            "VectorZulu"));
+        authentication.Setup(service => service.AuthenticateAsync(It.IsAny<HttpContext>(), "VectorZulu"))
+            .ReturnsAsync(AuthenticateResult.Success(new AuthenticationTicket(principal, "VectorZulu")));
+        var services = new ServiceCollection()
+            .AddSingleton(authentication.Object)
+            .BuildServiceProvider();
+        var context = new DefaultHttpContext
+        {
+            RequestServices = services,
+            User = principal
+        };
+        context.Request.Method = HttpMethods.Post;
+        context.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes("{}"));
+        context.Request.Headers.Authorization = "Bearer test-token";
+        context.Request.Headers["X-Tenant-Id"] = "vector-zulu";
+        context.Request.Headers["x-lick-ts"] = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+        context.Request.Headers["x-lick-sig"] = "signature";
+        context.Request.Headers["x-lick-signer"] = "vector-zulu";
+        var controller = new VectorZuluFlowCompatibilityController(
+            db,
+            Mock.Of<IVaultHandler>(),
+            keys.Object,
+            publisher.Object)
+        {
+            ControllerContext = new ControllerContext { HttpContext = context }
+        };
+
+        var result = await controller.AuthorizeProposal(
+            transfer.TransferId,
+            CancellationToken.None);
+
+        var accepted = Assert.IsType<AcceptedResult>(result);
+        var json = JsonSerializer.Serialize(accepted.Value);
+        Assert.Contains("AUTHORIZED_PENDING_RUNBOOK", json);
+        Assert.Contains("RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1", json);
+        Assert.Contains("\"executionEnabled\":false", json);
+        Assert.Contains("\"runbookRegistered\":false", json);
+        var unchanged = await db.TreasuryTransfers.SingleAsync();
+        Assert.Equal("PENDING_APPROVAL", unchanged.Status);
+        Assert.Equal("PENDING_APPROVAL", unchanged.MovementStatus);
+        publisher.Verify(service => service.PublishAsync(
+            "sentinel-events", It.IsAny<object>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Theory]
@@ -234,7 +379,7 @@ public sealed class VectorZuluFlowCompatibilityTests
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options;
         using var db = new FabricDbContext(options);
-        var controller = new VectorZuluFlowCompatibilityController(db, Mock.Of<IVaultHandler>());
+        var controller = CreateController(db);
 
         var insurance = Assert.IsType<OkObjectResult>(controller.GetInsuranceHealth());
         var claims = Assert.IsType<OkObjectResult>(controller.GetClaimsHealth());
@@ -262,7 +407,7 @@ public sealed class VectorZuluFlowCompatibilityTests
         });
         await db.SaveChangesAsync();
         var vaultHandler = new Mock<IVaultHandler>();
-        var controller = new VectorZuluFlowCompatibilityController(db, vaultHandler.Object);
+        var controller = CreateController(db, vaultHandler.Object);
 
         var result = await controller.GetPacs002Status(
             "cf404e1a-455b-4a87-a74e-ca81a17c6260",
@@ -277,6 +422,15 @@ public sealed class VectorZuluFlowCompatibilityTests
 
     private static VectorZuluFlowCompatibilityMiddleware CreateMiddleware() =>
         new(_ => Task.CompletedTask, NullLogger<VectorZuluFlowCompatibilityMiddleware>.Instance);
+
+    private static VectorZuluFlowCompatibilityController CreateController(
+        FabricDbContext db,
+        IVaultHandler? vaultHandler = null) =>
+        new(
+            db,
+            vaultHandler ?? Mock.Of<IVaultHandler>(),
+            Mock.Of<ILickKeyService>(),
+            Mock.Of<IEventPublisher>());
 
     private static (DefaultHttpContext Context, FabricDbContext Db) CreateContext(
         ILickKeyService keys,

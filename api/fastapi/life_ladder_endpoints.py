@@ -1,4 +1,4 @@
-"""LIFE ladder (L/I/F/E) probe endpoints ù fail-closed sovereign readiness gate."""
+"""LIFE ladder (L/I/F/E) probe endpoints - fail-closed sovereign readiness gate."""
 
 from __future__ import annotations
 
