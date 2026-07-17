@@ -1,0 +1,116 @@
+# KCM1 Trading front-end — CI/CD (OIDC only; governance-gated).
+#
+# Governance gates on every run: HTML/JS lint, secret scan, image build via ACR
+# (server-side, no registry password), then a health-gated rollout that APPLIES
+# the manifest BEFORE set-image (so first deploy creates the Deployment instead
+# of failing NotFound) with auto-rollback. This tier is a read-only console: it
+# holds no secrets and performs no financial execution.
+name: kcm1-trading-frontend-cicd
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'clients/kcm1-trading/**'
+      - '.github/workflows/kcm1-trading-frontend-cicd.yml'
+  pull_request:
+    paths:
+      - 'clients/kcm1-trading/**'
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Image tag to build/deploy'
+        required: false
+        default: ''
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  ACR_NAME: korenetsacr
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  IMAGE: kcm1-trading-frontend
+
+jobs:
+  lint:
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: clients/kcm1-trading
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Static checks (syntax + secret scan)
+        run: |
+          # JS syntax check (no execution).
+          node --check app.js
+          # Fail if any obvious secret-looking token slipped into the console tier.
+          if grep -REn "(AKIA|-----BEGIN|client_secret|api[_-]?key\"?\s*[:=]\s*\"[A-Za-z0-9]{16,})" . ; then
+            echo "potential secret detected in read-only frontend tier"; exit 1
+          fi
+          # Doctrine guard: the console must stay read-only — reject any propose/execute call.
+          if grep -REn "propose-payment|propose-finance|propose-settlement|method:\s*[\"']POST" app.js ; then
+            echo "frontend attempted a non-GET/backend-mutating call — read-only violation"; exit 1
+          fi
+
+  build-and-push:
+    needs: lint
+    if: github.event_name != 'pull_request'
+    runs-on: self-hosted
+    environment: production
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute tag
+        id: tag
+        run: |
+          TAG="${{ github.event.inputs.image_tag }}"
+          if [ -z "$TAG" ]; then TAG="1.0.0-$(date +%Y%m%d)-${GITHUB_SHA::7}"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Build image (ACR server-side)
+        run: |
+          az acr build --registry "$ACR_NAME" \
+            --image "$IMAGE:${{ steps.tag.outputs.tag }}" \
+            --image "$IMAGE:latest" \
+            --file clients/kcm1-trading/Dockerfile \
+            clients/kcm1-trading
+
+  deploy:
+    needs: build-and-push
+    if: github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Get AKS credentials
+        run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+      # Apply the manifest FIRST so the Deployment exists on a first deploy
+      # (the omega20 workflows omitted this and failed NotFound on set-image).
+      - name: Apply manifest (idempotent)
+        run: kubectl apply -f clients/kcm1-trading/k8s.yaml
+      - name: Roll out new image
+        run: |
+          TAG="${{ needs.build-and-push.outputs.tag }}"
+          kubectl set image deployment/kcm1-trading-frontend \
+            web="$ACR_NAME.azurecr.io/$IMAGE:$TAG" -n default
+      - name: Wait for rollout (health gate)
+        run: kubectl rollout status deployment/kcm1-trading-frontend -n default --timeout=180s
+      - name: Rollback on failure
+        if: failure()
+        run: kubectl rollout undo deployment/kcm1-trading-frontend -n default || true

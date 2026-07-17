@@ -186,7 +186,7 @@ public sealed class VectorZuluFlowCompatibilityTests
     }
 
     [Fact]
-    public async Task ProposalAuthorizationInstructionsRequireRegisteredRunbookAndNeverEnableExecution()
+    public async Task ProposalAuthorizationInstructionsReportRegisteredVerificationOnlyRunbook()
     {
         var options = new DbContextOptionsBuilder<FabricDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
@@ -218,7 +218,9 @@ public sealed class VectorZuluFlowCompatibilityTests
         var json = JsonSerializer.Serialize(ok.Value);
         Assert.Contains("\"proposalOnly\":true", json);
         Assert.Contains("\"executionEnabled\":false", json);
-        Assert.Contains("\"runbookRegistered\":false", json);
+        Assert.Contains("\"runbookRegistered\":true", json);
+        Assert.Contains("\"runbookMode\":\"VERIFICATION_ONLY\"", json);
+        Assert.Contains("\"directExecutionSupported\":false", json);
         Assert.Contains("PROGRAMMATIC_AUTH_THEN_RUNBOOK", json);
         Assert.Contains("canonical LICK", json);
         Assert.Contains("humanApprovalRequired\":false", json);
@@ -296,7 +298,13 @@ public sealed class VectorZuluFlowCompatibilityTests
         Assert.Contains("AUTHORIZED_PENDING_RUNBOOK", json);
         Assert.Contains("RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1", json);
         Assert.Contains("\"executionEnabled\":false", json);
-        Assert.Contains("\"runbookRegistered\":false", json);
+        Assert.Contains("\"runbookRegistered\":true", json);
+        Assert.Contains("\"runbookMode\":\"VERIFICATION_ONLY\"", json);
+        Assert.Contains("\"directExecutionSupported\":false", json);
+        Assert.Contains("beneficiaryInstruction", json);
+        Assert.Contains("railInstruction", json);
+        Assert.Contains("VERIFY_PROPOSAL_AND_INSTRUCTIONS", json);
+        Assert.Contains("\"verificationOnly\":true", json);
         var unchanged = await db.TreasuryTransfers.SingleAsync();
         Assert.Equal("PENDING_APPROVAL", unchanged.Status);
         Assert.Equal("PENDING_APPROVAL", unchanged.MovementStatus);
