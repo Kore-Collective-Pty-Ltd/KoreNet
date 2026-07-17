@@ -6,7 +6,7 @@ WORKDIR /app
 COPY investec-pb/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 ARG CACHEBUST=0
-COPY investec-pb/config.py investec-pb/investec_client.py investec-pb/app.py /app/
+COPY investec-pb/config.py investec-pb/investec_client.py investec-pb/eventbus.py investec-pb/app.py /app/
 RUN useradd -m -u 1000 appuser
 USER appuser
 EXPOSE 8080
