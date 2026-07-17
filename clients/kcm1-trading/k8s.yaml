@@ -1,0 +1,65 @@
+# KCM1 Trading front-end — read-only console (nginx static SPA + read-only proxy).
+# Non-root, read-only root filesystem, resource-limited. No secrets required
+# (the backend is reached in-cluster; this tier holds no credentials).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kcm1-trading-frontend
+  namespace: default
+  labels: { app: kcm1-trading-frontend, tier: frontend }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: kcm1-trading-frontend }
+  template:
+    metadata:
+      labels: { app: kcm1-trading-frontend, tier: frontend }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: web
+          image: korenetsacr.azurecr.io/kcm1-trading-frontend:1.0.0
+          ports:
+            - { containerPort: 8080, name: http }
+          env:
+            - name: KORETRADEX_UPSTREAM
+              value: "koretradex-platform.default.svc.cluster.local:80"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: "25m", memory: "48Mi" }
+            limits: { cpu: "250m", memory: "128Mi" }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: cache, mountPath: /var/cache/nginx }
+            - { name: run, mountPath: /var/run }
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            initialDelaySeconds: 5
+            periodSeconds: 20
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            initialDelaySeconds: 3
+            periodSeconds: 10
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        - { name: cache, emptyDir: {} }
+        - { name: run, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kcm1-trading-frontend
+  namespace: default
+  labels: { app: kcm1-trading-frontend }
+spec:
+  type: ClusterIP
+  selector: { app: kcm1-trading-frontend }
+  ports:
+    - { name: http, port: 80, targetPort: 8080 }
