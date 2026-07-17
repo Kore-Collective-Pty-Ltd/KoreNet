@@ -1,0 +1,86 @@
+{
+  "service": "ledger",
+  "baseEnv": "FASTAPI_URL",
+  "baseDefault": "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000",
+  "errorTopic": "korenet-settlement-errors",
+  "category": "settlement",
+  "tools": [
+    {
+      "name": "ledger_getStatus",
+      "description": "Get ledger status.",
+      "path": "/api/ledger-dashboard/status",
+      "params": []
+    },
+    {
+      "name": "ledger_getOverview",
+      "description": "Get ledger overview.",
+      "path": "/api/ledger-dashboard/overview",
+      "params": []
+    },
+    {
+      "name": "ledger_getMetrics",
+      "description": "Get ledger metrics.",
+      "path": "/api/ledger-dashboard/metrics",
+      "params": []
+    },
+    {
+      "name": "ledger_getLayers",
+      "description": "List ledger layers.",
+      "path": "/api/ledger-dashboard/layers",
+      "params": []
+    },
+    {
+      "name": "ledger_getLayer",
+      "description": "Get a ledger layer by id.",
+      "path": "/api/ledger-dashboard/layers/{layer_id}",
+      "params": [
+        {
+          "name": "layer_id",
+          "in": "path"
+        }
+      ]
+    },
+    {
+      "name": "ledger_getRecentEntries",
+      "description": "Get recent ledger entries.",
+      "path": "/api/ledger-dashboard/entries/recent",
+      "params": []
+    },
+    {
+      "name": "ledger_getFinalityStatus",
+      "description": "Get ledger finality status.",
+      "path": "/api/ledger-dashboard/finality/status",
+      "params": []
+    },
+    {
+      "name": "ledger_getTruthState",
+      "description": "Get ledger truth state.",
+      "path": "/api/ledger-dashboard/truth/state",
+      "params": []
+    },
+    {
+      "name": "ledger_getBalkcStatus",
+      "description": "Get BALKC ledger status.",
+      "path": "/api/ledger-dashboard/balkc/status",
+      "params": []
+    },
+    {
+      "name": "ledger_getCoreHealth",
+      "description": "Get ledger core health.",
+      "path": "/api/ledger-dashboard/core/health",
+      "params": []
+    },
+    {
+      "name": "ledger_getAuditLog",
+      "description": "Get ledger audit log.",
+      "path": "/api/ledger-dashboard/audit/log",
+      "params": []
+    },
+    {
+      "name": "ledger_getReportingSnapshot",
+      "description": "Get ledger reporting snapshot.",
+      "path": "/api/ledger-dashboard/reporting/snapshot",
+      "params": []
+    }
+  ]
+}

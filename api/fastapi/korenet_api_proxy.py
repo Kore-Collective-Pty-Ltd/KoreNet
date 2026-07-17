@@ -1,10 +1,11 @@
 """Forward legacy FastAPI routes to the live KoreNet.API gateway."""
+
 from __future__ import annotations
 
 import os
 from typing import Any
 
-from fastapi import HTTPException, Request, status
+from fastapi import HTTPException, Request, Response, status
 
 try:
     import httpx
@@ -53,6 +54,8 @@ async def proxy_to_korenet_api(
     request: Request,
     *,
     json_body: Any | None = None,
+    raw_body: bytes | None = None,
+    preserve_response: bool = False,
 ) -> Any:
     """Proxy a request to KoreNet.API, preserving auth headers and query params."""
     if httpx is None:
@@ -66,13 +69,28 @@ async def proxy_to_korenet_api(
         if key.lower() not in {"host", "content-length"}
     }
 
+    request_kwargs: dict[str, Any] = {
+        "headers": headers,
+        "params": dict(request.query_params),
+    }
+    if raw_body is not None:
+        request_kwargs["content"] = raw_body
+    elif json_body is not None:
+        request_kwargs["json"] = json_body
+
     async with httpx.AsyncClient(timeout=30.0) as client:
-        response = await client.request(
-            method,
-            url,
-            headers=headers,
-            json=json_body,
-            params=dict(request.query_params),
+        response = await client.request(method, url, **request_kwargs)
+
+    if preserve_response:
+        response_headers = {
+            key: value
+            for key, value in response.headers.items()
+            if key.lower() in {"content-type", "retry-after", "x-correlation-id"}
+        }
+        return Response(
+            content=response.content,
+            status_code=response.status_code,
+            headers=response_headers,
         )
 
     if response.status_code >= 400:
