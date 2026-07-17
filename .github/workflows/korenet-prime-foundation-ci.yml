@@ -27,7 +27,7 @@ concurrency:
 jobs:
   agent-os:
     name: Agent OS — pytest
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     defaults:
       run:
         working-directory: services/korenet-prime
@@ -45,7 +45,7 @@ jobs:
 
   mission-control:
     name: gadget.korenet.cloud — typecheck + test + build
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     defaults:
       run:
         working-directory: services/gadget-portal
@@ -65,7 +65,7 @@ jobs:
 
   companion-core:
     name: Companion Core — dotnet test
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     defaults:
       run:
         working-directory: clients/korenet-companion
@@ -79,7 +79,7 @@ jobs:
 
   sovereign-cloud-bicep:
     name: Sovereign Cloud — bicep build
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     defaults:
       run:
         working-directory: infra/sovereign-cloud/bicep
