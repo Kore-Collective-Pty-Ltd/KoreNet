@@ -23,7 +23,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
-import type { Request, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
@@ -366,7 +366,12 @@ async function handleMcpHttpRequest(
   } else {
     res.status(400).json({
       jsonrpc: '2.0',
-      error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' },
+      error: {
+        code: -32000,
+        message:
+          'Bad Request: send an initialize request (POST with method "initialize") to start a ' +
+          'session, or include the Mcp-Session-Id header from an established session.',
+      },
       id: null,
     });
     return;
@@ -418,6 +423,36 @@ async function main(): Promise<void> {
     const server = createMcpServer();
     await server.connect(new StdioServerTransport());
   }
+
+  // Fail-closed JSON 404 for unknown routes (never leak an HTML error page).
+  app.use((req: Request, res: Response) => {
+    res.status(404).json({
+      jsonrpc: '2.0',
+      error: { code: -32601, message: `Not Found: ${req.method} ${req.path}` },
+      id: null,
+    });
+  });
+
+  // Structured JSON error handler. Without this, a thrown error falls through to
+  // Express's default handler, which returns an HTML page with a stack trace
+  // (violates KoreNet structured-logging doctrine + leaks internals). This routes
+  // the failure to the error bus and returns a JSON-RPC error with a correlationId.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
+    const correlationId = req.header('x-correlation-id') ?? uuidv4();
+    const message = err instanceof Error ? err.message : String(err);
+    void routeError(correlationId, 'MCP_HTTP_UNHANDLED', `Unhandled MCP HTTP error: ${message}`, {
+      method: req.method,
+      path: req.path,
+    });
+    if (res.headersSent) return;
+    res.status(500).json({
+      jsonrpc: '2.0',
+      error: { code: -32603, message: 'Internal error', correlationId },
+      id: null,
+    });
+  });
+
   app.listen(PORT, () =>
     log(
       'startup',
