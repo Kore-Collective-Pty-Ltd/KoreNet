@@ -48,6 +48,30 @@ export const api = {
     postJson<GraphSearchResult>("/api/v1/graph/search", { query, limit }),
 };
 
+/**
+ * Live overview via Server-Sent Events (`/api/v1/gadget/stream`), with graceful
+ * teardown. Returns an unsubscribe function. Callers keep their polling loop as
+ * a fallback for browsers/proxies without SSE.
+ */
+export function subscribeOverview(
+  onData: (o: Overview) => void,
+  onError?: () => void,
+): () => void {
+  const base = API_BASE;
+  const es = new EventSource(`${base}/api/v1/gadget/stream`);
+  es.onmessage = (ev) => {
+    try {
+      onData(JSON.parse(ev.data) as Overview);
+    } catch {
+      /* ignore malformed frame */
+    }
+  };
+  es.onerror = () => {
+    onError?.();
+  };
+  return () => es.close();
+}
+
 // -- pure, unit-tested presentation helpers ---------------------------------
 export function postureColor(posture: Posture): string {
   switch (posture) {
