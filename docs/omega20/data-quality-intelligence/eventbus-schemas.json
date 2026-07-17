@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "KoreNet Omega 20 — Data Quality Intelligence EventBus schemas",
+  "description": "Events emitted to the sentinel-events topic and errors routed to korenet-infrastructure-errors. Read-only/propose-only; no financial execution.",
+  "topics": {
+    "sentinel-events": {
+      "dq.bus.connected": {
+        "description": "Emitted once when the Service Bus sender initialises.",
+        "properties": {
+          "eventType": { "const": "dq.bus.connected" },
+          "eventTopic": { "type": "string" },
+          "errorTopic": { "type": "string" }
+        }
+      },
+      "dq.report": {
+        "description": "Emitted after a data-quality report is produced. Severity HIGH when any dataset is unhealthy, else LOW.",
+        "properties": {
+          "eventType": { "const": "dq.report" },
+          "correlationId": { "type": "string", "format": "uuid" },
+          "severity": { "type": "string", "enum": ["LOW", "HIGH"] },
+          "source": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "datasetCount": { "type": "integer" },
+              "allHealthy": { "type": "boolean" },
+              "proposalCount": { "type": "integer" },
+              "source": { "type": "string" }
+            }
+          }
+        },
+        "required": ["eventType", "correlationId", "severity", "source", "timestamp", "data"]
+      }
+    },
+    "korenet-infrastructure-errors": {
+      "description": "Structured error envelope routed on any caught failure (NO_SILENT_FAILURES).",
+      "properties": {
+        "correlationId": { "type": "string" },
+        "causationId": { "type": ["string", "null"] },
+        "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "topic": { "const": "korenet-infrastructure-errors" },
+        "source": { "type": "string" },
+        "component": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": { "type": "string" },
+            "message": { "type": "string" },
+            "category": { "const": "infrastructure" }
+          }
+        },
+        "context": { "type": "object" }
+      }
+    }
+  }
+}

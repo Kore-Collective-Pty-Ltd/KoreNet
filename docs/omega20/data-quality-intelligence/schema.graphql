@@ -1,0 +1,46 @@
+# KoreNet Omega 20 — Data Quality Intelligence GraphQL schema (read-only).
+# Mirrors dq/graphql_schema.py (Strawberry). No mutations.
+
+type ColumnFindingType {
+  column: String!
+  issue: String!
+  nullFraction: Float!
+  duplicateFraction: Float!
+  rationale: String!
+}
+
+type DatasetReportType {
+  dataset: String!
+  source: String!
+  freshnessState: String!
+  overallScore: Float!
+  completenessScore: Float!
+  uniquenessScore: Float!
+  validityScore: Float!
+  healthy: Boolean!
+  findings: [ColumnFindingType!]!
+}
+
+input ColumnProfileInput {
+  name: String!
+  rowCount: Int! = 0
+  nullCount: Int! = 0
+  distinctCount: Int! = 0
+  duplicateCount: Int! = 0
+  dtype: String! = ""
+  expectedDtype: String
+  baselineNullFraction: Float
+}
+
+input DatasetProfileInput {
+  name: String!
+  source: String! = "unknown"
+  rowCount: Int! = 0
+  ageHours: Float! = 0.0
+  freshnessSlaHours: Float! = 24.0
+  columns: [ColumnProfileInput!]! = []
+}
+
+type Query {
+  analyze(datasets: [DatasetProfileInput!]!): [DatasetReportType!]!
+}

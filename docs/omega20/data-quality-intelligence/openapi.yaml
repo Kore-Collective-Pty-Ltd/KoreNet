@@ -1,0 +1,200 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 — Data Quality Intelligence
+  version: 1.0.0
+  description: >
+    Read-only / propose-only data-quality intelligence. Ingests a data-quality
+    snapshot (dataset + column profiles) and returns LICK-signed intelligence:
+    per-dataset freshness, completeness, uniqueness and validity (schema-drift +
+    null-spike) scores, column findings, and PROPOSE-ONLY refresh / backfill /
+    dedupe / schema-reconcile runbooks. Scores use exact Decimal arithmetic.
+    The service mutates no dataset and executes no runbook.
+  contact:
+    name: KoreNet Platform Engineering
+    url: https://korenet.cloud
+servers:
+  - url: https://dataquality.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        '200': { description: Service healthy }
+  /readyz:
+    get:
+      operationId: getReadiness
+      summary: Readiness probe
+      security: []
+      responses:
+        '200': { description: Service ready }
+  /api/v1/dataquality/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied data-quality snapshot
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: LICK-signed data-quality report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DataQualityReport' }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/dataquality/report:
+    get:
+      operationId: reportFromUpstream
+      summary: Pull the live dataset-profile snapshot and produce a report
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      responses:
+        '200':
+          description: LICK-signed data-quality report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DataQualityReport' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/dataquality/score:
+    post:
+      operationId: scoreDatasets
+      summary: Score supplied datasets (dimension scores + findings, LICK-signed)
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DatasetsBody' }
+      responses:
+        '200':
+          description: LICK-signed per-dataset scores
+          content:
+            application/json:
+              schema: { type: object }
+        '401': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: Structured error with correlationId
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code: { type: string }
+                  message: { type: string }
+              correlationId: { type: string }
+  schemas:
+    ColumnProfile:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        rowCount: { type: integer }
+        nullCount: { type: integer }
+        distinctCount: { type: integer }
+        duplicateCount: { type: integer }
+        dtype: { type: string }
+        expectedDtype: { type: [string, 'null'] }
+        baselineNullFraction: { type: [number, 'null'] }
+    DatasetProfile:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        source: { type: string }
+        rowCount: { type: integer }
+        ageHours: { type: number }
+        freshnessSlaHours: { type: number }
+        columns:
+          type: array
+          items: { $ref: '#/components/schemas/ColumnProfile' }
+    SnapshotBody:
+      type: object
+      properties:
+        datasets:
+          type: array
+          items: { $ref: '#/components/schemas/DatasetProfile' }
+    DatasetsBody:
+      type: object
+      properties:
+        datasets:
+          type: array
+          items: { $ref: '#/components/schemas/DatasetProfile' }
+    ColumnFinding:
+      type: object
+      properties:
+        column: { type: string }
+        issue:
+          type: string
+          enum: [OK, INCOMPLETE, DUPLICATE, NULL_SPIKE, SCHEMA_DRIFT]
+        nullFraction: { type: string, description: Decimal as string }
+        duplicateFraction: { type: string, description: Decimal as string }
+        rationale: { type: string }
+    DatasetReport:
+      type: object
+      properties:
+        dataset: { type: string }
+        source: { type: string }
+        freshnessState: { type: string, enum: [FRESH, STALE] }
+        ageHours: { type: string }
+        slaHours: { type: string }
+        completenessScore: { type: string }
+        uniquenessScore: { type: string }
+        validityScore: { type: string }
+        overallScore: { type: string }
+        healthy: { type: boolean }
+        findings:
+          type: array
+          items: { $ref: '#/components/schemas/ColumnFinding' }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        correlationId: { type: string }
+    DataQualityReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        datasetCount: { type: integer }
+        allHealthy: { type: boolean }
+        datasets:
+          type: array
+          items: { $ref: '#/components/schemas/DatasetReport' }
+        proposals:
+          type: array
+          items: { $ref: '#/components/schemas/RunbookProposal' }
+        lickSignature:
+          type: object
+          properties:
+            signature: { type: string }
+            timestamp: { type: string }
+            nonce: { type: string }
+            keyId: { type: string }
+            algorithm: { type: string }

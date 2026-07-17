@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "KoreNet Omega 20 — Data Quality Intelligence Event Grid schemas",
+  "description": "CloudEvents-style Event Grid payloads emitted by the Data Quality Intelligence service. Read-only/propose-only; runbook IDs are PROPOSALS, never executed by this service.",
+  "events": [
+    {
+      "eventType": "KoreNet.DataQuality.ReportGenerated",
+      "description": "A data-quality report was produced for a snapshot of datasets.",
+      "dataSchema": {
+        "type": "object",
+        "required": ["correlationId", "datasetCount", "allHealthy", "timestamp"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "datasetCount": { "type": "integer" },
+          "allHealthy": { "type": "boolean" },
+          "proposalCount": { "type": "integer" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "eventType": "KoreNet.DataQuality.DatasetStale",
+      "description": "A dataset breached its freshness SLA; refresh proposed.",
+      "dataSchema": {
+        "type": "object",
+        "required": ["correlationId", "dataset", "ageHours", "slaHours"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "dataset": { "type": "string" },
+          "ageHours": { "type": "string", "description": "Decimal as string" },
+          "slaHours": { "type": "string", "description": "Decimal as string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-DQ-REFRESH-DATASET-001" }
+        }
+      }
+    },
+    {
+      "eventType": "KoreNet.DataQuality.SchemaDriftDetected",
+      "description": "A column dtype drifted from its expected type; schema reconcile proposed.",
+      "dataSchema": {
+        "type": "object",
+        "required": ["correlationId", "dataset", "column"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "dataset": { "type": "string" },
+          "column": { "type": "string" },
+          "observedDtype": { "type": "string" },
+          "expectedDtype": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-DQ-SCHEMA-RECONCILE-001" }
+        }
+      }
+    },
+    {
+      "eventType": "KoreNet.DataQuality.CompletenessBreach",
+      "description": "A column fell below the completeness floor or its null rate spiked; backfill proposed.",
+      "dataSchema": {
+        "type": "object",
+        "required": ["correlationId", "dataset", "column", "nullFraction"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "dataset": { "type": "string" },
+          "column": { "type": "string" },
+          "nullFraction": { "type": "string", "description": "Decimal as string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-DQ-BACKFILL-NULLS-001" }
+        }
+      }
+    },
+    {
+      "eventType": "KoreNet.DataQuality.DuplicateAnomaly",
+      "description": "A column duplicate rate exceeded the ceiling; dedupe proposed.",
+      "dataSchema": {
+        "type": "object",
+        "required": ["correlationId", "dataset", "column", "duplicateFraction"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "dataset": { "type": "string" },
+          "column": { "type": "string" },
+          "duplicateFraction": { "type": "string", "description": "Decimal as string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-DQ-DEDUPE-DATASET-001" }
+        }
+      }
+    }
+  ]
+}
