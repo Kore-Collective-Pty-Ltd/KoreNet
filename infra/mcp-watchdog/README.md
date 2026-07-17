@@ -11,7 +11,7 @@ Monitors all persistent HTTP-based MCP servers in the KoreNet development enviro
 | `graph-mcp` | 9093 | READ/WRITE Teams messages, Adaptive Cards, files | `korenet-infrastructure-errors` |
 | `runbook-mcp` | 9094 | EXECUTE approved runbooks (confirmation gate) | `korenet-infrastructure-errors` |
 
-**Not covered** (stdio-based, spawned on-demand by VS Code): `azure-mcp`, `github`, `filesystem`, `memory`, `playwright`, `postgres`, `docker`, `kubernetes`, `sequential-thinking`, `azure-ai-foundry`, `microsoft-sentinel`
+**Not covered** (stdio-based, spawned on-demand by VS Code): `azure-mcp`, `github`, `filesystem`, `memory`, `playwright`, `postgres`, `docker`, `kubernetes`, `sequential-thinking`, `azure-ai-foundry`, `sentinel-mcp`
 
 ## Quick Start
 
