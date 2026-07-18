@@ -1,0 +1,52 @@
+{
+  "displayName": "KoreNet Omega 20 — Data Residency & Sovereignty Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard definition for the Data Residency & Sovereignty Intelligence service.",
+  "tiles": [
+    {
+      "title": "Residency reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'res.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All conformant (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'res.report' | top 1 by TimeGenerated desc | project tostring(Properties['allConformant'])"
+    },
+    {
+      "title": "Sovereignty violation events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Residency.SovereigntyViolation' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Cross-border disallowed flows",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Residency.CrossBorderDisallowed' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Replication drift / missing-policy opportunities",
+      "type": "barchart",
+      "query": "AppEvents | where Name == 'KoreNet.Residency.ReplicationDrift' | summarize count() by tostring(Properties['proposedRunbookId'])"
+    },
+    {
+      "title": "Error rate by code (korenet-infrastructure-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega20-residency-intelligence' | summarize count() by tostring(Properties['errorCode'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-residency-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Readiness (LICK signing + upstream configured)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    { "name": "RES error surge", "condition": "count of korenet-infrastructure-errors from omega20-residency-intelligence > 10 in 5m", "severity": 2 },
+    { "name": "RES upstream unreachable", "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m", "severity": 2 },
+    { "name": "RES LICK signing disabled", "condition": "readyz.lickSigning == false", "severity": 1 },
+    { "name": "Sovereignty violation detected", "condition": "SovereigntyViolation occurs (any)", "severity": 1 }
+  ]
+}
