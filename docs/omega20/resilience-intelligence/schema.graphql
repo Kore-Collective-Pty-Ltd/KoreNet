@@ -1,0 +1,71 @@
+# KoreNet Omega 20 — Chaos / Resilience Intelligence GraphQL schema.
+# Mirrors res2/graphql_schema.py (strawberry). Read-only / PROPOSE-ONLY.
+
+enum ServiceTier {
+  CRITICAL
+  STANDARD
+  BEST_EFFORT
+}
+
+"""A service in the dependency graph with resilience metadata."""
+input ServiceNodeInput {
+  name: String!
+  tier: String! = "STANDARD"
+  dependencies: [String!]
+  replicas: Int! = 1
+  hasPdb: Boolean! = false
+  lastDrillDaysAgo: Int
+  drillSlaDays: Int
+  rtoMinutes: Int
+}
+
+type NodeAssessmentType {
+  name: String!
+  tier: String!
+  """OK | DRILL_STALE | HIGH_BLAST_RADIUS | SPOF"""
+  state: String!
+  """OK | WARNING | CRITICAL"""
+  severity: String!
+  """Count of services that transitively fail if this node fails."""
+  blastRadius: Int!
+  """Exact Decimal fraction of the fleet, serialized as string."""
+  blastRadiusFraction: String!
+  redundant: Boolean!
+  isSpof: Boolean!
+  daysSinceDrill: Int
+  drillSlaDays: Int!
+  drillStaleRatio: String
+  dependents: [String!]!
+  reasons: [String!]!
+}
+
+type RunbookProposalType {
+  """RB-RES-ADD-REDUNDANCY-001 | RB-RES-DECOUPLE-DEPENDENCY-001 | RB-RES-SCHEDULE-DRILL-001"""
+  runbookId: String!
+  title: String!
+  rationale: String!
+  """Exact phrase a human must supply to the runbook-executor."""
+  confirmationPhrase: String!
+}
+
+type ResilienceReportType {
+  reportId: String!
+  correlationId: String!
+  generatedAt: DateTime!
+  nodeCount: Int!
+  healthyCount: Int!
+  drillStaleCount: Int!
+  highBlastRadiusCount: Int!
+  spofCount: Int!
+  worstSeverity: String!
+  assessments: [NodeAssessmentType!]!
+  proposals: [RunbookProposalType!]!
+  lickKeyId: String
+}
+
+type Query {
+  """Analyze a service dependency graph into a LICK-signed resilience report."""
+  analyze(nodes: [ServiceNodeInput!]!): ResilienceReportType!
+}
+
+scalar DateTime

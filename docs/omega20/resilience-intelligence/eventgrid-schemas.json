@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "KoreNet Omega 20 — Chaos / Resilience Intelligence Event Grid schemas",
+  "description": "Event Grid CloudEvents 1.0 envelopes for optional fan-out of resilience-intelligence events to Azure Event Grid subscribers (dashboards, automation, Teams connectors). Domain data mirrors the EventBus payloads.",
+  "eventGridSchemaVersion": "CloudEvents 1.0",
+  "source": "/korenet/omega20/resilience-intelligence",
+  "eventTypes": {
+    "korenet.omega20.res2.report.generated": {
+      "description": "A LICK-signed resilience report was generated.",
+      "dataSchema": {
+        "type": "object",
+        "required": ["reportId", "nodeCount", "worstSeverity"],
+        "properties": {
+          "reportId": { "type": "string", "format": "uuid" },
+          "nodeCount": { "type": "integer" },
+          "worstSeverity": { "type": "string", "enum": ["OK", "WARNING", "CRITICAL"] },
+          "spofCount": { "type": "integer" },
+          "highBlastRadiusCount": { "type": "integer" },
+          "drillStaleCount": { "type": "integer" }
+        }
+      }
+    },
+    "korenet.omega20.res2.spof.detected": {
+      "description": "One or more single points of failure were detected.",
+      "dataSchema": {
+        "type": "object",
+        "required": ["reportId", "spofCount"],
+        "properties": {
+          "reportId": { "type": "string", "format": "uuid" },
+          "spofCount": { "type": "integer" }
+        }
+      }
+    }
+  },
+  "example": {
+    "specversion": "1.0",
+    "type": "korenet.omega20.res2.report.generated",
+    "source": "/korenet/omega20/resilience-intelligence",
+    "id": "11111111-2222-3333-4444-555555555555",
+    "time": "2026-01-01T00:00:00Z",
+    "subject": "reports/11111111-2222-3333-4444-555555555555",
+    "datacontenttype": "application/json",
+    "data": {
+      "reportId": "11111111-2222-3333-4444-555555555555",
+      "nodeCount": 42,
+      "worstSeverity": "CRITICAL",
+      "spofCount": 2,
+      "highBlastRadiusCount": 3,
+      "drillStaleCount": 5
+    }
+  }
+}
