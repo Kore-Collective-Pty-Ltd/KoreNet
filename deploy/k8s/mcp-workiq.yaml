@@ -1,0 +1,233 @@
+# =============================================================================
+# KoreNet Work IQ MCP servers — Kubernetes manifests
+#
+# Four read-only Microsoft Graph MCP servers (Teams / Copilot / SharePoint /
+# OneDrive). Machine-to-machine boundary. Non-root, read-only root filesystem,
+# drop ALL caps, resource-limited, /healthz + /readyz. Reached mesh-internally
+# via ClusterIP and per-server mcp-workiq-<x>.korenet.cloud ingress.
+#
+# Prerequisites (operator, one-time, out-of-band):
+#   1. Images built + pushed: korenetsacr.azurecr.io/mcp/workiq-<x>:<tag>
+#      (see .github/workflows/build-workiq.yml).
+#   2. The shared korenet-copilot MCP identity (mcp-korenet-sa -> UAMI) must hold
+#      READ-ONLY Microsoft Graph application permissions with admin consent:
+#        Team.ReadBasic.All, Channel.ReadBasic.All, ChannelMessage.Read.All,
+#        TeamMember.Read.All, Sites.Read.All, Files.Read.All, User.Read.All.
+#      Without consent the servers deploy healthy but Graph calls return 403.
+#
+# Governance: READ-ONLY. These servers only issue Graph GET + the read-side
+# POST /search/query. No message send / file mutation / membership change —
+# those ride the fleet's gated Graph paths. No financial execution.
+# =============================================================================
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-workiq-teams
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-workiq-teams, app.kubernetes.io/part-of: korenet-mcp }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mcp-workiq-teams } }
+  template:
+    metadata:
+      labels: { app: mcp-workiq-teams, app.kubernetes.io/name: mcp-workiq-teams, azure.workload.identity/use: "true" }
+    spec:
+      serviceAccountName: mcp-korenet-sa
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp-workiq-teams
+          image: "korenetsacr.azurecr.io/mcp/workiq-teams:1.0.0"
+          imagePullPolicy: Always
+          ports: [{ name: health, containerPort: 8080, protocol: TCP }]
+          envFrom: [{ configMapRef: { name: mcp-common-config } }]
+          env: [{ name: MCP_HTTP_ENABLED, value: "true" }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: "50m", memory: "128Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
+          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
+          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 10, periodSeconds: 10, failureThreshold: 3 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mcp-workiq-teams, namespace: korenet-copilot, labels: { app.kubernetes.io/name: mcp-workiq-teams, app.kubernetes.io/part-of: korenet-mcp } }
+spec: { selector: { app: mcp-workiq-teams }, type: ClusterIP, ports: [{ name: health, port: 8080, targetPort: health, protocol: TCP }] }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-workiq-teams
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-workiq-teams, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    korenet.cloud/integration-boundary: "machine-to-machine"
+spec:
+  ingressClassName: nginx
+  tls: [{ hosts: [mcp-workiq-teams.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
+  rules:
+    - host: mcp-workiq-teams.korenet.cloud
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-workiq-teams, port: { number: 8080 } } } }] }
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-workiq-copilot
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-workiq-copilot, app.kubernetes.io/part-of: korenet-mcp }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mcp-workiq-copilot } }
+  template:
+    metadata:
+      labels: { app: mcp-workiq-copilot, app.kubernetes.io/name: mcp-workiq-copilot, azure.workload.identity/use: "true" }
+    spec:
+      serviceAccountName: mcp-korenet-sa
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp-workiq-copilot
+          image: "korenetsacr.azurecr.io/mcp/workiq-copilot:1.0.0"
+          imagePullPolicy: Always
+          ports: [{ name: health, containerPort: 8080, protocol: TCP }]
+          envFrom: [{ configMapRef: { name: mcp-common-config } }]
+          env: [{ name: MCP_HTTP_ENABLED, value: "true" }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: "50m", memory: "128Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
+          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
+          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 10, periodSeconds: 10, failureThreshold: 3 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mcp-workiq-copilot, namespace: korenet-copilot, labels: { app.kubernetes.io/name: mcp-workiq-copilot, app.kubernetes.io/part-of: korenet-mcp } }
+spec: { selector: { app: mcp-workiq-copilot }, type: ClusterIP, ports: [{ name: health, port: 8080, targetPort: health, protocol: TCP }] }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-workiq-copilot
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-workiq-copilot, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    korenet.cloud/integration-boundary: "machine-to-machine"
+spec:
+  ingressClassName: nginx
+  tls: [{ hosts: [mcp-workiq-copilot.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
+  rules:
+    - host: mcp-workiq-copilot.korenet.cloud
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-workiq-copilot, port: { number: 8080 } } } }] }
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-workiq-sharepoint
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-workiq-sharepoint, app.kubernetes.io/part-of: korenet-mcp }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mcp-workiq-sharepoint } }
+  template:
+    metadata:
+      labels: { app: mcp-workiq-sharepoint, app.kubernetes.io/name: mcp-workiq-sharepoint, azure.workload.identity/use: "true" }
+    spec:
+      serviceAccountName: mcp-korenet-sa
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp-workiq-sharepoint
+          image: "korenetsacr.azurecr.io/mcp/workiq-sharepoint:1.0.0"
+          imagePullPolicy: Always
+          ports: [{ name: health, containerPort: 8080, protocol: TCP }]
+          envFrom: [{ configMapRef: { name: mcp-common-config } }]
+          env: [{ name: MCP_HTTP_ENABLED, value: "true" }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: "50m", memory: "128Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
+          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
+          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 10, periodSeconds: 10, failureThreshold: 3 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mcp-workiq-sharepoint, namespace: korenet-copilot, labels: { app.kubernetes.io/name: mcp-workiq-sharepoint, app.kubernetes.io/part-of: korenet-mcp } }
+spec: { selector: { app: mcp-workiq-sharepoint }, type: ClusterIP, ports: [{ name: health, port: 8080, targetPort: health, protocol: TCP }] }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-workiq-sharepoint
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-workiq-sharepoint, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    korenet.cloud/integration-boundary: "machine-to-machine"
+spec:
+  ingressClassName: nginx
+  tls: [{ hosts: [mcp-workiq-sharepoint.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
+  rules:
+    - host: mcp-workiq-sharepoint.korenet.cloud
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-workiq-sharepoint, port: { number: 8080 } } } }] }
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-workiq-onedrive
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-workiq-onedrive, app.kubernetes.io/part-of: korenet-mcp }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mcp-workiq-onedrive } }
+  template:
+    metadata:
+      labels: { app: mcp-workiq-onedrive, app.kubernetes.io/name: mcp-workiq-onedrive, azure.workload.identity/use: "true" }
+    spec:
+      serviceAccountName: mcp-korenet-sa
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp-workiq-onedrive
+          image: "korenetsacr.azurecr.io/mcp/workiq-onedrive:1.0.0"
+          imagePullPolicy: Always
+          ports: [{ name: health, containerPort: 8080, protocol: TCP }]
+          envFrom: [{ configMapRef: { name: mcp-common-config } }]
+          env: [{ name: MCP_HTTP_ENABLED, value: "true" }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: "50m", memory: "128Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
+          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
+          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 10, periodSeconds: 10, failureThreshold: 3 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mcp-workiq-onedrive, namespace: korenet-copilot, labels: { app.kubernetes.io/name: mcp-workiq-onedrive, app.kubernetes.io/part-of: korenet-mcp } }
+spec: { selector: { app: mcp-workiq-onedrive }, type: ClusterIP, ports: [{ name: health, port: 8080, targetPort: health, protocol: TCP }] }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-workiq-onedrive
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-workiq-onedrive, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    korenet.cloud/integration-boundary: "machine-to-machine"
+spec:
+  ingressClassName: nginx
+  tls: [{ hosts: [mcp-workiq-onedrive.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
+  rules:
+    - host: mcp-workiq-onedrive.korenet.cloud
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-workiq-onedrive, port: { number: 8080 } } } }] }
