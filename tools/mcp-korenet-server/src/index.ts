@@ -178,7 +178,13 @@ async function korenetGet<T>(path: string, correlationId: string): Promise<T> {
     if (status < 200 || status >= 300) {
       throw new Error(`KoreNet API error ${status} for ${path}: ${body}`);
     }
-    return JSON.parse(body) as T;
+    // Tolerant parse: body may be plain-text (e.g. "Healthy"); avoid a JSON parse throw.
+    if (body.trim().length === 0) return {} as unknown as T;
+    try {
+      return JSON.parse(body) as T;
+    } catch {
+      return { status: body.trim(), raw: body } as unknown as T;
+    }
   }
 
   const response = await fetch(url, {
@@ -190,7 +196,14 @@ async function korenetGet<T>(path: string, correlationId: string): Promise<T> {
     throw new Error(`KoreNet API error ${response.status} for ${path}: ${await response.text()}`);
   }
 
-  return response.json() as Promise<T>;
+  // Tolerant parse: upstream may return plain-text (e.g. "Healthy"); avoid a JSON parse throw.
+  const text = await response.text();
+  if (text.length === 0) return {} as unknown as T;
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    return { status: text.trim(), raw: text } as unknown as T;
+  }
 }
 
 // ---------------------------------------------------------------------------

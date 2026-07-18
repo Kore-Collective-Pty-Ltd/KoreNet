@@ -55,14 +55,14 @@ resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
   name: keyVaultName
 }
 
-resource resIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
+resource capIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
   name: 'id-omega20-res'
   location: location
   tags: tags
 }
 
-resource resFederatedCredential 'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2023-01-31' = {
-  parent: resIdentity
+resource capFederatedCredential 'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2023-01-31' = {
+  parent: capIdentity
   name: 'fic-omega20-res'
   properties: {
     audiences: [ 'api://AzureADTokenExchange' ]
@@ -71,7 +71,7 @@ resource resFederatedCredential 'Microsoft.ManagedIdentity/userAssignedIdentitie
   }
 }
 
-resource resEventsSubscription 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2022-10-01-preview' = {
+resource capEventsSubscription 'Microsoft.ServiceBus/namespaces/topics/subscriptions@2022-10-01-preview' = {
   parent: sentinelEvents
   name: 'korenet-res-consumer'
   properties: {
@@ -86,47 +86,47 @@ var sbReceiverRoleId = '4f6d3b9b-027b-4f4c-9142-0e5a2a2247e0'
 var kvSecretsUserRoleId = '4633458b-17de-408a-b874-0445c86b69e6'
 
 resource acrPull 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(acr.id, resIdentity.id, acrPullRoleId)
+  name: guid(acr.id, capIdentity.id, acrPullRoleId)
   scope: acr
   properties: {
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', acrPullRoleId)
-    principalId: resIdentity.properties.principalId
+    principalId: capIdentity.properties.principalId
     principalType: 'ServicePrincipal'
   }
 }
 
 resource sbSender 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(sbNamespace.id, resIdentity.id, sbSenderRoleId)
+  name: guid(sbNamespace.id, capIdentity.id, sbSenderRoleId)
   scope: sbNamespace
   properties: {
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', sbSenderRoleId)
-    principalId: resIdentity.properties.principalId
+    principalId: capIdentity.properties.principalId
     principalType: 'ServicePrincipal'
   }
 }
 
 resource sbReceiver 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(sbNamespace.id, resIdentity.id, sbReceiverRoleId)
+  name: guid(sbNamespace.id, capIdentity.id, sbReceiverRoleId)
   scope: sbNamespace
   properties: {
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', sbReceiverRoleId)
-    principalId: resIdentity.properties.principalId
+    principalId: capIdentity.properties.principalId
     principalType: 'ServicePrincipal'
   }
 }
 
 resource kvSecretsUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(keyVault.id, resIdentity.id, kvSecretsUserRoleId)
+  name: guid(keyVault.id, capIdentity.id, kvSecretsUserRoleId)
   scope: keyVault
   properties: {
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', kvSecretsUserRoleId)
-    principalId: resIdentity.properties.principalId
+    principalId: capIdentity.properties.principalId
     principalType: 'ServicePrincipal'
   }
 }
 
 @description('Client ID to annotate on the omega20-res service account.')
-output workloadIdentityClientId string = resIdentity.properties.clientId
-output workloadIdentityPrincipalId string = resIdentity.properties.principalId
-output resConsumerSubscription string = resEventsSubscription.name
+output workloadIdentityClientId string = capIdentity.properties.clientId
+output workloadIdentityPrincipalId string = capIdentity.properties.principalId
+output capConsumerSubscription string = capEventsSubscription.name
 output aksOidcIssuerUrl string = aks.properties.oidcIssuerProfile.issuerURL

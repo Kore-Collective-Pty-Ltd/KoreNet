@@ -1,34 +1,34 @@
 """FastAPI application for Data Residency & Sovereignty Intelligence (Omega 20 #18).
 
-Read-only / propose-only. Ingests a residency snapshot (data stores + data
-flows + policies), supplied in the body or pulled from the inventory API, and
-returns LICK-signed intelligence: per-store residency conformance, cross-border
-data-flow dispositions, sovereignty-class violations, and PROPOSE-ONLY
-relocate/pin/block/review runbooks. NO data movement is performed.
+Read-only sovereignty intelligence:
+  * POST /api/v1/residency/analyze  — score a caller-supplied snapshot.
+  * GET  /api/v1/residency/report   — pull a snapshot from the upstream catalog
+                                      and score it (fail-closed if unconfigured).
+  * POST /api/v1/residency/score    — score a single data asset.
+  * GET  /health, GET /readyz       — liveness / readiness.
+  * /graphql                        — GraphQL query surface.
+
+Every authoritative response is LICK-signed. The service NEVER migrates data,
+blocks a flow, or attaches a policy — it PROPOSES gated runbooks only.
 """
 
 from __future__ import annotations
 
-import logging
 from contextlib import asynccontextmanager
 from typing import List, Optional
 
-from fastapi import Depends, FastAPI, Header, Request
+from fastapi import FastAPI, Header, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from .config import get_settings
-from .crossborder import analyze_flows
 from .engine import ResidencyEngine
 from .events import EventPublisher
-from .models import DataFlow, DataStore, ResidencyPolicy, ResidencySnapshot
+from .models import DataAsset, ResidencySnapshot
 from .persistence import get_store
-from .residencymap import analyze_conformance
 from .security import JwtVerifier, LickSigner, SecurityError, new_correlation_id
 from .telemetry import configure_telemetry, instrument_fastapi
 from .upstream import UpstreamClient, UpstreamError
-
-_LOG = logging.getLogger("omega20.res.app")
 
 settings = get_settings()
 _signer = LickSigner(settings)
@@ -39,205 +39,173 @@ _upstream = UpstreamClient(settings)
 _store = get_store(settings)
 
 
+class SnapshotBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True, extra="ignore")
+
+    assets: List[DataAsset] = Field(default_factory=list)
+
+
+def _bearer(authorization: Optional[str]) -> Optional[str]:
+    if authorization and authorization.lower().startswith("bearer "):
+        return authorization[7:].strip()
+    return None
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     configure_telemetry(settings)
-    try:
+    if _store.enabled:
         await _store.start()
-    except Exception as exc:  # pragma: no cover
-        _LOG.warning("persistence unavailable: %s", exc)
-    yield
+    _publisher.emit(
+        "res.service.started",
+        new_correlation_id(),
+        {
+            "version": settings.version,
+            "authEnforced": _verifier.enforced,
+            "lickEnabled": _signer.enabled,
+            "persistence": _store.enabled,
+            "upstreamConfigured": _upstream.configured,
+        },
+    )
     try:
-        await _store.stop()
+        yield
     finally:
+        if _store.enabled:
+            await _store.stop()
         _publisher.close()
 
 
 app = FastAPI(
-    title="KoreNet Omega 20 — Data Residency & Sovereignty Intelligence",
+    title="KoreNet Omega20 — Data Residency & Sovereignty Intelligence",
     version=settings.version,
-    description=(
-        "Read-only, propose-only residency intelligence: per-store residency "
-        "conformance, cross-border data-flow detection, sovereignty-class "
-        "violations, and relocate/pin/block/review proposals."
-    ),
     lifespan=lifespan,
 )
 instrument_fastapi(app)
 
 
-def _correlation_id(header_value: Optional[str]) -> str:
-    return header_value or new_correlation_id()
-
-
-async def require_auth(authorization: Optional[str] = Header(default=None)) -> dict:
-    token = None
-    if authorization and authorization.lower().startswith("bearer "):
-        token = authorization[7:].strip()
-    return _verifier.verify(token)
-
-
-class SnapshotBody(BaseModel):
-    data_stores: List[DataStore] = Field(default_factory=list, alias="dataStores")
-    data_flows: List[DataFlow] = Field(default_factory=list, alias="dataFlows")
-    policies: List[ResidencyPolicy] = Field(default_factory=list)
-
-    model_config = {"populate_by_name": True}
-
-
-class StoresBody(BaseModel):
-    data_stores: List[DataStore] = Field(default_factory=list, alias="dataStores")
-    policies: List[ResidencyPolicy] = Field(default_factory=list)
-
-    model_config = {"populate_by_name": True}
-
-
-class FlowsBody(BaseModel):
-    data_flows: List[DataFlow] = Field(default_factory=list, alias="dataFlows")
-    policies: List[ResidencyPolicy] = Field(default_factory=list)
-
-    model_config = {"populate_by_name": True}
-
-
 @app.exception_handler(SecurityError)
-async def _security_handler(request: Request, exc: SecurityError):
-    cid = _correlation_id(request.headers.get("X-Correlation-Id"))
-    _publisher.route_error(cid, exc.code, exc.message, severity="HIGH")
+async def _security_handler(request: Request, exc: SecurityError) -> JSONResponse:
+    cid = request.headers.get("X-Correlation-Id", new_correlation_id())
+    _publisher.route_error(
+        cid, exc.code, exc.message, severity="HIGH", context={"path": request.url.path}
+    )
     return JSONResponse(
         status_code=exc.http_status,
-        content={
-            "error": {"code": exc.code, "message": exc.message},
-            "correlationId": cid,
-        },
+        content={"error": {"code": exc.code, "message": exc.message}},
+        headers={"X-Correlation-Id": cid},
     )
 
 
 @app.exception_handler(UpstreamError)
-async def _upstream_handler(request: Request, exc: UpstreamError):
-    cid = _correlation_id(request.headers.get("X-Correlation-Id"))
-    _publisher.route_error(cid, exc.code, exc.message, severity="MEDIUM")
+async def _upstream_handler(request: Request, exc: UpstreamError) -> JSONResponse:
+    cid = request.headers.get("X-Correlation-Id", new_correlation_id())
+    _publisher.route_error(
+        cid, exc.code, exc.message, severity="HIGH", context={"path": request.url.path}
+    )
     return JSONResponse(
         status_code=exc.http_status,
-        content={
-            "error": {"code": exc.code, "message": exc.message},
-            "correlationId": cid,
-        },
+        content={"error": {"code": exc.code, "message": exc.message}},
+        headers={"X-Correlation-Id": cid},
     )
 
 
 @app.get("/health")
-async def health():
+async def health() -> dict:
     return {
-        "status": "healthy",
+        "status": "ok",
         "service": settings.service_name,
         "version": settings.version,
     }
 
 
 @app.get("/readyz")
-async def readyz():
+async def readyz() -> dict:
     return {
         "status": "ready",
-        "lickSigning": _signer.enabled,
+        "lickEnabled": _signer.enabled,
         "authEnforced": _verifier.enforced,
-        "persistence": _store.enabled,
         "upstreamConfigured": _upstream.configured,
+        "persistence": _store.enabled,
     }
 
 
-@app.post("/api/v1/res/analyze")
+@app.post("/api/v1/residency/analyze")
 async def analyze(
     body: SnapshotBody,
     x_correlation_id: Optional[str] = Header(default=None),
-    _claims: dict = Depends(require_auth),
-):
-    cid = _correlation_id(x_correlation_id)
-    snapshot = ResidencySnapshot(
-        dataStores=body.data_stores,
-        dataFlows=body.data_flows,
-        policies=body.policies,
-    )
+    authorization: Optional[str] = Header(default=None),
+) -> JSONResponse:
+    cid = x_correlation_id or new_correlation_id()
+    _verifier.verify(_bearer(authorization))
+    snapshot = ResidencySnapshot(assets=body.assets)
     report = _engine.analyze(snapshot, cid)
-    await _store.save(report)
+    if _store.enabled:
+        await _store.save(report)
     _publisher.emit(
-        "res.report",
+        "res.report.generated",
         cid,
         {
-            "storeCount": report.store_count,
-            "flowCount": report.flow_count,
-            "overallState": report.overall_state.value,
-            "violationCount": len(report.violations),
-            "proposalCount": len(report.proposals),
+            "assetCount": report.asset_count,
+            "violationCount": report.violation_count,
+            "allAssetsCompliant": report.all_assets_compliant,
+            "proposals": len(report.proposals),
         },
-        severity="LOW" if report.all_conformant else "HIGH",
+        severity="MEDIUM" if report.violation_count else "LOW",
     )
-    return report.model_dump(mode="json", by_alias=True)
+    return JSONResponse(
+        content=report.model_dump(mode="json", by_alias=True),
+        headers={"X-Correlation-Id": cid},
+    )
 
 
-@app.get("/api/v1/res/report")
-async def report_from_upstream(
+@app.get("/api/v1/residency/report")
+async def report(
     x_correlation_id: Optional[str] = Header(default=None),
-    _claims: dict = Depends(require_auth),
-):
-    cid = _correlation_id(x_correlation_id)
+    authorization: Optional[str] = Header(default=None),
+) -> JSONResponse:
+    cid = x_correlation_id or new_correlation_id()
+    _verifier.verify(_bearer(authorization))
     snapshot = await _upstream.snapshot(cid)
-    report = _engine.analyze(snapshot, cid)
-    await _store.save(report)
+    result = _engine.analyze(snapshot, cid)
+    if _store.enabled:
+        await _store.save(result)
     _publisher.emit(
-        "res.report",
+        "res.report.generated",
         cid,
-        {"storeCount": report.store_count, "source": "upstream"},
-        severity="LOW",
+        {
+            "assetCount": result.asset_count,
+            "violationCount": result.violation_count,
+            "allAssetsCompliant": result.all_assets_compliant,
+            "source": "upstream",
+        },
+        severity="MEDIUM" if result.violation_count else "LOW",
     )
-    return report.model_dump(mode="json", by_alias=True)
-
-
-@app.post("/api/v1/res/cross-border")
-async def cross_border(
-    body: FlowsBody,
-    x_correlation_id: Optional[str] = Header(default=None),
-    _claims: dict = Depends(require_auth),
-):
-    cid = _correlation_id(x_correlation_id)
-    flows, findings = analyze_flows(body.data_flows, body.policies, settings)
-    payload = {
-        "correlationId": cid,
-        "crossBorderFlows": [
-            f.model_dump(mode="json", by_alias=True) for f in flows
-        ],
-        "findings": [f.model_dump(mode="json", by_alias=True) for f in findings],
-    }
-    payload["lickSignature"] = _signer.sign(payload).to_dict()
-    return payload
-
-
-@app.post("/api/v1/res/violations")
-async def violations(
-    body: StoresBody,
-    x_correlation_id: Optional[str] = Header(default=None),
-    _claims: dict = Depends(require_auth),
-):
-    cid = _correlation_id(x_correlation_id)
-    stores, findings, sovereignty = analyze_conformance(
-        body.data_stores, body.policies, settings
+    return JSONResponse(
+        content=result.model_dump(mode="json", by_alias=True),
+        headers={"X-Correlation-Id": cid},
     )
-    payload = {
-        "correlationId": cid,
-        "stores": [s.model_dump(mode="json", by_alias=True) for s in stores],
-        "findings": [f.model_dump(mode="json", by_alias=True) for f in findings],
-        "violations": [
-            v.model_dump(mode="json", by_alias=True) for v in sovereignty
-        ],
-    }
-    payload["lickSignature"] = _signer.sign(payload).to_dict()
-    return payload
 
 
-try:  # pragma: no cover
+@app.post("/api/v1/residency/score")
+async def score(
+    asset: DataAsset,
+    x_correlation_id: Optional[str] = Header(default=None),
+    authorization: Optional[str] = Header(default=None),
+) -> JSONResponse:
+    cid = x_correlation_id or new_correlation_id()
+    _verifier.verify(_bearer(authorization))
+    report = _engine.analyze(ResidencySnapshot(assets=[asset]), cid)
+    return JSONResponse(
+        content=report.model_dump(mode="json", by_alias=True),
+        headers={"X-Correlation-Id": cid},
+    )
+
+
+try:
     from strawberry.fastapi import GraphQLRouter
 
     from .graphql_schema import schema as _graphql_schema
 
     app.include_router(GraphQLRouter(_graphql_schema), prefix="/graphql")
-except Exception as _exc:  # pragma: no cover
-    _LOG.info("GraphQL router not mounted: %s", _exc)
+except Exception:  # pragma: no cover - GraphQL optional at runtime
+    pass

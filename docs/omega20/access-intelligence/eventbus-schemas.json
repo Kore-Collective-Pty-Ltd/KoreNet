@@ -1,0 +1,82 @@
+{
+  "description": "KoreNet Omega 20 — AEI Azure Service Bus (EventBus) message schemas. Event topic: sentinel-events. Error topic: korenet-infrastructure-errors. Every message carries correlationId + severity + source.",
+  "topics": {
+    "sentinel-events": {
+      "direction": "publish",
+      "subscription": "korenet-aei-consumer",
+      "messages": [
+        {
+          "subject": "aei.report",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW",
+            "source": "omega20-access-intelligence"
+          },
+          "body": {
+            "korenet_event": {
+              "eventType": "aei.report",
+              "correlationId": "uuid",
+              "severity": "LOW|HIGH",
+              "source": "omega20-access-intelligence",
+              "timestamp": "ISO8601",
+              "data": {
+                "identityCount": "integer",
+                "allIdentitiesHealthy": "boolean",
+                "failingCount": "integer",
+                "proposalCount": "integer",
+                "source": "string (present only on the /report upstream path: 'upstream')"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "korenet-infrastructure-errors": {
+      "direction": "publish",
+      "description": "All caught errors route here (NO_SILENT_FAILURES).",
+      "messages": [
+        {
+          "subject": "<ERROR_CODE>",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "HIGH",
+            "source": "omega20-access-intelligence",
+            "errorCode": "string"
+          },
+          "body": {
+            "correlationId": "uuid",
+            "causationId": "uuid|null",
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "topic": "korenet-infrastructure-errors",
+            "source": "omega20-access-intelligence",
+            "component": "omega20-access-intelligence",
+            "timestamp": "ISO8601",
+            "error": {
+              "code": "string",
+              "message": "string",
+              "category": "infrastructure"
+            },
+            "context": {}
+          }
+        }
+      ]
+    }
+  },
+  "diagnosticLogEvents": {
+    "description": "Emitted to stdout as structured JSON only (bus connectivity lifecycle); not published to a Service Bus topic.",
+    "events": [
+      { "eventType": "aei.bus.connected", "fields": { "eventTopic": "string", "errorTopic": "string" } },
+      { "eventType": "aei.bus.unavailable", "fields": { "reason": "string" } },
+      { "eventType": "aei.bus.publish_failed", "fields": { "subject": "string", "correlationId": "uuid", "reason": "string" } }
+    ]
+  },
+  "errorCodes": [
+    "LICK_KEY_NOT_PROVISIONED",
+    "JWT_MISSING",
+    "JWT_INVALID",
+    "JWT_KEY_NOT_PROVISIONED",
+    "UPSTREAM_NOT_CONFIGURED",
+    "UPSTREAM_HTTP_ERROR",
+    "UPSTREAM_UNREACHABLE"
+  ]
+}

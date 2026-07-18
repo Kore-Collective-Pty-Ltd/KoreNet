@@ -1,0 +1,82 @@
+{
+  "description": "KoreNet Omega 20 — API Contract Intelligence (API) Azure Service Bus (EventBus) message schemas. Event topic default: sentinel-events (API_EVENT_TOPIC). Error topic default: korenet-infrastructure-errors (API_ERROR_TOPIC). Every published message carries a correlationId + severity + source and is emitted only when SERVICE_BUS_NAMESPACE_FQDN is configured; otherwise events are logged to stdout only (NO_SILENT_FAILURES). Source is always omega20-api-contract-intelligence.",
+  "topics": {
+    "sentinel-events": {
+      "direction": "publish",
+      "subscription": "korenet-api-consumer",
+      "messages": [
+        {
+          "subject": "api.report",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW|HIGH",
+            "source": "omega20-api-contract-intelligence"
+          },
+          "description": "A LICK-signed API-contract report was produced. Emitted by POST /api/v1/apicontract/analyze (severity HIGH when the surface is not backward-compatible, else LOW) and by GET /api/v1/apicontract/report (severity LOW, adds source='upstream').",
+          "body": {
+            "korenet_event": {
+              "eventType": "api.report",
+              "correlationId": "uuid",
+              "severity": "LOW|HIGH",
+              "source": "omega20-api-contract-intelligence",
+              "timestamp": "ISO8601",
+              "data": {
+                "operationCount": "integer",
+                "allCompatible": "boolean",
+                "breakingCount": "integer",
+                "proposalCount": "integer",
+                "source": "string (upstream — present only on the GET /report path)"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "korenet-infrastructure-errors": {
+      "direction": "publish",
+      "description": "All caught errors route here (NO_SILENT_FAILURES). SecurityError -> severity HIGH; UpstreamError -> severity MEDIUM. The Service Bus message subject is the error code.",
+      "messages": [
+        {
+          "subject": "<ERROR_CODE>",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "source": "omega20-api-contract-intelligence"
+          },
+          "body": {
+            "correlationId": "uuid",
+            "causationId": "uuid|null",
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "topic": "korenet-infrastructure-errors",
+            "source": "omega20-api-contract-intelligence",
+            "component": "omega20-api-contract-intelligence",
+            "timestamp": "ISO8601",
+            "error": {
+              "code": "string",
+              "message": "string",
+              "category": "infrastructure"
+            },
+            "context": {}
+          }
+        }
+      ]
+    }
+  },
+  "logOnlyEvents": {
+    "description": "Bus lifecycle diagnostics written to stdout via structured logs only (never published to a topic). Useful for dashboards that read AppTraces/stdout.",
+    "eventTypes": [
+      { "eventType": "api.bus.connected", "fields": ["eventTopic", "errorTopic"] },
+      { "eventType": "api.bus.unavailable", "fields": ["reason"] },
+      { "eventType": "api.bus.publish_failed", "fields": ["subject", "correlationId", "reason"] }
+    ]
+  },
+  "errorCodes": [
+    "LICK_KEY_NOT_PROVISIONED",
+    "JWT_MISSING",
+    "JWT_INVALID",
+    "JWT_KEY_NOT_PROVISIONED",
+    "UPSTREAM_NOT_CONFIGURED",
+    "UPSTREAM_HTTP_ERROR",
+    "UPSTREAM_UNREACHABLE"
+  ]
+}

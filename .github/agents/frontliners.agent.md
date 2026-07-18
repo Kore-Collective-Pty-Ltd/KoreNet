@@ -70,8 +70,8 @@ tools:
   - mcp: koreoracle-mcp
   # -- memory (all tools) --
   - mcp: memory
-  # -- microsoft-sentinel (all tools) --
-  - mcp: microsoft-sentinel
+  # -- sentinel-mcp (all tools) --
+  - mcp: sentinel-mcp
   # -- payments-mcp (all tools) --
   - mcp: payments-mcp
   # -- playwright (all tools) --

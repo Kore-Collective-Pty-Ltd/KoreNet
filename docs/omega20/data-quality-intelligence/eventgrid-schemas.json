@@ -1,0 +1,99 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudevents/spec/v1.0.2/cloudevents/formats/cloudevents.json",
+  "description": "KoreNet Omega 20 — Data Quality Intelligence Event Grid schemas, expressed as CloudEvents 1.0. DQ emits notification/insight events only; it never emits an execution command. All state changes remain PROPOSE-ONLY: each insight event names the gated runbook a human may confirm via the runbook executor (which additionally enforces the PNR preflight gate). Delivered to Event Grid topic korenet-omega20-dataquality; also mirrored to the Service Bus event topic (default sentinel-events).",
+  "specVersion": "1.0",
+  "cloudEventEnvelope": {
+    "specversion": "1.0",
+    "type": "KoreNet.DataQuality.<Event>",
+    "source": "/korenet/omega20/data-quality-intelligence",
+    "id": "uuid",
+    "subject": "dataquality/<namespace>/<dataset> | report/<correlationId>",
+    "time": "ISO8601",
+    "datacontenttype": "application/json",
+    "data": {}
+  },
+  "events": [
+    {
+      "type": "KoreNet.DataQuality.ReportProduced",
+      "description": "A LICK-signed data-quality report was produced (mirrors the dq.report EventBus event).",
+      "subject": "report/<correlationId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "datasetCount", "timestamp"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "datasetCount": { "type": "integer" },
+          "allDatasetsHealthy": { "type": "boolean" },
+          "failingCount": { "type": "integer" },
+          "proposalCount": { "type": "integer" },
+          "source": { "type": "string", "enum": ["request", "upstream"] },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.DataQuality.DatasetFailing",
+      "description": "A dataset scored status FAILING (overall quality at/below DQ_QUALITY_FAIL_SCORE or a required column removed); quarantine proposed.",
+      "subject": "dataquality/<namespace>/<dataset>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "target", "qualityScore", "status"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "target": { "type": "string", "description": "namespace/name" },
+          "qualityScore": { "type": "string", "description": "exact decimal serialized as string" },
+          "status": { "type": "string", "const": "FAILING" },
+          "schemaStatus": { "type": "string", "enum": ["PASS", "WARN", "FAIL"] },
+          "proposedRunbookId": { "type": "string", "const": "RB-DQ-QUARANTINE-DATASET-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.DataQuality.SchemaDriftDetected",
+      "description": "Schema drift detected against the dataset's declared contract; schema reconcile proposed.",
+      "subject": "dataquality/<namespace>/<dataset>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "target"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "target": { "type": "string", "description": "namespace/name" },
+          "added": { "type": "array", "items": { "type": "string" } },
+          "removedRequired": { "type": "array", "items": { "type": "string" } },
+          "typeChanged": { "type": "array", "items": { "type": "string" }, "description": "entries formatted name:expected->actual" },
+          "proposedRunbookId": { "type": "string", "const": "RB-DQ-SCHEMA-RECONCILE-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.DataQuality.DuplicatesOverCeiling",
+      "description": "Duplicate ratio at/above DQ_DUPLICATE_CEILING (dedupe dimension FAIL); deduplication pass proposed.",
+      "subject": "dataquality/<namespace>/<dataset>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "target", "rationale"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "target": { "type": "string", "description": "namespace/name" },
+          "rationale": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-DQ-DEDUPE-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.DataQuality.BackfillProposed",
+      "description": "A dataset is stale (freshness FAIL) or volume-deficient (volume FAIL); backfill/refresh proposed.",
+      "subject": "dataquality/<namespace>/<dataset>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "target", "rationale"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "target": { "type": "string", "description": "namespace/name" },
+          "rationale": { "type": "string", "description": "freshness rationale when stale, else volume rationale" },
+          "proposedRunbookId": { "type": "string", "const": "RB-DQ-BACKFILL-001" }
+        }
+      }
+    }
+  ]
+}

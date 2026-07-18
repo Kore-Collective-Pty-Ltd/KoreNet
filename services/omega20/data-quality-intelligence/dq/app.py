@@ -1,9 +1,9 @@
 """FastAPI application for Data Quality Intelligence (Omega 20 #14).
 
-Read-only / propose-only. Ingests a quality snapshot (dataset profiles), supplied
-in the body or pulled from the profiles API, and returns LICK-signed
-intelligence: per-dataset freshness/completeness/null/duplicate/schema-drift
-quality, findings, and PROPOSE-ONLY remediation runbooks.
+Read-only / propose-only. Ingests a quality snapshot (datasets), supplied in the
+body or pulled from the metrics API, and returns LICK-signed intelligence:
+per-dataset freshness/completeness/volume/dedupe/schema scoring, and
+PROPOSE-ONLY quarantine/backfill/schema-reconcile/dedupe runbooks.
 """
 
 from __future__ import annotations
@@ -16,11 +16,11 @@ from fastapi import Depends, FastAPI, Header, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from .checks import analyze_datasets
+from .checks import detect_schema_drift, score_datasets
 from .config import get_settings
 from .engine import QualityEngine
 from .events import EventPublisher
-from .models import DatasetProfile, QualitySnapshot
+from .models import Dataset, QualitySnapshot
 from .persistence import get_store
 from .security import JwtVerifier, LickSigner, SecurityError, new_correlation_id
 from .telemetry import configure_telemetry, instrument_fastapi
@@ -56,8 +56,8 @@ app = FastAPI(
     version=settings.version,
     description=(
         "Read-only, propose-only data-quality intelligence: freshness, "
-        "completeness, null/duplicate anomalies, schema drift, remediation "
-        "proposals."
+        "completeness, volume, duplication and schema-drift scoring with "
+        "PROPOSE-ONLY quarantine/backfill/reconcile/dedupe runbooks."
     ),
     lifespan=lifespan,
 )
@@ -76,7 +76,7 @@ async def require_auth(authorization: Optional[str] = Header(default=None)) -> d
 
 
 class SnapshotBody(BaseModel):
-    datasets: List[DatasetProfile] = Field(default_factory=list)
+    datasets: List[Dataset] = Field(default_factory=list)
 
 
 @app.exception_handler(SecurityError)
@@ -167,18 +167,36 @@ async def report_from_upstream(
     return report.model_dump(mode="json", by_alias=True)
 
 
-@app.post("/api/v1/dataquality/datasets")
-async def datasets(
+@app.post("/api/v1/dataquality/score")
+async def score(
     body: SnapshotBody,
     x_correlation_id: Optional[str] = Header(default=None),
     _claims: dict = Depends(require_auth),
 ):
     cid = _correlation_id(x_correlation_id)
-    result = analyze_datasets(body.datasets, settings)
+    result = score_datasets(body.datasets, settings)
     payload = {
         "correlationId": cid,
         "datasets": [d.model_dump(mode="json", by_alias=True) for d in result],
     }
+    payload["lickSignature"] = _signer.sign(payload).to_dict()
+    return payload
+
+
+@app.post("/api/v1/dataquality/schema")
+async def schema_drift(
+    body: SnapshotBody,
+    x_correlation_id: Optional[str] = Header(default=None),
+    _claims: dict = Depends(require_auth),
+):
+    cid = _correlation_id(x_correlation_id)
+    drifts = {
+        f"{d.namespace}/{d.name}": detect_schema_drift(
+            d.columns, d.expected_columns
+        ).model_dump(mode="json", by_alias=True)
+        for d in body.datasets
+    }
+    payload = {"correlationId": cid, "schemaDrift": drifts}
     payload["lickSignature"] = _signer.sign(payload).to_dict()
     return payload
 

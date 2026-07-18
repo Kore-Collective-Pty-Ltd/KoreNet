@@ -1,0 +1,52 @@
+{
+  "displayName": "KoreNet Omega 20 — Capacity & Scaling Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard definition for the Capacity & Scaling Intelligence service.",
+  "tiles": [
+    {
+      "title": "Capacity reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'cap.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All pools healthy (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'cap.report' | top 1 by TimeGenerated desc | project tostring(Properties['allPoolsHealthy'])"
+    },
+    {
+      "title": "Node-pool saturation events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Capacity.NodePoolSaturated' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Saturation forecasts (pre-emptive scale-up)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Capacity.SaturationForecast' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Rightsizing opportunities by state",
+      "type": "barchart",
+      "query": "AppEvents | where Name == 'KoreNet.Capacity.RightsizingOpportunity' | summarize count() by tostring(Properties['state'])"
+    },
+    {
+      "title": "Error rate by code (korenet-infrastructure-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega20-capacity-intelligence' | summarize count() by tostring(Properties['errorCode'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-capacity-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Readiness (LICK signing + upstream configured)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    { "name": "CAP error surge", "condition": "count of korenet-infrastructure-errors from omega20-capacity-intelligence > 10 in 5m", "severity": 2 },
+    { "name": "CAP upstream unreachable", "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m", "severity": 2 },
+    { "name": "CAP LICK signing disabled", "condition": "readyz.lickSigning == false", "severity": 1 },
+    { "name": "Node pool saturated", "condition": "NodePoolSaturated occurs (any)", "severity": 2 }
+  ]
+}
