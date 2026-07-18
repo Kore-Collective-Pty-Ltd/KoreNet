@@ -3,14 +3,13 @@
 # Reviewable governance ARTIFACT. This DEFINES the insurance-binder domain model
 # for the migration package; it does NOT assert, certify, or fabricate any
 # coverage, policy, limit, insurer, or premium. Every value below is either a
-# schema field (structure) or transcribed AS-STATED from a user-supplied source
-# and explicitly marked UNVERIFIED.
+# schema field (structure) or explicitly marked PENDING_SOURCE_DATA.
 #
 # It resolves the `insurance_binder` item that was pending_discovery in:
 #   - migration_package.system_context.domain (user-supplied)
 #   - config/migration/rb-krn-cont-migration-001.step9-import.proposal.yaml
-# A human governance owner must ratify via PR AND independently confirm the
-# binder with the insurer before any coverage fact is treated as verified.
+# A human governance owner must ratify via PR AND supply the authoritative binder
+# source before any coverage fact is treated as verified.
 
 domainId: "KRN-DOMAIN-INSURANCE-BINDER"
 classification: "Continuity_Governance"

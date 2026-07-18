@@ -1,0 +1,53 @@
+SWIFT gpi / PAYMENT TRACE REQUEST
+=================================================================
+TO:        Standard Bank of South Africa — Treasury Operations / gpi Tracker Desk
+FROM:      Kore Collective (Pty) Ltd — Reg 2020/118214/07
+DATE:      2026-07-16
+RE:        Payment trace request — ZAR 2,720,007,000.00
+
+We request a trace of the following payment against your SWIFT gpi Tracker and
+your core-banking records. Please confirm the current status and location of
+funds. This is a request for a real search inside your systems — no simulated
+result is required or accepted.
+
+-----------------------------------------------------------------
+PAYMENT REFERENCES
+-----------------------------------------------------------------
+UETR (SWIFT gpi key) : 805107d0-19e5-4a98-8561-c1a09270309f
+                       -> search: gpi Tracker  GET /payments/{uetr}
+KoreID (internal ref): KORE-STB-C0DA407176EA
+                       -> search: core-banking / payment reference field
+TRN (internal ref)   : TRN20260716090600
+                       -> search: core-banking transaction reference
+
+Note: only the UETR is a SWIFT gpi search key. The KoreID and TRN are KoreNet
+internal references and can only be located within Standard Bank's own core-
+banking / payment-history systems (not on gpi).
+
+-----------------------------------------------------------------
+PAYMENT DETAILS (as instructed by us)
+-----------------------------------------------------------------
+Amount               : ZAR 2,720,007,000.00
+Value / settlement   : 2026-07-16 (T+0)
+Ordering customer    : KORE COLLECTIVE PTY LTD
+Ordering account     : TREASURY-STB-ZAR-001  (Standard Bank, SBZAZAJJ)
+Beneficiary          : INNOVATORS & TRAIL BLAZERS HOLDINGS
+Beneficiary account  : 020739273  (Standard Bank, branch 011842, SBZAZAJJ)
+Characterisation     : Domestic Standard Bank -> Standard Bank book transfer
+
+-----------------------------------------------------------------
+QUESTIONS TO CONFIRM
+-----------------------------------------------------------------
+1. Does UETR 805107d0-19e5-4a98-8561-c1a09270309f resolve on your gpi Tracker?
+   If yes: current gpi status (e.g. ACSP / ACCC / RJCT) and lastUpdated.
+   If no : please confirm it is NOT PRESENT on gpi.
+2. Is there any SWIFT message (MT103 / pacs.008) transmitted over the network
+   bearing this UETR? (For an intrabank book transfer there may be none.)
+3. Does reference KORE-STB-C0DA407176EA or TRN20260716090600 appear in the
+   transaction history of account 020739273 or TREASURY-STB-ZAR-001?
+4. If a credit exists on 020739273: value date, amount, and posting status.
+   If none exists: please confirm no such credit is present.
+
+Please reply with the factual result of the search only.
+
+Kore Collective (Pty) Ltd — operations@korenet.cloud

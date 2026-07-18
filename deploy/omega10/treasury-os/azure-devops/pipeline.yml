@@ -1,0 +1,120 @@
+# KoreNet Omega 10 — Treasury Operating System (Azure DevOps, WIF only).
+trigger:
+  branches:
+    include: [main]
+  paths:
+    include:
+      - services/omega10/treasury-os/*
+      - Tools/mcp-treasury-os-server/*
+      - deploy/omega10/treasury-os/*
+
+pr:
+  paths:
+    include:
+      - services/omega10/treasury-os/*
+      - Tools/mcp-treasury-os-server/*
+
+variables:
+  acrName: korenetsacr
+  resourceGroup: korenetprod
+  aksCluster: akskoreneet
+  tosImage: omega10-treasury-os
+  mcpImage: mcp-treasury-os-server
+  azureServiceConnection: korenet-oidc-federated
+  imageTag: '1.0.0-$(Build.BuildId)'
+
+stages:
+  - stage: Test
+    displayName: Test & Lint
+    jobs:
+      - job: Python
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '3.11'
+          - script: |
+              cd services/omega10/treasury-os
+              python -m pip install --upgrade pip
+              pip install -r requirements.txt
+              pip install pytest black isort
+              black --check tos app.py tests
+              isort --check-only --profile black tos app.py tests
+            displayName: Install + lint
+          - script: |
+              cd services/omega10/treasury-os
+              export TOS_LICK_ALLOW_DEV_KEY=true TOS_AUTH_ENFORCE=false
+              pytest tests/ -q --junitxml=$(Build.ArtifactStagingDirectory)/pytest.xml
+            displayName: Unit tests
+          - task: PublishTestResults@2
+            condition: always()
+            inputs:
+              testResultsFiles: '$(Build.ArtifactStagingDirectory)/pytest.xml'
+              testRunTitle: 'TOS Python tests'
+      - job: Mcp
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '20.x'
+          - script: |
+              cd Tools/mcp-treasury-os-server
+              npm install --ignore-scripts
+              npm run build
+              npm run lint
+            displayName: Build + lint MCP server
+
+  - stage: Build
+    displayName: Build & Push Images
+    dependsOn: Test
+    condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+    jobs:
+      - job: AcrBuild
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: $(azureServiceConnection)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                az acr build --registry $(acrName) \
+                  --image $(tosImage):$(imageTag) \
+                  --file services/omega10/treasury-os/Dockerfile \
+                  services/omega10/treasury-os
+                az acr build --registry $(acrName) \
+                  --image $(mcpImage):$(imageTag) \
+                  --file Tools/mcp-treasury-os-server/Dockerfile \
+                  Tools/mcp-treasury-os-server
+
+  - stage: Deploy
+    displayName: Deploy to AKS
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: Rollout
+        environment: production
+        pool:
+          vmImage: ubuntu-latest
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureCLI@2
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      az aks get-credentials -g $(resourceGroup) -n $(aksCluster) --overwrite-existing
+                      kubectl set image deployment/omega10-treasury-os \
+                        tos=$(acrName).azurecr.io/$(tosImage):$(imageTag) -n default
+                      kubectl set image deployment/mcp-treasury-os \
+                        mcp=$(acrName).azurecr.io/$(mcpImage):$(imageTag) -n default
+                      kubectl rollout status deployment/omega10-treasury-os -n default --timeout=180s || \
+                        { kubectl rollout undo deployment/omega10-treasury-os -n default; exit 1; }
+                      kubectl rollout status deployment/mcp-treasury-os -n default --timeout=180s || \
+                        { kubectl rollout undo deployment/mcp-treasury-os -n default; exit 1; }

@@ -1,0 +1,276 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 10 — Treasury Operating System
+  version: 1.0.0
+  description: >
+    Read-only, shadow-mode treasury intelligence: per-currency net positions,
+    liquidity coverage (available HQLA vs stressed outflow), funding-gap
+    forecasting, and concentration risk, with PROPOSE-ONLY gated funding
+    runbooks. Performs NO financial execution. Monetary values are exact
+    decimals serialised as strings. Every response is LICK-signed and carries a
+    correlationId. Errors route to `korenet-settlement-errors`.
+  license:
+    name: Proprietary — Kore Collective (Pty) Ltd
+servers:
+  - url: https://tos.korenet.cloud
+    description: Production (mTLS + JWT enforced)
+security:
+  - bearerAuth: []
+tags:
+  - name: treasury
+    description: Read-only treasury intelligence
+  - name: runbooks
+    description: Propose-only gated funding runbooks
+paths:
+  /healthz:
+    get: { summary: Liveness, operationId: getHealth, security: [], x-ms-visibility: internal, responses: { '200': { description: healthy } } }
+  /readyz:
+    get: { summary: Readiness, operationId: getReady, security: [], x-ms-visibility: internal, responses: { '200': { description: ready }, '503': { description: not ready } } }
+  /api/v1/tos/report:
+    get:
+      tags: [treasury]
+      summary: Full treasury report
+      operationId: getReport
+      x-ms-visibility: important
+      parameters:
+        - { name: persist, in: query, schema: { type: boolean, default: true } }
+        - $ref: '#/components/parameters/correlationId'
+      responses:
+        '200': { description: Signed treasury report, content: { application/json: { schema: { $ref: '#/components/schemas/TreasuryReport' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '502': { $ref: '#/components/responses/UpstreamError' }
+        '503': { $ref: '#/components/responses/FailClosed' }
+  /api/v1/tos/positions:
+    get:
+      tags: [treasury]
+      summary: Per-currency net positions
+      operationId: getPositions
+      parameters: [ { $ref: '#/components/parameters/correlationId' } ]
+      responses:
+        '200':
+          description: Positions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  correlationId: { type: string, format: uuid }
+                  baseCurrency: { type: string }
+                  positions: { type: array, items: { $ref: '#/components/schemas/CurrencyPosition' } }
+  /api/v1/tos/liquidity-coverage:
+    get:
+      tags: [treasury]
+      summary: Liquidity coverage ratio
+      operationId: getLiquidityCoverage
+      parameters: [ { $ref: '#/components/parameters/correlationId' } ]
+      responses:
+        '200': { description: Liquidity coverage, content: { application/json: { schema: { $ref: '#/components/schemas/LiquidityCoverage' } } } }
+  /api/v1/tos/funding-gaps:
+    get:
+      tags: [treasury]
+      summary: Funding-gap forecast
+      operationId: getFundingGaps
+      parameters: [ { $ref: '#/components/parameters/correlationId' } ]
+      responses:
+        '200':
+          description: Funding gaps
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  correlationId: { type: string, format: uuid }
+                  fundingGaps: { type: array, items: { $ref: '#/components/schemas/FundingGap' } }
+  /api/v1/tos/concentration:
+    get:
+      tags: [treasury]
+      summary: Concentration risk by currency and counterparty
+      operationId: getConcentration
+      parameters: [ { $ref: '#/components/parameters/correlationId' } ]
+      responses:
+        '200':
+          description: Concentration risk
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  correlationId: { type: string, format: uuid }
+                  concentration: { type: array, items: { $ref: '#/components/schemas/ConcentrationRisk' } }
+  /api/v1/tos/proposals:
+    get:
+      tags: [runbooks]
+      summary: Propose-only gated funding runbooks
+      operationId: getProposals
+      parameters: [ { $ref: '#/components/parameters/correlationId' } ]
+      responses:
+        '200':
+          description: Funding proposals (never executed)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  correlationId: { type: string, format: uuid }
+                  note: { type: string }
+                  proposals: { type: array, items: { $ref: '#/components/schemas/FundingProposal' } }
+  /api/v1/tos/analyze:
+    post:
+      tags: [treasury]
+      summary: Analyze a caller-supplied treasury snapshot (backtest/what-if)
+      operationId: analyzeSnapshot
+      parameters:
+        - { name: persist, in: query, schema: { type: boolean, default: false } }
+        - $ref: '#/components/parameters/correlationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TreasurySnapshot' }
+      responses:
+        '200': { description: Signed treasury report, content: { application/json: { schema: { $ref: '#/components/schemas/TreasuryReport' } } } }
+  /api/v1/tos/history:
+    get:
+      tags: [treasury]
+      summary: Recent persisted treasury reports
+      operationId: getHistory
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, default: 20, minimum: 1, maximum: 200 } }
+      responses:
+        '200': { description: Recent reports, content: { application/json: { schema: { type: object, properties: { reports: { type: array, items: { $ref: '#/components/schemas/TreasuryReport' } } } } } } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    correlationId:
+      name: x-correlation-id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Unauthorized: { description: JWT missing or invalid, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    UpstreamError: { description: Upstream treasury API error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    FailClosed: { description: Fail-closed (upstream not configured / missing security material), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  schemas:
+    Error:
+      type: object
+      properties:
+        detail:
+          type: object
+          properties:
+            error: { type: string }
+            message: { type: string }
+            correlationId: { type: string, format: uuid }
+    Money:
+      type: string
+      description: Exact decimal amount serialised as a string (never a float).
+      example: "80000000.00"
+    CurrencyPosition:
+      type: object
+      properties:
+        currency: { type: string }
+        grossBalance: { $ref: '#/components/schemas/Money' }
+        available: { $ref: '#/components/schemas/Money' }
+        creditLine: { $ref: '#/components/schemas/Money' }
+        pendingOutflow: { $ref: '#/components/schemas/Money' }
+        pendingInflow: { $ref: '#/components/schemas/Money' }
+        netPosition: { $ref: '#/components/schemas/Money' }
+        netPositionBase: { $ref: '#/components/schemas/Money' }
+        availableBase: { $ref: '#/components/schemas/Money' }
+    LiquidityCoverage:
+      type: object
+      properties:
+        baseCurrency: { type: string }
+        availableHqlaBase: { $ref: '#/components/schemas/Money' }
+        stressedOutflowBase: { $ref: '#/components/schemas/Money' }
+        lcr: { type: number }
+        floor: { type: number }
+        compliant: { type: boolean }
+    FundingGap:
+      type: object
+      properties:
+        currency: { type: string }
+        horizonHours: { type: integer }
+        available: { $ref: '#/components/schemas/Money' }
+        projectedOutflow: { $ref: '#/components/schemas/Money' }
+        projectedInflow: { $ref: '#/components/schemas/Money' }
+        gap: { $ref: '#/components/schemas/Money' }
+        gapBase: { $ref: '#/components/schemas/Money' }
+        shortfall: { type: boolean }
+    ConcentrationRisk:
+      type: object
+      properties:
+        dimension: { type: string, enum: [currency, counterparty] }
+        key: { type: string }
+        exposureBase: { $ref: '#/components/schemas/Money' }
+        share: { type: number }
+        flagged: { type: boolean }
+    FundingProposal:
+      type: object
+      properties:
+        runbookId: { type: string, enum: [RB-TREASURY-FUND-001, RB-NOSTRO-REBALANCE-001] }
+        currency: { type: string }
+        amount: { $ref: '#/components/schemas/Money' }
+        amountBase: { $ref: '#/components/schemas/Money' }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string, enum: [runbooks_execute] }
+        correlationId: { type: string, format: uuid }
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string, enum: [HMAC-SHA256] }
+    TreasuryReport:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        baseCurrency: { type: string }
+        totalAvailableBase: { $ref: '#/components/schemas/Money' }
+        positions: { type: array, items: { $ref: '#/components/schemas/CurrencyPosition' } }
+        liquidityCoverage: { $ref: '#/components/schemas/LiquidityCoverage' }
+        fundingGaps: { type: array, items: { $ref: '#/components/schemas/FundingGap' } }
+        concentration: { type: array, items: { $ref: '#/components/schemas/ConcentrationRisk' } }
+        proposals: { type: array, items: { $ref: '#/components/schemas/FundingProposal' } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    TreasurySnapshot:
+      type: object
+      properties:
+        baseCurrency: { type: string }
+        capturedAt: { type: string, format: date-time }
+        accounts:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              type: { type: string, enum: [NOSTRO, VOSTRO, RESERVE, OPERATIONAL, UNKNOWN] }
+              currency: { type: string }
+              balance: { $ref: '#/components/schemas/Money' }
+              available: { $ref: '#/components/schemas/Money' }
+              creditLine: { $ref: '#/components/schemas/Money' }
+              institutionBic: { type: string, nullable: true }
+              isHqla: { type: boolean }
+        obligations:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              currency: { type: string }
+              amount: { $ref: '#/components/schemas/Money' }
+              direction: { type: string, enum: [INFLOW, OUTFLOW] }
+              dueInHours: { type: number }
+              counterparty: { type: string, nullable: true }
+        fxRates:
+          type: array
+          items:
+            type: object
+            properties:
+              pair: { type: string, description: "BASE/QUOTE" }
+              rate: { $ref: '#/components/schemas/Money' }

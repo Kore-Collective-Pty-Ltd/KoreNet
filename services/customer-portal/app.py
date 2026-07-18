@@ -64,6 +64,11 @@ from settlement_reconciliation import enrich_settlement, normalize_reconciliatio
 app = Flask(__name__)
 register_ai_chat_popout(app, brand="Customer", service="customer-portal")
 
+# ─────────── Mobile backend feature layer ────────────────────────────────
+from mobile import register_mobile  # noqa: E402
+
+register_mobile(app)
+
 # ──────────── Sovereign Observability ────────────────────────────────────────
 try:
     from korenet_observability import KoreObservability
