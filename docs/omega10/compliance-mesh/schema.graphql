@@ -1,0 +1,52 @@
+# KoreNet Omega 10 — AI Compliance Mesh GraphQL schema (SDL)
+# Read-only. No mutations — ACM makes no compliance decision and executes nothing.
+
+schema {
+  query: Query
+}
+
+type Query {
+  """Most recent persisted compliance report."""
+  latestReport: ComplianceReport
+}
+
+type ScreeningHit {
+  partyId: String!
+  partyName: String!
+  watchlistName: String!
+  listType: String!
+  score: Float!
+  matchedOn: String!
+}
+
+type KycGap {
+  partyId: String!
+  partyName: String!
+  completeness: Float!
+  missingFields: [String!]!
+  flagged: Boolean!
+}
+
+type MonitoringAlert {
+  alertId: String!
+  rule: String!
+  partyId: String!
+  riskScore: Float!
+  detail: String!
+}
+
+type Remediation {
+  runbookId: String!
+  target: String!
+  rationale: String!
+  confirmationPhrase: String!
+}
+
+type ComplianceReport {
+  correlationId: String!
+  overallRisk: String!
+  screeningHits: [ScreeningHit!]!
+  kycGaps: [KycGap!]!
+  monitoringAlerts: [MonitoringAlert!]!
+  proposals: [Remediation!]!
+}

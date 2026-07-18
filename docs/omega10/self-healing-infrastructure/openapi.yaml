@@ -1,0 +1,296 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 10 — Self-Healing Infrastructure
+  version: 1.0.0
+  description: >
+    Read-only platform-health intelligence: per-service health scoring,
+    anomaly detection, event-flow silence detection, root-cause correlation,
+    and PROPOSE-ONLY gated remediation runbooks. Never mutates cluster or
+    settlement state. Every authoritative response is LICK-signed and carries a
+    correlationId. Errors route to `korenet-infrastructure-errors`.
+  license:
+    name: Proprietary — Kore Collective (Pty) Ltd
+servers:
+  - url: https://shi.korenet.cloud
+    description: Production (mTLS + JWT enforced)
+security:
+  - bearerAuth: []
+tags:
+  - name: self-healing
+    description: Read-only platform health intelligence
+  - name: remediation
+    description: Propose-only gated remediation runbooks
+paths:
+  /healthz:
+    get: { summary: Liveness, operationId: getHealth, security: [], x-ms-visibility: internal, responses: { '200': { description: healthy } } }
+  /readyz:
+    get: { summary: Readiness, operationId: getReady, security: [], x-ms-visibility: internal, responses: { '200': { description: ready }, '503': { description: not ready } } }
+  /api/v1/shi/report:
+    get:
+      tags: [self-healing]
+      summary: Full platform self-healing health report
+      operationId: getReport
+      x-ms-visibility: important
+      parameters:
+        - name: persist
+          in: query
+          schema: { type: boolean, default: true }
+        - $ref: '#/components/parameters/correlationId'
+      responses:
+        '200': { description: Signed health report, content: { application/json: { schema: { $ref: '#/components/schemas/HealthReport' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '502': { $ref: '#/components/responses/UpstreamError' }
+        '503': { $ref: '#/components/responses/FailClosed' }
+  /api/v1/shi/services:
+    get:
+      tags: [self-healing]
+      summary: Per-service health (filterable)
+      operationId: getServices
+      parameters:
+        - name: attention_only
+          in: query
+          schema: { type: boolean, default: false }
+        - name: state
+          in: query
+          schema: { type: string, enum: [HEALTHY, DEGRADED, UNHEALTHY, CRITICAL, UNKNOWN] }
+        - $ref: '#/components/parameters/correlationId'
+      responses:
+        '200':
+          description: Service health list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  correlationId: { type: string, format: uuid }
+                  count: { type: integer }
+                  services: { type: array, items: { $ref: '#/components/schemas/ServiceHealth' } }
+  /api/v1/shi/root-causes:
+    get:
+      tags: [self-healing]
+      summary: Ranked root-cause findings
+      operationId: getRootCauses
+      parameters:
+        - $ref: '#/components/parameters/correlationId'
+      responses:
+        '200':
+          description: Root cause findings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  correlationId: { type: string, format: uuid }
+                  rootCauses: { type: array, items: { $ref: '#/components/schemas/RootCauseFinding' } }
+  /api/v1/shi/remediations:
+    get:
+      tags: [remediation]
+      summary: Propose-only gated remediation runbooks
+      operationId: getRemediations
+      parameters:
+        - $ref: '#/components/parameters/correlationId'
+      responses:
+        '200':
+          description: Remediation proposals (never executed)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  correlationId: { type: string, format: uuid }
+                  note: { type: string }
+                  remediations: { type: array, items: { $ref: '#/components/schemas/RemediationProposal' } }
+  /api/v1/shi/analyze:
+    post:
+      tags: [self-healing]
+      summary: Analyze a caller-supplied platform snapshot (backtest/what-if)
+      operationId: analyzeSnapshot
+      parameters:
+        - name: persist
+          in: query
+          schema: { type: boolean, default: false }
+        - $ref: '#/components/parameters/correlationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlatformSnapshot' }
+      responses:
+        '200': { description: Signed health report, content: { application/json: { schema: { $ref: '#/components/schemas/HealthReport' } } } }
+  /api/v1/shi/history:
+    get:
+      tags: [self-healing]
+      summary: Recent persisted health reports
+      operationId: getHistory
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20, minimum: 1, maximum: 200 }
+      responses:
+        '200': { description: Recent reports, content: { application/json: { schema: { type: object, properties: { reports: { type: array, items: { $ref: '#/components/schemas/HealthReport' } } } } } } }
+  /api/v1/shi/service/{service}/history:
+    get:
+      tags: [self-healing]
+      summary: Historical health snapshots for one service
+      operationId: getServiceHistory
+      parameters:
+        - name: service
+          in: path
+          required: true
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50, minimum: 1, maximum: 500 }
+      responses:
+        '200': { description: Service history, content: { application/json: { schema: { type: object } } } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    correlationId:
+      name: x-correlation-id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Unauthorized: { description: JWT missing or invalid, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    UpstreamError: { description: Upstream platform health API error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    FailClosed: { description: Fail-closed (missing security material / not configured), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  schemas:
+    Error:
+      type: object
+      properties:
+        detail:
+          type: object
+          properties:
+            error: { type: string }
+            message: { type: string }
+            correlationId: { type: string, format: uuid }
+    HealthReason:
+      type: object
+      properties:
+        factor: { type: string }
+        impact: { type: number }
+        detail: { type: string }
+    ServiceHealth:
+      type: object
+      properties:
+        name: { type: string }
+        namespace: { type: string }
+        score: { type: number, minimum: 0, maximum: 1 }
+        state: { type: string, enum: [HEALTHY, DEGRADED, UNHEALTHY, CRITICAL, UNKNOWN] }
+        requiresAttention: { type: boolean }
+        crashLooping: { type: boolean }
+        rolloutStatus: { type: string, enum: [COMPLETE, PROGRESSING, STALLED, FAILED, UNKNOWN] }
+        reasons: { type: array, items: { $ref: '#/components/schemas/HealthReason' } }
+    Anomaly:
+      type: object
+      properties:
+        metric: { type: string }
+        service: { type: string }
+        value: { type: number }
+        baseline: { type: number }
+        zScore: { type: number }
+        direction: { type: string, enum: [SPIKE, DROP] }
+        ts: { type: string, format: date-time }
+    EventFlowFinding:
+      type: object
+      properties:
+        topic: { type: string }
+        silent: { type: boolean }
+        lastMessageAgeSeconds: { type: integer }
+        deadLetterCount: { type: integer }
+        detail: { type: string }
+    RootCauseFinding:
+      type: object
+      properties:
+        findingId: { type: string }
+        category: { type: string, enum: [CRASH_LOOP, FAILED_ROLLOUT, RESOURCE_SATURATION, DEPENDENCY_CASCADE, EVENT_SILENCE, LATENCY_REGRESSION, NODE_PRESSURE, UNKNOWN] }
+        summary: { type: string }
+        affectedServices: { type: array, items: { type: string } }
+        confidence: { type: number }
+        evidence: { type: array, items: { type: string } }
+    RemediationProposal:
+      type: object
+      properties:
+        runbookId: { type: string, enum: [RB-DEPLOY-RESTART-001, RB-DEPLOY-SCALE-001, RB-DEPLOY-ROLLBACK-001, RB-NODE-CORDON-001, RB-EVENTFLOW-REPLAY-001] }
+        target: { type: string }
+        parameters: { type: object }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        riskTier: { type: string, enum: [TIER0, TIER1, TIER2] }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string, enum: [runbooks_execute] }
+        correlationId: { type: string, format: uuid }
+        addressesFinding: { type: string, nullable: true }
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string, enum: [HMAC-SHA256] }
+    HealthReport:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        overallScore: { type: number }
+        overallState: { type: string, enum: [HEALTHY, DEGRADED, UNHEALTHY, CRITICAL, UNKNOWN] }
+        services: { type: array, items: { $ref: '#/components/schemas/ServiceHealth' } }
+        anomalies: { type: array, items: { $ref: '#/components/schemas/Anomaly' } }
+        eventFlows: { type: array, items: { $ref: '#/components/schemas/EventFlowFinding' } }
+        rootCauses: { type: array, items: { $ref: '#/components/schemas/RootCauseFinding' } }
+        remediations: { type: array, items: { $ref: '#/components/schemas/RemediationProposal' } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    PlatformSnapshot:
+      type: object
+      properties:
+        capturedAt: { type: string, format: date-time }
+        services:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              namespace: { type: string }
+              desiredReplicas: { type: integer }
+              readyReplicas: { type: integer }
+              availableReplicas: { type: integer }
+              updatedReplicas: { type: integer }
+              restartCount: { type: integer }
+              rolloutStatus: { type: string, enum: [COMPLETE, PROGRESSING, STALLED, FAILED, UNKNOWN] }
+              cpuUtilization: { type: number }
+              memoryUtilization: { type: number }
+              errorRate: { type: number }
+              latencyP95Ms: { type: number }
+              latencySloMs: { type: number }
+              lastProbeOk: { type: boolean }
+              dependencies: { type: array, items: { type: string } }
+              node: { type: string, nullable: true }
+              image: { type: string, nullable: true }
+        eventFlows:
+          type: array
+          items:
+            type: object
+            properties:
+              topic: { type: string }
+              lastMessageAgeSeconds: { type: integer }
+              backlog: { type: integer }
+              deadLetterCount: { type: integer }
+              expectedIntervalSeconds: { type: integer }
+        metrics:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              service: { type: string }
+              points:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    ts: { type: string, format: date-time }
+                    value: { type: number }

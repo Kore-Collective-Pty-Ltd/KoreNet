@@ -639,7 +639,7 @@
           "Serilog.Sinks.File": "[5.*, )",
           "StackExchange.Redis": "[2.8.16, )",
           "Stripe.net": "[45.*, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.*, )",
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )",
           "YamlDotNet": "[16.3.0, )"
         }
       },
@@ -650,7 +650,7 @@
           "KoreNet.Config": "[7.7.7, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[10.0.3, )",
           "Microsoft.IdentityModel.Tokens": "[8.19.1, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.3.0, )"
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
         }
       },
       "korenet.common": {
