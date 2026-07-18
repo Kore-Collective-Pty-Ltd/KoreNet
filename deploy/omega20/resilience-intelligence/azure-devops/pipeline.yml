@@ -1,0 +1,120 @@
+# KoreNet Omega 20 — Chaos / Resilience Intelligence (Azure DevOps, WIF only).
+trigger:
+  branches:
+    include: [main]
+  paths:
+    include:
+      - services/omega20/resilience-intelligence/*
+      - Tools/mcp-resilience-intelligence-server/*
+      - deploy/omega20/resilience-intelligence/*
+
+pr:
+  paths:
+    include:
+      - services/omega20/resilience-intelligence/*
+      - Tools/mcp-resilience-intelligence-server/*
+
+variables:
+  acrName: korenetsacr
+  resourceGroup: korenetprod
+  aksCluster: akskoreneet
+  res2Image: omega20-resilience-intelligence
+  mcpImage: mcp-resilience-intelligence-server
+  azureServiceConnection: korenet-oidc-federated
+  imageTag: '1.0.0-$(Build.BuildId)'
+
+stages:
+  - stage: Test
+    displayName: Test & Lint
+    jobs:
+      - job: Python
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: '3.11'
+          - script: |
+              cd services/omega20/resilience-intelligence
+              python -m pip install --upgrade pip
+              pip install -r requirements.txt
+              pip install pytest black isort
+              black --check res2 tests
+              isort --check-only --profile black res2 tests
+            displayName: Install + lint
+          - script: |
+              cd services/omega20/resilience-intelligence
+              export RES2_LICK_ALLOW_DEV_KEY=true RES2_AUTH_ENFORCE=false PYTHONPATH=$PWD
+              pytest tests/ -q --junitxml=$(Build.ArtifactStagingDirectory)/pytest.xml
+            displayName: Unit tests
+          - task: PublishTestResults@2
+            condition: always()
+            inputs:
+              testResultsFiles: '$(Build.ArtifactStagingDirectory)/pytest.xml'
+              testRunTitle: 'RES2 Python tests'
+      - job: Mcp
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '20.x'
+          - script: |
+              cd Tools/mcp-resilience-intelligence-server
+              npm install --ignore-scripts
+              npm run build
+              npm run lint
+            displayName: Build + lint MCP server
+
+  - stage: Build
+    displayName: Build & Push Images
+    dependsOn: Test
+    condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+    jobs:
+      - job: AcrBuild
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: AzureCLI@2
+            inputs:
+              azureSubscription: $(azureServiceConnection)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                az acr build --registry $(acrName) \
+                  --image $(res2Image):$(imageTag) \
+                  --file services/omega20/resilience-intelligence/Dockerfile \
+                  services/omega20/resilience-intelligence
+                az acr build --registry $(acrName) \
+                  --image $(mcpImage):$(imageTag) \
+                  --file Tools/mcp-resilience-intelligence-server/Dockerfile \
+                  Tools/mcp-resilience-intelligence-server
+
+  - stage: Deploy
+    displayName: Deploy to AKS
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: Rollout
+        environment: production
+        pool:
+          vmImage: ubuntu-latest
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureCLI@2
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      az aks get-credentials -g $(resourceGroup) -n $(aksCluster) --overwrite-existing
+                      kubectl set image deployment/omega20-resilience-intelligence \
+                        res2=$(acrName).azurecr.io/$(res2Image):$(imageTag) -n default
+                      kubectl set image deployment/mcp-resilience-intelligence \
+                        mcp=$(acrName).azurecr.io/$(mcpImage):$(imageTag) -n default
+                      kubectl rollout status deployment/omega20-resilience-intelligence -n default --timeout=180s || \
+                        { kubectl rollout undo deployment/omega20-resilience-intelligence -n default; exit 1; }
+                      kubectl rollout status deployment/mcp-resilience-intelligence -n default --timeout=180s || \
+                        { kubectl rollout undo deployment/mcp-resilience-intelligence -n default; exit 1; }
