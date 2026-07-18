@@ -85,8 +85,6 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Build & push images (ACR)
-        env:
-          AZURE_CONFIG_DIR: ${{ runner.temp }}/azure-${{ github.run_id }}
         run: |
           TAG="1.0.0-${GITHUB_SHA::7}"
           az acr build --registry "$ACR_NAME" \
@@ -111,8 +109,6 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Rollout to AKS
-        env:
-          AZURE_CONFIG_DIR: ${{ runner.temp }}/azure-${{ github.run_id }}
         run: |
           TAG="1.0.0-${GITHUB_SHA::7}"
           az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
