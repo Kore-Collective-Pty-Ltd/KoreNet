@@ -1,0 +1,221 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 — Data Residency & Sovereignty Intelligence (RES)
+  version: 1.0.0
+  description: >
+    Read-only / propose-only data-residency + sovereignty intelligence. Ingests a
+    residency snapshot (data stores with hosting/replica regions + data classes,
+    data flows between regions, and per-dataset residency policies) and returns
+    LICK-signed intelligence: per-store residency conformance, cross-border
+    data-flow disposition, sovereignty violations, an overall conformance score,
+    and PROPOSE-ONLY relocate / pin-replication / block-flow / review runbooks.
+    Scores are exact Decimal. Relocates no store, blocks no flow, repins no
+    replica, changes nothing.
+  contact:
+    name: KoreNet Platform Engineering
+    url: https://korenet.cloud
+servers:
+  - url: https://residency.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        '200': { description: Service healthy }
+  /readyz:
+    get:
+      operationId: getReadiness
+      summary: Readiness probe
+      security: []
+      responses:
+        '200': { description: Service ready }
+  /api/v1/res/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied residency snapshot
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/SnapshotBody' } } }
+      responses:
+        '200': { description: LICK-signed residency report, content: { application/json: { schema: { $ref: '#/components/schemas/ResidencyReport' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/res/report:
+    get:
+      operationId: reportFromUpstream
+      summary: Pull the live inventory snapshot and produce a residency report
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      responses:
+        '200': { description: LICK-signed residency report, content: { application/json: { schema: { $ref: '#/components/schemas/ResidencyReport' } } } }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/res/cross-border:
+    post:
+      operationId: crossBorderFlows
+      summary: Cross-border data-flow disposition
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/FlowsBody' } } }
+      responses:
+        '200': { description: Cross-border flows + findings (LICK-signed), content: { application/json: { schema: { type: object } } } }
+  /api/v1/res/violations:
+    post:
+      operationId: sovereigntyViolations
+      summary: Per-store residency conformance + sovereignty violations
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/StoresBody' } } }
+      responses:
+        '200': { description: Store conformance + violations (LICK-signed), content: { application/json: { schema: { type: object } } } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: Error
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
+  schemas:
+    DataStore:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        dataset: { type: string }
+        kind: { type: string }
+        region: { type: string }
+        replicaRegions: { type: array, items: { type: string } }
+        dataClasses: { type: array, items: { type: string } }
+    DataFlow:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        dataset: { type: string }
+        sourceRegion: { type: string }
+        destRegion: { type: string }
+        sourceStore: { type: string }
+        destStore: { type: string }
+        dataClasses: { type: array, items: { type: string } }
+    ResidencyPolicy:
+      type: object
+      required: [dataset]
+      properties:
+        dataset: { type: string }
+        allowedRegions: { type: array, items: { type: string } }
+        homeJurisdiction: { type: string }
+        allowedReplicationRegions: { type: array, items: { type: string } }
+        allowCrossBorder: { type: boolean }
+        sovereigntyClasses: { type: array, items: { type: string } }
+    SnapshotBody:
+      type: object
+      properties:
+        dataStores: { type: array, items: { $ref: '#/components/schemas/DataStore' } }
+        dataFlows: { type: array, items: { $ref: '#/components/schemas/DataFlow' } }
+        policies: { type: array, items: { $ref: '#/components/schemas/ResidencyPolicy' } }
+    FlowsBody:
+      type: object
+      properties:
+        dataFlows: { type: array, items: { $ref: '#/components/schemas/DataFlow' } }
+        policies: { type: array, items: { $ref: '#/components/schemas/ResidencyPolicy' } }
+    StoresBody:
+      type: object
+      properties:
+        dataStores: { type: array, items: { $ref: '#/components/schemas/DataStore' } }
+        policies: { type: array, items: { $ref: '#/components/schemas/ResidencyPolicy' } }
+    StoreConformance:
+      type: object
+      properties:
+        name: { type: string }
+        dataset: { type: string }
+        region: { type: string }
+        jurisdiction: { type: string }
+        regionConformant: { type: boolean }
+        replicationConformant: { type: boolean }
+        riskScore: { type: string, description: "Exact Decimal serialized as string" }
+        state: { type: string, enum: [CONFORMANT, DEGRADED, VIOLATING] }
+        rationale: { type: string }
+    CrossBorderFlow:
+      type: object
+      properties:
+        name: { type: string }
+        dataset: { type: string }
+        sourceRegion: { type: string }
+        destRegion: { type: string }
+        sourceJurisdiction: { type: string }
+        destJurisdiction: { type: string }
+        crossesBorder: { type: boolean }
+        crossesBloc: { type: boolean }
+        involvesRegulated: { type: boolean }
+        disposition: { type: string, enum: [WITHIN_JURISDICTION, CROSS_BORDER_PERMITTED, CROSS_BORDER_DISALLOWED] }
+        riskScore: { type: string }
+        rationale: { type: string }
+    SovereigntyViolation:
+      type: object
+      properties:
+        target: { type: string }
+        dataset: { type: string }
+        dataClass: { type: string }
+        region: { type: string }
+        jurisdiction: { type: string }
+        homeJurisdiction: { type: string }
+        rationale: { type: string }
+    Finding:
+      type: object
+      properties:
+        code: { type: string }
+        target: { type: string }
+        dataset: { type: string }
+        severity: { type: string }
+        detail: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    ResidencyReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        storeCount: { type: integer }
+        flowCount: { type: integer }
+        overallState: { type: string, enum: [HEALTHY, DEGRADED, FAILING] }
+        conformanceScore: { type: string, description: "Exact Decimal serialized as string" }
+        allConformant: { type: boolean }
+        stores: { type: array, items: { $ref: '#/components/schemas/StoreConformance' } }
+        findings: { type: array, items: { $ref: '#/components/schemas/Finding' } }
+        crossBorderFlows: { type: array, items: { $ref: '#/components/schemas/CrossBorderFlow' } }
+        violations: { type: array, items: { $ref: '#/components/schemas/SovereigntyViolation' } }
+        proposals: { type: array, items: { $ref: '#/components/schemas/RunbookProposal' } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string }
+    ErrorEnvelope:
+      type: object
+      properties:
+        error: { type: object, properties: { code: { type: string }, message: { type: string } } }
+        correlationId: { type: string }

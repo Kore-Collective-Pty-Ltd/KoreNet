@@ -15,7 +15,7 @@
 #   MCP_BRAIN_PGHOST             (default: korenet-pg.postgres.database.azure.com)
 #   MCP_BRAIN_PGDATABASE         (default: korenet_brain)
 #   MCP_BRAIN_PGUSER             (default: mcp_brain)
-#   MCP_BRAIN_SERVICE_BUS_FQDN   (default: korenet-bus.servicebus.windows.net)
+#   MCP_BRAIN_SERVICE_BUS_FQDN   (default: korenet-servicebus.servicebus.windows.net)
 #
 # Usage:
 #   MCP_BRAIN_CLIENT_ID="$(az deployment group show -g korenetprod \
@@ -49,7 +49,7 @@ export MCP_BRAIN_TENANT_ID="${MCP_BRAIN_TENANT_ID:-c44685be-fd01-4433-a3b6-c46d3
 export MCP_BRAIN_PGHOST="${MCP_BRAIN_PGHOST:-korenet-pg.postgres.database.azure.com}"
 export MCP_BRAIN_PGDATABASE="${MCP_BRAIN_PGDATABASE:-korenet_brain}"
 export MCP_BRAIN_PGUSER="${MCP_BRAIN_PGUSER:-mcp_brain}"
-export MCP_BRAIN_SERVICE_BUS_FQDN="${MCP_BRAIN_SERVICE_BUS_FQDN:-korenet-bus.servicebus.windows.net}"
+export MCP_BRAIN_SERVICE_BUS_FQDN="${MCP_BRAIN_SERVICE_BUS_FQDN:-korenet-servicebus.servicebus.windows.net}"
 
 if ! command -v envsubst >/dev/null 2>&1; then
   echo "FATAL: envsubst not found (install gettext)." >&2

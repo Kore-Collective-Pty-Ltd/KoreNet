@@ -2,6 +2,10 @@
   "name": "kcm1-launch",
   "version": "1.0.0",
   "main": "app/server.js",
+  "scripts": {
+    "start": "node app/server.js",
+    "test": "node --test"
+  },
   "dependencies": {
     "express": "^4.18.2"
   }

@@ -1,0 +1,150 @@
+# KoreLimit — credit/exposure limit management: limits, overrides & breaches (propose-only).
+# Stateless API; event store persists to PostgreSQL (Workload Identity) when
+# KORENET_PG_CONNECTION_STRING is projected from Key Vault. No secrets inline.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korelimit
+  namespace: default
+  labels:
+    app: korelimit
+    version: "1.0.0"
+    layer: "risk"
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: korelimit
+  template:
+    metadata:
+      labels:
+        app: korelimit
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: korelimit
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: korelimit
+      containers:
+        - name: korelimit
+          image: korenetsacr.azurecr.io/korelimit:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            # Secrets are projected by the Key Vault CSI driver into env, never inline.
+            - name: KORENET_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korelimit-secrets
+                  key: pgConnectionString
+                  optional: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "160Mi"
+            limits:
+              cpu: "1"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korelimit
+  namespace: default
+  labels:
+    app: korelimit
+spec:
+  type: ClusterIP
+  selector:
+    app: korelimit
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korelimit
+  namespace: default
+  labels:
+    app: korelimit
+  annotations:
+    azure.workload.identity/client-id: "" # set to the korelimit UAMI client id at deploy time
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korelimit
+  namespace: default
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: korelimit
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: korelimit
+  namespace: default
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: korelimit
+  minReplicas: 3
+  maxReplicas: 30
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 65
