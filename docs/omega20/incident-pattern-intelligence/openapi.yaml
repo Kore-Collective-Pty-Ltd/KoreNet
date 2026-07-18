@@ -1,0 +1,187 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 — Incident Pattern Intelligence (IPI)
+  version: 1.0.0
+  description: >
+    Read-only / propose-only incident-pattern intelligence. Ingests an incident
+    history (a set of incidents, each carrying a service, category, severity and
+    start / resolve timestamps) and returns LICK-signed intelligence: recurring-
+    incident clusters with exact MTTR analytics, prevention-relevant pattern
+    detection (chronic recurrence, MTTR regression, missing runbook, alert noise,
+    single point of failure), and PROPOSE-ONLY add-automation / add-runbook /
+    tune-alert / escalate-chronic runbooks. MTTR and rate values use exact Decimal
+    arithmetic. Opens no incident, attaches no automation, executes nothing.
+  contact:
+    name: KoreNet Platform Engineering
+    url: https://korenet.cloud
+servers:
+  - url: https://incident-pattern.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        '200': { description: Service healthy }
+  /readyz:
+    get:
+      operationId: getReadiness
+      summary: Readiness probe (LICK signing, auth enforcement, persistence, upstream)
+      security: []
+      responses:
+        '200': { description: Service ready }
+  /api/v1/incident-pattern/analyze:
+    post:
+      operationId: analyzeHistory
+      summary: Analyze a supplied incident history
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/HistoryBody' } } }
+      responses:
+        '200': { description: LICK-signed pattern report, content: { application/json: { schema: { $ref: '#/components/schemas/PatternReport' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/incident-pattern/report:
+    get:
+      operationId: reportFromUpstream
+      summary: Pull the live incident history and produce a pattern report
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      responses:
+        '200': { description: LICK-signed pattern report, content: { application/json: { schema: { $ref: '#/components/schemas/PatternReport' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '502': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/incident-pattern/clusters:
+    post:
+      operationId: clustersOnly
+      summary: Recurring-incident clusters for a supplied history (no patterns/proposals)
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/HistoryBody' } } }
+      responses:
+        '200': { description: Clusters, content: { application/json: { schema: { $ref: '#/components/schemas/ClustersResponse' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/incident-pattern/patterns:
+    post:
+      operationId: patternsAndProposals
+      summary: Detected patterns + propose-only runbooks for a supplied history
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/HistoryBody' } } }
+      responses:
+        '200': { description: Patterns + proposals, content: { application/json: { schema: { $ref: '#/components/schemas/PatternsResponse' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: Error
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
+  schemas:
+    Incident:
+      type: object
+      required: [id, service, category, startedAt]
+      properties:
+        id: { type: string }
+        service: { type: string }
+        category: { type: string }
+        severity: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL], default: MEDIUM }
+        startedAt: { type: string, format: date-time }
+        resolvedAt: { type: [string, 'null'], format: date-time, description: "Absent/null means the incident is still open" }
+        runbookLinked: { type: boolean, default: false }
+        tags: { type: array, items: { type: string } }
+    HistoryBody:
+      type: object
+      properties:
+        capturedAt: { type: string, format: date-time }
+        source: { type: string }
+        incidents: { type: array, items: { $ref: '#/components/schemas/Incident' } }
+    IncidentCluster:
+      type: object
+      properties:
+        clusterKey: { type: string, description: "service::category" }
+        service: { type: string }
+        category: { type: string }
+        occurrenceCount: { type: integer }
+        resolvedCount: { type: integer }
+        openCount: { type: integer }
+        recurrenceRate: { type: string, description: "Decimal string, 4 dp" }
+        meanMttrMinutes: { type: string, description: "Decimal string, 4 dp" }
+        medianMttrMinutes: { type: string, description: "Decimal string, 4 dp" }
+        mttrDriverScore: { type: string, description: "Decimal string, 4 dp (mean × occurrences)" }
+        trend: { type: string, enum: [IMPROVING, STABLE, WORSENING] }
+        hasRunbook: { type: boolean }
+        severityBreakdown: { type: object, additionalProperties: { type: integer } }
+        status: { type: string, enum: [HEALTHY, DEGRADED, FAILING] }
+    IncidentPattern:
+      type: object
+      properties:
+        target: { type: string, description: "cluster key or service" }
+        patternType: { type: string, enum: [chronic_recurrence, mttr_regression, no_runbook, alert_noise, single_point_failure] }
+        severity: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL] }
+        detail: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string, enum: [RB-IPI-ADD-AUTOMATION-001, RB-IPI-ADD-RUNBOOK-001, RB-IPI-TUNE-ALERT-001, RB-IPI-ESCALATE-CHRONIC-001] }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string, description: "CONFIRM RUNBOOK EXECUTION: <runbookId>" }
+        executionTool: { type: string, default: runbooks_execute }
+        correlationId: { type: string, format: uuid }
+    PatternReport:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        incidentCount: { type: integer }
+        clusterCount: { type: integer }
+        chronicCount: { type: integer }
+        failingCount: { type: integer }
+        allClustersHealthy: { type: boolean }
+        clusters: { type: array, items: { $ref: '#/components/schemas/IncidentCluster' } }
+        patterns: { type: array, items: { $ref: '#/components/schemas/IncidentPattern' } }
+        proposals: { type: array, items: { $ref: '#/components/schemas/RunbookProposal' } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    ClustersResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        clusterCount: { type: integer }
+        clusters: { type: array, items: { $ref: '#/components/schemas/IncidentCluster' } }
+    PatternsResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        patterns: { type: array, items: { $ref: '#/components/schemas/IncidentPattern' } }
+        proposals: { type: array, items: { $ref: '#/components/schemas/RunbookProposal' } }
+    LickSignature:
+      type: object
+      properties:
+        algorithm: { type: string, description: "HMAC-SHA256" }
+        keyId: { type: string, description: "ipi-lick-primary | ipi-lick-dev" }
+        signature: { type: string }
+        timestamp: { type: string, format: date-time }
+        nonce: { type: string }
+    ErrorEnvelope:
+      type: object
+      properties:
+        error: { type: object, properties: { code: { type: string }, message: { type: string } } }
+        correlationId: { type: string, format: uuid }
