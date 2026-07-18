@@ -1,0 +1,316 @@
+# KoreNet Omega 20 — Data Lineage Intelligence (LIN)
+#
+#   kubectl apply -f deploy/omega20/lineage-intelligence/k8s.yaml
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: omega20-lin
+  namespace: default
+  labels:
+    app: omega20-lineage-intelligence
+  annotations:
+    azure.workload.identity/client-id: "${LIN_WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: omega20-lin-config
+  namespace: default
+  labels:
+    app: omega20-lineage-intelligence
+data:
+  LIN_INVENTORY_API_BASE_URL: "https://api.korenet.cloud"
+  KORENET_JWT_ISSUER: "https://auth.korenet.cloud"
+  KORENET_JWT_AUDIENCE: "korenet-fleet"
+  KORENET_JWT_SUBJECT: "omega20-lineage-intelligence"
+  LIN_AUTH_ENFORCE: "true"
+  LIN_AUTH_AUDIENCE: "korenet-fleet"
+  LIN_AUTH_ISSUER: "https://auth.korenet.cloud"
+  LIN_EVENT_TOPIC: "sentinel-events"
+  LIN_ERROR_TOPIC: "korenet-infrastructure-errors"
+  LIN_EVENT_SUBSCRIPTION: "korenet-lin-consumer"
+  LIN_WEIGHT_DOCUMENTATION: "0.25"
+  LIN_WEIGHT_CONNECTIVITY: "0.20"
+  LIN_WEIGHT_PROVENANCE: "0.25"
+  LIN_WEIGHT_FRESHNESS: "0.15"
+  LIN_WEIGHT_RESILIENCE: "0.15"
+  LIN_HEALTHY_FLOOR: "0.85"
+  LIN_DEGRADED_FLOOR: "0.50"
+  LIN_STALE_MAX_AGE_HOURS: "72"
+  LIN_SINGLE_POINT_MIN_CONSUMERS: "3"
+  LIN_HIGH_IMPACT_THRESHOLD: "5"
+  LIN_MAX_PROPOSALS_PER_CLASS: "25"
+  LIN_UPSTREAM_TIMEOUT_SECONDS: "15"
+  LIN_PG_MIN_POOL: "1"
+  LIN_PG_MAX_POOL: "5"
+  LIN_TELEMETRY_ENABLED: "true"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  HEALTH_PORT: "8080"
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: omega20-lin-secrets
+  namespace: default
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "false"
+    clientID: "${LIN_WORKLOAD_IDENTITY_CLIENT_ID}"
+    keyvaultName: "${KEYVAULT_NAME}"
+    tenantId: "${AZURE_TENANT_ID}"
+    objects: |
+      array:
+        - |
+          objectName: korenet-jwt-secret
+          objectType: secret
+        - |
+          objectName: korenet-jwt-public-key
+          objectType: secret
+        - |
+          objectName: lin-lick-key
+          objectType: secret
+        - |
+          objectName: korenet-pg-connection-string
+          objectType: secret
+  secretObjects:
+    - secretName: omega20-lin-secrets
+      type: Opaque
+      data:
+        - objectName: korenet-jwt-secret
+          key: KORENET_JWT_SECRET
+        - objectName: korenet-jwt-public-key
+          key: KORENET_JWT_PUBLIC_KEY
+        - objectName: lin-lick-key
+          key: LIN_LICK_KEY
+        - objectName: korenet-pg-connection-string
+          key: KORENET_PG_CONNECTION_STRING
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omega20-lineage-intelligence
+  namespace: default
+  labels:
+    app: omega20-lineage-intelligence
+    version: "1.0.0"
+    tier: intelligence
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: omega20-lineage-intelligence
+  template:
+    metadata:
+      labels:
+        app: omega20-lineage-intelligence
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: omega20-lin
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: omega20-lineage-intelligence
+      containers:
+        - name: lin
+          image: korenetsacr.azurecr.io/omega20-lineage-intelligence:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: omega20-lin-config
+            - secretRef:
+                name: omega20-lin-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "768Mi"
+          volumeMounts:
+            - name: secrets-store
+              mountPath: /mnt/secrets-store
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: omega20-lin-secrets
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: omega20-lineage-intelligence
+  namespace: default
+  labels:
+    app: omega20-lineage-intelligence
+spec:
+  type: ClusterIP
+  selector:
+    app: omega20-lineage-intelligence
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-lineage-intelligence
+  namespace: default
+  labels:
+    app: mcp-lineage-intelligence
+    version: "1.0.0"
+    tier: mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-lineage-intelligence
+  template:
+    metadata:
+      labels:
+        app: mcp-lineage-intelligence
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: omega20-lin
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp
+          image: korenetsacr.azurecr.io/mcp-lineage-intelligence-server:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: MCP_HTTP_ENABLED
+              value: "true"
+            - name: LIN_API_BASE_URL
+              value: "http://omega20-lineage-intelligence.default.svc.cluster.local"
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: "korenet-servicebus.servicebus.windows.net"
+            - name: HEALTH_PORT
+              value: "8080"
+          envFrom:
+            - secretRef:
+                name: omega20-lin-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-lineage-intelligence
+  namespace: default
+  labels:
+    app: mcp-lineage-intelligence
+spec:
+  type: ClusterIP
+  selector:
+    app: mcp-lineage-intelligence
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: omega20-lin-pdb
+  namespace: default
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: omega20-lineage-intelligence
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: omega20-lin-hpa
+  namespace: default
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: omega20-lineage-intelligence
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
