@@ -187,8 +187,8 @@
       "Microsoft.Identity.Client": {
         "type": "Direct",
         "requested": "[4.*, )",
-        "resolved": "4.86.0",
-        "contentHash": "ZraQwohwmUsoDDN0jukt7l/Wj6kyE1Nh3jOiQKW1DIfXEr3TpgHIxwWinnrjM/D3+4K6jObns+x3Y+EMiv1Odw==",
+        "resolved": "4.86.1",
+        "contentHash": "cXG5eqMEHr2FJ4JdYguLaYe3hsBXkau4XTmh4f17VQYK4dTEvViLY+Vgl55KaiQ7Qs3H2kKLjjg6fJNAOIb3gA==",
         "dependencies": {
           "Microsoft.IdentityModel.Abstractions": "8.14.0"
         }
@@ -1919,7 +1919,7 @@
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
         }
       },
       "common.fabric": {
@@ -1956,7 +1956,7 @@
           "Serilog.Sinks.File": "[5.*, )",
           "StackExchange.Redis": "[2.8.16, )",
           "Stripe.net": "[45.*, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.*, )",
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )",
           "YamlDotNet": "[16.3.0, )"
         }
       },
@@ -2008,7 +2008,7 @@
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
           "OpenTelemetry.Instrumentation.Http": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
         }
       },
       "genesys.module": {
@@ -2066,7 +2066,7 @@
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
           "OpenTelemetry.Instrumentation.Http": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
         }
       },
       "korenet.bankinglayers": {
@@ -2516,7 +2516,7 @@
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",
           "Microsoft.AspNetCore.SignalR.Protocols.MessagePack": "[10.0.3, )",
           "Newtonsoft.Json": "[13.0.3, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
         }
       },
       "koresettlement.module": {
@@ -2540,7 +2540,7 @@
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
         }
       },
       "koretunnel.module": {
@@ -2563,7 +2563,7 @@
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
           "OpenTelemetry.Instrumentation.Http": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
         }
       },
       "korevault.master": {
@@ -2597,7 +2597,7 @@
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
           "OpenTelemetry.Instrumentation.Http": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
         }
       },
       "koreveritas.module": {
@@ -2649,7 +2649,7 @@
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
           "OpenTelemetry.Instrumentation.Http": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
         }
       },
       "messagingrail.adapters.module": {
@@ -2677,7 +2677,7 @@
           "Microsoft.Extensions.Caching.StackExchangeRedis": "[9.0.*, )",
           "Microsoft.Graph": "[5.*, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
         }
       },
       "omniview.core": {
@@ -2742,7 +2742,7 @@
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
         }
       },
       "railsync.module": {
@@ -2849,7 +2849,7 @@
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
         }
       },
       "ucc.module": {
@@ -2870,7 +2870,7 @@
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
         }
       },
       "ull.module": {
@@ -2892,7 +2892,7 @@
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
           "OpenTelemetry.Instrumentation.AspNetCore": "[1.12.0, )",
           "Swashbuckle.AspNetCore": "[10.1.4, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.*, )"
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )"
         }
       }
     }

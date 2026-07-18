@@ -1,0 +1,62 @@
+# KoreNet Omega 10 — Enterprise Knowledge Graph GraphQL schema (SDL)
+# Read-only. No mutations — ingest/project/resolve are REST control operations.
+
+schema {
+  query: Query
+}
+
+type Query {
+  """Retrieve a node's neighbourhood (edges + neighbours)."""
+  neighborhood(nodeId: String!): Neighborhood!
+
+  """Unweighted shortest path between two nodes."""
+  shortestPath(sourceId: String!, targetId: String!, directed: Boolean! = true): Path!
+
+  """Keyword semantic search over graph nodes."""
+  search(query: String!, limit: Int! = 20): [SearchHit!]!
+
+  """Graph statistics."""
+  stats: Stats!
+}
+
+type Node {
+  id: String!
+  type: String!
+  name: String!
+  labels: [String!]!
+}
+
+type Edge {
+  id: String!
+  type: String!
+  sourceId: String!
+  targetId: String!
+  weight: Float!
+}
+
+type Neighborhood {
+  node: Node
+  neighbors: [Node!]!
+  inbound: [Edge!]!
+  outbound: [Edge!]!
+  found: Boolean!
+}
+
+type Path {
+  found: Boolean!
+  length: Int!
+  nodes: [String!]!
+}
+
+type SearchHit {
+  id: String!
+  name: String!
+  type: String!
+  score: Float!
+  matchedOn: [String!]!
+}
+
+type Stats {
+  nodeCount: Int!
+  edgeCount: Int!
+}

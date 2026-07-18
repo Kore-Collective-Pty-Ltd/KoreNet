@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KoreNet Omega 10 TOS — Service Bus (EventBus) message schemas",
+  "description": "Message body schemas for the Service Bus topics TOS produces to. Authoritative treasury events go to `settlement-events`; every caught error goes to `korenet-settlement-errors` (NO_SILENT_FAILURES).",
+  "topics": {
+    "settlement-events": {
+      "description": "Authoritative TOS treasury events.",
+      "subscriptions": ["korenet-tos-consumer"],
+      "messageProperties": {
+        "contentType": "application/json",
+        "correlationId": "uuid",
+        "subject": "<eventType>",
+        "applicationProperties": {
+          "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+          "source": "omega10-treasury-os"
+        }
+      },
+      "bodySchema": {
+        "type": "object",
+        "required": ["korenet_event"],
+        "properties": {
+          "korenet_event": {
+            "type": "object",
+            "required": ["eventType", "correlationId", "severity", "source", "timestamp", "data"],
+            "properties": {
+              "eventType": {
+                "type": "string",
+                "enum": ["tos.service.started", "tos.treasury.report.generated", "tos.bus.connected", "tos.bus.unavailable"]
+              },
+              "correlationId": { "type": "string", "format": "uuid" },
+              "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+              "source": { "type": "string", "const": "omega10-treasury-os" },
+              "timestamp": { "type": "string", "format": "date-time" },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "baseCurrency": { "type": "string" },
+                  "totalAvailableBase": { "type": "string" },
+                  "lcr": { "type": "number" },
+                  "lcrCompliant": { "type": "boolean" },
+                  "shortfalls": { "type": "integer" },
+                  "flaggedConcentrations": { "type": "integer" },
+                  "proposals": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "korenet-settlement-errors": {
+      "description": "Every caught TOS error is routed here (mandatory error routing; treasury is settlement-domain).",
+      "bodySchema": {
+        "type": "object",
+        "required": ["correlationId", "severity", "topic", "source", "component", "timestamp", "error"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "causationId": { "type": ["string", "null"], "format": "uuid" },
+          "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+          "topic": { "type": "string", "const": "korenet-settlement-errors" },
+          "source": { "type": "string", "const": "omega10-treasury-os" },
+          "component": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "error": {
+            "type": "object",
+            "required": ["code", "message", "category"],
+            "properties": {
+              "code": {
+                "type": "string",
+                "examples": ["TOS_PG_INIT_FAILED", "TOS_REPORT_PERSIST_FAILED", "TOS_ANALYZE_FAILED", "UPSTREAM_NOT_CONFIGURED", "UPSTREAM_HTTP_ERROR", "FX_RATE_MISSING"]
+              },
+              "message": { "type": "string" },
+              "category": { "type": "string", "const": "settlement" }
+            }
+          },
+          "context": { "type": "object" }
+        }
+      }
+    }
+  },
+  "errorRoutingTable": {
+    "payment-*": "korenet-payment-errors",
+    "settlement-*": "korenet-settlement-errors",
+    "compliance-*": "korenet-compliance-errors",
+    "infra-*": "korenet-infrastructure-errors",
+    "vault-*": "korenet-vault-errors"
+  }
+}
