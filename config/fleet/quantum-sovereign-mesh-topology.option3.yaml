@@ -577,6 +577,7 @@ liveIntegrations:
       - intent-mcp             # intent_* goal modelling (read tools; declare/decompose/resolve writes)
       - sovereign-signing-mcp  # sign_getIdentity/verify_* (read/verify); sign_lick/sign_hybrid signing ops
       - simulation-mcp         # sim_* deterministic counterfactual engine (read/compute; run persistence writes)
+      - vectormesh-mcp         # vectormesh_* read-only semantic search over the VectorMesh pgvector corpus (NO write surface; ingest is the compulsory-KoreID cycle's)
     transport: mcp
     writeToolsRemainGated: true
   entra:
@@ -645,7 +646,7 @@ liveIntegrations:
     appliesTo: all-fleet-agents
     credentialSource: workload-identity   # Graph/Teams/Copilot perms via Entra, never inline
   brainLayer:
-    # Sovereign Intelligence Brain Layer: nine memory-first cognition MCP servers
+    # Sovereign Intelligence Brain Layer: eleven memory-first cognition MCP servers
     # (Tools/mcp-*-server) backed by pgvector PostgreSQL via Workload Identity.
     # Mesh-visible read surface; write/mutation tools are audited + event-emitting
     # and NEVER perform financial execution (see AGENTS.md "Sovereign Intelligence
@@ -669,6 +670,7 @@ liveIntegrations:
       - { mcp: intent-mcp, port: 9123, surface: korenet.tools/intent, role: goal/intent modelling }
       - { mcp: sovereign-signing-mcp, port: 9124, surface: korenet.tools/sovereign_signing, role: quantum-resistant hybrid signing }
       - { mcp: simulation-mcp, port: 9125, surface: korenet.tools/simulation, role: deterministic counterfactual reasoning engine }
+      - { mcp: vectormesh-mcp, port: 9126, surface: korenet.tools/vectormesh, role: read-only VectorMesh semantic search (pgvector durable-memory retrieval) }
   media:
     # Fleet-uniform multimodal model + realtime channel posture (mirrors the
     # benjii-prime inheritance contract media/models blocks). Opus 4.8 reasoning,
