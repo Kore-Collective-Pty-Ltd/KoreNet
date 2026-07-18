@@ -1,0 +1,23 @@
+{
+  "title": "KoreNet Omega 10 — Enterprise Knowledge Graph",
+  "description": "Operational dashboard for EKG: query throughput/latency by kind, graph size, node/edge type mix, entity-resolution activity, hub centrality, and error routing. Metrics via OpenTelemetry -> Azure Monitor; graph analytics via PostgreSQL.",
+  "schemaVersion": 39,
+  "editable": true,
+  "tags": ["korenet", "omega10", "knowledge-graph", "data-intelligence"],
+  "panels": [
+    { "id": 1, "type": "timeseries", "title": "Query throughput by kind", "targets": [{ "metric": "ekg.queries", "aggregation": "count", "groupBy": "kind", "datasource": "AzureMonitor" }], "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 } },
+    { "id": 2, "type": "timeseries", "title": "Query latency (ms) p50/p95/p99", "targets": [{ "metric": "ekg.query.latency_ms", "aggregation": "percentile", "params": { "p": [50, 95, 99] }, "datasource": "AzureMonitor" }], "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 } },
+    { "id": 3, "type": "stat", "title": "Graph size (nodes)", "targets": [{ "datasource": "PostgreSQL", "query": "SELECT count(*) FROM ekg.node" }], "gridPos": { "h": 4, "w": 6, "x": 0, "y": 8 } },
+    { "id": 4, "type": "stat", "title": "Graph size (edges)", "targets": [{ "datasource": "PostgreSQL", "query": "SELECT count(*) FROM ekg.edge" }], "gridPos": { "h": 4, "w": 6, "x": 6, "y": 8 } },
+    { "id": 5, "type": "piechart", "title": "Nodes by type", "targets": [{ "datasource": "PostgreSQL", "query": "SELECT type, count(*) FROM ekg.node GROUP BY type" }], "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 } },
+    { "id": 6, "type": "table", "title": "Top hubs (by degree)", "targets": [{ "datasource": "PostgreSQL", "query": "SELECT id, type, degree FROM ekg.v_node_degree ORDER BY degree DESC LIMIT 20" }], "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 } },
+    { "id": 7, "type": "timeseries", "title": "Entity-resolution merges/candidates", "targets": [{ "datasource": "LogAnalytics", "query": "AppTraces | where Properties.eventType == 'ekg.entity.resolution' | summarize sum(toint(Properties.merged)), sum(toint(Properties.candidates)) by bin(TimeGenerated, 1h)" }], "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 } },
+    { "id": 8, "type": "table", "title": "Recent infrastructure error events", "targets": [{ "datasource": "LogAnalytics", "query": "AppExceptions | where Properties.source == 'omega10-enterprise-knowledge-graph' | project TimeGenerated, Properties.correlationId, Properties.error, Properties.severity | order by TimeGenerated desc | take 50" }], "gridPos": { "h": 8, "w": 24, "x": 0, "y": 24 } }
+  ],
+  "alerting": {
+    "rules": [
+      { "name": "EKG query latency SLO breach", "condition": "p95(ekg.query.latency_ms) > 1000 over 10m", "severity": "Sev3", "action": "Teams: KoreNet Platform" },
+      { "name": "EKG error surge", "condition": "count(korenet-infrastructure-errors from omega10-enterprise-knowledge-graph) > 10 over 15m", "severity": "Sev2", "action": "Teams: KoreNet Platform" }
+    ]
+  }
+}

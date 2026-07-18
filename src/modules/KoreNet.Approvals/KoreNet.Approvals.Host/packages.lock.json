@@ -699,7 +699,7 @@
           "Serilog.Sinks.File": "[5.*, )",
           "StackExchange.Redis": "[2.8.16, )",
           "Stripe.net": "[45.*, )",
-          "System.IdentityModel.Tokens.Jwt": "[8.*, )",
+          "System.IdentityModel.Tokens.Jwt": "[8.19.1, )",
           "YamlDotNet": "[16.3.0, )"
         }
       },

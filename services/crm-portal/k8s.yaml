@@ -260,6 +260,19 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
     nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    # Cookie-based session affinity. affinity-mode MUST be "persistent": the
+    # default "balanced" reassigns clients when upstream endpoints change
+    # (rolling update / scale), breaking the OAuth flow's pod pinning. SameSite
+    # MUST be Lax so the affinity cookie is sent on the cross-site M365 OAuth
+    # callback redirect (a top-level GET), otherwise the callback can land on a
+    # different pod than the one that started login -> "session expired".
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-samesite: "Lax"
+    nginx.ingress.kubernetes.io/session-cookie-path: "/"
     nginx.ingress.kubernetes.io/configuration-snippet: |
       more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
       more_set_headers "X-Frame-Options: SAMEORIGIN";

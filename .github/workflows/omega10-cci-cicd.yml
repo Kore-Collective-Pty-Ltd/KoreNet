@@ -1,0 +1,138 @@
+# KoreNet Omega 10 — Cross-Agent Collective Intelligence CI/CD (OIDC only).
+name: omega10-cci-cicd
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/omega10/collective-intelligence/**'
+      - 'Tools/mcp-collective-intelligence-server/**'
+      - 'deploy/omega10/collective-intelligence/**'
+      - '.github/workflows/omega10-cci-cicd.yml'
+  pull_request:
+    paths:
+      - 'services/omega10/collective-intelligence/**'
+      - 'Tools/mcp-collective-intelligence-server/**'
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Image tag to build/deploy'
+        required: false
+        default: ''
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  ACR_NAME: korenetsacr
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  CCI_IMAGE: omega10-collective-intelligence
+  MCP_IMAGE: mcp-collective-intelligence-server
+
+jobs:
+  test-python:
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: services/omega10/collective-intelligence
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest black isort
+      - name: Lint (black + isort)
+        run: |
+          black --check cci tests
+          isort --check-only --profile black cci tests
+      - name: Unit tests
+        env:
+          CCI_LICK_ALLOW_DEV_KEY: 'true'
+          CCI_AUTH_ENFORCE: 'false'
+          PYTHONPATH: ${{ github.workspace }}/services/omega10/collective-intelligence
+        run: pytest tests/ -q
+
+  build-mcp:
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: Tools/mcp-collective-intelligence-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --ignore-scripts
+      - run: npm run build
+      - run: npm run lint
+
+  build-and-push:
+    needs: [test-python, build-mcp]
+    if: github.event_name != 'pull_request'
+    runs-on: self-hosted
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute tag
+        id: tag
+        run: |
+          TAG="${{ github.event.inputs.image_tag }}"
+          if [ -z "$TAG" ]; then TAG="1.0.0-$(date +%Y%m%d)-${GITHUB_SHA::7}"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Build CCI image (ACR)
+        run: |
+          az acr build --registry "$ACR_NAME" \
+            --image "$CCI_IMAGE:${{ steps.tag.outputs.tag }}" \
+            --file services/omega10/collective-intelligence/Dockerfile \
+            services/omega10/collective-intelligence
+      - name: Build MCP image (ACR)
+        run: |
+          az acr build --registry "$ACR_NAME" \
+            --image "$MCP_IMAGE:${{ steps.tag.outputs.tag }}" \
+            --file Tools/mcp-collective-intelligence-server/Dockerfile \
+            Tools/mcp-collective-intelligence-server
+
+  deploy:
+    needs: build-and-push
+    if: github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Get AKS credentials
+        run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+      - name: Roll out new images
+        run: |
+          TAG="${{ needs.build-and-push.outputs.tag }}"
+          kubectl set image deployment/omega10-collective-intelligence \
+            cci="$ACR_NAME.azurecr.io/$CCI_IMAGE:$TAG" -n default
+          kubectl set image deployment/mcp-collective-intelligence \
+            mcp="$ACR_NAME.azurecr.io/$MCP_IMAGE:$TAG" -n default
+      - name: Wait for rollout (health gate)
+        run: |
+          kubectl rollout status deployment/omega10-collective-intelligence -n default --timeout=180s
+          kubectl rollout status deployment/mcp-collective-intelligence -n default --timeout=180s
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          kubectl rollout undo deployment/omega10-collective-intelligence -n default || true
+          kubectl rollout undo deployment/mcp-collective-intelligence -n default || true

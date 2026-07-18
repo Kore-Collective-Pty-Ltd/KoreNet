@@ -1,0 +1,292 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 10 — AI Compliance Mesh
+  version: 1.0.0
+  description: >
+    Read-only, shadow-mode compliance intelligence: sanctions/PEP screening,
+    KYC completeness, rule-based transaction monitoring (structuring, velocity,
+    threshold, high-risk jurisdiction, round amounts), regulatory obligation
+    tracking, and PROPOSE-ONLY gated remediation runbooks. Makes NO compliance
+    decision and executes nothing. Every response is LICK-signed and carries a
+    correlationId. Errors route to `korenet-compliance-errors`.
+  license:
+    name: Proprietary — Kore Collective (Pty) Ltd
+servers:
+  - url: https://acm.korenet.cloud
+    description: Production (mTLS + JWT enforced)
+security:
+  - bearerAuth: []
+tags:
+  - name: compliance
+    description: Read-only compliance intelligence
+  - name: runbooks
+    description: Propose-only gated remediation runbooks
+paths:
+  /healthz:
+    get: { summary: Liveness, operationId: getHealth, security: [], x-ms-visibility: internal, responses: { '200': { description: healthy } } }
+  /readyz:
+    get: { summary: Readiness, operationId: getReady, security: [], x-ms-visibility: internal, responses: { '200': { description: ready }, '503': { description: not ready } } }
+  /api/v1/acm/report:
+    get:
+      tags: [compliance]
+      summary: Full compliance report
+      operationId: getReport
+      x-ms-visibility: important
+      parameters:
+        - { name: persist, in: query, schema: { type: boolean, default: true } }
+        - $ref: '#/components/parameters/correlationId'
+      responses:
+        '200': { description: Signed compliance report, content: { application/json: { schema: { $ref: '#/components/schemas/ComplianceReport' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '502': { $ref: '#/components/responses/UpstreamError' }
+        '503': { $ref: '#/components/responses/FailClosed' }
+  /api/v1/acm/screening:
+    get:
+      tags: [compliance]
+      summary: Sanctions/PEP screening hits
+      operationId: getScreening
+      parameters: [ { $ref: '#/components/parameters/correlationId' } ]
+      responses:
+        '200':
+          description: Screening hits
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  correlationId: { type: string, format: uuid }
+                  screeningHits: { type: array, items: { $ref: '#/components/schemas/ScreeningHit' } }
+  /api/v1/acm/kyc-gaps:
+    get:
+      tags: [compliance]
+      summary: KYC completeness gaps
+      operationId: getKycGaps
+      parameters:
+        - { name: flagged_only, in: query, schema: { type: boolean, default: false } }
+        - $ref: '#/components/parameters/correlationId'
+      responses:
+        '200':
+          description: KYC gaps
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  correlationId: { type: string, format: uuid }
+                  kycGaps: { type: array, items: { $ref: '#/components/schemas/KycGap' } }
+  /api/v1/acm/monitoring:
+    get:
+      tags: [compliance]
+      summary: Transaction-monitoring alerts
+      operationId: getMonitoring
+      parameters: [ { $ref: '#/components/parameters/correlationId' } ]
+      responses:
+        '200':
+          description: Monitoring alerts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  correlationId: { type: string, format: uuid }
+                  monitoringAlerts: { type: array, items: { $ref: '#/components/schemas/MonitoringAlert' } }
+  /api/v1/acm/obligations:
+    get:
+      tags: [compliance]
+      summary: Regulatory obligation status
+      operationId: getObligations
+      parameters: [ { $ref: '#/components/parameters/correlationId' } ]
+      responses:
+        '200':
+          description: Obligation status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  correlationId: { type: string, format: uuid }
+                  obligations: { type: array, items: { $ref: '#/components/schemas/ObligationStatus' } }
+  /api/v1/acm/proposals:
+    get:
+      tags: [runbooks]
+      summary: Propose-only gated remediation runbooks
+      operationId: getProposals
+      parameters: [ { $ref: '#/components/parameters/correlationId' } ]
+      responses:
+        '200':
+          description: Remediation proposals (never executed)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  correlationId: { type: string, format: uuid }
+                  note: { type: string }
+                  proposals: { type: array, items: { $ref: '#/components/schemas/RemediationProposal' } }
+  /api/v1/acm/analyze:
+    post:
+      tags: [compliance]
+      summary: Analyze a caller-supplied compliance snapshot (backtest/what-if)
+      operationId: analyzeSnapshot
+      parameters:
+        - { name: persist, in: query, schema: { type: boolean, default: false } }
+        - $ref: '#/components/parameters/correlationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ComplianceSnapshot' }
+      responses:
+        '200': { description: Signed compliance report, content: { application/json: { schema: { $ref: '#/components/schemas/ComplianceReport' } } } }
+  /api/v1/acm/history:
+    get:
+      tags: [compliance]
+      summary: Recent persisted compliance reports
+      operationId: getHistory
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, default: 20, minimum: 1, maximum: 200 } }
+      responses:
+        '200': { description: Recent reports, content: { application/json: { schema: { type: object, properties: { reports: { type: array, items: { $ref: '#/components/schemas/ComplianceReport' } } } } } } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    correlationId:
+      name: x-correlation-id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Unauthorized: { description: JWT missing or invalid, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    UpstreamError: { description: Upstream compliance API error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    FailClosed: { description: Fail-closed (upstream not configured / missing security material), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  schemas:
+    Error:
+      type: object
+      properties:
+        detail:
+          type: object
+          properties:
+            error: { type: string }
+            message: { type: string }
+            correlationId: { type: string, format: uuid }
+    Money:
+      type: string
+      description: Exact decimal amount serialised as a string.
+    ScreeningHit:
+      type: object
+      properties:
+        partyId: { type: string }
+        partyName: { type: string }
+        watchlistId: { type: string }
+        watchlistName: { type: string }
+        listType: { type: string, enum: [OFAC_SDN, EU_CONSOLIDATED, UN, PEP, INTERNAL] }
+        score: { type: number }
+        matchedOn: { type: string }
+    KycGap:
+      type: object
+      properties:
+        partyId: { type: string }
+        partyName: { type: string }
+        completeness: { type: number }
+        missingFields: { type: array, items: { type: string } }
+        flagged: { type: boolean }
+    MonitoringAlert:
+      type: object
+      properties:
+        alertId: { type: string }
+        rule: { type: string, enum: [STRUCTURING, VELOCITY, THRESHOLD, HIGH_RISK_JURISDICTION, ROUND_AMOUNT] }
+        partyId: { type: string }
+        riskScore: { type: number }
+        detail: { type: string }
+        transactionIds: { type: array, items: { type: string } }
+    ObligationStatus:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        regulator: { type: string }
+        dueDate: { type: string, format: date-time }
+        state: { type: string, enum: [PENDING, SUBMITTED, OVERDUE] }
+        daysToDue: { type: number }
+        overdue: { type: boolean }
+    RemediationProposal:
+      type: object
+      properties:
+        runbookId: { type: string, enum: [RB-COMPLIANCE-HOLD-001, RB-KYC-REMEDIATE-001, RB-SAR-FILE-001, RB-OBLIGATION-ESCALATE-001] }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string, enum: [runbooks_execute] }
+        correlationId: { type: string, format: uuid }
+        addresses: { type: string, nullable: true }
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string, enum: [HMAC-SHA256] }
+    ComplianceReport:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        overallRisk: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL] }
+        screeningHits: { type: array, items: { $ref: '#/components/schemas/ScreeningHit' } }
+        kycGaps: { type: array, items: { $ref: '#/components/schemas/KycGap' } }
+        monitoringAlerts: { type: array, items: { $ref: '#/components/schemas/MonitoringAlert' } }
+        obligations: { type: array, items: { $ref: '#/components/schemas/ObligationStatus' } }
+        proposals: { type: array, items: { $ref: '#/components/schemas/RemediationProposal' } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    ComplianceSnapshot:
+      type: object
+      properties:
+        capturedAt: { type: string, format: date-time }
+        parties:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              name: { type: string }
+              type: { type: string, enum: [INDIVIDUAL, ORGANIZATION, UNKNOWN] }
+              country: { type: string }
+              pep: { type: boolean }
+              riskRating: { type: string }
+              kycFields: { type: object, additionalProperties: { type: boolean } }
+        watchlist:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              name: { type: string }
+              listType: { type: string, enum: [OFAC_SDN, EU_CONSOLIDATED, UN, PEP, INTERNAL] }
+              aliases: { type: array, items: { type: string } }
+              country: { type: string }
+        transactions:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              partyId: { type: string }
+              amount: { $ref: '#/components/schemas/Money' }
+              currency: { type: string }
+              corridor: { type: string }
+              counterpartyCountry: { type: string }
+              direction: { type: string, enum: [INBOUND, OUTBOUND] }
+              timestamp: { type: string, format: date-time }
+        obligations:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              name: { type: string }
+              regulator: { type: string }
+              dueDate: { type: string, format: date-time }
+              state: { type: string, enum: [PENDING, SUBMITTED, OVERDUE] }

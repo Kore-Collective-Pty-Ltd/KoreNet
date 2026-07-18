@@ -1,0 +1,141 @@
+# KoreNet Omega 10 — Settlement Intelligence Engine CI/CD
+#
+# OIDC federated auth only (no long-lived cloud secrets). Builds the SIE
+# service + MCP server images via ACR, runs the full Python test suite and the
+# MCP TypeScript build/lint, then rolls out to AKS with health gating.
+name: omega10-sie-cicd
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/omega10/settlement-intelligence/**'
+      - 'Tools/mcp-settlement-intelligence-server/**'
+      - 'deploy/omega10/settlement-intelligence/**'
+      - '.github/workflows/omega10-sie-cicd.yml'
+  pull_request:
+    paths:
+      - 'services/omega10/settlement-intelligence/**'
+      - 'Tools/mcp-settlement-intelligence-server/**'
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Image tag to build/deploy'
+        required: false
+        default: ''
+
+permissions:
+  id-token: write   # OIDC
+  contents: read
+
+env:
+  ACR_NAME: korenetsacr
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  SIE_IMAGE: omega10-settlement-intelligence
+  MCP_IMAGE: mcp-settlement-intelligence-server
+
+jobs:
+  test-python:
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: services/omega10/settlement-intelligence
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest black isort
+      - name: Lint (black + isort)
+        run: |
+          black --check sie app.py tests
+          isort --check-only --profile black sie app.py tests
+      - name: Unit tests
+        env:
+          SIE_LICK_ALLOW_DEV_KEY: 'true'
+          SIE_AUTH_ENFORCE: 'false'
+        run: pytest tests/ -q
+
+  build-mcp:
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: Tools/mcp-settlement-intelligence-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --ignore-scripts
+      - run: npm run build
+      - run: npm run lint
+
+  build-and-push:
+    needs: [test-python, build-mcp]
+    if: github.event_name != 'pull_request'
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute tag
+        id: tag
+        run: |
+          TAG="${{ github.event.inputs.image_tag }}"
+          if [ -z "$TAG" ]; then TAG="1.0.0-$(date +%Y%m%d)-${GITHUB_SHA::7}"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Build SIE image (ACR)
+        run: |
+          az acr build --registry "$ACR_NAME" \
+            --image "$SIE_IMAGE:${{ steps.tag.outputs.tag }}" \
+            --file services/omega10/settlement-intelligence/Dockerfile \
+            services/omega10/settlement-intelligence
+      - name: Build MCP image (ACR)
+        run: |
+          az acr build --registry "$ACR_NAME" \
+            --image "$MCP_IMAGE:${{ steps.tag.outputs.tag }}" \
+            --file Tools/mcp-settlement-intelligence-server/Dockerfile \
+            Tools/mcp-settlement-intelligence-server
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+
+  deploy:
+    needs: build-and-push
+    if: github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Get AKS credentials
+        run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+      - name: Roll out new images
+        run: |
+          TAG="${{ needs.build-and-push.outputs.tag }}"
+          kubectl set image deployment/omega10-settlement-intelligence \
+            sie="$ACR_NAME.azurecr.io/$SIE_IMAGE:$TAG" -n default
+          kubectl set image deployment/mcp-settlement-intelligence \
+            mcp="$ACR_NAME.azurecr.io/$MCP_IMAGE:$TAG" -n default
+      - name: Wait for rollout (health gate)
+        run: |
+          kubectl rollout status deployment/omega10-settlement-intelligence -n default --timeout=180s
+          kubectl rollout status deployment/mcp-settlement-intelligence -n default --timeout=180s
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          kubectl rollout undo deployment/omega10-settlement-intelligence -n default || true
+          kubectl rollout undo deployment/mcp-settlement-intelligence -n default || true

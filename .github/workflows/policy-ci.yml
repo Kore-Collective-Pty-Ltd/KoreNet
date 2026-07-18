@@ -1,0 +1,46 @@
+# Policy-as-Code CI (Enhancement #21). Runs the reusable governance gate on any
+# change to the OPA policy, and builds a bundle artifact on the main branch.
+name: policy-ci
+
+on:
+  push:
+    branches: [main]
+    paths: ["policy/**", ".github/workflows/policy-ci.yml", ".github/workflows/_reusable-governance-gate.yml"]
+  pull_request:
+    paths: ["policy/**", ".github/workflows/policy-ci.yml", ".github/workflows/_reusable-governance-gate.yml"]
+
+permissions:
+  id-token: write        # OIDC only
+  contents: read
+
+jobs:
+  gate:
+    uses: ./.github/workflows/_reusable-governance-gate.yml
+    with:
+      policy-path: policy
+      run-bicep-whatif: false
+      run-schema-check: false
+
+  bundle:
+    needs: gate
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux]   # KoreNet self-hosted-only runner posture
+    steps:
+      - uses: actions/checkout@v4
+      - uses: open-policy-agent/setup-opa@v2
+        with:
+          version: latest
+      - name: Build signed-ready OPA bundle
+        run: |
+          REV="$(git rev-parse --short HEAD)"
+          opa build -b policy -o korenet-policy-bundle.tar.gz --revision "$REV"
+          opa inspect korenet-policy-bundle.tar.gz
+      - name: Upload bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: korenet-policy-bundle
+          path: korenet-policy-bundle.tar.gz
+          retention-days: 30
+      # Phase 2 (production): push to ACR as an OCI artifact + cosign sign here.
+      # Requires vars.ACR_NAME and the cosign key in Key Vault (WI). Left disabled
+      # until the bundle-server infra (blueprint #21 Phase 2) lands.
