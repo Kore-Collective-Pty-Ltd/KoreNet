@@ -72,6 +72,7 @@ $scriptFiles = @(
     "Scripts/rb_golive_remediation_validate_001.py",
     "Scripts/rb_koreid_registry_migrate_001.py",
     "Scripts/rb_koreid_workforce_issue_001.py",
+    "Scripts/rb_onboarding_backfill_purge_001.py",
     "Scripts/rb_mcp_fleet_digest_rollout_001.py",
     "Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py",
     "Scripts/issue_fleet_koreids.py"

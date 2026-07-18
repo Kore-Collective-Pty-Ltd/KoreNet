@@ -1,0 +1,192 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 — Observability Coverage Intelligence (OBS)
+  version: 1.0.0
+  description: >
+    Read-only / propose-only observability coverage intelligence. Ingests an
+    observability inventory (a set of monitored entities, each carrying
+    signal-presence flags for traces, metrics, logs, alerting, dashboards and
+    health probes) and returns LICK-signed intelligence: per-entity coverage
+    scoring, coverage-gap and alerting-blindspot detection, and PROPOSE-ONLY
+    add-tracing / add-alert-rule / add-dashboard / backfill-logs runbooks.
+    Coverage scores use exact Decimal arithmetic. Instruments nothing, pages
+    nobody, executes nothing.
+  contact:
+    name: KoreNet Platform Engineering
+    url: https://korenet.cloud
+servers:
+  - url: https://obs.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        '200': { description: Service healthy }
+  /readyz:
+    get:
+      operationId: getReadiness
+      summary: Readiness probe (LICK signing, auth enforcement, persistence, upstream)
+      security: []
+      responses:
+        '200': { description: Service ready }
+  /api/v1/obs-coverage/analyze:
+    post:
+      operationId: analyzeInventory
+      summary: Analyze a supplied observability inventory
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/InventoryBody' } } }
+      responses:
+        '200': { description: LICK-signed coverage report, content: { application/json: { schema: { $ref: '#/components/schemas/CoverageReport' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/obs-coverage/report:
+    get:
+      operationId: reportFromUpstream
+      summary: Pull the live observability inventory and produce a coverage report
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      responses:
+        '200': { description: LICK-signed coverage report, content: { application/json: { schema: { $ref: '#/components/schemas/CoverageReport' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '502': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/obs-coverage/entities:
+    post:
+      operationId: coverageOnly
+      summary: Per-entity coverage for a supplied inventory (no gaps/proposals)
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/InventoryBody' } } }
+      responses:
+        '200': { description: Per-entity coverage (LICK-signed), content: { application/json: { schema: { $ref: '#/components/schemas/EntitiesResponse' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/obs-coverage/gaps:
+    post:
+      operationId: gapsOnly
+      summary: Coverage gaps + propose-only runbooks for a supplied inventory
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/InventoryBody' } } }
+      responses:
+        '200': { description: Gaps + proposals (LICK-signed), content: { application/json: { schema: { $ref: '#/components/schemas/GapsResponse' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: Error
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
+  schemas:
+    ObservabilityEntity:
+      type: object
+      required: [entityName]
+      properties:
+        entityName: { type: string }
+        entityType: { type: string, default: service }
+        tier: { type: string, default: standard, description: "tier1|tier-1|critical|gold escalate severity" }
+        hasTraces: { type: boolean, default: false }
+        hasMetrics: { type: boolean, default: false }
+        hasLogs: { type: boolean, default: false }
+        hasHealthProbe: { type: boolean, default: false }
+        hasDashboard: { type: boolean, default: false }
+        hasAlertRule: { type: boolean, default: false }
+        sloLinked: { type: boolean, default: false }
+    InventoryBody:
+      type: object
+      properties:
+        capturedAt: { type: string, format: date-time }
+        source: { type: string }
+        entities: { type: array, items: { $ref: '#/components/schemas/ObservabilityEntity' } }
+    PillarCoverage:
+      type: object
+      properties:
+        traces: { type: boolean }
+        metrics: { type: boolean }
+        logs: { type: boolean }
+        alerting: { type: boolean }
+        dashboard: { type: boolean }
+        probe: { type: boolean }
+        pillarsPresent: { type: integer, description: "Count of core pillars (traces/metrics/logs) present, 0..3" }
+    EntityCoverage:
+      type: object
+      properties:
+        entityName: { type: string }
+        entityType: { type: string }
+        tier: { type: string }
+        sloLinked: { type: boolean }
+        pillars: { $ref: '#/components/schemas/PillarCoverage' }
+        coverageScore: { type: string, description: "Decimal string, 4 dp" }
+        status: { type: string, enum: [HEALTHY, DEGRADED, FAILING] }
+    CoverageGap:
+      type: object
+      properties:
+        entityName: { type: string }
+        gapType: { type: string, enum: [missing_pillar, alerting_blindspot, dashboard_gap, probe_gap, orphan_signal] }
+        pillar: { type: [string, 'null'], description: "traces|metrics|logs for missing_pillar; null otherwise" }
+        severity: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL] }
+        detail: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string, enum: [RB-OBS-ADD-TRACING-001, RB-OBS-BACKFILL-LOGS-001, RB-OBS-ADD-ALERT-RULE-001, RB-OBS-ADD-DASHBOARD-001] }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string, description: "CONFIRM RUNBOOK EXECUTION: <runbookId>" }
+        executionTool: { type: string, default: runbooks_execute }
+        correlationId: { type: string, format: uuid }
+    CoverageReport:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        entityCount: { type: integer }
+        allEntitiesCovered: { type: boolean }
+        failingCount: { type: integer }
+        entities: { type: array, items: { $ref: '#/components/schemas/EntityCoverage' } }
+        gaps: { type: array, items: { $ref: '#/components/schemas/CoverageGap' } }
+        proposals: { type: array, items: { $ref: '#/components/schemas/RunbookProposal' } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    EntitiesResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        entities: { type: array, items: { $ref: '#/components/schemas/EntityCoverage' } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    GapsResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        gaps: { type: array, items: { $ref: '#/components/schemas/CoverageGap' } }
+        proposals: { type: array, items: { $ref: '#/components/schemas/RunbookProposal' } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    LickSignature:
+      type: object
+      properties:
+        algorithm: { type: string, description: "HMAC-SHA256" }
+        keyId: { type: string, description: "obs-lick-primary | obs-lick-dev" }
+        signature: { type: string }
+        timestamp: { type: string, format: date-time }
+        nonce: { type: string }
+    ErrorEnvelope:
+      type: object
+      properties:
+        error: { type: object, properties: { code: { type: string }, message: { type: string } } }
+        correlationId: { type: string, format: uuid }

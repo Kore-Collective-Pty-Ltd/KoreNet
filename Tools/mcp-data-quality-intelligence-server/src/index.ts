@@ -2,9 +2,9 @@
  * KoreNet Omega 20 — MCP Data Quality Intelligence Server
  *
  * Read-only data-quality intelligence over the Data Quality Intelligence (dq)
- * HTTP surface: dataset freshness, completeness, null/duplicate anomalies,
- * schema drift, and PROPOSE-ONLY remediation runbooks. Backfills nothing,
- * quarantines nothing, deduplicates nothing, edits no schema, executes nothing.
+ * HTTP surface: per-dataset freshness/completeness/volume/dedupe/schema scoring
+ * and PROPOSE-ONLY quarantine/backfill/reconcile/dedupe runbooks. Quarantines
+ * nothing, backfills nothing, reconciles nothing, and executes nothing.
  */
 
 import { DefaultAzureCredential } from '@azure/identity';
@@ -123,18 +123,25 @@ async function readTool(
 
 const columnSchema = z.object({
   name: z.string(),
+  type: z.string().default('unknown'),
   nullCount: z.number().int().nonnegative().default(0),
-  dataType: z.string().optional(),
+  distinctCount: z.number().int().nonnegative().default(0),
+});
+const expectedColumnSchema = z.object({
+  name: z.string(),
+  type: z.string().default('unknown'),
+  required: z.boolean().default(true),
 });
 const datasetSchema = z.object({
   name: z.string(),
-  domain: z.string().default('default'),
+  namespace: z.string().default('default'),
   rowCount: z.number().int().nonnegative().default(0),
+  expectedRowCount: z.number().int().nonnegative().default(0),
+  lastUpdatedMinutesAgo: z.number().int().nonnegative().default(0),
+  freshnessSlaMinutes: z.number().int().nonnegative().default(0),
   duplicateCount: z.number().int().nonnegative().default(0),
-  lastUpdated: z.string().optional(),
-  freshnessSlaMinutes: z.number().int().nonnegative().optional(),
   columns: z.array(columnSchema).default([]),
-  expectedSchema: z.record(z.string(), z.string()).default({}),
+  expectedColumns: z.array(expectedColumnSchema).default([]),
 });
 
 function createMcpServer(): McpServer {
@@ -143,7 +150,7 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'dq_getReport',
-    'Full data-quality report from the live profiles snapshot: per-dataset freshness, completeness, null/duplicate anomalies, schema drift, and PROPOSE-ONLY remediation runbooks, LICK-signed. READ-ONLY.',
+    'Full data-quality report from the live metrics snapshot: per-dataset freshness/completeness/volume/dedupe/schema scoring and PROPOSE-ONLY quarantine/backfill/reconcile/dedupe runbooks, LICK-signed. READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
@@ -154,24 +161,35 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'dq_analyze',
-    'Analyze a supplied quality snapshot (dataset profiles) into a LICK-signed report with PROPOSE-ONLY runbooks. READ-ONLY / PROPOSE-ONLY.',
+    'Analyze a supplied quality snapshot (datasets) into a LICK-signed report with PROPOSE-ONLY runbooks. READ-ONLY / PROPOSE-ONLY.',
     { datasets: z.array(datasetSchema).default([]), correlationId: z.string().uuid().optional() },
     async (args: { datasets: unknown[]; correlationId?: string }) => {
       const corrId = args.correlationId ?? uuidv4();
       const result = await readTool('dq.analyze', 'POST', '/api/v1/dataquality/analyze', corrId, {}, { datasets: args.datasets });
-      log(corrId, 'MEDIUM', 'dq.analyze', { note: 'proposal-only; remediation requires runbooks_execute + confirmation phrase + human approval' });
+      log(corrId, 'MEDIUM', 'dq.analyze', { note: 'proposal-only; quarantine/backfill require runbooks_execute + confirmation phrase + human approval' });
       return result;
     },
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'dq_datasets',
-    'Per-dataset quality analysis (freshness/completeness/null/duplicate/schema-drift) for supplied profiles. READ-ONLY.',
+    'dq_score',
+    'Per-dataset quality scoring across freshness/completeness/volume/dedupe/schema dimensions. READ-ONLY.',
     { datasets: z.array(datasetSchema).default([]), correlationId: z.string().uuid().optional() },
     async (args: { datasets: unknown[]; correlationId?: string }) => {
       const corrId = args.correlationId ?? uuidv4();
-      return readTool('dq.datasets', 'POST', '/api/v1/dataquality/datasets', corrId, {}, { datasets: args.datasets });
+      return readTool('dq.score', 'POST', '/api/v1/dataquality/score', corrId, {}, { datasets: args.datasets });
+    },
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'dq_schema',
+    'Schema-drift detection (added / removed-required / type-changed columns) against each dataset contract. READ-ONLY.',
+    { datasets: z.array(datasetSchema).default([]), correlationId: z.string().uuid().optional() },
+    async (args: { datasets: unknown[]; correlationId?: string }) => {
+      const corrId = args.correlationId ?? uuidv4();
+      return readTool('dq.schema', 'POST', '/api/v1/dataquality/schema', corrId, {}, { datasets: args.datasets });
     },
   );
 

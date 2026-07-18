@@ -1,4 +1,4 @@
-"""Q.U.E.S.T. security primitives for the Data Residency & Sovereignty service.
+"""Q.U.E.S.T. security primitives for the Data Residency & Sovereignty Intelligence service.
 
 * `new_correlation_id()` — RFC 4122 v4 correlation id.
 * `LickSigner` — per-service HMAC-SHA256 LICK signatures (NO_SIGNATURE_NO_TRUST).

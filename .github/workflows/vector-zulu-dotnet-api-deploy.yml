@@ -1,0 +1,237 @@
+name: Vector Zulu .NET API Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'KoreNet.API/Controllers/VectorZuluFlowCompatibilityController.cs'
+      - 'KoreNet.API/Tests/VectorZuluFlowCompatibilityTests.cs'
+      - '.github/workflows/vector-zulu-dotnet-api-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  ACR_NAME: korenetsacr
+  IMAGE_REPO: korenet/api
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  NAMESPACE: korenet
+  DEPLOYMENT: korenet-api
+  CONTAINER: korenet-api
+
+jobs:
+  test-build-deploy:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test Vector Zulu controller contracts
+        run: >-
+          dotnet test KoreNet.API.Tests/KoreNet.API.Tests.csproj
+          --configuration Release
+          --filter FullyQualifiedName~VectorZuluFlowCompatibilityTests
+
+      - name: Azure login for ACR (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build immutable .NET API image in ACR
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_SHA}"
+          echo "IMAGE_TAG=${TAG}" >> "${GITHUB_ENV}"
+          az acr build \
+            --registry "${ACR_NAME}" \
+            --image "${IMAGE_REPO}:${TAG}" \
+            --file KoreNet.API/Dockerfile \
+            .
+
+      - name: Refresh Azure login before AKS (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials \
+            --resource-group "${RESOURCE_GROUP}" \
+            --name "${AKS_CLUSTER}" \
+            --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+
+      - name: Roll out immutable .NET API image
+        shell: bash
+        run: |
+          set -euo pipefail
+          PREVIOUS_IMAGE="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].image}")"
+          echo "PREVIOUS_IMAGE=${PREVIOUS_IMAGE}" >> "${GITHUB_ENV}"
+          IMAGE="${ACR_NAME}.azurecr.io/${IMAGE_REPO}:${IMAGE_TAG}"
+          trap 'kubectl -n "${NAMESPACE}" set image "deployment/${DEPLOYMENT}" "${CONTAINER}=${PREVIOUS_IMAGE}"; kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=10m' ERR
+          kubectl -n "${NAMESPACE}" set image \
+            "deployment/${DEPLOYMENT}" \
+            "${CONTAINER}=${IMAGE}"
+          kubectl -n "${NAMESPACE}" rollout status \
+            "deployment/${DEPLOYMENT}" \
+            --timeout=20m
+          trap - ERR
+          ACTUAL_IMAGE="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].image}")"
+          test "${ACTUAL_IMAGE}" = "${IMAGE}"
+
+      - name: Smoke test internal .NET API
+        shell: bash
+        run: |
+          set -euo pipefail
+          kubectl -n "${NAMESPACE}" port-forward "service/${DEPLOYMENT}" 18080:8080 >/tmp/vz-dotnet-port-forward.log 2>&1 &
+          PORT_FORWARD_PID=$!
+          trap 'kill "${PORT_FORWARD_PID}" 2>/dev/null || true' EXIT
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS --max-time 5 http://127.0.0.1:18080/health/ready >/tmp/vz-health.json; then
+              break
+            fi
+            if [ "${attempt}" = "5" ]; then
+              cat /tmp/vz-dotnet-port-forward.log || true
+              exit 1
+            fi
+            sleep 2
+          done
+          AUTH_CODE="$(curl -sS --max-time 15 -o /tmp/vz-auth.json -w '%{http_code}' \
+            -X POST \
+            -H 'Content-Type: application/json' \
+            --data-binary '{}' \
+            http://127.0.0.1:18080/api/v1/vector-zulu/proposals/VZ-PROP-route-probe/authorize)"
+          APPROVAL_CODE="$(curl -sS --max-time 15 -o /tmp/vz-approval.json -w '%{http_code}' \
+            http://127.0.0.1:18080/api/v1/vector-zulu/proposals/VZ-PROP-a77a1edcbe7d435eb1907aa0/approval)"
+          UETR="d13a4cb3-518d-4eeb-84d6-b117c198159d"
+          ULL_CODE="$(curl -sS --max-time 15 -o /tmp/vz-ull.json -w '%{http_code}' \
+            "http://127.0.0.1:18080/api/ull/status/${UETR}")"
+          PACS_CODE="$(curl -sS --max-time 15 -o /tmp/vz-pacs002.json -w '%{http_code}' \
+            "http://127.0.0.1:18080/api/swift/pacs002/status/${UETR}")"
+          VAULT_CODE="$(curl -sS --max-time 15 -o /tmp/vz-vault.json -w '%{http_code}' \
+            http://127.0.0.1:18080/api/v1/vaults/VZ-SMOKE-NONEXISTENT/balance)"
+          INSURANCE_CODE="$(curl -sS --max-time 15 -o /tmp/vz-insurance.json -w '%{http_code}' \
+            http://127.0.0.1:18080/api/v1/insurance/health)"
+          CLAIMS_CODE="$(curl -sS --max-time 15 -o /tmp/vz-claims.json -w '%{http_code}' \
+            http://127.0.0.1:18080/api/v1/claims/health)"
+          test "${AUTH_CODE}" = "401"
+          test "${APPROVAL_CODE}" = "200"
+          test "${ULL_CODE}" = "200"
+          test "${PACS_CODE}" = "200"
+          test "${VAULT_CODE}" = "404"
+          test "${INSURANCE_CODE}" = "200"
+          test "${CLAIMS_CODE}" = "200"
+          WRITE_ROUTES=(
+            /api/v1/treasury/reservations/prepare
+            /api/v1/ach/submit
+            /api/v1/payment-mirror/mint
+            /api/swift/pacs008/submit
+            /api/v1/oracle/sanctions-screen
+          )
+          for index in "${!WRITE_ROUTES[@]}"; do
+            WRITE_CODE="$(curl -sS --max-time 15 -o "/tmp/vz-write-${index}.json" -w '%{http_code}' \
+              -X POST \
+              -H 'Authorization: Bearer intentionally-invalid-smoke-token' \
+              -H 'X-Tenant-Id: vector-zulu' \
+              -H 'x-lick-ts: 0' \
+              -H 'x-lick-sig: invalid' \
+              -H 'x-lick-signer: vector-zulu' \
+              -H 'x-lick-variant: canonical' \
+              -H 'Content-Type: application/json' \
+              --data-binary '{}' \
+              "http://127.0.0.1:18080${WRITE_ROUTES[index]}")"
+            test "${WRITE_CODE}" = "401"
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          def load(name):
+              with open(name, encoding='utf-8') as stream:
+                  return json.load(stream)
+
+          auth = load('/tmp/vz-auth.json')
+          approval = load('/tmp/vz-approval.json')
+          ull = load('/tmp/vz-ull.json')
+          pacs002 = load('/tmp/vz-pacs002.json')
+          vault = load('/tmp/vz-vault.json')
+          insurance = load('/tmp/vz-insurance.json')
+          claims = load('/tmp/vz-claims.json')
+          assert auth.get('reason') == 'JWT_OR_TENANT_INVALID', auth
+          assert approval.get('proposalOnly') is True, approval
+          assert approval.get('executionEnabled') is False, approval
+          assert approval.get('approvalProcess', {}).get('humanApprovalRequired') is False, approval
+          assert approval.get('approvalProcess', {}).get('runbookRegistered') is True, approval
+          assert approval.get('approvalProcess', {}).get('runbookMode') == 'VERIFICATION_ONLY', approval
+          assert approval.get('approvalProcess', {}).get('directExecutionSupported') is False, approval
+          for status, expected_type in ((ull, 'ULL'), (pacs002, 'PACS002')):
+              assert status.get('type') == expected_type, status
+              assert status.get('status') == 'PENDING_APPROVAL', status
+              assert status.get('movementStatus') == 'PENDING_APPROVAL', status
+              assert status.get('proposalOnly') is True, status
+              assert status.get('executionEnabled') is False, status
+              assert status.get('groupStatus') == 'PDNG', status
+          assert vault.get('status') == 'NOT_FOUND', vault
+          assert vault.get('success') is False, vault
+          for health in (insurance, claims):
+              assert health.get('status') == 'available', health
+              assert health.get('executionEnabled') is False, health
+          for path in sorted(Path('/tmp').glob('vz-write-*.json')):
+              rejection = load(path)
+              assert rejection.get('eventType') == 'vector-zulu.flow.authentication.rejected', rejection
+          PY
+
+      - name: Smoke test dedicated public host
+        shell: bash
+        run: |
+          set -euo pipefail
+          AUTH_CODE="$(curl -sS --max-time 15 -o /tmp/vz-public-auth.json -w '%{http_code}' \
+            -X POST \
+            -H 'Content-Type: application/json' \
+            --data-binary '{}' \
+            https://vector-api.korenet.cloud/api/v1/vector-zulu/proposals/VZ-PROP-route-probe/authorize)"
+          APPROVAL_CODE="$(curl -sS --max-time 15 -o /tmp/vz-public-approval.json -w '%{http_code}' \
+            https://vector-api.korenet.cloud/api/v1/vector-zulu/proposals/VZ-PROP-a77a1edcbe7d435eb1907aa0/approval)"
+          test "${AUTH_CODE}" = "401"
+          test "${APPROVAL_CODE}" = "200"
+          python - <<'PY'
+          import json
+          with open('/tmp/vz-public-auth.json', encoding='utf-8') as stream:
+              auth = json.load(stream)
+          with open('/tmp/vz-public-approval.json', encoding='utf-8') as stream:
+              approval = json.load(stream)
+          assert auth.get('reason') == 'JWT_OR_TENANT_INVALID', auth
+          assert approval.get('status') == 'PENDING_APPROVAL', approval
+          assert approval.get('movementStatus') == 'PENDING_APPROVAL', approval
+          assert approval.get('executionEnabled') is False, approval
+          assert approval.get('approvalProcess', {}).get('runbookRegistered') is True, approval
+          assert approval.get('approvalProcess', {}).get('runbookMode') == 'VERIFICATION_ONLY', approval
+          assert approval.get('approvalProcess', {}).get('directExecutionSupported') is False, approval
+          PY
+
+      - name: Roll back after failed deployment verification
+        if: ${{ failure() && env.PREVIOUS_IMAGE != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          kubectl -n "${NAMESPACE}" set image \
+            "deployment/${DEPLOYMENT}" \
+            "${CONTAINER}=${PREVIOUS_IMAGE}"
+          kubectl -n "${NAMESPACE}" rollout status \
+            "deployment/${DEPLOYMENT}" \
+            --timeout=10m

@@ -122,7 +122,7 @@ from apex_elite_control_plane import register_apex_elite  # noqa: E402
 
 _apex_cp = register_apex_elite(app, "ncd")
 
-# ─────────────── NCD Platform modernisation layer ──────────────────────────
+# --- NCD Platform modernisation layer ---
 from ncd_platform import register_ncd_platform  # noqa: E402
 
 register_ncd_platform(app)

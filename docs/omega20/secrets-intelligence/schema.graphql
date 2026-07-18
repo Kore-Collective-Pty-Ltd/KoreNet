@@ -1,0 +1,70 @@
+# KoreNet Omega 20 — Secret & Certificate Lifecycle Intelligence GraphQL schema.
+# Mirrors sec/graphql_schema.py (strawberry). Read-only / PROPOSE-ONLY.
+
+enum ItemKind {
+  SECRET
+  CERTIFICATE
+  KEY
+}
+
+"""A single secret, certificate, or key with lifecycle metadata (no secret material)."""
+input SecretItemInput {
+  name: String!
+  kind: String!
+  source: String!
+  createdAt: DateTime!
+  expiresAt: DateTime
+  lastRotatedAt: DateTime
+  rotationSlaDays: Int
+  exposureHits: Int! = 0
+  owner: String
+}
+
+type ItemAssessmentType {
+  name: String!
+  kind: String!
+  source: String!
+  """OK | EXPIRING | EXPIRED | ROTATION_STALE | EXPOSED"""
+  state: String!
+  """OK | WARNING | CRITICAL"""
+  severity: String!
+  daysToExpiry: Int
+  daysSinceRotation: Int
+  rotationSlaDays: Int!
+  """Exact Decimal rotation-staleness ratio, serialized as string."""
+  rotationStaleRatio: String
+  exposureHits: Int!
+  reasons: [String!]!
+}
+
+type RunbookProposalType {
+  """RB-SEC-ROTATE-SECRET-001 | RB-SEC-RENEW-CERT-001 | RB-SEC-REVOKE-EXPOSED-001"""
+  runbookId: String!
+  title: String!
+  rationale: String!
+  """Exact phrase a human must supply to the runbook-executor."""
+  confirmationPhrase: String!
+}
+
+type SecretsReportType {
+  reportId: String!
+  correlationId: String!
+  generatedAt: DateTime!
+  itemCount: Int!
+  healthyCount: Int!
+  expiringCount: Int!
+  expiredCount: Int!
+  rotationStaleCount: Int!
+  exposedCount: Int!
+  worstSeverity: String!
+  assessments: [ItemAssessmentType!]!
+  proposals: [RunbookProposalType!]!
+  lickKeyId: String
+}
+
+type Query {
+  """Analyze a set of secret/certificate items into a LICK-signed report."""
+  analyze(items: [SecretItemInput!]!): SecretsReportType!
+}
+
+scalar DateTime

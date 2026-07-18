@@ -133,6 +133,7 @@ _EXTERNAL_FASTAPI_ROUTER_MODULES = [
     "pipeline_endpoints",
     "trade_finance_endpoints",
     "crm_endpoints",
+    "bpm_endpoints",
 ]
 
 
@@ -2513,6 +2514,9 @@ def create_app(
         vault_pairing_router,
     )
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
+    from korenet_infrastructure.api.vector_zulu_proxy_router import (
+        vector_zulu_proxy_router,
+    )
     from korenet_infrastructure.api.bank_connector_router import (
         accounts_compat_router,
         bank_connector_router,
@@ -2534,6 +2538,7 @@ def create_app(
     app.include_router(admin_router)
     app.include_router(bank_registration_router)
     app.include_router(sovereign_stack_router)
+    app.include_router(vector_zulu_proxy_router)
     app.include_router(bank_documentation_router)
     app.include_router(bank_bridge_router)
     # payment_documentation_router is included WITHOUT a blanket auth dependency so
@@ -2562,6 +2567,28 @@ def create_app(
     # security boundary) — restores /api/v1/korenet/settlement/* consumed by the
     # mcp-korenet / mcp-settlement observability servers (previously 404).
     app.include_router(korenet_tools_router)
+
+    # Business Suite BPM workflow engine — mounts /api/v1/bpm/* (workflow
+    # definitions, instances, tasks, approvals). The bridge/orchestrators
+    # (start_orchestration_workflow, bpm_sovereign_orchestrator) were already
+    # wired internally, but this CRUD/observability router was never exposed
+    # (register_business_suite was defined but never called). The companion
+    # /api/bpm/* dashboard router (bpm_endpoints) is mounted via the external
+    # FastAPI module list. Guarded fail-soft so a business-suite import issue can
+    # never take down the core payment/settlement API surface.
+    try:
+        from korenet_infrastructure.api.business_suite.bpm_router import (
+            router as business_suite_bpm_router,
+        )
+
+        app.include_router(
+            business_suite_bpm_router,
+            dependencies=[Depends(auth_mw.require_auth)],
+        )
+        logger.info("Business Suite BPM router mounted at /api/v1/bpm")
+    except Exception as exc:  # noqa: BLE001
+        logger.error("Business Suite BPM router mount failed (non-fatal): %s", exc)
+
 
     # Segregated Treasury Clearing Core — clearing-based, fail-closed treasury
     # operating model (Treasury Core / Clearing / Switch / Settlement / Payroll /
@@ -5631,7 +5658,9 @@ def create_app(
     _redis_client: Any = None
     _redis_channel = "korenet:ws:broadcast"
 
-    redis_url = os.environ.get("KORENET_REDIS_URL")
+    from ..services.redis_url import normalize_redis_url
+
+    redis_url = normalize_redis_url(os.environ.get("KORENET_REDIS_URL"))
     if redis_url:
         try:
             import redis.asyncio as aioredis

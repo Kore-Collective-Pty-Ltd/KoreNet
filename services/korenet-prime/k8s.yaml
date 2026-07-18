@@ -31,7 +31,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: korenet-prime
-          image: korenetsacr.azurecr.io/korenet-prime:1.0.0
+          image: korenetsacr.azurecr.io/korenet-prime:1.2.0
           imagePullPolicy: Always
           ports:
             - containerPort: 8080

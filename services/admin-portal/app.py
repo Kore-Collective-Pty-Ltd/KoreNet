@@ -27,6 +27,11 @@ CORS(app)
 # ─────────── Authentication ─────────────────────────────────────────────
 register_auth(app, service_name="Admin Portal · admin.korenet.cloud")
 register_ai_chat_popout(app, brand="Admin", service="admin-portal")
+# ─ Documents feature layer 
+from documents import register_documents  # noqa: E402
+
+register_documents(app)
+
 
 # ─────────── Documents feature layer ─────────────────────────────────────
 from documents import register_documents  # noqa: E402

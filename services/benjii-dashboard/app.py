@@ -35,7 +35,7 @@ CORS(app)
 register_auth(app, service_name="Benjii Dashboard · benjii.korenet.cloud")
 register_ai_chat_popout(app, brand="Benjii", service="benjii-dashboard")
 
-# ─────────── AI & Agent Platform feature layer ───────────────────────────
+# --- AI & Agent Platform feature layer ---
 from ai_platform import register_ai_platform  # noqa: E402
 
 register_ai_platform(app)
@@ -48,7 +48,7 @@ try:
     _obs.init_app(app)
 except Exception:
     pass
-\n# ─────────────── Apex Elite Master Control Plane ────────────────────────────
+# ─────────────── Apex Elite Master Control Plane ────────────────────────────
 try:
     from apex_elite_control_plane import register_apex_elite  # noqa: E402
     _apex_cp = register_apex_elite(app, "benjii")

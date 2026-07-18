@@ -13,19 +13,24 @@ from .upstream import UpstreamClient
 
 
 @strawberry.type
-class DatasetQualityType:
-    dataset: str
-    domain: str
-    row_count: int
-    freshness_state: str
-    completeness: float
-    null_ratio: float
-    duplicate_ratio: float
-    state: str
+class DimensionType:
+    dimension: str
+    score: float
+    status: str
+    rationale: str
 
 
 @strawberry.type
-class QualityReportType:
+class DatasetQualityType:
+    name: str
+    namespace: str
+    quality_score: float
+    status: str
+    dimensions: List[DimensionType]
+
+
+@strawberry.type
+class DataQualityReportType:
     correlation_id: str
     dataset_count: int
     all_datasets_healthy: bool
@@ -36,7 +41,7 @@ class QualityReportType:
 @strawberry.type
 class Query:
     @strawberry.field
-    async def quality_report(self) -> QualityReportType:
+    async def quality_report(self) -> DataQualityReportType:
         settings = get_settings()
         signer = LickSigner(settings)
         engine = QualityEngine(settings, signer)
@@ -44,21 +49,32 @@ class Query:
         correlation_id = new_correlation_id()
         snapshot = await upstream.snapshot(correlation_id)
         report = engine.analyze(snapshot, correlation_id)
-        return QualityReportType(
+        return DataQualityReportType(
             correlation_id=report.correlation_id,
             dataset_count=report.dataset_count,
             all_datasets_healthy=report.all_datasets_healthy,
             failing_count=report.failing_count,
             datasets=[
                 DatasetQualityType(
-                    dataset=d.dataset,
-                    domain=d.domain,
-                    row_count=d.row_count,
-                    freshness_state=d.freshness_state.value,
-                    completeness=float(d.completeness),
-                    null_ratio=float(d.null_ratio),
-                    duplicate_ratio=float(d.duplicate_ratio),
-                    state=d.state.value,
+                    name=d.name,
+                    namespace=d.namespace,
+                    quality_score=float(d.quality_score),
+                    status=d.status.value,
+                    dimensions=[
+                        DimensionType(
+                            dimension=r.dimension,
+                            score=float(r.score),
+                            status=r.status.value,
+                            rationale=r.rationale,
+                        )
+                        for r in [
+                            d.freshness,
+                            d.completeness,
+                            d.volume,
+                            d.dedupe,
+                            d.schema_check,
+                        ]
+                    ],
                 )
                 for d in report.datasets
             ],
