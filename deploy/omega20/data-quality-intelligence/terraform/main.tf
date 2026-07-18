@@ -49,7 +49,7 @@ data "azurerm_servicebus_topic" "infrastructure_errors" {
   namespace_id = data.azurerm_servicebus_namespace.sb.id
 }
 
-# DQ emits data-quality events onto the existing sentinel-events topic;
+# DQ emits dataquality events onto the existing sentinel-events topic;
 # declare a dedicated subscription for downstream consumers.
 data "azurerm_servicebus_topic" "sentinel_events" {
   name         = "sentinel-events"

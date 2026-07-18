@@ -43,7 +43,7 @@ def _fail_closed_synthetic_superadmin():
 register_auth(app, service_name="SuperAdmin Dashboard · superadmin.korenet.cloud")
 register_ai_chat_popout(app, brand="SuperAdmin", service="superadmin-dashboard")
 
-# ─────────── User Experience feature layer ───────────────────────────────
+# --- User Experience feature layer ---
 from ux_platform import register_ux_platform  # noqa: E402
 
 register_ux_platform(app)

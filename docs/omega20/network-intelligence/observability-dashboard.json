@@ -1,0 +1,57 @@
+{
+  "displayName": "KoreNet Omega 20 — Network Path Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard definition for the Network Path Intelligence service. Grounded in what the service actually emits: OpenTelemetry traces + FastAPI instrumentation (AppRequests), the net.report structured event (AppEvents), and error routing (AppExceptions). telemetry.py defines no custom metrics.",
+  "tiles": [
+    {
+      "title": "Network reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'net.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All paths healthy (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'net.report' | top 1 by TimeGenerated desc | project tostring(Properties['allPathsHealthy'])"
+    },
+    {
+      "title": "Failing path count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'net.report' | top 1 by TimeGenerated desc | project toint(Properties['failingCount'])"
+    },
+    {
+      "title": "Runbook proposals emitted (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'net.report' | summarize sum(toint(Properties['proposalCount'])) by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Error rate by code (korenet-infrastructure-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega20-network-intelligence' | summarize count() by tostring(Properties['errorCode'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-network-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Request volume by route",
+      "type": "barchart",
+      "query": "AppRequests | where AppRoleName == 'omega20-network-intelligence' | summarize count() by Url"
+    },
+    {
+      "title": "Readiness (LICK signing + upstream configured)",
+      "type": "stat",
+      "query": "AppRequests | where AppRoleName == 'omega20-network-intelligence' and Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    },
+    {
+      "title": "Liveness (health)",
+      "type": "stat",
+      "query": "AppRequests | where AppRoleName == 'omega20-network-intelligence' and Url endswith '/health' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    { "name": "NET error surge", "condition": "count of korenet-infrastructure-errors from omega20-network-intelligence > 10 in 5m", "severity": 2 },
+    { "name": "NET upstream unreachable", "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m", "severity": 2 },
+    { "name": "NET LICK signing disabled", "condition": "readyz.lickSigning == false", "severity": 1 },
+    { "name": "NET path failing", "condition": "net.report allPathsHealthy == false", "severity": 2 }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "displayName": "KoreNet Omega 20 — Data Quality Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard definition for the Data Quality Intelligence service (omega20-data-quality-intelligence). Panels are grounded in the dq.report AppEvent, the /readyz readiness fields (lickSigning/authEnforced/persistence/upstreamConfigured), the FastAPI request routes, the CloudEvents insight events, and the korenet-infrastructure-errors error codes. Telemetry is emitted via OpenTelemetry traces (dq/telemetry.py) exported to Application Insights.",
+  "appRoleName": "omega20-data-quality-intelligence",
+  "tiles": [
+    {
+      "title": "DQ reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'dq.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All datasets healthy (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'dq.report' | top 1 by TimeGenerated desc | project tostring(Properties['allDatasetsHealthy'])"
+    },
+    {
+      "title": "Failing dataset count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'dq.report' | top 1 by TimeGenerated desc | project toint(Properties['failingCount'])"
+    },
+    {
+      "title": "Runbook proposals produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'dq.report' | summarize sum(toint(Properties['proposalCount'])) by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Dataset failing events (quarantine proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.DataQuality.DatasetFailing' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Schema drift detected events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.DataQuality.SchemaDriftDetected' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Duplicates over ceiling events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.DataQuality.DuplicatesOverCeiling' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Backfill proposed events (stale / thin volume)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.DataQuality.BackfillProposed' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Error rate by code (korenet-infrastructure-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega20-data-quality-intelligence' | summarize count() by tostring(Properties['error_code'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-data-quality-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Request volume by route",
+      "type": "barchart",
+      "query": "AppRequests | where AppRoleName == 'omega20-data-quality-intelligence' | summarize count() by Url"
+    },
+    {
+      "title": "Readiness (LICK signing / auth / persistence / upstream)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "DQ error surge",
+      "condition": "count of korenet-infrastructure-errors from omega20-data-quality-intelligence > 10 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "DQ upstream unreachable",
+      "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "DQ LICK signing disabled",
+      "condition": "readyz.lickSigning == false",
+      "severity": 1
+    },
+    {
+      "name": "DQ LICK key not provisioned",
+      "condition": "errorCode == 'LICK_KEY_NOT_PROVISIONED' occurs (any)",
+      "severity": 1
+    },
+    {
+      "name": "Dataset failing",
+      "condition": "dq.report allDatasetsHealthy == false OR failingCount > 0",
+      "severity": 2
+    },
+    {
+      "name": "Schema drift with removed required column",
+      "condition": "KoreNet.DataQuality.SchemaDriftDetected with removedRequired non-empty",
+      "severity": 2
+    }
+  ]
+}

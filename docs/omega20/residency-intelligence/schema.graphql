@@ -1,41 +1,55 @@
 # KoreNet Omega 20 — Data Residency & Sovereignty Intelligence GraphQL schema.
 # Read-only. Mirrors the Strawberry schema exposed at /graphql.
-# Scores are serialized as floats (exact Decimal on the REST surface).
+# Sovereignty scores are serialized as floats (exact Decimal on the REST surface).
 
-type StoreConformanceType {
-  name: String!
-  dataset: String!
-  region: String!
-  jurisdiction: String!
-  regionConformant: Boolean!
-  replicationConformant: Boolean!
-  riskScore: Float!
-  state: String!
+type DimensionResultType {
+  dimension: String!
+  score: Float!
+  status: String!
+  rationale: String!
 }
 
-type CrossBorderFlowType {
+type AssetResidencyType {
   name: String!
-  dataset: String!
-  sourceJurisdiction: String!
-  destJurisdiction: String!
-  crossesBorder: Boolean!
-  involvesRegulated: Boolean!
-  disposition: String!
-  riskScore: Float!
+  namespace: String!
+  classification: String!
+  sovereigntyScore: Float!
+  status: String!
+  regionOfRecord: String!
+  outOfBoundaryRegions: [String!]!
+  crossBorderRegions: [String!]!
+  regionOfRecordViolation: Boolean!
+  requiresResidency: Boolean!
+  policyPresent: Boolean!
+  policyGap: Boolean!
+  regionUnpinned: Boolean!
+  residency: DimensionResultType!
+  boundary: DimensionResultType!
+  crossBorder: DimensionResultType!
+  policy: DimensionResultType!
+  rationale: String!
+}
+
+type RunbookProposalType {
+  runbookId: String!
+  target: String!
+  rationale: String!
+  expectedOutcome: String!
+  confirmationPhrase: String!
+  executionTool: String!
+  correlationId: String!
 }
 
 type ResidencyReportType {
   correlationId: String!
-  storeCount: Int!
-  flowCount: Int!
-  overallState: String!
-  conformanceScore: Float!
-  allConformant: Boolean!
-  stores: [StoreConformanceType!]!
-  crossBorderFlows: [CrossBorderFlowType!]!
+  assetCount: Int!
+  allAssetsCompliant: Boolean!
+  violationCount: Int!
+  assets: [AssetResidencyType!]!
+  proposals: [RunbookProposalType!]!
 }
 
 type Query {
-  """Pull the live inventory snapshot and produce a residency report (read-only)."""
-  residencyReport: ResidencyReportType!
+  """Pull the live catalog snapshot and produce a residency report (read-only)."""
+  residencyReport(correlationId: String): ResidencyReportType!
 }

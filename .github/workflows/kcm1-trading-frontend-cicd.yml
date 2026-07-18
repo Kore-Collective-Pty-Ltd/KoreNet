@@ -35,7 +35,7 @@ env:
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     defaults:
       run:
         working-directory: clients/kcm1-trading
@@ -59,7 +59,7 @@ jobs:
   build-and-push:
     needs: lint
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     environment: production
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
@@ -104,6 +104,10 @@ jobs:
       # (the omega20 workflows omitted this and failed NotFound on set-image).
       - name: Apply manifest (idempotent)
         run: kubectl apply -f clients/kcm1-trading/k8s.yaml
+      # Cutover: point trading.korenet.cloud at the console (in-place update of
+      # the existing korenet-trading ingress; preserves the wildcard TLS cert).
+      - name: Apply ingress (trading.korenet.cloud cutover)
+        run: kubectl apply -f clients/kcm1-trading/ingress.yaml
       - name: Roll out new image
         run: |
           TAG="${{ needs.build-and-push.outputs.tag }}"

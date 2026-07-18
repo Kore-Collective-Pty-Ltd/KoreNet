@@ -1,4 +1,4 @@
-"""Runtime configuration for the Data Quality Intelligence service."""
+"""Runtime configuration for the Data Quality Intelligence service (Omega 20 #14)."""
 
 from __future__ import annotations
 
@@ -39,13 +39,13 @@ class Settings:
     service_name: str = "omega20-data-quality-intelligence"
     version: str = "1.0.0"
 
-    # ---- Upstream data-profile source (read-only) ------------------------
-    profiles_api_base_url: Optional[str] = field(
-        default_factory=lambda: (os.getenv("DQ_PROFILES_API_BASE_URL") or "").strip()
+    # ---- Upstream data-quality/metrics source (read-only) ----------------
+    metrics_api_base_url: Optional[str] = field(
+        default_factory=lambda: (os.getenv("DQ_METRICS_API_BASE_URL") or "").strip()
         or None
     )
-    profiles_api_bearer: Optional[str] = field(
-        default_factory=lambda: (os.getenv("DQ_PROFILES_API_BEARER") or "").strip()
+    metrics_api_bearer: Optional[str] = field(
+        default_factory=lambda: (os.getenv("DQ_METRICS_API_BEARER") or "").strip()
         or None
     )
     korenet_jwt_secret: Optional[str] = field(
@@ -116,25 +116,33 @@ class Settings:
     pg_max_pool: int = field(default_factory=lambda: _get_int("DQ_PG_MAX_POOL", 8))
 
     # ---- Data-quality scoring tuning -------------------------------------
-    # Non-null ratio below this => completeness failure.
-    completeness_floor: float = field(
-        default_factory=lambda: _get_float("DQ_COMPLETENESS_FLOOR", 0.98)
+    # Default freshness SLA (minutes) when a dataset does not declare one.
+    default_freshness_sla_minutes: int = field(
+        default_factory=lambda: _get_int("DQ_DEFAULT_FRESHNESS_SLA_MINUTES", 60)
     )
-    # Null ratio at/above this => null anomaly.
+    # Overall null ratio at/above this => completeness FAIL.
     null_ratio_ceiling: float = field(
         default_factory=lambda: _get_float("DQ_NULL_RATIO_CEILING", 0.05)
     )
-    # Duplicate ratio at/above this => duplication anomaly.
-    dup_ratio_ceiling: float = field(
-        default_factory=lambda: _get_float("DQ_DUP_RATIO_CEILING", 0.02)
+    # Overall null ratio at/above this (but below ceiling) => completeness WARN.
+    null_ratio_warn: float = field(
+        default_factory=lambda: _get_float("DQ_NULL_RATIO_WARN", 0.01)
     )
-    # Default freshness SLA (minutes) when a dataset does not declare one.
-    default_freshness_sla_minutes: int = field(
-        default_factory=lambda: _get_int("DQ_DEFAULT_FRESHNESS_SLA_MINUTES", 1440)
+    # Row-count deviation from expected at/above this => volume FAIL.
+    volume_tolerance: float = field(
+        default_factory=lambda: _get_float("DQ_VOLUME_TOLERANCE", 0.2)
     )
-    # Age at/above this fraction of the SLA (but below 1.0) => AT_RISK.
-    freshness_warn_ratio: float = field(
-        default_factory=lambda: _get_float("DQ_FRESHNESS_WARN_RATIO", 0.8)
+    # Duplicate ratio at/above this => dedupe FAIL.
+    duplicate_ceiling: float = field(
+        default_factory=lambda: _get_float("DQ_DUPLICATE_CEILING", 0.02)
+    )
+    # Overall quality score at/below this => dataset FAIL.
+    quality_fail_score: float = field(
+        default_factory=lambda: _get_float("DQ_QUALITY_FAIL_SCORE", 0.7)
+    )
+    # Overall quality score at/below this (but above fail) => dataset WARN.
+    quality_warn_score: float = field(
+        default_factory=lambda: _get_float("DQ_QUALITY_WARN_SCORE", 0.9)
     )
 
     # ---- Telemetry --------------------------------------------------------

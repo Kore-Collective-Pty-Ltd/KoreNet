@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     KoreNet Foundry Toolkit Fleet  -  Manifest Generator & ZIP Packager
     Version: 80.0.0
@@ -832,7 +832,7 @@ $StandardRsc = @(
     [pscustomobject]@{ name = "TeamsActivity.Send.Group";    type = "Application" }
     [pscustomobject]@{ name = "TeamMember.Read.Group";       type = "Application" }
     [pscustomobject]@{ name = "ChatMessage.Read.Chat";       type = "Delegated" }
-    [pscustomobject]@{ name = "Sites.ReadWrite.All.Group";   type = "Application" }
+    [pscustomobject]@{ name = "Sites.Read.All.Group";   type = "Application" }
     # NOTE: "Files.Read.Group" / "File.Read.Group" is NOT a valid Teams RSC permission.
     # Teams app-package validation rejects it with "InvalidPermissions" at install time,
     # which blocks the entire team install. File access uses the Sites.* RSC instead.

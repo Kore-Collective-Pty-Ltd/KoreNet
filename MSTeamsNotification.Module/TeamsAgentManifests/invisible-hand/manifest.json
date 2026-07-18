@@ -120,7 +120,7 @@
           "type": "Delegated"
         },
         {
-          "name": "Sites.ReadWrite.All.Group",
+          "name": "Sites.Read.All.Group",
           "type": "Application"
         }
       ]

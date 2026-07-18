@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet CRM Portal
 ------------------
 Full CRM module at crm.korenet.cloud with:

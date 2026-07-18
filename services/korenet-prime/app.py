@@ -23,8 +23,10 @@ the service still runs on an in-memory fallback with lexical recall.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
+import os
 import sys
 import uuid
 from datetime import datetime, timezone
@@ -34,13 +36,15 @@ import embeddings
 from commandcentre import CommandCentre, CommandCentreError
 from eventfabric import EventPublisher, EventValidationError
 from fastapi import FastAPI, Header, HTTPException
+from fastapi.responses import StreamingResponse
+from fleet_seed import seed_fleet
 from knowledgegraph import KnowledgeGraph, KnowledgeGraphError
 from memory import MemoryFabric
 from pydantic import BaseModel, Field
 from registry import AgentRegistry
 from trust import TrustError, get_engine
 
-VERSION = "1.0.0"
+VERSION = "1.2.0"
 SERVICE = "korenet-prime"
 
 # Tier-2 keywords a plan step must NOT autonomously perform. Presence forces the
@@ -109,6 +113,19 @@ if _trust_ephemeral:
         },
         severity="MEDIUM",
     )
+
+# Fleet self-seed: pre-register the known fleet + seed healthy heartbeats so
+# Mission Control reflects the fleet on boot (observability only; no capability
+# granted). Disable with FLEET_SEED_ON_STARTUP=false. Live bus heartbeats
+# supersede these seeds once event ingestion is wired.
+if os.getenv("FLEET_SEED_ON_STARTUP", "true").strip().lower() != "false":
+    try:
+        _seeded = seed_fleet(_registry, _command_centre)
+        _emit("korenet_prime.fleet.seeded", "startup", {"agents": _seeded})
+    except Exception as exc:  # never block startup
+        _emit("korenet_prime.fleet.seed_failed", "startup",
+              {"reason": str(exc), "topic": "korenet-infrastructure-errors"},
+              severity="MEDIUM")
 
 
 # ---------------------------------------------------------------- models
@@ -221,6 +238,7 @@ def health() -> Dict[str, Any]:
         "eventSinks": _publisher.describe_sinks(),
         "embeddings": "configured" if embeddings.is_configured() else "lexical-only",
         "memoryBackends": _memory.backends(),
+        "memoryDegraded": _memory.degraded(),
         "registryBackend": _registry.backend(),
         "registeredAgents": _registry.count(),
         "trust": "ephemeral-keys" if _trust_ephemeral else "configured-keys",
@@ -446,6 +464,28 @@ def gadget_signal(sig: GadgetSignal,
 @app.get("/api/v1/gadget/overview")
 def gadget_overview() -> Dict[str, Any]:
     return _command_centre.overview()
+
+
+@app.get("/api/v1/gadget/stream")
+async def gadget_stream() -> StreamingResponse:
+    """Server-Sent Events live feed of the operational posture (overview),
+    pushed every KORENET_PRIME_STREAM_INTERVAL seconds (default 5)."""
+    try:
+        interval = max(1.0, float(os.getenv("KORENET_PRIME_STREAM_INTERVAL", "5")))
+    except ValueError:
+        interval = 5.0
+
+    async def _events():
+        while True:
+            payload = json.dumps(_command_centre.overview())
+            yield f"data: {payload}\n\n"
+            await asyncio.sleep(interval)
+
+    return StreamingResponse(
+        _events(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 @app.get("/api/v1/gadget/fleet")

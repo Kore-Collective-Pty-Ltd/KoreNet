@@ -1,0 +1,38 @@
+# KoreNet Omega 20 — Network Path Intelligence
+# Read-only Strawberry GraphQL schema.
+# Mirrors services/omega20/network-intelligence/net/graphql_schema.py.
+
+"""Path classification level."""
+enum PathStatusLevel {
+  OK
+  WARN
+  FAIL
+}
+
+"""Per-path classification result."""
+type PathStatusType {
+  source: String!
+  dest: String!
+  port: Int!
+  status: PathStatusLevel!
+  blockedRequired: Boolean!
+  unexpectedAllow: Boolean!
+  egressExposed: Boolean!
+  latencyBreach: Boolean!
+}
+
+"""LICK-signed network report."""
+type NetworkReportType {
+  correlationId: String!
+  pathCount: Int!
+  allPathsHealthy: Boolean!
+  failingCount: Int!
+  nsgDrift: [String!]!
+  routeDrift: [String!]!
+  paths: [PathStatusType!]!
+}
+
+type Query {
+  """Latest network report from the upstream metrics snapshot."""
+  networkReport: NetworkReportType!
+}

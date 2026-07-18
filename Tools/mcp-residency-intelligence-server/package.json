@@ -1,7 +1,7 @@
 {
   "name": "mcp-residency-intelligence-server",
   "version": "1.0.0",
-  "description": "KoreNet Omega 20 MCP server — read-only Data Residency & Sovereignty Intelligence (per-store residency conformance, cross-border data-flow disposition, sovereignty violations) and PROPOSE-ONLY relocate/pin-replication/block-flow/review runbooks.",
+  "description": "KoreNet Omega 20 MCP server — read-only Data Residency & Sovereignty Intelligence (region-of-record, boundary/cross-border compliance, sovereignty scoring) and PROPOSE-ONLY migrate/block-cross-border/attach-policy/pin-region runbooks.",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
