@@ -1,0 +1,929 @@
+instrument_id,name,error_type,bad_value,instrument_type,currency,status,remediation
+BOND-CMCLEOD250B-20260424-5E451547,NCD-Kore Collective Pty Ltd-USD-250000000000.0,invalid_cins,XXXXXXB6C,BOND,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-CMCLEOD250B-20260424-5E451547,NCD-Kore Collective Pty Ltd-USD-250000000000.0,invalid_isin,CE88469ADED2,BOND,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-SSB3-20260424-45E6A046,NCD-Kore Collective Pty Ltd-USD-60000000.0,invalid_cins,XXXXXX2D7,BOND,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+INST-088E3AFD0CEB,NEGOTIABLE_CERTIFICATE_OF_DEPOSIT,isin_cusip_linkage_mismatch,USLLF1902236|VAWY3LLE3,BOND,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+CE88469ADED2,Kore Collective Sovereign Bond USD 250B,isin_cusip_linkage_mismatch,USJLA2785031|705EN9PV9,BOND,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NA5583710371,Morgan Stanley USD Bond 1B,isin_cusip_linkage_mismatch,USABB0400763|WBS387KK6,BOND,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+a1c766d6-c517-4f,KOREONE GLOBAL BLACK SERIES WORLD ELITE CREDIT ****5050 (BRYAN WAYNE MAIDEN),isin_cusip_linkage_mismatch,USNDH4237373|0WPG6FCJ5,CARD_CREDIT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+CHAS-NCD-USD-20260621-AFE5A952,NCD-J P Chase Morgan Bank N.A.-USD-540000000000,invalid_cins,CA033DA8D,CORPORATE_NCD,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+CHAS-NCD-USD-20260621-AFE5A952,NCD-J P Chase Morgan Bank N.A.-USD-540000000000,isin_cusip_linkage_mismatch,US7648391966|CHASUS970,CORPORATE_NCD,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+CHAS-NCD-USD-20260621-1CB7F28A,NCD-J P Chase Morgan Bank N.A.-USD-540000000000,invalid_cins,C5FE2AAA8,CORPORATE_NCD,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+CHAS-NCD-USD-20260621-1CB7F28A,NCD-J P Chase Morgan Bank N.A.-USD-540000000000,isin_cusip_linkage_mismatch,US5002620301|CHASUS111,CORPORATE_NCD,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+IRVT-NCD-USD-20260616-B4915812,NCD-Bank of New York Mellon -USD-1000000000,invalid_cins,I786CA0B1,CORPORATE_NCD,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+IRVT-NCD-USD-20260616-B4915812,NCD-Bank of New York Mellon -USD-1000000000,isin_cusip_linkage_mismatch,US8530124432|IRVTUSE55,CORPORATE_NCD,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+ACIO-NCD-MXN-20260617-5FEABAAB,"NCD-Actinver Casa De Bolsa, SA Group-MXN-105000000.00",invalid_cins,ABF80E7DF,CORPORATE_NCD,MXN,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+SBZA-SOVE-EUR-20260609-5F9406C7,NCD-Standard Bank-EUR-2000000000,invalid_cins,SEBCEB666,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+FIRN-SOVE-ZAR-20260608-545BBF5A,NCD-First National Bank-ZAR-450000000,invalid_cins,F502E3FA3,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+USBK-TREA-USD-20260605-F563945C,NCD-Kore Collective Pty Ltd-USD-500000000,invalid_cins,U86EB8B08,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+USBK-TREA-USD-20260605-F563945C,NCD-Kore Collective Pty Ltd-USD-500000000,isin_cusip_linkage_mismatch,US6570562388|USBKUS8F5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+SBZA-NCD-ZAR-20260531-2E8A04C3,NCD-Standard Bank-ZAR-100000000,invalid_cins,SC9564830,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+SBZA-NCD-USD-20260531-41AAA923,NCD-Standard Bank-ZAR-100000000,invalid_cins,S5871DEB0,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+WFBI-NCD-USD-20260525-175EFC2A,"NCD-WELLS FARGO BANK, N.A.-USD-1000000000",isin_cusip_linkage_mismatch,US3002003586|WFBIUS213,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+WFBI-NCD-USD-20260524-6E8B2A38,"NCD-WELLS FARGO BANK, N.A.-USD-100000000",invalid_cins,WFBIUS092,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+WFBI-NCD-USD-20260524-6E8B2A38,"NCD-WELLS FARGO BANK, N.A.-USD-100000000",isin_cusip_linkage_mismatch,US0732282597|WFBIUS924,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+HSBC-NCD-USD-20260510-D883BFCB,NCD-HSBC BANK  HK-USD-17500000000,invalid_cins,HSBCHK015,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+WFBI-NCD-USD-20260507-D3BA2754,"NCD-WELLS FARGO BANK, N.A.-USD-100000000",invalid_cins,WFBIUS092,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+WFBI-NCD-USD-20260507-D3BA2754,"NCD-WELLS FARGO BANK, N.A.-USD-100000000",isin_cusip_linkage_mismatch,US0732282597|WFBIUS924,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+WFBI-NCD-USD-20260507-30822F5D,"NCD-WELLS FARGO BANK, N.A.-USD-100000000",invalid_cins,WFBIUS663,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+WFBI-NCD-USD-20260507-30822F5D,"NCD-WELLS FARGO BANK, N.A.-USD-100000000",isin_cusip_linkage_mismatch,US3993090345|WFBIUSD37,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ROYC-NCD-USD-20260505-A78C46E6,NCD-ROYAL BANK OF CANADA-USD-50000000,invalid_cins,ROYCCAECB,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ROYC-NCD-USD-20260505-A78C46E6,NCD-ROYAL BANK OF CANADA-USD-50000000,isin_cusip_linkage_mismatch,CA2318574944|ROYCAT671,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOMC-NCD-USD-20260505-E78CB729,NCD-BANK OF MONTREAL-USD-50000000,invalid_cins,BOFMCA988,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOMC-NCD-USD-20260505-E78CB729,NCD-BANK OF MONTREAL-USD-50000000,isin_cusip_linkage_mismatch,CA3968792414|BOMCAMDC7,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-TBILL-001-20260317,NCD-Kore Collective Pty Ltd-GBP-1000000000.00,invalid_cins,XXXXXX3ED,CORPORATE_NCD,GBP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TBILL-GS25B-20260424-C01CC6CC,NCD-Kore Collective Pty Ltd-USD-25000000000.0,invalid_cins,XXXXXXA8F,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260402-744D608F,NCD-JP Morgan Chase Bank-USD-50000000000,invalid_cusip,949746WF6,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260402-744D608F,NCD-JP Morgan Chase Bank-USD-50000000000,invalid_cins,CHASUSB04,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260402-744D608F,NCD-JP Morgan Chase Bank-USD-50000000000,invalid_isin,US949746WF07,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BUKB-NCD-GBP-20260608-52DBB772,NCD-BARCLAYS BANK-GBP-100000000,invalid_cins,B40465111,CORPORATE_NCD,GBP,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+CHAS-NCD-USD-20260605-4CBE94D3,NCD-J P Morgan Chase Bank NA-USD-5000000000.00,invalid_cins,C8F2BA8F4,CORPORATE_NCD,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+USBK-NCD-USD-20260605-77BA8839,NCD-U S Bank-USD-500000000,invalid_cins,U4F2BFBF7,CORPORATE_NCD,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+SBZA-NCD-ZAR-20260604-CF2F8990,NCD-Standard Bank-ZAR-5000000000,invalid_cins,SD9A0E232,CORPORATE_NCD,ZAR,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+CITI-NCD-USD-20260602-D8D64885,NCD-Citbank -USD-2600000000000,invalid_cins,CE598436C,CORPORATE_NCD,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+SBZA-NCD-ZAR-20260531-C8A85400,NCD-Standard Bank-ZAR-5000000,invalid_cins,S0D5DD390,CORPORATE_NCD,ZAR,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+SBZA-NCD-ZAR-20260531-F66F7BB7,NCD-Standard Bank-ZAR-5000000,invalid_cins,S474B1B71,CORPORATE_NCD,ZAR,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+ABNA-NCD-EUR-20260527-F5E82E0D,NCD-ABN AMRO Bank N.V.-EUR-1300000000000,invalid_cins,A1E97566B,CORPORATE_NCD,EUR,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+HSBC-NCD-USD-20260527-C2346E69,NCD-HSBC Bank HK-USD-1250000000,invalid_cins,H4AB271AE,CORPORATE_NCD,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+ACIO-NCD-MXN-20260523-AB69F9CE,"NCD-Actinver Casa De Bolsa, SA Group-MXN-800000000",invalid_cins,AF680A0F2,CORPORATE_NCD,MXN,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+SBZA-NCD-ZAR-20260522-01681090,NCD-Standard Bank-ZAR-100000000,invalid_cins,S007B7F33,CORPORATE_NCD,ZAR,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+BOFA-NCD-USD-20260521-7592F384,NCD-Bank of America-USD-6000000,invalid_cins,BE5D0230F,CORPORATE_NCD,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+BOFA-NCD-USD-20260521-E6CAA65C,NCD-Bank of America-USD-3000000,invalid_cins,B3E758BCA,CORPORATE_NCD,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+FTBC-NCD-USD-20260521-8C7FA70B,NCD-Fifth Third Bank-USD-650000000000,invalid_cins,F596D5991,CORPORATE_NCD,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+FTBC-NCD-USD-20260521-8C7FA70B,NCD-Fifth Third Bank-USD-650000000000,isin_cusip_linkage_mismatch,US0797333772|FTBCUS926,CORPORATE_NCD,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+KORE-NCD-USD-20260521-8F15E2A0,NCD-Cursor Verify Bank-USD-1000,invalid_cins,K659DC27C,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+IRVT-NCD-USD-20260507-8B854C12,NCD-BANK OF NEW YORK MELLON-USD-1000000000,invalid_cins,IE678562C,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+IRVT-NCD-USD-20260507-8B854C12,NCD-BANK OF NEW YORK MELLON-USD-1000000000,isin_cusip_linkage_mismatch,US3103701070|IRVTUS522,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+CFG-NCD-100MUSD-5Y-20260318-8B90B362,NCD-Caisse Financial Group-USD-100000000,invalid_cins,XA1C509D5,CORPORATE_NCD,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+ABNA-NCD-1150BEUR-5Y-20260309-EF312CE2,NCD-ABN AMRO Bank N.V.-EUR-1150000000000,invalid_cins,X2CEE525C,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+IRVT-NCD-USD-20260518-FCB3E8B5,NCD-Bank Of New York Mellon-USD-1000000000,invalid_cins,IRVTUSED2,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+IRVT-NCD-USD-20260518-FCB3E8B5,NCD-Bank Of New York Mellon-USD-1000000000,isin_cusip_linkage_mismatch,US8889023003|IRVTUS506,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+HSBC-NCD-USD-20260515-999B2C13,NCD-HSBC Bank HK-USD-1250000000,invalid_cins,HSBCHK66C,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+HSBC-NCD-USD-20260515-4BAA4789,NCD-HSBC Bank HK-USD-1250000000,invalid_cins,HSBCHKAE2,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-FP-ID1000BNI0045-20260402104540-5F10937A,NCD-Bank Negara Indonesia (BNI)-USD-500000000,invalid_cusip,054833AD5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-FP-ID1000BNI0045-20260402104540-5F10937A,NCD-Bank Negara Indonesia (BNI)-USD-500000000,invalid_cins,BSUK045,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-FP-ID1000BNI0045-20260402104540-5F10937A,NCD-Bank Negara Indonesia (BNI)-USD-500000000,invalid_isin,ID1000BNI0045,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-BLKS-20260326-1D2CB96A,NCD-Bank Negara Indonesia (Persero) Tbk-EUR-500000000,invalid_cusip,BLKST012371969,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-BLKS-20260326-1D2CB96A,NCD-Bank Negara Indonesia (Persero) Tbk-EUR-500000000,invalid_cins,BNINIDA65,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-BLKS-20260326-1D2CB96A,NCD-Bank Negara Indonesia (Persero) Tbk-EUR-500000000,invalid_isin,GBBLKST283533,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+CHAS-NCD-USD-20260511-472DE70D,"NCD-JP Morgan Chase Bank, N.A.-USD-150000000",invalid_cins,CHASUSD5D,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+CHAS-NCD-USD-20260511-472DE70D,"NCD-JP Morgan Chase Bank, N.A.-USD-150000000",isin_cusip_linkage_mismatch,US0054135761|CHASUS4A8,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+FNBO-NCD-USD-20260511-67AFD0BF,NCD-FIRST NATIONAL BANK-USD-4500000,invalid_cins,FIRNZA810,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+LOYD-NCD-CHF-20260511-21D6B218,NCD-Lloyds Bank PLC-CHF-500000000,invalid_cins,LOYDGB4A9,CORPORATE_NCD,CHF,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+LOYD-NCD-EUR-20260511-983F01B6,NCD-Lloyds Bank PLC-EUR-28000000,invalid_cins,LOYDGB07B,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+CHAS-NCD-USD-20260509-1E757262,"NCD-JP Morgan Chase Bank, N.A.-USD-600000000",isin_cusip_linkage_mismatch,US9493930930|CHASUSF57,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+SBZA-NCD-ZAR-20260508-D06424F7,NCD-Standard Bank of South Africa-ZAR-10000000,invalid_cins,SBZAZA0E1,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+0250-NCD-USD-20260508-D3409937,"NCD-WELLS FARGO BANK, N.A.-USD-600000",invalid_cins,WFBIUS1B7,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+0250-NCD-USD-20260508-D3409937,"NCD-WELLS FARGO BANK, N.A.-USD-600000",isin_cusip_linkage_mismatch,US1931881890|025000076,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOFA-NCD-USD-20260508-37251048,NCD-BANK OF AMERICA -USD-200000000,invalid_cins,BOFAUS975,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOFA-NCD-USD-20260508-37251048,NCD-BANK OF AMERICA -USD-200000000,isin_cusip_linkage_mismatch,US4113384360|BOFAUSA94,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOFA-NCD-USD-20260508-47A48E95,NCD-BANK OF AMERICA N.A.-USD-100000,invalid_cins,BOFAUS5F0,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOFA-NCD-USD-20260508-47A48E95,NCD-BANK OF AMERICA N.A.-USD-100000,isin_cusip_linkage_mismatch,US3915873737|BOFAUS699,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+LOYD-NCD-EUR-20260507-D53E7E62,NCD-Lloyds Bank PLC-EUR-28000000,invalid_cins,LOYDGB4DA,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+LOYD-NCD-USD-20260507-98BD5ED9,NCD-Lloyds Bank PLC-EUR-28000000000,invalid_cins,LOYDGBE80,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOFA-NCD-USD-20260507-FA187CAA,NCD-Standard Charter Bank-USD-85000,invalid_cins,BOFAUS693,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ABNA-NCD-USD-20260506-51E2B2EE,NCD-ABN AMRO BANK N.V.-USD-100000000,invalid_cins,XXXXXX3B2,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+WFBI-NCD-USD-20260506-BC78C495,NCD-Wells Fargo Bank-USD-49000000,invalid_cins,WFBIUSC99,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+WFBI-NCD-USD-20260506-BC78C495,NCD-Wells Fargo Bank-USD-49000000,isin_cusip_linkage_mismatch,US6873262991|WFBIUSEC6,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ABNA-NCD-EUR-20260506-1CA40FC3,NCD-ABN AMRO BANK N.V.-EUR-10000000000,invalid_cins,ABNANL996,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOFA-NCD-USD-20260505-1B2536AD,NCD-BANK OF AMERICA-USD-48000000,invalid_cins,BOFAUSD0A,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOFA-NCD-USD-20260505-1B2536AD,NCD-BANK OF AMERICA-USD-48000000,isin_cusip_linkage_mismatch,US2401473143|BOFAUS848,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ABNA-NCD-EUR-20260505-823BDF5B,NCD-ABN AMRO BANK N.V.-EUR-10000000000,invalid_cins,XXXXXX235,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ABNA-NCD-EUR-20260505-A51B1DAB,NCD-ABN AMRO BANK N.V.-EUR-10000000000,invalid_cins,ABNANLE76,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ABNA-NCD-EUR-20260505-26F10862,NCD-ABN AMRO BANK N.V.-EUR-10000000000,invalid_cins,ABNANL681,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ABNA-NCD-EUR-20260505-4C849188,NCD-ABN AMRO BANK N.V.-EUR-10000000000,invalid_cins,ABNANL5B9,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ABNA-NCD-EUR-20260505-305D3E3C,NCD-ABN AMRO BANK N.V.-EUR-10000000000,invalid_cins,ABNANL91C,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOMC-NCD-USD-20260505-2F80CFD4,NCD-BANK OF MONTREAL-USD-50000000,invalid_cins,BOFMCA598,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOMC-NCD-USD-20260505-2F80CFD4,NCD-BANK OF MONTREAL-USD-50000000,isin_cusip_linkage_mismatch,CA8002700067|BOMCAM809,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+SGBD-NCD-USD-20260502-BF107C5A,NCD-SINGAPORE GULF BANK-USD-15000000,invalid_cins,XXXXXX583,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BNDC-NCD-USD-20260502-3CC8B852,NCD-NATIONAL BANK OF CANADA-USD-300000000,invalid_cins,BNDCCAD8B,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BNDC-NCD-USD-20260502-3CC8B852,NCD-NATIONAL BANK OF CANADA-USD-300000000,isin_cusip_linkage_mismatch,CA4691501056|BNDCCA565,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+SGBD-NCD-USD-20260501-88F62C02,NCD-KORE COLLECTIVE PTY LTD-USD-10000000,invalid_cins,ABORJJ180,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ROYC-NCD-USD-20260501-B080AF2E,NCD-Royal Bank Of  Canada-USD-100000000,invalid_cins,ROYCATC85,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ROYC-NCD-USD-20260501-B080AF2E,NCD-Royal Bank Of  Canada-USD-100000000,isin_cusip_linkage_mismatch,CA1368638823|ROYCCAFC9,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ROYC-NCD-USD-20260501-9B538ED6,NCD-Royal Bank Of  Canada -USD-25000000000,invalid_cins,XXXXXXEBC,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ROYC-NCD-USD-20260501-9B538ED6,NCD-Royal Bank Of  Canada -USD-25000000000,isin_cusip_linkage_mismatch,CA0346989753|ROYCCA8A1,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOFM-NCD-USD-20260501-622400CB,NCD-Bank of Montreal-USD-25000000000,invalid_cins,XXXXXXF1A,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOFM-NCD-USD-20260501-622400CB,NCD-Bank of Montreal-USD-25000000000,isin_cusip_linkage_mismatch,CA8907144718|BOFMCA395,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+FTBC-NCD-USD-20260501-94A0EEE3,NCD-JP Morgan Chase Bank-USD-650000000000,invalid_cins,XXXXXX049,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+HBUK-NCD-GBP-20260501-4EF421DF,NCD-HSBC BANK-GBP-300000000,invalid_cins,XXXXXX080,CORPORATE_NCD,GBP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+MBCO-NCD-USD-20260501-6BB70FC3,"NCD-SCOTIABANK INVERLAT, S.A.-USD-100000000",invalid_cins,MBCOMX226,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BSCH-NCD-EUR-20260501-77DE4E89,NCD-Banco Santander Bank SA-EUR-300000000,invalid_cins,BBF145721,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+SBZA-NCD-ZAR-20260430-5BE5C0D5,NCD-Standard Bank-ZAR-1000000,invalid_cins,XXXXXXAF4,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+SBZA-NCD-ZAR-20260430-CAEB68B9,NCD-Standard Bank of South Africa-ZAR-10000000,invalid_cins,XXXXXXD70,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ABSA-ZAR-500M-1767989527,NCD-Absa Bank Limited-ZAR-500000000.0,invalid_cusip,D9B7A52E2,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ABSA-ZAR-500M-1767989527,NCD-Absa Bank Limited-ZAR-500000000.0,invalid_cins,XXXXXX084,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-MTN-GROUP-LIMITED-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXFF0,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-SIBANYE-STILLWATER-L-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXBB4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-SIBANYE-STILLWATER-L-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,ZADF8C37A9F4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-NETCARE-LIMITED-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX486,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-NETCARE-LIMITED-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,ZA9D4F6A2E18,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+RANDWATER-NCD-20251230-5BZAR,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXEF3,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+RANDWATER-NCD-20251230-5BZAR,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,ZA8E4F2C1B09,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-NASPERS-LIMITED-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX8E0,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+DQS-INST-20250101-78A3C7E8,NCD-DQS South Africa (Pty) Ltd-USD-1.0,invalid_cins,XXXXXX452,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-TRANSNET-SOC-LIMITED-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXEB0,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-TRANSNET-SOC-LIMITED-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,ZA7C9FE184D4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-SOUTHERN-SUN-HOTELS-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX175,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-SOUTHERN-SUN-HOTELS-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,ZA7B3E5F8C12,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-TELKOM-SA-SOC-LIMITE-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX6FD,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-TELKOM-SA-SOC-LIMITE-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,ZA5AD1F43278,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ESKOM-HOLDINGS-SOC-L-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXAE0,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ESKOM-HOLDINGS-SOC-L-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,ZA504F087359,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-VODACOM-GROUP-LIMITE-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX06F,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ANGLO-AMERICAN-PLC-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX76E,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ANGLO-AMERICAN-PLC-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,ZA36E0FEA590,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-MEDICLINIC-INTL-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX2BC,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-MEDICLINIC-INTL-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,ZA2C8B1D5E39,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-AT&T-INC-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX4F3,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-AT&T-INC-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,USEC886CFBE6,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-APPLE-INC-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXAB2,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-APPLE-INC-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,USE56079A517,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-MICROSOFT-CORPORATIO-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX5F2,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-MICROSOFT-CORPORATIO-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,US88EC84DBC3,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-MARRIOTT-INTL-INC-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX8C1,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-MARRIOTT-INTL-INC-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,US5F8B2D4E26,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-AMAZON-INC-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX411,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-AMAZON-INC-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,US5D9DF02FD5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-VERIZON-COMMUNICATIO-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXCCC,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-VERIZON-COMMUNICATIO-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,US5B1ADBB580,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-EXXON-MOBIL-CORPORAT-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXBC3,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-EXXON-MOBIL-CORPORAT-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,US503B4F82D6,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-HILTON-HOTELS-CORP-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXDFF,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-HILTON-HOTELS-CORP-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,US4E7A9C3B15,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-TESLA-INC-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXFF9,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-TESLA-INC-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,US0196050256,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20250101-96D473DE,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXFE8,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20250101-96D473DE,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,SNIFFSNIFFL6,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20250101-0484D4B6,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX3FC,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20250101-0484D4B6,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,SNIFFSNIFFL5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20250101-57885C9C,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXCA8,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20250101-57885C9C,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,SNIFFSNIFFL4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20250101-8570F348,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXAD3,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20250101-8570F348,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,SNIFFSNIFFL3,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20250101-A5BA2D6A,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXEEA,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20250101-A5BA2D6A,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,SNIFFSNIFFL2,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20250101-491BE4F1,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXE65,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20250101-491BE4F1,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,SNIFFSNIFFL1,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-SINGAPORE-AIRLINES-L-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXB5C,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-SINGAPORE-AIRLINES-L-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,SG6D489C3C75,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-SAUDI-ARAMCO-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXAAC,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-SAUDI-ARAMCO-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,SA3FDB347640,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-RELIANCE-INDUSTRIES--20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXEB3,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-RELIANCE-INDUSTRIES--20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,INE1F9B79C25,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-CATHAY-PACIFIC-AIRWA-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX954,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-CATHAY-PACIFIC-AIRWA-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,HK448A3A3722,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BARC-NCD-5BGBP-5Y-20260317-9639B12F,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX1AD,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-UNILEVER-PLC-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXE5E,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-UNILEVER-PLC-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,GBBFBD8FBC64,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-BP-PLC-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX5C4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-SHELL-PLC-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX72D,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-SHELL-PLC-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,GB085FD9B358,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-TOTALENERGIES-SE-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX57B,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-TOTALENERGIES-SE-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,FR30E7629713,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+FTB-NCD-20260424-1AD528C2,"NCD-Fifth Third Bank, N.A.-USD-150000000000.0",invalid_cins,XXXXXX5A1,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+FTB-NCD-20260424-1AD528C2,"NCD-Fifth Third Bank, N.A.-USD-150000000000.0",invalid_isin,EE0E53ACA6A5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20250101-03EA87AA,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXCD6,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20250101-03EA87AA,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,DEEPLEDGERL5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20250101-E90980EF,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX814,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20250101-E90980EF,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,DEEPLEDGERL4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20250101-B9E65108,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXF5E,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20250101-B9E65108,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,DEEPLEDGERL3,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-SIEMENS-AG-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX1EF,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-SIEMENS-AG-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,DED80D2F9A89,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+RBC-NCD-25BUSD-5Y-20260325-33DB7C1A,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXC56,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+RBC-NCD-25BUSD-5Y-20260325-33DB7C1A,NCD-Kore Collective Pty Ltd-USD-1.0,isin_cusip_linkage_mismatch,CA78008RAA64|XXXXXX493,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BMO-NCD-25BUSD-5Y-20260325-F818EC28,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX199,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BMO-NCD-25BUSD-5Y-20260325-F818EC28,NCD-Kore Collective Pty Ltd-USD-1.0,isin_cusip_linkage_mismatch,CA06368BAA67|XXXXXX170,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BMO-NCD-25BUSD-5Y-20260325-B19EC4CC,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX2DC,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BMO-NCD-25BUSD-5Y-20260325-B19EC4CC,NCD-Kore Collective Pty Ltd-USD-1.0,isin_cusip_linkage_mismatch,CA06367W0A28|XXXXXX352,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-RIO-TINTO-GROUP-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX0FC,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-RIO-TINTO-GROUP-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,AU99E0CE3D79,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ETISALAT-GROUP-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX2F8,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ETISALAT-GROUP-20251230,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,AE178647FB73,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NTRUST-NCD-500MUSD-90D-20260430-FC673ED5,NCD-Northern Trust Company-USD-500000000.0,invalid_cins,XXXXXX6DA,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KOREAI-NCD-1BUSD-5Y-20260319-BC521600,NCD-Kore Artificial Intelligence Corporation-USD-1000000000,invalid_cins,XXXXXX480,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORELYNX-NCD-1BUSD-5Y-20260319-75E0370C,NCD-KoreLynx Financial Services Ltd-USD-1000000000,invalid_cins,XXXXXXA53,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORECONX-NCD-1BUSD-5Y-20260319-16F3D99F,NCD-Kore Conx Solutions Pty Ltd-USD-1000000000,invalid_cins,XXXXXX6EE,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORECHAIN-NCD-1BUSD-5Y-20260319-6C18698B,NCD-KoreChain Technology Corporation-USD-1000000000,invalid_cins,XXXXXX681,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KOREAI-NCD-1BUSD-5Y-20260319-30F59AB7,NCD-Kore Artificial Intelligence Corporation-USD-1000000000,invalid_cins,XXXXXX25A,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORELYNX-NCD-1BUSD-5Y-20260319-7BC5A088,NCD-KoreLynx Financial Services Ltd-USD-1000000000,invalid_cins,XXXXXXAD5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORECONX-NCD-1BUSD-5Y-20260319-345E3BED,NCD-Kore Conx Solutions Pty Ltd-USD-1000000000,invalid_cins,XXXXXX53E,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORECHAIN-NCD-1BUSD-5Y-20260319-8ED58BFA,NCD-KoreChain Technology Corporation-USD-1000000000,invalid_cins,XXXXXX9E4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORECONX-NCD-1BUSD-5Y-20260319-3697E583,NCD-Kore Conx Solutions Pty Ltd-USD-1000000000,invalid_cins,XXXXXX2ED,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+JPM-NCD-26BUSD-5Y-20260313-E35D9547,"NCD-JPMorgan Chase Bank, N.A.-USD-26000000000",invalid_cins,XXXXXXC1F,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+CFG-NCD-15BUSD-5Y-20260309-BC7340EC,NCD-Caisse Financial Group-USD-15000000000,invalid_cins,XXXXXX21C,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+CFG-NCD-100MUSD-5Y-20260309-186F2A71,NCD-Caisse Financial Group-USD-100000000,invalid_cins,XXXXXXB3F,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ABNAMRO-4AD9263C,NCD-ABN AMRO Bank N.V.-EUR-1300000000000,invalid_cins,ABNANL1B6,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ABNAMRO-30C00D26,NCD-ABN AMRO Bank N.V.-EUR-1300000000000,invalid_cins,ABNANL381,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ABNAMRO-6A314F0F,NCD-ABN AMRO Bank N.V.-EUR-1300000000000,invalid_cins,ABNANL15B,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-CAISE-FG-20260128-5F0920,NCD-Caise Financial Group-USD-100000000,invalid_cins,XXXXXX735,CORPORATE_NCD,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+NCD-BIDVEST-B1C9ED99,NCD-Bidvest Bank Limited-ZAR-260000000000,invalid_cins,XXXXXXE11,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+MET-NCD-65M-USD-20260216-C20A0749,NCD-Metbank Limited-USD-65000000,invalid_cins,XXXXXX33F,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+MET-NCD-65M-USD-20260216-C20A0749,NCD-Metbank Limited-USD-65000000,isin_cusip_linkage_mismatch,US2838022059|XXXXXXB87,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-20260216-B98E04EA,NCD-Credit Bank Kenya Limited-USD-50000000,invalid_cins,XXXXXXEA8,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-20260216-B98E04EA,NCD-Credit Bank Kenya Limited-USD-50000000,isin_cusip_linkage_mismatch,US1039217617|XXXXXX8A6,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+MET-NCD-65M-USD-20260216-40ED7EB2,NCD-Metbank Limited-USD-65000000,invalid_cins,XXXXXXFB2,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+MET-NCD-65M-USD-20260216-40ED7EB2,NCD-Metbank Limited-USD-65000000,isin_cusip_linkage_mismatch,US7980353855|XXXXXX1B1,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+MET-NCD-65M-USD-20260216-D94E3E56,NCD-Metbank Limited-USD-65000000,invalid_cins,XXXXXX4FB,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+MET-NCD-65M-USD-20260216-D94E3E56,NCD-Metbank Limited-USD-65000000,isin_cusip_linkage_mismatch,US2453679670|XXXXXX980,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ABSA_SOUTH_AFRICA_100M_ZAR-20260207002332,NCD-ABSA Bank Limited-ZAR-100000000,invalid_cins,XXXXXXD40,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ABSA_KENYA_48M_USD-20260207002332,NCD-ABSA Bank Kenya Plc-USD-48000000,invalid_cins,XXXXXX060,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ABSA_UGANDA_48M_USD-20260207002332,NCD-ABSA Bank Uganda Limited-USD-48000000,invalid_cins,XXXXXX421,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-JPMORGAN_85M_USD-20260207002332,"NCD-JPMorgan Chase Bank, N.A.-USD-85000000",invalid_cins,XXXXXX895,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-JPMORGAN_85M_USD-20260207002332,"NCD-JPMorgan Chase Bank, N.A.-USD-85000000",isin_cusip_linkage_mismatch,USD8EE3653F3|XXXXXXC86,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ABSA_SOUTH_AFRICA_100M_ZAR-20260205140856,NCD-ABSA Bank Limited-ZAR-100000000,invalid_cins,XXXXXX7E4,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ABSA_KENYA_48M_USD-20260205140856,NCD-ABSA Bank Kenya Plc-USD-48000000,invalid_cins,XXXXXX12A,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ABSA_UGANDA_48M_USD-20260205140855,NCD-ABSA Bank Uganda Limited-USD-48000000,invalid_cins,XXXXXX9E1,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-JPMORGAN_85M_USD-20260205140855,"NCD-JPMorgan Chase Bank, N.A.-USD-85000000",invalid_cins,XXXXXX384,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-JPMORGAN_85M_USD-20260205140855,"NCD-JPMorgan Chase Bank, N.A.-USD-85000000",isin_cusip_linkage_mismatch,US02D75EC8D1|XXXXXXC45,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ABSA_SOUTH_AFRICA_100M_ZAR-20260205124428,NCD-ABSA Bank Limited-ZAR-100000000,invalid_cins,XXXXXX833,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ABSA_KENYA_48M_USD-20260205124428,NCD-ABSA Bank Kenya Plc-USD-48000000,invalid_cins,XXXXXX1E8,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ABSA_UGANDA_48M_USD-20260205124428,NCD-ABSA Bank Uganda Limited-USD-48000000,invalid_cins,XXXXXX2BB,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-JPMORGAN_85M_USD-20260205124428,"NCD-JPMorgan Chase Bank, N.A.-USD-85000000",invalid_cins,XXXXXXAE7,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-JPMORGAN_85M_USD-20260205124428,"NCD-JPMorgan Chase Bank, N.A.-USD-85000000",isin_cusip_linkage_mismatch,US4FCE9E59B2|XXXXXXE43,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ABSA-INST-20260202-41F0606C,NCD-ABSA Bank Kenya Plc-USD-38000000,invalid_cins,XXXXXX4B0,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ABSA-INST-20260201-0614A089,NCD-ABSA Bank Kenya Plc-USD-38000000,invalid_cins,XXXXXX447,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260201-A044ABD3,NCD-Kore.ai Inc.-USD-2500000000,invalid_cins,XXXXXXE2A,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260201-A044ABD3,NCD-Kore.ai Inc.-USD-2500000000,isin_cusip_linkage_mismatch,US9890495669|XXXXXXF67,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260201-559E648C,NCD-KoreLynx Technologies Ltd-USD-500000000,invalid_cins,XXXXXX3CE,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260201-403148A5,NCD-KoreConX Inc.-USD-500000000,invalid_cins,XXXXXX012,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260201-403148A5,NCD-KoreConX Inc.-USD-500000000,isin_cusip_linkage_mismatch,US1E83F97EB9|XXXXXX600,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260201-8FA11E7A,NCD-KoreChain.io Ltd-USD-500000000,invalid_cins,XXXXXX928,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+WARN-INST-20260119-04520059,"NCD-Warner Bros. Discovery, Inc.-USD-30000000000",invalid_cins,XXXXXXADD,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+WARN-INST-20260119-04520059,"NCD-Warner Bros. Discovery, Inc.-USD-30000000000",isin_cusip_linkage_mismatch,US82E3E0DE27|XXXXXX733,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+LION-INST-20260119-2EE115BB,NCD-Lionsgate Entertainment Corp.-USD-10000000000,invalid_cins,XXXXXXFC5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+LION-INST-20260119-2EE115BB,NCD-Lionsgate Entertainment Corp.-USD-10000000000,isin_cusip_linkage_mismatch,US3D8C5B89D9|XXXXXXB53,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-JPMORGAN-04-20260112-4E9A29C7,"NCD-JPMorgan Chase Bank, N.A.-USD-500000000",invalid_cins,XXXXXX1D8,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-JPMORGAN-04-20260112-4E9A29C7,"NCD-JPMorgan Chase Bank, N.A.-USD-500000000",isin_cusip_linkage_mismatch,USC7659C5EB0|XXXXXX6F7,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-JPMORGAN-03-20260112-6ACF8009,"NCD-JPMorgan Chase Bank, N.A.-USD-500000000",invalid_cins,XXXXXX536,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-JPMORGAN-03-20260112-6ACF8009,"NCD-JPMorgan Chase Bank, N.A.-USD-500000000",isin_cusip_linkage_mismatch,US6354BA6EE5|XXXXXXC78,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-JPMORGAN-02-20260112-30A7AD06,"NCD-JPMorgan Chase Bank, N.A.-USD-500000000",invalid_cins,XXXXXXA04,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-JPMORGAN-02-20260112-30A7AD06,"NCD-JPMorgan Chase Bank, N.A.-USD-500000000",isin_cusip_linkage_mismatch,US1FE27492B9|XXXXXX006,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-JPMORGAN-01-20260112-01CF91D8,"NCD-JPMorgan Chase Bank, N.A.-USD-500000000",invalid_cins,XXXXXXDA6,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-JPMORGAN-01-20260112-01CF91D8,"NCD-JPMorgan Chase Bank, N.A.-USD-500000000",isin_cusip_linkage_mismatch,US9BCE73F5C5|XXXXXX527,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-BOFA-02-20260112-F90E704B,"NCD-Bank of America, N.A.-USD-500000000",invalid_cins,XXXXXXAD4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-BOFA-02-20260112-F90E704B,"NCD-Bank of America, N.A.-USD-500000000",isin_cusip_linkage_mismatch,US4728718671|XXXXXXFA8,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-BOFA-01-20260112-0CE805A9,"NCD-Bank of America, N.A.-USD-500000000",invalid_cins,XXXXXXF93,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-BOFA-01-20260112-0CE805A9,"NCD-Bank of America, N.A.-USD-500000000",isin_cusip_linkage_mismatch,US441E7D99F7|XXXXXXAF2,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-20260106-B109C5,NCD-Mercedes-Benz Group AG-EUR-1000000000,invalid_cins,XXXXXX83A,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-20260106-A53036,NCD-Absa Bank Limited-EUR-500000000,invalid_cins,XXXXXX109,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-FIRST-ABU-DHABI-BANK-20251229,NCD-First Abu Dhabi Bank-USD-260000000000,invalid_cins,XXXXXX274,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-MASHREQ-BANK-20251229,NCD-Mashreq Bank-USD-260000000000,invalid_cins,XXXXXXEA4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-CITIBANK-20251229,NCD-Citibank-USD-2600000000000,invalid_cins,XXXXXXAA4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-CITIBANK-20251229,NCD-Citibank-USD-2600000000000,isin_cusip_linkage_mismatch,US2195681398|XXXXXXBF1,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ABSA_UGANDA-NCD-20251228,NCD-ABSA Bank Uganda Limited-EUR-26000000000,invalid_cins,XXXXXXAC6,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+DIAMOND_TRUST_UGANDA-NCD-20251228,NCD-Diamond Trust Bank Uganda Limited-EUR-26000000000,invalid_cins,XXXXXX393,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-BANK-OF-MONTREAL-20251228,NCD-Bank of Montreal-EUR-52000000000,invalid_cins,XXXXXX2C6,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-BANK-OF-MONTREAL-20251228,NCD-Bank of Montreal-EUR-52000000000,isin_cusip_linkage_mismatch,CACB93F3E730|XXXXXX360,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ROYAL-BANK-OF-CANADA-20251228,NCD-Royal Bank of Canada-EUR-52000000000,invalid_cins,XXXXXXF68,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ROYAL-BANK-OF-CANADA-20251228,NCD-Royal Bank of Canada-EUR-52000000000,isin_cusip_linkage_mismatch,CA172E82C4D2|XXXXXXFB6,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ZURICH-CANTONAL-BANK-20251228,NCD-Zurich Cantonal Bank-EUR-260000000000,invalid_cins,XXXXXX7DD,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-KASIKORN-BANK-20251228,NCD-Kasikorn Bank-USD-130000000000,invalid_cins,XXXXXX48A,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-BANK-NEGARA-MALAYSIA-20251228,NCD-Bank Negara Malaysia-USD-260000000000,invalid_cins,XXXXXX9EE,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-TYME-BANK-20251228,NCD-Tyme Bank-ZAR-260000000000,invalid_cins,XXXXXXCE4,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-STANDARD-BANK-20251228,NCD-Standard Bank-ZAR-260000000000,invalid_cins,XXXXXX21B,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-NEDBANK-20251228,NCD-Nedbank-ZAR-260000000000,invalid_cins,XXXXXX8A3,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-PHILIPPINE-BANK-OF-C-20251228,NCD-Philippine Bank of Commerce-USD-130000000000,invalid_cins,XXXXXXFAD,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-METROBANK-PHILIPPINE-20251228,NCD-Metrobank Philippines-USD-260000000000,invalid_cins,XXXXXX4E6,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-PHILIPPINE-NATIONAL--20251228,NCD-Philippine National Bank-USD-260000000000,invalid_cins,XXXXXX5E3,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-EMIRATES-ISLAMIC-BAN-20251228,NCD-Emirates Islamic Bank-USD-1300000000000,invalid_cins,XXXXXXAB7,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-FIFTH-THIRD-BANK-20251228,NCD-Fifth Third Bank-USD-650000000000,isin_cusip_linkage_mismatch,USE331B7E4E2|XXXXXX097,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOFA-NCD-20251227,"NCD-Bank of America, N.A.-EUR-1300000000000",invalid_cins,XXXXXX382,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOFA-NCD-20251227,"NCD-Bank of America, N.A.-EUR-1300000000000",isin_cusip_linkage_mismatch,USB902DE0A08|0605055D2,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+SBSA-NCD-5BUSD-5Y-20251220-B8F5D64B,NCD-Standard Bank of South Africa Limited-USD-5000000000,invalid_cins,XXXXXX43D,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+SBSA-NCD-5BUSD-5Y-20251220-B8F5D64B,NCD-Standard Bank of South Africa Limited-USD-5000000000,invalid_isin,ZA2025122094,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ABSA-B6FD603A,NCD-Absa Bank Limited-EUR-500000000,invalid_cins,XXXXXXF7F,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-20251217-78CC6E,NCD-HSBC UK Bank plc-EUR-500000000,invalid_cins,XXXXXX396,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-20251217-78CC6E,NCD-HSBC UK Bank plc-EUR-500000000,invalid_isin,GB1217009913,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BARC-NCD-10BGBP-5Y-20251218-19D57456,NCD-Barclays Bank Plc-GBP-10000000000,invalid_cins,XXXXXXC58,CORPORATE_NCD,GBP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+EMIR-INST-20251218-597CC9B3,NCD-Emirates Islamic Bank-USD-400000000,invalid_cins,XXXXXX537,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ABSA-INST-20251218-09255350,NCD-Absa Bank Limited-ZAR-2000000,invalid_cins,XXXXXX92D,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+CITI-INST-20251218-6F22579B,NCD-Citibank N.A.-USD-100000000,invalid_cins,XXXXXXD4F,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+CITI-INST-20251218-6F22579B,NCD-Citibank N.A.-USD-100000000,isin_cusip_linkage_mismatch,US20CC31E853|XXXXXXAA3,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+WELL-INST-20251218-740B98DD,NCD-Wells Fargo Bank-USD-50000000,invalid_cins,WFBIUSFCF,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+WELL-INST-20251218-740B98DD,NCD-Wells Fargo Bank-USD-50000000,isin_cusip_linkage_mismatch,US2951477353|WFBIUSBB1,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BANK-INST-20251218-0E0D679B,NCD-Bank of America-USD-50000000,invalid_cins,XXXXXX771,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BANK-INST-20251218-0E0D679B,NCD-Bank of America-USD-50000000,isin_cusip_linkage_mismatch,USA46A361D49|XXXXXXB61,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+INVE-INST-20251218-01FFE201,NCD-Investec Bank Limited-ZAR-5000000,invalid_cins,XXXXXXFD7,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+INVE-INST-20251218-0AFE1552,NCD-Investec Bank Limited-ZAR-5000000,invalid_cins,XXXXXX23F,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+INVE-INST-20251218-A3442397,NCD-Investec Bank Limited-ZAR-5000000,invalid_cins,XXXXXXCBE,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+INVE-INST-20251218-245AE1B7,NCD-Investec Bank Limited-ZAR-5000000,invalid_cins,XXXXXX249,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+INVE-INST-20251218-468A4676,NCD-Investec Bank Limited-ZAR-5000000,invalid_cins,XXXXXX3E4,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+INVE-INST-20251218-3B945B7A,NCD-Investec Bank Limited-ZAR-5000000,invalid_cins,XXXXXX97D,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+INVE-INST-20251218-14BBE25D,NCD-Investec Bank Limited-ZAR-5000000,invalid_cins,XXXXXXCE9,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+INVE-INST-20251218-CC23ABDA,NCD-Investec Bank Limited-ZAR-5000000,invalid_cins,XXXXXX8A5,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+INVE-INST-20251218-43E584DD,NCD-Investec Bank Limited-ZAR-5000000,invalid_cins,XXXXXXA24,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ABSA-INST-20251218-CD76470B,NCD-Absa Bank Limited-ZAR-500000000,invalid_cins,XXXXXX88B,CORPORATE_NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ABSA-NCD-20251217-350B,NCD-Absa Bank Limited-EUR-350000000000,invalid_cins,XXXXXX52E,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BARC-NCD-10BGBP-5Y-20251217-F2E48890,NCD-Barclays Bank Plc-EUR-10000000000,invalid_cins,XXXXXX461,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BARC-NCD-10BGBP-5Y-20251217-067E4DF4,NCD-Barclays Bank Plc-EUR-10000000000,invalid_cins,XXXXXX56C,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BARC-NCD-10BGBP-5Y-20251217-0A2978AA,NCD-Barclays Bank Plc-EUR-10000000000,invalid_cins,XXXXXX41E,CORPORATE_NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+175d5429-d982-4d,"NCD-WELLS FARGO BANK, N.A.-USD-100000000",isin_cusip_linkage_mismatch,USEBK0093405|6XY1UK436,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+f4b513cf-9901-42,KoreNation NCD — Canadian Imperial Bank of Commerce — Canada,isin_cusip_linkage_mismatch,USMOH5729104|BFZ2PQ3I7,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+f0a39260-5f9e-46,KoreNation NCD — Bank of South Sudan — South Sudan,isin_cusip_linkage_mismatch,USMOE5983112|YUL913P43,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+1ac5a19f-bde7-4d,KoreNation NCD — FirstRand Bank — South Africa,isin_cusip_linkage_mismatch,USBML1835128|VK51D6AK3,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+f10e380c-b4d3-40,KoreNation NCD — Central Bank of Seychelles — Seychelles,isin_cusip_linkage_mismatch,USIHF3021328|9XTIN9LN2,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+4a39922d-e336-49,KoreNation NCD — I&M Bank Rwanda — Rwanda,isin_cusip_linkage_mismatch,USMPD9904733|0Y9MS8465,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+285b1a3c-9d9c-4d,KoreNation NCD — Kenya Commercial Bank — Kenya,isin_cusip_linkage_mismatch,USNPB0490064|DPP8H93Y3,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+64a657db-2fab-44,KoreNation NCD — Reserve Bank of Zimbabwe — Zimbabwe,isin_cusip_linkage_mismatch,USOJL1468093|6DHRT7Y63,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+1d2fdf5c-c9e0-46,KoreNation NCD — Standard Bank — South Africa,isin_cusip_linkage_mismatch,USJKD5021034|9IB1ED4L5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+b7e77792-4493-4e,KoreNation NCD — Bank of Sierra Leone — Sierra Leone,isin_cusip_linkage_mismatch,USKKC2417029|KTSXPV8F7,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+22554a7a-acd6-48,KoreNation NCD — Standard Bank Namibia — Namibia,isin_cusip_linkage_mismatch,USAMB4630933|X9LNUZ762,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+246a33da-95dc-49,KoreNation NCD — First National Bank Namibia — Namibia,isin_cusip_linkage_mismatch,USPHN5101317|QC0WYNB23,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+67525f29-08ea-43,KoreNation NCD — Bank of Namibia — Namibia,isin_cusip_linkage_mismatch,USILD9401075|XANURG1O4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+09248edc-0edc-4f,KoreNation NCD — Central Bank of Mauritania — Mauritania,isin_cusip_linkage_mismatch,USNIH1955182|C3LKE3E24,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+5b3d9f3a-f9ce-43,KoreNation NCD — Libyan Foreign Bank — Libya,isin_cusip_linkage_mismatch,USAIB0112371|9M5RSNER5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+d40e9bbc-2d26-4d,KoreNation NCD — National Bank of Ethiopia — Ethiopia,isin_cusip_linkage_mismatch,USNHI7251107|2CO263133,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+e550e53e-2fd6-47,KoreNation NCD — Central Bank of Libya — Libya,isin_cusip_linkage_mismatch,USJEA8224295|OE61817Z2,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+a5b9255c-af2f-4f,NCD-BANK OF MONTREAL-USD-50000000,isin_cusip_linkage_mismatch,USAOD1781269|EIOZ2WB33,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+47aafa00-0b0c-44,NCD-HSBC BANK PLC-USD-17500000000,isin_cusip_linkage_mismatch,USEIB1376563|HSAGU3ZS7,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+9c70b491-6bf0-4d,NCD-ABN AMRO BANK N.V.-USD-100000000,isin_cusip_linkage_mismatch,USJAM5455614|4W3ZGJ875,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+b8d11f94-d9ff-4d,NCD-Fifth Third Bank-USD-650000000000,isin_cusip_linkage_mismatch,USHBN5035028|MXRM228X1,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+c13658d5-5752-45,"NCD-SCOTIABANK INVERLAT, S.A.-USD-100000000",isin_cusip_linkage_mismatch,USAGH5540528|N9TORM576,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+bbc4dbd8-4d95-43,"NCD-JP Morgan Chase Bank, N.A.-USD-600000000",isin_cusip_linkage_mismatch,USMLM8573232|OYTBEBVH5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+e8ffd507-ba79-40,NCD-BANK OF AMERICA -USD-200000000,isin_cusip_linkage_mismatch,USJDE0211013|8W7CGG502,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+c4641a9d-ff21-43,NCD-BANK OF AMERICA N.A.-USD-100000,isin_cusip_linkage_mismatch,USOLN2301212|RGKMIUQR4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+83ad5cde-9a76-4c,"NCD-WELLS FARGO BANK, N.A.-USD-100000000",isin_cusip_linkage_mismatch,USOGJ4507186|GEGMGXER5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+c824f8aa-430c-4a,KoreNation NCD — Toronto-Dominion Bank — Canada,isin_cusip_linkage_mismatch,USHAF5349203|Q68F5YXX1,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+63a408de-94f5-4b,KoreNation NCD — Royal Bank of Canada — Canada,isin_cusip_linkage_mismatch,USKAD2284097|44EA1F6U5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+910d01a5-0046-45,KoreNation NCD — dfcu Bank — Uganda,isin_cusip_linkage_mismatch,USDDH2004651|FCED5DHP9,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+09e2ca56-b497-4d,KoreNation NCD — Mauritius Commercial Bank — Mauritius,isin_cusip_linkage_mismatch,USFGK6196299|1891O2EX4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+c73a9ec5-acf4-4b,KoreNation NCD — Bank of Montreal — Canada,isin_cusip_linkage_mismatch,USIDP0003350|RM14LTB22,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+bd46f853-17c9-43,KoreNation NCD — Stanbic Bank Ghana — Ghana,isin_cusip_linkage_mismatch,USEHL3549804|TQCPVIZT0,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+cdc7dc37-63b2-4f,KoreNation NCD — Commercial Bank of Eritrea — Eritrea,isin_cusip_linkage_mismatch,USGDD4592572|36XPQ0Y32,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+18d88991-7aa3-46,KoreNation NCD — Interbank Burundi — Burundi,isin_cusip_linkage_mismatch,USEMM9820041|SRUGVXPE0,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+7b36b33a-84a2-45,KoreNation NCD — Bank of Africa Benin — Benin,isin_cusip_linkage_mismatch,USNFE0235183|7DEK21X14,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+22bbf0be-a1bf-4b,KoreNation NCD — HSBC Bank Canada — Canada,isin_cusip_linkage_mismatch,USAMD8316212|AGLIMXZF5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ba045f28-228d-4c,KoreNation NCD — Desjardins Group — Canada,isin_cusip_linkage_mismatch,USFHB4488794|HK4XKUNU3,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+fb26fd9f-4802-4b,KoreNation NCD — Central Bank of Sudan — Sudan,isin_cusip_linkage_mismatch,USDCE0795184|66K53K431,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+986476fa-b670-4c,KoreNation NCD — Stanbic Bank Zimbabwe — Zimbabwe,isin_cusip_linkage_mismatch,USPEE0407202|GFTWFNCO8,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+3eacd36c-740b-4e,KoreNation NCD — Stanbic Bank Zambia — Zambia,isin_cusip_linkage_mismatch,USBFN6088848|GNI1F8MX3,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+5bc827c8-920f-49,KoreNation NCD — Bank of Uganda — Uganda,isin_cusip_linkage_mismatch,USMGP1555452|8E2F8RO61,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+f844527d-62c8-4f,KoreNation NCD — STB Bank — Tunisia,isin_cusip_linkage_mismatch,USEGH8048612|9MGWEGPW9,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+68c1e52a-4f3f-4a,KoreNation NCD — Central Bank of Tunisia — Tunisia,isin_cusip_linkage_mismatch,USEKN4409214|WQ5TK3X55,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+440d3009-7c34-41,KoreNation NCD — NMB Bank — Tanzania,isin_cusip_linkage_mismatch,USMOA7344220|3LK4AFT30,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+20e2e609-d9bb-40,KoreNation NCD — CRDB Bank — Tanzania,isin_cusip_linkage_mismatch,USIDJ0345358|FP38L3091,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+b4153b8f-37b3-4e,NCD-ROYAL BANK OF CANADA-USD-50000000,isin_cusip_linkage_mismatch,USEED7301016|E7EZRXHI0,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+c7a28e68-f97d-44,KoreNation NCD — Capitec Bank — South Africa,isin_cusip_linkage_mismatch,USFPC9515105|OR2691RX8,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+1c82022f-6548-4a,KoreNation NCD — Investec Bank — South Africa,isin_cusip_linkage_mismatch,USNOK2501029|D84202T63,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+dae6e2c0-2787-49,KoreNation NCD — Nedbank — South Africa,isin_cusip_linkage_mismatch,USBEO2267215|TQ521JHE3,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+9cdd7704-9c50-48,KoreNation NCD — Absa Bank — South Africa,isin_cusip_linkage_mismatch,USAJF2028434|9RDCOL4W6,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+d060c27b-e609-4b,KoreNation NCD — South African Reserve Bank — South Africa,isin_cusip_linkage_mismatch,USKAK1760845|E7LVL7704,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+060800a8-8e2a-48,KoreNation NCD — Dahabshiil Bank International — Somalia,isin_cusip_linkage_mismatch,USKAO2513492|BARET12C6,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+2d22e477-9bfc-48,KoreNation NCD — Central Bank of Somalia — Somalia,isin_cusip_linkage_mismatch,USGBB5895188|PLNVCV730,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+a3aa7ed8-9436-40,KoreNation NCD — Seychelles Commercial Bank — Seychelles,isin_cusip_linkage_mismatch,USCJN7666022|3TO544NK6,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+901fbc69-f4ea-49,KoreNation NCD — Access Bank — Nigeria,isin_cusip_linkage_mismatch,USGHG7440237|2SF7RB1X0,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+d2496e5d-74ca-42,KoreNation NCD — GTBank — Nigeria,isin_cusip_linkage_mismatch,USHNE0734900|5GDB7RYD1,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+aef93928-07ab-4c,KoreNation NCD — Zenith Bank — Nigeria,isin_cusip_linkage_mismatch,USING1002656|C2JXYEG98,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+66deaaf6-6da7-49,KoreNation NCD — First Bank of Nigeria — Nigeria,isin_cusip_linkage_mismatch,USKFM0324598|V0SEVUFQ3,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+2ade38d9-a0a5-48,KoreNation NCD — Central Bank of Nigeria — Nigeria,isin_cusip_linkage_mismatch,USFHD1342131|ICZ0SY6C1,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+33c44f14-dde4-4b,KoreNation NCD — Sonibank — Niger,isin_cusip_linkage_mismatch,USGNL2475285|XZ2OAB768,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+27eedf87-2e48-4a,KoreNation NCD — BMCE Bank of Africa — Morocco,isin_cusip_linkage_mismatch,USJGN5057621|FZH6R5NF8,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+fe6b1c0a-3f14-4a,KoreNation NCD — Central Bank of Kenya — Kenya,isin_cusip_linkage_mismatch,USIKA6577503|FY712EV96,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+6c3538a3-cb4c-40,KoreNation NCD — Bank of Mauritius — Mauritius,isin_cusip_linkage_mismatch,USDDC0413350|T7S5URQD5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+a7a51a7b-eb78-4e,KoreNation NCD — Bank of Africa Mali — Mali,isin_cusip_linkage_mismatch,USKFP3003408|1WE8ZI2U2,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+f9a9224d-5552-4d,KoreNation NCD — Standard Bank Malawi — Malawi,isin_cusip_linkage_mismatch,USEIJ5563755|OWMRGUJ99,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+1e7aed8f-34b6-47,KoreNation NCD — National Bank of Malawi — Malawi,isin_cusip_linkage_mismatch,USEGD4301154|F1ZPE0WA7,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+bf35902a-8844-47,KoreNation NCD — Reserve Bank of Malawi — Malawi,isin_cusip_linkage_mismatch,USAGK8921570|T9U06BDP8,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+7a2f483a-74f2-4a,KoreNation NCD — Central Bank of Madagascar — Madagascar,isin_cusip_linkage_mismatch,USPKG2431400|2H5RNO7C7,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+8e5d4db9-4708-40,KoreNation NCD — Central Bank of Liberia — Liberia,isin_cusip_linkage_mismatch,USMDD0005411|0U2NOVVO2,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+a51d8d9b-6295-43,KoreNation NCD — Standard Lesotho Bank — Lesotho,isin_cusip_linkage_mismatch,USLBN4525047|RR9340CJ9,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+0374452e-6452-40,KoreNation NCD — Central Bank of Lesotho — Lesotho,isin_cusip_linkage_mismatch,USEPM7135403|9C354CHD5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+8185029d-9673-4a,KoreNation NCD — CCEI Bank GE — Equatorial Guinea,isin_cusip_linkage_mismatch,USGMJ6548323|8NHV3V7Y4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+09810797-da98-49,KoreNation NCD — Central Bank of Guinea — Guinea,isin_cusip_linkage_mismatch,USACN9232467|J4Z34RKO1,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+a749f794-a547-49,KoreNation NCD — Ecobank Ghana — Ghana,isin_cusip_linkage_mismatch,USNLA3562928|M4XIF62X0,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+f68131ec-edec-41,KoreNation NCD — Bank of Ghana — Ghana,isin_cusip_linkage_mismatch,USHJC5310005|US4FEYV71,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+df8eb6e1-632a-4b,KoreNation NCD — Trust Bank Gambia — Gambia,isin_cusip_linkage_mismatch,USBPM0413712|ISPR8QAI9,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+cc486bf8-5c76-47,KoreNation NCD — Central Bank of The Gambia — Gambia,isin_cusip_linkage_mismatch,USEOJ3122735|838A6UJK0,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+f404946e-2451-4b,KoreNation NCD — BGFI Bank — Gabon,isin_cusip_linkage_mismatch,USIMD4300437|S1LFKEAX7,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+cbb6cfd1-0c43-41,KoreNation NCD — Awash International Bank — Ethiopia,isin_cusip_linkage_mismatch,USAFP5510526|1J7TGYDH6,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+bf676f80-4127-49,KoreNation NCD — Ecobank Cote d'Ivoire — Cote d'Ivoire,isin_cusip_linkage_mismatch,USJNE7002919|N94T2EGF7,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+4252720e-db0f-49,KoreNation NCD — Rawbank — Congo (Kinshasa),isin_cusip_linkage_mismatch,USAMP6385635|UY91AUY65,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+6b13c1c8-4016-42,KoreNation NCD — Central Bank of the Congo — Congo (Kinshasa),isin_cusip_linkage_mismatch,USMCP4837567|GSS0JRHO3,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+32485e4a-7c15-4b,KoreNation NCD — Central Bank of the Comoros — Comoros,isin_cusip_linkage_mismatch,USOCL5249544|QLJLG1RM4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+fcbdf868-33aa-4e,KoreNation NCD — Standard Bank Eswatini — Eswatini,isin_cusip_linkage_mismatch,USHOE1465411|GHGSMX6G1,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+e31e5531-54ae-4f,KoreNation NCD — First National Bank Eswatini — Eswatini,isin_cusip_linkage_mismatch,USJCK5551479|2OI6KPOC5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+fa502169-e5b1-48,KoreNation NCD — National Bank of Egypt — Egypt,isin_cusip_linkage_mismatch,USADB1708517|J3PIR1WV4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+5d58e387-18ff-49,KoreNation NCD — Commercial International Bank — Egypt,isin_cusip_linkage_mismatch,USEMF5718110|FWSEWCC83,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+40baa578-2c1c-4c,KoreNation NCD — Central Bank of Egypt — Egypt,isin_cusip_linkage_mismatch,USHAG9983104|8DI3NI328,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+75062826-3e65-47,NCD-NATIONAL BANK OF CANADA-USD-300000000000,isin_cusip_linkage_mismatch,USMAH5982686|315R6CXB9,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+b4f79d4e-3d76-45,KoreNation NCD — Afriland First Bank — Cameroon,isin_cusip_linkage_mismatch,USMNP9336927|DNLWCF502,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+9daa67dc-b908-44,KoreNation NCD — Bank of Cabo Verde — Cabo Verde,isin_cusip_linkage_mismatch,USLFF9352782|J2L3M9XQ1,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+7d9e135e-f9e4-4c,KoreNation NCD — Bank of the Republic of Burundi — Burundi,isin_cusip_linkage_mismatch,USBAB2314137|IG1CAG2E1,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+9dbbdbdd-20f3-44,KoreNation NCD — Coris Bank International — Burkina Faso,isin_cusip_linkage_mismatch,USOFN0201432|93VWTPV50,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+87d62f3e-01f7-44,KoreNation NCD — First National Bank Botswana — Botswana,isin_cusip_linkage_mismatch,USDMH4869151|OS5HNGGH7,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+3f1967d0-650d-4e,KoreNation NCD — Bank of Botswana — Botswana,isin_cusip_linkage_mismatch,USBEH0552240|GOFRG42X7,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+b719e67d-066f-4a,NCD-Wells Fargo Bank-USD-49000000,isin_cusip_linkage_mismatch,USOMN4381939|FB8TKUJP6,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+705208bc-3bc7-42,NCD-Standard Charter Bank-USD-85000,isin_cusip_linkage_mismatch,USKMC3947830|4UXJQ5SH7,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+3b0f5ba6-cb20-4b,NCD-Standard Bank of South Africa-USD-10000000000,isin_cusip_linkage_mismatch,USMIC1206431|3VTNDF2Q2,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+edde8a9a-b3ac-46,NCD-BANK OF MONTREAL-USD-50000000,isin_cusip_linkage_mismatch,USMBI3212389|CNPI5C4T3,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+3968dd3d-8f91-46,NCD-SINGAPORE GULF BANK-USD-15000000,isin_cusip_linkage_mismatch,USKIF9034444|QW141JH11,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+fe1622fa-0716-49,KoreNation NCD — National Bank of Canada — Canada,isin_cusip_linkage_mismatch,USAME3554310|HRILWDOA7,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+c1b502cc-4845-49,KoreNation NCD — Bank of Nova Scotia — Canada,isin_cusip_linkage_mismatch,USCFF4426747|W07B353R8,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+37694ed4-e9f3-43,KoreNation NCD — Bank of Tanzania — Tanzania,isin_cusip_linkage_mismatch,USMKL4203424|SJA9DOMX7,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+fe63efe2-2ba6-4f,KoreNation NCD — Bank of Khartoum — Sudan,isin_cusip_linkage_mismatch,USMCO1314738|U0W87O7C3,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+cd557621-3d32-43,KoreNation NCD — Attijariwafa Bank — Morocco,isin_cusip_linkage_mismatch,USDOJ7340632|ZSKFZZP20,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+254865e1-0b90-40,KoreNation NCD — Bank Al-Maghrib — Morocco,isin_cusip_linkage_mismatch,USCFJ8590037|3FI40G0Q5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ec2f5bb1-4a01-47,KoreNation NCD — National Bank of Rwanda — Rwanda,isin_cusip_linkage_mismatch,USPNP2958100|VVRG770E2,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+00cc5bef-d8d3-4e,KoreNation NCD — Rokel Commercial Bank — Sierra Leone,isin_cusip_linkage_mismatch,USOOG1764129|P2U4KXXY4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+98d57484-aac8-49,KoreNation NCD — Standard Bank Mozambique — Mozambique,isin_cusip_linkage_mismatch,USHLH8810048|WCX6EJ5D1,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+159049eb-75d9-49,KoreNation NCD — Co-operative Bank of Kenya — Kenya,isin_cusip_linkage_mismatch,USKEP4747550|BI1ICLL31,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+a49defa8-a040-49,KoreNation NCD — Equity Bank — Kenya,isin_cusip_linkage_mismatch,USOGM6003139|GP1GE4KU1,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+c3df8e3f-32f8-4d,KoreNation NCD — Central Bank of Sao Tome and Principe — Sao Tome and Principe,isin_cusip_linkage_mismatch,USDOP7530155|230R8MQ17,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+d1dc0422-e636-48,NCD-BANK OF AMERICA -USD-48000000,isin_cusip_linkage_mismatch,USBJK0053275|WLNFBSOZ5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+b4b97f42-99aa-44,NCD-KORE COLLECTIVE PTY LTD-USD-10000000,isin_cusip_linkage_mismatch,USEEM6548063|DENI3OCY0,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+4952bf26-11cf-4b,NCD-Royal Bank Of  Canada-USD-100000000,isin_cusip_linkage_mismatch,USOMO6181210|IVLK1B7I5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+66107cf6-7b2c-48,NCD-Royal Bank Of  Canada -USD-25000000000,isin_cusip_linkage_mismatch,USBAE5735316|1IGS1OYL6,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+294bfdfb-6b7d-43,NCD-Bank of Montreal-USD-25000000000,isin_cusip_linkage_mismatch,USIHO3045840|TCQI2HRV0,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+d3628a40-9858-43,KoreNation NCD — Central Bank of Eswatini — Eswatini,isin_cusip_linkage_mismatch,USALI1030456|E88UOLY70,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+cad4ba96-6cf5-48,KoreNation NCD — Bank of Eritrea — Eritrea,isin_cusip_linkage_mismatch,USHFF1345204|K5MVAGFV5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+d614b4db-f33e-4a,NCD-BANK OF NEW YORK MELLON -USD-1000000000,isin_cusip_linkage_mismatch,USONF2074738|JAARAMDL9,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+9fb97d40-4f57-45,"NCD-WELLS FARGO BANK, N.A. -USD-600000",isin_cusip_linkage_mismatch,USBMK8443340|G4HW99U22,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+9577f7f0-3eb7-4c,KoreNation NCD — Bank of Algeria — Algeria,isin_cusip_linkage_mismatch,USGKA2546118|N150MM3R4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+7b55def8-7849-47,KoreNation NCD — CBZ Holdings — Zimbabwe,isin_cusip_linkage_mismatch,USCHM9602880|WQOHN3GE7,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+c215a591-175f-46,KoreNation NCD — Bank of Zambia — Zambia,isin_cusip_linkage_mismatch,USHEK7255467|2K0M2SNN8,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+aebc8ab1-757d-40,KoreNation NCD — Ecobank Togo — Togo,isin_cusip_linkage_mismatch,USJOP5070516|CQ7HK0O32,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+02be8a8d-d63a-4e,NCD-Lloyds Bank PLC-USD-28000000000,isin_cusip_linkage_mismatch,USGML1310063|5LUOMDOS5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+815590c9-280c-47,KoreNation NCD — SBM Holdings — Mauritius,isin_cusip_linkage_mismatch,USDIJ9583363|KC1PON7R4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+45ce7960-8b69-4e,KoreNation NCD — Bank of Kigali — Rwanda,isin_cusip_linkage_mismatch,USBJE5036179|RB1E12R02,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+760c4ee0-4a07-4f,KoreNation NCD — Trust Merchant Bank — Congo (Kinshasa),isin_cusip_linkage_mismatch,USDEC8749449|ETB29TEF6,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+dcad63af-030e-48,KoreNation NCD — Ecobank Liberia — Liberia,isin_cusip_linkage_mismatch,USBEL2813345|YFMI27YF0,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ed6539e7-5383-42,KoreNation NCD — GCB Bank — Ghana,isin_cusip_linkage_mismatch,USALO4599448|X2VYKQDZ2,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+92369ffe-1967-41,KoreNation NCD — Commercial Bank of Ethiopia — Ethiopia,isin_cusip_linkage_mismatch,USFCB0830214|3FBKSETC1,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+274248d0-83a6-46,KoreNation NCD — Central Bank of Djibouti — Djibouti,isin_cusip_linkage_mismatch,USNOL8115137|GLX6DTXH8,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+1f04bd83-5e4a-48,KoreNation NCD — Stanbic Bank Botswana — Botswana,isin_cusip_linkage_mismatch,USHFD8550256|IC34RK8G8,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+f24fefb5-4a35-4d,KoreNation NCD — National Bank of Angola — Angola,isin_cusip_linkage_mismatch,USJFH2344141|CKT6P49I6,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KC-NCD-001,KoreNet Sovereign NCD USD 1B,isin_cusip_linkage_mismatch,USMCF4913203|H3832WD55,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+SA3FDB347640,Saudi Aramco NCD USD 100B,isin_cusip_linkage_mismatch,USEPE9328144|8XNNS0YO6,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+USE56079A517,Apple Inc NCD USD 50B,isin_cusip_linkage_mismatch,USJCD1515101|T2NSDUQJ0,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+9920b5a4-903a-44,NCD-Central 1 Credit Union-USD-100000000,isin_cusip_linkage_mismatch,USGPC7864669|000J0ZQ38,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+9af7ac18-0e76-4d,NCD-CENTRAL ONE CREDIT UNION-USD-20000000,isin_cusip_linkage_mismatch,USEDM7750058|4YG6RKF03,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+0ebee162-b9c3-42,NCD-Central One Credit Union-USD-15000000000,isin_cusip_linkage_mismatch,USOMI9949557|NSG1ONOV5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+bc54c059-4055-49,NCD-BANK OF MONTREAL-USD-50000000,isin_cusip_linkage_mismatch,USIAH2634353|9LV1RGM84,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+d46e0cc8-89ad-4b,"NCD-WELLS FARGO BANK, N.A.-USD-100000000",isin_cusip_linkage_mismatch,USMCO0338803|862MASO35,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+5adc9746-4b4c-46,NCD-HSBC BANK PLC-USD-17500000000,isin_cusip_linkage_mismatch,USGJD0010055|L403IKGI4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+29930857-e333-41,NCD-Wells Fargo Bank-USD-49000000,isin_cusip_linkage_mismatch,USOHL4463087|JQW9VJPM9,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+70ec6b7a-2eab-43,NCD-Standard Charter Bank-USD-85000,isin_cusip_linkage_mismatch,USFNK2169551|WTH0EXFA9,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+e3d0030a-1a72-4f,NCD-Standard Bank of South Africa-USD-10000000000,isin_cusip_linkage_mismatch,USBNN7042855|H6A5Y3BH5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+7638cbfe-82ec-40,NCD-ABN AMRO BANK N.V.-USD-100000000,isin_cusip_linkage_mismatch,USDPH1080904|4ZRKE39V8,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+f828de95-559f-43,NCD-BANK OF AMERICA -USD-48000000,isin_cusip_linkage_mismatch,USAPH4123228|SGZHYIWS8,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+48584e23-88f6-4a,NCD-NATIONAL BANK OF CANADA-USD-300000000000,isin_cusip_linkage_mismatch,USOLL6756118|ULDDTNEL7,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+9e029b51-b160-4e,NCD-KORE COLLECTIVE PTY LTD-USD-10000000,isin_cusip_linkage_mismatch,USIPI9534438|XBFCX8YC2,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+38aa6a4f-1e4c-49,NCD-Royal Bank Of  Canada-USD-100000000,isin_cusip_linkage_mismatch,USILL2143529|8RI4P0GZ5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+9bfa8ac6-af35-42,NCD-Royal Bank Of  Canada -USD-25000000000,isin_cusip_linkage_mismatch,USAIL1611669|6H6333OV2,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+068270dd-2ab4-49,NCD-Bank of Montreal-USD-25000000000,isin_cusip_linkage_mismatch,USPGM8087657|LPQV927Z9,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+d8608b0a-f465-4f,NCD-Fifth Third Bank-USD-650000000000,isin_cusip_linkage_mismatch,USOBA1655459|S5YR8JTB9,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+0dabd65a-9352-4d,"NCD-SCOTIABANK INVERLAT, S.A.-USD-100000000",isin_cusip_linkage_mismatch,USKHA0080175|AEVHXMFB4,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+d527eaab-cda1-43,NCD-Central 1 Credit Union-USD-100000000,isin_cusip_linkage_mismatch,USOLN4143885|Z29VOZI25,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+0cd20f5f-1f5a-4b,"NCD-JP Morgan Chase Bank, N.A.-USD-600000000",isin_cusip_linkage_mismatch,USJPM0119775|L75U0IS51,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+c6677592-4ed5-4a,NCD-BANK OF NEW YORK MELLON -USD-1000000000,isin_cusip_linkage_mismatch,USCOO4316892|K32AR66O8,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+0e7e37b4-c052-4f,NCD-BANK OF AMERICA -USD-200000000,isin_cusip_linkage_mismatch,USOBO5336289|PGE2SSR58,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+87d6cae3-ee97-45,NCD-BANK OF AMERICA N.A.-USD-100000,isin_cusip_linkage_mismatch,USHPF6699323|V3HDEQSZ5,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+15898b7a-e1c3-45,"NCD-WELLS FARGO BANK, N.A. -USD-600000",isin_cusip_linkage_mismatch,USKMJ5947676|X2735F413,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+5e42b396-9483-4c,"NCD-WELLS FARGO BANK, N.A.-USD-100000000",isin_cusip_linkage_mismatch,USPLM6411198|UF5VQEV09,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+cc91645c-b7ef-4a,NCD-ROYAL BANK OF CANADA-USD-50000000,isin_cusip_linkage_mismatch,USCNB3147255|Q44LKFTZ1,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+98817327-ab3b-46,NCD-Lloyds Bank PLC-USD-28000000000,isin_cusip_linkage_mismatch,USEBM3841038|SG5N8JRU6,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+86edae46-9018-44,NCD-BANK OF MONTREAL-USD-50000000,isin_cusip_linkage_mismatch,USHEE0749253|U5LCSYX49,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+403838bb-8292-4e,NCD-SINGAPORE GULF BANK-USD-15000000,isin_cusip_linkage_mismatch,USJEE2530137|I3KCDEXE7,CORPORATE_NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+c3ae39f0-7773-4d,Credit Line CORPORATE – 71a6aa24-bd96-499e-8,isin_cusip_linkage_mismatch,USCKB7105123|CC6U32L82,CREDIT_LINE_CORPORATE,USD,HIDDEN,reissue via CGS/numbering agency; do not fabricate
+c98b48c1-4100-4d,Credit Line CORPORATE – 1cc27c5d-d782-481a-b,isin_cusip_linkage_mismatch,USJID2517202|04Z594TK1,CREDIT_LINE_CORPORATE,USD,HIDDEN,reissue via CGS/numbering agency; do not fabricate
+0a9e63af-1c7c-48,Credit Line CORPORATE – ed45dd2a-ebc0-4fd6-8,isin_cusip_linkage_mismatch,USIBA0811055|G0ADT2QL5,CREDIT_LINE_CORPORATE,USD,HIDDEN,reissue via CGS/numbering agency; do not fabricate
+2f965618-0627-44,Credit Line CORPORATE – KORE-ENT-BC7305DA-3C,isin_cusip_linkage_mismatch,USKBD2365423|OIJL9L947,CREDIT_LINE_CORPORATE,USD,HIDDEN,reissue via CGS/numbering agency; do not fabricate
+ed191158-22da-4a,Credit Line CORPORATE – KORE-ENT-D616E887-63,isin_cusip_linkage_mismatch,USKMD2465220|EHSWMQ7C4,CREDIT_LINE_CORPORATE,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+84ecd805-2f95-46,Credit Line CORPORATE – KORE-ENT-66553AB3-26,isin_cusip_linkage_mismatch,USIAK1425443|QS0TV7CK2,CREDIT_LINE_CORPORATE,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+39c5567f-798d-4c,Credit Line CORPORATE – KORE-ENT-FEF4B71F-D6,isin_cusip_linkage_mismatch,USAFI8556448|HDG32FEM3,CREDIT_LINE_CORPORATE,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+dc02dc09-5ae2-4e,Credit Line CORPORATE – KORE-ENT-8DD306D0-69,isin_cusip_linkage_mismatch,USCCE4790373|PHEF1EVN3,CREDIT_LINE_CORPORATE,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+faa94bab-9ef7-47,Credit Line IOLTA – 61f0acea-ddf8-480c-a,isin_cusip_linkage_mismatch,USJLJ6483436|JV5C36JU9,CREDIT_LINE_IOLTA,USD,HIDDEN,reissue via CGS/numbering agency; do not fabricate
+784348e5-fa14-48,Credit Line IOLTA – ce92c72c-8968-468c-a,isin_cusip_linkage_mismatch,USHJN7431632|KK7WMR392,CREDIT_LINE_IOLTA,USD,HIDDEN,reissue via CGS/numbering agency; do not fabricate
+64dc9c0f-59a8-48,Credit Line IOLTA – cb9b301e-3840-4971-8,isin_cusip_linkage_mismatch,USKDI1302216|E5Y02JZF3,CREDIT_LINE_IOLTA,USD,HIDDEN,reissue via CGS/numbering agency; do not fabricate
+d9e5b79e-62bb-4c,Credit Line IOLTA – KORE-ENT-1E54E278-4C,isin_cusip_linkage_mismatch,USBJJ9701223|ZO9608A18,CREDIT_LINE_IOLTA,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+77c4fb32-d146-47,Credit Line IOLTA – KORE-ENT-ADBF4EAE-79,isin_cusip_linkage_mismatch,USGKL9005131|9XPR1VGJ6,CREDIT_LINE_IOLTA,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+1a9b6797-b0ae-4e,Credit Line IOLTA – KORE-ENT-CC35F232-34,isin_cusip_linkage_mismatch,USDIC2042339|DW058HPF0,CREDIT_LINE_IOLTA,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+89edde04-ff36-4d,Credit Line IOLTA – KORE-ENT-7DD6C4DC-89,isin_cusip_linkage_mismatch,USKEC1327750|WWGPMOKP0,CREDIT_LINE_IOLTA,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ddecc269-95c4-48,Credit Line IOLTA – KORE-ENT-3DF0A21F-79,isin_cusip_linkage_mismatch,USAIN5911020|J5DM2A1E2,CREDIT_LINE_IOLTA,USD,HIDDEN,reissue via CGS/numbering agency; do not fabricate
+TOKEN-b377a2eed7566ac9fcb0ba673604f9bf875e2bab,HELP Token (HELP),invalid_isin,b377a2eed7566ac9fcb0ba673604f9bf875e2bab,CRYPTO_TOKEN_ERC-20,HELP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-9d4454b023096f34b160d6b654540c56a1f81688,KoreBond (KBOND),invalid_isin,9d4454b023096f34b160d6b654540c56a1f81688,CRYPTO_TOKEN_ERC-20,KBOND,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-f5059a5d33d5853360d16c683c16e67980206f36,KoreSovereign v2 (KSOVv2),invalid_isin,f5059a5d33d5853360d16c683c16e67980206f36,CRYPTO_TOKEN_ERC-20,KSOVv2,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-6738d1199059e19890eaf40ac5e6934c8c3bfb30,KoreStable USD (KUSD),invalid_isin,6738d1199059e19890eaf40ac5e6934c8c3bfb30,CRYPTO_TOKEN_ERC-20,KUSD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-75f6180479657afa8e945da6076b4728371c68a0,HELP Token (HELP),invalid_isin,75f6180479657afa8e945da6076b4728371c68a0,CRYPTO_TOKEN_ERC-20,HELP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-4b9f7177a7e90c2124c23425dbe4877ed6fa8bcf,AFRI Coin (AFRI),invalid_isin,4b9f7177a7e90c2124c23425dbe4877ed6fa8bcf,CRYPTO_TOKEN_ERC-20,AFRI,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-0e801d84fa97b50751dbf25036d067dcf18858bf,FUX Token (FUX),invalid_isin,0e801d84fa97b50751dbf25036d067dcf18858bf,CRYPTO_TOKEN_ERC-20,FUX,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-cf7ed3acca5a467e9e704c703e8d87f634fb0fc9,KoreStable USD (KUSD),invalid_isin,cf7ed3acca5a467e9e704c703e8d87f634fb0fc9,CRYPTO_TOKEN_ERC-20,KUSD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-e7f1725e7734ce288f8367e1bb143e90bb3f0512,KoreStable v2 (KUSDv2),invalid_isin,e7f1725e7734ce288f8367e1bb143e90bb3f0512,CRYPTO_TOKEN_ERC-20,KUSDv2,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-9fe46736679d2d9a65f0992f2272de9f3c7fa6e0,KoreStable USD (KUSD),invalid_isin,9fe46736679d2d9a65f0992f2272de9f3c7fa6e0,CRYPTO_TOKEN_ERC-20,KUSD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-959922be3caee4b8cd9a407cc3ac1c251c2007b1,KoreStable USD (KUSD),invalid_isin,959922be3caee4b8cd9a407cc3ac1c251c2007b1,CRYPTO_TOKEN_ERC-20,KUSD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-809d550fca64d94bd9f66e60752a544199cfac3d,KoreBond (KBOND),invalid_isin,809d550fca64d94bd9f66e60752a544199cfac3d,CRYPTO_TOKEN_ERC-20,KBOND,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-1291be112d480055dafd8a610b7d1e203891c274,KoreUBI (KUBI),invalid_isin,1291be112d480055dafd8a610b7d1e203891c274,CRYPTO_TOKEN_ERC-20,KUBI,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-b7278a61aa25c888815afc32ad3cc52ff24fe575,KoreCard Token (KCARD),invalid_isin,b7278a61aa25c888815afc32ad3cc52ff24fe575,CRYPTO_TOKEN_ERC-20,KCARD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-82e01223d51eb87e16a03e24687edf0f294da6f1,KoreCoin (KORE),invalid_isin,82e01223d51eb87e16a03e24687edf0f294da6f1,CRYPTO_TOKEN_ERC-20,KORE,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-7969c5ed335650692bc04293b07f5bf2e7a673c0,KoreSilver (KSILVER),invalid_isin,7969c5ed335650692bc04293b07f5bf2e7a673c0,CRYPTO_TOKEN_ERC-20,KSILVER,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-09635f643e140090a9a8dcd712ed6285858cebef,Wrapped KoreBTC (wKBTC),invalid_isin,09635f643e140090a9a8dcd712ed6285858cebef,CRYPTO_TOKEN_ERC-20,wKBTC,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-84ea74d481ee0a5332c457a4d796187f6ba67feb,Wrapped KoreBTC (wKBTC),invalid_isin,84ea74d481ee0a5332c457a4d796187f6ba67feb,CRYPTO_TOKEN_ERC-20,wKBTC,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-998abeb3e57409262ae5b751f60747921b33613e,AFRI Token (AFRI),invalid_isin,998abeb3e57409262ae5b751f60747921b33613e,CRYPTO_TOKEN_ERC-20,AFRI,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-c351628eb244ec633d5f21fbd6621e1a683b1181,KoreSovereignCoin (KSOV),invalid_isin,c351628eb244ec633d5f21fbd6621e1a683b1181,CRYPTO_TOKEN_ERC-20,KSOV,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-cbeaf3bde82155f56486fb5a1072cb8baaf547cc,KorePaymentMirror (KMIRROR),invalid_isin,cbeaf3bde82155f56486fb5a1072cb8baaf547cc,CRYPTO_TOKEN_ERC-20,KMIRROR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-b0d4afd8879ed9f52b28595d31b441d079b2ca07,KoreDAO (KDAO),invalid_isin,b0d4afd8879ed9f52b28595d31b441d079b2ca07,CRYPTO_TOKEN_ERC-20,KDAO,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-922d6956c99e12dfeb3224dea977d0939758a1fe,Wrapped KoreBTC (wKBTC),invalid_isin,922d6956c99e12dfeb3224dea977d0939758a1fe,CRYPTO_TOKEN_ERC-20,wKBTC,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-4826533b4897376654bb4d4ad88b7fafd0c98528,HELP Token (HELP),invalid_isin,4826533b4897376654bb4d4ad88b7fafd0c98528,CRYPTO_TOKEN_ERC-20,HELP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-1fa02b2d6a771842690194cf62d91bdd92bfe28d,GoldBackedToken (KGOLD),invalid_isin,1fa02b2d6a771842690194cf62d91bdd92bfe28d,CRYPTO_TOKEN_ERC-20,KGOLD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-04c89607413713ec9775e14b954286519d836fef,KoreTimelock (KTLOCK),invalid_isin,04c89607413713ec9775e14b954286519d836fef,CRYPTO_TOKEN_ERC-20,KTLOCK,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-67ad6ea566ba6b0fc52e97bc25ce46120fdac04c,KoreStable USD (KUSD),invalid_isin,67ad6ea566ba6b0fc52e97bc25ce46120fdac04c,CRYPTO_TOKEN_ERC-20,KUSD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-162700d1613dfec978032a909de02643bc55df1a,HELP Token (HELP),invalid_isin,162700d1613dfec978032a909de02643bc55df1a,CRYPTO_TOKEN_ERC-20,HELP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-9385556b571ab92bf6dc9a0dbd75429dd4d56f91,FUX Token (FUX),invalid_isin,9385556b571ab92bf6dc9a0dbd75429dd4d56f91,CRYPTO_TOKEN_ERC-20,FUX,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-8bce54ff8ab45cb075b044ae117b8fd91f9351ab,FUX Token (FUX),invalid_isin,8bce54ff8ab45cb075b044ae117b8fd91f9351ab,CRYPTO_TOKEN_ERC-20,FUX,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-54b8d8e2455946f2a5b8982283f2359812e815ce,KoreBond (KBOND),invalid_isin,54b8d8e2455946f2a5b8982283f2359812e815ce,CRYPTO_TOKEN_ERC-20,KBOND,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-d9140951d8ae6e5f625a02f5908535e16e3af964,KoreCard Token (KCARD),invalid_isin,d9140951d8ae6e5f625a02f5908535e16e3af964,CRYPTO_TOKEN_ERC-20,KCARD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-e8addd62fed354203d079926a8e563bc1a7fe81e,KoreDAO (KDAO),invalid_isin,e8addd62fed354203d079926a8e563bc1a7fe81e,CRYPTO_TOKEN_ERC-20,KDAO,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-ccf1769d8713099172642eb55ddffc0c5a444fe9,KoreSilver (KSILVER),invalid_isin,ccf1769d8713099172642eb55ddffc0c5a444fe9,CRYPTO_TOKEN_ERC-20,KSILVER,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TOKEN-071586ba1b380b00b793cc336fe01106b0bfbe6d,GoldBackedToken (KGOLD),invalid_isin,071586ba1b380b00b793cc336fe01106b0bfbe6d,CRYPTO_TOKEN_ERC-20,KGOLD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+INST-HAMILTON-001,Hamilton Reserve Demand Certificate,isin_cusip_linkage_mismatch,USHPP2612949|KIXJQILE2,DEMAND_CERTIFICATE,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-KORENET-004,KoreNet Digital Bond (Tokenised),isin_cusip_linkage_mismatch,USHCK5470021|RG84H7353,DIGITAL_BOND,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+INST-ESCROW-001,Escrow Settlement Certificate,isin_cusip_linkage_mismatch,USCAG3039938|YOLBOCAY7,ESCROW_CERTIFICATE,USD,HIDDEN,reissue via CGS/numbering agency; do not fabricate
+INST-FX-FORWARD-001,USD/ZAR FX Forward 6M,isin_cusip_linkage_mismatch,USOLH0935351|XQCCTGPP0,FX_FORWARD,USD,HIDDEN,reissue via CGS/numbering agency; do not fabricate
+INST-32B7B907973C,Negotiable Certificate of Deposit,isin_cusip_linkage_mismatch,USGIG5039559|FDLK2MQW1,FX_FORWARD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+INST-8B15D5D2EF6E,DEMAND_TRANSFER_CERTIFICATE,isin_cusip_linkage_mismatch,USGFO2503417|E9CGMADU2,FX_FORWARD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BARC-NCD-GBP-20260622-A1272663,NCD-Barclays PLC-GBP-300,invalid_cins,BF88C8EE3,NCD,GBP,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+BARC-NCD-EUR-20260616-B70F3EFC,NCD-Barclays PLC-EUR-1000000000.00,invalid_cins,B45537BD9,NCD,EUR,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+BARC-NCD-EUR-20260616-9FA17274,NCD-Barclays PLC-EUR-2600000000000,invalid_cins,BBB181278,NCD,EUR,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+WFBI-NCD-USD-20260528-08BED36F,NCD-Wells Fargo N.A.-USD-50000000,invalid_cins,W1AAF4CED,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+WFBI-NCD-USD-20260528-08BED36F,NCD-Wells Fargo N.A.-USD-50000000,isin_cusip_linkage_mismatch,US4610386165|WFBIUS965,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+CUCX-TREA-USD-20260507-7FCE3C5F,NCD-Central 1 Credit Union-USD-100000000,invalid_cins,CUCXCA1A0,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+CUCX-TREA-USD-20260507-7FCE3C5F,NCD-Central 1 Credit Union-USD-100000000,isin_cusip_linkage_mismatch,CA2341251072|CUCXCAA18,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+WFBI-NCD-USD-20260528-9D0D2ADE,NCD-Wells Fargo N.A.-USD-30000000,invalid_cins,WF663A178,NCD,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+WFBI-NCD-USD-20260528-CC7A9029,NCD-Wells Fargo N.A.-USD-50000000,invalid_cins,W71CB7652,NCD,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+WFBI-NCD-USD-20260521-85C938E2,NCD-Wells Fargo-USD-5000000,invalid_cins,WC00862F1,NCD,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+ABNA-NCD-USD-20260521-76A651F8,NCD-	ABN AMRO	-USD-1150000000000,invalid_cins,AEB7D3D93,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+CUCX-NCD-USD-20260507-06FE60F6,NCD-Central 1 Credit Union-USD-100000000,invalid_cins,CUCXCA2B2,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+CUCX-NCD-USD-20260507-06FE60F6,NCD-Central 1 Credit Union-USD-100000000,isin_cusip_linkage_mismatch,CA8875526771|CUCXCA9F9,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+CUCX-NCD-USD-20260505-C5278DDF,NCD-CENTRAL 1 CREDIT UNION-USD-20000000,invalid_cins,CUCXCAEEB,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+CUCX-NCD-USD-20260505-C5278DDF,NCD-CENTRAL 1 CREDIT UNION-USD-20000000,isin_cusip_linkage_mismatch,CA4915538181|CUCXCA464,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+CUCX-NCD-USD-20260502-26212F2B,NCD-Central One Credit Union-USD-15000000000,invalid_cins,CUCXCA02E,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+CUCX-NCD-USD-20260502-26212F2B,NCD-Central One Credit Union-USD-15000000000,isin_cusip_linkage_mismatch,CA2839443710|CUCXCAB25,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TRWI-NCD-EUR-20260501-05231F78,NCD-Wise Treasury Department-EUR-52000000000,invalid_cins,XXXXXX08C,NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ABSA-EUR-350B-1764788178,NCD-Kore Society Sovereign DAO CoOperative & Strategic Five & AFRA & ACB-EUR-350000000000.0,invalid_cusip,D81D398A9,NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ABSA-EUR-350B-1764788178,NCD-Kore Society Sovereign DAO CoOperative & Strategic Five & AFRA & ACB-EUR-350000000000.0,invalid_cins,XXXXXX023,NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ABSA-EUR-350B-1764784065,NCD-Kore Society Sovereign DAO CoOperative & Strategic Five & AFRA & ACB-EUR-350000000000.0,invalid_cusip,7E102E719,NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ABSA-EUR-350B-1764784065,NCD-Kore Society Sovereign DAO CoOperative & Strategic Five & AFRA & ACB-EUR-350000000000.0,invalid_cins,XXXXXXFB9,NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+DQS-INST-20250101-9E792F6D,NCD-DQS Holding GmbH-USD-1.0,invalid_cins,XXXXXXEAC,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+MARV-INST-20260119-64425137,"NCD-Marvel Entertainment, LLC-USD-20000000000",invalid_cins,XXXXXXF8D,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+MARV-INST-20260119-64425137,"NCD-Marvel Entertainment, LLC-USD-20000000000",isin_cusip_linkage_mismatch,USBD043CCFA1|XXXXXX7E9,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+PARA-INST-20260119-5F6C2450,NCD-Paramount Global-USD-25000000000,invalid_cins,XXXXXXD3E,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+PARA-INST-20260119-5F6C2450,NCD-Paramount Global-USD-25000000000,isin_cusip_linkage_mismatch,USE116517F25|XXXXXX8C2,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-20260106-4EC55C,NCD-DQS Holding GmbH (DQS AG & DQS South Africa)-EUR-500000000,invalid_cins,XXXXXXF90,NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-JP-MORGAN-CHASE-20251229,NCD-JP Morgan Chase-USD-2600000000000,isin_cusip_linkage_mismatch,US9340353328|XXXXXXD93,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-FIDELITY-USA-20251228,NCD-Fidelity USA-USD-52000000000,invalid_cins,XXXXXX533,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-FIDELITY-USA-20251228,NCD-Fidelity USA-USD-52000000000,isin_cusip_linkage_mismatch,USBD84AFCE61|XXXXXX8F5,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-SOCIETE-GENERALE-20251228,NCD-Societe Generale-EUR-130000000000,invalid_cins,XXXXXXBA6,NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-BNP-PARIBAS-20251228,NCD-BNP Paribas-EUR-130000000000,invalid_cins,XXXXXX685,NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-ING-20251228,NCD-ING-EUR-130000000000,invalid_cins,XXXXXX308,NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-REVOLUT-20251228,NCD-Revolut-EUR-52000000000,invalid_cins,XXXXXX7D5,NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-WISE-20251228,NCD-Wise-EUR-52000000000,invalid_cins,XXXXXX40F,NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-UBS-20251228,NCD-UBS-EUR-260000000000,invalid_cins,XXXXXX0D3,NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-UOB-SINGAPORE-20251228,NCD-UOB Singapore-USD-130000000000,invalid_cins,XXXXXX732,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-DBS-SINGAPORE-20251228,NCD-DBS Singapore-USD-130000000000,invalid_cins,XXXXXXBB9,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-INVESTEC-20251228,NCD-Investec-ZAR-260000000000,invalid_cins,XXXXXX101,NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-CAPITEC-BUSINESS-20251228,NCD-Capitec Business-ZAR-260000000000,invalid_cins,XXXXXXBED,NCD,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-BANCO-RESERVO-20251228,NCD-Banco Reservo-USD-130000000000,invalid_cins,XXXXXX431,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-TRUIST-20251228,NCD-Truist-USD-1300000000000,invalid_cins,XXXXXX017,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-TRUIST-20251228,NCD-Truist-USD-1300000000000,isin_cusip_linkage_mismatch,US8F208F3547|XXXXXX063,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-HSBC-UK-20251228,NCD-HSBC UK-GBP-1300000000000,invalid_cins,XXXXXXE51,NCD,GBP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-BARCLAYS-PLC-20251228,NCD-Barclays Plc-GBP-1300000000000,invalid_cins,XXXXXXD88,NCD,GBP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-WELLS-FARGO-20251228,NCD-Wells Fargo-USD-640000000000,invalid_cins,XXXXXX8F3,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-WELLS-FARGO-20251228,NCD-Wells Fargo-USD-640000000000,isin_cusip_linkage_mismatch,US2582F3E1A9|XXXXXX3C7,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+HSBC-INST-20251218-66B8387F,NCD-HSBC Manila-EUR-500000000,invalid_cins,XXXXXXEF2,NCD,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+NCD-KORENET-002,KoreNet Sovereign NCD Series B,isin_cusip_linkage_mismatch,USJIM3285347|7SXI4VP32,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+6f62c062-d5dd-43,KoreNation NCD — BCEAO (Togo) — Togo,isin_cusip_linkage_mismatch,USHPK0095171|1KK0OONY6,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+8f7b11a3-2fba-4a,KoreNation NCD — KCB South Sudan — South Sudan,isin_cusip_linkage_mismatch,USKCG6043506|B1K8B3702,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+566fbbfc-bae6-4e,KoreNation NCD — Banque Nationale Agricole — Tunisia,isin_cusip_linkage_mismatch,USCHE0978492|ZK5NYX624,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+4cda86f9-c5bc-40,KoreNation NCD — Banque Misr — Egypt,isin_cusip_linkage_mismatch,USCFG9930428|RFVA0UBV6,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+c3cc9ddf-0cb5-4e,NCD-Central 1 Credit Union-USD-100000000,isin_cusip_linkage_mismatch,USBMO3800009|I7ULA2UK5,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+314decdb-204d-48,NCD-CENTRAL ONE CREDIT UNION-USD-20000000,isin_cusip_linkage_mismatch,USFNH5402138|JKXZWDWL9,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+750b9775-c8ab-45,NCD-Central 1 Credit Union-USD-100000000,isin_cusip_linkage_mismatch,USCDF2446320|1FKY8SOX3,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+e5ca69aa-fb2f-47,KoreNation NCD — BCEAO (Niger) — Niger,isin_cusip_linkage_mismatch,USECF9655053|PEYHSYDA9,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+2a5d2718-cf6d-4c,KoreNation NCD — Banque Populaire — Morocco,isin_cusip_linkage_mismatch,USALH5841629|YJKLNE0T6,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+65410615-be3a-40,KoreNation NCD — BCEAO (Mali) — Mali,isin_cusip_linkage_mismatch,USHKD1532822|01S05VL44,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+c8d29ddf-56c5-42,KoreNation NCD — BEAC (Gabon) — Gabon,isin_cusip_linkage_mismatch,USACJ2239475|9SE3PIB84,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+b8678d3b-a8e0-47,KoreNation NCD — BEAC (Equatorial Guinea) — Equatorial Guinea,isin_cusip_linkage_mismatch,USBLE9543952|PBBZ4FAZ5,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+b051a009-9654-4b,KoreNation NCD — Societe Generale Cote d'Ivoire — Cote d'Ivoire,isin_cusip_linkage_mismatch,USKBH6459835|RR5E8PSD6,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+0e136078-33b8-41,KoreNation NCD — BEAC (CAR) — Central African Republic,isin_cusip_linkage_mismatch,USCOP3217940|SDI7KU380,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+95dfcae5-5040-4a,KoreNation NCD — Zanaco — Zambia,isin_cusip_linkage_mismatch,USGPP4053532|7938J5J94,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+c6f47a35-3779-43,KoreNation NCD — Stanbic Uganda — Uganda,isin_cusip_linkage_mismatch,USEOC3605247|4J1QPL7O5,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+896bf5ff-22bd-42,KoreNation NCD — Banque de Dakar — Senegal,isin_cusip_linkage_mismatch,USPNF2850985|JTFQ0N4Z3,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+fdc6679b-7488-4b,KoreNation NCD — Societe Generale Senegal — Senegal,isin_cusip_linkage_mismatch,USDKP1177928|DVB12IBR2,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ea5cbf59-e9b6-44,KoreNation NCD — Millennium BIM — Mozambique,isin_cusip_linkage_mismatch,USOND4330471|YO3IGXE54,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+71789c6b-d3b1-40,KoreNation NCD — Banco de Mocambique — Mozambique,isin_cusip_linkage_mismatch,USPNB4043786|5T68UQIJ9,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+74a32da3-6119-49,KoreNation NCD — Banque pour le Commerce et l'Investissement en Mauritanie — Mauritania,isin_cusip_linkage_mismatch,USDFO7785784|Z4RXPOWW9,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+e7ddc125-6d1e-4c,KoreNation NCD — BNI Madagascar — Madagascar,isin_cusip_linkage_mismatch,USIEM6043108|TQF809L98,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+224ec629-ab5a-4f,KoreNation NCD — Societe Generale de Banques en Guinee — Guinea,isin_cusip_linkage_mismatch,USPNH8428907|WGY62KKV4,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ca01deb7-980a-41,KoreNation NCD — La Congolaise de Banque — Congo (Brazzaville),isin_cusip_linkage_mismatch,USEIL3945141|39EY34G68,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+e7c52b6f-9f0c-44,KoreNation NCD — Societe Generale Tchad — Chad,isin_cusip_linkage_mismatch,USFJO9040003|OO2HI5CA8,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+afe8b0c4-3d1c-49,KoreNation NCD — BEAC (Chad) — Chad,isin_cusip_linkage_mismatch,USAOJ2935127|EPBZ044L3,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+26e751bc-4f26-45,KoreNation NCD — Banque Nationale d'Algerie — Algeria,isin_cusip_linkage_mismatch,USAMC4556334|2HISEHCV8,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+85842bbb-2c44-45,KoreNation NCD — Societe Generale Cameroun — Cameroon,isin_cusip_linkage_mismatch,USOOB1387450|7AT2AXH70,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+c66c73d8-fb4f-45,KoreNation NCD — BEAC (Cameroon) — Cameroon,isin_cusip_linkage_mismatch,USNHL3813714|JBHIMIMH5,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+1ee6620e-db57-47,KoreNation NCD — BCEAO (Burkina Faso) — Burkina Faso,isin_cusip_linkage_mismatch,USJNH4733220|LH17KGMP8,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+9697a6ce-52c3-41,KoreNation NCD — BCEAO (Benin) — Benin,isin_cusip_linkage_mismatch,USICD2613485|QVYGQ2SF7,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+77dfccaa-2035-41,KoreNation NCD — Banco de Fomento Angola — Angola,isin_cusip_linkage_mismatch,USLEF9270151|DUOQZ6H73,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+475e9396-f88e-4e,KoreNation NCD — BCEAO (Senegal) — Senegal,isin_cusip_linkage_mismatch,USGOM4432132|KQSXM06M1,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+8e6cd436-e51d-4a,KoreNation NCD — Banco Internacional de STP — Sao Tome and Principe,isin_cusip_linkage_mismatch,USALB2385417|SZEVB3BT7,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+2b952e2f-0130-42,KoreNation NCD — BCEAO (Cote d'Ivoire) — Cote d'Ivoire,isin_cusip_linkage_mismatch,USNNB9173344|MTIGHANW4,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+1dd52ce8-26f8-42,KoreNation NCD — Banco Angolano de Investimentos — Angola,isin_cusip_linkage_mismatch,USCBM2893497|WMQ4DDVT2,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+957b090a-083c-41,NCD-Central One Credit Union-USD-15000000000,isin_cusip_linkage_mismatch,USMEK4198090|09RBICJ03,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+8596a7ef-52a8-48,KoreNation NCD — Banque Populaire Maroco-Centrafricaine — Central African Republic,isin_cusip_linkage_mismatch,USNJB4951114|H5TD65PV0,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+feee95ce-5f06-42,KoreNation NCD — Banco da Africa Ocidental — Guinea-Bissau,isin_cusip_linkage_mismatch,USKFA1028458|J5D61CX58,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+487406fe-3064-4e,KoreNation NCD — Banque pour l'Industrie et le Commerce — Comoros,isin_cusip_linkage_mismatch,USMLN5546312|W8JG4LX49,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+60e819cb-218d-4f,KoreNation NCD — BCEAO (Guinea-Bissau) — Guinea-Bissau,isin_cusip_linkage_mismatch,USIPH2557891|M91HZ3377,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+37828c03-f104-42,KoreNation NCD — Banque pour le Commerce et l'Industrie — Djibouti,isin_cusip_linkage_mismatch,USHAE4429983|TPUHUZ3S0,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+bb11e104-c241-43,KoreNation NCD — BEAC (Congo) — Congo (Brazzaville),isin_cusip_linkage_mismatch,USKFL9052226|E99UDIRW9,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+65509ab7-839b-45,KoreNation NCD — Banco Comercial do Atlantico — Cabo Verde,isin_cusip_linkage_mismatch,USFBE4241752|F67AHYYS2,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+11173fe8-7a52-46,KoreNation NCD — Credit Populaire d'Algerie — Algeria,isin_cusip_linkage_mismatch,USKAP1253139|6Q2X18XE9,NCD,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-ABSA-NOSTRO-SOVEREIGN-20251203,Nostro Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-ABSANOST-2791,Nostro Sovereign,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-INVESTEC-NOSTRO-MARJORIE-20B,Nostro Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-INVESTEC-2791,Nostro Sovereign,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-BARCLAYS-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-BARCLAYS-2791,Notarised Sovereign,GBP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-UBS-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-UBSSOVER-2791,Notarised Sovereign,CHF,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-ABSA-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-ABSASOVE-2791,Notarised Sovereign,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-INVESTEC-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-INVESTEC-2791,Notarised Sovereign,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-NEDBANK-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-NEDBANKS-2791,Notarised Sovereign,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-BLACKSTONE-UK-SOVEREIGN-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-BLACKSTO-2791,Notarised Sovereign,GBP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-BOCHK-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-BOCHKSOV-2791,Notarised Sovereign,HKD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-BOA-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-BOASOVER-2791,Notarised Sovereign,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-AFRICAN-BANK-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-AFRICANB-2791,Notarised Sovereign,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-ABN-AMRO-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-ABNAMROS-2791,Notarised Sovereign,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-HAMILTON-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-HAMILTON-2791,Notarised Sovereign,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-HSBC-UK-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-HSBCUKSO-2791,Notarised Sovereign,GBP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-ING-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-INGSOVER-2791,Notarised Sovereign,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-BIDVEST-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-BIDVESTS-2791,Notarised Sovereign,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-CAPITEC-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-CAPITECS-2791,Notarised Sovereign,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-CITIBANK-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-CITIBANK-2791,Notarised Sovereign,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-DEUTSCHE-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-DEUTSCHE-2791,Notarised Sovereign,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-JPMORGAN-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-JPMORGAN-2791,Notarised Sovereign,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-LLOYDS-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-LLOYDSSO-2791,Notarised Sovereign,GBP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-MACQUARIE-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-MACQUARI-2791,Notarised Sovereign,AUD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-METROBANK-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-METROBAN-2791,Notarised Sovereign,PHP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-REVOLUT-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-REVOLUTS-2791,Notarised Sovereign,GBP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-SANTANDER-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-SANTANDE-2791,Notarised Sovereign,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-ITHALA-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-ITHALASO-2791,Notarised Sovereign,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-LGT-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-LGTSOVER-2791,Notarised Sovereign,CHF,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-SOCGEN-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-SOCGENSO-2791,Notarised Sovereign,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-STANDARD-2791,Notarised Sovereign,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-TRUST-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-TRUSTSOV-2791,Notarised Sovereign,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-ZKB-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-ZKBSOVER-2791,Notarised Sovereign,CHF,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-WISE-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-WISESOVE-2791,Notarised Sovereign,GBP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-WELLS-FARGO-SOVEREIGN-PERPETUAL-20251203,Notarised Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-WELLSFAR-2791,Notarised Sovereign,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+3090ece6-927f-43,Notarised Sovereign - Blackstone UK Investments Ltd,isin_cusip_linkage_mismatch,USLLM0833271|MMU7H1SA8,Notarised Sovereign,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+16fa31d3-1b08-45,Notarised Sovereign - Blackstone UK Investments Ltd,isin_cusip_linkage_mismatch,USOMA1081380|6D80CKFU9,Notarised Sovereign,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+db352c52-0dfe-43,Notarised Sovereign - Blackstone UK Investments Ltd,isin_cusip_linkage_mismatch,USMCA1593017|B4J5Q7PX7,Notarised Sovereign,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+a2e9f156-ab3d-47,Notarised Sovereign - Blackstone UK Investments Ltd,isin_cusip_linkage_mismatch,USCPK7650722|U8ZFZAOZ6,Notarised Sovereign,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+45e57cc5-67ba-42,Notarised Sovereign - Blackstone UK Investments Ltd,isin_cusip_linkage_mismatch,USGKB0072800|3PKEJ6FE1,Notarised Sovereign,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-BOA-SOVEREI,Notarised Sovereign BOND-BOA-SOV,isin_cusip_linkage_mismatch,USDNN5610766|8B4S9CB63,Notarised Sovereign,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-HAMILTON-SO,Notarised Sovereign BOND-HAMILTO,isin_cusip_linkage_mismatch,USMDG2342351|TTU1MBPO4,Notarised Sovereign,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-WELLS-FARGO,Notarised Sovereign BOND-WELLS-F,isin_cusip_linkage_mismatch,USJDK5344519|Z22LPHYY5,Notarised Sovereign,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-JPMORGAN-SO,Notarised Sovereign BOND-JPMORGA,isin_cusip_linkage_mismatch,USLDI7459141|UPGAXHQJ1,Notarised Sovereign,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-CITIBANK-SO,Notarised Sovereign BOND-CITIBAN,isin_cusip_linkage_mismatch,USDAD4248509|312WJLSR8,Notarised Sovereign,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-FNB-ZAR-VAULT-TREASURY-627921,Perpetual Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-FNBZARVA-2791,Perpetual Sovereign,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-FNB-ZAR-VAULT-BW-MAIDEN-631431,Personal Sovereign â€“ Blackstone UK Investments Ltd,invalid_isin,LLOYDS-FNBZARVA-2791,Personal Sovereign,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ABSA-PROM-ZAR-20260507-66961AD6,NCD-Standard Charter Bank-ZAR-55000,invalid_cins,XXXXXXFF8,PROMISSORY_BOND,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+SBZA-PROM-ZAR-20260506-92188BA1,NCD-Standard Bank-ZAR-10000000,invalid_cins,XXXXXXA01,PROMISSORY_BOND,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20251223-5D061548,NCD-Kore Collective Pty Ltd-ZAR-250000000,invalid_cins,XXXXXXBEC,PROMISSORY_BOND,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20251223-F61AA098,NCD-Kore Collective Pty Ltd-ZAR-250000000,invalid_cins,XXXXXX565,PROMISSORY_BOND,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-OMEGA-002,Omega 777 Settlement Bond,isin_cusip_linkage_mismatch,USJAK1611867|XBSCJDPS8,SETTLEMENT_BOND,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BOND-OMEGA-001,Omega Ultra Sovereign Bond,isin_cusip_linkage_mismatch,USBDM3583632|JVVUDBFV0,SOVEREIGN_BOND,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+SBZA-SOVE-ZAR-20260620-4C5880B3,NCD-Standard Bank -ZAR-2000000,invalid_cins,S5D2EA15D,SOVEREIGN_SURETY,ZAR,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+BUKB-SOVE-GBP-20260620-C93403BA,NCD-Barclays PLC-GBP-100000000,invalid_cins,B4A403536,SOVEREIGN_SURETY,GBP,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+SBZA-SOVE-ZAR-20260608-C5FB3E17,NCD-Standard Bank-EUROS-2000000000,invalid_cins,SCF71D4AE,SOVEREIGN_SURETY,EUROS,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+SBZA-SOVE-ZAR-20260604-2A048529,NCD-South Africa PostBank -ZAR-500000000,invalid_cins,SB97B53A3,SOVEREIGN_SURETY,ZAR,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+SBZA-SOVE-ZAR-20260604-72BC90C1,NCD-South Africa PostBank-ZAR-500000000.01,invalid_cins,SC61BC392,SOVEREIGN_SURETY,ZAR,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+SBZA-SOVE-ZAR-20260531-682557F6,NCD-Standard Bank-ZAR-100000000,invalid_cins,SB90871CE,SOVEREIGN_SURETY,ZAR,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+NEDS-SOVE-ZAR-20260527-E6F63C3D,NCD-Ned Bank Limited-ZAR-15000000,invalid_cins,NE0204FE1,SOVEREIGN_SURETY,ZAR,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+MSNY-SOVE-USD-20260522-2066C5E1,NCD-Morgan Stanley -USD-1000000000,invalid_cins,M8029F452,SOVEREIGN_SURETY,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+SBZA-SOVE-ZAR-20260518-093A3480,NCD-Standard Bank-ZAR-15000000,invalid_cins,SBZAZAEB5,SOVEREIGN_SURETY,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+SBZA-SOVE-USD-20260511-613D71F7,NCD-Standard Bank of South Africa-USD-4499999.97,invalid_cins,XXXXXXE8C,SOVEREIGN_SURETY,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+SCBL-SOVE-ZAR-20260510-BB60FE4A,NCD-Standard Bank of South Africa-ZAR-1000000000,invalid_cins,SCBLZA756,SOVEREIGN_SURETY,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+SBZA-SOVE-ZAR-20260507-D12052D1,NCD-Standard Bank of South Africa-ZAR-3900000.00,invalid_cins,XXXXXX46D,SOVEREIGN_SURETY,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+SBZA-SOVE-USD-20260506-E21D8588,NCD-Standard Bank of South Africa-USD-10000000000,invalid_cins,XXXXXX6B2,SOVEREIGN_SURETY,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+SSB_1772796144_TPM_20B_ZAR,NCD-Kore Collective Pty Ltd-ZAR-20000000000,invalid_cins,XXXXXX819,SOVEREIGN_SURETY,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+SSB_1772788437_TPM_20B_ZAR,NCD-Kore Collective Pty Ltd-ZAR-20000000000,invalid_cins,XXXXXXA66,SOVEREIGN_SURETY,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+SSB_1768370159_KAIROS_5B_USD,NCD-Kore Collective Pty Ltd-USD-5000000000,isin_cusip_linkage_mismatch,USE129E4DA52|XXXXXX5B7,SOVEREIGN_SURETY,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+PSB_1767882046_ASADKHAN_100M_ZAR,NCD-Kore Collective Pty Ltd-ZAR-100000000,invalid_cins,XXXXXX0C2,SURETY_BOND,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+BKEN-TREA-GBP-20260620-481BA585,NCD-Bank of England -GBP-100000000,invalid_cins,BC55F7840,TREASURY_BILL,GBP,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+MSNY-TREA-USD-20260522-F8AE44A5,NCD-Morgan Stanley-USD-5000000000,invalid_cins,M4D2B7469,TREASURY_BILL,USD,CERTIFIED,reissue via CGS/numbering agency; do not fabricate
+KORE-TBILL-GENESIS-001-20260402,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,ZAKN3TBILL68,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260411-095126EC,NCD-Kore Collective Pty Ltd-USD-10000000000,invalid_cusip,391983379,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260411-019A995E,NCD-Kore Collective Pty Ltd-USD-10000000000,invalid_cusip,336873875,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260411-24EEA44A,NCD-Kore Collective Pty Ltd-USD-10000000000,invalid_cusip,568204997,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-TBILL-BMO-001-20260325,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXX666,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-TBILL-BMO-001-20260325,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,ZAKN4TBILL71,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-TBILL-RBC-001-20260325,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXA2C,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-TBILL-RBC-001-20260325,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_isin,ZAKN3TBILL64,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20250101-4D632D7B,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXF24,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20250101-FF1041C4,NCD-Kore Collective Pty Ltd-USD-1.0,invalid_cins,XXXXXXF50,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TBILL-GNAP10BT5-20260424-7D5DD189,NCD-JP Morgan Chase Bank-USD-10000000000.0,invalid_cusip,568205001,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TBILL-GNAP10BT5-20260424-7D5DD189,NCD-JP Morgan Chase Bank-USD-10000000000.0,invalid_cins,CHASUSF63,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TBILL-GNAP10BT5-20260424-7D5DD189,NCD-JP Morgan Chase Bank-USD-10000000000.0,invalid_isin,US5682049983,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TBILL-GNAP10BT4-20260424-8E3E5127,NCD-Kore Collective Pty Ltd-USD-10000000000.0,invalid_cusip,568205000,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TBILL-GNAP10BT4-20260424-8E3E5127,NCD-Kore Collective Pty Ltd-USD-10000000000.0,invalid_cins,XXXXXX60C,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TBILL-GNAP10BT4-20260424-8E3E5127,NCD-Kore Collective Pty Ltd-USD-10000000000.0,invalid_isin,US5682049982,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TBILL-GNAP10BT3-20260424-0C4545FB,NCD-Kore Collective Pty Ltd-USD-10000000000.0,invalid_cusip,568204999,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TBILL-GNAP10BT3-20260424-0C4545FB,NCD-Kore Collective Pty Ltd-USD-10000000000.0,invalid_cins,XXXXXXA8B,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TBILL-GNAP10BT3-20260424-0C4545FB,NCD-Kore Collective Pty Ltd-USD-10000000000.0,invalid_isin,US5682049981,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TBILL-GNAP10BT2-20260424-D9A7CA86,NCD-Kore Collective Pty Ltd-USD-10000000000.0,invalid_cusip,568204998,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TBILL-GNAP10BT2-20260424-D9A7CA86,NCD-Kore Collective Pty Ltd-USD-10000000000.0,invalid_cins,XXXXXXCC3,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+TBILL-GNAP10BT2-20260424-D9A7CA86,NCD-Kore Collective Pty Ltd-USD-10000000000.0,invalid_isin,US5682049980,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260430-56851227,NCD-Kore Collective Pty Ltd-USD-10000000000.0,invalid_cins,XXXXXX277,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260430-30D15A15,NCD-Truist Bank-USD-10000000000.0,invalid_cins,XXXXXXDFB,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260430-E148938B,NCD-Kore Collective Pty Ltd-USD-10000000000.0,invalid_cins,XXXXXX187,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260430-6F64C7C5,NCD-Truist Bank-USD-10000000000.0,invalid_cins,XXXXXX7B3,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260430-12841761,NCD-Kore Collective Pty Ltd-USD-10000000000.0,invalid_cins,XXXXXXB50,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260411-B55DC8E9,NCD-Kore Collective Pty Ltd-USD-10000000000,invalid_cusip,286020900,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260411-B55DC8E9,NCD-Kore Collective Pty Ltd-USD-10000000000,invalid_cins,XXXXXX0D4,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260411-71F1B562,NCD-Kore Collective Pty Ltd-USD-10000000000,invalid_cusip,333619082,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260411-71F1B562,NCD-Kore Collective Pty Ltd-USD-10000000000,invalid_cins,XXXXXX126,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+US-TBILL-001,US Treasury Bill 90d USD,isin_cusip_linkage_mismatch,USLHH1271131|VDWM5OZO8,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+9379fe47-9940-43,T-BILL CATBL02202A2,isin_cusip_linkage_mismatch,CAHAN2420395|4B644IW00,TREASURY_BILL,CAD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+b23df1b7-1be4-4a,T-BILL CATBL02201A4,isin_cusip_linkage_mismatch,CAPKG9933206|X11HC4NA6,TREASURY_BILL,CAD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+9febd3cf-6264-48,T-BILL USTBL02301A0,isin_cusip_linkage_mismatch,USDJA0194548|AAGP2LVS2,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+23cfab2d-9669-45,T-BILL USTBL02302A8,isin_cusip_linkage_mismatch,USNKC6404746|213EAI003,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+7cf13103-b615-46,T-BILL CATBL02200A6,isin_cusip_linkage_mismatch,CAIPG2408937|L1XH2BAA3,TREASURY_BILL,CAD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+4c008143-38c1-4c,T-BILL USTBL02300A2,isin_cusip_linkage_mismatch,USOJN4041448|PV54PSQ14,TREASURY_BILL,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-A58F89CD,NCD-Kore Collective Pty Ltd-DCCNY-700000000,invalid_cins,XXXXXXF1E,VAULT,DCCNY,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-913E0A5E,NCD-Kore Collective Pty Ltd-USD-700000000,invalid_cins,XXXXXX7EC,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-6C8596FC,NCD-Kore Collective Pty Ltd-USD-50000000000,invalid_cins,XXXXXX96C,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-E0C16C71,NCD-Kore Collective Pty Ltd-USD-15000000000,invalid_cins,XXXXXX5E6,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-3103C653,NCD-Kore Collective Pty Ltd-USD-20000000000,invalid_cins,XXXXXXA19,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-FE52F51A,NCD-Kore Collective Pty Ltd-USD-10000000000,invalid_cins,XXXXXX973,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-D5B70574,NCD-Kore Collective Pty Ltd-GBP-250000000000,invalid_cins,XXXXXXA65,VAULT,GBP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-F1B518FB,NCD-Kore Collective Pty Ltd-EUR-500000000000,invalid_cins,XXXXXXBA4,VAULT,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-936C8999,NCD-Kore Collective Pty Ltd-USD-1000000000000,invalid_cins,XXXXXX489,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-630FD193,NCD-Kore Collective Pty Ltd-USD-500000000000,invalid_cins,XXXXXXDA7,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-10001922,NCD-Kore Collective Pty Ltd-GBP-60000000000,invalid_cins,XXXXXXA1A,VAULT,GBP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-A913AD7B,NCD-Kore Collective Pty Ltd-EUR-80000000000,invalid_cins,XXXXXXB8B,VAULT,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-88622FF4,NCD-Kore Collective Pty Ltd-USD-100000000000,invalid_cins,XXXXXXA2E,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-D25369A4,NCD-Kore Collective Pty Ltd-BNB-100000,invalid_cins,XXXXXX82B,VAULT,BNB,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-E3C3BC36,NCD-Kore Collective Pty Ltd-SOL-1000000,invalid_cins,XXXXXXA08,VAULT,SOL,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-B89EB4C6,NCD-Kore Collective Pty Ltd-TRX-100000000,invalid_cins,XXXXXXE2F,VAULT,TRX,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-A78F9A63,NCD-Kore Collective Pty Ltd-BTC-500,invalid_cins,XXXXXXCFB,VAULT,BTC,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-82292F54,NCD-Kore Collective Pty Ltd-MATIC-50000000,invalid_cins,XXXXXX29B,VAULT,MATIC,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-2C7F3B16,NCD-Kore Collective Pty Ltd-ETH-10000,invalid_cins,XXXXXX505,VAULT,ETH,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-49DA3822,NCD-Kore Collective Pty Ltd-ETH-50000,invalid_cins,XXXXXX38E,VAULT,ETH,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-A901A116,NCD-Kore Collective Pty Ltd-USDC-200000000,invalid_cins,XXXXXX1E6,VAULT,USDC,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-96EAE68C,NCD-Kore Collective Pty Ltd-USD-50000000,invalid_cins,XXXXXXFCA,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-CBCCE764,NCD-Kore Collective Pty Ltd-USDT-100000000,invalid_cins,XXXXXX08A,VAULT,USDT,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-004CB73B,NCD-Kore Collective Pty Ltd-BTC-1000,invalid_cins,XXXXXXCCB,VAULT,BTC,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-9576D2CE,NCD-Kore Collective Pty Ltd-BWP-50000000000,invalid_cins,XXXXXXAF9,VAULT,BWP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-2097DE77,NCD-Kore Collective Pty Ltd-NGN-5000000000000,invalid_cins,XXXXXX946,VAULT,NGN,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-ABE7FD39,NCD-Kore Collective Pty Ltd-KES-500000000000,invalid_cins,XXXXXX580,VAULT,KES,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-7EC29A64,NCD-Kore Collective Pty Ltd-UGX-50000000000000,invalid_cins,XXXXXX369,VAULT,UGX,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-C7BF2FAC,NCD-Kore Collective Pty Ltd-EUR-100000000000,invalid_cins,XXXXXXD53,VAULT,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-60F08B8F,NCD-Kore Collective Pty Ltd-USD-50000000000,invalid_cins,XXXXXXF46,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-60F08B8F,NCD-Kore Collective Pty Ltd-USD-50000000000,isin_cusip_linkage_mismatch,US8AEF3F7BD8|XXXXXXA05,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-23A2E767,NCD-Kore Collective Pty Ltd-GBP-20000000000,invalid_cins,XXXXXX446,VAULT,GBP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-E1CA3D50,NCD-Kore Collective Pty Ltd-AED-75000000000,invalid_cins,XXXXXXDC0,VAULT,AED,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-D5F03EDD,NCD-Kore Collective Pty Ltd-GHS-50000000000,invalid_cins,XXXXXX548,VAULT,GHS,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-BC41E44B,NCD-Kore Collective Pty Ltd-ZAR-100000000000,invalid_cins,XXXXXX9A4,VAULT,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-E1CCF808,NCD-Kore Collective Pty Ltd-UGX-5000000000000,invalid_cins,XXXXXXE63,VAULT,UGX,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-FFE08268,NCD-Kore Collective Pty Ltd-EUR-400000000000,invalid_cins,XXXXXXF97,VAULT,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-906570EB,NCD-Kore Collective Pty Ltd-USD-50000000000,invalid_cins,XXXXXX2D2,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-906570EB,NCD-Kore Collective Pty Ltd-USD-50000000000,isin_cusip_linkage_mismatch,USCB14384AF4|XXXXXXC11,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-F461C79F,NCD-Kore Collective Pty Ltd-USD-100000000000,invalid_cins,XXXXXX94A,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-F461C79F,NCD-Kore Collective Pty Ltd-USD-100000000000,isin_cusip_linkage_mismatch,US5D2E8C4E61|XXXXXXA88,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-8218BC03,NCD-Kore Collective Pty Ltd-USD-25000000000,invalid_cins,XXXXXX844,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-8218BC03,NCD-Kore Collective Pty Ltd-USD-25000000000,isin_cusip_linkage_mismatch,USC2B0040E95|XXXXXX477,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-DC648096,NCD-Kore Collective Pty Ltd-CNY-100000000000,invalid_cins,XXXXXXBBC,VAULT,CNY,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-DD303B9E,NCD-Kore Collective Pty Ltd-HKD-50000000000,invalid_cins,XXXXXX9AF,VAULT,HKD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-6876F2FA,NCD-Kore Collective Pty Ltd-ZAR-10000000000,invalid_cins,XXXXXX0EB,VAULT,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-AFD4BE37,NCD-Kore Collective Pty Ltd-ZAR-20000000000,invalid_cins,XXXXXX830,VAULT,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-CCE41BF2,NCD-Kore Collective Pty Ltd-ZAR-15000000000,invalid_cins,XXXXXXD54,VAULT,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-D124E817,NCD-Kore Collective Pty Ltd-USD-38000000,invalid_cins,XXXXXXDA1,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-7971316E,NCD-Kore Collective Pty Ltd-EGP-150000000000,invalid_cins,XXXXXX49B,VAULT,EGP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-5D6F86E5,NCD-Kore Collective Pty Ltd-KES-500000000000,invalid_cins,XXXXXX66F,VAULT,KES,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-E59EE02D,NCD-Kore Collective Pty Ltd-NGN-2000000000000,invalid_cins,XXXXXX11A,VAULT,NGN,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-9232961A,NCD-Kore Collective Pty Ltd-EUR-8000000000,invalid_cins,XXXXXX124,VAULT,EUR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-378FABCF,NCD-Kore Collective Pty Ltd-USD-10000000000,invalid_cins,XXXXXX307,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-378FABCF,NCD-Kore Collective Pty Ltd-USD-10000000000,isin_cusip_linkage_mismatch,USB1881A3DE7|XXXXXXD28,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-B1C134C4,NCD-Kore Collective Pty Ltd-GBP-4000000000,invalid_cins,XXXXXX710,VAULT,GBP,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-78CE0EE9,NCD-Kore Collective Pty Ltd-AED-18000000000,invalid_cins,XXXXXX25F,VAULT,AED,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-1C6E4F20,NCD-Kore Collective Pty Ltd-ZAR-50000000000,invalid_cins,XXXXXXB89,VAULT,ZAR,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+KORE-INST-20260202-973F9372,NCD-Kore Collective Pty Ltd-USD-5000000000,invalid_cins,XXXXXX633,VAULT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+9eeef2c7-6b0a-49,ROYAL-DRAGON-VAULT-II [Eternal Dragon Kingdom / KoreNet Custody],isin_cusip_linkage_mismatch,USMAO5484168|7R5BSQNE3,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+475c18ad-3f71-43,ROYAL-DRAGON-VAULT-XIII [Eternal Dragon Kingdom / KoreNet Custody],isin_cusip_linkage_mismatch,USKHP0105251|5EDCBV7B4,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+5ba933ee-4155-4f,ROYAL-DRAGON-VAULT-XII [Eternal Dragon Kingdom / KoreNet Custody],isin_cusip_linkage_mismatch,USKIL1411101|8MK0NZDY2,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+6ea41e99-f404-44,ROYAL-DRAGON-VAULT-XI [Eternal Dragon Kingdom / KoreNet Custody],isin_cusip_linkage_mismatch,USODJ3143527|4SXGDMF97,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+a29e267e-b11c-48,ROYAL-DRAGON-VAULT-X [Eternal Dragon Kingdom / KoreNet Custody],isin_cusip_linkage_mismatch,USCIF1104416|E4SMEHPJ9,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ac5ddf75-3adc-42,ROYAL-DRAGON-VAULT-VI [Eternal Dragon Kingdom / KoreNet Custody],isin_cusip_linkage_mismatch,USPMG4151382|Z0DJ3IP57,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+4e0b41ce-9650-4c,ROYAL-DRAGON-VAULT-V [Eternal Dragon Kingdom / KoreNet Custody],isin_cusip_linkage_mismatch,USDKM1619769|7NYXJVYX7,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+7b471f09-b4bd-47,ROYAL-DRAGON-VAULT-IV [Eternal Dragon Kingdom / KoreNet Custody],isin_cusip_linkage_mismatch,USONM2514325|IU12T8UY5,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+71c244d4-5c5d-41,ROYAL-DRAGON-VAULT-III [Eternal Dragon Kingdom / KoreNet Custody],isin_cusip_linkage_mismatch,USAKO6343037|ONJ3CIDV4,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+db46ce67-1ef4-46,ROYAL-DRAGON-VAULT-I [Eternal Dragon Kingdom / KoreNet Custody],isin_cusip_linkage_mismatch,USOMO7919212|1X8DUT831,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+88811293-e136-40,Royal Dragon Vault II - Settlement [Eternal Dragon Kingdom / KoreNet Custody],isin_cusip_linkage_mismatch,USICN2554407|X5MH6LUH0,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+70aa131d-97f5-43,Royal Dragon Vault III - ZNCD [Eternal Dragon Kingdom / KoreNet Custody],isin_cusip_linkage_mismatch,USDOA5090428|QBG09KHE0,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+4c911c67-e18c-45,Royal Dragon Vault X - Escrow [Eternal Dragon Kingdom / KoreNet Custody],isin_cusip_linkage_mismatch,USCDB3232645|XMHVZJ0T8,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+d0ec89e8-f3a9-4c,Royal Dragon Vault XI - Insurance [Eternal Dragon Kingdom / KoreNet Custody],isin_cusip_linkage_mismatch,USLNO3034036|6SK75B5P7,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+fc166511-d48a-4b,Royal Dragon Vault XII - Proof / Attestation [Eternal Dragon Kingdom / KoreNet Custody],isin_cusip_linkage_mismatch,USIOM1352271|9RTTZMAM3,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+5c9fa3a8-0176-4a,Royal Dragon Vault I - Liquidity [Eternal Dragon Kingdom / KoreNet Custody],isin_cusip_linkage_mismatch,USBFO2298944|6PP0KBD28,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+fcb7f4c0-2230-49,Royal Dragon Vault IV - Corporate [Eternal Dragon Kingdom / KoreNet Custody],isin_cusip_linkage_mismatch,USIOM0428726|WO1IUHRB0,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+919f1107-ee87-42,Royal Dragon Vault V - Sovereign Banks [Eternal Dragon Kingdom / KoreNet Custody],isin_cusip_linkage_mismatch,USJGB0084666|OO46V8I54,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+68345f70-13b4-4a,Royal Dragon Vault VI - Bonds [Eternal Dragon Kingdom / KoreNet Custody],isin_cusip_linkage_mismatch,USOEA1366903|MQY35L0M7,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+8d4ae68f-6f13-4b,Royal Dragon Vault XIII - Contingency [Eternal Dragon Kingdom / KoreNet Custody],isin_cusip_linkage_mismatch,USBDA9592731|XKHSK0FZ6,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ac6d41b0-6fcb-46,Kraken Crypto Sovereign Vault [Kraken / KoreNet Custody],isin_cusip_linkage_mismatch,USHPK1533816|28RYBI3G9,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+d14509d8-665f-48,Kraken 20B USD Treasury Vault [Kraken / KoreNet Custody],isin_cusip_linkage_mismatch,USBIG9032122|SG35K5GN1,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+45936cda-f549-45,Kraken Exchange Vault [Kraken / KoreNet Custody],isin_cusip_linkage_mismatch,USNIJ2317404|4Q4LJ2XI0,VAULT_CRYPTO,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+35ae77c5-38db-41,KV-TREASURY-USD-001 [KoreNet Custody],isin_cusip_linkage_mismatch,USMOF3547213|2YJZYEE21,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+1c99c549-3f99-44,TD Bank USA Treasury [KoreNet],isin_cusip_linkage_mismatch,USIPH4451713|AQIA9ZDX9,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+806230fa-b307-41,KV-MASTER-USD-TREASURY [KoreNet Custody],isin_cusip_linkage_mismatch,USGBM3937435|LO2ZWB5G7,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+1b78caad-f5ad-4b,KV-MASTER-USD-50M [KoreNet Custody],isin_cusip_linkage_mismatch,USNGD4604483|3HKIQWHP8,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+38ec03a3-2f1b-49,KV-MASTER-USD-75B [KoreNet Custody],isin_cusip_linkage_mismatch,USAHM1522189|WVP795C36,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+53f1f276-e82d-4e,KV-MASTER-USD-500B [KoreNet Custody],isin_cusip_linkage_mismatch,USFIN2916229|Q5OJB3T13,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+f5b01518-4e08-43,INVESTEC-NOSTRO-USD-001 [KoreNet Custody],isin_cusip_linkage_mismatch,USBIH1026047|MHR41B643,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+54f9b919-8fef-4f,KV-LEDGER-20170628-001 [KoreNet Custody],isin_cusip_linkage_mismatch,USIAI3042240|80RWY7UF5,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+130b15a7-9a20-4f,KV-EXC-001 [KoreNet Custody],isin_cusip_linkage_mismatch,USHPG2345507|SFYSZFT64,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ccff775b-4661-4a,KORE-VAULT-USD-001 [KoreNet Custody],isin_cusip_linkage_mismatch,USLBM3784142|VWUC96FO7,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+61df86df-a6ab-4e,KORE-VAULT-USD [KoreNet Custody],isin_cusip_linkage_mismatch,USGJB3246122|LHTH5QLO5,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+5250685d-0600-41,KV-STD-001 [KoreNet Custody],isin_cusip_linkage_mismatch,USLCN9944548|IZK9OLE48,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+bf9bc777-2ecd-4c,KV-NY-USD [KoreNet Custody],isin_cusip_linkage_mismatch,USJEN5681375|CQR423RY2,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+0ec4c761-dd9f-48,HSBC Canada Treasury [KoreNet],isin_cusip_linkage_mismatch,CAFEN4445016|XJ3GFAX35,VAULT_FIAT,CAD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+9eff7338-a871-45,KV-FIAT-001 [KoreNet Custody],isin_cusip_linkage_mismatch,USBLM3551871|0YNUY7RY0,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+f31b6b2e-3b59-46,KV-MIR-001 [KoreNet Custody],isin_cusip_linkage_mismatch,USKAG2746577|9G29S2FV7,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+cb78bc99-2d18-46,KV-INF-001 [KoreNet Custody],isin_cusip_linkage_mismatch,USLGP1111316|ZC1PEOG71,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+013ecaf9-6e55-43,KV-USD-CORPORATE-002 [KoreNet Custody],isin_cusip_linkage_mismatch,USIKG3432642|WBWD4IQG2,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+5b5fc342-fcba-4c,Wells Fargo - USD Treasury Treasury [KoreNet],isin_cusip_linkage_mismatch,USKOF1371958|IA4EY37I6,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+56fc581a-b71a-47,KV-INST-005 [KoreNet Custody],isin_cusip_linkage_mismatch,USPAN4021701|MAO5LRYO6,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+34969d80-3195-41,KV-INST-001 [KoreNet Custody],isin_cusip_linkage_mismatch,USLEL1145599|L2MJAFKO0,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+0394f70b-957d-4a,Citibank Treasury [KoreNet],isin_cusip_linkage_mismatch,USOPG4005998|614OODXR7,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+d452efcb-7c55-4e,US Bancorp Treasury [KoreNet],isin_cusip_linkage_mismatch,USDML3250041|Z3CAI6UD8,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+c5901477-ca0a-42,Truist Financial Treasury [KoreNet],isin_cusip_linkage_mismatch,USNDP0728733|B0S2212Q1,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+6f6b73c6-5f7a-4b,KV-SOV-001 [KoreNet Custody],isin_cusip_linkage_mismatch,USCNC6386247|W4EIFW3W4,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+64166035-26c1-49,VZ-USD-VAULT [Northern Trust Company],isin_cusip_linkage_mismatch,USEMK1470484|D2ZYBYMC4,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+bbf8bd31-88c3-4c,"Bank of America, N.A. [korenet-treasury]",isin_cusip_linkage_mismatch,USHOF0169011|EYIWLBGR9,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+a1056ced-d376-45,"Wells Fargo Bank, N.A. [korenet-treasury]",isin_cusip_linkage_mismatch,USJBI0816063|QGC6D6103,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+e6ea21aa-7e43-4f,UBS AG [korenet-treasury],isin_cusip_linkage_mismatch,USOKC8483753|V5H8CMF94,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+52386530-5349-48,Trust Bank (Standard Chartered Trust) [korenet-treasury],isin_cusip_linkage_mismatch,USJGL5357223|7ART8DAC6,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+2878554f-b9c5-4d,Societe Generale S.A. [korenet-treasury],isin_cusip_linkage_mismatch,USMCN8062316|UBWNRVLK4,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+597c8718-45ae-44,Banco Santander S.A. [korenet-treasury],isin_cusip_linkage_mismatch,USJJL2818585|58O4YON18,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+197c4b1b-d712-4a,Metropolitan Bank & Trust Company [korenet-treasury],isin_cusip_linkage_mismatch,USLOH6222077|QEAOCMOJ1,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+64913e3e-cc9b-4b,Macquarie Bank Limited [korenet-treasury],isin_cusip_linkage_mismatch,USIBF4302472|XAWJFB6L4,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+cfb459e2-f4c2-49,"JPMorgan Chase Bank, N.A. [korenet-treasury]",isin_cusip_linkage_mismatch,USAAI3569306|9ODUQ36B5,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+c7c6c59a-7e6f-48,ING Bank N.V. [korenet-treasury],isin_cusip_linkage_mismatch,USIBG5003416|8M0SEJUK0,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+348aedcc-183a-4b,HSBC UK Bank PLC [korenet-treasury],isin_cusip_linkage_mismatch,USBGP0050110|B8BQA3L44,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+56ecc506-a0b3-48,"Citibank, N.A. [korenet-treasury]",isin_cusip_linkage_mismatch,USNDC5010549|07RJ95TF1,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+03970fe3-4b28-4d,Bank of China (Hong Kong) Limited [korenet-treasury],isin_cusip_linkage_mismatch,USPPC5650228|ZLQFR54B7,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+cf5e5b6a-b483-46,ABN AMRO Bank N.V. [korenet-treasury],isin_cusip_linkage_mismatch,USEHJ6048634|DAFENFX53,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+222c73dd-796c-47,Deutsche Bank AG [korenet-treasury],isin_cusip_linkage_mismatch,USMLN1049303|65XLGNR39,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+262948fe-e283-47,Hamilton Reserve Bank [korenet-treasury],isin_cusip_linkage_mismatch,USPOH1984151|WCXM3G7X8,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+0fdd4598-9098-4e,Exchange Vault USD [KoreNet Custody],isin_cusip_linkage_mismatch,USCLA5517246|UW67G3GB2,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+54d0c820-7549-40,Standard Vault 001 [KoreNet Custody],isin_cusip_linkage_mismatch,USHBG5113126|DPZ9BSF21,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+6f0422fd-5e43-4a,Infrastructure Vault 001 [KoreNet Custody],isin_cusip_linkage_mismatch,USBPP3535142|NSMQBT5W3,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+1df769a4-befa-4d,USD Corporate Vault [KoreNet Custody],isin_cusip_linkage_mismatch,USMDN7525980|NLOFTBER1,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+c393e34e-c72a-4a,Institutional Vault 005 [KoreNet Custody],isin_cusip_linkage_mismatch,USDNL2304821|TLACIXWS9,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+6c20a28a-6a06-43,Institutional Vault 001 [KoreNet Custody],isin_cusip_linkage_mismatch,USEIH8556271|3PEY9E9N5,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+82438edf-3178-46,Sovereign Vault 001 [KoreNet Custody],isin_cusip_linkage_mismatch,USPCG2750418|9PX8QZE78,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+7399e4fc-235d-40,KoreVault Master USD 75B [KoreNet Custody],isin_cusip_linkage_mismatch,USAMC2096309|JBAWPB5R0,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+36e17bd0-032d-40,KoreVault Master USD [KoreNet Custody],isin_cusip_linkage_mismatch,USEFM1141267|67JNYLVQ5,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+75e0f454-8601-43,Fiat Vault USD [KoreNet Custody],isin_cusip_linkage_mismatch,USLGO4337390|0WIKVAZ52,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+cce92f7f-0456-4a,Mirror Vault USD [KoreNet Custody],isin_cusip_linkage_mismatch,USAGG4191812|X9VT2UNB1,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+15394bbc-156c-4a,KoreVault Master USD Treasury [KoreNet Custody],isin_cusip_linkage_mismatch,USMHK0596555|GJ58OFZQ6,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+fcfcde36-170e-42,Treasury USD Operations [KoreNet Custody],isin_cusip_linkage_mismatch,USBFH8757772|CJT4B8ZY6,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+4df79143-3d19-4d,Ledger Genesis Vault [KoreNet Custody],isin_cusip_linkage_mismatch,USFCE2087502|7U1R2RQ73,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+802ffdde-474d-4f,KoreVault Master USD 50M [KoreNet Custody],isin_cusip_linkage_mismatch,USHGA2906243|00NTJ46R9,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+248f53e5-2b2d-4f,Investec Nostro USD [KoreNet Custody],isin_cusip_linkage_mismatch,USDII3834236|AWFGN7800,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+cddcbf4f-b614-45,KoreVault USD 001 [KoreNet Custody],isin_cusip_linkage_mismatch,USFHI8506307|5DD81MBS4,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+46cae7ce-3b85-4a,KoreVault USD [KoreNet Custody],isin_cusip_linkage_mismatch,USCEK2451807|6SZHFNB26,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+b756a4a6-49e4-4d,New York USD Vault [KoreNet Custody],isin_cusip_linkage_mismatch,USACE2570334|02R8TDM98,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+8cd29d7d-959b-4c,Vector Zulu USD Vault [Northern Trust Company],isin_cusip_linkage_mismatch,USGMF4945016|PFJI1ABF3,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+998d4327-7957-4a,Bank of Montreal - CAD Treasury Treasury [KoreNet],isin_cusip_linkage_mismatch,CAMBJ0040530|QRHNYQGA2,VAULT_FIAT,CAD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+60bb18c2-ff1a-42,TD Bank - CAD Treasury Treasury [KoreNet],isin_cusip_linkage_mismatch,CAIAG4311115|88NOE8LR4,VAULT_FIAT,CAD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+435f8ecf-cd45-49,Royal Bank of Canada - CAD Treasury Treasury [KoreNet],isin_cusip_linkage_mismatch,CANCB5375793|LJUSDW4U8,VAULT_FIAT,CAD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+8093abc0-df73-40,Morgan Stanley - USD Treasury Treasury [KoreNet],isin_cusip_linkage_mismatch,USAEL3313743|AAWELCFK3,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+21c1cddc-93d6-45,Goldman Sachs - USD Treasury Treasury [KoreNet],isin_cusip_linkage_mismatch,USJKG4372191|0J5WGZFA2,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+062f5904-6edb-4e,Citibank - USD Treasury Treasury [KoreNet],isin_cusip_linkage_mismatch,USMKC4262502|Y69YGAP84,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ea10dd55-0a73-4b,Scotiabank - CAD Treasury Treasury [KoreNet],isin_cusip_linkage_mismatch,CALOM6340321|HG60VZ0J9,VAULT_FIAT,CAD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+1d16b4af-68fc-40,Khadija Perfume - Emirates Islamic Bank [KoreNet],isin_cusip_linkage_mismatch,USKHG1352646|Z7XFK87D4,VAULT_FIAT,USD,HIDDEN,reissue via CGS/numbering agency; do not fabricate
+0cc44407-1eb5-44,Wells Fargo Treasury [KoreNet],isin_cusip_linkage_mismatch,USHAB1737590|IYG18A8F7,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+a7d1b5e6-a479-48,Bank of America Treasury [KoreNet],isin_cusip_linkage_mismatch,USPMO3484002|Y5SF69YP2,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+671bb3d6-94c9-45,Goldman Sachs Treasury [KoreNet],isin_cusip_linkage_mismatch,USEFI7372013|56JSO4XS0,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+ac488690-32f4-45,Morgan Stanley Treasury [KoreNet],isin_cusip_linkage_mismatch,USKID6582069|6ZKCQFZK6,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+d8f1de9e-9a32-43,PNC Financial Treasury [KoreNet],isin_cusip_linkage_mismatch,USMBA7096512|POTXEFTF6,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+21dde0a2-a4be-47,Banco Guayaquil Treasury [KoreNet],isin_cusip_linkage_mismatch,USMPE0176743|YF1FMD152,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+f80b301b-1f7a-4b,Banco Pichincha Treasury [KoreNet],isin_cusip_linkage_mismatch,USCCI5239157|6307TONB1,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+59df4156-ec7d-4a,Capital One Treasury [KoreNet],isin_cusip_linkage_mismatch,USLJO2143687|7BOD2OMZ0,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+9ec9262a-aa40-41,Laurentian Bank Treasury [KoreNet],isin_cusip_linkage_mismatch,CAJGP0141058|C15CRXR87,VAULT_FIAT,CAD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+493e0657-8191-41,Desjardins Treasury [KoreNet],isin_cusip_linkage_mismatch,CAJLF3422050|39GWM2821,VAULT_FIAT,CAD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+96d25af0-7495-47,National Bank Canada Treasury [KoreNet],isin_cusip_linkage_mismatch,CAKDL9207185|RBFZBSNO4,VAULT_FIAT,CAD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+a52e91b7-4b29-4e,Regions Bank Treasury [KoreNet],isin_cusip_linkage_mismatch,USLFF4040028|8KM0EKN42,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+70716417-4915-48,KeyBank Treasury [KoreNet],isin_cusip_linkage_mismatch,USEJP6604058|1XK55VIX0,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+c8a4aec3-fc31-4c,Fifth Third Bank Treasury [KoreNet],isin_cusip_linkage_mismatch,USDBJ6076499|S5OTTF7Y5,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+19e6609d-d6b3-42,JPMorgan Chase Treasury [KoreNet],isin_cusip_linkage_mismatch,USGII0012771|HNXDER574,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+d889d539-79d7-49,HSBC USA Treasury [KoreNet],isin_cusip_linkage_mismatch,USEKF2945033|OTQG1ZG52,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+92807392-68e0-4a,Charles Schwab Treasury [KoreNet],isin_cusip_linkage_mismatch,USIGN6480733|T7FUT0J27,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+21093880-5911-4c,State Street Treasury [KoreNet],isin_cusip_linkage_mismatch,USAKH6251945|FG831WML4,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+dbf18672-1a48-4a,Bank of NY Mellon Treasury [KoreNet],isin_cusip_linkage_mismatch,USGEJ3060410|HB433NTN4,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+0a6e172c-4b3f-49,CIBC Treasury [KoreNet],isin_cusip_linkage_mismatch,CAFFM4038646|O3YDSEZT2,VAULT_FIAT,CAD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+1482dcda-6c01-43,Bank of Montreal Treasury [KoreNet],isin_cusip_linkage_mismatch,CAAAD3202350|NAM40YT30,VAULT_FIAT,CAD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+9e9b7f6c-a3dc-49,Bank of Nova Scotia Treasury [KoreNet],isin_cusip_linkage_mismatch,CAOLE6121124|RML5YLB46,VAULT_FIAT,CAD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+d02dd534-f257-4a,TD Bank Canada Treasury [KoreNet],isin_cusip_linkage_mismatch,CAGIO6048831|E4XUV36R0,VAULT_FIAT,CAD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+0b3feeb7-6392-4f,Royal Bank Canada Treasury [KoreNet],isin_cusip_linkage_mismatch,CAAEE7056695|KUP7XI8J6,VAULT_FIAT,CAD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+f1ced67a-e493-43,SVB Financial Treasury [KoreNet],isin_cusip_linkage_mismatch,USFBJ9815088|QMR2YG9Z3,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+bb109757-6da5-4c,First Republic Treasury [KoreNet],isin_cusip_linkage_mismatch,USGIG0300204|TT0GW9XQ4,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+1e0845c4-7b95-42,Citizens Bank Treasury [KoreNet],isin_cusip_linkage_mismatch,USMDA5107580|UTMX1PZT1,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+53a90921-c5f6-44,JPMorgan Chase - USD Treasury Treasury [KoreNet],isin_cusip_linkage_mismatch,USHKD5318103|T5M5CFM37,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate
+b32ca9ec-0911-43,Bank of America - USD Treasury Treasury [KoreNet],isin_cusip_linkage_mismatch,USGAH5282949|CEYCN40H4,VAULT_FIAT,USD,ACTIVE,reissue via CGS/numbering agency; do not fabricate

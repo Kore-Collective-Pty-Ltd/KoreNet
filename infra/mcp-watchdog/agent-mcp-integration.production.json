@@ -164,7 +164,7 @@
     "filesystem": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:\\Code\\KoreNetFinal\\KoreNet"],
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:\\Code\\korenetnew"],
       "applyToAgents": ["sovereign-cloud", "copilot-prime", "emperor-satoshi", "bob-the-builder", "the-scribe", "inspector-gadget"]
     },
     "memory": {

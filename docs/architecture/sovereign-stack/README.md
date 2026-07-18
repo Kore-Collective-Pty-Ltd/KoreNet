@@ -34,6 +34,29 @@ What is **built and proven now** (this delivery):
   with integer-base-unit tokens (no float), compliance-aware allowlisted transfers,
   and an **atomic-swap escrow** that reaches SETTLEMENT_PROPOSED only — the atomic
   exchange (both legs or neither) is a gated runbook action. 13 passing tests.
+- ✅ **KoreTradeX trade finance** at
+  [services/koretradex-platform](../../../services/koretradex-platform): a UCP 600
+  documentary-credit engine (real document examination → discrepancies grounded in
+  UCP articles; compliant credit reaches PAYMENT_PROPOSED only), receivables /
+  supply-chain **invoice finance** with exact conservative advance/fee quotes
+  (propose-only), and a deterministic, explainable **counterparty credit-risk**
+  model with an exposure-vs-limit guard. 25 passing tests.
+- ✅ **KoreCard Issuing** at
+  [services/korecard-issuing](../../../services/korecard-issuing): card lifecycle
+  (request → issue → activate/freeze/close), a real-time spending-controls
+  **authorization decision engine** (per-txn/daily limits, MCC & country
+  allow/block lists, channel enablement, balance holds), and disputes. PCI
+  posture: the clear PAN is generated once (secure RNG + Luhn), returned once and
+  **never persisted or logged** — only an HMAC network token + BIN + last4 are
+  stored; tokenization fails closed in production without a Key Vault key.
+  Authorization is a decision + hold; capture/refund are gated. 31 passing tests.
+- ✅ **KoreLend Deposits & Lending** at
+  [services/korelend-platform](../../../services/korelend-platform): term deposits
+  with exact simple-interest accrual (conservative per-period ROUND_DOWN
+  projection; maturity payout is a gated proposal) and fixed-rate amortizing
+  loans with a deterministic, explainable **underwriting** engine (DTI/LTV/credit
+  policy) and an exact **amortization schedule** that clears to a zero residual.
+  Disbursement/repayments are gated. 22 passing tests.
 - ✅ This blueprint — the enterprise architecture, DDD context map, event/data model,
   the 170-feature → service catalog, the 20 implementation artifacts, multi-region
   design, and the 5-year roadmap.
@@ -244,7 +267,7 @@ Event topics (Service Bus): `korenet-identity-events`, `korenet-chain-events`,
 |---|---|---|---|
 | **W0 — Spine** | ✅ now | KoreID reference platform (identity, DID, VC, passkeys, risk, proofing, screening) | 22 tests green; deployable manifests |
 | **W1 — Rails** | ✅ core / Q3–Q4 2026 | **KoreBank core ledger + ISO20022 payments hub delivered** ([services/korebank-ledger](../../../services/korebank-ledger) — double-entry, pacs.008/pacs.002, propose-only, 20 tests) **+ KoreChain settlement/tokenization delivered** ([services/korechain-settlement](../../../services/korechain-settlement) — tokenization, atomic-swap escrow, propose-only, 13 tests) | double-entry invariants + pacs round-trip + atomic-swap propose-only proven in shadow-mode |
-| **W2 — Products** | 2027 | Card Issuing (virtual/tokenized, controls, auth AI), KoreTradeX (LC automation, receivables), Deposits/Lending | scheme sandbox certified; LC lifecycle event-sourced |
+| **W2 — Products** | ✅ trade-finance + cards + deposits/lending / 2027 | **KoreTradeX trade finance delivered** ([services/koretradex-platform](../../../services/koretradex-platform) — UCP 600 documentary credit, invoice/supply-chain finance, counterparty risk, propose-only, 25 tests) + **KoreCard Issuing delivered** ([services/korecard-issuing](../../../services/korecard-issuing) — card lifecycle, real-time authorization controls engine, PAN-once/tokenized PCI posture, disputes, propose-only capture/refund, 31 tests) + **KoreLend Deposits & Lending delivered** ([services/korelend-platform](../../../services/korelend-platform) — term-deposit interest accrual, fixed-rate amortizing loans, deterministic underwriting, zero-residual schedules, propose-only, 22 tests) | LC + UCP 600 + card authorization + amortization/underwriting all proven; scheme sandbox certification next |
 | **W3 — Scale** | 2028 | Multi-region active-active GA, FX engine, Treasury dealing, Open Banking platform, Marketplace banking | 99.999% SLO sustained; PSD3/PCI L1 audits passed |
 | **W4 — Autonomy** | 2029 | AI copilots GA, autonomous back office (propose-only), CBDC/stablecoin rails, tokenized securities/bonds | AI-assisted ops with human-gated execution; regulator attestations |
 | **W5 — Sovereign network** | 2030 | Sovereign settlement network, global remittance mesh, digital-nation identity layer, carbon/gold settlement | cross-sovereign interop; network effects |
