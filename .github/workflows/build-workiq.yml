@@ -82,12 +82,10 @@ jobs:
           echo "context=${CTX}" >> "$GITHUB_ENV"
 
       # OIDC federated login — no static cloud credentials stored in the repo.
-      - name: Azure login (OIDC)
+      - name: Azure login
         uses: azure/login@v2
         with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
 
       - name: Build & push image (server-side ACR build)
         run: |
