@@ -36,7 +36,7 @@
 | 21 | Chaos / Resilience Intelligence | `resilience-intelligence` (`res2/`) | Blast-radius modelling, dependency-failure simulation, drill proposals | ✅ (service+tests+MCP+IaC+docs complete) |
 | 22 | Secret & Certificate Lifecycle Intelligence | `secrets-intelligence` (`sec/`) | Expiry forecast, rotation staleness, exposure scan, rotation proposals | ✅ (service+tests+MCP+IaC+docs complete) |
 | 23 | Incident Pattern Intelligence | `incident-pattern-intelligence` (`ipi/`) | Recurring-incident clustering, MTTR drivers, prevention proposals | Γ¼£ |
-| 24 | API Contract Intelligence | `api-contract-intelligence` (`api/`) | Breaking-change detection, deprecation tracking, consumer-impact analysis | Γ¼£ |
+| 24 | API Contract Intelligence | `api-contract-intelligence` (`api/`) | Breaking-change detection, deprecation tracking, consumer-impact analysis | ✅ (service+tests+MCP+IaC+docs complete) |
 | 25 | Data Lineage Intelligence | `lineage-intelligence` (`lin/`) | End-to-end lineage graph, impact analysis, orphan-dataset detection | Γ¼£ |
 | 26 | Licensing & Vendor Spend Intelligence | `vendor-intelligence` (`ven/`) | SaaS/license utilisation, renewal forecast, consolidation proposals | Γ¼£ |
 | 27 | Observability Coverage Intelligence | `obs-coverage-intelligence` (`obs/`) | Trace/metric/log coverage gaps, alerting-blindspot detection | ✅ (service+tests+MCP+IaC+docs complete) |
