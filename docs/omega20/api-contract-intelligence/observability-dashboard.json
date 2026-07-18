@@ -1,0 +1,99 @@
+{
+  "displayName": "KoreNet Omega 20 — API Contract Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard definition for the API Contract Intelligence service (omega20-api-contract-intelligence). Panels are grounded in the api.report AppEvent, the /readyz readiness fields (lickSigning/authEnforced/persistence/upstreamConfigured), the FastAPI request routes, the CloudEvents insight events, and the korenet-infrastructure-errors error codes. Telemetry is emitted via OpenTelemetry traces (api/telemetry.py) exported to Application Insights.",
+  "appRoleName": "omega20-api-contract-intelligence",
+  "tiles": [
+    {
+      "title": "API-contract reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'api.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "Surface backward-compatible (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'api.report' | top 1 by TimeGenerated desc | project tostring(Properties['allCompatible'])"
+    },
+    {
+      "title": "Breaking change count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'api.report' | top 1 by TimeGenerated desc | project toint(Properties['breakingCount'])"
+    },
+    {
+      "title": "Runbook proposals produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'api.report' | summarize sum(toint(Properties['proposalCount'])) by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Breaking change detected events (block proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.ApiContract.BreakingChangeDetected' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Version bump proposed events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.ApiContract.VersionBumpProposed' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Consumers impacted events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.ApiContract.ConsumersImpacted' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Deprecation overdue events (sunset enforcement proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.ApiContract.DeprecationOverdue' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Error rate by code (korenet-infrastructure-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega20-api-contract-intelligence' | summarize count() by tostring(Properties['error_code'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-api-contract-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Request volume by route",
+      "type": "barchart",
+      "query": "AppRequests | where AppRoleName == 'omega20-api-contract-intelligence' | summarize count() by Url"
+    },
+    {
+      "title": "Readiness (LICK signing / auth / persistence / upstream)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "API-contract error surge",
+      "condition": "count of korenet-infrastructure-errors from omega20-api-contract-intelligence > 10 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "API-contract upstream unreachable",
+      "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "API-contract LICK signing disabled",
+      "condition": "readyz.lickSigning == false",
+      "severity": 1
+    },
+    {
+      "name": "API-contract LICK key not provisioned",
+      "condition": "errorCode == 'LICK_KEY_NOT_PROVISIONED' occurs (any)",
+      "severity": 1
+    },
+    {
+      "name": "Breaking change in contract",
+      "condition": "api.report allCompatible == false OR breakingCount > 0",
+      "severity": 2
+    },
+    {
+      "name": "Deprecation past sunset with live consumers",
+      "condition": "KoreNet.ApiContract.DeprecationOverdue with impactedConsumers non-empty",
+      "severity": 2
+    }
+  ]
+}
