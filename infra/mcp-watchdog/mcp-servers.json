@@ -669,6 +669,102 @@
       "errorCode": "MCP_SERVER_DOWN_VECTORMESH"
     },
     {
+      "name": "workiq-teams-mcp",
+      "description": "KoreNet Work IQ Teams MCP — read-only Microsoft Teams integration over Microsoft Graph (joined teams, channels, channel messages, members, search). Workload Identity auth; READ-ONLY (no send/membership change). Fail-closed, event-emitting, no financial execution.",
+      "port": 9127,
+      "healthUrl": "https://mcp-workiq-teams.korenet.cloud/health",
+      "mcpUrl": "https://mcp-workiq-teams.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "MEDIUM",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": [
+        "restart",
+        "workiq-teams-mcp"
+      ],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": [
+        "@korenet/workiq-teams-mcp@latest",
+        "--port",
+        "9127"
+      ],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_WORKIQ_TEAMS"
+    },
+    {
+      "name": "workiq-copilot-mcp",
+      "description": "KoreNet Work IQ Copilot MCP — read-only Microsoft Copilot grounding over Microsoft Graph (Microsoft Search + used/trending/shared item insights). Workload Identity auth; READ-ONLY (no prompt execution). Fail-closed, event-emitting, no financial execution.",
+      "port": 9128,
+      "healthUrl": "https://mcp-workiq-copilot.korenet.cloud/health",
+      "mcpUrl": "https://mcp-workiq-copilot.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "MEDIUM",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": [
+        "restart",
+        "workiq-copilot-mcp"
+      ],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": [
+        "@korenet/workiq-copilot-mcp@latest",
+        "--port",
+        "9128"
+      ],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_WORKIQ_COPILOT"
+    },
+    {
+      "name": "workiq-sharepoint-mcp",
+      "description": "KoreNet Work IQ SharePoint MCP — read-only Microsoft SharePoint integration over Microsoft Graph (sites, drives, lists, content search). Workload Identity auth; READ-ONLY. Fail-closed, event-emitting, no financial execution.",
+      "port": 9129,
+      "healthUrl": "https://mcp-workiq-sharepoint.korenet.cloud/health",
+      "mcpUrl": "https://mcp-workiq-sharepoint.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "MEDIUM",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": [
+        "restart",
+        "workiq-sharepoint-mcp"
+      ],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": [
+        "@korenet/workiq-sharepoint-mcp@latest",
+        "--port",
+        "9129"
+      ],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_WORKIQ_SHAREPOINT"
+    },
+    {
+      "name": "workiq-onedrive-mcp",
+      "description": "KoreNet Work IQ OneDrive MCP — read-only Microsoft OneDrive integration over Microsoft Graph (user drive, item children, item detail, in-drive search, recent). Workload Identity auth; READ-ONLY. Fail-closed, event-emitting, no financial execution.",
+      "port": 9130,
+      "healthUrl": "https://mcp-workiq-onedrive.korenet.cloud/health",
+      "mcpUrl": "https://mcp-workiq-onedrive.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "MEDIUM",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": [
+        "restart",
+        "workiq-onedrive-mcp"
+      ],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": [
+        "@korenet/workiq-onedrive-mcp@latest",
+        "--port",
+        "9130"
+      ],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_WORKIQ_ONEDRIVE"
+    },
+    {
       "name": "auditor-mcp",
       "description": "KoreNet Auditor MCP ΓÇö READ-ONLY audit observability (audit trail, settlement evidence, reconciliation, exceptions, SLA, PNR status). Workload Identity auth ΓÇö no static JWT.",
       "port": 9116,
