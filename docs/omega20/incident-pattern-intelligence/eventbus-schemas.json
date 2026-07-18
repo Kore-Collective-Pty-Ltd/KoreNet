@@ -1,0 +1,63 @@
+{
+  "description": "KoreNet Omega 20 — IPI (Incident Pattern Intelligence) Azure Service Bus (EventBus) message schemas. Event topic: sentinel-events. Error topic: korenet-infrastructure-errors. Every message carries correlationId + severity + source.",
+  "topics": {
+    "sentinel-events": {
+      "direction": "publish",
+      "subscription": "korenet-ipi-consumer",
+      "messages": [
+        {
+          "subject": "ipi.report",
+          "contentType": "application/json",
+          "applicationProperties": { "severity": "LOW", "source": "omega20-incident-pattern-intelligence", "eventType": "ipi.report" },
+          "body": {
+            "korenet_event": {
+              "eventType": "ipi.report",
+              "correlationId": "uuid",
+              "severity": "LOW|HIGH",
+              "timestamp": "ISO8601",
+              "source": "omega20-incident-pattern-intelligence",
+              "data": {
+                "incidentCount": "integer",
+                "clusterCount": "integer",
+                "chronicCount": "integer",
+                "failingCount": "integer",
+                "allClustersHealthy": "boolean",
+                "patternCount": "integer",
+                "proposalCount": "integer"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "korenet-infrastructure-errors": {
+      "direction": "publish",
+      "description": "All caught errors route here (NO_SILENT_FAILURES). Envelope carries correlationId, causationId, severity, source and an error object with code + message + category.",
+      "messages": [
+        {
+          "subject": "ipi.error",
+          "contentType": "application/json",
+          "applicationProperties": { "severity": "MEDIUM", "source": "omega20-incident-pattern-intelligence", "eventType": "ipi.error" },
+          "body": {
+            "correlationId": "uuid",
+            "causationId": "uuid",
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "timestamp": "ISO8601",
+            "source": "omega20-incident-pattern-intelligence",
+            "error": { "code": "string", "message": "string", "category": "infrastructure" },
+            "context": {}
+          }
+        }
+      ]
+    }
+  },
+  "errorCodes": [
+    "LICK_KEY_NOT_PROVISIONED",
+    "JWT_MISSING",
+    "JWT_INVALID",
+    "JWT_KEY_NOT_PROVISIONED",
+    "UPSTREAM_NOT_CONFIGURED",
+    "UPSTREAM_UNREACHABLE",
+    "UPSTREAM_HTTP_ERROR"
+  ]
+}
