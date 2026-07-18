@@ -21,6 +21,14 @@ import os
 import sys
 from decimal import Decimal
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 try:
@@ -252,6 +260,12 @@ class TPMBondData:
         self.euroclear_registration_id = f"EUROCLEAR_{self.timestamp}_SSB_20B_ZAR_TPM"
 
         # Register ISIN — pass CUSIP as nsin_base so ISIN embeds the CUSIP
+        # Anti-fabrication gate (#3): refuse to assert Clearstream/Euroclear
+        # registration for this bond without a verifiable EXTERNAL confirmation
+        # (KORE_CUSTODY_CONFIRMATIONS). Internal state/flags are NOT confirmations.
+        for _csd in ("CLEARSTREAM", "EUROCLEAR"):
+            require_verified_custody_registration(_csd, self.bond_id)
+
         registry = ISINRegistry()
         self.isin_record = registry.register_isin(
             country_code="ZA",
