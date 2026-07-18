@@ -1,0 +1,41 @@
+# KoreNet Omega 20 — Carbon / Sustainability Intelligence GraphQL schema.
+# Read-only. Mirrors the Strawberry schema exposed at /graphql.
+# Emissions are serialized as floats (exact Decimal on the REST surface).
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+type Footprint {
+  name: String!
+  namespace: String!
+  region: String!
+  energyKwh: Float!
+  kgCo2e: Float!
+  severity: Severity!
+}
+
+type Recommendation {
+  name: String!
+  currentRegion: String!
+  targetRegion: String!
+  savingKgCo2e: Float!
+}
+
+type CarbonReport {
+  correlationId: String!
+  workloadCount: Int!
+  totalKgCo2e: Float!
+  totalEnergyKwh: Float!
+  potentialSavingKgCo2e: Float!
+  footprints: [Footprint!]!
+  recommendations: [Recommendation!]!
+}
+
+type Query {
+  """Pull the live telemetry snapshot and produce a carbon report (read-only)."""
+  carbonReport: CarbonReport!
+}
