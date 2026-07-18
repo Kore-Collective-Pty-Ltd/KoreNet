@@ -1,0 +1,56 @@
+# KoreNet Omega 10 — Cross-Agent Collective Intelligence GraphQL schema.
+# Read-only. Mirrors the Strawberry schema exposed at /graphql.
+
+enum Stance {
+  SUPPORT
+  OPPOSE
+  NEUTRAL
+}
+
+type OptionScore {
+  option: String!
+  weightedScore: Float!
+  rawVotes: Int!
+  supportingAgents: [String!]!
+}
+
+type Consensus {
+  proposalId: String!
+  topic: String!
+  winningOption: String
+  consensusStrength: Float!
+  quorum: Float!
+  decisive: Boolean!
+  dissentingAgents: [String!]!
+  options: [OptionScore!]!
+}
+
+type Cluster {
+  topic: String!
+  size: Int!
+  meanConfidence: Float!
+  dominantStance: Stance!
+  agentIds: [String!]!
+  synthesizedStatement: String!
+}
+
+type Recommendation {
+  topic: String!
+  recommendation: String!
+  confidence: Float!
+  supportingAgents: [String!]!
+  dissentingAgents: [String!]!
+}
+
+type Report {
+  correlationId: String!
+  overallConfidence: Float!
+  consensus: [Consensus!]!
+  clusters: [Cluster!]!
+  recommendations: [Recommendation!]!
+}
+
+type Query {
+  """Pull the live fleet snapshot and produce a collective report (read-only)."""
+  collectiveReport(capabilities: [String!]): Report!
+}

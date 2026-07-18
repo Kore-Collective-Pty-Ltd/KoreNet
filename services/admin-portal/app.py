@@ -33,6 +33,11 @@ from documents import register_documents  # noqa: E402
 register_documents(app)
 
 
+# ─────────── Documents feature layer ─────────────────────────────────────
+from documents import register_documents  # noqa: E402
+
+register_documents(app)
+
 # ─────────── UX enhancement layer (fail-safe) ────────────────────────────
 try:
     from ux_enhancements import register_ux  # noqa: E402
