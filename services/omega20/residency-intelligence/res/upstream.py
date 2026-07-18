@@ -1,4 +1,4 @@
-"""Read-only upstream client for data-residency inventory snapshots. Fail-closed."""
+"""Read-only upstream client for data-residency snapshots. Fail-closed."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from typing import Any, Dict, Optional
 import httpx
 
 from .config import Settings
-from .models import DataFlow, DataStore, ResidencyPolicy, ResidencySnapshot
+from .models import DataAsset, ResidencySnapshot
 
 
 class UpstreamError(Exception):
@@ -62,7 +62,7 @@ class UpstreamClient:
         if not self.configured:
             raise UpstreamError(
                 "UPSTREAM_NOT_CONFIGURED",
-                "No inventory source configured (RES_METRICS_API_BASE_URL unset); "
+                "No catalog source configured (RES_METRICS_API_BASE_URL unset); "
                 "refusing to fabricate a residency view (fail-closed).",
                 http_status=503,
             )
@@ -78,22 +78,16 @@ class UpstreamClient:
         except httpx.HTTPStatusError as exc:
             raise UpstreamError(
                 "UPSTREAM_HTTP_ERROR",
-                f"Inventory source returned {exc.response.status_code}.",
+                f"Catalog source returned {exc.response.status_code}.",
             ) from exc
         except Exception as exc:
             raise UpstreamError(
-                "UPSTREAM_UNREACHABLE", f"Inventory source unreachable: {exc}"
+                "UPSTREAM_UNREACHABLE", f"Catalog source unreachable: {exc}"
             ) from exc
         return self.parse_snapshot(body)
 
     @staticmethod
     def parse_snapshot(body: Dict[str, Any]) -> ResidencySnapshot:
         return ResidencySnapshot(
-            dataStores=[
-                DataStore.model_validate(s) for s in body.get("dataStores", [])
-            ],
-            dataFlows=[DataFlow.model_validate(f) for f in body.get("dataFlows", [])],
-            policies=[
-                ResidencyPolicy.model_validate(p) for p in body.get("policies", [])
-            ],
+            assets=[DataAsset.model_validate(a) for a in body.get("assets", [])]
         )

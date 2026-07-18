@@ -40,7 +40,7 @@ def _b64url_decode(data: str) -> bytes:
     return base64.urlsafe_b64decode(data + padding)
 
 
-_DEV_LICK_KEY = "dq-dev-lick-key-not-for-production-use-00000000000000000"
+_DEV_LICK_KEY = "dq-dev-lick-key-not-for-production-use-0000000000000000"
 
 
 @dataclass

@@ -1,0 +1,28 @@
+# KoreNet Omega 20 — Access & Entitlement Intelligence GraphQL schema.
+# Read-only. Mirrors the Strawberry schema exposed at /graphql.
+# Ratios are serialized as floats (exact Decimal on the REST surface).
+
+type IdentityRiskType {
+  name: String!
+  type: String!
+  status: String!
+  riskScore: Float!
+  unusedRatio: Float!
+  overPrivileged: Boolean!
+  dormant: Boolean!
+  mfaGap: Boolean!
+  privileged: Boolean!
+}
+
+type AccessReportType {
+  correlationId: String!
+  identityCount: Int!
+  allIdentitiesHealthy: Boolean!
+  failingCount: Int!
+  identities: [IdentityRiskType!]!
+}
+
+type Query {
+  """Pull the live IAM snapshot and produce an access report (read-only)."""
+  accessReport: AccessReportType!
+}

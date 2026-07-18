@@ -1,0 +1,90 @@
+{
+  "description": "KoreNet Omega 20 — IPI (Incident Pattern Intelligence) CloudEvents 1.0 schemas. Semantic events derived from a signed PatternReport. Pattern-insight events map to exactly one propose-only remediation runbook. IPI emits proposals only; it executes nothing.",
+  "specversion": "1.0",
+  "source": "korenet/omega20/incident-pattern-intelligence",
+  "events": [
+    {
+      "type": "KoreNet.Ipi.ReportProduced",
+      "description": "An incident-pattern report was produced and LICK-signed.",
+      "dataschema": "https://incident-pattern.korenet.cloud/schemas/report-produced.json",
+      "data": {
+        "correlationId": "uuid",
+        "generatedAt": "ISO8601",
+        "incidentCount": "integer",
+        "clusterCount": "integer",
+        "chronicCount": "integer",
+        "failingCount": "integer",
+        "allClustersHealthy": "boolean",
+        "patternCount": "integer",
+        "proposalCount": "integer"
+      }
+    },
+    {
+      "type": "KoreNet.Ipi.ChronicRecurrenceDetected",
+      "description": "A service::category cluster recurs at or above the chronic threshold.",
+      "patternType": "chronic_recurrence",
+      "proposedRunbook": "RB-IPI-ADD-AUTOMATION-001",
+      "data": {
+        "correlationId": "uuid",
+        "target": "string",
+        "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+        "occurrenceCount": "integer",
+        "detail": "string"
+      }
+    },
+    {
+      "type": "KoreNet.Ipi.NoRunbookDetected",
+      "description": "A recurring cluster has no linked runbook.",
+      "patternType": "no_runbook",
+      "proposedRunbook": "RB-IPI-ADD-RUNBOOK-001",
+      "data": {
+        "correlationId": "uuid",
+        "target": "string",
+        "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+        "occurrenceCount": "integer",
+        "hasRunbook": "boolean",
+        "detail": "string"
+      }
+    },
+    {
+      "type": "KoreNet.Ipi.AlertNoiseDetected",
+      "description": "A high-frequency cluster is overwhelmingly low severity; likely alert noise.",
+      "patternType": "alert_noise",
+      "proposedRunbook": "RB-IPI-TUNE-ALERT-001",
+      "data": {
+        "correlationId": "uuid",
+        "target": "string",
+        "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+        "occurrenceCount": "integer",
+        "detail": "string"
+      }
+    },
+    {
+      "type": "KoreNet.Ipi.MttrRegressionDetected",
+      "description": "A cluster's MTTR is worsening or exceeds the regression floor.",
+      "patternType": "mttr_regression",
+      "proposedRunbook": "RB-IPI-ESCALATE-CHRONIC-001",
+      "data": {
+        "correlationId": "uuid",
+        "target": "string",
+        "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+        "trend": "IMPROVING|STABLE|WORSENING",
+        "meanMttrMinutes": "decimal-string",
+        "detail": "string"
+      }
+    },
+    {
+      "type": "KoreNet.Ipi.SinglePointFailureDetected",
+      "description": "One service dominates the estate's incident share.",
+      "patternType": "single_point_failure",
+      "proposedRunbook": "RB-IPI-ESCALATE-CHRONIC-001",
+      "data": {
+        "correlationId": "uuid",
+        "target": "string",
+        "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+        "share": "decimal-string",
+        "detail": "string"
+      }
+    }
+  ]
+}

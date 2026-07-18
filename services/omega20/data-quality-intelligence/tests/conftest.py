@@ -3,19 +3,14 @@
 from __future__ import annotations
 
 import os
-from datetime import datetime, timedelta, timezone
 
 import pytest
 
 os.environ.setdefault("DQ_LICK_ALLOW_DEV_KEY", "true")
 
 from dq.config import Settings  # noqa: E402
-from dq.models import ColumnProfile, DatasetProfile  # noqa: E402
+from dq.models import ColumnStat, Dataset, ExpectedColumn  # noqa: E402
 from dq.security import LickSigner  # noqa: E402
-
-
-def _now() -> datetime:
-    return datetime.now(timezone.utc)
 
 
 @pytest.fixture
@@ -31,79 +26,57 @@ def signer(settings: Settings) -> LickSigner:
 @pytest.fixture
 def datasets():
     return [
-        # STALE: age (~200 min) exceeds a 60-min SLA -> FRESHNESS HIGH -> FAILING.
-        DatasetProfile(
-            name="orders",
-            domain="sales",
-            rowCount=1000,
-            duplicateCount=0,
-            lastUpdated=_now() - timedelta(minutes=200),
-            freshnessSlaMinutes=60,
-            columns=[
-                ColumnProfile(name="id", nullCount=0, dataType="int"),
-                ColumnProfile(name="total", nullCount=0, dataType="decimal"),
-            ],
-        ),
-        # DUPLICATES: 50/1000 = 5% >= 2% ceiling -> DUPLICATE_ANOMALY HIGH -> FAILING.
-        DatasetProfile(
+        # HEALTHY: fresh, complete, on-volume, no dupes, schema matches.
+        Dataset(
             name="customers",
-            domain="crm",
-            rowCount=1000,
-            duplicateCount=50,
-            lastUpdated=_now(),
-            freshnessSlaMinutes=1440,
-            columns=[ColumnProfile(name="id", nullCount=0, dataType="int")],
-        ),
-        # SCHEMA DRIFT: id type int->string, added column "phone".
-        DatasetProfile(
-            name="accounts",
-            domain="crm",
-            rowCount=500,
+            namespace="crm",
+            rowCount=10000,
+            expectedRowCount=10000,
+            lastUpdatedMinutesAgo=10,
+            freshnessSlaMinutes=60,
             duplicateCount=0,
-            lastUpdated=_now(),
-            freshnessSlaMinutes=1440,
             columns=[
-                ColumnProfile(name="id", nullCount=0, dataType="string"),
-                ColumnProfile(name="email", nullCount=0, dataType="string"),
-                ColumnProfile(name="phone", nullCount=0, dataType="string"),
+                ColumnStat(name="id", type="int", nullCount=0),
+                ColumnStat(name="email", type="string", nullCount=5),
             ],
-            expectedSchema={"id": "int", "email": "string"},
-        ),
-        # INCOMPLETE + high nulls: completeness 95% < 98% floor (COMPLETENESS HIGH),
-        # null ratio 10% = 2x ceiling (NULL_ANOMALY HIGH) -> FAILING.
-        DatasetProfile(
-            name="ledger",
-            domain="finance",
-            rowCount=1000,
-            duplicateCount=0,
-            lastUpdated=_now(),
-            freshnessSlaMinutes=1440,
-            columns=[
-                ColumnProfile(name="entry", nullCount=0, dataType="int"),
-                ColumnProfile(name="memo", nullCount=100, dataType="string"),
+            expectedColumns=[
+                ExpectedColumn(name="id", type="int", required=True),
+                ExpectedColumn(name="email", type="string", required=True),
             ],
         ),
-        # HEALTHY: fresh, complete, no dups, no drift.
-        DatasetProfile(
-            name="regions",
-            domain="reference",
-            rowCount=100,
+        # FAILING: stale, missing required column, high nulls, volume low.
+        Dataset(
+            name="orders",
+            namespace="sales",
+            rowCount=4000,
+            expectedRowCount=10000,
+            lastUpdatedMinutesAgo=600,
+            freshnessSlaMinutes=60,
+            duplicateCount=400,
+            columns=[
+                ColumnStat(name="id", type="int", nullCount=800),
+            ],
+            expectedColumns=[
+                ExpectedColumn(name="id", type="int", required=True),
+                ExpectedColumn(name="amount", type="decimal", required=True),
+            ],
+        ),
+        # DEGRADED: schema type change + minor nulls, otherwise ok.
+        Dataset(
+            name="events",
+            namespace="telemetry",
+            rowCount=50000,
+            expectedRowCount=50000,
+            lastUpdatedMinutesAgo=20,
+            freshnessSlaMinutes=60,
             duplicateCount=0,
-            lastUpdated=_now(),
-            freshnessSlaMinutes=1440,
-            columns=[ColumnProfile(name="code", nullCount=0, dataType="string")],
+            columns=[
+                ColumnStat(name="ts", type="string", nullCount=0),
+                ColumnStat(name="kind", type="string", nullCount=100),
+            ],
+            expectedColumns=[
+                ExpectedColumn(name="ts", type="timestamp", required=True),
+                ExpectedColumn(name="kind", type="string", required=True),
+            ],
         ),
     ]
-
-
-@pytest.fixture
-def healthy_dataset():
-    return DatasetProfile(
-        name="currencies",
-        domain="reference",
-        rowCount=200,
-        duplicateCount=0,
-        lastUpdated=_now(),
-        freshnessSlaMinutes=1440,
-        columns=[ColumnProfile(name="code", nullCount=0, dataType="string")],
-    )

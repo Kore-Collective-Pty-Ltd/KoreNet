@@ -18,7 +18,7 @@ variables:
   acrName: korenetsacr
   resourceGroup: korenetprod
   aksCluster: akskoreneet
-  resImage: omega20-residency-intelligence
+  capImage: omega20-residency-intelligence
   mcpImage: mcp-residency-intelligence-server
   azureServiceConnection: korenet-oidc-federated
   imageTag: '1.0.0-$(Build.BuildId)'
@@ -82,7 +82,7 @@ stages:
               scriptLocation: inlineScript
               inlineScript: |
                 az acr build --registry $(acrName) \
-                  --image $(resImage):$(imageTag) \
+                  --image $(capImage):$(imageTag) \
                   --file services/omega20/residency-intelligence/Dockerfile \
                   services/omega20/residency-intelligence
                 az acr build --registry $(acrName) \
@@ -111,7 +111,7 @@ stages:
                     inlineScript: |
                       az aks get-credentials -g $(resourceGroup) -n $(aksCluster) --overwrite-existing
                       kubectl set image deployment/omega20-residency-intelligence \
-                        res=$(acrName).azurecr.io/$(resImage):$(imageTag) -n default
+                        res=$(acrName).azurecr.io/$(capImage):$(imageTag) -n default
                       kubectl set image deployment/mcp-residency-intelligence \
                         mcp=$(acrName).azurecr.io/$(mcpImage):$(imageTag) -n default
                       kubectl rollout status deployment/omega20-residency-intelligence -n default --timeout=180s || \

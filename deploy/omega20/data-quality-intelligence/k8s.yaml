@@ -20,7 +20,7 @@ metadata:
   labels:
     app: omega20-data-quality-intelligence
 data:
-  DQ_PROFILES_API_BASE_URL: "https://api.korenet.cloud"
+  DQ_METRICS_API_BASE_URL: "https://api.korenet.cloud"
   KORENET_JWT_ISSUER: "korenet.cloud"
   KORENET_JWT_AUDIENCE: "api.korenet.cloud"
   KORENET_JWT_SUBJECT: "omega20-data-quality-intelligence"
@@ -29,11 +29,13 @@ data:
   DQ_AUTH_ISSUER: "https://auth.korenet.cloud"
   DQ_EVENT_TOPIC: "sentinel-events"
   DQ_ERROR_TOPIC: "korenet-infrastructure-errors"
-  DQ_COMPLETENESS_FLOOR: "0.98"
+  DQ_DEFAULT_FRESHNESS_SLA_MINUTES: "60"
   DQ_NULL_RATIO_CEILING: "0.05"
-  DQ_DUP_RATIO_CEILING: "0.02"
-  DQ_DEFAULT_FRESHNESS_SLA_MINUTES: "1440"
-  DQ_FRESHNESS_WARN_RATIO: "0.8"
+  DQ_NULL_RATIO_WARN: "0.01"
+  DQ_VOLUME_TOLERANCE: "0.2"
+  DQ_DUPLICATE_CEILING: "0.02"
+  DQ_QUALITY_FAIL_SCORE: "0.7"
+  DQ_QUALITY_WARN_SCORE: "0.9"
   DQ_UPSTREAM_TIMEOUT_SECONDS: "15"
   SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
   HEALTH_PORT: "8080"

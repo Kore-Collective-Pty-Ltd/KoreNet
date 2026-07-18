@@ -34,7 +34,7 @@ CORS(app)
 register_auth(app, service_name="AILE Dashboard · aile.korenet.cloud")
 register_ai_chat_popout(app, brand="Aile", service="aile-dashboard")
 
-# ─────────── Platform Architecture feature layer ─────────────────────────
+# --- Platform Architecture feature layer ---
 from platform_arch import register_platform  # noqa: E402
 
 register_platform(app)
@@ -47,7 +47,7 @@ try:
     _obs.init_app(app)
 except Exception:
     pass
-\n# ─────────────── Apex Elite Master Control Plane ────────────────────────────
+# ─────────────── Apex Elite Master Control Plane ────────────────────────────
 try:
     from apex_elite_control_plane import register_apex_elite  # noqa: E402
     _apex_cp = register_apex_elite(app, "aile")

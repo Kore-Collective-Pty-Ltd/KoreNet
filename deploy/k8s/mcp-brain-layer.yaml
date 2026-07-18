@@ -1,7 +1,7 @@
 # =============================================================================
 # KoreNet Sovereign Intelligence Brain Layer — Kubernetes manifests
 #
-# Nine MCP servers (ports internal 8080, reached via per-server korenet.cloud
+# Eleven MCP servers (ports internal 8080, reached via per-server korenet.cloud
 # subdomains through the nginx ingress + wildcard TLS cert). All run non-root,
 # read-only root filesystem, drop ALL caps, resource-limited, and expose
 # /healthz (liveness) + /readyz (readiness). Machine-to-machine boundary.
@@ -534,7 +534,7 @@ spec:
             - name: HEALTH_PORT
               value: "8080"
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-servicebus.servicebus.windows.net"
+              value: "korenet-bus.servicebus.windows.net"
             - name: LICK_HMAC_KEY
               valueFrom: { secretKeyRef: { name: kore-lick-hmac, key: KORE_LICK_HMAC_KEY } }
             - name: SIGNING_ED25519_PRIVATE_KEY_PEM
@@ -623,3 +623,63 @@ spec:
   rules:
     - host: mcp-simulation.korenet.cloud
       http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-simulation, port: { number: 8080 } } } }] }
+
+# -----------------------------------------------------------------------------
+# vectormesh  (read-only semantic search over the VectorMesh pgvector corpus)
+#   Sovereign durable-memory retrieval tier. Read-only: similarity search,
+#   collection discovery/describe, fetch-by-id. NO write surface (ingest is the
+#   compulsory-KoreID cycle's, not this server's). Reuses mcp-brain-config for
+#   PG (PGHOST/PGDATABASE/PGUSER + AAD scope) + Service Bus error routing via
+#   Workload Identity; VectorMesh table defaults are baked into the image.
+# -----------------------------------------------------------------------------
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-vectormesh
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-vectormesh, app.kubernetes.io/part-of: korenet-mcp }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: mcp-vectormesh } }
+  template:
+    metadata:
+      labels: { app: mcp-vectormesh, app.kubernetes.io/name: mcp-vectormesh, azure.workload.identity/use: "true" }
+    spec:
+      serviceAccountName: mcp-brain-sa
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp-vectormesh
+          image: "korenetsacr.azurecr.io/mcp/vectormesh:7.7.7"
+          imagePullPolicy: Always
+          ports: [{ name: health, containerPort: 8080, protocol: TCP }]
+          envFrom: [{ configMapRef: { name: mcp-brain-config } }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: "100m", memory: "160Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
+          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
+          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 10, periodSeconds: 10, failureThreshold: 3 }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mcp-vectormesh, namespace: korenet-copilot, labels: { app.kubernetes.io/name: mcp-vectormesh, app.kubernetes.io/part-of: korenet-mcp } }
+spec: { selector: { app: mcp-vectormesh }, type: ClusterIP, ports: [{ name: health, port: 8080, targetPort: health, protocol: TCP }] }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-vectormesh
+  namespace: korenet-copilot
+  labels: { app.kubernetes.io/name: mcp-vectormesh, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    korenet.cloud/integration-boundary: "machine-to-machine"
+spec:
+  ingressClassName: nginx
+  tls: [{ hosts: [mcp-vectormesh.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
+  rules:
+    - host: mcp-vectormesh.korenet.cloud
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-vectormesh, port: { number: 8080 } } } }] }

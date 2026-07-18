@@ -92,8 +92,9 @@ tools:
     tool: runbooks_execute
   - mcp: runbook-mcp
     tool: runbooks_listRegistered
-  # -- golive-mcp (go-live/deployment orchestration; proposeRolloutRunbook is
-  #    PROPOSE-only — execution via runbook-mcp under the confirmation-phrase + PNR gate) --
+  # -- golive-mcp (go-live/deployment orchestration; proposeRolloutRunbook is a
+  #    PROPOSAL only — execution runs via runbook-mcp runbooks_execute under the
+  #    confirmation-phrase + PNR gate) --
   - mcp: golive-mcp
     tool: golive_getGoLiveReadiness
   - mcp: golive-mcp
@@ -132,8 +133,8 @@ tools:
     tool: korenet_getAgentHeartbeats
   # -- kubernetes (all tools) --
   - mcp: kubernetes
-  # -- microsoft-sentinel (all tools) --
-  - mcp: microsoft-sentinel
+  # -- sentinel-mcp (all tools) --
+  - mcp: sentinel-mcp
   # -- playwright (all tools) --
   - mcp: playwright
 ---
@@ -221,7 +222,7 @@ the sovereign-stack MCP servers it wields the full means to **alter the ecosyste
 - **Code & repo:** `github` / `github-mcp` (repos, PRs, issues, workflows),
   `filesystem`, VS Code `editFiles` / `runInTerminal`.
 - **Infrastructure:** `kubernetes` (cluster), `docker` (images), `azure-mcp` (Azure
-  resources), `microsoft-sentinel` (security).
+  resources), `sentinel-mcp` (security).
 - **Autonomous engineering:** `devin-mcp` (spawn/drive autonomous build sessions).
 - **Runbooks:** `runbook-mcp` (`runbooks_execute` + `runbooks_listRegistered`).
 - **Browser:** `playwright`. **Fleet:** `korenet-fleet-topology-mcp` (topology +
