@@ -1,0 +1,137 @@
+# KoreNet Omega 10 — Treasury Operating System CI/CD (OIDC only).
+name: omega10-tos-cicd
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/omega10/treasury-os/**'
+      - 'Tools/mcp-treasury-os-server/**'
+      - 'deploy/omega10/treasury-os/**'
+      - '.github/workflows/omega10-tos-cicd.yml'
+  pull_request:
+    paths:
+      - 'services/omega10/treasury-os/**'
+      - 'Tools/mcp-treasury-os-server/**'
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Image tag to build/deploy'
+        required: false
+        default: ''
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  ACR_NAME: korenetsacr
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  TOS_IMAGE: omega10-treasury-os
+  MCP_IMAGE: mcp-treasury-os-server
+
+jobs:
+  test-python:
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: services/omega10/treasury-os
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest black isort
+      - name: Lint (black + isort)
+        run: |
+          black --check tos app.py tests
+          isort --check-only --profile black tos app.py tests
+      - name: Unit tests
+        env:
+          TOS_LICK_ALLOW_DEV_KEY: 'true'
+          TOS_AUTH_ENFORCE: 'false'
+        run: pytest tests/ -q
+
+  build-mcp:
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: Tools/mcp-treasury-os-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --ignore-scripts
+      - run: npm run build
+      - run: npm run lint
+
+  build-and-push:
+    needs: [test-python, build-mcp]
+    if: github.event_name != 'pull_request'
+    runs-on: self-hosted
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute tag
+        id: tag
+        run: |
+          TAG="${{ github.event.inputs.image_tag }}"
+          if [ -z "$TAG" ]; then TAG="1.0.0-$(date +%Y%m%d)-${GITHUB_SHA::7}"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Build TOS image (ACR)
+        run: |
+          az acr build --registry "$ACR_NAME" \
+            --image "$TOS_IMAGE:${{ steps.tag.outputs.tag }}" \
+            --file services/omega10/treasury-os/Dockerfile \
+            services/omega10/treasury-os
+      - name: Build MCP image (ACR)
+        run: |
+          az acr build --registry "$ACR_NAME" \
+            --image "$MCP_IMAGE:${{ steps.tag.outputs.tag }}" \
+            --file Tools/mcp-treasury-os-server/Dockerfile \
+            Tools/mcp-treasury-os-server
+
+  deploy:
+    needs: build-and-push
+    if: github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Get AKS credentials
+        run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+      - name: Roll out new images
+        run: |
+          TAG="${{ needs.build-and-push.outputs.tag }}"
+          kubectl set image deployment/omega10-treasury-os \
+            tos="$ACR_NAME.azurecr.io/$TOS_IMAGE:$TAG" -n default
+          kubectl set image deployment/mcp-treasury-os \
+            mcp="$ACR_NAME.azurecr.io/$MCP_IMAGE:$TAG" -n default
+      - name: Wait for rollout (health gate)
+        run: |
+          kubectl rollout status deployment/omega10-treasury-os -n default --timeout=180s
+          kubectl rollout status deployment/mcp-treasury-os -n default --timeout=180s
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          kubectl rollout undo deployment/omega10-treasury-os -n default || true
+          kubectl rollout undo deployment/mcp-treasury-os -n default || true
