@@ -1,0 +1,150 @@
+name: Runbook Executor Bootstrap Rollout
+
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: Immutable korenetsacr runbook-executor image digest
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact Phase-0 executor bootstrap confirmation phrase
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  NAMESPACE: korenet-copilot
+  DEPLOYMENT: mcp-runbook-executor
+  CONTAINER: mcp-runbook-executor
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-PHASE0-EXECUTOR-BRINGUP-001'
+
+jobs:
+  rollout:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate immutable image and bootstrap confirmation
+        shell: bash
+        env:
+          REQUESTED_IMAGE: ${{ inputs.image }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+        run: |
+          set -euo pipefail
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          [[ "${REQUESTED_IMAGE}" =~ ^korenetsacr\.azurecr\.io/mcp/runbook-executor@sha256:[a-f0-9]{64}$ ]]
+          echo "REQUESTED_IMAGE=${REQUESTED_IMAGE}" >> "${GITHUB_ENV}"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Restore registry verification dependencies
+        run: npm ci --prefix Tools/runbook-executor
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials \
+            --resource-group "${RESOURCE_GROUP}" \
+            --name "${AKS_CLUSTER}" \
+            --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+
+      - name: Roll out and verify registered Vector Zulu preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          PREVIOUS_IMAGE="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].image}")"
+          rollback() {
+            kubectl -n "${NAMESPACE}" set image \
+              "deployment/${DEPLOYMENT}" "${CONTAINER}=${PREVIOUS_IMAGE}"
+            kubectl -n "${NAMESPACE}" rollout status \
+              "deployment/${DEPLOYMENT}" --timeout=10m
+          }
+          trap rollback ERR
+
+          kubectl -n "${NAMESPACE}" set image \
+            "deployment/${DEPLOYMENT}" "${CONTAINER}=${REQUESTED_IMAGE}"
+          kubectl -n "${NAMESPACE}" rollout status \
+            "deployment/${DEPLOYMENT}" --timeout=10m
+
+          ACTUAL_IMAGE="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].image}")"
+          test "${ACTUAL_IMAGE}" = "${REQUESTED_IMAGE}"
+
+          kubectl -n "${NAMESPACE}" port-forward \
+            "service/${DEPLOYMENT}" 19094:8080 >/tmp/runbook-executor-port-forward.log 2>&1 &
+          PORT_FORWARD_PID=$!
+          cleanup() { kill "${PORT_FORWARD_PID}" 2>/dev/null || true; }
+          trap 'cleanup; rollback' ERR
+          trap cleanup EXIT
+
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 5 http://127.0.0.1:19094/readyz >/tmp/runbook-ready.json; then
+              break
+            fi
+            if [ "${attempt}" = "6" ]; then
+              cat /tmp/runbook-executor-port-forward.log || true
+              exit 1
+            fi
+            sleep 2
+          done
+
+          node <<'NODE'
+          (async () => {
+            const { Client } = await import('./Tools/runbook-executor/node_modules/@modelcontextprotocol/sdk/dist/esm/client/index.js');
+            const { StreamableHTTPClientTransport } = await import('./Tools/runbook-executor/node_modules/@modelcontextprotocol/sdk/dist/esm/client/streamableHttp.js');
+            const client = new Client({ name: 'bootstrap-registry-check', version: '1.0.0' });
+            const transport = new StreamableHTTPClientTransport(new URL('http://127.0.0.1:19094/mcp'));
+            await client.connect(transport);
+            try {
+              const result = await client.callTool({ name: 'runbooks_listRegistered', arguments: {} });
+              const text = result.content.find((entry) => entry.type === 'text')?.text ?? '{}';
+              const body = JSON.parse(text);
+              const registered = body.runbooks?.find(
+                (entry) => entry.runbookId === 'RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1'
+              );
+              if (!registered) throw new Error('Vector Zulu runbook is not registered');
+              if (registered.verificationOnly !== true) throw new Error('Vector Zulu runbook is not verification-only');
+              if (registered.movesMoney !== false) throw new Error('Vector Zulu runbook movesMoney contract is not false');
+              if (registered.directExecutionSupported !== false) {
+                throw new Error('Vector Zulu direct execution must remain unsupported');
+              }
+              process.stdout.write(JSON.stringify({
+                runbookId: registered.runbookId,
+                verificationOnly: registered.verificationOnly,
+                movesMoney: registered.movesMoney,
+                directExecutionSupported: registered.directExecutionSupported,
+              }) + '\n');
+            } finally {
+              await transport.close();
+            }
+          })().catch((error) => {
+            process.stderr.write(`${error.stack ?? error}\n`);
+            process.exit(1);
+          });
+          NODE
+
+          curl -fsS --max-time 15 https://mcp-runbook-executor.korenet.cloud/healthz >/tmp/public-health.json
+          curl -fsS --max-time 15 https://mcp-runbook-executor.korenet.cloud/readyz >/tmp/public-ready.json
+          cleanup
+          trap - ERR EXIT
+          echo "Executor rollout verified: ${ACTUAL_IMAGE}"

@@ -1,4 +1,5 @@
-"""Runtime configuration for the Data Residency & Sovereignty Intelligence service."""
+"""Runtime configuration for the Data Residency & Sovereignty Intelligence
+service (Omega 20 #18)."""
 
 from __future__ import annotations
 
@@ -34,12 +35,10 @@ def _get_float(name: str, default: float) -> float:
         return default
 
 
-def _get_csv(name: str, default: Tuple[str, ...]) -> Tuple[str, ...]:
+def _get_csv(name: str, default: str) -> Tuple[str, ...]:
     raw = os.getenv(name)
-    if raw is None or not raw.strip():
-        return default
-    items = tuple(part.strip().lower() for part in raw.split(",") if part.strip())
-    return items or default
+    value = raw if raw is not None and raw.strip() else default
+    return tuple(sorted({p.strip().upper() for p in value.split(",") if p.strip()}))
 
 
 @dataclass(frozen=True)
@@ -47,7 +46,7 @@ class Settings:
     service_name: str = "omega20-residency-intelligence"
     version: str = "1.0.0"
 
-    # ---- Upstream residency/inventory source (read-only) -----------------
+    # ---- Upstream data-catalog source (read-only) ------------------------
     metrics_api_base_url: Optional[str] = field(
         default_factory=lambda: (os.getenv("RES_METRICS_API_BASE_URL") or "").strip()
         or None
@@ -123,22 +122,16 @@ class Settings:
     pg_min_pool: int = field(default_factory=lambda: _get_int("RES_PG_MIN_POOL", 1))
     pg_max_pool: int = field(default_factory=lambda: _get_int("RES_PG_MAX_POOL", 8))
 
-    # ---- Residency scoring / policy tuning -------------------------------
-    # Default allowed hosting regions applied when a dataset has no policy.
-    default_allowed_regions: Tuple[str, ...] = field(
+    # ---- Residency policy tuning -----------------------------------------
+    # Classifications that mandate an explicit residency policy + region-of-record.
+    classifications_requiring_residency: Tuple[str, ...] = field(
         default_factory=lambda: _get_csv(
-            "RES_DEFAULT_ALLOWED_REGIONS", ("southafricanorth",)
+            "RES_CLASSIFICATIONS_REQUIRING_RESIDENCY", "PII,PCI,PHI,SECRET"
         )
     )
-    # Data classes treated as regulated/sovereign by default.
-    regulated_classes: Tuple[str, ...] = field(
-        default_factory=lambda: _get_csv(
-            "RES_REGULATED_CLASSES", ("pii", "financial", "sovereign")
-        )
-    )
-    # Default posture for cross-border data flows when a policy is silent.
-    allow_crossborder: bool = field(
-        default_factory=lambda: _get_bool("RES_ALLOW_CROSSBORDER", False)
+    # A missing residency policy on a residency-requiring asset fails when true.
+    require_policy: bool = field(
+        default_factory=lambda: _get_bool("RES_REQUIRE_POLICY", True)
     )
 
     # ---- Telemetry --------------------------------------------------------

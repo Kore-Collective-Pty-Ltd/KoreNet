@@ -18,7 +18,7 @@ variables:
   acrName: korenetsacr
   resourceGroup: korenetprod
   aksCluster: akskoreneet
-  dqImage: omega20-data-quality-intelligence
+  capImage: omega20-data-quality-intelligence
   mcpImage: mcp-data-quality-intelligence-server
   azureServiceConnection: korenet-oidc-federated
   imageTag: '1.0.0-$(Build.BuildId)'
@@ -82,7 +82,7 @@ stages:
               scriptLocation: inlineScript
               inlineScript: |
                 az acr build --registry $(acrName) \
-                  --image $(dqImage):$(imageTag) \
+                  --image $(capImage):$(imageTag) \
                   --file services/omega20/data-quality-intelligence/Dockerfile \
                   services/omega20/data-quality-intelligence
                 az acr build --registry $(acrName) \
@@ -110,9 +110,8 @@ stages:
                     scriptLocation: inlineScript
                     inlineScript: |
                       az aks get-credentials -g $(resourceGroup) -n $(aksCluster) --overwrite-existing
-                      kubectl apply -f deploy/omega20/data-quality-intelligence/k8s.yaml
                       kubectl set image deployment/omega20-data-quality-intelligence \
-                        dq=$(acrName).azurecr.io/$(dqImage):$(imageTag) -n default
+                        dq=$(acrName).azurecr.io/$(capImage):$(imageTag) -n default
                       kubectl set image deployment/mcp-data-quality-intelligence \
                         mcp=$(acrName).azurecr.io/$(mcpImage):$(imageTag) -n default
                       kubectl rollout status deployment/omega20-data-quality-intelligence -n default --timeout=180s || \

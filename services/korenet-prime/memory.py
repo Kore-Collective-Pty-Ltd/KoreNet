@@ -217,15 +217,49 @@ class MemoryFabric:
         self._inmem = _InMemoryBackend()
         self._redis = None
         self._pg = None
+        self._degraded: List[str] = []
 
+        import logging as _logging
         import os as _os
 
+        _log = _logging.getLogger("korenet-prime")
+
+        # Fail-open: if a configured backend is unreachable/misconfigured, log a
+        # loud degradation event and fall back to in-memory rather than crash-
+        # looping the service. Observability continues; persistence resumes when
+        # the backend recovers + the pod restarts.
         redis_url = _os.getenv("REDIS_URL", "").strip()
         if redis_url:
-            self._redis = _RedisBackend(redis_url)
+            try:
+                self._redis = _RedisBackend(redis_url)
+            except Exception as exc:  # unreachable/bad Redis -> degrade
+                self._redis = None
+                self._degraded.append("redis")
+                _log.warning(json.dumps({
+                    "korenet_event": {
+                        "eventType": "korenet_prime.memory.redis_degraded",
+                        "reason": str(exc)[:200],
+                        "topic": "korenet-infrastructure-errors",
+                        "severity": "MEDIUM",
+                    },
+                    "service": "korenet-prime",
+                }))
         if db.is_configured():
-            db.get_pool()  # eager schema init; fails fast on bad config
-            self._pg = _PostgresBackend()
+            try:
+                db.get_pool()  # eager schema init
+                self._pg = _PostgresBackend()
+            except Exception as exc:  # unreachable/bad Postgres -> degrade
+                self._pg = None
+                self._degraded.append("postgres")
+                _log.warning(json.dumps({
+                    "korenet_event": {
+                        "eventType": "korenet_prime.memory.postgres_degraded",
+                        "reason": str(exc)[:200],
+                        "topic": "korenet-infrastructure-errors",
+                        "severity": "MEDIUM",
+                    },
+                    "service": "korenet-prime",
+                }))
 
     # -- backend selection ---------------------------------------------------
     def _backend(self, scope: str):
@@ -241,6 +275,10 @@ class MemoryFabric:
             return type(b).__name__.lstrip("_")
 
         return {s: name(s) for s in VALID_SCOPES}
+
+    def degraded(self) -> List[str]:
+        """Backends that were configured but fell back to in-memory (fail-open)."""
+        return list(self._degraded)
 
     @staticmethod
     def valid_scope(scope: str) -> bool:

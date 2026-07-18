@@ -6,23 +6,43 @@
       "subscription": "korenet-res-consumer",
       "messages": [
         {
-          "subject": "res.report",
+          "subject": "res.service.started",
           "contentType": "application/json",
           "applicationProperties": { "severity": "LOW", "source": "omega20-residency-intelligence" },
           "body": {
             "korenet_event": {
-              "eventType": "res.report",
+              "eventType": "res.service.started",
               "correlationId": "uuid",
-              "severity": "LOW|HIGH",
+              "severity": "LOW",
               "source": "omega20-residency-intelligence",
               "timestamp": "ISO8601",
               "data": {
-                "storeCount": "integer",
-                "flowCount": "integer",
-                "overallState": "HEALTHY|DEGRADED|FAILING",
-                "allConformant": "boolean",
+                "version": "string",
+                "authEnforced": "boolean",
+                "lickEnabled": "boolean",
+                "persistence": "boolean",
+                "upstreamConfigured": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "subject": "res.report.generated",
+          "contentType": "application/json",
+          "applicationProperties": { "severity": "LOW", "source": "omega20-residency-intelligence" },
+          "body": {
+            "korenet_event": {
+              "eventType": "res.report.generated",
+              "correlationId": "uuid",
+              "severity": "LOW|MEDIUM",
+              "source": "omega20-residency-intelligence",
+              "timestamp": "ISO8601",
+              "data": {
+                "assetCount": "integer",
                 "violationCount": "integer",
-                "proposalCount": "integer"
+                "allAssetsCompliant": "boolean",
+                "proposals": "integer",
+                "source": "upstream"
               }
             }
           }

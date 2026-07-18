@@ -11,17 +11,14 @@ from .models import ResidencyReport
 _CREATE_SCHEMA = """
 CREATE SCHEMA IF NOT EXISTS residency;
 CREATE TABLE IF NOT EXISTS residency.residency_report (
-    correlation_id       UUID PRIMARY KEY,
-    generated_at         TIMESTAMPTZ NOT NULL,
-    store_count          INTEGER NOT NULL,
-    flow_count           INTEGER NOT NULL,
-    overall_state        TEXT NOT NULL,
-    conformance_score    NUMERIC NOT NULL,
-    all_conformant       BOOLEAN NOT NULL,
-    violation_count      INTEGER NOT NULL,
-    proposal_count       INTEGER NOT NULL,
-    report               JSONB NOT NULL,
-    lick_signature       JSONB
+    correlation_id        UUID PRIMARY KEY,
+    generated_at          TIMESTAMPTZ NOT NULL,
+    asset_count           INTEGER NOT NULL,
+    all_assets_compliant  BOOLEAN NOT NULL,
+    violation_count       INTEGER NOT NULL,
+    proposal_count        INTEGER NOT NULL,
+    report                JSONB NOT NULL,
+    lick_signature        JSONB
 );
 CREATE INDEX IF NOT EXISTS ix_residency_report_generated_at
     ON residency.residency_report (generated_at DESC);
@@ -29,10 +26,9 @@ CREATE INDEX IF NOT EXISTS ix_residency_report_generated_at
 
 _INSERT = """
 INSERT INTO residency.residency_report (
-    correlation_id, generated_at, store_count, flow_count,
-    overall_state, conformance_score, all_conformant,
+    correlation_id, generated_at, asset_count, all_assets_compliant,
     violation_count, proposal_count, report, lick_signature
-) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
 ON CONFLICT (correlation_id) DO NOTHING;
 """
 
@@ -73,12 +69,9 @@ class ReportStore:
                 _INSERT,
                 report.correlation_id,
                 report.generated_at,
-                report.store_count,
-                report.flow_count,
-                report.overall_state.value,
-                report.conformance_score,
-                report.all_conformant,
-                len(report.violations),
+                report.asset_count,
+                report.all_assets_compliant,
+                report.violation_count,
                 len(report.proposals),
                 json.dumps(payload, default=str),
                 (

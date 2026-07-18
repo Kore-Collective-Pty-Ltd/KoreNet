@@ -82,7 +82,7 @@ STANDARD_RSC = [
     {"name": "ChatMessage.Read.Chat", "type": "Delegated"},
     {"name": "ChatMessage.Send.Chat", "type": "Delegated"},
     {"name": "OnlineMeeting.ReadWrite.Chat", "type": "Delegated"},
-    {"name": "Sites.ReadWrite.All.Group", "type": "Application"},
+    {"name": "Sites.Read.All.Group", "type": "Application"},
     {"name": "Files.Read.Group", "type": "Delegated"},
 ]
 

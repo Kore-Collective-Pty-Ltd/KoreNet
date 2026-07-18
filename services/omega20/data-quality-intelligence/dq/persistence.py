@@ -6,30 +6,29 @@ import json
 from typing import Optional
 
 from .config import Settings
-from .models import QualityReport
+from .models import DataQualityReport
 
 _CREATE_SCHEMA = """
-CREATE SCHEMA IF NOT EXISTS data_quality;
-CREATE TABLE IF NOT EXISTS data_quality.quality_report (
-    correlation_id       UUID PRIMARY KEY,
-    generated_at         TIMESTAMPTZ NOT NULL,
-    dataset_count        INTEGER NOT NULL,
-    all_datasets_healthy BOOLEAN NOT NULL,
-    failing_count        INTEGER NOT NULL,
-    finding_count        INTEGER NOT NULL,
-    proposal_count       INTEGER NOT NULL,
-    report               JSONB NOT NULL,
-    lick_signature       JSONB
+CREATE SCHEMA IF NOT EXISTS dataquality;
+CREATE TABLE IF NOT EXISTS dataquality.quality_report (
+    correlation_id        UUID PRIMARY KEY,
+    generated_at          TIMESTAMPTZ NOT NULL,
+    dataset_count         INTEGER NOT NULL,
+    all_datasets_healthy  BOOLEAN NOT NULL,
+    failing_count         INTEGER NOT NULL,
+    proposal_count        INTEGER NOT NULL,
+    report                JSONB NOT NULL,
+    lick_signature        JSONB
 );
-CREATE INDEX IF NOT EXISTS ix_quality_report_generated_at
-    ON data_quality.quality_report (generated_at DESC);
+CREATE INDEX IF NOT EXISTS ix_dataquality_report_generated_at
+    ON dataquality.quality_report (generated_at DESC);
 """
 
 _INSERT = """
-INSERT INTO data_quality.quality_report (
+INSERT INTO dataquality.quality_report (
     correlation_id, generated_at, dataset_count, all_datasets_healthy,
-    failing_count, finding_count, proposal_count, report, lick_signature
-) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+    failing_count, proposal_count, report, lick_signature
+) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
 ON CONFLICT (correlation_id) DO NOTHING;
 """
 
@@ -61,7 +60,7 @@ class ReportStore:
             await self._pool.close()
             self._pool = None
 
-    async def save(self, report: QualityReport) -> None:
+    async def save(self, report: DataQualityReport) -> None:
         if self._pool is None:
             return
         payload = report.model_dump(mode="json", by_alias=True)
@@ -73,7 +72,6 @@ class ReportStore:
                 report.dataset_count,
                 report.all_datasets_healthy,
                 report.failing_count,
-                len(report.findings),
                 len(report.proposals),
                 json.dumps(payload, default=str),
                 (

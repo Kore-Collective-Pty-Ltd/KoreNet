@@ -1,7 +1,7 @@
 {
   "name": "mcp-data-quality-intelligence-server",
   "version": "1.0.0",
-  "description": "KoreNet Omega 20 MCP server — read-only Data Quality Intelligence (freshness, completeness, null/duplicate anomalies, schema drift) and PROPOSE-ONLY remediation runbooks.",
+  "description": "KoreNet Omega 20 MCP server — read-only Data Quality Intelligence (workload headroom, HPA sizing, node-pool saturation status + forecasting) and PROPOSE-ONLY scale/tune/rightsize runbooks.",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",

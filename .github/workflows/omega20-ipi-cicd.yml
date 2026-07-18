@@ -1,0 +1,144 @@
+# KoreNet Omega 20 — Incident Pattern Intelligence CI/CD (OIDC only).
+name: omega20-ipi-cicd
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/omega20/incident-pattern-intelligence/**'
+      - 'Tools/mcp-incident-pattern-intelligence-server/**'
+      - 'deploy/omega20/incident-pattern-intelligence/**'
+      - '.github/workflows/omega20-ipi-cicd.yml'
+  pull_request:
+    paths:
+      - 'services/omega20/incident-pattern-intelligence/**'
+      - 'Tools/mcp-incident-pattern-intelligence-server/**'
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Image tag to build/deploy'
+        required: false
+        default: ''
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  # Isolate this workflow's Azure CLI / kubelogin token cache per run. Without
+  # this, all self-hosted jobs share ~/.azure, so a concurrent workflow's
+  # `az logout` wipes the MSAL cache mid-deploy and kubelogin fails with
+  # "Please run az login" — causing a spurious health-gate failure + rollback.
+  AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
+  ACR_NAME: korenetsacr
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  IPI_IMAGE: omega20-incident-pattern-intelligence
+  MCP_IMAGE: mcp-incident-pattern-intelligence-server
+
+jobs:
+  test-python:
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: services/omega20/incident-pattern-intelligence
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest black isort
+      - name: Lint (black + isort)
+        run: |
+          black --check ipi tests
+          isort --check-only --profile black ipi tests
+      - name: Unit tests
+        env:
+          IPI_LICK_ALLOW_DEV_KEY: 'true'
+          IPI_AUTH_ENFORCE: 'false'
+          PYTHONPATH: ${{ github.workspace }}/services/omega20/incident-pattern-intelligence
+        run: pytest tests/ -q
+
+  build-mcp:
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: Tools/mcp-incident-pattern-intelligence-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --ignore-scripts
+      - run: npm run build
+      - run: npm run lint
+
+  build-and-push:
+    needs: [test-python, build-mcp]
+    if: github.event_name != 'pull_request'
+    runs-on: self-hosted
+    environment: production
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute tag
+        id: tag
+        run: |
+          TAG="${{ github.event.inputs.image_tag }}"
+          if [ -z "$TAG" ]; then TAG="1.0.0-$(date +%Y%m%d)-${GITHUB_SHA::7}"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Build IPI image (ACR)
+        run: |
+          az acr build --registry "$ACR_NAME" \
+            --image "$IPI_IMAGE:${{ steps.tag.outputs.tag }}" \
+            --file services/omega20/incident-pattern-intelligence/Dockerfile \
+            services/omega20/incident-pattern-intelligence
+      - name: Build MCP image (ACR)
+        run: |
+          az acr build --registry "$ACR_NAME" \
+            --image "$MCP_IMAGE:${{ steps.tag.outputs.tag }}" \
+            --file Tools/mcp-incident-pattern-intelligence-server/Dockerfile \
+            Tools/mcp-incident-pattern-intelligence-server
+
+  deploy:
+    needs: build-and-push
+    if: github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Get AKS credentials
+        run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+      - name: Roll out new images
+        run: |
+          TAG="${{ needs.build-and-push.outputs.tag }}"
+          kubectl set image deployment/omega20-incident-pattern-intelligence \
+            ipi="$ACR_NAME.azurecr.io/$IPI_IMAGE:$TAG" -n default
+          kubectl set image deployment/mcp-incident-pattern-intelligence \
+            mcp="$ACR_NAME.azurecr.io/$MCP_IMAGE:$TAG" -n default
+      - name: Wait for rollout (health gate)
+        run: |
+          kubectl rollout status deployment/omega20-incident-pattern-intelligence -n default --timeout=180s
+          kubectl rollout status deployment/mcp-incident-pattern-intelligence -n default --timeout=180s
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          kubectl rollout undo deployment/omega20-incident-pattern-intelligence -n default || true
+          kubectl rollout undo deployment/mcp-incident-pattern-intelligence -n default || true

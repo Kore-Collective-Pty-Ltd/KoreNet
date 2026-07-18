@@ -1,8 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, ApiError, postureColor, postureLabel, sumCounts } from "./api";
+import {
+  api,
+  ApiError,
+  postureColor,
+  postureLabel,
+  subscribeOverview,
+  sumCounts,
+} from "./api";
 import type { GraphSearchResult, Health, Overview } from "./types";
 
-const POLL_MS = 10_000;
+const POLL_MS = 15_000;
 
 export function App() {
   const [overview, setOverview] = useState<Overview | null>(null);
@@ -25,8 +32,22 @@ export function App() {
 
   useEffect(() => {
     void refresh();
+    // Live SSE stream for the posture/overview; polling stays as a fallback.
+    const unsubscribe = subscribeOverview(
+      (ov) => {
+        setOverview(ov);
+        setError(null);
+        setLastUpdated(new Date());
+      },
+      () => {
+        /* SSE dropped — polling loop keeps the UI fresh */
+      },
+    );
     const t = setInterval(() => void refresh(), POLL_MS);
-    return () => clearInterval(t);
+    return () => {
+      unsubscribe();
+      clearInterval(t);
+    };
   }, [refresh]);
 
   return (

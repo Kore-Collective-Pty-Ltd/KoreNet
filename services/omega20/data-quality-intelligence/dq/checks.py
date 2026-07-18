@@ -1,196 +1,269 @@
-"""Deterministic data-quality checks (exact Decimal ratios).
+"""Deterministic data-quality checks (exact Decimal scoring).
 
-For each dataset profile the checker computes:
-  * freshness  — age (now - lastUpdated) vs the dataset's freshness SLA.
-  * completeness — non-null cells / total cells across profiled columns.
-  * null anomaly — max per-column null ratio vs the null ceiling.
-  * duplicate anomaly — duplicateCount / rowCount vs the duplicate ceiling.
-  * schema drift — expected schema vs observed columns (added/removed/type-changed).
-The dataset state is FAILING if any HIGH finding exists, DEGRADED for MEDIUM,
-else HEALTHY.
+Each dataset is scored across five dimensions — freshness, completeness,
+volume, dedupe, schema — each producing a score in [0,1] and a PASS/WARN/FAIL
+status. The overall quality score is the mean of the five dimension scores; the
+dataset status is derived from that overall score AND any hard schema failure
+(a removed required column always fails the dataset).
 """
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
-from typing import List, Tuple
+from typing import List
 
 from .config import Settings
 from .models import (
-    DatasetProfile,
+    ColumnStat,
+    Dataset,
     DatasetQuality,
-    FindingKind,
-    FreshnessState,
-    QualityFinding,
-    QualityState,
+    DatasetStatus,
+    DimensionResult,
+    DimensionStatus,
+    ExpectedColumn,
     SchemaDrift,
 )
 
-_R6 = Decimal("0.000001")
-_R2 = Decimal("0.01")
+_R4 = Decimal("0.0001")
+_ONE = Decimal("1")
+_ZERO = Decimal("0")
 
 
-def _ratio(num: int, den: int) -> Decimal:
-    if den <= 0:
-        return Decimal("0")
-    return (Decimal(num) / Decimal(den)).quantize(_R6, rounding=ROUND_HALF_UP)
+def _clamp01(value: Decimal) -> Decimal:
+    if value < _ZERO:
+        return _ZERO
+    if value > _ONE:
+        return _ONE
+    return value.quantize(_R4, rounding=ROUND_HALF_UP)
 
 
-def _as_utc(value: datetime) -> datetime:
-    return value if value.tzinfo is not None else value.replace(tzinfo=timezone.utc)
+def _pct(value: Decimal) -> str:
+    return f"{(value * 100).quantize(Decimal('0.1'))}%"
 
 
-def _freshness(
-    profile: DatasetProfile, settings: Settings, now: datetime
-) -> Tuple[FreshnessState, Decimal | None, int]:
-    sla = profile.freshness_sla_minutes or settings.default_freshness_sla_minutes
-    if profile.last_updated is None:
-        return FreshnessState.UNKNOWN, None, sla
-    age_seconds = (now - _as_utc(profile.last_updated)).total_seconds()
-    age_minutes = (Decimal(str(age_seconds)) / Decimal(60)).quantize(
-        _R2, rounding=ROUND_HALF_UP
-    )
+def _freshness(d: Dataset, settings: Settings) -> DimensionResult:
+    sla = d.freshness_sla_minutes or settings.default_freshness_sla_minutes
+    age = Decimal(max(0, d.last_updated_minutes_ago))
     if sla <= 0:
-        return FreshnessState.UNKNOWN, age_minutes, sla
-    warn_at = Decimal(str(settings.freshness_warn_ratio)) * Decimal(sla)
-    if age_minutes > Decimal(sla):
-        return FreshnessState.STALE, age_minutes, sla
-    if age_minutes >= warn_at:
-        return FreshnessState.AT_RISK, age_minutes, sla
-    return FreshnessState.FRESH, age_minutes, sla
-
-
-def _completeness_and_null(profile: DatasetProfile) -> Tuple[Decimal, Decimal]:
-    if not profile.columns or profile.row_count <= 0:
-        return Decimal("1.000000"), Decimal("0")
-    total_cells = profile.row_count * len(profile.columns)
-    total_nulls = sum(max(0, c.null_count) for c in profile.columns)
-    completeness = _ratio(total_cells - total_nulls, total_cells)
-    max_null_ratio = max(
-        (_ratio(c.null_count, profile.row_count) for c in profile.columns),
-        default=Decimal("0"),
-    )
-    return completeness, max_null_ratio
-
-
-def _schema_drift(profile: DatasetProfile) -> SchemaDrift:
-    if not profile.expected_schema:
-        return SchemaDrift()
-    observed = {c.name: (c.data_type or "") for c in profile.columns}
-    expected = profile.expected_schema
-    added = sorted(set(observed) - set(expected))
-    removed = sorted(set(expected) - set(observed))
-    type_changed = {
-        name: f"{expected[name]}->{observed[name]}"
-        for name in sorted(set(expected) & set(observed))
-        if observed[name] and expected[name] and observed[name] != expected[name]
-    }
-    return SchemaDrift(
-        addedColumns=added, removedColumns=removed, typeChanged=type_changed
-    )
-
-
-def analyze_dataset(profile: DatasetProfile, settings: Settings) -> DatasetQuality:
-    now = datetime.now(timezone.utc)
-    freshness_state, age_minutes, sla = _freshness(profile, settings, now)
-    completeness, max_null_ratio = _completeness_and_null(profile)
-    dup_ratio = _ratio(profile.duplicate_count, profile.row_count)
-    drift = _schema_drift(profile)
-
-    findings: List[QualityFinding] = []
-
-    def _add(kind: FindingKind, severity: str, rationale: str) -> None:
-        findings.append(
-            QualityFinding(
-                dataset=profile.name,
-                domain=profile.domain,
-                kind=kind,
-                severity=severity,
-                rationale=rationale,
-            )
-        )
-
-    if freshness_state == FreshnessState.STALE:
-        _add(
-            FindingKind.FRESHNESS,
-            "HIGH",
-            f"Dataset age {age_minutes} min exceeds the freshness SLA {sla} min.",
-        )
-    elif freshness_state == FreshnessState.AT_RISK:
-        _add(
-            FindingKind.FRESHNESS,
-            "MEDIUM",
-            f"Dataset age {age_minutes} min is within "
-            f"{settings.freshness_warn_ratio:.0%} of the SLA {sla} min.",
-        )
-
-    if completeness < Decimal(str(settings.completeness_floor)):
-        _add(
-            FindingKind.COMPLETENESS,
-            "HIGH",
-            f"Completeness {completeness:.2%} below the floor "
-            f"{settings.completeness_floor:.2%}.",
-        )
-
-    if max_null_ratio >= Decimal(str(settings.null_ratio_ceiling)):
-        # Escalate to HIGH once nulls reach twice the ceiling; otherwise MEDIUM.
-        null_severity = (
-            "HIGH"
-            if max_null_ratio >= Decimal(str(settings.null_ratio_ceiling)) * 2
-            else "MEDIUM"
-        )
-        _add(
-            FindingKind.NULL_ANOMALY,
-            null_severity,
-            f"Max column null ratio {max_null_ratio:.2%} at/above the ceiling "
-            f"{settings.null_ratio_ceiling:.2%}.",
-        )
-
-    if dup_ratio >= Decimal(str(settings.dup_ratio_ceiling)):
-        _add(
-            FindingKind.DUPLICATE_ANOMALY,
-            "HIGH",
-            f"Duplicate ratio {dup_ratio:.2%} at/above the ceiling "
-            f"{settings.dup_ratio_ceiling:.2%}.",
-        )
-
-    if drift.has_drift:
-        _add(
-            FindingKind.SCHEMA_DRIFT,
-            "HIGH",
-            "Schema drift: "
-            f"+{len(drift.added_columns)} / -{len(drift.removed_columns)} columns, "
-            f"{len(drift.type_changed)} type change(s).",
-        )
-
-    if any(f.severity == "HIGH" for f in findings):
-        state = QualityState.FAILING
-    elif findings:
-        state = QualityState.DEGRADED
+        score = _ONE
+    elif age <= sla:
+        score = _ONE
     else:
-        state = QualityState.HEALTHY
+        # Linear decay: at 2x the SLA the score reaches 0.
+        overrun = age - Decimal(sla)
+        score = _clamp01(_ONE - overrun / Decimal(sla))
+    if score >= _ONE:
+        status = DimensionStatus.PASS
+        rationale = f"Updated {age} min ago, within the {sla} min SLA."
+    elif score > Decimal("0.5"):
+        status = DimensionStatus.WARN
+        rationale = f"Updated {age} min ago, past the {sla} min SLA."
+    else:
+        status = DimensionStatus.FAIL
+        rationale = f"Stale: updated {age} min ago vs a {sla} min SLA."
+    return DimensionResult(
+        dimension="freshness", score=score, status=status, rationale=rationale
+    )
+
+
+def _completeness(d: Dataset, settings: Settings) -> DimensionResult:
+    rows = d.row_count
+    cols = len(d.columns)
+    if rows <= 0 or cols <= 0:
+        return DimensionResult(
+            dimension="completeness",
+            score=_ONE,
+            status=DimensionStatus.PASS,
+            rationale="No rows/columns observed; completeness not assessable.",
+        )
+    total_nulls = sum(max(0, c.null_count) for c in d.columns)
+    null_ratio = (Decimal(total_nulls) / Decimal(rows * cols)).quantize(
+        _R4, rounding=ROUND_HALF_UP
+    )
+    score = _clamp01(_ONE - null_ratio)
+    ceiling = Decimal(str(settings.null_ratio_ceiling))
+    warn = Decimal(str(settings.null_ratio_warn))
+    if null_ratio >= ceiling:
+        status = DimensionStatus.FAIL
+        rationale = (
+            f"Null ratio {_pct(null_ratio)} at/above the ceiling {_pct(ceiling)}."
+        )
+    elif null_ratio >= warn:
+        status = DimensionStatus.WARN
+        rationale = f"Null ratio {_pct(null_ratio)} above the warn line {_pct(warn)}."
+    else:
+        status = DimensionStatus.PASS
+        rationale = f"Null ratio {_pct(null_ratio)} within healthy bounds."
+    return DimensionResult(
+        dimension="completeness", score=score, status=status, rationale=rationale
+    )
+
+
+def _volume(d: Dataset, settings: Settings) -> DimensionResult:
+    expected = d.expected_row_count
+    if expected <= 0:
+        return DimensionResult(
+            dimension="volume",
+            score=_ONE,
+            status=DimensionStatus.PASS,
+            rationale="No expected row count declared; volume not assessable.",
+        )
+    deviation = (
+        abs(Decimal(d.row_count) - Decimal(expected)) / Decimal(expected)
+    ).quantize(_R4, rounding=ROUND_HALF_UP)
+    score = _clamp01(_ONE - deviation)
+    tolerance = Decimal(str(settings.volume_tolerance))
+    direction = "below" if d.row_count < expected else "above"
+    if deviation >= tolerance:
+        status = DimensionStatus.FAIL
+        rationale = (
+            f"Row count {d.row_count} is {_pct(deviation)} {direction} the expected "
+            f"{expected} (tolerance {_pct(tolerance)})."
+        )
+    elif deviation >= tolerance / Decimal("2"):
+        status = DimensionStatus.WARN
+        rationale = (
+            f"Row count {d.row_count} deviates {_pct(deviation)} {direction} expected."
+        )
+    else:
+        status = DimensionStatus.PASS
+        rationale = f"Row count {d.row_count} within {_pct(tolerance)} of expected."
+    return DimensionResult(
+        dimension="volume", score=score, status=status, rationale=rationale
+    )
+
+
+def _dedupe(d: Dataset, settings: Settings) -> DimensionResult:
+    rows = d.row_count
+    if rows <= 0:
+        return DimensionResult(
+            dimension="dedupe",
+            score=_ONE,
+            status=DimensionStatus.PASS,
+            rationale="No rows observed; duplication not assessable.",
+        )
+    dup_ratio = (Decimal(max(0, d.duplicate_count)) / Decimal(rows)).quantize(
+        _R4, rounding=ROUND_HALF_UP
+    )
+    score = _clamp01(_ONE - dup_ratio)
+    ceiling = Decimal(str(settings.duplicate_ceiling))
+    if dup_ratio >= ceiling:
+        status = DimensionStatus.FAIL
+        rationale = (
+            f"Duplicate ratio {_pct(dup_ratio)} at/above the ceiling {_pct(ceiling)}."
+        )
+    elif dup_ratio > _ZERO:
+        status = DimensionStatus.WARN
+        rationale = f"Duplicate ratio {_pct(dup_ratio)} present but under the ceiling."
+    else:
+        status = DimensionStatus.PASS
+        rationale = "No duplicates observed."
+    return DimensionResult(
+        dimension="dedupe", score=score, status=status, rationale=rationale
+    )
+
+
+def detect_schema_drift(
+    columns: List[ColumnStat], expected: List[ExpectedColumn]
+) -> SchemaDrift:
+    actual = {c.name: c.type for c in columns}
+    want = {e.name: e for e in expected}
+    added = sorted(name for name in actual if name not in want)
+    removed_required = sorted(
+        name for name, e in want.items() if e.required and name not in actual
+    )
+    type_changed = sorted(
+        f"{name}:{want[name].type}->{actual[name]}"
+        for name in actual
+        if name in want
+        and want[name].type != "unknown"
+        and want[name].type != actual[name]
+    )
+    return SchemaDrift(
+        added=added, removedRequired=removed_required, typeChanged=type_changed
+    )
+
+
+def _schema(d: Dataset) -> tuple[DimensionResult, SchemaDrift]:
+    drift = detect_schema_drift(d.columns, d.expected_columns)
+    if not d.expected_columns:
+        result = DimensionResult(
+            dimension="schema",
+            score=_ONE,
+            status=DimensionStatus.PASS,
+            rationale="No expected schema declared; drift not assessable.",
+        )
+        return result, drift
+    if drift.removed_required:
+        result = DimensionResult(
+            dimension="schema",
+            score=_ZERO,
+            status=DimensionStatus.FAIL,
+            rationale=(
+                "Required column(s) missing: " + ", ".join(drift.removed_required)
+            ),
+        )
+    elif drift.type_changed:
+        result = DimensionResult(
+            dimension="schema",
+            score=Decimal("0.5"),
+            status=DimensionStatus.FAIL,
+            rationale="Column type change(s): " + ", ".join(drift.type_changed),
+        )
+    elif drift.added:
+        result = DimensionResult(
+            dimension="schema",
+            score=Decimal("0.8"),
+            status=DimensionStatus.WARN,
+            rationale="Unexpected column(s) added: " + ", ".join(drift.added),
+        )
+    else:
+        result = DimensionResult(
+            dimension="schema",
+            score=_ONE,
+            status=DimensionStatus.PASS,
+            rationale="Schema matches the declared contract.",
+        )
+    return result, drift
+
+
+def score_dataset(d: Dataset, settings: Settings) -> DatasetQuality:
+    freshness = _freshness(d, settings)
+    completeness = _completeness(d, settings)
+    volume = _volume(d, settings)
+    dedupe = _dedupe(d, settings)
+    schema_result, drift = _schema(d)
+
+    dims = [freshness, completeness, volume, dedupe, schema_result]
+    overall = (sum((r.score for r in dims), _ZERO) / Decimal(len(dims))).quantize(
+        _R4, rounding=ROUND_HALF_UP
+    )
+
+    fail_score = Decimal(str(settings.quality_fail_score))
+    warn_score = Decimal(str(settings.quality_warn_score))
+    hard_fail = any(r.status == DimensionStatus.FAIL for r in dims)
+    if overall <= fail_score or drift.removed_required:
+        status = DatasetStatus.FAILING
+    elif overall <= warn_score or hard_fail:
+        status = DatasetStatus.DEGRADED
+    else:
+        status = DatasetStatus.HEALTHY
 
     return DatasetQuality(
-        dataset=profile.name,
-        domain=profile.domain,
-        rowCount=profile.row_count,
-        freshnessState=freshness_state,
-        ageMinutes=age_minutes,
-        freshnessSlaMinutes=sla,
+        name=d.name,
+        namespace=d.namespace,
+        qualityScore=overall,
+        status=status,
+        freshness=freshness,
         completeness=completeness,
-        nullRatio=max_null_ratio,
-        duplicateRatio=dup_ratio,
+        volume=volume,
+        dedupe=dedupe,
+        schema=schema_result,
         schemaDrift=drift,
-        state=state,
-        findings=findings,
     )
 
 
-def analyze_datasets(
-    profiles: List[DatasetProfile], settings: Settings
-) -> List[DatasetQuality]:
-    results = [analyze_dataset(p, settings) for p in profiles]
-    order = {QualityState.FAILING: 0, QualityState.DEGRADED: 1, QualityState.HEALTHY: 2}
-    results.sort(key=lambda d: (order[d.state], d.dataset))
-    return results
+def score_datasets(datasets: List[Dataset], settings: Settings) -> List[DatasetQuality]:
+    out = [score_dataset(d, settings) for d in datasets]
+    out.sort(key=lambda q: q.quality_score)
+    return out
