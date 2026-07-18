@@ -12,6 +12,14 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 try:
     from PIL import Image, ImageDraw, ImageFont
     from reportlab.lib import colors
@@ -739,6 +747,12 @@ class HamiltonBlackscreenProofGenerator:
 def main():
     """Main execution function"""
     try:
+        # Anti-fabrication gate (#3): do not emit a proof of funds asserting
+        # Clearstream/Euroclear registration unless a verifiable EXTERNAL
+        # confirmation is supplied at runtime (KORE_CUSTODY_CONFIRMATIONS).
+        # Internal KoreNet state / vault flags are NOT confirmations.
+        for _csd in ("CLEARSTREAM", "EUROCLEAR"):
+            require_verified_custody_registration(_csd, HAMILTON_VAULT_DATA["vault_id"])
         generator = HamiltonBlackscreenProofGenerator()
         result = generator.execute()
 
