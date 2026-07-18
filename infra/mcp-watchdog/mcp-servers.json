@@ -645,6 +645,30 @@
       "errorCode": "MCP_SERVER_DOWN_SIMULATION"
     },
     {
+      "name": "vectormesh-mcp",
+      "description": "KoreNet VectorMesh MCP — read-only semantic search over the VectorMesh pgvector corpus (similarity search, collection discovery/describe, fetch-by-id). NO write surface (ingest is the compulsory-KoreID cycle's). Fail-closed, event-emitting, no financial execution.",
+      "port": 9126,
+      "healthUrl": "https://mcp-vectormesh.korenet.cloud/health",
+      "mcpUrl": "https://mcp-vectormesh.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "HIGH",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": [
+        "restart",
+        "vectormesh-mcp"
+      ],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": [
+        "@korenet/vectormesh-mcp@latest",
+        "--port",
+        "9126"
+      ],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_VECTORMESH"
+    },
+    {
       "name": "auditor-mcp",
       "description": "KoreNet Auditor MCP ΓÇö READ-ONLY audit observability (audit trail, settlement evidence, reconciliation, exceptions, SLA, PNR status). Workload Identity auth ΓÇö no static JWT.",
       "port": 9116,

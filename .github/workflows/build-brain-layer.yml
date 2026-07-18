@@ -34,6 +34,7 @@ on:
       - 'Tools/mcp-intent-server/**'
       - 'Tools/mcp-sovereign-signing-server/**'
       - 'Tools/mcp-simulation-server/**'
+      - 'Tools/mcp-vectormesh-server/**'
       - '.github/workflows/build-brain-layer.yml'
 
 permissions:
@@ -54,7 +55,7 @@ jobs:
           OVERRIDE: ${{ inputs.servers_json }}
         run: |
           set -euo pipefail
-          ALL='["memory","genesis","economic-brain","dream","coordinator","knowledge-graph","presence","intent","sovereign-signing","simulation"]'
+          ALL='["memory","genesis","economic-brain","dream","coordinator","knowledge-graph","presence","intent","sovereign-signing","simulation","vectormesh"]'
           if [[ -n "${OVERRIDE:-}" ]]; then
             if ! jq -e 'type == "array" and length > 0 and all(.[]; type == "string" and length > 0)' <<< "${OVERRIDE}" >/dev/null; then
               echo "servers_json must be a non-empty JSON array of short names"; exit 1
