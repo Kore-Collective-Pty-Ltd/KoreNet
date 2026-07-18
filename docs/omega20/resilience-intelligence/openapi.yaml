@@ -1,0 +1,361 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 — Chaos / Resilience Intelligence
+  version: 1.0.0
+  description: >
+    Read-only, PROPOSE-ONLY intelligence for service resilience: blast-radius
+    modelling (reverse dependency closure), single-point-of-failure detection,
+    and resilience-drill staleness. Reports are LICK-signed (HMAC-SHA256). This
+    service NEVER changes replicas, decouples dependencies, or runs drills — it
+    only proposes governed runbooks that a human must confirm via the
+    runbook-executor.
+servers:
+  - url: https://resilience.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+  - url: http://omega20-resilience-intelligence.default.svc.cluster.local
+    description: In-cluster service URL
+tags:
+  - name: ops
+    description: Liveness and readiness probes.
+  - name: resilience
+    description: Resilience analysis endpoints.
+paths:
+  /health:
+    get:
+      tags: [ops]
+      summary: Liveness probe
+      operationId: getHealth
+      responses:
+        '200':
+          description: Service is alive.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /readyz:
+    get:
+      tags: [ops]
+      summary: Readiness probe
+      operationId: getReadyz
+      responses:
+        '200':
+          description: Service is ready.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadyResponse'
+  /api/v1/resilience/analyze:
+    post:
+      tags: [resilience]
+      summary: Analyze a supplied service dependency graph
+      operationId: analyzeSnapshot
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyzeRequest'
+      responses:
+        '200':
+          description: LICK-signed resilience report.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResilienceReport'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/v1/resilience/report:
+    get:
+      tags: [resilience]
+      summary: Fetch the upstream topology snapshot and analyze it
+      operationId: getReport
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: LICK-signed report from live topology.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResilienceReport'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '502':
+          $ref: '#/components/responses/UpstreamError'
+  /api/v1/resilience/score:
+    post:
+      tags: [resilience]
+      summary: Summary resilience counts for a graph
+      operationId: scoreSnapshot
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyzeRequest'
+      responses:
+        '200':
+          description: Summary counts and worst severity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScoreResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/resilience/blast-radius:
+    post:
+      tags: [resilience]
+      summary: Blast-radius ranking + decouple proposals
+      operationId: blastRadius
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyzeRequest'
+      responses:
+        '200':
+          description: Nodes ranked by transitive dependents + decouple proposals.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlastRadiusResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/resilience/spof:
+    post:
+      tags: [resilience]
+      summary: Single-point-of-failure scan
+      operationId: spofScan
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyzeRequest'
+      responses:
+        '200':
+          description: SPOF nodes + add-redundancy proposals.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpofResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: RS256 Q.U.E.S.T. JWT (fail-closed when RES2_AUTH_ENFORCE=true).
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema:
+        type: string
+        format: uuid
+  responses:
+    Unauthorized:
+      description: Missing or invalid JWT.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ServerError:
+      description: Analysis failed (routed to korenet-infrastructure-errors).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    UpstreamError:
+      description: Upstream topology API unreachable or invalid (fail-closed).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, service, version]
+      properties:
+        status: { type: string, example: ok }
+        service: { type: string }
+        version: { type: string }
+    ReadyResponse:
+      type: object
+      required: [status, service, version, lick_signing, persistence, event_bus, auth_enforced]
+      properties:
+        status: { type: string, example: ready }
+        service: { type: string }
+        version: { type: string }
+        lick_signing: { type: boolean }
+        persistence: { type: boolean }
+        event_bus: { type: boolean }
+        auth_enforced: { type: boolean }
+    ServiceTier:
+      type: string
+      enum: [CRITICAL, STANDARD, BEST_EFFORT]
+    ResilienceState:
+      type: string
+      enum: [OK, DRILL_STALE, HIGH_BLAST_RADIUS, SPOF]
+    Severity:
+      type: string
+      enum: [OK, WARNING, CRITICAL]
+    ServiceNode:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { type: string, maxLength: 256 }
+        tier: { $ref: '#/components/schemas/ServiceTier' }
+        dependencies:
+          type: array
+          items: { type: string }
+          description: Names of services this node depends on.
+        replicas: { type: integer, minimum: 0, default: 1 }
+        has_pdb: { type: boolean, default: false }
+        last_drill_days_ago: { type: integer, minimum: 0, nullable: true }
+        drill_sla_days: { type: integer, minimum: 1, maximum: 3650, nullable: true }
+        rto_minutes: { type: integer, minimum: 0, nullable: true }
+    ResilienceSnapshot:
+      type: object
+      additionalProperties: false
+      required: [generated_at, nodes]
+      properties:
+        generated_at: { type: string, format: date-time }
+        nodes:
+          type: array
+          items: { $ref: '#/components/schemas/ServiceNode' }
+    AnalyzeRequest:
+      type: object
+      additionalProperties: false
+      required: [snapshot]
+      properties:
+        snapshot: { $ref: '#/components/schemas/ResilienceSnapshot' }
+    NodeAssessment:
+      type: object
+      properties:
+        name: { type: string }
+        tier: { $ref: '#/components/schemas/ServiceTier' }
+        state: { $ref: '#/components/schemas/ResilienceState' }
+        severity: { $ref: '#/components/schemas/Severity' }
+        blast_radius: { type: integer, description: Count of transitive dependents }
+        blast_radius_fraction: { type: string, description: Exact Decimal fraction of fleet }
+        redundant: { type: boolean }
+        is_spof: { type: boolean }
+        days_since_drill: { type: integer, nullable: true }
+        drill_sla_days: { type: integer }
+        drill_stale_ratio: { type: string, nullable: true, description: Exact Decimal ratio }
+        dependents:
+          type: array
+          items: { type: string }
+        reasons:
+          type: array
+          items: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbook_id:
+          type: string
+          enum: [RB-RES-ADD-REDUNDANCY-001, RB-RES-DECOUPLE-DEPENDENCY-001, RB-RES-SCHEDULE-DRILL-001]
+        title: { type: string }
+        rationale: { type: string }
+        parameters:
+          type: object
+          additionalProperties: { type: string }
+        confirmation_phrase:
+          type: string
+          description: Exact phrase a human must supply to runbook-executor.
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string, example: HMAC-SHA256 }
+    ResilienceReport:
+      type: object
+      properties:
+        report_id: { type: string, format: uuid }
+        correlation_id: { type: string, format: uuid }
+        generated_at: { type: string, format: date-time }
+        node_count: { type: integer }
+        healthy_count: { type: integer }
+        drill_stale_count: { type: integer }
+        high_blast_radius_count: { type: integer }
+        spof_count: { type: integer }
+        worst_severity: { $ref: '#/components/schemas/Severity' }
+        assessments:
+          type: array
+          items: { $ref: '#/components/schemas/NodeAssessment' }
+        proposals:
+          type: array
+          items: { $ref: '#/components/schemas/RunbookProposal' }
+        lick_signature: { $ref: '#/components/schemas/LickSignature' }
+    ScoreResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        nodeCount: { type: integer }
+        healthyCount: { type: integer }
+        drillStaleCount: { type: integer }
+        highBlastRadiusCount: { type: integer }
+        spofCount: { type: integer }
+        worstSeverity: { $ref: '#/components/schemas/Severity' }
+        proposalCount: { type: integer }
+    BlastRadiusResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        highBlastRadiusCount: { type: integer }
+        ranking:
+          type: array
+          items: { $ref: '#/components/schemas/NodeAssessment' }
+        proposals:
+          type: array
+          items: { $ref: '#/components/schemas/RunbookProposal' }
+    SpofResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        spofCount: { type: integer }
+        spofs:
+          type: array
+          items: { $ref: '#/components/schemas/NodeAssessment' }
+        proposals:
+          type: array
+          items: { $ref: '#/components/schemas/RunbookProposal' }
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }

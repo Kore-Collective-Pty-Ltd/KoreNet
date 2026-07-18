@@ -29,6 +29,7 @@ import benjii_prime_runtime as bpr
 import fabric_bind as fb
 import korechain as kc
 import koreid
+import korenet_prime_client as knp
 import liquidity_engine as liq
 import payment_validator as pv
 import quest_diagnostics as qd
@@ -225,6 +226,8 @@ _QUEST_OPEN_PATHS = {
     # even while the operational gate is failing.
     "/api/v1/controlplane/bindings",
     "/api/v1/koreid/verify-lineage",
+    # Agent OS posture passthrough (read-only observability).
+    "/api/v1/agentos/overview",
 }
 
 
@@ -251,6 +254,48 @@ async def quest_middleware(request: Request, call_next):
         )
     request.state.quest = ctx
     return await call_next(request)
+
+
+# ---- KoreNet Prime Agent OS binding (best-effort, fail-open) -----------------
+# Registers Benjii Prime in the Agent OS fleet registry and exposes the unified
+# operational posture. Activates only when KORENET_PRIME_URL is set; an Agent OS
+# outage never blocks Benjii (NO_SILENT_FAILURES: outcomes are event-logged).
+_AGENT_OS = knp.client_from_env()
+
+
+@app.on_event("startup")
+def _register_with_agent_os() -> None:
+    if _AGENT_OS is None:
+        return
+    try:
+        ok = _AGENT_OS.register(
+            agent_id=SERVICE,
+            display_name="Benjii Prime",
+            capabilities=["orchestration", "koreid", "quest", "sovereign-memory"],
+            tier=2,
+        )
+    except Exception as exc:  # fail-open: never break startup
+        _event_sink({"eventType": "benjii.agentos.register_error", "reason": str(exc)})
+        return
+    _event_sink(
+        {
+            "eventType": "benjii.agentos.registered"
+            if ok
+            else "benjii.agentos.register_failed",
+            "target": _AGENT_OS.base_url,
+        }
+    )
+
+
+@app.get("/api/v1/agentos/overview")
+def agentos_overview() -> Dict[str, Any]:
+    """Read-only passthrough of the KoreNet Prime Agent OS posture."""
+    if _AGENT_OS is None:
+        return {"available": False, "reason": "KORENET_PRIME_URL not configured"}
+    overview = _AGENT_OS.get_overview()
+    if overview is None:
+        return {"available": False, "reason": "agent-os unreachable"}
+    return {"available": True, "overview": overview}
 
 
 # VectorMesh (memory) and VectorZulu (translation) doctrine layers, exposed live.

@@ -1863,7 +1863,7 @@ class FiveBillionDTCComprehensiveRelease:
         # EXTERNAL confirmation reference is supplied at runtime (via
         # KORE_CUSTODY_CONFIRMATIONS). Internal KoreNet registry state, vault pairings
         # and "FORCE" flags are NOT confirmations. Without one this raises and the
-        # workflow aborts — nothing (identifiers, references, status) is fabricated.
+        # workflow aborts - nothing (identifiers, references, status) is fabricated.
         for _csd in ("CLEARSTREAM", "EUROCLEAR", "DTC"):
             require_verified_custody_registration(_csd, self.kore_id)
 

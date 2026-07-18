@@ -1,0 +1,196 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 — Backup & DR Readiness Intelligence (DR)
+  version: 1.0.0
+  description: >
+    Read-only / propose-only backup & disaster-recovery readiness intelligence.
+    Ingests a DR inventory (a set of protected resources, each carrying backup,
+    RPO/RTO target, restore-drill, replica and retention facts) and returns
+    LICK-signed intelligence: per-resource readiness scoring across five DR
+    dimensions, readiness-gap detection, and PROPOSE-ONLY trigger-backup /
+    tighten-schedule / schedule-drill / add-replica / extend-retention runbooks.
+    Readiness scores use exact Decimal arithmetic. Triggers no backup, schedules
+    no drill, provisions no replica, executes nothing.
+  contact:
+    name: KoreNet Platform Engineering
+    url: https://korenet.cloud
+servers:
+  - url: https://dr.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        '200': { description: Service healthy }
+  /readyz:
+    get:
+      operationId: getReadiness
+      summary: Readiness probe (LICK signing, auth enforcement, persistence, upstream)
+      security: []
+      responses:
+        '200': { description: Service ready }
+  /api/v1/dr-readiness/analyze:
+    post:
+      operationId: analyzeInventory
+      summary: Analyze a supplied DR inventory
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/InventoryBody' } } }
+      responses:
+        '200': { description: LICK-signed readiness report, content: { application/json: { schema: { $ref: '#/components/schemas/ReadinessReport' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/dr-readiness/report:
+    get:
+      operationId: reportFromUpstream
+      summary: Pull the live DR inventory and produce a readiness report
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      responses:
+        '200': { description: LICK-signed readiness report, content: { application/json: { schema: { $ref: '#/components/schemas/ReadinessReport' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '502': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/dr-readiness/resources:
+    post:
+      operationId: resourcesOnly
+      summary: Per-resource readiness for a supplied inventory (no gaps/proposals)
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/InventoryBody' } } }
+      responses:
+        '200': { description: Per-resource readiness, content: { application/json: { schema: { $ref: '#/components/schemas/ResourcesResponse' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/dr-readiness/gaps:
+    post:
+      operationId: gapsOnly
+      summary: Readiness gaps + propose-only runbooks for a supplied inventory
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/InventoryBody' } } }
+      responses:
+        '200': { description: Gaps + proposals, content: { application/json: { schema: { $ref: '#/components/schemas/GapsResponse' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: Error
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
+  schemas:
+    ProtectedResource:
+      type: object
+      required: [resourceName, lastBackupAt, backupFrequencyHours, rpoTargetMinutes, rtoTargetMinutes]
+      properties:
+        resourceName: { type: string }
+        tier: { type: string, default: tier3, description: "tier1|tier-1|critical|gold escalate severity" }
+        lastBackupAt: { type: string, format: date-time }
+        backupFrequencyHours: { type: integer }
+        rpoTargetMinutes: { type: integer }
+        rtoTargetMinutes: { type: integer }
+        lastRestoreDrillAt: { type: [string, 'null'], format: date-time }
+        replicaRegion: { type: [string, 'null'] }
+        retentionDays: { type: integer, default: 0 }
+        retentionRequiredDays: { type: integer, default: 0 }
+    InventoryBody:
+      type: object
+      properties:
+        capturedAt: { type: string, format: date-time }
+        source: { type: string }
+        resources: { type: array, items: { $ref: '#/components/schemas/ProtectedResource' } }
+    DimensionScores:
+      type: object
+      properties:
+        backupFreshness: { type: string, description: "Decimal string, 4 dp" }
+        rpoCompliance: { type: string, description: "Decimal string, 4 dp" }
+        rtoReadiness: { type: string, description: "Decimal string, 4 dp" }
+        drillRecency: { type: string, description: "Decimal string, 4 dp" }
+        retentionCompliance: { type: string, description: "Decimal string, 4 dp" }
+    ResourceReadiness:
+      type: object
+      properties:
+        resourceName: { type: string }
+        tier: { type: string }
+        readinessScore: { type: string, description: "Decimal string, 4 dp" }
+        status: { type: string, enum: [HEALTHY, DEGRADED, FAILING] }
+        dimensions: { $ref: '#/components/schemas/DimensionScores' }
+        backupAgeHours: { type: string, description: "Decimal string, 4 dp" }
+        impliedRpoMinutes: { type: string, description: "Decimal string, 4 dp" }
+        drillAgeDays: { type: [string, 'null'], description: "Decimal string, 4 dp; null when no drill recorded" }
+        hasReplica: { type: boolean }
+        hasDrill: { type: boolean }
+        replicaRegion: { type: [string, 'null'] }
+        rtoTargetMinutes: { type: integer }
+        retentionDays: { type: integer }
+        retentionRequiredDays: { type: integer }
+    ReadinessGap:
+      type: object
+      properties:
+        resourceName: { type: string }
+        gapType: { type: string, enum: [stale_backup, rpo_breach, rto_gap, no_drill, stale_drill, no_replica, retention_short] }
+        dimension: { type: [string, 'null'], description: "backupFreshness|rpoCompliance|rtoReadiness|drillRecency|retentionCompliance" }
+        severity: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL] }
+        detail: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string, enum: [RB-DR-TRIGGER-BACKUP-001, RB-DR-TIGHTEN-SCHEDULE-001, RB-DR-SCHEDULE-DRILL-001, RB-DR-ADD-REPLICA-001, RB-DR-EXTEND-RETENTION-001] }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string, description: "CONFIRM RUNBOOK EXECUTION: <runbookId>" }
+        executionTool: { type: string, default: runbooks_execute }
+        correlationId: { type: string, format: uuid }
+    ReadinessReport:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        resourceCount: { type: integer }
+        allResourcesReady: { type: boolean }
+        failingCount: { type: integer }
+        resources: { type: array, items: { $ref: '#/components/schemas/ResourceReadiness' } }
+        gaps: { type: array, items: { $ref: '#/components/schemas/ReadinessGap' } }
+        proposals: { type: array, items: { $ref: '#/components/schemas/RunbookProposal' } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    ResourcesResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        resourceCount: { type: integer }
+        resources: { type: array, items: { $ref: '#/components/schemas/ResourceReadiness' } }
+    GapsResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        gaps: { type: array, items: { $ref: '#/components/schemas/ReadinessGap' } }
+        proposals: { type: array, items: { $ref: '#/components/schemas/RunbookProposal' } }
+    LickSignature:
+      type: object
+      properties:
+        algorithm: { type: string, description: "HMAC-SHA256" }
+        keyId: { type: string, description: "dr-lick-primary | dr-lick-dev" }
+        signature: { type: string }
+        timestamp: { type: string, format: date-time }
+        nonce: { type: string }
+    ErrorEnvelope:
+      type: object
+      properties:
+        error: { type: object, properties: { code: { type: string }, message: { type: string } } }
+        correlationId: { type: string, format: uuid }

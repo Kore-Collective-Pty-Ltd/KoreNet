@@ -47,7 +47,7 @@ from live_settlements import fetch_settlements_payload, settlements_index  # noq
 app = Flask(__name__)
 register_ai_chat_popout(app, brand="Verification", service="verification-portal")
 
-# ─────────── Identity feature layer ──────────────────────────────────────
+# --- Identity feature layer ---
 from identity import register_identity  # noqa: E402
 
 register_identity(app)
@@ -69,7 +69,7 @@ try:
     _obs.init_app(app)
 except Exception:
     pass
-\n# ─────────────── Apex Elite Master Control Plane ────────────────────────────
+# ─────────────── Apex Elite Master Control Plane ────────────────────────────
 try:
     from apex_elite_control_plane import register_apex_elite  # noqa: E402
     _apex_cp = register_apex_elite(app, "verification")
