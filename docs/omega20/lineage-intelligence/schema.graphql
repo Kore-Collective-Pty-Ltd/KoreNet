@@ -1,0 +1,90 @@
+# KoreNet Omega 20 - Data Lineage Intelligence GraphQL schema.
+# Read-only. Mirrors the Strawberry schema exposed at /graphql (lin/graphql_schema.py).
+# A single `lineage` query accepts an inventory and returns the scored assets,
+# detected gaps and propose-only runbook proposals. The GraphQL layer casts the
+# exact Decimal scores to Float; the signed REST LineageReport carries the exact
+# Decimal (4 dp) values. The GraphQL surface never persists, emits events or
+# executes runbooks.
+
+scalar DateTime
+
+input AssetInput {
+  assetId: String!
+  name: String! = ""
+  assetType: String! = "dataset"
+  owner: String
+  documented: Boolean! = false
+  description: String
+  lastUpdatedAt: DateTime
+}
+
+input EdgeInput {
+  upstream: String!
+  downstream: String!
+  job: String
+}
+
+input InventoryInput {
+  assets: [AssetInput!]!
+  edges: [EdgeInput!]!
+  source: String
+}
+
+type DimensionScoresType {
+  documentation: Float!
+  connectivity: Float!
+  provenance: Float!
+  freshness: Float!
+  resilience: Float!
+}
+
+type AssetLineageType {
+  assetId: String!
+  name: String!
+  assetType: String!
+  documented: Boolean!
+  inDegree: Int!
+  outDegree: Int!
+  downstreamImpact: Int!
+  upstreamDepth: Int!
+  isSource: Boolean!
+  isSink: Boolean!
+  isOrphan: Boolean!
+  isSinglePoint: Boolean!
+  stale: Boolean!
+  lineageScore: Float!
+  status: String!
+  dimensions: DimensionScoresType!
+}
+
+type GapType_ {
+  assetId: String!
+  gapType: String!
+  severity: String!
+  detail: String!
+}
+
+type ProposalType {
+  runbookId: String!
+  target: String!
+  rationale: String!
+  expectedOutcome: String!
+  confirmationPhrase: String!
+  executionTool: String!
+}
+
+type LineageReportType {
+  correlationId: String!
+  assetCount: Int!
+  edgeCount: Int!
+  orphanCount: Int!
+  allAssetsReady: Boolean!
+  failingCount: Int!
+  assets: [AssetLineageType!]!
+  gaps: [GapType_!]!
+  proposals: [ProposalType!]!
+}
+
+type Query {
+  lineage(inventory: InventoryInput!): LineageReportType!
+}
