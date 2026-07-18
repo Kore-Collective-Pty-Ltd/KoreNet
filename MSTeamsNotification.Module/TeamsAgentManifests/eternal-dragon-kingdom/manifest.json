@@ -10,12 +10,12 @@
     "termsOfUseUrl": "https://korenet.cloud/terms"
   },
   "name": {
-    "short": "KoreNet Corporate Treasury",
-    "full": "KoreNet Corporate Treasury - KoreNet Fleet Agent"
+    "short": "Eternal Dragon Kingdom",
+    "full": "Eternal Dragon Kingdom - KoreNet Fleet Agent"
   },
   "description": {
     "short": "KoreNet treasury and fleet operations observability.",
-    "full": "KoreNet agent KoreNet Corporate Treasury. Routes writes through Fabric gateway; reads settlement, Graph, and EventBus observability."
+    "full": "KoreNet agent Eternal Dragon Kingdom. Routes writes through Fabric gateway; reads settlement, Graph, and EventBus observability."
   },
   "icons": {
     "color": "color.png",
@@ -42,7 +42,7 @@
           "commands": [
             {
               "title": "treasury",
-              "description": "Query Corporate Treasury state and vault balances"
+              "description": "Query Royal Treasury state and vault balances"
             },
             {
               "title": "vaults",
@@ -58,7 +58,7 @@
             },
             {
               "title": "status",
-              "description": "Get KoreNet Corporate Treasury operational status"
+              "description": "Get Eternal Dragon Kingdom operational status"
             },
             {
               "title": "help",
@@ -80,7 +80,7 @@
   "staticTabs": [
     {
       "entityId": "treasury-dashboard",
-      "name": "Corporate Treasury",
+      "name": "Royal Treasury",
       "contentUrl": "https://api.korenet.cloud/treasury-dashboard.html",
       "websiteUrl": "https://api.korenet.cloud/treasury-dashboard.html",
       "scopes": [
