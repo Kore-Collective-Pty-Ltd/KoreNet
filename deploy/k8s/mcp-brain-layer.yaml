@@ -534,7 +534,7 @@ spec:
             - name: HEALTH_PORT
               value: "8080"
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              value: "korenet-bus.servicebus.windows.net"
+              value: "korenet-servicebus.servicebus.windows.net"
             - name: LICK_HMAC_KEY
               valueFrom: { secretKeyRef: { name: kore-lick-hmac, key: KORE_LICK_HMAC_KEY } }
             - name: SIGNING_ED25519_PRIVATE_KEY_PEM
