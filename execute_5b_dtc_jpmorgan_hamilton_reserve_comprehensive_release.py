@@ -50,6 +50,15 @@ from typing import Any, Dict, Optional
 
 import urllib3
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3):
+# refuse to assert external-CSD registration without a verifiable confirmation.
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 logging.basicConfig(
@@ -1848,6 +1857,15 @@ class FiveBillionDTCComprehensiveRelease:
         logger.info("\n" + "=" * 100)
         logger.info("WORKFLOW 13: CSD FORCE REGISTRATION + NEXUS SEARCH (ISIN + CUSIP)")
         logger.info("=" * 100)
+
+        # FAIL-CLOSED custody-registration gate (KoreNet anti-fabrication policy #3).
+        # Refuse to assert Clearstream/Euroclear/DTC registration unless a verifiable
+        # EXTERNAL confirmation reference is supplied at runtime (via
+        # KORE_CUSTODY_CONFIRMATIONS). Internal KoreNet registry state, vault pairings
+        # and "FORCE" flags are NOT confirmations. Without one this raises and the
+        # workflow aborts — nothing (identifiers, references, status) is fabricated.
+        for _csd in ("CLEARSTREAM", "EUROCLEAR", "DTC"):
+            require_verified_custody_registration(_csd, self.kore_id)
 
         csd_registration = {
             "workflow_id": generate_id("CSD-FORCE-REG"),
