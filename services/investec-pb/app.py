@@ -22,6 +22,7 @@ from typing import Any, Dict, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+import eventbus  # noqa: E402
 from fastapi import FastAPI, Header, HTTPException, Request  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
 from investec_client import InvestecClient, InvestecError  # noqa: E402
@@ -89,6 +90,12 @@ def _handle(correlation_id: str, op: str, fn: Any) -> Dict[str, Any]:
         return {"correlationId": correlation_id, "data": fn()}
     except InvestecError as err:
         _log(correlation_id, "HIGH", f"{op} failed", error=str(err), status=err.status)
+        eventbus.publish_error(
+            correlation_id,
+            f"INVESTEC_{op.upper()}_FAILED",
+            f"{op} failed: {err}",
+            context={"op": op, "status": err.status},
+        )
         # 503 for auth/credential failures, 502 for upstream errors
         code = 503 if (err.status in (401, 403) or "credentials" in str(err)) else 502
         raise HTTPException(
@@ -130,6 +137,12 @@ def transactions(
 async def _unhandled(request: Request, exc: Exception) -> JSONResponse:
     cid = _corr(request.headers.get("x-correlation-id"))
     _log(cid, "HIGH", "unhandled error", path=str(request.url.path), error=str(exc))
+    eventbus.publish_error(
+        cid,
+        "INVESTEC_UNHANDLED",
+        f"unhandled error: {exc}",
+        context={"path": str(request.url.path)},
+    )
     return JSONResponse(
         status_code=500,
         content={"error": "internal error", "correlationId": cid},
