@@ -1,0 +1,46 @@
+# KoreNet Omega 20 — Backup & DR Readiness Intelligence GraphQL schema.
+# Read-only. Mirrors the Strawberry schema exposed at /graphql (dr/graphql_schema.py).
+# Readiness and dimension scores are serialized as exact decimal strings.
+
+scalar DateTime
+
+input ResourceInput {
+  resourceName: String!
+  lastBackupAt: DateTime!
+  backupFrequencyHours: Int!
+  rpoTargetMinutes: Int!
+  rtoTargetMinutes: Int!
+  tier: String! = "tier3"
+  lastRestoreDrillAt: DateTime
+  replicaRegion: String
+  retentionDays: Int! = 0
+  retentionRequiredDays: Int! = 0
+}
+
+type DimensionScoresType {
+  backupFreshness: String!
+  rpoCompliance: String!
+  rtoReadiness: String!
+  drillRecency: String!
+  retentionCompliance: String!
+}
+
+type ResourceReadinessType {
+  resourceName: String!
+  tier: String!
+  readinessScore: String!
+  status: String!
+  dimensions: DimensionScoresType!
+}
+
+type ReadinessGapType {
+  resourceName: String!
+  gapType: String!
+  severity: String!
+  detail: String!
+}
+
+type Query {
+  readiness(resources: [ResourceInput!]!): [ResourceReadinessType!]!
+  gaps(resources: [ResourceInput!]!): [ReadinessGapType!]!
+}
