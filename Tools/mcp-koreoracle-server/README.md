@@ -3,7 +3,7 @@
 KoreNet MCP server — **read-only** KoreOracle observability for the agent fleet.
 
 Exposes price feed, FX rate, market data, blockchain data, and data-provenance
-tools as MCP tools so The Oracle, Sovereign Cloud, Copilot Prime, Sentinel,
+tools as MCP tools so The Oracle, Sovereign Cloud, KoreNet Prime, Sentinel,
 Admiral Togo, Lord Vader, Captain Balto, and other authorized agents can
 consume oracle data through a single audited, LICK-signed surface.
 

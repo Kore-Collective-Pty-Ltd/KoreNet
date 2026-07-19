@@ -31,27 +31,56 @@ const ERROR_TOPIC = 'korenet-infrastructure-errors';
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
 const credential = new DefaultAzureCredential();
-const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
+// Bounded retry/timeout so a Service Bus outage can never make an error-routing
+// publish linger for tens of seconds (which the MCP client renders as a
+// spurious "user cancelled" when the tool response is delayed past its cutoff).
+const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN
+  ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential, {
+      retryOptions: { maxRetries: 1, timeoutInMs: 5000, maxRetryDelayInMs: 2000 },
+    })
+  : undefined;
+// Hard ceiling on the whole error-routing publish, independent of the AMQP
+// client's own retry accounting.
+const ERROR_PUBLISH_TIMEOUT_MS = 5000;
+// Hard ceiling on a single backend GET so a hung/unreachable backend fails fast
+// instead of stalling the tool call.
+const KORENET_GET_TIMEOUT_MS = 15000;
 
 function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
   process.stdout.write(JSON.stringify({ timestamp: new Date().toISOString(), source: SERVICE_NAME, correlationId, severity, message, ...(data !== undefined ? { data } : {}) }) + '\n');
 }
 
 async function routeError(correlationId: string, errorCode: string, message: string, context?: unknown): Promise<void> {
+  // The structured stdout log is the synchronous, always-present audit record;
+  // the Service Bus publish is a best-effort forward. Never let the forward
+  // block the caller (a stalled publish is what previously delayed the tool
+  // response past the MCP client cutoff and surfaced as a fake cancellation).
   log(correlationId, 'HIGH', message, { errorCode, topic: ERROR_TOPIC, context });
   if (!serviceBusClient) return;
-  const sender = serviceBusClient.createSender(ERROR_TOPIC);
+  const publish = (async (): Promise<void> => {
+    const sender = serviceBusClient.createSender(ERROR_TOPIC);
+    try {
+      await sender.sendMessages({
+        body: { correlationId, severity: 'HIGH', source: SERVICE_NAME, timestamp: new Date().toISOString(), error: { code: errorCode, message, category: 'infrastructure' }, context },
+        contentType: 'application/json',
+        correlationId,
+        applicationProperties: { severity: 'HIGH', source: SERVICE_NAME, errorCode },
+      });
+    } finally {
+      await sender.close();
+    }
+  })();
   try {
-    await sender.sendMessages({
-      body: { correlationId, severity: 'HIGH', source: SERVICE_NAME, timestamp: new Date().toISOString(), error: { code: errorCode, message, category: 'infrastructure' }, context },
-      contentType: 'application/json',
-      correlationId,
-      applicationProperties: { severity: 'HIGH', source: SERVICE_NAME, errorCode },
-    });
+    await Promise.race([
+      publish,
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error(`error-routing publish timed out after ${ERROR_PUBLISH_TIMEOUT_MS}ms`)), ERROR_PUBLISH_TIMEOUT_MS).unref?.()
+      ),
+    ]);
   } catch (err: unknown) {
     log(correlationId, 'HIGH', 'Error routing publish failed', { errorCode, message: err instanceof Error ? err.message : String(err) });
-  } finally {
-    await sender.close();
+    // Swallow — a failed error-forward must not become the tool's outcome.
+    void publish.catch(() => undefined);
   }
 }
 
@@ -62,6 +91,7 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
   const response = await fetch(`${KORENET_API_BASE_URL}${path}`, {
     method: 'GET',
     headers: { Authorization: `Bearer ${tokenResponse.token}`, 'x-correlation-id': correlationId, Accept: 'application/json' },
+    signal: AbortSignal.timeout(KORENET_GET_TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`KoreNet API error ${response.status} for ${path}: ${await response.text()}`);
   // Tolerant parse: upstream may return plain-text (e.g. "Healthy"); avoid a JSON parse throw.
