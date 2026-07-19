@@ -22,7 +22,7 @@ All 30 fleet agents updated with MCP tool declarations in `.agent.md` YAML front
 | Agent | MCP Servers Assigned |
 |-------|---------------------|
 | **Sovereign Cloud** | All 13 MCP servers (apex agent) |
-| **Copilot Prime** | All 13 MCP servers (engineering lead) |
+| **KoreNet Prime** | All 13 MCP servers (engineering lead) |
 | **Bob The Builder** | 10 servers (Azure, GitHub, K8s, Docker) |
 | **Bryan Fury** | 8 servers (Azure, K8s, Docker, EventBus) |
 | **The Commander** | 7 servers (operational + runbooks + Azure) |
@@ -65,7 +65,7 @@ All 30 fleet agents updated with MCP tool declarations in `.agent.md` YAML front
 ```
 ┌────────────────────────────────────────────────────────────────┐
 │              KoreNet Fleet (30 Agents)                         │
-│  Sovereign Cloud • Copilot Prime • Admiral Togo • Ananzi •     │
+│  Sovereign Cloud • KoreNet Prime • Admiral Togo • Ananzi •     │
 │  Benjii • Bob The Builder • Bryan Fury • Captain Balto •       │
 │  Captain Benton • Eternal Dragon Kingdom • Frontliners •       │
 │  General Benjii • Hachiko • HardKore Team • Inspector Gadget • │
@@ -156,7 +156,7 @@ Get-Content infra\mcp-watchdog\logs\runbook-mcp.log -Tail 50 -Wait
 **Access:** Read-only settlement/payment observability + alerts
 
 ### Engineering Profile
-**Agents:** Sovereign Cloud, Copilot Prime, Bob The Builder, Bryan Fury, LiVinci Codex  
+**Agents:** Sovereign Cloud, KoreNet Prime, Bob The Builder, Bryan Fury, LiVinci Codex  
 **Access:** Full stack (all MCP servers + VS Code tools)
 
 ### Compliance Profile
