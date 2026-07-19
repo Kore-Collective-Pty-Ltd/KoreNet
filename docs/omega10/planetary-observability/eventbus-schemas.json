@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KoreNet Omega 10 POM — Service Bus (EventBus) message schemas",
+  "description": "Message body schemas for the Service Bus topics the Planetary Observability Mesh produces to. Authoritative observability events go to `sentinel-events` (POM_EVENT_TOPIC); every caught error goes to `korenet-infrastructure-errors` (POM_ERROR_TOPIC; NO_SILENT_FAILURES). Mirrors pom/events.py.",
+  "topics": {
+    "sentinel-events": {
+      "description": "Authoritative POM observability events (POM_EVENT_TOPIC, default sentinel-events).",
+      "subscriptions": ["korenet-pom-consumer"],
+      "messageProperties": {
+        "contentType": "application/json",
+        "correlationId": "uuid",
+        "subject": "<eventType>",
+        "applicationProperties": {
+          "severity": "INFO|LOW|MEDIUM|HIGH|CRITICAL",
+          "source": "omega10-planetary-observability"
+        }
+      },
+      "bodySchema": {
+        "type": "object",
+        "required": ["schema", "eventType", "correlationId", "severity", "source", "timestampUtc", "data"],
+        "properties": {
+          "schema": { "type": "string", "const": "korenet_event" },
+          "eventType": {
+            "type": "string",
+            "enum": ["pom.service.started", "pom.report.generated"]
+          },
+          "correlationId": { "type": "string", "format": "uuid" },
+          "severity": { "type": "string", "enum": ["INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+          "source": { "type": "string", "const": "omega10-planetary-observability" },
+          "timestampUtc": { "type": "string", "format": "date-time" },
+          "data": {
+            "type": "object",
+            "description": "Event-specific payload.",
+            "properties": {
+              "version": { "type": "string", "description": "pom.service.started: service version." },
+              "authEnforced": { "type": "boolean", "description": "pom.service.started: whether JWT auth is enforced." },
+              "overallStatus": { "type": "string", "enum": ["healthy", "degraded", "critical"], "description": "pom.report.generated: overall planetary status." },
+              "incidents": { "type": "integer", "description": "pom.report.generated: correlated incident count." },
+              "anomalies": { "type": "integer", "description": "pom.report.generated: region anomaly count." },
+              "proposals": { "type": "integer", "description": "pom.report.generated: propose-only runbook count." }
+            }
+          }
+        }
+      }
+    },
+    "korenet-infrastructure-errors": {
+      "description": "Every caught POM error is routed here (mandatory error routing; POM is infrastructure-domain). POM_ERROR_TOPIC.",
+      "messageProperties": {
+        "contentType": "application/json",
+        "correlationId": "uuid",
+        "subject": "korenet_error",
+        "applicationProperties": {
+          "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+          "source": "omega10-planetary-observability"
+        }
+      },
+      "bodySchema": {
+        "type": "object",
+        "required": ["schema", "correlationId", "severity", "component", "source", "timestampUtc", "error"],
+        "properties": {
+          "schema": { "type": "string", "const": "korenet_error" },
+          "correlationId": { "type": "string", "format": "uuid" },
+          "causationId": { "type": ["string", "null"], "format": "uuid" },
+          "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+          "component": { "type": "string", "const": "omega10-planetary-observability" },
+          "source": { "type": "string", "const": "omega10-planetary-observability" },
+          "timestampUtc": { "type": "string", "format": "date-time" },
+          "error": {
+            "type": "object",
+            "required": ["code", "message", "category"],
+            "properties": {
+              "code": {
+                "type": "string",
+                "examples": ["JWT_MISSING", "JWT_INVALID", "JWT_KEY_NOT_PROVISIONED", "LICK_KEY_NOT_PROVISIONED", "UPSTREAM_NOT_CONFIGURED", "UPSTREAM_HTTP_ERROR", "UPSTREAM_UNREACHABLE", "UPSTREAM_BAD_PAYLOAD"]
+              },
+              "message": { "type": "string" },
+              "category": { "type": "string", "const": "infrastructure" }
+            }
+          },
+          "context": { "type": "object" }
+        }
+      }
+    }
+  },
+  "errorRoutingTable": {
+    "payment-*": "korenet-payment-errors",
+    "settlement-*": "korenet-settlement-errors",
+    "compliance-*": "korenet-compliance-errors",
+    "infra-*": "korenet-infrastructure-errors",
+    "vault-*": "korenet-vault-errors"
+  }
+}
