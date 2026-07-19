@@ -1,0 +1,273 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 30 — Liquidity Risk Intelligence
+  version: 1.0.0
+  description: >
+    SHADOW-MODE, read-only, PROPOSE-ONLY intelligence for liquidity risk:
+    Basel-style LCR / NSFR proxies, intraday-buffer utilisation, buffer-breach
+    detection, and funding gaps over supplied liquidity positions. Reports are
+    LICK-signed (HMAC-SHA256). This service moves no money, sources no funding,
+    and reprioritises no queues — it only PROPOSES governed runbooks a human
+    treasury operator must confirm via the runbook-executor. All monetary values
+    and ratios use exact Decimal.
+servers:
+  - url: https://liquidity.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+  - url: http://omega30-liquidity-intelligence.default.svc.cluster.local
+    description: In-cluster service URL
+tags:
+  - name: ops
+    description: Liveness and readiness probes.
+  - name: liquidity
+    description: Liquidity-risk analysis endpoints.
+paths:
+  /health:
+    get:
+      tags: [ops]
+      summary: Liveness probe
+      operationId: getHealth
+      responses:
+        '200':
+          description: Service is alive.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthResponse' }
+  /readyz:
+    get:
+      tags: [ops]
+      summary: Readiness probe
+      operationId: getReadyz
+      responses:
+        '200':
+          description: Service is ready.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReadyResponse' }
+  /api/v1/liquidity/analyze:
+    post:
+      tags: [liquidity]
+      summary: Analyze a supplied liquidity-position snapshot
+      operationId: analyzeSnapshot
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/CorrelationId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: LICK-signed liquidity report.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LiquidityReport' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/ServerError' }
+  /api/v1/liquidity/report:
+    get:
+      tags: [liquidity]
+      summary: Fetch the upstream liquidity snapshot and analyze it
+      operationId: getReport
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/CorrelationId' }]
+      responses:
+        '200':
+          description: LICK-signed report from live upstream positions.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LiquidityReport' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '502': { $ref: '#/components/responses/UpstreamError' }
+  /api/v1/liquidity/positions:
+    post:
+      tags: [liquidity]
+      summary: Score a supplied list of liquidity positions
+      operationId: scorePositions
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/CorrelationId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: LICK-signed liquidity report.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LiquidityReport' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/liquidity/breaches:
+    post:
+      tags: [liquidity]
+      summary: Breaching/at-risk positions + remediation proposals
+      operationId: breaches
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/CorrelationId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: Flagged positions + PROPOSE-ONLY runbooks.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BreachesResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: RS256 Q.U.E.S.T. JWT (fail-closed when LIQ_AUTH_ENFORCE=true).
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Unauthorized:
+      description: Missing or invalid JWT.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ServerError:
+      description: Analysis failed (routed to korenet-settlement-errors).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    UpstreamError:
+      description: Upstream treasury API unreachable or invalid (fail-closed).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, service, version]
+      properties:
+        status: { type: string, example: ok }
+        service: { type: string }
+        version: { type: string }
+    ReadyResponse:
+      type: object
+      required: [status, service, version, lick_signing, persistence, event_bus, auth_enforced]
+      properties:
+        status: { type: string, example: ready }
+        service: { type: string }
+        version: { type: string }
+        lick_signing: { type: boolean }
+        persistence: { type: boolean }
+        event_bus: { type: boolean }
+        auth_enforced: { type: boolean }
+    PositionStatus:
+      type: string
+      enum: [OK, AT_RISK, BREACH]
+    Severity:
+      type: string
+      enum: [OK, WARNING, CRITICAL]
+    LiquidityPosition:
+      type: object
+      required: [entity]
+      properties:
+        entity: { type: string, description: Legal entity / book reference }
+        currency: { type: string, default: ZAR }
+        hqla: { type: string, description: High-quality liquid assets (Decimal) }
+        netOutflows30d: { type: string, description: 30-day net cash outflows (Decimal) }
+        availableStableFunding: { type: string, description: ASF (Decimal) }
+        requiredStableFunding: { type: string, description: RSF (Decimal) }
+        intradayBuffer: { type: string, description: Intraday buffer (Decimal) }
+        intradayProjectedPeak: { type: string, description: Projected intraday peak usage (Decimal) }
+    SnapshotBody:
+      type: object
+      properties:
+        positions:
+          type: array
+          items: { $ref: '#/components/schemas/LiquidityPosition' }
+    SignalHit:
+      type: object
+      properties:
+        signal: { type: string }
+        detail: { type: string }
+    PositionAssessment:
+      type: object
+      properties:
+        entity: { type: string }
+        currency: { type: string }
+        status: { $ref: '#/components/schemas/PositionStatus' }
+        severity: { $ref: '#/components/schemas/Severity' }
+        lcr: { type: string, nullable: true, description: Exact Decimal ratio }
+        nsfr: { type: string, nullable: true, description: Exact Decimal ratio }
+        intradayUtilisation: { type: string, nullable: true, description: Exact Decimal ratio }
+        fundingGap: { type: string, description: RSF - ASF (Decimal) }
+        signals:
+          type: array
+          items: { $ref: '#/components/schemas/SignalHit' }
+        reasons:
+          type: array
+          items: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId:
+          type: string
+          enum: [RB-LIQ-RAISE-HQLA-001, RB-LIQ-TERM-FUNDING-001, RB-LIQ-INTRADAY-BUFFER-001]
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string, example: runbooks_execute }
+        correlationId: { type: string, format: uuid }
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string, example: HMAC-SHA256 }
+    LiquidityReport:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        positionCount: { type: integer }
+        clear: { type: boolean }
+        breachCount: { type: integer }
+        atRiskCount: { type: integer }
+        worstSeverity: { $ref: '#/components/schemas/Severity' }
+        positions:
+          type: array
+          items: { $ref: '#/components/schemas/PositionAssessment' }
+        proposals:
+          type: array
+          items: { $ref: '#/components/schemas/RunbookProposal' }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    BreachesResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        breachCount: { type: integer }
+        atRiskCount: { type: integer }
+        positions:
+          type: array
+          items: { $ref: '#/components/schemas/PositionAssessment' }
+        proposals:
+          type: array
+          items: { $ref: '#/components/schemas/RunbookProposal' }
+        runbooks:
+          type: array
+          items: { type: string }
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
