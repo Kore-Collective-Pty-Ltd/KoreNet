@@ -1,0 +1,51 @@
+# KoreNet Omega 30 — Fraud Pattern Intelligence GraphQL schema.
+# Read-only / SHADOW-MODE. Mirrors the Strawberry schema exposed at /graphql
+# (fraud/graphql_schema.py). Field names are camelCase (Strawberry default
+# snake_case -> camelCase conversion). Amounts are computed with exact Decimal
+# in the engine; scores/weights are integers. Blocks nothing, holds nothing.
+
+"""A single fraud-signal hit against a subject."""
+type SignalHitType {
+  """velocity | amount | geo | ato."""
+  signal: String!
+  """Contribution to the composite fraud score."""
+  weight: Int!
+  """Human-readable detail describing why the signal fired."""
+  detail: String!
+}
+
+"""Per-subject fraud assessment."""
+type SubjectFraudType {
+  account: String!
+  """Subject status: CLEAR | REVIEW | BLOCK_REVIEW."""
+  status: String!
+  """Composite fraud score (0-100, capped)."""
+  score: Int!
+  """Number of payment events assessed for the subject."""
+  eventCount: Int!
+  """Signal hits that contributed to the score."""
+  signals: [SignalHitType!]!
+}
+
+"""A LICK-signed fraud report over an upstream snapshot."""
+type FraudReportType {
+  correlationId: String!
+  subjectCount: Int!
+  """True only when every subject is CLEAR."""
+  clear: Boolean!
+  """Subjects at BLOCK_REVIEW (highest concern; blocks nothing on their own)."""
+  blockReviewCount: Int!
+  """Subjects at REVIEW."""
+  reviewCount: Int!
+  """Per-subject results (BLOCK_REVIEW first, then REVIEW, then CLEAR)."""
+  subjects: [SubjectFraudType!]!
+}
+
+type Query {
+  """
+  Pull the live upstream fraud snapshot, score velocity/amount/geo/ATO signals,
+  classify each subject, and return a LICK-signed report. SHADOW-MODE /
+  READ-ONLY — proposes runbooks over REST but blocks nothing and holds nothing.
+  """
+  fraudReport: FraudReportType!
+}

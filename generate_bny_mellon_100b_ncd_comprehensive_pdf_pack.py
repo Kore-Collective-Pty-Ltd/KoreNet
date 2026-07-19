@@ -22,6 +22,14 @@ import sys
 import json
 import hashlib
 import uuid
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -246,7 +254,12 @@ def convert_docx_to_pdf(docx_path, output_dir):
 def generate_isin_and_register():
     """Generate and register ISIN in the KoreNet ISIN Registry"""
     from isin_registry import ISINRegistry, generate_valid_isin
-    
+
+    # Anti-fabrication gate (#3): refuse to register/emit anything asserting
+    # Clearstream registration for this NCD without a verifiable EXTERNAL
+    # confirmation (KORE_CUSTODY_CONFIRMATIONS). Internal state is NOT one.
+    require_verified_custody_registration("CLEARSTREAM", NCD_CONFIG["ncd_id"])
+
     registry = ISINRegistry()
     
     # Generate valid US ISIN for BNY Mellon NCD
