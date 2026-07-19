@@ -1,0 +1,52 @@
+# KoreNet Omega 30 — Settlement & Payment Risk Intelligence GraphQL schema.
+# Read-only / SHADOW-MODE. Mirrors the Strawberry schema exposed at /graphql
+# (setrisk/graphql_schema.py). Field names are camelCase (Strawberry default
+# snake_case -> camelCase conversion). Herstatt exposure is a string preserving
+# exact Decimal precision.
+
+"""Per-obligation settlement-risk result."""
+type ObligationRiskType {
+  reference: String!
+  payCurrency: String!
+  receiveCurrency: String!
+  counterparty: String!
+  """Settlement method: CLS | correspondent | onus."""
+  method: String!
+  """Obligation status: OK | AT_RISK | CRITICAL."""
+  status: String!
+  """Principal (sold-currency) amount exposed to Herstatt risk, as a string (exact); "0" when PvP/on-us or no timing gap."""
+  herstattExposure: String!
+  """True when a non-PvP leg exposes principal during the settlement-timing window."""
+  herstattRisk: Boolean!
+  """True when a CLS-eligible pair with a CLS-member counterparty settles outside CLS."""
+  clsGap: Boolean!
+  """Failed-trade forecast bucket: LOW | MEDIUM | HIGH."""
+  failBucket: String!
+  """Human-readable risk factors contributing to the status."""
+  riskFactors: [String!]!
+}
+
+"""A LICK-signed settlement-risk report over an upstream snapshot."""
+type RiskReportType {
+  correlationId: String!
+  obligationCount: Int!
+  """True only when every obligation is OK."""
+  allClear: Boolean!
+  herstattCount: Int!
+  clsGapCount: Int!
+  atRiskCount: Int!
+  criticalCount: Int!
+  """Sum of per-obligation Herstatt exposure as a string (exact)."""
+  totalHerstattExposure: String!
+  """Per-obligation results (CRITICAL first, then AT_RISK, then OK)."""
+  obligations: [ObligationRiskType!]!
+}
+
+type Query {
+  """
+  Pull the live upstream settlement snapshot, score Herstatt/CLS/fail risk, and
+  return the report. Resolves via UpstreamClient.snapshot -> RiskEngine.analyze.
+  SHADOW-MODE: settles nothing.
+  """
+  riskReport: RiskReportType!
+}
