@@ -135,7 +135,7 @@ agentAdapters:
   apexAgents:
     appliesTo:
       - Sovereign Cloud
-      - Copilot Prime
+      - KoreNet Prime
       - The Commander
     expectations:
       - can orchestrate broad cross-service status and rollout workflows
