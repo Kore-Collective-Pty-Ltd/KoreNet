@@ -1,0 +1,66 @@
+{
+  "description": "KoreNet Omega 20 - LIN (Data Lineage Intelligence) Azure Service Bus (EventBus) message schemas. Event topic: sentinel-events. Error topic: korenet-infrastructure-errors. Every message carries correlationId + severity + source; error envelopes additionally carry causationId. Timestamps are ISO8601 UTC.",
+  "topics": {
+    "sentinel-events": {
+      "direction": "publish",
+      "subscription": "korenet-lin-consumer",
+      "messages": [
+        {
+          "subject": "lin.report",
+          "contentType": "application/json",
+          "applicationProperties": { "severity": "LOW", "source": "omega20-lineage-intelligence", "eventType": "lin.report" },
+          "body": {
+            "korenet_event": {
+              "eventType": "lin.report",
+              "correlationId": "uuid",
+              "severity": "LOW|HIGH",
+              "timestamp": "ISO8601",
+              "source": "omega20-lineage-intelligence",
+              "data": {
+                "assetCount": "integer",
+                "edgeCount": "integer",
+                "orphanCount": "integer",
+                "failingCount": "integer",
+                "gapCount": "integer",
+                "proposalCount": "integer",
+                "allAssetsReady": "boolean"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "korenet-infrastructure-errors": {
+      "direction": "publish",
+      "description": "All caught errors route here (NO_SILENT_FAILURES). Subject is lin.error.<error_code>.",
+      "messages": [
+        {
+          "subject": "lin.error.<error_code>",
+          "contentType": "application/json",
+          "applicationProperties": { "severity": "HIGH", "source": "omega20-lineage-intelligence", "eventType": "lin.error.<error_code>" },
+          "body": {
+            "eventType": "lin.error.<error_code>",
+            "correlationId": "uuid",
+            "causationId": "uuid|null",
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "timestamp": "ISO8601",
+            "source": "omega20-lineage-intelligence",
+            "component": "omega20-lineage-intelligence",
+            "errorCode": "string",
+            "error": { "code": "string", "message": "string" },
+            "context": {}
+          }
+        }
+      ]
+    }
+  },
+  "errorCodes": [
+    "LICK_KEY_NOT_PROVISIONED",
+    "JWT_MISSING",
+    "JWT_INVALID",
+    "JWT_KEY_NOT_PROVISIONED",
+    "UPSTREAM_NOT_CONFIGURED",
+    "UPSTREAM_UNREACHABLE",
+    "UPSTREAM_HTTP_ERROR"
+  ]
+}

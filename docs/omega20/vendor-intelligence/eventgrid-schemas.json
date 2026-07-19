@@ -1,0 +1,101 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudevents/spec/v1.0.2/cloudevents/formats/cloudevents.json",
+  "description": "KoreNet Omega 20 — Licensing & Vendor Spend Intelligence Event Grid schemas, expressed as CloudEvents 1.0. VEN emits notification/insight events only; it never emits an execution command. All state changes remain PROPOSE-ONLY: each insight event names the gated runbook a human may confirm via the runbook executor (which additionally enforces the PNR preflight gate). Delivered to Event Grid topic korenet-omega20-vendorspend; also mirrored to the Service Bus event topic (default sentinel-events).",
+  "specVersion": "1.0",
+  "cloudEventEnvelope": {
+    "specversion": "1.0",
+    "type": "KoreNet.VendorSpend.<Event>",
+    "source": "/korenet/omega20/vendor-intelligence",
+    "id": "uuid",
+    "subject": "vendorspend/<vendor>/<license> | report/<correlationId>",
+    "time": "ISO8601",
+    "datacontenttype": "application/json",
+    "data": {}
+  },
+  "events": [
+    {
+      "type": "KoreNet.VendorSpend.ReportProduced",
+      "description": "A LICK-signed vendor-spend report was produced (mirrors the ven.report EventBus event).",
+      "subject": "report/<correlationId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "licenseCount", "timestamp"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "licenseCount": { "type": "integer" },
+          "allLicensesHealthy": { "type": "boolean" },
+          "failingCount": { "type": "integer" },
+          "proposalCount": { "type": "integer" },
+          "source": { "type": "string", "enum": ["request", "upstream"] },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.VendorSpend.LicenseFailing",
+      "description": "A license scored status FAILING (overall score at/below VEN_LICENSE_FAIL_SCORE or a required entitlement missing); rightsize proposed.",
+      "subject": "vendorspend/<vendor>/<license>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "target", "licenseScore", "status"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "target": { "type": "string", "description": "vendor/name" },
+          "licenseScore": { "type": "string", "description": "exact decimal serialized as string" },
+          "status": { "type": "string", "const": "FAILING" },
+          "spendStatus": { "type": "string", "enum": ["PASS", "WARN", "FAIL"] },
+          "proposedRunbookId": { "type": "string", "const": "RB-VEN-RIGHTSIZE-LICENSE-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.VendorSpend.ContractRiskDetected",
+      "description": "Entitlement contract risk detected against the license's declared contract; contract reconcile proposed.",
+      "subject": "vendorspend/<vendor>/<license>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "target"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "target": { "type": "string", "description": "vendor/name" },
+          "missingRequired": { "type": "array", "items": { "type": "string" } },
+          "tierChanged": { "type": "array", "items": { "type": "string" }, "description": "entries formatted name:expected->actual" },
+          "lockedWaste": { "type": "array", "items": { "type": "string" } },
+          "added": { "type": "array", "items": { "type": "string" } },
+          "proposedRunbookId": { "type": "string", "const": "RB-VEN-CONTRACT-RECONCILE-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.VendorSpend.SpendWasteOverCeiling",
+      "description": "Wasted monthly spend at/above VEN_MONTHLY_WASTE_CEILING or waste fraction at/above VEN_SPEND_WASTE_FRACTION_CEILING (spend dimension FAIL); renewal/spend review proposed.",
+      "subject": "vendorspend/<vendor>/<license>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "target", "rationale"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "target": { "type": "string", "description": "vendor/name" },
+          "currency": { "type": "string", "description": "ISO currency code for the wasted spend" },
+          "rationale": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-VEN-RENEWAL-REVIEW-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.VendorSpend.RenewalReviewProposed",
+      "description": "A license renewal is imminent (renewal FAIL) inside the review window; renewal review proposed. Seat misalignment (rightsizing FAIL) instead proposes RB-VEN-CONSOLIDATE-001.",
+      "subject": "vendorspend/<vendor>/<license>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "target", "rationale"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "target": { "type": "string", "description": "vendor/name" },
+          "rationale": { "type": "string", "description": "renewal rationale when due, else spend rationale" },
+          "proposedRunbookId": { "type": "string", "enum": ["RB-VEN-RENEWAL-REVIEW-001", "RB-VEN-CONSOLIDATE-001"] }
+        }
+      }
+    }
+  ]
+}

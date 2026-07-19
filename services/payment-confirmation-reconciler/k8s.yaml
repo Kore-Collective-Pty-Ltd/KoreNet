@@ -1,0 +1,133 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: payment-confirmation-reconciler-config
+  namespace: default
+  labels:
+    app.kubernetes.io/name: payment-confirmation-reconciler
+    app.kubernetes.io/part-of: korenet-settlement
+data:
+  HEALTH_PORT: "8080"
+  # OBSERVE = classify + report + escalate only; never transmits. Flip to "active"
+  # (with a live SWIFT gateway) to enable outbound (re)transmission.
+  PCR_MODE: "observe"
+  PCR_LOOP_ENABLED: "false"
+  PCR_LOOP_INTERVAL_S: "300"
+  PCR_ESCALATE_AFTER_MINUTES: "30"
+  PCR_MAX_BATCH: "500"
+  PCR_WEBHOOK_AUTH_ENFORCE: "true"
+  PCR_REQUEST_TOPIC: "korenet-confirmation-requests"
+  PCR_REQUEST_SUBSCRIPTION: "pcr-confirmation-consumer"
+  PCR_RESPONSE_TOPIC: "korenet-confirmation-responses"
+  PCR_ERROR_TOPIC: "korenet-payment-errors"
+  PCR_SETTLEMENT_ERROR_TOPIC: "korenet-settlement-errors"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  # Read-only sources for the reconcile loop. Left unset → DefaultSources falls back to
+  # the in-repo GBCC aggregation (dev) and otherwise reports empty (fail-closed). Point
+  # these at in-cluster read endpoints to activate the production data path.
+  PENDING_SOURCE_URL: ""
+  EVIDENCE_SOURCE_URL: ""
+  # Left unset here → the credit-line / M1-token request types and outbound SWIFT
+  # transmission fail closed until a real backend/channel is wired via Secret/CSI.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-confirmation-reconciler
+  namespace: default
+  labels:
+    app.kubernetes.io/name: payment-confirmation-reconciler
+    app.kubernetes.io/part-of: korenet-settlement
+    app.kubernetes.io/component: service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: payment-confirmation-reconciler
+  template:
+    metadata:
+      labels:
+        app: payment-confirmation-reconciler
+        app.kubernetes.io/name: payment-confirmation-reconciler
+        app.kubernetes.io/part-of: korenet-settlement
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: pcr
+          image: korenetsacr.azurecr.io/payment-confirmation-reconciler:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: payment-confirmation-reconciler-config
+          env:
+            # Webhook HMAC secret + LICK key are sourced from Key Vault via CSI in
+            # production. Absent here → webhook fails closed (401) and LICK signing
+            # is skipped rather than faked.
+            - name: PCR_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: payment-confirmation-reconciler-secret
+                  key: PCR_WEBHOOK_SECRET
+                  optional: true
+            - name: PCR_LICK_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: payment-confirmation-reconciler-secret
+                  key: PCR_LICK_KEY
+                  optional: true
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-confirmation-reconciler
+  namespace: default
+  labels:
+    app.kubernetes.io/name: payment-confirmation-reconciler
+    app.kubernetes.io/part-of: korenet-settlement
+spec:
+  selector:
+    app: payment-confirmation-reconciler
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http

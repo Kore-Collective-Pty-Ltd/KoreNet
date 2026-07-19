@@ -6,7 +6,6 @@ from decimal import Decimal
 from typing import List
 
 import pytest
-
 from res.checks import assess_asset, assess_assets
 from res.config import Settings
 from res.engine import ResidencyEngine

@@ -1,0 +1,30 @@
+# KoreNet Omega 20 — Release Train Intelligence ingress (mTLS-enforced, internal fleet consumers).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: omega20-release-intelligence
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - releasetrain.korenet.cloud
+      secretName: releasetrain-korenet-tls
+  rules:
+    - host: releasetrain.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: omega20-release-intelligence
+                port:
+                  number: 80

@@ -731,9 +731,24 @@ def apply_branding_overlay(input_pdf_path, output_pdf_path, ncd_cfg, isin_record
 # ---------------------------------------------------------------------------
 # ISIN registration
 # ---------------------------------------------------------------------------
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
+
 def register_isin_for_ncd(ncd_cfg):
     """Register ISIN in the KoreNet ISIN Registry (idempotent)."""
     from isin_registry import ISINRegistry
+
+    # Anti-fabrication gate (#3): refuse to assert Clearstream/Euroclear
+    # registration without a verifiable EXTERNAL confirmation
+    # (KORE_CUSTODY_CONFIRMATIONS). Internal state/flags are NOT confirmations.
+    for _csd in ("CLEARSTREAM", "EUROCLEAR"):
+        require_verified_custody_registration(_csd, ncd_cfg["ncd_id"])
 
     issuer_cfg = ncd_cfg["issuer_config"]
     registry = ISINRegistry()
