@@ -22,11 +22,13 @@ data:
   PCR_ERROR_TOPIC: "korenet-payment-errors"
   PCR_SETTLEMENT_ERROR_TOPIC: "korenet-settlement-errors"
   SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
-  # Read-only sources for the reconcile loop. Left unset → DefaultSources falls back to
-  # the in-repo GBCC aggregation (dev) and otherwise reports empty (fail-closed). Point
-  # these at in-cluster read endpoints to activate the production data path.
+  # Read-only evidence/pending sources, consulted in priority order and
+  # complementary (see DefaultSources): the HTTP evidence source (the inbound
+  # bank-confirmation ingestor) is tried first, then the read-only settlement
+  # database (POSTGRES_CONNECTION_STRING), then the in-repo dev snapshot. PENDING
+  # is served from the settlement database, so its HTTP URL is left unset.
   PENDING_SOURCE_URL: ""
-  EVIDENCE_SOURCE_URL: ""
+  EVIDENCE_SOURCE_URL: "http://inward-confirmation-ingestor.default/api/v1/evidence"
   # Left unset here → the credit-line / M1-token request types and outbound SWIFT
   # transmission fail closed until a real backend/channel is wired via Secret/CSI.
 ---
@@ -83,6 +85,15 @@ spec:
                 secretKeyRef:
                   name: payment-confirmation-reconciler-secret
                   key: PCR_LICK_KEY
+                  optional: true
+            # Read-only connection to the authoritative settlement tables. Sourced
+            # from the existing platform Key Vault-backed secret. Optional so the
+            # service still starts (fail-closed, empty scans) if it is absent.
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
                   optional: true
           readinessProbe:
             httpGet:
