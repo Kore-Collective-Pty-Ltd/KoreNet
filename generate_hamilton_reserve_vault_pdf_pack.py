@@ -20,8 +20,17 @@ import hashlib
 import json
 import logging
 import os
+import sys
 import uuid
 from datetime import datetime, timezone
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 from io import BytesIO
 from xml.sax.saxutils import escape as xml_escape
 
@@ -2194,6 +2203,17 @@ def main():
     print("KORE NATION  |  HAMILTON RESERVE VAULT PDF PACK GENERATOR")
     print(f"Timestamp: {TS_DISPLAY}")
     print("=" * 80)
+
+    # Anti-fabrication gate (#3): for every treasury account that asserts
+    # Clearstream/Euroclear registration, require a verifiable EXTERNAL
+    # confirmation (KORE_CUSTODY_CONFIRMATIONS) keyed on the account id.
+    # Internal config flags are NOT confirmations; accounts that do not claim
+    # registration are unaffected.
+    for _acct in HAMILTON_CONFIG["treasury_accounts"]:
+        if _acct.get("clearstream_registered"):
+            require_verified_custody_registration("CLEARSTREAM", _acct["account_id"])
+        if _acct.get("euroclear_registered"):
+            require_verified_custody_registration("EUROCLEAR", _acct["account_id"])
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
