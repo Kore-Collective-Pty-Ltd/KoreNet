@@ -20,6 +20,7 @@ from .transmit import (
     TransmitNotConfirmed,
     TransmitUnavailable,
     transmit_mt199_confirmation,
+    transmit_pacs028_status_request,
 )
 
 logger = logging.getLogger("pcr.service")
@@ -87,43 +88,64 @@ async def _request_bank_ack(
     correlation_id: str,
     settings: Settings,
 ) -> Dict[str, Any]:
-    """In ACTIVE mode with a live gateway, send an MT199 REQUEST_ACKNOWLEDGMENT
-    nudge to the receiver bank for a payment we have not been able to confirm.
+    """In ACTIVE mode with a live gateway, send a status-request nudge to the
+    receiver bank for a payment we have not been able to confirm.
 
     This is the outbound half of escalation: rather than only recording that a
     confirmation is missing, we actively ask the bank to acknowledge the payment.
-    Fail-closed and never raises — without a live SWIFT gateway it returns
-    "unavailable" and transmits nothing.
+    The message format is chosen per receiver via ``settings.ack_format_for``: an
+    MT199 REQUEST_ACKNOWLEDGMENT on FIN corridors, or an ISO 20022 pacs.028
+    FIToFIPaymentStatusRequest on MX corridors (SEPA, TARGET2/T2, CBPR+). Both are
+    NON-VALUE-BEARING. Fail-closed and never raises — without a live SWIFT gateway
+    it returns "unavailable" and transmits nothing.
     """
     if not settings.is_active:
         return {"transmit": "skipped", "reason": "observe mode"}
     if not receiver_bic:
         return {"transmit": "skipped", "reason": "no receiver BIC"}
+    fmt = settings.ack_format_for(receiver_bic)
+    purpose = "PAYMENT_STATUS_REQUEST" if fmt == "pacs028" else "REQUEST_ACKNOWLEDGMENT"
     sig = lick_sign(
         {
             "uetr": uetr,
             "correlationId": correlation_id,
-            "purpose": "REQUEST_ACKNOWLEDGMENT",
+            "purpose": purpose,
         },
         key=settings.lick_key,
     )
     try:
-        result = await transmit_mt199_confirmation(
-            receiver_bic=receiver_bic,
-            uetr=uetr,
-            correlation_id=correlation_id,
-            payload={"uetr": uetr, "purpose": "REQUEST_ACKNOWLEDGMENT"},
-            lick_signature=sig or "",
-            settings=settings,
-            purpose="REQUEST_ACKNOWLEDGMENT",
-        )
+        if fmt == "pacs028":
+            result = await transmit_pacs028_status_request(
+                receiver_bic=receiver_bic,
+                uetr=uetr,
+                correlation_id=correlation_id,
+                payload={"uetr": uetr, "purpose": purpose},
+                lick_signature=sig or "",
+                settings=settings,
+            )
+        else:
+            result = await transmit_mt199_confirmation(
+                receiver_bic=receiver_bic,
+                uetr=uetr,
+                correlation_id=correlation_id,
+                payload={"uetr": uetr, "purpose": purpose},
+                lick_signature=sig or "",
+                settings=settings,
+                purpose=purpose,
+            )
         emit_event(
             settings,
             event_type="BankAckRequested",
             correlation_id=correlation_id,
-            payload={"uetr": uetr, "receiverBic": receiver_bic, **result},
+            payload={
+                "uetr": uetr,
+                "receiverBic": receiver_bic,
+                "messageFormat": fmt,
+                "purpose": purpose,
+                **result,
+            },
         )
-        return {"transmit": "requested", **result}
+        return {"transmit": "requested", "messageFormat": fmt, **result}
     except TransmitUnavailable as exc:
         emit_error(
             settings,
