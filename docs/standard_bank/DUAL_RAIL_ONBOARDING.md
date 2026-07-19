@@ -6,12 +6,18 @@
 > money moves until a live SWIFT/ISO 20022 gateway is deliberately wired and the
 > production rail is armed through the governed runbook path.
 
-KoreNet **hosts the Standard Bank edge**. Standard Bank connects _into_ KoreNet's
+KoreNet **hosts the Standard Bank tenant**. Standard Bank connects _into_ KoreNet's
 rails; the credentials, mTLS certificate, and JWT described here are the ones
 **KoreNet issues to the Standard Bank tenant** so it can authenticate to those
 rails. (Credentials for calling the real upstream `api.standardbank.co.za` can
 only be issued by Standard Bank and are captured separately via the same portal
 endpoint once Standard Bank provides them.)
+
+The tenant hosts live on the per-bank `*.bank.korenet.cloud` domain and are
+**modelled on the `tenant.korenet.cloud` tenant-platform**: same nginx hardening,
+wildcard TLS (`wildcardcloudcert-fullchain`), and `/api/v1` + `/healthz` +
+`/readyz` path structure, routed to the shared `tenant-platform` control-plane
+service. See `services/tenant-platform/standardbank-tenant.yaml`.
 
 ---
 
@@ -19,16 +25,16 @@ endpoint once Standard Bank provides them.)
 
 | Rail | Host | KV alias prefix (`koreconfigsa`) | Transmit posture |
 |------|------|----------------------------------|------------------|
-| **Sandbox** | `sandbox.standardbank.edge.korenet.cloud` | `STANDARD-BANK-SANDBOX-*` | Armed (safe, non-production) |
-| **Production** | `standardbank.edge.korenet.cloud` | `STANDARD-BANK-*` | Ready, **not transmitting** until armed |
+| **Sandbox** | `sandbox.standardbank.bank.korenet.cloud` | `STANDARD-BANK-SANDBOX-*` | Armed (safe, non-production) |
+| **Production** | `standardbank.bank.korenet.cloud` | `STANDARD-BANK-*` | Ready, **not transmitting** until armed |
 
 Both rails resolve their credentials independently through
 `StandardBankApiCredentialResolver` and are guarded by
 `EnsureOAuthConfigured(configuration, rail)` — each rail throws (fail-closed)
 until **its own** `CLIENT-ID`, `CLIENT-SECRET`, and `API-KEY` are captured.
 
-Rail wiring lives in `Infrastructure/edge-nodes/configs/standard_bank.yaml`
-(`ingress.hosts`, `ingress.tls`, and the `rails:` block).
+Tenant ingress lives in `services/tenant-platform/standardbank-tenant.yaml`
+(modelled on the `tenant-platform` ingress).
 
 ---
 
@@ -48,7 +54,7 @@ Request body (repeat once per rail):
   "clientId": "<issued client id>",
   "clientSecret": "<issued client secret>",
   "apiKey": "<issued api key>",
-  "baseUrl": "https://sandbox.standardbank.edge.korenet.cloud",
+  "baseUrl": "https://sandbox.standardbank.bank.korenet.cloud",
   "confirmationPhrase": "CONFIRM STANDARD BANK PORTAL CREDENTIALS"
 }
 ```
@@ -59,7 +65,7 @@ Request body (repeat once per rail):
   "clientId": "<issued client id>",
   "clientSecret": "<issued client secret>",
   "apiKey": "<issued api key>",
-  "baseUrl": "https://standardbank.edge.korenet.cloud",
+  "baseUrl": "https://standardbank.bank.korenet.cloud",
   "confirmationPhrase": "CONFIRM STANDARD BANK PORTAL CREDENTIALS"
 }
 ```
@@ -86,8 +92,8 @@ It issues:
    `client_secret` + `api_key` for each rail, stored under the alias prefixes
    above. (If Standard Bank supplies their own, pass them in instead.)
 2. **One mTLS client certificate valid for BOTH rails** — a single cert whose
-   Subject Alternative Names include `standardbank.edge.korenet.cloud` **and**
-   `sandbox.standardbank.edge.korenet.cloud`, stored as the Key Vault
+   Subject Alternative Names include `standardbank.bank.korenet.cloud` **and**
+   `sandbox.standardbank.bank.korenet.cloud`, stored as the Key Vault
    certificate `standardbank-tenant-mtls` (PFX + public cert alias).
 3. **One JWT valid for BOTH rails** — signed with the KoreNet RS256 signing key,
    `aud` covering both rail hosts, bounded expiry. Registered so the auth
