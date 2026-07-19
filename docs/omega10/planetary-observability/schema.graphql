@@ -1,0 +1,52 @@
+# KoreNet Omega 10 — Planetary Observability Mesh GraphQL schema (SDL)
+# Read-only. No mutations — POM performs no state changes and no execution.
+# Mirrors pom/graphql_schema.py (Strawberry). Field names are camelCased by
+# Strawberry from the Python snake_case attributes. The GraphQL surface is
+# mounted lazily at /graphql only when strawberry is importable.
+
+schema {
+  query: Query
+}
+
+type Query {
+  """Liveness sentinel; always returns "ok"."""
+  health: String!
+
+  """
+  Analyze a JSON-encoded observability snapshot and return the planetary
+  report. `snapshotJson` is the JSON body of an ObservabilitySnapshot.
+  """
+  analyze(snapshotJson: String!): PlanetaryReportType!
+}
+
+type GlobalHealthType {
+  service: String!
+  weightedHealth: Float!
+  worstRegion: String
+  status: String!
+  regionCount: Int!
+}
+
+type SloBurnType {
+  service: String!
+  burnRate: Float!
+  budgetRemaining: Float!
+  breaching: Boolean!
+}
+
+type IncidentType {
+  service: String!
+  regionCount: Int!
+  severity: String!
+  meanHealth: Float!
+}
+
+type PlanetaryReportType {
+  correlationId: String!
+  generatedAt: String!
+  overallHealth: Float!
+  overallStatus: String!
+  globalHealth: [GlobalHealthType!]!
+  sloBurn: [SloBurnType!]!
+  incidents: [IncidentType!]!
+}
