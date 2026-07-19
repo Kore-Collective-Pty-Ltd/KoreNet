@@ -26,6 +26,14 @@ import time
 import uuid
 from datetime import timezone
 from decimal import Decimal
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -254,6 +262,11 @@ class TPMSovereignSuretyBondIssuer:
 
     def register_isin(self):
         logger.info("Registering ISIN for Sovereign Surety Bond...")
+        # Anti-fabrication gate (#3): refuse to assert Clearstream/Euroclear
+        # registration for this bond without a verifiable EXTERNAL confirmation
+        # (KORE_CUSTODY_CONFIRMATIONS). Internal state/flags are NOT confirmations.
+        for _csd in ("CLEARSTREAM", "EUROCLEAR"):
+            require_verified_custody_registration(_csd, self.bond_id)
         # CUSIP already generated in __init__ — pass as nsin_base so ISIN embeds the CUSIP
         self.isin_record = self.isin_registry.register_isin(
             country_code="ZA",
