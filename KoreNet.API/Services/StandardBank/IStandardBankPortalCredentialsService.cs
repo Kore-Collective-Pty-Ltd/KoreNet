@@ -41,8 +41,19 @@ public sealed class StandardBankPortalCredentialStatus
     public bool SandboxFullyConfigured =>
         SandboxClientIdConfigured && SandboxClientSecretConfigured && SandboxApiKeyConfigured;
 
-    /// <summary>True only when BOTH rails have their credentials captured.</summary>
+    // H2H rail (ISO 20022 / SWIFT payment rail).
+    public bool H2HClientIdConfigured { get; init; }
+    public bool H2HClientSecretConfigured { get; init; }
+    public bool H2HApiKeyConfigured { get; init; }
+    public bool H2HBaseUrlConfigured { get; init; }
+    public bool H2HFullyConfigured =>
+        H2HClientIdConfigured && H2HClientSecretConfigured && H2HApiKeyConfigured;
+
+    /// <summary>True only when BOTH tenant rails (production + sandbox) have their credentials captured.</summary>
     public bool BothRailsConfigured => FullyConfigured && SandboxFullyConfigured;
+
+    /// <summary>True only when ALL three rails (production + sandbox + H2H) have their credentials captured.</summary>
+    public bool AllRailsConfigured => FullyConfigured && SandboxFullyConfigured && H2HFullyConfigured;
 
     public string KeyVaultName { get; init; } = "koreconfigsa";
 
@@ -55,6 +66,14 @@ public sealed class StandardBankPortalCredentialStatus
         "STANDARD-BANK-SANDBOX-CLIENT-SECRET",
         "STANDARD-BANK-SANDBOX-API-KEY",
         "STANDARD-BANK-SANDBOX-API-BASE-URL",
+    ];
+
+    public string[] H2HSecretNames { get; init; } =
+    [
+        "STANDARD-BANK-H2H-CLIENT-ID",
+        "STANDARD-BANK-H2H-CLIENT-SECRET",
+        "STANDARD-BANK-H2H-API-KEY",
+        "STANDARD-BANK-H2H-API-BASE-URL",
     ];
 }
 

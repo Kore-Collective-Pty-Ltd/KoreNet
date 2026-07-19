@@ -1,16 +1,19 @@
 namespace KoreNet.API.Services;
 
 /// <summary>
-/// Standard Bank rail environment. Both rails are fail-closed and require the
+/// Standard Bank rail environment. All rails are fail-closed and require the
 /// Standard Bank tenant's credentials to be captured before they operate.
 /// </summary>
 public enum StandardBankRail
 {
-    /// <summary>Live production rail (standardbank.edge.korenet.cloud).</summary>
+    /// <summary>Live production tenant rail (standardbank.bank.korenet.cloud).</summary>
     Production = 0,
 
-    /// <summary>Sandbox / integration rail (sandbox.standardbank.edge.korenet.cloud).</summary>
+    /// <summary>Sandbox / integration tenant rail (sandbox.standardbank.bank.korenet.cloud).</summary>
     Sandbox = 1,
+
+    /// <summary>Host-to-Host (ISO 20022 / SWIFT) payment rail, exposed on the tenant (standardbank.bank.korenet.cloud/api/v1/standardbank/h2h).</summary>
+    H2H = 2,
 }
 
 /// <summary>
@@ -117,6 +120,49 @@ public static class StandardBankApiCredentialResolver
 
     private const string SandboxEdgeDefault = "https://sandbox.standardbank.bank.korenet.cloud";
 
+    // --- H2H rail credential sets (independent; ISO 20022 / SWIFT payment rail) ---
+
+    private static readonly string[] H2HClientIdKeys =
+    [
+        "StandardBankApi:H2H:ClientId",
+        "StandardBankApi__H2H__ClientId",
+        "STANDARD_BANK_H2H_CLIENT_ID",
+        "STANDARD-BANK-H2H-CLIENT-ID",
+        "STANDARDBANK-H2H-CLIENT-ID",
+        "bank-standardbank-h2h-client-id",
+    ];
+
+    private static readonly string[] H2HClientSecretKeys =
+    [
+        "StandardBankApi:H2H:ClientSecret",
+        "StandardBankApi__H2H__ClientSecret",
+        "STANDARD_BANK_H2H_CLIENT_SECRET",
+        "STANDARD-BANK-H2H-CLIENT-SECRET",
+        "STANDARDBANK-H2H-CLIENT-SECRET",
+        "bank-standardbank-h2h-client-secret",
+    ];
+
+    private static readonly string[] H2HApiKeyKeys =
+    [
+        "StandardBankApi:H2H:ApiKey",
+        "StandardBankApi__H2H__ApiKey",
+        "STANDARD_BANK_H2H_API_KEY",
+        "STANDARD-BANK-H2H-API-KEY",
+        "STANDARDBANK-H2H-API-KEY",
+    ];
+
+    private static readonly string[] H2HBaseUrlKeys =
+    [
+        "StandardBankApi:H2H:BaseUrl",
+        "StandardBankApi__H2H__BaseUrl",
+        "STANDARD_BANK_H2H_API_BASE",
+        "STANDARD-BANK-H2H-API-BASE-URL",
+        "STANDARDBANK-H2H-API-BASE-URL",
+        "bank-standardbank-h2h-base-url",
+    ];
+
+    private const string H2HTenantDefault = "https://standardbank.bank.korenet.cloud";
+
     public static string? ResolveClientId(IConfiguration configuration) =>
         FirstNonEmpty(ResolveFromConfiguration(configuration, ClientIdKeys));
 
@@ -129,29 +175,39 @@ public static class StandardBankApiCredentialResolver
     // --- Rail-aware resolution ---
 
     public static string? ResolveClientId(IConfiguration configuration, StandardBankRail rail) =>
-        rail == StandardBankRail.Sandbox
-            ? FirstNonEmpty(ResolveFromConfiguration(configuration, SandboxClientIdKeys))
-            : ResolveClientId(configuration);
+        rail switch
+        {
+            StandardBankRail.Sandbox => FirstNonEmpty(ResolveFromConfiguration(configuration, SandboxClientIdKeys)),
+            StandardBankRail.H2H => FirstNonEmpty(ResolveFromConfiguration(configuration, H2HClientIdKeys)),
+            _ => ResolveClientId(configuration),
+        };
 
     public static string? ResolveClientSecret(IConfiguration configuration, StandardBankRail rail) =>
-        rail == StandardBankRail.Sandbox
-            ? FirstNonEmpty(ResolveFromConfiguration(configuration, SandboxClientSecretKeys))
-            : ResolveClientSecret(configuration);
+        rail switch
+        {
+            StandardBankRail.Sandbox => FirstNonEmpty(ResolveFromConfiguration(configuration, SandboxClientSecretKeys)),
+            StandardBankRail.H2H => FirstNonEmpty(ResolveFromConfiguration(configuration, H2HClientSecretKeys)),
+            _ => ResolveClientSecret(configuration),
+        };
 
     public static string? ResolveApiKey(IConfiguration configuration, StandardBankRail rail) =>
-        rail == StandardBankRail.Sandbox
-            ? FirstNonEmpty(ResolveFromConfiguration(configuration, SandboxApiKeyKeys))
-            : ResolveApiKey(configuration);
+        rail switch
+        {
+            StandardBankRail.Sandbox => FirstNonEmpty(ResolveFromConfiguration(configuration, SandboxApiKeyKeys)),
+            StandardBankRail.H2H => FirstNonEmpty(ResolveFromConfiguration(configuration, H2HApiKeyKeys)),
+            _ => ResolveApiKey(configuration),
+        };
 
     public static string ResolveBaseUrl(IConfiguration configuration, StandardBankRail rail)
     {
-        if (rail == StandardBankRail.Sandbox)
+        return rail switch
         {
-            return FirstNonEmpty(ResolveFromConfiguration(configuration, SandboxBaseUrlKeys))
-                ?? SandboxEdgeDefault;
-        }
-
-        return ResolveBaseUrl(configuration);
+            StandardBankRail.Sandbox =>
+                FirstNonEmpty(ResolveFromConfiguration(configuration, SandboxBaseUrlKeys)) ?? SandboxEdgeDefault,
+            StandardBankRail.H2H =>
+                FirstNonEmpty(ResolveFromConfiguration(configuration, H2HBaseUrlKeys)) ?? H2HTenantDefault,
+            _ => ResolveBaseUrl(configuration),
+        };
     }
 
     public static string ResolveBaseUrl(IConfiguration configuration)
@@ -209,11 +265,25 @@ public static class StandardBankApiCredentialResolver
             $"Standard Bank {railName} rail credentials are not captured. Capture them via "
             + $"POST /api/v1/standardbank/h2h/credentials (rail={railName}) with the confirmation "
             + "phrase, or mount the corresponding Key Vault aliases in koreconfigsa "
-            + $"(STANDARD-BANK{(rail == StandardBankRail.Sandbox ? "-SANDBOX" : string.Empty)}-CLIENT-ID / "
-            + "-CLIENT-SECRET / -API-KEY).");
+            + $"({AliasPrefix(rail)}-CLIENT-ID / -CLIENT-SECRET / -API-KEY).");
     }
 
-    /// <summary>True only when BOTH rails have their credentials captured.</summary>
+    /// <summary>Key Vault alias prefix for a rail's captured credentials.</summary>
+    public static string AliasPrefix(StandardBankRail rail) =>
+        rail switch
+        {
+            StandardBankRail.Sandbox => "STANDARD-BANK-SANDBOX",
+            StandardBankRail.H2H => "STANDARD-BANK-H2H",
+            _ => "STANDARD-BANK",
+        };
+
+    /// <summary>True only when ALL three rails have their credentials captured.</summary>
+    public static bool AllRailsConfigured(IConfiguration configuration) =>
+        IsRailConfigured(configuration, StandardBankRail.Production)
+        && IsRailConfigured(configuration, StandardBankRail.Sandbox)
+        && IsRailConfigured(configuration, StandardBankRail.H2H);
+
+    /// <summary>True only when BOTH tenant rails (production + sandbox) have their credentials captured.</summary>
     public static bool BothRailsConfigured(IConfiguration configuration) =>
         IsRailConfigured(configuration, StandardBankRail.Production)
         && IsRailConfigured(configuration, StandardBankRail.Sandbox);

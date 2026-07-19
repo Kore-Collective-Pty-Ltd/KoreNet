@@ -41,6 +41,15 @@ spec:
     - host: standardbank.bank.korenet.cloud
       http:
         paths:
+          # H2H payment rail (ISO 20022 / SWIFT) -> korenet-api. Longest-prefix
+          # match routes /api/v1/standardbank/* here; all other /api/v1 -> tenant-platform.
+          - path: /api/v1/standardbank
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 8080
           - path: /api/v1
             pathType: Prefix
             backend:
@@ -65,6 +74,13 @@ spec:
     - host: sandbox.standardbank.bank.korenet.cloud
       http:
         paths:
+          - path: /api/v1/standardbank
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 8080
           - path: /api/v1
             pathType: Prefix
             backend:
