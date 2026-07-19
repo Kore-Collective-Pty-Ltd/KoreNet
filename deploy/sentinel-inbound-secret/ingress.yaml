@@ -1,0 +1,40 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sentinel-inbound
+  namespace: default
+  labels:
+    korenet.cloud/component: sentinel
+    korenet.cloud/channel: inbound-bank-message
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    # Align with the controller's 16MB MaxContentLength (returns 413 above this).
+    nginx.ingress.kubernetes.io/proxy-body-size: "16m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "30"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "30"
+    # Abuse throttling on a public, HMAC-authenticated endpoint.
+    nginx.ingress.kubernetes.io/limit-rps: "20"
+    nginx.ingress.kubernetes.io/limit-connections: "10"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - sentinel-inbound.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: sentinel-inbound.korenet.cloud
+      http:
+        paths:
+          # Deliberately scoped: only the authenticated inbound bank-message
+          # channel is exposed (POST /message + GET /health). No other Sentinel
+          # API surface is reachable via this host.
+          - path: /api/v1/sentinel/inbound
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-sentinel
+                port:
+                  number: 80
