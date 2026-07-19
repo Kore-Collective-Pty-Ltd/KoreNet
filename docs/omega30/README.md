@@ -40,7 +40,7 @@
 
 | # | Upgrade | Package | Purpose | Status |
 |---|---|---|---|---|
-| 31 | AML / Transaction Monitoring Intelligence | `services/omega30/aml-intelligence` (`aml/`) | Typology detection (structuring, smurfing, layering), alert scoring, mule-network signals, SAR-proposal | PLANNED |
+| 31 | AML / Transaction Monitoring Intelligence | `services/omega30/aml-intelligence` (`aml/`) | Typology detection (structuring, smurfing, layering), alert scoring, mule-network signals, SAR-proposal | DONE (service+tests+MCP+IaC+docs complete) |
 | 32 | Sanctions & Watchlist Screening Intelligence | `services/omega30/sanctions-intelligence` (`sanc/`) | Name/entity screening, list-freshness drift, fuzzy-match tuning, false-positive-reduction proposals | PLANNED |
 | 33 | Settlement Reconciliation Intelligence | `services/omega30/recon-intelligence` (`recon/`) | Nostro/vostro break detection, unmatched-item aging, reconcile proposals | PLANNED |
 | 34 | Liquidity Risk Intelligence | `services/omega30/liquidity-intelligence` (`liq/`) | Intraday liquidity, LCR/NSFR proxy, buffer-breach forecast, funding-gap proposals | PLANNED |
