@@ -1,0 +1,99 @@
+{
+  "displayName": "KoreNet Omega 30 — AML / Transaction Monitoring Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard for the AML Intelligence service (omega30-aml-intelligence). SHADOW-MODE, files/freezes nothing. Panels are grounded in the aml.report AppEvent, /readyz readiness fields, FastAPI routes, CloudEvents insight events, and korenet-compliance-errors error codes. Telemetry via OpenTelemetry traces (aml/telemetry.py) to Application Insights. No PII is displayed — account identifiers only.",
+  "appRoleName": "omega30-aml-intelligence",
+  "tiles": [
+    {
+      "title": "AML reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'aml.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All subjects clear (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'aml.report' | top 1 by TimeGenerated desc | project tostring(Properties['clear'])"
+    },
+    {
+      "title": "ALERT subject count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'aml.report' | top 1 by TimeGenerated desc | project toint(Properties['alertCount'])"
+    },
+    {
+      "title": "MONITOR subject count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'aml.report' | top 1 by TimeGenerated desc | project toint(Properties['monitorCount'])"
+    },
+    {
+      "title": "SAR-proposal events (ALERT)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Aml.SubjectAlert' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Enhanced-monitoring proposals (MONITOR)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Aml.SubjectMonitor' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Mule-network signal events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Aml.MuleNetworkSignal' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Severe combined typology events (freeze-review escalation)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Aml.SevereCombinedTypology' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Runbook proposals produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'aml.report' | summarize sum(toint(Properties['proposalCount'])) by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Error rate by code (korenet-compliance-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega30-aml-intelligence' | summarize count() by tostring(Properties['error_code'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega30-aml-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Readiness (LICK signing / auth / persistence / upstream)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "AML error surge",
+      "condition": "count of korenet-compliance-errors from omega30-aml-intelligence > 10 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "AML upstream unreachable",
+      "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "AML LICK signing disabled",
+      "condition": "readyz.lickSigning == false",
+      "severity": 1
+    },
+    {
+      "name": "AML LICK key not provisioned",
+      "condition": "errorCode == 'LICK_KEY_NOT_PROVISIONED' occurs (any)",
+      "severity": 1
+    },
+    {
+      "name": "AML subject ALERT",
+      "condition": "aml.report clear == false OR alertCount > 0",
+      "severity": 2
+    },
+    {
+      "name": "Severe combined laundering typology",
+      "condition": "KoreNet.Aml.SevereCombinedTypology (any)",
+      "severity": 1
+    }
+  ]
+}
