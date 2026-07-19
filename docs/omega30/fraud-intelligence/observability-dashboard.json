@@ -1,0 +1,99 @@
+{
+  "displayName": "KoreNet Omega 30 — Fraud Pattern Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard for the Fraud Pattern Intelligence service (omega30-fraud-intelligence). SHADOW-MODE, blocks nothing / holds nothing. Panels are grounded in the fraud.report AppEvent, /readyz readiness fields, FastAPI routes, CloudEvents insight events, and korenet-compliance-errors error codes. Telemetry via OpenTelemetry traces (fraud/telemetry.py) to Application Insights.",
+  "appRoleName": "omega30-fraud-intelligence",
+  "tiles": [
+    {
+      "title": "Fraud reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'fraud.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All subjects clear (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'fraud.report' | top 1 by TimeGenerated desc | project tostring(Properties['clear'])"
+    },
+    {
+      "title": "Subject count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'fraud.report' | top 1 by TimeGenerated desc | project toint(Properties['subjectCount'])"
+    },
+    {
+      "title": "Block-review count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'fraud.report' | top 1 by TimeGenerated desc | project toint(Properties['blockReviewCount'])"
+    },
+    {
+      "title": "Review count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'fraud.report' | top 1 by TimeGenerated desc | project toint(Properties['reviewCount'])"
+    },
+    {
+      "title": "Account-takeover events (device-block review proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Fraud.AccountTakeoverSuspected' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Velocity anomaly events (investigate proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Fraud.VelocityAnomaly' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Amount anomaly events (hold review proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Fraud.AmountAnomaly' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Geo anomaly events (step-up auth proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Fraud.GeoAnomaly' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Error rate by code (korenet-compliance-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega30-fraud-intelligence' | summarize count() by tostring(Properties['error_code'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega30-fraud-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Readiness (LICK signing / auth / persistence / upstream)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "Fraud error surge",
+      "condition": "count of korenet-compliance-errors from omega30-fraud-intelligence > 10 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "Fraud upstream unreachable",
+      "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "Fraud LICK signing disabled",
+      "condition": "readyz.lickSigning == false",
+      "severity": 1
+    },
+    {
+      "name": "Fraud LICK key not provisioned",
+      "condition": "errorCode == 'LICK_KEY_NOT_PROVISIONED' occurs (any)",
+      "severity": 1
+    },
+    {
+      "name": "Block-review subject present",
+      "condition": "fraud.report clear == false OR blockReviewCount > 0",
+      "severity": 2
+    },
+    {
+      "name": "Account-takeover pattern detected",
+      "condition": "KoreNet.Fraud.AccountTakeoverSuspected occurs (any)",
+      "severity": 1
+    }
+  ]
+}
