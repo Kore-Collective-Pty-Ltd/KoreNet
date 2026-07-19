@@ -1,0 +1,312 @@
+# KoreNet Omega 30 — Fraud Pattern Intelligence (FRAUD)
+#
+#   kubectl apply -f deploy/omega30/fraud-intelligence/k8s.yaml
+#
+# SHADOW-MODE / read-only / propose-only. Blocks nothing, holds nothing,
+# moves no money, executes nothing. All secrets are sourced from Azure Key
+# Vault via Workload Identity + the Secrets Store CSI driver; none are inline.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: omega30-fraud
+  namespace: default
+  labels:
+    app: omega30-fraud-intelligence
+  annotations:
+    azure.workload.identity/client-id: "${FRAUD_WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: omega30-fraud-config
+  namespace: default
+  labels:
+    app: omega30-fraud-intelligence
+data:
+  FRAUD_METRICS_API_BASE_URL: "https://api.korenet.cloud"
+  KORENET_JWT_ISSUER: "korenet.cloud"
+  KORENET_JWT_AUDIENCE: "api.korenet.cloud"
+  KORENET_JWT_SUBJECT: "omega30-fraud-intelligence"
+  FRAUD_AUTH_ENFORCE: "true"
+  FRAUD_AUTH_AUDIENCE: "korenet-fleet"
+  FRAUD_AUTH_ISSUER: "https://auth.korenet.cloud"
+  FRAUD_EVENT_TOPIC: "sentinel-events"
+  FRAUD_ERROR_TOPIC: "korenet-compliance-errors"
+  FRAUD_VELOCITY_WINDOW_MINUTES: "10"
+  FRAUD_VELOCITY_THRESHOLD: "5"
+  FRAUD_AMOUNT_MULTIPLE: "10"
+  FRAUD_GEO_MAX_COUNTRIES: "2"
+  FRAUD_IMPOSSIBLE_TRAVEL_MINUTES: "60"
+  FRAUD_REVIEW_SCORE: "30"
+  FRAUD_BLOCK_SCORE: "60"
+  FRAUD_UPSTREAM_TIMEOUT_SECONDS: "15"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  HEALTH_PORT: "8080"
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: omega30-fraud-secrets
+  namespace: default
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "false"
+    clientID: "${FRAUD_WORKLOAD_IDENTITY_CLIENT_ID}"
+    keyvaultName: "${KEYVAULT_NAME}"
+    tenantId: "${AZURE_TENANT_ID}"
+    objects: |
+      array:
+        - |
+          objectName: korenet-jwt-secret
+          objectType: secret
+        - |
+          objectName: korenet-jwt-public-key
+          objectType: secret
+        - |
+          objectName: fraud-lick-key
+          objectType: secret
+        - |
+          objectName: korenet-pg-connection-string
+          objectType: secret
+  secretObjects:
+    - secretName: omega30-fraud-secrets
+      type: Opaque
+      data:
+        - objectName: korenet-jwt-secret
+          key: KORENET_JWT_SECRET
+        - objectName: korenet-jwt-public-key
+          key: KORENET_JWT_PUBLIC_KEY
+        - objectName: fraud-lick-key
+          key: FRAUD_LICK_KEY
+        - objectName: korenet-pg-connection-string
+          key: KORENET_PG_CONNECTION_STRING
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omega30-fraud-intelligence
+  namespace: default
+  labels:
+    app: omega30-fraud-intelligence
+    version: "1.0.0"
+    tier: intelligence
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: omega30-fraud-intelligence
+  template:
+    metadata:
+      labels:
+        app: omega30-fraud-intelligence
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: omega30-fraud
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: omega30-fraud-intelligence
+      containers:
+        - name: fraud
+          image: korenetsacr.azurecr.io/omega30-fraud-intelligence:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: omega30-fraud-config
+            - secretRef:
+                name: omega30-fraud-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "768Mi"
+          volumeMounts:
+            - name: secrets-store
+              mountPath: /mnt/secrets-store
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: omega30-fraud-secrets
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: omega30-fraud-intelligence
+  namespace: default
+  labels:
+    app: omega30-fraud-intelligence
+spec:
+  type: ClusterIP
+  selector:
+    app: omega30-fraud-intelligence
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-fraud-intelligence
+  namespace: default
+  labels:
+    app: mcp-fraud-intelligence
+    version: "1.0.0"
+    tier: mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-fraud-intelligence
+  template:
+    metadata:
+      labels:
+        app: mcp-fraud-intelligence
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: omega30-fraud
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp
+          image: korenetsacr.azurecr.io/mcp-fraud-intelligence-server:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: MCP_HTTP_ENABLED
+              value: "true"
+            - name: FRAUD_API_BASE_URL
+              value: "http://omega30-fraud-intelligence.default.svc.cluster.local"
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: "korenet-servicebus.servicebus.windows.net"
+            - name: HEALTH_PORT
+              value: "8080"
+          envFrom:
+            - secretRef:
+                name: omega30-fraud-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-fraud-intelligence
+  namespace: default
+  labels:
+    app: mcp-fraud-intelligence
+spec:
+  type: ClusterIP
+  selector:
+    app: mcp-fraud-intelligence
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: omega30-fraud-pdb
+  namespace: default
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: omega30-fraud-intelligence
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: omega30-fraud-hpa
+  namespace: default
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: omega30-fraud-intelligence
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
