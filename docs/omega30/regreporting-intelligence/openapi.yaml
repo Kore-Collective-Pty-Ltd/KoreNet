@@ -1,0 +1,202 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 30 — Regulatory Reporting Intelligence
+  version: 1.0.0
+  description: >
+    SHADOW-MODE, read-only / propose-only regulatory-reporting surveillance:
+    report completeness & timeliness detection (completeness shortfall, coverage
+    gap, late submission, submission gap) across Basel III/IV, CRS, FATCA, MiFIR
+    (and generic regimes), obligation scoring, and PROPOSE-ONLY
+    filing/completeness-review/late-submission/coverage-gap runbooks. Files
+    nothing, submits nothing, executes nothing. No PII.
+servers:
+  - url: https://reg.korenet.cloud
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is healthy
+  /readyz:
+    get:
+      operationId: getReadyz
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready
+  /api/v1/reg/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied reporting snapshot into a LICK-signed report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed regulatory-reporting report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegReport"
+  /api/v1/reg/report:
+    get:
+      operationId: getReport
+      summary: Analyze the live upstream snapshot
+      responses:
+        "200":
+          description: LICK-signed regulatory-reporting report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegReport"
+        "503":
+          description: Upstream reporting source not configured (fail-closed)
+  /api/v1/reg/obligations:
+    post:
+      operationId: assessObligations
+      summary: Per-obligation completeness/timeliness assessment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed per-obligation assessment
+  /api/v1/reg/calendar:
+    post:
+      operationId: buildCalendar
+      summary: Flattened filing calendar (due / filed / late / missing)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: Filing calendar entries
+  /api/v1/reg/coverage:
+    post:
+      operationId: coverageReport
+      summary: Jurisdiction-coverage gap report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: Coverage-gap report entries
+  /api/v1/reg/propose:
+    post:
+      operationId: proposeRunbooks
+      summary: PROPOSE-ONLY runbook proposals for the supplied snapshot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: Gated runbook proposals (files/submits nothing)
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Filing:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
+        framework:
+          type: string
+          description: "framework code (BASEL_III | BASEL_IV | CRS | FATCA | MIFIR | GENERIC)"
+        status: { type: string, enum: [filed, pending, missing] }
+        reportedAmount: { type: string, description: "exact decimal serialized as string" }
+        fieldsExpected: { type: integer, minimum: 0 }
+        fieldsPresent: { type: integer, minimum: 0 }
+        dueDay: { type: integer }
+        filedDay: { type: [integer, "null"] }
+        jurisdiction: { type: string }
+    Obligation:
+      type: object
+      required: [obligation]
+      properties:
+        obligation: { type: string }
+        regimePriority: { type: string }
+        coverageGaps: { type: integer, minimum: 0 }
+        filings:
+          type: array
+          items: { $ref: "#/components/schemas/Filing" }
+    SnapshotBody:
+      type: object
+      properties:
+        obligations:
+          type: array
+          items: { $ref: "#/components/schemas/Obligation" }
+    FindingHit:
+      type: object
+      properties:
+        finding: { type: string }
+        weight: { type: integer }
+        detail: { type: string }
+    ObligationAlert:
+      type: object
+      properties:
+        obligation: { type: string }
+        status: { type: string, enum: [CLEAR, MONITOR, ALERT] }
+        score: { type: integer }
+        findings:
+          type: array
+          items: { $ref: "#/components/schemas/FindingHit" }
+        filingCount: { type: integer }
+        fieldsExpected: { type: integer }
+        fieldsPresent: { type: integer }
+        completenessRatio: { type: string }
+        lateRatio: { type: string }
+        reportedValueTotal: { type: string }
+        rationale: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    RegReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        obligationCount: { type: integer }
+        clear: { type: boolean }
+        alertCount: { type: integer }
+        monitorCount: { type: integer }
+        obligations:
+          type: array
+          items: { $ref: "#/components/schemas/ObligationAlert" }
+        proposals:
+          type: array
+          items: { $ref: "#/components/schemas/RunbookProposal" }
+        lickSignature:
+          type: object
+          additionalProperties: { type: string }

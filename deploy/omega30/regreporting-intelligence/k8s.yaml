@@ -1,0 +1,310 @@
+# KoreNet Omega 30 — Regulatory Reporting Intelligence (REG)
+#
+#   kubectl apply -f deploy/omega30/regreporting-intelligence/k8s.yaml
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: omega30-reg
+  namespace: default
+  labels:
+    app: omega30-regreporting-intelligence
+  annotations:
+    azure.workload.identity/client-id: "${REG_WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: omega30-reg-config
+  namespace: default
+  labels:
+    app: omega30-regreporting-intelligence
+data:
+  REG_METRICS_API_BASE_URL: "https://api.korenet.cloud"
+  KORENET_JWT_ISSUER: "korenet.cloud"
+  KORENET_JWT_AUDIENCE: "api.korenet.cloud"
+  KORENET_JWT_SUBJECT: "omega30-regreporting-intelligence"
+  REG_AUTH_ENFORCE: "true"
+  REG_AUTH_AUDIENCE: "korenet-fleet"
+  REG_AUTH_ISSUER: "https://auth.korenet.cloud"
+  REG_EVENT_TOPIC: "sentinel-events"
+  REG_ERROR_TOPIC: "korenet-compliance-errors"
+  REG_MATERIALITY_THRESHOLD: "1000000"
+  REG_COMPLETENESS_MIN_RATIO: "0.95"
+  REG_COMPLETENESS_MIN_FILINGS: "3"
+  REG_COVERAGE_MIN_JURISDICTIONS: "2"
+  REG_LATENESS_RATIO: "0.5"
+  REG_LATENESS_MIN_FILINGS: "4"
+  REG_SUBMISSION_GAP_THRESHOLD: "3"
+  REG_ALERT_SCORE: "60"
+  REG_MONITOR_SCORE: "30"
+  REG_UPSTREAM_TIMEOUT_SECONDS: "15"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  HEALTH_PORT: "8080"
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: omega30-reg-secrets
+  namespace: default
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "false"
+    clientID: "${REG_WORKLOAD_IDENTITY_CLIENT_ID}"
+    keyvaultName: "${KEYVAULT_NAME}"
+    tenantId: "${AZURE_TENANT_ID}"
+    objects: |
+      array:
+        - |
+          objectName: korenet-jwt-secret
+          objectType: secret
+        - |
+          objectName: korenet-jwt-public-key
+          objectType: secret
+        - |
+          objectName: reg-lick-key
+          objectType: secret
+        - |
+          objectName: korenet-pg-connection-string
+          objectType: secret
+  secretObjects:
+    - secretName: omega30-reg-secrets
+      type: Opaque
+      data:
+        - objectName: korenet-jwt-secret
+          key: KORENET_JWT_SECRET
+        - objectName: korenet-jwt-public-key
+          key: KORENET_JWT_PUBLIC_KEY
+        - objectName: reg-lick-key
+          key: REG_LICK_KEY
+        - objectName: korenet-pg-connection-string
+          key: KORENET_PG_CONNECTION_STRING
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omega30-regreporting-intelligence
+  namespace: default
+  labels:
+    app: omega30-regreporting-intelligence
+    version: "1.0.0"
+    tier: intelligence
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: omega30-regreporting-intelligence
+  template:
+    metadata:
+      labels:
+        app: omega30-regreporting-intelligence
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: omega30-reg
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: omega30-regreporting-intelligence
+      containers:
+        - name: reg
+          image: korenetsacr.azurecr.io/omega30-regreporting-intelligence:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: omega30-reg-config
+            - secretRef:
+                name: omega30-reg-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "768Mi"
+          volumeMounts:
+            - name: secrets-store
+              mountPath: /mnt/secrets-store
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: omega30-reg-secrets
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: omega30-regreporting-intelligence
+  namespace: default
+  labels:
+    app: omega30-regreporting-intelligence
+spec:
+  type: ClusterIP
+  selector:
+    app: omega30-regreporting-intelligence
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-regreporting-intelligence
+  namespace: default
+  labels:
+    app: mcp-regreporting-intelligence
+    version: "1.0.0"
+    tier: mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-regreporting-intelligence
+  template:
+    metadata:
+      labels:
+        app: mcp-regreporting-intelligence
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: omega30-reg
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp
+          image: korenetsacr.azurecr.io/mcp-regreporting-intelligence-server:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: MCP_HTTP_ENABLED
+              value: "true"
+            - name: REG_API_BASE_URL
+              value: "http://omega30-regreporting-intelligence.default.svc.cluster.local"
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: "korenet-servicebus.servicebus.windows.net"
+            - name: HEALTH_PORT
+              value: "8080"
+          envFrom:
+            - secretRef:
+                name: omega30-reg-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-regreporting-intelligence
+  namespace: default
+  labels:
+    app: mcp-regreporting-intelligence
+spec:
+  type: ClusterIP
+  selector:
+    app: mcp-regreporting-intelligence
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: omega30-reg-pdb
+  namespace: default
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: omega30-regreporting-intelligence
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: omega30-reg-hpa
+  namespace: default
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: omega30-regreporting-intelligence
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

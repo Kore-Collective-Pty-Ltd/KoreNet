@@ -1,0 +1,98 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudevents/spec/v1.0.2/cloudevents/formats/cloudevents.json",
+  "description": "KoreNet Omega 30 — Regulatory Reporting Intelligence Event Grid schemas (CloudEvents 1.0). SHADOW-MODE: notification/insight events only; never an execution command, filing, or submission. All actions remain PROPOSE-ONLY: each insight names the gated runbook a human reporting officer may confirm via the runbook executor (which additionally enforces the PNR preflight gate). No PII is included — only obligation labels, framework codes, and jurisdictions. Delivered to Event Grid topic korenet-omega30-reg; also mirrored to the Service Bus event topic (default sentinel-events).",
+  "specVersion": "1.0",
+  "cloudEventEnvelope": {
+    "specversion": "1.0",
+    "type": "KoreNet.Reg.<Event>",
+    "source": "/korenet/omega30/regreporting-intelligence",
+    "id": "uuid",
+    "subject": "reg/obligation/<obligation> | report/<correlationId>",
+    "time": "ISO8601",
+    "datacontenttype": "application/json",
+    "data": {}
+  },
+  "events": [
+    {
+      "type": "KoreNet.Reg.ReportProduced",
+      "description": "A LICK-signed regulatory-reporting report was produced (mirrors the reg.report EventBus event). Counts only.",
+      "subject": "report/<correlationId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "obligationCount", "timestamp"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "obligationCount": { "type": "integer" },
+          "clear": { "type": "boolean" },
+          "alertCount": { "type": "integer" },
+          "monitorCount": { "type": "integer" },
+          "proposalCount": { "type": "integer" },
+          "source": { "type": "string", "enum": ["request", "upstream"] },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Reg.ObligationAlert",
+      "description": "An obligation scored ALERT across one or more completeness/timeliness findings; a filing draft is proposed for human review.",
+      "subject": "reg/obligation/<obligation>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "obligation", "score", "findings"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "obligation": { "type": "string", "description": "obligation label only; no PII" },
+          "score": { "type": "integer" },
+          "findings": { "type": "array", "items": { "type": "string" } },
+          "proposedRunbookId": { "type": "string", "const": "RB-REG-PROPOSE-FILING-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Reg.ObligationMonitor",
+      "description": "An obligation scored MONITOR; a field-completeness review is proposed.",
+      "subject": "reg/obligation/<obligation>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "obligation", "score"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "obligation": { "type": "string" },
+          "score": { "type": "integer" },
+          "findings": { "type": "array", "items": { "type": "string" } },
+          "proposedRunbookId": { "type": "string", "const": "RB-REG-COMPLETENESS-REVIEW-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Reg.LateSubmissionSignal",
+      "description": "A timeliness breach (late filings) detected for an obligation; a late-submission escalation is proposed.",
+      "subject": "reg/obligation/<obligation>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "obligation"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "obligation": { "type": "string" },
+          "lateRatio": { "type": "string", "description": "exact decimal serialized as string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-REG-LATE-SUBMISSION-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Reg.CoverageGap",
+      "description": "A jurisdiction-coverage or submission gap on an ALERT obligation; a coverage-gap remediation is proposed. No filing is submitted by this service.",
+      "subject": "reg/obligation/<obligation>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "obligation", "findings"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "obligation": { "type": "string" },
+          "findings": { "type": "array", "items": { "type": "string" } },
+          "proposedRunbookId": { "type": "string", "const": "RB-REG-COVERAGE-GAP-001" }
+        }
+      }
+    }
+  ]
+}

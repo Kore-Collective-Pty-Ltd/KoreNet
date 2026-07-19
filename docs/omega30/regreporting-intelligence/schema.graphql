@@ -1,0 +1,57 @@
+# KoreNet Omega 30 — Regulatory Reporting Intelligence GraphQL schema.
+# Read-only / SHADOW-MODE. Mirrors the Strawberry schema exposed at /graphql
+# (reg/graphql_schema.py). Field names are camelCase (Strawberry default
+# snake_case -> camelCase conversion). Monetary totals and ratios are Float here
+# (the engine computes exact Decimal; the GraphQL surface casts to float()). No
+# PII is exposed — obligation labels, framework codes, and jurisdictions only.
+
+"""A single completeness/timeliness finding with its weight and explanation."""
+type FindingHitType {
+  """Finding: completeness-shortfall | coverage-gap | late-submission | submission-gap."""
+  finding: String!
+  """Score weight contributed by this finding."""
+  weight: Int!
+  """Human-readable explanation of the match."""
+  detail: String!
+}
+
+"""Per-obligation completeness/timeliness assessment (labels only; no PII)."""
+type ObligationAlertType {
+  obligation: String!
+  """Obligation status: CLEAR | MONITOR | ALERT."""
+  status: String!
+  """Capped weighted finding score (0..100)."""
+  score: Int!
+  filingCount: Int!
+  fieldsExpected: Int!
+  fieldsPresent: Int!
+  """Field-completeness ratio (present / expected) across filings."""
+  completenessRatio: Float!
+  """Late-submission ratio (late filed / filed) across filings."""
+  lateRatio: Float!
+  """Total reported value across filings."""
+  reportedValueTotal: Float!
+  findings: [FindingHitType!]!
+}
+
+"""A LICK-signed regulatory-reporting report over an upstream snapshot."""
+type RegReportType {
+  correlationId: String!
+  obligationCount: Int!
+  """True only when every obligation scored CLEAR."""
+  clear: Boolean!
+  alertCount: Int!
+  monitorCount: Int!
+  """Per-obligation results (ALERT first, then MONITOR, then CLEAR)."""
+  obligations: [ObligationAlertType!]!
+}
+
+type Query {
+  """
+  Pull the live upstream reporting snapshot, score completeness/timeliness
+  findings per obligation, and return the report. Resolves via
+  SubmissionsClient.snapshot -> RegEngine.analyze. SHADOW-MODE: files nothing,
+  submits nothing.
+  """
+  regReport: RegReportType!
+}
