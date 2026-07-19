@@ -1,0 +1,104 @@
+{
+  "displayName": "KoreNet Omega 30 — Liquidity Risk Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard for the Liquidity Risk Intelligence service (omega30-liquidity-intelligence). SHADOW-MODE, raises no funding. Panels are grounded in the liq.report AppEvent, /readyz readiness fields, FastAPI routes, CloudEvents insight events, and korenet-settlement-errors error codes. Telemetry via OpenTelemetry traces (liq/telemetry.py) to Application Insights.",
+  "appRoleName": "omega30-liquidity-intelligence",
+  "tiles": [
+    {
+      "title": "Liquidity reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'liq.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All positions healthy (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'liq.report' | top 1 by TimeGenerated desc | project tostring(Properties['allHealthy'])"
+    },
+    {
+      "title": "Breach count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'liq.report' | top 1 by TimeGenerated desc | project toint(Properties['breachCount'])"
+    },
+    {
+      "title": "Watch count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'liq.report' | top 1 by TimeGenerated desc | project toint(Properties['watchCount'])"
+    },
+    {
+      "title": "Worst LCR (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'liq.report' | top 1 by TimeGenerated desc | project tostring(Properties['worstLcr'])"
+    },
+    {
+      "title": "Worst NSFR (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'liq.report' | top 1 by TimeGenerated desc | project tostring(Properties['worstNsfr'])"
+    },
+    {
+      "title": "LCR breach events (raise-HQLA proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Liquidity.LcrBreach' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "NSFR breach events (restructure-funding proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Liquidity.NsfrBreach' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Intraday buffer breach events (intraday-buffer proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Liquidity.IntradayBufferBreach' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Funding-gap watch events (pre-emptive review proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Liquidity.FundingGapWatch' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Error rate by code (korenet-settlement-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega30-liquidity-intelligence' | summarize count() by tostring(Properties['error_code'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega30-liquidity-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Readiness (LICK signing / auth / persistence / upstream)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "Liquidity error surge",
+      "condition": "count of korenet-settlement-errors from omega30-liquidity-intelligence > 10 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "Liquidity upstream unreachable",
+      "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "Liquidity LICK signing disabled",
+      "condition": "readyz.lickSigning == false",
+      "severity": 1
+    },
+    {
+      "name": "Liquidity LICK key not provisioned",
+      "condition": "errorCode == 'LICK_KEY_NOT_PROVISIONED' occurs (any)",
+      "severity": 1
+    },
+    {
+      "name": "LCR/NSFR floor breached",
+      "condition": "liq.report allHealthy == false OR breachCount > 0",
+      "severity": 2
+    },
+    {
+      "name": "Intraday buffer breach present",
+      "condition": "KoreNet.Liquidity.IntradayBufferBreach occurs (any)",
+      "severity": 1
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudevents/spec/v1.0.2/cloudevents/formats/cloudevents.json",
+  "description": "KoreNet Omega 30 — Liquidity Risk Intelligence Event Grid schemas (CloudEvents 1.0). SHADOW-MODE: notification/insight events only; never raises funding, moves money, or executes. All actions remain PROPOSE-ONLY: each insight names the gated runbook a human treasury/ALM officer may confirm via the runbook executor (which additionally enforces the PNR preflight gate). Delivered to Event Grid topic korenet-omega30-liquidity; also mirrored to the Service Bus event topic (default sentinel-events).",
+  "specVersion": "1.0",
+  "cloudEventEnvelope": {
+    "specversion": "1.0",
+    "type": "KoreNet.Liquidity.<Event>",
+    "source": "/korenet/omega30/liquidity-intelligence",
+    "id": "uuid",
+    "subject": "liquidity/<entity>:<currency> | report/<correlationId>",
+    "time": "ISO8601",
+    "datacontenttype": "application/json",
+    "data": {}
+  },
+  "events": [
+    {
+      "type": "KoreNet.Liquidity.ReportProduced",
+      "description": "A LICK-signed liquidity risk report was produced (mirrors the liq.report EventBus event).",
+      "subject": "report/<correlationId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "positionCount", "timestamp"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "positionCount": { "type": "integer" },
+          "allHealthy": { "type": "boolean" },
+          "breachCount": { "type": "integer" },
+          "watchCount": { "type": "integer" },
+          "worstLcr": { "type": "string" },
+          "worstNsfr": { "type": "string" },
+          "proposalCount": { "type": "integer" },
+          "source": { "type": "string", "enum": ["request", "upstream"] },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Liquidity.LcrBreach",
+      "description": "LCR fell below the regulatory floor on a position; raising the HQLA buffer is proposed.",
+      "subject": "liquidity/<entity>:<currency>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "entity", "currency", "lcr"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "entity": { "type": "string" },
+          "currency": { "type": "string" },
+          "lcr": { "type": "string" },
+          "hqlaShortfall": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-LIQ-RAISE-HQLA-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Liquidity.NsfrBreach",
+      "description": "NSFR fell below the regulatory floor on a position; restructuring toward more stable funding is proposed.",
+      "subject": "liquidity/<entity>:<currency>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "entity", "currency", "nsfr"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "entity": { "type": "string" },
+          "currency": { "type": "string" },
+          "nsfr": { "type": "string" },
+          "fundingGap": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-LIQ-RESTRUCTURE-FUNDING-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Liquidity.IntradayBufferBreach",
+      "description": "Intraday liquidity headroom breached the buffer floor on a position; intraday pre-positioning is proposed.",
+      "subject": "liquidity/<entity>:<currency>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "entity", "currency", "intradayHeadroom"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "entity": { "type": "string" },
+          "currency": { "type": "string" },
+          "intradayHeadroom": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-LIQ-INTRADAY-BUFFER-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Liquidity.FundingGapWatch",
+      "description": "A liquidity ratio entered the WATCH band (approaching a floor but not breached); a pre-emptive funding-gap review is proposed.",
+      "subject": "liquidity/<entity>:<currency>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "entity", "currency", "watches"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "entity": { "type": "string" },
+          "currency": { "type": "string" },
+          "watches": { "type": "array", "items": { "type": "string", "enum": ["LCR", "NSFR", "INTRADAY"] } },
+          "proposedRunbookId": { "type": "string", "const": "RB-LIQ-FUNDING-GAP-001" }
+        }
+      }
+    }
+  ]
+}

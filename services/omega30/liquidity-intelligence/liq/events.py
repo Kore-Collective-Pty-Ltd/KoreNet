@@ -117,7 +117,7 @@ class EventPublisher:
             "error": {
                 "code": error_code,
                 "message": message,
-                "category": "infrastructure",
+                "category": "settlement",
             },
             "context": context or {},
         }

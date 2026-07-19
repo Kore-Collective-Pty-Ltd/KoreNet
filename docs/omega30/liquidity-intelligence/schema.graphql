@@ -1,0 +1,53 @@
+# KoreNet Omega 30 — Liquidity Risk Intelligence GraphQL schema.
+# Read-only / SHADOW-MODE. Mirrors the Strawberry schema exposed at /graphql
+# (liq/graphql_schema.py). Field names are camelCase (Strawberry default
+# snake_case -> camelCase conversion). Ratios and amounts are strings preserving
+# exact Decimal precision ("n/a" when a denominator is zero).
+
+"""A single position's liquidity risk finding."""
+type PositionFindingType {
+  entity: String!
+  currency: String!
+  """Position status: HEALTHY | WATCH | BREACH."""
+  status: String!
+  """LCR = HQLA / net 30-day outflows, as a string (or 'n/a')."""
+  lcr: String!
+  """NSFR = available / required stable funding, as a string (or 'n/a')."""
+  nsfr: String!
+  """Intraday headroom (opening + inflows - outflows - peak - buffer) as a string."""
+  intradayHeadroom: String!
+  """HQLA shortfall vs net outflows as a string (exact)."""
+  hqlaShortfall: String!
+  """Stable-funding gap (required - available) as a string (exact)."""
+  fundingGap: String!
+  """Breached floors: subset of LCR | NSFR | INTRADAY."""
+  breaches: [String!]!
+  """Watch-band signals: subset of LCR | NSFR | INTRADAY."""
+  watches: [String!]!
+}
+
+"""A LICK-signed liquidity risk report over an upstream snapshot."""
+type LiquidityReportType {
+  correlationId: String!
+  positionCount: Int!
+  """True only when every position met all floors."""
+  allHealthy: Boolean!
+  breachCount: Int!
+  watchCount: Int!
+  """Smallest LCR across positions as a string (or 'n/a')."""
+  worstLcr: String!
+  """Smallest NSFR across positions as a string (or 'n/a')."""
+  worstNsfr: String!
+  """Per-position findings (BREACH first, then WATCH, then HEALTHY)."""
+  findings: [PositionFindingType!]!
+}
+
+type Query {
+  """
+  Pull the live upstream liquidity snapshot, derive LCR/NSFR/intraday/funding
+  signals, classify positions, and return the report. Resolves via
+  UpstreamClient.snapshot -> LiquidityEngine.analyze. SHADOW-MODE: raises no
+  funding.
+  """
+  liquidityReport: LiquidityReportType!
+}

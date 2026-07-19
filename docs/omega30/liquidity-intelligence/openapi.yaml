@@ -1,0 +1,145 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 30 — Liquidity Risk Intelligence
+  version: 1.0.0
+  description: >
+    SHADOW-MODE, read-only / propose-only liquidity risk intelligence: LCR/NSFR
+    proxies, intraday-liquidity headroom and funding-gap analysis, and
+    PROPOSE-ONLY raise-HQLA / restructure-funding / intraday-buffer / funding-gap
+    runbooks. Raises no funding, moves no money, executes nothing.
+servers:
+  - url: https://liquidity.korenet.cloud
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is healthy
+  /readyz:
+    get:
+      operationId: getReadyz
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready
+  /api/v1/liquidity/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied liquidity snapshot into a LICK-signed report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed liquidity risk report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiquidityReport"
+  /api/v1/liquidity/report:
+    get:
+      operationId: getReport
+      summary: Analyze the live upstream snapshot
+      responses:
+        "200":
+          description: LICK-signed liquidity risk report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiquidityReport"
+        "503":
+          description: Upstream liquidity source not configured (fail-closed)
+  /api/v1/liquidity/positions:
+    post:
+      operationId: analyzePositions
+      summary: Per-position liquidity detail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed per-position liquidity detail
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    LiquidityPosition:
+      type: object
+      required: [entity]
+      properties:
+        entity: { type: string }
+        currency: { type: string }
+        hqla: { type: string, description: "exact decimal serialized as string" }
+        netOutflows30d: { type: string }
+        availableStableFunding: { type: string }
+        requiredStableFunding: { type: string }
+        intradayOpeningBalance: { type: string }
+        intradayExpectedInflows: { type: string }
+        intradayExpectedOutflows: { type: string }
+        intradayPeakUsage: { type: string }
+        bufferFloor: { type: string }
+    SnapshotBody:
+      type: object
+      properties:
+        positions:
+          type: array
+          items: { $ref: "#/components/schemas/LiquidityPosition" }
+    PositionFinding:
+      type: object
+      properties:
+        entity: { type: string }
+        currency: { type: string }
+        status: { type: string, enum: [HEALTHY, WATCH, BREACH] }
+        lcr: { type: string }
+        nsfr: { type: string }
+        intradayHeadroom: { type: string }
+        hqlaShortfall: { type: string }
+        fundingGap: { type: string }
+        breaches: { type: array, items: { type: string } }
+        watches: { type: array, items: { type: string } }
+        rationale: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    LiquidityReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        positionCount: { type: integer }
+        allHealthy: { type: boolean }
+        breachCount: { type: integer }
+        watchCount: { type: integer }
+        worstLcr: { type: string }
+        worstNsfr: { type: string }
+        findings:
+          type: array
+          items: { $ref: "#/components/schemas/PositionFinding" }
+        proposals:
+          type: array
+          items: { $ref: "#/components/schemas/RunbookProposal" }
+        lickSignature:
+          type: object
+          additionalProperties: { type: string }
