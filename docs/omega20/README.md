@@ -42,7 +42,7 @@
 | 27 | Observability Coverage Intelligence | `obs-coverage-intelligence` (`obs/`) | Trace/metric/log coverage gaps, alerting-blindspot detection | ✅ (service+tests+MCP+IaC+docs complete) |
 | 28 | Backup & DR Readiness Intelligence | `dr-intelligence` (`dr/`) | Backup freshness, RPO/RTO gap analysis, restore-drill proposals | ✅ (service+tests+MCP+IaC+docs complete) |
 | 29 | Config Drift Intelligence | `config-drift-intelligence` (`cfg/`) | Desired-vs-actual drift across k8s/IaC, reconcile proposals | Γ¼£ |
-| 30 | Sovereign Treasury Efficiency Intelligence | `treasury-efficiency-intelligence` (`tei/`) | Idle-liquidity detection, corridor-cost efficiency, rebalance proposals | Γ¼£ |
+| 30 | Sovereign Treasury Efficiency Intelligence | `treasury-efficiency-intelligence` (`tei/`) | Idle-liquidity detection, corridor-cost efficiency, rebalance proposals | ✅ (service+tests+MCP+IaC+docs complete) |
 
 ## Delivery discipline
 
