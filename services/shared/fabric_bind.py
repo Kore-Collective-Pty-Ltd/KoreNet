@@ -43,7 +43,7 @@ class FabricBinding:
         self,
         url: Optional[str] = None,
         *,
-        timeout: float = 8.0,
+        timeout: float = 20.0,
         source: str = "benjii-prime",
     ) -> None:
         self.url = (url or os.getenv("FABRIC_PROXY_URL") or "").strip()
