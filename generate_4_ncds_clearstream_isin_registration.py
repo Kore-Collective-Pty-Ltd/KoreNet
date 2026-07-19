@@ -40,6 +40,14 @@ from typing import Dict, Any, List, Optional
 sys.path.insert(0, str(Path(__file__).parent / "tools"))
 from isin_registry import ISINRegistry, generate_valid_isin, validate_isin
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 # PDF generation imports
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -1712,6 +1720,11 @@ def generate_ncd_pack(config: Dict[str, Any], registry: ISINRegistry) -> Dict[st
     print(f"Principal: {config['currency']} {config['principal']:,.2f}")
     print(f"{'='*60}")
     
+    # Anti-fabrication gate (#3): refuse to emit a pack asserting Clearstream
+    # registration for this NCD without a verifiable EXTERNAL confirmation
+    # (KORE_CUSTODY_CONFIRMATIONS). Internal state is NOT a confirmation.
+    require_verified_custody_registration("CLEARSTREAM", config['id'])
+
     # Create output directory for this NCD
     output_dir = OUTPUT_BASE_DIR / config['id']
     output_dir.mkdir(exist_ok=True)
