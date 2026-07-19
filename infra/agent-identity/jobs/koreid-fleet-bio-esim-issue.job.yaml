@@ -1,0 +1,134 @@
+# =============================================================================
+# GATED KoreID fleet issuance Job — KORE-BIO + KORE-ESIM reconciliation.
+#
+# PURPOSE
+#   One-shot, IDEMPOTENT re-run of Scripts/issue_fleet_koreids.py in PROD mode.
+#   The completed 297-identity workforce run (koreid-workforce-issuance-DONE)
+#   did NOT include the BIOMETRIC (KORE-BIO) / ESIM (KORE-ESIM) passes that the
+#   script now performs (issue_all 2nd + 4th pass). This Job mints those chained
+#   children for every fleet agent (parent = the agent's already-ACTIVE KoreID)
+#   and any un-provisioned registry / infra / platform entity. Anything already
+#   ACTIVE is SKIPPED (idempotent) — a re-run issues only the missing children.
+#
+# GOVERNANCE (mesh topology: autonomy.autonomousCredentialProvisioning = false)
+#   Credential provisioning is NOT autonomous. This manifest is PREPARED for
+#   operator review; APPLYING it is the human-gated action. It mints identity
+#   records only — it moves no money, arms nothing, and never lifts the
+#   state-change gate. `benjii` / `general-benjii` are hard-blocked in the script
+#   (FORBIDDEN_SLUGS) and can never receive a KoreID.
+#
+# PROD MODE
+#   NO KOREID_ALLOW_DEV_KEY, NO KORENET_DEV_VOLATILE — issuance is LICK-sealed
+#   with the real Key Vault-sourced HMAC key and persisted to production
+#   PostgreSQL (db=korenet_crm) via KORENET_PG_CONNECTION_STRING. Env mirrors the
+#   live korenet-infrastructure-fastapi deployment exactly (korenet-secrets +
+#   kore-security-secrets), so the Job authenticates identically to the app.
+#
+# IMAGE — BUILD THE OVERLAY FIRST (turnkey; companion Dockerfile provided)
+#   The deployed fastapi image bakes in symbolic/ (the by-path load gotcha is
+#   covered) but does NOT include Scripts/issue_fleet_koreids.py,
+#   infra/agent-registry/agents.yaml, or _all_employees_extracted.json (the
+#   script FileNotFoundErrors without the roster). So an overlay is required.
+#   Build it from repo root with the companion Dockerfile:
+#     az acr build --registry korenetsacr \
+#       --image korenet/korenet-infrastructure-fastapi:koreid-issue-<YYYYMMDD> \
+#       --file infra/agent-identity/jobs/koreid-issue-overlay.Dockerfile .
+#   Then set that tag as `image:` below (replace REPLACE_WITH_OVERLAY_TAG).
+#
+# DRY RUN FIRST (recommended)
+#   Change command to ["python","Scripts/issue_fleet_koreids.py","--dry-run"] to
+#   print the plan and issue nothing, verify counts, then apply the real run.
+#
+# APPLY (operator, after review)
+#   kubectl apply -f infra/agent-identity/jobs/koreid-fleet-bio-esim-issue.job.yaml
+#   kubectl -n default logs -f job/koreid-fleet-bio-esim-issue
+#   # expect: skipped_already_active for the 297; issued = the new KORE-BIO/-ESIM children
+#   kubectl -n default delete job koreid-fleet-bio-esim-issue   # (auto-cleans via TTL)
+# =============================================================================
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: koreid-fleet-bio-esim-issue
+  namespace: default
+  labels:
+    app.kubernetes.io/name: koreid-fleet-bio-esim-issue
+    app.kubernetes.io/part-of: korenet-identity
+    app.kubernetes.io/component: koreid-issuance
+    korenet.io/gated: "true"
+spec:
+  backoffLimit: 1                 # do NOT retry-storm a credential mint; fail loud
+  ttlSecondsAfterFinished: 3600   # auto-clean the finished Job after 1h
+  completions: 1
+  parallelism: 1
+  template:
+    metadata:
+      labels:
+        app: koreid-fleet-bio-esim-issue
+        # Workload Identity is harmless here but not required: all secrets are
+        # env-injected from k8s secrets (no direct Key Vault / CSI call).
+        azure.workload.identity/use: "true"
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: issue
+          # Overlay built by infra/agent-identity/jobs/koreid-issue-overlay.Dockerfile
+          # (deployed fastapi base + Scripts/ + agents.yaml + roster). Replace the
+          # placeholder with the tag you built (see header).
+          image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:REPLACE_WITH_OVERLAY_TAG
+          imagePullPolicy: IfNotPresent
+          workingDir: /app
+          command: ["python", "Scripts/issue_fleet_koreids.py"]
+          # For a dry run, use instead:
+          # command: ["python", "Scripts/issue_fleet_koreids.py", "--dry-run"]
+          env:
+            # --- production persistence (idempotent skip of the 297 active) ---
+            - name: KORENET_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SKIP_PG_SCHEMA_ON_BOOT
+              value: "true"
+            # --- LICK sealing keys (real Key Vault-sourced, via k8s secret) ---
+            - name: LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: LICK_HMAC_KEY
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORE_LICK_HMAC_KEY
+            - name: UNIVERSAL_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: UNIVERSAL_LICK_HMAC_KEY
+            - name: KORENET_SIGNING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kore-security-secrets
+                  key: ENCRYPTION_KEY
+            # NOTE (fail-closed prod): KOREID_ALLOW_DEV_KEY and KORENET_DEV_VOLATILE
+            # are DELIBERATELY UNSET. Their absence forces the real LICK key +
+            # Postgres path; setting either would weaken sealing and MUST NOT be
+            # added for a production issuance.
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false   # script writes vendored deps / temp
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
