@@ -1,9 +1,9 @@
 ﻿# The Oracle  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 107.7.7
+**Version**: 111.1.1
 **Bot ID / App ID**: `7bbd0e8d-0e7f-41e1-9cfa-641900ff8309`
 **Folder**: `the-oracle`
-**Generated**: 20260716_024906
+**Generated**: 20260720_014753
 
 ## Endpoints
 
