@@ -1,0 +1,146 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 — Config Drift Intelligence
+  version: 1.0.0
+  description: >
+    Read-only / propose-only config-drift intelligence: desired-vs-actual drift
+    across k8s/IaC resources with PROPOSE-ONLY revert/reconcile/adopt/prune
+    runbooks. Executes nothing.
+servers:
+  - url: https://configdrift.korenet.cloud
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is healthy
+  /readyz:
+    get:
+      operationId: getReadyz
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready
+  /api/v1/configdrift/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied drift snapshot into a LICK-signed report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed config-drift report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfigDriftReport"
+  /api/v1/configdrift/report:
+    get:
+      operationId: getReport
+      summary: Analyze the live upstream snapshot
+      responses:
+        "200":
+          description: LICK-signed config-drift report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConfigDriftReport"
+        "503":
+          description: Upstream config source not configured (fail-closed)
+  /api/v1/configdrift/resources:
+    post:
+      operationId: assessResources
+      summary: Per-resource desired-vs-actual drift detail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed per-resource drift list
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Resource:
+      type: object
+      required: [name]
+      properties:
+        kind: { type: string }
+        name: { type: string }
+        namespace: { type: string }
+        managedBy: { type: string }
+        desired:
+          type: object
+          additionalProperties: { type: string }
+        actual:
+          type: object
+          additionalProperties: { type: string }
+        immutableKeys:
+          type: array
+          items: { type: string }
+    SnapshotBody:
+      type: object
+      properties:
+        resources:
+          type: array
+          items: { $ref: "#/components/schemas/Resource" }
+    ResourceDrift:
+      type: object
+      properties:
+        kind: { type: string }
+        name: { type: string }
+        namespace: { type: string }
+        managedBy: { type: string }
+        status:
+          type: string
+          enum: [IN_SYNC, DRIFTED, CRITICAL]
+        driftCount: { type: integer }
+        changedKeys: { type: array, items: { type: string } }
+        missingKeys: { type: array, items: { type: string } }
+        extraKeys: { type: array, items: { type: string } }
+        immutableViolations: { type: array, items: { type: string } }
+        rationale: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    ConfigDriftReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        resourceCount: { type: integer }
+        allInSync: { type: boolean }
+        criticalCount: { type: integer }
+        driftedCount: { type: integer }
+        resources:
+          type: array
+          items: { $ref: "#/components/schemas/ResourceDrift" }
+        proposals:
+          type: array
+          items: { $ref: "#/components/schemas/RunbookProposal" }
+        lickSignature:
+          type: object
+          additionalProperties: { type: string }

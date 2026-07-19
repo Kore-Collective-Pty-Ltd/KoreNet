@@ -1,0 +1,104 @@
+{
+  "displayName": "KoreNet Omega 20 — Config Drift Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard definition for the Config Drift Intelligence service (omega20-config-drift-intelligence). Panels are grounded in the cfg.report AppEvent, the /readyz readiness fields (lickSigning/authEnforced/persistence/upstreamConfigured), the FastAPI request routes, the CloudEvents insight events, and the korenet-infrastructure-errors error codes. Telemetry is emitted via OpenTelemetry traces (cfg/telemetry.py) exported to Application Insights.",
+  "appRoleName": "omega20-config-drift-intelligence",
+  "tiles": [
+    {
+      "title": "Config-drift reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'cfg.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All resources in sync (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'cfg.report' | top 1 by TimeGenerated desc | project tostring(Properties['allInSync'])"
+    },
+    {
+      "title": "Critical drift count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'cfg.report' | top 1 by TimeGenerated desc | project toint(Properties['criticalCount'])"
+    },
+    {
+      "title": "Drifted resource count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'cfg.report' | top 1 by TimeGenerated desc | project toint(Properties['driftedCount'])"
+    },
+    {
+      "title": "Runbook proposals produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'cfg.report' | summarize sum(toint(Properties['proposalCount'])) by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Immutable violation events (revert proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.ConfigDrift.ImmutableViolation' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Resource drifted events (reconcile proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.ConfigDrift.ResourceDrifted' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Desired keys missing events (adopt proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.ConfigDrift.DesiredKeysMissing' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Unmanaged keys present events (prune proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.ConfigDrift.UnmanagedKeysPresent' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Error rate by code (korenet-infrastructure-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega20-config-drift-intelligence' | summarize count() by tostring(Properties['error_code'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega20-config-drift-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Request volume by route",
+      "type": "barchart",
+      "query": "AppRequests | where AppRoleName == 'omega20-config-drift-intelligence' | summarize count() by Url"
+    },
+    {
+      "title": "Readiness (LICK signing / auth / persistence / upstream)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "Config-drift error surge",
+      "condition": "count of korenet-infrastructure-errors from omega20-config-drift-intelligence > 10 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "Config-drift upstream unreachable",
+      "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "Config-drift LICK signing disabled",
+      "condition": "readyz.lickSigning == false",
+      "severity": 1
+    },
+    {
+      "name": "Config-drift LICK key not provisioned",
+      "condition": "errorCode == 'LICK_KEY_NOT_PROVISIONED' occurs (any)",
+      "severity": 1
+    },
+    {
+      "name": "Immutable configuration drift",
+      "condition": "cfg.report criticalCount > 0 OR KoreNet.ConfigDrift.ImmutableViolation (any)",
+      "severity": 1
+    },
+    {
+      "name": "Resources drifted from desired",
+      "condition": "cfg.report allInSync == false OR driftedCount > 0",
+      "severity": 2
+    }
+  ]
+}

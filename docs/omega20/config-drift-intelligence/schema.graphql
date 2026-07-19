@@ -1,0 +1,48 @@
+# KoreNet Omega 20 — Config Drift Intelligence GraphQL schema.
+# Read-only. Mirrors the Strawberry schema exposed at /graphql
+# (cfg/graphql_schema.py). Field names are camelCase because Strawberry applies
+# its default snake_case -> camelCase name conversion.
+
+"""Per-resource desired-vs-actual drift result."""
+type ResourceDriftType {
+  """Resource kind (Deployment / ConfigMap / StatefulSet / ...)."""
+  kind: String!
+  name: String!
+  namespace: String!
+  """Owner tool: helm | kustomize | terraform | unknown."""
+  managedBy: String!
+  """Drift status: IN_SYNC | DRIFTED | CRITICAL."""
+  status: String!
+  """Total number of drifted keys counted for this resource."""
+  driftCount: Int!
+  """Mutable keys whose value differs from desired."""
+  changedKeys: [String!]!
+  """Desired keys absent from the live state."""
+  missingKeys: [String!]!
+  """Unmanaged keys present in the live state but not in desired."""
+  extraKeys: [String!]!
+  """Immutable keys that changed or went missing (hard violations)."""
+  immutableViolations: [String!]!
+}
+
+"""A LICK-signed config-drift report over an upstream snapshot."""
+type ConfigDriftReportType {
+  correlationId: String!
+  resourceCount: Int!
+  """True only when every resource matched its desired configuration."""
+  allInSync: Boolean!
+  """Number of resources with an immutable-key violation (CRITICAL)."""
+  criticalCount: Int!
+  """Number of resources with non-critical drift (DRIFTED)."""
+  driftedCount: Int!
+  """Per-resource drift results (CRITICAL first, then DRIFTED, then IN_SYNC)."""
+  resources: [ResourceDriftType!]!
+}
+
+type Query {
+  """
+  Pull the live upstream config snapshot, classify every resource's drift, and
+  return the report. Resolves via UpstreamClient.snapshot -> DriftEngine.analyze.
+  """
+  driftReport: ConfigDriftReportType!
+}

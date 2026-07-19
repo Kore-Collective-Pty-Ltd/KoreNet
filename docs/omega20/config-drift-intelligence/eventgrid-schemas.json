@@ -1,0 +1,96 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudevents/spec/v1.0.2/cloudevents/formats/cloudevents.json",
+  "description": "KoreNet Omega 20 — Config Drift Intelligence Event Grid schemas, expressed as CloudEvents 1.0. The service emits notification/insight events only; it never emits an execution command. All state changes remain PROPOSE-ONLY: each insight event names the gated runbook a human may confirm via the runbook executor (which additionally enforces the PNR preflight gate). Delivered to Event Grid topic korenet-omega20-configdrift; also mirrored to the Service Bus event topic (default sentinel-events).",
+  "specVersion": "1.0",
+  "cloudEventEnvelope": {
+    "specversion": "1.0",
+    "type": "KoreNet.ConfigDrift.<Event>",
+    "source": "/korenet/omega20/config-drift-intelligence",
+    "id": "uuid",
+    "subject": "configdrift/<kind>/<namespace>/<name> | report/<correlationId>",
+    "time": "ISO8601",
+    "datacontenttype": "application/json",
+    "data": {}
+  },
+  "events": [
+    {
+      "type": "KoreNet.ConfigDrift.ReportProduced",
+      "description": "A LICK-signed config-drift report was produced (mirrors the cfg.report EventBus event).",
+      "subject": "report/<correlationId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "resourceCount", "timestamp"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "resourceCount": { "type": "integer" },
+          "allInSync": { "type": "boolean" },
+          "criticalCount": { "type": "integer" },
+          "driftedCount": { "type": "integer" },
+          "proposalCount": { "type": "integer" },
+          "source": { "type": "string", "enum": ["request", "upstream"] },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.ConfigDrift.ImmutableViolation",
+      "description": "An immutable key drifted (changed or went missing) on a resource; the resource is CRITICAL and an immutable revert is proposed.",
+      "subject": "configdrift/<kind>/<namespace>/<name>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "target", "immutableViolations"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "target": { "type": "string", "description": "kind/namespace/name" },
+          "immutableViolations": { "type": "array", "items": { "type": "string" } },
+          "proposedRunbookId": { "type": "string", "const": "RB-CFG-REVERT-IMMUTABLE-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.ConfigDrift.ResourceDrifted",
+      "description": "Mutable keys hold the wrong value versus desired; a reconcile is proposed.",
+      "subject": "configdrift/<kind>/<namespace>/<name>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "target", "changedKeys"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "target": { "type": "string", "description": "kind/namespace/name" },
+          "changedKeys": { "type": "array", "items": { "type": "string" } },
+          "proposedRunbookId": { "type": "string", "const": "RB-CFG-RECONCILE-RESOURCE-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.ConfigDrift.DesiredKeysMissing",
+      "description": "Desired keys are absent from the live state; adopting the desired values is proposed.",
+      "subject": "configdrift/<kind>/<namespace>/<name>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "target", "missingKeys"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "target": { "type": "string", "description": "kind/namespace/name" },
+          "missingKeys": { "type": "array", "items": { "type": "string" } },
+          "proposedRunbookId": { "type": "string", "const": "RB-CFG-ADOPT-DESIRED-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.ConfigDrift.UnmanagedKeysPresent",
+      "description": "Extra unmanaged keys exist in the live state (with CFG_TREAT_EXTRA_AS_DRIFT=true); pruning is proposed.",
+      "subject": "configdrift/<kind>/<namespace>/<name>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "target", "extraKeys"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "target": { "type": "string", "description": "kind/namespace/name" },
+          "extraKeys": { "type": "array", "items": { "type": "string" } },
+          "proposedRunbookId": { "type": "string", "const": "RB-CFG-PRUNE-UNMANAGED-001" }
+        }
+      }
+    }
+  ]
+}
