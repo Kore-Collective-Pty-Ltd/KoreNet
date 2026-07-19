@@ -115,7 +115,7 @@ public static class StandardBankApiCredentialResolver
         "bank-standardbank-sandbox-base-url",
     ];
 
-    private const string SandboxEdgeDefault = "https://sandbox.standardbank.edge.korenet.cloud";
+    private const string SandboxEdgeDefault = "https://sandbox.standardbank.bank.korenet.cloud";
 
     public static string? ResolveClientId(IConfiguration configuration) =>
         FirstNonEmpty(ResolveFromConfiguration(configuration, ClientIdKeys));

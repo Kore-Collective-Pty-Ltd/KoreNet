@@ -55,8 +55,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $correlationId = "SB-ONBOARD-$([Guid]::NewGuid().ToString('N').Substring(0,16))"
-$prodHost = 'standardbank.edge.korenet.cloud'
-$sandboxHost = 'sandbox.standardbank.edge.korenet.cloud'
+$prodHost = 'standardbank.bank.korenet.cloud'
+$sandboxHost = 'sandbox.standardbank.bank.korenet.cloud'
 $mtlsCertName = 'standardbank-tenant-mtls'
 
 function Write-Audit {

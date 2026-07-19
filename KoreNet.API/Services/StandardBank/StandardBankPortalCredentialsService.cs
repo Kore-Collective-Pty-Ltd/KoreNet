@@ -79,7 +79,7 @@ public sealed class StandardBankPortalCredentialsService : IStandardBankPortalCr
             : StandardBankRail.Production;
         var prefix = rail == StandardBankRail.Sandbox ? "STANDARD-BANK-SANDBOX" : "STANDARD-BANK";
         var defaultBaseUrl = rail == StandardBankRail.Sandbox
-            ? "https://sandbox.standardbank.edge.korenet.cloud"
+            ? "https://sandbox.standardbank.bank.korenet.cloud"
             : "https://api.standardbank.co.za/open-banking/v3.1";
 
         var vaultName = ResolveKeyVaultName();
