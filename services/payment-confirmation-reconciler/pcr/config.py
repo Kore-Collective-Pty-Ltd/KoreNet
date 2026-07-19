@@ -98,6 +98,17 @@ class Settings:
     evidence_source_url: str = field(
         default_factory=lambda: (os.getenv("EVIDENCE_SOURCE_URL") or "").strip()
     )
+    # Read-only PostgreSQL connection to the authoritative settlement tables. When
+    # set (and no HTTP source URL overrides it), the reconciler reads pending
+    # payments and bank-confirmation evidence directly from the database. Sourced
+    # from Key Vault; never hardcoded. When unset, the DB path is simply skipped.
+    pg_connection_string: str = field(
+        default_factory=lambda: (
+            os.getenv("POSTGRES_CONNECTION_STRING")
+            or os.getenv("KORENET_PG_CONNECTION_STRING")
+            or ""
+        ).strip()
+    )
     backend_timeout_s: float = field(
         default_factory=lambda: _get_float("PCR_BACKEND_TIMEOUT_S", 15.0)
     )
