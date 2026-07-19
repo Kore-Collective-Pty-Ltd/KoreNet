@@ -67,7 +67,7 @@ hardcoded in manifests, code, or env values.
 | Agent | File | Role |
 |---|---|---|
 | Sovereign Cloud | `.github/agents/sovereign-cloud.agent.md` | Apex agent — full stack engineering + operational intelligence + Pan-African AI + Azure cloud mastery |
-| Copilot Prime | `.github/agents/copilot-prime.agent.md` | Autonomous software engineering — full KoreNet sovereign stack |
+| KoreNet Prime | `.github/agents/copilot-prime.agent.md` | Autonomous software engineering — full KoreNet sovereign stack |
 | KoreNet Fleet Intel | `.github/agents/korenet-fleet.agent.md` | Operational SITREP + settlement observability |
 | Admiral Togo | `.github/agents/admiral-togo.agent.md` | Fleet commander — payment routing, multi-rail settlement, global corridor orchestration |
 | Ananzi | `.github/agents/ananzi.agent.md` | Chaos engineer — resilience testing, failure injection, network partitions, AKS stress |
@@ -276,7 +276,7 @@ Subscription create / renew / delete is a privileged operation (anyone with
 these tools can subscribe Microsoft Graph to fire webhooks at our endpoint).
 Today granted to:
 
-- Sovereign Cloud, Copilot Prime — apex agents.
+- Sovereign Cloud, KoreNet Prime — apex agents.
 - The Commander — sovereign ops orchestration.
 - Sentinel — security event monitoring (subscribes to high-risk channels).
 - KoreMesh — service discovery (subscribes to operational channels).
@@ -290,7 +290,7 @@ agents can manage channel or ops mailbox subscriptions.
 The read/ack side of the bus is granted to agents whose role requires consuming
 events to do their job. Today these are:
 
-- Sovereign Cloud, Copilot Prime — apex agents.
+- Sovereign Cloud, KoreNet Prime — apex agents.
 - Sentinel — security event monitoring.
 - The Scribe — immutable audit trail.
 - The Commander — sovereign ops tactical orchestration.
@@ -333,7 +333,7 @@ actual rollout runs through `runbooks_execute` after a human supplies the exact
 autonomously but Tier-2 (money / settlement / arming / prod-payment rollout) is
 never agent-liftable. Granted to:
 
-- Sovereign Cloud, Copilot Prime — apex agents.
+- Sovereign Cloud, KoreNet Prime — apex agents.
 - The Commander — sovereign ops tactical orchestration.
 - Benjii Prime — merged PRIME identity (strategic orchestration + Q.U.E.S.T. arming authority).
 - Autonomous Operator — autonomous engineering operator (Tier-0/1 autonomous, Tier-2 propose-only).
@@ -360,7 +360,7 @@ are visible to ALL fleet agents via the Quantum Sovereign Mesh
 `liveIntegrations.meshVisibility`). Primary operational-intelligence consumers:
 
 - Sovereign Cloud
-- Copilot Prime
+- KoreNet Prime
 - The Commander
 - KoreNet Fleet Intel
 - Inspector Gadget
@@ -410,7 +410,7 @@ without giving the caller any state-changing capability.
 Authorized agents:
 
 - Sovereign Cloud
-- Copilot Prime
+- KoreNet Prime
 - Sentinel
 - The Commander
 - The Scribe
@@ -454,7 +454,7 @@ The `koreoracle.*` READ tools are available to operational-intelligence and
 treasury-routing agents that consume rate / market / provenance data:
 
 - Sovereign Cloud
-- Copilot Prime
+- KoreNet Prime
 - The Oracle           (primary persona; price + risk forecasting)
 - Sentinel             (rate-staleness + integrity surveillance)
 - Admiral Togo         (multi-rail routing — needs FX cross-rates)
@@ -487,7 +487,7 @@ Sovereign Mesh (`liveIntegrations.meshVisibility` in the topology). Primary
 consumers needing schema or data context for SITREP, audit, or code generation:
 
 - Sovereign Cloud
-- Copilot Prime
+- KoreNet Prime
 - The Oracle           (data-driven risk forecasting)
 - Inspector Gadget     (compliance evidence queries)
 - The Scribe           (immutable audit trail queries)
@@ -534,7 +534,7 @@ engineering-authority agents that already declare `devin-mcp` in their
 `.agent.md`:
 
 - Sovereign Cloud
-- Copilot Prime
+- KoreNet Prime
 - Benjii Prime
 - Bob The Builder
 - Bryan Fury

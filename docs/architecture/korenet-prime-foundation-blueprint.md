@@ -29,7 +29,7 @@ enhancements plug into them rather than being built as disconnected features.
 
 | # | Foundation capability | Grounded in / extends | New surface |
 |---|---|---|---|
-| 1 | **KoreNet Prime Agent OS** | Copilot Prime agent (display name "KoreNet Prime"), Benjii Prime control plane pattern | `services/korenet-prime/` (new) |
+| 1 | **KoreNet Prime Agent OS** | KoreNet Prime agent (display name "KoreNet Prime"), Benjii Prime control plane pattern | `services/korenet-prime/` (new) |
 | 2 | **Unified Agent Memory Fabric** | `shared/vectormesh*.py`, `shared/vectorzulu.py`, PostgreSQL MCP, Redis | Memory API on Agent OS |
 | 3 | **Sovereign Identity & Trust Layer** | `shared/koreid.py`, KoreID minting/verify, LICK-HMAC, JWT `korenet-fleet` | Verifiable-credential + passkey adapters |
 | 4 | **Inspector Gadget Command Centre** | `inspectorgadget` ingress/service, `services/*-dashboard/` | Unified control-plane UI shell |
