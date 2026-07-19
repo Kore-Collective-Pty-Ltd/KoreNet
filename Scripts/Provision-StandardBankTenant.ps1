@@ -246,15 +246,17 @@ Add-GroupMember -GroupId $resolvedDocsTeam -UserId $phemeloId -What 'KoreNet Doc
 
 # --- 5. Welcome-pack ZIPs (initial password embedded for out-of-band delivery; not committed) ---
 $gen = Join-Path $PSScriptRoot 'New-StandardBankWelcomePack.ps1'
-if (Test-Path $gen) {
+if (-not (Test-Path $gen)) {
+    Write-Audit -Action 'welcomepack.skip' -Detail "generator not found next to this script ($gen)"
+} elseif ([string]::IsNullOrWhiteSpace($InitialM365Password)) {
+    Write-Audit -Action 'welcomepack.skip' -Detail 'no InitialM365Password supplied (dry-run) - welcome packs not built'
+} else {
     & $gen -OutputDir $OutputDir -InitialPassword $InitialM365Password `
         -Users @(
             @{ name = 'Standard Bank Service Identity'; upn = $ServiceUserPrincipalName; role = 'Integration / service' },
             @{ name = 'Phemelo Ntsimane';               upn = $PhemeloUserPrincipalName; role = 'Standard Bank operator (Copilot, Docs team)' }
         )
     Write-Audit -Action 'welcomepack.build' -Detail "welcome packs written under $OutputDir"
-} else {
-    Write-Audit -Action 'welcomepack.skip' -Detail "generator not found next to this script ($gen)"
 }
 
 Write-Audit -Action 'complete' -Detail ('DONE (execute={0}). SANDBOX armed. PRODUCTION + H2H NOT armed (governed runbook only). Verify: GET https://{1}/api/v1/standardbank/h2h/credentials/status' -f [bool]$Execute, $prodHost)
