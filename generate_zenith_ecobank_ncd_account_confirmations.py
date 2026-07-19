@@ -40,6 +40,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+# Fail-closed custody-registration guard (governance #3): refuse to assert an
+# external CSD registration in a bank confirmation unless a verifiable external
+# confirmation is configured (KORE_CUSTODY_CONFIRMATIONS).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 try:
     import requests
 except ImportError:
@@ -511,6 +521,11 @@ def build_confirmation_pdf(
     # ---- NCD CROSS-REFERENCE ----
     ncd = manifest["ncd_details"]
     regs = manifest["registrations"]
+    # Custody gate (#3): do not assert DTC/Clearstream/Euroclear registration of
+    # this NCD in a bank account confirmation unless each is verifiably
+    # confirmed. Fail-closed (raises CustodyRegistrationUnverifiedError).
+    for _csd in ("DTC", "CLEARSTREAM", "EUROCLEAR"):
+        require_verified_custody_registration(_csd, ncd["isin"])
     ncd_section = []
     ncd_section.append(
         Paragraph("CERTIFIED INSTRUMENT HELD IN THIS ACCOUNT", section_style)
