@@ -1,6 +1,6 @@
 ---
 name: golive-orchestration
-description: Orchestrate KoreNet go-live, deployment, and rollout operations via the mcp-golive-server tools plus the governed runbook-executor gate. Use when checking go-live readiness (PNR-armed / kill-switch), reading deployment image + replica/rollout health per service, or proposing a health-gated image rollout with auto-rollback. Covers the apex agents (Sovereign Cloud, Copilot Prime, The Commander) and Benjii Prime.
+description: Orchestrate KoreNet go-live, deployment, and rollout operations via the mcp-golive-server tools plus the governed runbook-executor gate. Use when checking go-live readiness (PNR-armed / kill-switch), reading deployment image + replica/rollout health per service, or proposing a health-gated image rollout with auto-rollback. Covers the apex agents (Sovereign Cloud, KoreNet Prime, The Commander) and Benjii Prime.
 ---
 
 # Go-Live & Deployment Orchestration
@@ -15,7 +15,7 @@ confirmation gate. Nothing here executes a rollout directly — the MCP server
 
 ## Authorized agents
 
-- Sovereign Cloud, Copilot Prime (apex)
+- Sovereign Cloud, KoreNet Prime (apex)
 - The Commander (sovereign ops tactical orchestration)
 - Benjii Prime (merged PRIME identity — strategic orchestration + Q.U.E.S.T. arming)
 
