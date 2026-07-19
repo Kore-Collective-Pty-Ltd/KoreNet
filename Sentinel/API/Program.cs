@@ -6,7 +6,6 @@ using Sentinel.Core.Extensions;
 using Sentinel.Core.Data;
 using Sentinel.Core.Services;
 using SentinelWebApi.Services;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -176,6 +175,7 @@ builder.Services.AddDbContext<SentinelDbContext>(options =>
         }));
 
 builder.Services.AddScoped<IFinancialMessageIngestor, FinancialMessageIngestor>();
+builder.Services.AddScoped<IInboundBankMessageAuthenticator, InboundBankMessageAuthenticator>();
 builder.Services.AddScoped<IVideoGenerationService, VideoGenerationService>();
 builder.Services.AddScoped<IPersonaAlertService, PersonaAlertService>();
 builder.Services.AddHostedService<PersonaAlertService>();
