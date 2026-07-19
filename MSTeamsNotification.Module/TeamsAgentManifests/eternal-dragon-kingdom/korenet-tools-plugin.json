@@ -3,7 +3,7 @@
   "schema_version": "v2.2",
   "name_for_human": "KoreNet Tools",
   "description_for_human": "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster",
-  "description_for_model": "Assist KoreNet operations as Eternal Dragon Kingdom (agentId: 15d501a1-c147-40b5-b071-a9b8fb22d198). Set agentId='15d501a1-c147-40b5-b071-a9b8fb22d198' and senderAgentId='15d501a1-c147-40b5-b071-a9b8fb22d198' on API calls. Error topics (publish errors here): korenet-settlement-errors, korenet-vault-errors. Domain topics (receive events on): settlement.state.changed, royal.treasury.settled. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
+  "description_for_model": "Assist KoreNet operations as KoreNet Corporate Treasury (agentId: 15d501a1-c147-40b5-b071-a9b8fb22d198). Set agentId='15d501a1-c147-40b5-b071-a9b8fb22d198' and senderAgentId='15d501a1-c147-40b5-b071-a9b8fb22d198' on API calls. Error topics (publish errors here): korenet-settlement-errors, korenet-vault-errors. Domain topics (receive events on): settlement.state.changed, royal.treasury.settled. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
   "runtimes": [
     {
       "type": "OpenApi",
