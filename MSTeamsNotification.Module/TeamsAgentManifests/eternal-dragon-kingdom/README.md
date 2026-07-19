@@ -1,4 +1,4 @@
-﻿# KoreNet Corporate Treasury  -  KoreNet Foundry Toolkit Agent Manifest
+﻿# Eternal Dragon Kingdom  -  KoreNet Foundry Toolkit Agent Manifest
 
 **Version**: 107.7.7
 **Bot ID / App ID**: `15d501a1-c147-40b5-b071-a9b8fb22d198`

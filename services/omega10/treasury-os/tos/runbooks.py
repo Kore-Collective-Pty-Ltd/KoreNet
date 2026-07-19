@@ -12,12 +12,7 @@ from decimal import Decimal
 from typing import List
 
 from .fx import FxConverter, FxError
-from .models import (
-    ConcentrationRisk,
-    FundingGap,
-    FundingProposal,
-    LiquidityCoverage,
-)
+from .models import ConcentrationRisk, FundingGap, FundingProposal, LiquidityCoverage
 
 APPROVED_RUNBOOKS = {
     "RB-TREASURY-FUND-001",  # fund a projected currency shortfall
