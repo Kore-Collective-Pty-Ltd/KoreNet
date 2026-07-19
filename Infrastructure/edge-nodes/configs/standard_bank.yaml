@@ -33,10 +33,34 @@ ingress:
       paths:
         - path: /
           pathType: Prefix
+    - host: sandbox.standardbank.edge.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
   tls:
     - secretName: standardbank-edge-tls
       hosts:
         - standardbank.edge.korenet.cloud
+    - secretName: standardbank-sandbox-edge-tls
+      hosts:
+        - sandbox.standardbank.edge.korenet.cloud
+
+# Rails: both require the Standard Bank tenant credentials to be captured
+# (fail-closed) before they transmit. Production stays ready-but-not-transmitting
+# until explicitly armed. Credentials are captured via the confirmation-phrase
+# gated endpoint POST /api/v1/standardbank/h2h/credentials (rail=sandbox|production)
+# and stored in koreconfigsa.
+rails:
+  production:
+    host: standardbank.edge.korenet.cloud
+    requireCapturedCredentials: true
+    transmitArmed: false
+    keyVaultAliasPrefix: STANDARD-BANK
+  sandbox:
+    host: sandbox.standardbank.edge.korenet.cloud
+    requireCapturedCredentials: true
+    transmitArmed: true
+    keyVaultAliasPrefix: STANDARD-BANK-SANDBOX
 
 database:
   host: "sql-korenet-edge-standard-bank.database.windows.net"
