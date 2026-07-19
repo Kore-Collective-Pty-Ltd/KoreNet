@@ -25,7 +25,7 @@ operational-intelligence and security agents, e.g.:
 - **Sentinel** — certificate/secret exposure & expiry surveillance
 - **Inspector Gadget** — compliance evidence on rotation SLAs
 - **The Scribe** — immutable anchoring of signed lifecycle reports
-- **Sovereign Cloud / Copilot Prime** — apex orchestration
+- **Sovereign Cloud / KoreNet Prime** — apex orchestration
 - **The Commander** — tactical remediation orchestration
 - **Autonomous Operator** — self-healing (Tier-0/1 autonomous; Tier-2 propose-only)
 

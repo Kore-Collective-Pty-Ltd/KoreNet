@@ -3,7 +3,7 @@ KoreNet Sovereign AI Chat Popout — shared widget
 =================================================
 
 Embeddable floating chat panel that surfaces the full KoreNet persona + fleet
-agent roster (Sovereign Cloud, Copilot Prime, Sentinel, Hachiko, KMA, UMA,
+agent roster (Sovereign Cloud, KoreNet Prime, Sentinel, Hachiko, KMA, UMA,
 MASS, QUEST, Fleet Intel, Admiral Togo, Captain Benton, Lord Vader, etc.)
 inside every portal in the fleet (banking, admin, superadmin, wise, cards,
 command, payments, crypto, unified, one, vault, vaults, auth, authenticate,
@@ -73,7 +73,7 @@ PERSONAS: List[Dict[str, str]] = [
     },
     {
         "id": "copilot-prime",
-        "name": "Copilot Prime",
+        "name": "KoreNet Prime",
         "role": "Autonomous software engineering · full KoreNet sovereign stack",
         "scope": "global",
     },

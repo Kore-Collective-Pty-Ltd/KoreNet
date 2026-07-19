@@ -32,7 +32,7 @@ EXECUTION GATES:
 CONFIRMATION PHRASE:
   CONFIRM RUNBOOK EXECUTION: RB-SWIFT-MX-PDP-KORE-20260430-001
 
-Author:   Copilot Prime / KoreNet Sovereign Stack
+Author:   KoreNet Prime / KoreNet Sovereign Stack
 Created:  2026-06-09
 Ref Doc:  JV Agreement № PDP/KORE/30042026 dated 30 April 2026
 """
