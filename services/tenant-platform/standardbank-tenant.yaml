@@ -2,8 +2,11 @@
 #                         sandbox.standardbank.bank.korenet.cloud (sandbox)
 #
 # Modelled on the tenant.korenet.cloud tenant-platform ingress: same nginx
-# hardening, wildcard TLS, and /api/v1 + /healthz + /readyz path structure,
-# routed to the shared multi-tenant `tenant-platform` control-plane service.
+# hardening, wildcard TLS, and /api/v1 + /healthz + /readyz path structure.
+# THREE rails on the tenant host:
+#   1. Production tenant control-plane  -> tenant-platform  (/api/v1, /healthz, /readyz)
+#   2. Sandbox tenant control-plane     -> tenant-platform  (sandbox host)
+#   3. H2H payment rail                 -> korenet-api      (/api/v1/standardbank/*)
 #
 # Both rails are fail-closed at the application layer (StandardBankApiCredentialResolver
 # .EnsureOAuthConfigured(config, rail)) and require the Standard Bank tenant's
@@ -41,6 +44,15 @@ spec:
     - host: standardbank.bank.korenet.cloud
       http:
         paths:
+          # Rail 3 (H2H): /api/v1/standardbank/* -> korenet-api (ISO 20022 / SWIFT
+          # H2H orchestration). Longest-prefix wins over the /api/v1 tenant route.
+          - path: /api/v1/standardbank
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 8080
           - path: /api/v1
             pathType: Prefix
             backend:
@@ -65,6 +77,14 @@ spec:
     - host: sandbox.standardbank.bank.korenet.cloud
       http:
         paths:
+          # Rail 3 (H2H) sandbox: /api/v1/standardbank/* -> korenet-api.
+          - path: /api/v1/standardbank
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 8080
           - path: /api/v1
             pathType: Prefix
             backend:
