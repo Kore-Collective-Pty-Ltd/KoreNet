@@ -2017,6 +2017,8 @@ builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankPortal
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalOmegaUltraOrchestrator, KoreNet.API.Services.Fnb.FnbPortalOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalCredentialsService, KoreNet.API.Services.Fnb.FnbPortalCredentialsService>();
 builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignBankBridgeOmegaUltraOrchestrator, KoreNet.API.Services.Sovereign.SovereignBankBridgeOmegaUltraOrchestrator>();
+// Standard Bank per-rail arm/disarm control surface (production/H2H arming is runbook-gated).
+builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankRailArmingService, KoreNet.API.Services.StandardBank.StandardBankRailArmingService>();
 // Universal Bank Overdraft Activation Service — all SA, US, EU banks
 // Fully integrated with EventBus, Sentinel, GBCC, KORS, bank channel refresh.
 // Auth: ALL LICK + UV + quantum + OmniVision + mTLS + superadmin + godmode + sovereign authority + credit authority.
