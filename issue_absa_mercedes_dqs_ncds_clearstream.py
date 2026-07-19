@@ -39,6 +39,14 @@ from typing import Any, Dict, List, Optional
 REPO_ROOT = Path(__file__).parent
 sys.path.insert(0, str(REPO_ROOT))
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 # PDF generation imports
 try:
     from reportlab.lib import colors
@@ -506,6 +514,10 @@ class NCDIssuanceOrchestrator:
         )
         lick_sig = generate_lick_signature(payload, "NCD_ISSUANCE")
         self.lick_signatures.append(lick_sig)
+
+        # Fail-closed: refuse to assert Clearstream registration without a
+        # verifiable external confirmation (KORE_CUSTODY_CONFIRMATIONS).
+        require_verified_custody_registration("CLEARSTREAM", isin)
 
         # Register ISIN
         isin_record = None
