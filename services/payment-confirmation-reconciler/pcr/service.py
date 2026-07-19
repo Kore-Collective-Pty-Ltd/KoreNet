@@ -174,8 +174,16 @@ async def run_reconcile_cycle(
 ) -> ReconcileResult:
     """One reconciliation sweep. In ACTIVE mode, (re)transmits for unconfirmed items."""
     transmitted = 0
+    escalated_emitted = 0
 
     def _on_escalate(outcome: RequestOutcome) -> None:
+        # Defence-in-depth: cap escalation events per cycle so a mis-sized scan
+        # window can never flood the settlement error bus (which can auto-arm the
+        # PNR kill-switch). The count is still reflected in the result totals.
+        nonlocal escalated_emitted
+        if escalated_emitted >= settings.escalate_max_per_cycle:
+            return
+        escalated_emitted += 1
         emit_error(
             settings,
             code="PAYMENT_CONFIRMATION_MISSING",
