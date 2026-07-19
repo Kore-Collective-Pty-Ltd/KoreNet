@@ -1,9 +1,9 @@
 ﻿# Liquidity Agent  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 107.7.7
+**Version**: 111.1.1
 **Bot ID / App ID**: `9f3699f2-262e-4e90-a088-b36a4b5d6ef5`
 **Folder**: `liquidity-agent`
-**Generated**: 20260716_024906
+**Generated**: 20260720_014753
 
 ## Endpoints
 
