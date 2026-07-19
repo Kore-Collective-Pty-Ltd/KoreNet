@@ -71,6 +71,19 @@ spec:
               value: "/data/vectormesh.snapshot.json"
             - name: FABRIC_PROXY_URL
               value: "http://mcp-fabric-proxy.korenet-copilot.svc.cluster.local:8080/mcp"
+            # postgres-mcp read gate (read-only SELECT/WITH via MCP Streamable-HTTP).
+            - name: POSTGRES_MCP_URL
+              value: "http://mcp-postgres.korenet-copilot.svc.cluster.local:8080/mcp"
+            # Azure Event Grid outbound topic (domain-event fan-out). Endpoint is
+            # non-secret; the aeg-sas-key is a k8s secret sourced from Key Vault
+            # (koreconfigsa/benjii-eventgrid-key).
+            - name: EVENTGRID_ENDPOINT
+              value: "https://egt-benjii-prime.eastus-1.eventgrid.azure.net/api/events"
+            - name: EVENTGRID_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: benjii-eventgrid
+                  key: EVENTGRID_KEY
             # Azure Service Bus EventBus — the inter-agent event backbone. The pod
             # workload identity (client-id 806affba-91cf-427b-b5bd-2442e24b4961) holds
             # Azure Service Bus Data Sender + Data Receiver on this namespace (verified),
