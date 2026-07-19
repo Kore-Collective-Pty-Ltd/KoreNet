@@ -7,14 +7,14 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
-RUN groupadd --system aml && useradd --system --gid aml --home /app aml
+RUN groupadd --system surv && useradd --system --gid surv --home /app surv
 
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY aml ./aml
+COPY surv ./surv
 
-USER aml
+USER surv
 
 EXPOSE 8080
 
@@ -22,4 +22,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
     CMD python -c "import urllib.request,sys; \
         sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/health').status==200 else 1)"
 
-CMD ["uvicorn", "aml.app:app", "--host", "0.0.0.0", "--port", "8080"]
+CMD ["uvicorn", "surv.app:app", "--host", "0.0.0.0", "--port", "8080"]
