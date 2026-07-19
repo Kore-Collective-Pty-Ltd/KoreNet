@@ -75,6 +75,20 @@ _UETR_PATTERN = _re.compile(
 )
 
 
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import os as _cg_os  # noqa: E402
+import sys as _cg_sys  # noqa: E402
+_cg_sys.path.insert(
+    0,
+    _cg_os.path.join(
+        _cg_os.path.dirname(_cg_os.path.abspath(__file__)), "services", "shared"
+    ),
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 def generate_uetr() -> str:
     """Generate a valid UETR (UUID v4 with hyphens, lowercase)."""
     return str(uuid.uuid4())
@@ -800,6 +814,10 @@ def register_isin_for_ncd(ncd_cfg, cusip: str):
         ncd_cfg: NCD configuration dictionary.
         cusip: Pre-computed 9-character CUSIP to embed as NSIN in the ISIN.
     """
+    # Fail-closed: refuse to register/claim external custody for this NCD
+    # without a verifiable EXTERNAL confirmation (KORE_CUSTODY_CONFIRMATIONS).
+    for _csd in ("CLEARSTREAM", "EUROCLEAR",):
+        require_verified_custody_registration(_csd, ncd_cfg["ncd_id"])
     from isin_registry import ISINRegistry
 
     registry = ISINRegistry()
