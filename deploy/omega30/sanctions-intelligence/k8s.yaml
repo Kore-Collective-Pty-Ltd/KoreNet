@@ -1,0 +1,306 @@
+# KoreNet Omega 30 — Sanctions & Watchlist Screening Intelligence (SANC)
+#
+#   kubectl apply -f deploy/omega30/sanctions-intelligence/k8s.yaml
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: omega30-sanc
+  namespace: default
+  labels:
+    app: omega30-sanctions-intelligence
+  annotations:
+    azure.workload.identity/client-id: "${SANC_WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: omega30-sanc-config
+  namespace: default
+  labels:
+    app: omega30-sanctions-intelligence
+data:
+  SANC_METRICS_API_BASE_URL: "https://api.korenet.cloud"
+  KORENET_JWT_ISSUER: "korenet.cloud"
+  KORENET_JWT_AUDIENCE: "api.korenet.cloud"
+  KORENET_JWT_SUBJECT: "omega30-sanctions-intelligence"
+  SANC_AUTH_ENFORCE: "true"
+  SANC_AUTH_AUDIENCE: "korenet-fleet"
+  SANC_AUTH_ISSUER: "https://auth.korenet.cloud"
+  SANC_EVENT_TOPIC: "sentinel-events"
+  SANC_ERROR_TOPIC: "korenet-compliance-errors"
+  SANC_TRUE_MATCH_THRESHOLD: "95"
+  SANC_POTENTIAL_THRESHOLD: "80"
+  SANC_MATCH_FLOOR: "65"
+  SANC_COUNTRY_MATCH_BONUS: "5"
+  SANC_MAX_MATCHES_PER_PARTY: "20"
+  SANC_UPSTREAM_TIMEOUT_SECONDS: "10"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  HEALTH_PORT: "8080"
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: omega30-sanc-secrets
+  namespace: default
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "false"
+    clientID: "${SANC_WORKLOAD_IDENTITY_CLIENT_ID}"
+    keyvaultName: "${KEYVAULT_NAME}"
+    tenantId: "${AZURE_TENANT_ID}"
+    objects: |
+      array:
+        - |
+          objectName: korenet-jwt-secret
+          objectType: secret
+        - |
+          objectName: korenet-jwt-public-key
+          objectType: secret
+        - |
+          objectName: sanc-lick-key
+          objectType: secret
+        - |
+          objectName: korenet-pg-connection-string
+          objectType: secret
+  secretObjects:
+    - secretName: omega30-sanc-secrets
+      type: Opaque
+      data:
+        - objectName: korenet-jwt-secret
+          key: KORENET_JWT_SECRET
+        - objectName: korenet-jwt-public-key
+          key: KORENET_JWT_PUBLIC_KEY
+        - objectName: sanc-lick-key
+          key: SANC_LICK_KEY
+        - objectName: korenet-pg-connection-string
+          key: KORENET_PG_CONNECTION_STRING
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omega30-sanctions-intelligence
+  namespace: default
+  labels:
+    app: omega30-sanctions-intelligence
+    version: "1.0.0"
+    tier: intelligence
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: omega30-sanctions-intelligence
+  template:
+    metadata:
+      labels:
+        app: omega30-sanctions-intelligence
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: omega30-sanc
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: omega30-sanctions-intelligence
+      containers:
+        - name: sanc
+          image: korenetsacr.azurecr.io/omega30-sanctions-intelligence:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: omega30-sanc-config
+            - secretRef:
+                name: omega30-sanc-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "768Mi"
+          volumeMounts:
+            - name: secrets-store
+              mountPath: /mnt/secrets-store
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: omega30-sanc-secrets
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: omega30-sanctions-intelligence
+  namespace: default
+  labels:
+    app: omega30-sanctions-intelligence
+spec:
+  type: ClusterIP
+  selector:
+    app: omega30-sanctions-intelligence
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-sanctions-intelligence
+  namespace: default
+  labels:
+    app: mcp-sanctions-intelligence
+    version: "1.0.0"
+    tier: mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-sanctions-intelligence
+  template:
+    metadata:
+      labels:
+        app: mcp-sanctions-intelligence
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: omega30-sanc
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp
+          image: korenetsacr.azurecr.io/mcp-sanctions-intelligence-server:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: MCP_HTTP_ENABLED
+              value: "true"
+            - name: SANC_API_BASE_URL
+              value: "http://omega30-sanctions-intelligence.default.svc.cluster.local"
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: "korenet-servicebus.servicebus.windows.net"
+            - name: HEALTH_PORT
+              value: "8080"
+          envFrom:
+            - secretRef:
+                name: omega30-sanc-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-sanctions-intelligence
+  namespace: default
+  labels:
+    app: mcp-sanctions-intelligence
+spec:
+  type: ClusterIP
+  selector:
+    app: mcp-sanctions-intelligence
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: omega30-sanc-pdb
+  namespace: default
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: omega30-sanctions-intelligence
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: omega30-sanc-hpa
+  namespace: default
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: omega30-sanctions-intelligence
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
