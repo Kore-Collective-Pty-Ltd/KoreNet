@@ -112,7 +112,7 @@ _FLEET: List[Dict[str, Any]] = [
     },
     {
         "id": "copilot-prime",
-        "name": "Copilot Prime",
+        "name": "KoreNet Prime",
         "domain": "apex",
         "tier": 0,
         "capabilities": ["engineering", "testing", "azure", "github", "aks"],

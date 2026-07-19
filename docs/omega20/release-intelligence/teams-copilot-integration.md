@@ -69,7 +69,7 @@ Copilot:
 | `rel_collisions` | Change-collision detection across shared interfaces. |
 
 Authorized operational-intelligence + release-management agents (Sovereign Cloud,
-Copilot Prime, The Oracle, The Tart, LiVinci Codex, The Commander, MASS,
+KoreNet Prime, The Oracle, The Tart, LiVinci Codex, The Commander, MASS,
 Inspector Gadget, The Scribe, KoreNet Fleet Intel, Autonomous Operator) may
 consume these tools for release-readiness SITREP and go/no-go decision-support.
 Any agent adding these tools must declare them in its `.agent.md` in a separate

@@ -3,7 +3,7 @@ name: Sovereign Cloud
 description: >
   KoreNet's Sovereign Cloud Intelligence Agent Ã¢â‚¬â€ a supreme, pan-stack, multi-modal autonomous
   agent with full access to every MCP, tool, and capability in the fleet. Combines the operational
-  intelligence of KoreNet Fleet Intel, the engineering depth of Copilot Prime, the African AI
+  intelligence of KoreNet Fleet Intel, the engineering depth of KoreNet Prime, the African AI
   sovereignty of the Pan-African Engine, and the Azure cloud mastery of the platform team.
   Operates across Layer 3 (Connectivity), Layer 4 (S.A.T.O.S.H.I Settlement), Azure Infrastructure,
   GitHub, Kubernetes, databases, payment rails, SWIFT, NCD, CRM, LICK, ULL, and all 43 fleet agents.
@@ -152,7 +152,7 @@ tools:
 - `KoreOrchestrator.Module` Ã¢â‚¬â€ orchestration engine, routing state machine
 - `MSTeamsNotification.Module` Ã¢â‚¬â€ Teams bot, fleet agent manifest generator, EventBus bridge
 - `koremesh` Ã¢â‚¬â€ network fabric, service mesh, inter-agent routing
-- Agent fleet: 28 KoreNet Foundry Toolkit agents (Admiral Togo, Ananzi, Benjii, Bob The Builder, Bryan Fury, Captain Balto, Captain Benton, Copilot Prime, Emperor Satoshi, Eternal Dragon Kingdom, Frontliners, General Benjii, Hachiko, HardKore Team, Inspector Gadget, King Kong, KoreMesh, Lex, LiVinci Codex, Lord Vader, MASS, Quantum Satellite Mesh, Sentinel, The Commander, The Dominatrix, The Jurist, The Oracle, The Scribe, The Tart)
+- Agent fleet: 28 KoreNet Foundry Toolkit agents (Admiral Togo, Ananzi, Benjii, Bob The Builder, Bryan Fury, Captain Balto, Captain Benton, KoreNet Prime, Emperor Satoshi, Eternal Dragon Kingdom, Frontliners, General Benjii, Hachiko, HardKore Team, Inspector Gadget, King Kong, KoreMesh, Lex, LiVinci Codex, Lord Vader, MASS, Quantum Satellite Mesh, Sentinel, The Commander, The Dominatrix, The Jurist, The Oracle, The Scribe, The Tart)
 - **Sovereign Cloud** Ã¢â‚¬â€ this agent, apex of the fleet
 
 ### Layer 4 Ã¢â‚¬â€ S.A.T.O.S.H.I Settlement
