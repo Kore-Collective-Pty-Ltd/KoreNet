@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "KoreNet Omega 30 — KYC / CDD Lifecycle Intelligence Event Grid schemas",
+  "description": "Event Grid CloudEvents 1.0 envelopes for optional fan-out of kyc-intelligence events to Azure Event Grid subscribers (dashboards, automation, Teams connectors). Domain data mirrors the EventBus payloads. PII-minimised.",
+  "eventGridSchemaVersion": "CloudEvents 1.0",
+  "source": "/korenet/omega30/kyc-intelligence",
+  "eventTypes": {
+    "korenet.omega30.kyc.report": {
+      "description": "A LICK-signed KYC/CDD lifecycle report was generated.",
+      "dataSchema": {
+        "type": "object",
+        "required": ["caseCount", "worstSeverity"],
+        "properties": {
+          "caseCount": { "type": "integer" },
+          "worstSeverity": { "type": "string", "enum": ["OK", "WARNING", "CRITICAL"] },
+          "eddRequiredCount": { "type": "integer" },
+          "reviewOverdueCount": { "type": "integer" },
+          "docExpiredCount": { "type": "integer" }
+        }
+      }
+    },
+    "korenet.omega30.kyc.edd.required": {
+      "description": "One or more customers require enhanced due diligence.",
+      "dataSchema": {
+        "type": "object",
+        "required": ["eddRequiredCount"],
+        "properties": {
+          "eddRequiredCount": { "type": "integer" }
+        }
+      }
+    }
+  },
+  "example": {
+    "specversion": "1.0",
+    "type": "korenet.omega30.kyc.report",
+    "source": "/korenet/omega30/kyc-intelligence",
+    "id": "11111111-2222-3333-4444-555555555555",
+    "time": "2026-01-01T00:00:00Z",
+    "subject": "reports/11111111-2222-3333-4444-555555555555",
+    "datacontenttype": "application/json",
+    "data": {
+      "caseCount": 240,
+      "worstSeverity": "CRITICAL",
+      "eddRequiredCount": 3,
+      "reviewOverdueCount": 11,
+      "docExpiredCount": 5
+    }
+  }
+}
