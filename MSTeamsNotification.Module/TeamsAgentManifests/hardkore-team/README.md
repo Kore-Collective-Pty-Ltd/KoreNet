@@ -1,9 +1,9 @@
 ﻿# HardKore Team  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 107.7.7
+**Version**: 111.1.1
 **Bot ID / App ID**: `84e5a88f-f0a9-418a-91a9-0a989221f761`
 **Folder**: `hardkore-team`
-**Generated**: 20260716_024906
+**Generated**: 20260720_014753
 
 ## Endpoints
 
