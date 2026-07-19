@@ -10,13 +10,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import List, Optional
 
 from .config import Settings
-from .models import (
-    CaseAssessment,
-    CaseStatus,
-    KycCase,
-    RiskRating,
-    Severity,
-)
+from .models import CaseAssessment, CaseStatus, KycCase, RiskRating, Severity
 
 _RATIO_Q = Decimal("0.0001")
 _RANK = {RiskRating.LOW: 0, RiskRating.MEDIUM: 1, RiskRating.HIGH: 2}
