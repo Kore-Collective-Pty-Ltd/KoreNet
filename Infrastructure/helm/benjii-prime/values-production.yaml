@@ -16,6 +16,18 @@ config:
   # runtime fails closed on boot if the bus is unreachable.
   BENJII_REQUIRE_SERVICE_BUS: "true"
   SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  # Fabric write-through gateway (fabric-proxy-mcp): grants Benjii Prime the
+  # signed-write binding (the write doctrine target). Writes are LICK-signed and
+  # fail-closed at the gateway and NEVER bypass the state-change gate
+  # (confirmation phrase + PNR preflight). SAFE_MODE stays ON above, so this
+  # grants the write PATH; live/irreversible connectors remain gated separately.
+  FABRIC_PROXY_URL: "https://fabric-proxy-mcp.korenet.cloud"
+  # Read-only postgres-mcp endpoint (schema/read discovery; read-only SELECT).
+  POSTGRES_MCP_URL: "https://mcp-postgres.korenet.cloud/mcp"
+  # Microsoft Graph / Teams surface (operational alert routing; Teams IDs are
+  # non-secret identifiers — Graph auth is via the pod's Workload Identity).
+  TEAMS_TEAM_ID: "fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4"
+  TEAMS_CHANNEL_ID: "19:fcd6cdda961c4e0085a1273eafe77a9f@thread.tacv2"
   # Sovereign Quantum Global Audit — ENFORCED. Every authoritative audit record
   # is LICK-HMAC signed (KORENET_LICK_HMAC_KEY) + KoreChain GENESIS-07 anchored
   # before the action is treated as authoritative; a signing/anchor failure
