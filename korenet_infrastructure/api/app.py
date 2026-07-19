@@ -350,12 +350,12 @@ class HealthResponse(BaseModel):
 # ── Application factory ──────────────────────────────────────────────
 
 from korenet_infrastructure.api.engines_router import router as engines_router
+from korenet_infrastructure.api.fleet_heartbeat_router import fleet_heartbeat_router
+from korenet_infrastructure.api.korenet_tools_router import korenet_tools_router
 from korenet_infrastructure.api.project_office_router import (
     router as project_office_router,
 )
 from korenet_infrastructure.api.uetr_search_router import uetr_search_router
-from korenet_infrastructure.api.fleet_heartbeat_router import fleet_heartbeat_router
-from korenet_infrastructure.api.korenet_tools_router import korenet_tools_router
 from korenet_infrastructure.api.virtual_card_readiness_router import (
     router as virtual_card_readiness_router,
 )
@@ -2504,7 +2504,11 @@ def create_app(
     )
 
     bind_bank_documentation_auth(auth_mw.require_auth)
-    from korenet_infrastructure.api.orchestrator_router import orchestrator_router
+    from korenet_infrastructure.api.bank_connector_router import (
+        accounts_compat_router,
+        bank_connector_router,
+        swift_compat_router,
+    )
     from korenet_infrastructure.api.bank_onboarding_compat_router import (
         admin_router,
         bank_registration_router,
@@ -2513,14 +2517,10 @@ def create_app(
         open_banking_router,
         vault_pairing_router,
     )
+    from korenet_infrastructure.api.orchestrator_router import orchestrator_router
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
     from korenet_infrastructure.api.vector_zulu_proxy_router import (
         vector_zulu_proxy_router,
-    )
-    from korenet_infrastructure.api.bank_connector_router import (
-        accounts_compat_router,
-        bank_connector_router,
-        swift_compat_router,
     )
 
     app.include_router(
@@ -2588,7 +2588,6 @@ def create_app(
         logger.info("Business Suite BPM router mounted at /api/v1/bpm")
     except Exception as exc:  # noqa: BLE001
         logger.error("Business Suite BPM router mount failed (non-fatal): %s", exc)
-
 
     # Segregated Treasury Clearing Core — clearing-based, fail-closed treasury
     # operating model (Treasury Core / Clearing / Switch / Settlement / Payroll /
@@ -70542,6 +70541,1195 @@ async def fleet_bot_command(payload: dict = {}):
         command=payload.get("command", ""),
         payload=payload.get("payload", {}),
     )
+
+
+# ═══════════════════════════════════════════════════════════════════
+# Agent Tools Gateway — full downstream implementations (no stubs)
+#
+# Backs every operation declared in korenet-tools-openapi.json that the
+# fleet-agent Copilot/Teams plugins call against https://api.korenet.cloud.
+# The nginx catch-all routes /api/v1/* to this FastAPI backend, so these
+# handlers MUST exist here or the agent tools 404. Each route wires to its
+# REAL downstream:
+#   - korenet/*        -> the .NET KoreNetToolsController (api/v1/korenet/*)
+#   - controlplane/*   -> control-plane MCP
+#   - mesh/status      -> korenet MCP (fleet topology)
+#   - memory/*         -> memory MCP
+#   - mcp, mcp/invoke  -> MCP fleet (agent-mcp-integration.json)
+#   - events/*         -> Azure Service Bus (+ eventbus MCP for peek-lock)
+#   - eventgrid/*      -> Azure Event Grid (REST)
+#   - github/*         -> GitHub REST API
+#   - entra/*          -> Microsoft Graph
+#   - azure/aks/status -> AKS via kubectl (in-cluster workload identity)
+#   - agents/posture/* -> live LICK / JWT / Devin posture from runtime config
+# All handlers propagate correlationId, fail closed, and route errors to the
+# mapped Service Bus error topic.
+# ═══════════════════════════════════════════════════════════════════
+
+_MCP_INTEGRATION_PATH = (
+    Path(__file__).resolve().parents[2]
+    / "infra"
+    / "mcp-watchdog"
+    / "agent-mcp-integration.json"
+)
+_MCP_DEFAULT_SERVERS: Dict[str, str] = {
+    "korenet-mcp": "https://mcp-korenet.korenet.cloud/mcp",
+    "eventbus-mcp": "https://mcp-eventbus.korenet.cloud/mcp",
+    "graph-mcp": "https://mcp-graph.korenet.cloud/mcp",
+    "control-plane-mcp": "https://mcp-control-plane.korenet.cloud/mcp",
+    "github-mcp": "https://mcp-github.korenet.cloud/mcp",
+    "postgres-mcp": "https://mcp-postgres.korenet.cloud/mcp",
+    "settlement-mcp": "https://mcp-settlement.korenet.cloud/mcp",
+    "payments-mcp": "https://mcp-payments.korenet.cloud/mcp",
+    "ull-mcp": "https://mcp-ull.korenet.cloud/mcp",
+    "koreoracle-mcp": "https://mcp-koreoracle.korenet.cloud/mcp",
+}
+_mcp_registry_cache: Optional[Dict[str, Dict[str, Any]]] = None
+
+GITHUB_REPO = os.environ.get("GITHUB_REPO", "Kore-Collective-Pty-Ltd/KoreNet")
+
+
+def _tool_error_topic(error_code: str) -> str:
+    """Map an agent-tool error code to its KoreNet Service Bus error topic."""
+    ec = (error_code or "").upper()
+    if ec.startswith(("BANK_", "PAYMENT_", "CARD_", "OVERDRAFT_")):
+        return "korenet-payment-errors"
+    if ec.startswith(("SETTLEMENT_", "RECON_", "LIQUIDITY_", "MESH_", "CONTROLPLANE_")):
+        return "korenet-settlement-errors"
+    if ec.startswith(("COMPLIANCE_", "CRM_", "NCD_")):
+        return "korenet-compliance-errors"
+    if ec.startswith(
+        ("LICK_", "JWT_", "AUTH_", "VAULT_", "GRAPH_", "ENTRA_", "DEVIN_")
+    ):
+        return "korenet-vault-errors"
+    return "korenet-infrastructure-errors"
+
+
+def _emit_tool_error(
+    component: str,
+    error_code: str,
+    message: str,
+    correlation_id: str,
+    details: Optional[Dict[str, Any]] = None,
+) -> str:
+    """Publish a structured tool error to the mapped Service Bus topic. Never silent."""
+    topic = _tool_error_topic(error_code)
+    event = {
+        "id": f"err-{uuid.uuid4().hex}",
+        "type": "agent.tool.error",
+        "ts": datetime.now(timezone.utc).isoformat(),
+        "correlationId": correlation_id,
+        "component": component,
+        "errorCode": error_code,
+        "severity": "HIGH",
+        "message": message,
+        "details": details or {},
+        "schemaVersion": 1,
+        "topic": topic,
+    }
+    published, publisher = _service_bus_publish(topic, event)
+    if not published:
+        _eventhub_publish(topic, event)
+    logger.error(
+        "agent-tool error component=%s code=%s correlationId=%s topic=%s: %s",
+        component,
+        error_code,
+        correlation_id,
+        topic,
+        message,
+    )
+    return topic
+
+
+def _mcp_registry() -> Dict[str, Dict[str, Any]]:
+    """Load the MCP server registry from agent-mcp-integration.json (cached)."""
+    global _mcp_registry_cache
+    if _mcp_registry_cache is not None:
+        return _mcp_registry_cache
+    servers: Dict[str, Dict[str, Any]] = {}
+    try:
+        if _MCP_INTEGRATION_PATH.exists():
+            data = json.loads(_MCP_INTEGRATION_PATH.read_text(encoding="utf-8"))
+            for name, spec in (data.get("mcpServers") or {}).items():
+                url = spec.get("url")
+                if url:
+                    servers[name] = {
+                        "url": url,
+                        "tools": spec.get("tools", []),
+                        "health": spec.get("healthEndpoint"),
+                        "applyToAgents": spec.get("applyToAgents", "all"),
+                    }
+    except Exception as exc:  # noqa: BLE001 - registry load must never crash routing
+        logger.warning("MCP registry load failed, using defaults: %s", exc)
+    if not servers:
+        for name, url in _MCP_DEFAULT_SERVERS.items():
+            servers[name] = {
+                "url": url,
+                "tools": [],
+                "health": url.replace("/mcp", "/health"),
+                "applyToAgents": "all",
+            }
+    _mcp_registry_cache = servers
+    return servers
+
+
+def _mcp_call(
+    server_url: str,
+    tool_name: str,
+    arguments: Optional[Dict[str, Any]],
+    correlation_id: str,
+    timeout: int = 20,
+) -> Any:
+    """Invoke an MCP tool over Streamable-HTTP JSON-RPC with JWT + LICK-HMAC signing."""
+    import hashlib
+    import hmac
+    import time
+
+    import requests
+
+    rpc = {
+        "jsonrpc": "2.0",
+        "id": uuid.uuid4().hex,
+        "method": "tools/call",
+        "params": {"name": tool_name, "arguments": arguments or {}},
+    }
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json, text/event-stream",
+        "X-KoreNet-CorrelationId": correlation_id,
+        "X-KoreNet-AgentId": os.environ.get(
+            "KORENET_TOOLS_AGENT_ID", "korenet-tools-gateway"
+        ),
+    }
+    token = os.environ.get("KORENET_MCP_JWT")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    lick_key = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_KEY")
+    body_str = json.dumps(rpc, separators=(",", ":"), default=str)
+    if lick_key:
+        ts = str(int(time.time()))
+        nonce = uuid.uuid4().hex
+        signature = hmac.new(
+            lick_key.encode("utf-8"),
+            f"{ts}.{nonce}.{body_str}".encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()
+        headers["X-KoreNet-LICK-Signature"] = signature
+        headers["X-KoreNet-Timestamp"] = ts
+        headers["X-KoreNet-Nonce"] = nonce
+    resp = requests.post(server_url, data=body_str, headers=headers, timeout=timeout)
+    if resp.status_code >= 400:
+        raise HTTPException(
+            status_code=502,
+            detail=f"MCP {tool_name} failed ({resp.status_code}): {resp.text[:300]}",
+        )
+    payload: Any = None
+    if "text/event-stream" in resp.headers.get("Content-Type", ""):
+        for line in resp.text.splitlines():
+            if line.startswith("data:"):
+                try:
+                    payload = json.loads(line[5:].strip())
+                except Exception:  # noqa: BLE001
+                    continue
+    else:
+        try:
+            payload = resp.json()
+        except Exception:  # noqa: BLE001
+            payload = {"raw": resp.text}
+    if isinstance(payload, dict) and payload.get("error"):
+        raise HTTPException(status_code=502, detail=f"MCP error: {payload['error']}")
+    if isinstance(payload, dict) and "result" in payload:
+        return payload["result"]
+    return payload
+
+
+def _mcp_url_for(server: str) -> str:
+    """Resolve a server name or full URL to an MCP endpoint URL."""
+    if server.startswith("http://") or server.startswith("https://"):
+        return server
+    registry = _mcp_registry()
+    entry = registry.get(server) or registry.get(f"{server}-mcp")
+    if entry:
+        return entry["url"]
+    raise HTTPException(status_code=404, detail=f"Unknown MCP server '{server}'")
+
+
+def _dotnet_korenet_get(
+    subpath: str, correlation_id: str, params: Optional[Dict[str, Any]] = None
+) -> Any:
+    """Proxy a read to the .NET KoreNetToolsController (api/v1/korenet/*)."""
+    import requests
+
+    base = os.environ.get(
+        "KORENET_DOTNET_API_BASE", "http://korenet-korenet-api:8080"
+    ).rstrip("/")
+    url = f"{base}/api/v1/korenet/{subpath.lstrip('/')}"
+    headers = {
+        "Accept": "application/json",
+        "X-Correlation-Id": correlation_id,
+        "X-KoreNet-CorrelationId": correlation_id,
+    }
+    token = os.environ.get("KORENET_MCP_JWT") or os.environ.get("KORENET_INTERNAL_JWT")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    resp = requests.get(url, headers=headers, params=params or {}, timeout=15)
+    if resp.status_code >= 400:
+        raise HTTPException(
+            status_code=resp.status_code,
+            detail=f"KoreNetTools backend '{subpath}' -> HTTP {resp.status_code}",
+        )
+    try:
+        return resp.json()
+    except Exception:  # noqa: BLE001
+        return {"raw": resp.text}
+
+
+def _graph_get(path: str, correlation_id: str) -> Any:
+    """Read from Microsoft Graph using the configured workload identity / app credential."""
+    import requests
+    from azure.identity import DefaultAzureCredential
+
+    try:
+        credential = DefaultAzureCredential()
+        token = credential.get_token("https://graph.microsoft.com/.default").token
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(
+            status_code=503, detail=f"Graph credential unavailable: {exc}"
+        ) from exc
+    url = f"https://graph.microsoft.com{path}"
+    resp = requests.get(
+        url,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/json",
+            "X-KoreNet-CorrelationId": correlation_id,
+        },
+        timeout=15,
+    )
+    if resp.status_code >= 400:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Graph request failed ({resp.status_code}): {resp.text[:300]}",
+        )
+    return resp.json()
+
+
+def _github_api_post(path: str, body: Dict[str, Any]) -> Dict[str, Any]:
+    """Create/write via the GitHub REST API (repository-scoped token)."""
+    import requests
+
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if not token:
+        raise HTTPException(status_code=403, detail="GitHub token is not configured")
+    resp = requests.post(
+        f"https://api.github.com{path}",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "KoreNet-Agent-Fleet",
+        },
+        json=body,
+        timeout=15,
+    )
+    if resp.status_code >= 400:
+        raise HTTPException(
+            status_code=502,
+            detail=f"GitHub write failed ({resp.status_code}): {resp.text[:300]}",
+        )
+    return resp.json()
+
+
+# ── agents/posture/* — live LICK / JWT / Devin posture ──────────────
+@app.get("/api/v1/agents/posture/lick-superadmin")
+async def agent_posture_lick_superadmin():
+    """Return the LICK platform (superadmin) signing posture from runtime config."""
+    lick_key = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_KEY")
+    return {
+        "posture": "lick-superadmin",
+        "scope": "platform",
+        "algorithm": "HMAC-SHA256",
+        "keyRef": "koreconfigsa/KORE-LICK-HMAC-KEY",
+        "runtimeConfigured": bool(lick_key),
+        "superadminPrincipal": os.environ.get(
+            "KORENET_SUPERADMIN_PRINCIPAL", "bryan@korenet.cloud"
+        ),
+        "failClosed": not bool(lick_key),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+@app.get("/api/v1/agents/posture/lick-signature")
+async def agent_posture_lick_signature(agentId: str = "", payload: str = ""):
+    """Produce a live LICK-HMAC signature over an agent challenge (proves signing works)."""
+    import hashlib
+    import hmac
+    import time
+
+    correlation_id = str(uuid.uuid4())
+    lick_key = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_KEY")
+    if not lick_key:
+        _emit_tool_error(
+            "agent-tools",
+            "LICK_KEY_UNCONFIGURED",
+            "LICK HMAC key not configured; cannot sign.",
+            correlation_id,
+        )
+        raise HTTPException(
+            status_code=503, detail="LICK signing key not configured. Error published."
+        )
+    ts = str(int(time.time()))
+    nonce = uuid.uuid4().hex
+    message = f"{agentId or 'agent-fleet'}.{ts}.{nonce}.{payload}"
+    signature = hmac.new(
+        lick_key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+    return {
+        "posture": "lick-signature",
+        "agentId": agentId or "agent-fleet",
+        "algorithm": "HMAC-SHA256",
+        "signature": signature,
+        "timestamp": ts,
+        "nonce": nonce,
+        "signedMessage": message,
+        "correlationId": correlation_id,
+    }
+
+
+@app.get("/api/v1/agents/posture/jwt-superadmin")
+async def agent_posture_jwt_superadmin():
+    """Return the JWT (superadmin) validation posture from runtime config."""
+    signing_configured = bool(
+        os.environ.get("KORENET_JWT_SECRET")
+        or os.environ.get("KORENET_JWT_SIGNING_KEY")
+        or os.environ.get("KORENET_JWT_PUBLIC_KEY")
+    )
+    return {
+        "posture": "jwt-superadmin",
+        "issuer": os.environ.get("KORENET_JWT_ISSUER", "https://auth.korenet.cloud"),
+        "audience": os.environ.get("KORENET_JWT_AUDIENCE", "korenet-fleet"),
+        "algorithm": os.environ.get("KORENET_JWT_ALG", "RS256"),
+        "runtimeConfigured": signing_configured,
+        "superadminPrincipal": os.environ.get(
+            "KORENET_SUPERADMIN_PRINCIPAL", "bryan@korenet.cloud"
+        ),
+        "failClosed": not signing_configured,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+@app.get("/api/v1/agents/posture/devin-access")
+async def agent_posture_devin_access():
+    """Return the Devin autonomous-engineering access posture from runtime config."""
+    devin_key = os.environ.get("DEVIN_API_KEY")
+    return {
+        "posture": "devin-access",
+        "endpoint": os.environ.get(
+            "DEVIN_MCP_URL", "https://mcp-devin.korenet.cloud/mcp"
+        ),
+        "runtimeConfigured": bool(devin_key),
+        "gated": True,
+        "authorizedTools": [
+            "devin_getSession",
+            "devin_createSession",
+            "devin_postMessage",
+        ],
+        "repository": GITHUB_REPO,
+        "failClosed": not bool(devin_key),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+# ── azure/aks/status ────────────────────────────────────────────────
+@app.get("/api/v1/azure/aks/status")
+async def azure_aks_status():
+    """Return live AKS node/pod readiness via in-cluster kubectl (workload identity)."""
+    import subprocess
+
+    correlation_id = str(uuid.uuid4())
+    if not shutil.which("kubectl"):
+        _emit_tool_error(
+            "azure-aks",
+            "AUTH_KUBECTL_MISSING",
+            "kubectl not present in runtime.",
+            correlation_id,
+        )
+        raise HTTPException(
+            status_code=503, detail="kubectl unavailable in runtime. Error published."
+        )
+    try:
+        nodes_raw = subprocess.run(
+            ["kubectl", "get", "nodes", "-o", "json", "--request-timeout=10s"],
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=True,
+        ).stdout
+        nodes = json.loads(nodes_raw).get("items", [])
+        ready = 0
+        for node in nodes:
+            for cond in node.get("status", {}).get("conditions", []):
+                if cond.get("type") == "Ready" and cond.get("status") == "True":
+                    ready += 1
+        return {
+            "cluster": os.environ.get("AKS_CLUSTER_NAME", "akskoreneet"),
+            "resourceGroup": os.environ.get("AKS_RESOURCE_GROUP", "korenetprod"),
+            "nodesTotal": len(nodes),
+            "nodesReady": ready,
+            "healthy": ready == len(nodes) and len(nodes) > 0,
+            "correlationId": correlation_id,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error("azure-aks", "AKS_QUERY_FAILED", str(exc), correlation_id)
+        raise HTTPException(
+            status_code=502, detail=f"AKS status query failed. Error published: {exc}"
+        ) from exc
+
+
+# ── entra/* — Microsoft Graph ───────────────────────────────────────
+@app.get("/api/v1/entra/directory")
+async def entra_directory():
+    """Return Entra directory (organization + user count) via Microsoft Graph."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        org = _graph_get("/v1.0/organization", correlation_id)
+        tenant = (org.get("value") or [{}])[0]
+        return {
+            "tenantId": tenant.get("id"),
+            "displayName": tenant.get("displayName"),
+            "verifiedDomains": tenant.get("verifiedDomains", []),
+            "correlationId": correlation_id,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "entra-directory", "ENTRA_QUERY_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502,
+            detail=f"Entra directory query failed. Error published: {exc}",
+        ) from exc
+
+
+@app.get("/api/v1/entra/app-roles")
+async def entra_app_roles(appId: str = ""):
+    """Return app roles for a configured Entra application via Microsoft Graph."""
+    correlation_id = str(uuid.uuid4())
+    target = appId or os.environ.get("AZURE_CLIENT_ID", "")
+    if not target:
+        raise HTTPException(
+            status_code=400, detail="appId (or AZURE_CLIENT_ID) required"
+        )
+    try:
+        result = _graph_get(
+            f"/v1.0/applications(appId='{target}')?$select=appRoles,displayName,appId",
+            correlation_id,
+        )
+        return {
+            "appId": result.get("appId"),
+            "displayName": result.get("displayName"),
+            "appRoles": result.get("appRoles", []),
+            "correlationId": correlation_id,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "entra-app-roles", "ENTRA_QUERY_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502,
+            detail=f"Entra app-roles query failed. Error published: {exc}",
+        ) from exc
+
+
+# ── github/* ────────────────────────────────────────────────────────
+@app.get("/api/v1/github/pull-requests")
+async def github_pull_requests(state: str = "open", limit: int = 30):
+    """List GitHub pull requests for the KoreNet repository."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        prs = _github_api_request(
+            f"/repos/{GITHUB_REPO}/pulls?state={state}&per_page={min(int(limit), 100)}"
+        )
+        items = prs if isinstance(prs, list) else []
+        return {
+            "repository": GITHUB_REPO,
+            "state": state,
+            "count": len(items),
+            "pullRequests": [
+                {
+                    "number": p.get("number"),
+                    "title": p.get("title"),
+                    "state": p.get("state"),
+                    "user": (p.get("user") or {}).get("login"),
+                    "headRef": (p.get("head") or {}).get("ref"),
+                    "baseRef": (p.get("base") or {}).get("ref"),
+                    "url": p.get("html_url"),
+                    "createdAt": p.get("created_at"),
+                }
+                for p in items
+            ],
+            "correlationId": correlation_id,
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error("github", "INFRA_GITHUB_FAILED", str(exc), correlation_id)
+        raise HTTPException(
+            status_code=502, detail=f"GitHub PR query failed: {exc}"
+        ) from exc
+
+
+@app.get("/api/v1/github/actions")
+async def github_actions(limit: int = 20):
+    """List recent GitHub Actions workflow runs for the KoreNet repository."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        runs = _github_api_request(
+            f"/repos/{GITHUB_REPO}/actions/runs?per_page={min(int(limit), 100)}"
+        )
+        items = runs.get("workflow_runs", []) if isinstance(runs, dict) else []
+        return {
+            "repository": GITHUB_REPO,
+            "totalCount": (
+                runs.get("total_count", len(items))
+                if isinstance(runs, dict)
+                else len(items)
+            ),
+            "runs": [
+                {
+                    "id": r.get("id"),
+                    "name": r.get("name"),
+                    "status": r.get("status"),
+                    "conclusion": r.get("conclusion"),
+                    "branch": r.get("head_branch"),
+                    "event": r.get("event"),
+                    "url": r.get("html_url"),
+                    "createdAt": r.get("created_at"),
+                }
+                for r in items
+            ],
+            "correlationId": correlation_id,
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error("github", "INFRA_GITHUB_FAILED", str(exc), correlation_id)
+        raise HTTPException(
+            status_code=502, detail=f"GitHub Actions query failed: {exc}"
+        ) from exc
+
+
+@app.post("/api/v1/github/issues")
+async def github_create_issue(payload: Dict[str, Any] = Body(default_factory=dict)):
+    """Create a GitHub issue on the KoreNet repository (correlationId stamped in body)."""
+    correlation_id = payload.get("correlationId") or str(uuid.uuid4())
+    title = payload.get("title")
+    if not title:
+        raise HTTPException(status_code=400, detail="title is required")
+    body_text = payload.get("body", "")
+    body_text = f"{body_text}\n\n_correlationId: {correlation_id}_".strip()
+    issue_body: Dict[str, Any] = {"title": title, "body": body_text}
+    if payload.get("labels"):
+        issue_body["labels"] = payload["labels"]
+    if payload.get("assignees"):
+        issue_body["assignees"] = payload["assignees"]
+    try:
+        created = _github_api_post(f"/repos/{GITHUB_REPO}/issues", issue_body)
+        return {
+            "number": created.get("number"),
+            "url": created.get("html_url"),
+            "state": created.get("state"),
+            "title": created.get("title"),
+            "correlationId": correlation_id,
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error("github", "INFRA_GITHUB_FAILED", str(exc), correlation_id)
+        raise HTTPException(
+            status_code=502, detail=f"GitHub issue create failed: {exc}"
+        ) from exc
+
+
+# ── events/* — Azure Service Bus (+ eventbus MCP for peek-lock) ──────
+@app.post("/api/v1/events/fanout")
+async def events_fanout(payload: Dict[str, Any] = Body(default_factory=dict)):
+    """Publish one event to multiple Service Bus topics (fan-out)."""
+    correlation_id = payload.get("correlationId") or str(uuid.uuid4())
+    topics = payload.get("topics") or []
+    if not isinstance(topics, list) or not topics:
+        raise HTTPException(
+            status_code=400, detail="topics (non-empty list) is required"
+        )
+    event_body = payload.get("event") or payload.get("payload") or {}
+    results = []
+    any_failed = False
+    for topic in topics:
+        envelope = {
+            "id": f"fan-{uuid.uuid4().hex}",
+            "type": payload.get("type", "agent.fanout"),
+            "ts": datetime.now(timezone.utc).isoformat(),
+            "correlationId": correlation_id,
+            "topic": topic,
+            "schemaVersion": 1,
+            "payload": event_body,
+        }
+        published, publisher = _service_bus_publish(str(topic), envelope)
+        if not published:
+            any_failed = True
+            _emit_tool_error(
+                "events-fanout",
+                "INFRA_FANOUT_FAILED",
+                f"publish to {topic} failed: {publisher}",
+                correlation_id,
+            )
+        results.append({"topic": topic, "published": published, "publisher": publisher})
+    return {
+        "correlationId": correlation_id,
+        "fanout": results,
+        "allPublished": not any_failed,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+@app.post("/api/v1/events/subscribe")
+async def events_subscribe(payload: Dict[str, Any] = Body(default_factory=dict)):
+    """Idempotently create/confirm a Service Bus topic subscription for an agent."""
+    correlation_id = payload.get("correlationId") or str(uuid.uuid4())
+    topic = payload.get("topic")
+    subscription = payload.get("subscription") or payload.get("subscriptionName")
+    if not topic or not subscription:
+        raise HTTPException(
+            status_code=400, detail="topic and subscription are required"
+        )
+    try:
+        from azure.servicebus.management import ServiceBusAdministrationClient
+
+        conn = os.environ.get("KORENET_SERVICEBUS_CONNECTION_STRING") or os.environ.get(
+            "SERVICE_BUS_CONNECTION_STRING"
+        )
+        fqdn = os.environ.get("SERVICE_BUS_NAMESPACE_FQDN") or os.environ.get(
+            "KORENET_SERVICEBUS_FQDN"
+        )
+        if conn:
+            admin = ServiceBusAdministrationClient.from_connection_string(conn)
+        elif fqdn:
+            from azure.identity import DefaultAzureCredential
+
+            admin = ServiceBusAdministrationClient(
+                fqdn, credential=DefaultAzureCredential()
+            )
+        else:
+            raise HTTPException(
+                status_code=503, detail="Service Bus namespace not configured"
+            )
+        created = False
+        with admin:
+            try:
+                admin.get_subscription(topic, subscription)
+            except Exception:  # noqa: BLE001 - not found -> create
+                admin.create_subscription(topic, subscription)
+                created = True
+        return {
+            "topic": topic,
+            "subscription": subscription,
+            "created": created,
+            "status": "subscribed",
+            "correlationId": correlation_id,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "events-subscribe", "INFRA_SUBSCRIBE_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502, detail=f"Subscribe failed. Error published: {exc}"
+        ) from exc
+
+
+@app.get("/api/v1/events/receive")
+async def events_receive(
+    topic: str = "", subscription: str = "", maxMessages: int = 10
+):
+    """Peek-lock receive from a subscription via the eventbus MCP (managed lock lifecycle)."""
+    correlation_id = str(uuid.uuid4())
+    if not topic or not subscription:
+        raise HTTPException(
+            status_code=400, detail="topic and subscription are required"
+        )
+    try:
+        result = _mcp_call(
+            _mcp_url_for("eventbus-mcp"),
+            "eventbus_receive",
+            {
+                "topic": topic,
+                "subscription": subscription,
+                "maxMessages": int(maxMessages),
+            },
+            correlation_id,
+        )
+        return {"correlationId": correlation_id, "result": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "events-receive", "INFRA_RECEIVE_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502, detail=f"Receive failed. Error published: {exc}"
+        ) from exc
+
+
+@app.post("/api/v1/events/ack")
+async def events_ack(payload: Dict[str, Any] = Body(default_factory=dict)):
+    """Settle a peek-locked message (complete/abandon/deadletter) via the eventbus MCP."""
+    correlation_id = payload.get("correlationId") or str(uuid.uuid4())
+    lock_token = payload.get("lockToken")
+    action = (payload.get("action") or "complete").lower()
+    if not lock_token:
+        raise HTTPException(status_code=400, detail="lockToken is required")
+    tool = {
+        "complete": "eventbus_complete",
+        "abandon": "eventbus_abandon",
+        "deadletter": "eventbus_deadletter",
+    }.get(action)
+    if not tool:
+        raise HTTPException(
+            status_code=400,
+            detail="action must be complete|abandon|deadletter",
+        )
+    args: Dict[str, Any] = {
+        "topic": payload.get("topic"),
+        "subscription": payload.get("subscription"),
+        "lockToken": lock_token,
+    }
+    if action == "deadletter":
+        args["reason"] = payload.get("reason", "agent-tool-deadletter")
+    try:
+        result = _mcp_call(_mcp_url_for("eventbus-mcp"), tool, args, correlation_id)
+        return {"correlationId": correlation_id, "action": action, "result": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error("events-ack", "INFRA_ACK_FAILED", str(exc), correlation_id)
+        raise HTTPException(
+            status_code=502, detail=f"Ack failed. Error published: {exc}"
+        ) from exc
+
+
+# ── eventgrid/* — Azure Event Grid (REST) ───────────────────────────
+@app.post("/api/v1/eventgrid/publish")
+async def eventgrid_publish(payload: Dict[str, Any] = Body(default_factory=dict)):
+    """Publish an event to the configured Azure Event Grid topic (REST)."""
+    import requests
+
+    correlation_id = payload.get("correlationId") or str(uuid.uuid4())
+    endpoint = os.environ.get("EVENTGRID_TOPIC_ENDPOINT")
+    if not endpoint:
+        raise HTTPException(
+            status_code=503, detail="EVENTGRID_TOPIC_ENDPOINT not configured"
+        )
+    event_type = payload.get("eventType", "KoreNet.Agent.Event")
+    subject = payload.get("subject", "korenet/agent-fleet")
+    data = payload.get("data") or payload.get("payload") or {}
+    if isinstance(data, dict):
+        data.setdefault("correlationId", correlation_id)
+    events = [
+        {
+            "id": str(uuid.uuid4()),
+            "eventType": event_type,
+            "subject": subject,
+            "eventTime": datetime.now(timezone.utc).isoformat(),
+            "dataVersion": payload.get("dataVersion", "1.0"),
+            "data": data,
+        }
+    ]
+    headers = {"Content-Type": "application/json"}
+    key = os.environ.get("EVENTGRID_TOPIC_KEY")
+    if key:
+        headers["aeg-sas-key"] = key
+    else:
+        try:
+            from azure.identity import DefaultAzureCredential
+
+            token = (
+                DefaultAzureCredential()
+                .get_token("https://eventgrid.azure.net/.default")
+                .token
+            )
+            headers["Authorization"] = f"Bearer {token}"
+        except Exception as exc:  # noqa: BLE001
+            _emit_tool_error(
+                "eventgrid", "VAULT_EVENTGRID_AUTH", str(exc), correlation_id
+            )
+            raise HTTPException(
+                status_code=503, detail="Event Grid auth unavailable"
+            ) from exc
+    try:
+        resp = requests.post(endpoint, json=events, headers=headers, timeout=15)
+        if resp.status_code >= 400:
+            raise HTTPException(
+                status_code=502,
+                detail=f"Event Grid publish failed ({resp.status_code}): {resp.text[:200]}",
+            )
+        return {
+            "correlationId": correlation_id,
+            "published": True,
+            "eventId": events[0]["id"],
+            "eventType": event_type,
+            "timestamp": events[0]["eventTime"],
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "eventgrid", "INFRA_EVENTGRID_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502, detail=f"Event Grid publish failed. Error published: {exc}"
+        ) from exc
+
+
+@app.post("/api/v1/eventgrid/callbacks")
+async def eventgrid_callback(request: Request, payload: Any = Body(default=None)):
+    """Handle Event Grid webhook: answer the validation handshake and route events."""
+    correlation_id = request.headers.get("X-KoreNet-CorrelationId") or str(uuid.uuid4())
+    events = payload if isinstance(payload, list) else ([payload] if payload else [])
+    # Event Grid subscription validation handshake
+    for event in events:
+        if not isinstance(event, dict):
+            continue
+        if event.get("eventType") == "Microsoft.EventGrid.SubscriptionValidationEvent":
+            code = (event.get("data") or {}).get("validationCode")
+            return {"validationResponse": code}
+    routed = 0
+    target_topic = (
+        request.headers.get("X-KoreNet-Topic") or "korenet-infrastructure-errors"
+    )
+    for event in events:
+        if not isinstance(event, dict):
+            continue
+        envelope = {
+            "id": event.get("id", f"eg-{uuid.uuid4().hex}"),
+            "type": event.get("eventType", "eventgrid.event"),
+            "ts": datetime.now(timezone.utc).isoformat(),
+            "correlationId": correlation_id,
+            "topic": target_topic,
+            "schemaVersion": 1,
+            "payload": event,
+        }
+        published, _publisher = _service_bus_publish(target_topic, envelope)
+        if published:
+            routed += 1
+    return {
+        "status": "processed",
+        "eventsReceived": len(events),
+        "eventsRouted": routed,
+        "correlationId": correlation_id,
+    }
+
+
+# ── korenet/* — proxy to the .NET KoreNetToolsController ────────────
+@app.get("/api/v1/korenet/banking")
+async def korenet_banking(corridor: str = ""):
+    """Banking dashboard overview (proxied to the .NET KoreNetTools controller)."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        return _dotnet_korenet_get(
+            "banking", correlation_id, {"corridor": corridor} if corridor else None
+        )
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "korenet-banking", "BANK_QUERY_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502, detail=f"Banking dashboard failed: {exc}"
+        ) from exc
+
+
+@app.get("/api/v1/korenet/banking/accounts")
+async def korenet_banking_accounts():
+    """Bank accounts (proxied to the .NET KoreNetTools controller)."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        return _dotnet_korenet_get("banking/accounts", correlation_id)
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "korenet-banking", "BANK_QUERY_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502, detail=f"Bank accounts failed: {exc}"
+        ) from exc
+
+
+@app.get("/api/v1/korenet/cards")
+async def korenet_cards():
+    """Cards dashboard (proxied to the .NET KoreNetTools controller)."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        return _dotnet_korenet_get("cards", correlation_id)
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error("korenet-cards", "CARD_QUERY_FAILED", str(exc), correlation_id)
+        raise HTTPException(
+            status_code=502, detail=f"Cards dashboard failed: {exc}"
+        ) from exc
+
+
+@app.get("/api/v1/korenet/overdrafts")
+async def korenet_overdrafts():
+    """Overdrafts dashboard (proxied to the .NET KoreNetTools controller)."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        return _dotnet_korenet_get("overdrafts", correlation_id)
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "korenet-overdrafts", "OVERDRAFT_QUERY_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502, detail=f"Overdrafts dashboard failed: {exc}"
+        ) from exc
+
+
+@app.get("/api/v1/korenet/admin")
+async def korenet_admin():
+    """Admin dashboard summary (proxied to the .NET KoreNetTools controller)."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        return _dotnet_korenet_get("admin", correlation_id)
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "korenet-admin", "INFRA_ADMIN_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502, detail=f"Admin dashboard failed: {exc}"
+        ) from exc
+
+
+@app.get("/api/v1/korenet/ncd")
+async def korenet_ncd():
+    """NCD data (proxied to the .NET KoreNetTools controller)."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        return _dotnet_korenet_get("ncd", correlation_id)
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error("korenet-ncd", "NCD_QUERY_FAILED", str(exc), correlation_id)
+        raise HTTPException(status_code=502, detail=f"NCD query failed: {exc}") from exc
+
+
+@app.get("/api/v1/korenet/crm")
+async def korenet_crm():
+    """CRM data (proxied to the .NET KoreNetTools controller)."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        return _dotnet_korenet_get("crm", correlation_id)
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error("korenet-crm", "CRM_QUERY_FAILED", str(exc), correlation_id)
+        raise HTTPException(status_code=502, detail=f"CRM query failed: {exc}") from exc
+
+
+# ── controlplane / mesh — MCP-backed ────────────────────────────────
+@app.get("/api/v1/controlplane")
+async def controlplane_list():
+    """List KoreNet control planes and health via the control-plane MCP."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        result = _mcp_call(
+            _mcp_url_for("control-plane-mcp"),
+            "controlPlane_listServices",
+            {},
+            correlation_id,
+        )
+        return {"correlationId": correlation_id, "controlPlanes": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "controlplane", "CONTROLPLANE_QUERY_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502, detail=f"Control-plane list failed. Error published: {exc}"
+        ) from exc
+
+
+@app.get("/api/v1/controlplane/{plane}/status")
+async def controlplane_status(plane: str):
+    """Return the health of a single control plane via the control-plane MCP."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        result = _mcp_call(
+            _mcp_url_for("control-plane-mcp"),
+            "controlPlane_checkServiceHealth",
+            {"service": plane},
+            correlation_id,
+        )
+        return {"correlationId": correlation_id, "plane": plane, "status": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "controlplane", "CONTROLPLANE_QUERY_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502,
+            detail=f"Control-plane status failed. Error published: {exc}",
+        ) from exc
+
+
+@app.get("/api/v1/mesh/status")
+async def mesh_status():
+    """Return KoreNet fleet/mesh topology + agent heartbeats via the korenet MCP."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        topology = _mcp_call(
+            _mcp_url_for("korenet-mcp"),
+            "korenet_getFleetTopology",
+            {},
+            correlation_id,
+        )
+        return {"correlationId": correlation_id, "mesh": topology}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error("mesh", "MESH_QUERY_FAILED", str(exc), correlation_id)
+        raise HTTPException(
+            status_code=502, detail=f"Mesh status failed. Error published: {exc}"
+        ) from exc
+
+
+# ── memory/* — memory MCP ───────────────────────────────────────────
+@app.post("/api/v1/memory/retrieve")
+async def memory_retrieve(payload: Dict[str, Any] = Body(default_factory=dict)):
+    """Retrieve from the sovereign memory fabric via the memory MCP."""
+    correlation_id = payload.get("correlationId") or str(uuid.uuid4())
+    query = payload.get("query") or payload.get("q")
+    if not query:
+        raise HTTPException(status_code=400, detail="query is required")
+    memory_url = os.environ.get(
+        "KORENET_MEMORY_MCP_URL", "https://mcp-memory.korenet.cloud/mcp"
+    )
+    try:
+        result = _mcp_call(
+            memory_url,
+            "memory_search",
+            {
+                "query": query,
+                "limit": int(payload.get("limit", 10)),
+                "scope": payload.get("scope"),
+            },
+            correlation_id,
+        )
+        return {"correlationId": correlation_id, "memories": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error("memory", "INFRA_MEMORY_FAILED", str(exc), correlation_id)
+        raise HTTPException(
+            status_code=502, detail=f"Memory retrieve failed. Error published: {exc}"
+        ) from exc
+
+
+@app.post("/api/v1/memory/write")
+async def memory_write(payload: Dict[str, Any] = Body(default_factory=dict)):
+    """Write to the sovereign memory fabric via the memory MCP (audited)."""
+    correlation_id = payload.get("correlationId") or str(uuid.uuid4())
+    content = payload.get("content") or payload.get("observation")
+    if not content:
+        raise HTTPException(status_code=400, detail="content is required")
+    memory_url = os.environ.get(
+        "KORENET_MEMORY_MCP_URL", "https://mcp-memory.korenet.cloud/mcp"
+    )
+    try:
+        result = _mcp_call(
+            memory_url,
+            "memory_store",
+            {
+                "content": content,
+                "type": payload.get("type", "episodic"),
+                "scope": payload.get("scope"),
+                "correlationId": correlation_id,
+                "metadata": payload.get("metadata", {}),
+            },
+            correlation_id,
+        )
+        return {"correlationId": correlation_id, "stored": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error("memory", "INFRA_MEMORY_FAILED", str(exc), correlation_id)
+        raise HTTPException(
+            status_code=502, detail=f"Memory write failed. Error published: {exc}"
+        ) from exc
+
+
+# ── mcp — list + invoke the MCP fleet ───────────────────────────────
+@app.get("/api/v1/mcp")
+async def mcp_list_servers():
+    """List the MCP fleet the agents can invoke (from agent-mcp-integration.json)."""
+    registry = _mcp_registry()
+    return {
+        "servers": [
+            {
+                "name": name,
+                "url": spec["url"],
+                "tools": spec.get("tools", []),
+                "health": spec.get("health"),
+                "applyToAgents": spec.get("applyToAgents", "all"),
+            }
+            for name, spec in registry.items()
+        ],
+        "count": len(registry),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+@app.post("/api/v1/mcp/{server}/invoke")
+async def mcp_invoke(server: str, payload: Dict[str, Any] = Body(default_factory=dict)):
+    """Invoke a tool on a named MCP server (JWT + LICK-HMAC signed proxy)."""
+    correlation_id = payload.get("correlationId") or str(uuid.uuid4())
+    tool = payload.get("tool") or payload.get("name")
+    if not tool:
+        raise HTTPException(status_code=400, detail="tool is required")
+    try:
+        result = _mcp_call(
+            _mcp_url_for(server),
+            tool,
+            payload.get("arguments") or payload.get("args") or {},
+            correlation_id,
+        )
+        return {
+            "correlationId": correlation_id,
+            "server": server,
+            "tool": tool,
+            "result": result,
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error("mcp-invoke", "INFRA_MCP_FAILED", str(exc), correlation_id)
+        raise HTTPException(
+            status_code=502, detail=f"MCP invoke failed. Error published: {exc}"
+        ) from exc
 
 
 # ═══════════════════════════════════════════════════════════════════

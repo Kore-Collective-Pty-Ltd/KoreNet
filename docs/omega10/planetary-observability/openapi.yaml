@@ -1,0 +1,381 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 10 — Planetary Observability Mesh
+  version: 1.0.0
+  description: >
+    Read-only, propose-only planet-scale observability. Ingests a fleet
+    observability snapshot (per-region service signals, region capacity
+    profiles, SLO targets) and computes capacity-weighted global health, SLO
+    error-budget burn, MAD region anomalies, cross-region correlated incidents,
+    capacity-weighted latency rollups, recommendations, and PROPOSE-ONLY gated
+    runbooks. Performs NO state changes and moves NO money. Every authoritative
+    report is LICK-signed and carries a correlationId. Errors route to
+    `korenet-infrastructure-errors`. Bearer (RS256 JWT) auth is enforced only
+    when `POM_AUTH_ENFORCE=true`, in which case it is fail-closed.
+  license:
+    name: Proprietary — Kore Collective (Pty) Ltd
+servers:
+  - url: https://pom.korenet.cloud
+    description: Production (mTLS + JWT enforced)
+security:
+  - bearerAuth: []
+tags:
+  - name: observability
+    description: Read-only planetary observability analytics
+  - name: runbooks
+    description: Propose-only gated remediation runbooks
+paths:
+  /health:
+    get:
+      summary: Liveness
+      operationId: getHealth
+      security: []
+      x-ms-visibility: internal
+      responses:
+        '200':
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, const: ok }
+                  service: { type: string, example: omega10-planetary-observability }
+                  version: { type: string, example: "1.0.0" }
+  /readyz:
+    get:
+      summary: Readiness
+      operationId: getReady
+      security: []
+      x-ms-visibility: internal
+      responses:
+        '200':
+          description: Readiness snapshot
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, const: ready }
+                  lickSigning: { type: boolean }
+                  authEnforced: { type: boolean }
+                  persistence: { type: boolean }
+                  upstreamConfigured: { type: boolean }
+  /api/v1/pom/analyze:
+    post:
+      tags: [observability]
+      summary: Analyze a caller-supplied observability snapshot
+      operationId: analyzeSnapshot
+      x-ms-visibility: important
+      parameters:
+        - $ref: '#/components/parameters/correlationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: Signed planetary report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlanetaryReport' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/FailClosed' }
+  /api/v1/pom/globalhealth:
+    post:
+      tags: [observability]
+      summary: Per-service capacity-weighted global health
+      operationId: getGlobalHealth
+      parameters:
+        - $ref: '#/components/parameters/correlationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: Global health rollup
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  correlationId: { type: string, format: uuid }
+                  overallHealth: { type: number }
+                  overallStatus: { type: string, enum: [healthy, degraded, critical] }
+                  globalHealth: { type: array, items: { $ref: '#/components/schemas/GlobalHealth' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/FailClosed' }
+  /api/v1/pom/slo:
+    post:
+      tags: [observability]
+      summary: SLO error-budget burn-rate analysis
+      operationId: getSloBurn
+      parameters:
+        - $ref: '#/components/parameters/correlationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: SLO burn results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  correlationId: { type: string, format: uuid }
+                  sloBurn: { type: array, items: { $ref: '#/components/schemas/SloBurn' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/FailClosed' }
+  /api/v1/pom/anomaly:
+    post:
+      tags: [observability]
+      summary: MAD region anomalies + correlated incidents
+      operationId: getAnomalies
+      parameters:
+        - $ref: '#/components/parameters/correlationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SnapshotBody' }
+      responses:
+        '200':
+          description: Anomalies and correlated incidents
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  correlationId: { type: string, format: uuid }
+                  anomalies: { type: array, items: { $ref: '#/components/schemas/RegionAnomaly' } }
+                  incidents: { type: array, items: { $ref: '#/components/schemas/CorrelatedIncident' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/FailClosed' }
+  /api/v1/pom/report:
+    get:
+      tags: [observability]
+      summary: Fetch the fleet snapshot upstream and produce a full report
+      operationId: getReport
+      x-ms-visibility: important
+      parameters:
+        - name: services
+          in: query
+          required: false
+          description: Optional comma-separated list of services to filter the snapshot.
+          schema: { type: string, example: "settlement,ledger" }
+        - $ref: '#/components/parameters/correlationId'
+      responses:
+        '200':
+          description: Signed planetary report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlanetaryReport' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '502': { $ref: '#/components/responses/UpstreamError' }
+        '503': { $ref: '#/components/responses/FailClosed' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    correlationId:
+      name: x-correlation-id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Unauthorized:
+      description: JWT missing or invalid (when auth enforced)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Security error (e.g. LICK key not provisioned)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    UpstreamError:
+      description: Upstream Fleet API error or bad payload
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    FailClosed:
+      description: Fail-closed (upstream not configured / missing security material)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              examples:
+                - JWT_MISSING
+                - JWT_INVALID
+                - JWT_KEY_NOT_PROVISIONED
+                - LICK_KEY_NOT_PROVISIONED
+                - UPSTREAM_NOT_CONFIGURED
+                - UPSTREAM_HTTP_ERROR
+                - UPSTREAM_UNREACHABLE
+                - UPSTREAM_BAD_PAYLOAD
+            message: { type: string }
+        correlationId: { type: string, format: uuid }
+    RegionSignal:
+      type: object
+      required: [regionId, service]
+      properties:
+        regionId: { type: string }
+        service: { type: string }
+        healthScore: { type: [number, "null"], description: "Optional pre-computed health in [0,1]." }
+        latencyP50Ms: { type: number, default: 0 }
+        latencyP95Ms: { type: number, default: 0 }
+        latencyP99Ms: { type: number, default: 0 }
+        errorRate: { type: number, default: 0 }
+        saturation: { type: number, default: 0 }
+        requestRate: { type: number, default: 0 }
+        ts: { type: [string, "null"], format: date-time }
+    RegionProfile:
+      type: object
+      required: [regionId]
+      properties:
+        regionId: { type: string }
+        displayName: { type: [string, "null"] }
+        tier: { type: string, default: secondary }
+        capacityWeight: { type: number, default: 1.0 }
+        active: { type: boolean, default: true }
+    SloTarget:
+      type: object
+      required: [service]
+      properties:
+        service: { type: string }
+        availabilityTarget: { type: number, default: 0.999 }
+        latencyP95BudgetMs: { type: number, default: 500 }
+        windowHours: { type: number, default: 24 }
+    ObservabilitySnapshot:
+      type: object
+      properties:
+        regions: { type: array, items: { $ref: '#/components/schemas/RegionProfile' } }
+        signals: { type: array, items: { $ref: '#/components/schemas/RegionSignal' } }
+        slos: { type: array, items: { $ref: '#/components/schemas/SloTarget' } }
+        capturedAt: { type: [string, "null"], format: date-time }
+    SnapshotBody:
+      type: object
+      required: [snapshot]
+      properties:
+        snapshot: { $ref: '#/components/schemas/ObservabilitySnapshot' }
+    GlobalHealth:
+      type: object
+      properties:
+        service: { type: string }
+        weightedHealth: { type: number }
+        worstRegion: { type: [string, "null"] }
+        worstRegionHealth: { type: [number, "null"] }
+        degradedRegions: { type: array, items: { type: string } }
+        regionCount: { type: integer }
+        healthyRegionCount: { type: integer }
+        status: { type: string, enum: [healthy, degraded, critical], default: healthy }
+    SloBurn:
+      type: object
+      properties:
+        service: { type: string }
+        availabilityTarget: { type: number }
+        windowHours: { type: number }
+        observedErrorRate: { type: number }
+        errorBudget: { type: number }
+        burnRate: { type: number }
+        budgetRemaining: { type: number }
+        projectedExhaustionHours: { type: [number, "null"] }
+        breaching: { type: boolean }
+    RegionAnomaly:
+      type: object
+      properties:
+        regionId: { type: string }
+        service: { type: string }
+        metric: { type: string, enum: [latencyP95Ms, errorRate, saturation] }
+        value: { type: number }
+        median: { type: number }
+        mad: { type: number }
+        modifiedZ: { type: number }
+        threshold: { type: number }
+        direction: { type: string }
+        severity: { type: string, enum: [MEDIUM, HIGH, CRITICAL], default: MEDIUM }
+    CorrelatedIncident:
+      type: object
+      properties:
+        service: { type: string }
+        affectedRegions: { type: array, items: { type: string } }
+        regionCount: { type: integer }
+        severity: { type: string, enum: [MEDIUM, HIGH, CRITICAL] }
+        windowMinutes: { type: number }
+        earliest: { type: [string, "null"], format: date-time }
+        latest: { type: [string, "null"], format: date-time }
+        meanHealth: { type: number }
+    LatencyRollup:
+      type: object
+      properties:
+        service: { type: string }
+        weightedP50Ms: { type: number }
+        weightedP95Ms: { type: number }
+        weightedP99Ms: { type: number }
+        regionCount: { type: integer }
+        requestRateTotal: { type: number }
+    Recommendation:
+      type: object
+      properties:
+        service: { type: string }
+        recommendation: { type: string }
+        severity: { type: string, enum: [MEDIUM, HIGH, CRITICAL], default: MEDIUM }
+        affectedRegions: { type: array, items: { type: string } }
+        confidence: { type: number, default: 0.5 }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string, enum: [RB-REGION-FAILOVER-PROPOSE-001, RB-TRAFFIC-SHIFT-PROPOSE-001] }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string, enum: [runbooks_execute] }
+        correlationId: { type: string, format: uuid }
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string, enum: [HMAC-SHA256] }
+    PlanetaryReport:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        overallHealth: { type: number }
+        overallStatus: { type: string, enum: [healthy, degraded, critical], default: healthy }
+        regionCount: { type: integer }
+        serviceCount: { type: integer }
+        globalHealth: { type: array, items: { $ref: '#/components/schemas/GlobalHealth' } }
+        sloBurn: { type: array, items: { $ref: '#/components/schemas/SloBurn' } }
+        anomalies: { type: array, items: { $ref: '#/components/schemas/RegionAnomaly' } }
+        incidents: { type: array, items: { $ref: '#/components/schemas/CorrelatedIncident' } }
+        latencyRollups: { type: array, items: { $ref: '#/components/schemas/LatencyRollup' } }
+        recommendations: { type: array, items: { $ref: '#/components/schemas/Recommendation' } }
+        proposals: { type: array, items: { $ref: '#/components/schemas/RunbookProposal' } }
+        lickSignature:
+          type: [object, "null"]
+          additionalProperties: { type: string }
+          description: LICK signature envelope (signature/timestamp/nonce/keyId/algorithm).
