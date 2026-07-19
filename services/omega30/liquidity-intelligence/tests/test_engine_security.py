@@ -9,12 +9,7 @@ from liq.config import Settings
 from liq.engine import LiquidityEngine
 from liq.liquidity import assess_positions
 from liq.models import LiquiditySnapshot, PositionStatus, Severity
-from liq.runbooks import (
-    RB_INTRADAY_BUFFER,
-    RB_RAISE_HQLA,
-    RB_TERM_FUNDING,
-    propose,
-)
+from liq.runbooks import RB_INTRADAY_BUFFER, RB_RAISE_HQLA, RB_TERM_FUNDING, propose
 from liq.security import LickSigner, SecurityError, new_correlation_id
 
 
