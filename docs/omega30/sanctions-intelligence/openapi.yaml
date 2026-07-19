@@ -1,0 +1,243 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 30 — Sanctions & Watchlist Screening Intelligence
+  version: 1.0.0
+  description: >
+    SHADOW-MODE, read-only / propose-only sanctions & watchlist screening:
+    fuzzy name/alias matching, DOB/country/entity-type disambiguation,
+    watchlist freshness detection, and PROPOSE-ONLY
+    escalate/refresh/tune/clear runbooks. Blocks no party, moves no money,
+    executes nothing.
+servers:
+  - url: https://sanc.korenet.cloud
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is healthy
+  /readyz:
+    get:
+      operationId: getReadyz
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready
+  /api/v1/sanc/screen:
+    post:
+      operationId: screenSubjects
+      summary: Screen supplied subjects against supplied watchlist entries (no LICK)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BatchBody"
+      responses:
+        "200":
+          description: Per-subject screening results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScreenResponse"
+        "401":
+          description: Authentication required (when enforced, fail-closed)
+  /api/v1/sanc/analyze:
+    post:
+      operationId: analyzeBatch
+      summary: Screen a supplied batch and return a LICK-signed report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BatchBody"
+      responses:
+        "200":
+          description: LICK-signed sanctions screening report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SanctionsReport"
+        "401":
+          description: Authentication required (when enforced, fail-closed)
+  /api/v1/sanc/report:
+    get:
+      operationId: getReport
+      summary: Fetch the live upstream batch and return a signed report
+      responses:
+        "200":
+          description: LICK-signed sanctions screening report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SanctionsReport"
+        "503":
+          description: Upstream watchlist source not configured (fail-closed)
+  /api/v1/sanc/list-freshness:
+    get:
+      operationId: getListFreshness
+      summary: Fetch the upstream batch and return per-list watchlist freshness only
+      responses:
+        "200":
+          description: Per-list freshness summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListFreshnessResponse"
+        "503":
+          description: Upstream watchlist source not configured (fail-closed)
+  /api/v1/sanc/false-positives:
+    get:
+      operationId: getFalsePositives
+      summary: Fetch the upstream batch and return disambiguated (false-positive) hits
+      responses:
+        "200":
+          description: Disambiguated matches per subject
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FalsePositivesResponse"
+        "503":
+          description: Upstream watchlist source not configured (fail-closed)
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    WatchlistEntry:
+      type: object
+      required: [listSource, entryId, name]
+      properties:
+        listSource: { type: string, description: "e.g. OFAC-SDN, UN-CONSOLIDATED, EU-CFSP" }
+        entryId: { type: string }
+        name: { type: string }
+        aliases:
+          type: array
+          items: { type: string }
+        program: { type: string }
+        entityType: { type: string, description: "individual | organisation | vessel" }
+        dob: { type: string, description: "ISO date if available" }
+        country: { type: string }
+        active: { type: boolean, default: true }
+        publishedHoursAgo: { type: integer, minimum: 0 }
+    ScreeningSubject:
+      type: object
+      required: [subjectId, name]
+      properties:
+        subjectId: { type: string }
+        name: { type: string }
+        aliases:
+          type: array
+          items: { type: string }
+        dob: { type: string }
+        country: { type: string }
+        entityType: { type: string }
+    BatchBody:
+      type: object
+      properties:
+        subjects:
+          type: array
+          items: { $ref: "#/components/schemas/ScreeningSubject" }
+        entries:
+          type: array
+          items: { $ref: "#/components/schemas/WatchlistEntry" }
+        capturedAt: { type: string, format: date-time }
+    Match:
+      type: object
+      properties:
+        entryId: { type: string }
+        listSource: { type: string }
+        program: { type: string }
+        matchTier: { type: string, enum: [EXACT, ALIAS, FUZZY] }
+        score: { type: string, description: "exact decimal similarity serialized as string" }
+        matchedName: { type: string }
+        onActiveList: { type: boolean }
+        disambiguated: { type: boolean }
+        disambiguationReason: { type: string }
+    SubjectScreen:
+      type: object
+      properties:
+        subjectId: { type: string }
+        name: { type: string }
+        status: { type: string, enum: [CLEAR, REVIEW, HIT] }
+        topScore: { type: string, description: "exact decimal serialized as string" }
+        matchCount: { type: integer }
+        disambiguatedCount: { type: integer }
+        matches:
+          type: array
+          items: { $ref: "#/components/schemas/Match" }
+    ListFreshness:
+      type: object
+      properties:
+        listSource: { type: string }
+        entryCount: { type: integer }
+        oldestHours: { type: integer }
+        newestHours: { type: integer }
+        stale: { type: boolean }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    ScreenResponse:
+      type: object
+      properties:
+        correlationId: { type: string }
+        subjectCount: { type: integer }
+        subjects:
+          type: array
+          items: { $ref: "#/components/schemas/SubjectScreen" }
+    ListFreshnessResponse:
+      type: object
+      properties:
+        correlationId: { type: string }
+        staleListCount: { type: integer }
+        listSourceCount: { type: integer }
+        listFreshness:
+          type: array
+          items: { $ref: "#/components/schemas/ListFreshness" }
+    FalsePositivesResponse:
+      type: object
+      properties:
+        correlationId: { type: string }
+        count: { type: integer }
+        falsePositives:
+          type: array
+          items: { type: object }
+    SanctionsReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        subjectCount: { type: integer }
+        allClear: { type: boolean }
+        hitCount: { type: integer }
+        reviewCount: { type: integer }
+        staleListCount: { type: integer }
+        listSourceCount: { type: integer }
+        subjects:
+          type: array
+          items: { $ref: "#/components/schemas/SubjectScreen" }
+        listFreshness:
+          type: array
+          items: { $ref: "#/components/schemas/ListFreshness" }
+        proposals:
+          type: array
+          items: { $ref: "#/components/schemas/RunbookProposal" }
+        lickSignature:
+          type: object
+          additionalProperties: { type: string }

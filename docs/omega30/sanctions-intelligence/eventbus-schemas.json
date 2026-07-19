@@ -1,0 +1,86 @@
+{
+  "description": "KoreNet Omega 30 — Sanctions & Watchlist Screening Intelligence (SANC) Azure Service Bus (EventBus) message schemas. Event topic default: sentinel-events (SANC_EVENT_TOPIC). Error topic default: korenet-infrastructure-errors (SANC_ERROR_TOPIC). SHADOW-MODE: the service blocks no party and moves no money; it emits notification events only. Every published message carries eventId + eventType + correlationId + causationId + timestampUtc + severity + source and is emitted only when SERVICE_BUS_NAMESPACE_FQDN is configured; otherwise events are logged to stdout only (NO_SILENT_FAILURES). Source is always omega30-sanctions-intelligence.",
+  "topics": {
+    "sentinel-events": {
+      "direction": "publish",
+      "subscription": "korenet-sanc-consumer",
+      "messages": [
+        {
+          "subject": "sanc.report",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW|HIGH",
+            "source": "omega30-sanctions-intelligence"
+          },
+          "description": "A LICK-signed sanctions screening report was produced. Emitted by POST /api/v1/sanc/analyze and GET /api/v1/sanc/report (severity HIGH when not all clear, else LOW).",
+          "body": {
+            "eventId": "uuid",
+            "eventType": "sanc.report",
+            "correlationId": "uuid",
+            "causationId": "uuid",
+            "timestampUtc": "ISO8601",
+            "source": "omega30-sanctions-intelligence",
+            "severity": "LOW|HIGH",
+            "data": {
+              "subjectCount": "integer",
+              "allClear": "boolean",
+              "hitCount": "integer",
+              "reviewCount": "integer",
+              "staleListCount": "integer",
+              "proposalCount": "integer"
+            }
+          }
+        }
+      ]
+    },
+    "korenet-infrastructure-errors": {
+      "direction": "publish",
+      "description": "All caught errors route here (NO_SILENT_FAILURES). SecurityError -> severity HIGH; UpstreamError -> severity MEDIUM. Category is always 'infrastructure'.",
+      "messages": [
+        {
+          "subject": "sanc.error",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "source": "omega30-sanctions-intelligence"
+          },
+          "body": {
+            "eventId": "uuid",
+            "eventType": "sanc.error",
+            "correlationId": "uuid",
+            "causationId": "uuid",
+            "timestampUtc": "ISO8601",
+            "source": "omega30-sanctions-intelligence",
+            "topic": "korenet-infrastructure-errors",
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "category": "infrastructure",
+            "error": {
+              "code": "string",
+              "message": "string",
+              "category": "infrastructure"
+            },
+            "context": {}
+          }
+        }
+      ]
+    }
+  },
+  "logOnlyEvents": {
+    "description": "Bus lifecycle diagnostics written to stdout via structured logs only (never published to a topic).",
+    "eventTypes": [
+      { "eventType": "sanc.bus.connected", "fields": ["namespace", "topics"] },
+      { "eventType": "sanc.bus.unavailable", "fields": ["reason"] },
+      { "eventType": "sanc.publish_failed", "fields": ["topic", "correlationId", "reason"] }
+    ]
+  },
+  "errorCodes": [
+    "LICK_KEY_NOT_PROVISIONED",
+    "JWT_MISSING",
+    "JWT_INVALID",
+    "JWT_PUBLIC_KEY_NOT_PROVISIONED",
+    "UPSTREAM_NOT_CONFIGURED",
+    "UPSTREAM_HTTP_ERROR",
+    "UPSTREAM_UNREACHABLE",
+    "UPSTREAM_MALFORMED"
+  ]
+}

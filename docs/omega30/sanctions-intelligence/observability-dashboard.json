@@ -1,0 +1,99 @@
+{
+  "displayName": "KoreNet Omega 30 — Sanctions & Watchlist Screening Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard for the Sanctions & Watchlist Screening Intelligence service (omega30-sanctions-intelligence). SHADOW-MODE, blocks nothing. Panels are grounded in the sanc.report AppEvent, /readyz readiness fields, FastAPI routes, CloudEvents insight events, and korenet-infrastructure-errors error codes. Telemetry via OpenTelemetry traces (sanc/telemetry.py) to Application Insights.",
+  "appRoleName": "omega30-sanctions-intelligence",
+  "tiles": [
+    {
+      "title": "Sanctions reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'sanc.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All subjects clear (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'sanc.report' | top 1 by TimeGenerated desc | project tostring(Properties['allClear'])"
+    },
+    {
+      "title": "Hit count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'sanc.report' | top 1 by TimeGenerated desc | project toint(Properties['hitCount'])"
+    },
+    {
+      "title": "Review count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'sanc.report' | top 1 by TimeGenerated desc | project toint(Properties['reviewCount'])"
+    },
+    {
+      "title": "Stale watchlists (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'sanc.report' | top 1 by TimeGenerated desc | project toint(Properties['staleListCount'])"
+    },
+    {
+      "title": "True-match events (escalate proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Sanc.TrueMatchDetected' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Review-candidate events (tune-threshold proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Sanc.ReviewCandidate' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "False-positive events (clear proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Sanc.FalsePositiveDisambiguated' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Stale-watchlist events (refresh proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Sanc.StaleWatchlist' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Error rate by code (korenet-infrastructure-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega30-sanctions-intelligence' | summarize count() by tostring(Properties['error_code'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega30-sanctions-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Readiness (LICK signing / auth / persistence / upstream)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "Sanctions error surge",
+      "condition": "count of korenet-infrastructure-errors from omega30-sanctions-intelligence > 10 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "Sanctions upstream unreachable",
+      "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "Sanctions LICK signing disabled",
+      "condition": "readyz.lickSigning == false",
+      "severity": 1
+    },
+    {
+      "name": "Sanctions LICK key not provisioned",
+      "condition": "errorCode == 'LICK_KEY_NOT_PROVISIONED' occurs (any)",
+      "severity": 1
+    },
+    {
+      "name": "Active watchlist hit present",
+      "condition": "sanc.report allClear == false OR hitCount > 0",
+      "severity": 2
+    },
+    {
+      "name": "Watchlist stale beyond SLA",
+      "condition": "sanc.report staleListCount > 0",
+      "severity": 1
+    }
+  ]
+}

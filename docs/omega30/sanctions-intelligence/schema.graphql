@@ -1,0 +1,55 @@
+"""
+KoreNet Omega 30 — Sanctions & Watchlist Screening Intelligence GraphQL schema.
+
+Read-only. Exposes the latest LICK-signed sanctions screening report derived
+from the live upstream watchlist batch. Similarity scores are exposed as
+strings to preserve exact decimal fidelity.
+"""
+
+type Match {
+  entryId: String!
+  listSource: String!
+  program: String!
+  matchTier: String!
+  score: String!
+  matchedName: String!
+  onActiveList: Boolean!
+  disambiguated: Boolean!
+  disambiguationReason: String!
+}
+
+type ListFreshness {
+  listSource: String!
+  entryCount: Int!
+  oldestHours: Int!
+  newestHours: Int!
+  stale: Boolean!
+}
+
+type SubjectScreen {
+  subjectId: String!
+  name: String!
+  status: String!
+  topScore: String!
+  matchCount: Int!
+  disambiguatedCount: Int!
+  matches: [Match!]!
+}
+
+type SanctionsReport {
+  correlationId: String!
+  generatedAt: String!
+  subjectCount: Int!
+  allClear: Boolean!
+  hitCount: Int!
+  reviewCount: Int!
+  staleListCount: Int!
+  listSourceCount: Int!
+  subjects: [SubjectScreen!]!
+  listFreshness: [ListFreshness!]!
+}
+
+type Query {
+  """Fetch the upstream batch, screen it and return the signed report."""
+  sanctionsReport: SanctionsReport
+}

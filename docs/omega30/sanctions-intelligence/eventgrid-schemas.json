@@ -1,0 +1,105 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudevents/spec/v1.0.2/cloudevents/formats/cloudevents.json",
+  "description": "KoreNet Omega 30 — Sanctions & Watchlist Screening Intelligence Event Grid schemas (CloudEvents 1.0). SHADOW-MODE: notification/insight events only; never blocks a party, moves money, or executes. All actions remain PROPOSE-ONLY: each insight names the gated runbook a human compliance officer may confirm via the runbook executor (which additionally enforces the PNR preflight gate). Delivered to Event Grid topic korenet-omega30-sanc; also mirrored to the Service Bus event topic (default sentinel-events).",
+  "specVersion": "1.0",
+  "cloudEventEnvelope": {
+    "specversion": "1.0",
+    "type": "KoreNet.Sanc.<Event>",
+    "source": "/korenet/omega30/sanctions-intelligence",
+    "id": "uuid",
+    "subject": "sanc/<kind>/<subjectId>#<entryId> | report/<correlationId>",
+    "time": "ISO8601",
+    "datacontenttype": "application/json",
+    "data": {}
+  },
+  "events": [
+    {
+      "type": "KoreNet.Sanc.ReportProduced",
+      "description": "A LICK-signed sanctions screening report was produced (mirrors the sanc.report EventBus event).",
+      "subject": "report/<correlationId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "subjectCount", "timestamp"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "subjectCount": { "type": "integer" },
+          "allClear": { "type": "boolean" },
+          "hitCount": { "type": "integer" },
+          "reviewCount": { "type": "integer" },
+          "staleListCount": { "type": "integer" },
+          "proposalCount": { "type": "integer" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Sanc.TrueMatchDetected",
+      "description": "A subject matched an active watchlist entry at or above the match threshold; escalation for enhanced due diligence is proposed. The service blocks nothing.",
+      "subject": "sanc/hit/<subjectId>#<entryId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "subjectId", "entryId", "score"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "subjectId": { "type": "string" },
+          "entryId": { "type": "string" },
+          "listSource": { "type": "string" },
+          "matchTier": { "type": "string", "enum": ["EXACT", "ALIAS", "FUZZY"] },
+          "score": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-SANC-ESCALATE-TRUE-MATCH-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Sanc.ReviewCandidate",
+      "description": "A subject sits in the review band (below the match threshold, at or above the review threshold) with no true match; fuzzy-threshold tuning is proposed.",
+      "subject": "sanc/review/<subjectId>#<entryId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "subjectId", "entryId", "score"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "subjectId": { "type": "string" },
+          "entryId": { "type": "string" },
+          "listSource": { "type": "string" },
+          "score": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-SANC-TUNE-FUZZY-THRESHOLD-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Sanc.FalsePositiveDisambiguated",
+      "description": "A name hit was downgraded by DOB / country / entity-type disambiguation; false-positive clearance for audit is proposed.",
+      "subject": "sanc/false-positive/<subjectId>#<entryId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "subjectId", "entryId", "disambiguationReason"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "subjectId": { "type": "string" },
+          "entryId": { "type": "string" },
+          "listSource": { "type": "string" },
+          "disambiguationReason": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-SANC-CLEAR-FALSE-POSITIVE-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Sanc.StaleWatchlist",
+      "description": "A watchlist source was last refreshed beyond the freshness SLA; re-ingestion is proposed. No data is fetched or mutated by this service.",
+      "subject": "sanc/stale/<listSource>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "listSource", "newestHours"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "listSource": { "type": "string" },
+          "entryCount": { "type": "integer" },
+          "newestHours": { "type": "integer" },
+          "slaHours": { "type": "integer" },
+          "proposedRunbookId": { "type": "string", "const": "RB-SANC-REFRESH-WATCHLIST-001" }
+        }
+      }
+    }
+  ]
+}
