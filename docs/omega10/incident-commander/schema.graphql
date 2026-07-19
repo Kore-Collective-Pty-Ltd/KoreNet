@@ -1,0 +1,47 @@
+# KoreNet Omega 10 — Autonomous Incident Commander GraphQL schema (SDL)
+# Read-only. No mutations — AIC performs no financial or infrastructure
+# execution. Value-at-risk fields are exact-decimal strings.
+
+schema {
+  query: Query
+}
+
+type Query {
+  """Service liveness marker."""
+  health: String!
+
+  """Correlate a JSON-encoded signal batch into a signed incident report."""
+  analyze(batchJson: String!): IncidentReport!
+}
+
+type EscalationTarget {
+  role: String!
+  channel: String!
+  reason: String!
+  severity: String!
+}
+
+type Incident {
+  incidentId: String!
+  title: String!
+  state: String!
+  severity: String!
+  category: String!
+  affectedServices: [String!]!
+  commanderRole: String!
+  correlationIds: [String!]!
+  signalIds: [String!]!
+  signalCount: Int!
+  valueAtRisk: String!
+  escalations: [EscalationTarget!]!
+  rootCauseSummary: String
+}
+
+type IncidentReport {
+  correlationId: String!
+  generatedAt: String!
+  incidents: [Incident!]!
+  openCount: Int!
+  sev1Count: Int!
+  totalValueAtRisk: String!
+}
