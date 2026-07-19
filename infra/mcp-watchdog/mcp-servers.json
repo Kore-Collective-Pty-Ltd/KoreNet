@@ -1530,30 +1530,6 @@
       "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-settlement-errors",
       "errorCode": "MCP_SERVER_DOWN_STABLECOIN"
-    },
-    {
-      "name": "vectormesh-mcp",
-      "description": "KoreNet VectorMesh MCP — read-only pgvector VectorMesh semantic-search + collection introspection via Workload Identity",
-      "port": 9157,
-      "healthUrl": "https://mcp-vectormesh.korenet.cloud/health",
-      "mcpUrl": "https://mcp-vectormesh.korenet.cloud/mcp",
-      "transport": "http",
-      "severity": "MEDIUM",
-      "restartStrategy": "docker",
-      "restartCommand": "docker",
-      "restartArgs": [
-        "restart",
-        "vectormesh-mcp"
-      ],
-      "fallbackRestartCommand": "npx",
-      "fallbackRestartArgs": [
-        "@korenet/vectormesh-mcp@latest",
-        "--port",
-        "9157"
-      ],
-      "workingDirectory": "C:\\Code\\korenetnew",
-      "errorTopic": "korenet-infrastructure-errors",
-      "errorCode": "MCP_SERVER_DOWN_VECTORMESH"
     }
   ]
 }
