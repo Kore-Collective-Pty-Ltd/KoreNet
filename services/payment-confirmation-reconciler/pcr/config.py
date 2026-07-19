@@ -62,6 +62,17 @@ class Settings:
     escalate_after_minutes: int = field(
         default_factory=lambda: _get_int("PCR_ESCALATE_AFTER_MINUTES", 30)
     )
+    # Only payments DISPATCHED within this recent window are scanned for escalation.
+    # This keeps the loop actionable (recent likely-dropped payments) and prevents a
+    # flood of repeat escalations for stale historical rows on every cycle. Default 48h.
+    pending_window_minutes: int = field(
+        default_factory=lambda: _get_int("PCR_PENDING_WINDOW_MINUTES", 2880)
+    )
+    # Hard defence-in-depth cap on the number of escalation events emitted per cycle,
+    # so a mis-sized window can never flood the settlement error bus. Default 50.
+    escalate_max_per_cycle: int = field(
+        default_factory=lambda: _get_int("PCR_ESCALATE_MAX_PER_CYCLE", 50)
+    )
     max_batch: int = field(default_factory=lambda: _get_int("PCR_MAX_BATCH", 500))
 
     # ---- SWIFT gateway (outbound transmit; fail-closed) -----------------

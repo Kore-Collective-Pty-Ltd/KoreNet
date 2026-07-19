@@ -80,6 +80,7 @@ def test_pending_maps_rows(monkeypatch) -> None:
         conn: str, sql: str, params: Dict[str, Any], t: int
     ) -> List[Dict[str, Any]]:
         assert params["limit"] <= 500
+        assert params["window_minutes"] == 2880  # default 48h recent-dispatch window
         return [
             {
                 "uetr": "dead0000-0000-4000-8000-000000000001",
@@ -91,6 +92,7 @@ def test_pending_maps_rows(monkeypatch) -> None:
                 "currency": "USD",
                 "beneficiary_bic": None,
                 "created_at": None,
+                "age_minutes": 45,
             }
         ]
 
@@ -101,6 +103,7 @@ def test_pending_maps_rows(monkeypatch) -> None:
     assert out[0].uetr == "dead0000-0000-4000-8000-000000000001"
     assert out[0].amount == "250000"  # exact string, never float
     assert out[0].currency == "USD"
+    assert out[0].age_minutes == 45  # computed in SQL, surfaced to the engine
     assert out[0].source == "pg.settlement_transactions"
 
 
