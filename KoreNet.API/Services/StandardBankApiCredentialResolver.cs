@@ -1,8 +1,24 @@
 namespace KoreNet.API.Services;
 
 /// <summary>
+/// Standard Bank rail environment. Both rails are fail-closed and require the
+/// Standard Bank tenant's credentials to be captured before they operate.
+/// </summary>
+public enum StandardBankRail
+{
+    /// <summary>Live production rail (standardbank.edge.korenet.cloud).</summary>
+    Production = 0,
+
+    /// <summary>Sandbox / integration rail (sandbox.standardbank.edge.korenet.cloud).</summary>
+    Sandbox = 1,
+}
+
+/// <summary>
 /// Resolves Standard Bank Open Banking / H2H OAuth settings from Key Vault aliases,
 /// ASP.NET configuration, and operator env vars (fail-closed when missing).
+/// Rail-aware: the <see cref="StandardBankRail.Production"/> and
+/// <see cref="StandardBankRail.Sandbox"/> rails resolve from independent
+/// credential sets so each rail must have its own captured credentials.
 /// </summary>
 public static class StandardBankApiCredentialResolver
 {
@@ -58,6 +74,49 @@ public static class StandardBankApiCredentialResolver
         "STANDARD_BANK_AUTH_URL",
     ];
 
+    // --- Sandbox rail credential sets (independent from production) ---
+
+    private static readonly string[] SandboxClientIdKeys =
+    [
+        "StandardBankApi:Sandbox:ClientId",
+        "StandardBankApi__Sandbox__ClientId",
+        "STANDARD_BANK_SANDBOX_CLIENT_ID",
+        "STANDARD-BANK-SANDBOX-CLIENT-ID",
+        "STANDARDBANK-SANDBOX-CLIENT-ID",
+        "bank-standardbank-sandbox-client-id",
+    ];
+
+    private static readonly string[] SandboxClientSecretKeys =
+    [
+        "StandardBankApi:Sandbox:ClientSecret",
+        "StandardBankApi__Sandbox__ClientSecret",
+        "STANDARD_BANK_SANDBOX_CLIENT_SECRET",
+        "STANDARD-BANK-SANDBOX-CLIENT-SECRET",
+        "STANDARDBANK-SANDBOX-CLIENT-SECRET",
+        "bank-standardbank-sandbox-client-secret",
+    ];
+
+    private static readonly string[] SandboxApiKeyKeys =
+    [
+        "StandardBankApi:Sandbox:ApiKey",
+        "StandardBankApi__Sandbox__ApiKey",
+        "STANDARD_BANK_SANDBOX_API_KEY",
+        "STANDARD-BANK-SANDBOX-API-KEY",
+        "STANDARDBANK-SANDBOX-API-KEY",
+    ];
+
+    private static readonly string[] SandboxBaseUrlKeys =
+    [
+        "StandardBankApi:Sandbox:BaseUrl",
+        "StandardBankApi__Sandbox__BaseUrl",
+        "STANDARD_BANK_SANDBOX_API_BASE",
+        "STANDARD-BANK-SANDBOX-API-BASE-URL",
+        "STANDARDBANK-SANDBOX-API-BASE-URL",
+        "bank-standardbank-sandbox-base-url",
+    ];
+
+    private const string SandboxEdgeDefault = "https://sandbox.standardbank.bank.korenet.cloud";
+
     public static string? ResolveClientId(IConfiguration configuration) =>
         FirstNonEmpty(ResolveFromConfiguration(configuration, ClientIdKeys));
 
@@ -66,6 +125,34 @@ public static class StandardBankApiCredentialResolver
 
     public static string? ResolveApiKey(IConfiguration configuration) =>
         FirstNonEmpty(ResolveFromConfiguration(configuration, ApiKeyKeys));
+
+    // --- Rail-aware resolution ---
+
+    public static string? ResolveClientId(IConfiguration configuration, StandardBankRail rail) =>
+        rail == StandardBankRail.Sandbox
+            ? FirstNonEmpty(ResolveFromConfiguration(configuration, SandboxClientIdKeys))
+            : ResolveClientId(configuration);
+
+    public static string? ResolveClientSecret(IConfiguration configuration, StandardBankRail rail) =>
+        rail == StandardBankRail.Sandbox
+            ? FirstNonEmpty(ResolveFromConfiguration(configuration, SandboxClientSecretKeys))
+            : ResolveClientSecret(configuration);
+
+    public static string? ResolveApiKey(IConfiguration configuration, StandardBankRail rail) =>
+        rail == StandardBankRail.Sandbox
+            ? FirstNonEmpty(ResolveFromConfiguration(configuration, SandboxApiKeyKeys))
+            : ResolveApiKey(configuration);
+
+    public static string ResolveBaseUrl(IConfiguration configuration, StandardBankRail rail)
+    {
+        if (rail == StandardBankRail.Sandbox)
+        {
+            return FirstNonEmpty(ResolveFromConfiguration(configuration, SandboxBaseUrlKeys))
+                ?? SandboxEdgeDefault;
+        }
+
+        return ResolveBaseUrl(configuration);
+    }
 
     public static string ResolveBaseUrl(IConfiguration configuration)
     {
@@ -103,6 +190,38 @@ public static class StandardBankApiCredentialResolver
             + "(STANDARD_BANK_CLIENT_ID / STANDARD_BANK_CLIENT_SECRET / STANDARD_BANK_API_KEY "
             + "or bank-standardbank-* Key Vault aliases).");
     }
+
+    /// <summary>
+    /// Fail-closed guard for a specific rail. Each rail (sandbox and production)
+    /// must have its own captured Standard Bank credentials before it operates.
+    /// </summary>
+    public static void EnsureOAuthConfigured(IConfiguration configuration, StandardBankRail rail)
+    {
+        if (!string.IsNullOrWhiteSpace(ResolveClientId(configuration, rail))
+            && !string.IsNullOrWhiteSpace(ResolveClientSecret(configuration, rail))
+            && !string.IsNullOrWhiteSpace(ResolveApiKey(configuration, rail)))
+        {
+            return;
+        }
+
+        var railName = rail.ToString().ToLowerInvariant();
+        throw new InvalidOperationException(
+            $"Standard Bank {railName} rail credentials are not captured. Capture them via "
+            + $"POST /api/v1/standardbank/h2h/credentials (rail={railName}) with the confirmation "
+            + "phrase, or mount the corresponding Key Vault aliases in koreconfigsa "
+            + $"(STANDARD-BANK{(rail == StandardBankRail.Sandbox ? "-SANDBOX" : string.Empty)}-CLIENT-ID / "
+            + "-CLIENT-SECRET / -API-KEY).");
+    }
+
+    /// <summary>True only when BOTH rails have their credentials captured.</summary>
+    public static bool BothRailsConfigured(IConfiguration configuration) =>
+        IsRailConfigured(configuration, StandardBankRail.Production)
+        && IsRailConfigured(configuration, StandardBankRail.Sandbox);
+
+    public static bool IsRailConfigured(IConfiguration configuration, StandardBankRail rail) =>
+        !string.IsNullOrWhiteSpace(ResolveClientId(configuration, rail))
+        && !string.IsNullOrWhiteSpace(ResolveClientSecret(configuration, rail))
+        && !string.IsNullOrWhiteSpace(ResolveApiKey(configuration, rail));
 
     private static string? FirstNonEmpty(IEnumerable<string?> values)
     {
