@@ -15,6 +15,10 @@ concurrency:
   group: pcr-cicd-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  id-token: write
+  contents: read
+
 env:
   ACR_NAME: korenetsacr
   IMAGE: payment-confirmation-reconciler
@@ -49,6 +53,7 @@ jobs:
     needs: test-python
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    environment: production
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
     steps:
@@ -59,9 +64,9 @@ jobs:
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Build image (ACR)
         run: |
           az acr build --registry "$ACR_NAME" \
@@ -73,14 +78,15 @@ jobs:
     needs: build-and-push
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    environment: production
     steps:
       - uses: actions/checkout@v4
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Get AKS credentials
         run: az aks get-credentials -g korenetprod -n akskoreneet --overwrite-existing
       - name: Apply manifest (first-deploy safe)
@@ -92,3 +98,6 @@ jobs:
             -n "$NAMESPACE"
           kubectl rollout status deployment/payment-confirmation-reconciler \
             -n "$NAMESPACE" --timeout=180s
+      - name: Rollback on failure
+        if: failure()
+        run: kubectl rollout undo deployment/payment-confirmation-reconciler -n "$NAMESPACE" || true
