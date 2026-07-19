@@ -1,0 +1,99 @@
+{
+  "displayName": "KoreNet Omega 30 — Sanctions & Watchlist Screening Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard for the Sanctions Intelligence service (omega30-sanctions-intelligence). SHADOW-MODE, blocks/freezes/files nothing. Panels are grounded in the sanc.report AppEvent, /readyz readiness fields, FastAPI routes, CloudEvents insight events, and korenet-compliance-errors error codes. Telemetry via OpenTelemetry traces (sanc/telemetry.py) to Application Insights. No PII is displayed — party identifiers and public watchlist labels only.",
+  "appRoleName": "omega30-sanctions-intelligence",
+  "tiles": [
+    {
+      "title": "Screening reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'sanc.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All parties clear (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'sanc.report' | top 1 by TimeGenerated desc | project tostring(Properties['clear'])"
+    },
+    {
+      "title": "HIT party count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'sanc.report' | top 1 by TimeGenerated desc | project toint(Properties['hitCount'])"
+    },
+    {
+      "title": "REVIEW party count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'sanc.report' | top 1 by TimeGenerated desc | project toint(Properties['reviewCount'])"
+    },
+    {
+      "title": "Escalate-HIT proposal events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Sanc.PartyHit' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Review-potential proposal events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Sanc.PartyReview' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Clear-false-positive proposal events",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Sanc.PotentialFalsePositive' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "High-severity HIT events (OFAC/UN — file-SAR-review escalation)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Sanc.HighSeverityHit' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Runbook proposals produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'sanc.report' | summarize sum(toint(Properties['proposalCount'])) by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Error rate by code (korenet-compliance-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega30-sanctions-intelligence' | summarize count() by tostring(Properties['error_code'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega30-sanctions-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Readiness (LICK signing / auth / persistence / upstream)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "SANC error surge",
+      "condition": "count of korenet-compliance-errors from omega30-sanctions-intelligence > 10 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "SANC upstream unreachable",
+      "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "SANC LICK signing disabled",
+      "condition": "readyz.lickSigning == false",
+      "severity": 1
+    },
+    {
+      "name": "SANC LICK key not provisioned",
+      "condition": "errorCode == 'LICK_KEY_NOT_PROVISIONED' occurs (any)",
+      "severity": 1
+    },
+    {
+      "name": "SANC party HIT",
+      "condition": "sanc.report clear == false OR hitCount > 0",
+      "severity": 2
+    },
+    {
+      "name": "High-severity watchlist HIT (OFAC/UN)",
+      "condition": "KoreNet.Sanc.HighSeverityHit (any)",
+      "severity": 1
+    }
+  ]
+}
