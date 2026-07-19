@@ -123,8 +123,17 @@ jobs:
       - name: Get AKS credentials
         run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
       - name: Apply manifests (idempotent create-or-update; fixes first-deploy NotFound)
+        env:
+          KEYVAULT_NAME: ${{ vars.KEYVAULT_NAME }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          REG_WORKLOAD_IDENTITY_CLIENT_ID: ${{ vars.REG_WORKLOAD_IDENTITY_CLIENT_ID }}
         run: |
-          kubectl apply -f deploy/omega30/regreporting-intelligence/k8s.yaml
+          # Render templated SecretProviderClass/ServiceAccount placeholders BEFORE apply.
+          # A raw apply writes the literal strings ${KEYVAULT_NAME} / ${*_CLIENT_ID} into the
+          # SPC + SA, which breaks the CSI secret mount (Invalid vault name). Substitute only
+          # the known placeholders so nothing else in the manifest is touched.
+          envsubst '$KEYVAULT_NAME $AZURE_TENANT_ID $REG_WORKLOAD_IDENTITY_CLIENT_ID' \
+            < deploy/omega30/regreporting-intelligence/k8s.yaml | kubectl apply -f -
           kubectl apply -f deploy/omega30/regreporting-intelligence/ingress.yaml
       - name: Roll out new images
         run: |
