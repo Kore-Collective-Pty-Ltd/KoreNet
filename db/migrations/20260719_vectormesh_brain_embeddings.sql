@@ -3,9 +3,11 @@
 -- Backs the read-only semantic-search surface of mcp-vectormesh-server.
 -- The server (Tools/mcp-vectormesh-server/src/index.ts) reads this table via the
 -- VECTORMESH_SCHEMA / VECTORMESH_TABLE / VECTORMESH_*_COLUMN config (defaults:
--- public.vectormesh_embeddings, columns id/content/embedding). Its /readyz probe
--- fails (HTTP 503) until this table exists, so this migration is a hard
--- prerequisite for the deployment to become Ready.
+-- public.vectormesh_embeddings, columns id/content/embedding). The /readyz probe
+-- only verifies database connectivity (SELECT 1), so the deployment can become
+-- Ready without this table; however every semantic-search tool call
+-- (knnSearch / describeCollection / getById) fails until this table exists, so
+-- this migration is a hard prerequisite for the service to be functional.
 --
 -- Idempotent: safe to re-run. Requires the pgvector extension (>= 0.5) for the
 -- vector type and the HNSW index operator class.
