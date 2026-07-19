@@ -47,7 +47,7 @@
 | 35 | Regulatory Reporting Intelligence | `services/omega30/regreporting-intelligence` (`reg/`) | Report completeness/timeliness (Basel III/IV, CRS, FATCA, MiFIR), submission-gap detection | PLANNED |
 | 36 | Counterparty & Credit Risk Intelligence | `services/omega30/counterparty-intelligence` (`cpty/`) | Exposure concentration, limit-utilisation drift, downgrade-signal detection | PLANNED |
 | 37 | Fraud Pattern Intelligence | `services/omega30/fraud-intelligence` (`fraud/`) | Anomalous payment behaviour, account-takeover signals, velocity/geo anomaly detection | PLANNED |
-| 38 | Market Abuse Surveillance Intelligence | `services/omega30/surveillance-intelligence` (`surv/`) | Wash-trade / spoofing / layering detection for KoreExchange & DEX order flow | PLANNED |
+| 38 | Market Abuse Surveillance Intelligence | `services/omega30/surveillance-intelligence` (`surv/`) | Wash-trade / spoofing / layering detection for KoreExchange & DEX order flow | DONE (service+tests+MCP+IaC+docs complete) |
 | 39 | KYC / CDD Lifecycle Intelligence | `services/omega30/kyc-intelligence` (`kyc/`) | Re-KYC due, document expiry, risk-rating drift, EDD-trigger proposals | PLANNED |
 | 40 | Settlement & Payment Risk Intelligence | `services/omega30/settlement-risk-intelligence` (`setrisk/`) | Herstatt / settlement-timing risk, failed-trade forecast, CLS-eligibility gaps | PLANNED |
 
