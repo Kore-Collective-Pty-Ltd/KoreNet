@@ -24,14 +24,16 @@
 #   live korenet-infrastructure-fastapi deployment exactly (korenet-secrets +
 #   kore-security-secrets), so the Job authenticates identically to the app.
 #
-# IMAGE — OPERATOR MUST CONFIRM BEFORE APPLY
-#   The image below is the current deployed fastapi image. It MUST contain the
-#   current Scripts/issue_fleet_koreids.py (with the KORE-BIO / KORE-ESIM passes)
-#   AND symbolic/core/koreid_display_service.py (koreid_service.py loads it BY
-#   PATH at parents[2]=/app — a missing symbolic/core/ FileNotFoundErrors on
-#   canonical_kore_id). If the deployed image predates the bio/esim passes, build
-#   an overlay from current main (base image + Scripts/ + symbolic/core/ +
-#   infra/agent-registry/agents.yaml) and replace the tag here.
+# IMAGE — BUILD THE OVERLAY FIRST (turnkey; companion Dockerfile provided)
+#   The deployed fastapi image bakes in symbolic/ (the by-path load gotcha is
+#   covered) but does NOT include Scripts/issue_fleet_koreids.py,
+#   infra/agent-registry/agents.yaml, or _all_employees_extracted.json (the
+#   script FileNotFoundErrors without the roster). So an overlay is required.
+#   Build it from repo root with the companion Dockerfile:
+#     az acr build --registry korenetsacr \
+#       --image korenet/korenet-infrastructure-fastapi:koreid-issue-<YYYYMMDD> \
+#       --file infra/agent-identity/jobs/koreid-issue-overlay.Dockerfile .
+#   Then set that tag as `image:` below (replace REPLACE_WITH_OVERLAY_TAG).
 #
 # DRY RUN FIRST (recommended)
 #   Change command to ["python","Scripts/issue_fleet_koreids.py","--dry-run"] to
@@ -75,9 +77,10 @@ spec:
           type: RuntimeDefault
       containers:
         - name: issue
-          # OPERATOR: confirm this image carries the current issue_fleet_koreids.py
-          # (KORE-BIO/KORE-ESIM passes) + symbolic/core/ — see header note.
-          image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:6f0836dcf429
+          # Overlay built by infra/agent-identity/jobs/koreid-issue-overlay.Dockerfile
+          # (deployed fastapi base + Scripts/ + agents.yaml + roster). Replace the
+          # placeholder with the tag you built (see header).
+          image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:REPLACE_WITH_OVERLAY_TAG
           imagePullPolicy: IfNotPresent
           workingDir: /app
           command: ["python", "Scripts/issue_fleet_koreids.py"]
