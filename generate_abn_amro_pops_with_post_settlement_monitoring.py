@@ -47,6 +47,13 @@ from reportlab.platypus import (
 from reportlab.graphics.shapes import Drawing, Rect, String, Line
 from reportlab.graphics import renderPDF
 
+import sys
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import require_verified_custody_registration
+
 TIMESTAMP = datetime.now().strftime("%Y%m%d_%H%M%S")
 OUTPUT_DIR = f"/home/ubuntu/repos/KoreNet/ABN_AMRO_POPs_PostSettlement_{TIMESTAMP}"
 
@@ -705,7 +712,16 @@ COMPLIANCE CERTIFICATE: {deal['release_codes']['compliance_cert']}
 
 def generate_pop_pdf(deal: Dict[str, Any], output_path: str):
     """Generate comprehensive POP PDF for a deal"""
-    
+
+    # Fail-closed: this POP asserts the NCD is registered/settled via Clearstream
+    # (correspondent_bank="Clearstream Banking S.A.", ncd_details.clearstream_id).
+    # Refuse to emit that custody-registration claim for the ISIN unless a
+    # verifiable external CSD confirmation is configured via KORE_CUSTODY_CONFIRMATIONS.
+    ncd = deal.get("ncd_details") or {}
+    isin = (ncd.get("isin") or "").strip()
+    if isin:
+        require_verified_custody_registration("CLEARSTREAM", isin)
+
     doc = SimpleDocTemplate(
         output_path,
         pagesize=A4,
