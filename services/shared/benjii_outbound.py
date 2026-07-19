@@ -255,7 +255,7 @@ class PostgresMcpReader:
         *,
         max_rows: int = 100,
         correlation_id: Optional[str] = None,
-        tool: str = "query",
+        tool: str = "postgres_query",
     ) -> Any:
         """Run a read-only SELECT/WITH via postgres-mcp and return the payload."""
         if not self.configured:
