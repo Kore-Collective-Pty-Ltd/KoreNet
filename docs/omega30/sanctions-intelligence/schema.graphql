@@ -1,0 +1,56 @@
+# KoreNet Omega 30 — Sanctions & Watchlist Screening Intelligence GraphQL schema.
+# Read-only / SHADOW-MODE. Mirrors the Strawberry schema exposed at /graphql
+# (sanc/graphql_schema.py). Field names are camelCase (Strawberry default
+# snake_case -> camelCase conversion). Match scores are Float here (the engine
+# computes exact Decimal; the GraphQL surface casts to float()). No PII is exposed
+# — party identifiers and public watchlist names only.
+
+"""A single watchlist match with its similarity score, class, and explanation."""
+type WatchlistMatchType {
+  """Identifier of the matched watchlist entry."""
+  entryId: String!
+  """Public watchlist name that matched (sanctions data, not PII)."""
+  listName: String!
+  """Watchlist source: ofac | un | eu | hmt | other."""
+  source: String!
+  """Deterministic similarity score (0..100)."""
+  matchScore: Float!
+  """Match class: true | potential | false."""
+  matchClass: String!
+  """The specific watchlist name/alias that produced the best score."""
+  matchedName: String!
+  """Human-readable explanation of the match."""
+  detail: String!
+}
+
+"""Per-party screening assessment (party identifier only; party names are never exposed)."""
+type PartyAlertType {
+  party: String!
+  """Party status: CLEAR | REVIEW | HIT."""
+  status: String!
+  """Best watchlist match score for this party (0..100)."""
+  score: Float!
+  matchCount: Int!
+  matches: [WatchlistMatchType!]!
+}
+
+"""A LICK-signed sanctions-screening report over an upstream snapshot."""
+type SancReportType {
+  correlationId: String!
+  partyCount: Int!
+  """True only when no party scored HIT or REVIEW."""
+  clear: Boolean!
+  hitCount: Int!
+  reviewCount: Int!
+  """Per-party results (HIT first, then REVIEW, then CLEAR)."""
+  parties: [PartyAlertType!]!
+}
+
+type Query {
+  """
+  Pull the live upstream screening snapshot, score every party against the
+  watchlist, and return the report. Resolves via UpstreamClient.snapshot ->
+  SancEngine.analyze. SHADOW-MODE: blocks nothing, freezes nothing, files nothing.
+  """
+  sancReport: SancReportType!
+}
