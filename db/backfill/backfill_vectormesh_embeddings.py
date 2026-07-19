@@ -174,6 +174,11 @@ class EmbeddingProvider:
     def _azure_configured(self) -> bool:
         return bool(self._endpoint and self._deployment)
 
+    def _supports_dimensions(self) -> bool:
+        # Only the text-embedding-3 family supports the `dimensions` param.
+        d = self._deployment.lower()
+        return "embedding-3" in d or "text-embedding-3" in d
+
     def _get_client(self):
         if self._client is not None:
             return self._client
@@ -204,9 +209,13 @@ class EmbeddingProvider:
 
     def embed(self, text: str) -> List[float]:
         if self.name == "azure-openai":
-            resp = self._get_client().embeddings.create(
-                model=self._deployment, input=text
-            )
+            # text-embedding-3-* support Matryoshka dimension reduction via the
+            # `dimensions` param so the output matches the table's vector(dim).
+            # Older models (e.g. ada-002) ignore/​reject it; guarded accordingly.
+            kwargs = {"model": self._deployment, "input": text}
+            if self._supports_dimensions():
+                kwargs["dimensions"] = self.dim
+            resp = self._get_client().embeddings.create(**kwargs)
             vec = list(resp.data[0].embedding)
             if len(vec) != self.dim:
                 raise ValueError(
