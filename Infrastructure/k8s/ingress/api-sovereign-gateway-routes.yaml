@@ -89,3 +89,59 @@ spec:
                 name: korenet-api-sovgw
                 port:
                   number: 8080
+          # ── benjii-prime tool routes: agent identity posture, Azure infra,
+          # ── Entra directory, GitHub, KoreNet domain BFFs, EventBus + EventGrid.
+          # All are implemented + deployed in the sovgw korenet-api image
+          # (AgentPostureController / AzureController / EntraController /
+          # GitHubController / KoreNetToolsController / EventsController /
+          # EventGridController) but were unreachable at the edge (fell through the
+          # /api/v1 catch-all to the FastAPI). All fail-closed / auth-gated.
+          - path: /api/v1/agents/posture
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-sovgw
+                port:
+                  number: 8080
+          - path: /api/v1/azure
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-sovgw
+                port:
+                  number: 8080
+          - path: /api/v1/entra
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-sovgw
+                port:
+                  number: 8080
+          - path: /api/v1/github
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-sovgw
+                port:
+                  number: 8080
+          - path: /api/v1/korenet
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-sovgw
+                port:
+                  number: 8080
+          - path: /api/v1/events
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-sovgw
+                port:
+                  number: 8080
+          - path: /api/v1/eventgrid
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-sovgw
+                port:
+                  number: 8080
