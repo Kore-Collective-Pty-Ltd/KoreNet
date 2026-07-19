@@ -2,7 +2,7 @@
 # Public ingresses for the MCP server fleet.
 #
 # Each MCP server is reachable on its own korenet.cloud subdomain so external
-# agents (Sovereign Cloud, Copilot Prime, The Oracle, Sentinel, etc.) can
+# agents (Sovereign Cloud, KoreNet Prime, The Oracle, Sentinel, etc.) can
 # reach them via the production wildcard TLS cert.
 #
 # All ingresses share:

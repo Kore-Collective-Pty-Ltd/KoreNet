@@ -26,7 +26,7 @@ operational-intelligence, chaos, and reliability agents, e.g.:
 - **Ananzi** — chaos engineering (blast-radius + drill planning)
 - **Hachiko** — uptime watchdog (SPOF surveillance)
 - **The Oracle** — predictive risk (dependency-failure forecasting)
-- **Sovereign Cloud / Copilot Prime** — apex orchestration
+- **Sovereign Cloud / KoreNet Prime** — apex orchestration
 - **The Commander** — tactical remediation orchestration
 - **Autonomous Operator** — self-healing (Tier-0/1 autonomous; Tier-2 propose-only)
 

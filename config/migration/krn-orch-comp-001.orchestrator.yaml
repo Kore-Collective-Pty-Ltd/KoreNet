@@ -26,7 +26,7 @@ reviewStatus: UNDER_REVIEW
 ratifiedBy: null            # requires human governance owner via PR — NOT an agent
 ratifiedAt: null
 ratificationMethod: "pending human PR review"
-authoredBy: "Copilot Prime (agent) — proposal only, no certification"
+authoredBy: "KoreNet Prime (agent) — proposal only, no certification"
 authoredAt: "2026-07-16T00:00:00Z"
 
 # --- Honest provenance (no fabricated verification) ------------------------

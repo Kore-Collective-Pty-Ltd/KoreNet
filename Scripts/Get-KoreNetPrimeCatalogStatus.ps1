@@ -16,7 +16,7 @@ while ($next) {
 
 $matches = @($all | Where-Object {
     $_.externalId -eq $externalId -or
-    $_.displayName -match 'KoreNet Prime|Copilot Prime'
+    $_.displayName -match 'KoreNet Prime|KoreNet Prime'
 })
 
 $result = [ordered]@{
