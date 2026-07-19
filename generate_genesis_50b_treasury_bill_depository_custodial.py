@@ -44,6 +44,17 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+# The Clearstream/Euroclear/DTC depository & custodial certificates emitted below
+# assert EXTERNAL CSD registration; without a verifiable external confirmation
+# (KORE_CUSTODY_CONFIRMATIONS) the guard raises and no certificate is emitted.
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # CONFIGURATION
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -1665,6 +1676,14 @@ def main():
     print(
         f"   {len(uv_events)} UV events emitted to {len(ULL_BROADCAST_TARGETS)} ULL targets.\n"
     )
+
+    # Fail-closed custody-registration gate (anti-fabrication policy #3): the
+    # depository & custodial certificates assert EXTERNAL Clearstream/Euroclear/DTC
+    # registration. Refuse to emit unless a verifiable external confirmation is
+    # supplied (KORE_CUSTODY_CONFIRMATIONS); internal state is never a confirmation.
+    require_verified_custody_registration("CLEARSTREAM", ISIN)
+    require_verified_custody_registration("EUROCLEAR", ISIN)
+    require_verified_custody_registration("DTC", ISIN)
 
     # Step 3: Generate Depository Certificate PDF
     print("Step 3: Generating Depository Certificate PDF...")
