@@ -38,11 +38,23 @@ Parameters per tranche:
 import hashlib
 import hmac
 import json
+import os
 import sys
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape as _xml_escape
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+# The Euroclear/Clearstream/DTC "Global Registration Confirmations" emitted below
+# assert EXTERNAL CSD registration; without a verifiable external confirmation
+# (KORE_CUSTODY_CONFIRMATIONS) the guard raises and no certificate is emitted.
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 
 import pytz
 from reportlab.lib import colors
@@ -1586,6 +1598,13 @@ def add_notarization(story, styles, t):
 
 def build_tbill_pack_pdf(t, lick_sigs, uv_events):
     """Build the single consolidated Treasury Bill Pack PDF for one tranche."""
+    # Fail-closed custody-registration gate (anti-fabrication policy #3): this pack
+    # asserts EXTERNAL Euroclear/Clearstream/DTC registration. Refuse to build unless
+    # a verifiable external confirmation is supplied; internal state is never one.
+    _custody_instrument_id = t["isin"]
+    require_verified_custody_registration("EUROCLEAR", _custody_instrument_id)
+    require_verified_custody_registration("CLEARSTREAM", _custody_instrument_id)
+    require_verified_custody_registration("DTC", _custody_instrument_id)
     filename = (
         OUTPUT_DIR / f"Genesis_Solutions_AP_10B_Treasury_Bill_Pack_"
         f"Tranche_{t['tranche_num']}_{NOW.strftime('%Y%m%d')}.pdf"
