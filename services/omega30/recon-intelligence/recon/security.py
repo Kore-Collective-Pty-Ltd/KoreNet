@@ -67,7 +67,9 @@ class LickSigner:
         if key is None and settings.lick_allow_dev_key:
             key = _DEV_LICK_KEY
         self._key = key.encode("utf-8") if key else None
-        self._key_id = "recon-lick-dev" if key == _DEV_LICK_KEY else "recon-lick-primary"
+        self._key_id = (
+            "recon-lick-dev" if key == _DEV_LICK_KEY else "recon-lick-primary"
+        )
 
     @property
     def enabled(self) -> bool:
