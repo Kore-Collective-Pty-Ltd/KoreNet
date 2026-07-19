@@ -1,0 +1,83 @@
+{
+  "description": "KoreNet Omega 30 — Sanctions & Watchlist Screening Intelligence (SANC) Azure Service Bus (EventBus) message schemas. Event topic default: sentinel-events (SANC_EVENT_TOPIC). Error topic default: korenet-compliance-errors (SANC_ERROR_TOPIC). SHADOW-MODE: the service blocks nothing, freezes nothing, and files nothing; it emits notification events only. Every published message carries a correlationId + severity + source and is emitted only when SERVICE_BUS_NAMESPACE_FQDN is configured; otherwise events are logged to stdout only (NO_SILENT_FAILURES). Party names (PII) are never emitted — only party identifiers and public watchlist labels. Source is always omega30-sanctions-intelligence.",
+  "topics": {
+    "sentinel-events": {
+      "direction": "publish",
+      "subscription": "korenet-sanc-consumer",
+      "messages": [
+        {
+          "subject": "sanc.report",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW|HIGH",
+            "source": "omega30-sanctions-intelligence"
+          },
+          "description": "A LICK-signed sanctions-screening report was produced. Emitted by POST /api/v1/sanc/analyze (severity HIGH when not clear, else LOW) and by GET /api/v1/sanc/report (severity LOW, adds source='upstream'). Contains counts + party identifiers only, never party names/PII.",
+          "body": {
+            "korenet_event": {
+              "eventType": "sanc.report",
+              "correlationId": "uuid",
+              "severity": "LOW|HIGH",
+              "source": "omega30-sanctions-intelligence",
+              "timestamp": "ISO8601",
+              "data": {
+                "partyCount": "integer",
+                "clear": "boolean (present on the POST /analyze path)",
+                "hitCount": "integer (present on the POST /analyze path)",
+                "reviewCount": "integer (present on the POST /analyze path)",
+                "proposalCount": "integer (present on the POST /analyze path)",
+                "source": "string (upstream — present only on the GET /report path)"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "korenet-compliance-errors": {
+      "direction": "publish",
+      "description": "All caught errors route here (NO_SILENT_FAILURES). SecurityError -> severity HIGH; UpstreamError -> severity MEDIUM. The Service Bus message subject is the error code. Category is 'compliance'.",
+      "messages": [
+        {
+          "subject": "<ERROR_CODE>",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "source": "omega30-sanctions-intelligence"
+          },
+          "body": {
+            "correlationId": "uuid",
+            "causationId": "uuid|null",
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "topic": "korenet-compliance-errors",
+            "source": "omega30-sanctions-intelligence",
+            "component": "omega30-sanctions-intelligence",
+            "timestamp": "ISO8601",
+            "error": {
+              "code": "string",
+              "message": "string",
+              "category": "compliance"
+            },
+            "context": {}
+          }
+        }
+      ]
+    }
+  },
+  "logOnlyEvents": {
+    "description": "Bus lifecycle diagnostics written to stdout via structured logs only (never published to a topic).",
+    "eventTypes": [
+      { "eventType": "sanc.bus.connected", "fields": ["eventTopic", "errorTopic"] },
+      { "eventType": "sanc.bus.unavailable", "fields": ["reason"] },
+      { "eventType": "sanc.bus.publish_failed", "fields": ["subject", "correlationId", "reason"] }
+    ]
+  },
+  "errorCodes": [
+    "LICK_KEY_NOT_PROVISIONED",
+    "JWT_MISSING",
+    "JWT_INVALID",
+    "JWT_KEY_NOT_PROVISIONED",
+    "UPSTREAM_NOT_CONFIGURED",
+    "UPSTREAM_HTTP_ERROR",
+    "UPSTREAM_UNREACHABLE"
+  ]
+}
