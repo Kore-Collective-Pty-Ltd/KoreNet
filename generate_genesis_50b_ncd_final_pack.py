@@ -256,6 +256,20 @@ LICK_SECRET = hashlib.sha256(
 ).hexdigest()
 
 
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import os as _cg_os  # noqa: E402
+import sys as _cg_sys  # noqa: E402
+_cg_sys.path.insert(
+    0,
+    _cg_os.path.join(
+        _cg_os.path.dirname(_cg_os.path.abspath(__file__)), "services", "shared"
+    ),
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 def generate_lick_signature(payload, variant, signer_id):
     ts = ISO_TIMESTAMP
     universal_msg = f"{payload}|{ts}|{signer_id}|{variant}"
@@ -1763,6 +1777,11 @@ def generate_certificate_json(lick_sigs, uv_events):
 
 
 def main():
+    # Fail-closed: refuse to emit external-custody artifacts for this
+    # instrument without a verifiable EXTERNAL confirmation
+    # (KORE_CUSTODY_CONFIRMATIONS). Internal state is NOT a confirmation.
+    for _csd in ("CLEARSTREAM", "EUROCLEAR", "DTC",):
+        require_verified_custody_registration(_csd, ISIN)
     print("\n" + "#" * 80)
     print("# KORE NATION — GENESIS 50B USD NCD FINAL PACK GENERATOR")
     print("# Genesis Solutions A&P LLC — Single Consolidated NCD Final Pack PDF")

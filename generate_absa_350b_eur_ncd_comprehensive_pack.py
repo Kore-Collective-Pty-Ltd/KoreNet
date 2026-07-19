@@ -119,6 +119,20 @@ EXISTING_ISIN = "ZANCDABS3503"
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 
 
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import os as _cg_os  # noqa: E402
+import sys as _cg_sys  # noqa: E402
+_cg_sys.path.insert(
+    0,
+    _cg_os.path.join(
+        _cg_os.path.dirname(_cg_os.path.abspath(__file__)), "services", "shared"
+    ),
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 def calculate_isin_check_digit(isin_without_check: str) -> str:
     digits = ""
     for char in isin_without_check.upper():
@@ -1440,6 +1454,11 @@ def build_comprehensive_pdf(
 
 
 def main():
+    # Fail-closed: refuse to emit external-custody artifacts for this
+    # instrument without a verifiable EXTERNAL confirmation
+    # (KORE_CUSTODY_CONFIRMATIONS). Internal state is NOT a confirmation.
+    for _csd in ("CLEARSTREAM", "EUROCLEAR",):
+        require_verified_custody_registration(_csd, EXISTING_ISIN)
     print("\n" + "=" * 80)
     print("ABSA 350B EUR NCD - COMPREHENSIVE DOCUMENTATION PACKAGE GENERATOR")
     print("=" * 80)
