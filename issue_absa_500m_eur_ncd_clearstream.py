@@ -441,6 +441,15 @@ def register_with_clearstream(
         }
 
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
+
 def create_coreledger_entry(
     auth: LICKAuthenticator,
     isin: str,
@@ -450,6 +459,11 @@ def create_coreledger_entry(
 ) -> Dict[str, Any]:
     """Create CoreLedger entry for the NCD"""
     logger.info("Creating CoreLedger entry for ABSA NCD...")
+
+    # Anti-fabrication gate (#3): refuse to assert Clearstream registration
+    # without a verifiable EXTERNAL confirmation (KORE_CUSTODY_CONFIRMATIONS).
+    # Internal state / a passed-in reference are NOT confirmations.
+    require_verified_custody_registration("CLEARSTREAM", isin)
 
     ncd_id = f"NCD-ABSA-{uuid.uuid4().hex[:8].upper()}"
     transaction_id = f"TXN-{uuid.uuid4().hex[:12].upper()}"
