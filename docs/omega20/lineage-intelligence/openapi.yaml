@@ -1,0 +1,234 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 - Data Lineage Intelligence (LIN)
+  version: 1.0.0
+  description: >
+    Read-only / propose-only data-lineage intelligence. Ingests a lineage
+    inventory (a set of data assets and the directed edges between upstream
+    producers and downstream consumers) and returns LICK-signed intelligence:
+    an end-to-end lineage graph, per-asset health scoring across five lineage
+    dimensions, impact analysis (downstream blast radius + upstream depth),
+    orphan-dataset and broken-lineage detection, and PROPOSE-ONLY archive-orphan
+    / backfill-upstream / deprecate-unused / document-lineage runbooks. Lineage
+    scores use exact Decimal arithmetic. Archives nothing, backfills nothing,
+    deprecates nothing, executes nothing.
+  contact:
+    name: KoreNet Platform Engineering
+    url: https://korenet.cloud
+servers:
+  - url: https://lineage.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        '200': { description: Service healthy }
+  /readyz:
+    get:
+      operationId: getReadiness
+      summary: Readiness probe (LICK signing, auth enforcement, persistence, upstream)
+      security: []
+      responses:
+        '200': { description: Service ready }
+  /api/v1/lineage/analyze:
+    post:
+      operationId: analyzeInventory
+      summary: Analyze a supplied lineage inventory
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/InventoryBody' } } }
+      responses:
+        '200': { description: LICK-signed lineage report, content: { application/json: { schema: { $ref: '#/components/schemas/LineageReport' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/lineage/report:
+    get:
+      operationId: reportFromUpstream
+      summary: Pull the live lineage inventory and produce a lineage report
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      responses:
+        '200': { description: LICK-signed lineage report, content: { application/json: { schema: { $ref: '#/components/schemas/LineageReport' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '502': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/lineage/graph:
+    post:
+      operationId: buildGraph
+      summary: Build the scored lineage graph for a supplied inventory (no gaps/proposals)
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/InventoryBody' } } }
+      responses:
+        '200': { description: Scored lineage graph, content: { application/json: { schema: { $ref: '#/components/schemas/GraphResponse' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/v1/lineage/impact:
+    post:
+      operationId: analyzeImpact
+      summary: Impact analysis (downstream blast radius + upstream depth) for selected assets
+      parameters: [ { $ref: '#/components/parameters/CorrelationId' } ]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ImpactBody' } } }
+      responses:
+        '200': { description: Per-asset impact records, content: { application/json: { schema: { $ref: '#/components/schemas/ImpactResponse' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: Error
+      content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } }
+  schemas:
+    DataAsset:
+      type: object
+      required: [assetId]
+      properties:
+        assetId: { type: string }
+        name: { type: string, default: "" }
+        assetType: { type: string, default: dataset, description: "source|external|ingestion|stream|feed are recognised sources; report|dashboard|export|extract are recognised terminals" }
+        owner: { type: [string, 'null'] }
+        documented: { type: boolean, default: false }
+        description: { type: [string, 'null'] }
+        lastUpdatedAt: { type: [string, 'null'], format: date-time }
+    LineageEdge:
+      type: object
+      required: [upstream, downstream]
+      properties:
+        upstream: { type: string }
+        downstream: { type: string }
+        job: { type: [string, 'null'] }
+    InventoryBody:
+      type: object
+      properties:
+        source: { type: [string, 'null'] }
+        capturedAt: { type: [string, 'null'] }
+        assets: { type: array, items: { $ref: '#/components/schemas/DataAsset' } }
+        edges: { type: array, items: { $ref: '#/components/schemas/LineageEdge' } }
+    ImpactBody:
+      type: object
+      required: [inventory]
+      properties:
+        inventory: { $ref: '#/components/schemas/InventoryBody' }
+        assetIds: { type: array, items: { type: string }, description: "Optional filter; empty => all assets" }
+    DimensionScores:
+      type: object
+      properties:
+        documentation: { type: string, description: "Decimal string, 4 dp" }
+        connectivity: { type: string, description: "Decimal string, 4 dp" }
+        provenance: { type: string, description: "Decimal string, 4 dp" }
+        freshness: { type: string, description: "Decimal string, 4 dp" }
+        resilience: { type: string, description: "Decimal string, 4 dp" }
+    AssetLineage:
+      type: object
+      properties:
+        assetId: { type: string }
+        name: { type: string }
+        assetType: { type: string }
+        owner: { type: [string, 'null'] }
+        documented: { type: boolean }
+        inDegree: { type: integer }
+        outDegree: { type: integer }
+        downstreamImpact: { type: integer, description: "Distinct transitively reachable downstream assets" }
+        upstreamDepth: { type: integer, description: "Distinct transitively reachable upstream assets" }
+        isSource: { type: boolean, description: "inDegree == 0" }
+        isSink: { type: boolean, description: "outDegree == 0" }
+        isOrphan: { type: boolean, description: "orphan source or orphan sink" }
+        isSinglePoint: { type: boolean }
+        stale: { type: boolean, description: "freshness < 1" }
+        lineageScore: { type: string, description: "Decimal string, 4 dp" }
+        status: { type: string, enum: [HEALTHY, DEGRADED, FAILING] }
+        dimensions: { $ref: '#/components/schemas/DimensionScores' }
+        lastUpdatedAt: { type: [string, 'null'], format: date-time }
+    LineageGap:
+      type: object
+      properties:
+        assetId: { type: string }
+        gapType: { type: string, enum: [orphan_source, orphan_sink, broken_lineage, undocumented, stale_propagation, single_point_dependency] }
+        severity: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL] }
+        detail: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string, enum: [RB-LIN-ARCHIVE-ORPHAN-001, RB-LIN-BACKFILL-UPSTREAM-001, RB-LIN-DEPRECATE-UNUSED-001, RB-LIN-DOCUMENT-LINEAGE-001] }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string, description: "CONFIRM RUNBOOK EXECUTION: <runbookId>" }
+        executionTool: { type: string, default: runbooks_execute }
+        correlationId: { type: string, format: uuid }
+    LineageReport:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        assetCount: { type: integer }
+        edgeCount: { type: integer }
+        orphanCount: { type: integer }
+        allAssetsReady: { type: boolean }
+        failingCount: { type: integer }
+        assets: { type: array, items: { $ref: '#/components/schemas/AssetLineage' } }
+        gaps: { type: array, items: { $ref: '#/components/schemas/LineageGap' } }
+        proposals: { type: array, items: { $ref: '#/components/schemas/RunbookProposal' } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    GraphEdge:
+      type: object
+      properties:
+        upstream: { type: string }
+        downstream: { type: string }
+        job: { type: [string, 'null'] }
+        dangling: { type: boolean, description: "true when upstream or downstream is absent from the inventory" }
+    GraphResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        assetCount: { type: integer }
+        edgeCount: { type: integer }
+        orphanCount: { type: integer }
+        assets: { type: array, items: { $ref: '#/components/schemas/AssetLineage' } }
+        edges: { type: array, items: { $ref: '#/components/schemas/GraphEdge' } }
+    ImpactItem:
+      type: object
+      properties:
+        assetId: { type: string }
+        downstreamImpact: { type: integer }
+        upstreamDepth: { type: integer }
+        immediateDownstream: { type: array, items: { type: string } }
+        isSinglePoint: { type: boolean }
+        isOrphan: { type: boolean }
+        status: { type: string, enum: [HEALTHY, DEGRADED, FAILING] }
+    ImpactResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        assetCount: { type: integer }
+        impacts: { type: array, items: { $ref: '#/components/schemas/ImpactItem' } }
+    LickSignature:
+      type: object
+      properties:
+        algorithm: { type: string, description: "HMAC-SHA256" }
+        keyId: { type: string, description: "lin-lick-primary | lin-lick-dev" }
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+    ErrorEnvelope:
+      type: object
+      properties:
+        code: { type: string }
+        message: { type: string }
+        correlationId: { type: string, format: uuid }
