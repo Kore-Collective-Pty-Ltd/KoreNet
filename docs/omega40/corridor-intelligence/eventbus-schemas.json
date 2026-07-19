@@ -1,0 +1,83 @@
+{
+  "description": "KoreNet Omega 40 — Corridor Performance Intelligence (CORRIDOR) Azure Service Bus (EventBus) message schemas. Event topic default: sentinel-events (COR_EVENT_TOPIC). Error topic default: korenet-infrastructure-errors (COR_ERROR_TOPIC). SHADOW-MODE: the service executes nothing, reroutes nothing and moves no money; it emits notification/insight events only. Every published message carries a correlationId + severity + source and is emitted only when SERVICE_BUS_NAMESPACE_FQDN is configured; otherwise events are logged to stdout only (NO_SILENT_FAILURES). Source is always omega40-corridor-intelligence.",
+  "topics": {
+    "sentinel-events": {
+      "direction": "publish",
+      "subscription": "korenet-corridor-consumer",
+      "messages": [
+        {
+          "subject": "corridor.report",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW|HIGH",
+            "source": "omega40-corridor-intelligence"
+          },
+          "description": "A LICK-signed corridor performance report was produced. Emitted by POST /api/v1/corridor/analyze and GET /api/v1/corridor/report (severity HIGH when any corridor is FAILING, else LOW).",
+          "body": {
+            "korenet_event": {
+              "eventType": "corridor.report",
+              "correlationId": "uuid",
+              "causationId": "uuid|null",
+              "severity": "LOW|HIGH",
+              "source": "omega40-corridor-intelligence",
+              "timestamp": "ISO8601",
+              "data": {
+                "corridorCount": "integer",
+                "allHealthy": "boolean",
+                "failingCount": "integer",
+                "degradedCount": "integer",
+                "proposalCount": "integer"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "korenet-infrastructure-errors": {
+      "direction": "publish",
+      "description": "All caught errors route here (NO_SILENT_FAILURES). SecurityError -> severity HIGH; UpstreamError -> severity MEDIUM. The Service Bus message subject is the error code. Category is 'infrastructure'.",
+      "messages": [
+        {
+          "subject": "<ERROR_CODE>",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "source": "omega40-corridor-intelligence"
+          },
+          "body": {
+            "correlationId": "uuid",
+            "causationId": "uuid|null",
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "topic": "korenet-infrastructure-errors",
+            "source": "omega40-corridor-intelligence",
+            "component": "omega40-corridor-intelligence",
+            "timestamp": "ISO8601",
+            "error": {
+              "code": "string",
+              "message": "string",
+              "category": "infrastructure"
+            },
+            "context": {}
+          }
+        }
+      ]
+    }
+  },
+  "logOnlyEvents": {
+    "description": "Bus lifecycle diagnostics written to stdout via structured logs only (never published to a topic).",
+    "eventTypes": [
+      { "eventType": "corridor.bus.connected", "fields": ["eventTopic", "errorTopic"] },
+      { "eventType": "corridor.bus.unavailable", "fields": ["reason"] },
+      { "eventType": "corridor.bus.publish_failed", "fields": ["subject", "correlationId", "reason"] }
+    ]
+  },
+  "errorCodes": [
+    "LICK_KEY_NOT_PROVISIONED",
+    "JWT_MISSING",
+    "JWT_INVALID",
+    "JWT_KEY_NOT_PROVISIONED",
+    "UPSTREAM_NOT_CONFIGURED",
+    "UPSTREAM_HTTP_ERROR",
+    "UPSTREAM_UNREACHABLE"
+  ]
+}

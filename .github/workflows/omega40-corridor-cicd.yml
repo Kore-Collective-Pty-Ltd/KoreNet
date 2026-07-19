@@ -1,0 +1,149 @@
+# KoreNet Omega 40 — Corridor Performance Intelligence CI/CD (OIDC only).
+name: omega40-corridor-cicd
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/omega40/corridor-intelligence/**'
+      - 'Tools/mcp-corridor-intelligence-server/**'
+      - 'deploy/omega40/corridor-intelligence/**'
+      - '.github/workflows/omega40-corridor-cicd.yml'
+  pull_request:
+    paths:
+      - 'services/omega40/corridor-intelligence/**'
+      - 'Tools/mcp-corridor-intelligence-server/**'
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Image tag to build/deploy'
+        required: false
+        default: ''
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  ACR_NAME: korenetsacr
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  CORRIDOR_IMAGE: omega40-corridor-intelligence
+  MCP_IMAGE: mcp-corridor-intelligence-server
+  AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  test-python:
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    defaults:
+      run:
+        working-directory: services/omega40/corridor-intelligence
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest black isort
+      - name: Lint (black + isort)
+        run: |
+          black --check corridor tests
+          isort --check-only --profile black corridor tests
+      - name: Unit tests
+        env:
+          COR_LICK_ALLOW_DEV_KEY: 'true'
+          COR_AUTH_ENFORCE: 'false'
+          PYTHONPATH: ${{ github.workspace }}/services/omega40/corridor-intelligence
+        run: pytest tests/ -q
+
+  build-mcp:
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    defaults:
+      run:
+        working-directory: Tools/mcp-corridor-intelligence-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --ignore-scripts
+      - run: npm run build
+      - run: npm run lint
+
+  build-and-push:
+    needs: [test-python, build-mcp]
+    if: github.event_name != 'pull_request'
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    environment: production
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute tag
+        id: tag
+        run: |
+          TAG="${{ github.event.inputs.image_tag }}"
+          if [ -z "$TAG" ]; then TAG="1.0.0-$(date +%Y%m%d)-${GITHUB_SHA::7}"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Build CORRIDOR image (ACR)
+        run: |
+          az acr build --registry "$ACR_NAME" \
+            --image "$CORRIDOR_IMAGE:${{ steps.tag.outputs.tag }}" \
+            --file services/omega40/corridor-intelligence/Dockerfile \
+            services/omega40/corridor-intelligence
+      - name: Build MCP image (ACR)
+        run: |
+          az acr build --registry "$ACR_NAME" \
+            --image "$MCP_IMAGE:${{ steps.tag.outputs.tag }}" \
+            --file Tools/mcp-corridor-intelligence-server/Dockerfile \
+            Tools/mcp-corridor-intelligence-server
+
+  deploy:
+    needs: build-and-push
+    if: github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Get AKS credentials
+        run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+      - name: Apply manifests (idempotent create-or-update; fixes first-deploy NotFound)
+        env:
+          KEYVAULT_NAME: ${{ vars.KEYVAULT_NAME }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          COR_WORKLOAD_IDENTITY_CLIENT_ID: ${{ vars.COR_WORKLOAD_IDENTITY_CLIENT_ID }}
+        run: |
+          envsubst '$KEYVAULT_NAME $AZURE_TENANT_ID $COR_WORKLOAD_IDENTITY_CLIENT_ID' \
+            < deploy/omega40/corridor-intelligence/k8s.yaml | kubectl apply -f -
+          kubectl apply -f deploy/omega40/corridor-intelligence/ingress.yaml
+      - name: Roll out new images
+        run: |
+          TAG="${{ needs.build-and-push.outputs.tag }}"
+          kubectl set image deployment/omega40-corridor-intelligence \
+            corridor="$ACR_NAME.azurecr.io/$CORRIDOR_IMAGE:$TAG" -n default
+          kubectl set image deployment/mcp-corridor-intelligence \
+            mcp="$ACR_NAME.azurecr.io/$MCP_IMAGE:$TAG" -n default
+      - name: Wait for rollout (health gate)
+        run: |
+          kubectl rollout status deployment/omega40-corridor-intelligence -n default --timeout=180s
+          kubectl rollout status deployment/mcp-corridor-intelligence -n default --timeout=180s
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          kubectl rollout undo deployment/omega40-corridor-intelligence -n default || true
+          kubectl rollout undo deployment/mcp-corridor-intelligence -n default || true
