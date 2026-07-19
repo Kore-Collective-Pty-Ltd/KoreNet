@@ -25,6 +25,14 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -418,6 +426,11 @@ class CoreLedgerDeposit:
         logger.info(
             f"Creating courtesy deposit for {bank_details['name']} on CoreLedger..."
         )
+
+        # Anti-fabrication gate (#3): refuse to assert Clearstream registration
+        # for this NCD without a verifiable EXTERNAL confirmation
+        # (KORE_CUSTODY_CONFIRMATIONS). Internal state is NOT a confirmation.
+        require_verified_custody_registration("CLEARSTREAM", ncd_isin)
 
         deposit_id = f"DEP-{bank_id.upper()}-{uuid.uuid4().hex[:8].upper()}"
         transaction_id = f"TXN-{uuid.uuid4().hex[:12].upper()}"
