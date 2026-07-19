@@ -10,7 +10,7 @@ metadata:
   labels:
     app: omega30-recon-intelligence
   annotations:
-    azure.workload.identity/client-id: "${RECON_WORKLOAD_IDENTITY_CLIENT_ID}"
+    azure.workload.identity/client-id: "4bef8cc5-0b97-45bb-b241-a453a0f479fc"
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -47,9 +47,9 @@ spec:
   parameters:
     usePodIdentity: "false"
     useVMManagedIdentity: "false"
-    clientID: "${RECON_WORKLOAD_IDENTITY_CLIENT_ID}"
-    keyvaultName: "${KEYVAULT_NAME}"
-    tenantId: "${AZURE_TENANT_ID}"
+    clientID: "4bef8cc5-0b97-45bb-b241-a453a0f479fc"
+    keyvaultName: "koreconfigsa"
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
     objects: |
       array:
         - |
