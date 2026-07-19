@@ -1,0 +1,153 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 30 — Counterparty & Credit Risk Intelligence
+  version: 1.0.0
+  description: >
+    SHADOW-MODE, read-only / propose-only Counterparty surveillance: laundering-risk-signal
+    detection (limit-breach, near-limit, rating-downgrade, watch-list), alert scoring, and
+    PROPOSE-ONLY credit-review/monitoring/freeze-review/investigate runbooks. Files nothing,
+    freezes nothing, executes nothing. PII minimised.
+servers:
+  - url: https://counterparty.korenet.cloud
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is healthy
+  /readyz:
+    get:
+      operationId: getReadyz
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready
+  /api/v1/counterparty/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied monitoring snapshot into a LICK-signed report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed Counterparty report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AmlReport"
+  /api/v1/counterparty/report:
+    get:
+      operationId: getReport
+      summary: Analyze the live upstream snapshot
+      responses:
+        "200":
+          description: LICK-signed Counterparty report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AmlReport"
+        "503":
+          description: Upstream monitoring source not configured (fail-closed)
+  /api/v1/counterparty/assess:
+    post:
+      operationId: assessSubjects
+      summary: Per-counterparty laundering-risk-signal assessment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed per-counterparty assessment
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Transaction:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
+        counterparty: { type: string }
+        amount: { type: string, description: "exact decimal serialized as string" }
+        direction: { type: string, enum: [credit, debit] }
+        day: { type: integer }
+        country: { type: string }
+    Subject:
+      type: object
+      required: [account]
+      properties:
+        account: { type: string }
+        riskRating: { type: string }
+        muleLinks: { type: integer, minimum: 0 }
+        transactions:
+          type: array
+          items: { $ref: "#/components/schemas/Transaction" }
+    SnapshotBody:
+      type: object
+      properties:
+        counterparties:
+          type: array
+          items: { $ref: "#/components/schemas/Subject" }
+    TypologyHit:
+      type: object
+      properties:
+        risk-signal: { type: string }
+        weight: { type: integer }
+        detail: { type: string }
+    SubjectAlert:
+      type: object
+      properties:
+        account: { type: string }
+        status: { type: string, enum: [CLEAR, MONITOR, ALERT] }
+        score: { type: integer }
+        risk-signals:
+          type: array
+          items: { $ref: "#/components/schemas/TypologyHit" }
+        inboundTotal: { type: string }
+        outboundTotal: { type: string }
+        txnCount: { type: integer }
+        rationale: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    AmlReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        counterpartyCount: { type: integer }
+        clear: { type: boolean }
+        alertCount: { type: integer }
+        monitorCount: { type: integer }
+        counterparties:
+          type: array
+          items: { $ref: "#/components/schemas/SubjectAlert" }
+        proposals:
+          type: array
+          items: { $ref: "#/components/schemas/RunbookProposal" }
+        lickSignature:
+          type: object
+          additionalProperties: { type: string }
