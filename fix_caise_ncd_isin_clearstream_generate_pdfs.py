@@ -62,6 +62,14 @@ from isin_registry import (
     validate_isin,
 )
 
+# Fail-closed custody-registration guard (governance #3): refuse to fabricate
+# an external CSD registration/certificate unless a verifiable external
+# confirmation is configured (KORE_CUSTODY_CONFIRMATIONS).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import require_verified_custody_registration
+
 # =============================================================================
 # CONSTANTS
 # =============================================================================
@@ -1548,6 +1556,11 @@ def main():
     print("STEP 2: Updating ISIN registry...")
     isin_record = update_isin_registry(new_isin, new_cusip)
     print()
+
+    # Custody gate (#3): do not fabricate a Clearstream registration/certificate
+    # for this ISIN unless an external confirmation is verifiably configured.
+    # Fail-closed: raises CustodyRegistrationUnverifiedError otherwise.
+    require_verified_custody_registration("CLEARSTREAM", new_isin)
 
     # Step 3: Fix Clearstream registration
     print("STEP 3: Fixing Clearstream registration...")
