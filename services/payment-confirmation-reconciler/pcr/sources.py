@@ -148,31 +148,39 @@ class DefaultSources:
         return None
 
     def get_evidence(self, uetr: str) -> Optional[ConfirmationEvidence]:
-        """Return REAL captured ACK evidence for a UETR, or None. Never fabricated."""
+        """Return REAL captured ACK evidence for a UETR, or None. Never fabricated.
+
+        Sources are consulted in priority order and are complementary: the HTTP
+        evidence source (e.g. the inbound-confirmation ingestor) is tried first,
+        and on a miss/error we fall through to the read-only settlement database,
+        then the in-repo snapshot. We only return None once every source has been
+        exhausted — never on the first miss.
+        """
         if not uetr:
             return None
         url = self._settings.evidence_source_url if self._settings else ""
         if url:
             try:
                 res = _http_get_json_sync(url, {"uetr": uetr}, self._timeout())
+                if res.get("httpStatus") == 200:
+                    body = res.get("body") or {}
+                    if isinstance(body, dict) and (
+                        body.get("reference") or body.get("bankReference")
+                    ):
+                        ev = self._evidence_from_dict(uetr, body)
+                        if ev is not None:
+                            return ev
             except Exception as exc:
                 logger.error(
                     '{"severity":"HIGH","topic":"korenet-settlement-errors",'
                     '"source":"pcr.sources.get_evidence",'
-                    '"message":"evidence source unreachable (fail-closed): %s"}',
+                    '"message":"evidence source unreachable (falling through): %s"}',
                     exc,
                 )
-                return None
-            if res.get("httpStatus") != 200:
-                return None
-            body = res.get("body") or {}
-            if isinstance(body, dict) and (
-                body.get("reference") or body.get("bankReference")
-            ):
-                return self._evidence_from_dict(uetr, body)
-            return None
         if self._pg is not None:
-            return self._pg.get_evidence(uetr)
+            ev = self._pg.get_evidence(uetr)
+            if ev is not None:
+                return ev
         for cap in self._snapshot().get("captured") or []:
             if isinstance(cap, dict):
                 ev = self._evidence_from_dict(uetr, cap)
