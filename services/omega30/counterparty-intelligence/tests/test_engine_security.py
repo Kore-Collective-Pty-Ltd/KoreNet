@@ -9,14 +9,9 @@ import asyncio
 from decimal import Decimal
 
 import pytest
-
 from cpty.config import Settings
 from cpty.engine import CounterpartyEngine
-from cpty.exposure import (
-    analyze_concentration,
-    assess_portfolio,
-    notches_downgraded,
-)
+from cpty.exposure import analyze_concentration, assess_portfolio, notches_downgraded
 from cpty.models import CounterpartyStatus
 from cpty.runbooks import (
     RB_DIVERSIFY,
