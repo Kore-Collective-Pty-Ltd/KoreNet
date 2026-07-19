@@ -1,0 +1,65 @@
+# KoreNet Omega 30 — Liquidity Risk Intelligence GraphQL schema.
+# Mirrors liq/graphql_schema.py (strawberry). Read-only / PROPOSE-ONLY.
+# Monetary inputs and ratios are strings carrying exact Decimal values.
+
+"""A liquidity position for one entity/currency (metadata only, no PII)."""
+input LiquidityPositionInput {
+  entity: String!
+  currency: String! = "ZAR"
+  hqla: String! = "0"
+  netOutflows30d: String! = "0"
+  availableStableFunding: String! = "0"
+  requiredStableFunding: String! = "0"
+  intradayBuffer: String! = "0"
+  intradayProjectedPeak: String! = "0"
+}
+
+type SignalHitType {
+  signal: String!
+  detail: String!
+}
+
+type PositionAssessmentType {
+  entity: String!
+  currency: String!
+  """OK | AT_RISK | BREACH"""
+  status: String!
+  """OK | WARNING | CRITICAL"""
+  severity: String!
+  """Exact Decimal ratio (string), null when denominator is zero."""
+  lcr: String
+  nsfr: String
+  intradayUtilisation: String
+  fundingGap: String!
+  signals: [SignalHitType!]!
+  reasons: [String!]!
+}
+
+type RunbookProposalType {
+  """RB-LIQ-RAISE-HQLA-001 | RB-LIQ-TERM-FUNDING-001 | RB-LIQ-INTRADAY-BUFFER-001"""
+  runbookId: String!
+  target: String!
+  rationale: String!
+  """Exact phrase a human must supply to the runbook-executor."""
+  confirmationPhrase: String!
+}
+
+type LiquidityReportType {
+  correlationId: String!
+  generatedAt: DateTime!
+  positionCount: Int!
+  clear: Boolean!
+  breachCount: Int!
+  atRiskCount: Int!
+  worstSeverity: String!
+  positions: [PositionAssessmentType!]!
+  proposals: [RunbookProposalType!]!
+  lickKeyId: String
+}
+
+type Query {
+  """Analyze a set of liquidity positions into a LICK-signed risk report."""
+  analyze(positions: [LiquidityPositionInput!]!): LiquidityReportType!
+}
+
+scalar DateTime
