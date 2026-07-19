@@ -26,6 +26,14 @@ import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 from io import BytesIO
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 from pathlib import Path
 
 import qrcode
@@ -1656,6 +1664,10 @@ def main():
     cusip = generate_cusip("B1DV3S", uuid.uuid4().hex[:2].upper())
     kore_id = generate_kore_id()
     uetr = generate_uetr()
+    # Anti-fabrication gate (#3): refuse to emit a pack asserting Clearstream
+    # registration for this NCD without a verifiable EXTERNAL confirmation
+    # (KORE_CUSTODY_CONFIRMATIONS). Internal state is NOT a confirmation.
+    require_verified_custody_registration("CLEARSTREAM", isin)
     transaction_ref = (
         f"TRN-BIDVEST-NCD-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
     )
