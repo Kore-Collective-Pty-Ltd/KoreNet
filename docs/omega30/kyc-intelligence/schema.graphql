@@ -1,0 +1,73 @@
+# KoreNet Omega 30 — KYC / CDD Lifecycle Intelligence GraphQL schema.
+# Mirrors kyc/graphql_schema.py (strawberry). Read-only / PROPOSE-ONLY.
+
+enum RiskRating {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+input KycDocumentInput {
+  docType: String!
+  expiresInDays: Int
+}
+
+"""A KYC/CDD case with lifecycle metadata (opaque customer reference, no PII)."""
+input KycCaseInput {
+  customer: String!
+  riskRating: String! = "MEDIUM"
+  priorRiskRating: String
+  lastReviewedDaysAgo: Int
+  documents: [KycDocumentInput!]
+  eddTriggers: [String!]
+  eddCompleted: Boolean! = false
+}
+
+type CaseAssessmentType {
+  customer: String!
+  """OK | REVIEW_DUE | REVIEW_OVERDUE | DOC_EXPIRING | DOC_EXPIRED | EDD_REQUIRED"""
+  status: String!
+  """OK | WARNING | CRITICAL"""
+  severity: String!
+  riskRating: String!
+  riskElevated: Boolean!
+  reviewCycleDays: Int!
+  daysToReview: Int
+  """Exact Decimal review-cycle progress ratio, serialized as string."""
+  reviewProgress: String
+  minDocDaysToExpiry: Int
+  eddTriggers: [String!]!
+  reasons: [String!]!
+}
+
+type RunbookProposalType {
+  """RB-KYC-SCHEDULE-REVIEW-001 | RB-KYC-REQUEST-DOCUMENT-001 | RB-KYC-INITIATE-EDD-001"""
+  runbookId: String!
+  target: String!
+  rationale: String!
+  """Exact phrase a human must supply to the runbook-executor."""
+  confirmationPhrase: String!
+}
+
+type KycReportType {
+  correlationId: String!
+  generatedAt: DateTime!
+  caseCount: Int!
+  clear: Boolean!
+  reviewDueCount: Int!
+  reviewOverdueCount: Int!
+  docExpiringCount: Int!
+  docExpiredCount: Int!
+  eddRequiredCount: Int!
+  worstSeverity: String!
+  cases: [CaseAssessmentType!]!
+  proposals: [RunbookProposalType!]!
+  lickKeyId: String
+}
+
+type Query {
+  """Analyze a set of KYC/CDD cases into a LICK-signed lifecycle report."""
+  analyze(cases: [KycCaseInput!]!): KycReportType!
+}
+
+scalar DateTime
