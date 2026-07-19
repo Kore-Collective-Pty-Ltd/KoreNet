@@ -86,6 +86,34 @@ class Settings:
         default_factory=lambda: (os.getenv("KORE_SENDER_BIC") or "").strip()
     )
 
+    # ---- outbound ACK / status-request message format ------------------
+    # When chasing a missing confirmation the reconciler nudges the receiver bank.
+    # FIN corridors use an MT199 REQUEST_ACKNOWLEDGMENT; ISO 20022 MX corridors
+    # (SEPA, TARGET2/T2, CBPR+) use a pacs.028 FIToFIPaymentStatusRequest instead.
+    # Both are NON-VALUE-BEARING (no amount, never move funds). Values:
+    #   "mt199"   (default) — always MT199 (backwards-compatible)
+    #   "pacs028"           — always pacs.028
+    #   "auto"              — pacs.028 for receivers whose BIC matches an MX prefix
+    #                         (PCR_MX_RECEIVER_BICS), MT199 for everyone else.
+    ack_message_format: str = field(
+        default_factory=lambda: (
+            os.getenv("PCR_ACK_MESSAGE_FORMAT", "mt199") or "mt199"
+        )
+        .strip()
+        .lower()
+    )
+    # Comma-separated BIC prefixes routed via pacs.028 when ack_message_format="auto".
+    mx_receiver_bics: str = field(
+        default_factory=lambda: (os.getenv("PCR_MX_RECEIVER_BICS") or "").strip()
+    )
+    # ISO 20022 message identifier for the status request (CBPR+ default).
+    pacs028_message_type: str = field(
+        default_factory=lambda: (
+            os.getenv("PCR_PACS028_MESSAGE_TYPE", "pacs.028.001.03")
+            or "pacs.028.001.03"
+        ).strip()
+    )
+
     # ---- read-only backends for request types (fail-closed) -------------
     # A bank may request the credit line backing a transaction or its M1 tokens.
     # These are READ-ONLY status lookups against the real backends. This service
@@ -195,6 +223,27 @@ class Settings:
     @property
     def transmit_configured(self) -> bool:
         return bool(self.swift_gateway_url and self.sender_bic)
+
+    def ack_format_for(self, receiver_bic: Optional[str]) -> str:
+        """Which outbound nudge format to use for a given receiver BIC.
+
+        Returns "pacs028" or "mt199". In "auto" mode a receiver whose BIC starts
+        with any configured MX prefix (``mx_receiver_bics``) is nudged via
+        pacs.028; everyone else via MT199. Explicit modes always return that
+        format. Any unrecognised value falls back to the safe MT199 default.
+        """
+        fmt = self.ack_message_format
+        if fmt == "pacs028":
+            return "pacs028"
+        if fmt == "auto":
+            bic = (receiver_bic or "").upper()
+            prefixes = [
+                p.strip().upper() for p in self.mx_receiver_bics.split(",") if p.strip()
+            ]
+            if bic and any(bic.startswith(p) for p in prefixes):
+                return "pacs028"
+            return "mt199"
+        return "mt199"
 
 
 def load_settings() -> Settings:
