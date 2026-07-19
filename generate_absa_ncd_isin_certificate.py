@@ -12,6 +12,14 @@ import os
 import sys
 import uuid
 import hashlib
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 import json
 import time
 from datetime import datetime, timezone, timedelta
@@ -127,6 +135,12 @@ def main():
     ncd_id = f"NCD-ABSA-EUR-350B-{session_id}"
     certificate_number = f"ABSA/NCD/{datetime.now().strftime('%Y%m%d')}/{session_id[-6:]}"
     
+    # Anti-fabrication gate (#3): this certificate asserts the NCD is registered
+    # with securities depositories and held in custody. Refuse to emit it without
+    # a verifiable EXTERNAL confirmation (KORE_CUSTODY_CONFIRMATIONS); internal
+    # state is NOT a confirmation.
+    require_verified_custody_registration("DEPOSITORY", ncd_id)
+
     output_pdf = f"ABSA_NCD_350B_EUR_ISIN_Certificate_{session_id}.pdf"
     
     doc = SimpleDocTemplate(
