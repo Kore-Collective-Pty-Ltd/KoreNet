@@ -10,7 +10,6 @@ os.environ.setdefault("RES_AUTH_ENFORCE", "false")
 from typing import List  # noqa: E402
 
 import pytest  # noqa: E402
-
 from res.config import Settings  # noqa: E402
 from res.models import DataAsset  # noqa: E402
 from res.security import LickSigner  # noqa: E402
