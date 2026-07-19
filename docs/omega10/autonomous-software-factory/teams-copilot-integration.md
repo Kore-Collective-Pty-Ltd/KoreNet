@@ -49,7 +49,7 @@ The `mcp-software-factory-server` exposes read-only tools to Copilot:
 | `asf_dora` | DORA metrics. |
 
 Authorized engineering + operational-intelligence agents (Sovereign Cloud,
-Copilot Prime, Bob The Builder, Bryan Fury, The Commander, MASS, Inspector
+KoreNet Prime, Bob The Builder, Bryan Fury, The Commander, MASS, Inspector
 Gadget, The Scribe, KoreNet Fleet Intel, Autonomous Operator) may consume these
 tools for delivery SITREP and decision-support. Any agent adding these tools
 must declare them in its `.agent.md` in a separate PR with reviewer sign-off.
