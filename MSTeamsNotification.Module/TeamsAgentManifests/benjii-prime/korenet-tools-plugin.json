@@ -58,12 +58,8 @@
         "primeHealth",
         "primeOperational",
         "primeStatus",
-        "primeDesks",
-        "primeDeskBrief",
         "primeOrchestrate",
         "primeMeshRecords",
-        "primeDocsSync",
-        "primeCrm",
         "primeMemoryRead",
         "primePresence",
         "primeVerifyKoreIdLineage"
@@ -84,14 +80,6 @@
       "description": "Read-only Benjii Prime status snapshot from the module. Observability only."
     },
     {
-      "name": "primeDesks",
-      "description": "Read-only list of Benjii Prime desks from the module. Observability only."
-    },
-    {
-      "name": "primeDeskBrief",
-      "description": "Read-only briefing for a desk from the module. Observability only."
-    },
-    {
       "name": "primeOrchestrate",
       "description": "Ask the Benjii Prime module to PLAN an orchestration. Returns a gated proposal (runbookId + confirmation phrase) only — never executes, moves money, or mutates state. Execution stays a separate human-gated runbook-executor step. Include correlationId."
     },
@@ -100,16 +88,8 @@
       "description": "Read-only mesh event records visible to Benjii Prime, from the module. Observability only."
     },
     {
-      "name": "primeDocsSync",
-      "description": "Trigger the module's fail-closed, server-credential-gated SharePoint docs-sync. Fails closed without credentials; no financial action. Include correlationId."
-    },
-    {
-      "name": "primeCrm",
-      "description": "Read-only CRM cases/incidents app data surfaced by the module. Observability only."
-    },
-    {
       "name": "primeMemoryRead",
-      "description": "Read-only view of shared VectorMesh memory surfaced by the module. Use retrieveMemory for semantic recall."
+      "description": "Read-only status of a VectorMesh memory namespace on the module (entry count, last change, durability). Provide namespace (e.g. 'default'). Read-only; never mutates. Include correlationId."
     },
     {
       "name": "primePresence",
