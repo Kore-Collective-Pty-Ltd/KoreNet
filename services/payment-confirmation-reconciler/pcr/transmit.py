@@ -27,6 +27,79 @@ class TransmitNotConfirmed(RuntimeError):
     """Raised when the gateway did not confirm a real send."""
 
 
+async def _post_and_confirm(
+    request_body: Dict[str, Any],
+    *,
+    source: str,
+    correlation_id: str,
+    settings: Settings,
+) -> Dict[str, Any]:
+    """POST a message to the SWIFT gateway and require a genuine confirmation.
+
+    Shared by every outbound message type (MT199, pacs.028). Raises
+    TransmitNotConfirmed when the gateway is unreachable or does not confirm a
+    real send with a genuine messageId. A synthetic reference is NEVER returned
+    as proof of transmission.
+    """
+    import aiohttp
+
+    try:
+        timeout = aiohttp.ClientTimeout(total=settings.swift_gateway_timeout_s)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.post(
+                settings.swift_gateway_url, json=request_body
+            ) as resp:
+                http_status = resp.status
+                data = await resp.json(content_type=None)
+    except Exception as exc:
+        logger.error(
+            json.dumps(
+                {
+                    "severity": "HIGH",
+                    "topic": settings.error_topic,
+                    "source": source,
+                    "correlationId": correlation_id,
+                    "error": {
+                        "code": "SWIFT_GATEWAY_UNREACHABLE",
+                        "message": str(exc),
+                        "category": "payment",
+                    },
+                }
+            )
+        )
+        raise TransmitNotConfirmed(f"SWIFT gateway unreachable: {exc}") from exc
+
+    data = data or {}
+    success = bool(data.get("success") or data.get("Success"))
+    message_id = data.get("messageId") or data.get("MessageId")
+    reject = data.get("rejectReason") or data.get("RejectReason")
+    if not success or not message_id:
+        logger.error(
+            json.dumps(
+                {
+                    "severity": "HIGH",
+                    "topic": settings.error_topic,
+                    "source": source,
+                    "correlationId": correlation_id,
+                    "error": {
+                        "code": "SWIFT_TRANSMISSION_NOT_CONFIRMED",
+                        "message": reject
+                        or f"gateway did not confirm send (HTTP {http_status})",
+                        "category": "payment",
+                    },
+                }
+            )
+        )
+        raise TransmitNotConfirmed(
+            reject or f"gateway did not confirm send (HTTP {http_status})"
+        )
+    return {
+        "messageId": message_id,
+        "status": data.get("status") or data.get("Status") or "TRANSMITTED",
+        "sentAt": data.get("sentAt") or data.get("SentAt"),
+    }
+
+
 async def transmit_mt199_confirmation(
     *,
     receiver_bic: str,
@@ -52,8 +125,6 @@ async def transmit_mt199_confirmation(
             "(SWIFT_GATEWAY_URL / KORE_SENDER_BIC); refusing to fabricate a "
             "'TRANSMITTED' status (fail-closed)."
         )
-    import aiohttp
-
     body_payload = dict(payload)
     body_payload.setdefault("purpose", purpose)
     request_body = {
@@ -67,58 +138,56 @@ async def transmit_mt199_confirmation(
         "lickSignature": lick_signature,
         "isUrgent": False,
     }
-    try:
-        timeout = aiohttp.ClientTimeout(total=settings.swift_gateway_timeout_s)
-        async with aiohttp.ClientSession(timeout=timeout) as session:
-            async with session.post(
-                settings.swift_gateway_url, json=request_body
-            ) as resp:
-                http_status = resp.status
-                data = await resp.json(content_type=None)
-    except Exception as exc:
-        logger.error(
-            json.dumps(
-                {
-                    "severity": "HIGH",
-                    "topic": settings.error_topic,
-                    "source": "pcr.transmit.transmit_mt199_confirmation",
-                    "correlationId": correlation_id,
-                    "error": {
-                        "code": "SWIFT_GATEWAY_UNREACHABLE",
-                        "message": str(exc),
-                        "category": "payment",
-                    },
-                }
-            )
-        )
-        raise TransmitNotConfirmed(f"SWIFT gateway unreachable: {exc}") from exc
+    return await _post_and_confirm(
+        request_body,
+        source="pcr.transmit.transmit_mt199_confirmation",
+        correlation_id=correlation_id,
+        settings=settings,
+    )
 
-    data = data or {}
-    success = bool(data.get("success") or data.get("Success"))
-    message_id = data.get("messageId") or data.get("MessageId")
-    reject = data.get("rejectReason") or data.get("RejectReason")
-    if not success or not message_id:
-        logger.error(
-            json.dumps(
-                {
-                    "severity": "HIGH",
-                    "topic": settings.error_topic,
-                    "source": "pcr.transmit.transmit_mt199_confirmation",
-                    "correlationId": correlation_id,
-                    "error": {
-                        "code": "SWIFT_TRANSMISSION_NOT_CONFIRMED",
-                        "message": reject
-                        or f"gateway did not confirm send (HTTP {http_status})",
-                        "category": "payment",
-                    },
-                }
-            )
+
+async def transmit_pacs028_status_request(
+    *,
+    receiver_bic: str,
+    uetr: str,
+    correlation_id: str,
+    payload: Dict[str, Any],
+    lick_signature: str,
+    settings: Settings,
+) -> Dict[str, Any]:
+    """Transmit an ISO 20022 pacs.028 (FIToFIPaymentStatusRequest). Fail-closed.
+
+    This is the MX twin of the MT199 REQUEST_ACKNOWLEDGMENT nudge: it asks the
+    receiver agent to (re)send the payment status (pacs.002) for a payment we have
+    not been able to confirm, on corridors that speak ISO 20022 rather than FIN
+    (SEPA, TARGET2/T2, CBPR+). A pacs.028 is NON-VALUE-BEARING — it carries no
+    settlement amount and never moves funds. Raises TransmitUnavailable when
+    SWIFT_GATEWAY_URL / KORE_SENDER_BIC are unset, and TransmitNotConfirmed when
+    the gateway is unreachable or does not confirm the send. A synthetic reference
+    is NEVER returned as proof of transmission.
+    """
+    if not settings.transmit_configured:
+        raise TransmitUnavailable(
+            "SWIFT gateway transmission is not configured "
+            "(SWIFT_GATEWAY_URL / KORE_SENDER_BIC); refusing to fabricate a "
+            "'TRANSMITTED' status (fail-closed)."
         )
-        raise TransmitNotConfirmed(
-            reject or f"gateway did not confirm send (HTTP {http_status})"
-        )
-    return {
-        "messageId": message_id,
-        "status": data.get("status") or data.get("Status") or "TRANSMITTED",
-        "sentAt": data.get("sentAt") or data.get("SentAt"),
+    body_payload = dict(payload)
+    body_payload.setdefault("purpose", "PAYMENT_STATUS_REQUEST")
+    request_body = {
+        "senderBic": settings.sender_bic,
+        "receiverBic": receiver_bic,
+        "messageType": settings.pacs028_message_type,
+        "purpose": "PAYMENT_STATUS_REQUEST",
+        "correlationId": correlation_id,
+        "uetr": uetr,
+        "payload": json.dumps(body_payload, separators=(",", ":"), sort_keys=True),
+        "lickSignature": lick_signature,
+        "isUrgent": False,
     }
+    return await _post_and_confirm(
+        request_body,
+        source="pcr.transmit.transmit_pacs028_status_request",
+        correlation_id=correlation_id,
+        settings=settings,
+    )
