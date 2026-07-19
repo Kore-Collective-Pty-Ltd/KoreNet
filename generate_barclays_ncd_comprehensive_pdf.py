@@ -6,8 +6,17 @@ Includes: Term Sheet, Certificate, and Clearstream Registration Details
 
 import json
 import os
+import sys
 from datetime import datetime
 from fpdf import FPDF
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 
 class BarclaysNCDComprehensivePDF(FPDF):
     """Comprehensive NCD PDF with all documentation"""
@@ -70,6 +79,11 @@ def generate_comprehensive_pdf():
     with open('/home/ubuntu/repos/KoreNet/barclays_ncd_10b_gbp_5y_clearstream_registration_20251217_214611.json', 'r') as f:
         clearstream_data = json.load(f)
     
+    # Anti-fabrication gate (#3): refuse to emit a PDF asserting Clearstream
+    # registration for this NCD without a verifiable EXTERNAL confirmation
+    # (KORE_CUSTODY_CONFIRMATIONS). Internal state/JSON is NOT a confirmation.
+    require_verified_custody_registration("CLEARSTREAM", cert_data['ncd_id'])
+
     pdf = BarclaysNCDComprehensivePDF()
     pdf.alias_nb_pages()
     
