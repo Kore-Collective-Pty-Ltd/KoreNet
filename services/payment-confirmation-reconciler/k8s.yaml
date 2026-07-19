@@ -8,10 +8,14 @@ metadata:
     app.kubernetes.io/part-of: korenet-settlement
 data:
   HEALTH_PORT: "8080"
-  # OBSERVE = classify + report + escalate only; never transmits. Flip to "active"
-  # (with a live SWIFT gateway) to enable outbound (re)transmission.
-  PCR_MODE: "observe"
-  PCR_LOOP_ENABLED: "false"
+  # ACTIVE = classify + report + escalate AND (re)transmit MT199 confirmations —
+  # but transmission is itself fail-closed and only fires when a live SWIFT gateway
+  # is configured (SWIFT_GATEWAY_URL + KORE_SENDER_BIC). With no gateway wired the
+  # reconciler stays effectively read-only (transmit raises TransmitUnavailable),
+  # so activating the mode here is safe and simply arms the transmit path for when
+  # the gateway is provisioned. The continuous loop reconciles every interval.
+  PCR_MODE: "active"
+  PCR_LOOP_ENABLED: "true"
   PCR_LOOP_INTERVAL_S: "300"
   PCR_ESCALATE_AFTER_MINUTES: "30"
   PCR_MAX_BATCH: "500"
