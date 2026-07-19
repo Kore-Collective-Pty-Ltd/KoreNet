@@ -129,6 +129,10 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Get AKS credentials
         run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+      - name: Apply manifests (idempotent create-or-update; fixes first-deploy NotFound)
+        run: |
+          kubectl apply -f deploy/omega30/kyc-intelligence/k8s.yaml
+          kubectl apply -f deploy/omega30/kyc-intelligence/ingress.yaml
       - name: Roll out new images
         run: |
           TAG="${{ needs.build-and-push.outputs.tag }}"
