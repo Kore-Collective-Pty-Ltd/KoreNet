@@ -149,8 +149,7 @@ def analyze_conformance(
         replication_conformant = not bad_replicas
 
         store_regulated = sorted(
-            {c.strip().lower() for c in store.data_classes}
-            & set(regulated_classes)
+            {c.strip().lower() for c in store.data_classes} & set(regulated_classes)
         )
         sovereignty_violated = (
             bool(store_regulated)
