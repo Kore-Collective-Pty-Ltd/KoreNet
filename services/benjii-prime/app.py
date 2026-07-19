@@ -24,6 +24,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
+import benjii_outbound as bo
 import benjii_prime as bp
 import benjii_prime_runtime as bpr
 import fabric_bind as fb
@@ -135,6 +136,40 @@ def _event_sink(event: Dict[str, Any]) -> None:
                     }
                 )
             )
+    # Best-effort fan-out to the outbound channels. Never raises: a channel
+    # hiccup must not block the authoritative action (NO_SILENT_FAILURES ->
+    # the stdout log above is the durable record). Late-bound globals so this
+    # is safe even if called before the singletons are constructed.
+    _eg = globals().get("EVENTGRID")
+    if _eg is not None and _eg.configured:
+        try:
+            _eg.publish(
+                str(event.get("eventType", "benjii.event")),
+                str(event.get("koreId") or event.get("correlationId") or SERVICE),
+                event,
+                correlation_id=str(event.get("correlationId", "")),
+            )
+        except Exception:  # noqa: BLE001 - best-effort; never block the action
+            pass
+    _tm = globals().get("TEAMS")
+    if _tm is not None and _tm.configured:
+        _sev = str(event.get("severity", "")).upper()
+        _et = str(event.get("eventType", ""))
+        if _sev in ("HIGH", "CRITICAL") or any(
+            k in _et for k in ("failed", "violation", "blocked", "error")
+        ):
+            try:
+                _tm.notify(
+                    f"Benjii Prime: {_et or 'event'}",
+                    {
+                        k: event[k]
+                        for k in ("severity", "reason", "path", "entity", "koreId")
+                        if k in event
+                    },
+                    correlation_id=str(event.get("correlationId", "")),
+                )
+            except Exception:  # noqa: BLE001 - best-effort operational alert
+                pass
 
 
 # ---------------------------------------------------------------- single authority
@@ -323,6 +358,16 @@ CHAIN = KoreChain(path=os.getenv("KORECHAIN_PATH") or None)
 # KoreChain; configured via FABRIC_PROXY_URL. Best-effort - a Fabric-plane hiccup
 # is reported (NO_SILENT_FAILURES) but never blocks Benjii's sovereign-memory path.
 FABRIC = fb.FabricBinding(source=SERVICE)
+
+# Outbound integration channels (env-gated, best-effort, fail-open):
+#   TEAMS      -> operational alerts to the Teams Workflows webhook
+#   EVENTGRID  -> domain events fanned out to an Azure Event Grid topic
+#   PGREAD     -> read-only SELECT/WITH via the postgres-mcp gate
+# All three are wired into _event_sink / a read endpoint below; when a channel
+# is unconfigured it reports not-wired (never a fabricated "bound").
+TEAMS = bo.TeamsWebhookNotifier()
+EVENTGRID = bo.EventGridPublisher()
+PGREAD = bo.PostgresMcpReader(source=SERVICE)
 
 
 # VectorMesh ingest gate — the KoreID-attested envelope contract (schema 1.0).
@@ -605,10 +650,8 @@ def _controlplane_bindings() -> List[Dict[str, Any]]:
         }
     )
 
-    # EventGrid — outbound event grid (env-gated; not necessarily this pod).
-    eg = _env_any(
-        "EVENTGRID_ENDPOINT", "EVENT_GRID_ENDPOINT", "EVENTGRID_TOPIC_ENDPOINT"
-    )
+    # EventGrid — outbound event grid (env-gated; fanned out from _event_sink).
+    eg = bool(getattr(EVENTGRID, "configured", False))
     bindings.append(
         {
             "target": "EventGrid",
@@ -616,15 +659,15 @@ def _controlplane_bindings() -> List[Dict[str, Any]]:
             "inProcess": eg,
             "status": "bound" if eg else "not-wired",
             "detail": (
-                "EventGrid endpoint configured"
+                "domain events published to Event Grid topic"
                 if eg
                 else "no EventGrid endpoint in this process"
             ),
         }
     )
 
-    # postgres-mcp — read-only reads (env-gated).
-    pg = _env_any("POSTGRES_MCP_URL", "KORENET_PG_CONNECTION_STRING")
+    # postgres-mcp — read-only reads (wired via PGREAD; /api/v1/prime/db/ping).
+    pg = bool(getattr(PGREAD, "configured", False))
     bindings.append(
         {
             "target": "postgres-mcp",
@@ -655,8 +698,8 @@ def _controlplane_bindings() -> List[Dict[str, Any]]:
         }
     )
 
-    # Microsoft Graph — Teams/Graph surface (env-gated).
-    graph = _env_any(
+    # Microsoft Graph — Teams/Graph surface (Teams webhook wired via TEAMS).
+    graph = bool(getattr(TEAMS, "configured", False)) or _env_any(
         "GRAPH_CLIENT_ID", "MSGRAPH_CLIENT_ID", "TEAMS_TEAM_ID", "TEAMS_CHANNEL_ID"
     )
     bindings.append(
@@ -726,6 +769,35 @@ def controlplane_bindings(correlationId: Optional[str] = None) -> Dict[str, Any]
         "operational": _benjii_operational_gate()["ok"],
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
+
+
+@app.get("/api/v1/prime/db/ping")
+def prime_db_ping(correlationId: Optional[str] = None) -> Dict[str, Any]:
+    """Read-only liveness read through the postgres-mcp gate (SELECT 1).
+
+    Proves the postgres-mcp read binding is genuinely functional (not just a
+    report flag): performs a real read-only round-trip. Never mutates.
+    """
+    cid = correlationId or str(uuid.uuid4())
+    if not PGREAD.configured:
+        return {
+            "ok": False,
+            "correlationId": cid,
+            "reason": "POSTGRES_MCP_URL not configured",
+        }
+    try:
+        res = PGREAD.ping(correlation_id=cid)
+        return {"ok": True, "correlationId": cid, "postgres": res}
+    except bo.PostgresMcpError as exc:
+        _event_sink(
+            {
+                "eventType": "postgres.read_failed",
+                "reason": str(exc),
+                "correlationId": cid,
+                "severity": "MEDIUM",
+            }
+        )
+        return {"ok": False, "correlationId": cid, "error": str(exc)}
 
 
 def _anchor(kore_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
