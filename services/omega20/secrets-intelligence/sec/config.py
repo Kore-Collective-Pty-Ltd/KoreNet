@@ -96,6 +96,9 @@ class Settings:
         default_factory=lambda: (os.getenv("SERVICE_BUS_NAMESPACE_FQDN") or "").strip()
         or None
     )
+    teams_webhook_url: str = field(
+        default_factory=lambda: (os.getenv("TEAMS_WEBHOOK_URL") or "").strip()
+    )
     event_topic: str = field(
         default_factory=lambda: os.getenv("SEC_EVENT_TOPIC", "sentinel-events")
     )

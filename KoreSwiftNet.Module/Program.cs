@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using System.Security.Cryptography.X509Certificates;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,6 +44,55 @@ builder.Services.AddHttpClient("SwiftNet", client =>
 {
     client.Timeout = TimeSpan.FromSeconds(30);
     client.DefaultRequestHeaders.Add("Accept", "application/xml");
+
+    // Optional GPI base URL + API key (from GPI-TRACKER-BASE-URL / SWIFT-*-API-KEY
+    // Key Vault secrets projected as env). Fail-safe: unset -> client still builds
+    // and live transmit stays gated by SWIFT_LIVE_OUTBOUND (fail-closed).
+    var gpiBase = Environment.GetEnvironmentVariable("SWIFT_GPI_BASE_URL")
+        ?? Environment.GetEnvironmentVariable("GPI_TRACKER_BASE_URL");
+    if (!string.IsNullOrWhiteSpace(gpiBase) && Uri.TryCreate(gpiBase, UriKind.Absolute, out var baseUri))
+    {
+        client.BaseAddress = baseUri;
+    }
+    var gpiKey = Environment.GetEnvironmentVariable("SWIFT_GPI_API_KEY");
+    if (!string.IsNullOrWhiteSpace(gpiKey))
+    {
+        client.DefaultRequestHeaders.Add("X-API-Key", gpiKey);
+    }
+})
+.ConfigurePrimaryHttpMessageHandler(() =>
+{
+    var handler = new HttpClientHandler();
+    // Optional mTLS client certificate for the SWIFT channel. Loaded from a mounted
+    // PFX (SWIFT_MTLS_PFX_PATH) or base64 env (SWIFT_MTLS_PFX_BASE64) with an optional
+    // password (SWIFT_MTLS_PASSWORD). Absent -> no client cert attached (sandbox), and
+    // live transmit remains gated by SWIFT_LIVE_OUTBOUND.
+    try
+    {
+        var pfxPath = Environment.GetEnvironmentVariable("SWIFT_MTLS_PFX_PATH");
+        var pfxB64 = Environment.GetEnvironmentVariable("SWIFT_MTLS_PFX_BASE64");
+        var pfxPass = Environment.GetEnvironmentVariable("SWIFT_MTLS_PASSWORD") ?? string.Empty;
+        X509Certificate2? cert = null;
+        if (!string.IsNullOrWhiteSpace(pfxPath) && File.Exists(pfxPath))
+        {
+            cert = new X509Certificate2(pfxPath, pfxPass);
+        }
+        else if (!string.IsNullOrWhiteSpace(pfxB64))
+        {
+            cert = new X509Certificate2(Convert.FromBase64String(pfxB64), pfxPass);
+        }
+        if (cert != null)
+        {
+            handler.ClientCertificateOptions = ClientCertificateOption.Manual;
+            handler.ClientCertificates.Add(cert);
+        }
+    }
+    catch (Exception ex)
+    {
+        // Never fail the process on cert load; live transmit stays fail-closed.
+        Console.Error.WriteLine($"{{\"severity\":\"HIGH\",\"source\":\"KoreSwiftNet.Program\",\"message\":\"SWIFT mTLS cert load failed: {ex.Message}\"}}");
+    }
+    return handler;
 });
 
 // JWT Authentication with centralized HMAC validation

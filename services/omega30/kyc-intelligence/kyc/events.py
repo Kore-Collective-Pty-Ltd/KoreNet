@@ -126,6 +126,7 @@ class EventPublisher:
             "context": context or {},
         }
         _LOG.error(json.dumps({"korenet_error": envelope}, default=str))
+        self._notify_teams(error_code, severity, correlation_id, message)
         self._publish(
             self._error_sender, error_code, correlation_id, {"body": envelope}, severity
         )
@@ -166,6 +167,64 @@ class EventPublisher:
                     }
                 }
             )
+
+    def _notify_teams(
+        self,
+        code: str,
+        severity: "Severity",
+        correlation_id: str,
+        message: str,
+    ) -> None:
+        """Best-effort Teams alert on routed errors (fail-open).
+
+        Posts an Adaptive Card to the configured Teams webhook. No-op when
+        ``teams_webhook_url`` is unset; a webhook failure never raises so the
+        authoritative error path (log + Service Bus) is never blocked.
+        """
+        url = getattr(self._settings, "teams_webhook_url", "") or ""
+        if not url:
+            return
+        try:
+            import urllib.request
+
+            body = [
+                {
+                    "type": "TextBlock",
+                    "text": f"{self._settings.service_name}: {code}",
+                    "weight": "bolder",
+                    "size": "medium",
+                },
+                {"type": "TextBlock", "text": f"severity: {severity}", "wrap": True},
+                {"type": "TextBlock", "text": f"message: {message}", "wrap": True},
+                {
+                    "type": "TextBlock",
+                    "text": f"correlationId: {correlation_id}",
+                    "isSubtle": True,
+                    "spacing": "small",
+                },
+            ]
+            payload = {
+                "type": "message",
+                "attachments": [
+                    {
+                        "contentType": "application/vnd.microsoft.card.adaptive",
+                        "content": {
+                            "type": "AdaptiveCard",
+                            "version": "1.4",
+                            "body": body,
+                        },
+                    }
+                ],
+            }
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                method="POST",
+                headers={"Content-Type": "application/json"},
+            )
+            urllib.request.urlopen(req, timeout=6).close()
+        except Exception:  # noqa: BLE001 - best-effort alert, never blocks
+            pass
 
     def close(self) -> None:
         try:

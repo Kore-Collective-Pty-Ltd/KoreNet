@@ -67,7 +67,7 @@ provision a replica or execute any runbook.
 ## 5. Authorized Agents
 
 Read-only DR intelligence is available to operational-intelligence and continuity
-agents (e.g. Sovereign Cloud, Copilot Prime, The Commander, KoreNet Fleet Intel,
+agents (e.g. Sovereign Cloud, KoreNet Prime, The Commander, KoreNet Fleet Intel,
 Inspector Gadget, The Scribe, Hachiko, Sentinel). Any agent needing these tools
 declares them in its own `.agent.md` in a separate PR. Runbook execution remains
 gated by the confirmation phrase + PNR preflight for every agent.
