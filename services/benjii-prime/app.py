@@ -228,6 +228,18 @@ _QUEST_OPEN_PATHS = {
     "/api/v1/koreid/verify-lineage",
     # Agent OS posture passthrough (read-only observability).
     "/api/v1/agentos/overview",
+    # Read-only Prime observability surface consumed by the Benjii Prime agent's
+    # module tool binding (benjii-prime-module-openapi.json). These are GET-only
+    # observability reads; opening them keeps the agent's read/observe tools
+    # working under full QUEST_ENFORCE. State-changing paths
+    # (/api/v1/prime/orchestrate, /api/v1/docs/sync, memory writes) stay
+    # Quest-enforced, so they require the LICK-signed path.
+    "/api/v1/prime/status",
+    "/api/v1/prime/desks",
+    "/api/v1/prime/desk-brief",
+    "/api/v1/mesh/records",
+    "/api/v1/presence",
+    "/api/v1/crm",
 }
 
 

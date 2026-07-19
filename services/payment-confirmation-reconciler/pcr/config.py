@@ -134,6 +134,16 @@ class Settings:
             "PCR_REQUEST_SUBSCRIPTION", "pcr-confirmation-consumer"
         )
     )
+    # Consumer-side idempotency. Service Bus delivers at-least-once, so a message
+    # can be redelivered (lock expiry, abandon, or broker/sender duplicate). When
+    # enabled, the consumer skips a message it has already settled to completion,
+    # keyed on the Service Bus message id, using a bounded per-replica LRU cache.
+    dedup_enabled: bool = field(
+        default_factory=lambda: _get_bool("PCR_DEDUP_ENABLED", True)
+    )
+    dedup_cache_size: int = field(
+        default_factory=lambda: _get_int("PCR_DEDUP_CACHE_SIZE", 10000)
+    )
     response_topic: str = field(
         default_factory=lambda: os.getenv(
             "PCR_RESPONSE_TOPIC", "korenet-confirmation-responses"
