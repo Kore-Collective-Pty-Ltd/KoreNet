@@ -1,0 +1,94 @@
+name: pcr-cicd
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/payment-confirmation-reconciler/**"
+      - ".github/workflows/pcr-cicd.yml"
+  pull_request:
+    paths:
+      - "services/payment-confirmation-reconciler/**"
+      - ".github/workflows/pcr-cicd.yml"
+
+concurrency:
+  group: pcr-cicd-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ACR_NAME: korenetsacr
+  IMAGE: payment-confirmation-reconciler
+  SERVICE_DIR: services/payment-confirmation-reconciler
+  NAMESPACE: default
+
+jobs:
+  test-python:
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    defaults:
+      run:
+        working-directory: services/payment-confirmation-reconciler
+    env:
+      PYTHONPATH: ${{ github.workspace }}/services/payment-confirmation-reconciler
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Lint (black + isort)
+        run: |
+          black --check pcr tests
+          isort --check-only --profile black pcr tests
+      - name: Unit tests
+        run: pytest tests/ -q
+
+  build-and-push:
+    needs: test-python
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute tag
+        id: tag
+        run: echo "tag=1.0.0-$(date -u +%Y%m%d)-$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Build image (ACR)
+        run: |
+          az acr build --registry "$ACR_NAME" \
+            --image "$IMAGE:${{ steps.tag.outputs.tag }}" \
+            --image "$IMAGE:latest" \
+            "$SERVICE_DIR"
+
+  deploy:
+    needs: build-and-push
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Get AKS credentials
+        run: az aks get-credentials -g korenetprod -n akskoreneet --overwrite-existing
+      - name: Apply manifest (first-deploy safe)
+        run: kubectl apply -f "$SERVICE_DIR/k8s.yaml"
+      - name: Set image to built tag
+        run: |
+          kubectl set image deployment/payment-confirmation-reconciler \
+            pcr="$ACR_NAME.azurecr.io/$IMAGE:${{ needs.build-and-push.outputs.tag }}" \
+            -n "$NAMESPACE"
+          kubectl rollout status deployment/payment-confirmation-reconciler \
+            -n "$NAMESPACE" --timeout=180s
