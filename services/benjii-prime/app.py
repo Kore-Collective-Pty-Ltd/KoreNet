@@ -153,23 +153,21 @@ def _event_sink(event: Dict[str, Any]) -> None:
             pass
     _tm = globals().get("TEAMS")
     if _tm is not None and _tm.configured:
-        _sev = str(event.get("severity", "")).upper()
         _et = str(event.get("eventType", ""))
-        if _sev in ("HIGH", "CRITICAL") or any(
-            k in _et for k in ("failed", "violation", "blocked", "error")
-        ):
-            try:
-                _tm.notify(
-                    f"Benjii Prime: {_et or 'event'}",
-                    {
-                        k: event[k]
-                        for k in ("severity", "reason", "path", "entity", "koreId")
-                        if k in event
-                    },
-                    correlation_id=str(event.get("correlationId", "")),
-                )
-            except Exception:  # noqa: BLE001 - best-effort operational alert
-                pass
+        # Teams subscribes to ALL events (full operational visibility). Best-effort:
+        # a webhook throttle/failure drops the card but never blocks the action.
+        try:
+            _tm.notify(
+                f"Benjii Prime: {_et or 'event'}",
+                {
+                    k: event[k]
+                    for k in ("severity", "reason", "path", "entity", "koreId")
+                    if k in event
+                },
+                correlation_id=str(event.get("correlationId", "")),
+            )
+        except Exception:  # noqa: BLE001 - best-effort operational alert
+            pass
 
 
 # ---------------------------------------------------------------- single authority
