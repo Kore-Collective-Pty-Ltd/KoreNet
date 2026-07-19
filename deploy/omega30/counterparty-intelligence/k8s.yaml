@@ -10,7 +10,7 @@ metadata:
   labels:
     app: omega30-counterparty-intelligence
   annotations:
-    azure.workload.identity/client-id: "${CPTY_WORKLOAD_IDENTITY_CLIENT_ID}"
+    azure.workload.identity/client-id: "55b0c232-e113-4500-8472-aa5943185da0"
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -52,9 +52,9 @@ spec:
   parameters:
     usePodIdentity: "false"
     useVMManagedIdentity: "false"
-    clientID: "${CPTY_WORKLOAD_IDENTITY_CLIENT_ID}"
-    keyvaultName: "${KEYVAULT_NAME}"
-    tenantId: "${AZURE_TENANT_ID}"
+    clientID: "55b0c232-e113-4500-8472-aa5943185da0"
+    keyvaultName: "koreconfigsa"
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
     objects: |
       array:
         - |

@@ -10,7 +10,7 @@ metadata:
   labels:
     app: omega30-sanctions-intelligence
   annotations:
-    azure.workload.identity/client-id: "${SANC_WORKLOAD_IDENTITY_CLIENT_ID}"
+    azure.workload.identity/client-id: "54d7ac1d-8aea-4903-a7f6-5292af139e08"
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -48,9 +48,9 @@ spec:
   parameters:
     usePodIdentity: "false"
     useVMManagedIdentity: "false"
-    clientID: "${SANC_WORKLOAD_IDENTITY_CLIENT_ID}"
-    keyvaultName: "${KEYVAULT_NAME}"
-    tenantId: "${AZURE_TENANT_ID}"
+    clientID: "54d7ac1d-8aea-4903-a7f6-5292af139e08"
+    keyvaultName: "koreconfigsa"
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
     objects: |
       array:
         - |
