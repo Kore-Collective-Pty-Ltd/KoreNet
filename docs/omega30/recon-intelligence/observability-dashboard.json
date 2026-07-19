@@ -1,0 +1,99 @@
+{
+  "displayName": "KoreNet Omega 30 — Settlement Reconciliation Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard for the Reconciliation Intelligence service (omega30-recon-intelligence). SHADOW-MODE, posts nothing. Panels are grounded in the recon.report AppEvent, /readyz readiness fields, FastAPI routes, CloudEvents insight events, and korenet-settlement-errors error codes. Telemetry via OpenTelemetry traces (recon/telemetry.py) to Application Insights.",
+  "appRoleName": "omega30-recon-intelligence",
+  "tiles": [
+    {
+      "title": "Reconciliation reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'recon.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All accounts reconciled (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'recon.report' | top 1 by TimeGenerated desc | project tostring(Properties['allReconciled'])"
+    },
+    {
+      "title": "Break count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'recon.report' | top 1 by TimeGenerated desc | project toint(Properties['breakCount'])"
+    },
+    {
+      "title": "Unmatched count (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'recon.report' | top 1 by TimeGenerated desc | project toint(Properties['unmatchedCount'])"
+    },
+    {
+      "title": "Critical accounts (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'recon.report' | top 1 by TimeGenerated desc | project toint(Properties['criticalCount'])"
+    },
+    {
+      "title": "Material break events (investigate proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Recon.MaterialBreakDetected' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Unmatched-item events (chase proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Recon.UnmatchedItem' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Stale unmatched events (escalate proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Recon.StaleUnmatched' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Immaterial break events (write-off review proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Recon.ImmaterialBreak' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Error rate by code (korenet-settlement-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega30-recon-intelligence' | summarize count() by tostring(Properties['error_code'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega30-recon-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Readiness (LICK signing / auth / persistence / upstream)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "Recon error surge",
+      "condition": "count of korenet-settlement-errors from omega30-recon-intelligence > 10 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "Recon upstream unreachable",
+      "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "Recon LICK signing disabled",
+      "condition": "readyz.lickSigning == false",
+      "severity": 1
+    },
+    {
+      "name": "Recon LICK key not provisioned",
+      "condition": "errorCode == 'LICK_KEY_NOT_PROVISIONED' occurs (any)",
+      "severity": 1
+    },
+    {
+      "name": "Nostro/vostro break present",
+      "condition": "recon.report allReconciled == false OR breakCount > 0",
+      "severity": 2
+    },
+    {
+      "name": "Stale unmatched item (critical aging)",
+      "condition": "recon.report criticalCount > 0",
+      "severity": 1
+    }
+  ]
+}
