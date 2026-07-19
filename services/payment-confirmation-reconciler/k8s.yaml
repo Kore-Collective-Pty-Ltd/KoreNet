@@ -25,6 +25,14 @@ data:
   PCR_RESPONSE_TOPIC: "korenet-confirmation-responses"
   PCR_ERROR_TOPIC: "korenet-payment-errors"
   PCR_SETTLEMENT_ERROR_TOPIC: "korenet-settlement-errors"
+  # Outbound status-request nudge format for a missing confirmation. FIN corridors
+  # use an MT199 REQUEST_ACKNOWLEDGMENT; ISO 20022 MX corridors (SEPA, TARGET2/T2,
+  # CBPR+) use a pacs.028 FIToFIPaymentStatusRequest. Both are NON-VALUE-BEARING.
+  #   "mt199" (default) | "pacs028" | "auto" (pacs.028 for BICs matching the MX
+  #   prefix list below, MT199 otherwise). Kept "mt199" until MX corridors are wired.
+  PCR_ACK_MESSAGE_FORMAT: "mt199"
+  PCR_MX_RECEIVER_BICS: ""
+  PCR_PACS028_MESSAGE_TYPE: "pacs.028.001.03"
   SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
   # Read-only evidence/pending sources, consulted in priority order and
   # complementary (see DefaultSources): the HTTP evidence source (the inbound
