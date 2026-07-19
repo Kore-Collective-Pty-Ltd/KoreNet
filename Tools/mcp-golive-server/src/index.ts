@@ -30,6 +30,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 import { createHmac } from 'crypto';
+import { createToolFailureResult } from './toolFailureResult.js';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -386,7 +387,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `golive.getGoLiveReadiness failed: ${msg}`);
-        throw new Error(`golive.getGoLiveReadiness [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('golive.getGoLiveReadiness', correlationId, {}, err);
       }
     }
   );
@@ -428,7 +429,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `golive.getDeploymentStatus failed: ${msg}`);
-        throw new Error(`golive.getDeploymentStatus [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('golive.getDeploymentStatus', correlationId, { service: service ?? '*' }, err);
       }
     }
   );
@@ -479,7 +480,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `golive.getRolloutHealth failed: ${msg}`);
-        throw new Error(`golive.getRolloutHealth [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('golive.getRolloutHealth', correlationId, { service }, err);
       }
     }
   );
@@ -564,7 +565,7 @@ function createMcpServer(): McpServer {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
         log(correlationId, 'HIGH', `golive.proposeRolloutRunbook failed: ${msg}`);
-        throw new Error(`golive.proposeRolloutRunbook [correlationId=${correlationId}]: ${msg}`);
+        return createToolFailureResult('golive.proposeRolloutRunbook', correlationId, { service, image }, err);
       }
     }
   );
