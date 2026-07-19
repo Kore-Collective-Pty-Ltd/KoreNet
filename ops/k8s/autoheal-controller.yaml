@@ -1,0 +1,166 @@
+# KoreNet AutoHeal Remediation Controller
+# ---------------------------------------------------------------------------
+# Idempotent manifest: Namespace, ServiceAccount, Deployment, Service.
+#
+# RBAC PREREQUISITE (NOT defined here -- do not duplicate):
+#   This controller requires the following pre-existing cluster RBAC, provided
+#   alongside the existing korenet-autoheal stack:
+#
+#     ClusterRole/korenet-autoheal-role grants:
+#       - apps: deployments, replicasets            [get, list, watch, patch, update]
+#       - core: pods, services, endpoints            [get, list, watch]
+#       - core: pods/log                             [get, list]
+#
+#     ClusterRoleBinding/korenet-autoheal-binding binds korenet-autoheal-role
+#     to ServiceAccount/korenet-autoheal-sa in namespace korenet-autoheal.
+#
+#   If that ClusterRole / ClusterRoleBinding is not already present in the
+#   cluster, apply it first. It is intentionally omitted here to avoid
+#   redefining cluster-scoped RBAC.
+# ---------------------------------------------------------------------------
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: korenet-autoheal
+  labels:
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/managed-by: autoheal-controller
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korenet-autoheal-sa
+  namespace: korenet-autoheal
+  labels:
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/name: autoheal-controller
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: autoheal-controller
+  namespace: korenet-autoheal
+  labels:
+    app.kubernetes.io/name: autoheal-controller
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/component: remediation-controller
+    app.kubernetes.io/version: "0.1.0"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: autoheal-controller
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: autoheal-controller
+        app.kubernetes.io/part-of: korenet
+        app.kubernetes.io/component: remediation-controller
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: korenet-autoheal-sa
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: autoheal-controller
+          image: korenetsacr.azurecr.io/autoheal-controller:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: health
+              containerPort: 8088
+            - name: metrics
+              containerPort: 9090
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
+          env:
+            # SAFE DEFAULT: dry-run means nothing is ever mutated. Set to
+            # "false" only after validating dry-run behaviour in the cluster.
+            - name: DRY_RUN
+              value: "true"
+            - name: INTERVAL_SECONDS
+              value: "60"
+            - name: NAMESPACES
+              value: "default"
+            - name: ALLOW_PREFIXES
+              value: "omega20-,omega30-,omega40-,mcp-"
+            - name: DENY_SUBSTRINGS
+              value: "payment,settlement,ledger,vault,bitcoin,besu,postgres,redis,swift,rtgs,nostro,clearing,treasury,custody,korenet-api,pnr,gbcc,lick,ull"
+            - name: UNHEALTHY_CONSECUTIVE_CHECKS
+              value: "3"
+            - name: COOLDOWN_SECONDS
+              value: "1800"
+            - name: MAX_RESTARTS_PER_DAY
+              value: "3"
+            - name: METRICS_PORT
+              value: "9090"
+            - name: HEALTH_PORT
+              value: "8088"
+            # Optional integrations. Prefer secretKeyRef over inline values.
+            # - name: TEAMS_WEBHOOK_URL
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: autoheal-controller-secrets
+            #       key: teams-webhook-url
+            # - name: SERVICE_BUS_FQDN
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: autoheal-controller-secrets
+            #       key: service-bus-fqdn
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "192Mi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8088
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8088
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: autoheal-controller
+  namespace: korenet-autoheal
+  labels:
+    app.kubernetes.io/name: autoheal-controller
+    app.kubernetes.io/part-of: korenet
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: autoheal-controller
+  ports:
+    - name: health
+      port: 8088
+      targetPort: 8088
+    - name: metrics
+      port: 9090
+      targetPort: 9090
