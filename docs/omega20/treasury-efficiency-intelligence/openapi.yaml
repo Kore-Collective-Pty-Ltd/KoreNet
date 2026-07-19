@@ -1,0 +1,170 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 — Sovereign Treasury Efficiency Intelligence
+  version: 1.0.0
+  description: >
+    SHADOW-MODE, read-only / propose-only treasury-efficiency intelligence:
+    idle-liquidity detection, corridor-cost efficiency, and PROPOSE-ONLY
+    rebalance/redeploy/reroute/renegotiate runbooks. Moves no money; executes
+    nothing.
+servers:
+  - url: https://treasuryefficiency.korenet.cloud
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is healthy
+  /readyz:
+    get:
+      operationId: getReadyz
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready
+  /api/v1/treasuryefficiency/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied treasury snapshot into a LICK-signed report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed treasury-efficiency report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TreasuryEfficiencyReport"
+  /api/v1/treasuryefficiency/report:
+    get:
+      operationId: getReport
+      summary: Analyze the live upstream snapshot
+      responses:
+        "200":
+          description: LICK-signed treasury-efficiency report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TreasuryEfficiencyReport"
+        "503":
+          description: Upstream treasury source not configured (fail-closed)
+  /api/v1/treasuryefficiency/accounts:
+    post:
+      operationId: assessAccounts
+      summary: Per-account idle-liquidity assessment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountsBody"
+      responses:
+        "200":
+          description: LICK-signed per-account assessment
+  /api/v1/treasuryefficiency/corridors:
+    post:
+      operationId: assessCorridors
+      summary: Per-corridor cost-efficiency assessment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CorridorsBody"
+      responses:
+        "200":
+          description: LICK-signed per-corridor assessment
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Account:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        currency: { type: string }
+        balance: { type: string, description: "exact decimal serialized as string" }
+        committed: { type: string }
+        minOperating: { type: string }
+        yieldBps: { type: integer }
+        idleDays: { type: integer, minimum: 0 }
+    Corridor:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        pair: { type: string }
+        monthlyVolume: { type: string }
+        costBps: { type: integer, minimum: 0 }
+        benchmarkBps: { type: integer, minimum: 0 }
+    AccountsBody:
+      type: object
+      properties:
+        accounts:
+          type: array
+          items: { $ref: "#/components/schemas/Account" }
+    CorridorsBody:
+      type: object
+      properties:
+        corridors:
+          type: array
+          items: { $ref: "#/components/schemas/Corridor" }
+    SnapshotBody:
+      type: object
+      properties:
+        accounts:
+          type: array
+          items: { $ref: "#/components/schemas/Account" }
+        corridors:
+          type: array
+          items: { $ref: "#/components/schemas/Corridor" }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    TreasuryEfficiencyReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        accountCount: { type: integer }
+        corridorCount: { type: integer }
+        allEfficient: { type: boolean }
+        idleAccountCount: { type: integer }
+        underyieldingCount: { type: integer }
+        inefficientCorridorCount: { type: integer }
+        idleByCurrency:
+          type: object
+          additionalProperties: { type: string }
+        accounts:
+          type: array
+          items: { type: object }
+        corridors:
+          type: array
+          items: { type: object }
+        proposals:
+          type: array
+          items: { $ref: "#/components/schemas/RunbookProposal" }
+        lickSignature:
+          type: object
+          additionalProperties: { type: string }
