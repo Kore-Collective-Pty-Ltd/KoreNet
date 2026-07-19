@@ -42,7 +42,7 @@
 |---|---|---|---|---|
 | 31 | AML / Transaction Monitoring Intelligence | `services/omega30/aml-intelligence` (`aml/`) | Typology detection (structuring, smurfing, layering), alert scoring, mule-network signals, SAR-proposal | DONE (service+tests+MCP+IaC+docs complete) |
 | 32 | Sanctions & Watchlist Screening Intelligence | `services/omega30/sanctions-intelligence` (`sanc/`) | Name/entity screening, list-freshness drift, fuzzy-match tuning, false-positive-reduction proposals | PLANNED |
-| 33 | Settlement Reconciliation Intelligence | `services/omega30/recon-intelligence` (`recon/`) | Nostro/vostro break detection, unmatched-item aging, reconcile proposals | PLANNED |
+| 33 | Settlement Reconciliation Intelligence | `services/omega30/recon-intelligence` (`recon/`) | Nostro/vostro break detection, unmatched-item aging, reconcile proposals | DONE (service+tests+MCP+IaC+docs complete) |
 | 34 | Liquidity Risk Intelligence | `services/omega30/liquidity-intelligence` (`liq/`) | Intraday liquidity, LCR/NSFR proxy, buffer-breach forecast, funding-gap proposals | PLANNED |
 | 35 | Regulatory Reporting Intelligence | `services/omega30/regreporting-intelligence` (`reg/`) | Report completeness/timeliness (Basel III/IV, CRS, FATCA, MiFIR), submission-gap detection | PLANNED |
 | 36 | Counterparty & Credit Risk Intelligence | `services/omega30/counterparty-intelligence` (`cpty/`) | Exposure concentration, limit-utilisation drift, downgrade-signal detection | PLANNED |

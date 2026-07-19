@@ -1,0 +1,70 @@
+# KoreNet Omega 30 — Settlement Reconciliation Intelligence GraphQL schema.
+# Read-only / SHADOW-MODE. Mirrors the Strawberry schema exposed at /graphql
+# (recon/graphql_schema.py). Field names are camelCase (Strawberry default
+# snake_case -> camelCase conversion). Amounts are Float here (the engine computes
+# exact Decimal; the GraphQL surface casts to float()); break deltas/values are
+# strings preserving exact Decimal precision.
+
+"""A matched-item break between our book and the counterparty statement."""
+type BreakType {
+  reference: String!
+  """Break kind: amount | date."""
+  kind: String!
+  """Our-book value (amount or value-date day) as a string."""
+  ourValue: String!
+  """Statement value as a string."""
+  theirValue: String!
+  """Absolute difference as a string (exact)."""
+  delta: String!
+  """True when the amount break is at/above the materiality threshold."""
+  material: Boolean!
+}
+
+"""An item present on only one side of the reconciliation."""
+type UnmatchedItemType {
+  reference: String!
+  """Which side holds it: our | their."""
+  side: String!
+  amount: Float!
+  ageDays: Int!
+  """True when aged past the stale threshold."""
+  stale: Boolean!
+  """True when aged past the critical threshold."""
+  critical: Boolean!
+}
+
+"""Per-account reconciliation result."""
+type AccountReconType {
+  account: String!
+  currency: String!
+  """nostro | vostro."""
+  kind: String!
+  """Account status: RECONCILED | BREAKS | CRITICAL."""
+  status: String!
+  matchedCount: Int!
+  oldestUnmatchedDays: Int!
+  breaks: [BreakType!]!
+  unmatched: [UnmatchedItemType!]!
+}
+
+"""A LICK-signed reconciliation report over an upstream snapshot."""
+type ReconReportType {
+  correlationId: String!
+  accountCount: Int!
+  """True only when every account matched cleanly."""
+  allReconciled: Boolean!
+  breakCount: Int!
+  unmatchedCount: Int!
+  criticalCount: Int!
+  """Per-account results (CRITICAL first, then BREAKS, then RECONCILED)."""
+  accounts: [AccountReconType!]!
+}
+
+type Query {
+  """
+  Pull the live upstream reconciliation snapshot, match entries, classify breaks
+  and unmatched items, and return the report. Resolves via
+  UpstreamClient.snapshot -> ReconEngine.analyze. SHADOW-MODE: posts nothing.
+  """
+  reconReport: ReconReportType!
+}

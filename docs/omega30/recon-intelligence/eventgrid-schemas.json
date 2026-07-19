@@ -1,0 +1,104 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudevents/spec/v1.0.2/cloudevents/formats/cloudevents.json",
+  "description": "KoreNet Omega 30 — Settlement Reconciliation Intelligence Event Grid schemas (CloudEvents 1.0). SHADOW-MODE: notification/insight events only; never posts an entry, moves money, or executes. All actions remain PROPOSE-ONLY: each insight names the gated runbook a human operations officer may confirm via the runbook executor (which additionally enforces the PNR preflight gate). Delivered to Event Grid topic korenet-omega30-recon; also mirrored to the Service Bus event topic (default sentinel-events).",
+  "specVersion": "1.0",
+  "cloudEventEnvelope": {
+    "specversion": "1.0",
+    "type": "KoreNet.Recon.<Event>",
+    "source": "/korenet/omega30/recon-intelligence",
+    "id": "uuid",
+    "subject": "recon/<kind>/<account>#<reference> | report/<correlationId>",
+    "time": "ISO8601",
+    "datacontenttype": "application/json",
+    "data": {}
+  },
+  "events": [
+    {
+      "type": "KoreNet.Recon.ReportProduced",
+      "description": "A LICK-signed reconciliation report was produced (mirrors the recon.report EventBus event).",
+      "subject": "report/<correlationId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "accountCount", "timestamp"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "accountCount": { "type": "integer" },
+          "allReconciled": { "type": "boolean" },
+          "breakCount": { "type": "integer" },
+          "unmatchedCount": { "type": "integer" },
+          "criticalCount": { "type": "integer" },
+          "proposalCount": { "type": "integer" },
+          "source": { "type": "string", "enum": ["request", "upstream"] },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Recon.MaterialBreakDetected",
+      "description": "A material amount break (or date break) was detected on a matched item; investigation is proposed.",
+      "subject": "recon/<kind>/<account>#<reference>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "account", "reference", "kind"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "account": { "type": "string" },
+          "reference": { "type": "string" },
+          "kind": { "type": "string", "enum": ["amount", "date"] },
+          "delta": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-RECON-INVESTIGATE-BREAK-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Recon.UnmatchedItem",
+      "description": "An unmatched item (our-book or statement) not yet stale; chase/confirm with the counterparty bank is proposed.",
+      "subject": "recon/<kind>/<account>#<reference>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "account", "reference", "side"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "account": { "type": "string" },
+          "reference": { "type": "string" },
+          "side": { "type": "string", "enum": ["our", "their"] },
+          "ageDays": { "type": "integer" },
+          "proposedRunbookId": { "type": "string", "const": "RB-RECON-CHASE-UNMATCHED-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Recon.StaleUnmatched",
+      "description": "An unmatched item aged past the critical threshold; escalation is proposed (account is CRITICAL).",
+      "subject": "recon/<kind>/<account>#<reference>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "account", "reference", "ageDays"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "account": { "type": "string" },
+          "reference": { "type": "string" },
+          "side": { "type": "string", "enum": ["our", "their"] },
+          "ageDays": { "type": "integer" },
+          "proposedRunbookId": { "type": "string", "const": "RB-RECON-ESCALATE-STALE-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Recon.ImmaterialBreak",
+      "description": "An immaterial amount break below the materiality threshold; a write-off REVIEW is proposed. No write-off is posted by this service.",
+      "subject": "recon/<kind>/<account>#<reference>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "account", "reference", "delta"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "account": { "type": "string" },
+          "reference": { "type": "string" },
+          "delta": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-RECON-WRITE-OFF-REVIEW-001" }
+        }
+      }
+    }
+  ]
+}
