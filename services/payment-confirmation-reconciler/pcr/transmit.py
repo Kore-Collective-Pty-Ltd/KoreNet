@@ -35,12 +35,16 @@ async def transmit_mt199_confirmation(
     payload: Dict[str, Any],
     lick_signature: str,
     settings: Settings,
+    purpose: str = "PAYMENT_CONFIRMATION",
 ) -> Dict[str, Any]:
-    """Transmit an MT199 confirmation via the configured gateway. Fail-closed.
+    """Transmit an MT199 via the configured gateway. Fail-closed.
 
-    Raises TransmitUnavailable when SWIFT_GATEWAY_URL / KORE_SENDER_BIC are unset, and
-    TransmitNotConfirmed when the gateway is unreachable or does not confirm the send.
-    A synthetic reference is NEVER returned as proof of transmission.
+    ``purpose`` distinguishes an outbound PAYMENT_CONFIRMATION from a
+    REQUEST_ACKNOWLEDGMENT nudge (both are MT199 free-format messages; the gateway
+    routes on the purpose). Raises TransmitUnavailable when SWIFT_GATEWAY_URL /
+    KORE_SENDER_BIC are unset, and TransmitNotConfirmed when the gateway is
+    unreachable or does not confirm the send. A synthetic reference is NEVER
+    returned as proof of transmission.
     """
     if not settings.transmit_configured:
         raise TransmitUnavailable(
@@ -50,13 +54,16 @@ async def transmit_mt199_confirmation(
         )
     import aiohttp
 
+    body_payload = dict(payload)
+    body_payload.setdefault("purpose", purpose)
     request_body = {
         "senderBic": settings.sender_bic,
         "receiverBic": receiver_bic,
         "messageType": "MT199",
+        "purpose": purpose,
         "correlationId": correlation_id,
         "uetr": uetr,
-        "payload": json.dumps(payload, separators=(",", ":"), sort_keys=True),
+        "payload": json.dumps(body_payload, separators=(",", ":"), sort_keys=True),
         "lickSignature": lick_signature,
         "isUrgent": False,
     }
