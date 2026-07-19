@@ -21,6 +21,7 @@ from uuid import uuid4
 
 from .config import Settings
 from .events import emit_error, emit_event
+from .idempotency import DedupCache
 from .models import RequestType
 from .service import handle_request
 from .sources import Sources
@@ -36,6 +37,7 @@ class ConfirmationRequestConsumer:
         self._settings = settings
         self._task: Optional[asyncio.Task] = None
         self._stop = asyncio.Event()
+        self._dedup = DedupCache(settings.dedup_cache_size)
 
     @property
     def enabled(self) -> bool:
@@ -104,6 +106,22 @@ class ConfirmationRequestConsumer:
 
     async def _process(self, receiver, msg) -> None:
         correlation_id = (msg.correlation_id or str(uuid4())) if msg else str(uuid4())
+
+        # Idempotency: Service Bus is at-least-once, so a redelivered message we
+        # already settled must not be reprocessed (it would re-emit the resolved
+        # event). Skip and settle when the message id has been seen this replica.
+        dedup_key = getattr(msg, "message_id", None) if msg else None
+        if self._settings.dedup_enabled and dedup_key and dedup_key in self._dedup:
+            emit_event(
+                self._settings,
+                event_type="BankConfirmationRequestDuplicateSkipped",
+                correlation_id=correlation_id,
+                payload={"messageId": str(dedup_key)},
+                topic=self._settings.response_topic,
+            )
+            await receiver.complete_message(msg)
+            return
+
         try:
             raw = str(msg)
             body = json.loads(raw)
@@ -151,6 +169,8 @@ class ConfirmationRequestConsumer:
                 topic=self._settings.response_topic,
             )
             await receiver.complete_message(msg)
+            if self._settings.dedup_enabled and dedup_key:
+                self._dedup.add(dedup_key)
         except Exception as exc:  # transient — allow redelivery
             emit_error(
                 self._settings,
