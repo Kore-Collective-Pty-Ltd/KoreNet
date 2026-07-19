@@ -1,0 +1,107 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudevents/spec/v1.0.2/cloudevents/formats/cloudevents.json",
+  "description": "KoreNet Omega 20 — Sovereign Treasury Efficiency Intelligence Event Grid schemas, expressed as CloudEvents 1.0. SHADOW-MODE: the service emits notification/insight events only; it never emits an execution command and never moves money. All state changes remain PROPOSE-ONLY: each insight event names the gated runbook a human may confirm via the runbook executor (which additionally enforces the PNR preflight gate). Delivered to Event Grid topic korenet-omega20-treasuryefficiency; also mirrored to the Service Bus event topic (default sentinel-events).",
+  "specVersion": "1.0",
+  "cloudEventEnvelope": {
+    "specversion": "1.0",
+    "type": "KoreNet.TreasuryEfficiency.<Event>",
+    "source": "/korenet/omega20/treasury-efficiency-intelligence",
+    "id": "uuid",
+    "subject": "treasuryefficiency/account/<name> | treasuryefficiency/corridor/<name> | report/<correlationId>",
+    "time": "ISO8601",
+    "datacontenttype": "application/json",
+    "data": {}
+  },
+  "events": [
+    {
+      "type": "KoreNet.TreasuryEfficiency.ReportProduced",
+      "description": "A LICK-signed treasury-efficiency report was produced (mirrors the tei.report EventBus event). Informational only.",
+      "subject": "report/<correlationId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "accountCount", "timestamp"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "accountCount": { "type": "integer" },
+          "corridorCount": { "type": "integer" },
+          "allEfficient": { "type": "boolean" },
+          "idleAccountCount": { "type": "integer" },
+          "inefficientCorridorCount": { "type": "integer" },
+          "proposalCount": { "type": "integer" },
+          "source": { "type": "string", "enum": ["request", "upstream"] },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.TreasuryEfficiency.IdleLiquidityDetected",
+      "description": "A treasury account holds material idle cash beyond the idle-days threshold; a rebalance is proposed (no funds move).",
+      "subject": "treasuryefficiency/account/<name>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "account", "idleAmount", "currency"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "account": { "type": "string" },
+          "currency": { "type": "string" },
+          "idleAmount": { "type": "string", "description": "exact decimal serialized as string" },
+          "idleDays": { "type": "integer" },
+          "proposedRunbookId": { "type": "string", "const": "RB-TEI-REBALANCE-IDLE-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.TreasuryEfficiency.UnderyieldingCash",
+      "description": "Material idle cash earning below the minimum yield benchmark; a redeployment is proposed.",
+      "subject": "treasuryefficiency/account/<name>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "account", "opportunityBps"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "account": { "type": "string" },
+          "currency": { "type": "string" },
+          "idleAmount": { "type": "string" },
+          "yieldBps": { "type": "integer" },
+          "opportunityBps": { "type": "integer" },
+          "proposedRunbookId": { "type": "string", "const": "RB-TEI-DEPLOY-UNDERYIELDING-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.TreasuryEfficiency.CorridorInefficient",
+      "description": "A settlement corridor costs above benchmark beyond tolerance; a reroute is proposed.",
+      "subject": "treasuryefficiency/corridor/<name>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "corridor", "pair", "excessBps"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "corridor": { "type": "string" },
+          "pair": { "type": "string" },
+          "costBps": { "type": "integer" },
+          "benchmarkBps": { "type": "integer" },
+          "excessBps": { "type": "integer" },
+          "monthlyOverspend": { "type": "string", "description": "exact decimal serialized as string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-TEI-REROUTE-CORRIDOR-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.TreasuryEfficiency.CorridorOverspendMaterial",
+      "description": "An inefficient corridor's estimated monthly overspend is at/above the renegotiation materiality; a fee renegotiation is proposed.",
+      "subject": "treasuryefficiency/corridor/<name>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "corridor", "monthlyOverspend"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "corridor": { "type": "string" },
+          "pair": { "type": "string" },
+          "monthlyOverspend": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-TEI-RENEGOTIATE-CORRIDOR-001" }
+        }
+      }
+    }
+  ]
+}

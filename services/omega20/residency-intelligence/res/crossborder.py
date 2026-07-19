@@ -14,13 +14,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Dict, List, Tuple
 
 from .config import Settings
-from .models import (
-    CrossBorderFlow,
-    DataFlow,
-    Finding,
-    FlowDisposition,
-    ResidencyPolicy,
-)
+from .models import CrossBorderFlow, DataFlow, Finding, FlowDisposition, ResidencyPolicy
 from .residencymap import jurisdiction_to_bloc, region_to_jurisdiction
 
 _R6 = Decimal("0.000001")
@@ -63,9 +57,7 @@ def analyze_flows(
         dest_juris = region_to_jurisdiction(dest_region)
 
         crosses_border = (
-            source_juris != ""
-            and dest_juris != ""
-            and source_juris != dest_juris
+            source_juris != "" and dest_juris != "" and source_juris != dest_juris
         )
         crosses_bloc = crosses_border and (
             jurisdiction_to_bloc(source_juris) != jurisdiction_to_bloc(dest_juris)

@@ -29,7 +29,7 @@
 //     -g korenetprod \
 //     -f infra/bicep/mcp-brain-identity.bicep \
 //     -p aksOidcIssuerUrl="$(az aks show -n akskoreneet -g korenetprod --query 'oidcIssuerProfile.issuerUrl' -o tsv)" \
-//        serviceBusNamespaceName='korenet-bus'
+//        serviceBusNamespaceName='korenet-servicebus'
 //
 // Then set the output brainClientId into the ServiceAccount annotation in
 // deploy/k8s/mcp-brain-layer.yaml (azure.workload.identity/client-id).
