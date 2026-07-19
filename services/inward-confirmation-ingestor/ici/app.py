@@ -1,0 +1,179 @@
+"""FastAPI surface for the Inward Confirmation Ingestor.
+
+Endpoints
+---------
+GET  /health, /readyz                          liveness / readiness
+POST /api/v1/inward/mt910                       ingest a signed inbound MT910 (raw)
+POST /api/v1/inward/camt054                     ingest a signed inbound camt.054 (raw XML)
+POST /api/v1/inward/gpi/poll                    pull the gpi Tracker for a UETR
+GET  /api/v1/evidence?uetr=<uetr>               PCR EVIDENCE_SOURCE_URL contract
+
+The MT910/camt.054 endpoints authenticate the RAW body via HMAC (fail-closed).
+The evidence endpoint returns the captured inward reference in the exact shape
+the Payment Confirmation Reconciler consumes, or 404 when nothing is captured.
+Nothing is ever fabricated.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import logging
+from typing import AsyncIterator, Optional
+from uuid import uuid4
+
+from fastapi import Depends, FastAPI, Request
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
+
+from . import __version__
+from .config import Settings, load_settings
+from .events import emit_error
+from .gpi_tracker import GpiTrackerClient
+from .models import AckSource
+from .parsers import ParseError
+from .security import SecurityError, verify_webhook_signature
+from .service import capture_gpi, capture_message
+from .store import build_store
+
+logger = logging.getLogger("ici.app")
+
+_settings = load_settings()
+_store = build_store(_settings)
+_tracker = GpiTrackerClient(_settings)
+
+
+@contextlib.asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    yield
+
+
+app = FastAPI(
+    title="Inward Confirmation Ingestor", version=__version__, lifespan=lifespan
+)
+
+
+def get_settings() -> Settings:
+    return _settings
+
+
+def _cid(provided: Optional[str]) -> str:
+    return (provided or "").strip() or str(uuid4())
+
+
+@app.get("/health")
+async def health() -> JSONResponse:
+    return JSONResponse(
+        {"status": "healthy", "service": "inward-confirmation-ingestor"}
+    )
+
+
+@app.get("/readyz")
+async def readyz() -> JSONResponse:
+    return JSONResponse(
+        {
+            "ready": True,
+            "persistence": _settings.persistence_enabled,
+            "gpiConfigured": _settings.gpi_configured,
+            "authEnforced": _settings.webhook_auth_enforce,
+        }
+    )
+
+
+async def _authenticate(request: Request, settings: Settings) -> bytes:
+    raw = await request.body()
+    verify_webhook_signature(settings, raw, request.headers.get("X-Kore-Signature"))
+    return raw
+
+
+async def _ingest_raw(
+    request: Request, settings: Settings, source: AckSource
+) -> JSONResponse:
+    cid = _cid(request.headers.get("X-Correlation-Id"))
+    try:
+        raw = await _authenticate(request, settings)
+    except SecurityError as exc:
+        return JSONResponse({"error": str(exc), "correlationId": cid}, status_code=401)
+    explicit_uetr = request.query_params.get("uetr")
+    try:
+        result = capture_message(
+            settings,
+            _store,
+            source=source,
+            raw=raw.decode("utf-8", errors="replace"),
+            correlation_id=cid,
+            explicit_uetr=explicit_uetr,
+        )
+    except ParseError as exc:
+        return JSONResponse({"error": str(exc), "correlationId": cid}, status_code=422)
+    return JSONResponse({"correlationId": cid, **result.to_dict()}, status_code=201)
+
+
+@app.post("/api/v1/inward/mt910")
+async def ingest_mt910(
+    request: Request, settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    return await _ingest_raw(request, settings, AckSource.MT910)
+
+
+@app.post("/api/v1/inward/camt054")
+async def ingest_camt054(
+    request: Request, settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    return await _ingest_raw(request, settings, AckSource.CAMT_054)
+
+
+class GpiPollRequest(BaseModel):
+    uetr: str = Field(..., min_length=8)
+    correlationId: Optional[str] = None
+
+
+@app.post("/api/v1/inward/gpi/poll")
+async def gpi_poll(
+    body: GpiPollRequest, settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    cid = _cid(body.correlationId)
+    try:
+        result = capture_gpi(
+            settings, _store, _tracker, uetr=body.uetr, correlation_id=cid
+        )
+    except Exception as exc:  # pragma: no cover - infra dependent
+        emit_error(
+            settings,
+            code="GPI_POLL_FAILED",
+            message=f"gpi poll failed for {body.uetr}: {exc}",
+            correlation_id=cid,
+            category="infrastructure",
+        )
+        return JSONResponse(
+            {"error": "gpi poll failed", "correlationId": cid}, status_code=502
+        )
+    if result is None:
+        return JSONResponse(
+            {
+                "correlationId": cid,
+                "uetr": body.uetr.lower(),
+                "captured": False,
+                "reason": "no confirmed gpi transaction (fail-closed)",
+            },
+            status_code=404,
+        )
+    return JSONResponse({"correlationId": cid, "captured": True, **result.to_dict()})
+
+
+@app.get("/api/v1/evidence")
+async def get_evidence(
+    uetr: str = "", settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    """PCR EVIDENCE_SOURCE_URL contract: return captured evidence for a UETR."""
+    cid = str(uuid4())
+    key = (uetr or "").strip().lower()
+    if not key:
+        return JSONResponse(
+            {"error": "uetr is required", "correlationId": cid}, status_code=400
+        )
+    conf = _store.get(key)
+    if conf is None:
+        return JSONResponse(
+            {"uetr": key, "found": False, "correlationId": cid}, status_code=404
+        )
+    return JSONResponse(conf.evidence_dict())
