@@ -80,6 +80,69 @@ async def _maybe_transmit_confirmation(
         return {"transmit": "failed", "reason": str(exc)}
 
 
+async def _request_bank_ack(
+    *,
+    uetr: str,
+    receiver_bic: Optional[str],
+    correlation_id: str,
+    settings: Settings,
+) -> Dict[str, Any]:
+    """In ACTIVE mode with a live gateway, send an MT199 REQUEST_ACKNOWLEDGMENT
+    nudge to the receiver bank for a payment we have not been able to confirm.
+
+    This is the outbound half of escalation: rather than only recording that a
+    confirmation is missing, we actively ask the bank to acknowledge the payment.
+    Fail-closed and never raises — without a live SWIFT gateway it returns
+    "unavailable" and transmits nothing.
+    """
+    if not settings.is_active:
+        return {"transmit": "skipped", "reason": "observe mode"}
+    if not receiver_bic:
+        return {"transmit": "skipped", "reason": "no receiver BIC"}
+    sig = lick_sign(
+        {
+            "uetr": uetr,
+            "correlationId": correlation_id,
+            "purpose": "REQUEST_ACKNOWLEDGMENT",
+        },
+        key=settings.lick_key,
+    )
+    try:
+        result = await transmit_mt199_confirmation(
+            receiver_bic=receiver_bic,
+            uetr=uetr,
+            correlation_id=correlation_id,
+            payload={"uetr": uetr, "purpose": "REQUEST_ACKNOWLEDGMENT"},
+            lick_signature=sig or "",
+            settings=settings,
+            purpose="REQUEST_ACKNOWLEDGMENT",
+        )
+        emit_event(
+            settings,
+            event_type="BankAckRequested",
+            correlation_id=correlation_id,
+            payload={"uetr": uetr, "receiverBic": receiver_bic, **result},
+        )
+        return {"transmit": "requested", **result}
+    except TransmitUnavailable as exc:
+        emit_error(
+            settings,
+            code="ACK_REQUEST_UNAVAILABLE",
+            message=str(exc),
+            correlation_id=correlation_id,
+            severity="MEDIUM",
+        )
+        return {"transmit": "unavailable", "reason": str(exc)}
+    except TransmitNotConfirmed as exc:
+        emit_error(
+            settings,
+            code="ACK_REQUEST_NOT_SENT",
+            message=str(exc),
+            correlation_id=correlation_id,
+        )
+        return {"transmit": "failed", "reason": str(exc)}
+
+
 async def handle_request(
     *,
     request_type: RequestType,
@@ -212,17 +275,28 @@ async def run_reconcile_cycle(
     )
 
     if settings.is_active and settings.transmit_configured:
+        ack_requests = 0
         for outcome in result.outcomes:
-            if outcome.status == ConfirmationStatus.CONFIRMED:
+            # Chase only payments past the ACK window with no captured confirmation
+            # (UNCONFIRMED). CONFIRMED needs nothing; PENDING is still within the
+            # window, so we wait rather than nag the bank prematurely. Each cycle's
+            # outbound ACK requests are capped for the same flood-protection reason
+            # as escalation events.
+            if outcome.status != ConfirmationStatus.UNCONFIRMED:
                 continue
             receiver = outcome.data.get("beneficiaryBic")
-            transmit = await _maybe_transmit_confirmation(
+            if not receiver:
+                continue
+            if ack_requests >= settings.escalate_max_per_cycle:
+                break
+            res = await _request_bank_ack(
                 uetr=outcome.uetr,
                 receiver_bic=receiver,
                 correlation_id=correlation_id,
                 settings=settings,
             )
-            if transmit.get("transmit") == "confirmed":
+            ack_requests += 1
+            if res.get("transmit") == "requested":
                 transmitted += 1
     result.transmitted = transmitted
     return result
