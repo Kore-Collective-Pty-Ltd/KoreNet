@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text;
 using System.Xml;
 using System.Xml.Xsl;
@@ -17,6 +17,15 @@ public interface ISwiftNetGatewayService
     Task<string> TransformPain001ToPacs008Async(string pain001Xml);
     Task<bool> ValidateIbanAsync(string iban);
     Task<object?> TraceTransactionAsync(string uetr);
+
+    /// <summary>
+    /// Transmit a NON-VALUE-BEARING status-request / acknowledgment nudge
+    /// (MT199 free-format or ISO 20022 pacs.028 FIToFIPaymentStatusRequest) for a
+    /// UETR whose confirmation is missing. Carries no funds instruction. Fail-closed:
+    /// only sends when live outbound is armed and the SWIFT channel is configured,
+    /// and NEVER fabricates a messageId.
+    /// </summary>
+    Task<SwiftNetResponse> SendStatusRequestAsync(SwiftNetStatusRequest request);
 }
 
 public class SwiftNetGatewayService : ISwiftNetGatewayService
@@ -234,6 +243,172 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
         }
     }
 
+    public async Task<SwiftNetResponse> SendStatusRequestAsync(SwiftNetStatusRequest request)
+    {
+        var koreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
+        var corr = string.IsNullOrWhiteSpace(request.CorrelationId) ? koreId : request.CorrelationId!;
+
+        // KoreNet-native auth: a genuine LICK signature must accompany the request.
+        if (string.IsNullOrWhiteSpace(request.LickSignature))
+        {
+            return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "REJECTED", ErrorMessage = "Missing LICK signature (fail-closed)" };
+        }
+        if (string.IsNullOrWhiteSpace(request.Uetr) || string.IsNullOrWhiteSpace(request.ReceiverBic))
+        {
+            return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "REJECTED", ErrorMessage = "uetr and receiverBic are required" };
+        }
+
+        var isMx = request.MessageType.Replace(".", string.Empty)
+            .StartsWith("pacs028", StringComparison.OrdinalIgnoreCase);
+        var messageType = isMx ? "pacs.028.001.03" : "MT199";
+
+        // Audit the intent regardless of send outcome.
+        await _messageBus.PublishAsync("swiftnet.statusrequest.initiated", new
+        {
+            KoreId = koreId,
+            CorrelationId = corr,
+            request.Uetr,
+            request.SenderBic,
+            request.ReceiverBic,
+            MessageType = messageType,
+            request.Purpose,
+            Timestamp = DateTime.UtcNow
+        });
+
+        // FAIL-CLOSED: never transmit (and never fabricate a messageId) unless live
+        // outbound is explicitly armed and a SWIFT endpoint is configured.
+        if (!IsLiveOutboundEnabled())
+        {
+            return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "NOT_SENT", ErrorMessage = "SWIFT live outbound disabled (SWIFT_LIVE_OUTBOUND) — fail-closed; no messageId fabricated" };
+        }
+
+        var endpoint = Environment.GetEnvironmentVariable("SWIFT_STATUS_REQUEST_ENDPOINT")
+            ?? Environment.GetEnvironmentVariable("SWIFT_NETWORK_ENDPOINT")
+            ?? _configuration["SwiftNet:Endpoint"];
+        if (string.IsNullOrWhiteSpace(endpoint))
+        {
+            return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "NOT_SENT", ErrorMessage = "SWIFT outbound endpoint not configured — fail-closed" };
+        }
+
+        try
+        {
+            var messageBody = isMx
+                ? BuildPacs028StatusRequest(request, messageType)
+                : BuildMt199StatusRequest(request);
+            var mediaType = isMx ? "application/xml" : "text/plain";
+
+            var client = _httpClientFactory.CreateClient("SwiftNet");
+            var content = new StringContent(messageBody, Encoding.UTF8, mediaType);
+            content.Headers.Add("X-Message-Type", messageType);
+            content.Headers.Add("X-UETR", request.Uetr);
+            content.Headers.Add("X-Kore-Id", koreId);
+            content.Headers.Add("X-Sender-Bic", request.SenderBic);
+            content.Headers.Add("X-Receiver-Bic", request.ReceiverBic);
+            content.Headers.Add("X-Non-Value-Bearing", "true");
+            content.Headers.Add("X-LICK-Signature", request.LickSignature);
+
+            _logger.LogInformation("Transmitting {MessageType} status-request to SWIFT {Endpoint} UETR={Uetr}", messageType, endpoint, request.Uetr);
+            var response = await client.PostAsync(endpoint, content);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("SWIFT status-request failed {Status}: {Body}", response.StatusCode, body);
+                return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "FAILED", ErrorMessage = $"SWIFT outbound HTTP {(int)response.StatusCode}" };
+            }
+
+            // Only report success with a REAL network message id from the channel.
+            var messageId = ExtractMessageId(body)
+                ?? (response.Headers.TryGetValues("X-Message-Id", out var vals) ? vals.FirstOrDefault() : null);
+            if (string.IsNullOrWhiteSpace(messageId))
+            {
+                _logger.LogError("SWIFT status-request: gateway did not return a messageId (fail-closed) UETR={Uetr}", request.Uetr);
+                return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "NOT_CONFIRMED", ErrorMessage = "SWIFT channel did not confirm a real send (no messageId) — fail-closed" };
+            }
+
+            await _messageBus.PublishAsync("swiftnet.statusrequest.transmitted", new
+            {
+                KoreId = koreId,
+                CorrelationId = corr,
+                request.Uetr,
+                MessageType = messageType,
+                MessageId = messageId,
+                Timestamp = DateTime.UtcNow
+            });
+
+            return new SwiftNetResponse { Success = true, KoreId = koreId, Uetr = request.Uetr, MessageId = messageId, Status = "TRANSMITTED", TransactionReference = messageId };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "SWIFT status-request transmission error for UETR {Uetr}", request.Uetr);
+            return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "ERROR", ErrorMessage = ex.Message };
+        }
+    }
+
+    private static string BuildMt199StatusRequest(SwiftNetStatusRequest r)
+    {
+        // Free-format MT199. NON-VALUE-BEARING: no :32A: amount field.
+        var sender = (r.SenderBic ?? string.Empty).PadRight(11, 'X').Substring(0, 11);
+        var receiver = (r.ReceiverBic ?? string.Empty).PadRight(11, 'X').Substring(0, 11);
+        var reference = $"SR{DateTime.UtcNow:yyMMddHHmmss}";
+        var sb = new StringBuilder();
+        sb.Append("{1:F01").Append(sender).Append("0000000000}");
+        sb.Append("{2:I199").Append(receiver).Append("N}");
+        sb.Append("{4:\r\n");
+        sb.Append(":20:").Append(reference).Append("\r\n");
+        sb.Append(":21:").Append(r.Uetr.Length >= 16 ? r.Uetr.Substring(0, 16) : r.Uetr).Append("\r\n");
+        sb.Append(":79:/ACK/REQUEST ACKNOWLEDGMENT\r\n");
+        sb.Append("/UETR/").Append(r.Uetr).Append("\r\n");
+        sb.Append("/PURP/").Append(r.Purpose).Append("\r\n");
+        sb.Append("-}");
+        return sb.ToString();
+    }
+
+    private static string BuildPacs028StatusRequest(SwiftNetStatusRequest r, string messageType)
+    {
+        var msgId = $"SR{DateTime.UtcNow:yyMMddHHmmssfff}";
+        var created = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
+        var ns = $"urn:iso:std:iso:20022:tech:xsd:{messageType}";
+        return
+            $"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n" +
+            $"<Document xmlns=\"{ns}\">\r\n" +
+            "  <FIToFIPmtStsReq>\r\n" +
+            "    <GrpHdr>\r\n" +
+            $"      <MsgId>{msgId}</MsgId>\r\n" +
+            $"      <CreDtTm>{created}</CreDtTm>\r\n" +
+            $"      <InstgAgt><FinInstnId><BICFI>{r.SenderBic}</BICFI></FinInstnId></InstgAgt>\r\n" +
+            $"      <InstdAgt><FinInstnId><BICFI>{r.ReceiverBic}</BICFI></FinInstnId></InstdAgt>\r\n" +
+            "    </GrpHdr>\r\n" +
+            "    <TxInf>\r\n" +
+            $"      <OrgnlUETR>{r.Uetr}</OrgnlUETR>\r\n" +
+            "    </TxInf>\r\n" +
+            "  </FIToFIPmtStsReq>\r\n" +
+            "</Document>";
+    }
+
+    private static string? ExtractMessageId(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body)) return null;
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(body);
+            foreach (var key in new[] { "messageId", "MessageId", "messageID", "id" })
+            {
+                if (doc.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object
+                    && doc.RootElement.TryGetProperty(key, out var v)
+                    && v.ValueKind == System.Text.Json.JsonValueKind.String)
+                {
+                    var s = v.GetString();
+                    if (!string.IsNullOrWhiteSpace(s)) return s;
+                }
+            }
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            // Non-JSON body — no messageId to extract (fail-closed).
+        }
+        return null;
+    }
+
     public async Task<string> TransformPain001ToPacs008Async(string pain001Xml)
     {
         try
@@ -359,4 +534,24 @@ public class SwiftNetResponse
     public string? Uetr { get; set; }
     public string? TransactionReference { get; set; }
     public string? ErrorMessage { get; set; }
+
+    /// <summary>Real network message id returned by the SWIFT channel. Never fabricated.</summary>
+    public string? MessageId { get; set; }
+    public string? Status { get; set; }
+}
+
+/// <summary>
+/// A non-value-bearing status-request / acknowledgment nudge. Mirrors the body the
+/// Payment Confirmation Reconciler posts. No amount / IBANs — this NEVER moves money.
+/// </summary>
+public class SwiftNetStatusRequest
+{
+    public string SenderBic { get; set; } = string.Empty;
+    public string ReceiverBic { get; set; } = string.Empty;
+    public string Uetr { get; set; } = string.Empty;
+    /// <summary>"MT199" (free-format) or "pacs.028" (FIToFIPaymentStatusRequest).</summary>
+    public string MessageType { get; set; } = "MT199";
+    public string Purpose { get; set; } = "REQUEST_ACKNOWLEDGMENT";
+    public string? CorrelationId { get; set; }
+    public string? LickSignature { get; set; }
 }
