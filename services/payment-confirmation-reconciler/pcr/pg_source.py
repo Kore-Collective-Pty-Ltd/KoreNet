@@ -70,11 +70,10 @@ def _pg_query_sync(
     import psycopg
     from psycopg.rows import dict_row
 
-    with psycopg.connect(
-        conn_string,
-        connect_timeout=max(1, timeout_ms // 1000),
-        autocommit=False,
-    ) as conn:
+    connect_timeout = max(1, timeout_ms // 1000)
+    kwargs = _normalize_conn(conn_string)
+    kwargs["connect_timeout"] = connect_timeout
+    with psycopg.connect(autocommit=False, **kwargs) as conn:
         conn.read_only = True
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(f"SET LOCAL statement_timeout = {int(timeout_ms)}")
@@ -82,6 +81,74 @@ def _pg_query_sync(
             rows = cur.fetchall()
         conn.rollback()
         return [dict(r) for r in rows]
+
+
+# .NET/Npgsql key -> psycopg (libpq) keyword.
+_DOTNET_KEYMAP = {
+    "host": "host",
+    "server": "host",
+    "port": "port",
+    "database": "dbname",
+    "username": "user",
+    "user id": "user",
+    "userid": "user",
+    "uid": "user",
+    "password": "password",
+    "pwd": "password",
+}
+
+
+def _normalize_conn(conn_string: str) -> Dict[str, Any]:
+    """Return psycopg connect() kwargs for either a libpq URI/keyword string or a
+    .NET/Npgsql ``Host=...;Database=...;`` string.
+
+    A URI (``postgresql://``) or libpq keyword string is passed through as
+    ``conninfo``. A .NET-style string (which psycopg rejects with
+    ``invalid connection option "Host"``) is parsed into explicit kwargs and its
+    ``Ssl Mode`` mapped to libpq ``sslmode``.
+    """
+    cs = (conn_string or "").strip()
+    if "://" in cs or ("=" not in cs.split(";", 1)[0]):
+        return {"conninfo": cs}
+    # Heuristic: .NET style if it contains a "Host=" / "Server=" / "Database=" token.
+    lowered = cs.lower()
+    if not any(k in lowered for k in ("host=", "server=", "database=")):
+        return {"conninfo": cs}
+    out: Dict[str, Any] = {}
+    sslmode: Optional[str] = None
+    for part in cs.split(";"):
+        if "=" not in part:
+            continue
+        raw_key, _, raw_val = part.partition("=")
+        key = raw_key.strip().lower()
+        val = raw_val.strip()
+        if not val:
+            continue
+        if key in _DOTNET_KEYMAP:
+            out[_DOTNET_KEYMAP[key]] = val
+        elif key in ("ssl mode", "sslmode"):
+            sslmode = {
+                "require": "require",
+                "prefer": "prefer",
+                "disable": "disable",
+                "allow": "allow",
+                "verifyca": "verify-ca",
+                "verify-ca": "verify-ca",
+                "verifyfull": "verify-full",
+                "verify-full": "verify-full",
+            }.get(val.lower().replace(" ", ""), "require")
+    # Azure Database for PostgreSQL requires TLS; default to require when unset.
+    out["sslmode"] = sslmode or "require"
+    return {"conninfo": psycopg_make_conninfo(out)}
+
+
+def psycopg_make_conninfo(kwargs: Dict[str, Any]) -> str:
+    """Build a libpq keyword/value conninfo string from kwargs (quote-safe)."""
+    parts: List[str] = []
+    for k, v in kwargs.items():
+        s = str(v).replace("\\", "\\\\").replace("'", "\\'")
+        parts.append(f"{k}='{s}'" if (" " in s or "'" in s) else f"{k}={s}")
+    return " ".join(parts)
 
 
 class PgSources:
