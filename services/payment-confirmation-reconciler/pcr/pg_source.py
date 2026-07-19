@@ -25,7 +25,9 @@ from .models import ConfirmationEvidence, PendingPayment
 logger = logging.getLogger("pcr.pg_source")
 
 # Recent-window and per-query row caps keep every scan bounded and fast.
-_PENDING_WINDOW_DAYS = 180
+_DEFAULT_PENDING_WINDOW_MINUTES = (
+    2880  # 48h; overridden by Settings.pending_window_minutes
+)
 _HARD_ROW_CAP = 500
 
 # A genuine bank confirmation: a real external settlement reference that is NOT
@@ -43,10 +45,13 @@ LIMIT 1
 """
 
 # Dispatched payments that do NOT yet carry a genuine bank confirmation — the
-# population the reconciler exists to surface.
+# population the reconciler exists to surface. Bounded to a recent dispatch window
+# and annotated with age (minutes) so the engine can distinguish PENDING (still
+# within the ACK window) from UNCONFIRMED (likely dropped).
 _PENDING_SQL = """
 SELECT uetr, status, settlement_status, settlement_reference, bank_swift,
-       amount, currency, bank_swift AS beneficiary_bic, created_at
+       amount, currency, bank_swift AS beneficiary_bic, created_at,
+       floor(EXTRACT(EPOCH FROM (now() - created_at)) / 60)::bigint AS age_minutes
 FROM settlement_transactions
 WHERE uetr IS NOT NULL
   AND NOT (
@@ -54,7 +59,7 @@ WHERE uetr IS NOT NULL
     AND settlement_reference <> uetr
     AND bank_swift IS NOT NULL
   )
-  AND created_at > now() - (%(window_days)s * interval '1 day')
+  AND created_at > now() - (%(window_minutes)s * interval '1 minute')
 ORDER BY created_at DESC
 LIMIT %(limit)s
 """
@@ -171,11 +176,14 @@ class PgSources:
         limit = min(max(0, max_batch), _HARD_ROW_CAP)
         if limit == 0:
             return []
+        window = getattr(
+            self._settings, "pending_window_minutes", _DEFAULT_PENDING_WINDOW_MINUTES
+        )
         try:
             rows = _pg_query_sync(
                 self._conn,
                 _PENDING_SQL,
-                {"window_days": _PENDING_WINDOW_DAYS, "limit": limit},
+                {"window_minutes": int(window), "limit": limit},
                 self._timeout_ms(),
             )
         except Exception as exc:
@@ -205,7 +213,11 @@ class PgSources:
                         and hasattr(r["created_at"], "isoformat")
                         else None
                     ),
-                    age_minutes=None,
+                    age_minutes=(
+                        int(r["age_minutes"])
+                        if r.get("age_minutes") is not None
+                        else None
+                    ),
                     source="pg.settlement_transactions",
                 )
             )
