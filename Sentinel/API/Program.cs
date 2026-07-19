@@ -92,9 +92,9 @@ builder.Services.AddSentinelCore(builder.Configuration);
 var keyVaultUrl = "https://koreconfigsa.vault.azure.net/";
 SecretClient? secretClient = null;
 
-var clientId = Common.Fabric.Configuration.EntraSecretResolver.ResolveClientId(builder.Configuration);
-var clientSecret = Common.Fabric.Configuration.EntraSecretResolver.ResolveClientSecret(builder.Configuration);
-var tenantId = Common.Fabric.Configuration.EntraSecretResolver.ResolveTenantId(builder.Configuration);
+var clientId = Sentinel.Core.Configuration.EntraSecretResolver.ResolveClientId(builder.Configuration);
+var clientSecret = Sentinel.Core.Configuration.EntraSecretResolver.ResolveClientSecret(builder.Configuration);
+var tenantId = Sentinel.Core.Configuration.EntraSecretResolver.ResolveTenantId(builder.Configuration);
 
 if (!string.IsNullOrEmpty(clientId) && !string.IsNullOrEmpty(clientSecret) && !string.IsNullOrEmpty(tenantId))
 {
