@@ -1,0 +1,220 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 40 — Corridor Performance Intelligence
+  version: 1.0.0
+  description: >
+    SHADOW-MODE, read-only / propose-only payment-corridor performance
+    analytics: deterministic per-corridor scoring (success rate, latency
+    conformance, cost efficiency, FX spread, tail-latency variance),
+    HEALTHY/DEGRADED/FAILING classification, route ranking, and PROPOSE-ONLY
+    reroute/alert/renegotiate/throttle runbooks. Executes nothing, reroutes
+    nothing, moves no money.
+servers:
+  - url: https://corridor.korenet.cloud
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is healthy
+  /readyz:
+    get:
+      operationId: getReadyz
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready
+        "503":
+          description: LICK signing not provisioned (fail-closed)
+  /api/v1/corridor/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied corridor snapshot into a LICK-signed report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed corridor performance report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CorridorReport"
+  /api/v1/corridor/report:
+    get:
+      operationId: getReport
+      summary: Analyze the live upstream corridor snapshot
+      responses:
+        "200":
+          description: LICK-signed corridor performance report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CorridorReport"
+        "503":
+          description: Upstream corridor metrics source not configured (fail-closed)
+  /api/v1/corridor/latency:
+    post:
+      operationId: latencyView
+      summary: Latency-SLA conformance view for a supplied snapshot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: Per-corridor latency conformance
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CorridorLatency" }
+  /api/v1/corridor/routing:
+    post:
+      operationId: routingRecommendations
+      summary: Route ranking and reroute recommendations (propose-only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: Per-route ranking with reroute advice
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/RouteRecommendation" }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Corridor:
+      type: object
+      required: [corridorId]
+      properties:
+        corridorId: { type: string }
+        source: { type: string }
+        destination: { type: string }
+        currencyPair: { type: string }
+        rail: { type: string }
+        total: { type: integer, minimum: 0 }
+        successes: { type: integer, minimum: 0 }
+        failures: { type: integer, minimum: 0 }
+        latencySamplesMs:
+          type: array
+          items: { type: integer, minimum: 0 }
+        p50Ms: { type: integer, minimum: 0, nullable: true }
+        p95Ms: { type: integer, minimum: 0, nullable: true }
+        p99Ms: { type: integer, minimum: 0, nullable: true }
+        avgCostRatio: { type: string, description: "exact decimal serialized as string" }
+        fxSpreadBps: { type: string, description: "exact decimal serialized as string" }
+        slaMinSuccessRate: { type: string, nullable: true }
+        slaMaxP95Ms: { type: integer, minimum: 0, nullable: true }
+    SnapshotBody:
+      type: object
+      properties:
+        corridors:
+          type: array
+          items: { $ref: "#/components/schemas/Corridor" }
+        capturedAt: { type: string, format: date-time, nullable: true }
+    CorridorScore:
+      type: object
+      properties:
+        corridorId: { type: string }
+        source: { type: string }
+        destination: { type: string }
+        currencyPair: { type: string }
+        rail: { type: string }
+        routeKey: { type: string }
+        status: { type: string, enum: [HEALTHY, DEGRADED, FAILING] }
+        total: { type: integer }
+        successes: { type: integer }
+        failures: { type: integer }
+        successRate: { type: string }
+        p50Ms: { type: integer }
+        p95Ms: { type: integer }
+        p99Ms: { type: integer }
+        targetP95Ms: { type: integer }
+        latencyBreach: { type: boolean }
+        latencyHeadroomMs: { type: integer }
+        tailRatio: { type: string }
+        costRatio: { type: string }
+        costBreach: { type: boolean }
+        fxSpreadBps: { type: string }
+        spreadBreach: { type: boolean }
+        score: { type: string }
+        rationale: { type: string }
+    CorridorLatency:
+      type: object
+      properties:
+        corridorId: { type: string }
+        routeKey: { type: string }
+        p50Ms: { type: integer }
+        p95Ms: { type: integer }
+        p99Ms: { type: integer }
+        targetP95Ms: { type: integer }
+        breach: { type: boolean }
+        headroomMs: { type: integer }
+        tailRatio: { type: string }
+    RouteRecommendation:
+      type: object
+      properties:
+        routeKey: { type: string }
+        source: { type: string }
+        destination: { type: string }
+        currencyPair: { type: string }
+        candidates:
+          type: array
+          items: { type: string }
+        preferredCorridorId: { type: string }
+        preferredRail: { type: string }
+        preferredStatus: { type: string, enum: [HEALTHY, DEGRADED, FAILING] }
+        preferredScore: { type: string }
+        rerouteAdvised: { type: boolean }
+        rationale: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    CorridorReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        corridorCount: { type: integer }
+        allHealthy: { type: boolean }
+        degradedCount: { type: integer }
+        failingCount: { type: integer }
+        breachCount: { type: integer }
+        corridors:
+          type: array
+          items: { $ref: "#/components/schemas/CorridorScore" }
+        proposals:
+          type: array
+          items: { $ref: "#/components/schemas/RunbookProposal" }
+        lickSignature:
+          type: object
+          additionalProperties: { type: string }
