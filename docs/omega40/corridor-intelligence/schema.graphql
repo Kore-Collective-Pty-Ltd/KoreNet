@@ -1,0 +1,73 @@
+# KoreNet Omega 40 — Corridor Performance Intelligence GraphQL schema.
+# Read-only / SHADOW-MODE. Mirrors the Strawberry schema exposed at /graphql
+# (corridor/graphql_schema.py). Field names are camelCase (Strawberry default
+# snake_case -> camelCase conversion). Scores/ratios/bps are Float here (the
+# engine computes exact Decimal; the GraphQL surface casts to float()).
+
+"""A PROPOSE-ONLY runbook recommendation. Executes nothing."""
+type RunbookProposalType {
+  runbookId: String!
+  target: String!
+  rationale: String!
+  expectedOutcome: String!
+  """Exact confirmation phrase a human operator must supply out of band."""
+  confirmationPhrase: String!
+  executionTool: String!
+  correlationId: String!
+}
+
+"""Deterministic score for one payment corridor."""
+type CorridorScoreType {
+  corridorId: String!
+  source: String!
+  destination: String!
+  currencyPair: String!
+  rail: String!
+  """source->destination:currencyPair grouping key."""
+  routeKey: String!
+  """Corridor status: HEALTHY | DEGRADED | FAILING."""
+  status: String!
+  total: Int!
+  successes: Int!
+  failures: Int!
+  successRate: Float!
+  p50Ms: Int!
+  p95Ms: Int!
+  p99Ms: Int!
+  targetP95Ms: Int!
+  latencyBreach: Boolean!
+  latencyHeadroomMs: Int!
+  """p99/p50 tail-latency ratio."""
+  tailRatio: Float!
+  costRatio: Float!
+  costBreach: Boolean!
+  fxSpreadBps: Float!
+  spreadBreach: Boolean!
+  """Composite score 0..1 (higher is better)."""
+  score: Float!
+  rationale: String!
+}
+
+"""A LICK-signed corridor performance report over a supplied snapshot."""
+type CorridorReportType {
+  correlationId: String!
+  generatedAt: String!
+  corridorCount: Int!
+  """True only when every corridor is HEALTHY."""
+  allHealthy: Boolean!
+  degradedCount: Int!
+  failingCount: Int!
+  breachCount: Int!
+  """Per-corridor scores (FAILING first, then DEGRADED, then HEALTHY)."""
+  corridors: [CorridorScoreType!]!
+  proposals: [RunbookProposalType!]!
+}
+
+type Query {
+  """
+  Score a supplied corridor snapshot (JSON), classify each corridor, rank routes
+  and derive PROPOSE-ONLY runbooks. Resolves via CorridorEngine.analyze.
+  SHADOW-MODE: executes nothing, reroutes nothing, moves no money.
+  """
+  corridorReport(snapshot: JSON): CorridorReportType!
+}
