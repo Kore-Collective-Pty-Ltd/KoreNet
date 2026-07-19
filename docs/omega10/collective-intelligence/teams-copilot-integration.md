@@ -43,7 +43,7 @@ The `mcp-collective-intelligence-server` exposes read-only tools to Copilot:
 | `cci_cluster` | Insight clusters. |
 | `cci_route` | Capability routing. |
 
-Authorized operational-intelligence agents (Sovereign Cloud, Copilot Prime, The
+Authorized operational-intelligence agents (Sovereign Cloud, KoreNet Prime, The
 Commander, The Oracle, MASS, Inspector Gadget, The Scribe, KoreNet Fleet Intel,
 Autonomous Operator) may consume these tools for SITREP and decision-support.
 Any agent adding these tools must declare them in its `.agent.md` in a separate
