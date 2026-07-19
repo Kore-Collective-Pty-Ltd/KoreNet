@@ -213,6 +213,20 @@ for cfg in NCD_CONFIGS:
 # ---------------------------------------------------------------------------
 # CUSIP generation (Luhn-based check digit)
 # ---------------------------------------------------------------------------
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import os as _cg_os  # noqa: E402
+import sys as _cg_sys  # noqa: E402
+_cg_sys.path.insert(
+    0,
+    _cg_os.path.join(
+        _cg_os.path.dirname(_cg_os.path.abspath(__file__)), "services", "shared"
+    ),
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 def generate_cusip(issuer_prefix: str) -> str:
     """Generate a valid 9-character CUSIP with proper check digit."""
     base = issuer_prefix.upper()[:6].ljust(6, "0")
@@ -680,6 +694,10 @@ def apply_branding_overlay(input_pdf_path, output_pdf_path, ncd_cfg, isin_record
 # ---------------------------------------------------------------------------
 def register_isin_for_ncd(ncd_cfg):
     """Register ISIN in the KoreNet ISIN Registry (idempotent)."""
+    # Fail-closed: refuse to register/claim external custody for this NCD
+    # without a verifiable EXTERNAL confirmation (KORE_CUSTODY_CONFIRMATIONS).
+    for _csd in ("CLEARSTREAM", "EUROCLEAR", "DTC",):
+        require_verified_custody_registration(_csd, ncd_cfg["ncd_id"])
     from isin_registry import ISINRegistry
 
     registry = ISINRegistry()
