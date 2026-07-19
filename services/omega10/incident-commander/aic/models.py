@@ -132,6 +132,7 @@ class IncidentReport(_Base):
     total_value_at_risk: Decimal = Field(
         default=Decimal("0"), alias="totalValueAtRisk"
     )
+    reviews: List["PostIncidentReview"] = Field(default_factory=list)
     lick_signature: Optional[Dict[str, str]] = Field(
         default=None, alias="lickSignature"
     )
@@ -157,3 +158,8 @@ class PostIncidentReview(_Base):
     lick_signature: Optional[Dict[str, str]] = Field(
         default=None, alias="lickSignature"
     )
+
+
+# Resolve the forward reference from IncidentReport.reviews now that
+# PostIncidentReview is defined.
+IncidentReport.model_rebuild()
