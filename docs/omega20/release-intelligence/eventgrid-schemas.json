@@ -1,0 +1,100 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudevents/spec/v1.0.2/cloudevents/formats/cloudevents.json",
+  "description": "KoreNet Omega 20 — Release Train Intelligence Event Grid schemas, expressed as CloudEvents 1.0. REL emits notification/insight events only; it never emits an execution command. All state changes remain PROPOSE-ONLY: each insight event names the gated runbook a human may confirm via the runbook executor (which additionally enforces the PNR preflight gate). Delivered to Event Grid topic korenet-omega20-releasetrain; also mirrored to the Service Bus event topic (default sentinel-events).",
+  "specVersion": "1.0",
+  "cloudEventEnvelope": {
+    "specversion": "1.0",
+    "type": "KoreNet.ReleaseTrain.<Event>",
+    "source": "/korenet/omega20/release-intelligence",
+    "id": "uuid",
+    "subject": "releasetrain/<train>/<service> | report/<correlationId>",
+    "time": "ISO8601",
+    "datacontenttype": "application/json",
+    "data": {}
+  },
+  "events": [
+    {
+      "type": "KoreNet.ReleaseTrain.ReportProduced",
+      "description": "A LICK-signed release-train report was produced (mirrors the rel.report EventBus event).",
+      "subject": "report/<correlationId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "train", "serviceCount", "timestamp"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "train": { "type": "string" },
+          "serviceCount": { "type": "integer" },
+          "allServicesReady": { "type": "boolean" },
+          "blockedCount": { "type": "integer" },
+          "collisionCount": { "type": "integer" },
+          "proposalCount": { "type": "integer" },
+          "source": { "type": "string", "enum": ["request", "upstream"] },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.ReleaseTrain.ServiceBlocked",
+      "description": "A service scored status BLOCKED (readiness at/below REL_READINESS_FAIL_SCORE, in a freeze window, or a hard-fail dimension); holding the service out of the train is proposed.",
+      "subject": "releasetrain/<train>/<service>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "target", "readinessScore", "status"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "target": { "type": "string", "description": "service name" },
+          "readinessScore": { "type": "string", "description": "exact decimal serialized as string" },
+          "status": { "type": "string", "const": "BLOCKED" },
+          "inFreezeWindow": { "type": "boolean" },
+          "proposedRunbookId": { "type": "string", "const": "RB-REL-HOLD-SERVICE-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.ReleaseTrain.ChangeCollisionDetected",
+      "description": "Two or more services in the same train touch a shared interface/dependency; sequencing/resolution of the collision is proposed.",
+      "subject": "releasetrain/<train>/<interface>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "interface", "services", "severity"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "interface": { "type": "string", "description": "shared interface/dependency name" },
+          "services": { "type": "array", "items": { "type": "string" } },
+          "severity": { "type": "string", "enum": ["MEDIUM", "HIGH"] },
+          "proposedRunbookId": { "type": "string", "const": "RB-REL-RESOLVE-COLLISION-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.ReleaseTrain.TrainScheduleProposed",
+      "description": "Every service in the train scored READY and no collisions remain; scheduling the release train is proposed.",
+      "subject": "releasetrain/<train>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "train", "rationale"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "train": { "type": "string" },
+          "rationale": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-REL-SCHEDULE-TRAIN-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.ReleaseTrain.FreezeExtensionProposed",
+      "description": "A service is in a freeze window (or the platform freeze is active) while blockers remain; extending the freeze is proposed.",
+      "subject": "releasetrain/<train>/<service>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "target", "rationale"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "target": { "type": "string", "description": "service name or 'platform'" },
+          "rationale": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-REL-EXTEND-FREEZE-001" }
+        }
+      }
+    }
+  ]
+}
