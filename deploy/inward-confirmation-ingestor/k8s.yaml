@@ -1,0 +1,134 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: inward-confirmation-ingestor
+  namespace: default
+  labels:
+    app: inward-confirmation-ingestor
+    tier: settlement
+spec:
+  selector:
+    app: inward-confirmation-ingestor
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inward-confirmation-ingestor
+  namespace: default
+  labels:
+    app: inward-confirmation-ingestor
+    tier: settlement
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: inward-confirmation-ingestor
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: inward-confirmation-ingestor
+        tier: settlement
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: inward-confirmation-ingestor
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: ingestor
+          image: korenetsacr.azurecr.io/inward-confirmation-ingestor:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: HEALTH_PORT
+              value: "8080"
+            - name: ICI_WEBHOOK_AUTH_ENFORCE
+              value: "true"
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: inward-confirmation-ingestor-config
+                  key: SERVICE_BUS_NAMESPACE_FQDN
+            - name: ICI_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: inward-confirmation-ingestor-secrets
+                  key: ICI_WEBHOOK_SECRET
+            - name: ICI_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: inward-confirmation-ingestor-secrets
+                  key: ICI_PG_CONNECTION_STRING
+            - name: ICI_LICK_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: inward-confirmation-ingestor-secrets
+                  key: ICI_LICK_KEY
+            - name: GPI_TRACKER_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: inward-confirmation-ingestor-config
+                  key: GPI_TRACKER_URL
+                  optional: true
+            - name: GPI_TRACKER_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: inward-confirmation-ingestor-secrets
+                  key: GPI_TRACKER_API_KEY
+                  optional: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: inward-confirmation-ingestor
+  namespace: default
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: inward-confirmation-ingestor
