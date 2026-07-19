@@ -437,6 +437,21 @@ fleet:
       uniform: quantum-sovereign
       enforced: true
       appliesTo: all-fleet-agents
+    # Governance audit level. Every fleet agent operates at the sovereign global
+    # audit tier: apex-elite classification, Omega-30 program scope, under the
+    # Apex Sovereign Quantum Global Audit standard (every authoritative action
+    # LICK-signed + KoreChain GENESIS-07 anchored). This is a governance/audit
+    # LABEL consumed by audit + verification tooling; it grants NO runtime
+    # authority and never lifts the state-change gate.
+    auditLevel:
+      appliesTo: all-fleet-agents
+      uniform: true
+      classification: apex-elite
+      programScope: omega-30
+      standard: apex-sovereign-quantum-global-audit
+      lickSigned: true
+      korechainAnchored: true         # GENESIS-07 rooted decision ledger
+      enforced: true
     # Uniform agent identity posture. Every fleet agent presents the SAME
     # identity surface: mutual TLS, one shared JWT contract, universal
     # superadmin authority, and a per-agent LICK signature on every call.
@@ -601,6 +616,29 @@ liveIntegrations:
       - vendor-intelligence-mcp              # vendor_* vendor spend intelligence
     transport: mcp
     writeToolsRemainGated: true
+  gateways:
+    # Sovereign gateway fabric the fleet is wired through. These are routing /
+    # clearance surfaces, NOT credential grants; all state-changing traffic still
+    # rides the runbook confirmation phrase + PNR preflight (fail-closed).
+    appliesTo: all-fleet-agents
+    sovereignGateway:
+      role: sovereign ingress/egress gateway (signed, approval-required)
+      key: sovereign-gateway
+      credentialSource: key-vault
+      stateChangeGate: inherits
+    eternalGateway:
+      role: eternal gateway - always-on sovereign corridor continuity surface
+      key: eternal-gateway
+      deployment: deploy/staging/prod-ns-korenet.yaml   # eternal-gateway Deployment (ns korenet)
+      credentialSource: key-vault
+      stateChangeGate: inherits
+    fastPass:
+      # FastPass is a corridor-CLEARANCE authority code (authorityCode: FASTPASS,
+      # "FastPass Corridor Clearance") referenced by the fleet as a clearance
+      # surface. It is NOT an agent credential and never lifts the gate.
+      role: FastPass corridor clearance authority (payment/settlement corridor)
+      authorityCode: FASTPASS
+      stateChangeGate: inherits
   entra:
     role: identity + RBAC
     binding: k8s/rbac-entra-id.yaml
