@@ -1,0 +1,52 @@
+# KoreNet Omega 30 â€” Market Abuse Surveillance Intelligence GraphQL schema.
+# Read-only / SHADOW-MODE. Mirrors the Strawberry schema exposed at /graphql
+# (surv/graphql_schema.py). Field names are camelCase (Strawberry default
+# snake_case -> camelCase conversion). Monetary totals are Float here (the engine
+# computes exact Decimal; the GraphQL surface casts to float()). No PII is exposed
+# â€” account identifiers only.
+
+"""A single laundering-typology hit with its weight and explanation."""
+type TypologyHitType {
+  """Typology: structuring | smurfing | layering | mule-network."""
+  typology: String!
+  """Score weight contributed by this typology."""
+  weight: Int!
+  """Human-readable explanation of the match."""
+  detail: String!
+}
+
+"""Per-subject laundering-typology assessment (account identifier only; no PII)."""
+type SubjectAlertType {
+  account: String!
+  """Subject status: CLEAR | MONITOR | ALERT."""
+  status: String!
+  """Capped weighted typology score (0..100)."""
+  score: Int!
+  txnCount: Int!
+  """Total inbound (credit) amount over the window."""
+  inboundTotal: Float!
+  """Total outbound (debit) amount over the window."""
+  outboundTotal: Float!
+  typologies: [TypologyHitType!]!
+}
+
+"""A LICK-signed SURV report over an upstream monitoring snapshot."""
+type SurvReportType {
+  correlationId: String!
+  subjectCount: Int!
+  """True only when every subject scored CLEAR."""
+  clear: Boolean!
+  alertCount: Int!
+  monitorCount: Int!
+  """Per-subject results (ALERT first, then MONITOR, then CLEAR)."""
+  subjects: [SubjectAlertType!]!
+}
+
+type Query {
+  """
+  Pull the live upstream monitoring snapshot, score laundering typologies per
+  subject, and return the report. Resolves via UpstreamClient.snapshot ->
+  SurvEngine.analyze. SHADOW-MODE: files nothing, freezes nothing.
+  """
+  amlReport: SurvReportType!
+}
