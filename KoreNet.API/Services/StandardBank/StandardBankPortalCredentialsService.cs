@@ -35,6 +35,10 @@ public sealed class StandardBankPortalCredentialsService : IStandardBankPortalCr
             SandboxClientSecretConfigured = !string.IsNullOrWhiteSpace(StandardBankApiCredentialResolver.ResolveClientSecret(_configuration, StandardBankRail.Sandbox)),
             SandboxApiKeyConfigured = !string.IsNullOrWhiteSpace(StandardBankApiCredentialResolver.ResolveApiKey(_configuration, StandardBankRail.Sandbox)),
             SandboxBaseUrlConfigured = !string.IsNullOrWhiteSpace(StandardBankApiCredentialResolver.ResolveBaseUrl(_configuration, StandardBankRail.Sandbox)),
+            H2HClientIdConfigured = !string.IsNullOrWhiteSpace(StandardBankApiCredentialResolver.ResolveClientId(_configuration, StandardBankRail.H2H)),
+            H2HClientSecretConfigured = !string.IsNullOrWhiteSpace(StandardBankApiCredentialResolver.ResolveClientSecret(_configuration, StandardBankRail.H2H)),
+            H2HApiKeyConfigured = !string.IsNullOrWhiteSpace(StandardBankApiCredentialResolver.ResolveApiKey(_configuration, StandardBankRail.H2H)),
+            H2HBaseUrlConfigured = !string.IsNullOrWhiteSpace(StandardBankApiCredentialResolver.ResolveBaseUrl(_configuration, StandardBankRail.H2H)),
             KeyVaultName = ResolveKeyVaultName(),
         };
         return Task.FromResult(status);
@@ -74,13 +78,19 @@ public sealed class StandardBankPortalCredentialsService : IStandardBankPortalCr
             };
         }
 
-        var rail = string.Equals(request.Rail?.Trim(), "sandbox", StringComparison.OrdinalIgnoreCase)
-            ? StandardBankRail.Sandbox
-            : StandardBankRail.Production;
-        var prefix = rail == StandardBankRail.Sandbox ? "STANDARD-BANK-SANDBOX" : "STANDARD-BANK";
-        var defaultBaseUrl = rail == StandardBankRail.Sandbox
-            ? "https://sandbox.standardbank.bank.korenet.cloud"
-            : "https://api.standardbank.co.za/open-banking/v3.1";
+        var rail = request.Rail?.Trim().ToLowerInvariant() switch
+        {
+            "sandbox" or "sbx" => StandardBankRail.Sandbox,
+            "h2h" or "hosttohost" or "host-to-host" => StandardBankRail.H2H,
+            _ => StandardBankRail.Production,
+        };
+        var prefix = StandardBankApiCredentialResolver.AliasPrefix(rail);
+        var defaultBaseUrl = rail switch
+        {
+            StandardBankRail.Sandbox => "https://sandbox.standardbank.bank.korenet.cloud",
+            StandardBankRail.H2H => "https://standardbank.bank.korenet.cloud",
+            _ => "https://api.standardbank.co.za/open-banking/v3.1",
+        };
 
         var vaultName = ResolveKeyVaultName();
         var vaultUrl = _configuration["Azure:KeyVault:Url"]
