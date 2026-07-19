@@ -1,0 +1,90 @@
+# KoreNet Omega 20 — Config Drift Intelligence GraphQL schema.
+# Mirrors cfg/graphql_schema.py (strawberry). Read-only / PROPOSE-ONLY.
+
+enum ResourceKind {
+  DEPLOYMENT
+  STATEFULSET
+  DAEMONSET
+  CONFIGMAP
+  SECRET
+  INGRESS
+  SERVICE
+  HPA
+  CRONJOB
+  OTHER
+}
+
+"""A k8s/IaC resource with desired (source-of-truth) and actual field maps.
+`desired` / `actual` are JSON objects of flattened dotted-key -> string-value."""
+input ConfigResourceInput {
+  name: String!
+  kind: String!
+  namespace: String! = "default"
+  managedBy: String! = "manual"
+  desired: JSON
+  actual: JSON
+  lastReconciledDaysAgo: Int
+  reconcileSlaDays: Int
+}
+
+type FieldDriftType {
+  field: String!
+  """CHANGED | MISSING | EXTRA"""
+  changeType: String!
+  desired: String
+  actual: String
+  sensitive: Boolean!
+}
+
+type ResourceAssessmentType {
+  name: String!
+  kind: String!
+  namespace: String!
+  managedBy: String!
+  """OK | RECONCILE_STALE | DRIFTED | UNMANAGED"""
+  state: String!
+  """OK | WARNING | CRITICAL"""
+  severity: String!
+  driftedFieldCount: Int!
+  totalFieldCount: Int!
+  """Exact Decimal fraction, serialized as string."""
+  driftFraction: String!
+  sensitiveDrift: Boolean!
+  daysSinceReconcile: Int
+  reconcileSlaDays: Int!
+  reconcileStaleRatio: String
+  drifts: [FieldDriftType!]!
+  reasons: [String!]!
+}
+
+type RunbookProposalType {
+  """RB-CFG-RECONCILE-001 | RB-CFG-IMPORT-TO-IAC-001 | RB-CFG-SCHEDULE-RECONCILE-001"""
+  runbookId: String!
+  title: String!
+  rationale: String!
+  """Exact phrase a human must supply to the runbook-executor."""
+  confirmationPhrase: String!
+}
+
+type DriftReportType {
+  reportId: String!
+  correlationId: String!
+  generatedAt: DateTime!
+  resourceCount: Int!
+  healthyCount: Int!
+  reconcileStaleCount: Int!
+  driftedCount: Int!
+  unmanagedCount: Int!
+  worstSeverity: String!
+  assessments: [ResourceAssessmentType!]!
+  proposals: [RunbookProposalType!]!
+  lickKeyId: String
+}
+
+type Query {
+  """Analyze desired-vs-actual config resources into a LICK-signed drift report."""
+  analyze(resources: [ConfigResourceInput!]!): DriftReportType!
+}
+
+scalar JSON
+scalar DateTime
