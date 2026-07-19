@@ -1,0 +1,274 @@
+# KoreNet Omega 20 — Config Drift Intelligence (CFG)
+#
+#   kubectl apply -f deploy/omega20/config-drift-intelligence/k8s.yaml
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: omega20-cfg
+  namespace: default
+  labels:
+    app: omega20-config-drift-intelligence
+  annotations:
+    azure.workload.identity/client-id: "${CFG_WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: omega20-cfg-config
+  namespace: default
+  labels:
+    app: omega20-config-drift-intelligence
+data:
+  CFG_METRICS_API_BASE_URL: "https://api.korenet.cloud"
+  KORENET_JWT_ISSUER: "korenet.cloud"
+  KORENET_JWT_AUDIENCE: "api.korenet.cloud"
+  KORENET_JWT_SUBJECT: "omega20-config-drift-intelligence"
+  CFG_AUTH_ENFORCE: "true"
+  CFG_AUTH_AUDIENCE: "korenet-fleet"
+  CFG_AUTH_ISSUER: "https://auth.korenet.cloud"
+  CFG_EVENT_TOPIC: "sentinel-events"
+  CFG_ERROR_TOPIC: "korenet-infrastructure-errors"
+  CFG_DRIFT_WARN_FRACTION: "0.10"
+  CFG_DRIFT_CRITICAL_FRACTION: "0.30"
+  CFG_RECONCILE_STALE_RATIO: "1.0"
+  CFG_DEFAULT_RECONCILE_SLA_DAYS: "7"
+  CFG_UPSTREAM_TIMEOUT_SECONDS: "15"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  HEALTH_PORT: "8080"
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: omega20-cfg-secrets
+  namespace: default
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "false"
+    clientID: "${CFG_WORKLOAD_IDENTITY_CLIENT_ID}"
+    keyvaultName: "${KEYVAULT_NAME}"
+    tenantId: "${AZURE_TENANT_ID}"
+    objects: |
+      array:
+        - |
+          objectName: korenet-jwt-secret
+          objectType: secret
+        - |
+          objectName: korenet-jwt-public-key
+          objectType: secret
+        - |
+          objectName: cfg-lick-key
+          objectType: secret
+        - |
+          objectName: korenet-pg-connection-string
+          objectType: secret
+  secretObjects:
+    - secretName: omega20-cfg-secrets
+      type: Opaque
+      data:
+        - objectName: korenet-jwt-secret
+          key: KORENET_JWT_SECRET
+        - objectName: korenet-jwt-public-key
+          key: KORENET_JWT_PUBLIC_KEY
+        - objectName: cfg-lick-key
+          key: CFG_LICK_KEY
+        - objectName: korenet-pg-connection-string
+          key: KORENET_PG_CONNECTION_STRING
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omega20-config-drift-intelligence
+  namespace: default
+  labels:
+    app: omega20-config-drift-intelligence
+    version: "1.0.0"
+    tier: intelligence
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: omega20-config-drift-intelligence
+  template:
+    metadata:
+      labels:
+        app: omega20-config-drift-intelligence
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: omega20-cfg
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: omega20-config-drift-intelligence
+      containers:
+        - name: cfg
+          image: korenetsacr.azurecr.io/omega20-config-drift-intelligence:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: omega20-cfg-config
+            - secretRef:
+                name: omega20-cfg-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "768Mi"
+          volumeMounts:
+            - name: secrets-store
+              mountPath: /mnt/secrets-store
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: omega20-cfg-secrets
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: omega20-config-drift-intelligence
+  namespace: default
+  labels:
+    app: omega20-config-drift-intelligence
+spec:
+  type: ClusterIP
+  selector:
+    app: omega20-config-drift-intelligence
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-config-drift-intelligence
+  namespace: default
+  labels:
+    app: mcp-config-drift-intelligence
+    version: "1.0.0"
+    tier: mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-config-drift-intelligence
+  template:
+    metadata:
+      labels:
+        app: mcp-config-drift-intelligence
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: omega20-cfg
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp
+          image: korenetsacr.azurecr.io/mcp-config-drift-intelligence-server:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: MCP_HTTP_ENABLED
+              value: "true"
+            - name: CFG_API_BASE_URL
+              value: "http://omega20-config-drift-intelligence.default.svc.cluster.local"
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: "korenet-servicebus.servicebus.windows.net"
+            - name: HEALTH_PORT
+              value: "8080"
+          envFrom:
+            - secretRef:
+                name: omega20-cfg-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-config-drift-intelligence
+  namespace: default
+  labels:
+    app: mcp-config-drift-intelligence
+spec:
+  type: ClusterIP
+  selector:
+    app: mcp-config-drift-intelligence
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
