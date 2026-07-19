@@ -1,0 +1,84 @@
+{
+  "description": "KoreNet Omega 30 — Settlement Reconciliation Intelligence (RECON) Azure Service Bus (EventBus) message schemas. Event topic default: sentinel-events (RECON_EVENT_TOPIC). Error topic default: korenet-settlement-errors (RECON_ERROR_TOPIC). SHADOW-MODE: the service posts no correcting entry and moves no money; it emits notification events only. Every published message carries a correlationId + severity + source and is emitted only when SERVICE_BUS_NAMESPACE_FQDN is configured; otherwise events are logged to stdout only (NO_SILENT_FAILURES). Source is always omega30-recon-intelligence.",
+  "topics": {
+    "sentinel-events": {
+      "direction": "publish",
+      "subscription": "korenet-recon-consumer",
+      "messages": [
+        {
+          "subject": "recon.report",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW|HIGH",
+            "source": "omega30-recon-intelligence"
+          },
+          "description": "A LICK-signed reconciliation report was produced. Emitted by POST /api/v1/recon/analyze (severity HIGH when not all reconciled, else LOW) and by GET /api/v1/recon/report (severity LOW, adds source='upstream').",
+          "body": {
+            "korenet_event": {
+              "eventType": "recon.report",
+              "correlationId": "uuid",
+              "severity": "LOW|HIGH",
+              "source": "omega30-recon-intelligence",
+              "timestamp": "ISO8601",
+              "data": {
+                "accountCount": "integer",
+                "allReconciled": "boolean",
+                "breakCount": "integer",
+                "unmatchedCount": "integer",
+                "criticalCount": "integer",
+                "proposalCount": "integer",
+                "source": "string (upstream — present only on the GET /report path)"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "korenet-settlement-errors": {
+      "direction": "publish",
+      "description": "All caught errors route here (NO_SILENT_FAILURES). SecurityError -> severity HIGH; UpstreamError -> severity MEDIUM. The Service Bus message subject is the error code. Category is 'settlement'.",
+      "messages": [
+        {
+          "subject": "<ERROR_CODE>",
+          "contentType": "application/json",
+          "applicationProperties": {
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "source": "omega30-recon-intelligence"
+          },
+          "body": {
+            "correlationId": "uuid",
+            "causationId": "uuid|null",
+            "severity": "LOW|MEDIUM|HIGH|CRITICAL",
+            "topic": "korenet-settlement-errors",
+            "source": "omega30-recon-intelligence",
+            "component": "omega30-recon-intelligence",
+            "timestamp": "ISO8601",
+            "error": {
+              "code": "string",
+              "message": "string",
+              "category": "settlement"
+            },
+            "context": {}
+          }
+        }
+      ]
+    }
+  },
+  "logOnlyEvents": {
+    "description": "Bus lifecycle diagnostics written to stdout via structured logs only (never published to a topic).",
+    "eventTypes": [
+      { "eventType": "recon.bus.connected", "fields": ["eventTopic", "errorTopic"] },
+      { "eventType": "recon.bus.unavailable", "fields": ["reason"] },
+      { "eventType": "recon.bus.publish_failed", "fields": ["subject", "correlationId", "reason"] }
+    ]
+  },
+  "errorCodes": [
+    "LICK_KEY_NOT_PROVISIONED",
+    "JWT_MISSING",
+    "JWT_INVALID",
+    "JWT_KEY_NOT_PROVISIONED",
+    "UPSTREAM_NOT_CONFIGURED",
+    "UPSTREAM_HTTP_ERROR",
+    "UPSTREAM_UNREACHABLE"
+  ]
+}
