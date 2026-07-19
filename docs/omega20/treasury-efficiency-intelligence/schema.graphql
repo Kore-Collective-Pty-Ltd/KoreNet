@@ -1,0 +1,64 @@
+# KoreNet Omega 20 — Sovereign Treasury Efficiency Intelligence GraphQL schema.
+# Read-only / SHADOW-MODE. Mirrors the Strawberry schema exposed at /graphql
+# (tei/graphql_schema.py). Field names are camelCase because Strawberry applies
+# its default snake_case -> camelCase name conversion.
+#
+# Monetary values are serialized as Float here (the engine computes exact Decimal
+# and the REST surface preserves that precision; the GraphQL surface casts to
+# float()).
+
+"""Per-account idle-liquidity assessment."""
+type AccountEfficiencyType {
+  name: String!
+  currency: String!
+  """Account status: OPTIMAL | IDLE | UNDERYIELDING."""
+  status: String!
+  """Idle amount (balance minus committed minus minimum operating floor)."""
+  idleAmount: Float!
+  """Days the idle balance has sat without productive movement."""
+  idleDays: Int!
+  """Current yield on the account, in basis points."""
+  yieldBps: Int!
+  """Yield gap to the minimum benchmark, in basis points."""
+  opportunityBps: Int!
+}
+
+"""Per-corridor cost-efficiency assessment."""
+type CorridorEfficiencyType {
+  name: String!
+  """Currency pair / route, e.g. ZAR->USD."""
+  pair: String!
+  """Corridor status: EFFICIENT | INEFFICIENT."""
+  status: String!
+  costBps: Int!
+  benchmarkBps: Int!
+  """Cost above benchmark, in basis points."""
+  excessBps: Int!
+  """Estimated monthly overspend (monthlyVolume * excessBps / 10000)."""
+  monthlyOverspend: Float!
+}
+
+"""A LICK-signed treasury-efficiency report over an upstream snapshot."""
+type TreasuryEfficiencyReportType {
+  correlationId: String!
+  accountCount: Int!
+  corridorCount: Int!
+  """True only when there is no idle, under-yielding, or inefficient finding."""
+  allEfficient: Boolean!
+  idleAccountCount: Int!
+  underyieldingCount: Int!
+  inefficientCorridorCount: Int!
+  """Per-account results (largest idle amount first)."""
+  accounts: [AccountEfficiencyType!]!
+  """Per-corridor results (largest monthly overspend first)."""
+  corridors: [CorridorEfficiencyType!]!
+}
+
+type Query {
+  """
+  Pull the live upstream treasury snapshot, assess idle liquidity and corridor
+  cost efficiency, and return the report. Resolves via UpstreamClient.snapshot ->
+  EfficiencyEngine.analyze. SHADOW-MODE: no money moves.
+  """
+  efficiencyReport: TreasuryEfficiencyReportType!
+}
