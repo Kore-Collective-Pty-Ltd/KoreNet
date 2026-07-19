@@ -1,0 +1,261 @@
+"""Read-only evidence sources for the reconciler and the request channel.
+
+Everything here is READ-ONLY. We never write payment state, never activate a credit
+line, and never mint/deploy M1 tokens. Lookups fail closed: if a backend is not
+configured or does not return a real record, we report UNAVAILABLE / NOT_FOUND rather
+than fabricating data.
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import Any, Dict, List, Optional, Protocol
+
+from .config import Settings
+from .models import ConfirmationEvidence, PendingPayment
+
+logger = logging.getLogger("pcr.sources")
+
+
+class Sources(Protocol):
+    """Abstraction over pending-payment and evidence lookups (injectable for tests)."""
+
+    def get_pending_payments(self, max_batch: int) -> List[PendingPayment]: ...
+
+    def get_evidence(self, uetr: str) -> Optional[ConfirmationEvidence]: ...
+
+
+def _coerce_pending(item: Dict[str, Any]) -> Optional[PendingPayment]:
+    uetr = (item.get("uetr") or item.get("UETR") or "").strip()
+    if not uetr:
+        return None
+    return PendingPayment(
+        uetr=uetr,
+        trn=item.get("trn") or item.get("TRN"),
+        kore_id=item.get("koreId") or item.get("kore_id"),
+        beneficiary_bic=item.get("beneficiarySwift") or item.get("beneficiaryBic"),
+        amount=(str(item["amount"]) if item.get("amount") is not None else None),
+        currency=item.get("currency"),
+        dispatched_at=item.get("dispatchedAt") or item.get("timestamp"),
+        age_minutes=item.get("ageMinutes"),
+        source=item.get("source") or "gbcc.pending_bank_acks",
+    )
+
+
+class DefaultSources:
+    """Real sources for pending payments and captured ACK evidence.
+
+    Resolution order (all READ-ONLY, all fail-closed):
+      1. Configured in-cluster HTTP endpoints (``PENDING_SOURCE_URL`` /
+         ``EVIDENCE_SOURCE_URL``) — the production path.
+      2. The in-repo GBCC ops aggregation (``aggregate_pending_bank_acks``) — a
+         local/dev fallback, imported lazily and best-effort.
+      3. Empty / ``None`` — never fabricated.
+
+    Because either path may be absent in a given deployment, the service still starts
+    (and the webhook still works) regardless; lookups simply report nothing found.
+    """
+
+    def __init__(self, settings: Optional[Settings] = None) -> None:
+        self._settings = settings
+        self._agg = None
+        try:
+            from korenet_infrastructure.services.gbcc_ops_service import (
+                aggregate_pending_bank_acks,
+            )
+
+            self._agg = aggregate_pending_bank_acks
+        except Exception as exc:  # pragma: no cover - import environment dependent
+            logger.warning(
+                '{"severity":"LOW","source":"pcr.sources",'
+                '"message":"aggregate_pending_bank_acks unavailable: %s"}',
+                exc,
+            )
+
+    def _timeout(self) -> float:
+        return self._settings.backend_timeout_s if self._settings else 15.0
+
+    def _snapshot(self) -> Dict[str, Any]:
+        if self._agg is None:
+            return {}
+        try:
+            return self._agg() or {}
+        except Exception as exc:  # pragma: no cover
+            logger.warning(
+                '{"severity":"MEDIUM","source":"pcr.sources",'
+                '"message":"pending-ack snapshot failed: %s"}',
+                exc,
+            )
+            return {}
+
+    def get_pending_payments(self, max_batch: int) -> List[PendingPayment]:
+        limit = max(0, max_batch)
+        url = self._settings.pending_source_url if self._settings else ""
+        if url:
+            try:
+                res = _http_get_json_sync(url, {"limit": str(limit)}, self._timeout())
+            except Exception as exc:
+                logger.error(
+                    '{"severity":"HIGH","topic":"korenet-settlement-errors",'
+                    '"source":"pcr.sources.get_pending_payments",'
+                    '"message":"pending source unreachable (fail-closed): %s"}',
+                    exc,
+                )
+                return []
+            body = res.get("body") or {}
+            pending = body.get("pending") if isinstance(body, dict) else body
+        else:
+            pending = self._snapshot().get("pending") or []
+        out: List[PendingPayment] = []
+        for item in (pending or [])[:limit]:
+            if isinstance(item, dict):
+                coerced = _coerce_pending(item)
+                if coerced is not None:
+                    out.append(coerced)
+        return out
+
+    def _evidence_from_dict(
+        self, uetr: str, cap: Dict[str, Any]
+    ) -> Optional[ConfirmationEvidence]:
+        ref = (cap.get("reference") or cap.get("bankReference") or "").strip()
+        cap_uetr = (cap.get("uetr") or cap.get("UETR") or "").strip()
+        # Env/statutory ACKs are not always UETR-scoped; only match a real
+        # reference, and only bind to this UETR when the record says so.
+        if ref and (not cap_uetr or cap_uetr == uetr):
+            return ConfirmationEvidence(
+                uetr=uetr,
+                bank_reference=ref,
+                source=cap.get("source") or "gbcc.captured_ack",
+                evidence_ref=cap.get("evidenceRef"),
+            )
+        return None
+
+    def get_evidence(self, uetr: str) -> Optional[ConfirmationEvidence]:
+        """Return REAL captured ACK evidence for a UETR, or None. Never fabricated."""
+        if not uetr:
+            return None
+        url = self._settings.evidence_source_url if self._settings else ""
+        if url:
+            try:
+                res = _http_get_json_sync(url, {"uetr": uetr}, self._timeout())
+            except Exception as exc:
+                logger.error(
+                    '{"severity":"HIGH","topic":"korenet-settlement-errors",'
+                    '"source":"pcr.sources.get_evidence",'
+                    '"message":"evidence source unreachable (fail-closed): %s"}',
+                    exc,
+                )
+                return None
+            if res.get("httpStatus") != 200:
+                return None
+            body = res.get("body") or {}
+            if isinstance(body, dict) and (
+                body.get("reference") or body.get("bankReference")
+            ):
+                return self._evidence_from_dict(uetr, body)
+            return None
+        for cap in self._snapshot().get("captured") or []:
+            if isinstance(cap, dict):
+                ev = self._evidence_from_dict(uetr, cap)
+                if ev is not None:
+                    return ev
+        return None
+
+
+def _http_get_json_sync(
+    url: str, params: Dict[str, str], timeout_s: float
+) -> Dict[str, Any]:
+    """Synchronous read-only GET returning ``{"httpStatus", "body"}``.
+
+    Uses the standard library so the sync reconcile path needs no extra dependency.
+    """
+    import json
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+
+    query = urllib.parse.urlencode(params or {})
+    full = f"{url}?{query}" if query else url
+    req = urllib.request.Request(full, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout_s) as resp:  # nosec B310
+            raw = resp.read().decode("utf-8") or "{}"
+            status = resp.status
+    except urllib.error.HTTPError as exc:  # type: ignore[attr-defined]
+        raw = "{}"
+        status = exc.code
+    try:
+        body = json.loads(raw)
+    except Exception:
+        body = {}
+    return {"httpStatus": status, "body": body}
+
+
+async def _http_get_json(
+    url: str, params: Dict[str, str], timeout_s: float
+) -> Dict[str, Any]:
+    import aiohttp
+
+    timeout = aiohttp.ClientTimeout(total=timeout_s)
+    async with aiohttp.ClientSession(timeout=timeout) as session:
+        async with session.get(url, params=params) as resp:
+            data = await resp.json(content_type=None)
+            return {"httpStatus": resp.status, "body": data or {}}
+
+
+async def query_credit_line(uetr: str, settings: Settings) -> Dict[str, Any]:
+    """READ-ONLY lookup of the credit line backing a transaction.
+
+    Fail-closed: returns {"available": False} when CREDIT_LINE_STATUS_URL is unset or
+    the backend is unreachable/errors. NEVER activates a credit line (that is
+    /api/CreditLineActivation, a gated financial-execution action out of scope here).
+    """
+    if not settings.credit_line_status_url:
+        return {"available": False, "reason": "CREDIT_LINE_STATUS_URL not configured"}
+    try:
+        res = await _http_get_json(
+            settings.credit_line_status_url,
+            {"uetr": uetr},
+            settings.backend_timeout_s,
+        )
+    except Exception as exc:
+        logger.error(
+            '{"severity":"HIGH","topic":"korenet-payment-errors",'
+            '"source":"pcr.sources.query_credit_line","error":"%s"}',
+            exc,
+        )
+        return {"available": False, "reason": f"backend unreachable: {exc}"}
+    body = res.get("body") or {}
+    credit_line_id = body.get("creditLineId") or body.get("credit_line_id")
+    if res.get("httpStatus") != 200 or not credit_line_id:
+        return {"available": False, "reason": "no credit line record for transaction"}
+    return {"available": True, "data": body, "reference": credit_line_id}
+
+
+async def query_m1_tokens(uetr: str, settings: Settings) -> Dict[str, Any]:
+    """READ-ONLY lookup of the M1 tokens for a transaction.
+
+    Fail-closed: returns {"available": False} when M1_TOKEN_STATUS_URL is unset or the
+    backend is unreachable/errors. NEVER mints or deploys M1 tokens (that is the
+    M1TokenDeployment module, a gated financial-execution action out of scope here).
+    """
+    if not settings.m1_token_status_url:
+        return {"available": False, "reason": "M1_TOKEN_STATUS_URL not configured"}
+    try:
+        res = await _http_get_json(
+            settings.m1_token_status_url,
+            {"uetr": uetr},
+            settings.backend_timeout_s,
+        )
+    except Exception as exc:
+        logger.error(
+            '{"severity":"HIGH","topic":"korenet-payment-errors",'
+            '"source":"pcr.sources.query_m1_tokens","error":"%s"}',
+            exc,
+        )
+        return {"available": False, "reason": f"backend unreachable: {exc}"}
+    body = res.get("body") or {}
+    token_ref = body.get("tokenId") or body.get("m1TokenId") or body.get("batchId")
+    if res.get("httpStatus") != 200 or not token_ref:
+        return {"available": False, "reason": "no M1 token record for transaction"}
+    return {"available": True, "data": body, "reference": token_ref}
