@@ -154,6 +154,43 @@ namespace KoreNet.API.Controllers
             }
         }
         /// <summary>
+        /// List issues for the KoreNet repository (open by default).
+        /// </summary>
+        [HttpGet("issues")]
+        public async Task<IActionResult> GetGitHubIssues(
+            [FromQuery] string? state = "open",
+            [FromQuery] string? labels = null,
+            [FromQuery] int limit = 20,
+            CancellationToken ct = default)
+        {
+            var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
+            _logger.LogInformation("{CorrelationId} getGitHubIssues state={State} labels={Labels}", correlationId, state, labels);
+
+            try
+            {
+                var client = BuildGitHubClient();
+                var url     = $"/repos/{Owner}/{Repo}/issues?state={state}&per_page={Math.Clamp(limit, 1, 100)}";
+                if (!string.IsNullOrEmpty(labels))
+                    url += $"&labels={Uri.EscapeDataString(labels)}";
+
+                var response = await client.GetAsync(url, ct);
+
+                if (!response.IsSuccessStatusCode)
+                    return StatusCode((int)response.StatusCode, new { correlationId, error = $"GitHub returned {response.StatusCode}" });
+
+                var json = await response.Content.ReadAsStringAsync(ct);
+                using var doc = JsonDocument.Parse(json);
+
+                return Ok(new { correlationId, state, labels, issues = doc.RootElement, timestamp = DateTime.UtcNow });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "{CorrelationId} getGitHubIssues failed", correlationId);
+                await PublishError("UNHANDLED_EXCEPTION", ex.Message, correlationId, "korenet-infrastructure-errors", ct);
+                return StatusCode(500, new { correlationId, error = "GitHub API error. Error event published." });
+            }
+        }
+        /// <summary>
         /// Create a GitHub issue in the KoreNet repository.
         /// </summary>
         [HttpPost("issues")]
