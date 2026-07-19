@@ -44,23 +44,21 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
-# The Clearstream/Euroclear/DTC depository & custodial certificates emitted below
-# assert EXTERNAL CSD registration; without a verifiable external confirmation
-# (KORE_CUSTODY_CONFIRMATIONS) the guard raises and no certificate is emitted.
-sys.path.insert(
-    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
-)
-from custody_registration_guard import (  # noqa: E402
-    require_verified_custody_registration,
-)
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # CONFIGURATION
 # ═══════════════════════════════════════════════════════════════════════════════
 
 REPO_ROOT = Path(__file__).parent
 LOGO_PATH = REPO_ROOT / "artifacts" / "treasury" / "assets" / "image1.png"
+
+# Fail-closed custody-registration guard (anti-fabrication rollout #3): this
+# generator asserts Depository registration with Clearstream, Euroclear and DTCC
+# for the treasury bill's ISIN. Refuse to emit unless a VERIFIABLE external CSD
+# confirmation is configured (KORE_CUSTODY_CONFIRMATIONS); never fabricate.
+sys.path.insert(0, str(REPO_ROOT / "services" / "shared"))
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 
 tz = pytz.timezone("Africa/Johannesburg")
 NOW = datetime.now(tz)
@@ -1665,6 +1663,12 @@ def main():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     print(f"Output directory: {OUTPUT_DIR}\n")
 
+    # Fail-closed: refuse to emit Depository/Custodial certificates asserting CSD
+    # registration for this ISIN unless verifiable external confirmations exist
+    # for every CSD the certificates claim (Clearstream, Euroclear, DTCC).
+    for _csd in ("CLEARSTREAM", "EUROCLEAR", "DTCC"):
+        require_verified_custody_registration(_csd, ISIN)
+
     # Step 1: Generate all LICK signatures
     print("Step 1: Generating all 27 LICK HMAC-SHA256 signatures...")
     lick_sigs = generate_all_lick_signatures()
@@ -1676,14 +1680,6 @@ def main():
     print(
         f"   {len(uv_events)} UV events emitted to {len(ULL_BROADCAST_TARGETS)} ULL targets.\n"
     )
-
-    # Fail-closed custody-registration gate (anti-fabrication policy #3): the
-    # depository & custodial certificates assert EXTERNAL Clearstream/Euroclear/DTC
-    # registration. Refuse to emit unless a verifiable external confirmation is
-    # supplied (KORE_CUSTODY_CONFIRMATIONS); internal state is never a confirmation.
-    require_verified_custody_registration("CLEARSTREAM", ISIN)
-    require_verified_custody_registration("EUROCLEAR", ISIN)
-    require_verified_custody_registration("DTC", ISIN)
 
     # Step 3: Generate Depository Certificate PDF
     print("Step 3: Generating Depository Certificate PDF...")
