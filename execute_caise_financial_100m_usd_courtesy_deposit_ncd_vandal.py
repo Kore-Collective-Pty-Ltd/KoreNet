@@ -56,6 +56,14 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 import requests
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
@@ -1468,6 +1476,11 @@ class CaiseFinancialNCDOrchestrator:
         logger.info(f"Holder: {NCD_HOLDER['name']}")
         logger.info(f"Purpose: {NCD_HOLDER['purpose']}")
         logger.info("=" * 80)
+
+        # Anti-fabrication gate (#3): refuse to assert Clearstream registration
+        # for this NCD without a verifiable EXTERNAL confirmation
+        # (KORE_CUSTODY_CONFIRMATIONS). Internal state is NOT a confirmation.
+        require_verified_custody_registration("CLEARSTREAM", self.ncd_id)
 
         # Phase 1: Generate ISIN
         logger.info("\nPhase 1: ISIN Generation...")
