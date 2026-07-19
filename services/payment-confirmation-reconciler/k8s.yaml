@@ -84,6 +84,15 @@ spec:
                   name: payment-confirmation-reconciler-secret
                   key: PCR_LICK_KEY
                   optional: true
+            # Read-only connection to the authoritative settlement tables. Sourced
+            # from the existing platform Key Vault-backed secret. Optional so the
+            # service still starts (fail-closed, empty scans) if it is absent.
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+                  optional: true
           readinessProbe:
             httpGet:
               path: /readyz
