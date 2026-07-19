@@ -1,4 +1,4 @@
-# KoreNet Omega 30 — Counterparty & Credit Risk Intelligence CI/CD (OIDC only).
+# KoreNet Omega 30 ΓÇö Counterparty & Credit Risk Intelligence CI/CD (OIDC only).
 name: omega30-cpty-cicd
 
 on:
@@ -122,6 +122,14 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Get AKS credentials
         run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+      - name: Apply manifests (idempotent create-or-update; fixes first-deploy NotFound)
+        run: |
+          # Create-or-update the Deployments/Service/SA/ingress so the very first
+          # deploy works. `kubectl set image` below only mutates an existing
+          # Deployment, so without this step the initial rollout fails NotFound
+          # and the vertical never reaches the cluster.
+          kubectl apply -f deploy/omega30/counterparty-intelligence/k8s.yaml
+          kubectl apply -f deploy/omega30/counterparty-intelligence/ingress.yaml
       - name: Roll out new images
         run: |
           TAG="${{ needs.build-and-push.outputs.tag }}"
