@@ -15,10 +15,10 @@ spec:
   ingressClassName: nginx
   tls:
     - hosts:
-        - liquidity.korenet.cloud
-      secretName: liquidity-korenet-tls
+        - liq.korenet.cloud
+      secretName: liq-korenet-tls
   rules:
-    - host: liquidity.korenet.cloud
+    - host: liq.korenet.cloud
       http:
         paths:
           - path: /

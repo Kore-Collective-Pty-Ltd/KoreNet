@@ -1,0 +1,61 @@
+# KoreNet Omega 30 — Liquidity Risk Intelligence GraphQL schema.
+# Read-only / SHADOW-MODE. Mirrors the Strawberry schema exposed at /graphql
+# (liq/graphql_schema.py). Field names are camelCase (Strawberry default
+# snake_case -> camelCase conversion). Monetary totals and ratios are Float here
+# (the engine computes exact Decimal; the GraphQL surface casts to float()). No
+# PII is exposed — currency codes, bucket tiers, and finding labels only.
+
+"""A single liquidity finding with its weight and explanation."""
+type FindingHitType {
+  """Finding: lcr-breach | nsfr-breach | buffer-breach | funding-gap."""
+  finding: String!
+  """Score weight contributed by this finding."""
+  weight: Int!
+  """Human-readable explanation of the match."""
+  detail: String!
+}
+
+"""Per-currency-bucket liquidity assessment (labels only; no PII)."""
+type CurrencyAlertType {
+  currency: String!
+  """Bucket status: CLEAR | MONITOR | ALERT."""
+  status: String!
+  """Capped weighted finding score (0..100)."""
+  score: Int!
+  flowCount: Int!
+  """LCR proxy ratio (hqla / net outflows 30d)."""
+  lcr: Float!
+  """NSFR proxy ratio (available / required stable funding)."""
+  nsfr: Float!
+  """Projected end-of-window buffer after intraday flows."""
+  projectedBuffer: Float!
+  """Configured minimum buffer for the bucket."""
+  minBuffer: Float!
+  """Deepest intraday dip magnitude (peak usage)."""
+  peakUsage: Float!
+  """Net outflow total across the intraday window."""
+  netOutflowTotal: Float!
+  findings: [FindingHitType!]!
+}
+
+"""A LICK-signed liquidity-risk report over an upstream snapshot."""
+type LiqReportType {
+  correlationId: String!
+  bucketCount: Int!
+  """True only when every bucket scored CLEAR."""
+  clear: Boolean!
+  alertCount: Int!
+  monitorCount: Int!
+  """Per-bucket results (ALERT first, then MONITOR, then CLEAR)."""
+  buckets: [CurrencyAlertType!]!
+}
+
+type Query {
+  """
+  Pull the live upstream liquidity snapshot, score LCR/NSFR/buffer/funding-gap
+  findings per currency bucket, and return the report. Resolves via
+  PositionsClient.snapshot -> LiqEngine.analyze. SHADOW-MODE: moves no funds,
+  reserves no liquidity.
+  """
+  liqReport: LiqReportType!
+}

@@ -1,7 +1,7 @@
 {
   "name": "mcp-liquidity-intelligence-server",
   "version": "1.0.0",
-  "description": "KoreNet Omega 30 MCP server — read-only Liquidity Risk Intelligence (workload headroom, HPA sizing, node-pool saturation status + forecasting) and PROPOSE-ONLY scale/tune/rightsize runbooks.",
+  "description": "KoreNet Omega 30 MCP server — read-only Liquidity Risk Intelligence (intraday liquidity, LCR/NSFR proxy ratios and buffer-breach forecasting per currency bucket) and PROPOSE-ONLY prefunding/buffer-review/intraday-smoothing/funding-gap runbooks.",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",

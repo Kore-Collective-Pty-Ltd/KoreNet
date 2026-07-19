@@ -9,17 +9,17 @@ intelligence service. Its security posture is defence-in-depth and fail-closed.
 |---|---|
 | **Spoofing** | Inbound RS256 JWT verification (issuer/audience/exp/iat required) when `LIQ_AUTH_ENFORCE=true`. mTLS at the ingress (client cert required, depth 2). |
 | **Tampering** | Every authoritative output is LICK HMAC-SHA256 signed over the canonical JSON payload; Fabric mirroring verifies the signature before promotion. |
-| **Repudiation** | correlationId on every request/log/event; append-only `liquidity.liquidity_report` audit table; all outputs signed. |
-| **Information disclosure** | No PII (opaque workload/node-pool names). Secrets only from Key Vault via Workload Identity + CSI driver. TLS 1.3 in transit. |
-| **Denial of service** | HPA (2–6 replicas), PDB (minAvailable 1), resource limits, request body liq, upstream timeout. |
+| **Repudiation** | correlationId on every request/log/event; append-only `liq.liq_report` audit table; all outputs signed. |
+| **Information disclosure** | No PII (only currency codes, bucket tiers, flow categories, venue labels). Secrets only from Key Vault via Workload Identity + CSI driver. TLS 1.3 in transit. |
+| **Denial of service** | HPA (2–6 replicas), PDB (minAvailable 1), resource limits, request body limit, upstream timeout. |
 | **Elevation of privilege** | Non-root container, `readOnlyRootFilesystem`, all Linux capabilities dropped, `allowPrivilegeEscalation: false`, seccomp `RuntimeDefault`. Least-privilege UAMI (AcrPull, SB Sender/Receiver, KV Secrets User only). |
 
 ## Exact-arithmetic guarantee
 
-All utilisation ratios, saturation values, and forecasts use exact
-`decimal.Decimal` (Python) / `NUMERIC` (Postgres) end-to-end — never IEEE-754
-float. Ratios are serialized as decimal strings across the API and events. No
-silent rounding.
+All monetary values, LCR/NSFR proxy ratios, buffer projections, and peak-usage
+figures use exact `decimal.Decimal` (Python) / `NUMERIC` (Postgres) end-to-end —
+never IEEE-754 float. Amounts and ratios are serialized as decimal strings
+across the API and events. No silent rounding.
 
 ## Fail-closed behaviours
 
@@ -34,16 +34,16 @@ silent rounding.
 
 ## Propose-only guarantee
 
-LIQ has no execution surface. It cannot scale a node pool, edit an HPA, or change
-a resource request. Its only "actions" are `RunbookProposal` objects carrying the
-exact confirmation phrase (`CONFIRM RUNBOOK EXECUTION: <id>`):
+LIQ has no execution surface. It cannot move funds, reserve liquidity, or execute
+a transfer. Its only "actions" are `RunbookProposal` objects carrying the exact
+confirmation phrase (`CONFIRM RUNBOOK EXECUTION: <id>`):
 
 | Runbook | Meaning |
 |---|---|
-| `RB-LIQ-SCALE-NODEPOOL-UP-001` | Propose scaling a node pool up (saturated / forecast). |
-| `RB-LIQ-SCALE-NODEPOOL-DOWN-001` | Propose consolidating an under-utilised node pool. |
-| `RB-LIQ-TUNE-HPA-001` | Propose retuning an HPA's min/max. |
-| `RB-LIQ-RIGHTSIZE-REQUESTS-001` | Propose adjusting a workload's resource requests. |
+| `RB-LIQ-PREFUND-001` | Propose a prefunding action for an ALERT bucket (treasury-officer review). |
+| `RB-LIQ-BUFFER-REVIEW-001` | Propose opening a liquidity-buffer review for a MONITOR bucket. |
+| `RB-LIQ-INTRADAY-SMOOTHING-001` | Propose intraday-flow smoothing on a buffer-breach forecast. |
+| `RB-LIQ-FUNDING-GAP-001` | Propose escalating a funding-gap DECISION on a severe (funding-gap / lcr-breach) ALERT bucket. |
 
 The runbook executor independently enforces the confirmation phrase **and** the
 PNR preflight gate before any state change.

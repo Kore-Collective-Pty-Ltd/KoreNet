@@ -1,0 +1,99 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudevents/spec/v1.0.2/cloudevents/formats/cloudevents.json",
+  "description": "KoreNet Omega 30 — Liquidity Risk Intelligence Event Grid schemas (CloudEvents 1.0). SHADOW-MODE: notification/insight events only; never an execution command, transfer, prefunding, or liquidity reservation. All actions remain PROPOSE-ONLY: each insight names the gated runbook a human treasury/liquidity officer may confirm via the runbook executor (which additionally enforces the PNR preflight gate). No PII is included — only currency codes, bucket tiers, and finding labels. Delivered to Event Grid topic korenet-omega30-liq; also mirrored to the Service Bus event topic (default sentinel-events).",
+  "specVersion": "1.0",
+  "cloudEventEnvelope": {
+    "specversion": "1.0",
+    "type": "KoreNet.Liq.<Event>",
+    "source": "/korenet/omega30/liquidity-intelligence",
+    "id": "uuid",
+    "subject": "liq/bucket/<currency> | report/<correlationId>",
+    "time": "ISO8601",
+    "datacontenttype": "application/json",
+    "data": {}
+  },
+  "events": [
+    {
+      "type": "KoreNet.Liq.ReportProduced",
+      "description": "A LICK-signed liquidity-risk report was produced (mirrors the liq.report EventBus event). Counts only.",
+      "subject": "report/<correlationId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "bucketCount", "timestamp"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "bucketCount": { "type": "integer" },
+          "clear": { "type": "boolean" },
+          "alertCount": { "type": "integer" },
+          "monitorCount": { "type": "integer" },
+          "proposalCount": { "type": "integer" },
+          "source": { "type": "string", "enum": ["request", "upstream"] },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Liq.BucketAlert",
+      "description": "A currency bucket scored ALERT across one or more LCR/NSFR/buffer/funding-gap findings; a prefunding action is proposed for human review.",
+      "subject": "liq/bucket/<currency>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "currency", "score", "findings"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "currency": { "type": "string", "description": "ISO currency code only; no PII" },
+          "score": { "type": "integer" },
+          "findings": { "type": "array", "items": { "type": "string" } },
+          "proposedRunbookId": { "type": "string", "const": "RB-LIQ-PREFUND-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Liq.BucketMonitor",
+      "description": "A currency bucket scored MONITOR; a liquidity-buffer review is proposed.",
+      "subject": "liq/bucket/<currency>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "currency", "score"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "currency": { "type": "string" },
+          "score": { "type": "integer" },
+          "findings": { "type": "array", "items": { "type": "string" } },
+          "proposedRunbookId": { "type": "string", "const": "RB-LIQ-BUFFER-REVIEW-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Liq.BufferBreachForecast",
+      "description": "A projected end-of-window buffer-breach was forecast for a bucket; intraday-flow smoothing is proposed to protect the minimum buffer.",
+      "subject": "liq/bucket/<currency>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "currency"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "currency": { "type": "string" },
+          "projectedBuffer": { "type": "string", "description": "exact decimal serialized as string" },
+          "minBuffer": { "type": "string", "description": "exact decimal serialized as string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-LIQ-INTRADAY-SMOOTHING-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.Liq.FundingGapSignal",
+      "description": "A severe liquidity shortfall (funding-gap or lcr-breach) on an ALERT bucket; a funding-gap DECISION escalation is proposed. No funds are moved by this service.",
+      "subject": "liq/bucket/<currency>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "currency", "findings"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "currency": { "type": "string" },
+          "findings": { "type": "array", "items": { "type": "string" } },
+          "proposedRunbookId": { "type": "string", "const": "RB-LIQ-FUNDING-GAP-001" }
+        }
+      }
+    }
+  ]
+}

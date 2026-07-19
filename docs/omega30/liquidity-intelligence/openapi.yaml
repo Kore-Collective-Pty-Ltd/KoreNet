@@ -1,0 +1,207 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 30 — Liquidity Risk Intelligence
+  version: 1.0.0
+  description: >
+    SHADOW-MODE, read-only / propose-only liquidity-risk surveillance: intraday
+    liquidity throughput, LCR/NSFR proxy ratios and buffer-breach forecasting
+    (lcr-breach, nsfr-breach, buffer-breach, funding-gap) per currency bucket,
+    bucket scoring, and PROPOSE-ONLY prefunding / buffer-review /
+    intraday-smoothing / funding-gap runbooks. Moves no funds, reserves no
+    liquidity, executes no transfer. No PII.
+servers:
+  - url: https://liq.korenet.cloud
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is healthy
+  /readyz:
+    get:
+      operationId: getReadyz
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready
+  /api/v1/liq/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied liquidity snapshot into a LICK-signed report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed liquidity-risk report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiqReport"
+  /api/v1/liq/report:
+    get:
+      operationId: getReport
+      summary: Analyze the live upstream snapshot
+      responses:
+        "200":
+          description: LICK-signed liquidity-risk report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiqReport"
+        "503":
+          description: Upstream liquidity source not configured (fail-closed)
+  /api/v1/liq/buckets:
+    post:
+      operationId: assessBuckets
+      summary: Per-currency-bucket LCR/NSFR/buffer assessment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed per-bucket assessment
+  /api/v1/liq/timeline:
+    post:
+      operationId: buildTimeline
+      summary: Flattened intraday liquidity throughput timeline per bucket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: Intraday timeline entries
+  /api/v1/liq/ratios:
+    post:
+      operationId: ratiosReport
+      summary: LCR/NSFR proxy ratios and funding-gap report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: Ratios + funding report entries
+  /api/v1/liq/propose:
+    post:
+      operationId: proposeRunbooks
+      summary: PROPOSE-ONLY runbook proposals for the supplied snapshot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: Gated runbook proposals (moves no funds)
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Flow:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
+        category:
+          type: string
+          description: "flow category (WHOLESALE | RETAIL | SECURED | INTRADAY_CREDIT | GENERIC)"
+        direction: { type: string, enum: [inflow, outflow, reserved] }
+        amount: { type: string, description: "exact decimal serialized as string" }
+        expectedHour: { type: integer }
+        settledHour: { type: [integer, "null"] }
+        venue: { type: string, description: "settlement venue / rail (e.g. RTGS)" }
+    CurrencyBucket:
+      type: object
+      required: [currency]
+      properties:
+        currency: { type: string }
+        tier: { type: string, description: "systemic | standard" }
+        knownBreaches: { type: integer, minimum: 0 }
+        hqla: { type: string, description: "LCR numerator (exact decimal string)" }
+        netOutflows30d: { type: string, description: "LCR denominator (exact decimal string)" }
+        availableStableFunding: { type: string, description: "NSFR numerator (exact decimal string)" }
+        requiredStableFunding: { type: string, description: "NSFR denominator (exact decimal string)" }
+        minBuffer: { type: string, description: "exact decimal serialized as string" }
+        openingBuffer: { type: string, description: "exact decimal serialized as string" }
+        flows:
+          type: array
+          items: { $ref: "#/components/schemas/Flow" }
+    SnapshotBody:
+      type: object
+      properties:
+        buckets:
+          type: array
+          items: { $ref: "#/components/schemas/CurrencyBucket" }
+    FindingHit:
+      type: object
+      properties:
+        finding: { type: string }
+        weight: { type: integer }
+        detail: { type: string }
+    CurrencyAlert:
+      type: object
+      properties:
+        currency: { type: string }
+        status: { type: string, enum: [CLEAR, MONITOR, ALERT] }
+        score: { type: integer }
+        findings:
+          type: array
+          items: { $ref: "#/components/schemas/FindingHit" }
+        flowCount: { type: integer }
+        lcr: { type: string }
+        nsfr: { type: string }
+        projectedBuffer: { type: string }
+        minBuffer: { type: string }
+        peakUsage: { type: string }
+        netOutflowTotal: { type: string }
+        rationale: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    LiqReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        bucketCount: { type: integer }
+        clear: { type: boolean }
+        alertCount: { type: integer }
+        monitorCount: { type: integer }
+        buckets:
+          type: array
+          items: { $ref: "#/components/schemas/CurrencyAlert" }
+        proposals:
+          type: array
+          items: { $ref: "#/components/schemas/RunbookProposal" }
+        lickSignature:
+          type: object
+          additionalProperties: { type: string }

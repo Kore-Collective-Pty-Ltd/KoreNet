@@ -1,0 +1,119 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "displayName": "KoreNet Omega 30 — Liquidity Risk Intelligence Observability",
+  "description": "Azure Monitor / Application Insights workbook + alert definitions for the omega30-liquidity-intelligence service. SHADOW-MODE, read-only/propose-only. Tiles query AppEvents (liq.report), AppRequests (/readyz + analytic endpoints), AppExceptions (korenet-infrastructure-errors), and CloudEvents (KoreNet.Liq.*). All monetary/ratio fields are treated as strings (exact Decimal upstream).",
+  "appRoleName": "omega30-liquidity-intelligence",
+  "tiles": [
+    {
+      "title": "Reports produced (liq.report)",
+      "kind": "timechart",
+      "query": "AppEvents | where Name == 'liq.report' | summarize count() by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Buckets by status",
+      "kind": "barchart",
+      "query": "AppEvents | where Name == 'liq.report' | extend alertCount=toint(Properties['alertCount']), monitorCount=toint(Properties['monitorCount']) | summarize Alert=sum(alertCount), Monitor=sum(monitorCount) by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Not-clear report ratio",
+      "kind": "timechart",
+      "query": "AppEvents | where Name == 'liq.report' | summarize notClear=countif(tobool(Properties['clear'])==false), total=count() by bin(TimeGenerated, 15m) | extend ratio = todouble(notClear)/total"
+    },
+    {
+      "title": "Runbook proposals emitted",
+      "kind": "timechart",
+      "query": "AppEvents | where Name == 'liq.report' | extend proposalCount=toint(Properties['proposalCount']) | summarize sum(proposalCount) by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Bucket ALERT insights (Event Grid)",
+      "kind": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Liq.BucketAlert' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "Buffer-breach forecasts (Event Grid)",
+      "kind": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Liq.BufferBreachForecast' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Funding-gap signals (Event Grid)",
+      "kind": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Liq.FundingGapSignal' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Readiness (/readyz) success rate",
+      "kind": "timechart",
+      "query": "AppRequests | where Url endswith '/readyz' | summarize ok=countif(Success==true), total=count() by bin(TimeGenerated, 5m) | extend rate=todouble(ok)/total"
+    },
+    {
+      "title": "Analytic endpoint latency (p50/p95/p99)",
+      "kind": "timechart",
+      "query": "AppRequests | where Url has '/api/v1/liq/' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Analyze vs report request volume",
+      "kind": "barchart",
+      "query": "AppRequests | where Url has '/api/v1/liq/' | summarize count() by tostring(Url), bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Errors -> korenet-infrastructure-errors",
+      "kind": "timechart",
+      "query": "AppExceptions | where Properties['topic'] == 'korenet-infrastructure-errors' | summarize count() by tostring(Properties['errorCode']), bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Error codes breakdown",
+      "kind": "table",
+      "query": "AppExceptions | where Properties['topic'] == 'korenet-infrastructure-errors' | summarize count() by tostring(Properties['errorCode']) | order by count_ desc"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "LIQ error surge",
+      "severity": 2,
+      "query": "AppExceptions | where Properties['topic'] == 'korenet-infrastructure-errors' | summarize count() by bin(TimeGenerated, 5m)",
+      "threshold": 10,
+      "operator": "GreaterThan",
+      "description": "Sustained errors routed to korenet-infrastructure-errors."
+    },
+    {
+      "name": "LIQ upstream unreachable",
+      "severity": 1,
+      "query": "AppExceptions | where Properties['errorCode'] in ('UPSTREAM_UNREACHABLE','UPSTREAM_HTTP_ERROR','UPSTREAM_NOT_CONFIGURED')",
+      "threshold": 1,
+      "operator": "GreaterThanOrEqual",
+      "description": "Upstream liquidity source unreachable or unconfigured — /report fails closed (503)."
+    },
+    {
+      "name": "LIQ LICK signing disabled",
+      "severity": 1,
+      "query": "AppEvents | where Name == 'liq.readyz' and Properties['lickSigning'] == 'false'",
+      "threshold": 1,
+      "operator": "GreaterThanOrEqual",
+      "description": "LICK signing not active — reports would be unsigned (fail-closed guard)."
+    },
+    {
+      "name": "LIQ LICK key not provisioned",
+      "severity": 0,
+      "query": "AppExceptions | where Properties['errorCode'] == 'LICK_KEY_NOT_PROVISIONED'",
+      "threshold": 1,
+      "operator": "GreaterThanOrEqual",
+      "description": "LICK key missing — signing endpoints fail closed (503)."
+    },
+    {
+      "name": "LIQ bucket ALERT",
+      "severity": 2,
+      "query": "AppEvents | where Name == 'KoreNet.Liq.BucketAlert' | summarize count() by bin(TimeGenerated, 15m)",
+      "threshold": 1,
+      "operator": "GreaterThanOrEqual",
+      "description": "A currency bucket scored ALERT — a prefunding action is proposed for treasury-officer review (moves no funds)."
+    },
+    {
+      "name": "LIQ funding-gap signal",
+      "severity": 2,
+      "query": "AppEvents | where Name == 'KoreNet.Liq.FundingGapSignal' | summarize count() by bin(TimeGenerated, 1h)",
+      "threshold": 1,
+      "operator": "GreaterThanOrEqual",
+      "description": "A severe liquidity shortfall (funding-gap / lcr-breach) on an ALERT bucket — funding-gap DECISION escalation proposed."
+    }
+  ]
+}
