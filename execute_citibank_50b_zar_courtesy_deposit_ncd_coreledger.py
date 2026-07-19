@@ -45,6 +45,14 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 import requests
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
@@ -823,6 +831,11 @@ def amount_in_words(amount: Decimal, currency: str) -> str:
 
 def create_coreledger_deposit(vault_id: str, ncd_id: str, isin: str) -> Dict[str, Any]:
     """Create courtesy deposit on CoreLedger. Raises RuntimeError on failure."""
+    # Anti-fabrication gate (#3): refuse to assert Clearstream registration for
+    # this NCD without a verifiable EXTERNAL confirmation
+    # (KORE_CUSTODY_CONFIRMATIONS). Internal state is NOT a confirmation.
+    require_verified_custody_registration("CLEARSTREAM", isin)
+
     deposit_payload = {
         "BankId": "CITIBANK",
         "BankName": CITIBANK_CONFIG["bank_name"],
