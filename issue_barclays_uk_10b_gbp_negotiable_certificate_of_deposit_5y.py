@@ -23,6 +23,18 @@ Version: 7.7.7 - Omega Ultra Sovereign Edition
 import os
 import sys
 import json
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+try:
+    from custody_registration_guard import require_verified_custody_registration
+except Exception:  # pragma: no cover - guard import must never be silently bypassed
+    def require_verified_custody_registration(system, instrument_id):
+        raise RuntimeError(
+            "custody_registration_guard unavailable; refusing to emit "
+            f"{system} registration for {instrument_id} (fail-closed)"
+        )
 import hashlib
 import hmac
 import uuid
@@ -1399,6 +1411,9 @@ Head of Corporate Banking                 Head of Treasury Operations""",
         self.phase_1_pre_issuance_validation()
         self.phase_2_treasury_debit()
         self.phase_3_ncd_instrument_creation()
+        require_verified_custody_registration(
+            "CLEARSTREAM", getattr(self, "isin", None) or getattr(self, "ncd_id", None)
+        )
         self.phase_4_clearstream_registration()
         self.phase_5_compliance_tagging()
         self.phase_6_ull_broadcast()
