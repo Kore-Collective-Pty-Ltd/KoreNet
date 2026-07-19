@@ -652,10 +652,10 @@ public class PersonaRouter
 
         Register(
             "6479bf13-bfc5-4524-ac92-229400f56156",
-            "Copilot Prime",
+            "KoreNet Prime",
             "Autonomous Software Engineering — KoreNet Sovereign Stack",
             "#6B21A8",
-            "I am **Copilot Prime**, autonomous software engineering for the KoreNet sovereign stack.\n\nType **help** to see my capabilities.",
+            "I am **KoreNet Prime**, autonomous software engineering for the KoreNet sovereign stack.\n\nType **help** to see my capabilities.",
             new[]
             {
                 new PersonaCommand("review", "Architecture and code review"),
