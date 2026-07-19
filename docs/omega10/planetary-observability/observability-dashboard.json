@@ -1,0 +1,25 @@
+{
+  "title": "KoreNet Omega 10 — Planetary Observability Mesh",
+  "description": "Operational dashboard for POM: HTTP request throughput/latency (FastAPI OpenTelemetry instrumentation -> Azure Monitor), planetary status + overall-health trend and report throughput (PostgreSQL pom.planetary_report), correlated incidents / anomalies / proposals from the pom.report.generated event stream (container stdout JSON via Log Analytics), and the korenet-infrastructure-errors channel. POM ships no bespoke OTel counters; HTTP metrics come from FastAPI instrumentation and domain analytics from the persisted signed reports.",
+  "schemaVersion": 39,
+  "editable": true,
+  "tags": ["korenet", "omega10", "observability", "planetary", "sre"],
+  "panels": [
+    { "id": 1, "type": "stat", "title": "HTTP requests (5m)", "targets": [{ "metric": "requests/count", "aggregation": "count", "datasource": "AzureMonitor", "filter": "url contains '/api/v1/pom/'" }], "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 } },
+    { "id": 2, "type": "timeseries", "title": "Request latency (ms) p50/p95/p99", "targets": [{ "metric": "requests/duration", "aggregation": "percentile", "params": { "p": [50, 95, 99] }, "datasource": "AzureMonitor" }], "gridPos": { "h": 8, "w": 12, "x": 6, "y": 0 } },
+    { "id": 3, "type": "stat", "title": "Overall planetary status (latest)", "targets": [{ "datasource": "PostgreSQL", "query": "SELECT overall_status FROM pom.planetary_report ORDER BY generated_at DESC LIMIT 1" }], "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 } },
+    { "id": 4, "type": "timeseries", "title": "Overall health trend", "targets": [{ "datasource": "PostgreSQL", "query": "SELECT date_trunc('minute', generated_at) AS t, avg(overall_health) AS overall_health, min(overall_health) AS min_health FROM pom.planetary_report WHERE generated_at > now() - interval '6 hours' GROUP BY 1 ORDER BY 1" }], "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 } },
+    { "id": 5, "type": "stat", "title": "Reports generated (1h)", "targets": [{ "datasource": "PostgreSQL", "query": "SELECT count(*) FROM pom.planetary_report WHERE generated_at > now() - interval '1 hour'" }], "gridPos": { "h": 4, "w": 6, "x": 12, "y": 8 } },
+    { "id": 6, "type": "timeseries", "title": "Correlated incidents / anomalies / proposals", "targets": [{ "datasource": "LogAnalytics", "query": "ContainerLogV2 | extend e = parse_json(LogMessage) | where e.eventType == 'pom.report.generated' | summarize incidents = sum(toint(e.data.incidents)), anomalies = sum(toint(e.data.anomalies)), proposals = sum(toint(e.data.proposals)) by bin(TimeGenerated, 5m)" }], "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 } },
+    { "id": 7, "type": "barchart", "title": "Overall status distribution (24h)", "targets": [{ "datasource": "PostgreSQL", "query": "SELECT overall_status, count(*) AS reports FROM pom.planetary_report WHERE generated_at > now() - interval '24 hours' GROUP BY overall_status ORDER BY reports DESC" }], "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 } },
+    { "id": 8, "type": "table", "title": "Recent infrastructure error events (POM)", "targets": [{ "datasource": "LogAnalytics", "query": "ContainerLogV2 | extend e = parse_json(LogMessage) | where e.source == 'omega10-planetary-observability' and e.schema == 'korenet_error' | project TimeGenerated, correlationId = tostring(e.correlationId), code = tostring(e.error.code), severity = tostring(e.severity) | order by TimeGenerated desc | take 50" }], "gridPos": { "h": 8, "w": 24, "x": 0, "y": 24 } }
+  ],
+  "alerting": {
+    "rules": [
+      { "name": "Planetary status critical", "condition": "pom.report.generated.overallStatus == 'critical'", "severity": "Sev1", "action": "Teams: KoreNet Platform + Event Grid korenet.pom.planetary.degraded" },
+      { "name": "Planetary status degraded", "condition": "pom.report.generated.overallStatus == 'degraded'", "severity": "Sev2", "action": "Teams: KoreNet Operations" },
+      { "name": "Correlated incident surge", "condition": "pom.report.generated.incidents > 0", "severity": "Sev2", "action": "Teams: KoreNet Operations" },
+      { "name": "POM error surge", "condition": "count(korenet-infrastructure-errors from omega10-planetary-observability) > 10 over 15m", "severity": "Sev2", "action": "Teams: KoreNet Platform" }
+    ]
+  }
+}
