@@ -9,6 +9,7 @@ import asyncio
 from decimal import Decimal
 
 import pytest
+
 from cpty.config import Settings
 from cpty.engine import CounterpartyEngine
 from cpty.exposure import (
