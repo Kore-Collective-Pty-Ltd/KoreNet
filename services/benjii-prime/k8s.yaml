@@ -98,6 +98,13 @@ spec:
             # /api/v1/controlplane/bindings EventBus target reports connected=True.
             - name: SERVICE_BUS_NAMESPACE_FQDN
               value: "korenet-servicebus.servicebus.windows.net"
+            # Canonical status/lifecycle event topic (benjii_eventbus TOPICS
+            # "infrastructure_status"). Overrides the app's sentinel-events default so
+            # _event_sink publishes here; the topic carries the fleet-standard consumer
+            # subscriptions (alert-dispatcher, control-plane, error-archiver,
+            # fleet-intel-consumer, mcp-eventbus, mcp-korenet, ops-integration).
+            - name: BENJII_EVENT_TOPIC
+              value: "korenet-infrastructure-status"
             # KoreNet Prime Agent OS binding (best-effort; internal ClusterIP).
             - name: KORENET_PRIME_URL
               value: "http://korenet-prime"
