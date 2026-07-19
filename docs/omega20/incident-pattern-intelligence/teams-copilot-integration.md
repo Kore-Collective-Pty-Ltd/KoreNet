@@ -65,7 +65,7 @@ execute remediation.
 ## 4. Authorized Agents
 
 Consumption is restricted to operational-intelligence agents (e.g. Sovereign
-Cloud, Copilot Prime, The Commander, KoreNet Fleet Intel, Inspector Gadget, The
+Cloud, KoreNet Prime, The Commander, KoreNet Fleet Intel, Inspector Gadget, The
 Scribe, Autonomous Operator). Any other agent must add the IPI tools to its own
 `.agent.md` in a separate PR with reviewer sign-off.
 
