@@ -49,7 +49,7 @@
 | 37 | Fraud Pattern Intelligence | `services/omega30/fraud-intelligence` (`fraud/`) | Anomalous payment behaviour, account-takeover signals, velocity/geo anomaly detection | DONE (service+tests+MCP+IaC+docs complete) |
 | 38 | Market Abuse Surveillance Intelligence | `services/omega30/surveillance-intelligence` (`surv/`) | Wash-trade / spoofing / layering detection for KoreExchange & DEX order flow | PLANNED |
 | 39 | KYC / CDD Lifecycle Intelligence | `services/omega30/kyc-intelligence` (`kyc/`) | Re-KYC due, document expiry, risk-rating drift, EDD-trigger proposals | PLANNED |
-| 40 | Settlement & Payment Risk Intelligence | `services/omega30/settlement-risk-intelligence` (`setrisk/`) | Herstatt / settlement-timing risk, failed-trade forecast, CLS-eligibility gaps | PLANNED |
+| 40 | Settlement & Payment Risk Intelligence | `services/omega30/settlement-risk-intelligence` (`setrisk/`) | Herstatt / settlement-timing risk, failed-trade forecast, CLS-eligibility gaps | DONE (service+tests+MCP+IaC+docs complete) |
 
 ## Delivery order (proposed)
 Sequenced to front-load the highest compliance value and reuse shared scoring:
