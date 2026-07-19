@@ -10,7 +10,7 @@ metadata:
   labels:
     app: omega40-corridor-intelligence
   annotations:
-    azure.workload.identity/client-id: "7c3f1e28-6a4d-4b9e-8f21-2d5a9c0b4e77"
+    azure.workload.identity/client-id: "${COR_WORKLOAD_IDENTITY_CLIENT_ID}"
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -49,7 +49,7 @@ spec:
   parameters:
     usePodIdentity: "false"
     useVMManagedIdentity: "false"
-    clientID: "7c3f1e28-6a4d-4b9e-8f21-2d5a9c0b4e77"
+    clientID: "${COR_WORKLOAD_IDENTITY_CLIENT_ID}"
     keyvaultName: "koreconfigsa"
     tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
     objects: |
