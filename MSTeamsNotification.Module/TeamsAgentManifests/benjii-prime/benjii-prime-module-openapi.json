@@ -1,0 +1,129 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Benjii Prime Module API",
+    "description": "Read-only / gated-proposal surface of the Benjii Prime sovereign control-plane MODULE (services/benjii-prime), exposed to the Benjii Prime agent so it can observe and plan against its own backing module. This is the PATH-RESTRICTED public surface only: read/observe, gated-proposal planning (returns proposals, never executes), fail-closed docs-sync, CRM/memory/presence app data, and read-only KoreID lineage validation. The sovereign MUTATION/authority paths (koreid mint/verify/validate, decisions/aggregate, prime/instances, drift, ml-deployments/approve, kill-switch) are INTERNAL-ONLY and deliberately absent here. Nothing on this surface moves money, arms a corridor, mints an asset, or mutates the authority registry.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "KoreNet Teams Integration",
+      "url": "https://korenet.cloud",
+      "email": "ops@korenet.cloud"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://benjii-prime.korenet.cloud",
+      "description": "Benjii Prime module — path-restricted public surface (TLS + rate-limit + ModSecurity; read/observe + gated-proposal only)"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "primeHealth",
+        "summary": "Benjii Prime module liveness/readiness",
+        "description": "Read-only liveness/readiness of the Benjii Prime module. Use to confirm the module is reachable before observing or planning.",
+        "responses": { "200": { "description": "Healthy" } }
+      }
+    },
+    "/api/v1/prime/operational": {
+      "get": {
+        "operationId": "primeOperational",
+        "summary": "Operational overview (read-only)",
+        "description": "Read-only operational overview of Benjii Prime (posture, desks summary). Observability only; mutates nothing.",
+        "responses": { "200": { "description": "Operational overview" } }
+      }
+    },
+    "/api/v1/prime/status": {
+      "get": {
+        "operationId": "primeStatus",
+        "summary": "Prime status (read-only)",
+        "description": "Read-only Benjii Prime status snapshot. Observability only.",
+        "responses": { "200": { "description": "Status snapshot" } }
+      }
+    },
+    "/api/v1/prime/desks": {
+      "get": {
+        "operationId": "primeDesks",
+        "summary": "List desks (read-only)",
+        "description": "Read-only list of Benjii Prime desks. Observability only.",
+        "responses": { "200": { "description": "Desks" } }
+      }
+    },
+    "/api/v1/prime/desk-brief": {
+      "get": {
+        "operationId": "primeDeskBrief",
+        "summary": "Desk brief (read-only)",
+        "description": "Read-only briefing for a desk. Observability only.",
+        "responses": { "200": { "description": "Desk brief" } }
+      }
+    },
+    "/api/v1/prime/orchestrate": {
+      "post": {
+        "operationId": "primeOrchestrate",
+        "summary": "Gated-proposal planning (returns proposals; NEVER executes)",
+        "description": "Requests Benjii Prime to PLAN an orchestration. Returns a gated proposal (e.g. runbookId + confirmation phrase) only — it never executes, moves money, or mutates state. Execution remains a separate, human-gated runbook-executor step. Always include correlationId.",
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "type": "object", "additionalProperties": true } } }
+        },
+        "responses": { "200": { "description": "Proposal (no execution performed)" } }
+      }
+    },
+    "/api/v1/mesh/records": {
+      "get": {
+        "operationId": "primeMeshRecords",
+        "summary": "Mesh event records (read-only)",
+        "description": "Read-only stream of mesh event records visible to Benjii Prime. Observability only.",
+        "responses": { "200": { "description": "Mesh records" } }
+      }
+    },
+    "/api/v1/docs/sync": {
+      "post": {
+        "operationId": "primeDocsSync",
+        "summary": "SharePoint docs-sync (fail-closed, server-credential-gated)",
+        "description": "Triggers the fail-closed, server-credential-gated SharePoint docs-sync. Fails closed if credentials are absent; performs no financial action. Always include correlationId.",
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "type": "object", "additionalProperties": true } } }
+        },
+        "responses": { "200": { "description": "Sync result (or fail-closed)" } }
+      }
+    },
+    "/api/v1/crm": {
+      "get": {
+        "operationId": "primeCrm",
+        "summary": "CRM cases/incidents app data (read-only)",
+        "description": "Read-only CRM cases/incidents app data surfaced by the module for the Windows/mobile app. Observability only.",
+        "responses": { "200": { "description": "CRM app data" } }
+      }
+    },
+    "/api/v1/memory": {
+      "get": {
+        "operationId": "primeMemoryRead",
+        "summary": "VectorMesh memory (read-only)",
+        "description": "Read-only view of shared VectorMesh memory surfaced by the module. Observability only; use retrieveMemory for semantic recall.",
+        "responses": { "200": { "description": "Memory view" } }
+      }
+    },
+    "/api/v1/presence": {
+      "get": {
+        "operationId": "primePresence",
+        "summary": "Fleet presence (read-only)",
+        "description": "Read-only fleet presence/heartbeat data surfaced by the module. Observability only.",
+        "responses": { "200": { "description": "Presence" } }
+      }
+    },
+    "/api/v1/koreid/verify-lineage": {
+      "post": {
+        "operationId": "primeVerifyKoreIdLineage",
+        "summary": "KoreID lineage validation (read-only, fail-closed)",
+        "description": "Phase-4 read-only structural + integrity + GENESIS-07 anchoring validation of a submitted KoreID. Fail-closed; leaks no registry/table/other identity and mutates nothing. This is the ONLY koreid path exposed — mint/verify/validate stay internal. Always include correlationId.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "additionalProperties": true } } }
+        },
+        "responses": { "200": { "description": "Lineage validation result (read-only)" } }
+      }
+    }
+  }
+}
