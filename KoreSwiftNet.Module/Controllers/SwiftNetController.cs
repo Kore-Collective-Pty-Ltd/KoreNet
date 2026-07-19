@@ -189,4 +189,30 @@ public class SwiftNetController : ControllerBase
             timestamp = DateTime.UtcNow
         });
     }
+
+    /// <summary>
+    /// Transmit a NON-VALUE-BEARING status-request / acknowledgment nudge (MT199 or
+    /// ISO 20022 pacs.028) for a UETR whose confirmation is missing. Carries no funds
+    /// instruction and NEVER fabricates a messageId. Fail-closed: only transmits when
+    /// SWIFT live outbound is armed and the channel is configured, otherwise reports
+    /// NOT_SENT. Internal, LICK-signed (matching the pacs008 internal-op posture).
+    /// </summary>
+    /// <param name="request">The status-request payload (sender/receiver BIC, UETR, messageType, LICK signature).</param>
+    /// <response code="200">Transmitted (real messageId returned)</response>
+    /// <response code="400">Not sent / rejected / not confirmed (fail-closed)</response>
+    [HttpPost("status-request")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(SwiftNetResponse), 200)]
+    [ProducesResponseType(400)]
+    public async Task<IActionResult> SendStatusRequest([FromBody] SwiftNetStatusRequest request)
+    {
+        _logger.LogInformation("Received SWIFT status-request nudge: {MessageType} UETR={Uetr}", request.MessageType, request.Uetr);
+
+        var result = await _swiftNetService.SendStatusRequestAsync(request);
+
+        if (result.Success)
+            return Ok(result);
+        else
+            return BadRequest(result);
+    }
 }
