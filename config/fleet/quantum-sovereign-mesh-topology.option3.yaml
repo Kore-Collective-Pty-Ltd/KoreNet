@@ -578,6 +578,27 @@ liveIntegrations:
       - sovereign-signing-mcp  # sign_getIdentity/verify_* (read/verify); sign_lick/sign_hybrid signing ops
       - simulation-mcp         # sim_* deterministic counterfactual engine (read/compute; run persistence writes)
       - vectormesh-mcp         # vectormesh_* read-only semantic search over the VectorMesh pgvector corpus (NO write surface; ingest is the compulsory-KoreID cycle's)
+      # Omega 20 intelligence MCP servers — read-only / propose-only observability (NO financial execution; propose/write actions stay gated)
+      - access-intelligence-mcp              # aei_* access & identity intelligence (dormant / over-privilege / MFA posture)
+      - api-contract-intelligence-mcp        # apic_* API contract drift & breaking-change intelligence
+      - capacity-intelligence-mcp            # cap_* capacity & headroom intelligence
+      - carbon-intelligence-mcp              # carbon_* carbon / energy footprint intelligence
+      - config-drift-intelligence-mcp        # cfg_* configuration drift intelligence
+      - data-quality-intelligence-mcp        # dq_* data quality intelligence
+      - dr-intelligence-mcp                  # dr_* disaster-recovery readiness intelligence
+      - finops-intelligence-mcp              # finops_* cost / FinOps intelligence
+      - incident-pattern-intelligence-mcp    # incident_* incident pattern intelligence
+      - lineage-intelligence-mcp             # lineage_* data lineage intelligence
+      - network-intelligence-mcp             # net_* network path & policy intelligence
+      - obs-coverage-intelligence-mcp        # obs_* observability coverage intelligence
+      - release-intelligence-mcp             # release_* release train & change intelligence
+      - residency-intelligence-mcp           # residency_* data residency intelligence
+      - resilience-intelligence-mcp          # resilience_* resilience posture intelligence
+      - secrets-intelligence-mcp             # secrets_* secret hygiene & rotation intelligence
+      - slo-intelligence-mcp                 # slo_* SLO / error-budget intelligence
+      - supplychain-intelligence-mcp         # supplychain_* software supply-chain intelligence
+      - treasury-efficiency-intelligence-mcp # treasury_* shadow-mode treasury efficiency intelligence (observe / propose-only; NO settlement execution)
+      - vendor-intelligence-mcp              # vendor_* vendor spend intelligence
     transport: mcp
     writeToolsRemainGated: true
   entra:

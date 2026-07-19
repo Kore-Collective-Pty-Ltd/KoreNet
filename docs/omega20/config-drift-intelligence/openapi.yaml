@@ -1,0 +1,379 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 20 — Config Drift Intelligence
+  version: 1.0.0
+  description: >
+    Read-only, PROPOSE-ONLY intelligence for desired-vs-actual configuration
+    drift across k8s/IaC: per-resource field diffing, sensitive-field drift,
+    unmanaged (non-IaC) detection, and reconcile staleness. Reports are
+    LICK-signed (HMAC-SHA256). This service NEVER reconciles, applies, or imports
+    anything — it only proposes governed runbooks that a human must confirm via
+    the runbook-executor.
+servers:
+  - url: https://configdrift.korenet.cloud
+    description: Production (mTLS, internal fleet consumers)
+  - url: http://omega20-config-drift-intelligence.default.svc.cluster.local
+    description: In-cluster service URL
+tags:
+  - name: ops
+    description: Liveness and readiness probes.
+  - name: configdrift
+    description: Config drift analysis endpoints.
+paths:
+  /health:
+    get:
+      tags: [ops]
+      summary: Liveness probe
+      operationId: getHealth
+      responses:
+        '200':
+          description: Service is alive.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /readyz:
+    get:
+      tags: [ops]
+      summary: Readiness probe
+      operationId: getReadyz
+      responses:
+        '200':
+          description: Service is ready.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadyResponse'
+  /api/v1/configdrift/analyze:
+    post:
+      tags: [configdrift]
+      summary: Analyze a supplied desired-vs-actual config snapshot
+      operationId: analyzeSnapshot
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyzeRequest'
+      responses:
+        '200':
+          description: LICK-signed drift report.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriftReport'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/v1/configdrift/report:
+    get:
+      tags: [configdrift]
+      summary: Fetch the upstream config snapshot and analyze it
+      operationId: getReport
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: LICK-signed report from live config.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriftReport'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '502':
+          $ref: '#/components/responses/UpstreamError'
+  /api/v1/configdrift/score:
+    post:
+      tags: [configdrift]
+      summary: Summary drift counts for a snapshot
+      operationId: scoreSnapshot
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyzeRequest'
+      responses:
+        '200':
+          description: Summary counts and worst severity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScoreResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/configdrift/drift:
+    post:
+      tags: [configdrift]
+      summary: Drifted resources ranked (sensitive first) + reconcile proposals
+      operationId: driftRanking
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyzeRequest'
+      responses:
+        '200':
+          description: Ranked drifted resources + reconcile proposals.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriftRankingResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/configdrift/unmanaged:
+    post:
+      tags: [configdrift]
+      summary: Unmanaged (non-IaC) resources + import proposals
+      operationId: unmanagedScan
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyzeRequest'
+      responses:
+        '200':
+          description: Unmanaged resources + import-to-IaC proposals.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnmanagedResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: RS256 Q.U.E.S.T. JWT (fail-closed when CFG_AUTH_ENFORCE=true).
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema:
+        type: string
+        format: uuid
+  responses:
+    Unauthorized:
+      description: Missing or invalid JWT.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ServerError:
+      description: Analysis failed (routed to korenet-infrastructure-errors).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    UpstreamError:
+      description: Upstream config API unreachable or invalid (fail-closed).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, service, version]
+      properties:
+        status: { type: string, example: ok }
+        service: { type: string }
+        version: { type: string }
+    ReadyResponse:
+      type: object
+      required: [status, service, version, lick_signing, persistence, event_bus, auth_enforced]
+      properties:
+        status: { type: string, example: ready }
+        service: { type: string }
+        version: { type: string }
+        lick_signing: { type: boolean }
+        persistence: { type: boolean }
+        event_bus: { type: boolean }
+        auth_enforced: { type: boolean }
+    ResourceKind:
+      type: string
+      enum: [DEPLOYMENT, STATEFULSET, DAEMONSET, CONFIGMAP, SECRET, INGRESS, SERVICE, HPA, CRONJOB, OTHER]
+    DriftState:
+      type: string
+      enum: [OK, RECONCILE_STALE, DRIFTED, UNMANAGED]
+    ChangeType:
+      type: string
+      enum: [CHANGED, MISSING, EXTRA]
+    Severity:
+      type: string
+      enum: [OK, WARNING, CRITICAL]
+    ConfigResource:
+      type: object
+      additionalProperties: false
+      required: [name, kind]
+      properties:
+        name: { type: string, maxLength: 256 }
+        kind: { $ref: '#/components/schemas/ResourceKind' }
+        namespace: { type: string, default: default }
+        managed_by:
+          type: string
+          description: helm | kustomize | bicep | terraform | manual
+        desired:
+          type: object
+          additionalProperties: { type: string }
+          description: Flattened dotted-key -> string-value map (source of truth).
+        actual:
+          type: object
+          additionalProperties: { type: string }
+          description: Flattened dotted-key -> string-value map (observed in cluster).
+        last_reconciled_days_ago: { type: integer, minimum: 0, nullable: true }
+        reconcile_sla_days: { type: integer, minimum: 1, maximum: 3650, nullable: true }
+    DriftSnapshot:
+      type: object
+      additionalProperties: false
+      required: [generated_at, resources]
+      properties:
+        generated_at: { type: string, format: date-time }
+        resources:
+          type: array
+          items: { $ref: '#/components/schemas/ConfigResource' }
+    AnalyzeRequest:
+      type: object
+      additionalProperties: false
+      required: [snapshot]
+      properties:
+        snapshot: { $ref: '#/components/schemas/DriftSnapshot' }
+    FieldDrift:
+      type: object
+      properties:
+        field: { type: string }
+        change_type: { $ref: '#/components/schemas/ChangeType' }
+        desired: { type: string, nullable: true }
+        actual: { type: string, nullable: true }
+        sensitive: { type: boolean }
+    ResourceAssessment:
+      type: object
+      properties:
+        name: { type: string }
+        kind: { $ref: '#/components/schemas/ResourceKind' }
+        namespace: { type: string }
+        managed_by: { type: string }
+        state: { $ref: '#/components/schemas/DriftState' }
+        severity: { $ref: '#/components/schemas/Severity' }
+        drifted_field_count: { type: integer }
+        total_field_count: { type: integer }
+        drift_fraction: { type: string, description: Exact Decimal fraction }
+        sensitive_drift: { type: boolean }
+        days_since_reconcile: { type: integer, nullable: true }
+        reconcile_sla_days: { type: integer }
+        reconcile_stale_ratio: { type: string, nullable: true, description: Exact Decimal ratio }
+        drifts:
+          type: array
+          items: { $ref: '#/components/schemas/FieldDrift' }
+        reasons:
+          type: array
+          items: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbook_id:
+          type: string
+          enum: [RB-CFG-RECONCILE-001, RB-CFG-IMPORT-TO-IAC-001, RB-CFG-SCHEDULE-RECONCILE-001]
+        title: { type: string }
+        rationale: { type: string }
+        parameters:
+          type: object
+          additionalProperties: { type: string }
+        confirmation_phrase:
+          type: string
+          description: Exact phrase a human must supply to runbook-executor.
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string, example: HMAC-SHA256 }
+    DriftReport:
+      type: object
+      properties:
+        report_id: { type: string, format: uuid }
+        correlation_id: { type: string, format: uuid }
+        generated_at: { type: string, format: date-time }
+        resource_count: { type: integer }
+        healthy_count: { type: integer }
+        reconcile_stale_count: { type: integer }
+        drifted_count: { type: integer }
+        unmanaged_count: { type: integer }
+        worst_severity: { $ref: '#/components/schemas/Severity' }
+        assessments:
+          type: array
+          items: { $ref: '#/components/schemas/ResourceAssessment' }
+        proposals:
+          type: array
+          items: { $ref: '#/components/schemas/RunbookProposal' }
+        lick_signature: { $ref: '#/components/schemas/LickSignature' }
+    ScoreResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        resourceCount: { type: integer }
+        healthyCount: { type: integer }
+        reconcileStaleCount: { type: integer }
+        driftedCount: { type: integer }
+        unmanagedCount: { type: integer }
+        worstSeverity: { $ref: '#/components/schemas/Severity' }
+        proposalCount: { type: integer }
+    DriftRankingResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        driftedCount: { type: integer }
+        drifted:
+          type: array
+          items: { $ref: '#/components/schemas/ResourceAssessment' }
+        proposals:
+          type: array
+          items: { $ref: '#/components/schemas/RunbookProposal' }
+    UnmanagedResponse:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        unmanagedCount: { type: integer }
+        unmanaged:
+          type: array
+          items: { $ref: '#/components/schemas/ResourceAssessment' }
+        proposals:
+          type: array
+          items: { $ref: '#/components/schemas/RunbookProposal' }
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }

@@ -55,7 +55,7 @@ variables:
   REGISTRY: korenetsacr
   REGISTRY_FQDN: korenetsacr.azurecr.io
   RESOURCE_GROUP: korenetprod
-  AZURE_SERVICE_CONNECTION: AzureServiceConnection
+  AZURE_SERVICE_CONNECTION: azure
   MCP_NAMESPACE: ${{ parameters.namespace }}
 
 pool:

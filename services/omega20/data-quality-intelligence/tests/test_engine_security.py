@@ -7,7 +7,6 @@ from __future__ import annotations
 from decimal import Decimal
 
 import pytest
-
 from dq.checks import detect_schema_drift, score_datasets
 from dq.config import Settings
 from dq.engine import QualityEngine
