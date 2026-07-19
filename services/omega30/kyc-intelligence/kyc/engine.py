@@ -7,13 +7,7 @@ from typing import List
 
 from . import lifecycle, runbooks
 from .config import Settings
-from .models import (
-    CaseAssessment,
-    CaseStatus,
-    KycReport,
-    KycSnapshot,
-    Severity,
-)
+from .models import CaseAssessment, CaseStatus, KycReport, KycSnapshot, Severity
 from .security import LickSigner
 
 _SEVERITY_ORDER = {Severity.OK: 0, Severity.WARNING: 1, Severity.CRITICAL: 2}
