@@ -110,3 +110,24 @@ def test_pending_fail_closed_on_error(monkeypatch) -> None:
 
     monkeypatch.setattr(pg_source, "_pg_query_sync", boom)
     assert pg_source.PgSources(_settings()).get_pending_payments(10) == []
+
+
+def test_normalize_uri_passthrough() -> None:
+    uri = "postgresql://u:p@h:5432/db?sslmode=require"
+    assert pg_source._normalize_conn(uri) == {"conninfo": uri}
+
+
+def test_normalize_dotnet_style() -> None:
+    cs = "Host=h.postgres.database.azure.com;Port=5432;Database=korenet;Username=admin;Password=s3cr3t;Ssl Mode=Require"
+    info = pg_source._normalize_conn(cs)["conninfo"]
+    assert "host=h.postgres.database.azure.com" in info
+    assert "dbname=korenet" in info
+    assert "user=admin" in info
+    assert "password=s3cr3t" in info
+    assert "sslmode=require" in info
+
+
+def test_normalize_dotnet_defaults_ssl_require() -> None:
+    cs = "Host=h;Database=db;Username=u;Password=p"
+    info = pg_source._normalize_conn(cs)["conninfo"]
+    assert "sslmode=require" in info
