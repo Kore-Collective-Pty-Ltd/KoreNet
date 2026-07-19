@@ -15,11 +15,7 @@ from __future__ import annotations
 from typing import List
 
 from .config import Settings
-from .models import (
-    ConcentrationMetric,
-    CounterpartyRisk,
-    RunbookProposal,
-)
+from .models import ConcentrationMetric, CounterpartyRisk, RunbookProposal
 
 RB_REDUCE_EXPOSURE = "RB-CPTY-REDUCE-EXPOSURE-001"
 RB_REVIEW_LIMIT = "RB-CPTY-REVIEW-LIMIT-001"
