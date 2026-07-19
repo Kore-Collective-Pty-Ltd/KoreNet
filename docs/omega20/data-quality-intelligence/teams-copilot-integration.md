@@ -67,7 +67,7 @@ to Copilot:
 | `dq_schema` | Schema-drift detection (added / removed-required / type-changed). |
 
 Authorized operational-intelligence + data-platform agents (Sovereign Cloud,
-Copilot Prime, The Oracle, The Tart, LiVinci Codex, The Commander, MASS,
+KoreNet Prime, The Oracle, The Tart, LiVinci Codex, The Commander, MASS,
 Inspector Gadget, The Scribe, KoreNet Fleet Intel, Autonomous Operator) may
 consume these tools for data-quality SITREP and remediation decision-support.
 Any agent adding these tools must declare them in its `.agent.md` in a separate
