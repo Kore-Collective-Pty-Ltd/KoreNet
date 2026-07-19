@@ -1,0 +1,99 @@
+{
+  "displayName": "KoreNet Omega 40 — Corridor Performance Intelligence Observability",
+  "description": "Azure Monitor workbook / dashboard for the Corridor Performance Intelligence service (omega40-corridor-intelligence). SHADOW-MODE, executes nothing. Panels are grounded in the corridor.report AppEvent, /readyz readiness fields, FastAPI routes, CloudEvents insight events, and korenet-infrastructure-errors error codes. Telemetry via OpenTelemetry traces (corridor/telemetry.py) to Application Insights.",
+  "appRoleName": "omega40-corridor-intelligence",
+  "tiles": [
+    {
+      "title": "Corridor reports produced (rate)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'corridor.report' | summarize count() by bin(TimeGenerated, 15m)"
+    },
+    {
+      "title": "All corridors healthy (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'corridor.report' | top 1 by TimeGenerated desc | project tostring(Properties['allHealthy'])"
+    },
+    {
+      "title": "Failing corridors (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'corridor.report' | top 1 by TimeGenerated desc | project toint(Properties['failingCount'])"
+    },
+    {
+      "title": "Degraded corridors (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'corridor.report' | top 1 by TimeGenerated desc | project toint(Properties['degradedCount'])"
+    },
+    {
+      "title": "Runbook proposals (latest)",
+      "type": "stat",
+      "query": "AppEvents | where Name == 'corridor.report' | top 1 by TimeGenerated desc | project toint(Properties['proposalCount'])"
+    },
+    {
+      "title": "Corridor failing events (reroute proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Corridor.CorridorFailing' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Latency breach events (SLA alert proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Corridor.LatencyBreach' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Cost/spread elevated events (renegotiate proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Corridor.CostSpreadElevated' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Reliability degraded events (throttle proposed)",
+      "type": "timechart",
+      "query": "AppEvents | where Name == 'KoreNet.Corridor.ReliabilityDegraded' | summarize count() by bin(TimeGenerated, 1h)"
+    },
+    {
+      "title": "Error rate by code (korenet-infrastructure-errors)",
+      "type": "barchart",
+      "query": "AppExceptions | where Properties['source'] == 'omega40-corridor-intelligence' | summarize count() by tostring(Properties['error_code'])"
+    },
+    {
+      "title": "Request latency (p50/p95/p99)",
+      "type": "timechart",
+      "query": "AppRequests | where AppRoleName == 'omega40-corridor-intelligence' | summarize percentiles(DurationMs, 50, 95, 99) by bin(TimeGenerated, 5m)"
+    },
+    {
+      "title": "Readiness (LICK signing / auth / persistence / upstream)",
+      "type": "stat",
+      "query": "AppRequests | where Url endswith '/readyz' | top 1 by TimeGenerated desc"
+    }
+  ],
+  "alerts": [
+    {
+      "name": "Corridor error surge",
+      "condition": "count of korenet-infrastructure-errors from omega40-corridor-intelligence > 10 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "Corridor upstream unreachable",
+      "condition": "errorCode == 'UPSTREAM_UNREACHABLE' occurs > 3 in 5m",
+      "severity": 2
+    },
+    {
+      "name": "Corridor LICK signing disabled",
+      "condition": "readyz.lickSigning == false",
+      "severity": 1
+    },
+    {
+      "name": "Corridor LICK key not provisioned",
+      "condition": "errorCode == 'LICK_KEY_NOT_PROVISIONED' occurs (any)",
+      "severity": 1
+    },
+    {
+      "name": "Corridor failing (SLA breach present)",
+      "condition": "corridor.report allHealthy == false OR failingCount > 0",
+      "severity": 2
+    },
+    {
+      "name": "Corridor latency SLA breach",
+      "condition": "corridor.report breachCount > 0",
+      "severity": 2
+    }
+  ]
+}
