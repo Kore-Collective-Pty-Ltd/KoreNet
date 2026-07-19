@@ -4,15 +4,20 @@ Routes authoritative writes through the KoreNet **fabric-proxy-mcp** - the
 mandatory write/execute gate that funnels all mutations through the Fabric
 internal API (doctrine: "Routes writes through Fabric with full audit trail").
 
-The fabric-proxy exposes MCP tools over JSON-RPC 2.0 at ``FABRIC_PROXY_URL``
-(default the in-pod sidecar ``http://127.0.0.1:9101/mcp``): ``fabric.execute``,
-``fabric.confirmRoute``, ``fabric.query``, ``fabric.postgresExecute``.
+The fabric-proxy exposes its tools over the MCP **Streamable HTTP** transport at
+``FABRIC_PROXY_URL`` (the in-cluster gate
+``http://mcp-fabric-proxy.korenet-copilot.svc.cluster.local:8080/mcp``):
+``fabric.execute``, ``fabric.confirmRoute``, ``fabric.query``,
+``fabric.postgresExecute``. Every ``fabric.execute`` is PNR-preflight gated at
+the proxy, so writes remain fail-closed under the sovereign go-live gate.
 
-This client is stdlib-only (urllib) so it adds no dependency, carries a
-``correlationId`` on every call, and is **fail-closed for required writes**: if
-the proxy is unreachable/errors and the write is required, it raises
-``FabricBindingError`` rather than silently dropping the mutation. Mirror
-(best-effort) writes return a structured error dict instead of raising.
+This client is stdlib-only (urllib). It performs the MCP session handshake
+(``initialize`` -> ``Mcp-Session-Id`` -> ``notifications/initialized``), issues
+``tools/call``, and parses either ``application/json`` or ``text/event-stream``
+(SSE) responses. It carries a ``correlationId`` on every call and is
+**fail-closed for required writes**: if the proxy is unreachable/errors and the
+write is required, it raises ``FabricBindingError`` rather than silently dropping
+the mutation. Mirror (best-effort) writes return a structured error dict.
 """
 
 from __future__ import annotations
@@ -23,6 +28,8 @@ import urllib.error
 import urllib.request
 import uuid
 from typing import Any, Dict, Optional
+
+_MCP_PROTOCOL_VERSION = "2024-11-05"
 
 
 class FabricBindingError(RuntimeError):
@@ -36,64 +43,141 @@ class FabricBinding:
         self,
         url: Optional[str] = None,
         *,
-        timeout: float = 8.0,
+        timeout: float = 20.0,
         source: str = "benjii-prime",
     ) -> None:
         self.url = (url or os.getenv("FABRIC_PROXY_URL") or "").strip()
         self.timeout = timeout
         self.source = source
+        self._session_id: Optional[str] = None
 
     @property
     def configured(self) -> bool:
         return bool(self.url)
 
+    # -- MCP Streamable-HTTP transport helpers --------------------------------
+
+    def _headers(self, correlation_id: str) -> Dict[str, str]:
+        h = {
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+            "X-Correlation-Id": correlation_id,
+            "X-Kore-Source": self.source,
+        }
+        if self._session_id:
+            h["Mcp-Session-Id"] = self._session_id
+        return h
+
+    def _raw_post(self, message: Dict[str, Any], correlation_id: str):
+        body = json.dumps(message).encode("utf-8")
+        req = urllib.request.Request(
+            self.url, data=body, method="POST", headers=self._headers(correlation_id)
+        )
+        return urllib.request.urlopen(req, timeout=self.timeout)
+
+    @staticmethod
+    def _parse_body(resp) -> Optional[Dict[str, Any]]:
+        """Return the JSON-RPC envelope from a JSON or SSE (event-stream) body."""
+        ctype = (resp.headers.get("Content-Type") or "").lower()
+        raw = resp.read().decode("utf-8")
+        if not raw.strip():
+            return None
+        if "text/event-stream" in ctype:
+            envelope: Optional[Dict[str, Any]] = None
+            for line in raw.splitlines():
+                line = line.strip()
+                if line.startswith("data:"):
+                    data = line[len("data:"):].strip()
+                    if not data or data == "[DONE]":
+                        continue
+                    try:
+                        envelope = json.loads(data)
+                    except json.JSONDecodeError:
+                        continue
+            return envelope
+        return json.loads(raw)
+
+    def _open_session(self, correlation_id: str) -> None:
+        """initialize -> capture Mcp-Session-Id -> notifications/initialized."""
+        self._session_id = None
+        init = {
+            "jsonrpc": "2.0",
+            "id": correlation_id,
+            "method": "initialize",
+            "params": {
+                "protocolVersion": _MCP_PROTOCOL_VERSION,
+                "capabilities": {},
+                "clientInfo": {"name": self.source, "version": "1.0"},
+            },
+        }
+        try:
+            with self._raw_post(init, correlation_id) as resp:
+                sid = resp.headers.get("Mcp-Session-Id")
+                self._parse_body(resp)  # drain the initialize result
+        except (urllib.error.URLError, OSError, TimeoutError) as exc:
+            raise FabricBindingError(f"fabric-proxy unreachable: {exc}") from exc
+        if not sid:
+            raise FabricBindingError("fabric-proxy did not issue an MCP session id")
+        self._session_id = sid
+        # Best-effort initialized notification (no response expected).
+        try:
+            with self._raw_post(
+                {"jsonrpc": "2.0", "method": "notifications/initialized"},
+                correlation_id,
+            ):
+                pass
+        except (urllib.error.URLError, OSError, TimeoutError):
+            pass  # notification failure is non-fatal for the handshake
+
     def _rpc(
         self, tool: str, arguments: Dict[str, Any], correlation_id: str
     ) -> Dict[str, Any]:
-        """Issue a single MCP tools/call and return the parsed tool result.
+        """Issue a single MCP tools/call and return the parsed tool payload.
 
-        Raises FabricBindingError on any transport, protocol, or tool error so
-        callers can enforce fail-closed semantics for required writes.
+        Establishes an MCP session on first use and re-initializes once on
+        session expiry (HTTP 404). Raises FabricBindingError on any transport,
+        protocol, or tool error so callers can enforce fail-closed semantics for
+        required writes.
         """
         if not self.configured:
             raise FabricBindingError("FABRIC_PROXY_URL not configured")
 
-        body = json.dumps(
-            {
-                "jsonrpc": "2.0",
-                "id": correlation_id,
-                "method": "tools/call",
-                "params": {"name": tool, "arguments": arguments},
-            }
-        ).encode("utf-8")
-        req = urllib.request.Request(
-            self.url,
-            data=body,
-            method="POST",
-            headers={
-                "Content-Type": "application/json",
-                "Accept": "application/json",
-                "X-Correlation-Id": correlation_id,
-                "X-Kore-Source": self.source,
-            },
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                raw = resp.read().decode("utf-8")
-        except (urllib.error.URLError, OSError, TimeoutError) as exc:
-            raise FabricBindingError(f"fabric-proxy unreachable: {exc}") from exc
+        call = {
+            "jsonrpc": "2.0",
+            "id": correlation_id,
+            "method": "tools/call",
+            "params": {"name": tool, "arguments": arguments},
+        }
 
-        try:
-            envelope = json.loads(raw)
-        except json.JSONDecodeError as exc:
-            raise FabricBindingError(f"fabric-proxy returned non-JSON: {exc}") from exc
+        envelope: Optional[Dict[str, Any]] = None
+        for attempt in range(2):
+            if not self._session_id:
+                self._open_session(correlation_id)
+            try:
+                with self._raw_post(call, correlation_id) as resp:
+                    envelope = self._parse_body(resp)
+                break
+            except urllib.error.HTTPError as exc:
+                # Session expired -> drop it and retry once with a fresh session.
+                if exc.code == 404 and attempt == 0:
+                    self._session_id = None
+                    continue
+                raise FabricBindingError(
+                    f"fabric-proxy HTTP {exc.code}: {exc.reason}"
+                ) from exc
+            except (urllib.error.URLError, OSError, TimeoutError) as exc:
+                raise FabricBindingError(f"fabric-proxy unreachable: {exc}") from exc
 
-        if isinstance(envelope, dict) and envelope.get("error"):
+        if not isinstance(envelope, dict):
+            raise FabricBindingError("fabric-proxy returned no JSON-RPC envelope")
+        if envelope.get("error"):
             raise FabricBindingError(f"fabric-proxy tool error: {envelope['error']}")
-        result = envelope.get("result") if isinstance(envelope, dict) else None
-        if result is None:
+        result = envelope.get("result")
+        if not isinstance(result, dict):
             raise FabricBindingError("fabric-proxy returned no result")
-        return result
+        if result.get("isError"):
+            raise FabricBindingError(f"fabric tool reported error: {_text_of(result)}")
+        return _unwrap_tool_result(result)
 
     def execute(
         self,
@@ -113,11 +197,11 @@ class FabricBinding:
         """
         cid = correlation_id or str(uuid.uuid4())
         args = {
-            "entity": entity,
             "operation": operation,
+            "entityId": entity,
             "payload": payload,
+            "agentId": self.source,
             "correlationId": cid,
-            "source": self.source,
         }
         try:
             result = self._rpc("fabric.execute", args, cid)
@@ -126,3 +210,22 @@ class FabricBinding:
             if required:
                 raise
             return {"ok": False, "correlationId": cid, "error": str(exc)}
+
+
+def _text_of(result: Dict[str, Any]) -> str:
+    """Extract the first text content block from an MCP tool result."""
+    content = result.get("content")
+    if isinstance(content, list):
+        for item in content:
+            if isinstance(item, dict) and item.get("type") == "text":
+                return str(item.get("text", ""))
+    return json.dumps(result)[:300]
+
+
+def _unwrap_tool_result(result: Dict[str, Any]) -> Any:
+    """Return the tool's structured payload (parse first text content as JSON)."""
+    text = _text_of(result)
+    try:
+        return json.loads(text)
+    except (json.JSONDecodeError, TypeError):
+        return {"raw": text}
