@@ -1,0 +1,169 @@
+"""Environment-driven configuration for the Payment Confirmation Reconciler.
+
+All values are read from the environment (Key Vault / Workload Identity in-cluster).
+No secrets are ever hardcoded. The service defaults to OBSERVE mode: it classifies
+and reports but never transmits an outbound bank message. ACTIVE mode additionally
+(re)transmits confirmations, and requires a live SWIFT gateway to be configured.
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from typing import Optional
+
+
+def _get_bool(key: str, default: bool) -> bool:
+    raw = os.getenv(key)
+    if raw is None:
+        return default
+    return raw.strip().lower() in ("1", "true", "yes", "on")
+
+
+def _get_int(key: str, default: int) -> int:
+    try:
+        return int(os.getenv(key, str(default)).strip())
+    except (TypeError, ValueError):
+        return default
+
+
+def _get_float(key: str, default: float) -> float:
+    try:
+        return float(os.getenv(key, str(default)).strip())
+    except (TypeError, ValueError):
+        return default
+
+
+# Reconcile modes. OBSERVE never transmits; ACTIVE may (re)transmit via the gateway.
+MODE_OBSERVE = "observe"
+MODE_ACTIVE = "active"
+
+
+@dataclass(frozen=True)
+class Settings:
+    """Immutable settings snapshot."""
+
+    # ---- service ---------------------------------------------------------
+    health_port: int = field(default_factory=lambda: _get_int("HEALTH_PORT", 8080))
+    mode: str = field(
+        default_factory=lambda: (os.getenv("PCR_MODE", MODE_OBSERVE) or MODE_OBSERVE)
+        .strip()
+        .lower()
+    )
+
+    # ---- reconciliation loop --------------------------------------------
+    loop_enabled: bool = field(
+        default_factory=lambda: _get_bool("PCR_LOOP_ENABLED", False)
+    )
+    loop_interval_s: int = field(
+        default_factory=lambda: _get_int("PCR_LOOP_INTERVAL_S", 300)
+    )
+    # Payments older than this without a confirmation are ESCALATED as likely-dropped.
+    escalate_after_minutes: int = field(
+        default_factory=lambda: _get_int("PCR_ESCALATE_AFTER_MINUTES", 30)
+    )
+    max_batch: int = field(default_factory=lambda: _get_int("PCR_MAX_BATCH", 500))
+
+    # ---- SWIFT gateway (outbound transmit; fail-closed) -----------------
+    swift_gateway_url: str = field(
+        default_factory=lambda: (os.getenv("SWIFT_GATEWAY_URL") or "").strip()
+    )
+    swift_gateway_timeout_s: float = field(
+        default_factory=lambda: _get_float("SWIFT_GATEWAY_TIMEOUT_S", 20.0)
+    )
+    sender_bic: str = field(
+        default_factory=lambda: (os.getenv("KORE_SENDER_BIC") or "").strip()
+    )
+
+    # ---- read-only backends for request types (fail-closed) -------------
+    # A bank may request the credit line backing a transaction or its M1 tokens.
+    # These are READ-ONLY status lookups against the real backends. This service
+    # NEVER activates a credit line and NEVER mints/deploys M1 tokens — those are
+    # financial-execution actions gated behind runbooks + the confirmation phrase
+    # and are deliberately out of scope here. When a URL is unset the corresponding
+    # request type fails closed (503) rather than fabricating a record.
+    credit_line_status_url: str = field(
+        default_factory=lambda: (os.getenv("CREDIT_LINE_STATUS_URL") or "").strip()
+    )
+    m1_token_status_url: str = field(
+        default_factory=lambda: (os.getenv("M1_TOKEN_STATUS_URL") or "").strip()
+    )
+    # Read-only sources for pending payments and captured ACK evidence. When set, the
+    # reconciler queries these in-cluster endpoints (GET). When unset, it falls back to
+    # the in-repo GBCC aggregation for local/dev, and otherwise reports empty
+    # (fail-closed) rather than inventing pending items or evidence.
+    pending_source_url: str = field(
+        default_factory=lambda: (os.getenv("PENDING_SOURCE_URL") or "").strip()
+    )
+    evidence_source_url: str = field(
+        default_factory=lambda: (os.getenv("EVIDENCE_SOURCE_URL") or "").strip()
+    )
+    backend_timeout_s: float = field(
+        default_factory=lambda: _get_float("PCR_BACKEND_TIMEOUT_S", 15.0)
+    )
+
+    # ---- inbound confirmation-request webhook ---------------------------
+    # Shared HMAC secret banks sign their request body with (X-Kore-Signature).
+    # Sourced from Key Vault. When unset, the webhook fails closed (401) — it never
+    # serves confirmation data to an unauthenticated caller.
+    webhook_secret: Optional[str] = field(
+        default_factory=lambda: (os.getenv("PCR_WEBHOOK_SECRET") or "").strip() or None
+    )
+    webhook_auth_enforce: bool = field(
+        default_factory=lambda: _get_bool("PCR_WEBHOOK_AUTH_ENFORCE", True)
+    )
+
+    # ---- Service Bus (inbound requests + outbound events) ---------------
+    service_bus_fqdn: Optional[str] = field(
+        default_factory=lambda: (os.getenv("SERVICE_BUS_NAMESPACE_FQDN") or "").strip()
+        or None
+    )
+    # The inbound Service Bus consumer only starts when explicitly enabled AND a
+    # namespace is configured — so a first deploy is safe (webhook still works) until
+    # the request topic/subscription is provisioned.
+    consumer_enabled: bool = field(
+        default_factory=lambda: _get_bool("PCR_CONSUMER_ENABLED", False)
+    )
+    request_topic: str = field(
+        default_factory=lambda: os.getenv(
+            "PCR_REQUEST_TOPIC", "korenet-confirmation-requests"
+        )
+    )
+    request_subscription: str = field(
+        default_factory=lambda: os.getenv(
+            "PCR_REQUEST_SUBSCRIPTION", "pcr-confirmation-consumer"
+        )
+    )
+    response_topic: str = field(
+        default_factory=lambda: os.getenv(
+            "PCR_RESPONSE_TOPIC", "korenet-confirmation-responses"
+        )
+    )
+    error_topic: str = field(
+        default_factory=lambda: os.getenv("PCR_ERROR_TOPIC", "korenet-payment-errors")
+    )
+    settlement_error_topic: str = field(
+        default_factory=lambda: os.getenv(
+            "PCR_SETTLEMENT_ERROR_TOPIC", "korenet-settlement-errors"
+        )
+    )
+
+    # ---- LICK anchoring --------------------------------------------------
+    lick_key: Optional[str] = field(
+        default_factory=lambda: (os.getenv("PCR_LICK_KEY") or "").strip() or None
+    )
+    lick_allow_dev_key: bool = field(
+        default_factory=lambda: _get_bool("PCR_LICK_ALLOW_DEV_KEY", False)
+    )
+
+    @property
+    def is_active(self) -> bool:
+        return self.mode == MODE_ACTIVE
+
+    @property
+    def transmit_configured(self) -> bool:
+        return bool(self.swift_gateway_url and self.sender_bic)
+
+
+def load_settings() -> Settings:
+    return Settings()
