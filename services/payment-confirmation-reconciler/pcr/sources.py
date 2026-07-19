@@ -47,10 +47,12 @@ class DefaultSources:
 
     Resolution order (all READ-ONLY, all fail-closed):
       1. Configured in-cluster HTTP endpoints (``PENDING_SOURCE_URL`` /
-         ``EVIDENCE_SOURCE_URL``) — the production path.
-      2. The in-repo GBCC ops aggregation (``aggregate_pending_bank_acks``) — a
+         ``EVIDENCE_SOURCE_URL``) — an optional override path.
+      2. Read-only PostgreSQL against the authoritative settlement tables
+         (``POSTGRES_CONNECTION_STRING``) — the production path.
+      3. The in-repo GBCC ops aggregation (``aggregate_pending_bank_acks``) — a
          local/dev fallback, imported lazily and best-effort.
-      3. Empty / ``None`` — never fabricated.
+      4. Empty / ``None`` — never fabricated.
 
     Because either path may be absent in a given deployment, the service still starts
     (and the webhook still works) regardless; lookups simply report nothing found.
@@ -59,6 +61,19 @@ class DefaultSources:
     def __init__(self, settings: Optional[Settings] = None) -> None:
         self._settings = settings
         self._agg = None
+        self._pg = None
+        if settings is not None and settings.pg_connection_string:
+            try:
+                from .pg_source import PgSources
+
+                pg = PgSources(settings)
+                self._pg = pg if pg.enabled else None
+            except Exception as exc:  # pragma: no cover - import environment dependent
+                logger.warning(
+                    '{"severity":"LOW","source":"pcr.sources",'
+                    '"message":"PgSources unavailable: %s"}',
+                    exc,
+                )
         try:
             from korenet_infrastructure.services.gbcc_ops_service import (
                 aggregate_pending_bank_acks,
@@ -104,6 +119,8 @@ class DefaultSources:
                 return []
             body = res.get("body") or {}
             pending = body.get("pending") if isinstance(body, dict) else body
+        elif self._pg is not None:
+            return self._pg.get_pending_payments(limit)
         else:
             pending = self._snapshot().get("pending") or []
         out: List[PendingPayment] = []
@@ -131,29 +148,39 @@ class DefaultSources:
         return None
 
     def get_evidence(self, uetr: str) -> Optional[ConfirmationEvidence]:
-        """Return REAL captured ACK evidence for a UETR, or None. Never fabricated."""
+        """Return REAL captured ACK evidence for a UETR, or None. Never fabricated.
+
+        Sources are consulted in priority order and are complementary: the HTTP
+        evidence source (e.g. the inbound-confirmation ingestor) is tried first,
+        and on a miss/error we fall through to the read-only settlement database,
+        then the in-repo snapshot. We only return None once every source has been
+        exhausted — never on the first miss.
+        """
         if not uetr:
             return None
         url = self._settings.evidence_source_url if self._settings else ""
         if url:
             try:
                 res = _http_get_json_sync(url, {"uetr": uetr}, self._timeout())
+                if res.get("httpStatus") == 200:
+                    body = res.get("body") or {}
+                    if isinstance(body, dict) and (
+                        body.get("reference") or body.get("bankReference")
+                    ):
+                        ev = self._evidence_from_dict(uetr, body)
+                        if ev is not None:
+                            return ev
             except Exception as exc:
                 logger.error(
                     '{"severity":"HIGH","topic":"korenet-settlement-errors",'
                     '"source":"pcr.sources.get_evidence",'
-                    '"message":"evidence source unreachable (fail-closed): %s"}',
+                    '"message":"evidence source unreachable (falling through): %s"}',
                     exc,
                 )
-                return None
-            if res.get("httpStatus") != 200:
-                return None
-            body = res.get("body") or {}
-            if isinstance(body, dict) and (
-                body.get("reference") or body.get("bankReference")
-            ):
-                return self._evidence_from_dict(uetr, body)
-            return None
+        if self._pg is not None:
+            ev = self._pg.get_evidence(uetr)
+            if ev is not None:
+                return ev
         for cap in self._snapshot().get("captured") or []:
             if isinstance(cap, dict):
                 ev = self._evidence_from_dict(uetr, cap)
