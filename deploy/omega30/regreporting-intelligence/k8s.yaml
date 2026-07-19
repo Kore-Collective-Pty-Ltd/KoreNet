@@ -10,7 +10,7 @@ metadata:
   labels:
     app: omega30-regreporting-intelligence
   annotations:
-    azure.workload.identity/client-id: "${REG_WORKLOAD_IDENTITY_CLIENT_ID}"
+    azure.workload.identity/client-id: "9498d5bc-f2d7-4030-a14f-01277302d85c"
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -52,9 +52,9 @@ spec:
   parameters:
     usePodIdentity: "false"
     useVMManagedIdentity: "false"
-    clientID: "${REG_WORKLOAD_IDENTITY_CLIENT_ID}"
-    keyvaultName: "${KEYVAULT_NAME}"
-    tenantId: "${AZURE_TENANT_ID}"
+    clientID: "9498d5bc-f2d7-4030-a14f-01277302d85c"
+    keyvaultName: "koreconfigsa"
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
     objects: |
       array:
         - |
