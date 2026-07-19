@@ -71,6 +71,13 @@ spec:
               value: "/data/vectormesh.snapshot.json"
             - name: FABRIC_PROXY_URL
               value: "http://127.0.0.1:9101/mcp"
+            # Azure Service Bus EventBus — the inter-agent event backbone. The pod
+            # workload identity (client-id 806affba-91cf-427b-b5bd-2442e24b4961) holds
+            # Azure Service Bus Data Sender + Data Receiver on this namespace (verified),
+            # so no additional RBAC is required — only this FQDN. With it set, the
+            # /api/v1/controlplane/bindings EventBus target reports connected=True.
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: "korenet-servicebus.servicebus.windows.net"
             # KoreNet Prime Agent OS binding (best-effort; internal ClusterIP).
             - name: KORENET_PRIME_URL
               value: "http://korenet-prime"
