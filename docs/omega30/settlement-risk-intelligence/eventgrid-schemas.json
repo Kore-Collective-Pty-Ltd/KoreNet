@@ -1,0 +1,104 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudevents/spec/v1.0.2/cloudevents/formats/cloudevents.json",
+  "description": "KoreNet Omega 30 — Settlement & Payment Risk Intelligence Event Grid schemas (CloudEvents 1.0). SHADOW-MODE: notification/insight events only; never settles, moves money, or executes. All actions remain PROPOSE-ONLY: each insight names the gated runbook a human settlement/treasury officer may confirm via the runbook executor (which additionally enforces the PNR preflight gate). Delivered to Event Grid topic korenet-omega30-setrisk; also mirrored to the Service Bus event topic (default sentinel-events).",
+  "specVersion": "1.0",
+  "cloudEventEnvelope": {
+    "specversion": "1.0",
+    "type": "KoreNet.SettlementRisk.<Event>",
+    "source": "/korenet/omega30/settlement-risk-intelligence",
+    "id": "uuid",
+    "subject": "setrisk/<counterparty>/<reference> | report/<correlationId>",
+    "time": "ISO8601",
+    "datacontenttype": "application/json",
+    "data": {}
+  },
+  "events": [
+    {
+      "type": "KoreNet.SettlementRisk.ReportProduced",
+      "description": "A LICK-signed settlement-risk report was produced (mirrors the setrisk.report EventBus event).",
+      "subject": "report/<correlationId>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "obligationCount", "timestamp"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "obligationCount": { "type": "integer" },
+          "allClear": { "type": "boolean" },
+          "herstattCount": { "type": "integer" },
+          "clsGapCount": { "type": "integer" },
+          "atRiskCount": { "type": "integer" },
+          "criticalCount": { "type": "integer" },
+          "totalHerstattExposure": { "type": "string" },
+          "source": { "type": "string", "enum": ["request", "upstream"] },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.SettlementRisk.HerstattExposureDetected",
+      "description": "A non-PvP leg exposes principal to Herstatt settlement risk during the timing window; mitigation is proposed.",
+      "subject": "setrisk/<counterparty>/<reference>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "counterparty", "reference", "herstattExposure"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "counterparty": { "type": "string" },
+          "reference": { "type": "string" },
+          "payCurrency": { "type": "string" },
+          "herstattExposure": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-SETRISK-MITIGATE-HERSTATT-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.SettlementRisk.CLSGapDetected",
+      "description": "A CLS-eligible pair with a CLS-member counterparty is settling outside CLS; routing to CLS (PvP) is proposed.",
+      "subject": "setrisk/<counterparty>/<reference>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "counterparty", "reference"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "counterparty": { "type": "string" },
+          "reference": { "type": "string" },
+          "payCurrency": { "type": "string" },
+          "receiveCurrency": { "type": "string" },
+          "proposedRunbookId": { "type": "string", "const": "RB-SETRISK-ROUTE-CLS-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.SettlementRisk.FailForecastHigh",
+      "description": "An unconfirmed leg is a HIGH failed-trade forecast approaching cutoff; escalation is proposed.",
+      "subject": "setrisk/<counterparty>/<reference>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "counterparty", "reference"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "counterparty": { "type": "string" },
+          "reference": { "type": "string" },
+          "hoursToPayCutoff": { "type": "number" },
+          "proposedRunbookId": { "type": "string", "const": "RB-SETRISK-ESCALATE-FAILRISK-001" }
+        }
+      }
+    },
+    {
+      "type": "KoreNet.SettlementRisk.ConfirmationChase",
+      "description": "An unconfirmed/unaffirmed leg (MEDIUM fail forecast) approaching cutoff; chasing confirmation is proposed.",
+      "subject": "setrisk/<counterparty>/<reference>",
+      "dataschema": {
+        "type": "object",
+        "required": ["correlationId", "counterparty", "reference"],
+        "properties": {
+          "correlationId": { "type": "string", "format": "uuid" },
+          "counterparty": { "type": "string" },
+          "reference": { "type": "string" },
+          "hoursToPayCutoff": { "type": "number" },
+          "proposedRunbookId": { "type": "string", "const": "RB-SETRISK-CHASE-CONFIRMATION-001" }
+        }
+      }
+    }
+  ]
+}
