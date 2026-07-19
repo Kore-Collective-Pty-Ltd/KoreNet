@@ -1,0 +1,155 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 30 — Fraud Pattern Intelligence
+  version: 1.0.0
+  description: >
+    SHADOW-MODE, read-only / propose-only fraud intelligence: velocity, amount,
+    geo/impossible-travel and account-takeover signal detection with
+    PROPOSE-ONLY step-up-auth / hold-review / device-block-review /
+    investigate-velocity runbooks. Blocks nothing, holds nothing, moves no
+    money, executes nothing.
+servers:
+  - url: https://fraud.korenet.cloud
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      security: []
+      responses:
+        "200":
+          description: Service is healthy
+  /readyz:
+    get:
+      operationId: getReadyz
+      summary: Readiness probe
+      security: []
+      responses:
+        "200":
+          description: Service is ready
+  /api/v1/fraud/analyze:
+    post:
+      operationId: analyzeSnapshot
+      summary: Analyze a supplied fraud snapshot into a LICK-signed report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed fraud report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FraudReport"
+  /api/v1/fraud/report:
+    get:
+      operationId: getReport
+      summary: Analyze the live upstream snapshot
+      responses:
+        "200":
+          description: LICK-signed fraud report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FraudReport"
+        "503":
+          description: Upstream fraud source not configured (fail-closed)
+  /api/v1/fraud/subjects:
+    post:
+      operationId: assessSubjects
+      summary: Per-subject fraud-signal assessment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SnapshotBody"
+      responses:
+        "200":
+          description: LICK-signed per-subject fraud assessment
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    PaymentEvent:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
+        amount: { type: string, description: "exact decimal serialized as string" }
+        minute: { type: integer, description: "minutes-since-epoch bucket for the event" }
+        country: { type: string, description: "ISO country of the event" }
+        deviceId: { type: string }
+        beneficiaryNew: { type: boolean }
+    FraudSubject:
+      type: object
+      required: [account]
+      properties:
+        account: { type: string }
+        baselineAvgAmount: { type: string, description: "exact decimal serialized as string" }
+        homeCountry: { type: string }
+        knownDevices:
+          type: array
+          items: { type: string }
+        events:
+          type: array
+          items: { $ref: "#/components/schemas/PaymentEvent" }
+    SnapshotBody:
+      type: object
+      properties:
+        subjects:
+          type: array
+          items: { $ref: "#/components/schemas/FraudSubject" }
+    SignalHit:
+      type: object
+      properties:
+        signal: { type: string, enum: [velocity, amount, geo, ato] }
+        weight: { type: integer }
+        detail: { type: string }
+    SubjectFraud:
+      type: object
+      properties:
+        account: { type: string }
+        status: { type: string, enum: [CLEAR, REVIEW, BLOCK_REVIEW] }
+        score: { type: integer }
+        eventCount: { type: integer }
+        signals:
+          type: array
+          items: { $ref: "#/components/schemas/SignalHit" }
+        rationale: { type: string }
+    RunbookProposal:
+      type: object
+      properties:
+        runbookId: { type: string }
+        target: { type: string }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string }
+        correlationId: { type: string }
+    FraudReport:
+      type: object
+      properties:
+        correlationId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        subjectCount: { type: integer }
+        clear: { type: boolean }
+        blockReviewCount: { type: integer }
+        reviewCount: { type: integer }
+        subjects:
+          type: array
+          items: { $ref: "#/components/schemas/SubjectFraud" }
+        proposals:
+          type: array
+          items: { $ref: "#/components/schemas/RunbookProposal" }
+        lickSignature:
+          type: object
+          additionalProperties: { type: string }
