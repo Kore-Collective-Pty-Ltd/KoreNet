@@ -1,0 +1,147 @@
+# Sovereign Gateway (control-plane / mesh / VectorMesh memory / MCP) routes on
+# api.korenet.cloud.
+#
+# WHY: KoreNet.API/Controllers/SovereignGatewayControllers.cs (added 2026-07-13,
+# commit e8d72a288e — the fail-closed sovereign API gateway) is built into the
+# korenet-api:*-sovgw-* image and runs healthy on the `korenet-api` Deployment
+# (pods labelled app=korenet-api, ASPNETCORE_URLS=http://+:8080). But the
+# api.korenet.cloud catch-all + the `korenet-api`/`korenet-korenet-api` Services
+# both select app.kubernetes.io/name=korenet-api, which resolves to the OLDER
+# helm pods (korenet-api:zt-validate-*) that predate the controller. As a result
+# the benjii-prime OpenAPI tool routes below returned 404 at the edge even though
+# the controller exists and is fail-closed (in-pod probe: /api/v1/controlplane -> 401).
+#
+# This overlay (same idiomatic pattern as api-sovereign-csharp-routes.yaml) is
+# PURELY ADDITIVE — these four prefixes were 404 on api.korenet.cloud, so nothing
+# can regress — and fully reversible (delete this one file's objects). It routes
+# ONLY the sovereign-gateway prefixes to a dedicated Service that targets the
+# sovgw pods. Longer Prefix paths win in nginx, so these beat the /api/v1 catch-all.
+# Write/execute surfaces (memory/write, mcp/{server}/invoke) remain auth-gated and
+# fail-closed in the controller itself.
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-api-sovgw
+  namespace: default
+  labels:
+    app.kubernetes.io/name: korenet-api-sovgw
+    app.kubernetes.io/part-of: korenet
+    app.kubernetes.io/component: sovereign-gateway
+spec:
+  type: ClusterIP
+  selector:
+    app: korenet-api
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-api-sovgw-routes
+  namespace: default
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
+    nginx.ingress.kubernetes.io/enable-modsecurity: "false"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - api.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: api.korenet.cloud
+      http:
+        paths:
+          - path: /api/v1/controlplane
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-sovgw
+                port:
+                  number: 8080
+          - path: /api/v1/mesh
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-sovgw
+                port:
+                  number: 8080
+          - path: /api/v1/memory
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-sovgw
+                port:
+                  number: 8080
+          - path: /api/v1/mcp
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-sovgw
+                port:
+                  number: 8080
+          # ── benjii-prime tool routes: agent identity posture, Azure infra,
+          # ── Entra directory, GitHub, KoreNet domain BFFs, EventBus + EventGrid.
+          # All are implemented + deployed in the sovgw korenet-api image
+          # (AgentPostureController / AzureController / EntraController /
+          # GitHubController / KoreNetToolsController / EventsController /
+          # EventGridController) but were unreachable at the edge (fell through the
+          # /api/v1 catch-all to the FastAPI). All fail-closed / auth-gated.
+          - path: /api/v1/agents/posture
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-sovgw
+                port:
+                  number: 8080
+          - path: /api/v1/azure
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-sovgw
+                port:
+                  number: 8080
+          - path: /api/v1/entra
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-sovgw
+                port:
+                  number: 8080
+          - path: /api/v1/github
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-sovgw
+                port:
+                  number: 8080
+          - path: /api/v1/korenet
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-sovgw
+                port:
+                  number: 8080
+          - path: /api/v1/events
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-sovgw
+                port:
+                  number: 8080
+          - path: /api/v1/eventgrid
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-sovgw
+                port:
+                  number: 8080

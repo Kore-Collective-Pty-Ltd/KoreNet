@@ -33,6 +33,14 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Dict, Any, List, Optional
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 # Add tools directory to path for ISIN registry
 sys.path.insert(0, str(Path(__file__).parent / "tools"))
 from isin_registry import ISINRegistry, generate_valid_isin, validate_isin
@@ -1661,6 +1669,11 @@ def main():
     print(f"  Consolidated PDF: {consolidated_path}")
     print()
     
+    # Anti-fabrication gate (#3): refuse to emit a manifest asserting Clearstream
+    # registration without a verifiable EXTERNAL confirmation
+    # (KORE_CUSTODY_CONFIRMATIONS). Internal state is NOT a confirmation.
+    require_verified_custody_registration("CLEARSTREAM", ncd_data['isin'])
+
     # Create manifest
     manifest = {
         "generated_at": now.isoformat(),

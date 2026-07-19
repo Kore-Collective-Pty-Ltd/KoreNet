@@ -45,9 +45,60 @@
         "listMcpServers",
         "invokeMcp"
       ]
+    },
+    {
+      "type": "OpenApi",
+      "auth": {
+        "type": "None"
+      },
+      "spec": {
+        "url": "benjii-prime-module-openapi.json"
+      },
+      "run_for_functions": [
+        "primeHealth",
+        "primeOperational",
+        "primeStatus",
+        "primeOrchestrate",
+        "primeMeshRecords",
+        "primeMemoryRead",
+        "primePresence",
+        "primeVerifyKoreIdLineage"
+      ]
     }
   ],
   "functions": [
+    {
+      "name": "primeHealth",
+      "description": "Read-only liveness/readiness of the Benjii Prime MODULE (the agent's own backing service at benjii-prime.korenet.cloud). Use first to confirm the module is reachable."
+    },
+    {
+      "name": "primeOperational",
+      "description": "Read-only operational overview of Benjii Prime (posture + desks summary) from the module. Observability only."
+    },
+    {
+      "name": "primeStatus",
+      "description": "Read-only Benjii Prime status snapshot from the module. Observability only."
+    },
+    {
+      "name": "primeOrchestrate",
+      "description": "Ask the Benjii Prime module to PLAN an orchestration. Returns a gated proposal (runbookId + confirmation phrase) only — never executes, moves money, or mutates state. Execution stays a separate human-gated runbook-executor step. Include correlationId."
+    },
+    {
+      "name": "primeMeshRecords",
+      "description": "Read-only mesh event records visible to Benjii Prime, from the module. Observability only."
+    },
+    {
+      "name": "primeMemoryRead",
+      "description": "Read-only status of a VectorMesh memory namespace on the module (entry count, last change, durability). Provide namespace (e.g. 'default'). Read-only; never mutates. Include correlationId."
+    },
+    {
+      "name": "primePresence",
+      "description": "Read-only fleet presence/heartbeat data surfaced by the module. Observability only."
+    },
+    {
+      "name": "primeVerifyKoreIdLineage",
+      "description": "Read-only, fail-closed Phase-4 lineage validation (structural + integrity + GENESIS-07 anchoring) of a submitted KoreID via the module. The ONLY koreid path exposed — mint/verify/validate stay internal. Mutates nothing. Include correlationId."
+    },
     {
       "name": "listControlPlanes",
       "description": "List every KoreNet control plane wired through the Sovereign Gateway (Benjii Prime control-plane, MCP control-plane, Apex Elite master control plane, PNR, Sentinel, KoreOracle). Use to discover which control planes are reachable before reading one's status."

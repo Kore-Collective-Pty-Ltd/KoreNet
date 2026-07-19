@@ -35,6 +35,14 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 import requests
 from requests.exceptions import RequestException
 
@@ -310,6 +318,11 @@ def process_bank(
         # Calculate maturity date
         issue_date = datetime.now(timezone.utc).date()
         maturity_date = issue_date + timedelta(days=NCD_CONFIG["maturity_years"] * 365)
+
+        # Anti-fabrication gate (#3): refuse to assert Clearstream registration
+        # for this NCD without a verifiable EXTERNAL confirmation
+        # (KORE_CUSTODY_CONFIRMATIONS). Internal state is NOT a confirmation.
+        require_verified_custody_registration("CLEARSTREAM", isin)
 
         # Register with Clearstream
         clearstream_data = {
