@@ -22,6 +22,14 @@ import os
 import sys
 import tempfile
 import uuid
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -867,6 +875,11 @@ def main():
     ncd_id = generate_ncd_id()
     kore_id = generate_kore_id()
     uetr = generate_uetr()
+    # Anti-fabrication gate (#3): refuse to emit a certificate asserting
+    # Clearstream/Euroclear registration for this NCD without a verifiable
+    # EXTERNAL confirmation (KORE_CUSTODY_CONFIRMATIONS). Internal state is NOT one.
+    for _csd in ("CLEARSTREAM", "EUROCLEAR"):
+        require_verified_custody_registration(_csd, ncd_id)
     transaction_ref = (
         f"TRN-ABNAMRO-NCD-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}"
     )
