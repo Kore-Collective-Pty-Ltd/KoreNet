@@ -27,10 +27,14 @@ public sealed class StandardBankPortalCredentialsService : IStandardBankPortalCr
     {
         var status = new StandardBankPortalCredentialStatus
         {
-            ClientIdConfigured = !string.IsNullOrWhiteSpace(StandardBankApiCredentialResolver.ResolveClientId(_configuration)),
-            ClientSecretConfigured = !string.IsNullOrWhiteSpace(StandardBankApiCredentialResolver.ResolveClientSecret(_configuration)),
-            ApiKeyConfigured = !string.IsNullOrWhiteSpace(StandardBankApiCredentialResolver.ResolveApiKey(_configuration)),
-            BaseUrlConfigured = HasBaseUrlConfigured(),
+            ClientIdConfigured = !string.IsNullOrWhiteSpace(StandardBankApiCredentialResolver.ResolveClientId(_configuration, StandardBankRail.Production)),
+            ClientSecretConfigured = !string.IsNullOrWhiteSpace(StandardBankApiCredentialResolver.ResolveClientSecret(_configuration, StandardBankRail.Production)),
+            ApiKeyConfigured = !string.IsNullOrWhiteSpace(StandardBankApiCredentialResolver.ResolveApiKey(_configuration, StandardBankRail.Production)),
+            BaseUrlConfigured = !string.IsNullOrWhiteSpace(StandardBankApiCredentialResolver.ResolveBaseUrl(_configuration, StandardBankRail.Production)),
+            SandboxClientIdConfigured = !string.IsNullOrWhiteSpace(StandardBankApiCredentialResolver.ResolveClientId(_configuration, StandardBankRail.Sandbox)),
+            SandboxClientSecretConfigured = !string.IsNullOrWhiteSpace(StandardBankApiCredentialResolver.ResolveClientSecret(_configuration, StandardBankRail.Sandbox)),
+            SandboxApiKeyConfigured = !string.IsNullOrWhiteSpace(StandardBankApiCredentialResolver.ResolveApiKey(_configuration, StandardBankRail.Sandbox)),
+            SandboxBaseUrlConfigured = !string.IsNullOrWhiteSpace(StandardBankApiCredentialResolver.ResolveBaseUrl(_configuration, StandardBankRail.Sandbox)),
             KeyVaultName = ResolveKeyVaultName(),
         };
         return Task.FromResult(status);
@@ -70,6 +74,14 @@ public sealed class StandardBankPortalCredentialsService : IStandardBankPortalCr
             };
         }
 
+        var rail = string.Equals(request.Rail?.Trim(), "sandbox", StringComparison.OrdinalIgnoreCase)
+            ? StandardBankRail.Sandbox
+            : StandardBankRail.Production;
+        var prefix = rail == StandardBankRail.Sandbox ? "STANDARD-BANK-SANDBOX" : "STANDARD-BANK";
+        var defaultBaseUrl = rail == StandardBankRail.Sandbox
+            ? "https://sandbox.standardbank.bank.korenet.cloud"
+            : "https://api.standardbank.co.za/open-banking/v3.1";
+
         var vaultName = ResolveKeyVaultName();
         var vaultUrl = _configuration["Azure:KeyVault:Url"]
             ?? $"https://{vaultName}.vault.azure.net";
@@ -78,25 +90,26 @@ public sealed class StandardBankPortalCredentialsService : IStandardBankPortalCr
         try
         {
             var client = new SecretClient(new Uri(vaultUrl), new DefaultAzureCredential());
-            await client.SetSecretAsync("STANDARD-BANK-CLIENT-ID", request.ClientId.Trim(), cancellationToken);
-            stored.Add("STANDARD-BANK-CLIENT-ID");
-            await client.SetSecretAsync("STANDARD-BANK-CLIENT-SECRET", request.ClientSecret.Trim(), cancellationToken);
-            stored.Add("STANDARD-BANK-CLIENT-SECRET");
-            await client.SetSecretAsync("STANDARD-BANK-API-KEY", request.ApiKey.Trim(), cancellationToken);
-            stored.Add("STANDARD-BANK-API-KEY");
+            await client.SetSecretAsync($"{prefix}-CLIENT-ID", request.ClientId.Trim(), cancellationToken);
+            stored.Add($"{prefix}-CLIENT-ID");
+            await client.SetSecretAsync($"{prefix}-CLIENT-SECRET", request.ClientSecret.Trim(), cancellationToken);
+            stored.Add($"{prefix}-CLIENT-SECRET");
+            await client.SetSecretAsync($"{prefix}-API-KEY", request.ApiKey.Trim(), cancellationToken);
+            stored.Add($"{prefix}-API-KEY");
 
             var baseUrl = string.IsNullOrWhiteSpace(request.BaseUrl)
-                ? "https://api.standardbank.co.za/open-banking/v3.1"
+                ? defaultBaseUrl
                 : request.BaseUrl.Trim().TrimEnd('/');
-            await client.SetSecretAsync("STANDARD-BANK-API-BASE-URL", baseUrl, cancellationToken);
-            stored.Add("STANDARD-BANK-API-BASE-URL");
+            await client.SetSecretAsync($"{prefix}-API-BASE-URL", baseUrl, cancellationToken);
+            stored.Add($"{prefix}-API-BASE-URL");
         }
         catch (Exception ex)
         {
             _logger.LogError(
                 ex,
-                "Standard Bank portal credential store failed. CorrelationId={CorrelationId} Vault={Vault}",
+                "Standard Bank portal credential store failed. CorrelationId={CorrelationId} Rail={Rail} Vault={Vault}",
                 correlationId,
+                rail,
                 vaultName);
             return new StandardBankPortalCredentialStoreResult
             {
@@ -110,6 +123,7 @@ public sealed class StandardBankPortalCredentialsService : IStandardBankPortalCr
         await _auditTrail.LogAsync("STANDARD_BANK_PORTAL_CREDENTIALS_STORED", new
         {
             correlationId,
+            rail = rail.ToString().ToLowerInvariant(),
             keyVaultName = vaultName,
             storedSecretNames = stored,
             operatorEmail = operatorEmail ?? "portal-upload",
@@ -126,12 +140,6 @@ public sealed class StandardBankPortalCredentialsService : IStandardBankPortalCr
             Message = "Standard Bank H2H credentials stored in Key Vault.",
             Status = status,
         };
-    }
-
-    private bool HasBaseUrlConfigured()
-    {
-        var url = StandardBankApiCredentialResolver.ResolveBaseUrl(_configuration);
-        return !string.IsNullOrWhiteSpace(url);
     }
 
     private string ResolveKeyVaultName() =>
