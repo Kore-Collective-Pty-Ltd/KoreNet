@@ -47,10 +47,12 @@ class DefaultSources:
 
     Resolution order (all READ-ONLY, all fail-closed):
       1. Configured in-cluster HTTP endpoints (``PENDING_SOURCE_URL`` /
-         ``EVIDENCE_SOURCE_URL``) — the production path.
-      2. The in-repo GBCC ops aggregation (``aggregate_pending_bank_acks``) — a
+         ``EVIDENCE_SOURCE_URL``) — an optional override path.
+      2. Read-only PostgreSQL against the authoritative settlement tables
+         (``POSTGRES_CONNECTION_STRING``) — the production path.
+      3. The in-repo GBCC ops aggregation (``aggregate_pending_bank_acks``) — a
          local/dev fallback, imported lazily and best-effort.
-      3. Empty / ``None`` — never fabricated.
+      4. Empty / ``None`` — never fabricated.
 
     Because either path may be absent in a given deployment, the service still starts
     (and the webhook still works) regardless; lookups simply report nothing found.
@@ -59,6 +61,19 @@ class DefaultSources:
     def __init__(self, settings: Optional[Settings] = None) -> None:
         self._settings = settings
         self._agg = None
+        self._pg = None
+        if settings is not None and settings.pg_connection_string:
+            try:
+                from .pg_source import PgSources
+
+                pg = PgSources(settings)
+                self._pg = pg if pg.enabled else None
+            except Exception as exc:  # pragma: no cover - import environment dependent
+                logger.warning(
+                    '{"severity":"LOW","source":"pcr.sources",'
+                    '"message":"PgSources unavailable: %s"}',
+                    exc,
+                )
         try:
             from korenet_infrastructure.services.gbcc_ops_service import (
                 aggregate_pending_bank_acks,
@@ -104,6 +119,8 @@ class DefaultSources:
                 return []
             body = res.get("body") or {}
             pending = body.get("pending") if isinstance(body, dict) else body
+        elif self._pg is not None:
+            return self._pg.get_pending_payments(limit)
         else:
             pending = self._snapshot().get("pending") or []
         out: List[PendingPayment] = []
@@ -154,6 +171,8 @@ class DefaultSources:
             ):
                 return self._evidence_from_dict(uetr, body)
             return None
+        if self._pg is not None:
+            return self._pg.get_evidence(uetr)
         for cap in self._snapshot().get("captured") or []:
             if isinstance(cap, dict):
                 ev = self._evidence_from_dict(uetr, cap)
