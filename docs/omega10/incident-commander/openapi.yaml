@@ -1,0 +1,231 @@
+openapi: 3.1.0
+info:
+  title: KoreNet Omega 10 — Autonomous Incident Commander
+  version: 1.0.0
+  description: >
+    Read-only, shadow-mode incident intelligence: correlates fleet signals into
+    deduplicated incidents, classifies severity, assigns a commander, drafts
+    comms + escalation plans, and PROPOSES gated remediation runbooks. Performs
+    NO financial or infrastructure execution. Monetary values (value at risk)
+    are exact decimals serialised as strings. Every report and post-incident
+    review is LICK-signed and carries a correlationId. Errors route to
+    `korenet-infrastructure-errors`.
+  license:
+    name: Proprietary — Kore Collective (Pty) Ltd
+servers:
+  - url: https://aic.korenet.cloud
+    description: Production (mTLS + JWT enforced)
+security:
+  - bearerAuth: []
+tags:
+  - name: incidents
+    description: Read-only incident intelligence
+  - name: runbooks
+    description: Propose-only gated remediation runbooks
+paths:
+  /health:
+    get: { summary: Liveness, operationId: getHealth, security: [], x-ms-visibility: internal, responses: { '200': { description: healthy } } }
+  /readyz:
+    get: { summary: Readiness, operationId: getReady, security: [], x-ms-visibility: internal, responses: { '200': { description: ready }, '503': { description: not ready } } }
+  /api/v1/aic/correlate:
+    post:
+      tags: [incidents]
+      summary: Correlate a caller-supplied signal batch into incidents
+      operationId: correlateSignals
+      x-ms-visibility: important
+      parameters:
+        - $ref: '#/components/parameters/correlationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SignalBatch' }
+      responses:
+        '200': { description: Signed incident report, content: { application/json: { schema: { $ref: '#/components/schemas/IncidentReport' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/FailClosed' }
+  /api/v1/aic/analyze:
+    post:
+      tags: [incidents]
+      summary: Correlate a signal batch and persist the signed report
+      operationId: analyzeSignals
+      x-ms-visibility: important
+      parameters:
+        - { name: persist, in: query, schema: { type: boolean, default: true } }
+        - $ref: '#/components/parameters/correlationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SignalBatch' }
+      responses:
+        '200': { description: Signed incident report, content: { application/json: { schema: { $ref: '#/components/schemas/IncidentReport' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/FailClosed' }
+  /api/v1/aic/report:
+    get:
+      tags: [incidents]
+      summary: Pull recent fleet signals from the upstream API and analyze them
+      operationId: getReport
+      x-ms-visibility: important
+      parameters:
+        - { name: persist, in: query, schema: { type: boolean, default: true } }
+        - $ref: '#/components/parameters/correlationId'
+      responses:
+        '200': { description: Signed incident report, content: { application/json: { schema: { $ref: '#/components/schemas/IncidentReport' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '502': { $ref: '#/components/responses/UpstreamError' }
+        '503': { $ref: '#/components/responses/FailClosed' }
+  /api/v1/aic/incidents:
+    get:
+      tags: [incidents]
+      summary: Recent persisted incidents
+      operationId: getIncidents
+      x-ms-visibility: important
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, default: 50, minimum: 1, maximum: 500 } }
+        - $ref: '#/components/parameters/correlationId'
+      responses:
+        '200':
+          description: Recent incidents
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  correlationId: { type: string, format: uuid }
+                  incidents: { type: array, items: { $ref: '#/components/schemas/Incident' } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    correlationId:
+      name: x-correlation-id
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+  responses:
+    Unauthorized: { description: JWT missing or invalid, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    UpstreamError: { description: Upstream fleet signals API error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    FailClosed: { description: Fail-closed (upstream not configured / missing security material), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  schemas:
+    Error:
+      type: object
+      properties:
+        detail:
+          type: object
+          properties:
+            error: { type: string }
+            message: { type: string }
+            correlationId: { type: string, format: uuid }
+    Money:
+      type: string
+      description: Exact decimal amount serialised as a string (never a float).
+      example: "200000.00"
+    IncidentSignal:
+      type: object
+      required: [signalId, source]
+      properties:
+        signalId: { type: string }
+        source: { type: string }
+        category: { type: string, enum: [PAYMENT, SETTLEMENT, COMPLIANCE, INFRASTRUCTURE, VAULT, SECURITY, UNKNOWN], default: UNKNOWN }
+        severity: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL], default: MEDIUM }
+        service: { type: string, nullable: true }
+        correlationId: { type: string, nullable: true }
+        timestamp: { type: string, format: date-time }
+        message: { type: string }
+        valueAtRisk: { $ref: '#/components/schemas/Money' }
+        recommendedRunbooks: { type: array, items: { type: object } }
+        data: { type: object }
+    SignalBatch:
+      type: object
+      required: [signals]
+      properties:
+        signals: { type: array, items: { $ref: '#/components/schemas/IncidentSignal' } }
+        capturedAt: { type: string, format: date-time }
+    EscalationTarget:
+      type: object
+      properties:
+        role: { type: string }
+        channel: { type: string }
+        reason: { type: string }
+        severity: { type: string, enum: [SEV1, SEV2, SEV3, SEV4] }
+    Comms:
+      type: object
+      properties:
+        sitrep: { type: string }
+        statusLine: { type: string }
+        stakeholders: { type: array, items: { type: string } }
+    IncidentEvent:
+      type: object
+      properties:
+        ts: { type: string, format: date-time }
+        kind: { type: string }
+        detail: { type: string }
+        source: { type: string, nullable: true }
+    RemediationProposal:
+      type: object
+      properties:
+        runbookId: { type: string, enum: [RB-AIC-DECLARE-INCIDENT-001, RB-AIC-PAGE-COMMANDER-001, RB-AIC-ESCALATE-SEV1-001, RB-AIC-POST-INCIDENT-REVIEW-001] }
+        target: { type: string }
+        parameters: { type: object }
+        rationale: { type: string }
+        expectedOutcome: { type: string }
+        confirmationPhrase: { type: string }
+        executionTool: { type: string, enum: [runbooks_execute] }
+        correlationId: { type: string, format: uuid }
+        note: { type: string }
+    LickSignature:
+      type: object
+      properties:
+        signature: { type: string }
+        timestamp: { type: string }
+        nonce: { type: string }
+        keyId: { type: string }
+        algorithm: { type: string, enum: [HMAC-SHA256] }
+    Incident:
+      type: object
+      properties:
+        incidentId: { type: string }
+        title: { type: string }
+        state: { type: string, enum: [DETECTED, TRIAGED, MITIGATING, MONITORING, RESOLVED, CLOSED] }
+        severity: { type: string, enum: [SEV1, SEV2, SEV3, SEV4] }
+        category: { type: string, enum: [PAYMENT, SETTLEMENT, COMPLIANCE, INFRASTRUCTURE, VAULT, SECURITY, UNKNOWN] }
+        affectedServices: { type: array, items: { type: string } }
+        commanderRole: { type: string }
+        openedAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        correlationIds: { type: array, items: { type: string } }
+        signalIds: { type: array, items: { type: string } }
+        signalCount: { type: integer }
+        valueAtRisk: { $ref: '#/components/schemas/Money' }
+        timeline: { type: array, items: { $ref: '#/components/schemas/IncidentEvent' } }
+        proposedRunbooks: { type: array, items: { $ref: '#/components/schemas/RemediationProposal' } }
+        escalations: { type: array, items: { $ref: '#/components/schemas/EscalationTarget' } }
+        comms: { $ref: '#/components/schemas/Comms' }
+        rootCauseSummary: { type: string, nullable: true }
+    PostIncidentReview:
+      type: object
+      properties:
+        incidentId: { type: string }
+        title: { type: string }
+        severity: { type: string, enum: [SEV1, SEV2, SEV3, SEV4] }
+        category: { type: string, enum: [PAYMENT, SETTLEMENT, COMPLIANCE, INFRASTRUCTURE, VAULT, SECURITY, UNKNOWN] }
+        summary: { type: string }
+        timeline: { type: array, items: { $ref: '#/components/schemas/IncidentEvent' } }
+        contributingFactors: { type: array, items: { type: string } }
+        correctiveActions: { type: array, items: { type: string } }
+        detectionToTriageSeconds: { type: number, nullable: true }
+        signalCount: { type: integer }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
+    IncidentReport:
+      type: object
+      properties:
+        correlationId: { type: string, format: uuid }
+        generatedAt: { type: string, format: date-time }
+        incidents: { type: array, items: { $ref: '#/components/schemas/Incident' } }
+        openCount: { type: integer }
+        sev1Count: { type: integer }
+        totalValueAtRisk: { $ref: '#/components/schemas/Money' }
+        reviews: { type: array, items: { $ref: '#/components/schemas/PostIncidentReview' } }
+        lickSignature: { $ref: '#/components/schemas/LickSignature' }
