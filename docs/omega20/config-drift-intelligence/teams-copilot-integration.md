@@ -27,7 +27,7 @@ operational-intelligence, platform, and compliance agents, e.g.:
 - **KoreMesh** — service discovery / config consistency
 - **Inspector Gadget** — compliance evidence on IaC coverage & drift
 - **The Scribe** — immutable anchoring of signed drift reports
-- **Sovereign Cloud / Copilot Prime** — apex orchestration
+- **Sovereign Cloud / KoreNet Prime** — apex orchestration
 - **The Commander** — tactical remediation orchestration
 - **Autonomous Operator** — self-healing (Tier-0/1 autonomous; Tier-2 propose-only)
 
