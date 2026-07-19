@@ -901,28 +901,39 @@ function Repair-OpenApiPosturePaths {
 function Assert-PluginMatchesOpenApi {
     param(
         $Plugin,
-        [string]$OpenApiPath,
+        [string]$AgentDir,
         [string]$Folder
     )
-    $openApi = Get-Content $OpenApiPath -Raw -Encoding utf8 | ConvertFrom-Json
-    $operationIds = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-    foreach ($pathProp in $openApi.paths.PSObject.Properties) {
-        foreach ($methodProp in $pathProp.Value.PSObject.Properties) {
-            $op = $methodProp.Value.operationId
-            if ($op) { [void]$operationIds.Add([string]$op) }
-        }
-    }
+    # Validate each OpenApi runtime against ITS OWN spec file (resolved relative to
+    # the agent dir). This supports agents that carry an optional second, module
+    # OpenAPI (spec.url != the shared korenet-tools-openapi.json) in addition to the
+    # shared fleet contract. For single-runtime agents this is identical to the
+    # previous single-spec behaviour.
+    $allOps = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach ($runtime in @($Plugin.runtimes)) {
         if ($runtime.type -ne 'OpenApi') { continue }
+        $specName = [string]$runtime.spec.url
+        $specPath = Join-Path $AgentDir $specName
+        if (-not (Test-Path $specPath)) {
+            throw "Plugin/OpenAPI mismatch for ${Folder}: runtime spec '$specName' not found in agent dir"
+        }
+        $openApi = Get-Content $specPath -Raw -Encoding utf8 | ConvertFrom-Json
+        $runtimeOps = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        foreach ($pathProp in $openApi.paths.PSObject.Properties) {
+            foreach ($methodProp in $pathProp.Value.PSObject.Properties) {
+                $op = $methodProp.Value.operationId
+                if ($op) { [void]$runtimeOps.Add([string]$op); [void]$allOps.Add([string]$op) }
+            }
+        }
         foreach ($fnName in @($runtime.run_for_functions)) {
-            if (-not $operationIds.Contains([string]$fnName)) {
-                throw "Plugin/OpenAPI mismatch for ${Folder}: run_for_functions '$fnName' not in OpenAPI operationIds"
+            if (-not $runtimeOps.Contains([string]$fnName)) {
+                throw "Plugin/OpenAPI mismatch for ${Folder}: run_for_functions '$fnName' not in operationIds of '$specName'"
             }
         }
     }
     foreach ($fn in @($Plugin.functions)) {
-        if (-not $operationIds.Contains([string]$fn.name)) {
-            throw "Plugin/OpenAPI mismatch for ${Folder}: functions.name '$($fn.name)' not in OpenAPI operationIds"
+        if (-not $allOps.Contains([string]$fn.name)) {
+            throw "Plugin/OpenAPI mismatch for ${Folder}: functions.name '$($fn.name)' not in any runtime OpenAPI operationIds"
         }
     }
 }
@@ -1466,7 +1477,34 @@ EventHub: EventHub is never used as an agent discovery mechanism; errors publish
             }
             Rename-PluginFunction -Plugin $agentPlugin -OldName 'getLickSuperadminAccess' -NewName 'getLickPlatformAccess'
             Rename-PluginFunction -Plugin $agentPlugin -OldName 'getJwtSuperadminAccess' -NewName 'getJwtPlatformAccess'
-            Assert-PluginMatchesOpenApi -Plugin $agentPlugin -OpenApiPath $openApiPath -Folder $folder
+
+            # ── Optional per-agent MODULE OpenAPI binding (opt-in) ─────────────────
+            # If this agent ships a "<folder>-module-openapi.json", preserve the
+            # extra OpenApi runtime(s) + functions that bind the agent to its own
+            # backing module (spec.url != the shared korenet-tools-openapi.json).
+            # Carried over verbatim from the committed per-agent plugin so a rebuild
+            # never erases the module binding. ONLY agents that ship such a file are
+            # affected; every other agent's plugin is byte-identical to before.
+            $moduleOpenApiPath = Join-Path $agentDir "$folder-module-openapi.json"
+            $existingPluginPath = Join-Path $agentDir "korenet-tools-plugin.json"
+            if ((Test-Path $moduleOpenApiPath) -and (Test-Path $existingPluginPath)) {
+                $existingPlugin = Get-SafeJson $existingPluginPath
+                $moduleRuntimes = @($existingPlugin.runtimes | Where-Object {
+                    $_.type -eq 'OpenApi' -and [string]$_.spec.url -ne 'korenet-tools-openapi.json'
+                })
+                if ($moduleRuntimes.Count -gt 0) {
+                    $moduleFnNames = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+                    foreach ($rt in $moduleRuntimes) {
+                        foreach ($fnName in @($rt.run_for_functions)) { [void]$moduleFnNames.Add([string]$fnName) }
+                    }
+                    $moduleFunctions = @($existingPlugin.functions | Where-Object { $moduleFnNames.Contains([string]$_.name) })
+                    $agentPlugin.runtimes  = @($agentPlugin.runtimes)  + $moduleRuntimes
+                    $agentPlugin.functions = @($agentPlugin.functions) + $moduleFunctions
+                    Write-Ok "Module OpenAPI binding preserved ($($moduleRuntimes.Count) runtime / $($moduleFunctions.Count) function(s)) -> $folder-module-openapi.json"
+                }
+            }
+
+            Assert-PluginMatchesOpenApi -Plugin $agentPlugin -AgentDir $agentDir -Folder $folder
             Set-SafeJson $agentPlugin (Join-Path $agentDir "korenet-tools-plugin.json")
             Write-Ok "Per-agent plugin written (fleet identity injected)"
         } else {
@@ -1573,6 +1611,7 @@ $domainLines
                 $daManifestF
                 (Join-Path $agentDir "korenet-tools-plugin.json")
                 (Join-Path $agentDir "korenet-tools-openapi.json")
+                (Join-Path $agentDir "$folder-module-openapi.json")
                 (Join-Path $agentDir "color.png")
                 (Join-Path $agentDir "outline.png")
                 $readmePath
