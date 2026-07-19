@@ -1,0 +1,30 @@
+# KoreNet Omega 30 — Liquidity Risk Intelligence ingress (mTLS-enforced, internal fleet consumers).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: omega30-liquidity-intelligence
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - liquidity.korenet.cloud
+      secretName: liquidity-korenet-tls
+  rules:
+    - host: liquidity.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: omega30-liquidity-intelligence
+                port:
+                  number: 80
