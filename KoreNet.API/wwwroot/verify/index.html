@@ -367,7 +367,7 @@
                 <div class="form-group">
                     <label for="file-upload">Upload Blackscreen (PDF/PNG)</label>
                     <div class="file-upload" id="drop-zone">
-                        <div class="file-upload-icon">📄</div>
+                        <div class="file-upload-icon">≡ƒôä</div>
                         <p class="file-upload-text">Drag & drop your file here or <span>browse</span></p>
                         <p style="color: #666; font-size: 0.8rem; margin-top: 10px;">Supports PDF and PNG files up to 50MB</p>
                     </div>
@@ -407,7 +407,7 @@
 
         <div class="verification-card result-card" id="result-card">
             <div class="result-header">
-                <div class="result-icon" id="result-icon">✓</div>
+                <div class="result-icon" id="result-icon">Γ£ô</div>
                 <div>
                     <h3 class="result-title" id="result-title">Verification Complete</h3>
                     <p class="result-verdict" id="result-verdict">VALID_KORE_GENERATED</p>
@@ -567,7 +567,7 @@
             // Set icon and styling based on result
             if (result.isValid) {
                 resultIcon.className = 'result-icon valid';
-                resultIcon.textContent = '✓';
+                resultIcon.textContent = 'Γ£ô';
                 resultTitle.textContent = 'Authentic Blackscreen';
             } else {
                 if (result.verdict === 'NOT_FOUND' || result.verdict === 'UNATTESTED_CAPTURE') {
@@ -576,7 +576,7 @@
                     resultTitle.textContent = 'Unverified Blackscreen';
                 } else {
                     resultIcon.className = 'result-icon invalid';
-                    resultIcon.textContent = '✗';
+                    resultIcon.textContent = 'Γ£ù';
                     resultTitle.textContent = 'Invalid Blackscreen';
                 }
             }
@@ -644,5 +644,6 @@
             moduleGrid.innerHTML = '';
         }
     </script>
+    <script src="/js/kore-chat-widget.js"></script>
 </body>
 </html>
