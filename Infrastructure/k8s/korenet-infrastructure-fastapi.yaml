@@ -5,6 +5,15 @@
 # See config/api/unified-api-rollout.yaml (gateway.fastapi_upstream_enabled: false).
 
 apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korenet-infrastructure-fastapi
+  namespace: korenet
+  labels:
+    app: korenet-infrastructure-fastapi
+    azure.workload.identity/use: "true"
+---
+apiVersion: v1
 kind: Service
 metadata:
   name: korenet-infrastructure-fastapi
@@ -50,7 +59,9 @@ spec:
         app: korenet-infrastructure-fastapi
         app.kubernetes.io/component: fastapi-gateway
         app.kubernetes.io/part-of: korenet-api
+        azure.workload.identity/use: "true"
     spec:
+      serviceAccountName: korenet-infrastructure-fastapi
       containers:
       - name: korenet-infrastructure-fastapi
         image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7.7.7-wave1
