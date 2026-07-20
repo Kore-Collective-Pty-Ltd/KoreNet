@@ -36,6 +36,16 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import sys
+
+sys.path.insert(
+    0, str(Path(__file__).resolve().parent / "services" / "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 TIMESTAMP = datetime.now(timezone.utc)
 SESSION_ID = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
 OUTPUT_DIR = Path(f"/home/ubuntu/repos/KoreNet/ncd_absa_uganda_{SESSION_ID}")
@@ -84,6 +94,7 @@ def generate_ncd_certificate() -> Dict[str, Any]:
     certificate_hash = hashlib.sha256(
         f"{ncd_id}:{TRANSFER['transfer_id']}:{TIMESTAMP.isoformat()}".encode()
     ).hexdigest()
+    require_verified_custody_registration("CLEARSTREAM", isin)
     return {
         "ncd_id": ncd_id,
         "isin": isin,
