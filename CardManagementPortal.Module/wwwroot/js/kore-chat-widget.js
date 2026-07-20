@@ -399,38 +399,75 @@
         }
     `;
 
-    const PERSONAS = {
-        sentinel: { name: 'Sentinel', avatar: 'S', title: 'Sentinel Assistant', subtitle: 'Security Expert' },
-        benjii: { name: 'Benjii', avatar: 'B', title: 'Benjii Assistant', subtitle: 'Executive Operations' },
-        koreassist: { name: 'KoreAssist', avatar: 'K', title: 'KoreAssist', subtitle: 'Financial Ops' },
-        quantum: { name: 'Quantum', avatar: 'Q', title: 'Quantum', subtitle: 'Technical Expert' },
-        grandmaster: { name: 'Grandmaster', avatar: 'G', title: 'Grandmaster', subtitle: 'Strategic Advisor' },
-        omniversal: { name: 'Omniversal', avatar: 'O', title: 'Omniversal', subtitle: 'Universal Knowledge' },
-        apex: { name: 'Apex Sovereign', avatar: 'A', title: 'Apex Sovereign', subtitle: 'Executive Level' },
-        military: { name: 'Military', avatar: 'M', title: 'Military Ops', subtitle: 'Security Operations' },
-        passport: { name: 'Passport', avatar: 'P', title: 'Passport Services', subtitle: 'Identity Services' },
-        symbolic: { name: 'Symbolic', avatar: 'Y', title: 'Symbolic', subtitle: 'Cryptographic Expert' }
+    // API base: same-origin by default; override with window.KORE_CHAT_API_BASE
+    // (e.g. 'https://api.korenet.cloud') on sites that do not proxy /api/v1.
+    const API_BASE = (window.KORE_CHAT_API_BASE || '').replace(/\/$/, '');
+    const STORE_KEY = 'koreChatWidget.v2';
+
+    // Full KoreNet sovereign fleet roster (static fallback). At runtime the
+    // widget also fetches GET /api/v1/fleet/agents and merges any additional
+    // agents so the selector always reflects the live fleet.
+    let PERSONAS = {
+        'koreassist':             { name: 'KoreAssist',            avatar: 'K', subtitle: 'Financial Ops Assistant' },
+        'sovereign-cloud':        { name: 'Sovereign Cloud',       avatar: 'S', subtitle: 'Apex Operational Intelligence' },
+        'copilot-prime':          { name: 'Copilot Prime',         avatar: 'C', subtitle: 'Autonomous Engineering' },
+        'benjii-prime':           { name: 'Benjii Prime',          avatar: 'B', subtitle: 'Strategic Orchestrator' },
+        'the-commander':          { name: 'The Commander',         avatar: 'C', subtitle: 'Sovereign Operations' },
+        'admiral-togo':           { name: 'Admiral Togo',          avatar: 'A', subtitle: 'Fleet Commander' },
+        'sentinel':               { name: 'Sentinel',              avatar: 'S', subtitle: 'Security Guardian' },
+        'the-oracle':             { name: 'The Oracle',            avatar: 'O', subtitle: 'Predictive Analytics' },
+        'the-scribe':             { name: 'The Scribe',            avatar: 'S', subtitle: 'Audit Records' },
+        'inspector-gadget':       { name: 'Inspector Gadget',      avatar: 'I', subtitle: 'Audit & Compliance' },
+        'lord-vader':             { name: 'Lord Vader',            avatar: 'V', subtitle: 'Banking Operations' },
+        'emperor-satoshi':        { name: 'Emperor Satoshi',       avatar: 'E', subtitle: 'BTC Settlement' },
+        'krypto':                 { name: 'Krypto',                avatar: 'K', subtitle: 'Crypto Rails' },
+        'lex':                    { name: 'Lex',                   avatar: 'L', subtitle: 'Legal & Compliance' },
+        'the-jurist':             { name: 'The Jurist',            avatar: 'J', subtitle: 'Legal Authority' },
+        'the-dominatrix':         { name: 'The Dominatrix',        avatar: 'D', subtitle: 'Compliance Enforcer' },
+        'livinci-codex':          { name: 'LiVinci Codex',         avatar: 'L', subtitle: 'AI/ML Orchestrator' },
+        'livinci':                { name: 'Livinci',               avatar: 'L', subtitle: 'Creative Intelligence' },
+        'mass':                   { name: 'MASS',                  avatar: 'M', subtitle: 'Fleet Surveillance' },
+        'the-tart':               { name: 'The Tart',              avatar: 'T', subtitle: 'Data Intelligence' },
+        'korenet-fleet':          { name: 'KoreNet Fleet Intel',   avatar: 'F', subtitle: 'Operational SITREP' },
+        'koremesh':               { name: 'KoreMesh',              avatar: 'M', subtitle: 'Mesh Networking' },
+        'korehq':                 { name: 'KoreHQ',                avatar: 'H', subtitle: 'Command Centre' },
+        'hachiko':                { name: 'Hachiko',               avatar: 'H', subtitle: 'Uptime Watchdog' },
+        'hummingbird':            { name: 'Hummingbird',           avatar: 'H', subtitle: 'Payment Pulse' },
+        'sniff-sniff':            { name: 'Sniff Sniff',           avatar: 'S', subtitle: 'Anomaly Detection' },
+        'ananzi':                 { name: 'Ananzi',                avatar: 'A', subtitle: 'Chaos Engineering' },
+        'bob-the-builder':        { name: 'Bob The Builder',       avatar: 'B', subtitle: 'Infrastructure' },
+        'bryan-fury':             { name: 'Bryan Fury',            avatar: 'B', subtitle: 'Architect' },
+        'king-kong':              { name: 'King Kong',             avatar: 'K', subtitle: 'Bulk Processing' },
+        'captain-balto':          { name: 'Captain Balto',         avatar: 'B', subtitle: 'Frontier Treasury' },
+        'captain-benton':         { name: 'Captain Benton',        avatar: 'B', subtitle: 'Tactical Ops' },
+        'eternal-dragon-kingdom': { name: 'Eternal Dragon Kingdom', avatar: 'D', subtitle: 'Sovereign Dominion' },
+        'quantum-satellite-mesh': { name: 'Quantum Satellite Mesh', avatar: 'Q', subtitle: 'Out-of-Band Relay' },
+        'anna':                   { name: 'Anna',                  avatar: 'A', subtitle: 'Account Analytics' },
+        'bunny':                  { name: 'Bunny',                 avatar: 'B', subtitle: 'Frontline Triage' },
+        'frontliners':            { name: 'Frontliners',           avatar: 'F', subtitle: 'First Response' },
+        'hardkore-team':          { name: 'HardKore Team',         avatar: 'H', subtitle: 'Incident Tiger Team' },
+        'tokoloshe':              { name: 'Tokoloshe',             avatar: 'T', subtitle: 'Trickster Intelligence' },
+        'autonomous-operator':    { name: 'Autonomous Operator',   avatar: 'A', subtitle: 'Self-Healing Operator' }
     };
 
     const MODELS = [
+        { value: '', label: 'Default (server)' },
+        { value: 'gpt-4o', label: 'GPT-4o' },
         { value: 'gpt-4-turbo', label: 'GPT-4 Turbo' },
         { value: 'gpt-4', label: 'GPT-4' },
-        { value: 'gpt-3.5-turbo', label: 'GPT-3.5 Turbo' },
+        { value: 'gpt-4o-mini', label: 'GPT-4o mini' },
         { value: 'claude-3-opus', label: 'Claude 3 Opus' },
         { value: 'claude-3-sonnet', label: 'Claude 3 Sonnet' },
-        { value: 'claude-3-haiku', label: 'Claude 3 Haiku' },
-        { value: 'gemini-pro', label: 'Gemini Pro' },
-        { value: 'llama-3-70b', label: 'Llama 3 70B' },
-        { value: 'mistral-large', label: 'Mistral Large' },
         { value: 'korenet-sovereign', label: 'KoreNet Sovereign' }
     ];
 
     class KoreChatWidget {
         constructor() {
+            const saved = this.loadState();
             this.isOpen = false;
-            this.currentPersona = 'sentinel';
-            this.currentModel = 'gpt-4-turbo';
-            this.conversationHistory = [];
+            this.currentPersona = (saved && PERSONAS[saved.persona]) ? saved.persona : 'koreassist';
+            this.currentModel = (saved && saved.model !== undefined) ? saved.model : '';
+            this.conversationHistory = (saved && Array.isArray(saved.history)) ? saved.history : [];
             this.isProcessing = false;
             this.init();
         }
@@ -439,7 +476,69 @@
             this.injectStyles();
             this.createWidget();
             this.bindEvents();
-            this.addWelcomeMessage();
+            this.renderConversation();
+            this.loadRoster();
+        }
+
+        uuid() {
+            if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+                const r = Math.random() * 16 | 0;
+                return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+            });
+        }
+
+        loadState() {
+            try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); }
+            catch (e) { return null; }
+        }
+
+        saveState() {
+            try {
+                localStorage.setItem(STORE_KEY, JSON.stringify({
+                    persona: this.currentPersona,
+                    model: this.currentModel,
+                    history: this.conversationHistory.slice(-40)
+                }));
+            } catch (e) { /* storage full/unavailable: non-fatal */ }
+        }
+
+        async loadRoster() {
+            try {
+                const resp = await fetch(`${API_BASE}/api/v1/fleet/agents`, {
+                    headers: { 'Accept': 'application/json' },
+                    signal: AbortSignal.timeout(6000)
+                });
+                if (!resp.ok) return;
+                const data = await resp.json();
+                const list = (data && (data.agents || data.manifestAgents)) || [];
+                let added = 0;
+                list.forEach(a => {
+                    const id = String(a.id || a.agentId || a.agent_id || a.name || '').trim()
+                        .toLowerCase().replace(/\s+/g, '-');
+                    if (!id) return;
+                    const name = a.displayName || a.name || a.title || id;
+                    if (!PERSONAS[id]) {
+                        PERSONAS[id] = {
+                            name: name,
+                            avatar: String(name).charAt(0).toUpperCase(),
+                            subtitle: a.role || a.agentType || a.agent_type || a.subtitle || 'Fleet Agent'
+                        };
+                        added++;
+                    }
+                });
+                if (added > 0) this.repopulatePersonas();
+            } catch (e) { /* offline / not proxied: static roster stands */ }
+        }
+
+        repopulatePersonas() {
+            const sel = document.getElementById('widgetPersonaSelect');
+            if (!sel) return;
+            const current = this.currentPersona;
+            sel.innerHTML = Object.entries(PERSONAS)
+                .sort((a, b) => a[1].name.localeCompare(b[1].name))
+                .map(([key, p]) => `<option value="${key}">${p.name}</option>`).join('');
+            sel.value = current;
         }
 
         injectStyles() {
@@ -457,20 +556,21 @@
                 <div class="kore-chat-window" id="koreChatWindow">
                     <div class="kore-chat-header">
                         <div class="kore-chat-header-left">
-                            <div class="kore-chat-avatar" id="widgetAvatar">S</div>
+                            <div class="kore-chat-avatar" id="widgetAvatar">K</div>
                             <div>
-                                <div class="kore-chat-title" id="widgetTitle">Sentinel Assistant</div>
-                                <div class="kore-chat-subtitle" id="widgetSubtitle">Security Expert</div>
+                                <div class="kore-chat-title" id="widgetTitle">KoreAssist</div>
+                                <div class="kore-chat-subtitle" id="widgetSubtitle">Financial Ops Assistant</div>
                             </div>
                         </div>
                         <div class="kore-chat-header-actions">
+                            <button class="kore-chat-header-btn" id="widgetClear" title="Clear conversation">&#128465;</button>
                             <a href="/chat.html" class="kore-chat-header-btn" title="Open Full Chat" target="_blank">&#8599;</a>
                             <button class="kore-chat-header-btn" id="widgetMinimize" title="Minimize">&#8722;</button>
                         </div>
                     </div>
                     <div class="kore-chat-controls">
                         <select class="kore-chat-select" id="widgetPersonaSelect">
-                            ${Object.entries(PERSONAS).map(([key, p]) => 
+                            ${Object.entries(PERSONAS).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([key, p]) => 
                                 `<option value="${key}">${p.name}</option>`
                             ).join('')}
                         </select>
@@ -503,6 +603,7 @@
         bindEvents() {
             const toggle = document.getElementById('koreChatToggle');
             const minimize = document.getElementById('widgetMinimize');
+            const clear = document.getElementById('widgetClear');
             const input = document.getElementById('widgetInput');
             const send = document.getElementById('widgetSend');
             const personaSelect = document.getElementById('widgetPersonaSelect');
@@ -511,9 +612,13 @@
 
             toggle.addEventListener('click', () => this.toggleChat());
             minimize.addEventListener('click', () => this.toggleChat());
+            if (clear) clear.addEventListener('click', () => this.clearConversation());
             send.addEventListener('click', () => this.sendMessage());
-            input.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') this.sendMessage();
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    this.sendMessage();
+                }
             });
             personaSelect.addEventListener('change', (e) => this.changePersona(e.target.value));
             modelSelect.addEventListener('change', (e) => this.changeModel(e.target.value));
@@ -542,28 +647,56 @@
         }
 
         changePersona(persona) {
-            this.currentPersona = persona;
             const p = PERSONAS[persona];
+            if (!p) return;
+            this.currentPersona = persona;
             document.getElementById('widgetAvatar').textContent = p.avatar;
-            document.getElementById('widgetTitle').textContent = p.title;
+            document.getElementById('widgetTitle').textContent = p.name;
             document.getElementById('widgetSubtitle').textContent = p.subtitle;
+            this.saveState();
             this.addSystemMessage(`Switched to ${p.name}`);
         }
 
         changeModel(model) {
             this.currentModel = model;
-            const modelLabel = MODELS.find(m => m.value === model)?.label || model;
+            this.saveState();
+            const modelLabel = MODELS.find(m => m.value === model)?.label || model || 'Default';
             this.addSystemMessage(`Using ${modelLabel}`);
+        }
+
+        renderConversation() {
+            const messages = document.getElementById('widgetMessages');
+            if (!messages) return;
+            const p = PERSONAS[this.currentPersona] || PERSONAS['koreassist'];
+            document.getElementById('widgetAvatar').textContent = p.avatar;
+            document.getElementById('widgetTitle').textContent = p.name;
+            document.getElementById('widgetSubtitle').textContent = p.subtitle;
+            const sel = document.getElementById('widgetPersonaSelect');
+            if (sel) sel.value = this.currentPersona;
+            const msel = document.getElementById('widgetModelSelect');
+            if (msel) msel.value = this.currentModel;
+            if (!this.conversationHistory.length) { this.addWelcomeMessage(); return; }
+            messages.innerHTML = '<div class="kore-chat-system-msg">Connected to KoreNet ecosystem</div>';
+            this.conversationHistory.forEach(m => this.renderMessage(m.role, m.content));
+        }
+
+        clearConversation() {
+            this.conversationHistory = [];
+            this.saveState();
+            const messages = document.getElementById('widgetMessages');
+            if (messages) messages.innerHTML = '';
+            this.addWelcomeMessage();
         }
 
         addWelcomeMessage() {
             const messages = document.getElementById('widgetMessages');
+            const p = PERSONAS[this.currentPersona] || PERSONAS['koreassist'];
             messages.innerHTML = `
-                <div class="kore-chat-system-msg">Connected to KoreNet ecosystem</div>
+                <div class="kore-chat-system-msg">Connected to KoreNet ecosystem &middot; ${Object.keys(PERSONAS).length} agents available</div>
                 <div class="kore-chat-message assistant">
-                    <div class="kore-chat-message-avatar">S</div>
+                    <div class="kore-chat-message-avatar">${p.avatar}</div>
                     <div class="kore-chat-message-content">
-                        Hi! I'm your Sentinel AI assistant. How can I help you today?
+                        Hi! I'm ${p.name} (${p.subtitle}). How can I help you today?
                         <div class="kore-chat-message-meta">Just now</div>
                     </div>
                 </div>
@@ -580,10 +713,19 @@
         }
 
         addMessage(role, content) {
+            this.conversationHistory.push({ role, content });
+            if (this.conversationHistory.length > 40) {
+                this.conversationHistory = this.conversationHistory.slice(-40);
+            }
+            this.saveState();
+            this.renderMessage(role, content);
+        }
+
+        renderMessage(role, content) {
             const messages = document.getElementById('widgetMessages');
-            const persona = PERSONAS[this.currentPersona];
+            const persona = PERSONAS[this.currentPersona] || PERSONAS['koreassist'];
             const avatar = role === 'user' ? 'U' : persona.avatar;
-            
+
             const msgDiv = document.createElement('div');
             msgDiv.className = `kore-chat-message ${role}`;
             msgDiv.innerHTML = `
@@ -597,9 +739,18 @@
             messages.scrollTop = messages.scrollHeight;
         }
 
+        escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
         formatContent(content) {
-            return content
+            // Escape first (prevent XSS from model/user content), then apply
+            // a minimal, safe markdown subset.
+            return this.escapeHtml(String(content))
                 .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/`([^`]+)`/g, '<code>$1</code>')
                 .replace(/\n/g, '<br>');
         }
 
@@ -652,27 +803,46 @@
         }
 
         async processMessage(message) {
-            await new Promise(resolve => setTimeout(resolve, 500 + Math.random() * 1000));
-            
-            const lowerMsg = message.toLowerCase();
-            
-            if (lowerMsg.includes('health') || lowerMsg.includes('status')) {
-                return '**System Health: OPERATIONAL**\n\nAll 12 core modules are online. Health score: 98.5%. No critical alerts.';
+            // Real backend: POST /api/v1/agent/chat. No fabricated replies — on a
+            // missing/failed backend the widget returns an honest status message.
+            const persona = PERSONAS[this.currentPersona] || PERSONAS['koreassist'];
+            const correlationId = this.uuid();
+            const history = this.conversationHistory
+                .filter(m => m.role === 'user' || m.role === 'assistant')
+                .slice(-10);
+            let resp;
+            try {
+                resp = await fetch(`${API_BASE}/api/v1/agent/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Correlation-Id': correlationId
+                    },
+                    body: JSON.stringify({
+                        agentId: this.currentPersona,
+                        agentName: persona.name,
+                        model: this.currentModel,
+                        message: message,
+                        correlationId: correlationId,
+                        history: history
+                    }),
+                    signal: AbortSignal.timeout(45000)
+                });
+            } catch (e) {
+                return `⚠️ I could not reach the KoreNet AI service from this site. Please try again shortly.\n\n(correlationId: ${correlationId})`;
             }
-            
-            if (lowerMsg.includes('alert') || lowerMsg.includes('security')) {
-                return '**Security Status: LOW THREAT**\n\n0 critical alerts, 2 resolved high priority, 5 medium under review. All systems secure.';
+            if (resp.status === 503) {
+                return `The AI backend is not yet configured in this environment, so I can't generate a live reply here. Your message was received.\n\n(correlationId: ${correlationId})`;
             }
-            
-            if (lowerMsg.includes('transaction') || lowerMsg.includes('payment')) {
-                return '**Transaction Pipeline**\n\nVisible: 127 | Dependable: 98 | Available: 85 | Spendable: 72\n\nAll settlement rails operational.';
+            if (!resp.ok) {
+                return `⚠️ The AI service returned an error (HTTP ${resp.status}). Please try again.\n\n(correlationId: ${correlationId})`;
             }
-            
-            if (lowerMsg.includes('help')) {
-                return 'I can help with:\n- System health monitoring\n- Security alerts\n- Transaction status\n- Compliance checks\n- Blockchain operations\n\nJust ask!';
-            }
-            
-            return `Thank you for your message. As ${PERSONAS[this.currentPersona].name}, I'm here to assist with the KoreNet ecosystem. Could you provide more details about what you need help with?`;
+            let data;
+            try { data = await resp.json(); } catch (e) { data = {}; }
+            return (data && data.reply)
+                ? data.reply
+                : `I received your message but got an empty reply. Please rephrase or try again.\n\n(correlationId: ${correlationId})`;
         }
     }
 
