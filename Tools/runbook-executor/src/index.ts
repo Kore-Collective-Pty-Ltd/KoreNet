@@ -153,6 +153,16 @@ const ONBOARDING_BACKFILL_PURGE_RUNBOOK_ID = 'RB-ONBOARDING-BACKFILL-PURGE-001';
 // SECURITY/INFRASTRUCTURE only; DRY-RUN by default; fetches CA from Key Vault at
 // runtime, never prints the CA key, hard-guards the CA SKI before signing.
 const VZ_MTLS_CERT_REISSUE_RUNBOOK_ID = 'RB-VZ-MTLS-CERT-REISSUE-001';
+// SWIFT confirmation-escalation transmit runbook. Transmits NON-VALUE-BEARING
+// status-request nudges (MT199 / pacs.028 FIToFIPaymentStatusRequest) for UETRs
+// whose ACK/confirmation is missing past an SLA tier, to solicit a real
+// acknowledgment. Registered DISABLED-by-default and eligibleOnlyAfterArming: it
+// transmits on the LIVE SWIFT network, so it is a Tier-2 money-network action that
+// requires PNR armed + RS256 approval envelope + confirmation phrase + a real
+// SAG/SAA D-server endpoint. NO in-process execution handler is wired — the entry
+// establishes the governed path only; it cannot move money and fabricates no
+// messageId. Fail-closed.
+const SWIFT_CONFIRMATION_ESCALATION_TX_RUNBOOK_ID = 'RB-SWIFT-CONFIRMATION-ESCALATION-TX-001';
 const EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN =
   /^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$/;
 const EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN =
@@ -1818,6 +1828,27 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARDING_BACKFILL_PURGE_001', false),
     eligibleOnlyAfterArming: false,
     executionIntentRequired: true,
+  },
+  {
+    // SWIFT confirmation-escalation transmit — non-value-bearing MT199/pacs.028
+    // status-request nudges for UETRs missing an ACK past an SLA tier.
+    // eligibleOnlyAfterArming is TRUE because it transmits on the LIVE SWIFT
+    // network; disabledForExecution defaults TRUE (must be explicitly enabled by a
+    // sovereign authority). NO in-process transmit handler is wired, so an execution
+    // attempt falls through to unsupported — the entry defines the governed path
+    // without granting transmit capability. Never moves money; never fabricates a
+    // messageId; fail-closed.
+    runbookId: SWIFT_CONFIRMATION_ESCALATION_TX_RUNBOOK_ID,
+    title: 'SWIFT Confirmation-Escalation Transmit (MT199/pacs.028 ACK nudge — gated)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SWIFT_CONFIRMATION_ESCALATION_TX_001', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    note: 'Transmits non-value-bearing status-request nudges (MT199/pacs.028) to solicit missing ACKs. Live SWIFT outbound is Tier-2: requires PNR armed + RS256 approval envelope + confirmation phrase + a real SAG/SAA D-server endpoint. No in-process transmit handler is wired; execution attempts return unsupported. Fabricates no messageId; fail-closed.',
   },
 ];
 
