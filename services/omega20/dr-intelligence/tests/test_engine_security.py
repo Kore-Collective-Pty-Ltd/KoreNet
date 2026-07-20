@@ -17,13 +17,7 @@ import pytest
 from dr.config import Settings
 from dr.engine import DrEngine
 from dr.gaps import detect_gaps
-from dr.models import (
-    DrInventory,
-    GapType,
-    ProtectedResource,
-    ReadinessStatus,
-    Severity,
-)
+from dr.models import DrInventory, GapType, ProtectedResource, ReadinessStatus, Severity
 from dr.readiness import compute_readiness
 from dr.runbooks import build_proposals
 from dr.security import JwtVerifier, LickSignature, LickSigner, SecurityError
