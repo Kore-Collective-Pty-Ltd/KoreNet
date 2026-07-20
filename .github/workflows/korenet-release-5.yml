@@ -29,11 +29,6 @@ env:
   UMBRELLA_DIR: Infrastructure/helm/korenet-umbrella
   MODULES_CHARTS_DIR: Infrastructure/helm/korenet-umbrella/charts
 
-  # AZURE_* secrets (as you requested)
-  AZ_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-  AZ_TENANT_ID:       ${{ secrets.AZURE_TENANT_ID }}
-  AZ_CLIENT_ID:       ${{ secrets.AZURE_CLIENT_ID }}
-
 jobs:
   plan-images:
     runs-on: self-hosted
@@ -76,13 +71,9 @@ jobs:
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
-          creds: |
-            {
-              "clientId": "${{ env.AZ_CLIENT_ID }}",
-              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
-              "subscriptionId": "${{ env.AZ_SUBSCRIPTION_ID }}",
-              "tenantId": "${{ env.AZ_TENANT_ID }}"
-            }
+          client-id: ${{ vars.OIDC_CLIENT_ID }}
+          tenant-id: ${{ vars.TENANT_ID }}
+          subscription-id: ${{ vars.SUBSCRIPTION_ID }}
 
       - name: Verify Azure Login
         run: |
@@ -92,8 +83,7 @@ jobs:
       - name: ACR login
         run: az acr login --name "${{ env.ACR_NAME }}"
 
-      - name: Build & Push image (non-fatal)
-        continue-on-error: true
+      - name: Build & Push image
         env:
           TAG: ${{ github.event.inputs.tag || '77777.7.7' }}
         run: |
@@ -104,42 +94,13 @@ jobs:
 
           if [[ -d "$DIR" ]]; then
             echo "Building $IMAGE from $DIR"
-            docker build -t "$IMAGE" "$DIR" || { echo "::warning::Build failed for $NAME"; exit 0; }
-            docker push "$IMAGE" || { echo "::warning::Push failed for $NAME"; exit 0; }
+            docker build -t "$IMAGE" "$DIR"
+            docker push "$IMAGE"
             echo "OK: $IMAGE"
           else
-            echo "::warning::Missing module dir $DIR; skipping"
+            echo "::error::Missing module dir $DIR"
+            exit 1
           fi
-
-  plan-charts:
-    runs-on: self-hosted
-    needs: build
-    outputs:
-      charts: ${{ steps.collect.outputs.charts }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install jq
-        run: sudo apt-get update && sudo apt-get install -y jq
-      - name: Collect module chart paths under umbrella
-        id: collect
-        run: |
-          set -euo pipefail
-          if [[ -d "${MODULES_CHARTS_DIR}" ]]; then
-            # Only keep folders that actually look like Helm charts (have Chart.yaml)
-            CHARTS=$(find "${MODULES_CHARTS_DIR}" -maxdepth 1 -mindepth 1 -type d \
-              -exec test -f "{}/Chart.yaml" ';' -print \
-              | sort -u)
-            if [[ -n "$CHARTS" ]]; then
-              printf "%s\n" "$CHARTS" | jq -R . | jq -sc . > charts.json
-            else
-              echo "[]" > charts.json
-            fi
-          else
-            echo "[]" > charts.json
-          fi
-          echo "charts=$(cat charts.json | tr -d '\n')" >> "$GITHUB_OUTPUT"
-          echo "Module charts:"
-          cat charts.json
 
   deploy-umbrella:
     runs-on: self-hosted
@@ -150,13 +111,9 @@ jobs:
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
-          creds: |
-            {
-              "clientId": "${{ env.AZ_CLIENT_ID }}",
-              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
-              "subscriptionId": "${{ env.AZ_SUBSCRIPTION_ID }}",
-              "tenantId": "${{ env.AZ_TENANT_ID }}"
-            }
+          client-id: ${{ vars.OIDC_CLIENT_ID }}
+          tenant-id: ${{ vars.TENANT_ID }}
+          subscription-id: ${{ vars.SUBSCRIPTION_ID }}
 
       - name: Verify Azure Login
         run: |
@@ -178,89 +135,30 @@ jobs:
       - name: Helm dependency build (umbrella)
         run: |
           set -euo pipefail
-          if [[ -d "${UMBRELLA_DIR}" ]]; then
-            helm dependency build "${UMBRELLA_DIR}" || true
+          if [[ ! -f "${UMBRELLA_DIR}/Chart.yaml" ]]; then
+            echo "::error::Umbrella chart not found at ${UMBRELLA_DIR}"
+            exit 1
           fi
+          helm dependency build "${UMBRELLA_DIR}"
 
       - name: Helm upgrade/install umbrella (atomic)
         run: |
           set -euo pipefail
-          if [[ -d "${UMBRELLA_DIR}" ]]; then
-            helm upgrade --install korenet-umbrella "${UMBRELLA_DIR}" \
-              -n "${{ env.NS }}" --atomic --wait --timeout 15m
-          else
-            echo "::warning::Umbrella chart dir not found at ${UMBRELLA_DIR}"
-          fi
+          helm upgrade --install korenet-umbrella "${UMBRELLA_DIR}" \
+            -n "${{ env.NS }}" --atomic --wait --timeout 15m
 
-  deploy:
+  post-checks:
     runs-on: self-hosted
-    needs: [deploy-umbrella, plan-charts]
-    strategy:
-      fail-fast: false
-      matrix:
-        chart_path: ${{ fromJSON(needs.plan-charts.outputs.charts) }}
-    continue-on-error: true
+    needs: deploy-umbrella
     steps:
       - uses: actions/checkout@v4
 
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
-          creds: |
-            {
-              "clientId": "${{ env.AZ_CLIENT_ID }}",
-              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
-              "subscriptionId": "${{ env.AZ_SUBSCRIPTION_ID }}",
-              "tenantId": "${{ env.AZ_TENANT_ID }}"
-            }
-
-      - name: Verify Azure Login
-        run: |
-          echo "Verifying Azure authentication..."
-          az account show
-
-      - name: Set AKS context
-        uses: azure/aks-set-context@v4
-        with:
-          resource-group: ${{ env.RG }}
-          cluster-name: ${{ env.AKS }}
-
-      - name: Install Helm
-        run: curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
-
-      - name: Deploy module chart (non-fatal)
-        env:
-          NS: ${{ env.NS }}
-        run: |
-          set -euo pipefail
-          CHART="${{ matrix.chart_path }}"
-          if [[ ! -f "${CHART}/Chart.yaml" ]]; then
-            echo "::warning::Skipping ${CHART} (no Chart.yaml)"
-            exit 0
-          fi
-          REL="korenet-$(basename "${CHART}")"
-          echo "Upgrading ${REL} from ${CHART}"
-          # Non-fatal deploy: if it fails, log and continue this matrix run
-          helm upgrade --install "${REL}" "${CHART}" -n "${NS}" --wait --timeout 10m \
-            || { echo "::warning::Module deploy failed for ${REL}"; exit 0; }
-
-  post-checks:
-    runs-on: self-hosted
-    needs: [deploy-umbrella, deploy]
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Azure login
-        uses: azure/login@v2
-        with:
-          creds: |
-            {
-              "clientId": "${{ env.AZ_CLIENT_ID }}",
-              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
-              "subscriptionId": "${{ env.AZ_SUBSCRIPTION_ID }}",
-              "tenantId": "${{ env.AZ_TENANT_ID }}"
-            }
+          client-id: ${{ vars.OIDC_CLIENT_ID }}
+          tenant-id: ${{ vars.TENANT_ID }}
+          subscription-id: ${{ vars.SUBSCRIPTION_ID }}
 
       - name: Set AKS context
         uses: azure/aks-set-context@v4
@@ -276,16 +174,21 @@ jobs:
 
       - name: "Post-deploy: check all on target tag"
         run: |
+          set -euo pipefail
           TAG="${{ github.event.inputs.tag || '77777.7.7' }}"
           if grep -v ":${TAG}$" running_images.txt; then
-            echo "::warning::Found images not on ${TAG}"
+            echo "::error::Found images not on ${TAG}"
+            exit 1
           else
             echo "All running images are on ${TAG}"
           fi
     
       - name: "Post-deploy: no simulation flags"
         run: |
-          kubectl get cm,secret -n "${{ env.NS }}" -o yaml \
-            | grep -Ei 'simulate|mock|stub|testmode' | grep -E 'true|1' \
-            && echo "::warning::Simulation flags detected" \
-            || echo "No simulation flags enabled"
+          set -euo pipefail
+          if kubectl get cm,secret -n "${{ env.NS }}" -o yaml \
+            | grep -Ei 'simulate|mock|stub|testmode' | grep -E 'true|1'; then
+            echo "::error::Simulation flags detected"
+            exit 1
+          fi
+          echo "No simulation flags enabled"
