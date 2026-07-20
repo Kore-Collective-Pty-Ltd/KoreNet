@@ -53,9 +53,11 @@ builder.Services.AddScoped<ISwiftAllianceLite2Service, SwiftAllianceLite2Service
 builder.Services.AddScoped<IStablecoinInteractionService, StablecoinInteractionService>();
 
 // Shadow-mode SWIFT confirmation-escalation worker. Reads payments awaiting an ACK and
-// issues fail-closed status-request nudges (NOT_SENT unless SWIFT_LIVE_OUTBOUND armed);
-// never moves money. The unconfirmed-payment source defaults to a safe no-op until a
-// real, canonical-settlement-store-backed provider is wired.
+// issues fail-closed status-request nudges (NOT_SENT unless the dedicated
+// SWIFT_STATUS_REQUEST_OUTBOUND gate is armed); never moves money. Value-bearing
+// pain.001/pacs.008 transmission remains separately gated by SWIFT_LIVE_OUTBOUND.
+// The unconfirmed-payment source defaults to a safe no-op until a real,
+// canonical-settlement-store-backed provider is wired.
 builder.Services.Configure<SwiftConfirmationEscalationOptions>(
     builder.Configuration.GetSection(SwiftConfirmationEscalationOptions.SectionName));
 builder.Services.AddScoped<IUnconfirmedConfirmationSource, NullUnconfirmedConfirmationSource>();
@@ -67,8 +69,8 @@ builder.Services.AddHttpClient("SwiftNet", client =>
     client.DefaultRequestHeaders.Add("Accept", "application/xml");
 
     // Optional GPI base URL + API key (from GPI-TRACKER-BASE-URL / SWIFT-*-API-KEY
-    // Key Vault secrets projected as env). Fail-safe: unset -> client still builds
-    // and live transmit stays gated by SWIFT_LIVE_OUTBOUND (fail-closed).
+    // Key Vault secrets projected as env). Fail-safe: unset -> client still builds;
+    // value-bearing and status-request transmission remain separately fail-closed.
     var gpiBase = Environment.GetEnvironmentVariable("SWIFT_GPI_BASE_URL")
         ?? Environment.GetEnvironmentVariable("GPI_TRACKER_BASE_URL");
     if (!string.IsNullOrWhiteSpace(gpiBase) && Uri.TryCreate(gpiBase, UriKind.Absolute, out var baseUri))
@@ -87,7 +89,7 @@ builder.Services.AddHttpClient("SwiftNet", client =>
     // Optional mTLS client certificate for the SWIFT channel. Loaded from a mounted
     // PFX (SWIFT_MTLS_PFX_PATH) or base64 env (SWIFT_MTLS_PFX_BASE64) with an optional
     // password (SWIFT_MTLS_PASSWORD). Absent -> no client cert attached (sandbox), and
-    // live transmit remains gated by SWIFT_LIVE_OUTBOUND.
+    // both outbound gates remain fail-closed unless explicitly armed.
     try
     {
         var pfxPath = Environment.GetEnvironmentVariable("SWIFT_MTLS_PFX_PATH");
