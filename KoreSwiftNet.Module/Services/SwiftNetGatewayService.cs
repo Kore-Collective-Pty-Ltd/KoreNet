@@ -188,6 +188,17 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
         return _configuration.GetValue<bool>("SwiftNet:LiveOutbound");
     }
 
+    private bool IsStatusRequestOutboundEnabled()
+    {
+        var env = Environment.GetEnvironmentVariable("SWIFT_STATUS_REQUEST_OUTBOUND");
+        if (!string.IsNullOrWhiteSpace(env))
+        {
+            return env is "1" or "true" or "TRUE" or "yes" or "on";
+        }
+
+        return _configuration.GetValue<bool>("SwiftNet:StatusRequestOutbound");
+    }
+
     private static string? ExtractUetrFromXml(string xml)
     {
         if (string.IsNullOrWhiteSpace(xml))
@@ -277,11 +288,12 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
             Timestamp = DateTime.UtcNow
         }, corr);
 
-        // FAIL-CLOSED: never transmit (and never fabricate a messageId) unless live
-        // outbound is explicitly armed and a SWIFT endpoint is configured.
-        if (!IsLiveOutboundEnabled())
+        // Status requests are non-value-bearing and use their own explicit gate.
+        // The value-bearing pain.001 / pacs.008 paths remain exclusively gated by
+        // SWIFT_LIVE_OUTBOUND and cannot be armed by this setting.
+        if (!IsStatusRequestOutboundEnabled())
         {
-            return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "NOT_SENT", ErrorMessage = "SWIFT live outbound disabled (SWIFT_LIVE_OUTBOUND) — fail-closed; no messageId fabricated" };
+            return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "NOT_SENT", ErrorMessage = "SWIFT status-request outbound disabled (SWIFT_STATUS_REQUEST_OUTBOUND) — fail-closed; no messageId fabricated" };
         }
 
         var endpoint = Environment.GetEnvironmentVariable("SWIFT_STATUS_REQUEST_ENDPOINT")
