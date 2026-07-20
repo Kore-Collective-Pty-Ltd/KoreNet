@@ -131,20 +131,16 @@ jobs:
           KEYVAULT_NAME: ${{ vars.KEYVAULT_NAME }}
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
           OBS_WORKLOAD_IDENTITY_CLIENT_ID: ${{ vars.OBS_WORKLOAD_IDENTITY_CLIENT_ID }}
+          OBS_IMAGE_REF: ${{ env.ACR_NAME }}.azurecr.io/${{ env.OBS_IMAGE }}:${{ needs.build-and-push.outputs.tag }}
+          MCP_IMAGE_REF: ${{ env.ACR_NAME }}.azurecr.io/${{ env.MCP_IMAGE }}:${{ needs.build-and-push.outputs.tag }}
         run: |
           rendered_manifest="${RUNNER_TEMP}/omega20-obs-k8s.yaml"
           bash scripts/ci/render-k8s-manifest.sh \
             deploy/omega20/obs-coverage-intelligence/k8s.yaml "$rendered_manifest" \
-            KEYVAULT_NAME AZURE_TENANT_ID OBS_WORKLOAD_IDENTITY_CLIENT_ID
+            KEYVAULT_NAME AZURE_TENANT_ID OBS_WORKLOAD_IDENTITY_CLIENT_ID \
+            OBS_IMAGE_REF MCP_IMAGE_REF
           kubectl apply --dry-run=server -f "$rendered_manifest"
           kubectl apply -f "$rendered_manifest"
-      - name: Roll out new images
-        run: |
-          TAG="${{ needs.build-and-push.outputs.tag }}"
-          kubectl set image deployment/omega20-obs-coverage-intelligence \
-            obs="$ACR_NAME.azurecr.io/$OBS_IMAGE:$TAG" -n default
-          kubectl set image deployment/mcp-obs-coverage-intelligence \
-            mcp="$ACR_NAME.azurecr.io/$MCP_IMAGE:$TAG" -n default
       - name: Wait for rollout (health gate)
         run: |
           kubectl rollout status deployment/omega20-obs-coverage-intelligence -n default --timeout=180s

@@ -128,7 +128,7 @@ spec:
               app: omega20-obs-coverage-intelligence
       containers:
         - name: obs
-          image: korenetsacr.azurecr.io/omega20-obs-coverage-intelligence:1.0.0
+          image: "${OBS_IMAGE_REF}"
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -224,7 +224,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mcp
-          image: korenetsacr.azurecr.io/mcp-obs-coverage-intelligence-server:1.0.0
+          image: "${MCP_IMAGE_REF}"
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
