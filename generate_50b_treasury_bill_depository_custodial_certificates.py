@@ -24,9 +24,17 @@ import hashlib
 import hmac
 import json
 import os
+import sys
 import time
 import uuid
 from typing import Any, Dict, List, Optional
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 
 from reportlab.graphics.barcode.code128 import Code128
 from reportlab.lib import colors
@@ -739,6 +747,10 @@ class TreasuryBillCertificateGenerator:
 
     def generate_depository_certificate(self) -> str:
         """Generate the Depository Certificate PDF for the 50B Treasury Bill."""
+        # Fail-closed anti-fabrication gate: this certificate asserts Clearstream/Euroclear
+        # depository registration for self.isin. Refuse to render unless that registration
+        # is independently attested via KORE_CUSTODY_CONFIRMATIONS.
+        require_verified_custody_registration("CLEARSTREAM", self.isin)
         filename = f"DEPOSITORY_CERTIFICATE_50B_TREASURY_BILL_{self.timestamp_str}.pdf"
         filepath = os.path.join(self.output_dir, filename)
 
@@ -941,6 +953,10 @@ class TreasuryBillCertificateGenerator:
 
     def generate_custodial_certificate(self) -> str:
         """Generate the Custodial Certificate PDF for the 50B Treasury Bill."""
+        # Fail-closed anti-fabrication gate: this certificate asserts Clearstream/Euroclear
+        # depository registration for self.isin. Refuse to render unless that registration
+        # is independently attested via KORE_CUSTODY_CONFIRMATIONS.
+        require_verified_custody_registration("CLEARSTREAM", self.isin)
         filename = f"CUSTODIAL_CERTIFICATE_50B_TREASURY_BILL_{self.timestamp_str}.pdf"
         filepath = os.path.join(self.output_dir, filename)
 
