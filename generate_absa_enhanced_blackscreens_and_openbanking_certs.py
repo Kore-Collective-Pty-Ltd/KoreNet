@@ -43,6 +43,31 @@ from reportlab.platypus import (
     KeepTogether,
 )
 
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
+# External central securities depositories: a custody assertion naming one of
+# these must be independently attested (KORE_CUSTODY_CONFIRMATIONS), else refuse.
+_EXTERNAL_CSD_MARKERS = {
+    "clearstream": "CLEARSTREAM",
+    "euroclear": "EUROCLEAR",
+    "depository trust company": "DTC",
+    "dtcc": "DTCC",
+}
+
+
+def _guard_external_csd_custody(custodian: str, instrument_id: str) -> None:
+    """Fail-closed if a certificate asserts an external-CSD custodian."""
+    lowered = (custodian or "").lower()
+    for marker, system in _EXTERNAL_CSD_MARKERS.items():
+        if marker in lowered:
+            require_verified_custody_registration(system, instrument_id)
+
+
 TIMESTAMP = datetime.now(timezone.utc)
 TIMESTAMP_STR = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
 
@@ -1598,6 +1623,12 @@ class ABSAOpenBankingCertificateGenerator:
 
 
 def main():
+    # Fail-closed anti-fabrication gate: this pack asserts external-CSD custody
+    # (e.g. Clearstream) for specific ISIN NCDs. Refuse to emit any blackscreen
+    # or certificate unless each such (CSD, ISIN) pair is independently attested
+    # via KORE_CUSTODY_CONFIRMATIONS.
+    for _ncd in NCD_HOLDINGS:
+        _guard_external_csd_custody(_ncd["custodian"], _ncd["isin"])
     output_dir = os.path.join(
         os.path.dirname(os.path.abspath(__file__)),
         f"absa_blackscreens_openbanking_{TIMESTAMP_STR}",
