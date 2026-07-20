@@ -11,12 +11,9 @@ namespace KoreSwiftNet.Module.Services;
 /// SHADOW-MODE confirmation-escalation worker. On an interval it pulls payments whose
 /// settlement ACK is outstanding, and for each one past an SLA tier it issues a
 /// non-value-bearing SWIFT status-request nudge through the fail-closed gateway
-/// (<see cref="ISwiftNetGatewayService.SendStatusRequestAsync"/>). Because live outbound
-/// is gated (SWIFT_LIVE_OUTBOUND), the nudge resolves to NOT_SENT — the worker produces a
-/// complete, audited "which payments lack an ACK and for how long" escalation stream
-/// without ever transmitting on the network or moving money. When live outbound is later
-/// armed by a sovereign authority, the same nudges flip to real transmission with no code
-/// change.
+/// (<see cref="ISwiftNetGatewayService.SendStatusRequestAsync"/>). The dedicated
+/// SWIFT_STATUS_REQUEST_OUTBOUND gate controls only MT199/pacs.028 nudges; value-bearing
+/// pain.001/pacs.008 transmission remains independently gated by SWIFT_LIVE_OUTBOUND.
 /// </summary>
 public sealed class SwiftConfirmationEscalationWorker : BackgroundService
 {
