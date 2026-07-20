@@ -21,6 +21,7 @@ Author: Devin AI
 """
 
 import os
+import sys
 import json
 import uuid
 import hashlib
@@ -45,6 +46,13 @@ from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 from reportlab.pdfgen import canvas
 from PIL import Image as PILImage, ImageDraw, ImageFont
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 
 
 # =============================================================================
@@ -836,6 +844,14 @@ class KYCProofPDFGenerator:
 
     def generate(self, output_dir):
         os.makedirs(output_dir, exist_ok=True)
+        # Fail-closed anti-fabrication gate: this pack asserts the treasury NCD
+        # holdings are ISIN-registered with Clearstream/Euroclear. Refuse to emit
+        # any document (PDF or blackscreen) unless each (CSD, ISIN) pair is
+        # independently attested via KORE_CUSTODY_CONFIRMATIONS.
+        for _acct in TREASURY_ACCOUNTS:
+            for _ncd in _acct.get("ncd_holdings", []):
+                require_verified_custody_registration("CLEARSTREAM", _ncd["isin"])
+                require_verified_custody_registration("EUROCLEAR", _ncd["isin"])
         doc_id = generate_doc_id("KC-KYC-POF-POR-OOF")
         ts = self.timestamp.strftime("%Y%m%d_%H%M%S")
 
