@@ -52,6 +52,15 @@ builder.Services.AddScoped<IUniversalOrchestrationService, UniversalOrchestratio
 builder.Services.AddScoped<ISwiftAllianceLite2Service, SwiftAllianceLite2Service>();
 builder.Services.AddScoped<IStablecoinInteractionService, StablecoinInteractionService>();
 
+// Shadow-mode SWIFT confirmation-escalation worker. Reads payments awaiting an ACK and
+// issues fail-closed status-request nudges (NOT_SENT unless SWIFT_LIVE_OUTBOUND armed);
+// never moves money. The unconfirmed-payment source defaults to a safe no-op until a
+// real, canonical-settlement-store-backed provider is wired.
+builder.Services.Configure<SwiftConfirmationEscalationOptions>(
+    builder.Configuration.GetSection(SwiftConfirmationEscalationOptions.SectionName));
+builder.Services.AddScoped<IUnconfirmedConfirmationSource, NullUnconfirmedConfirmationSource>();
+builder.Services.AddHostedService<SwiftConfirmationEscalationWorker>();
+
 builder.Services.AddHttpClient("SwiftNet", client =>
 {
     client.Timeout = TimeSpan.FromSeconds(30);
