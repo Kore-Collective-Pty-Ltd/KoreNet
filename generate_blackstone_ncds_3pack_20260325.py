@@ -14,6 +14,16 @@ from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_RIGHT, TA_JUSTIFY
 from reportlab.pdfgen import canvas
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import sys as _cg_sys  # noqa: E402
+
+_cg_sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 def generate_isin(country_code, issuer_id):
     """Generate valid ISIN with check digit"""
     base = f"{country_code}{issuer_id}{str(uuid.uuid4().int)[:5]}"
@@ -64,6 +74,11 @@ def calculate_cusip_check_digit(cusip_base):
 
 def create_ncd_pdf(ncd_data, output_path):
     """Generate comprehensive NCD PDF pack"""
+    # Fail-closed: this pack asserts Euroclear + Clearstream registration for the
+    # NCD ISIN; refuse to render it without a verifiable EXTERNAL confirmation
+    # (KORE_CUSTODY_CONFIRMATIONS). Internal state is NOT a confirmation.
+    for _csd in ("CLEARSTREAM", "EUROCLEAR"):
+        require_verified_custody_registration(_csd, ncd_data["isin"])
     doc = SimpleDocTemplate(output_path, pagesize=A4, 
                           topMargin=0.75*inch, bottomMargin=0.75*inch,
                           leftMargin=0.75*inch, rightMargin=0.75*inch)

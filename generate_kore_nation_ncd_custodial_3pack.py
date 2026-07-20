@@ -23,6 +23,16 @@ import json
 import os
 from datetime import datetime, timezone
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import sys as _cg_sys  # noqa: E402
+
+_cg_sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
@@ -985,6 +995,11 @@ def _fmt(amount: float, currency: str) -> str:
 
 def build_ncd_pdf(key: str, cfg: dict, output_path: str, gen_ts: str):
     ncd = dict(cfg)
+    # Fail-closed: this pack asserts Euroclear + Clearstream registration for the
+    # NCD ISIN; refuse to render it without a verifiable EXTERNAL confirmation
+    # (KORE_CUSTODY_CONFIRMATIONS). Internal state is NOT a confirmation.
+    for _csd in ("CLEARSTREAM", "EUROCLEAR"):
+        require_verified_custody_registration(_csd, ncd["isin"])
     ncd["principal_formatted"] = _fmt(ncd["principal"], ncd["currency"])
 
     doc = SimpleDocTemplate(
