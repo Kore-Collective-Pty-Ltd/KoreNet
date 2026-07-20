@@ -15,6 +15,12 @@ data:
   # Set to the Service Bus namespace FQDN to fan out control events onto the bus.
   # Left empty in shadow-mode: control events are emitted as structured audit logs.
   SERVICE_BUS_NAMESPACE_FQDN: ""
+  # Live ingestion: comma-separated topics whose workflow lifecycle events feed
+  # reconciliation. Leave empty to run API-only (no live consumer). The consumer
+  # starts only when SERVICE_BUS_NAMESPACE_FQDN *and* input topics are both set.
+  EVENTCOMPLIANCE_INPUT_TOPICS: ""
+  EVENTCOMPLIANCE_SUBSCRIPTION: "event-compliance-monitor"
+  EVENTCOMPLIANCE_SWEEP_SECONDS: "60"
 ---
 apiVersion: apps/v1
 kind: Deployment

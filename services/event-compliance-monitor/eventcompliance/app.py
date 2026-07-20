@@ -6,6 +6,9 @@ PASS / control-gap events. No financial or state execution.
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
+import logging
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
 
@@ -13,6 +16,7 @@ from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from .config import load_settings
+from .consumer import StreamConsumer
 from .engine import ComplianceEngine
 from .events import ComplianceEventPublisher
 from .models import ControlCheck, ObservedEvent, Verdict
@@ -21,7 +25,7 @@ from .rules import default_rules
 VERSION = "1.0.0"
 SERVICE = "event-compliance-monitor"
 
-app = FastAPI(title="KoreNet Event Compliance Monitor", version=VERSION)
+_LOG = logging.getLogger("eventcompliance.app")
 
 _settings = load_settings()
 _engine = ComplianceEngine(default_rules())
@@ -31,6 +35,50 @@ _publisher = ComplianceEventPublisher(
 
 # In-memory check ledger (Phase 1). Production persists to compliance.control_check.
 _checks: List[ControlCheck] = []
+
+# Live consumer wiring (populated at startup when the bus + input topics are set).
+_consumer: Optional[StreamConsumer] = None
+_consumer_task: Optional["asyncio.Task[None]"] = None
+
+
+def _record_check(check: ControlCheck) -> None:
+    """Callback so consumer-driven checks appear in /status and /gaps too."""
+    _checks.append(check)
+
+
+@contextlib.asynccontextmanager
+async def _lifespan(_: FastAPI):
+    global _consumer, _consumer_task
+    if _settings.consumer_enabled:
+        _consumer = StreamConsumer(
+            _engine,
+            _publisher,
+            _settings.service_bus_fqdn,
+            _settings.input_topics,
+            _settings.input_subscription,
+            sweep_interval_seconds=_settings.sweep_interval_seconds,
+            on_check=_record_check,
+        )
+        _consumer_task = asyncio.create_task(_consumer.run())
+        _LOG.info(
+            "event-compliance consumer started topics=%s subscription=%s",
+            ",".join(_settings.input_topics),
+            _settings.input_subscription,
+        )
+    try:
+        yield
+    finally:
+        if _consumer is not None:
+            _consumer.stop()
+        if _consumer_task is not None:
+            _consumer_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await _consumer_task
+
+
+app = FastAPI(
+    title="KoreNet Event Compliance Monitor", version=VERSION, lifespan=_lifespan
+)
 
 
 class EventIn(BaseModel):
@@ -74,6 +122,9 @@ def readyz() -> Dict[str, object]:
         "service": SERVICE,
         "executionMode": "read-only/shadow",
         "busConfigured": _settings.bus_configured,
+        "consumerEnabled": _settings.consumer_enabled,
+        "inputTopics": _settings.input_topics,
+        "inputSubscription": _settings.input_subscription,
         "authEnforced": _settings.auth_enforce,
         "workflowRules": sorted(_engine.rules.keys()),
     }
