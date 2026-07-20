@@ -30,10 +30,16 @@ spec:
           ports:
             - containerPort: 8080
           env:
-            # Volatile in-memory persistence (AGENTS.md dev fallback). Set
-            # KORENET_PG_CONNECTION_STRING (Key Vault/WI) to back with Postgres.
-            - name: KORENET_DEV_VOLATILE
-              value: "1"
+            # Postgres-backed via the Key Vault-synced secret (same secret/key
+            # as korenet-api). Persists module state across restarts. Schema
+            # init is guarded by a transaction-scoped advisory lock so the 2
+            # replicas cannot deadlock on concurrent CREATE TABLE. Falls back to
+            # volatile in-memory only if the secret/connection string is absent.
+            - name: KORENET_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_PG_CONNECTION_STRING
           resources:
             requests:
               cpu: "50m"
