@@ -18,6 +18,7 @@ Date: 2026-02-06
 """
 
 import os
+import sys
 import uuid
 import hashlib
 import hmac
@@ -40,6 +41,31 @@ from reportlab.platypus import (
     PageBreak,
     KeepTogether,
 )
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
+# External central securities depositories: a custody assertion naming one of
+# these must be independently attested (KORE_CUSTODY_CONFIRMATIONS), else refuse.
+_EXTERNAL_CSD_MARKERS = {
+    "clearstream": "CLEARSTREAM",
+    "euroclear": "EUROCLEAR",
+    "depository trust company": "DTC",
+    "dtcc": "DTCC",
+}
+
+
+def _guard_external_csd_custody(custodian: str, instrument_id: str) -> None:
+    """Fail-closed if the certificate asserts an external-CSD custodian."""
+    lowered = (custodian or "").lower()
+    for marker, system in _EXTERNAL_CSD_MARKERS.items():
+        if marker in lowered:
+            require_verified_custody_registration(system, instrument_id)
+
 
 TIMESTAMP = datetime.now(timezone.utc)
 TIMESTAMP_STR = TIMESTAMP.strftime("%Y%m%d_%H%M%S")
@@ -1326,6 +1352,9 @@ class ABSAConsolidatedPDFGenerator:
         elements.append(Spacer(1, 6))
 
         for ncd in NCD_HOLDINGS:
+            # Fail-closed: an NCD asserting an external-CSD custodian (e.g.
+            # Clearstream) must be independently attested before we emit it.
+            _guard_external_csd_custody(ncd["custodian"], ncd["isin"])
             data = [
                 ["NCD ID:", ncd["ncd_id"]],
                 ["ISIN:", ncd["isin"]],
