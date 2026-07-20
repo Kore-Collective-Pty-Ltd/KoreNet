@@ -9,12 +9,7 @@ from cfg.config import Settings
 from cfg.drift import _is_sensitive, assess_resource, assess_resources
 from cfg.engine import DriftEngine
 from cfg.models import ChangeType, DriftSnapshot, DriftState, Severity
-from cfg.runbooks import (
-    RB_IMPORT_TO_IAC,
-    RB_RECONCILE,
-    RB_SCHEDULE_RECONCILE,
-    propose,
-)
+from cfg.runbooks import RB_IMPORT_TO_IAC, RB_RECONCILE, RB_SCHEDULE_RECONCILE, propose
 from cfg.security import LickSigner, SecurityError, new_correlation_id
 
 
