@@ -29,6 +29,7 @@ Author: Devin AI
 """
 
 import os
+import sys
 import json
 import uuid
 import hashlib
@@ -52,6 +53,13 @@ from reportlab.lib.units import inch, mm
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 from PIL import Image as PILImage, ImageDraw, ImageFont
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 
 
 # =============================================================================
@@ -2054,6 +2062,12 @@ class KYCPackGenerator:
 
     def generate_all(self, output_dir):
         os.makedirs(output_dir, exist_ok=True)
+        # Fail-closed anti-fabrication gate: this pack asserts the entity's NCD
+        # holdings are verified via Clearstream. Refuse to emit any document
+        # unless each (CSD, ISIN) pair is independently attested via
+        # KORE_CUSTODY_CONFIRMATIONS.
+        for _ncd in self.bank.get("ncd_holdings", []):
+            require_verified_custody_registration("CLEARSTREAM", _ncd["isin"])
         results = {}
         results["origin_of_funds"] = self.generate_origin_of_funds(output_dir)
         results["proof_of_reserves"] = self.generate_proof_of_reserves(output_dir)
