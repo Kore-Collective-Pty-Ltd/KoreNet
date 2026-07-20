@@ -27,6 +27,14 @@ import uuid
 # Add the tools directory to the path for ISIN registry access
 sys.path.insert(0, str(Path(__file__).parent / "tools"))
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 try:
     from isin_registry import ISINRegistry
 except ImportError:
@@ -235,6 +243,10 @@ class DQSSeparateNCDOrchestrator:
         maturity_date = issue_date + timedelta(days=365 * terms["term_years"])
         
         # Generate Clearstream reference
+        # Fail-closed: refuse to assert Clearstream registration without a
+        # verifiable external confirmation (KORE_CUSTODY_CONFIRMATIONS).
+        require_verified_custody_registration("CLEARSTREAM", isin)
+
         clearstream_ref = f"CEDEL-{uuid.uuid4().hex[:8].upper()}"
         
         # Build NCD record
