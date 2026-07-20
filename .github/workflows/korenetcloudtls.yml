@@ -70,13 +70,9 @@ jobs:
       - name: Azure Login
         uses: azure/login@v2
         with:
-          creds: |
-            {
-              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
-              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
-              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
-              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
-            }
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
       - name: Verify Azure Login
         run: |
@@ -88,6 +84,14 @@ jobs:
         with:
           resource-group: ${{ inputs.aksResourceGroup || 'korenetprod' }}
           cluster-name: ${{ inputs.aksClusterName || 'akskoreneet' }}
+
+      - name: Install kubelogin
+        uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: latest
+
+      - name: Use Azure CLI authentication for AKS
+        run: kubelogin convert-kubeconfig -l azurecli
 
       - name: Install CLI tools
         run: |
@@ -207,9 +211,8 @@ jobs:
           echo "Namespaces to process:"
           cat ns.txt || true
 
-      - name: Create/Update TLS secret in each namespace (soft-fail per namespace)
+      - name: Create/Update TLS secret in each namespace
         if: ${{ inputs.dryRun == false }}
-        continue-on-error: true
         shell: bash
         env:
           K8S_TLS_SECRET_NAME: ${{ env.K8S_TLS_SECRET_NAME }}
@@ -222,11 +225,14 @@ jobs:
             if ! kubectl create secret tls "${K8S_TLS_SECRET_NAME}" \
                  --cert=tls.crt --key=tls.key -n "$NS" \
                  --dry-run=client -o yaml | kubectl apply -f -; then
-              echo "⚠️  Failed to apply secret in namespace $NS — continuing" >&2
+              echo "Failed to apply secret in namespace $NS" >&2
               failures=$((failures+1))
             fi
           done < ns.txt
           echo "Secret apply completed with $failures failure(s)."
+          if [ "$failures" -ne 0 ]; then
+            exit 1
+          fi
 
       - name: Mirror GoDaddy chain into legacy TLS secret names (CRM/NCD fix)
         if: ${{ inputs.dryRun == false }}
@@ -234,13 +240,20 @@ jobs:
         run: |
           set -euo pipefail
           LEGACY="wildcard-korenet-cloud-tls wildcardcloudcert korenetcloud crm-portal-tls ncd-portal-tls korenet-api-tls"
+          failures=0
           while read -r NS; do
             [ -z "$NS" ] && continue
             for leg in $LEGACY; do
-              kubectl -n "$NS" create secret tls "$leg" --cert=tls.crt --key=tls.key \
-                --dry-run=client -o yaml | kubectl apply -f - || true
+              if ! kubectl -n "$NS" create secret tls "$leg" --cert=tls.crt --key=tls.key \
+                --dry-run=client -o yaml | kubectl apply -f -; then
+                echo "Failed to apply legacy secret ${NS}/${leg}" >&2
+                failures=$((failures+1))
+              fi
             done
           done < ns.txt
+          if [ "$failures" -ne 0 ]; then
+            exit 1
+          fi
 
       - name: DRY RUN — Show secret apply commands
         if: ${{ inputs.dryRun == true }}
@@ -287,12 +300,13 @@ jobs:
           K8S_TLS_SECRET_NAME: ${{ env.K8S_TLS_SECRET_NAME }}
         run: |
           set -euo pipefail
-          bash Infrastructure/scripts/patch-all-ingresses-tls.sh || true
-          bash Infrastructure/scripts/strip-certmanager-wildcard-annotations.sh || true
-          kubectl apply -f ops/ingress/crm.korenet.cloud.yaml || true
-          kubectl apply -f ops/ingress/ncd.korenet.cloud.yaml || true
-          kubectl apply -f ops/ingress/api.korenet.cloud.yaml || true
-          kubectl -n ingress-nginx rollout restart deployment/ingress-nginx-controller 2>/dev/null || true
+          bash Infrastructure/scripts/patch-all-ingresses-tls.sh
+          bash Infrastructure/scripts/strip-certmanager-wildcard-annotations.sh
+          kubectl apply -f ops/ingress/crm.korenet.cloud.yaml
+          kubectl apply -f ops/ingress/ncd.korenet.cloud.yaml
+          kubectl apply -f ops/ingress/api.korenet.cloud.yaml
+          kubectl -n ingress-nginx rollout restart deployment/ingress-nginx-controller
+          kubectl -n ingress-nginx rollout status deployment/ingress-nginx-controller --timeout=300s
 
       - name: Verify CRM/NCD/API serve GoDaddy (browser-trusted)
         if: ${{ inputs.dryRun == false }}
