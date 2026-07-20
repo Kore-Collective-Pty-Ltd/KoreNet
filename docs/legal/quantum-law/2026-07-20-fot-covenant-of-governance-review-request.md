@@ -114,7 +114,28 @@ Quantum Law is requested to record:
 
 ---
 
-### 6. Legal acknowledgement
+### 6. Requester attestation (originator)
+
+The originator attests that he authorised and submitted this review request, and that
+the accountability position in section 2 is his own and remains binding on him. This
+is a **requester** attestation only; it is **not** a Quantum Law acknowledgement and
+confers no legal review, approval, or authority — that remains for the independent
+Quantum Law reviewer in section 7.
+
+- Name: **Bryan Maiden**
+- Role: **Operator / Principal, Kore Collective**
+- Capacity: Originator of this review request; accountable party under the Bryan Maiden Accountability Framework
+- Attestation: I authorised and submitted this request and accept the accountability position stated in section 2.
+- Date: **20 July 2026**
+- Signature (electronic attestation): **/s/ Bryan Maiden**
+
+> Electronic attestation lodged in the repository legal register under reference
+> `LEGAL-FOT-COVENANT-20260720`. It records the originator's authorisation of this
+> request; it is not a cryptographic signature and is not a Quantum Law countersignature.
+
+---
+
+### 7. Legal acknowledgement
 
 **Reviewed by Quantum Law (`QUANTUM_LEGAL`):**
 
