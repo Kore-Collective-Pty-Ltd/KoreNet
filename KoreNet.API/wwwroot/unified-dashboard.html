@@ -212,5 +212,6 @@ setInterval(refreshEcosystem,30000);
 setInterval(()=>{const el=document.getElementById('clock');if(el)el.textContent=new Date().toLocaleTimeString()},1000);
 (async()=>{const d=await apiGet('/health');if(d)logActivity('API connected','success');else logActivity('API offline - cached mode','warn')})();
 </script>
+    <script src="/js/kore-chat-widget.js"></script>
 </body>
 </html>
