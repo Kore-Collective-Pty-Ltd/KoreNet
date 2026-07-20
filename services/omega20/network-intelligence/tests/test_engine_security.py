@@ -9,12 +9,7 @@ from net.config import Settings
 from net.engine import NetworkEngine
 from net.models import NetworkSnapshot, PathStatusLevel
 from net.paths import assess_paths, detect_nsg_drift, detect_route_drift
-from net.runbooks import (
-    RB_BLOCK_EGRESS,
-    RB_FIX_ROUTE,
-    RB_OPEN_REQUIRED,
-    RB_TIGHTEN_NSG,
-)
+from net.runbooks import RB_BLOCK_EGRESS, RB_FIX_ROUTE, RB_OPEN_REQUIRED, RB_TIGHTEN_NSG
 from net.security import JwtVerifier, LickSigner, SecurityError
 from net.upstream import UpstreamClient, UpstreamError
 
