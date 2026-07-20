@@ -30,6 +30,13 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
 from reportlab.lib.pagesizes import A4
@@ -546,6 +553,14 @@ def main() -> dict:
 
     print("[2/4] Aggregating ISIN registry (NCDs, ZNCD, bonds, T-bills)...")
     isin_agg = aggregate_isin_registry(isin_registry)
+
+    # Fail-closed anti-fabrication gate: the ecosystem Proof of Reserves attests that
+    # every ISIN-registry instrument is held at registered depositories (Clearstream,
+    # Euroclear, Binance). Refuse to emit the JSON/PDF/public POR unless each of those
+    # ISINs has an independently attested CSD registration in KORE_CUSTODY_CONFIRMATIONS.
+    for _bucket in ("ncds", "zncd", "corporate_ncds", "bonds", "treasury_bills"):
+        for _inst in isin_agg.get(_bucket, {}).get("instruments", []):
+            require_verified_custody_registration("CLEARSTREAM", _inst["isin"])
 
     print("[3/4] Aggregating sovereign bank NCD registry...")
     sovereign_ncd = aggregate_sovereign_ncd_registry()
