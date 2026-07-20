@@ -8,11 +8,7 @@ os.environ.setdefault("VEN_AUTH_ENFORCE", "false")
 
 import pytest  # noqa: E402
 from ven.config import Settings  # noqa: E402
-from ven.models import (  # noqa: E402
-    Entitlement,
-    ExpectedEntitlement,
-    License,
-)
+from ven.models import Entitlement, ExpectedEntitlement, License  # noqa: E402
 from ven.security import LickSigner  # noqa: E402
 
 

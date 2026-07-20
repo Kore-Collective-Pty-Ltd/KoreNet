@@ -11,11 +11,7 @@ import pytest
 from tei.config import Settings
 from tei.efficiency import assess_accounts, assess_corridors
 from tei.engine import EfficiencyEngine
-from tei.models import (
-    AccountStatus,
-    CorridorStatus,
-    TreasurySnapshot,
-)
+from tei.models import AccountStatus, CorridorStatus, TreasurySnapshot
 from tei.runbooks import (
     RB_DEPLOY_UNDERYIELDING,
     RB_REBALANCE_IDLE,
