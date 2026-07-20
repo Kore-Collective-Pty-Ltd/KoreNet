@@ -88,12 +88,12 @@
     
     <div class="container">
         <div class="header">
-            <h1>🌍 Sovereign Entity Onboarding</h1>
+            <h1>≡ƒîì Sovereign Entity Onboarding</h1>
             <p>Join the KoreNet Global Financial Infrastructure</p>
             <div class="nav-links-top">
-                <a href="/swift-dashboard.html" class="nav-link-top">🌐 SWIFT</a>
-                <a href="/treasury-dashboard.html" class="nav-link-top">💰 Treasury</a>
-                <a href="/" class="nav-link-top">🏠 Home</a>
+                <a href="/swift-dashboard.html" class="nav-link-top">≡ƒîÉ SWIFT</a>
+                <a href="/treasury-dashboard.html" class="nav-link-top">≡ƒÆ░ Treasury</a>
+                <a href="/" class="nav-link-top">≡ƒÅá Home</a>
             </div>
         </div>
         
@@ -150,7 +150,7 @@
                 </div>
             </div>
             
-            <button class="btn" onclick="nextStep(2)">Next: Contact Information →</button>
+            <button class="btn" onclick="nextStep(2)">Next: Contact Information ΓåÆ</button>
         </div>
         
         <div id="step2Content" class="form-section hidden">
@@ -183,8 +183,8 @@
                 </div>
             </div>
             
-            <button class="btn btn-secondary" onclick="prevStep(1)">← Previous</button>
-            <button class="btn" onclick="nextStep(3)">Next: Financial Information →</button>
+            <button class="btn btn-secondary" onclick="prevStep(1)">ΓåÉ Previous</button>
+            <button class="btn" onclick="nextStep(3)">Next: Financial Information ΓåÆ</button>
         </div>
         
         <div id="step3Content" class="form-section hidden">
@@ -226,8 +226,8 @@
                 </div>
             </div>
             
-            <button class="btn btn-secondary" onclick="prevStep(2)">← Previous</button>
-            <button class="btn" onclick="nextStep(4)">Next: Services Selection →</button>
+            <button class="btn btn-secondary" onclick="prevStep(2)">ΓåÉ Previous</button>
+            <button class="btn" onclick="nextStep(4)">Next: Services Selection ΓåÆ</button>
         </div>
         
         <div id="step4Content" class="form-section hidden">
@@ -240,39 +240,39 @@
             
             <div class="benefits">
                 <div class="benefit-card">
-                    <h3>🌐 SWIFT Integration</h3>
+                    <h3>≡ƒîÉ SWIFT Integration</h3>
                     <p>Direct access to SWIFT network with MT103/MT199 messaging</p>
                     <input type="checkbox" id="serviceSwift" checked>
                 </div>
                 <div class="benefit-card">
-                    <h3>💰 Treasury Management</h3>
+                    <h3>≡ƒÆ░ Treasury Management</h3>
                     <p>Advanced treasury operations and reserve management</p>
                     <input type="checkbox" id="serviceTreasury" checked>
                 </div>
                 <div class="benefit-card">
-                    <h3>🔗 Blockchain Integration</h3>
+                    <h3>≡ƒöù Blockchain Integration</h3>
                     <p>Bitcoin, Ethereum, and multi-chain support</p>
                     <input type="checkbox" id="serviceBlockchain" checked>
                 </div>
                 <div class="benefit-card">
-                    <h3>📊 Compliance & Reporting</h3>
+                    <h3>≡ƒôè Compliance & Reporting</h3>
                     <p>AML/KYC compliance and regulatory reporting</p>
                     <input type="checkbox" id="serviceCompliance" checked>
                 </div>
                 <div class="benefit-card">
-                    <h3>🏦 Vault Services</h3>
+                    <h3>≡ƒÅª Vault Services</h3>
                     <p>Secure multi-currency vault management</p>
                     <input type="checkbox" id="serviceVault" checked>
                 </div>
                 <div class="benefit-card">
-                    <h3>🔍 Payment Tracking</h3>
+                    <h3>≡ƒöì Payment Tracking</h3>
                     <p>Real-time UETR tracking and payment monitoring</p>
                     <input type="checkbox" id="serviceTracking" checked>
                 </div>
             </div>
             
-            <button class="btn btn-secondary" onclick="prevStep(3)">← Previous</button>
-            <button class="btn" onclick="nextStep(5)">Next: Review & Submit →</button>
+            <button class="btn btn-secondary" onclick="prevStep(3)">ΓåÉ Previous</button>
+            <button class="btn" onclick="nextStep(5)">Next: Review & Submit ΓåÆ</button>
         </div>
         
         <div id="step5Content" class="form-section hidden">
@@ -292,13 +292,13 @@
                 </label>
             </div>
             
-            <button class="btn btn-secondary" onclick="prevStep(4)">← Previous</button>
-            <button class="btn" onclick="submitApplication()">Submit Application ✓</button>
+            <button class="btn btn-secondary" onclick="prevStep(4)">ΓåÉ Previous</button>
+            <button class="btn" onclick="submitApplication()">Submit Application Γ£ô</button>
         </div>
         
         <div id="successMessage" class="hidden">
             <div class="success">
-                <h2>✅ Application Submitted Successfully!</h2>
+                <h2>Γ£à Application Submitted Successfully!</h2>
                 <p>Your sovereign entity onboarding application has been received. Application ID: <strong id="applicationId"></strong></p>
                 <p>Our team will review your application and contact you within 24-48 hours.</p>
                 <p>You will receive an email confirmation at <strong id="confirmEmail"></strong></p>
@@ -326,10 +326,10 @@
             const errorDiv = document.createElement('div');
             errorDiv.innerHTML = `
                 <div class="error-panel">
-                    <h2>❌ ${title}</h2>
+                    <h2>Γ¥î ${title}</h2>
                     <p>${message}</p>
-                    <button onclick="location.reload()">🔄 Retry</button>
-                    <button onclick="window.location.href='/'">🏠 Go Home</button>
+                    <button onclick="location.reload()">≡ƒöä Retry</button>
+                    <button onclick="window.location.href='/'">≡ƒÅá Go Home</button>
                 </div>
             `;
             container.appendChild(errorDiv);
@@ -602,5 +602,6 @@ knToast('Ecosystem integration loaded','success');
 })();
 </script>
 
+    <script src="/js/kore-chat-widget.js"></script>
 </body>
 </html>

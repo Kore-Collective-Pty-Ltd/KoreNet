@@ -95,16 +95,16 @@
 <body>
     <!-- Navigation Header - Always Visible -->
     <div class="nav-header">
-        <h1>🌐 SWIFT Dashboard</h1>
+        <h1>≡ƒîÉ SWIFT Dashboard</h1>
         <p class="subtitle">Real-time SWIFT message tracking and management</p>
         <div class="nav-links">
-            <button class="nav-link" onclick="showSection('overview')">📊 Overview</button>
-            <button class="nav-link" onclick="showSection('send-mt103')">📤 Send MT103</button>
-            <button class="nav-link" onclick="showSection('send-mt199')">📨 Send MT199</button>
-            <button class="nav-link" onclick="showSection('track-uetr')">🔍 Track UETR</button>
-            <button class="nav-link" onclick="showSection('messages')">📋 Messages</button>
-            <a href="/treasury-dashboard.html" class="nav-link">💰 Treasury</a>
-            <a href="/sovereign-onboarding.html" class="nav-link">👑 Sovereign</a>
+            <button class="nav-link" onclick="showSection('overview')">≡ƒôè Overview</button>
+            <button class="nav-link" onclick="showSection('send-mt103')">≡ƒôñ Send MT103</button>
+            <button class="nav-link" onclick="showSection('send-mt199')">≡ƒô¿ Send MT199</button>
+            <button class="nav-link" onclick="showSection('track-uetr')">≡ƒöì Track UETR</button>
+            <button class="nav-link" onclick="showSection('messages')">≡ƒôï Messages</button>
+            <a href="/treasury-dashboard.html" class="nav-link">≡ƒÆ░ Treasury</a>
+            <a href="/sovereign-onboarding.html" class="nav-link">≡ƒææ Sovereign</a>
         </div>
     </div>
     
@@ -138,10 +138,10 @@
             const content = document.getElementById('content');
             content.innerHTML = `
                 <div class="error-panel">
-                    <h2>❌ ${title}</h2>
+                    <h2>Γ¥î ${title}</h2>
                     <p>${message}</p>
-                    <button onclick="location.reload()">🔄 Retry</button>
-                    <button onclick="showSection('overview')">🏠 Go to Overview</button>
+                    <button onclick="location.reload()">≡ƒöä Retry</button>
+                    <button onclick="showSection('overview')">≡ƒÅá Go to Overview</button>
                 </div>
             `;
         }
@@ -181,7 +181,7 @@
             content.innerHTML = `
                 <div class="dashboard-grid">
                     <div class="card">
-                        <h2>📊 SWIFT Statistics</h2>
+                        <h2>≡ƒôè SWIFT Statistics</h2>
                         <div class="metric"><span class="metric-label">Total Messages Sent:</span><span class="metric-value">1,247</span></div>
                         <div class="metric"><span class="metric-label">MT103 Messages:</span><span class="metric-value">892</span></div>
                         <div class="metric"><span class="metric-label">MT199 Messages:</span><span class="metric-value">355</span></div>
@@ -190,7 +190,7 @@
                     </div>
                     
                     <div class="card">
-                        <h2>🌍 Geographic Distribution</h2>
+                        <h2>≡ƒîì Geographic Distribution</h2>
                         <div class="metric"><span class="metric-label">North America:</span><span class="metric-value">412</span></div>
                         <div class="metric"><span class="metric-label">Europe:</span><span class="metric-value">387</span></div>
                         <div class="metric"><span class="metric-label">Asia Pacific:</span><span class="metric-value">298</span></div>
@@ -199,7 +199,7 @@
                     </div>
                     
                     <div class="card">
-                        <h2>⚡ Real-time Status</h2>
+                        <h2>ΓÜí Real-time Status</h2>
                         <div class="metric"><span class="metric-label">SWIFT Network:</span><span class="metric-value status-sent">Online</span></div>
                         <div class="metric"><span class="metric-label">API Status:</span><span class="metric-value status-sent">Healthy</span></div>
                         <div class="metric"><span class="metric-label">Pending Messages:</span><span class="metric-value">3</span></div>
@@ -214,7 +214,7 @@
             const content = document.getElementById('content');
             content.innerHTML = `
                 <div class="card">
-                    <h2>📤 Send MT103 Message</h2>
+                    <h2>≡ƒôñ Send MT103 Message</h2>
                     <form onsubmit="sendMT103(event)">
                         <div class="input-group">
                             <label>Sender BIC:</label>
@@ -255,7 +255,7 @@
             const content = document.getElementById('content');
             content.innerHTML = `
                 <div class="card">
-                    <h2>📨 Send MT199 Free Format Message</h2>
+                    <h2>≡ƒô¿ Send MT199 Free Format Message</h2>
                     <form onsubmit="sendMT199(event)">
                         <div class="input-group">
                             <label>Sender BIC:</label>
@@ -284,7 +284,7 @@
             const content = document.getElementById('content');
             content.innerHTML = `
                 <div class="card">
-                    <h2>🔍 Track UETR</h2>
+                    <h2>≡ƒöì Track UETR</h2>
                     <form onsubmit="trackUETR(event)">
                         <div class="input-group">
                             <label>UETR (Unique End-to-End Transaction Reference):</label>
@@ -301,7 +301,7 @@
             const content = document.getElementById('content');
             content.innerHTML = `
                 <div class="card">
-                    <h2>📋 Recent SWIFT Messages</h2>
+                    <h2>≡ƒôï Recent SWIFT Messages</h2>
                     <table>
                         <tr>
                             <th>Type</th>
@@ -356,7 +356,7 @@
         async function sendMT103(event) {
             event.preventDefault();
             const resultDiv = document.getElementById('mt103-result');
-            resultDiv.innerHTML = '<div class="loading">⏳ Sending MT103 message...</div>';
+            resultDiv.innerHTML = '<div class="loading">ΓÅ│ Sending MT103 message...</div>';
             
             try {
                 const payload = {
@@ -383,7 +383,7 @@
                 if (result.Success) {
                     resultDiv.innerHTML = `
                         <div class="success">
-                            ✅ MT103 message sent successfully!
+                            Γ£à MT103 message sent successfully!
                             <div class="uetr-display">
                                 <strong>UETR:</strong> ${result.Result.UETR || 'Generated'}<br>
                                 <strong>Message ID:</strong> ${result.Result.MessageId || 'N/A'}<br>
@@ -392,17 +392,17 @@
                         </div>
                     `;
                 } else {
-                    resultDiv.innerHTML = `<div class="error">❌ Error: ${result.Message}</div>`;
+                    resultDiv.innerHTML = `<div class="error">Γ¥î Error: ${result.Message}</div>`;
                 }
             } catch (error) {
-                resultDiv.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+                resultDiv.innerHTML = `<div class="error">Γ¥î Error: ${error.message}</div>`;
             }
         }
         
         async function sendMT199(event) {
             event.preventDefault();
             const resultDiv = document.getElementById('mt199-result');
-            resultDiv.innerHTML = '<div class="loading">⏳ Sending MT199 message...</div>';
+            resultDiv.innerHTML = '<div class="loading">ΓÅ│ Sending MT199 message...</div>';
             
             try {
                 const payload = {
@@ -426,7 +426,7 @@
                 if (result.Success) {
                     resultDiv.innerHTML = `
                         <div class="success">
-                            ✅ MT199 message sent successfully!
+                            Γ£à MT199 message sent successfully!
                             <div class="uetr-display">
                                 <strong>Message ID:</strong> ${result.Result.MessageId || 'N/A'}<br>
                                 <strong>Status:</strong> ${result.Result.Status || 'Sent'}
@@ -434,10 +434,10 @@
                         </div>
                     `;
                 } else {
-                    resultDiv.innerHTML = `<div class="error">❌ Error: ${result.Message}</div>`;
+                    resultDiv.innerHTML = `<div class="error">Γ¥î Error: ${result.Message}</div>`;
                 }
             } catch (error) {
-                resultDiv.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+                resultDiv.innerHTML = `<div class="error">Γ¥î Error: ${error.message}</div>`;
             }
         }
         
@@ -445,7 +445,7 @@
             event.preventDefault();
             const resultDiv = document.getElementById('uetr-result');
             const uetr = document.getElementById('uetr').value;
-            resultDiv.innerHTML = '<div class="loading">⏳ Tracking UETR through 5 layers...</div>';
+            resultDiv.innerHTML = '<div class="loading">ΓÅ│ Tracking UETR through 5 layers...</div>';
             
             try {
                 const response = await fetch(API_BASE, {
@@ -470,7 +470,7 @@
                     
                     resultDiv.innerHTML = `
                         <div class="success">
-                            <h3>✅ UETR Tracking Results</h3>
+                            <h3>Γ£à UETR Tracking Results</h3>
                             <div class="uetr-display">
                                 <strong>UETR:</strong> ${uetr}
                             </div>
@@ -483,10 +483,10 @@
                         </div>
                     `;
                 } else {
-                    resultDiv.innerHTML = `<div class="error">❌ Error: ${result.Message}</div>`;
+                    resultDiv.innerHTML = `<div class="error">Γ¥î Error: ${result.Message}</div>`;
                 }
             } catch (error) {
-                resultDiv.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+                resultDiv.innerHTML = `<div class="error">Γ¥î Error: ${error.message}</div>`;
             }
         }
         
@@ -628,5 +628,6 @@ knToast('Ecosystem integration loaded','success');
 })();
 </script>
 
+    <script src="/js/kore-chat-widget.js"></script>
 </body>
 </html>
