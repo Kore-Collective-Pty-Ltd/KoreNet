@@ -110,9 +110,19 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Rollout to AKS
+        env:
+          KEYVAULT_NAME: ${{ vars.KEYVAULT_NAME }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          SEC_WORKLOAD_IDENTITY_CLIENT_ID: ${{ vars.SEC_WORKLOAD_IDENTITY_CLIENT_ID }}
         run: |
           TAG="1.0.0-${GITHUB_SHA::7}"
           az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+          rendered_manifest="${RUNNER_TEMP}/omega20-sec-k8s.yaml"
+          bash scripts/ci/render-k8s-manifest.sh \
+            deploy/omega20/secrets-intelligence/k8s.yaml "$rendered_manifest" \
+            KEYVAULT_NAME AZURE_TENANT_ID SEC_WORKLOAD_IDENTITY_CLIENT_ID
+          kubectl apply --dry-run=server -f "$rendered_manifest"
+          kubectl apply -f "$rendered_manifest"
           kubectl set image deployment/omega20-secrets-intelligence \
             sec="$ACR_NAME.azurecr.io/$SEC_IMAGE:$TAG" -n default
           kubectl set image deployment/mcp-secrets-intelligence \
