@@ -9,12 +9,7 @@ import pytest
 os.environ.setdefault("SCI_LICK_ALLOW_DEV_KEY", "true")
 
 from sci.config import Settings  # noqa: E402
-from sci.models import (  # noqa: E402
-    BaselineEntry,
-    Component,
-    Severity,
-    Vulnerability,
-)
+from sci.models import BaselineEntry, Component, Severity, Vulnerability  # noqa: E402
 from sci.security import LickSigner  # noqa: E402
 
 
