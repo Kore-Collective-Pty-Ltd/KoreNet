@@ -13,12 +13,32 @@ from reportlab.lib.units import inch, mm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import os as _cg_os  # noqa: E402
+import sys as _cg_sys  # noqa: E402
+
+_cg_sys.path.insert(
+    0,
+    _cg_os.path.join(
+        _cg_os.path.dirname(_cg_os.path.abspath(__file__)), "services", "shared"
+    ),
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
+
 def generate_blockchain_anchor(data):
     """Generate a blockchain anchor hash"""
     data_str = json.dumps(data, sort_keys=True)
     return hashlib.sha256(data_str.encode()).hexdigest()
 
 def create_custodial_receipt_pdf():
+    # Fail-closed: this receipt asserts Clearstream registration ("CLEARSTREAM
+    # REGISTERED" / "Custody Status: ACTIVE - REGISTERED") keyed on the NCD ISIN;
+    # refuse to render it without a verifiable EXTERNAL confirmation
+    # (KORE_CUSTODY_CONFIRMATIONS). Internal/registry state is NOT a confirmation.
+    require_verified_custody_registration("CLEARSTREAM", "USNCD5490113")
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     output_path = f"/home/ubuntu/repos/KoreNet/JPM_200M_USD_NCD_Custodial_Receipt_{timestamp}.pdf"
     
