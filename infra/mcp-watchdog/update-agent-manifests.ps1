@@ -7,12 +7,12 @@
 .EXAMPLE
     .\update-agent-manifests.ps1
     .\update-agent-manifests.ps1 -DryRun
-    .\update-agent-manifests.ps1 -Profile production
+    .\update-agent-manifests.ps1 -ManifestMode production
 #>
 param(
     [switch]$DryRun,
     [ValidateSet('local', 'production')]
-    [string]$Profile = 'production'
+    [string]$ManifestMode = 'production'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -20,7 +20,7 @@ $ScriptDir = $PSScriptRoot
 $RootDir = Split-Path (Split-Path $ScriptDir -Parent) -Parent
 $AgentsDir = Join-Path $RootDir '.github\agents'
 
-$ConfigPath = if ($Profile -eq 'production') {
+$ConfigPath = if ($ManifestMode -eq 'production') {
     Join-Path $ScriptDir 'agent-mcp-integration.production.json'
 } else {
     Join-Path $ScriptDir 'agent-mcp-integration.json'
@@ -32,12 +32,25 @@ if (-not (Test-Path $ConfigPath)) {
 }
 
 $config = Get-Content $ConfigPath -Raw | ConvertFrom-Json
+$WorkspaceMcpPath = Join-Path $RootDir '.vscode\mcp.json'
+if (-not (Test-Path $WorkspaceMcpPath)) {
+    Write-Error "Workspace MCP configuration not found: $WorkspaceMcpPath"
+    exit 1
+}
+$workspaceMcp = Get-Content $WorkspaceMcpPath -Raw | ConvertFrom-Json
+$workspaceMcpServers = @($workspaceMcp.servers.PSObject.Properties.Name | Sort-Object -Unique)
 
 function Remove-AllToolsSections {
     param([string]$Yaml)
 
     $result = $Yaml
-    while ($result -match '(?m)^tools:') {
+    $result = [regex]::Replace(
+        $result,
+        '(?ms)^tools:[^\r\n]*(?:\r?\n\s{2}# -- VS Code built-in tools --)?(?:\r?\n\[[^\r\n]*\])?\r?\n?',
+        ''
+    )
+
+    while ($result -match '(?m)^tools:\s*$') {
         $result = [regex]::Replace(
             $result,
             '(?ms)^tools:\r?\n(?:  .*\r?\n)*',
@@ -71,7 +84,7 @@ function Add-ToolsSection {
 }
 
 # Production hard gate: no localhost HTTP endpoints in publish profile.
-if ($Profile -eq 'production') {
+if ($ManifestMode -eq 'production') {
     $badServers = @()
     foreach ($serverName in $config.mcpServers.PSObject.Properties.Name) {
         $serverConfig = $config.mcpServers.$serverName
@@ -110,7 +123,7 @@ Write-Host "================================================================" -F
 Write-Host "  KoreNet Fleet Agent MCP Integration Updater" -ForegroundColor Cyan
 Write-Host "================================================================" -ForegroundColor Cyan
 Write-Host ""
-Write-Host "Profile: $Profile" -ForegroundColor Cyan
+Write-Host "Manifest mode: $ManifestMode" -ForegroundColor Cyan
 Write-Host "Config:  $ConfigPath" -ForegroundColor Cyan
 Write-Host ""
 
@@ -151,20 +164,25 @@ foreach ($file in $agentFiles) {
         
         # Determine which MCP servers this agent should have access to
         $mcpServers = @()
-        
-        foreach ($serverName in $config.mcpServers.PSObject.Properties.Name) {
-            $serverConfig = $config.mcpServers.$serverName
-            $applyTo = $serverConfig.applyToAgents
-            
-            $shouldApply = $false
-            if ($applyTo -eq 'all') {
-                $shouldApply = $true
-            } elseif ($applyTo -is [array] -and $applyTo -contains $agentName) {
-                $shouldApply = $true
-            }
-            
-            if ($shouldApply) {
-                $mcpServers += $serverName
+
+        if ($agentName -eq 'copilot-prime') {
+            $mcpServers = $workspaceMcpServers
+        }
+        else {
+            foreach ($serverName in $config.mcpServers.PSObject.Properties.Name) {
+                $serverConfig = $config.mcpServers.$serverName
+                $applyTo = $serverConfig.applyToAgents
+
+                $shouldApply = $false
+                if ($applyTo -eq 'all') {
+                    $shouldApply = $true
+                } elseif ($applyTo -is [array] -and $applyTo -contains $agentName) {
+                    $shouldApply = $true
+                }
+
+                if ($shouldApply) {
+                    $mcpServers += $serverName
+                }
             }
         }
         
@@ -175,32 +193,51 @@ foreach ($file in $agentFiles) {
         
         Write-Host "  MCP servers: $($mcpServers -join ', ')" -ForegroundColor Cyan
         
-        # Build tools section for YAML
-        $toolsYaml = "tools:`n"
-        $toolsYaml += "  # -- VS Code built-in tools --`n"
-        $toolsYaml += "  - type: vscode`n"
-        $toolsYaml += "    tool: codebase`n"
-        $toolsYaml += "  - type: vscode`n"
-        $toolsYaml += "    tool: editFiles`n"
-        $toolsYaml += "  - type: vscode`n"
-        $toolsYaml += "    tool: runInTerminal`n"
-        $toolsYaml += "  - type: vscode`n"
-        $toolsYaml += "    tool: problems`n"
-        $toolsYaml += "  - type: vscode`n"
-        $toolsYaml += "    tool: search`n"
-        
-        # Add MCP server declarations
-        foreach ($serverName in $mcpServers | Sort-Object) {
-            $serverConfig = $config.mcpServers.$serverName
-            if ($serverConfig.tools) {
-                $toolsYaml += "  # -- $serverName --`n"
-                foreach ($tool in $serverConfig.tools) {
+        if ($agentName -eq 'copilot-prime') {
+            $primeBuiltInTools = @(
+                'vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web',
+                'browser', 'todo', 'ms-azuretools.vscode-azure-github-copilot',
+                'ms-azuretools.vscode-azureresourcegroups', 'ms-azuretools.vscode-containers',
+                'ms-dotnettools.vscode-dotnet-runtime', 'ms-python.python',
+                'ms-toolsai.datawrangler', 'ms-toolsai.jupyter',
+                'ms-windows-ai-studio.windows-ai-studio', 'bicep/*', 'fabriciq/*',
+                'foundry-mcp/*', 'pylance-mcp-server/*'
+            )
+            $primeSelectors = @($primeBuiltInTools)
+            $primeSelectors += @($mcpServers | Sort-Object | ForEach-Object { "$_/*" })
+            $quotedSelectors = @($primeSelectors | Select-Object -Unique | ForEach-Object {
+                "'$(($_ -replace "'", "''"))'"
+            })
+            $toolsYaml = "tools: [$($quotedSelectors -join ', ')]`n"
+        }
+        else {
+            # Build tools section for YAML
+            $toolsYaml = "tools:`n"
+            $toolsYaml += "  # -- VS Code built-in tools --`n"
+            $toolsYaml += "  - type: vscode`n"
+            $toolsYaml += "    tool: codebase`n"
+            $toolsYaml += "  - type: vscode`n"
+            $toolsYaml += "    tool: editFiles`n"
+            $toolsYaml += "  - type: vscode`n"
+            $toolsYaml += "    tool: runInTerminal`n"
+            $toolsYaml += "  - type: vscode`n"
+            $toolsYaml += "    tool: problems`n"
+            $toolsYaml += "  - type: vscode`n"
+            $toolsYaml += "    tool: search`n"
+
+            # Add MCP server declarations
+            foreach ($serverName in $mcpServers | Sort-Object) {
+                $serverConfig = $config.mcpServers.$serverName
+                if ($serverConfig.tools) {
+                    $toolsYaml += "  # -- $serverName --`n"
+                    foreach ($tool in $serverConfig.tools) {
+                        $toolsYaml += "  - mcp: $serverName`n"
+                        $toolsYaml += "    tool: $tool`n"
+                    }
+                } else {
+                    $toolsYaml += "  # -- $serverName (all tools) --`n"
                     $toolsYaml += "  - mcp: $serverName`n"
-                    $toolsYaml += "    tool: $tool`n"
                 }
-            } else {
-                $toolsYaml += "  # -- $serverName (all tools) --`n"
-                $toolsYaml += "  - mcp: $serverName`n"
             }
         }
         
@@ -236,3 +273,62 @@ if ($DryRun) {
     Write-Host "  [DRY RUN MODE - No files were modified]" -ForegroundColor Magenta
 }
 Write-Host "================================================================" -ForegroundColor Cyan
+
+if (-not $DryRun -and $errors -eq 0) {
+    $authorizedGraphAdmins = @(
+        'sovereign-cloud',
+        'copilot-prime',
+        'the-commander',
+        'sentinel',
+        'koremesh',
+        'autonomous-operator'
+    )
+    $graphValidationErrors = @()
+
+    $copilotPrimePath = Join-Path $AgentsDir 'copilot-prime.agent.md'
+    $copilotPrimeContent = Get-Content $copilotPrimePath -Raw
+    $missingPrimeServers = @($workspaceMcpServers | Where-Object {
+        $copilotPrimeContent -notmatch [regex]::Escape("'$_/*'")
+    })
+    if ($missingPrimeServers.Count -gt 0) {
+        $graphValidationErrors += "copilot-prime is missing MCP selectors: $($missingPrimeServers -join ', ')"
+    }
+    if (([regex]::Matches($copilotPrimeContent, '(?m)^tools:\s*\[')).Count -ne 1) {
+        $graphValidationErrors += 'copilot-prime does not have exactly one explicit tools array'
+    }
+
+    foreach ($file in $agentFiles) {
+        $agentName = $file.BaseName -replace '\.agent$', ''
+        $content = Get-Content $file.FullName -Raw
+        if ($agentName -ne 'copilot-prime' -and
+            ($content -notmatch '(?m)^\s+- mcp: graph-mcp\s*$' -or
+             $content -notmatch '(?m)^\s+tool: msgraph_postTeamsMessage\s*$' -or
+             $content -notmatch '(?m)^\s+tool: msgraph_listSubscriptions\s*$')) {
+            $graphValidationErrors += "$agentName is missing fleet-wide Graph defaults"
+        }
+
+        $hasGraphAdmin = if ($agentName -eq 'copilot-prime') {
+            $content -match [regex]::Escape("'graph-mcp/*'")
+        }
+        else {
+            $content -match '(?m)^\s+- mcp: graph-subscription-admin-mcp\s*$'
+        }
+        if ($hasGraphAdmin -ne ($agentName -in $authorizedGraphAdmins)) {
+            $graphValidationErrors += "$agentName Graph admin grant does not match governance allowlist"
+        }
+
+        if ($agentName -ne 'copilot-prime' -and
+            ([regex]::Matches($content, '(?m)^tools:\s*$')).Count -ne 1) {
+            $graphValidationErrors += "$agentName does not have exactly one canonical tools section"
+        }
+    }
+
+    if ($graphValidationErrors.Count -gt 0) {
+        $graphValidationErrors | ForEach-Object { Write-Error $_ }
+        exit 1
+    }
+
+    Write-Host "Graph defaults validated for all $($agentFiles.Count) agents; privileged tools limited to $($authorizedGraphAdmins.Count) managers" -ForegroundColor Green
+}
+
+if ($errors -gt 0) { exit 1 }
