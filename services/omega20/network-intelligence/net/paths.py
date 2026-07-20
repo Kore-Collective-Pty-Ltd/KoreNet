@@ -11,13 +11,7 @@ from __future__ import annotations
 from typing import List, Tuple
 
 from .config import Settings
-from .models import (
-    NetworkPath,
-    NsgRule,
-    PathStatus,
-    PathStatusLevel,
-    Route,
-)
+from .models import NetworkPath, NsgRule, PathStatus, PathStatusLevel, Route
 
 
 def assess_path(p: NetworkPath, settings: Settings) -> PathStatus:

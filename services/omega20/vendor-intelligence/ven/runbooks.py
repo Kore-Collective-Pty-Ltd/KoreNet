@@ -14,12 +14,7 @@ from __future__ import annotations
 
 from typing import List
 
-from .models import (
-    DimensionStatus,
-    LicenseAssessment,
-    LicenseStatus,
-    RunbookProposal,
-)
+from .models import DimensionStatus, LicenseAssessment, LicenseStatus, RunbookProposal
 
 RB_RIGHTSIZE = "RB-VEN-RIGHTSIZE-LICENSE-001"
 RB_CONTRACT_RECONCILE = "RB-VEN-CONTRACT-RECONCILE-001"
