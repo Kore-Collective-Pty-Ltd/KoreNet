@@ -35,6 +35,14 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 # PDF generation
 try:
     from reportlab.lib import colors
@@ -526,6 +534,7 @@ class CorporateNCDIssuer:
     def register_isin(self) -> Dict[str, Any]:
         """Register ISIN with global registry"""
         logger.info("Registering ISIN...")
+        require_verified_custody_registration("STRATE", self.isin)
 
         isin_config = {
             "isin": self.isin,
@@ -594,6 +603,7 @@ class CorporateNCDIssuer:
     def register_on_clearstream(self) -> Dict[str, Any]:
         """Register NCD on Clearstream Banking S.A."""
         logger.info("Registering on Clearstream Banking S.A....")
+        require_verified_custody_registration("CLEARSTREAM", self.isin)
 
         clearstream_config = {
             "registration_id": self.clearstream_registration_id,
