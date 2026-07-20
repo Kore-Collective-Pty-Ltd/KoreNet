@@ -7,12 +7,7 @@ financial or state execution.
 """
 
 from .engine import ComplianceEngine, ReconcileResult
-from .models import (
-    ControlCheck,
-    ExpectationRule,
-    ObservedEvent,
-    Verdict,
-)
+from .models import ControlCheck, ExpectationRule, ObservedEvent, Verdict
 from .rules import default_rules
 
 __all__ = [
