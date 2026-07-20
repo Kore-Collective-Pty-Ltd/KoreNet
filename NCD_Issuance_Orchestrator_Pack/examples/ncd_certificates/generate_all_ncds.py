@@ -13,6 +13,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent / "tools"))
 from isin_registry import ISINRegistry, generate_valid_isin
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, str(Path(__file__).parent.parent.parent.parent / "services" / "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 # Initialize registry
 registry = ISINRegistry()
 
@@ -144,6 +152,9 @@ def main():
     print("=" * 80)
     print("KoreNet NCD Certificate Payload Generator")
     print("=" * 80)
+    # Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3):
+    # abort the entire Clearstream NCD batch unless externally verified.
+    require_verified_custody_registration("CLEARSTREAM", "NCD-ALL-NCDS-BATCH")
     
     ncds_to_generate = []
     
