@@ -9,10 +9,10 @@ public sealed class SwiftConfirmationEscalationOptions
     public const string SectionName = "SwiftConfirmationEscalation";
 
     /// <summary>
-    /// Master switch. Default true = the worker runs in SHADOW MODE: it identifies
-    /// unconfirmed payments and issues status-request nudges through the fail-closed
-    /// gateway, which returns NOT_SENT unless SWIFT_LIVE_OUTBOUND is armed. It never
-    /// transmits on its own and never moves money.
+    /// Master switch. Default true = the worker identifies unconfirmed payments and
+    /// issues status-request nudges through the fail-closed gateway, which returns
+    /// NOT_SENT unless SWIFT_STATUS_REQUEST_OUTBOUND is armed. This setting never
+    /// enables value-bearing pain.001/pacs.008 transmission and never moves money.
     /// </summary>
     public bool Enabled { get; set; } = true;
 
