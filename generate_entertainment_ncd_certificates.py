@@ -11,6 +11,8 @@ Generates PDF certificates for entertainment company NCDs:
 """
 
 import json
+import os
+import sys
 from datetime import datetime
 from pathlib import Path
 from reportlab.lib import colors
@@ -19,6 +21,13 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch, cm
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 
 # Directories
 CORPORATE_NCDS_DIR = Path(__file__).parent / "corporate_ncds"
@@ -34,7 +43,11 @@ ENTERTAINMENT_NCD_FILES = [
 
 def generate_ncd_certificate(ncd_data: dict, output_path: str) -> str:
     """Generate a PDF certificate for an NCD."""
-    
+    # Fail-closed anti-fabrication gate: this certificate asserts Clearstream listing
+    # (CEDELULLXXX) + ISIN registry entry. Refuse to render unless that registration is
+    # independently attested via KORE_CUSTODY_CONFIRMATIONS.
+    require_verified_custody_registration("CLEARSTREAM", ncd_data.get("isin", "N/A"))
+
     doc = SimpleDocTemplate(
         output_path,
         pagesize=A4,
