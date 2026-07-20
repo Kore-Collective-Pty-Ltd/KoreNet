@@ -61,6 +61,23 @@ class Settings:
         default_factory=lambda: _get_int("EVENTCOMPLIANCE_SWEEP_SECONDS", 60)
     )
 
+    # --- Phase 4: silence detection / predictive gaps / auto-hold -------------
+    silence_default_seconds: int = field(
+        default_factory=lambda: _get_int("EVENTCOMPLIANCE_SILENCE_SECONDS", 900)
+    )
+    silence_sweep_seconds: int = field(
+        default_factory=lambda: _get_int("EVENTCOMPLIANCE_SILENCE_SWEEP_SECONDS", 60)
+    )
+    forecast_warn_bps: int = field(
+        default_factory=lambda: _get_int("EVENTCOMPLIANCE_FORECAST_WARN_BPS", 6000)
+    )
+    forecast_critical_bps: int = field(
+        default_factory=lambda: _get_int("EVENTCOMPLIANCE_FORECAST_CRITICAL_BPS", 8500)
+    )
+    autohold_enabled: bool = field(
+        default_factory=lambda: _get_bool("EVENTCOMPLIANCE_AUTOHOLD_ENABLED", True)
+    )
+
     @property
     def bus_configured(self) -> bool:
         return bool(self.service_bus_fqdn)
