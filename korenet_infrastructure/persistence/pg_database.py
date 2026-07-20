@@ -287,8 +287,17 @@ class KoreNetPGDatabase:
         schema = self._get_schema_for_database()
         if not schema:
             return
+        # Fixed 64-bit key ('KORENET' in ASCII) for the schema-init advisory lock.
+        schema_init_lock_key = 0x4B4F52454E4554
         with self._connect() as conn:
             cur = conn.cursor()
+            # Single-flight across concurrent replicas / uvicorn workers: a
+            # transaction-scoped advisory lock serializes schema initialization
+            # so simultaneous boots cannot deadlock on the AccessExclusiveLock
+            # that CREATE TABLE ... briefly takes. It is auto-released when this
+            # transaction commits in _connect(); waiters then run the idempotent
+            # CREATE TABLE IF NOT EXISTS batch as a fast no-op.
+            cur.execute("SELECT pg_advisory_xact_lock(%s)", (schema_init_lock_key,))
             cur.execute(schema)
             cur.execute(
                 "INSERT INTO metadata (key, value) VALUES (%s, %s) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
