@@ -37,6 +37,15 @@ data:
   # Set to the namespace FQDN to fan control events onto the bus; the pod's
   # workload identity must hold "Azure Service Bus Data Sender" on the topic.
   SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  # Live ingestion (the consumer). Leave EVENTCOMPLIANCE_INPUT_TOPICS empty to run
+  # API-only/shadow; set it to a comma-separated topic list to start the read-only
+  # peek-lock consumer that feeds observed workflow events into reconciliation. The
+  # consumer only starts when SERVICE_BUS_NAMESPACE_FQDN *and* input topics are both
+  # set; the workload identity must also hold "Azure Service Bus Data Receiver" on
+  # each input topic's subscription.
+  EVENTCOMPLIANCE_INPUT_TOPICS: ""
+  EVENTCOMPLIANCE_SUBSCRIPTION: "event-compliance-monitor"
+  EVENTCOMPLIANCE_SWEEP_SECONDS: "60"
   HEALTH_PORT: "8080"
 ---
 apiVersion: apps/v1
