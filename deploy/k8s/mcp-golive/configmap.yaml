@@ -17,12 +17,11 @@ data:
   GOLIVE_DEPLOYMENT_STATUS_PATH: "/api/v1/fleet/deployments"
   GOLIVE_ROLLOUT_HEALTH_PATH: "/api/v1/fleet/deployments"
 
-  # PNR preflight gate. Matches the sibling mcp servers' current production
-  # posture (preflight disabled until GO-LIVE arming is restored). Flip
-  # PNR_PREFLIGHT_DISABLED to "false" once PNR arming is live so the golive
-  # tools fail-closed on a disarmed / killed platform.
-  PNR_PREFLIGHT_URL: "https://pnr.korenet.cloud"
-  PNR_PREFLIGHT_DISABLED: "true"
+  # PNR preflight gate. Use the in-mesh service to avoid public ingress/DNS
+  # dependencies. The go-live tools fail closed unless PNR is Armed and the
+  # kill switch is clear.
+  PNR_PREFLIGHT_URL: "http://koreops-pnr.korenet.svc.cluster.local"
+  PNR_PREFLIGHT_DISABLED: "false"
 
   # MCP transport: HTTP (Streamable) at /mcp on the health port.
   MCP_HTTP_ENABLED: "true"
