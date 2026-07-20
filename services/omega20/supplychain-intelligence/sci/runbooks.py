@@ -14,12 +14,7 @@ from __future__ import annotations
 
 from typing import List, Set
 
-from .models import (
-    ComponentRisk,
-    LicenseStatus,
-    RunbookProposal,
-    SbomDiff,
-)
+from .models import ComponentRisk, LicenseStatus, RunbookProposal, SbomDiff
 
 RB_PATCH = "RB-SCI-PATCH-CVE-001"
 RB_UPGRADE = "RB-SCI-UPGRADE-COMPONENT-001"
