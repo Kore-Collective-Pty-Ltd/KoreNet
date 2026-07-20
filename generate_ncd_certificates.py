@@ -13,9 +13,28 @@ from reportlab.lib.units import inch, cm
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import os as _cg_os  # noqa: E402
+import sys as _cg_sys  # noqa: E402
+
+_cg_sys.path.insert(
+    0,
+    _cg_os.path.join(
+        _cg_os.path.dirname(_cg_os.path.abspath(__file__)), "services", "shared"
+    ),
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 def generate_ncd_certificate(ncd_data, output_path):
     """Generate a PDF certificate for an NCD"""
-    
+
+    # Fail-closed: this certificate asserts Clearstream registration (section 7)
+    # keyed on the NCD ISIN; refuse to render it without a verifiable EXTERNAL
+    # confirmation (KORE_CUSTODY_CONFIRMATIONS). Internal state is NOT a confirmation.
+    require_verified_custody_registration("CLEARSTREAM", ncd_data.get("isin"))
+
     doc = SimpleDocTemplate(
         output_path,
         pagesize=A4,
