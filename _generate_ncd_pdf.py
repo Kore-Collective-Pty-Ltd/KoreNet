@@ -1,8 +1,17 @@
 #!/usr/bin/env python3
 """Generate a PDF summary of the completed NCD POR Annex."""
 import json, sys
+import os
 from datetime import datetime, timezone
 from pathlib import Path
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 
 INPUT = r"C:\Code\KoreNetFinal\KoreNet\corporate_ncds_pdf_20260524_180911\corporate_ncds_por_annex_20260524_180911_completed.json"
 OUTPUT = r"C:\Code\KoreNetFinal\KoreNet\corporate_ncds_pdf_20260524_180911\corporate_ncds_por_annex_20260524_180911_completed.pdf"
@@ -30,6 +39,13 @@ def run():
 
     if not HAS_RL:
         print("reportlab not available — skipping PDF"); return
+
+    # Fail-closed: this annex asserts Clearstream custody per instrument; refuse
+    # to render for any instrument claiming Clearstream without a verifiable
+    # EXTERNAL confirmation (KORE_CUSTODY_CONFIRMATIONS).
+    for _inst in d.get("instruments", []):
+        if _inst.get("clearstream"):
+            require_verified_custody_registration("CLEARSTREAM", _inst.get("isin"))
 
     doc = SimpleDocTemplate(OUTPUT, pagesize=A4, topMargin=12*mm, bottomMargin=12*mm,
                              leftMargin=12*mm, rightMargin=12*mm)
