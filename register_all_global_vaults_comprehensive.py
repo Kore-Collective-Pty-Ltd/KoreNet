@@ -24,6 +24,12 @@ from datetime import datetime, timezone, timedelta
 from typing import Dict, Any, List, Optional
 from pathlib import Path
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(0, str(Path(__file__).parent / "services" / "shared"))
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 try:
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.units import mm
@@ -284,6 +290,7 @@ class GlobalVaultRegistrar:
     
     def register_vault(self, vault_type: str, config: Dict[str, Any]) -> Dict[str, Any]:
         """Register a single vault with full features"""
+        require_verified_custody_registration("DEPOSITORY", vault_type)
         print(f"\n{'='*80}")
         print(f"Registering {vault_type.upper()} vault: {config['name']}")
         print(f"{'='*80}")
