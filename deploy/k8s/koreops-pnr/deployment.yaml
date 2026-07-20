@@ -32,9 +32,9 @@ spec:
           env:
             # PNR Control Plane
             - name: PnrControlPlane__GoLiveArmed
-              value: "true"
-            - name: PnrControlPlane__KillSwitchArmed
               value: "false"
+            - name: PnrControlPlane__KillSwitchArmed
+              value: "true"
             - name: PnrControlPlane__SovereignSigner__Name
               value: "Bryan Maiden"
             - name: PnrControlPlane__SovereignSigner__Role
@@ -42,9 +42,9 @@ spec:
             - name: PNR_DOMAIN_GATES_ENABLED
               value: "true"
             - name: PNR_GO_LIVE_ARMED
-              value: "true"
-            - name: PNR_KILL_SWITCH_ARMED
               value: "false"
+            - name: PNR_KILL_SWITCH_ARMED
+              value: "true"
             # Service Bus (for error bus consumer)
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:

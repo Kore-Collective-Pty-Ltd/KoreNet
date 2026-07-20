@@ -38,7 +38,7 @@ jobs:
       - name: Compile check
         run: python -m compileall -q searchevents
       - name: Run tests
-        run: pytest -q
+        run: python -m pytest -q
 
   build-and-push:
     needs: test
