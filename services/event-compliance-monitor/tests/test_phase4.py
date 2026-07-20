@@ -7,25 +7,12 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from eventcompliance.autohold import (
-    HOLD_RUNBOOK,
-    HoldRecommender,
-    build_hold_envelope,
-)
+from eventcompliance.autohold import HOLD_RUNBOOK, HoldRecommender, build_hold_envelope
 from eventcompliance.dashboard import build_summary, render_html
 from eventcompliance.engine import ComplianceEngine
 from eventcompliance.models import ControlCheck, ObservedEvent, Verdict
-from eventcompliance.predictive import (
-    GapForecaster,
-    RiskLevel,
-    build_forecast_envelope,
-)
-from eventcompliance.rules import (
-    APPROVAL,
-    EVIDENCE_ANCHORED,
-    SCREENING,
-    default_rules,
-)
+from eventcompliance.predictive import GapForecaster, RiskLevel, build_forecast_envelope
+from eventcompliance.rules import APPROVAL, EVIDENCE_ANCHORED, SCREENING, default_rules
 from eventcompliance.silence import SilenceDetector, build_silence_envelope
 
 T0 = datetime(2026, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
