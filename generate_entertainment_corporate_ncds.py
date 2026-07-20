@@ -27,6 +27,14 @@ from pathlib import Path
 # Add tools directory to path for ISIN registry
 sys.path.insert(0, str(Path(__file__).parent / "tools"))
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 from isin_registry import ISINRegistry, generate_valid_isin
 
 # Output directories
@@ -218,7 +226,12 @@ def main():
         # Register ISIN in registry
         issue_date = datetime.now(timezone.utc).isoformat()
         maturity_date = (datetime.now(timezone.utc) + timedelta(days=365)).isoformat()
-        
+
+        # Fail-closed: refuse to register a Clearstream deposit for this NCD
+        # without a verifiable EXTERNAL confirmation (KORE_CUSTODY_CONFIRMATIONS).
+        # Internal state is NOT a confirmation.
+        require_verified_custody_registration("CLEARSTREAM", deposit_reference)
+
         isin_record = registry.register_or_reissue_isin(
             country_code=company["country"],
             instrument_type="NCD",
