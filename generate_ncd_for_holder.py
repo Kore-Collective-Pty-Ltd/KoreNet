@@ -14,6 +14,16 @@ from fpdf import FPDF
 from PIL import Image, ImageDraw, ImageFont
 import io
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import sys as _cg_sys  # noqa: E402
+
+_cg_sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 def generate_isin_check_digit(base_isin):
     """Generate ISO 6166 check digit using Luhn algorithm on expanded alphanumeric"""
     # Convert letters to numbers (A=10, B=11, ..., Z=35)
@@ -204,6 +214,10 @@ def generate_ncd_for_holder(holder_name, output_dir="/home/ubuntu/repos/KoreNet"
     
     # Generate unique IDs
     ids = generate_unique_ids(holder_name)
+    # Fail-closed: this pack emits a Clearstream registration + screenshot for the
+    # NCD ISIN; refuse to render it without a verifiable EXTERNAL confirmation
+    # (KORE_CUSTODY_CONFIRMATIONS). Internal state is NOT a confirmation.
+    require_verified_custody_registration("CLEARSTREAM", ids["isin"])
     timestamp = ids['timestamp']
     
     # Create holder-specific data
