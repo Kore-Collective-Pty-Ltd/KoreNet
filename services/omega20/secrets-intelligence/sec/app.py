@@ -23,12 +23,7 @@ from .models import (
 )
 from .persistence import get_store
 from .runbooks import RB_RENEW_CERT, RB_REVOKE_EXPOSED, RB_ROTATE_SECRET
-from .security import (
-    JwtVerifier,
-    LickSigner,
-    SecurityError,
-    new_correlation_id,
-)
+from .security import JwtVerifier, LickSigner, SecurityError, new_correlation_id
 from .telemetry import configure_telemetry, instrument_fastapi
 from .upstream import SecretsInventoryClient, UpstreamError
 
