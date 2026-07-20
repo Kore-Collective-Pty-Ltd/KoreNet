@@ -17,6 +17,16 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY
 import os
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import sys
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 # Certificate Details
 ISSUE_DATE = datetime.now()
 MATURITY_DATE = ISSUE_DATE + timedelta(days=1825)  # 5 years
@@ -63,6 +73,10 @@ ISIN = generate_isin()
 CORELEDGER_ISIN = f"CLBK{ISSUE_DATE.strftime('%Y%m%d')}{uuid.uuid4().hex[:6].upper()}"
 CLEARSTREAM_REF = f"CLR-5B-USD-SBSA-{uuid.uuid4().hex[:8].upper()}"
 BLOCKCHAIN_ANCHOR = hashlib.sha256(f"{NCD_ID}{ISIN}{ISSUE_DATE.isoformat()}".encode()).hexdigest()
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3):
+# abort before asserting a Clearstream/REGISTERED custody status without verification.
+require_verified_custody_registration("CLEARSTREAM", CERTIFICATE_NUMBER)
 
 # Certificate data structure
 certificate_data = {
