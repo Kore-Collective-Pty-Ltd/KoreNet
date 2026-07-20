@@ -262,8 +262,10 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
             .StartsWith("pacs028", StringComparison.OrdinalIgnoreCase);
         var messageType = isMx ? "pacs.028.001.03" : "MT199";
 
-        // Audit the intent regardless of send outcome.
-        await _messageBus.PublishAsync("swiftnet.statusrequest.initiated", new
+        // Audit the intent regardless of send outcome. Best-effort: an EventBus
+        // outage must never convert the deterministic fail-closed sovereign response
+        // into an opaque 500 — the failure is logged (never silenced), not thrown.
+        await PublishAuditBestEffortAsync("swiftnet.statusrequest.initiated", new
         {
             KoreId = koreId,
             CorrelationId = corr,
@@ -273,7 +275,7 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
             MessageType = messageType,
             request.Purpose,
             Timestamp = DateTime.UtcNow
-        });
+        }, corr);
 
         // FAIL-CLOSED: never transmit (and never fabricate a messageId) unless live
         // outbound is explicitly armed and a SWIFT endpoint is configured.
@@ -325,7 +327,7 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
                 return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "NOT_CONFIRMED", ErrorMessage = "SWIFT channel did not confirm a real send (no messageId) — fail-closed" };
             }
 
-            await _messageBus.PublishAsync("swiftnet.statusrequest.transmitted", new
+            await PublishAuditBestEffortAsync("swiftnet.statusrequest.transmitted", new
             {
                 KoreId = koreId,
                 CorrelationId = corr,
@@ -333,7 +335,7 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
                 MessageType = messageType,
                 MessageId = messageId,
                 Timestamp = DateTime.UtcNow
-            });
+            }, corr);
 
             return new SwiftNetResponse { Success = true, KoreId = koreId, Uetr = request.Uetr, MessageId = messageId, Status = "TRANSMITTED", TransactionReference = messageId };
         }
@@ -341,6 +343,28 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
         {
             _logger.LogError(ex, "SWIFT status-request transmission error for UETR {Uetr}", request.Uetr);
             return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "ERROR", ErrorMessage = ex.Message };
+        }
+    }
+
+    /// <summary>
+    /// Publish a SWIFT status-request audit event best-effort. The status-request
+    /// endpoint is a fail-closed sovereign surface: its deterministic result
+    /// (REJECTED / NOT_SENT / TRANSMITTED) must be returned to the caller even when
+    /// the EventBus is unavailable. A publish failure is logged as a structured
+    /// error (never silenced) and routed for infrastructure attention, but is never
+    /// rethrown onto the request path.
+    /// </summary>
+    private async Task PublishAuditBestEffortAsync(string topic, object payload, string correlationId)
+    {
+        try
+        {
+            await _messageBus.PublishAsync(topic, payload);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex,
+                "{Severity} EventBus audit publish failed source={Source} topic={Topic} correlationId={CorrelationId} errorTopic={ErrorTopic} — request path continues fail-closed",
+                "HIGH", "koreswiftnet", topic, correlationId, "korenet-infrastructure-errors");
         }
     }
 
