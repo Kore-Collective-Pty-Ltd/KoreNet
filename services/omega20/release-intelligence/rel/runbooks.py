@@ -9,12 +9,7 @@ from __future__ import annotations
 
 from typing import List
 
-from .models import (
-    ChangeCollision,
-    RunbookProposal,
-    ServiceReadiness,
-    ServiceStatus,
-)
+from .models import ChangeCollision, RunbookProposal, ServiceReadiness, ServiceStatus
 
 RB_SCHEDULE_TRAIN = "RB-REL-SCHEDULE-TRAIN-001"
 RB_HOLD_SERVICE = "RB-REL-HOLD-SERVICE-001"
