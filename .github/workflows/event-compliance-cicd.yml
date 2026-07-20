@@ -1,0 +1,119 @@
+# KoreNet — Event Compliance Monitor CI/CD (OIDC only, self-hosted fabric runners).
+name: event-compliance-cicd
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/event-compliance-monitor/**'
+      - 'deploy/event-compliance-monitor/**'
+      - '.github/workflows/event-compliance-cicd.yml'
+  pull_request:
+    paths:
+      - 'services/event-compliance-monitor/**'
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Image tag to build/deploy'
+        required: false
+        default: ''
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  ACR_NAME: korenetsacr
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  APP_IMAGE: event-compliance-monitor
+  AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  test-python:
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    defaults:
+      run:
+        working-directory: services/event-compliance-monitor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest black isort
+      - name: Lint (black + isort)
+        run: |
+          black --check eventcompliance tests
+          isort --check-only --profile black eventcompliance tests
+      - name: Unit tests
+        env:
+          EVENTCOMPLIANCE_AUTH_ENFORCE: 'false'
+          PYTHONPATH: ${{ github.workspace }}/services/event-compliance-monitor
+        run: pytest tests/ -q
+
+  build-and-push:
+    needs: [test-python]
+    if: github.event_name != 'pull_request'
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
+    environment: production
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute tag
+        id: tag
+        run: |
+          TAG="${{ github.event.inputs.image_tag }}"
+          if [ -z "$TAG" ]; then TAG="1.0.0-$(date +%Y%m%d)-${GITHUB_SHA::7}"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Build service image (ACR)
+        run: |
+          az acr build --registry "$ACR_NAME" \
+            --image "$APP_IMAGE:${{ steps.tag.outputs.tag }}" \
+            --file services/event-compliance-monitor/Dockerfile \
+            services/event-compliance-monitor
+
+  deploy:
+    needs: build-and-push
+    if: github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Get AKS credentials
+        run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+      - name: Apply manifests (idempotent create-or-update; fixes first-deploy NotFound)
+        env:
+          EVENTCOMPLIANCE_WORKLOAD_IDENTITY_CLIENT_ID: ${{ vars.EVENTCOMPLIANCE_WORKLOAD_IDENTITY_CLIENT_ID }}
+        run: |
+          envsubst '$EVENTCOMPLIANCE_WORKLOAD_IDENTITY_CLIENT_ID' \
+            < deploy/event-compliance-monitor/k8s.yaml | kubectl apply -f -
+          kubectl apply -f deploy/event-compliance-monitor/ingress.yaml
+      - name: Roll out new image
+        run: |
+          TAG="${{ needs.build-and-push.outputs.tag }}"
+          kubectl set image deployment/event-compliance-monitor \
+            eventcompliance="$ACR_NAME.azurecr.io/$APP_IMAGE:$TAG" -n default
+      - name: Wait for rollout (health gate)
+        run: |
+          kubectl rollout status deployment/event-compliance-monitor -n default --timeout=180s
+      - name: Rollback on failure
+        if: failure()
+        run: |
+          kubectl rollout undo deployment/event-compliance-monitor -n default || true
