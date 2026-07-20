@@ -108,7 +108,7 @@
             .grid-4 { grid-template-columns: 1fr 1fr; }
             .nav-links { overflow-x: auto; }
         }
-        /* ── Enhanced Payment Initiation Form ── */
+        /* ΓöÇΓöÇ Enhanced Payment Initiation Form ΓöÇΓöÇ */
         .pay-form-section { background: rgba(0,0,0,0.22); border-radius: 6px; padding: 13px 15px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.06); }
         .pay-form-section-title { color: var(--accent); font-size: 0.76em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 8px; padding-bottom: 5px; border-bottom: 1px solid rgba(72,187,120,0.2); }
         .form-group { margin-bottom: 9px; }
@@ -272,18 +272,18 @@
         <div class="card">
             <h2>Enhanced Payment Form <span class="badge badge-info">MT103 / SEPA / Fedwire / RTP</span></h2>
 
-            <!-- ── A. Originator Treasury ── -->
+            <!-- ΓöÇΓöÇ A. Originator Treasury ΓöÇΓöÇ -->
             <div class="pay-form-section">
-                <p class="pay-form-section-title">A — Originator Treasury</p>
+                <p class="pay-form-section-title">A ΓÇö Originator Treasury</p>
                 <div class="form-grid-2">
                     <div class="form-group">
                         <label class="form-label" for="pay-treasury">Treasury Account <span class="req">*</span></label>
                         <select class="form-select" id="pay-treasury">
-                            <option value="">— Select originating treasury —</option>
-                            <option value="KORETREAS-ZAR-001">KoreNet Treasury ZAR — Primary (KORETREAS-ZAR-001)</option>
-                            <option value="KORETREAS-USD-001">KoreNet Treasury USD — Primary (KORETREAS-USD-001)</option>
-                            <option value="KORETREAS-EUR-001">KoreNet Treasury EUR — Primary (KORETREAS-EUR-001)</option>
-                            <option value="KORETREAS-GBP-001">KoreNet Treasury GBP — Primary (KORETREAS-GBP-001)</option>
+                            <option value="">ΓÇö Select originating treasury ΓÇö</option>
+                            <option value="KORETREAS-ZAR-001">KoreNet Treasury ZAR ΓÇö Primary (KORETREAS-ZAR-001)</option>
+                            <option value="KORETREAS-USD-001">KoreNet Treasury USD ΓÇö Primary (KORETREAS-USD-001)</option>
+                            <option value="KORETREAS-EUR-001">KoreNet Treasury EUR ΓÇö Primary (KORETREAS-EUR-001)</option>
+                            <option value="KORETREAS-GBP-001">KoreNet Treasury GBP ΓÇö Primary (KORETREAS-GBP-001)</option>
                             <option value="KOREESCROW-USD-001">KoreNet Escrow USD (KOREESCROW-USD-001)</option>
                             <option value="KOREESCROW-ZAR-001">KoreNet Escrow ZAR (KOREESCROW-ZAR-001)</option>
                             <option value="KORECOLLECTIVE-USD-001">Kore Collective USD (KORECOLLECTIVE-USD-001)</option>
@@ -297,7 +297,7 @@
                     <div class="form-group">
                         <label class="form-label" for="pay-rail">Payment Rail <span class="req">*</span></label>
                         <select class="form-select" id="pay-rail">
-                            <option value="">— Select rail —</option>
+                            <option value="">ΓÇö Select rail ΓÇö</option>
                             <option value="SWIFT_MT103">SWIFT MT103 (Cross-border)</option>
                             <option value="SWIFT_MT202">SWIFT MT202 (Bank-to-bank)</option>
                             <option value="SEPA_INSTANT">SEPA Instant</option>
@@ -312,9 +312,9 @@
                 </div>
             </div>
 
-            <!-- ── B. Beneficiary Bank Details ── -->
+            <!-- ΓöÇΓöÇ B. Beneficiary Bank Details ΓöÇΓöÇ -->
             <div class="pay-form-section">
-                <p class="pay-form-section-title">B — Beneficiary Bank Details</p>
+                <p class="pay-form-section-title">B ΓÇö Beneficiary Bank Details</p>
                 <div class="form-grid-2">
                     <div class="form-group">
                         <label class="form-label" for="pay-bene-name">Beneficiary Name <span class="req">*</span></label>
@@ -351,7 +351,7 @@
                     <div class="form-group">
                         <label class="form-label" for="pay-bene-country">Beneficiary Country <span class="req">*</span></label>
                         <select class="form-select" id="pay-bene-country">
-                            <option value="">— Country —</option>
+                            <option value="">ΓÇö Country ΓÇö</option>
                             <option value="ZA">South Africa</option>
                             <option value="US">United States</option>
                             <option value="GB">United Kingdom</option>
@@ -386,36 +386,36 @@
                 </div>
             </div>
 
-            <!-- ── C. Payment Details ── -->
+            <!-- ΓöÇΓöÇ C. Payment Details ΓöÇΓöÇ -->
             <div class="pay-form-section">
-                <p class="pay-form-section-title">C — Payment Details</p>
+                <p class="pay-form-section-title">C ΓÇö Payment Details</p>
                 <div class="form-grid-3">
                     <div class="form-group">
                         <label class="form-label" for="pay-currency">Currency <span class="req">*</span></label>
                         <select class="form-select" id="pay-currency" onchange="updateCurrencyPrefix()">
-                            <option value="">— CCY —</option>
-                            <option value="ZAR">ZAR — South African Rand</option>
-                            <option value="USD">USD — US Dollar</option>
-                            <option value="EUR">EUR — Euro</option>
-                            <option value="GBP">GBP — British Pound</option>
-                            <option value="JPY">JPY — Japanese Yen</option>
-                            <option value="AED">AED — UAE Dirham</option>
-                            <option value="CHF">CHF — Swiss Franc</option>
-                            <option value="AUD">AUD — Australian Dollar</option>
-                            <option value="CAD">CAD — Canadian Dollar</option>
-                            <option value="SGD">SGD — Singapore Dollar</option>
-                            <option value="HKD">HKD — Hong Kong Dollar</option>
-                            <option value="CNY">CNY — Chinese Yuan</option>
-                            <option value="NGN">NGN — Nigerian Naira</option>
-                            <option value="KES">KES — Kenyan Shilling</option>
-                            <option value="INR">INR — Indian Rupee</option>
-                            <option value="BRL">BRL — Brazilian Real</option>
+                            <option value="">ΓÇö CCY ΓÇö</option>
+                            <option value="ZAR">ZAR ΓÇö South African Rand</option>
+                            <option value="USD">USD ΓÇö US Dollar</option>
+                            <option value="EUR">EUR ΓÇö Euro</option>
+                            <option value="GBP">GBP ΓÇö British Pound</option>
+                            <option value="JPY">JPY ΓÇö Japanese Yen</option>
+                            <option value="AED">AED ΓÇö UAE Dirham</option>
+                            <option value="CHF">CHF ΓÇö Swiss Franc</option>
+                            <option value="AUD">AUD ΓÇö Australian Dollar</option>
+                            <option value="CAD">CAD ΓÇö Canadian Dollar</option>
+                            <option value="SGD">SGD ΓÇö Singapore Dollar</option>
+                            <option value="HKD">HKD ΓÇö Hong Kong Dollar</option>
+                            <option value="CNY">CNY ΓÇö Chinese Yuan</option>
+                            <option value="NGN">NGN ΓÇö Nigerian Naira</option>
+                            <option value="KES">KES ΓÇö Kenyan Shilling</option>
+                            <option value="INR">INR ΓÇö Indian Rupee</option>
+                            <option value="BRL">BRL ΓÇö Brazilian Real</option>
                         </select>
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="pay-amount">Amount <span class="req">*</span></label>
                         <div class="pay-amount-wrap">
-                            <span class="pay-amount-prefix" id="pay-amount-prefix">—</span>
+                            <span class="pay-amount-prefix" id="pay-amount-prefix">ΓÇö</span>
                             <input class="form-input" type="number" id="pay-amount" placeholder="0.00" min="0.01" step="0.01" autocomplete="off">
                         </div>
                     </div>
@@ -428,35 +428,35 @@
                     <div class="form-group">
                         <label class="form-label" for="pay-reason-code">Reason Code (ISO 20022 Purpose) <span class="req">*</span></label>
                         <select class="form-select" id="pay-reason-code">
-                            <option value="">— Select purpose code —</option>
+                            <option value="">ΓÇö Select purpose code ΓÇö</option>
                             <optgroup label="Commercial">
-                                <option value="SUPP">SUPP — Supplier / Trade Payment</option>
-                                <option value="TRAD">TRAD — Trade Settlement</option>
-                                <option value="CORT">CORT — Corporate Trade</option>
-                                <option value="BEXP">BEXP — Business Expenses</option>
-                                <option value="COMM">COMM — Commission</option>
-                                <option value="ROYA">ROYA — Royalties</option>
+                                <option value="SUPP">SUPP ΓÇö Supplier / Trade Payment</option>
+                                <option value="TRAD">TRAD ΓÇö Trade Settlement</option>
+                                <option value="CORT">CORT ΓÇö Corporate Trade</option>
+                                <option value="BEXP">BEXP ΓÇö Business Expenses</option>
+                                <option value="COMM">COMM ΓÇö Commission</option>
+                                <option value="ROYA">ROYA ΓÇö Royalties</option>
                             </optgroup>
                             <optgroup label="Financial">
-                                <option value="INTC">INTC — Intra-Company Transfer</option>
-                                <option value="DIVI">DIVI — Dividend Payment</option>
-                                <option value="LOAN">LOAN — Loan Drawdown / Repayment</option>
-                                <option value="CAPI">CAPI — Capital Injection</option>
-                                <option value="SECU">SECU — Securities Settlement</option>
-                                <option value="HEDG">HEDG — Hedging / FX</option>
+                                <option value="INTC">INTC ΓÇö Intra-Company Transfer</option>
+                                <option value="DIVI">DIVI ΓÇö Dividend Payment</option>
+                                <option value="LOAN">LOAN ΓÇö Loan Drawdown / Repayment</option>
+                                <option value="CAPI">CAPI ΓÇö Capital Injection</option>
+                                <option value="SECU">SECU ΓÇö Securities Settlement</option>
+                                <option value="HEDG">HEDG ΓÇö Hedging / FX</option>
                             </optgroup>
                             <optgroup label="Payroll / Benefits">
-                                <option value="SALA">SALA — Salary Payment</option>
-                                <option value="PENS">PENS — Pension Payment</option>
-                                <option value="BENE">BENE — Benefit Payment</option>
+                                <option value="SALA">SALA ΓÇö Salary Payment</option>
+                                <option value="PENS">PENS ΓÇö Pension Payment</option>
+                                <option value="BENE">BENE ΓÇö Benefit Payment</option>
                             </optgroup>
                             <optgroup label="Government / Tax">
-                                <option value="GOVT">GOVT — Government Payment</option>
-                                <option value="TAXS">TAXS — Tax Payment</option>
+                                <option value="GOVT">GOVT ΓÇö Government Payment</option>
+                                <option value="TAXS">TAXS ΓÇö Tax Payment</option>
                             </optgroup>
                             <optgroup label="Other">
-                                <option value="CHAR">CHAR — Charitable Donation</option>
-                                <option value="OTHR">OTHR — Other</option>
+                                <option value="CHAR">CHAR ΓÇö Charitable Donation</option>
+                                <option value="OTHR">OTHR ΓÇö Other</option>
                             </optgroup>
                         </select>
                     </div>
@@ -467,11 +467,11 @@
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="pay-description">Remittance / Description / Narrative <span class="req">*</span></label>
-                    <textarea class="form-textarea" id="pay-description" placeholder="Payment details, invoice references, instruction notes… (max 140 characters)" maxlength="140"></textarea>
+                    <textarea class="form-textarea" id="pay-description" placeholder="Payment details, invoice references, instruction notesΓÇª (max 140 characters)" maxlength="140"></textarea>
                 </div>
             </div>
 
-            <!-- ── D. Actions ── -->
+            <!-- ΓöÇΓöÇ D. Actions ΓöÇΓöÇ -->
             <div class="pay-form-actions">
                 <button class="btn" onclick="submitPayment()">Submit Payment</button>
                 <button class="btn btn-outline" onclick="saveDraft()">Save Draft</button>
@@ -706,7 +706,7 @@
             else logActivity('API offline - using cached data', 'warn');
         })();
 
-        // ── Set default value date to today ──
+        // ΓöÇΓöÇ Set default value date to today ΓöÇΓöÇ
         document.addEventListener('DOMContentLoaded', () => {
             const vd = document.getElementById('pay-value-date');
             if (vd) vd.valueAsDate = new Date();
@@ -714,7 +714,7 @@
         });
 
         function updateCurrencyPrefix() {
-            const ccy = document.getElementById('pay-currency').value || '—';
+            const ccy = document.getElementById('pay-currency').value || 'ΓÇö';
             const el = document.getElementById('pay-amount-prefix');
             if (el) el.textContent = ccy;
         }
@@ -777,8 +777,8 @@
                 logActivity('Payment validation failed: ' + errors[0], 'error');
                 return;
             }
-            setPayFormStatus('Submitting payment…', 'info');
-            logActivity('Payment submission initiated: ' + d.currency + ' ' + d.amount + ' → ' + d.beneficiaryName, 'info');
+            setPayFormStatus('Submitting paymentΓÇª', 'info');
+            logActivity('Payment submission initiated: ' + d.currency + ' ' + d.amount + ' ΓåÆ ' + d.beneficiaryName, 'info');
             try {
                 const resp = await fetch(API_BASE + '/payments/initiate', {
                     method: 'POST',
@@ -789,15 +789,15 @@
                 if (resp.ok) {
                     const result = await resp.json();
                     const txId = result.transactionId || result.id || 'N/A';
-                    setPayFormStatus('Payment submitted — TxID: ' + txId, 'success');
-                    logActivity('Payment accepted: TxID=' + txId + ' ' + d.currency + ' ' + d.amount + ' → ' + d.beneficiaryName, 'success');
+                    setPayFormStatus('Payment submitted ΓÇö TxID: ' + txId, 'success');
+                    logActivity('Payment accepted: TxID=' + txId + ' ' + d.currency + ' ' + d.amount + ' ΓåÆ ' + d.beneficiaryName, 'success');
                 } else {
                     const body = await resp.text();
                     setPayFormStatus('Submission failed (' + resp.status + '): ' + body.substring(0, 120), 'error');
                     logActivity('Payment rejected ' + resp.status + ': ' + body.substring(0, 80), 'error');
                 }
             } catch (e) {
-                setPayFormStatus('Network error — ' + e.message, 'warn');
+                setPayFormStatus('Network error ΓÇö ' + e.message, 'warn');
                 logActivity('Payment network error: ' + e.message, 'warn');
             }
         }
@@ -853,10 +853,11 @@
             const vd = document.getElementById('pay-value-date');
             if (vd) vd.valueAsDate = new Date();
             const prefix = document.getElementById('pay-amount-prefix');
-            if (prefix) prefix.textContent = '—';
+            if (prefix) prefix.textContent = 'ΓÇö';
             setPayFormStatus('Form cleared', 'info');
             logActivity('Payment form cleared', 'info');
         }
     </script>
+    <script src="/js/kore-chat-widget.js"></script>
 </body>
 </html>
