@@ -20,11 +20,19 @@ Authorized Signatory: Bryan Wayne Maiden A10475783 (Governor)
 import json
 import hashlib
 import os
+import sys
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Dict, Any, List, Optional
 import uuid
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -603,6 +611,13 @@ class NCDPdfPackGenerator:
         
     def generate_pdf_pack(self, ncd_data: Dict[str, Any], output_path: Path) -> bool:
         """Generate comprehensive PDF pack for an NCD."""
+        # Fail-closed anti-fabrication gate: this pack asserts Clearstream depository
+        # registration (CEDELULLXXX) + ISIN registry entry for ncd_data['isin']. Raise
+        # BEFORE the try/except so an unverified custody registration is not swallowed
+        # into a silent False return.
+        require_verified_custody_registration(
+            "CLEARSTREAM", ncd_data.get("isin", "N/A")
+        )
         try:
             doc = SimpleDocTemplate(
                 str(output_path),
