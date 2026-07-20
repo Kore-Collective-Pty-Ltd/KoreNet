@@ -22,16 +22,8 @@ from .models import (
     ResilienceState,
 )
 from .persistence import get_store
-from .runbooks import (
-    RB_ADD_REDUNDANCY,
-    RB_DECOUPLE_DEPENDENCY,
-)
-from .security import (
-    JwtVerifier,
-    LickSigner,
-    SecurityError,
-    new_correlation_id,
-)
+from .runbooks import RB_ADD_REDUNDANCY, RB_DECOUPLE_DEPENDENCY
+from .security import JwtVerifier, LickSigner, SecurityError, new_correlation_id
 from .telemetry import configure_telemetry, instrument_fastapi
 from .upstream import TopologyClient, UpstreamError
 
