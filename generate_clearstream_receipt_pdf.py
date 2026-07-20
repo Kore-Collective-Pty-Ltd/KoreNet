@@ -5,6 +5,8 @@ Generate Clearstream Receipt for JPM 200M USD NCD
 
 import json
 import hashlib
+import os
+import sys
 from datetime import datetime, timezone
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -13,12 +15,24 @@ from reportlab.lib.units import inch, mm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 def generate_blockchain_anchor(data):
     """Generate a blockchain anchor hash"""
     data_str = json.dumps(data, sort_keys=True)
     return hashlib.sha256(data_str.encode()).hexdigest()
 
 def create_clearstream_receipt_pdf():
+    # Fail-closed anti-fabrication gate: this receipt impersonates Clearstream
+    # Banking S.A. confirming ISIN USNCD5490113 is registered/held in custody.
+    # Refuse to render unless that registration is independently attested via
+    # KORE_CUSTODY_CONFIRMATIONS.
+    require_verified_custody_registration("CLEARSTREAM", "USNCD5490113")
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     output_path = f"/home/ubuntu/repos/KoreNet/Clearstream_Receipt_JPM_200M_NCD_{timestamp}.pdf"
     
