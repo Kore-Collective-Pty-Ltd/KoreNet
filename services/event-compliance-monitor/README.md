@@ -60,9 +60,37 @@ rule mutation via the API is gated behind the runbook-executor.
 GET  /healthz  /readyz
 GET  /api/v1/eventcompliance/status          # counts by verdict + rules
 GET  /api/v1/eventcompliance/gaps            # open GAP/STALE checks
-POST /api/v1/eventcompliance/reconcile       # reconcile one instance's events -> verdict (+ fan-out)
+POST /api/v1/eventcompliance/reconcile       # reconcile one instance's events -> verdict (+ forecast + fan-out)
 POST /api/v1/eventcompliance/rules           # GATED (runbook-executor confirmation phrase)
+# Phase 4
+POST /api/v1/eventcompliance/forecast        # predictive gap risk for an in-flight instance
+GET  /api/v1/eventcompliance/forecasts       # AT_RISK / LIKELY_GAP forecasts observed
+GET  /api/v1/eventcompliance/silence         # per-stream liveness snapshot + silence alerts
+GET  /api/v1/eventcompliance/holds           # money-workflow hold RECOMMENDATIONS (shadow-only)
+GET  /api/v1/eventcompliance/dashboard       # aggregated verdict/risk/silence/hold summary (JSON)
+GET  /dashboard                              # same summary rendered as HTML
 ```
+
+## Phase 4 (implemented)
+Built on the deterministic engine, all read-only / shadow-mode, all fanning out to
+`korenet-compliance-errors`:
+
+- **EventBus silence detection** (`silence.py`) — stream-level liveness watchdog. If a
+  monitored workflow stream stops producing *any* activity past its heartbeat threshold,
+  a `korenet.compliance.stream.silence.v1` transition fans out (and `...recovered.v1` on
+  resume). Complements the per-instance deadline sweep. Fail-closed: silence is a signal.
+- **Predictive gap detection** (`predictive.py`) — deterministic early warning. Integer
+  basis-point elapsed/deadline ratios classify in-flight instances `OK` / `AT_RISK` /
+  `LIKELY_GAP` *before* the hard deadline turns a miss into a GAP. Emits
+  `korenet.compliance.gap.forecast.v1`.
+- **Auto-hold on money workflows** (`autohold.py`) — a control GAP (or `LIKELY_GAP`) on a
+  money-movement workflow (payment / settlement / cross_border / vault_withdrawal) emits a
+  `korenet.compliance.hold.recommended.v1` carrying the gated runbook id + confirmation
+  phrase. RECOMMENDATION ONLY — this service never holds, blocks, or executes anything;
+  the hold is actioned only by runbook-executor behind the confirmation + PNR gate.
+- **Verdict dashboards** (`dashboard.py`) — pure aggregation of verdicts, risk, stream
+  liveness and holds, served as JSON (`/api/v1/eventcompliance/dashboard`) and a
+  dependency-free HTML page (`/dashboard`).
 
 ## Configuration (env)
 | Var | Default | Purpose |
@@ -73,6 +101,11 @@ POST /api/v1/eventcompliance/rules           # GATED (runbook-executor confirmat
 | `EVENTCOMPLIANCE_SUBSCRIPTION` | `event-compliance-monitor` | Subscription name for peek-lock receive. |
 | `EVENTCOMPLIANCE_SWEEP_SECONDS` | `60` | Silence-sweep interval (min 5s). |
 | `EVENTCOMPLIANCE_AUTH_ENFORCE` | `false` | Enforce JWT on the HTTP surface. |
+| `EVENTCOMPLIANCE_SILENCE_SECONDS` | `900` | Default per-stream silence threshold. |
+| `EVENTCOMPLIANCE_SILENCE_SWEEP_SECONDS` | `60` | Stream-liveness evaluation interval (min 5s). |
+| `EVENTCOMPLIANCE_FORECAST_WARN_BPS` | `6000` | Deadline elapsed (bps) to flag `AT_RISK`. |
+| `EVENTCOMPLIANCE_FORECAST_CRITICAL_BPS` | `8500` | Deadline elapsed (bps) to flag `LIKELY_GAP`. |
+| `EVENTCOMPLIANCE_AUTOHOLD_ENABLED` | `true` | Emit money-workflow hold recommendations. |
 
 ## Test / validate
 ```
@@ -102,7 +135,8 @@ and pods still become ready.
 ## Scope
 Per `docs/architecture/enhancements/71-event-compliance-monitoring.md`: the
 deterministic reconciliation engine plus missing/stale/gap detection and PASS/FAIL
-fan-out, now **fanned out across all regulated workflows** (settlement, payment,
-onboarding, vault withdrawal, NCD issuance, cross-border) and **wired up** for
-deployment. Remaining phases (EventBus silence detection, dashboards, predictive
-gap detection, auto-hold on money workflows) build on this engine.
+fan-out, **fanned out across all regulated workflows** (settlement, payment,
+onboarding, vault withdrawal, NCD issuance, cross-border), **wired up** for
+deployment, and extended with **Phase 4** — EventBus silence detection, predictive
+gap detection, auto-hold recommendations on money workflows, and verdict dashboards
+(all read-only / shadow-mode; see the Phase 4 section above).
