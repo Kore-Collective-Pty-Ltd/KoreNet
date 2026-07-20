@@ -47,13 +47,26 @@ class ComplianceEventPublisher:
 
     def publish(self, check: ControlCheck) -> bool:
         envelope = build_envelope(check)
+        return self.publish_envelope(envelope, correlation_id=check.correlation_id)
+
+    def publish_envelope(
+        self, envelope: Dict[str, Any], correlation_id: str = ""
+    ) -> bool:
+        """Publish an arbitrary control envelope (Phase 4 silence/forecast/hold).
+
+        Same best-effort, fail-open contract as :meth:`publish`: a bus outage
+        degrades to a structured log (itself an auditable record) and never
+        raises into the reconciliation path.
+        """
+        correlation_id = correlation_id or str(envelope.get("correlationId") or "")
         body = json.dumps(envelope, default=str)
+        subject = str(envelope.get("eventType") or "korenet.compliance.event.v1")
         if not self._fqdn:
             # Not wired to a bus (e.g. shadow/dev): the structured log IS the record.
             _LOG.info(body)
             return False
         try:
-            self._send(body, subject=envelope["eventType"])
+            self._send(body, subject=subject)
             return True
         except Exception as exc:  # pragma: no cover - transport failure path
             _LOG.error(
@@ -62,7 +75,7 @@ class ComplianceEventPublisher:
                         "source": "event-compliance-monitor",
                         "severity": "HIGH",
                         "topic": "korenet-infrastructure-errors",
-                        "correlationId": check.correlation_id,
+                        "correlationId": correlation_id,
                         "error": {
                             "code": "COMPLIANCE_EVENT_PUBLISH_FAILED",
                             "message": str(exc),
