@@ -7,6 +7,16 @@ Based on ownership transfer data from NCD spreadsheet.
 
 import json
 import os
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import sys
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 from datetime import datetime, timezone
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -136,6 +146,7 @@ def number_to_words(num):
 
 def generate_ncd_certificate(ncd, output_dir, timestamp):
     """Generate NCD certificate PDF"""
+    require_verified_custody_registration("DEPOSITORY", ncd["isin"])
     
     bank_safe = ncd['bank'].replace(' ', '_').replace('.', '')
     output_path = f"{output_dir}/{bank_safe}_NCD_Certificate_{ncd['isin']}_{timestamp}.pdf"
