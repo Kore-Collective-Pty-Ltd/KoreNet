@@ -1,4 +1,5 @@
 using Common.Fabric;
+using Common.Fabric.Clients;
 using Common.Fabric.Security;
 using Common.Fabric.Auth;
 using Common.Fabric.ULL;
@@ -34,6 +35,17 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddMilitaryGradeSecurity();
 builder.Services.AddUniversalLiquidityLedger(builder.Configuration);
+
+// Register IFabricClient — gRPC client to Fabric.Data. Required (transitively) by
+// UniversalLiquidityLedgerService, which is resolved during MessageBus publish /
+// compliance hooks. Same fail-safe lazy-channel pattern as KoreOrchestrator/KoreNet.API.
+builder.Services.AddScoped<IFabricClient>(_ =>
+{
+    var grpcEndpoint = builder.Configuration["GrpcServices:FabricData"]
+        ?? Environment.GetEnvironmentVariable("FABRIC_GRPC_ENDPOINT")
+        ?? "http://fabric-grpc.korenet-prod.svc.cluster.local:50051";
+    return new FabricGrpcClient(grpcEndpoint);
+});
 
 builder.Services.AddScoped<ISwiftNetGatewayService, SwiftNetGatewayService>();
 builder.Services.AddScoped<IUniversalOrchestrationService, UniversalOrchestrationService>();
