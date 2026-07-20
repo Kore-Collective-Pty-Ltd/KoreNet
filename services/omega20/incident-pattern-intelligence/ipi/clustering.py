@@ -17,13 +17,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Dict, List, Optional
 
 from .config import Settings
-from .models import (
-    ClusterStatus,
-    Incident,
-    IncidentCluster,
-    Severity,
-    TrendDirection,
-)
+from .models import ClusterStatus, Incident, IncidentCluster, Severity, TrendDirection
 
 _R4 = Decimal("0.0001")
 _ZERO = Decimal("0")
