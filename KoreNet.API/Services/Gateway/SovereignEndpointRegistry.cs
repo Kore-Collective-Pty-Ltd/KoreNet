@@ -118,6 +118,39 @@ namespace KoreNet.API.Services.Gateway
                     BaseUrlEnvVar = "FASTPASS_URL",
                     DefaultBaseUrl = "http://fastpass.korenet.svc.cluster.local",
                     StatusPath = "/health/live", Description = "FastPass settlement fast-path (read status only; no execution via gateway)." },
+
+            // KoreSwiftNet gateway (SWIFT FIN/ISO20022 bridge). Exposed to the
+            // fleet as a read-only status surface only - the gateway proxies the
+            // liveness probe, NEVER the value-bearing /payment, /pain001, /pacs008
+            // or the non-value-bearing /status-request transmit path (SWIFT
+            // outbound stays off the declarative-agent surface, per doctrine).
+            new() { Key = "swiftnet", Kind = SovereignSurfaceKind.ControlPlane,
+                    BaseUrlEnvVar = "SWIFT_GATEWAY_URL",
+                    DefaultBaseUrl = "http://swift-gateway.default.svc.cluster.local:8080",
+                    StatusPath = "/api/SwiftNet/health", Description = "KoreSwiftNet SWIFT gateway (read status only; no transmit via gateway)." },
+
+            // Sovereign operations / governance control planes (read only):
+            // KoreOps (ops orchestration), GBCC (governance / arm control plane),
+            // Watchdog (MCP-fleet uptime + registry) and KORS (go-live readiness)
+            // are fronted as read-only liveness/status surfaces. The gateway NEVER
+            // proxies an arm, go-live trigger, restart or any state-change - those
+            // stay behind the runbook-executor confirmation phrase + PNR preflight.
+            new() { Key = "koreops", Kind = SovereignSurfaceKind.ControlPlane,
+                    BaseUrlEnvVar = "KOREOPS_URL",
+                    DefaultBaseUrl = "http://korenet-koreops.default.svc.cluster.local",
+                    StatusPath = "/health", Description = "KoreOps operations control plane (read status only)." },
+            new() { Key = "gbcc", Kind = SovereignSurfaceKind.ControlPlane,
+                    BaseUrlEnvVar = "GBCC_URL",
+                    DefaultBaseUrl = "http://gbcc.default.svc.cluster.local:8080",
+                    StatusPath = "/health", Description = "GBCC governance / arm control plane (read status only; no arm via gateway)." },
+            new() { Key = "watchdog", Kind = SovereignSurfaceKind.ControlPlane,
+                    BaseUrlEnvVar = "WATCHDOG_URL",
+                    DefaultBaseUrl = "http://watchdog.default.svc.cluster.local",
+                    StatusPath = "/health", Description = "Watchdog MCP-fleet uptime + registry (read status only)." },
+            new() { Key = "kors", Kind = SovereignSurfaceKind.ControlPlane,
+                    BaseUrlEnvVar = "KORS_URL",
+                    DefaultBaseUrl = "http://kors-golive.default.svc.cluster.local:8080",
+                    StatusPath = "/health", Description = "KORS go-live readiness control plane (read status only; no go-live via gateway)." },
         };
 
         public static SovereignEndpoint? Find(string key)
