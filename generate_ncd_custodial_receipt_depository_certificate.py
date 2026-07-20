@@ -30,10 +30,18 @@ import hashlib
 import hmac
 import json
 import os
+import sys
 import time
 import uuid
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 
 from reportlab.graphics.barcode.code128 import Code128
 from reportlab.lib import colors
@@ -777,6 +785,10 @@ class NCDCustodialDepositoryGenerator:
 
     def generate_depository_certificate(self) -> str:
         ncd = self.ncd
+        # Fail-closed anti-fabrication gate: this certificate asserts Clearstream/Euroclear
+        # depository registration for ncd['isin']. Refuse to render unless that registration
+        # is independently attested via KORE_CUSTODY_CONFIRMATIONS.
+        require_verified_custody_registration("CLEARSTREAM", ncd["isin"])
         s = self.styles
         filename = f"DEPOSITORY_CERTIFICATE_{ncd['label']}_{self.timestamp_str}.pdf"
         filepath = os.path.join(self.output_dir, filename)
@@ -978,6 +990,10 @@ class NCDCustodialDepositoryGenerator:
 
     def generate_custodial_receipt(self) -> str:
         ncd = self.ncd
+        # Fail-closed anti-fabrication gate: this receipt asserts Clearstream/Euroclear
+        # depository registration for ncd['isin']. Refuse to render unless that registration
+        # is independently attested via KORE_CUSTODY_CONFIRMATIONS.
+        require_verified_custody_registration("CLEARSTREAM", ncd["isin"])
         s = self.styles
         filename = f"CUSTODIAL_RECEIPT_{ncd['label']}_{self.timestamp_str}.pdf"
         filepath = os.path.join(self.output_dir, filename)
