@@ -983,7 +983,7 @@
       "name": "golive-mcp",
       "description": "KoreNet Go-Live MCP — go-live / deployment / rollout orchestration for the agent fleet (read-only status + readiness, gated rollout via runbook proposal)",
       "port": 9134,
-      "healthUrl": "https://mcp-golive.korenet.cloud/health",
+      "healthUrl": "https://mcp-golive.korenet.cloud/healthz",
       "mcpUrl": "https://mcp-golive.korenet.cloud/mcp",
       "transport": "http",
       "severity": "HIGH",
