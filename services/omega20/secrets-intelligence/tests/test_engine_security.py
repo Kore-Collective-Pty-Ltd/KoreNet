@@ -9,19 +9,8 @@ import pytest
 from sec.config import Settings
 from sec.engine import SecretsEngine
 from sec.lifecycle import assess_item, assess_items
-from sec.models import (
-    ItemKind,
-    LifecycleState,
-    SecretItem,
-    SecretsSnapshot,
-    Severity,
-)
-from sec.runbooks import (
-    RB_RENEW_CERT,
-    RB_REVOKE_EXPOSED,
-    RB_ROTATE_SECRET,
-    propose,
-)
+from sec.models import ItemKind, LifecycleState, SecretItem, SecretsSnapshot, Severity
+from sec.runbooks import RB_RENEW_CERT, RB_REVOKE_EXPOSED, RB_ROTATE_SECRET, propose
 from sec.security import LickSigner, SecurityError, new_correlation_id
 
 
