@@ -106,6 +106,14 @@ from requests.exceptions import RequestException
 # Add tools directory to path for ISIN registry
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools"))
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 try:
     from isin_registry import ISINRegistry, generate_valid_isin, validate_isin
 
@@ -983,6 +991,9 @@ def generate_isin(
     maturity_date: datetime,
 ) -> Dict[str, Any]:
     """Generate or register ISIN for the NCD."""
+    require_verified_custody_registration(
+        "CLEARSTREAM", f"{country_code}-{bank_name}"
+    )
     if HAS_ISIN_REGISTRY:
         registry = ISINRegistry()
         ncd_id = f"NCD-{bank_name.upper().replace(' ', '-')[:20]}-{datetime.now().strftime('%Y%m%d')}"
