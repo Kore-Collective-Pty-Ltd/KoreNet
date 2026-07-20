@@ -87,6 +87,12 @@ spec:
           value: "2"
         - name: KORE_ENVIRONMENT
           value: "production"
+        - name: AZURE_OPENAI_ENDPOINT
+          value: "https://korehubservices.cognitiveservices.azure.com/"
+        - name: AZURE_OPENAI_DEPLOYMENT
+          value: "gpt-4.1-mini"
+        - name: AZURE_OPENAI_API_VERSION
+          value: "2024-06-01"
         - name: KORENET_ADMIN_PASSWORD
           valueFrom:
             secretKeyRef:
