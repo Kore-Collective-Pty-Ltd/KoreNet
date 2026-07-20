@@ -48,11 +48,11 @@ jobs:
           username: ${{ secrets.ACR_USERNAME }}
           password: ${{ secrets.ACR_PASSWORD }}
       - name: Build and push image
-        working-directory: OmegaOmega.KoreNet.PortalModule
         run: |
           IMAGE=korenetsacr.azurecr.io/omegaomega-korenet-portal:${{ github.sha }}
           IMAGE_LATEST=korenetsacr.azurecr.io/omegaomega-korenet-portal:77777.7.7
-          docker build -t $IMAGE -t $IMAGE_LATEST -f deploy/docker/Dockerfile .
+          docker build -t $IMAGE -t $IMAGE_LATEST \
+            -f OmegaOmega.KoreNet.PortalModule/deploy/docker/Dockerfile .
           docker push $IMAGE
           docker push $IMAGE_LATEST
 
