@@ -54,6 +54,14 @@ from pathlib import Path
 # Add tools directory to path for ISIN registry
 sys.path.insert(0, str(Path(__file__).parent / "tools"))
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 # PDF generation imports
 try:
     from reportlab.lib.pagesizes import A4, letter
@@ -891,6 +899,10 @@ class NCDIssuanceOrchestrator:
         logger.info(
             f"Phase 5: Registering with Clearstream for {self.bank_config['name']}..."
         )
+
+        # Fail-closed: refuse to assert Clearstream registration without a
+        # verifiable external confirmation (KORE_CUSTODY_CONFIRMATIONS).
+        require_verified_custody_registration("CLEARSTREAM", self.isin)
 
         clearstream_record = {
             "registration_id": f"CS-REG-{uuid.uuid4().hex[:12].upper()}",
