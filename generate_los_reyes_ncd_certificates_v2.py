@@ -9,6 +9,16 @@ Title/Holder: Kore Collective Pty Ltd
 import hashlib
 import json
 import os
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import sys
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 import uuid
 from datetime import datetime, timezone
 
@@ -220,6 +230,7 @@ def generate_uv_signature(ncd_number, isin, variant, timestamp):
 
 def generate_ncd_certificate(ncd, output_dir, timestamp):
     """Generate NCD certificate PDF with all LICK and UV variants"""
+    require_verified_custody_registration("DEPOSITORY", ncd["isin"])
 
     bank_safe = ncd["bank"].replace(" ", "_").replace(".", "")
     output_path = (
