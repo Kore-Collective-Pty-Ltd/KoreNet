@@ -6,6 +6,16 @@ import hashlib
 import hmac
 import uuid
 import os
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import sys as _kn_sys
+
+_kn_sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 from datetime import datetime, timezone
 from pathlib import Path
 from fpdf import FPDF
@@ -579,6 +589,9 @@ def generate_pack(ncd_file_path):
     """Generate comprehensive NCD documentation pack with full verbatim content."""
     with open(ncd_file_path, 'r') as f:
         ncd_data = json.load(f)
+    require_verified_custody_registration(
+        "CLEARSTREAM", ncd_data.get("COMMON_ISIN", ncd_file_path)
+    )
     
     correlation_id = f"NCD-DELIVERY-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
     mt542_ref = f"MT542-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
