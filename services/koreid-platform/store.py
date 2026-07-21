@@ -183,6 +183,29 @@ class IdentityProjection:
     def audit_trail(self, aggregate_id: str) -> List[Dict]:
         return [e.envelope() for e in self._store.load(aggregate_id)]
 
+    def credential_status(self, credential_id: str) -> Optional[Dict]:
+        """Resolve a credential's revocation status across all identities.
+
+        Rebuilt from the event stream (the credential -> revoked fold lives on
+        the aggregate). Returns ``None`` when the credential id is unknown, so
+        callers can treat unknown and revoked distinctly. The credential id is
+        globally unique (issued as a UUID), so the first match is authoritative.
+        """
+        for agg_id in self._store.all_streams():
+            agg = IdentityAggregate.rehydrate(agg_id, self._store.load(agg_id))
+            cred = agg.credentials.get(credential_id)
+            if cred is not None:
+                return {
+                    "credentialId": credential_id,
+                    "aggregateId": agg_id,
+                    "type": cred.get("type"),
+                    "issuerDid": cred.get("issuerDid"),
+                    "expiresAt": cred.get("expiresAt"),
+                    "revoked": bool(cred.get("revoked")),
+                    "status": "revoked" if cred.get("revoked") else "active",
+                }
+        return None
+
 
 # --------------------------------------------------------------------------- event publisher
 
