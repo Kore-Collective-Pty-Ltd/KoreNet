@@ -140,6 +140,11 @@
       "args": ["Tools/mcp-skills-server/dist/index.js"],
       "env": { "SKILLS_ROOT": ".agents/skills" }
     },
+    "secure-filesystem": {
+      "type": "stdio",
+      "command": "C:\\Program Files\\nodejs\\npx.cmd",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "${workspaceFolder}"]
+    },
     "korenet-mcp": {
       "type": "http",
       "url": "https://mcp-korenet.korenet.cloud/mcp"
