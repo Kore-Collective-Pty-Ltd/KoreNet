@@ -107,6 +107,7 @@ async def transmit_mt199_confirmation(
     correlation_id: str,
     payload: Dict[str, Any],
     lick_signature: str,
+    lick_timestamp: int | None = None,
     settings: Settings,
     purpose: str = "PAYMENT_CONFIRMATION",
 ) -> Dict[str, Any]:
@@ -136,6 +137,7 @@ async def transmit_mt199_confirmation(
         "uetr": uetr,
         "payload": json.dumps(body_payload, separators=(",", ":"), sort_keys=True),
         "lickSignature": lick_signature,
+        "lickTimestamp": lick_timestamp,
         "isUrgent": False,
     }
     return await _post_and_confirm(
@@ -153,6 +155,7 @@ async def transmit_pacs028_status_request(
     correlation_id: str,
     payload: Dict[str, Any],
     lick_signature: str,
+    lick_timestamp: int | None = None,
     settings: Settings,
 ) -> Dict[str, Any]:
     """Transmit an ISO 20022 pacs.028 (FIToFIPaymentStatusRequest). Fail-closed.
@@ -183,6 +186,7 @@ async def transmit_pacs028_status_request(
         "uetr": uetr,
         "payload": json.dumps(body_payload, separators=(",", ":"), sort_keys=True),
         "lickSignature": lick_signature,
+        "lickTimestamp": lick_timestamp,
         "isUrgent": False,
     }
     return await _post_and_confirm(
