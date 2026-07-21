@@ -1,0 +1,92 @@
+# ---------------------------------------------------------------------------
+# Helm values overlay — V777 Teams <-> Service Bus bridge (channel/topic sync)
+# ---------------------------------------------------------------------------
+# Applied to the discrete teams-integration-bridge release (NOT the ArgoCD
+# umbrella — see ADR 0006). Consumed by Scripts/v777/deploy-fabric.ps1
+# -Component bridge. All secrets are Key Vault references via CSI, never inline.
+# ---------------------------------------------------------------------------
+fabric:
+  version: 777
+  component: teams-integration-bridge
+
+bridge:
+  replicaCount: 2                 # HA — survives single pod loss
+  image:
+    repository: korenetsacr.azurecr.io/teams-integration-bridge
+    # tag is pinned at deploy time by deploy-fabric.ps1 to an immutable digest
+    pullPolicy: IfNotPresent
+  syncDirection: two-way
+  # Two-way channel <-> topic mappings mirror communication-fabric.v777.yaml
+  channelTopicMappings:
+    - channel: KoreNet Compliance & Operations
+      topic: sentinel-events
+      inboundSubscription: korenet-graph-events
+    - channel: Payment Operations
+      topic: korenet-payment-errors
+      inboundSubscription: korenet-graph-events
+    - channel: Settlement Operations
+      topic: korenet-settlement-errors
+      inboundSubscription: korenet-graph-events
+    - channel: Compliance
+      topic: korenet-compliance-errors
+      inboundSubscription: korenet-graph-events
+    - channel: Infrastructure & SRE
+      topic: korenet-infrastructure-errors
+      inboundSubscription: korenet-graph-events
+    - channel: Vault & Identity
+      topic: korenet-vault-errors
+      inboundSubscription: korenet-graph-events
+    - channel: GitHub Activity
+      topic: korenet-github-events
+      inboundSubscription: korenet-graph-events
+
+delivery:
+  acknowledgement: required
+  retry:
+    policy: exponential-backoff
+    maxAttempts: 8
+    baseDelayMs: 200
+    maxDelayMs: 30000
+    jitter: true
+  deduplication:
+    windowSeconds: 600
+  deadLetterTopic: korenet-infrastructure-errors
+
+# Workload Identity — federated credential, no client secret.
+serviceAccount:
+  create: true
+  name: v777-bridge
+  annotations:
+    azure.workload.identity/client-id: "KEYVAULT_REF"   # resolved by CSI, never inline
+
+security:
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    fsGroup: 10001
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: [ALL]
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+observability:
+  otel:
+    enabled: true
+    exporter: application-insights
+    propagation: w3c-tracecontext
+  correlationHeaders: [X-Correlation-Id, X-Causation-Id]
