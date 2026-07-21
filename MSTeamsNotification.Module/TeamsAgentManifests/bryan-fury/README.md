@@ -1,9 +1,9 @@
 ﻿# Bryan Fury  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 107.7.7
+**Version**: 111.1.2
 **Bot ID / App ID**: `4d21fe5a-6067-4915-b4f3-e51970bb85a5`
 **Folder**: `bryan-fury`
-**Generated**: 20260716_024906
+**Generated**: 20260720_030549
 
 ## Endpoints
 

@@ -110,6 +110,7 @@ const PNR_GOLIVE_ARM_RUNBOOK_ID = 'RB-PNR-GOLIVE-ARM-20260612';
 const RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID = 'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03';
 const MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID = 'RB-MCP-FLEET-DIGEST-ROLLOUT-001';
 const ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID = 'RB-ADO-MCP-FLEET-PIPELINE-SETUP-001';
+const COPILOT_PRIME_CATALOG_DEPLOY_RUNBOOK_ID = 'RB-COPILOT-PRIME-CATALOG-DEPLOY-001';
 const QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID =
   'RB-QUANTUM-SOVEREIGN-MESH-WIREUP-DEPLOY-V1';
 const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0';
@@ -153,6 +154,16 @@ const ONBOARDING_BACKFILL_PURGE_RUNBOOK_ID = 'RB-ONBOARDING-BACKFILL-PURGE-001';
 // SECURITY/INFRASTRUCTURE only; DRY-RUN by default; fetches CA from Key Vault at
 // runtime, never prints the CA key, hard-guards the CA SKI before signing.
 const VZ_MTLS_CERT_REISSUE_RUNBOOK_ID = 'RB-VZ-MTLS-CERT-REISSUE-001';
+// SWIFT confirmation-escalation transmit runbook. Transmits NON-VALUE-BEARING
+// status-request nudges (MT199 / pacs.028 FIToFIPaymentStatusRequest) for UETRs
+// whose ACK/confirmation is missing past an SLA tier, to solicit a real
+// acknowledgment. Registered DISABLED-by-default and eligibleOnlyAfterArming: it
+// transmits on the LIVE SWIFT network, so it is a Tier-2 money-network action that
+// requires PNR armed + RS256 approval envelope + confirmation phrase + a real
+// SAG/SAA D-server endpoint. The dispatcher enables only MT199/pacs.028 and
+// explicitly keeps SWIFT_LIVE_OUTBOUND=false. It cannot move money and fabricates
+// no messageId. Fail-closed.
+const SWIFT_CONFIRMATION_ESCALATION_TX_RUNBOOK_ID = 'RB-SWIFT-CONFIRMATION-ESCALATION-TX-001';
 const EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN =
   /^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$/;
 const EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN =
@@ -1298,6 +1309,15 @@ function dispatchRunbookExecutorRolloutRunbook(
     };
   }
 
+  if (!/^korenetsacr\.azurecr\.io\/mcp\/runbook-executor@sha256:[a-f0-9]{64}$/.test(image)) {
+    return {
+      status: 'FAILED',
+      exitCode: 2,
+      stdoutTail: '',
+      stderrTail: 'image must be an immutable korenetsacr.azurecr.io/mcp/runbook-executor@sha256:<digest> reference',
+    };
+  }
+
   if (dryRun) {
     const summary = {
       runbookId,
@@ -1317,6 +1337,44 @@ function dispatchRunbookExecutorRolloutRunbook(
       stderrTail: '',
     };
   }
+
+  const previousImageProc = spawnSync(
+    'kubectl',
+    [
+      '-n', namespace, 'get', 'deployment', deployment, '-o',
+      `jsonpath={.spec.template.spec.containers[?(@.name=="${container}")].image}`,
+    ],
+    { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000, env: { ...process.env, REPO_ROOT } }
+  );
+  const previousImage = (previousImageProc.stdout ?? '').trim();
+  if (previousImageProc.status !== 0 || !previousImage) {
+    return {
+      status: 'FAILED',
+      exitCode: previousImageProc.status ?? 1,
+      stdoutTail: (previousImageProc.stdout ?? '').slice(-3000),
+      stderrTail: `Unable to resolve previous executor image; refusing rollout. ${(previousImageProc.stderr ?? '').slice(-2000)}`,
+    };
+  }
+
+  const rollback = (): { stdout: string; stderr: string; status: number | null } => {
+    const restoreProc = spawnSync(
+      'kubectl',
+      ['-n', namespace, 'set', 'image', `deployment/${deployment}`, `${container}=${previousImage}`],
+      { cwd: REPO_ROOT, encoding: 'utf8', timeout: 300_000, env: { ...process.env, REPO_ROOT } }
+    );
+    const restoreRolloutProc = restoreProc.status === 0
+      ? spawnSync(
+          'kubectl',
+          ['-n', namespace, 'rollout', 'status', `deployment/${deployment}`, '--timeout=300s'],
+          { cwd: REPO_ROOT, encoding: 'utf8', timeout: 360_000, env: { ...process.env, REPO_ROOT } }
+        )
+      : null;
+    return {
+      stdout: `${restoreProc.stdout ?? ''}\n${restoreRolloutProc?.stdout ?? ''}`.slice(-5000),
+      stderr: `${restoreProc.stderr ?? ''}\n${restoreRolloutProc?.stderr ?? ''}`.slice(-3000),
+      status: restoreRolloutProc?.status ?? restoreProc.status,
+    };
+  };
 
   const setImageProc = spawnSync(
     'kubectl',
@@ -1359,10 +1417,39 @@ function dispatchRunbookExecutorRolloutRunbook(
     }
   );
 
+  if (rolloutProc.status !== 0) {
+    const restored = rollback();
+    return {
+      status: 'FAILED',
+      exitCode: rolloutProc.status,
+      stdoutTail: `${(setImageProc.stdout ?? '').slice(-2000)}\n${(rolloutProc.stdout ?? '').slice(-3000)}\nrollback=${restored.stdout}`,
+      stderrTail: `${(rolloutProc.stderr ?? '').slice(-1500)}\nrollbackStatus=${restored.status}\n${restored.stderr}`,
+    };
+  }
+
+  const imageVerifyProc = spawnSync(
+    'kubectl',
+    [
+      '-n', namespace, 'get', 'deployment', deployment, '-o',
+      `jsonpath={.spec.template.spec.containers[?(@.name=="${container}")].image}`,
+    ],
+    { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000, env: { ...process.env, REPO_ROOT } }
+  );
+  const liveImage = (imageVerifyProc.stdout ?? '').trim();
+  if (imageVerifyProc.status !== 0 || liveImage !== image) {
+    const restored = rollback();
+    return {
+      status: 'FAILED',
+      exitCode: imageVerifyProc.status ?? 1,
+      stdoutTail: `${(rolloutProc.stdout ?? '').slice(-3000)}\nliveImage=${liveImage}\nrollback=${restored.stdout}`,
+      stderrTail: `Expected final image ${image} but found ${liveImage || '<empty>'}; rollbackStatus=${restored.status}\n${restored.stderr}`,
+    };
+  }
+
   return {
-    status: rolloutProc.status === 0 ? 'COMPLETED' : 'FAILED',
-    exitCode: rolloutProc.status,
-    stdoutTail: `${(setImageProc.stdout ?? '').slice(-3000)}\n${(rolloutProc.stdout ?? '').slice(-5000)}`,
+    status: 'COMPLETED',
+    exitCode: 0,
+    stdoutTail: `${(setImageProc.stdout ?? '').slice(-3000)}\n${(rolloutProc.stdout ?? '').slice(-5000)}\npreviousImage=${previousImage}\nliveImage=${liveImage}`,
     stderrTail: `${(setImageProc.stderr ?? '').slice(-1500)}\n${(rolloutProc.stderr ?? '').slice(-1500)}`,
   };
 }
@@ -1555,6 +1642,9 @@ type RunbookRegistration = {
   directExecutionSupported?: boolean;
   risk?: Severity;
   note?: string;
+  specPath?: string;
+  registrationStatus?: 'ACTIVE' | 'PENDING_IMPLEMENTATION';
+  implementationStatus?: 'READY' | 'PENDING';
 };
 
 type RunbookExecutionResult =
@@ -1748,6 +1838,24 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executionIntentRequired: true,
   },
   {
+    runbookId: COPILOT_PRIME_CATALOG_DEPLOY_RUNBOOK_ID,
+    title: 'Copilot Prime 111.1.3 Teams/M365 Copilot Catalog Deploy',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_COPILOT_PRIME_CATALOG_DEPLOY_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'workstation-delegated-graph-publish',
+    requiredParams: [
+      'slug', 'version', 'externalId', 'teamsAppId', 'zipSha256', 'teamName',
+      'install', 'execute', 'executionFlag', 'executionIntentObject',
+    ],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    risk: 'HIGH',
+    note: 'Digest-locked to copilot-prime v111.1.3 and the existing tenant app. Requires delegated Graph cache on the operator workstation; cannot publish any other slug/version/package.',
+  },
+  {
     runbookId: QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID,
     title: 'Quantum Sovereign Mesh Wire-Up Deployment (manual kubeconfig)',
     registered: true,
@@ -1819,7 +1927,79 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     eligibleOnlyAfterArming: false,
     executionIntentRequired: true,
   },
+  {
+    // SWIFT confirmation-escalation transmit — non-value-bearing MT199/pacs.028
+    // status-request nudges for UETRs missing an ACK past an SLA tier.
+    // eligibleOnlyAfterArming is TRUE because it transmits on the LIVE SWIFT
+    // network; disabledForExecution defaults TRUE (must be explicitly enabled by a
+    // sovereign authority). The dispatcher accepts only digest-pinned images, an
+    // explicit sender BIC, and a non-value execution intent. It sets
+    // SWIFT_LIVE_OUTBOUND=false and rolls back unhealthy deployments.
+    runbookId: SWIFT_CONFIRMATION_ESCALATION_TX_RUNBOOK_ID,
+    title: 'SWIFT Confirmation-Escalation Transmit (MT199/pacs.028 ACK nudge — gated)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SWIFT_CONFIRMATION_ESCALATION_TX_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: [
+      'senderBic', 'ackMessageFormat', 'koreSwiftNetImage', 'swiftGatewayImage',
+      'paymentConfirmationImage', 'execute', 'executionFlag', 'executionIntentObject',
+    ],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Enables non-value-bearing MT199 payment confirmations / ACK nudges and pacs.028 status requests. Requires PNR armed + RS256 approval envelope + confirmation phrase + authorized sender BIC + digest-pinned images. Forces SWIFT_LIVE_OUTBOUND=false, verifies rollout health, and rolls back on failure. Fabricates no messageId; fail-closed.'
+  },
 ];
+
+// Runbook specifications present in config/runbooks but not yet backed by a
+// reviewed executor dispatcher. Register them for inventory, governance review,
+// and approval planning, but keep execution fail-closed. Adding an entry here
+// never grants execution capability and never changes the Phase 0 allow-list.
+const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = [
+  ['rb-autonomous-operator-access-v1', 'Autonomous Operator Access', 'HIGH', 'config/runbooks/rb-autonomous-operator-access-v1.yaml'],
+  ['rb-autonomous-operator-activate-v1', 'Autonomous Operator Activation', 'HIGH', 'config/runbooks/rb-autonomous-operator-activate-v1.yaml'],
+  ['RB-CAPITEC-ABSA-1B-SAMOS-T0-001', 'Capitec to ABSA 1B SAMOS T0', 'CRITICAL', 'config/runbooks/rb-capitec-absa-1b-samos-t0-001.yaml'],
+  ['RB-CLUSTER-WORKLOAD-REPAIR-RESYNC-V1', 'Cluster Workload Repair and Resync', 'MEDIUM', 'config/runbooks/rb-cluster-workload-repair-resync-v1.yaml'],
+  ['RB-CONSOLIDATED-CRYPTO-SWIFT-LIQUIDITY-TODAY-V1', 'Consolidated Crypto SWIFT Liquidity', 'CRITICAL', 'config/runbooks/rb-consolidated-crypto-swift-liquidity-today-v1.yaml'],
+  ['RB-CONSOLIDATED-PAYROLL-REALISE-ACCOUNTS-TODAY-V1', 'Consolidated Payroll Account Realisation', 'CRITICAL', 'config/runbooks/rb-consolidated-payroll-realise-accounts-today-v1.yaml'],
+  ['RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1', 'Customer-Visible Full-Stack Go-Live', 'CRITICAL', 'config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml'],
+  ['RB-DEUTSCHE-APPROVED-PACK-001', 'Deutsche Approved Pack', 'HIGH', 'config/runbooks/rb-deutsche-approved-pack-001.yaml'],
+  ['RB-DISASTER-RECOVERY-RESTORE-001', 'Disaster Recovery Restore', 'HIGH', 'config/runbooks/rb-disaster-recovery-restore-001.yaml'],
+  ['RB-EMP001-JAN-PAYROLL-STDBANK-TREASURY-001', 'EMP-001 January Payroll Standard Bank Treasury', 'CRITICAL', 'config/runbooks/rb-emp001-january-payroll-stdbank-treasury-001.yaml'],
+  ['RB-ETH-KKUSD-TRANSFER-100K-001', 'ETH KKUSD Transfer 100K', 'CRITICAL', 'config/runbooks/rb-eth-kkusd-transfer-100k-001.yaml'],
+  ['RB-FNB-CAPITEC-PAYSHAP-500ZAR-T0-20260616', 'FNB to Capitec PayShap 500 ZAR T0', 'CRITICAL', 'config/runbooks/rb-fnb-capitec-payshap-500zar-t0-20260616.yaml'],
+  ['RB-GENESIS-BURN-500T-001', 'Genesis Burn 500T', 'CRITICAL', 'config/runbooks/rb-genesis-burn-500t-001.yaml'],
+  ['RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1', 'Ibutho Defence Standard Bank Trusted Link', 'HIGH', 'config/runbooks/rb-ibutho-defence-stdbank-trusted-link-v1.yaml'],
+  ['RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612', 'Metrobank CHF 500M Fideliter Global Resync', 'CRITICAL', 'config/runbooks/rb-metrobank-chf-500m-fideliter-global-resync-20260612.yaml'],
+  ['RB-MLG-IOLTA-SOVEREIGN-PAYOUT-001', 'MLG IOLTA Sovereign Payout', 'CRITICAL', 'config/runbooks/rb-mlg-iolta-sovereign-payout-001.yaml'],
+  ['RB-MTLS-ROTATE-001', 'Sovereign mTLS Credential Rotation', 'HIGH', 'config/runbooks/rb-mtls-rotate-001.yaml'],
+  ['RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1', 'Payroll Statutory Remittance', 'CRITICAL', 'config/runbooks/rb-payroll-statutory-remittance-sars-labour-v1.yaml'],
+  ['RB-PAYROLL-VAULT-PREFUND-MULTI-001', 'Payroll Vault Prefund Multi', 'CRITICAL', 'config/runbooks/rb-payroll-vault-prefund-multi-001.yaml'],
+  ['RB-STANDARD-BANK-DIRECTORS-SALARY-9530500-20260626', 'Standard Bank Directors Salary', 'CRITICAL', 'config/runbooks/rb-standard-bank-directors-salary-9530500-20260626.yaml'],
+  ['RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001', 'SWIFT RMA Wells Fargo and US Bank', 'HIGH', 'config/runbooks/rb-swift-rma-wells-fargo-us-bank-001.yaml'],
+  ['sovereign-cutover-v1', 'Sovereign Cutover V1', 'CRITICAL', 'config/runbooks/sovereign-cutover-v1.yaml'],
+  ['sovereign-liquidity-production-deploy-v1', 'Sovereign Liquidity Production Deploy V1', 'CRITICAL', 'config/runbooks/sovereign-liquidity-production-deploy-v1.yaml'],
+].map(([runbookId, title, risk, specPath]) => ({
+  runbookId,
+  title,
+  registered: true as const,
+  disabledForExecution: true,
+  eligibleOnlyAfterArming: true,
+  executionIntentRequired: true as const,
+  executable: false,
+  directExecutionSupported: false,
+  risk: risk as Severity,
+  specPath,
+  registrationStatus: 'ACTIVE',
+  implementationStatus: 'PENDING',
+  note: 'REGISTRATION-ONLY: specification discovered in config/runbooks, but no reviewed executor dispatcher is bound. Execution remains disabled and unsupported until a separate implementation, tests, governance review, and executor rollout are complete.',
+}));
 
 function isEmergencyPayrollRunbookId(runbookId: string): boolean {
   return (
@@ -1856,6 +2036,9 @@ function resolveEmergencyRunbookDisabled(runbookEnvName: string, defaultValue: b
 function registeredRunbook(runbookId: string): RunbookRegistration | undefined {
   const exact = EMERGENCY_PAYROLL_RUNBOOKS.find((runbook) => runbook.runbookId === runbookId);
   if (exact) return exact;
+
+  const pendingSpec = PENDING_SPEC_RUNBOOKS.find((runbook) => runbook.runbookId === runbookId);
+  if (pendingSpec) return pendingSpec;
 
   if (EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN.test(runbookId)) {
     return {
@@ -2100,6 +2283,7 @@ function createMcpServer(): McpServer {
         text: JSON.stringify((() => {
           const listedRunbooks = [
             ...EMERGENCY_PAYROLL_RUNBOOKS,
+            ...PENDING_SPEC_RUNBOOKS,
             {
               runbookIdPattern: 'RB-EMERGENCY-PAYROLL-MORGAN_US_CA-<yyyyMMddHHmmss>',
               title: 'Emergency Payroll - Morgan US/CA Lane (timestamped)',
@@ -2276,6 +2460,18 @@ function createMcpServer(): McpServer {
               setsCustomerVisible: false,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Uses DefaultAzureCredential for Azure DevOps REST. Creates only mcp-fleet-go-live-deploy bound to pipelines/go-live-mcp-fleet.yml; rejects conflicts.',
+            },
+            {
+              runbookId: COPILOT_PRIME_CATALOG_DEPLOY_RUNBOOK_ID,
+              title: 'Copilot Prime 111.1.3 Teams/M365 Copilot Catalog Deploy',
+              executable: true,
+              executionPath: 'workstation-delegated-graph-publish',
+              scriptPath: 'Scripts/rb_copilot_prime_catalog_deploy_001.py',
+              requiredParams: ['slug', 'version', 'externalId', 'teamsAppId', 'zipSha256', 'teamName', 'install', 'execute', 'executionFlag', 'executionIntentObject'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              risk: 'HIGH',
+              note: 'Digest-locked to copilot-prime v111.1.3. Requires exact phrase, RS256 approval envelope, durable nonce, PNR Armed/kill-switch clear, execution intent, and workstation delegated Graph cache.',
             },
             {
               runbookId: VZ_MTLS_CERT_REISSUE_RUNBOOK_ID,
@@ -3252,6 +3448,26 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Azure DevOps pipeline setup diagnostics.`);
+      }
+    } else if (runbookId === COPILOT_PRIME_CATALOG_DEPLOY_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_copilot_prime_catalog_deploy_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Teams catalog deployment diagnostics.`);
+      }
+    } else if (runbookId === SWIFT_CONFIRMATION_ESCALATION_TX_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_swift_confirmation_escalation_tx_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review SWIFT non-value activation and rollback diagnostics.`);
       }
     } else if (isEmergencyPayrollRunbookId(runbookId)) {
       const dispatched = dispatchEmergencyPayrollRunbook(
