@@ -622,6 +622,37 @@ the fleet remain gated behind the confirmation phrase + PNR preflight.
 
 ---
 
+## MCP Hub — Load Tools On Demand (All Agents)
+
+Every fleet agent connects to the single KoreNet **MCP hub** and can **load any
+registered tool on demand**. The hub is the declarative source of truth in
+`config/fleet/quantum-sovereign-mesh-topology.option3.yaml`
+(`liveIntegrations.mcpHub` + `liveIntegrations.meshVisibility`) and is exposed to
+all agents through the shared agent instruction
+(`.github/instructions/mcp-hub-load-on-demand.instructions.md`).
+
+- **Hub interface:** `.vscode/mcp.json` registers every MCP server once (http/stdio).
+  The watchdog registry (`infra/mcp-watchdog/mcp-servers.json`) keeps each endpoint
+  alive.
+- **Discover on demand:** an agent calls `tool_search` with a capability description
+  (e.g. "read settlement totals", "publish to eventbus", "query postgres") and the hub
+  returns the matching **deferred** tool(s).
+- **Load + call:** the chosen tool is activated and invoked identically to an always-on
+  tool; only the tools actually needed enter the active set (so the full ~1500-tool
+  catalogue never exceeds the client's active-tool cap).
+- **Authority unchanged (fail-closed):** loading a tool from the hub grants **no new
+  authority**. Read tools are available fleet-wide (`meshVisibility`); **write /
+  state-changing tools remain individually gated** per the tool-access tables above
+  (`CONFIRM RUNBOOK EXECUTION: <runbookId>` + PNR preflight). An unreachable hub
+  endpoint fails closed and is reported — never silently skipped.
+
+This capability is **additive** — it does not reduce any agent's existing grant. Benjii
+Prime already carries the full maximal hub grant; this makes the same on-demand hub
+interface available to every other agent, each still bounded by its own least-privilege
+grant and the unchanged state-change gate.
+
+---
+
 ## Security Posture
 
 - Zero-trust: every MCP tool call is authenticated via Workload Identity.
