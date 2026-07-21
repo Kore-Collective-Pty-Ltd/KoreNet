@@ -264,7 +264,48 @@ def issue_credential(aggregate_id: str, req: VcIssueReq,
 
 @app.post("/api/v1/credentials/verify")
 def verify_credential(vc: Dict[str, Any] = Body(...)):
-    return _vc.verify(vc)
+    result = _vc.verify(vc)
+    # Revocation gate: a cryptographically-valid credential that has been
+    # revoked MUST NOT verify. The VC id is "urn:koreid:vc:<credential_id>".
+    credential_id = str(vc.get("id", "")).rsplit(":", 1)[-1]
+    if credential_id:
+        status = _projection.credential_status(credential_id)
+        if status is not None and status["revoked"]:
+            reasons = list(result.get("reasons", []))
+            if "revoked" not in reasons:
+                reasons.append("revoked")
+            result["valid"] = False
+            result["reasons"] = reasons
+    result["credentialStatus"] = (
+        "revoked"
+        if credential_id and (_projection.credential_status(credential_id) or {}).get("revoked")
+        else "active"
+    )
+    return result
+
+
+@app.post("/api/v1/identities/{aggregate_id}/credentials/{credential_id}/revoke")
+def revoke_credential(aggregate_id: str, credential_id: str,
+                      reason: str = Body("", embed=True),
+                      x_correlation_id: Optional[str] = Header(None)):
+    cid = _cid(x_correlation_id)
+    agg = _load_or_404(aggregate_id)
+    v = agg.version
+    try:
+        evt = agg.revoke_credential(credential_id=credential_id, reason=reason,
+                                    correlation_id=cid)
+        _repo.append(agg, [evt], v)
+        return {"correlationId": cid, "credentialId": credential_id, "revoked": True}
+    except IdentityError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/api/v1/credentials/{credential_id}/status")
+def credential_status(credential_id: str):
+    status = _projection.credential_status(credential_id)
+    if status is None:
+        raise HTTPException(status_code=404, detail="credential not found")
+    return status
 
 
 # ------------------------------------------------------------------- passkeys (WebAuthn)
