@@ -540,7 +540,41 @@
       "validation": {
         "isin_valid": true,
         "check_digit": "9",
-        "country_code": "GB"
+        "isin_check_digit_recomputed": "9",
+        "isin_check_digit_valid": true,
+        "country_code": "GB",
+        "nsin": "499513592",
+        "nsin_source": "UNVERIFIED_PENDING_NNA_ALLOCATION"
+      },
+      "securities_identifiers": {
+        "isin": "GB4995135929",
+        "cusip": {
+          "value": null,
+          "status": "NOT_APPLICABLE_USE_CINS",
+          "note": "Barclays Plc is a UK (GB) issuer. A native US/Canada CUSIP (numeric leading character) is NOT the correct US-market identifier for a UK issuer; the correct identifier is a CINS (below). Any CUSIP previously shown was a mislabel and must not be treated as valid."
+        },
+        "cins": {
+          "value": null,
+          "prefix_group": "G",
+          "status": "PENDING_CGS_ALLOCATION",
+          "note": "The CINS (CUSIP International Numbering System) for a UK/European issuer uses a leading alpha in group 'G'. The 9-character value and its check digit are allocated by CUSIP Global Services (CGS); they cannot be self-minted. Populate only with the CGS-allocated value."
+        },
+        "common_code": {
+          "value": null,
+          "status": "PENDING_EUROCLEAR_COMMON_CODE",
+          "note": "The 9-digit Common Code is jointly allocated by Euroclear Bank and Clearstream and is required for Euroclear settlement visibility. Cannot be self-minted."
+        }
+      },
+      "euroclear": {
+        "eligible": false,
+        "status": "PENDING_ADMISSION",
+        "reason_not_visible": "The instrument is not visible on Euroclear because no Euroclear/Clearstream Common Code has been allocated and the security has not been admitted to the CSD. The ISIN NSIN (499513592) is a generated placeholder, not NNA-verified. A data-record edit cannot make the instrument appear in the live Euroclear system.",
+        "requirements_for_visibility": [
+          "CGS/NNA-allocated ISIN with a verifiable NSIN (SEDOL-based for a GB security)",
+          "Euroclear/Clearstream Common Code allocation",
+          "Formal CSD admission / issuing-and-paying-agent lodgement",
+          "Issuer (Barclays Plc) and issue documentation accepted by the CSD"
+        ]
       },
       "blockchain_anchor": "db3c9088090005e913343bbf39c28aa9e0ac5e889c1bd0144c926c0459a184c9",
       "additional_data": {
