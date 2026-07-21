@@ -128,7 +128,7 @@ spec:
     app: overdraft-dashboard
   ports:
     - name: http
-      port: 8080
+      port: 80            # aligned to live cluster: Service exposes 80 -> container 8080
       targetPort: 8080
       protocol: TCP
   type: ClusterIP
@@ -168,4 +168,4 @@ spec:
               service:
                 name: overdraft-dashboard
                 port:
-                  number: 8080
+                  number: 80    # aligned to live Service port (80 -> container 8080)
