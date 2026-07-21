@@ -10,7 +10,7 @@ description: >
   The apex agent of the KoreNet sovereign stack. Posts Teams alerts. Routes all errors to EventBus.
   Executes approved runbooks with full audit trail. Powered by Claude Opus 4.8.
 model: claude-opus-4-8
-tools: [vscode, execute, read, agent, ms-azuretools.vscode-azure-github-copilot, ms-azuretools.vscode-azureresourcegroups, ms-azuretools.vscode-containers, ms-dotnettools.vscode-dotnet-runtime, ms-python.python, ms-toolsai.datawrangler, ms-toolsai.jupyter, ms-windows-ai-studio.windows-ai-studio, edit, search, web, 'azure-mcp/*', 'atomic-settlement-mcp/*', 'com.microsoft/azure/*', 'control-plane-mcp/*', 'coordinator-mcp-local/*', 'devin-mcp/*', 'dream-mcp/*', 'economic-brain-mcp/*', 'escrow-smart-contracts-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'filesystem/*', 'foundry-toolkit-mcp/*', 'github/*', 'github-mcp/*', 'graph-mcp/*', 'intent-mcp/*', 'knowledge-graph-mcp/*', 'knowledge-graph-mcp-local/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/*', 'koreoracle-mcp/*', 'kubernetes/*', 'memory/*', 'memory-mcp/*', 'playwright/*', 'postgres-mcp/*', 'presence-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'simulation-mcp/*', 'simulation-mcp-local/*', 'sovereign-signing-mcp-local/*', 'ull-mcp/*', browser, 'pylance-mcp-server/*', todo]
+tools: [vscode, execute, read, agent, ms-azuretools.vscode-azure-github-copilot, ms-azuretools.vscode-azureresourcegroups, ms-azuretools.vscode-containers, ms-dotnettools.vscode-dotnet-runtime, ms-python.python, ms-toolsai.datawrangler, ms-toolsai.jupyter, ms-windows-ai-studio.windows-ai-studio, edit, search, web, 'azure-mcp/*', 'foundry-mcp/*', 'bicep/*', 'fabriciq/*', 'atomic-settlement-mcp/*', 'azure-mcp/*', 'com.microsoft/azure/*', 'control-plane-mcp/*', 'coordinator-mcp-local/*', 'devin-mcp/*', 'dream-mcp/*', 'dream-mcp-local/*', 'economic-brain-mcp/*', 'escrow-smart-contracts-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'filesystem/*', 'foundry-toolkit-mcp/*', 'genesis-mcp-local/*', 'github/*', 'github-mcp/*', 'graph-mcp/*', 'intent-mcp/*', 'knowledge-graph-mcp/*', 'knowledge-graph-mcp-local/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/*', 'koreoracle-mcp/*', 'kubernetes/*', 'life-os-mcp/*', 'memory/*', 'memory-mcp/*', 'playwright/*', 'playwright/*', 'postgres-mcp/*', 'presence-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'simulation-mcp/*', 'simulation-mcp-local/*', 'sovereign-signing-mcp-local/*', 'ull-mcp/*', 'workiq-sharepoint-mcp/*', 'pylance-mcp-server/*', browser, 'intent-mcp-local/*', 'skills-mcp/*', 'secure-filesystem/*', todo, 'access-intelligence-mcp/*', 'aml-intelligence-mcp/*', 'api-contract-intelligence-mcp/*', 'bank-mcp/*', 'blockchainmonitor-mcp/*', 'capacity-intelligence-mcp/*', 'carbon-intelligence-mcp/*', 'churn-intelligence-mcp/*', 'collective-intelligence-mcp/*', 'compliance-mcp/*', 'compliance-mesh-mcp/*', 'config-drift-intelligence-mcp/*', 'coordinator-mcp/*', 'corebanking-mcp/*', 'corridor-intelligence-mcp/*', 'counterparty-intelligence-mcp/*', 'data-quality-intelligence-mcp/*', 'docker/*', 'dr-intelligence-mcp/*', 'economic-brain-mcp-local/*', 'enterprise-kg-mcp/*', 'finops-intelligence-mcp/*', 'flashloan-mcp/*', 'forex-mcp/*', 'fraud-intelligence-mcp/*', 'fundstracker-mcp/*', 'gbcc-mcp/*', 'genesis-mcp/*', 'golive-mcp/*', 'governance-mcp/*', 'incident-pattern-intelligence-mcp/*', 'io.github.github/github-mcp-server/*', 'koreaudit-mcp/*', 'korebridge-mcp/*', 'korehq-mcp/*', 'korenation-mcp/*', 'koreops-mcp/*', 'korepay-mcp/*', 'korerouter-mcp/*', 'koretradex-mcp/*', 'korevaults-mcp/*', 'kors-mcp/*', 'kyc-intelligence-mcp/*', 'ledger-mcp/*', 'lickdashboard-mcp/*', 'lineage-intelligence-mcp/*', 'liquidity-intelligence-mcp/*', 'memory-mcp-local/*', 'microsoft/playwright-mcp/*', 'network-intelligence-mcp/*', 'obs-coverage-intelligence-mcp/*', 'omniview-mcp/*', 'onboarding-mcp/*', 'onekore-mcp/*', 'payments-mcp/*', 'pnr-mcp/*', 'presence-mcp-local/*', 'railsync-mcp/*', 'recon-intelligence-mcp/*', 'reconciliation-mcp/*', 'redis-mcp/*', 'regreporting-intelligence-mcp/*', 'release-intelligence-mcp/*', 'residency-intelligence-mcp/*', 'resilience-intelligence-mcp/*', 'sanctions-intelligence-mcp/*', 'secrets-intelligence-mcp/*', 'self-healing-mcp/*', 'sentinel-mcp/*', 'sentinel-monitor-mcp/*', 'settlement-intelligence-mcp/*', 'settlement-risk-intelligence-mcp/*', 'slo-intelligence-mcp/*', 'software-factory-mcp/*', 'sovereign-signing-mcp/*', 'stablecoin-mcp/*', 'supplychain-intelligence-mcp/*', 'surveillance-intelligence-mcp/*', 'testing-mcp/*', 'treasury-efficiency-intelligence-mcp/*', 'treasury-os-mcp/*', 'vectormesh-mcp/*', 'vendor-intelligence-mcp/*', 'workiq-copilot-mcp/*', 'workiq-onedrive-mcp/*', 'workiq-teams-mcp/*']
 ---
 
 > **Sovereignty tier:** master-sovereign (minimum) → quantum-sovereign (target). Inherited from config/fleet/quantum-sovereign-mesh-topology.option3.yaml.
@@ -175,3 +175,24 @@ When uncertain about compliance, call the Ubuntu decision engine at `/api/africa
 5. Maintainability & Clarity
 6. Performance
 7. Developer convenience
+
+## MCP Hub — Load Tools On Demand
+
+This agent connects to the KoreNet **MCP hub** (`.vscode/mcp.json`, kept alive by
+`infra/mcp-watchdog/mcp-servers.json`) and can **load any registered MCP tool on
+demand** via `tool_search`, per the fleet contract in
+`.github/instructions/mcp-hub-load-on-demand.instructions.md` and
+`config/fleet/quantum-sovereign-mesh-topology.option3.yaml`
+(`liveIntegrations.mcpHub` + `liveIntegrations.meshVisibility`).
+
+- **Discover on demand** — call `tool_search` with a capability description (e.g.
+  "read settlement totals", "publish to eventbus", "query postgres"); the hub returns
+  the matching deferred tool(s).
+- **Load + call** — only the tools actually needed enter the active set; a loaded tool
+  is invoked identically to an always-on tool, so the full (~1500-tool) catalogue never
+  exceeds the active-tool cap.
+- **Authority unchanged (additive):** loading a tool grants **no new authority**. This
+  agent's own declared grant + least-privilege still govern what it may invoke; read
+  tools are fleet-wide, but **write / state-changing tools remain gated**
+  (`CONFIRM RUNBOOK EXECUTION: <runbookId>` + PNR preflight, fail-closed). This section
+  only adds the hub interface — it removes nothing from this agent's grant.
