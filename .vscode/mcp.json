@@ -140,6 +140,12 @@
       "args": ["Tools/mcp-skills-server/dist/index.js"],
       "env": { "SKILLS_ROOT": ".agents/skills" }
     },
+    "testing-mcp": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["Tools/mcp-testing-server/dist/index.js"],
+      "env": { "TEST_RESULTS_ROOT": ".korenet/test-results" }
+    },
     "secure-filesystem": {
       "type": "stdio",
       "command": "C:\\Program Files\\nodejs\\npx.cmd",
