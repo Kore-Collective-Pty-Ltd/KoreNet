@@ -285,12 +285,14 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
         }
         var purpose = request.Purpose;
 
-        var signedPayload = System.Text.Json.JsonSerializer.Serialize(new
-        {
-            correlationId = corr,
+        var signedPayload = SwiftNetStatusRequest.CreateAuthorizationPayload(
+            corr,
             purpose,
-            uetr = request.Uetr,
-        });
+            request.Uetr);
+        if (!SwiftNetReadiness.Evaluate(_configuration).SignerConfigured)
+        {
+            return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "REJECTED", ErrorMessage = "LICK authorization is not configured (fail-closed)" };
+        }
         if (request.LickTimestamp is null || string.IsNullOrWhiteSpace(request.LickSignature) ||
             !_lickSigner.Verify(signedPayload, request.LickTimestamp.Value, request.LickSignature))
         {
@@ -344,6 +346,7 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
             content.Headers.Add("X-Receiver-Bic", request.ReceiverBic);
             content.Headers.Add("X-Non-Value-Bearing", "true");
             content.Headers.Add("X-LICK-Signature", request.LickSignature);
+            content.Headers.Add("X-LICK-Timestamp", request.LickTimestamp!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
             _logger.LogInformation("Transmitting {MessageType} status-request to SWIFT {Endpoint} UETR={Uetr}", messageType, endpoint, request.Uetr);
             var response = await client.PostAsync(endpoint, content);
@@ -615,4 +618,14 @@ public class SwiftNetStatusRequest
     public string? CorrelationId { get; set; }
     public string? LickSignature { get; set; }
     public long? LickTimestamp { get; set; }
+
+    public static string CreateAuthorizationPayload(string correlationId, string purpose, string uetr)
+    {
+        return System.Text.Json.JsonSerializer.Serialize(new
+        {
+            correlationId,
+            purpose,
+            uetr,
+        });
+    }
 }

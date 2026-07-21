@@ -752,6 +752,55 @@ def test_iso_camt053_roundtrip():
     assert parsed[0].uetr == entries[0].uetr
 
 
+def test_iso_camt052_intraday_report_roundtrip():
+    iso = Iso20022Serializer()
+    u = UetrService()
+    entries = [
+        CanonicalEntry(
+            Money.of("250.00", ZAR), "CRDT", uetr=u.generate(), reference="RPT1"
+        ),
+    ]
+    xml = iso.to_camt052(
+        account_id="TREASURY_CORE_ZAR",
+        currency=ZAR,
+        opening=Money.of("1000.00", ZAR),
+        closing=Money.of("1250.00", ZAR),
+        entries=entries,
+    )
+    assert "camt.052.001.08" in xml
+    assert "BkToCstmrAcctRpt" in xml
+    assert "ITBD" in xml  # interim booked balance, not closing (CLBD)
+    parsed = iso.parse_camt052(xml)
+    assert len(parsed) == 1
+    assert parsed[0].amount.minor == 25000
+    assert parsed[0].credit_debit == "CRDT"
+    assert parsed[0].uetr == entries[0].uetr
+
+
+def test_iso_camt054_notification_roundtrip():
+    iso = Iso20022Serializer()
+    u = UetrService()
+    entries = [
+        CanonicalEntry(
+            Money.of("75.50", ZAR), "DBIT", uetr=u.generate(), reference="N1"
+        ),
+        CanonicalEntry(
+            Money.of("12.00", ZAR), "CRDT", uetr=u.generate(), reference="N2"
+        ),
+    ]
+    xml = iso.to_camt054(account_id="SETTLEMENT_OUT_ZAR", entries=entries)
+    assert "camt.054.001.08" in xml
+    assert "BkToCstmrDbtCdtNtfctn" in xml
+    # Notifications carry entries but no OPBD/CLBD balance blocks.
+    assert "OPBD" not in xml
+    parsed = iso.parse_camt054(xml)
+    assert len(parsed) == 2
+    assert parsed[0].amount.minor == 7550
+    assert parsed[0].credit_debit == "DBIT"
+    assert parsed[1].amount.minor == 1200
+    assert parsed[1].credit_debit == "CRDT"
+
+
 # ── Tier 3: five-layer reconciliation #13 ──────────────────────────────────
 def test_reconciliation_passes_clean_state():
     svc = _fresh_service()

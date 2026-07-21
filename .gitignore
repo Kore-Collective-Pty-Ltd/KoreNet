@@ -97,3 +97,6 @@ _sovgw_src.tar.gz
 
 # Identity allocation / KoreID rosters (contain PII) - NEVER commit
 *-allocation-list.csv
+
+# Ephemeral runbook approvals/parameters (signed, short-lived, never source)
+Tools/runbook-executor/tmp/*.json

@@ -28,7 +28,7 @@ namespace KoreNet.API.Services.Fleet
             new("ff90c742-8d2b-42bf-930a-c07b18136ffd", "admiral-togo", "Admiral Togo", new[]{"korenet-payment-errors","korenet-settlement-errors"}, new[]{"settlement.route.decided"}),
             new("d206ac20-ef6f-4245-b4ec-50c25aa1e7cd", "ananzi", "Ananzi", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),
             new("5b263293-e22b-42ae-8fa0-64e29c765b1c", "anna", "Anna", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),
-            new("e27d344e-568d-4d2a-bd46-30207143337a", "autonomous-operator", "Autonomous Operator", new[]{"korenet-infrastructure-errors","korenet-payment-errors","korenet-settlement-errors","korenet-compliance-errors"}, new[]{"korenet-infrastructure-events"}),
+            new("838c2000-0daf-43db-a934-62a84806f0ab", "autonomous-operator", "Autonomous Operator", new[]{"korenet-infrastructure-errors","korenet-payment-errors","korenet-settlement-errors","korenet-compliance-errors"}, new[]{"korenet-infrastructure-events"}),
             new("0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35", "benjii-prime", "Benjii Prime", new[]{"korenet-settlement-errors","korenet-compliance-errors","korenet-infrastructure-errors"}, new[]{"settlement.route.decided","settlement.state.changed","prime.orchestration.cycle"}),
             new("8c8a3bd1-bb93-45a6-a495-380783e62b49", "bob-the-builder", "Bob The Builder", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),
             new("4d21fe5a-6067-4915-b4f3-e51970bb85a5", "bryan-fury", "Bryan Fury", new[]{"korenet-infrastructure-errors","korenet-settlement-errors"}, new[]{"korenet-infrastructure-events"}),
