@@ -1,0 +1,80 @@
+runbookId: RB-OVERDRAFT-FACILITY-DISBURSE-001
+version: v1
+status: GOVERNANCE_REVIEW
+title: Overdraft facility drawdown / disbursement (gated, inert)
+
+# Authored INERT. This runbook DEFINITION does not execute and moves no money.
+# It codifies the fail-closed gate sequence for an overdraft-facility drawdown.
+# It is NOT yet registered in the runbook-executor; registration + an RS256
+# approval envelope from an enabled authority are required before any use, and
+# even then execution is performed ONLY by the runbook-executor invoked by an
+# authorized human operator. No agent may move money.
+
+disburseContract:
+  executeMode: gated            # false until all gates pass at runtime
+  armed: false
+  moneyMovement: true           # this is a real credit-facility drawdown
+  agentMayExecute: false        # Tier-2: never agent-liftable
+  irreversibleActions: gated
+  failClosed: true
+  fabricFirst: true             # all writes via Fabric gateway, no direct DB writes
+  directDatabaseWrites: prohibited
+  eventBusRequired: true
+  correlationIdRequired: true
+  causationIdRequired: true
+  exactDecimalMoney: true       # Decimal only; never float; no rounding/auto-correct
+  killSwitchHonored: true
+  pnrPreflightRequired: true
+  confirmationPhraseRequired: true
+
+governance:
+  owner: KoreNet Sovereign Governance Board + Treasury Ops
+  authorityTiers: docs/governance/agent-authority-tiers.md
+  tier: 2                       # money movement — never agent-liftable
+  selfApprovalAllowed: false
+
+# All gates must pass, in order. Any failure -> RUNBOOK_EXECUTION_REJECTED to
+# korenet-payment-errors (money path) with the failing gate + reason; stop.
+disburseGateSequence:
+  - id: policy-parse
+    requirement: disburse contract toggles match this runbook
+  - id: facility-authorization
+    requirement: "verified overdraft facility record exists AND facility is authorized/active"
+    failClosedOnMissing: true
+  - id: borrower-acceptance
+    requirement: "signed borrower acceptance present (legalEffect != PENDING_SIGNED_BORROWER_ACCEPTANCE)"
+  - id: beneficiary-ssi
+    requirement: "verified beneficiary + Standard Settlement Instructions (BIC/IBAN/account) validated"
+  - id: sanctions-aml
+    requirement: "OFAC/sanctions screening + AML clearance PASS on beneficiary + ordering party"
+  - id: source-of-funds
+    requirement: "source-of-funds / facility limit + drawdown amount within authorized limit"
+  - id: pnr-preflight
+    requirement: "state == Armed AND killSwitchArmed == false AND reachable"
+    failClosedOnUnset: true
+  - id: kill-switch
+    requirement: "local kill-switch not armed"
+  - id: confirmation-phrase
+    requirement: "CONFIRM RUNBOOK EXECUTION: RB-OVERDRAFT-FACILITY-DISBURSE-001"
+  - id: executor-dispatch
+    requirement: "runbooks.execute only; gate decision allowed == true; invoked by a human operator"
+
+parameters:
+  facilityId: { type: string, required: true }
+  beneficiary: { type: string, required: true }
+  beneficiaryBank: { type: string, required: true }        # e.g. BIC
+  amount: { type: decimal, required: true }                # exact decimal; no float
+  currency: { type: string, required: true }               # ISO 4217
+  drawdownReference: { type: string, required: true }
+  correlationId: { type: uuid, required: true }
+
+errorRouting:
+  moneyPath: korenet-payment-errors
+  compliancePath: korenet-compliance-errors
+  infraPath: korenet-infrastructure-errors
+
+wiring:
+  gateModule: core/governance/armed_gate.py                # reuse the fail-closed gate pattern
+  executor: runbook-executor (runbooks.execute)            # gated; RS256 approval envelope required
+  registeredInExecutor: false                              # MUST be registered before any use
+  facilityRecordsExample: docs/facilities/                 # verified facility proposals live here
