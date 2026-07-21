@@ -137,6 +137,8 @@ jobs:
     needs: build-push
     runs-on: self-hosted
     environment: production
+    env:
+      FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID: ${{ vars.FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID }}
     steps:
       - uses: actions/checkout@v4
 
@@ -165,8 +167,16 @@ jobs:
       - name: Apply FastAPI deployment manifests
         run: |
           set -euo pipefail
+          if [ -z "${FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID}" ]; then
+            echo "FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID is required; refusing to reuse the shared default identity."
+            exit 1
+          fi
           kubectl apply -f Infrastructure/k8s/korenet-infrastructure-fastapi.yaml
           kubectl apply -f Infrastructure/k8s/korenet-infrastructure-fastapi-default.yaml
+          kubectl annotate serviceaccount korenet-infrastructure-fastapi -n korenet --overwrite \
+            azure.workload.identity/client-id="${FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID}"
+          kubectl annotate serviceaccount korenet-infrastructure-fastapi -n default --overwrite \
+            azure.workload.identity/client-id="${FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID}"
 
       - name: Roll out FastAPI deployment
         env:
