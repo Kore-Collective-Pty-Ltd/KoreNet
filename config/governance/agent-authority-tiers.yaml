@@ -73,6 +73,27 @@ agents:
   autonomous-operator:
     maxTier: tier1_low_risk_reversible
     tier2Posture: propose-only
+  # Apex + engineering agents granted the gated WRITE PATH (scoped fabric-proxy
+  # write tools + runbook-executor + cluster). Autonomous up to Tier-1
+  # (non-financial, reversible, auto-rollback); every Tier-2 (money / settlement /
+  # ledger / arming / secrets / prod-payment rollout) stays propose-only and
+  # human-gated. Rights are APPLYABLE here — edit this map to grant/adjust an
+  # agent's ceiling; no agent redeploy, and the Tier-2 gate is never liftable.
+  sovereign-cloud:
+    maxTier: tier1_low_risk_reversible
+    tier2Posture: propose-only
+  copilot-prime:
+    maxTier: tier1_low_risk_reversible
+    tier2Posture: propose-only
+  eternal-dragon-kingdom:
+    maxTier: tier1_low_risk_reversible
+    tier2Posture: propose-only
+  bryan-fury:
+    maxTier: tier1_low_risk_reversible
+    tier2Posture: propose-only
+  bob-the-builder:
+    maxTier: tier1_low_risk_reversible
+    tier2Posture: propose-only
 
 invariants:
   - No agent may approve, lift, bypass, or self-supply a Tier-2 gate.

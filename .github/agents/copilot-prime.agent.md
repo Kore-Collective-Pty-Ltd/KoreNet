@@ -10,7 +10,14 @@ description: >
   payment, NCD, CRM, and all 27 fleet agents. Competes directly with Devin for autonomous multi-step
   engineering tasks. Routes all errors to KoreNet EventBus. Posts Teams alerts via Graph.
 model: claude-opus-4-8
-tools: [vscode, execute, read, agent, ms-azuretools.vscode-azure-github-copilot, ms-azuretools.vscode-azureresourcegroups, ms-azuretools.vscode-containers, ms-dotnettools.vscode-dotnet-runtime, ms-python.python, ms-toolsai.datawrangler, ms-toolsai.jupyter, ms-windows-ai-studio.windows-ai-studio, edit, search, web, 'azure-mcp/*', 'bicep/*', 'foundry-mcp/*', 'fabriciq/*', 'atomic-settlement-mcp/*', 'azure-mcp/*', 'com.microsoft/azure/*', 'control-plane-mcp/*', 'coordinator-mcp-local/*', 'devin-mcp/*', 'dream-mcp/*', 'economic-brain-mcp/*', 'escrow-smart-contracts-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'filesystem/*', 'foundry-toolkit-mcp/*', 'github/*', 'github-mcp/*', 'graph-mcp/*', 'intent-mcp/*', 'knowledge-graph-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/*', 'koreoracle-mcp/*', 'kubernetes/*', 'memory/*', 'memory-mcp/*', 'playwright/*', 'playwright/*', 'postgres-mcp/*', 'presence-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'simulation-mcp/*', 'simulation-mcp-local/*', 'sovereign-signing-mcp-local/*', 'ull-mcp/*', browser, 'pylance-mcp-server/*', 'knowledge-graph-mcp-local/*', todo]
+# MINIMAL always-on core. Everything else (the full ~150-server MCP catalogue —
+# reads fleet-wide, writes gated) is pulled from the MCP hub ON DEMAND via
+# tool_search per the "MCP Hub — Load Tools On Demand" section below and the
+# fleet contract in config/fleet/quantum-sovereign-mesh-topology.option3.yaml
+# (liveIntegrations.mcpHub). Loading a hub tool grants NO new authority; writes
+# stay gated (confirmation phrase + PNR preflight). Do NOT hardwire servers here
+# — register them in .vscode/mcp.json and they become loadable with no agent redeploy.
+tools: [vscode, execute, read, edit, search, web, agent, browser, todo, 'sequential-thinking/*', 'memory/*']
 ---
 
 > **Sovereignty tier:** master-sovereign (minimum) → quantum-sovereign (target). Inherited from config/fleet/quantum-sovereign-mesh-topology.option3.yaml.
@@ -241,3 +248,24 @@ All financial calculations use exact decimal arithmetic - never IEEE 754 floatin
 - Never silence errors - always publish to mapped EventBus topic
 - Never write `eval()`, dynamic SQL, or shell injection patterns
 - Never `--force-push` or `git reset --hard` on shared branches without confirmation
+
+## MCP Hub — Load Tools On Demand
+
+This agent connects to the KoreNet **MCP hub** (`.vscode/mcp.json`, kept alive by
+`infra/mcp-watchdog/mcp-servers.json`) and can **load any registered MCP tool on
+demand** via `tool_search`, per the fleet contract in
+`.github/instructions/mcp-hub-load-on-demand.instructions.md` and
+`config/fleet/quantum-sovereign-mesh-topology.option3.yaml`
+(`liveIntegrations.mcpHub` + `liveIntegrations.meshVisibility`).
+
+- **Discover on demand** — call `tool_search` with a capability description (e.g.
+  "read settlement totals", "publish to eventbus", "query postgres"); the hub returns
+  the matching deferred tool(s).
+- **Load + call** — only the tools actually needed enter the active set; a loaded tool
+  is invoked identically to an always-on tool, so the full (~1500-tool) catalogue never
+  exceeds the active-tool cap.
+- **Authority unchanged (additive):** loading a tool grants **no new authority**. This
+  agent's own declared grant + least-privilege still govern what it may invoke; read
+  tools are fleet-wide, but **write / state-changing tools remain gated**
+  (`CONFIRM RUNBOOK EXECUTION: <runbookId>` + PNR preflight, fail-closed). This section
+  only adds the hub interface — it removes nothing from this agent's grant.
