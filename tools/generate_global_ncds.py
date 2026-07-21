@@ -10,6 +10,16 @@ All NCDs: 5-year term, 5% coupon, ISIN and Clearstream registered
 
 import json
 import os
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import sys as _kn_sys
+
+_kn_sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 import hashlib
 import uuid
 from datetime import datetime, timedelta
@@ -503,6 +513,7 @@ def main():
             for amount, currency, amount_label in ncds_to_generate:
                 # Generate ISIN
                 isin = generate_isin(country_code, bank_name)
+                require_verified_custody_registration("CLEARSTREAM", isin)
                 cert_number = f"NCD-{country_code}-{i+1:05d}-{amount_label}"
                 
                 # Generate HTML and PDF
