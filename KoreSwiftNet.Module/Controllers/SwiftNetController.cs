@@ -35,7 +35,7 @@ public class SwiftNetController : ControllerBase
     [ProducesResponseType(401)]
     public async Task<IActionResult> ProcessPayment([FromBody] SwiftNetPaymentRequest request)
     {
-        _logger.LogInformation("Received SwiftNet payment request: {Amount} {Currency}", 
+        _logger.LogInformation("Received SwiftNet payment request: {Amount} {Currency}",
             request.Amount, request.Currency);
 
         var result = await _swiftNetService.ProcessPaymentAsync(request);
@@ -88,7 +88,7 @@ public class SwiftNetController : ControllerBase
     {
         using var reader = new StreamReader(Request.Body);
         var pacs008Xml = await reader.ReadToEndAsync();
-        
+
         _logger.LogInformation("Received pacs.008 message");
 
         var result = await _swiftNetService.ProcessPacs008Async(pacs008Xml);
@@ -188,5 +188,32 @@ public class SwiftNetController : ControllerBase
             version = "7.7.7",
             timestamp = DateTime.UtcNow
         });
+    }
+
+    /// <summary>
+    /// Transmit a NON-VALUE-BEARING status-request / acknowledgment nudge (MT199 or
+    /// ISO 20022 pacs.028) for a UETR whose confirmation is missing. Carries no funds
+    /// instruction and NEVER fabricates a messageId. Fail-closed: only transmits when
+    /// the dedicated SWIFT status-request outbound gate is armed, timestamped LICK
+    /// authorization verifies, and the channel is configured; otherwise reports
+    /// NOT_SENT or REJECTED. The value-bearing SWIFT live-outbound gate is independent.
+    /// </summary>
+    /// <param name="request">The status-request payload (sender/receiver BIC, UETR, messageType, LICK signature).</param>
+    /// <response code="200">Transmitted (real messageId returned)</response>
+    /// <response code="400">Not sent / rejected / not confirmed (fail-closed)</response>
+    [HttpPost("status-request")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(SwiftNetResponse), 200)]
+    [ProducesResponseType(400)]
+    public async Task<IActionResult> SendStatusRequest([FromBody] SwiftNetStatusRequest request)
+    {
+        _logger.LogInformation("Received SWIFT status-request nudge: {MessageType} UETR={Uetr}", request.MessageType, request.Uetr);
+
+        var result = await _swiftNetService.SendStatusRequestAsync(request);
+
+        if (result.Success)
+            return Ok(result);
+        else
+            return BadRequest(result);
     }
 }
