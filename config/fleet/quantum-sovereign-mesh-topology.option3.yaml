@@ -617,6 +617,29 @@ liveIntegrations:
       - vendor-intelligence-mcp              # vendor_* vendor spend intelligence
     transport: mcp
     writeToolsRemainGated: true
+  # MCP hub — the single interface every fleet agent uses to LOAD TOOLS ON DEMAND.
+  # The hub holds the full catalogue of MCP servers/tools; an agent pulls only the
+  # tools it needs, when it needs them, via tool_search. Loading a tool grants NO
+  # new authority — read tools are available fleet-wide (see meshVisibility above),
+  # and write/state-changing tools remain individually gated per AGENTS.md. This is
+  # the declarative source of truth for "all agents can load needed tools on demand".
+  mcpHub:
+    appliesTo: all-fleet-agents
+    hubInterface: .vscode/mcp.json                    # single hub registry (http/stdio server entries)
+    keepAlive: infra/mcp-watchdog/mcp-servers.json    # watchdog keeps each hub endpoint alive
+    discovery: tool_search                            # on-demand deferred-tool activation
+    loadModel: on-demand                              # only the tools actually needed enter the active set
+    grantsNewAuthority: false                         # loading a tool != authority; each agent's grant is unchanged
+    readToolsFleetWide: true                          # every read tool in meshVisibility is loadable by any agent
+    writeToolsRemainGated: true                       # write/state-change tools => confirmation phrase + PNR preflight
+    failClosed: true                                  # an unreachable hub endpoint fails closed; never a silent skip
+    catalogue:
+      # Authoritative loadable catalogue = the hub registry + watchdog registry +
+      # the meshVisibility.services set above. Any server registered here is
+      # loadable on demand by any agent (invocation still governed by the gate).
+      source: .vscode/mcp.json#servers
+      plusWatchdog: infra/mcp-watchdog/mcp-servers.json
+      plusMeshVisibility: liveIntegrations.meshVisibility.services
   gateways:
     # Sovereign gateway fabric the fleet is wired through. These are routing /
     # clearance surfaces, NOT credential grants; all state-changing traffic still
