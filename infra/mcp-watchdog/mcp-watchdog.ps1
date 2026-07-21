@@ -246,6 +246,33 @@ function Invoke-McpRestart {
     return @{ Success = $false; Method = "none"; Output = "No restart strategy available" }
 }
 
+# --- EventBus auth: resolve the publish JWT from Key Vault (no hardcoded secret) --
+# Precedence: explicit $env:KORENET_MCP_JWT wins; otherwise fetch the established
+# Bearer token from Key Vault via the operator's az login (DefaultAzureCredential),
+# vault/secret overridable by env. Cached for the process; fail-soft (returns $null
+# so publish degrades to unauthenticated exactly as before — never crashes the loop).
+# The secret VALUE is never written to logs or the console.
+$script:__mcpJwtCache = $null
+$script:__mcpJwtTried = $false
+function Resolve-KoreNetMcpJwt {
+    if ($env:KORENET_MCP_JWT) { return $env:KORENET_MCP_JWT }
+    if ($script:__mcpJwtCache) { return $script:__mcpJwtCache }
+    if ($script:__mcpJwtTried) { return $null }
+    $script:__mcpJwtTried = $true
+    $vault  = if ($env:KORENET_MCP_JWT_VAULT) { $env:KORENET_MCP_JWT_VAULT } else { 'koreconfigsa' }
+    $secret = if ($env:KORENET_MCP_JWT_SECRET) { $env:KORENET_MCP_JWT_SECRET } else { 'JWT-API-KEY' }
+    if (-not (Get-Command az -ErrorAction SilentlyContinue)) { return $null }
+    try {
+        $val = az keyvault secret show --vault-name $vault --name $secret --query value -o tsv 2>$null
+        if ($LASTEXITCODE -eq 0 -and $val) {
+            $script:__mcpJwtCache = ($val -join '').Trim()
+            Write-Host "  OK Resolved EventBus JWT from Key Vault ($vault/$secret)" -ForegroundColor DarkGreen
+            return $script:__mcpJwtCache
+        }
+    } catch { }
+    return $null
+}
+
 function Publish-ErrorEvent {
     param(
         [string]$Endpoint,
@@ -290,8 +317,9 @@ function Publish-ErrorEvent {
 
     try {
         $headers = @{}
-        if ($env:KORENET_MCP_JWT) {
-            $headers['Authorization'] = "Bearer $($env:KORENET_MCP_JWT)"
+        $jwt = Resolve-KoreNetMcpJwt
+        if ($jwt) {
+            $headers['Authorization'] = "Bearer $jwt"
         }
 
         Invoke-RestMethod -Uri $Endpoint -Method POST -Body $payload -ContentType "application/json" -Headers $headers -TimeoutSec 10 -ErrorAction Stop | Out-Null
@@ -299,7 +327,7 @@ function Publish-ErrorEvent {
     }
     catch {
         if ($_.Exception.Message -match '401') {
-            Write-Host "  WARN EventBus publish unauthorized at $Endpoint (set KORENET_MCP_JWT for authenticated publish)" -ForegroundColor DarkYellow
+            Write-Host "  WARN EventBus publish unauthorized at $Endpoint (no JWT: set KORENET_MCP_JWT or ensure az login can read Key Vault koreconfigsa/JWT-API-KEY)" -ForegroundColor DarkYellow
         }
         else {
             Write-Host "  WARN Could not publish to EventBus ($Endpoint): $_" -ForegroundColor DarkYellow
