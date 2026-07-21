@@ -42,6 +42,7 @@ from knowledgegraph import KnowledgeGraph, KnowledgeGraphError
 from memory import MemoryFabric
 from pydantic import BaseModel, Field
 from registry import AgentRegistry
+from rootcause import RootCauseAnalyzer, RootCauseError
 from trust import TrustError, get_engine
 
 VERSION = "1.2.0"
@@ -101,6 +102,7 @@ _memory = MemoryFabric()
 _registry = AgentRegistry()
 _command_centre = CommandCentre()
 _graph = KnowledgeGraph()
+_rca = RootCauseAnalyzer()
 _trust, _trust_ephemeral = get_engine()
 if _trust_ephemeral:
     _emit(
@@ -223,6 +225,21 @@ class GraphQuery(BaseModel):
 class GraphSearch(BaseModel):
     query: str = Field(..., min_length=1)
     limit: int = Field(default=10, ge=1, le=100)
+
+
+class RcaSignal(BaseModel):
+    id: Optional[str] = None
+    timestamp: Any = Field(..., description="epoch seconds or ISO-8601")
+    severity: str = Field(..., description="LOW | MEDIUM | HIGH | CRITICAL")
+    source: Optional[str] = None
+    category: Optional[str] = None
+    correlationId: Optional[str] = None
+    message: Optional[str] = None
+
+
+class RcaAnalyze(BaseModel):
+    signals: List[RcaSignal] = Field(default_factory=list)
+    windowSeconds: Optional[float] = Field(default=None, gt=0)
 
 
 # ---------------------------------------------------------------- app
@@ -587,4 +604,51 @@ def graph_archive_node(node_id: str,
 @app.get("/api/v1/graph/stats")
 def graph_stats() -> Dict[str, Any]:
     return _graph.stats()
+
+
+# ---------------------------------------------------------------- root cause (#23)
+@app.post("/api/v1/rca/analyze")
+def rca_analyze(req: RcaAnalyze,
+                x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+    """Root Cause Analysis (capability #23) — PROPOSE-ONLY. Correlates error/event
+    signals into incidents, identifies the probable root cause with an explainable
+    causal chain + confidence, and PROPOSES a gated remediation runbook. Never
+    executes, approves, or reverses anything (`executed` is always False)."""
+    cid = _cid(x_correlation_id)
+    try:
+        report = _rca.analyze(
+            [s.model_dump() for s in req.signals],
+            window_seconds=req.windowSeconds,
+            correlation_id=cid,
+        )
+    except RootCauseError as exc:
+        _emit("korenet_prime.rca.rejected", cid, {"reason": str(exc)}, severity="MEDIUM")
+        raise HTTPException(status_code=400, detail=str(exc))
+    top = report["incidents"][0]["severityPeak"] if report["incidents"] else "NONE"
+    _emit(
+        "korenet_prime.rca.analyzed",
+        cid,
+        {
+            "reportId": report["reportId"],
+            "signalCount": report["signalCount"],
+            "incidentCount": report["incidentCount"],
+            "severityPeak": top,
+        },
+        severity="HIGH" if top == "CRITICAL" else "MEDIUM" if report["incidentCount"] else "LOW",
+    )
+    return report
+
+
+@app.get("/api/v1/rca/runbooks")
+def rca_runbooks() -> Dict[str, Any]:
+    """Read-only catalogue of the category -> PROPOSE-ONLY remediation runbook mapping."""
+    return _rca.remediation_catalogue()
+
+
+@app.get("/api/v1/rca/{report_id}")
+def rca_get(report_id: str) -> Dict[str, Any]:
+    report = _rca.get(report_id)
+    if report is None:
+        raise HTTPException(status_code=404, detail=f"RCA report {report_id} not found")
+    return report
 
