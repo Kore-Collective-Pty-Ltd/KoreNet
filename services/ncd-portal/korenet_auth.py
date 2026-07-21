@@ -661,7 +661,6 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             "auth_method": "m365",
             "roles": roles,
             "tenant": claims.get("tid", tenant_id),
-            "claims": claims,
         }
 
     # ── Helper: build identity dict from JWT claims ───────────────────────────
@@ -681,7 +680,6 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             "email": email,
             "auth_method": method,
             "roles": roles,
-            "claims": claims,
         }
 
     # ── Auth blueprint ────────────────────────────────────────────────────────
