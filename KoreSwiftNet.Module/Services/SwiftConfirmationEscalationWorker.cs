@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using Common.Fabric.Messaging;
+using Common.Fabric.Security;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -19,6 +20,8 @@ public sealed class SwiftConfirmationEscalationWorker : BackgroundService
 {
     private readonly ILogger<SwiftConfirmationEscalationWorker> _logger;
     private readonly IServiceScopeFactory _scopeFactory;
+    private readonly IConfiguration _configuration;
+    private readonly ILickSigner _lickSigner;
     private readonly SwiftConfirmationEscalationOptions _options;
 
     // Process-lifetime dedup so each (uetr, tier) escalates at most once per pod.
@@ -28,10 +31,14 @@ public sealed class SwiftConfirmationEscalationWorker : BackgroundService
     public SwiftConfirmationEscalationWorker(
         ILogger<SwiftConfirmationEscalationWorker> logger,
         IServiceScopeFactory scopeFactory,
+        IConfiguration configuration,
+        ILickSigner lickSigner,
         IOptions<SwiftConfirmationEscalationOptions> options)
     {
         _logger = logger;
         _scopeFactory = scopeFactory;
+        _configuration = configuration;
+        _lickSigner = lickSigner;
         _options = options.Value;
     }
 
@@ -41,6 +48,16 @@ public sealed class SwiftConfirmationEscalationWorker : BackgroundService
         {
             _logger.LogInformation(
                 "SWIFT confirmation-escalation worker disabled (SwiftConfirmationEscalation:Enabled=false). source=koreswiftnet");
+            return;
+        }
+
+        var readiness = SwiftNetReadiness.Evaluate(_configuration);
+        if (!readiness.SignerConfigured || !readiness.MessageTypeSupported)
+        {
+            _logger.LogError(
+                "SWIFT confirmation-escalation worker cannot start reasons={Reasons} errorTopic={ErrorTopic} source=koreswiftnet",
+                string.Join("; ", readiness.Reasons),
+                "korenet-vault-errors");
             return;
         }
 
@@ -134,16 +151,12 @@ public sealed class SwiftConfirmationEscalationWorker : BackgroundService
         CancellationToken ct)
     {
         var correlationId = Guid.NewGuid().ToString();
-        var request = new SwiftNetStatusRequest
-        {
-            Uetr = item.Uetr,
-            SenderBic = item.SenderBic,
-            ReceiverBic = item.ReceiverBic,
-            MessageType = _options.MessageType,
-            Purpose = $"CONFIRMATION_ESCALATION_{tier.Label}",
-            CorrelationId = correlationId,
-            LickSignature = item.LickSignature,
-        };
+        var request = CreateStatusRequest(
+            item,
+            _options.MessageType,
+            correlationId,
+            DateTimeOffset.UtcNow,
+            _lickSigner);
 
         SwiftNetResponse response;
         try
@@ -195,5 +208,34 @@ public sealed class SwiftConfirmationEscalationWorker : BackgroundService
                 "{Severity} SLA-BREACH unconfirmed payment past final tier uetr={Uetr} tier={Tier} ageHours={AgeHours:F1} nudgeStatus={Status} correlationId={CorrelationId} errorTopic={ErrorTopic} source=koreswiftnet",
                 "HIGH", item.Uetr, tier.Label, ageHours, response.Status, correlationId, "korenet-settlement-errors");
         }
+    }
+
+    internal static SwiftNetStatusRequest CreateStatusRequest(
+        UnconfirmedPayment item,
+        string messageType,
+        string correlationId,
+        DateTimeOffset now,
+        ILickSigner lickSigner)
+    {
+        var isMx = messageType.Replace(".", string.Empty)
+            .StartsWith("pacs028", StringComparison.OrdinalIgnoreCase);
+        var purpose = isMx ? "PAYMENT_STATUS_REQUEST" : "REQUEST_ACKNOWLEDGMENT";
+        var lickTimestamp = now.ToUnixTimeSeconds();
+        var signedPayload = SwiftNetStatusRequest.CreateAuthorizationPayload(
+            correlationId,
+            purpose,
+            item.Uetr);
+
+        return new SwiftNetStatusRequest
+        {
+            Uetr = item.Uetr,
+            SenderBic = item.SenderBic,
+            ReceiverBic = item.ReceiverBic,
+            MessageType = messageType,
+            Purpose = purpose,
+            CorrelationId = correlationId,
+            LickTimestamp = lickTimestamp,
+            LickSignature = lickSigner.Sign(signedPayload, lickTimestamp),
+        };
     }
 }

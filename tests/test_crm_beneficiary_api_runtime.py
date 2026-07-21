@@ -8,7 +8,6 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CRM_APP_PATH = REPO_ROOT / "services" / "crm-portal" / "app.py"
 CRM_APP_DIR = CRM_APP_PATH.parent
@@ -35,6 +34,9 @@ def _install_optional_stubs() -> None:
 
     crypto_assets = _ensure_module("korenet_crypto_assets")
     crypto_assets.get_supported_crypto_assets = lambda: []
+
+    forensic_pack = _ensure_module("forensic_pack")
+    forensic_pack.generate_forensic_pack = lambda *args, **kwargs: None
 
     sovereign_profile = _ensure_module("portal_sovereign_profile")
     sovereign_profile.build_sovereign_ui_config = lambda *args, **kwargs: {
@@ -101,6 +103,7 @@ def _install_optional_stubs() -> None:
         styles.getSampleStyleSheet = lambda: {}
         units = _ensure_module("reportlab.lib.units")
         units.cm = 1
+        units.mm = 0.1
         platypus = _ensure_module("reportlab.platypus")
 
         class _Dummy:
@@ -127,12 +130,23 @@ class _AcquireCtx:
         return False
 
 
+class _TransactionCtx:
+    async def __aenter__(self) -> None:
+        return None
+
+    async def __aexit__(self, exc_type, exc, tb) -> bool:
+        return False
+
+
 class FakePool:
     def __init__(self, conn: "FakeConn"):
         self._conn = conn
 
     def acquire(self) -> _AcquireCtx:
         return _AcquireCtx(self._conn)
+
+    async def close(self) -> None:
+        return None
 
 
 class FakeConn:
@@ -142,10 +156,12 @@ class FakeConn:
         fetchrow_results: list[Any] | None = None,
         fetch_results: list[Any] | None = None,
         fetchval_results: list[Any] | None = None,
+        execute_results: list[str] | None = None,
     ):
         self.fetchrow_results = list(fetchrow_results or [])
         self.fetch_results = list(fetch_results or [])
         self.fetchval_results = list(fetchval_results or [])
+        self.execute_results = list(execute_results or [])
         self.fetchrow_calls: list[tuple[str, tuple[Any, ...]]] = []
         self.fetch_calls: list[tuple[str, tuple[Any, ...]]] = []
         self.fetchval_calls: list[tuple[str, tuple[Any, ...]]] = []
@@ -174,7 +190,12 @@ class FakeConn:
 
     async def execute(self, sql: str, *args: Any) -> str:
         self.execute_calls.append((sql, args))
+        if self.execute_results:
+            return self.execute_results.pop(0)
         return "UPDATE 1"
+
+    def transaction(self) -> _TransactionCtx:
+        return _TransactionCtx()
 
 
 def _load_crm_module(monkeypatch):
@@ -360,3 +381,89 @@ def test_list_beneficiaries_runtime_searches_swift_and_routing(monkeypatch):
     assert "b.routing_number ILIKE" in count_sql
     assert "%CHASUS33%" in count_args
     assert "%CHASUS33%" in list_args
+
+
+def test_create_crypto_transaction_requires_authoritative_identifier(monkeypatch):
+    module = _load_crm_module(monkeypatch)
+    conn = FakeConn()
+    client, headers = _build_client(module, conn)
+
+    response = client.post(
+        "/api/crypto/transactions",
+        headers=headers,
+        json={"asset": "USDT", "amount": "10.00", "tx_type": "SEND"},
+    )
+
+    assert response.status_code == 400
+    assert "tx_hash or payment_ref is required" in response.get_json()["error"]
+    assert conn.fetchrow_calls == []
+
+
+def test_create_crypto_transaction_returns_conflict_for_duplicate(monkeypatch):
+    module = _load_crm_module(monkeypatch)
+    conn = FakeConn(fetchrow_results=[None])
+    client, headers = _build_client(module, conn)
+
+    response = client.post(
+        "/api/crypto/transactions",
+        headers=headers,
+        json={
+            "asset": "USDT",
+            "amount": "10.00",
+            "tx_hash": "0xauthoritative",
+            "tx_type": "SEND",
+        },
+    )
+
+    assert response.status_code == 409
+    assert response.get_json()["error"] == "Transaction identifier already exists"
+
+
+def test_reconcile_crypto_transactions_applies_terminal_fabric_status(monkeypatch):
+    module = _load_crm_module(monkeypatch)
+    module.KORENET_DSN = "postgresql://test@localhost/postgres"
+    source_conn = FakeConn(
+        fetch_results=[
+            [
+                {
+                    "transaction_id": "CRYPTO-100",
+                    "tx_hash": "0xconfirmed",
+                    "status": "confirmed",
+                    "confirmations": 18,
+                    "block_number": 123456,
+                    "confirmed_at": None,
+                }
+            ]
+        ]
+    )
+    crm_conn = FakeConn(execute_results=["UPDATE 1", "UPDATE 1"])
+    module._pool = FakePool(crm_conn)
+
+    async def _create_pool(*args, **kwargs):
+        return FakePool(source_conn)
+
+    monkeypatch.setattr(module.asyncpg, "create_pool", _create_pool)
+
+    result = asyncio.run(
+        module._reconcile_crypto_transactions_from_fabric("test-correlation-id")
+    )
+
+    assert result == {
+        "correlationId": "test-correlation-id",
+        "sourceRecords": 1,
+        "updated": 1,
+        "paymentUpdates": 1,
+        "unmatchedOrUnchanged": 0,
+    }
+    source_sql, source_args = source_conn.fetch_calls[0]
+    assert "UPPER(status) = ANY" in source_sql
+    assert set(source_args[0]) == module._CRYPTO_TERMINAL_STATUSES
+    update_sql, update_args = crm_conn.execute_calls[0]
+    assert "UPDATE crm_crypto_transactions" in update_sql
+    assert update_args[0] == "CONFIRMED"
+    assert update_args[1] == 123456
+    assert update_args[3] == "0xconfirmed"
+    assert update_args[4] == "CRYPTO-100"
+    payment_sql, payment_args = crm_conn.execute_calls[1]
+    assert "UPDATE crm_payments" in payment_sql
+    assert payment_args == ("CONFIRMED", "CRYPTO-100")

@@ -64,9 +64,27 @@ class ConfirmationRequestConsumer:
             self._task.cancel()
             try:
                 await self._task
-            except (asyncio.CancelledError, Exception):  # noqa: BLE001
-                pass
-            self._task = None
+            except asyncio.CancelledError:
+                logger.info(
+                    json.dumps(
+                        {
+                            "severity": "LOW",
+                            "source": "pcr.consumer",
+                            "message": "confirmation-request consumer stopped",
+                        }
+                    )
+                )
+            except Exception as exc:  # noqa: BLE001
+                emit_error(
+                    self._settings,
+                    code="CONSUMER_SHUTDOWN_FAILED",
+                    message=f"confirmation-request consumer shutdown failed: {exc}",
+                    correlation_id=str(uuid4()),
+                    category="infrastructure",
+                    topic="korenet-infrastructure-errors",
+                )
+            finally:
+                self._task = None
 
     async def _run(self) -> None:
         from azure.identity.aio import DefaultAzureCredential
@@ -106,6 +124,7 @@ class ConfirmationRequestConsumer:
 
     async def _process(self, receiver, msg) -> None:
         correlation_id = (msg.correlation_id or str(uuid4())) if msg else str(uuid4())
+        causation_id = str(getattr(msg, "message_id", None) or correlation_id)
 
         # Idempotency: Service Bus is at-least-once, so a redelivered message we
         # already settled must not be reprocessed (it would re-emit the resolved
@@ -131,6 +150,7 @@ class ConfirmationRequestConsumer:
                 code="CONSUMER_MALFORMED_MESSAGE",
                 message=f"malformed confirmation request: {exc}",
                 correlation_id=correlation_id,
+                causation_id=causation_id,
             )
             await receiver.dead_letter_message(
                 msg, reason="malformed-json", error_description=str(exc)
@@ -140,6 +160,13 @@ class ConfirmationRequestConsumer:
         uetr = (body.get("uetr") or "").strip()
         raw_type = (body.get("requestType") or RequestType.CONFIRMATION.value).strip()
         if not uetr:
+            emit_error(
+                self._settings,
+                code="CONSUMER_MISSING_UETR",
+                message="confirmation request is missing required uetr",
+                correlation_id=correlation_id,
+                causation_id=causation_id,
+            )
             await receiver.dead_letter_message(
                 msg, reason="missing-uetr", error_description="uetr is required"
             )
@@ -147,6 +174,13 @@ class ConfirmationRequestConsumer:
         try:
             req_type = RequestType(raw_type.lower())
         except ValueError:
+            emit_error(
+                self._settings,
+                code="CONSUMER_UNKNOWN_REQUEST_TYPE",
+                message=f"unknown confirmation request type: {raw_type}",
+                correlation_id=correlation_id,
+                causation_id=causation_id,
+            )
             await receiver.dead_letter_message(
                 msg, reason="unknown-request-type", error_description=raw_type
             )
@@ -177,5 +211,6 @@ class ConfirmationRequestConsumer:
                 code="CONSUMER_PROCESSING_ERROR",
                 message=f"failed to process confirmation request for {uetr}: {exc}",
                 correlation_id=correlation_id,
+                causation_id=causation_id,
             )
             await receiver.abandon_message(msg)

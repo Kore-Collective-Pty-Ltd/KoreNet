@@ -12,6 +12,7 @@ import logging
 from typing import Any, Dict, List, Optional, Protocol
 
 from .config import Settings
+from .events import emit_error
 from .models import ConfirmationEvidence, PendingPayment
 
 logger = logging.getLogger("pcr.sources")
@@ -20,9 +21,30 @@ logger = logging.getLogger("pcr.sources")
 class Sources(Protocol):
     """Abstraction over pending-payment and evidence lookups (injectable for tests)."""
 
-    def get_pending_payments(self, max_batch: int) -> List[PendingPayment]: ...
+    def get_pending_payments(
+        self,
+        max_batch: int,
+        *,
+        correlation_id: Optional[str] = None,
+        causation_id: Optional[str] = None,
+    ) -> List[PendingPayment]: ...
 
-    def get_evidence(self, uetr: str) -> Optional[ConfirmationEvidence]: ...
+    def get_evidence(
+        self,
+        uetr: str,
+        *,
+        correlation_id: Optional[str] = None,
+        causation_id: Optional[str] = None,
+    ) -> Optional[ConfirmationEvidence]: ...
+
+    def get_historical_unconfirmed_payments(
+        self,
+        bank_bics: List[str],
+        max_batch: int,
+        *,
+        correlation_id: Optional[str] = None,
+        causation_id: Optional[str] = None,
+    ) -> List[PendingPayment]: ...
 
 
 def _coerce_pending(item: Dict[str, Any]) -> Optional[PendingPayment]:
@@ -90,39 +112,77 @@ class DefaultSources:
     def _timeout(self) -> float:
         return self._settings.backend_timeout_s if self._settings else 15.0
 
-    def _snapshot(self) -> Dict[str, Any]:
+    def _snapshot(
+        self,
+        *,
+        correlation_id: Optional[str] = None,
+        causation_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
         if self._agg is None:
             return {}
         try:
             return self._agg() or {}
         except Exception as exc:  # pragma: no cover
-            logger.warning(
-                '{"severity":"MEDIUM","source":"pcr.sources",'
-                '"message":"pending-ack snapshot failed: %s"}',
-                exc,
-            )
+            if self._settings is not None:
+                emit_error(
+                    self._settings,
+                    code="SNAPSHOT_SOURCE_FAILED",
+                    message=f"pending-ack snapshot failed: {exc}",
+                    correlation_id=correlation_id or "source-unscoped",
+                    causation_id=causation_id,
+                    severity="MEDIUM",
+                    category="settlement",
+                )
             return {}
 
-    def get_pending_payments(self, max_batch: int) -> List[PendingPayment]:
+    def get_pending_payments(
+        self,
+        max_batch: int,
+        *,
+        correlation_id: Optional[str] = None,
+        causation_id: Optional[str] = None,
+    ) -> List[PendingPayment]:
         limit = max(0, max_batch)
         url = self._settings.pending_source_url if self._settings else ""
         if url:
             try:
                 res = _http_get_json_sync(url, {"limit": str(limit)}, self._timeout())
+                body = res.get("body") or {}
+                pending = body.get("pending") if isinstance(body, dict) else body
             except Exception as exc:
-                logger.error(
-                    '{"severity":"HIGH","topic":"korenet-settlement-errors",'
-                    '"source":"pcr.sources.get_pending_payments",'
-                    '"message":"pending source unreachable (fail-closed): %s"}',
-                    exc,
+                emit_error(
+                    self._settings,
+                    code="PENDING_HTTP_SOURCE_FAILED",
+                    message=f"pending source unreachable; falling back: {exc}",
+                    correlation_id=correlation_id or "source-unscoped",
+                    causation_id=causation_id,
+                    category="settlement",
                 )
-                return []
-            body = res.get("body") or {}
-            pending = body.get("pending") if isinstance(body, dict) else body
+                if self._pg is not None:
+                    return self._pg.get_pending_payments(
+                        limit,
+                        correlation_id=correlation_id,
+                        causation_id=causation_id,
+                    )
+                pending = (
+                    self._snapshot(
+                        correlation_id=correlation_id, causation_id=causation_id
+                    ).get("pending")
+                    or []
+                )
         elif self._pg is not None:
-            return self._pg.get_pending_payments(limit)
+            return self._pg.get_pending_payments(
+                limit,
+                correlation_id=correlation_id,
+                causation_id=causation_id,
+            )
         else:
-            pending = self._snapshot().get("pending") or []
+            pending = (
+                self._snapshot(
+                    correlation_id=correlation_id, causation_id=causation_id
+                ).get("pending")
+                or []
+            )
         out: List[PendingPayment] = []
         for item in (pending or [])[:limit]:
             if isinstance(item, dict):
@@ -131,14 +191,32 @@ class DefaultSources:
                     out.append(coerced)
         return out
 
+    def get_historical_unconfirmed_payments(
+        self,
+        bank_bics: List[str],
+        max_batch: int,
+        *,
+        correlation_id: Optional[str] = None,
+        causation_id: Optional[str] = None,
+    ) -> List[PendingPayment]:
+        if self._pg is None:
+            return []
+        return self._pg.get_historical_unconfirmed_payments(
+            bank_bics,
+            max_batch,
+            correlation_id=correlation_id,
+            causation_id=causation_id,
+        )
+
     def _evidence_from_dict(
         self, uetr: str, cap: Dict[str, Any]
     ) -> Optional[ConfirmationEvidence]:
         ref = (cap.get("reference") or cap.get("bankReference") or "").strip()
         cap_uetr = (cap.get("uetr") or cap.get("UETR") or "").strip()
-        # Env/statutory ACKs are not always UETR-scoped; only match a real
-        # reference, and only bind to this UETR when the record says so.
-        if ref and (not cap_uetr or cap_uetr == uetr):
+        # A reference without an exact UETR binding cannot prove which payment it
+        # confirms. Reject unscoped and mismatched records rather than attaching
+        # unrelated ACK evidence to the requested payment.
+        if ref and cap_uetr == uetr:
             return ConfirmationEvidence(
                 uetr=uetr,
                 bank_reference=ref,
@@ -147,7 +225,13 @@ class DefaultSources:
             )
         return None
 
-    def get_evidence(self, uetr: str) -> Optional[ConfirmationEvidence]:
+    def get_evidence(
+        self,
+        uetr: str,
+        *,
+        correlation_id: Optional[str] = None,
+        causation_id: Optional[str] = None,
+    ) -> Optional[ConfirmationEvidence]:
         """Return REAL captured ACK evidence for a UETR, or None. Never fabricated.
 
         Sources are consulted in priority order and are complementary: the HTTP
@@ -171,17 +255,28 @@ class DefaultSources:
                         if ev is not None:
                             return ev
             except Exception as exc:
-                logger.error(
-                    '{"severity":"HIGH","topic":"korenet-settlement-errors",'
-                    '"source":"pcr.sources.get_evidence",'
-                    '"message":"evidence source unreachable (falling through): %s"}',
-                    exc,
+                emit_error(
+                    self._settings,
+                    code="EVIDENCE_HTTP_SOURCE_FAILED",
+                    message=f"evidence source unreachable; falling back: {exc}",
+                    correlation_id=correlation_id or "source-unscoped",
+                    causation_id=causation_id,
+                    category="settlement",
                 )
         if self._pg is not None:
-            ev = self._pg.get_evidence(uetr)
+            ev = self._pg.get_evidence(
+                uetr,
+                correlation_id=correlation_id,
+                causation_id=causation_id,
+            )
             if ev is not None:
                 return ev
-        for cap in self._snapshot().get("captured") or []:
+        for cap in (
+            self._snapshot(
+                correlation_id=correlation_id, causation_id=causation_id
+            ).get("captured")
+            or []
+        ):
             if isinstance(cap, dict):
                 ev = self._evidence_from_dict(uetr, cap)
                 if ev is not None:
@@ -246,11 +341,6 @@ async def query_credit_line(uetr: str, settings: Settings) -> Dict[str, Any]:
             settings.backend_timeout_s,
         )
     except Exception as exc:
-        logger.error(
-            '{"severity":"HIGH","topic":"korenet-payment-errors",'
-            '"source":"pcr.sources.query_credit_line","error":"%s"}',
-            exc,
-        )
         return {"available": False, "reason": f"backend unreachable: {exc}"}
     body = res.get("body") or {}
     credit_line_id = body.get("creditLineId") or body.get("credit_line_id")
@@ -275,11 +365,6 @@ async def query_m1_tokens(uetr: str, settings: Settings) -> Dict[str, Any]:
             settings.backend_timeout_s,
         )
     except Exception as exc:
-        logger.error(
-            '{"severity":"HIGH","topic":"korenet-payment-errors",'
-            '"source":"pcr.sources.query_m1_tokens","error":"%s"}',
-            exc,
-        )
         return {"available": False, "reason": f"backend unreachable: {exc}"}
     body = res.get("body") or {}
     token_ref = body.get("tokenId") or body.get("m1TokenId") or body.get("batchId")
