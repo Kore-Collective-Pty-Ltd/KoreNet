@@ -208,6 +208,16 @@ class Settings:
         )
     )
 
+    # ---- operational alerting ------------------------------------------
+    # Teams Workflows webhook sourced from Key Vault. Every PCR error attempts an
+    # operational alert; missing/unreachable configuration is itself audit-logged.
+    teams_webhook_url: str = field(
+        default_factory=lambda: (os.getenv("TEAMS_WEBHOOK_URL") or "").strip()
+    )
+    teams_timeout_s: float = field(
+        default_factory=lambda: _get_float("PCR_TEAMS_TIMEOUT_S", 8.0)
+    )
+
     # ---- LICK anchoring --------------------------------------------------
     lick_key: Optional[str] = field(
         default_factory=lambda: (os.getenv("PCR_LICK_KEY") or "").strip() or None

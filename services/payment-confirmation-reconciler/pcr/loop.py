@@ -54,9 +54,27 @@ class ReconcileLoop:
             self._task.cancel()
             try:
                 await self._task
-            except (asyncio.CancelledError, Exception):  # noqa: BLE001
-                pass
-            self._task = None
+            except asyncio.CancelledError:
+                logger.info(
+                    json.dumps(
+                        {
+                            "severity": "LOW",
+                            "source": "pcr.loop",
+                            "message": "reconcile loop stopped",
+                        }
+                    )
+                )
+            except Exception as exc:  # noqa: BLE001
+                emit_error(
+                    self._settings,
+                    code="RECONCILE_LOOP_SHUTDOWN_FAILED",
+                    message=f"reconcile loop shutdown failed: {exc}",
+                    correlation_id=str(uuid4()),
+                    category="infrastructure",
+                    topic="korenet-infrastructure-errors",
+                )
+            finally:
+                self._task = None
 
     async def _run(self) -> None:
         interval = max(30, self._settings.loop_interval_s)
@@ -90,4 +108,4 @@ class ReconcileLoop:
             try:
                 await asyncio.wait_for(self._stop.wait(), timeout=interval)
             except asyncio.TimeoutError:
-                pass
+                continue
