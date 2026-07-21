@@ -14,7 +14,7 @@ from .config import Settings
 from .events import emit_error, emit_event
 from .models import ConfirmationStatus, ReconcileResult, RequestOutcome, RequestType
 from .reconciler import reconcile, resolve_confirmation_request
-from .security import lick_sign
+from .security import lick_sign, lick_sign_timestamped
 from .sources import Sources, query_credit_line, query_m1_tokens
 from .transmit import (
     TransmitNotConfirmed,
@@ -43,16 +43,23 @@ async def _maybe_transmit_confirmation(
         return {"transmit": "skipped", "reason": "observe mode"}
     if not receiver_bic:
         return {"transmit": "skipped", "reason": "no receiver BIC"}
-    sig = lick_sign(
-        {"uetr": uetr, "correlationId": correlation_id}, key=settings.lick_key
+    purpose = "PAYMENT_CONFIRMATION"
+    sig, lick_timestamp = lick_sign_timestamped(
+        {
+            "uetr": uetr,
+            "correlationId": correlation_id,
+            "purpose": purpose,
+        },
+        key=settings.lick_key,
     )
     try:
         result = await transmit_mt199_confirmation(
             receiver_bic=receiver_bic,
             uetr=uetr,
             correlation_id=correlation_id,
-            payload={"uetr": uetr, "purpose": "PAYMENT_CONFIRMATION"},
+            payload={"uetr": uetr, "purpose": purpose},
             lick_signature=sig or "",
+            lick_timestamp=lick_timestamp,
             settings=settings,
         )
         emit_event(
@@ -105,7 +112,7 @@ async def _request_bank_ack(
         return {"transmit": "skipped", "reason": "no receiver BIC"}
     fmt = settings.ack_format_for(receiver_bic)
     purpose = "PAYMENT_STATUS_REQUEST" if fmt == "pacs028" else "REQUEST_ACKNOWLEDGMENT"
-    sig = lick_sign(
+    sig, lick_timestamp = lick_sign_timestamped(
         {
             "uetr": uetr,
             "correlationId": correlation_id,
@@ -121,6 +128,7 @@ async def _request_bank_ack(
                 correlation_id=correlation_id,
                 payload={"uetr": uetr, "purpose": purpose},
                 lick_signature=sig or "",
+                lick_timestamp=lick_timestamp,
                 settings=settings,
             )
         else:
@@ -130,6 +138,7 @@ async def _request_bank_ack(
                 correlation_id=correlation_id,
                 payload={"uetr": uetr, "purpose": purpose},
                 lick_signature=sig or "",
+                lick_timestamp=lick_timestamp,
                 settings=settings,
                 purpose=purpose,
             )
