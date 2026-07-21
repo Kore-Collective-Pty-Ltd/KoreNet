@@ -20,6 +20,7 @@ import logging
 from typing import Any, Dict, List, Optional
 
 from .config import Settings
+from .events import emit_error
 from .models import ConfirmationEvidence, PendingPayment
 
 logger = logging.getLogger("pcr.pg_source")
@@ -61,6 +62,38 @@ WHERE uetr IS NOT NULL
   )
   AND created_at > now() - (%(window_minutes)s * interval '1 minute')
 ORDER BY created_at DESC
+LIMIT %(limit)s
+"""
+
+# Historical, bank-filtered union. ``public.settlement_transactions`` remains the
+# primary source; ``payments_sa.transactions`` contributes payments absent there.
+# Only records without an external settlement reference are eligible. UETRs are
+# deduplicated before the bounded result is returned.
+_HISTORICAL_UNCONFIRMED_SQL = """
+WITH candidates AS (
+        SELECT uetr, payment_id AS source_id, amount, currency,
+                     upper(bank_swift) AS beneficiary_bic, created_at,
+                     settlement_reference, 'pg.settlement_transactions' AS source, 1 AS priority
+        FROM public.settlement_transactions
+        WHERE uetr IS NOT NULL
+            AND upper(bank_swift) = ANY(%(bank_bics)s)
+        UNION ALL
+        SELECT uetr, kore_id AS source_id, amount, currency,
+                     upper(creditor_swift_bic) AS beneficiary_bic, created_at,
+                     settlement_reference, 'pg.payments_sa.transactions' AS source, 2 AS priority
+        FROM payments_sa.transactions
+        WHERE uetr IS NOT NULL
+            AND upper(creditor_swift_bic) = ANY(%(bank_bics)s)
+), ranked AS (
+        SELECT *, row_number() OVER (PARTITION BY uetr ORDER BY priority, created_at) AS rn
+        FROM candidates
+)
+SELECT uetr, source_id, amount, currency, beneficiary_bic, created_at, source,
+             floor(EXTRACT(EPOCH FROM (now() - created_at)) / 60)::bigint AS age_minutes
+FROM ranked
+WHERE rn = 1
+    AND (settlement_reference IS NULL OR btrim(settlement_reference) = '' OR settlement_reference = uetr)
+ORDER BY created_at
 LIMIT %(limit)s
 """
 
@@ -170,7 +203,13 @@ class PgSources:
     def _timeout_ms(self) -> int:
         return max(1000, int(self._settings.backend_timeout_s * 1000))
 
-    def get_pending_payments(self, max_batch: int) -> List[PendingPayment]:
+    def get_pending_payments(
+        self,
+        max_batch: int,
+        *,
+        correlation_id: Optional[str] = None,
+        causation_id: Optional[str] = None,
+    ) -> List[PendingPayment]:
         if not self._conn:
             return []
         limit = min(max(0, max_batch), _HARD_ROW_CAP)
@@ -187,11 +226,13 @@ class PgSources:
                 self._timeout_ms(),
             )
         except Exception as exc:
-            logger.error(
-                '{"severity":"HIGH","topic":"korenet-settlement-errors",'
-                '"source":"pcr.pg_source.get_pending_payments",'
-                '"message":"postgres pending scan failed (fail-closed): %s"}',
-                exc,
+            emit_error(
+                self._settings,
+                code="PENDING_POSTGRES_SOURCE_FAILED",
+                message=f"postgres pending scan failed (fail-closed): {exc}",
+                correlation_id=correlation_id or "source-unscoped",
+                causation_id=causation_id,
+                category="settlement",
             )
             return []
         out: List[PendingPayment] = []
@@ -223,7 +264,70 @@ class PgSources:
             )
         return out
 
-    def get_evidence(self, uetr: str) -> Optional[ConfirmationEvidence]:
+    def get_historical_unconfirmed_payments(
+        self,
+        bank_bics: List[str],
+        max_batch: int,
+        *,
+        correlation_id: Optional[str] = None,
+        causation_id: Optional[str] = None,
+    ) -> List[PendingPayment]:
+        if not self._conn:
+            return []
+        limit = min(max(0, max_batch), _HARD_ROW_CAP)
+        normalized_bics = sorted(
+            {bic.strip().upper() for bic in bank_bics if bic.strip()}
+        )
+        if limit == 0 or not normalized_bics:
+            return []
+        try:
+            rows = _pg_query_sync(
+                self._conn,
+                _HISTORICAL_UNCONFIRMED_SQL,
+                {"bank_bics": normalized_bics, "limit": limit},
+                self._timeout_ms(),
+            )
+        except Exception as exc:
+            emit_error(
+                self._settings,
+                code="HISTORICAL_POSTGRES_SOURCE_FAILED",
+                message=f"historical payment scan failed (fail-closed): {exc}",
+                correlation_id=correlation_id or "source-unscoped",
+                causation_id=causation_id,
+                category="settlement",
+            )
+            return []
+        return [
+            PendingPayment(
+                uetr=str(row["uetr"]),
+                trn=str(row["source_id"]) if row.get("source_id") else None,
+                beneficiary_bic=row.get("beneficiary_bic"),
+                amount=str(row["amount"]) if row.get("amount") is not None else None,
+                currency=row.get("currency"),
+                dispatched_at=(
+                    row["created_at"].isoformat()
+                    if row.get("created_at") is not None
+                    and hasattr(row["created_at"], "isoformat")
+                    else None
+                ),
+                age_minutes=(
+                    int(row["age_minutes"])
+                    if row.get("age_minutes") is not None
+                    else None
+                ),
+                source=row.get("source") or "pg.historical",
+            )
+            for row in rows
+            if row.get("uetr") and row.get("beneficiary_bic")
+        ]
+
+    def get_evidence(
+        self,
+        uetr: str,
+        *,
+        correlation_id: Optional[str] = None,
+        causation_id: Optional[str] = None,
+    ) -> Optional[ConfirmationEvidence]:
         if not (self._conn and uetr):
             return None
         try:
@@ -231,11 +335,13 @@ class PgSources:
                 self._conn, _EVIDENCE_SQL, {"uetr": uetr}, self._timeout_ms()
             )
         except Exception as exc:
-            logger.error(
-                '{"severity":"HIGH","topic":"korenet-settlement-errors",'
-                '"source":"pcr.pg_source.get_evidence",'
-                '"message":"postgres evidence lookup failed (fail-closed): %s"}',
-                exc,
+            emit_error(
+                self._settings,
+                code="EVIDENCE_POSTGRES_SOURCE_FAILED",
+                message=f"postgres evidence lookup failed (fail-closed): {exc}",
+                correlation_id=correlation_id or "source-unscoped",
+                causation_id=causation_id,
+                category="settlement",
             )
             return None
         if not rows:

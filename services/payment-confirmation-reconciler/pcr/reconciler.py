@@ -98,10 +98,18 @@ def reconcile(
     ACTIVE mode is handled by the caller via ``transmit`` using these outcomes.
     """
     result = ReconcileResult()
-    pending = sources.get_pending_payments(settings.max_batch)
+    pending = sources.get_pending_payments(
+        settings.max_batch,
+        correlation_id=correlation_id,
+        causation_id=correlation_id,
+    )
     result.scanned = len(pending)
     for payment in pending:
-        evidence = sources.get_evidence(payment.uetr)
+        evidence = sources.get_evidence(
+            payment.uetr,
+            correlation_id=correlation_id,
+            causation_id=payment.uetr,
+        )
         status = classify(
             payment, evidence, escalate_after_minutes=settings.escalate_after_minutes
         )
@@ -138,7 +146,9 @@ def resolve_confirmation_request(
     Returns CONFIRMED only when real evidence exists; otherwise PENDING/UNCONFIRMED/
     NOT_FOUND. Never fabricates a bank reference.
     """
-    evidence = sources.get_evidence(uetr)
+    evidence = sources.get_evidence(
+        uetr, correlation_id=correlation_id, causation_id=uetr
+    )
     if evidence is not None and evidence.bank_reference:
         return build_outcome(
             PendingPayment(uetr=uetr),
@@ -149,7 +159,13 @@ def resolve_confirmation_request(
         )
     # No evidence: is it a known pending payment, or unknown entirely?
     known: List[PendingPayment] = [
-        p for p in sources.get_pending_payments(settings.max_batch) if p.uetr == uetr
+        p
+        for p in sources.get_pending_payments(
+            settings.max_batch,
+            correlation_id=correlation_id,
+            causation_id=uetr,
+        )
+        if p.uetr == uetr
     ]
     if known:
         status = classify(
