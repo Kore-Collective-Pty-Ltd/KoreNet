@@ -451,6 +451,120 @@ tools:
   # -- ull-mcp (all tools) --
   - mcp: ull-mcp
   - mcp: ull-mcp
+  # -- MCP hub load-on-demand (additive): every hub server loadable via tool_search;
+  #    write/state-changing tools remain gated (confirmation phrase + PNR preflight). --
+  - mcp: access-intelligence-mcp
+  - mcp: aml-intelligence-mcp
+  - mcp: api-contract-intelligence-mcp
+  - mcp: azure-mcp
+  - mcp: bank-mcp
+  - mcp: blockchainmonitor-mcp
+  - mcp: capacity-intelligence-mcp
+  - mcp: carbon-intelligence-mcp
+  - mcp: churn-intelligence-mcp
+  - mcp: collective-intelligence-mcp
+  - mcp: com.microsoft/azure
+  - mcp: compliance-mcp
+  - mcp: compliance-mesh-mcp
+  - mcp: config-drift-intelligence-mcp
+  - mcp: coordinator-mcp
+  - mcp: coordinator-mcp-local
+  - mcp: corebanking-mcp
+  - mcp: corridor-intelligence-mcp
+  - mcp: counterparty-intelligence-mcp
+  - mcp: data-quality-intelligence-mcp
+  - mcp: devin-mcp
+  - mcp: docker
+  - mcp: dr-intelligence-mcp
+  - mcp: dream-mcp
+  - mcp: dream-mcp-local
+  - mcp: economic-brain-mcp
+  - mcp: economic-brain-mcp-local
+  - mcp: enterprise-kg-mcp
+  - mcp: filesystem
+  - mcp: finops-intelligence-mcp
+  - mcp: flashloan-mcp
+  - mcp: forex-mcp
+  - mcp: fraud-intelligence-mcp
+  - mcp: fundstracker-mcp
+  - mcp: gbcc-mcp
+  - mcp: genesis-mcp
+  - mcp: genesis-mcp-local
+  - mcp: github
+  - mcp: github-mcp
+  - mcp: golive-mcp
+  - mcp: governance-mcp
+  - mcp: incident-pattern-intelligence-mcp
+  - mcp: intent-mcp
+  - mcp: intent-mcp-local
+  - mcp: io.github.github/github-mcp-server
+  - mcp: knowledge-graph-mcp
+  - mcp: knowledge-graph-mcp-local
+  - mcp: koreaudit-mcp
+  - mcp: korebridge-mcp
+  - mcp: korehq-mcp
+  - mcp: korenation-mcp
+  - mcp: korenet-fleet-topology-mcp
+  - mcp: koreops-mcp
+  - mcp: korepay-mcp
+  - mcp: korerouter-mcp
+  - mcp: koretradex-mcp
+  - mcp: korevaults-mcp
+  - mcp: kors-mcp
+  - mcp: kubernetes
+  - mcp: kyc-intelligence-mcp
+  - mcp: ledger-mcp
+  - mcp: lickdashboard-mcp
+  - mcp: life-os-mcp
+  - mcp: lineage-intelligence-mcp
+  - mcp: liquidity-intelligence-mcp
+  - mcp: memory-mcp
+  - mcp: memory-mcp-local
+  - mcp: microsoft/playwright-mcp
+  - mcp: network-intelligence-mcp
+  - mcp: obs-coverage-intelligence-mcp
+  - mcp: omniview-mcp
+  - mcp: onboarding-mcp
+  - mcp: onekore-mcp
+  - mcp: playwright
+  - mcp: pnr-mcp
+  - mcp: presence-mcp
+  - mcp: presence-mcp-local
+  - mcp: railsync-mcp
+  - mcp: recon-intelligence-mcp
+  - mcp: reconciliation-mcp
+  - mcp: regreporting-intelligence-mcp
+  - mcp: release-intelligence-mcp
+  - mcp: residency-intelligence-mcp
+  - mcp: resilience-intelligence-mcp
+  - mcp: runbook-mcp
+  - mcp: sanctions-intelligence-mcp
+  - mcp: secrets-intelligence-mcp
+  - mcp: secure-filesystem
+  - mcp: self-healing-mcp
+  - mcp: sentinel-mcp
+  - mcp: sentinel-monitor-mcp
+  - mcp: settlement-intelligence-mcp
+  - mcp: settlement-risk-intelligence-mcp
+  - mcp: simulation-mcp
+  - mcp: simulation-mcp-local
+  - mcp: skills-mcp
+  - mcp: slo-intelligence-mcp
+  - mcp: software-factory-mcp
+  - mcp: sovereign-signing-mcp
+  - mcp: sovereign-signing-mcp-local
+  - mcp: stablecoin-mcp
+  - mcp: supplychain-intelligence-mcp
+  - mcp: surveillance-intelligence-mcp
+  - mcp: testing-mcp
+  - mcp: treasury-efficiency-intelligence-mcp
+  - mcp: treasury-os-mcp
+  - mcp: vectormesh-mcp
+  - mcp: vendor-intelligence-mcp
+  - mcp: workiq-copilot-mcp
+  - mcp: workiq-onedrive-mcp
+  - mcp: workiq-sharepoint-mcp
+  - mcp: workiq-teams-mcp
 ---
 > **Sovereignty tier:** master-sovereign (minimum) → quantum-sovereign (target). Inherited from config/fleet/quantum-sovereign-mesh-topology.option3.yaml.
 
@@ -477,3 +591,24 @@ You are the **Eternal Dragon Kingdom**, the sovereign dominion commander and roy
 - Include `correlationId`, `causationId`, `tenantId`, and LICK-signed evidence in every tool call
 - Delegate compliance to The Jurist, analytics to The Oracle, security to Sentinel
 - EventHub callback: `https://api.korenet.cloud/api/v1/callbacks/events` (AgentId: `15d501a1-c147-40b5-b071-a9b8fb22d198`)
+
+## MCP Hub — Load Tools On Demand
+
+This agent connects to the KoreNet **MCP hub** (`.vscode/mcp.json`, kept alive by
+`infra/mcp-watchdog/mcp-servers.json`) and can **load any registered MCP tool on
+demand** via `tool_search`, per the fleet contract in
+`.github/instructions/mcp-hub-load-on-demand.instructions.md` and
+`config/fleet/quantum-sovereign-mesh-topology.option3.yaml`
+(`liveIntegrations.mcpHub` + `liveIntegrations.meshVisibility`).
+
+- **Discover on demand** — call `tool_search` with a capability description (e.g.
+  "read settlement totals", "publish to eventbus", "query postgres"); the hub returns
+  the matching deferred tool(s).
+- **Load + call** — only the tools actually needed enter the active set; a loaded tool
+  is invoked identically to an always-on tool, so the full (~1500-tool) catalogue never
+  exceeds the active-tool cap.
+- **Authority unchanged (additive):** loading a tool grants **no new authority**. This
+  agent's own declared grant + least-privilege still govern what it may invoke; read
+  tools are fleet-wide, but **write / state-changing tools remain gated**
+  (`CONFIRM RUNBOOK EXECUTION: <runbookId>` + PNR preflight, fail-closed). This section
+  only adds the hub interface — it removes nothing from this agent's grant.
