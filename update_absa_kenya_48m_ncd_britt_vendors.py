@@ -39,6 +39,12 @@ from pathlib import Path
 from typing import Dict, Any, List
 
 sys.path.insert(0, str(Path(__file__).parent / "tools"))
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(0, str(Path(__file__).parent / "services" / "shared"))
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 from isin_registry import ISINRegistry, generate_valid_isin, validate_isin
 
 from reportlab.lib import colors
@@ -1369,6 +1375,7 @@ def main():
 
     print("Creating updated NCD record...")
     ncd_data = create_updated_ncd_record()
+    require_verified_custody_registration("CLEARSTREAM", ncd_data["isin"])
     print(f"  Transfer ID: {ncd_data['transfer_id']}")
     print(f"  KoreNet ID: {ncd_data['kore_id']}")
     print(f"  UETR: {ncd_data['uetr']}")
