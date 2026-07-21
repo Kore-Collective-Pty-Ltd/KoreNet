@@ -575,6 +575,7 @@ liveIntegrations:
     appliesTo: all-fleet-agents
     services:
       - korenet-mcp      # korenet_* observability tools (settlement, fleet, SLA)
+      - graph-mcp        # Teams alerting + subscription inspection fleet-wide; mail/subscription mutations remain gated
       - postgres-mcp     # postgres.query/listSchemas/listTables/describeTable (read-only)
       - github-mcp       # github_getRepo/listPullRequests/listIssues/listWorkflowRuns (read-only)
       - devin-mcp        # devin.getSession (read-only); devin.createSession/postMessage stay gated

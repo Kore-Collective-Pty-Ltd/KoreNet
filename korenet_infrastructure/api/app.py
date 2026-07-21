@@ -70544,6 +70544,224 @@ async def fleet_bot_command(payload: dict = {}):
 
 
 # ═══════════════════════════════════════════════════════════════════
+# Floating AI Chat backend — real conversational replies per fleet agent
+#
+# Backs the floating chat widget (/js/kore-chat-widget.js) embedded across the
+# KoreNet frontends. Resolves the selected fleet agent to a persona system
+# prompt and invokes a REAL LLM backend, in priority order:
+#   1. Foundry MCP  (KORENET_FOUNDRY_MCP_URL, tool foundry_invoke)
+#   2. Azure OpenAI (AZURE_OPENAI_ENDPOINT + deployment, key or AAD token)
+# If neither is configured it fails CLOSED with an honest 503 — it NEVER
+# fabricates a reply. All paths carry correlationId and route errors to the
+# mapped Service Bus topic. It is read-only: the persona is instructed to never
+# execute, approve, or reverse payments/settlements.
+# ═══════════════════════════════════════════════════════════════════
+
+_AGENT_ROLE_HINTS: Dict[str, str] = {
+    "sovereign-cloud": "the apex full-stack operational-intelligence agent",
+    "copilot-prime": "the autonomous software-engineering agent",
+    "benjii-prime": "the sovereign strategic orchestrator and Q.U.E.S.T. arming authority",
+    "admiral-togo": "the fleet commander for payment routing and multi-rail settlement",
+    "sentinel": "the AI security guardian for threat detection and vault security",
+    "the-commander": "the sovereign operations commander for tactical orchestration",
+    "the-oracle": "the predictive-analytics and risk-forecasting engine",
+    "the-scribe": "the keeper of immutable audit records and evidence packs",
+    "inspector-gadget": "the audit and compliance coordinator",
+    "lord-vader": "the banking-operations commander for treasury and nostro positions",
+    "korenet-fleet": "the operational SITREP and settlement-observability agent",
+    "koreassist": "a KoreNet financial-operations assistant",
+}
+
+
+def _agent_system_prompt(agent_id: str, agent_name: str) -> str:
+    role = _AGENT_ROLE_HINTS.get(
+        agent_id, "a KoreNet sovereign fleet agent providing read-only assistance"
+    )
+    return (
+        f"You are {agent_name}, {role} on the KoreNet sovereign settlement platform. "
+        "You provide read-only, observability-grade assistance. You NEVER execute, "
+        "approve, or reverse payments or settlements, and you NEVER fabricate financial "
+        "figures, balances, or confirmations. If asked to perform a state-changing "
+        "action, explain that it must go through the governed runbook confirmation gate. "
+        "Be concise and accurate, and defer to a human operator when uncertain."
+    )
+
+
+def _extract_llm_text(result: Any) -> str:
+    """Extract assistant text from an MCP tool result or plain response."""
+    if isinstance(result, str):
+        return result.strip()
+    if isinstance(result, dict):
+        content = result.get("content")
+        if isinstance(content, list):
+            parts = [
+                c.get("text", "")
+                for c in content
+                if isinstance(c, dict) and c.get("type") == "text"
+            ]
+            joined = "\n".join(p for p in parts if p).strip()
+            if joined:
+                return joined
+        for key in ("reply", "text", "message", "output", "response"):
+            val = result.get(key)
+            if isinstance(val, str) and val.strip():
+                return val.strip()
+    return ""
+
+
+def _azure_openai_chat(
+    endpoint: str, deployment: str, messages: List[Dict[str, str]], correlation_id: str
+) -> str:
+    """Call Azure OpenAI chat completions over REST (api-key or AAD token)."""
+    import requests
+
+    api_version = os.environ.get("AZURE_OPENAI_API_VERSION", "2024-06-01")
+    url = (
+        f"{endpoint.rstrip('/')}/openai/deployments/{deployment}"
+        f"/chat/completions?api-version={api_version}"
+    )
+    headers = {"Content-Type": "application/json", "X-Correlation-Id": correlation_id}
+    api_key = os.environ.get("AZURE_OPENAI_API_KEY")
+    if api_key:
+        headers["api-key"] = api_key
+    else:
+        try:
+            from azure.identity import DefaultAzureCredential
+
+            token = (
+                DefaultAzureCredential()
+                .get_token("https://cognitiveservices.azure.com/.default")
+                .token
+            )
+            headers["Authorization"] = f"Bearer {token}"
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(status_code=502, detail=f"AOAI auth failed: {exc}")
+    body = {"messages": messages, "temperature": 0.2, "max_tokens": 800}
+    resp = requests.post(url, json=body, headers=headers, timeout=40)
+    if resp.status_code >= 400:
+        raise HTTPException(
+            status_code=502, detail=f"AOAI {resp.status_code}: {resp.text[:300]}"
+        )
+    data = resp.json()
+    try:
+        return (data["choices"][0]["message"]["content"] or "").strip()
+    except (KeyError, IndexError, TypeError):
+        return ""
+
+
+@app.post("/api/v1/agent/chat")
+async def agent_chat(payload: dict = {}):
+    """Conversational reply from a selected fleet agent (real LLM, fail-closed)."""
+    correlation_id = str(payload.get("correlationId") or uuid.uuid4().hex)
+    agent_id = str(
+        payload.get("agentId") or payload.get("agent_id") or "koreassist"
+    ).strip()
+    agent_name = str(
+        payload.get("agentName") or agent_id.replace("-", " ").title()
+    ).strip()
+    message = str(payload.get("message") or "").strip()
+    model = str(
+        payload.get("model") or os.environ.get("KORENET_CHAT_DEFAULT_MODEL", "")
+    ).strip()
+    history = payload.get("history") or []
+    if not message:
+        raise HTTPException(status_code=400, detail="message is required")
+
+    messages: List[Dict[str, str]] = [
+        {"role": "system", "content": _agent_system_prompt(agent_id, agent_name)}
+    ]
+    if isinstance(history, list):
+        for h in history[-10:]:
+            if not isinstance(h, dict):
+                continue
+            role = h.get("role")
+            content = h.get("content")
+            if role in ("user", "assistant") and content:
+                messages.append({"role": role, "content": str(content)[:4000]})
+    messages.append({"role": "user", "content": message[:8000]})
+
+    # 1) Foundry MCP
+    foundry_url = os.environ.get("KORENET_FOUNDRY_MCP_URL")
+    if foundry_url:
+        try:
+            result = _mcp_call(
+                foundry_url,
+                "foundry_invoke",
+                {
+                    "agentId": agent_id,
+                    "model": model or None,
+                    "messages": messages,
+                    "correlationId": correlation_id,
+                },
+                correlation_id,
+            )
+            reply = _extract_llm_text(result)
+            if reply:
+                return {
+                    "reply": reply,
+                    "agentId": agent_id,
+                    "agentName": agent_name,
+                    "model": model or "foundry-default",
+                    "backend": "foundry-mcp",
+                    "correlationId": correlation_id,
+                }
+        except Exception as exc:  # noqa: BLE001
+            _emit_tool_error(
+                "agent-chat",
+                "AI_FOUNDRY_INVOKE_FAILED",
+                str(exc),
+                correlation_id,
+                {"agentId": agent_id},
+            )
+
+    # 2) Azure OpenAI
+    aoai_endpoint = os.environ.get("AZURE_OPENAI_ENDPOINT")
+    aoai_deployment = model or os.environ.get("AZURE_OPENAI_DEPLOYMENT")
+    if aoai_endpoint and aoai_deployment:
+        try:
+            reply = _azure_openai_chat(
+                aoai_endpoint, aoai_deployment, messages, correlation_id
+            )
+            if reply:
+                return {
+                    "reply": reply,
+                    "agentId": agent_id,
+                    "agentName": agent_name,
+                    "model": aoai_deployment,
+                    "backend": "azure-openai",
+                    "correlationId": correlation_id,
+                }
+        except HTTPException:
+            raise
+        except Exception as exc:  # noqa: BLE001
+            _emit_tool_error(
+                "agent-chat",
+                "AI_AOAI_INVOKE_FAILED",
+                str(exc),
+                correlation_id,
+                {"agentId": agent_id},
+            )
+
+    # 3) No backend configured -> fail CLOSED (never fabricate a reply)
+    _emit_tool_error(
+        "agent-chat",
+        "AI_BACKEND_UNCONFIGURED",
+        "No AI chat backend configured (KORENET_FOUNDRY_MCP_URL or "
+        "AZURE_OPENAI_ENDPOINT + deployment).",
+        correlation_id,
+        {"agentId": agent_id},
+    )
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "error": "AI_BACKEND_UNCONFIGURED",
+            "message": "The AI chat backend is not configured in this environment.",
+            "correlationId": correlation_id,
+        },
+    )
+
+
+# ═══════════════════════════════════════════════════════════════════
 # Agent Tools Gateway — full downstream implementations (no stubs)
 #
 # Backs every operation declared in korenet-tools-openapi.json that the

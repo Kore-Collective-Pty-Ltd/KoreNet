@@ -6,7 +6,9 @@ parsers for the ISO 20022 messages KoreNet needs:
     pain.001  Customer Credit Transfer Initiation
     pain.002  Payment Status Report
     pacs.008  FI-to-FI Customer Credit Transfer
+    camt.052  Bank-to-Customer Account Report       (intraday; generate + parse)
     camt.053  Bank-to-Customer Statement            (generate + parse, round-trip)
+    camt.054  Bank-to-Customer Debit/Credit Notif.  (generate + parse)
 
 Everything is driven from :class:`CanonicalPayment` / :class:`CanonicalEntry`
 so the rest of the platform speaks one internal shape and ISO is a boundary
@@ -29,7 +31,9 @@ _NS = {
     "pain.001": "urn:iso:std:iso:20022:tech:xsd:pain.001.001.09",
     "pain.002": "urn:iso:std:iso:20022:tech:xsd:pain.002.001.10",
     "pacs.008": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08",
+    "camt.052": "urn:iso:std:iso:20022:tech:xsd:camt.052.001.08",
     "camt.053": "urn:iso:std:iso:20022:tech:xsd:camt.053.001.08",
+    "camt.054": "urn:iso:std:iso:20022:tech:xsd:camt.054.001.08",
 }
 
 _uetr = UetrService()
@@ -49,6 +53,32 @@ def _sub(parent: ET.Element, tag: str, text: Optional[str] = None) -> ET.Element
     if text is not None:
         el.text = text
     return el
+
+
+def _append_camt_balance(parent: ET.Element, code: str, bal: "Money") -> None:
+    """Append a camt Bal block (shared by camt.052 / camt.053)."""
+    b = _sub(parent, "Bal")
+    _sub(_sub(_sub(b, "Tp"), "CdOrPrtry"), "Cd", code)
+    _sub(b, "Amt", _amount_str(bal)).set("Ccy", bal.currency)
+    _sub(b, "CdtDbtInd", "CRDT" if bal.minor >= 0 else "DBIT")
+
+
+def _append_camt_entry(parent: ET.Element, entry: "CanonicalEntry") -> None:
+    """Append a camt Ntry block (shared by camt.052 / camt.053 / camt.054)."""
+    ntry = _sub(parent, "Ntry")
+    _sub(ntry, "Amt", _amount_str(entry.amount)).set("Ccy", entry.amount.currency)
+    _sub(ntry, "CdtDbtInd", entry.credit_debit)
+    _sub(ntry, "Sts", "BOOK")
+    if entry.value_date:
+        _sub(_sub(ntry, "ValDt"), "Dt", entry.value_date.isoformat())
+    dtls = _sub(_sub(ntry, "NtryDtls"), "TxDtls")
+    refs = _sub(dtls, "Refs")
+    if entry.uetr:
+        _sub(refs, "UETR", entry.uetr)
+    if entry.reference:
+        _sub(refs, "EndToEndId", entry.reference)
+    if entry.counterparty:
+        _sub(_sub(_sub(dtls, "RltdPties"), "Cdtr"), "Nm", entry.counterparty)
 
 
 @dataclass
@@ -227,30 +257,67 @@ class Iso20022Serializer:
         _sub(othr, "Id", account_id)
 
         for code, bal in (("OPBD", opening), ("CLBD", closing)):
-            b = _sub(stmt, "Bal")
-            _sub(_sub(_sub(b, "Tp"), "CdOrPrtry"), "Cd", code)
-            _sub(b, "Amt", _amount_str(bal)).set("Ccy", bal.currency)
-            _sub(b, "CdtDbtInd", "CRDT" if bal.minor >= 0 else "DBIT")
+            _append_camt_balance(stmt, code, bal)
 
         for entry in entries:
-            ntry = _sub(stmt, "Ntry")
-            _sub(ntry, "Amt", _amount_str(entry.amount)).set("Ccy", entry.amount.currency)
-            _sub(ntry, "CdtDbtInd", entry.credit_debit)
-            _sub(ntry, "Sts", "BOOK")
-            if entry.value_date:
-                _sub(_sub(ntry, "ValDt"), "Dt", entry.value_date.isoformat())
-            dtls = _sub(_sub(ntry, "NtryDtls"), "TxDtls")
-            refs = _sub(dtls, "Refs")
-            if entry.uetr:
-                _sub(refs, "UETR", entry.uetr)
-            if entry.reference:
-                _sub(refs, "EndToEndId", entry.reference)
-            if entry.counterparty:
-                _sub(_sub(_sub(dtls, "RltdPties"), "Cdtr"), "Nm", entry.counterparty)
+            _append_camt_entry(stmt, entry)
+        return self._serialize(doc)
+
+    def to_camt052(self, *, account_id: str, currency: str, opening: Money,
+                   closing: Money, entries: List[CanonicalEntry],
+                   report_id: Optional[str] = None) -> str:
+        """camt.052 Bank-to-Customer Account Report (intraday/interim)."""
+        ns = _NS["camt.052"]
+        doc = ET.Element("Document", {"xmlns": ns})
+        rpt_root = _sub(doc, "BkToCstmrAcctRpt")
+        grp = _sub(rpt_root, "GrpHdr")
+        _sub(grp, "MsgId", report_id or f"RPT-{account_id}")
+        _sub(grp, "CreDtTm", datetime.now(timezone.utc).isoformat())
+        rpt = _sub(rpt_root, "Rpt")
+        _sub(rpt, "Id", report_id or f"RPT-{account_id}")
+        acct = _sub(rpt, "Acct")
+        othr = _sub(_sub(acct, "Id"), "Othr")
+        _sub(othr, "Id", account_id)
+
+        # camt.052 uses an interim booked balance (ITBD) for the closing figure.
+        for code, bal in (("OPBD", opening), ("ITBD", closing)):
+            _append_camt_balance(rpt, code, bal)
+
+        for entry in entries:
+            _append_camt_entry(rpt, entry)
+        return self._serialize(doc)
+
+    def to_camt054(self, *, account_id: str, entries: List[CanonicalEntry],
+                   notification_id: Optional[str] = None) -> str:
+        """camt.054 Bank-to-Customer Debit/Credit Notification (entries only)."""
+        ns = _NS["camt.054"]
+        doc = ET.Element("Document", {"xmlns": ns})
+        ntfctn_root = _sub(doc, "BkToCstmrDbtCdtNtfctn")
+        grp = _sub(ntfctn_root, "GrpHdr")
+        _sub(grp, "MsgId", notification_id or f"NTFCTN-{account_id}")
+        _sub(grp, "CreDtTm", datetime.now(timezone.utc).isoformat())
+        ntfctn = _sub(ntfctn_root, "Ntfctn")
+        _sub(ntfctn, "Id", notification_id or f"NTFCTN-{account_id}")
+        acct = _sub(ntfctn, "Acct")
+        othr = _sub(_sub(acct, "Id"), "Othr")
+        _sub(othr, "Id", account_id)
+
+        for entry in entries:
+            _append_camt_entry(ntfctn, entry)
         return self._serialize(doc)
 
     # ── camt.053 (parse) ────────────────────────────────────────────────
     def parse_camt053(self, xml: str) -> List[CanonicalEntry]:
+        return self._parse_entries(xml)
+
+    def parse_camt052(self, xml: str) -> List[CanonicalEntry]:
+        return self._parse_entries(xml)
+
+    def parse_camt054(self, xml: str) -> List[CanonicalEntry]:
+        return self._parse_entries(xml)
+
+    def _parse_entries(self, xml: str) -> List[CanonicalEntry]:
+        """Extract canonical entries from any camt.05x report/statement/notif."""
         root = ET.fromstring(xml)
         entries: List[CanonicalEntry] = []
         for el in root.iter():
