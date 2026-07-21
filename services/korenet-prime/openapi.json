@@ -2,8 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "KoreNet Prime \u2014 Agent OS",
-    "version": "1.2.0",
-    "description": "KoreNet Prime Agent OS control plane \u2014 orchestration brain, memory fabric, identity/trust, command centre, knowledge graph. Shadow-mode, fail-closed, propose-only for Tier-2."
+    "version": "1.2.0"
   },
   "paths": {
     "/health": {
@@ -1246,6 +1245,124 @@
           }
         }
       }
+    },
+    "/api/v1/rca/analyze": {
+      "post": {
+        "summary": "Rca Analyze",
+        "description": "Root Cause Analysis (capability #23) \u2014 PROPOSE-ONLY. Correlates error/event\nsignals into incidents, identifies the probable root cause with an explainable\ncausal chain + confidence, and PROPOSES a gated remediation runbook. Never\nexecutes, approves, or reverses anything (`executed` is always False).",
+        "operationId": "rca_analyze_api_v1_rca_analyze_post",
+        "parameters": [
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RcaAnalyze"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Rca Analyze Api V1 Rca Analyze Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/rca/runbooks": {
+      "get": {
+        "summary": "Rca Runbooks",
+        "description": "Read-only catalogue of the category -> PROPOSE-ONLY remediation runbook mapping.",
+        "operationId": "rca_runbooks_api_v1_rca_runbooks_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Rca Runbooks Api V1 Rca Runbooks Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/rca/{report_id}": {
+      "get": {
+        "summary": "Rca Get",
+        "operationId": "rca_get_api_v1_rca__report_id__get",
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Rca Get Api V1 Rca  Report Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1704,6 +1821,105 @@
           "objective"
         ],
         "title": "OrchestrationRequest"
+      },
+      "RcaAnalyze": {
+        "properties": {
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/RcaSignal"
+            },
+            "type": "array",
+            "title": "Signals"
+          },
+          "windowSeconds": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Windowseconds"
+          }
+        },
+        "type": "object",
+        "title": "RcaAnalyze"
+      },
+      "RcaSignal": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "timestamp": {
+            "title": "Timestamp",
+            "description": "epoch seconds or ISO-8601"
+          },
+          "severity": {
+            "type": "string",
+            "title": "Severity",
+            "description": "LOW | MEDIUM | HIGH | CRITICAL"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "correlationId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlationid"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "timestamp",
+          "severity"
+        ],
+        "title": "RcaSignal"
       },
       "RiskScore": {
         "properties": {
