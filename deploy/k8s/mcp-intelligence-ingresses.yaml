@@ -1,0 +1,1230 @@
+# KoreNet MCP intelligence-fleet ingresses (default ns)
+# Routes mcp-<name>.korenet.cloud -> mcp-<name> Service (:80, vectormesh :8080) for the
+# default-ns MCP intelligence servers so the VS Code MCP client + watchdog can reach them.
+# Pattern: nginx, force-ssl-redirect, wildcard TLS (wildcardcloudcert-fullchain), cookie
+# affinity, NO mTLS (client has no cert). Generated from live cluster 2026-07-21.
+# Apply: kubectl apply -f deploy/k8s/mcp-intelligence-ingresses.yaml
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-access-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-access-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-access-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-access-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-access-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-aml-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-aml-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-aml-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-aml-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-aml-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-api-contract-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-api-contract-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-api-contract-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-api-contract-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-api-contract-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-capacity-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-capacity-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-capacity-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-capacity-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-capacity-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-carbon-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-carbon-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-carbon-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-carbon-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-carbon-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-config-drift-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-config-drift-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-config-drift-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-config-drift-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-config-drift-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-corridor-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-corridor-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-corridor-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-corridor-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-corridor-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-counterparty-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-counterparty-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-counterparty-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-counterparty-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-counterparty-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-data-quality-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-data-quality-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-data-quality-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-data-quality-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-data-quality-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-dr-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-dr-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-dr-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-dr-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-dr-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-finops-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-finops-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-finops-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-finops-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-finops-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-fraud-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-fraud-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-fraud-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-fraud-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-fraud-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-incident-pattern-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-incident-pattern-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-incident-pattern-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-incident-pattern-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-incident-pattern-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-kyc-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-kyc-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-kyc-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-kyc-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-kyc-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-lineage-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-lineage-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-lineage-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-lineage-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-lineage-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-liquidity-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-liquidity-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-liquidity-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-liquidity-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-liquidity-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-network-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-network-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-network-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-network-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-network-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-obs-coverage-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-obs-coverage-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-obs-coverage-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-obs-coverage-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-obs-coverage-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-recon-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-recon-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-recon-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-recon-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-recon-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-regreporting-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-regreporting-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-regreporting-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-regreporting-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-regreporting-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-release-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-release-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-release-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-release-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-release-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-residency-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-residency-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-residency-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-residency-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-residency-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-resilience-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-resilience-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-resilience-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-resilience-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-resilience-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-sanctions-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-sanctions-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-sanctions-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-sanctions-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-sanctions-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-secrets-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-secrets-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-secrets-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-secrets-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-secrets-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-settlement-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-settlement-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-settlement-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-settlement-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-settlement-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-settlement-risk-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-settlement-risk-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-settlement-risk-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-settlement-risk-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-settlement-risk-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-slo-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-slo-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-slo-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-slo-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-slo-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-software-factory
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-software-factory
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-software-factory.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-software-factory
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-software-factory.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-supplychain-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-supplychain-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-supplychain-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-supplychain-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-supplychain-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-surveillance-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-surveillance-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-surveillance-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-surveillance-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-surveillance-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-treasury-efficiency-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-treasury-efficiency-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-treasury-efficiency-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-treasury-efficiency-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-treasury-efficiency-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-vectormesh
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-vectormesh
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-vectormesh.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-vectormesh
+                port:
+                  number: 8080
+  tls:
+    - hosts:
+        - mcp-vectormesh.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-vendor-intelligence
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-vendor-intelligence
+    app.kubernetes.io/part-of: korenet-mcp
+    korenet.cloud/managed-by: mcp-intelligence-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
+    korenet.cloud/integration-boundary: "korenet-tools"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-vendor-intelligence.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-vendor-intelligence
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - mcp-vendor-intelligence.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
