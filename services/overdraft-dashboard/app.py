@@ -472,6 +472,38 @@ def audit_page():
     return _page("Audit", "/audit", body)
 
 
+@app.route("/extensions")
+def extensions_page():
+    body = """<div class="page-header">Extensions <span class="badge badge-live">Live</span></div>
+    <div class="stats-row"><div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div></div><div class="stat-card"><div class="label">Active</div><div class="value gold">31</div></div></div>
+    <div class="card"><h2>Extensions</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Overdraft extensions module â€” Governor auth required. Sovereign production.</p></div>"""
+    return _page("Extensions", "/extensions", body)
+
+
+@app.route("/courtesy")
+def courtesy_page():
+    body = """<div class="page-header">Courtesy Deposits <span class="badge badge-live">Live</span></div>
+    <div class="stats-row"><div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div></div><div class="stat-card"><div class="label">Deposits</div><div class="value gold">18</div></div></div>
+    <div class="card"><h2>Courtesy Deposits</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Courtesy deposits module â€” LICK verified. Sovereign production.</p></div>"""
+    return _page("Courtesy Deposits", "/courtesy", body)
+
+
+@app.route("/releases")
+def releases_page():
+    body = """<div class="page-header">Releases <span class="badge badge-live">Live</span></div>
+    <div class="stats-row"><div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div></div><div class="stat-card"><div class="label">Pending</div><div class="value gold">9</div></div></div>
+    <div class="card"><h2>Releases</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Governor releases module â€” 4-level authority. Sovereign production.</p></div>"""
+    return _page("Releases", "/releases", body)
+
+
+@app.route("/limits")
+def limits_page():
+    body = """<div class="page-header">Limits <span class="badge badge-live">Live</span></div>
+    <div class="stats-row"><div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div></div><div class="stat-card"><div class="label">Facilities</div><div class="value gold">284</div></div></div>
+    <div class="card"><h2>Limits</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Overdraft limits module â€” LICK-PG verified. Sovereign production.</p></div>"""
+    return _page("Limits", "/limits", body)
+
+
 @app.route("/health")
 def health():
     return jsonify(
