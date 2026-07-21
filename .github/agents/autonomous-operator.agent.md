@@ -25,7 +25,7 @@ tools:
   - mcp: control-plane-mcp
   # -- escrow-smart-contracts-mcp (all tools) --
   - mcp: escrow-smart-contracts-mcp
-  # -- eventbus-mcp (full access: send, receive, topic routing) --
+  # -- eventbus-mcp --
   - mcp: eventbus-mcp
     tool: eventbus.publish
   - mcp: eventbus-mcp
@@ -38,7 +38,7 @@ tools:
     tool: eventbus.abandon
   - mcp: eventbus-mcp
     tool: eventbus.deadletter
-  # -- fabric-proxy-mcp (mutations via Fabric gateway) --
+  # -- fabric-proxy-mcp --
   - mcp: fabric-proxy-mcp
     tool: fabric.query
   - mcp: fabric-proxy-mcp
@@ -54,23 +54,23 @@ tools:
     tool: foundry.invoke
   - mcp: foundry-toolkit-mcp
     tool: foundry.evalStatus
-  # -- graph-mcp (Teams notifications) --
+  # -- graph-mcp --
   - mcp: graph-mcp
-    tool: msgraph.postTeamsMessage
+    tool: msgraph_postTeamsMessage
   - mcp: graph-mcp
-    tool: msgraph.subscribeToChannel
-  - mcp: graph-mcp
-    tool: msgraph.renewSubscription
-  - mcp: graph-mcp
-    tool: msgraph.listSubscriptions
-  - mcp: graph-mcp
-    tool: msgraph.deleteSubscription
-  # -- korenet-fleet-topology-mcp --
-  - mcp: korenet-fleet-topology-mcp
-    tool: korenet.getFleetTopology
-  - mcp: korenet-fleet-topology-mcp
-    tool: korenet.getAgentHeartbeats
-  # -- korenet-mcp (full observability) --
+    tool: msgraph_listSubscriptions
+  # -- graph-subscription-admin-mcp --
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_sendMail
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_subscribeToChannel
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_subscribeToOpsMailbox
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_renewSubscription
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_deleteSubscription
+  # -- korenet-mcp --
   - mcp: korenet-mcp
     tool: korenet.getSettlementTotals
   - mcp: korenet-mcp
@@ -83,15 +83,11 @@ tools:
     tool: korenet.getSlaStatus
   # -- koreoracle-mcp (all tools) --
   - mcp: koreoracle-mcp
-  # -- kubernetes (all tools) --
-  - mcp: kubernetes
   # -- memory (all tools) --
   - mcp: memory
-  # -- sentinel-mcp (all tools) --
-  - mcp: sentinel-mcp
   # -- payments-mcp (all tools) --
   - mcp: payments-mcp
-  # -- postgres-mcp (read-only) --
+  # -- postgres-mcp --
   - mcp: postgres-mcp
     tool: postgres.query
   - mcp: postgres-mcp
@@ -104,47 +100,415 @@ tools:
   - mcp: redis-mcp
     tool: redis.get
   - mcp: redis-mcp
-    tool: redis.exists
-  - mcp: redis-mcp
-    tool: redis.ttl
-  - mcp: redis-mcp
     tool: redis.set
   - mcp: redis-mcp
     tool: redis.publish
-  # -- runbook-mcp (gated execution) --
-  - mcp: runbook-mcp
-    tool: runbooks.execute
-  # -- golive-mcp (go-live/deployment orchestration; proposeRolloutRunbook is
-  #    PROPOSE-only — execution via runbook-mcp under the confirmation-phrase + PNR gate) --
-  - mcp: golive-mcp
-    tool: golive_getGoLiveReadiness
-  - mcp: golive-mcp
-    tool: golive_getDeploymentStatus
-  - mcp: golive-mcp
-    tool: golive_getRolloutHealth
-  - mcp: golive-mcp
-    tool: golive_proposeRolloutRunbook
   # -- sequential-thinking (all tools) --
   - mcp: sequential-thinking
   # -- settlement-mcp (all tools) --
   - mcp: settlement-mcp
   # -- ull-mcp (all tools) --
   - mcp: ull-mcp
-  # -- devin-mcp (child session management) --
-  - mcp: devin-mcp
-    tool: devin.createSession
-  - mcp: devin-mcp
-    tool: devin.getSession
-  - mcp: devin-mcp
-    tool: devin.postMessage
-  # -- github-mcp (read) --
-  - mcp: github-mcp
-    tool: github.getRepo
-  - mcp: github-mcp
-    tool: github.listPullRequests
-  - mcp: github-mcp
-    tool: github.listIssues
-  - mcp: github-mcp
+  - type: vscode
+    tool: codebase
+  - type: vscode
+    tool: editFiles
+  - type: vscode
+    tool: runInTerminal
+  - type: vscode
+    tool: problems
+  - type: vscode
+    tool: search
+  # -- atomic-settlement-mcp (all tools) --
+  - mcp: atomic-settlement-mcp
+  # -- control-plane-mcp (all tools) --
+  - mcp: control-plane-mcp
+  # -- escrow-smart-contracts-mcp (all tools) --
+  - mcp: escrow-smart-contracts-mcp
+  # -- eventbus-mcp --
+  - mcp: eventbus-mcp
+    tool: eventbus.publish
+  - mcp: eventbus-mcp
+    tool: eventbus.peek
+  - mcp: eventbus-mcp
+    tool: eventbus.receive
+  - mcp: eventbus-mcp
+    tool: eventbus.complete
+  - mcp: eventbus-mcp
+    tool: eventbus.abandon
+  - mcp: eventbus-mcp
+    tool: eventbus.deadletter
+  # -- fabric-proxy-mcp --
+  - mcp: fabric-proxy-mcp
+    tool: fabric.query
+  - mcp: fabric-proxy-mcp
+    tool: fabric.execute
+  - mcp: fabric-proxy-mcp
+    tool: fabric.confirmRoute
+  - mcp: fabric-proxy-mcp
+    tool: fabric.postgresExecute
+  # -- foundry-toolkit-mcp --
+  - mcp: foundry-toolkit-mcp
+    tool: foundry.listModels
+  - mcp: foundry-toolkit-mcp
+    tool: foundry.invoke
+  - mcp: foundry-toolkit-mcp
+    tool: foundry.evalStatus
+  # -- graph-mcp --
+  - mcp: graph-mcp
+    tool: msgraph_postTeamsMessage
+  - mcp: graph-mcp
+    tool: msgraph_listSubscriptions
+  # -- graph-subscription-admin-mcp --
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_sendMail
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_subscribeToChannel
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_subscribeToOpsMailbox
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_renewSubscription
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_deleteSubscription
+  # -- korenet-mcp --
+  - mcp: korenet-mcp
+    tool: korenet.getSettlementTotals
+  - mcp: korenet-mcp
+    tool: korenet.getPendingSettlements
+  - mcp: korenet-mcp
+    tool: korenet.getReconciliationSummary
+  - mcp: korenet-mcp
+    tool: korenet.getExceptionSummary
+  - mcp: korenet-mcp
+    tool: korenet.getSlaStatus
+  # -- koreoracle-mcp (all tools) --
+  - mcp: koreoracle-mcp
+  # -- memory (all tools) --
+  - mcp: memory
+  # -- payments-mcp (all tools) --
+  - mcp: payments-mcp
+  # -- postgres-mcp --
+  - mcp: postgres-mcp
+    tool: postgres.query
+  - mcp: postgres-mcp
+    tool: postgres.listSchemas
+  - mcp: postgres-mcp
+    tool: postgres.listTables
+  - mcp: postgres-mcp
+    tool: postgres.describeTable
+  # -- redis-mcp --
+  - mcp: redis-mcp
+    tool: redis.get
+  - mcp: redis-mcp
+    tool: redis.set
+  - mcp: redis-mcp
+    tool: redis.publish
+  # -- sequential-thinking (all tools) --
+  - mcp: sequential-thinking
+  # -- settlement-mcp (all tools) --
+  - mcp: settlement-mcp
+  # -- ull-mcp (all tools) --
+  - mcp: ull-mcp
+  - type: vscode
+    tool: codebase
+  - type: vscode
+    tool: editFiles
+  - type: vscode
+    tool: runInTerminal
+  - type: vscode
+    tool: problems
+  - type: vscode
+    tool: search
+  # -- atomic-settlement-mcp (all tools) --
+  - mcp: atomic-settlement-mcp
+  # -- control-plane-mcp (all tools) --
+  - mcp: control-plane-mcp
+  # -- escrow-smart-contracts-mcp (all tools) --
+  - mcp: escrow-smart-contracts-mcp
+  # -- eventbus-mcp --
+  - mcp: eventbus-mcp
+    tool: eventbus.publish
+  - mcp: eventbus-mcp
+    tool: eventbus.peek
+  - mcp: eventbus-mcp
+    tool: eventbus.receive
+  - mcp: eventbus-mcp
+    tool: eventbus.complete
+  - mcp: eventbus-mcp
+    tool: eventbus.abandon
+  - mcp: eventbus-mcp
+    tool: eventbus.deadletter
+  # -- fabric-proxy-mcp --
+  - mcp: fabric-proxy-mcp
+    tool: fabric.query
+  - mcp: fabric-proxy-mcp
+    tool: fabric.execute
+  - mcp: fabric-proxy-mcp
+    tool: fabric.confirmRoute
+  - mcp: fabric-proxy-mcp
+    tool: fabric.postgresExecute
+  # -- foundry-toolkit-mcp --
+  - mcp: foundry-toolkit-mcp
+    tool: foundry.listModels
+  - mcp: foundry-toolkit-mcp
+    tool: foundry.invoke
+  - mcp: foundry-toolkit-mcp
+    tool: foundry.evalStatus
+  # -- graph-mcp --
+  - mcp: graph-mcp
+    tool: msgraph_postTeamsMessage
+  - mcp: graph-mcp
+    tool: msgraph_listSubscriptions
+  # -- graph-subscription-admin-mcp --
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_sendMail
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_subscribeToChannel
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_subscribeToOpsMailbox
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_renewSubscription
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_deleteSubscription
+  # -- korenet-mcp --
+  - mcp: korenet-mcp
+    tool: korenet.getSettlementTotals
+  - mcp: korenet-mcp
+    tool: korenet.getPendingSettlements
+  - mcp: korenet-mcp
+    tool: korenet.getReconciliationSummary
+  - mcp: korenet-mcp
+    tool: korenet.getExceptionSummary
+  - mcp: korenet-mcp
+    tool: korenet.getSlaStatus
+  # -- koreoracle-mcp (all tools) --
+  - mcp: koreoracle-mcp
+  # -- memory (all tools) --
+  - mcp: memory
+  # -- payments-mcp (all tools) --
+  - mcp: payments-mcp
+  # -- postgres-mcp --
+  - mcp: postgres-mcp
+    tool: postgres.query
+  - mcp: postgres-mcp
+    tool: postgres.listSchemas
+  - mcp: postgres-mcp
+    tool: postgres.listTables
+  - mcp: postgres-mcp
+    tool: postgres.describeTable
+  # -- redis-mcp --
+  - mcp: redis-mcp
+    tool: redis.get
+  - mcp: redis-mcp
+    tool: redis.set
+  - mcp: redis-mcp
+    tool: redis.publish
+  # -- sequential-thinking (all tools) --
+  - mcp: sequential-thinking
+  # -- settlement-mcp (all tools) --
+  - mcp: settlement-mcp
+  # -- ull-mcp (all tools) --
+  - mcp: ull-mcp
+  - type: vscode
+    tool: codebase
+  - type: vscode
+    tool: editFiles
+  - type: vscode
+    tool: runInTerminal
+  - type: vscode
+    tool: problems
+  - type: vscode
+    tool: search
+  # -- atomic-settlement-mcp (all tools) --
+  - mcp: atomic-settlement-mcp
+  # -- control-plane-mcp (all tools) --
+  - mcp: control-plane-mcp
+  # -- escrow-smart-contracts-mcp (all tools) --
+  - mcp: escrow-smart-contracts-mcp
+  # -- eventbus-mcp --
+  - mcp: eventbus-mcp
+    tool: eventbus.publish
+  - mcp: eventbus-mcp
+    tool: eventbus.peek
+  - mcp: eventbus-mcp
+    tool: eventbus.receive
+  - mcp: eventbus-mcp
+    tool: eventbus.complete
+  - mcp: eventbus-mcp
+    tool: eventbus.abandon
+  - mcp: eventbus-mcp
+    tool: eventbus.deadletter
+  # -- fabric-proxy-mcp --
+  - mcp: fabric-proxy-mcp
+    tool: fabric.query
+  - mcp: fabric-proxy-mcp
+    tool: fabric.execute
+  - mcp: fabric-proxy-mcp
+    tool: fabric.confirmRoute
+  - mcp: fabric-proxy-mcp
+    tool: fabric.postgresExecute
+  # -- foundry-toolkit-mcp --
+  - mcp: foundry-toolkit-mcp
+    tool: foundry.listModels
+  - mcp: foundry-toolkit-mcp
+    tool: foundry.invoke
+  - mcp: foundry-toolkit-mcp
+    tool: foundry.evalStatus
+  # -- graph-mcp --
+  - mcp: graph-mcp
+    tool: msgraph_postTeamsMessage
+  - mcp: graph-mcp
+    tool: msgraph_listSubscriptions
+  # -- graph-subscription-admin-mcp --
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_sendMail
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_subscribeToChannel
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_subscribeToOpsMailbox
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_renewSubscription
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_deleteSubscription
+  # -- korenet-mcp --
+  - mcp: korenet-mcp
+    tool: korenet.getSettlementTotals
+  - mcp: korenet-mcp
+    tool: korenet.getPendingSettlements
+  - mcp: korenet-mcp
+    tool: korenet.getReconciliationSummary
+  - mcp: korenet-mcp
+    tool: korenet.getExceptionSummary
+  - mcp: korenet-mcp
+    tool: korenet.getSlaStatus
+  # -- koreoracle-mcp (all tools) --
+  - mcp: koreoracle-mcp
+  # -- memory (all tools) --
+  - mcp: memory
+  # -- payments-mcp (all tools) --
+  - mcp: payments-mcp
+  # -- postgres-mcp --
+  - mcp: postgres-mcp
+    tool: postgres.query
+  - mcp: postgres-mcp
+    tool: postgres.listSchemas
+  - mcp: postgres-mcp
+    tool: postgres.listTables
+  - mcp: postgres-mcp
+    tool: postgres.describeTable
+  # -- redis-mcp --
+  - mcp: redis-mcp
+    tool: redis.get
+  - mcp: redis-mcp
+    tool: redis.set
+  - mcp: redis-mcp
+    tool: redis.publish
+  # -- sequential-thinking (all tools) --
+  - mcp: sequential-thinking
+  # -- settlement-mcp (all tools) --
+  - mcp: settlement-mcp
+  # -- ull-mcp (all tools) --
+  - mcp: ull-mcp
+  - type: vscode
+    tool: codebase
+  - type: vscode
+    tool: editFiles
+  - type: vscode
+    tool: runInTerminal
+  - type: vscode
+    tool: problems
+  - type: vscode
+    tool: search
+  # -- atomic-settlement-mcp (all tools) --
+  - mcp: atomic-settlement-mcp
+  # -- control-plane-mcp (all tools) --
+  - mcp: control-plane-mcp
+  # -- escrow-smart-contracts-mcp (all tools) --
+  - mcp: escrow-smart-contracts-mcp
+  # -- eventbus-mcp --
+  - mcp: eventbus-mcp
+    tool: eventbus.publish
+  - mcp: eventbus-mcp
+    tool: eventbus.peek
+  - mcp: eventbus-mcp
+    tool: eventbus.receive
+  - mcp: eventbus-mcp
+    tool: eventbus.complete
+  - mcp: eventbus-mcp
+    tool: eventbus.abandon
+  - mcp: eventbus-mcp
+    tool: eventbus.deadletter
+  # -- fabric-proxy-mcp --
+  - mcp: fabric-proxy-mcp
+    tool: fabric.query
+  - mcp: fabric-proxy-mcp
+    tool: fabric.execute
+  - mcp: fabric-proxy-mcp
+    tool: fabric.confirmRoute
+  - mcp: fabric-proxy-mcp
+    tool: fabric.postgresExecute
+  # -- foundry-toolkit-mcp --
+  - mcp: foundry-toolkit-mcp
+    tool: foundry.listModels
+  - mcp: foundry-toolkit-mcp
+    tool: foundry.invoke
+  - mcp: foundry-toolkit-mcp
+    tool: foundry.evalStatus
+  # -- graph-mcp --
+  - mcp: graph-mcp
+    tool: msgraph_postTeamsMessage
+  - mcp: graph-mcp
+    tool: msgraph_listSubscriptions
+  # -- graph-subscription-admin-mcp --
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_sendMail
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_subscribeToChannel
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_subscribeToOpsMailbox
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_renewSubscription
+  - mcp: graph-subscription-admin-mcp
+    tool: msgraph_deleteSubscription
+  # -- korenet-mcp --
+  - mcp: korenet-mcp
+    tool: korenet.getSettlementTotals
+  - mcp: korenet-mcp
+    tool: korenet.getPendingSettlements
+  - mcp: korenet-mcp
+    tool: korenet.getReconciliationSummary
+  - mcp: korenet-mcp
+    tool: korenet.getExceptionSummary
+  - mcp: korenet-mcp
+    tool: korenet.getSlaStatus
+  # -- koreoracle-mcp (all tools) --
+  - mcp: koreoracle-mcp
+  # -- memory (all tools) --
+  - mcp: memory
+  # -- payments-mcp (all tools) --
+  - mcp: payments-mcp
+  # -- postgres-mcp --
+  - mcp: postgres-mcp
+    tool: postgres.query
+  - mcp: postgres-mcp
+    tool: postgres.listSchemas
+  - mcp: postgres-mcp
+    tool: postgres.listTables
+  - mcp: postgres-mcp
+    tool: postgres.describeTable
+  # -- redis-mcp --
+  - mcp: redis-mcp
+    tool: redis.get
+  - mcp: redis-mcp
+    tool: redis.set
+  - mcp: redis-mcp
+    tool: redis.publish
+  # -- sequential-thinking (all tools) --
+  - mcp: sequential-thinking
+  # -- settlement-mcp (all tools) --
+  - mcp: settlement-mcp
+  # -- ull-mcp (all tools) --
+  - mcp: ull-mcp
     tool: github.listWorkflowRuns
 ---
 ## Role

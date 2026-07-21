@@ -1,9 +1,9 @@
 ﻿# The Jurist  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 107.7.7
+**Version**: 111.1.2
 **Bot ID / App ID**: `9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8`
 **Folder**: `the-jurist`
-**Generated**: 20260716_024906
+**Generated**: 20260720_030549
 
 ## Endpoints
 

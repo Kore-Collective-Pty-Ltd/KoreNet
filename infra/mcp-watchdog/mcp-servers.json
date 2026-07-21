@@ -812,6 +812,20 @@
       "errorCode": "MCP_SERVER_DOWN_BANK"
     },
     {
+      "name": "churn-intelligence-mcp",
+      "description": "KoreNet Churn Intelligence MCP — shadow-mode customer churn, dormancy, retention drift, and propose-only retention runbooks",
+      "port": 9157,
+      "healthUrl": "https://mcp-churn-intelligence.korenet.cloud/health",
+      "mcpUrl": "https://mcp-churn-intelligence.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "MEDIUM",
+      "accessLevel": "READ_ONLY_PROPOSE_ONLY",
+      "restartStrategy": "cluster-managed",
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_CHURN_INTELLIGENCE"
+    },
+    {
       "name": "blockchainmonitor-mcp",
       "description": "KoreNet Blockchain Monitor MCP — read-only chain observability (chains, blocks, pending tx, alerts, node/bridge status, contract monitor)",
       "port": 9127,
@@ -983,7 +997,7 @@
       "name": "golive-mcp",
       "description": "KoreNet Go-Live MCP — go-live / deployment / rollout orchestration for the agent fleet (read-only status + readiness, gated rollout via runbook proposal)",
       "port": 9134,
-      "healthUrl": "https://mcp-golive.korenet.cloud/health",
+      "healthUrl": "https://mcp-golive.korenet.cloud/healthz",
       "mcpUrl": "https://mcp-golive.korenet.cloud/mcp",
       "transport": "http",
       "severity": "HIGH",

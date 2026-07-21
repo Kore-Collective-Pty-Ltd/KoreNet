@@ -1,9 +1,9 @@
 ﻿# Livinci  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 107.7.7
+**Version**: 111.1.2
 **Bot ID / App ID**: `fde76c51-a003-4ab3-8396-f5b6f2a78c68`
 **Folder**: `livinci`
-**Generated**: 20260716_024906
+**Generated**: 20260720_030549
 
 ## Endpoints
 
