@@ -32,7 +32,10 @@ service:
     port: 80
     targetPort: 8080
 ingress:
-  enabled: true
+  # DISABLED (2026-07-21): ingress-only umbrella subchart (no backing Service/
+  # Deployment rendered) whose orphan Ingress collided with the healthy
+  # standalone ingress on the same host (503). Matches koreledger fix PR #5816.
+  enabled: false
   className: nginx
   host: btc.korenet.cloud
   annotations:
