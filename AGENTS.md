@@ -67,7 +67,7 @@ hardcoded in manifests, code, or env values.
 | Agent | File | Role |
 |---|---|---|
 | Sovereign Cloud | `.github/agents/sovereign-cloud.agent.md` | Apex agent — full stack engineering + operational intelligence + Pan-African AI + Azure cloud mastery |
-| KoreNet Prime | `.github/agents/copilot-prime.agent.md` | Autonomous software engineering — full KoreNet sovereign stack |
+| Copilot Prime | `.github/agents/copilot-prime.agent.md` | Autonomous software engineering — full KoreNet sovereign stack |
 | KoreNet Fleet Intel | `.github/agents/korenet-fleet.agent.md` | Operational SITREP + settlement observability |
 | Admiral Togo | `.github/agents/admiral-togo.agent.md` | Fleet commander — payment routing, multi-rail settlement, global corridor orchestration |
 | Ananzi | `.github/agents/ananzi.agent.md` | Chaos engineer — resilience testing, failure injection, network partitions, AKS stress |
@@ -276,7 +276,7 @@ Subscription create / renew / delete is a privileged operation (anyone with
 these tools can subscribe Microsoft Graph to fire webhooks at our endpoint).
 Today granted to:
 
-- Sovereign Cloud, KoreNet Prime — apex agents.
+- Sovereign Cloud, Copilot Prime — apex agents.
 - The Commander — sovereign ops orchestration.
 - Sentinel — security event monitoring (subscribes to high-risk channels).
 - KoreMesh — service discovery (subscribes to operational channels).
@@ -290,7 +290,7 @@ agents can manage channel or ops mailbox subscriptions.
 The read/ack side of the bus is granted to agents whose role requires consuming
 events to do their job. Today these are:
 
-- Sovereign Cloud, KoreNet Prime — apex agents.
+- Sovereign Cloud, Copilot Prime — apex agents.
 - Sentinel — security event monitoring.
 - The Scribe — immutable audit trail.
 - The Commander — sovereign ops tactical orchestration.
@@ -333,7 +333,7 @@ actual rollout runs through `runbooks_execute` after a human supplies the exact
 autonomously but Tier-2 (money / settlement / arming / prod-payment rollout) is
 never agent-liftable. Granted to:
 
-- Sovereign Cloud, KoreNet Prime — apex agents.
+- Sovereign Cloud, Copilot Prime — apex agents.
 - The Commander — sovereign ops tactical orchestration.
 - Benjii Prime — merged PRIME identity (strategic orchestration + Q.U.E.S.T. arming authority).
 - Autonomous Operator — autonomous engineering operator (Tier-0/1 autonomous, Tier-2 propose-only).
@@ -360,7 +360,7 @@ are visible to ALL fleet agents via the Quantum Sovereign Mesh
 `liveIntegrations.meshVisibility`). Primary operational-intelligence consumers:
 
 - Sovereign Cloud
-- KoreNet Prime
+- Copilot Prime
 - The Commander
 - KoreNet Fleet Intel
 - Inspector Gadget
@@ -410,7 +410,7 @@ without giving the caller any state-changing capability.
 Authorized agents:
 
 - Sovereign Cloud
-- KoreNet Prime
+- Copilot Prime
 - Sentinel
 - The Commander
 - The Scribe
@@ -454,7 +454,7 @@ The `koreoracle.*` READ tools are available to operational-intelligence and
 treasury-routing agents that consume rate / market / provenance data:
 
 - Sovereign Cloud
-- KoreNet Prime
+- Copilot Prime
 - The Oracle           (primary persona; price + risk forecasting)
 - Sentinel             (rate-staleness + integrity surveillance)
 - Admiral Togo         (multi-rail routing — needs FX cross-rates)
@@ -487,7 +487,7 @@ Sovereign Mesh (`liveIntegrations.meshVisibility` in the topology). Primary
 consumers needing schema or data context for SITREP, audit, or code generation:
 
 - Sovereign Cloud
-- KoreNet Prime
+- Copilot Prime
 - The Oracle           (data-driven risk forecasting)
 - Inspector Gadget     (compliance evidence queries)
 - The Scribe           (immutable audit trail queries)
@@ -534,7 +534,7 @@ engineering-authority agents that already declare `devin-mcp` in their
 `.agent.md`:
 
 - Sovereign Cloud
-- KoreNet Prime
+- Copilot Prime
 - Benjii Prime
 - Bob The Builder
 - Bryan Fury
@@ -619,6 +619,37 @@ None of these tools can trigger, approve, or reverse payments or settlements.
 The Economic Brain fails closed on any `execute` attempt and records a
 `korenet-compliance-errors` policy violation. State-changing runbooks anywhere in
 the fleet remain gated behind the confirmation phrase + PNR preflight.
+
+---
+
+## MCP Hub — Load Tools On Demand (All Agents)
+
+Every fleet agent connects to the single KoreNet **MCP hub** and can **load any
+registered tool on demand**. The hub is the declarative source of truth in
+`config/fleet/quantum-sovereign-mesh-topology.option3.yaml`
+(`liveIntegrations.mcpHub` + `liveIntegrations.meshVisibility`) and is exposed to
+all agents through the shared agent instruction
+(`.github/instructions/mcp-hub-load-on-demand.instructions.md`).
+
+- **Hub interface:** `.vscode/mcp.json` registers every MCP server once (http/stdio).
+  The watchdog registry (`infra/mcp-watchdog/mcp-servers.json`) keeps each endpoint
+  alive.
+- **Discover on demand:** an agent calls `tool_search` with a capability description
+  (e.g. "read settlement totals", "publish to eventbus", "query postgres") and the hub
+  returns the matching **deferred** tool(s).
+- **Load + call:** the chosen tool is activated and invoked identically to an always-on
+  tool; only the tools actually needed enter the active set (so the full ~1500-tool
+  catalogue never exceeds the client's active-tool cap).
+- **Authority unchanged (fail-closed):** loading a tool from the hub grants **no new
+  authority**. Read tools are available fleet-wide (`meshVisibility`); **write /
+  state-changing tools remain individually gated** per the tool-access tables above
+  (`CONFIRM RUNBOOK EXECUTION: <runbookId>` + PNR preflight). An unreachable hub
+  endpoint fails closed and is reported — never silently skipped.
+
+This capability is **additive** — it does not reduce any agent's existing grant. Benjii
+Prime already carries the full maximal hub grant; this makes the same on-demand hub
+interface available to every other agent, each still bounded by its own least-privilege
+grant and the unchanged state-change gate.
 
 ---
 
