@@ -12,9 +12,11 @@ bank can later prove the confirmation we returned is authentic and unaltered.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import json
+import time
 from typing import Any, Dict, Optional
 
 
@@ -49,3 +51,19 @@ def lick_sign(payload: Dict[str, Any], *, key: Optional[str]) -> Optional[str]:
         "utf-8"
     )
     return hmac.new(key.encode("utf-8"), canonical, hashlib.sha256).hexdigest()
+
+
+def lick_sign_timestamped(
+    payload: Dict[str, Any], *, key: Optional[str], timestamp: Optional[int] = None
+) -> tuple[Optional[str], int]:
+    """Sign a gateway request using the Common.Fabric LICK canonical contract."""
+    signed_at = int(time.time()) if timestamp is None else timestamp
+    if not key:
+        return None, signed_at
+    try:
+        key_bytes = base64.b64decode(key, validate=True)
+    except (ValueError, base64.binascii.Error):
+        key_bytes = key.encode("utf-8")
+    canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True)
+    message = f"{canonical}\n{signed_at}".encode("utf-8")
+    return hmac.new(key_bytes, message, hashlib.sha256).hexdigest(), signed_at
