@@ -134,6 +134,12 @@
     }
   ],
   "servers": {
+    "skills-mcp": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["Tools/mcp-skills-server/dist/index.js"],
+      "env": { "SKILLS_ROOT": ".agents/skills" }
+    },
     "korenet-mcp": {
       "type": "http",
       "url": "https://mcp-korenet.korenet.cloud/mcp"
