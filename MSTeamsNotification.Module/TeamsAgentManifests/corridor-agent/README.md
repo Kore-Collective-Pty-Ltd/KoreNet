@@ -1,9 +1,9 @@
 ﻿# Corridor Agent  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 107.7.7
+**Version**: 111.1.2
 **Bot ID / App ID**: `dd0f2b56-ac6f-4de5-9980-ff3be2ffbb1e`
 **Folder**: `corridor-agent`
-**Generated**: 20260716_024906
+**Generated**: 20260720_030549
 
 ## Endpoints
 
