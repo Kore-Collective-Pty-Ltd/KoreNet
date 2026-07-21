@@ -575,6 +575,7 @@ liveIntegrations:
     appliesTo: all-fleet-agents
     services:
       - korenet-mcp      # korenet_* observability tools (settlement, fleet, SLA)
+      - graph-mcp        # Teams alerting + subscription inspection fleet-wide; mail/subscription mutations remain gated
       - postgres-mcp     # postgres.query/listSchemas/listTables/describeTable (read-only)
       - github-mcp       # github_getRepo/listPullRequests/listIssues/listWorkflowRuns (read-only)
       - devin-mcp        # devin.getSession (read-only); devin.createSession/postMessage stay gated
@@ -616,6 +617,29 @@ liveIntegrations:
       - vendor-intelligence-mcp              # vendor_* vendor spend intelligence
     transport: mcp
     writeToolsRemainGated: true
+  # MCP hub — the single interface every fleet agent uses to LOAD TOOLS ON DEMAND.
+  # The hub holds the full catalogue of MCP servers/tools; an agent pulls only the
+  # tools it needs, when it needs them, via tool_search. Loading a tool grants NO
+  # new authority — read tools are available fleet-wide (see meshVisibility above),
+  # and write/state-changing tools remain individually gated per AGENTS.md. This is
+  # the declarative source of truth for "all agents can load needed tools on demand".
+  mcpHub:
+    appliesTo: all-fleet-agents
+    hubInterface: .vscode/mcp.json                    # single hub registry (http/stdio server entries)
+    keepAlive: infra/mcp-watchdog/mcp-servers.json    # watchdog keeps each hub endpoint alive
+    discovery: tool_search                            # on-demand deferred-tool activation
+    loadModel: on-demand                              # only the tools actually needed enter the active set
+    grantsNewAuthority: false                         # loading a tool != authority; each agent's grant is unchanged
+    readToolsFleetWide: true                          # every read tool in meshVisibility is loadable by any agent
+    writeToolsRemainGated: true                       # write/state-change tools => confirmation phrase + PNR preflight
+    failClosed: true                                  # an unreachable hub endpoint fails closed; never a silent skip
+    catalogue:
+      # Authoritative loadable catalogue = the hub registry + watchdog registry +
+      # the meshVisibility.services set above. Any server registered here is
+      # loadable on demand by any agent (invocation still governed by the gate).
+      source: .vscode/mcp.json#servers
+      plusWatchdog: infra/mcp-watchdog/mcp-servers.json
+      plusMeshVisibility: liveIntegrations.meshVisibility.services
   gateways:
     # Sovereign gateway fabric the fleet is wired through. These are routing /
     # clearance surfaces, NOT credential grants; all state-changing traffic still
@@ -778,47 +802,6 @@ liveIntegrations:
     credentialSource: key-vault               # connection refs via Key Vault / Workload Identity, never inline
     stateChangeGate: inherits                 # any write stays gated (confirmation phrase + PNR preflight)
     failClosed: true
-  complianceObservability:
-    # Event Compliance Monitor (enhancement #71 / Q.U.E.S.T. control-completeness):
-    # a read-only / shadow-mode service that reconciles observed workflow events
-    # (by correlationId) against per-workflow expectation rules and PRODUCES
-    # control-completeness verdicts on the EventBus. It executes nothing; every
-    # downstream edge below is bus fan-out (subscription) or a governed read view,
-    # and the state-change gate is inherited — this service can never lift it.
-    role: control-completeness observability (missing / stale / out-of-order compliance-event detection)
-    service: event-compliance-monitor
-    deployment: deploy/event-compliance-monitor/k8s.yaml   # ns default; mTLS ingress eventcompliance.korenet.cloud
-    inventory: config/fleet/service-inventory.option3.yaml   # compliance-observability domain
-    readSurface:
-      apis: [/api/v1/eventcompliance/status, /api/v1/eventcompliance/gaps]
-      meshVisibility: all-fleet-agents        # governed read view (verdict counts + open gaps)
-    producesEvents:
-      topic: korenet-compliance-errors
-      subjects:
-        - korenet.compliance.control.pass.v1   # severity INFO — all mandated control events present, in order, timely
-        - korenet.compliance.control.gap.v1    # severity HIGH — a mandated control event is missing/stale (silent control failure)
-      silenceSignalTopic: sentinel-events      # silence-sweep signal (dead-producer / deadline-elapsed detection)
-    transports: [eventbus, graph, signalr]
-    # Mesh surfaces that CONSUME the verdicts off the bus (fan-out by subscription —
-    # no direct/ungated coupling; each is an existing fleet consumer of the topic):
-    consumedBy:
-      - sentinel            # security + threat correlation on control gaps
-      - watchdog            # uptime / silence surveillance
-      - autoheal            # remediation controller (gap-driven; propose/gated, never autonomous money action)
-      - koreops             # operational comms + CRM routing (Teams alert on gap)
-      - gbcc                # central-bank coordination oversight
-      - kors                # go-live gating (control-gap is a fail-closed signal)
-      - gba                 # global bank automation oversight
-      - graph               # Microsoft Graph / Teams alerting on HIGH control gaps
-      - vectormesh          # verdict / gap memory (durable semantic recall)
-      - dataFabric          # governed persistence of control_check verdicts (write via fabric proxy)
-      - logicApps           # Azure Logic Apps bus-triggered compliance workflows
-      - fleet               # all fleet agents (governed read view)
-    gateways: [sovereign-gateway, eternal-gateway]   # rides the sovereign corridor continuity surfaces
-    clearance: fastpass-observability-only           # FastPass clearance is read-only here; never lifts the gate
-    credentialSource: workload-identity     # Service Bus Data Sender + Graph via Entra, never inline
-    stateChangeGate: inherits               # read-only / shadow: emits verdicts, executes nothing
-    failClosed: true                        # absence-of-event is a GAP (never "no news = ok")
   valeBridge:
     role: liquidity bridge (Vale Generic Bridge) — cross-rail / BTC + crypto liquidity movement
     endpoint: vale.korenet.svc:80          # VALE_ENDPOINT; port 5000 upstream
