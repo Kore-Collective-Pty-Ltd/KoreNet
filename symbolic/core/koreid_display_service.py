@@ -3,7 +3,7 @@
 KoreID Display Format Service - Python Implementation
 Standardized KoreID generation and validation for all SYMBOLIC components
 
-Creator: Livinci Codex & General Benjii  
+Creator: Livinci Codex & General Benjii
 Purpose: Single point of truth for KoreID Display Format across the ecosystem
 Format: DDMMYYTT/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX
 """
@@ -17,7 +17,6 @@ from datetime import datetime, timezone
 from typing import Dict, Any, Optional, Tuple, List
 from dataclasses import dataclass
 import uuid
-
 
 # ===========================================================================
 # Structured KoreID Display Number encoding
@@ -130,7 +129,11 @@ def build_display_number(
     net8 = _norm_hex(current_network, 8, "current_network")
     s4, s5 = net8[:4], net8[4:]
 
-    rrr = _norm_hex(nonce, 3, "nonce") if nonce else _hexn(secrets.randbits(12), 3, "nonce")
+    rrr = (
+        _norm_hex(nonce, 3, "nonce")
+        if nonce
+        else _hexn(secrets.randbits(12), 3, "nonce")
+    )
     s6 = (
         _hexn(parent_monthly_seq, 4, "parent_monthly_seq")
         + _norm_hex(current_treasury, 1, "current_treasury")
@@ -152,8 +155,13 @@ def parse_display_number(display: str) -> Dict[str, Any]:
     if not m:
         raise KoreIdDisplayError(f"malformed KoreID display number: {display!r}")
     date, ct, s2, s3, s4, s5, s6 = (
-        m.group("date"), m.group("ct"), m.group("s2"),
-        m.group("s3"), m.group("s4"), m.group("s5"), m.group("s6"),
+        m.group("date"),
+        m.group("ct"),
+        m.group("s2"),
+        m.group("s3"),
+        m.group("s4"),
+        m.group("s5"),
+        m.group("s6"),
     )
     try:
         datetime.strptime(date, "%d%m%y")
@@ -253,6 +261,16 @@ class KoreIdDisplayFormatService:
         "component": "10",
     }
 
+    # Canonical KoreNet platform lineage defaults for the unstructured
+    # convenience path (generate_kore_id_async). These anchor an id to the
+    # KoreNet identity plane so even a caller that supplies only a type_code
+    # gets a lineage-bearing, checksum-valid display number. Callers that know
+    # their real parent/current lineage should use generate_structured_display_id.
+    _DEFAULT_PARENT_NETWORK = "40001"  # KoreChain (origin/parent network, 5 hex)
+    _DEFAULT_CURRENT_NETWORK = "0a1b03e8"  # KoreChain Mainnet (current, 8 hex)
+    _DEFAULT_TREASURY = "5"  # KoreNet Sovereign treasury family (1 hex)
+    _DEFAULT_CURRENCY_ISO = 840  # USD — platform convention
+
     def __init__(self):
         self.logger = logging.getLogger("KoreID.DisplayFormat")
         self._generation_history: List[KoreIdPair] = (
@@ -279,32 +297,43 @@ class KoreIdDisplayFormatService:
         """
         SINGLE POINT: Generate a new KoreID with proper display format
         Format: DDMMYYTT/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX
+
+        Delegates to the canonical :func:`build_display_number` so the id is
+        NOT opaque random hex: it carries the KoreNet platform lineage
+        (parent/current network, treasury, currency) and a tamper-evident S3
+        XOR checksum, exactly as required by the KoreID Display Number
+        specification. This makes every caller of the official service — and
+        the ``generate_*`` convenience wrappers below — spec-compliant by
+        construction (previously they emitted checksum-invalid random ids).
+        Fail-closed: raises rather than fabricating an off-spec id.
         """
         try:
             timestamp = datetime.now(timezone.utc)
 
-            # Generate date prefix (DDMMYY)
-            date_prefix = timestamp.strftime("%d%m%y")
-
-            # Determine type code
+            # Determine type code (CT / current id-type). This is a 2-hex token
+            # (all TYPE_CODES values 01..10 are valid hex).
             if type_code is None:
                 if component and component.lower() in self.TYPE_CODES:
                     type_code = self.TYPE_CODES[component.lower()]
                 else:
                     type_code = self.TYPE_CODES["system"]  # Default
 
-            # Build first segment (DDMMYYTT)
-            s1 = f"{date_prefix}{type_code}"
-
-            # Generate hexadecimal segments
-            s2 = self._generate_hex_segment(8)  # XXXXXXXX
-            s3 = self._generate_hex_segment(4)  # XXXX
-            s4 = self._generate_hex_segment(4)  # XXXX
-            s5 = self._generate_hex_segment(4)  # XXXX
-            s6 = self._generate_hex_segment(12)  # XXXXXXXXXXXX
-
-            # Create display format: DDMMYYTT/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX
-            display_format = f"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}"
+            # Assemble a spec-compliant, lineage-bearing display number anchored
+            # to the KoreNet identity plane (KoreChain origin/mainnet, KoreNet
+            # Sovereign treasury family, USD platform currency). The nonce (RRR)
+            # defaults to a cryptographically-random value inside the generator.
+            display_format = build_display_number(
+                current_id_type=type_code,
+                parent_id_type=type_code,
+                parent_treasury=self._DEFAULT_TREASURY,
+                parent_network=self._DEFAULT_PARENT_NETWORK,
+                currency_iso_numeric=self._DEFAULT_CURRENCY_ISO,
+                current_network=self._DEFAULT_CURRENT_NETWORK,
+                current_treasury=self._DEFAULT_TREASURY,
+                parent_monthly_seq=0,
+                current_monthly_seq=0,
+                when=timestamp,
+            )
             id_format = display_format  # Same for both
 
             # Create KoreID pair
@@ -313,7 +342,7 @@ class KoreIdDisplayFormatService:
                 id_format=id_format,
                 generated_at=timestamp,
                 generated_by=context,
-                is_valid=True,
+                is_valid=verify_display_number(display_format),
                 context=component or "system",
             )
 
