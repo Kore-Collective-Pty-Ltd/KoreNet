@@ -158,7 +158,7 @@ def _base_overview() -> Dict[str, Any]:
         ),
         "settlementsCompletedToday": int(metrics.get("settlements_today", 0) or 0),
         "corridorsActive": int(metrics.get("active_corridors", 0) or 0),
-        "banksOnline": len(_onboarding_manager().list_all()),
+        "banksOnline": len(_onboarding_manager().list_records()),
     }
 
 
@@ -203,7 +203,7 @@ def _treasury_status() -> Dict[str, Any]:
     ts = _transaction_search().get_dashboard()
     return {
         "vaultsMasterOnline": v.get("active_vaults", 0) > 0,
-        "nostroAccountsActive": len(_onboarding_manager().list_all()),
+        "nostroAccountsActive": len(_onboarding_manager().list_records()),
         "openTransfers": ts.get("total_searches", 0),
         "liquidityState": "ADEQUATE" if v.get("total_balance", 0) >= 0 else "STRESSED",
     }
@@ -226,7 +226,7 @@ def _swift_status() -> Dict[str, Any]:
         "messagesInFlight": int(rails.get("connectors_active", 0) or 0),
         "gpiTracked": int(rails.get("swift_gpi_trackers", 0) or 0),
         "exceptionsOpen": _pm().get("alerts", {}).get("open", 0),
-        "correspondentsOnline": len(_onboarding_manager().list_all()),
+        "correspondentsOnline": len(_onboarding_manager().list_records()),
     }
 
 
@@ -492,9 +492,9 @@ for _domain in (
     "atomic-settlement",
     "gbcc-sentinel",
 ):
-    _register(_domain, "status", lambda d, **_: {**_base_status(), "serviceState": "LIVE"})
-    _register(_domain, "overview", lambda d, **_: _base_overview())
-    _register(_domain, "metrics", lambda d, **_: _base_metrics())
+    _register(_domain, "status", lambda **_: {**_base_status(), "serviceState": "LIVE"})
+    _register(_domain, "overview", lambda **_: _base_overview())
+    _register(_domain, "metrics", lambda **_: _base_metrics())
 
 _register("vault-dashboard", "status", lambda **_: _vault_status())
 _register("vault-dashboard", "overview", lambda **_: _vault_overview())
@@ -596,8 +596,8 @@ _register("ops-dashboard", "corridors", lambda **_: {
     "totalActive": _base_overview().get("corridorsActive", 0),
 })
 _register("ops-dashboard", "banks", lambda **_: {
-    "banks": [b for b in _onboarding_manager().list_all()],
-    "totalConnected": len(_onboarding_manager().list_all()),
+    "banks": [b for b in _onboarding_manager().list_records()],
+    "totalConnected": len(_onboarding_manager().list_records()),
 })
 _register("ops-dashboard", "incidents", lambda **_: {
     "incidents": [],
