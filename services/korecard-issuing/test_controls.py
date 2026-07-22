@@ -98,6 +98,40 @@ def test_daily_velocity_limit_declines():
     assert "OVER_DAILY_LIMIT" in {x.code for x in d.declines}
 
 
+def test_monthly_velocity_limit_declines():
+    c = _controls(monthly_limit=Money.of("10000.00", "USD"))
+    # under the monthly cap -> approved
+    ok = evaluate_authorization(c, _req(amount=Money.of("500.00", "USD")),
+                                _ctx(monthly_spent=Money.of("9000.00", "USD")))
+    assert ok.approved is True
+    # crossing the monthly cap -> declined
+    d = evaluate_authorization(c, _req(amount=Money.of("1500.00", "USD")),
+                               _ctx(monthly_spent=Money.of("9000.00", "USD")))
+    assert "OVER_MONTHLY_LIMIT" in {x.code for x in d.declines}
+
+
+def test_monthly_limit_absent_never_declines_on_month():
+    # no monthly_limit configured -> monthly spend is never evaluated
+    d = evaluate_authorization(_controls(), _req(amount=Money.of("100.00", "USD")),
+                               _ctx(monthly_spent=Money.of("999999.00", "USD")))
+    assert "OVER_MONTHLY_LIMIT" not in {x.code for x in d.declines}
+
+
+def test_daily_count_velocity_declines_at_limit():
+    c = _controls(max_daily_count=3)
+    # below the count cap -> approved
+    assert evaluate_authorization(c, _req(), _ctx(daily_count=2)).approved is True
+    # at the count cap -> declined (the Nth+1 attempt)
+    d = evaluate_authorization(c, _req(), _ctx(daily_count=3))
+    assert d.approved is False
+    assert "OVER_DAILY_COUNT" in {x.code for x in d.declines}
+
+
+def test_daily_count_absent_never_declines_on_count():
+    d = evaluate_authorization(_controls(), _req(), _ctx(daily_count=9999))
+    assert "OVER_DAILY_COUNT" not in {x.code for x in d.declines}
+
+
 def test_blocked_mcc_country_and_channel():
     d = evaluate_authorization(_controls(), _req(mcc="7995", country="KP", channel="atm"), _ctx())
     codes = {x.code for x in d.declines}
@@ -137,6 +171,8 @@ def test_controls_round_trip_preserves_all_fields():
     sc = SpendingControls.from_dict({
         "per_transaction_limit": {"amount": "1000.00", "currency": "USD"},
         "daily_limit": {"amount": "5000.00", "currency": "USD"},
+        "monthly_limit": {"amount": "50000.00", "currency": "USD"},
+        "max_daily_count": 25,
         "blocked_mccs": ["7995"], "allowed_countries": ["US", "ZA"],
         "channels_enabled": {"atm": False}}, "USD")
     reloaded = SpendingControls.from_dict(sc.to_dict(), "USD")
@@ -145,6 +181,8 @@ def test_controls_round_trip_preserves_all_fields():
     assert reloaded.allowed_countries == ("US", "ZA")
     assert reloaded.channels_enabled["atm"] is False
     assert reloaded.per_transaction_limit == Money.of("1000.00", "USD")
+    assert reloaded.monthly_limit == Money.of("50000.00", "USD")
+    assert reloaded.max_daily_count == 25
 
 
 def test_tokenization_fails_closed_in_production(monkeypatch):
