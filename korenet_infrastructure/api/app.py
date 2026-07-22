@@ -134,6 +134,7 @@ _EXTERNAL_FASTAPI_ROUTER_MODULES = [
     "trade_finance_endpoints",
     "crm_endpoints",
     "bpm_endpoints",
+    "koreaudit_endpoints",
 ]
 
 
