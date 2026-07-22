@@ -1,4 +1,4 @@
-﻿{
+{
   "openapi": "3.0.1",
   "info": {
     "title": "KoreNet Orchestration Tools API",
@@ -18,7 +18,7 @@
   ],
   "security": [
     {
-      "ManagedIdentity": []
+      "KoreNetJwt": []
     }
   ],
   "paths": {
@@ -936,17 +936,11 @@
   },
   "components": {
     "securitySchemes": {
-      "ManagedIdentity": {
-        "type": "oauth2",
-        "description": "Azure Managed Identity / OBO token. Scope: api://api.korenet.cloud/.default",
-        "flows": {
-          "clientCredentials": {
-            "tokenUrl": "https://login.microsoftonline.com/korenet.cloud/oauth2/v2.0/token",
-            "scopes": {
-              "api://api.korenet.cloud/.default": "Full access to KoreNet APIs via Managed Identity"
-            }
-          }
-        }
+      "KoreNetJwt": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Per-agent KoreNet sovereign JWT (HS256, minted from the agent's Key Vault identity bundle). Presented as 'Authorization: Bearer <jwt>'. Registered in the Teams Admin Center secret vault and injected by the plugin runtime (ApiKeyPluginVault). The gateway validates it via KoreNetAuth; LICK-HMAC + mTLS are applied server-side on the downstream sovereign hop."
       }
     },
     "schemas": {

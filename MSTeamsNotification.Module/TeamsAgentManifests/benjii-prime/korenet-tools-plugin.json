@@ -8,7 +8,8 @@
     {
       "type": "OpenApi",
       "auth": {
-        "type": "EntraOnBehalfOf"
+        "type": "ApiKeyPluginVault",
+        "reference_id": "${{BENJII_PRIME_KORENET_API_KEY_REGISTRATION_ID}}"
       },
       "spec": {
         "url": "korenet-tools-openapi.json"
