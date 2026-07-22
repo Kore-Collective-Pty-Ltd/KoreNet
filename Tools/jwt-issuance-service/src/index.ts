@@ -46,6 +46,7 @@ const TokenRequestSchema = z.object({
     .max(MAX_TTL_SECONDS)
     .optional()
     .default(900),
+  audience: z.enum(["korenet-agents", "korenet-fleet"]).optional(),
 });
 
 app.get("/health", (_req: Request, res: Response) => {
@@ -104,7 +105,7 @@ app.post("/auth/token", async (req: Request, res: Response) => {
     });
   }
 
-  const { subject, role, expiresInSeconds } = parsed.data;
+  const { subject, role, expiresInSeconds, audience } = parsed.data;
 
   if (!isRole(role)) {
     logger.warn("Rejected token request — unknown role", {
@@ -120,7 +121,7 @@ app.post("/auth/token", async (req: Request, res: Response) => {
   }
 
   try {
-    const issued = await issueToken({ subject, role, expiresInSeconds });
+    const issued = await issueToken({ subject, role, expiresInSeconds, audience });
 
     logger.info("Issued JWT", {
       correlationId,
