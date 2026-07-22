@@ -1,0 +1,93 @@
+# koreliquidity-intel — Liquidity Intelligence control plane (Top-50 #12,#14,#17–#20).
+#
+# Stateless, shadow-mode service (intraday funding control, accuracy-first cash
+# prediction, cost optimization, buffer recommendation, corridor analytics, early
+# warning — computes decisions/estimates, never moves money). Pure in-memory +
+# stdout events -> no PVC, read-only root filesystem, HA (2 replicas, RollingUpdate).
+#
+# Service Bus fan-out is OPTIONAL/OFF by default (stdout is the durable record);
+# enabling it (SERVICE_BUS_NAMESPACE_FQDN + workload identity) is a gated change.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: koreliquidity-intel
+  namespace: default
+  labels:
+    app: koreliquidity-intel
+    version: "1.0.0"
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: koreliquidity-intel
+  template:
+    metadata:
+      labels:
+        app: koreliquidity-intel
+        version: "1.0.0"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: koreliquidity-intel
+          image: korenetsacr.azurecr.io/koreliquidity-intel:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          env:
+            # - name: SERVICE_BUS_NAMESPACE_FQDN
+            #   value: "korenet-servicebus.servicebus.windows.net"
+            - name: KORELIQUIDITY_EVENT_TOPIC
+              value: "liquidity-events"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: koreliquidity-intel
+  namespace: default
+  labels:
+    app: koreliquidity-intel
+spec:
+  type: ClusterIP
+  selector:
+    app: koreliquidity-intel
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
