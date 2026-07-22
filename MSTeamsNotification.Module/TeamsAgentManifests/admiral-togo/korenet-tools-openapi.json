@@ -16,11 +16,7 @@
       "description": "KoreNet Production API \u2014 .NET 10, Managed Identity auth"
     }
   ],
-  "security": [
-    {
-      "KoreNetJwt": []
-    }
-  ],
+  "security": [],
   "paths": {
     "/api/v1/fleet/agents": {
       "get": {
