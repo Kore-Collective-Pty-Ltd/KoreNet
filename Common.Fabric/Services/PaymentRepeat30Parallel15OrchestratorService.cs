@@ -454,7 +454,8 @@ namespace Common.Fabric.Services
 
         private string GenerateKoreId(string prefix)
         {
-            return $"KORE-{prefix}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            // Migrated to canonical KoreID (Option 1): operation class recoverable via CT.
+            return Common.Fabric.Services.KoreIdService.OperationalKoreId(prefix);
         }
 
         private string GenerateQuantumSignature(string koreId)

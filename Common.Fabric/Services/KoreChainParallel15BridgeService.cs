@@ -1,4 +1,4 @@
-﻿// KoreChainParallel15BridgeService.cs
+// KoreChainParallel15BridgeService.cs
 // Version 7.7.7 - Genesis Celestial Quantum State
 // Parallel 15 Concurrency for all blockchain operations - Repeat 15x
 
@@ -873,7 +873,8 @@ namespace Common.Fabric.Services
 
         private string GenerateKoreId(string prefix)
         {
-            return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+            // Migrated to canonical KoreID (Option 1): operation class recoverable via CT.
+            return Common.Fabric.Services.KoreIdService.OperationalKoreId(prefix);
         }
 
         private string GenerateTransactionHash(string koreId)
