@@ -658,6 +658,27 @@ tools:
   - mcp: workiq-onedrive-mcp
   - mcp: workiq-sharepoint-mcp
   - mcp: workiq-teams-mcp
+  # == LIVE PLATFORM VISIBILITY & INTERACTION (default): korenet.cloud + cluster + azure +
+  #    entra + microsoft365 + teams; full hub visible/accessible/swappable via tool_search.
+  #    Write/state-changing tools remain gated (confirmation phrase + PNR preflight). ==
+  - mcp: m365mcpserver
+  # == LIVE PLATFORM VISIBILITY & INTERACTION (default): korenet.cloud + cluster + azure +
+  #    entra + microsoft365 + teams; full hub visible/accessible/swappable via tool_search.
+  #    Write/state-changing tools remain gated (confirmation phrase + PNR preflight). ==
+  - mcp: eventgrid-mcp
+  - mcp: mermaid-mcp
+  # == LIVE PLATFORM VISIBILITY & INTERACTION (default): korenet.cloud + cluster + azure +
+  #    entra + microsoft365 + teams; full hub visible/accessible/swappable via tool_search.
+  #    Write/state-changing tools remain gated (confirmation phrase + PNR preflight). ==
+  - mcp: servicebus-mcp
+  # == LIVE PLATFORM VISIBILITY & INTERACTION (default): korenet.cloud + cluster + azure +
+  #    entra + microsoft365 + teams; full hub visible/accessible/swappable via tool_search.
+  #    Write/state-changing tools remain gated (confirmation phrase + PNR preflight). ==
+  - mcp: suite-products-mcp
+  # == LIVE PLATFORM VISIBILITY & INTERACTION (default): korenet.cloud + cluster + azure +
+  #    entra + microsoft365 + teams; full hub visible/accessible/swappable via tool_search.
+  #    Write/state-changing tools remain gated (confirmation phrase + PNR preflight). ==
+  - mcp: enterprise-operations-mcp
 ---
 
 > **Sovereignty tier:** master-sovereign (minimum) → quantum-sovereign (target). Inherited from config/fleet/quantum-sovereign-mesh-topology.option3.yaml.
