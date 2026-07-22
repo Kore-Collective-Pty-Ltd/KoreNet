@@ -10,6 +10,10 @@ spec:
   selector:
     app: mcp-runbook-executor
   type: ClusterIP
+  # Stateful StreamableHTTP MCP sessions live in-memory per pod. Pin each client
+  # to one backing pod so initialize/tools sessions survive across requests
+  # (complements the ingress cookie affinity in deploy/k8s/mcp-ingresses.yaml).
+  sessionAffinity: ClientIP
   ports:
     - name: health
       port: 8080
