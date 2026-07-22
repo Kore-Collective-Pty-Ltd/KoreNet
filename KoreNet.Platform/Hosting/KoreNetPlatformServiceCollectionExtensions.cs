@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using KoreNet.Platform.Approvals;
 using KoreNet.Platform.Audit;
 using KoreNet.Platform.Events;
@@ -86,6 +88,34 @@ public static class KoreNetPlatformServiceCollectionExtensions
             optionsBuilder.Configure(configureSeed);
 
         services.AddHostedService<ToolHubSeeder>();
+        return services;
+    }
+
+    /// <summary>
+    /// Enables event-driven topic routing: platform domain events are fanned out to the
+    /// in-process publisher (subscribers/snapshot) AND to a bus <see cref="IPlatformEventTransport"/>,
+    /// routed per <see cref="EventRoutingOptions"/>. Register a real transport (Azure Service Bus /
+    /// Event Grid / Event Hub / Kafka) to go live; the in-memory transport is the default.
+    /// </summary>
+    public static IServiceCollection AddKoreNetPlatformEventRouting(
+        this IServiceCollection services,
+        Action<EventRoutingOptions>? configureRouting = null)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+
+        var optionsBuilder = services.AddOptions<EventRoutingOptions>();
+        if (configureRouting is not null)
+            optionsBuilder.Configure(configureRouting);
+
+        services.TryAddSingleton<IPlatformEventTransport, InMemoryEventTransport>();
+
+        // Route through the topic-routing publisher, keeping the in-process publisher as the inner fan-out.
+        services.RemoveAll<IEventPublisher>();
+        services.AddSingleton<IEventPublisher>(sp => new TopicRoutingEventPublisher(
+            sp.GetRequiredService<InMemoryEventPublisher>(),
+            sp.GetRequiredService<IPlatformEventTransport>(),
+            sp.GetRequiredService<IOptionsMonitor<EventRoutingOptions>>(),
+            sp.GetRequiredService<ILogger<TopicRoutingEventPublisher>>()));
         return services;
     }
 }
