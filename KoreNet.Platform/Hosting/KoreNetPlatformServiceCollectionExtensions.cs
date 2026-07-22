@@ -29,6 +29,8 @@ public static class KoreNetPlatformServiceCollectionExtensions
         if (configureGovernance is not null)
             services.Configure(configureGovernance);
 
+        services.AddOptions<PlatformSecurityOptions>();
+
         services.TryAddSingleton(TimeProvider.System);
 
         // Event bus (in-process default; replace with a Service Bus / Event Grid adapter in prod).
@@ -65,6 +67,25 @@ public static class KoreNetPlatformServiceCollectionExtensions
     {
         services.RemoveAll<IToolInvoker>();
         services.AddSingleton<IToolInvoker, TInvoker>();
+        return services;
+    }
+
+    /// <summary>
+    /// Registers the Tool Hub seeder so the initial tool set — including the built-in
+    /// <c>verification</c> tool as a first-class initial tool — is registered at startup.
+    /// The seed itself is configuration-bound; nothing is hardcoded.
+    /// </summary>
+    public static IServiceCollection AddKoreNetPlatformToolSeed(
+        this IServiceCollection services,
+        Action<ToolSeedOptions>? configureSeed = null)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+
+        var optionsBuilder = services.AddOptions<ToolSeedOptions>();
+        if (configureSeed is not null)
+            optionsBuilder.Configure(configureSeed);
+
+        services.AddHostedService<ToolHubSeeder>();
         return services;
     }
 }
