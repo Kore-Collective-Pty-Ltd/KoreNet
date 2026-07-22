@@ -59,7 +59,7 @@ public static class PlatformEndpoints
         });
 
         group.MapGet("/tools", (HttpContext http, IToolRegistry registry,
-            string? category, string? channel, bool mcpOnly, bool orchestratableOnly, bool includeDisabled,
+            string? category, string? channel, bool? mcpOnly, bool? orchestratableOnly, bool? includeDisabled,
             string? tenant, string? agent) =>
         {
             var ctx = GetContext(http);
@@ -69,9 +69,9 @@ public static class PlatformEndpoints
                 AgentId = agent ?? ctx.Principal.AgentId,
                 Category = category,
                 Channel = ParseChannel(channel),
-                McpOnly = mcpOnly,
-                OrchestratableOnly = orchestratableOnly,
-                IncludeDisabled = includeDisabled,
+                McpOnly = mcpOnly ?? false,
+                OrchestratableOnly = orchestratableOnly ?? false,
+                IncludeDisabled = includeDisabled ?? false,
             };
             return Results.Ok(registry.Discover(query).Select(Summarize));
         });
@@ -166,7 +166,7 @@ public static class PlatformEndpoints
             return run is null ? Results.NotFound() : Results.Ok(run);
         });
 
-        group.MapGet("/history", (IOrchestrationEngine engine, int limit) => Results.Ok(engine.History(limit <= 0 ? 100 : limit)));
+        group.MapGet("/history", (IOrchestrationEngine engine, int? limit) => Results.Ok(engine.History(limit is null or <= 0 ? 100 : limit.Value)));
     }
 
     private static void MapApprovals(IEndpointRouteBuilder endpoints)
@@ -209,17 +209,17 @@ public static class PlatformEndpoints
             return r is null ? Results.NotFound() : Results.Ok(r);
         });
 
-        group.MapGet("/", (IApprovalEngine approvals, string? status, int limit) =>
+        group.MapGet("/", (IApprovalEngine approvals, string? status, int? limit) =>
         {
             ApprovalStatus? s = Enum.TryParse<ApprovalStatus>(status, ignoreCase: true, out var parsed) ? parsed : null;
-            return Results.Ok(approvals.List(s, limit <= 0 ? 100 : limit));
+            return Results.Ok(approvals.List(s, limit is null or <= 0 ? 100 : limit.Value));
         });
     }
 
     private static void MapAudit(IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGet("/api/audit", (IAuditSink audit, string? correlationId, string? tool, int limit) =>
-            Results.Ok(audit.Query(correlationId, tool, limit <= 0 ? 100 : limit))).WithTags("Audit");
+        endpoints.MapGet("/api/audit", (IAuditSink audit, string? correlationId, string? tool, int? limit) =>
+            Results.Ok(audit.Query(correlationId, tool, limit is null or <= 0 ? 100 : limit.Value))).WithTags("Audit");
     }
 
     private static void MapAgents(IEndpointRouteBuilder endpoints)
