@@ -1,0 +1,101 @@
+runbookId: RB-PLATFORM-ROLLOUT-001
+version: v1
+status: GOVERNANCE_REVIEW
+title: KoreNet unified agent platform control-plane rollout (korenet-copilot)
+
+# Gated Tier-2 rollout of the KoreNet.Platform control plane (Tool Hub / MCP / governance /
+# orchestration). This runbook DEFINES the gate; it does not self-execute. Execution is only
+# via the runbook executor after a human supplies the confirmation phrase and the PNR preflight
+# passes. No secret values appear in this file — the pod reads secrets itself via Workload
+# Identity + Key Vault CSI (see deploy/k8s/korenet-platform/secretproviderclass.yaml).
+
+armedContract:
+  executeMode: gated
+  shadowMode: false
+  armed: false
+  irreversibleActions: gated
+  failClosed: true
+  fabricFirst: true
+  directDatabaseWrites: prohibited
+  eventBusRequired: true
+  correlationIdRequired: true
+  killSwitchHonored: true
+  pnrPreflightRequired: true
+  quorumRequired: false
+  confirmationPhraseRequired: true
+
+governance:
+  owner: KoreNet Sovereign Governance Board
+  selfApprovalAllowed: false
+  changeClass: infrastructure-rollout
+  moneyMovement: false
+  authorityRecord: docs/runbooks/registration/QUORUM_REQUEST_RB-PLATFORM-ROLLOUT-001.json
+
+# Non-secret rollout inputs. imageDigest MUST be a pinned digest (never :latest) produced by
+# the ACR build. clientId is a UAMI client-id (an identifier, not a secret).
+inputs:
+  namespace: korenet-copilot
+  imageRepository: korenetsacr.azurecr.io/platform/korenet-platform
+  imageDigest: "" # e.g. sha256:... — set at proposal time from the ACR build
+  uamiClientId: "" # azure.workload.identity/client-id for korenet-platform-sa
+  ingressHost: platform.korenet.cloud
+  manifest: deploy/k8s/korenet-platform.yaml
+  secretProviderClass: deploy/k8s/korenet-platform/secretproviderclass.yaml
+
+armingGateSequence:
+  - id: policy-parse
+    requirement: armed contract toggles match runbook
+  - id: image-digest-pinned
+    requirement: "inputs.imageDigest starts with 'sha256:' (no floating tags)"
+    failClosedOnUnset: true
+  - id: pnr-preflight
+    requirement: "state == Armed AND killSwitchArmed == false AND reachable"
+    failClosedOnUnset: true
+  - id: kill-switch
+    requirement: "local kill-switch not armed"
+  - id: confirmation-phrase
+    requirement: "CONFIRM RUNBOOK EXECUTION: RB-PLATFORM-ROLLOUT-001"
+  - id: executor-dispatch
+    requirement: "runbooks.execute only; gate decision allowed == true"
+
+# Ordered, idempotent, health-gated steps the executor performs once the gate opens.
+executionPlan:
+  - id: apply-secretproviderclass
+    action: kubectl-apply
+    file: deploy/k8s/korenet-platform/secretproviderclass.yaml
+    note: "no-op if the platform needs no secrets (Workload Identity for Service Bus, OIDC authority for JWT)"
+  - id: apply-workload
+    action: kubectl-apply
+    file: deploy/k8s/korenet-platform.yaml
+    mutations:
+      - "set image to {inputs.imageRepository}@{inputs.imageDigest}"
+      - "set serviceAccount annotation azure.workload.identity/client-id = {inputs.uamiClientId}"
+  - id: rollout-status
+    action: kubectl-rollout-status
+    target: deployment/korenet-platform
+    namespace: korenet-copilot
+    timeoutSeconds: 180
+  - id: health-gate
+    action: http-get
+    url: https://platform.korenet.cloud/readyz
+    expect: "200"
+  - id: rollback-on-failure
+    action: kubectl-rollout-undo
+    target: deployment/korenet-platform
+    namespace: korenet-copilot
+    when: "rollout-status OR health-gate failed"
+
+rejection:
+  event: RUNBOOK_EXECUTION_REJECTED
+  topic: korenet-infrastructure-errors
+  includes:
+    - correlationId
+    - failedGate
+    - reason
+    - severity
+
+currentStatus:
+  armed: false
+  pnrState: unknown
+  imageDigestPinned: false
+  gateDecision: REFUSED
