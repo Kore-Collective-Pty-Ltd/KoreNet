@@ -35,7 +35,7 @@ import itertools
 import threading
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from enum import Enum
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
@@ -64,6 +64,7 @@ __all__ = [
     "FiveLayerReconciliationEngine",
     "CaseStatus",
     "Severity",
+    "AgingBucket",
     "ExceptionCase",
     "ExceptionWorkbench",
     "ResolutionRule",
@@ -420,6 +421,38 @@ class Severity(str, Enum):
 _CASE_TERMINAL = frozenset({CaseStatus.RESOLVED, CaseStatus.WONTFIX})
 
 
+# SLA aging thresholds for open exception cases (#42 aging-bucket escalation).
+# Nostro/vostro break ops classify unresolved breaks by age and escalate on SLA
+# breach. Boundaries are (aging, overdue, critical), each a timedelta.
+AGING_THRESHOLDS: Tuple[timedelta, timedelta, timedelta] = (
+    timedelta(days=1),
+    timedelta(days=3),
+    timedelta(days=7),
+)
+
+
+class AgingBucket(str, Enum):
+    FRESH = "FRESH"  # younger than the aging boundary
+    AGING = "AGING"  # aging boundary .. overdue boundary
+    OVERDUE = "OVERDUE"  # overdue boundary .. critical boundary
+    CRITICAL = "CRITICAL"  # at/after the critical boundary
+
+    @classmethod
+    def classify(
+        cls,
+        age: timedelta,
+        thresholds: Tuple[timedelta, timedelta, timedelta] = AGING_THRESHOLDS,
+    ) -> "AgingBucket":
+        aging, overdue, critical = thresholds
+        if age >= critical:
+            return cls.CRITICAL
+        if age >= overdue:
+            return cls.OVERDUE
+        if age >= aging:
+            return cls.AGING
+        return cls.FRESH
+
+
 @dataclass
 class ExceptionCase:
     id: str
@@ -450,6 +483,17 @@ class ExceptionCase:
             "notes": list(self.notes),
             "metadata": dict(self.metadata),
         }
+
+    def age(self, now: datetime) -> timedelta:
+        """Wall-clock age of the case relative to ``now`` (caller-supplied clock)."""
+        return now - self.created_at
+
+    def aging_bucket(
+        self,
+        now: datetime,
+        thresholds: Tuple[timedelta, timedelta, timedelta] = AGING_THRESHOLDS,
+    ) -> "AgingBucket":
+        return AgingBucket.classify(self.age(now), thresholds)
 
 
 class ExceptionWorkbench:
@@ -642,6 +686,68 @@ class ExceptionWorkbench:
 
     def all(self) -> List[ExceptionCase]:
         return sorted(self._cases.values(), key=lambda c: c.created_at)
+
+    def aging_report(
+        self,
+        *,
+        thresholds: Tuple[timedelta, timedelta, timedelta] = AGING_THRESHOLDS,
+        include_terminal: bool = False,
+    ) -> Dict[str, Any]:
+        """Bucket cases by age for the ops aging dashboard (#42).
+
+        Terminal cases are excluded by default (they no longer age). Uses the
+        injected clock so the report is deterministic under test.
+        """
+        now = self._clock()
+        buckets: Dict[str, int] = {b.value: 0 for b in AgingBucket}
+        oldest: Optional[ExceptionCase] = None
+        with self._lock:
+            for case in self._cases.values():
+                if not include_terminal and case.status in _CASE_TERMINAL:
+                    continue
+                buckets[case.aging_bucket(now, thresholds).value] += 1
+                if oldest is None or case.created_at < oldest.created_at:
+                    oldest = case
+        return {
+            "as_of": now.isoformat(),
+            "buckets": buckets,
+            "open_total": sum(buckets.values()),
+            "oldest_case_id": oldest.id if oldest else None,
+        }
+
+    def escalate_stale(
+        self,
+        *,
+        threshold: timedelta = AGING_THRESHOLDS[1],
+        actor: str = "ops-sla-monitor",
+        reason: str = "aging SLA breach",
+    ) -> List[ExceptionCase]:
+        """Auto-escalate non-terminal cases older than ``threshold`` (SLA breach).
+
+        Idempotent: terminal and already-ESCALATED cases are skipped, so repeated
+        sweeps neither re-escalate nor churn notes. Fail-closed on a non-positive
+        threshold. Bumps non-critical severity to HIGH, mirroring ``escalate``.
+        """
+        if threshold <= timedelta(0):
+            raise ExceptionError("escalate_stale threshold must be positive")
+        now = self._clock()
+        escalated: List[ExceptionCase] = []
+        with self._lock:
+            for case in self._cases.values():
+                if case.status in _CASE_TERMINAL or case.status == CaseStatus.ESCALATED:
+                    continue
+                if case.age(now) < threshold:
+                    continue
+                case.status = CaseStatus.ESCALATED
+                if case.severity != Severity.CRITICAL:
+                    case.severity = Severity.HIGH
+                self._note(case, actor, f"{reason} (age {case.age(now)})")
+                self._emit(
+                    "ops.exception.escalated",
+                    {"id": case.id, "reason": reason, "auto": True},
+                )
+                escalated.append(case)
+        return sorted(escalated, key=lambda c: c.created_at)
 
 
 # =================================================== #43 automated break resolution
