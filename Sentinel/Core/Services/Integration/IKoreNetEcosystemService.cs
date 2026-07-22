@@ -238,32 +238,20 @@ public class KoreNetEcosystemService : IKoreNetEcosystemService
         };
     }
 
-    private async Task<AssetLockResult> LockSourceChainAssetsAsync(CrossChainTransferRequest request)
+    private Task<AssetLockResult> LockSourceChainAssetsAsync(CrossChainTransferRequest request)
     {
-        
-        var _idBytes = new byte[16];
-
-        
-        RandomNumberGenerator.Fill(_idBytes);
-
-        
-        var operationId = $"OP-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-        
-        return new AssetLockResult { Success = true };
+        // Fail-closed: locking source-chain assets is a real asset-movement operation
+        // and must never be fabricated. Requires a configured cross-chain bridge backend.
+        throw new InvalidOperationException(
+            "Source-chain asset lock is unavailable: no cross-chain bridge backend is configured (fail-closed).");
     }
 
-    private async Task<AssetMintResult> MintDestinationChainAssetsAsync(CrossChainTransferRequest request)
+    private Task<AssetMintResult> MintDestinationChainAssetsAsync(CrossChainTransferRequest request)
     {
-        
-        var _idBytes = new byte[16];
-
-        
-        RandomNumberGenerator.Fill(_idBytes);
-
-        
-        var operationId = $"OP-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
-        
-        return new AssetMintResult { Success = true };
+        // Fail-closed: minting destination-chain assets is a real asset-movement
+        // operation and must never be fabricated. Requires a configured bridge backend.
+        throw new InvalidOperationException(
+            "Destination-chain asset mint is unavailable: no cross-chain bridge backend is configured (fail-closed).");
     }
 
     private double CalculateFraudScore(TransactionData transaction)
