@@ -8,6 +8,10 @@
 #       uses: ./.github/workflows/_reusable-governance-gate.yml
 #       with:
 #         run-bicep-whatif: false        # set true when infra/main.bicep exists
+#         azure-client-id: ${{ vars.OIDC_CLIENT_ID }}
+#         azure-tenant-id: ${{ vars.TENANT_ID }}
+#         azure-subscription-id: ${{ vars.SUBSCRIPTION_ID }}
+#         azure-resource-group: ${{ vars.RG }}
 #       secrets: inherit
 name: _reusable-governance-gate
 
@@ -26,6 +30,22 @@ on:
         description: Run the event-schema compatibility check (enhancement #84).
         type: boolean
         default: false
+      azure-client-id:
+        description: OIDC application client ID. Required when run-bicep-whatif is true.
+        type: string
+        default: ""
+      azure-tenant-id:
+        description: Microsoft Entra tenant ID. Required when run-bicep-whatif is true.
+        type: string
+        default: ""
+      azure-subscription-id:
+        description: Azure subscription ID. Required when run-bicep-whatif is true.
+        type: string
+        default: ""
+      azure-resource-group:
+        description: Azure resource group containing the deployment. Required when run-bicep-whatif is true.
+        type: string
+        default: ""
 
 permissions:
   id-token: write        # OIDC federated credential only
@@ -52,17 +72,33 @@ jobs:
       # Secret scanning is enforced repo-wide by .github/workflows/security.yml
       # (org-licensed). This gate intentionally does not duplicate it.
 
+      - name: Validate Azure what-if inputs
+        if: ${{ inputs.run-bicep-whatif }}
+        shell: bash
+        env:
+          AZURE_CLIENT_ID: ${{ inputs['azure-client-id'] }}
+          AZURE_TENANT_ID: ${{ inputs['azure-tenant-id'] }}
+          AZURE_SUBSCRIPTION_ID: ${{ inputs['azure-subscription-id'] }}
+          AZURE_RESOURCE_GROUP: ${{ inputs['azure-resource-group'] }}
+        run: |
+          for name in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID AZURE_RESOURCE_GROUP; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is required when run-bicep-whatif is true"
+              exit 1
+            fi
+          done
+
       - name: Azure login (OIDC)
         if: ${{ inputs.run-bicep-whatif }}
         uses: azure/login@v2
         with:
-          client-id: ${{ vars.OIDC_CLIENT_ID }}
-          tenant-id: ${{ vars.TENANT_ID }}
-          subscription-id: ${{ vars.SUBSCRIPTION_ID }}
+          client-id: ${{ inputs['azure-client-id'] }}
+          tenant-id: ${{ inputs['azure-tenant-id'] }}
+          subscription-id: ${{ inputs['azure-subscription-id'] }}
 
       - name: Bicep what-if
         if: ${{ inputs.run-bicep-whatif }}
-        run: az deployment group what-if -g "${{ vars.RG }}" -f infra/main.bicep
+        run: az deployment group what-if -g "${{ inputs['azure-resource-group'] }}" -f infra/main.bicep
 
       - name: Event schema compatibility check
         if: ${{ inputs.run-schema-check }}
