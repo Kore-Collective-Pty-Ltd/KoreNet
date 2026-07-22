@@ -69,7 +69,12 @@ namespace KoreNet.API.Auth
                 var vaultUri = configuration["AgentAuthKeyVaultUri"]
                     ?? Environment.GetEnvironmentVariable("AZURE_KEYVAULT_URI")
                     ?? "https://koreconfigsa.vault.azure.net/";
-                _secretClient = new SecretClient(new Uri(vaultUri), new DefaultAzureCredential());
+                _secretClient = new SecretClient(
+                    new Uri(vaultUri),
+                    new DefaultAzureCredential(new DefaultAzureCredentialOptions
+                    {
+                        ExcludeEnvironmentCredential = true
+                    }));
             }
         }
 
