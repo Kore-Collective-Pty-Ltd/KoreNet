@@ -1,4 +1,4 @@
-﻿{
+{
   "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.2/schema.json",
   "schema_version": "v2.2",
   "name_for_human": "KoreNet Tools",
@@ -8,7 +8,8 @@
     {
       "type": "OpenApi",
       "auth": {
-        "type": "EntraOnBehalfOf"
+        "type": "ApiKeyPluginVault",
+        "reference_id": "${{LIQUIDITY_AGENT_KORENET_API_KEY_REGISTRATION_ID}}"
       },
       "spec": {
         "url": "korenet-tools-openapi.json"
