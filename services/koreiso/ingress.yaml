@@ -1,0 +1,44 @@
+# koreiso — public ingress (path-restricted, TLS, rate-limited).
+#
+# Every koreiso endpoint is shadow-mode: it validates/canonicalises ISO 20022
+# messages, governs UETRs, routes and prices rails, and PREPARES bank-API requests
+# with transmit=False. Nothing transmits or moves money, so the full /api/v1
+# surface is safe behind TLS + ModSecurity + rate limiting.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: koreiso
+  namespace: default
+  labels:
+    app: koreiso
+    app.kubernetes.io/name: koreiso
+  annotations:
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - koreiso.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: koreiso.korenet.cloud
+      http:
+        paths:
+          - path: /healthz
+            pathType: Prefix
+            backend: &koreiso
+              service:
+                name: koreiso
+                port:
+                  number: 80
+          - path: /readyz
+            pathType: Prefix
+            backend: *koreiso
+          - path: /api/v1
+            pathType: Prefix
+            backend: *koreiso
