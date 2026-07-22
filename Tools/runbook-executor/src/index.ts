@@ -163,6 +163,13 @@ const VZ_MTLS_CERT_REISSUE_RUNBOOK_ID = 'RB-VZ-MTLS-CERT-REISSUE-001';
 // establishes the governed path only; it cannot move money and fabricates no
 // messageId. Fail-closed.
 const SWIFT_CONFIRMATION_ESCALATION_TX_RUNBOOK_ID = 'RB-SWIFT-CONFIRMATION-ESCALATION-TX-001';
+// Master-sovereign ARMED gate runbook. Registered for visibility + authority
+// provenance only — NO in-process execution handler is wired and
+// directExecutionSupported=false, so this executor can never dispatch it. Arming
+// is Tier-2 and is evaluated externally by core/governance/armed_gate.py
+// (ArmedExecutionGate): PNR armed + kill-switch clear + verified Ed25519 sovereign
+// quorum + RS256 approval envelope + exact confirmation phrase. Fail-closed.
+const MASTER_SOVEREIGN_ARMED_RUNBOOK_ID = 'RB-MASTER-SOVEREIGN-ARMED-V1';
 const EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN =
   /^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$/;
 const EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN =
@@ -1849,6 +1856,23 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     directExecutionSupported: false,
     risk: 'CRITICAL',
     note: 'Transmits non-value-bearing status-request nudges (MT199/pacs.028) to solicit missing ACKs. Live SWIFT outbound is Tier-2: requires PNR armed + RS256 approval envelope + confirmation phrase + a real SAG/SAA D-server endpoint. No in-process transmit handler is wired; execution attempts return unsupported. Fabricates no messageId; fail-closed.',
+  },
+  {
+    // Master-sovereign ARMED gate. Status GOVERNANCE_REVIEW, armed=false. Registered
+    // for visibility + authority provenance ONLY: there is no in-process handler and
+    // directExecutionSupported=false, so this executor can never dispatch it. Arming
+    // is evaluated by core/governance/armed_gate.py (ArmedExecutionGate) and is Tier-2.
+    runbookId: MASTER_SOVEREIGN_ARMED_RUNBOOK_ID,
+    title: 'Master Sovereign ARMED Gate (governance-review — no in-process handler)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MASTER_SOVEREIGN_ARMED_V1', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    note: 'Master-sovereign arming gate (RB-MASTER-SOVEREIGN-ARMED-V1). Status GOVERNANCE_REVIEW, armed=false. Registered for visibility + authority provenance only; NO in-process handler is wired, directExecutionSupported=false, disabled-by-default. Arming requires PNR armed + kill-switch clear + verified distinct Ed25519 sovereign quorum (>= quorumSize) + RS256 approval envelope + exact confirmation phrase (CONFIRM RUNBOOK EXECUTION: RB-MASTER-SOVEREIGN-ARMED-V1). Gate evaluated by core/governance/armed_gate.py. Fail-closed.',
   },
 ];
 
