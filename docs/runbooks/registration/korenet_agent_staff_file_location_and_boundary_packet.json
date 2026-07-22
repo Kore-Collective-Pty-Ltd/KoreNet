@@ -1,0 +1,141 @@
+{
+  "schema": "korenet.agent-staff.runbook-handoff/v1",
+  "packet_id": "KORE-AGENT-STAFF-HANDOFF-20260722-NO-BENJII-CONTROL",
+  "status": "ACTIVE_OPERATING_CONTEXT_WITH_UNVERIFIED_DOCUMENT_LOCATION",
+  "effective_date": "2026-07-22",
+  "correlation_id": "0ab7fb6f-68e7-4787-96d1-231289a08658",
+  "causation_id": "KORE-RUNBOOK-REC-20260722-112501-BENJII-ISSUE-CHARTER",
+  "purpose": "Tell agents and staff where the available runbook records are, preserve the controlling operating boundary, and identify exact evidence gaps without requiring staff to reteach the record.",
+  "controlling_boundary": {
+    "statement": "No Benjii control - authorized humans, banks, and operators only.",
+    "interpretation": [
+      "Benjii Prime is a coordination command centre only.",
+      "Benjii Prime and other AI agents have no money-movement, settlement, approval, bank-instruction, production-deployment, or operational authority.",
+      "Authorized human, operator, and bank-side action remains subject to identity, permission, system-of-record, runbook confirmation, and PNR preflight evidence.",
+      "The words authorized humans, banks, and operators do not grant authority by themselves; each action still requires evidence of the applicable authorization."
+    ],
+    "does_not_override": [
+      "KoreNet repository governance",
+      "state-change confirmation phrase requirements",
+      "PNR preflight and kill-switch controls",
+      "RBAC, Workload Identity, Key Vault, mTLS, and LICK controls",
+      "shadow-mode restrictions",
+      "payment, settlement, ledger, and bank-side execution prohibitions for agents"
+    ]
+  },
+  "file_locations": {
+    "this_packet": "docs/runbooks/registration/korenet_agent_staff_file_location_and_boundary_packet.json",
+    "prepared_receipt": "docs/runbooks/registration/KORE-RUNBOOK-REC-20260722-112501-BENJII-ISSUE-CHARTER.json",
+    "declared_current_runbook": {
+      "file_name": "BRYAN_Launch_Runbook_Update_Register_3_PAYMENT_RUNBOOK_REGISTERED_NO_BENJII_MONEY_CONTROL_BANK_CORE_LINK_FINAL.docx",
+      "repository_path": null,
+      "m365_drive_item_id": null,
+      "m365_web_url": null,
+      "location_status": "DECLARED_NOT_LOCALLY_VERIFIED",
+      "registration_status": "NOT_VERIFIED_BY_THIS_PACKET"
+    },
+    "related_m365_records_reported_by_receipt": [
+      "BRYAN_Launch_Runbook_Update_Register 3.docx",
+      "BRYAN_Launch_Runbook_Update_Register_READY_TO_START.docx",
+      "BRYAN_Launch_Runbook_Update_Register_Fleet_Architecture.docx",
+      "KCM1_Payroll_Readiness_Runbook_Correction 2.docx"
+    ]
+  },
+  "source_record": {
+    "receipt_id": "KORE-RUNBOOK-REC-20260722-112501-BENJII-ISSUE-CHARTER",
+    "receipt_status": "PREPARED_FOR_RUNBOOK_INSERTION",
+    "live_runbook_write_executed_by_copilot": false,
+    "writeback_status": "ACTIVE_PREPARED_RECORD_AWAITING_AUTHORIZED_RUNBOOK_WRITEBACK",
+    "source_limit": "The receipt records conversation context and reported workspace visibility. It is not proof that the declared current DOCX exists, was inserted, was registered, or is the latest controlled version."
+  },
+  "operating_instructions": [
+    "Read this packet and the declared current runbook before disputing a staff statement, requesting repeated background, or blocking work.",
+    "If the declared current runbook is unavailable, use this packet and prepared receipt as operating context while clearly marking the document location and registration as unverified.",
+    "Do not convert operating context, staff statements, visible pages, filenames, or prepared receipts into verified backend, deployment, financial, registration, or authority claims.",
+    "For an unverifiable item, identify the exact missing file, permission, log, endpoint, or system-of-record evidence required.",
+    "Correct unsupported or repetitive disputes as an operational quality issue. Escalate only with evidence, file references, and an explicit missing-item list."
+  ],
+  "required_missing_item_format": {
+    "fields": [
+      "claim_or_task",
+      "current_evidence",
+      "verification_status",
+      "exact_missing_item",
+      "required_permission_or_owner",
+      "system_of_record",
+      "blocking_effect",
+      "correlation_id"
+    ],
+    "allowed_verification_statuses": [
+      "VERIFIED",
+      "PARTIALLY_VERIFIED",
+      "DECLARED_NOT_VERIFIED",
+      "UNAVAILABLE",
+      "CONFLICTING_EVIDENCE"
+    ]
+  },
+  "verification_requirements": {
+    "declared_current_runbook_location": [
+      "The exact DOCX file or a read-authorized SharePoint/OneDrive drive item",
+      "The SharePoint site and drive identifiers or canonical web URL",
+      "The drive item ID, version or eTag, last-modified timestamp, and document hash when available",
+      "Read permission for the reviewing agent or an authorized human attestation linked to the system of record"
+    ],
+    "runbook_registration": [
+      "Authorized writeback receipt identifying the controlled document and version",
+      "Registered runbook ID and status from the runbook executor or controlling register",
+      "Registration timestamp, actor identity, correlation ID, and immutable audit/event record",
+      "Confirmation that mandatory PNR and kill-switch controls remain active"
+    ],
+    "backend_or_deployment_claims": [
+      "Named health or readiness endpoint response with timestamp",
+      "Deployment image digest and rollout status from the deployment system of record",
+      "Relevant structured logs or traces carrying a correlation ID",
+      "Database connectivity result from an authorized read-only diagnostic"
+    ],
+    "bank_or_money_control_claims": [
+      "Authorized human/operator identity and role evidence",
+      "Applicable bank-side instruction or approval from the bank system of record",
+      "Runbook ID, exact confirmation phrase, and successful PNR preflight evidence",
+      "Immutable audit event and settlement/payment system receipt where applicable"
+    ]
+  },
+  "current_snapshot_from_prepared_receipt": {
+    "benjii_prime": "ONLINE_REPORTED_IN_RECEIPT",
+    "vip_portal": "VISIBLE_REPORTED_IN_RECEIPT",
+    "trading_portal": "VISIBLE_SHADOW_MODE_REPORTED_IN_RECEIPT",
+    "compliance_review": "ACTIVE_REPORTED_IN_RECEIPT",
+    "evidence_chain": "PRESERVED_REPORTED_IN_RECEIPT",
+    "kcm1": "AWAITING_VERIFICATION"
+  },
+  "not_yet_verified": [
+    "KCM1 backend recovery",
+    "Azure backend health",
+    "Repository verification",
+    "Deployment receipt verification",
+    "Database connectivity",
+    "Trading signal trunks",
+    "Department status lights",
+    "Global search visibility across every department",
+    "Presence and controlled location of the declared current runbook DOCX",
+    "Authorized insertion of the prepared receipt into the controlled runbook",
+    "Live runbook registration status"
+  ],
+  "quality_and_escalation": {
+    "improper_dispute_is_operational_quality_issue": true,
+    "correction_required": true,
+    "escalation_requires_evidence": true,
+    "escalation_requires_file_references": true,
+    "escalation_requires_missing_item_list": true,
+    "no_repeated_background_request_when_packet_answers_it": true,
+    "no_false_certification": true
+  },
+  "authority": {
+    "packet_grants_authority": false,
+    "receipt_grants_authority": false,
+    "copilot_authority": "none",
+    "benjii_prime_authority": "coordination_only_no_money_or_operational_control",
+    "operational_approval_required": true,
+    "human_writeback_required": true
+  }
+}
