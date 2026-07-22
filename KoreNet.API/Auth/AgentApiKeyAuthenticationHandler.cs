@@ -2,6 +2,8 @@ using System;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using System.Threading.Tasks;
+using Azure.Identity;
+using Azure.Security.KeyVault.Secrets;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -42,7 +44,13 @@ namespace KoreNet.API.Auth
             "X-Api-Key", "Api-Key", "X-Agent-Auth-Key"
         };
 
+        private static readonly SemaphoreSlim SecretRefreshLock = new(1, 1);
+        private static string? _cachedVaultKey;
+        private static DateTimeOffset _vaultKeyExpiresAt;
+
         private readonly string? _configuredKey;
+        private readonly SecretClient? _secretClient;
+        private readonly string _secretName;
 
         public AgentApiKeyAuthenticationHandler(
             IOptionsMonitor<AuthenticationSchemeOptions> options,
@@ -54,21 +62,29 @@ namespace KoreNet.API.Auth
             _configuredKey =
                 configuration["AgentAuthKey"]
                 ?? Environment.GetEnvironmentVariable("KORENET_AGENT_AUTH_KEY");
+
+            _secretName = configuration["AgentAuthKeySecretName"] ?? "AGENT-AUTH-KEY";
+            if (string.IsNullOrWhiteSpace(_configuredKey))
+            {
+                var vaultUri = configuration["AgentAuthKeyVaultUri"]
+                    ?? Environment.GetEnvironmentVariable("AZURE_KEYVAULT_URI")
+                    ?? "https://koreconfigsa.vault.azure.net/";
+                _secretClient = new SecretClient(new Uri(vaultUri), new DefaultAzureCredential());
+            }
         }
 
-        protected override Task<AuthenticateResult> HandleAuthenticateAsync()
+        protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
         {
-            // Fail-closed on missing config: if no key is configured, this scheme
-            // authenticates nobody (NoResult), so endpoints fall back to JWT.
-            if (string.IsNullOrWhiteSpace(_configuredKey))
-                return Task.FromResult(AuthenticateResult.NoResult());
-
             var presented = ExtractPresentedKey();
             if (string.IsNullOrEmpty(presented))
-                return Task.FromResult(AuthenticateResult.NoResult());
+                return AuthenticateResult.NoResult();
 
-            if (!FixedTimeEquals(presented, _configuredKey))
-                return Task.FromResult(AuthenticateResult.NoResult());
+            var configuredKey = _configuredKey ?? await GetVaultKeyAsync();
+            if (string.IsNullOrWhiteSpace(configuredKey))
+                return AuthenticateResult.NoResult();
+
+            if (!FixedTimeEquals(presented, configuredKey))
+                return AuthenticateResult.NoResult();
 
             var identity = new ClaimsIdentity(SchemeName);
             identity.AddClaim(new Claim(ClaimTypes.Name, "korenet-agent-hub"));
@@ -78,7 +94,39 @@ namespace KoreNet.API.Auth
 
             var principal = new ClaimsPrincipal(identity);
             var ticket = new AuthenticationTicket(principal, SchemeName);
-            return Task.FromResult(AuthenticateResult.Success(ticket));
+            return AuthenticateResult.Success(ticket);
+        }
+
+        private async Task<string?> GetVaultKeyAsync()
+        {
+            if (_secretClient is null)
+                return null;
+
+            var now = DateTimeOffset.UtcNow;
+            if (!string.IsNullOrWhiteSpace(_cachedVaultKey) && now < _vaultKeyExpiresAt)
+                return _cachedVaultKey;
+
+            await SecretRefreshLock.WaitAsync(Context.RequestAborted);
+            try
+            {
+                now = DateTimeOffset.UtcNow;
+                if (!string.IsNullOrWhiteSpace(_cachedVaultKey) && now < _vaultKeyExpiresAt)
+                    return _cachedVaultKey;
+
+                var response = await _secretClient.GetSecretAsync(_secretName, cancellationToken: Context.RequestAborted);
+                _cachedVaultKey = response.Value.Value;
+                _vaultKeyExpiresAt = now.AddMinutes(5);
+                return _cachedVaultKey;
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Agent API key retrieval from Key Vault failed; authentication remains fail-closed");
+                return null;
+            }
+            finally
+            {
+                SecretRefreshLock.Release();
+            }
         }
 
         private string? ExtractPresentedKey()
