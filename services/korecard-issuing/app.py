@@ -120,6 +120,8 @@ class AuthorizeReq(BaseModel):
     merchant: str = ""
     available_balance: MoneyReq
     daily_spent: Optional[MoneyReq] = None
+    monthly_spent: Optional[MoneyReq] = None
+    daily_count: int = 0
 
 
 class DisputeOpenReq(BaseModel):
@@ -213,10 +215,12 @@ def authorize(card_id: str, req: AuthorizeReq, x_correlation_id: Optional[str] =
         amount = _money(req.amount.model_dump())
         available = _money(req.available_balance.model_dump())
         daily = _money(req.daily_spent.model_dump()) if req.daily_spent else Money.zero(card.currency)
+        monthly = _money(req.monthly_spent.model_dump()) if req.monthly_spent else Money.zero(card.currency)
         request = AuthorizationRequest(amount=amount, mcc=req.mcc, country=req.country,
                                        channel=req.channel, merchant=req.merchant)
         context = AuthorizationContext(card_status=card.status.value,
-                                       available_balance=available, daily_spent=daily)
+                                       available_balance=available, daily_spent=daily,
+                                       monthly_spent=monthly, daily_count=req.daily_count)
         auth, evt, decision = Authorization.authorize(
             card_token=card.token, controls=card.spending_controls(), request=request,
             context=context, correlation_id=cid)
