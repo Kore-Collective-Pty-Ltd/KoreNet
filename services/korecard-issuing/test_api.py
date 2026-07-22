@@ -77,6 +77,32 @@ def test_authorize_approve_and_propose_capture_over_http():
     assert cap.json()["gatedExecution"]["confirmationPhrase"].startswith("CONFIRM RUNBOOK EXECUTION:")
 
 
+def test_monthly_and_daily_count_velocity_over_http():
+    card_id, _ = _issue_active_card()
+    client.post(f"/api/v1/cards/{card_id}/controls", json={
+        "monthly_limit": {"amount": "10000.00", "currency": "USD"},
+        "max_daily_count": 3})
+
+    # crossing the monthly cap declines
+    over_month = client.post(f"/api/v1/cards/{card_id}/authorize", json={
+        "amount": {"amount": "1500.00", "currency": "USD"}, "mcc": "5411", "country": "US",
+        "channel": "pos", "available_balance": {"amount": "50000.00", "currency": "USD"},
+        "monthly_spent": {"amount": "9000.00", "currency": "USD"}})
+    assert over_month.status_code == 200, over_month.text
+    assert over_month.json()["decision"]["approved"] is False
+    assert any(d["code"] == "OVER_MONTHLY_LIMIT"
+               for d in over_month.json()["decision"]["declines"])
+
+    # reaching the daily transaction-count cap declines
+    over_count = client.post(f"/api/v1/cards/{card_id}/authorize", json={
+        "amount": {"amount": "10.00", "currency": "USD"}, "mcc": "5411", "country": "US",
+        "channel": "pos", "available_balance": {"amount": "50000.00", "currency": "USD"},
+        "daily_count": 3})
+    assert over_count.json()["decision"]["approved"] is False
+    assert any(d["code"] == "OVER_DAILY_COUNT"
+               for d in over_count.json()["decision"]["declines"])
+
+
 def test_blocked_mcc_declines_and_cannot_capture_over_http():
     card_id, _ = _issue_active_card()
     client.post(f"/api/v1/cards/{card_id}/controls", json={"blocked_mccs": ["7995"]})
