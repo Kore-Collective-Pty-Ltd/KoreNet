@@ -2401,6 +2401,13 @@ var jwtKeyBytes = global::Common.Fabric.Auth.JwtValidationOptions.GetKeyBytes(jw
 // verification matches token generation — identical to KoreOrchestrator.Module.
 global::Common.Fabric.Auth.JwtManualValidator.Initialize(jwtKeyBytes);
 
+// JWT:Audience allow-list (single value or comma-separated). Split so tokens minted
+// for any listed audience (e.g. api.korenet.cloud OR korenet-sovereign) are accepted.
+// Default is unchanged (single "api.korenet.cloud") unless config lists more.
+var jwtAudiences = (builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud")
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+if (jwtAudiences.Length == 0) { jwtAudiences = new[] { "api.korenet.cloud" }; }
+
 var jwtTvp = new TokenValidationParameters
 {
     ValidateIssuerSigningKey = true,
@@ -2408,7 +2415,11 @@ var jwtTvp = new TokenValidationParameters
     ValidateIssuer = true,
     ValidIssuer = builder.Configuration["JWT:Issuer"] ?? "korenet.cloud",
     ValidateAudience = true,
-    ValidAudience = builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud",
+    // JWT:Audience may be a single value or a comma-separated allow-list
+    // (e.g. "api.korenet.cloud,korenet-sovereign,korenet-fleet"). Split into
+    // ValidAudiences so a token minted for ANY listed audience is accepted.
+    ValidAudience = jwtAudiences[0],
+    ValidAudiences = jwtAudiences,
     ValidateLifetime = true,
     ClockSkew = TimeSpan.FromMinutes(5)
 };
@@ -2527,6 +2538,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             }
         };
     })
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.AgentApiKeyAuthenticationHandler>(
+        KoreNet.API.Auth.AgentApiKeyAuthenticationHandler.SchemeName, null)
     .AddCertificate(options =>
     {
         options.AllowedCertificateTypes = Microsoft.AspNetCore.Authentication.Certificate.CertificateTypes.All;

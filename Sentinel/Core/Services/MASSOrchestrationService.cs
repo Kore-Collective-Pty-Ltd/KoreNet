@@ -1934,7 +1934,13 @@ public class MASSOrchestrationService
                 }
             }
             
-            return new PreflightResult { Success = true };
+            // Fail-closed: preflight checks are not executed by a real script runner
+            // here, so we must not report success. Block the deployment instead.
+            return new PreflightResult
+            {
+                Success = false,
+                Error = "Preflight checks not executed: no governed script runner is configured (fail-closed)."
+            };
         }
         catch (Exception ex)
         {
@@ -1957,7 +1963,13 @@ public class MASSOrchestrationService
                 }
             }
             
-            return new PostDeploymentResult { Success = true };
+            // Fail-closed: post-deployment steps are not executed by a real script
+            // runner here, so we must not report success. Signal failure instead.
+            return new PostDeploymentResult
+            {
+                Success = false,
+                Error = "Post-deployment steps not executed: no governed script runner is configured (fail-closed)."
+            };
         }
         catch (Exception ex)
         {
