@@ -8,7 +8,6 @@
  */
 
 import { DefaultAzureCredential } from '@azure/identity';
-import { createHmac } from 'node:crypto';
 import { ServiceBusClient } from '@azure/service-bus';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
@@ -17,6 +16,7 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
+import { getAcmBearerToken } from './acmTokenProvider.js';
 import { createToolFailureResult } from './toolFailureResult.js';
 
 type StatefulMcpSession = {
@@ -32,37 +32,22 @@ const ERROR_TOPIC = 'korenet-compliance-errors';
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
 const ACM_BEARER = process.env['ACM_API_BEARER'];
-const ACM_JWT_SECRET = process.env['KORENET_JWT_SECRET'];
-const ACM_JWT_ISSUER = process.env['KORENET_JWT_ISSUER'] ?? 'korenet.cloud';
-const ACM_JWT_AUDIENCE = process.env['KORENET_JWT_AUDIENCE'] ?? 'api.korenet.cloud';
+const JWT_ISSUANCE_URL = (process.env['JWT_ISSUANCE_URL'] ?? 'http://jwt-issuance-service.korenet-copilot.svc.cluster.local').replace(/\/+$/, '');
+const ACM_JWT_AUDIENCE = process.env['ACM_JWT_AUDIENCE'] ?? 'korenet-fleet';
 const ACM_JWT_SUBJECT = process.env['KORENET_JWT_SUBJECT'] ?? 'mcp-compliance-mesh';
+const JWT_ISSUANCE_TIMEOUT_MS = parseInt(process.env['JWT_ISSUANCE_TIMEOUT_MS'] ?? '5000', 10);
 
 const credential = new DefaultAzureCredential();
 const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
 
-function base64Url(input: string | Buffer): string {
-  return Buffer.from(input).toString('base64url');
-}
-
-function mintKorenetJwt(secret: string): string {
-  const now = Math.floor(Date.now() / 1000);
-  const header = base64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
-  const payload = base64Url(
-    JSON.stringify({ sub: ACM_JWT_SUBJECT, iss: ACM_JWT_ISSUER, aud: ACM_JWT_AUDIENCE, role: 'observer', iat: now, nbf: now, exp: now + 300 }),
-  );
-  const signature = createHmac('sha256', secret).update(`${header}.${payload}`).digest('base64url');
-  return `${header}.${payload}.${signature}`;
-}
-
-async function getBearerToken(): Promise<string | undefined> {
-  if (ACM_BEARER) return ACM_BEARER;
-  if (ACM_JWT_SECRET) return mintKorenetJwt(ACM_JWT_SECRET);
-  try {
-    const tokenResponse = await credential.getToken(`${ACM_API_BASE_URL}/.default`);
-    return tokenResponse?.token;
-  } catch {
-    return undefined;
-  }
+async function getBearerToken(): Promise<string> {
+  return getAcmBearerToken({
+    explicitBearer: ACM_BEARER,
+    issuanceUrl: JWT_ISSUANCE_URL,
+    subject: ACM_JWT_SUBJECT,
+    audience: ACM_JWT_AUDIENCE,
+    timeoutMs: JWT_ISSUANCE_TIMEOUT_MS,
+  });
 }
 
 function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
