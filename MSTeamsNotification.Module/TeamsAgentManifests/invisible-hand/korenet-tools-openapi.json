@@ -3,7 +3,7 @@
   "info": {
     "title": "KoreNet Orchestration Tools API",
     "description": "Standard tool contracts for all KoreNet Foundry fleet agents. Provides fleet registry lookup, agent-to-agent routing, HTTP orchestration, Microsoft Graph API messaging, Azure Service Bus EventBus event publishing, EventHub callback endpoints, GitHub repository posture, AKS/cluster runtime posture, and Entra/Agents 365 posture. All errors MUST be published via publishError before returning.",
-    "version": "80.0.0",
+    "version": "777.7.0",
     "contact": {
       "name": "KoreNet Teams Integration",
       "url": "https://korenet.cloud",
