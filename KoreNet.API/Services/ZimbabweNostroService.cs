@@ -178,7 +178,79 @@ namespace KoreNet.API.Services
 
         private async Task<SettlementResult> ProcessStandardCharteredSettlementAsync(ZimbabweTransferRequest request)
         {
-            return new SettlementResult { Success = true };
+            var fabricDataEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
+                ?? "https://fabric-data.korenet.cloud/api/v1";
+            var fabricDataApiKey = Environment.GetEnvironmentVariable("FABRIC_DATA_API_KEY");
+
+            if (string.IsNullOrEmpty(fabricDataApiKey) || fabricDataApiKey.Contains("production") || fabricDataApiKey.Contains("test"))
+            {
+                _logger.LogError("Production Fabric Data API key required for Standard Chartered settlement");
+                throw new InvalidOperationException(
+                    "Production Fabric Data API key required for Standard Chartered settlement. " +
+                    "Configure FABRIC_DATA_API_KEY environment variable with valid production credentials.");
+            }
+
+            await _auditTrail.LogAsync("StandardCharteredSettlementInitiated", new
+            {
+                transferId = request.TransferId,
+                amount = request.Amount,
+                currency = request.Currency,
+                correspondentBank = request.CorrespondentBank
+            });
+
+            try
+            {
+                using var httpClient = new HttpClient();
+                httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {fabricDataApiKey}");
+                httpClient.DefaultRequestHeaders.Add("X-KoreNet-Service", "ZimbabweNostroService");
+                httpClient.Timeout = TimeSpan.FromSeconds(60);
+
+                var payload = new
+                {
+                    transferId = request.TransferId,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    correspondentBank = request.CorrespondentBank,
+                    valueDate = DateTime.UtcNow.ToString("yyyy-MM-dd")
+                };
+                var json = System.Text.Json.JsonSerializer.Serialize(payload);
+                using var body = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
+
+                var response = await httpClient.PostAsync(
+                    $"{fabricDataEndpoint}/zimbabwe/settlements/standard-chartered", body);
+                response.EnsureSuccessStatusCode();
+
+                var content = await response.Content.ReadAsStringAsync();
+                var data = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(content);
+
+                var status = data.TryGetProperty("status", out var st) ? st.GetString() : null;
+                var reference = data.TryGetProperty("settlementReference", out var refEl) ? refEl.GetString() : null;
+                var settled = string.Equals(status, "SETTLED", StringComparison.OrdinalIgnoreCase);
+
+                if (!settled || string.IsNullOrEmpty(reference))
+                    throw new InvalidOperationException(
+                        $"Standard Chartered settlement for {request.TransferId} did not confirm SETTLED with a reference (status={status ?? "null"}); fail-closed.");
+
+                await _auditTrail.LogAsync("StandardCharteredSettlementConfirmed", new
+                {
+                    transferId = request.TransferId,
+                    settlementReference = reference
+                });
+
+                return new SettlementResult
+                {
+                    Success = true,
+                    Reference = reference,
+                    Status = status,
+                    Timestamp = DateTime.UtcNow.ToString("O")
+                };
+            }
+            catch (Exception ex) when (ex is not InvalidOperationException)
+            {
+                _logger.LogError(ex, "Standard Chartered settlement failed for {TransferId}", request.TransferId);
+                throw new InvalidOperationException(
+                    $"Standard Chartered settlement failed for {request.TransferId}. Production requires real Fabric Data settlement connectivity.", ex);
+            }
         }
 
         private string GenerateNostroAccountNumber(string currency)
