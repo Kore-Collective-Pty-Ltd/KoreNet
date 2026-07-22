@@ -50,7 +50,7 @@ namespace KoreNet.API.Controllers
     /// <summary>Read posture over every KoreNet control plane (Benjii, MCP control-plane, Apex Elite, PNR, Sentinel, KoreOracle).</summary>
     [ApiController]
     [Route("api/v1/controlplane")]
-    [Authorize]
+    [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
     public sealed class ControlPlaneGatewayController : ControllerBase
     {
         private readonly ISovereignGatewayService _gateway;
@@ -83,7 +83,7 @@ namespace KoreNet.API.Controllers
     /// <summary>Mesh membership + fleet topology (VectorMesh persistence tier, agent heartbeats).</summary>
     [ApiController]
     [Route("api/v1/mesh")]
-    [Authorize]
+    [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
     public sealed class MeshGatewayController : ControllerBase
     {
         private readonly ISovereignGatewayService _gateway;
@@ -141,7 +141,7 @@ namespace KoreNet.API.Controllers
     /// <summary>The MCP fleet (JSON-RPC over HTTP) — catalog + allow-listed invoke.</summary>
     [ApiController]
     [Route("api/v1/mcp")]
-    [Authorize]
+    [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
     public sealed class McpGatewayController : ControllerBase
     {
         private readonly ISovereignGatewayService _gateway;
