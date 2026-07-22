@@ -42,6 +42,15 @@ import zipfile
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
+# Windows consoles default to cp1252, which cannot encode the box/arrow/bullet
+# glyphs used in this script's progress output and raises UnicodeEncodeError
+# before any work is done. Force UTF-8 on stdout/stderr; a no-op where already UTF-8.
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+except (AttributeError, ValueError):
+    pass
+
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
