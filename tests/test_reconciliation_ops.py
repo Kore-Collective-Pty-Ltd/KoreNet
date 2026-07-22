@@ -19,8 +19,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "services", "sh
 
 import reconciliation_ops as ro  # noqa: E402
 from reconciliation_ops import (  # noqa: E402
+    AgingBucket,
     BreakType,
     CaseStatus,
+    ExceptionWorkbench,
     MigrationError,
     ReadinessError,
     ReconciliationOpsEngine,
@@ -145,6 +147,74 @@ def test_workbench_search():
     e.workbench.open_case(kind="ORPHAN", severity="LOW", reference="R4")
     crit = e.workbench.search(severity="CRITICAL")
     assert len(crit) == 1 and crit[0].reference == "R3"
+
+
+# ----------------------------------------------------------- #42 aging + SLA escalation
+class _FixedClock:
+    """Non-advancing clock so case age is fully caller-controlled."""
+
+    def __init__(self, start: datetime) -> None:
+        self.now = start
+
+    def __call__(self) -> datetime:
+        return self.now
+
+
+_HOURLY = (timedelta(hours=1), timedelta(hours=3), timedelta(hours=7))
+_T0 = datetime(2026, 7, 22, 9, 0, 0, tzinfo=timezone.utc)
+
+
+def test_aging_bucket_classify_default_thresholds():
+    assert AgingBucket.classify(timedelta(hours=0)) is AgingBucket.FRESH
+    assert AgingBucket.classify(timedelta(hours=25)) is AgingBucket.AGING
+    assert AgingBucket.classify(timedelta(days=4)) is AgingBucket.OVERDUE
+    assert AgingBucket.classify(timedelta(days=8)) is AgingBucket.CRITICAL
+
+
+def test_workbench_aging_report_buckets_and_excludes_terminal():
+    clk = _FixedClock(_T0)
+    wb = ExceptionWorkbench(clock=clk)
+    fresh = wb.open_case(kind="ORPHAN", severity="LOW", reference="F")
+    aging = wb.open_case(kind="MISSING", severity="LOW", reference="A")
+    resolved = wb.open_case(kind="ORPHAN", severity="LOW", reference="R")
+    wb.resolve(resolved.id, "ops", "handled")
+    # aging-case was opened at T0; make it 4h old, fresh-case stays 0h old by
+    # backdating the aging case's created_at.
+    wb.get(aging.id).created_at = _T0 - timedelta(hours=4)
+    clk.now = _T0
+    report = wb.aging_report(thresholds=_HOURLY)
+    assert report["open_total"] == 2  # resolved excluded
+    assert report["buckets"][AgingBucket.FRESH.value] == 1
+    assert report["buckets"][AgingBucket.OVERDUE.value] == 1
+    assert report["oldest_case_id"] == aging.id
+
+
+def test_workbench_escalate_stale_is_idempotent_and_skips_terminal():
+    clk = _FixedClock(_T0)
+    wb = ExceptionWorkbench(clock=clk)
+    stale = wb.open_case(kind="MISSING", severity="LOW", reference="S")
+    fresh = wb.open_case(kind="ORPHAN", severity="LOW", reference="N")
+    done = wb.open_case(kind="ORPHAN", severity="LOW", reference="D")
+    wb.resolve(done.id, "ops", "handled")
+    wb.get(stale.id).created_at = _T0 - timedelta(hours=5)
+
+    escalated = wb.escalate_stale(threshold=timedelta(hours=3))
+    assert [c.id for c in escalated] == [stale.id]
+    assert wb.get(stale.id).status is CaseStatus.ESCALATED
+    assert wb.get(stale.id).severity is Severity.HIGH  # bumped
+    assert wb.get(fresh.id).status is CaseStatus.OPEN
+    assert wb.get(done.id).status is CaseStatus.RESOLVED  # terminal untouched
+
+    # second sweep escalates nothing (idempotent, no note churn)
+    notes_before = len(wb.get(stale.id).notes)
+    assert wb.escalate_stale(threshold=timedelta(hours=3)) == []
+    assert len(wb.get(stale.id).notes) == notes_before
+
+
+def test_escalate_stale_rejects_nonpositive_threshold():
+    wb = ExceptionWorkbench(clock=_FixedClock(_T0))
+    with pytest.raises(ro.ExceptionError):
+        wb.escalate_stale(threshold=timedelta(0))
 
 
 # ----------------------------------------------------------- #43 auto resolver
