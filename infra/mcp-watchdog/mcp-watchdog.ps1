@@ -109,7 +109,32 @@ function Write-StructuredLog {
 
     if ($LogPath -and (Test-Path (Split-Path $LogPath -Parent))) {
         $logFile = Join-Path $LogPath "mcp-watchdog-$(Get-Date -Format 'yyyyMMdd').jsonl"
-        Add-Content -Path $logFile -Value $json -Encoding UTF8
+        # Concurrency-safe append. Add-Content opens the target for read+write and
+        # throws "Stream was not readable" (GetContentWriterArgumentError) when the
+        # file is held by another writer (the watchdog logs from many code paths at
+        # high frequency). Use an explicit append FileStream with FileShare.ReadWrite
+        # and a bounded retry so concurrent writers cannot collide, and never let a
+        # logging failure crash the watchdog loop.
+        $line = $json + [Environment]::NewLine
+        $enc = [System.Text.UTF8Encoding]::new($false)
+        for ($attempt = 0; $attempt -lt 5; $attempt++) {
+            try {
+                $fs = [System.IO.File]::Open(
+                    $logFile,
+                    [System.IO.FileMode]::Append,
+                    [System.IO.FileAccess]::Write,
+                    [System.IO.FileShare]::ReadWrite)
+                try {
+                    $bytes = $enc.GetBytes($line)
+                    $fs.Write($bytes, 0, $bytes.Length)
+                } finally {
+                    $fs.Dispose()
+                }
+                break
+            } catch {
+                Start-Sleep -Milliseconds (20 * ($attempt + 1))
+            }
+        }
     }
 
     return $json
