@@ -1,4 +1,4 @@
-"""koreops — Reconciliation & Operational Excellence control plane (Top-50 #41–#50).
+"""korerecon-ops — Reconciliation & Operational Excellence control plane (Top-50 #41–#50).
 
 A thin, fail-closed HTTP surface over ``reconciliation_ops.ReconciliationOpsEngine``
 (services/shared). It performs five-layer reconciliation, drives the exception
@@ -36,14 +36,14 @@ from reconciliation_ops import (
 )
 
 VERSION = "1.0.0"
-SERVICE = "koreops"
+SERVICE = "korerecon-ops"
 
 logging.basicConfig(level=logging.INFO, stream=sys.stdout, format="%(message)s")
 _log = logging.getLogger(SERVICE)
 
 # ---------------------------------------------------- optional Service Bus fabric
 _SB_FQDN = os.getenv("SERVICE_BUS_NAMESPACE_FQDN", "").strip()
-_SB_TOPIC = os.getenv("KOREOPS_EVENT_TOPIC", "settlement-events").strip()
+_SB_TOPIC = os.getenv("KORERECONOPS_EVENT_TOPIC", "settlement-events").strip()
 _sb_sender = None
 
 
@@ -61,7 +61,7 @@ def _init_bus() -> None:
             json.dumps(
                 {
                     "korenet_event": {
-                        "eventType": "koreops.bus.connected",
+                        "eventType": "korerecon-ops.bus.connected",
                         "topic": _SB_TOPIC,
                     },
                     "service": SERVICE,
@@ -73,7 +73,7 @@ def _init_bus() -> None:
             json.dumps(
                 {
                     "korenet_event": {
-                        "eventType": "koreops.bus.unavailable",
+                        "eventType": "korerecon-ops.bus.unavailable",
                         "reason": str(exc),
                     },
                     "service": SERVICE,
@@ -103,7 +103,7 @@ def _event_sink(subject: str, body: Mapping[str, Any]) -> None:
                 json.dumps(
                     {
                         "korenet_event": {
-                            "eventType": "koreops.bus.publish_failed",
+                            "eventType": "korerecon-ops.bus.publish_failed",
                             "reason": str(exc),
                         },
                         "service": SERVICE,
