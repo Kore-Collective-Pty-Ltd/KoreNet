@@ -1,3 +1,4 @@
+using KoreNet.Platform.Events;
 using KoreNet.Platform.Governance;
 using KoreNet.Platform.Hosting;
 
@@ -20,6 +21,12 @@ builder.Services.AddKoreNetPlatform();
 // ensured as a first-class initial tool inside the tools plugin; the rest of the seed is config-bound.
 builder.Services.Configure<ToolSeedOptions>(builder.Configuration.GetSection("Platform:ToolHub"));
 builder.Services.AddKoreNetPlatformToolSeed();
+
+// Event-driven topic routing. Events fan out to in-process subscribers AND a bus transport,
+// routed per the KoreNet doctrine. The in-memory transport is the default; a deployment
+// registers an Azure Service Bus / Event Grid transport (IPlatformEventTransport) to go live.
+builder.Services.Configure<EventRoutingOptions>(builder.Configuration.GetSection("Platform:EventRouting"));
+builder.Services.AddKoreNetPlatformEventRouting();
 
 // Authentication is added by the deployment (e.g. AddAuthentication().AddJwtBearer(...) for Entra ID).
 // When a token is present, HttpContext.User is projected onto the platform principal by the
