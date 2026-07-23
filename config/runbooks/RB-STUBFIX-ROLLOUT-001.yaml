@@ -63,41 +63,44 @@ runbook:
       change: "KoreNet.API ZimbabweNostro real settlement + Common.Fabric ULL broadcast"
       imageRepo: korenet-api
       deployment: korenet-api
-      dockerfile: RESOLVE_AT_PREFLIGHT      # S00 resolves + records the tracked Dockerfile
-      buildContext: RESOLVE_AT_PREFLIGHT
+      dockerfile: KoreNet.API/Dockerfile
+      buildContext: .
       siblings: [korenet-korenet-api]
     - service: escrow
       change: "Escrow.Module blockchain execution fail-closed"
       imageRepo: escrow
       deployment: escrow
-      dockerfile: RESOLVE_AT_PREFLIGHT
-      buildContext: RESOLVE_AT_PREFLIGHT
+      dockerfile: Escrow.Module/Dockerfile
+      buildContext: .
       siblings: [korenet-escrow, escrow-webhook]
     - service: kore-jpm-gateway-v2
       change: "JPM Settlement/Regulator/Visibility handlers real delegation"
       imageRepo: kore-jpm-gateway-v2
       deployment: kore-jpm-gateway-v2
-      dockerfile: RESOLVE_AT_PREFLIGHT
-      buildContext: RESOLVE_AT_PREFLIGHT
+      dockerfile: KoreNet.JPM.Totality/kore-jpm-gateway-v2/Dockerfile
+      buildContext: .
       siblings: []
     - service: korevault-master
       change: "KoreVault.Master QuantumKeyRotation (real KV) + CrossVaultArbitrage fail-closed + DI wiring"
       imageRepo: korenet/korevault-master
       deployment: korevault-master
-      dockerfile: RESOLVE_AT_PREFLIGHT
-      buildContext: RESOLVE_AT_PREFLIGHT
+      dockerfile: KoreVault.Master/Dockerfile
+      buildContext: .
       siblings: []
     - service: korevaultdao
       change: "KoreVaultDAO.Module all ops fail-closed"
       imageRepo: korenet/korevaultdao
       deployment: korevaultdao
-      dockerfile: RESOLVE_AT_PREFLIGHT
-      buildContext: RESOLVE_AT_PREFLIGHT
+      dockerfile: KoreVaultDAO.Module/Dockerfile
+      buildContext: .
       siblings: [korenet-korevaultdao]
     - service: sentinel
       change: "Sentinel.Core SmartContract/HSM/MASS/Ecosystem fail-closed"
       imageRepo: korenet/sentinel
       deployment: sentinel
+      # Sentinel.Core is a library, not a standalone service; the `sentinel` image
+      # maps to no single Sentinel/Dockerfile. S00 discovery MUST resolve the exact
+      # build source (or fail closed) before any build/rollout of this target.
       dockerfile: RESOLVE_AT_PREFLIGHT
       buildContext: RESOLVE_AT_PREFLIGHT
       siblings: [korenet-sentinel, sentinel-api, sentinel-module, koresentinel]
