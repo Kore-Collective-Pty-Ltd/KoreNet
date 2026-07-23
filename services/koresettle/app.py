@@ -21,6 +21,13 @@ from typing import Any, Dict, List, Mapping, Optional
 
 import settlement_modernization as sm
 from fastapi import Body, FastAPI, HTTPException
+from kore_pipeline_integration import (
+    GateBlockedError,
+    GatedSettlementInitiator,
+    NullScreeningProvider,
+    SettlementPreRoutingGate,
+    StaticScreeningProvider,
+)
 from pydantic import BaseModel, Field
 from settlement_modernization import (
     Decision,
@@ -142,6 +149,21 @@ async def _settle_err(_req: Any, exc: SettlementError) -> Any:  # noqa: ANN401
     return _err(422, "settlement_error", str(exc))
 
 
+@app.exception_handler(GateBlockedError)
+async def _gate_blocked(_req: Any, exc: GateBlockedError) -> Any:  # noqa: ANN401
+    from fastapi.responses import JSONResponse
+
+    return JSONResponse(
+        status_code=409,
+        content={
+            "error": "gate_blocked",
+            "message": str(exc),
+            "service": SERVICE,
+            "gate": exc.result.as_dict(),
+        },
+    )
+
+
 def _err(status: int, code: str, message: str) -> Any:
     from fastapi.responses import JSONResponse
 
@@ -180,6 +202,24 @@ class InitiateRequest(BaseModel):
     priority: str = "NORMAL"
     uetr: Optional[str] = None
     metadata: Dict[str, Any] = Field(default_factory=dict)
+
+
+class ScreeningListsModel(BaseModel):
+    sanctioned_names: List[str] = Field(default_factory=list)
+    pep_names: List[str] = Field(default_factory=list)
+    high_risk_countries: List[str] = Field(default_factory=list)
+
+
+class GatedInitiateRequest(BaseModel):
+    """Initiate a settlement ONLY if the KoreID/AML pre-routing gate clears."""
+
+    object: Dict[str, Any] = Field(..., description="KoreID / AML data object")
+    corridor: str
+    rail: str
+    priority: str = "NORMAL"
+    uetr: Optional[str] = None
+    metadata: Dict[str, Any] = Field(default_factory=dict)
+    screening: Optional[ScreeningListsModel] = None
 
 
 class RefRequest(BaseModel):
@@ -259,6 +299,40 @@ def initiate(req: InitiateRequest) -> Dict[str, Any]:
         metadata=req.metadata,
     )
     return inst.as_dict()
+
+
+@app.post("/api/v1/settlements/gated", status_code=201)
+def initiate_gated(req: GatedInitiateRequest) -> Dict[str, Any]:
+    """AML-gated initiation: the KoreID/AML pre-routing gate MUST clear first.
+
+    The gate validates the object, runs independent sanctions/PEP screening and
+    cross-checks the declared compliance; only a CLEARED outcome reaches
+    ``SettlementEngine.initiate``. HOLD_FOR_REVIEW / BLOCKED fail-closed (HTTP 409)
+    and no settlement is created. Real sanctions/PEP list data stays gated; the
+    optional in-memory ``screening`` lists are for dev/test only.
+    """
+    if req.screening is not None:
+        provider = StaticScreeningProvider(
+            sanctioned_names=req.screening.sanctioned_names,
+            pep_names=req.screening.pep_names,
+            high_risk_countries=req.screening.high_risk_countries,
+        )
+    else:
+        provider = NullScreeningProvider()
+    initiator = GatedSettlementInitiator(
+        ENGINE.initiate,
+        gate=SettlementPreRoutingGate(screening_provider=provider),
+        event_sink=_event_sink,
+    )
+    result = initiator.initiate(
+        req.object,
+        corridor=req.corridor,
+        rail=req.rail,
+        priority=req.priority,
+        uetr=req.uetr,
+        metadata=req.metadata,
+    )
+    return result.as_dict()
 
 
 @app.get("/api/v1/settlements")
