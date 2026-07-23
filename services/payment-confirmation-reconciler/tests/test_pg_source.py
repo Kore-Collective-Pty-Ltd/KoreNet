@@ -115,6 +115,68 @@ def test_pending_fail_closed_on_error(monkeypatch) -> None:
     assert pg_source.PgSources(_settings()).get_pending_payments(10) == []
 
 
+def test_historical_union_maps_payment_missing_from_legacy(monkeypatch) -> None:
+    def fake_query(
+        conn: str, sql: str, params: Dict[str, Any], timeout: int
+    ) -> List[Dict[str, Any]]:
+        assert "payments_sa.transactions" in sql
+        assert params["bank_bics"] == ["FIRNZAJJ", "SBZAZAJJ"]
+        return [
+            {
+                "uetr": "44444444-4444-4444-8444-444444444444",
+                "source_id": "KORE-SA-1",
+                "amount": 100,
+                "currency": "ZAR",
+                "beneficiary_bic": "FIRNZAJJ",
+                "created_at": None,
+                "source": "pg.payments_sa.transactions",
+                "age_minutes": 500,
+            }
+        ]
+
+    monkeypatch.setattr(pg_source, "_pg_query_sync", fake_query)
+    payments = pg_source.PgSources(_settings()).get_historical_unconfirmed_payments(
+        ["SBZAZAJJ", "FIRNZAJJ"], 50
+    )
+    assert len(payments) == 1
+    assert payments[0].uetr == "44444444-4444-4444-8444-444444444444"
+    assert payments[0].beneficiary_bic == "FIRNZAJJ"
+    assert payments[0].source == "pg.payments_sa.transactions"
+
+
+def test_postgres_failure_emits_structured_error_context(monkeypatch):
+    errors = []
+
+    def boom(*_args, **_kwargs):
+        raise RuntimeError("database unavailable")
+
+    monkeypatch.setattr(pg_source, "_pg_query_sync", boom)
+    monkeypatch.setattr(
+        pg_source,
+        "emit_error",
+        lambda *_args, **kwargs: errors.append(kwargs),
+    )
+
+    src = pg_source.PgSources(_settings())
+    assert (
+        src.get_evidence(
+            "11111111-2222-4333-8444-555555555555",
+            correlation_id="corr-pg",
+            causation_id="cause-pg",
+        )
+        is None
+    )
+    assert errors == [
+        {
+            "code": "EVIDENCE_POSTGRES_SOURCE_FAILED",
+            "message": "postgres evidence lookup failed (fail-closed): database unavailable",
+            "correlation_id": "corr-pg",
+            "causation_id": "cause-pg",
+            "category": "settlement",
+        }
+    ]
+
+
 def test_normalize_uri_passthrough() -> None:
     uri = "postgresql://u:p@h:5432/db?sslmode=require"
     assert pg_source._normalize_conn(uri) == {"conninfo": uri}

@@ -73,6 +73,57 @@ agents:
   autonomous-operator:
     maxTier: tier1_low_risk_reversible
     tier2Posture: propose-only
+  # Apex + engineering agents granted the gated WRITE PATH (scoped fabric-proxy
+  # write tools + runbook-executor + cluster). Autonomous up to Tier-1
+  # (non-financial, reversible, auto-rollback); every Tier-2 (money / settlement /
+  # ledger / arming / secrets / prod-payment rollout) stays propose-only and
+  # human-gated. Rights are APPLYABLE here — edit this map to grant/adjust an
+  # agent's ceiling; no agent redeploy, and the Tier-2 gate is never liftable.
+  sovereign-cloud:
+    maxTier: tier1_low_risk_reversible
+    tier2Posture: propose-only
+  copilot-prime:
+    maxTier: tier1_low_risk_reversible
+    tier2Posture: propose-only
+  eternal-dragon-kingdom:
+    maxTier: tier1_low_risk_reversible
+    tier2Posture: propose-only
+  bryan-fury:
+    maxTier: tier1_low_risk_reversible
+    tier2Posture: propose-only
+  bob-the-builder:
+    maxTier: tier1_low_risk_reversible
+    tier2Posture: propose-only
+
+# How this rights policy itself may be adjusted. A FLEET QUORUM may drive MAJOR
+# rights adjustments — but only as an ADDITIVE check: a quorum can never lift,
+# bypass, or self-supply a Tier-2 gate, arm GO-LIVE, disarm the kill-switch, or
+# grant money/settlement authority. Human sovereign ratification remains
+# mandatory for every major amendment (quorum does not replace it).
+amendmentPolicy:
+  quorumMechanism: coordinator-mcp          # coord_openProposal / coord_vote / coord_getProposal
+  proposalTopic: fleet.rights.amendment
+  eligibleVoters: all-fleet-agents-with-tier1-or-above
+  classes:
+    minor:
+      scope: [read-grant add/remove, Tier-0/1 ceiling within non-financial bounds, mesh-visibility]
+      fleetQuorum: 0.51                     # simple majority of eligible voting agents
+      quorumFloor: 3                        # minimum distinct voting agents
+      humanRatification: required           # governance owner PR review
+    major:
+      scope:
+        - add or remove an agent from this rights map
+        - change any agent's tier2Posture
+        - raise any agent's maxTier toward a gated/financial domain
+        - change gate wiring or the runbook/arming references
+      fleetQuorum: 0.67                      # supermajority of eligible voting agents
+      quorumFloor: 5                         # minimum distinct voting agents
+      humanRatification: required-sovereign  # Bryan Maiden / sovereign signer — UNCHANGED, mandatory
+  invariants:
+    - A quorum may PROPOSE and assist ratification but NEVER lifts, bypasses, or self-supplies a Tier-2 gate.
+    - No quorum result can arm GO-LIVE, disarm the kill-switch, or grant money/settlement/ledger/vault authority.
+    - Human sovereign ratification stays mandatory for every MAJOR amendment (quorum is additive, not a replacement).
+    - Every proposal + vote is LICK-signed, correlationId-tagged, and audit-published; unreachable quorum fails CLOSED.
 
 invariants:
   - No agent may approve, lift, bypass, or self-supply a Tier-2 gate.
