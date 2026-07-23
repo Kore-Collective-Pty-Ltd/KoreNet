@@ -32,10 +32,10 @@ try:  # services/shared on sys.path (tests + runtime container)
     from kore_financial_pipeline import (
         AmlDecision,
         Clearance,
-        CoreIdAmlObject,
-        CoreIdAmlValidator,
         CountryRisk,
         KoreFinancialPipelineError,
+        KoreIdAmlObject,
+        KoreIdAmlValidator,
         RiskScore,
         SanctionsStatus,
     )
@@ -44,10 +44,10 @@ except ImportError:  # pragma: no cover - package-style import fallback
     from .kore_financial_pipeline import (  # type: ignore[no-redef]
         AmlDecision,
         Clearance,
-        CoreIdAmlObject,
-        CoreIdAmlValidator,
         CountryRisk,
         KoreFinancialPipelineError,
+        KoreIdAmlObject,
+        KoreIdAmlValidator,
         RiskScore,
         SanctionsStatus,
     )
@@ -220,10 +220,10 @@ class SettlementPreRoutingGate:
     def __init__(
         self,
         *,
-        validator: Optional[CoreIdAmlValidator] = None,
+        validator: Optional[KoreIdAmlValidator] = None,
         screening_provider: Optional[ScreeningProvider] = None,
     ) -> None:
-        self._validator = validator or CoreIdAmlValidator()
+        self._validator = validator or KoreIdAmlValidator()
         self._screen = screening_provider or NullScreeningProvider()
 
     def evaluate(
