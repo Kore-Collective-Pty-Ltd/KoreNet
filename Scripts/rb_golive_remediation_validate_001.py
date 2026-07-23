@@ -70,7 +70,14 @@ from typing import Any
 
 RUNBOOK_ID = "RB-GOLIVE-REMEDIATION-VALIDATE-001"
 DEFAULT_NAMESPACE = "korenet-servicebus"
-DEFAULT_TOPIC = "pnr.readiness"
+# The readiness verdict is published to the canonical PNR event topic
+# (korenet-pnr-events) with subject=eventType (pnr.ready / pnr.not.ready) so the
+# existing PNR consumers can filter it. A standalone "pnr.readiness" topic has no
+# subscribers, so the verdict would land with no consumer (verified 2026-07-23:
+# korenet-pnr-events has 8 subscriptions, pnr.readiness has 0). The pnr.ready /
+# pnr.not.ready events are declared alongside the other pnr.* events in
+# config/pnr/pnr-control-plane.yaml, which share this event bus.
+DEFAULT_TOPIC = "korenet-pnr-events"
 # The /api/v1/korenet/settlement/* observability routes (reconciliation, exceptions,
 # totals) are served by the korenet FastAPI app, reachable in-cluster at
 # korenet-infrastructure-fastapi.default:8000. The .NET korenet-api gateway
