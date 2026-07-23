@@ -1,6 +1,6 @@
 """Kore Financial Pipeline integration — screening + settlement pre-routing gate.
 
-Composes the Core ID / AML validator (``kore_financial_pipeline``) into two
+Composes the KoreID / AML validator (``kore_financial_pipeline``) into two
 additional pipeline controls, all shadow-mode (decide only; move no money):
 
   (c) Sanctions / PEP screening providers — a pluggable interface + an in-memory
@@ -11,7 +11,7 @@ additional pipeline controls, all shadow-mode (decide only; move no money):
       provider flags escalates to BLOCK).
 
   (b) Settlement pre-routing gate — sits in front of the settlement engine. A
-      settlement may only be routed when the Core ID/AML object validates, screens
+      settlement may only be routed when the KoreID/AML object validates, screens
       clean, and (optionally) matches the settlement's amount/currency. A BLOCK
       outcome hard-stops routing (fail-closed); REVIEW holds for enhanced due
       diligence; only CLEARED may proceed.
@@ -210,7 +210,7 @@ def _money(value: Any, *, field_name: str) -> Decimal:
 class SettlementPreRoutingGate:
     """Pre-routing AML gate that sits in front of the settlement engine (#b).
 
-    ``evaluate`` validates the Core ID/AML object, applies the validator's clearance,
+    ``evaluate`` validates the KoreID/AML object, applies the validator's clearance,
     cross-checks independent screening (#c), and optionally verifies the object's
     transaction matches the settlement amount/currency. It NEVER initiates a
     settlement — it returns a :class:`GateResult` the caller (e.g. koresettle's
