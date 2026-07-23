@@ -4,7 +4,19 @@ import type {
   ForceBankSettlementResponse,
   RetrieveBankConfirmationRequest,
   BankConfirmationSlipResult,
+  SettlementRailCatalogue,
 } from './types';
+
+export async function getSettlementRails(koreId: string): Promise<SettlementRailCatalogue> {
+  const res = await fetch(`${appConfig.apiBaseUrl}/api/settlement/rails?koreId=${encodeURIComponent(koreId)}`, {
+    headers: { Accept: 'application/json' },
+    credentials: 'same-origin',
+    cache: 'no-store',
+  });
+  const body = await res.json() as SettlementRailCatalogue;
+  if (!res.ok) throw new Error(`Rail catalogue unavailable (${res.status})`);
+  return body;
+}
 
 async function post<TBody, TResult>(path: string, body: TBody, correlationId: string): Promise<TResult> {
   const serializedBody = JSON.stringify(body);

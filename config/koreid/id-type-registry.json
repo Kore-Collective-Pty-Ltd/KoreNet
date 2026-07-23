@@ -47,6 +47,8 @@
     "GENESIS": "29",
     "PAYMENT": "22",
     "PASA": "22",
+    "STB": "22",
+    "TD": "22",
     "SWIFT": "24",
     "RAILS": "24",
     "CORRIDORS": "24",

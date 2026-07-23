@@ -34,7 +34,7 @@ public interface IPacs028InvestigationService
     /// Returns the actual unsupported response when the rail does not support it —
     /// never a fabricated PACS.028 identifier.
     /// </summary>
-    Task<Pacs028Result> SubmitNudgeAsync(ForceBankSettlementRequest request, SettlementResult settlement, CancellationToken ct);
+    Task<Pacs028Result> SubmitNudgeAsync(ForceBankSettlementRequest request, AccountResult account, SettlementResult settlement, CancellationToken ct);
 }
 
 public interface IBankAcknowledgementService
@@ -66,6 +66,12 @@ public interface IIdempotencyService
 
     /// <summary>Persist the final response against the idempotency key (real store).</summary>
     Task StoreAsync(string idempotencyKey, ForceBankSettlementResponse response, CancellationToken ct);
+}
+
+public interface IForcedSettlementAttemptStore
+{
+    Task StartAsync(ForceBankSettlementRequest request, CancellationToken ct);
+    Task CompleteAsync(ForceBankSettlementRequest request, string status, object result, CancellationToken ct);
 }
 
 public interface ISettlementAuditService
