@@ -71,8 +71,12 @@ from typing import Any
 RUNBOOK_ID = "RB-GOLIVE-REMEDIATION-VALIDATE-001"
 DEFAULT_NAMESPACE = "korenet-servicebus"
 DEFAULT_TOPIC = "pnr.readiness"
-# korenet-api listens on :8080 in-cluster; omitting the port resolves to :80 and 404s.
-DEFAULT_API_BASE = "http://korenet-api.default.svc.cluster.local:8080"
+# The /api/v1/korenet/settlement/* observability routes (reconciliation, exceptions,
+# totals) are served by the korenet FastAPI app, reachable in-cluster at
+# korenet-infrastructure-fastapi.default:8000. The .NET korenet-api gateway
+# (korenet-api.default:8080) returns HTTP 404 for ALL of these paths, so it must
+# NOT be used as the default base (verified 2026-07-23).
+DEFAULT_API_BASE = "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000"
 # The settlement reconciliation/exceptions endpoints REQUIRE a ?window= identifier.
 DEFAULT_WINDOW = "24h"
 READY_EVENT = "pnr.ready"
