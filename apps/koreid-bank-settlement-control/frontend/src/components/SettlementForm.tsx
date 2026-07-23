@@ -1,4 +1,5 @@
 import { validate, type FieldErrors, type FormState } from '../lib/validation';
+import type { SettlementRail } from '../lib/types';
 
 interface SettlementFormProps {
   form: FormState;
@@ -6,6 +7,9 @@ interface SettlementFormProps {
   onSubmit: () => void;
   onClear: () => void;
   submitting: boolean;
+  rails: SettlementRail[];
+  railsLoading: boolean;
+  railsUnavailable: boolean;
 }
 
 function fieldError(errors: FieldErrors, key: keyof FieldErrors): JSX.Element | null {
@@ -13,7 +17,7 @@ function fieldError(errors: FieldErrors, key: keyof FieldErrors): JSX.Element | 
   return <p className="mt-1 text-xs text-red-400">{errors[key]}</p>;
 }
 
-export function SettlementForm({ form, onChange, onSubmit, onClear, submitting }: SettlementFormProps): JSX.Element {
+export function SettlementForm({ form, onChange, onSubmit, onClear, submitting, rails, railsLoading, railsUnavailable }: SettlementFormProps): JSX.Element {
   const errors = validate(form);
   const valid = Object.keys(errors).length === 0;
 
@@ -35,8 +39,9 @@ export function SettlementForm({ form, onChange, onSubmit, onClear, submitting }
       </div>
 
       <div>
-        <label htmlFor="bankRequestReference" className="block text-sm text-slate-300">Bank Request Reference <span className="text-red-400">*</span></label>
-        <input id="bankRequestReference" className={inputClass} value={form.bankRequestReference} onChange={(e) => onChange({ bankRequestReference: e.target.value })} aria-required="true" />
+        <label htmlFor="bankRequestReference" className="block text-sm text-slate-300">Bank Request Reference <span className="text-slate-500">(optional)</span></label>
+        <input id="bankRequestReference" className={inputClass} value={form.bankRequestReference} onChange={(e) => onChange({ bankRequestReference: e.target.value })} />
+        <p className="mt-1 text-xs text-slate-500">Optional. If left blank, a reference is generated automatically.</p>
         {fieldError(errors, 'bankRequestReference')}
       </div>
 
@@ -44,6 +49,27 @@ export function SettlementForm({ form, onChange, onSubmit, onClear, submitting }
         <label htmlFor="bankName" className="block text-sm text-slate-300">Bank Name <span className="text-red-400">*</span></label>
         <input id="bankName" className={inputClass} value={form.bankName} onChange={(e) => onChange({ bankName: e.target.value })} aria-required="true" />
         {fieldError(errors, 'bankName')}
+      </div>
+
+      <div>
+        <label htmlFor="settlementRail" className="block text-sm text-slate-300">Settlement Rail <span className="text-red-400">*</span></label>
+        <select
+          id="settlementRail"
+          className={inputClass}
+          value={form.settlementRail}
+          disabled={railsLoading || railsUnavailable || submitting}
+          onChange={(e) => onChange({ settlementRail: e.target.value })}
+          aria-required="true"
+        >
+          <option value="">{railsLoading ? 'Loading live rails…' : 'Select a live rail'}</option>
+          {rails.map((rail) => (
+            <option key={rail.id} value={rail.id}>
+              {rail.name} — LIVE{rail.corridor ? ` — ${rail.corridor}` : ''}
+            </option>
+          ))}
+        </select>
+        {railsUnavailable && <p className="mt-1 text-xs text-red-400">Rail catalogue unavailable. Settlement is blocked fail-closed.</p>}
+        {fieldError(errors, 'settlementRail')}
       </div>
 
       <div>

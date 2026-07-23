@@ -65,11 +65,12 @@ public sealed class ForceResettleOrchestrator(
                 return await Finalize(request, response, "REJECTED", ct);
             }
 
-            // Step 7: bank request reference must be present (recorded upstream via audit).
+            // Step 7: ensure a bank request reference exists for the audit trail. It is
+            // optional for the operator -- if absent, generate an auditable reference here
+            // rather than failing the settlement.
             if (string.IsNullOrWhiteSpace(request.BankRequestReference))
             {
-                response.Errors.Add(new SettlementError { Step = "Linked bank account validated", Code = "MISSING_BANK_REQUEST_REFERENCE", Message = "Bank request reference is required." });
-                return await Finalize(request, response, "FAILED", ct);
+                request.BankRequestReference = $"AUTO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
             }
 
             // Step 8: FORCE RESETTLE.
@@ -96,7 +97,7 @@ public sealed class ForceResettleOrchestrator(
             // Step 12/13: PACS.028 nudge where supported.
             if (request.Pacs028NudgeRequired)
             {
-                response.Pacs028 = await pacs028.SubmitNudgeAsync(request, response.Settlement, ct);
+                response.Pacs028 = await pacs028.SubmitNudgeAsync(request, account, response.Settlement, ct);
             }
 
             // Step 14/15: bank acknowledgement + bank-issued response.
