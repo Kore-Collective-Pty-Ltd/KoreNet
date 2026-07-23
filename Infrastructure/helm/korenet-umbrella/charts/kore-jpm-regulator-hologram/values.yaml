@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
-  tag: 20260429-live1
+  repository: korenetsacr.azurecr.io/korenet/kore-jpm-regulator-hologram
+  tag: 20260723-live
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret
