@@ -17769,6 +17769,249 @@ def reconcile_crypto_transactions():
         ), 503
 
 
+# Terminal crypto statuses that are authoritative in the Fabric ledger.
+_CRYPTO_TERMINAL_STATUSES = frozenset({"CONFIRMED", "COMPLETED", "FAILED", "REJECTED"})
+
+
+async def _reconcile_crypto_transactions_from_fabric(
+    correlation_id: str,
+) -> Dict[str, Any]:
+    """Apply authoritative Fabric crypto outcomes to CRM tracking records.
+
+    crm_crypto_transactions rows are inserted PENDING and only ever advanced by
+    this reconciler, which reads terminal outcomes (CONFIRMED/COMPLETED/FAILED/
+    REJECTED) from the authoritative korenet_fabric.public.crypto_transactions
+    table and mirrors them onto the CRM tracking rows (and matching crm_payments).
+    Fails closed if the Fabric DSN is not configured.
+    """
+    fabric_dsn = _fabric_dsn()
+    if not fabric_dsn:
+        raise RuntimeError("KORENET_PG_CONNECTION_STRING is not configured")
+
+    fabric_pool = await asyncpg.create_pool(
+        dsn=fabric_dsn, min_size=1, max_size=2, command_timeout=30, ssl="require"
+    )
+    try:
+        async with fabric_pool.acquire() as fabric_conn:
+            source_rows = await fabric_conn.fetch(
+                """SELECT transaction_id, tx_hash, status, confirmations,
+                          block_number, confirmed_at
+                     FROM public.crypto_transactions
+                    WHERE UPPER(status) = ANY($1::text[])
+                      AND (tx_hash IS NOT NULL OR transaction_id IS NOT NULL)
+                    ORDER BY created_at
+                    LIMIT 10000""",
+                list(_CRYPTO_TERMINAL_STATUSES),
+            )
+    finally:
+        await fabric_pool.close()
+
+    matched = 0
+    payment_updates = 0
+    unchanged = 0
+    async with _pool.acquire() as crm_conn:
+        async with crm_conn.transaction():
+            for source in source_rows:
+                status = str(source["status"]).upper()
+                result = await crm_conn.execute(
+                    """UPDATE crm_crypto_transactions
+                          SET status=$1,
+                              block_number=COALESCE($2, block_number),
+                              confirmed_at=CASE
+                                  WHEN $1 IN ('CONFIRMED', 'COMPLETED')
+                                  THEN COALESCE($3, confirmed_at, NOW())
+                                  ELSE confirmed_at
+                              END
+                        WHERE (tx_hash=$4 OR payment_ref=$5)
+                          AND (status IS DISTINCT FROM $1
+                               OR block_number IS DISTINCT FROM COALESCE($2, block_number)
+                               OR ($1 IN ('CONFIRMED', 'COMPLETED') AND confirmed_at IS NULL))""",
+                    status,
+                    source["block_number"],
+                    source["confirmed_at"],
+                    source["tx_hash"],
+                    source["transaction_id"],
+                )
+                updated = int(result.rsplit(" ", 1)[-1])
+                matched += updated
+
+                payment_result = await crm_conn.execute(
+                    """UPDATE crm_payments
+                          SET status=$1, updated_at=NOW()
+                        WHERE payment_ref=$2
+                          AND payment_type IN ('CRYPTO', 'CRYPTO_PURCHASE')
+                          AND status IS DISTINCT FROM $1""",
+                    status,
+                    source["transaction_id"],
+                )
+                payment_updated = int(payment_result.rsplit(" ", 1)[-1])
+                payment_updates += payment_updated
+
+                if updated == 0 and payment_updated == 0:
+                    unchanged += 1
+
+    summary = {
+        "correlationId": correlation_id,
+        "sourceRecords": len(source_rows),
+        "updated": matched,
+        "paymentUpdates": payment_updates,
+        "unmatchedOrUnchanged": unchanged,
+    }
+    log.info(
+        '{"event":"crm.crypto.reconciled","correlationId":"%s",'
+        '"severity":"INFO","source":"crm-portal","sourceRecords":%d,'
+        '"updated":%d,"paymentUpdates":%d,"unmatchedOrUnchanged":%d}',
+        correlation_id,
+        len(source_rows),
+        matched,
+        payment_updates,
+        unchanged,
+    )
+    return summary
+
+
+@app.route("/api/crypto/transactions/reconcile", methods=["POST"])
+@require_role("admin", "superadmin", "crm_admin", "service")
+def reconcile_crypto_transactions():
+    correlation_id = (
+        request.headers.get("X-Correlation-ID")
+        or request.headers.get("X-Correlation-Id")
+        or str(uuid.uuid4())
+    )
+    try:
+        return jsonify(
+            run_async(
+                _reconcile_crypto_transactions_from_fabric(correlation_id),
+                timeout=60.0,
+            )
+        )
+    except Exception as exc:  # noqa: BLE001 — fail closed, never silently swallow
+        log.error(
+            '{"event":"crm.crypto.reconcile.failed","correlationId":"%s",'
+            '"severity":"HIGH","source":"crm-portal","error":"%s"}',
+            correlation_id,
+            str(exc),
+        )
+        return jsonify(
+            {
+                "error": "Crypto reconciliation failed closed",
+                "correlationId": correlation_id,
+            }
+        ), 503
+
+
+# WHERE clause selecting PENDING CRM crypto rows that have NO backing record in
+# the authoritative Fabric ledger (by tx_hash or payment_ref). $1 = text[] of
+# backed identifiers; `x <> ALL('{}')` is TRUE so an empty ledger => all PENDING.
+_SEED_CANDIDATE_WHERE = (
+    "status = 'PENDING' "
+    "AND (tx_hash IS NULL OR tx_hash <> ALL($1::text[])) "
+    "AND (payment_ref IS NULL OR payment_ref <> ALL($1::text[]))"
+)
+
+
+async def _mark_unbacked_pending_as_seed(
+    correlation_id: str, apply: bool
+) -> Dict[str, Any]:
+    """Relabel PENDING crypto rows with no authoritative on-chain backing as SEED.
+
+    A row is 'backed' only if its tx_hash/payment_ref matches a record in the
+    authoritative korenet_fabric.public.crypto_transactions ledger. Rows with no
+    such backing are demo/seed data — they are relabelled SEED (a truthful,
+    non-settlement status), never SETTLED/CONFIRMED. Dry-run unless apply=True.
+    Self-correcting: if the ledger later confirms a row, the reconciler promotes
+    it out of SEED (its WHERE matches on tx_hash/payment_ref regardless of status).
+    """
+    fabric_dsn = _fabric_dsn()
+    if not fabric_dsn:
+        raise RuntimeError("KORENET_PG_CONNECTION_STRING is not configured")
+
+    backed: set = set()
+    fabric_pool = await asyncpg.create_pool(
+        dsn=fabric_dsn, min_size=1, max_size=2, command_timeout=30, ssl="require"
+    )
+    try:
+        async with fabric_pool.acquire() as fabric_conn:
+            rows = await fabric_conn.fetch(
+                """SELECT tx_hash, transaction_id
+                     FROM public.crypto_transactions
+                    WHERE tx_hash IS NOT NULL OR transaction_id IS NOT NULL
+                    LIMIT 100000"""
+            )
+            for r in rows:
+                if r["tx_hash"]:
+                    backed.add(r["tx_hash"])
+                if r["transaction_id"]:
+                    backed.add(r["transaction_id"])
+    finally:
+        await fabric_pool.close()
+
+    backed_list = list(backed)
+    async with _pool.acquire() as conn:
+        candidates = await conn.fetchval(
+            f"SELECT count(*) FROM crm_crypto_transactions WHERE {_SEED_CANDIDATE_WHERE}",
+            backed_list,
+        )
+        marked = 0
+        if apply and candidates:
+            result = await conn.execute(
+                f"UPDATE crm_crypto_transactions SET status = 'SEED' "
+                f"WHERE {_SEED_CANDIDATE_WHERE}",
+                backed_list,
+            )
+            marked = int(result.rsplit(" ", 1)[-1])
+
+    summary = {
+        "correlationId": correlation_id,
+        "mode": "applied" if apply else "dryRun",
+        "backedLedgerRecords": len(backed_list),
+        "unbackedPendingCandidates": int(candidates or 0),
+        "markedSeed": marked,
+    }
+    log.info(
+        '{"event":"crm.crypto.mark_seed","correlationId":"%s","severity":"INFO",'
+        '"source":"crm-portal","mode":"%s","backed":%d,"candidates":%d,"marked":%d}',
+        correlation_id,
+        summary["mode"],
+        len(backed_list),
+        int(candidates or 0),
+        marked,
+    )
+    return summary
+
+
+@app.route("/api/crypto/transactions/mark-seed", methods=["POST"])
+@require_role("admin", "superadmin", "crm_admin", "service")
+def mark_seed_crypto_transactions():
+    correlation_id = (
+        request.headers.get("X-Correlation-ID")
+        or request.headers.get("X-Correlation-Id")
+        or str(uuid.uuid4())
+    )
+    data = request.get_json(silent=True) or {}
+    apply = bool(data.get("apply", False))
+    try:
+        return jsonify(
+            run_async(
+                _mark_unbacked_pending_as_seed(correlation_id, apply),
+                timeout=60.0,
+            )
+        )
+    except Exception as exc:  # noqa: BLE001 — fail closed, never silently swallow
+        log.error(
+            '{"event":"crm.crypto.mark_seed.failed","correlationId":"%s",'
+            '"severity":"HIGH","source":"crm-portal","error":"%s"}',
+            correlation_id,
+            str(exc),
+        )
+        return jsonify(
+            {
+                "error": "Crypto mark-seed failed closed",
+                "correlationId": correlation_id,
+            }
+        ), 503
+
+
 # Pool is now initialized lazily per-worker via _ensure_pool() inside run_async()
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ ISIN Registry Bulk Import â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€

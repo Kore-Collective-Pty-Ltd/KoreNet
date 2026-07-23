@@ -570,7 +570,7 @@
                     </div>
                     <div class="kore-chat-controls">
                         <select class="kore-chat-select" id="widgetPersonaSelect">
-                            ${Object.entries(PERSONAS).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([key, p]) =>
+                            ${Object.entries(PERSONAS).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([key, p]) => 
                                 `<option value="${key}">${p.name}</option>`
                             ).join('')}
                         </select>

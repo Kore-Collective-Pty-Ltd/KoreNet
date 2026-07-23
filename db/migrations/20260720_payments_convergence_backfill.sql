@@ -12,9 +12,10 @@
 --              are cheaply auditable.
 --
 -- Safety: additive + idempotent only. No canonical payment row is altered or deleted.
---         Existing canonical duplicates are preserved. A separate UETR claim registry,
---         seeded from DISTINCT existing values, provides DB-enforced uniqueness for
---         future population runs without mutating canonical payment rows.
+--         No unique constraint is added to public.transactions(uetr): the population
+--         module is idempotent via a NOT EXISTS (uetr) guard, and forcing uniqueness
+--         on the money record-of-truth could fail on pre-existing duplicates and is a
+--         human-gated data-integrity decision, not an autonomous one.
 
 BEGIN;
 
@@ -50,77 +51,9 @@ CREATE INDEX IF NOT EXISTS idx_crm_payments_shadow_projected_at
 
 ALTER TABLE IF EXISTS transactions ADD COLUMN IF NOT EXISTS sync_status TEXT;
 
--- Remove the NUMERIC typmod so PostgreSQL cannot round input before CHECK runs.
--- Existing numeric values retain their exact stored representation.
-ALTER TABLE IF EXISTS transactions
-    ALTER COLUMN amount TYPE NUMERIC USING amount::NUMERIC;
-ALTER TABLE IF EXISTS crm_payments_shadow
-    ALTER COLUMN amount TYPE NUMERIC USING amount::NUMERIC;
-
--- NOT VALID preserves deployability when legacy rows need remediation, while
--- PostgreSQL still enforces the constraint for every new or updated row.
-DO $$
-BEGIN
-    IF to_regclass('public.transactions') IS NOT NULL
-       AND NOT EXISTS (
-           SELECT 1 FROM pg_constraint
-           WHERE conrelid = 'public.transactions'::regclass
-             AND conname = 'chk_transactions_amount_finite_exact'
-       ) THEN
-        ALTER TABLE public.transactions
-            ADD CONSTRAINT chk_transactions_amount_finite_exact
-            CHECK (
-                amount IS NULL OR (
-                    amount::TEXT NOT IN ('NaN', 'Infinity', '-Infinity')
-                    AND SCALE(amount) <= 4
-                    AND ABS(amount) < 100000000000000000000
-                )
-            ) NOT VALID;
-    END IF;
-END
-$$;
-
-DO $$
-BEGIN
-    IF to_regclass('public.crm_payments_shadow') IS NOT NULL
-       AND NOT EXISTS (
-           SELECT 1 FROM pg_constraint
-           WHERE conrelid = 'public.crm_payments_shadow'::regclass
-             AND conname = 'chk_crm_payments_shadow_amount_finite_exact'
-       ) THEN
-        ALTER TABLE public.crm_payments_shadow
-            ADD CONSTRAINT chk_crm_payments_shadow_amount_finite_exact
-            CHECK (
-                amount IS NULL OR (
-                    amount::TEXT NOT IN ('NaN', 'Infinity', '-Infinity')
-                    AND SCALE(amount) <= 4
-                    AND ABS(amount) < 10000000000000000000000000000000000
-                )
-            ) NOT VALID;
-    END IF;
-END
-$$;
-
 CREATE INDEX IF NOT EXISTS idx_txn_sync_status_backfill
     ON transactions (uetr)
     WHERE sync_status LIKE 'BACKFILL:%';
-
--- ---------------------------------------------------------------------------
--- (3) Concurrency-safe population claims. The primary key serializes concurrent
---     executors. DISTINCT safely absorbs any existing duplicate UETRs.
--- ---------------------------------------------------------------------------
-
-CREATE TABLE IF NOT EXISTS public.payment_uetr_registry (
-    uetr        TEXT PRIMARY KEY,
-    claimed_by  TEXT NOT NULL,
-    claimed_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-INSERT INTO public.payment_uetr_registry (uetr, claimed_by)
-SELECT DISTINCT uetr, 'existing-canonical'
-FROM public.transactions
-WHERE uetr IS NOT NULL AND uetr <> ''
-ON CONFLICT (uetr) DO NOTHING;
 
 -- ---------------------------------------------------------------------------
 -- Migration audit
@@ -135,7 +68,7 @@ CREATE TABLE IF NOT EXISTS persistence_schema_migrations (
 INSERT INTO persistence_schema_migrations (migration_id, description)
 VALUES (
     '20260720_payments_convergence_backfill',
-    'crm_payments_shadow + backfill provenance + concurrency-safe UETR claim registry'
+    'crm_payments_shadow (dry-run CRM projection target) + transactions backfill provenance audit index'
 )
 ON CONFLICT (migration_id) DO NOTHING;
 

@@ -20,6 +20,7 @@ vectorZuluCredentials:
   jwtSigningSecretName: portal-vector-zulu-jwt-signing-secret
   # Key Vault object name; synchronized into the dedicated Kubernetes secret.
   lickSecretName: VECTOR-ZULU-LICK-KEY
+  agentAuthSecretName: AGENT-AUTH-KEY
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always

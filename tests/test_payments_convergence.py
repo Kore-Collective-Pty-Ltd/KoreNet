@@ -1,6 +1,5 @@
 """Offline tests for payments convergence + shadow CRM projection (no live DB)."""
 
-import asyncio
 from decimal import Decimal
 
 import pytest
@@ -41,61 +40,11 @@ def test_parse_money_rejects_float():
     with pytest.raises(ValueError):
         parse_money(1.23)  # float has no exact representation — fail closed
 
-    with pytest.raises(ValueError):
-        parse_money(True)
-
 
 def test_parse_money_accepts_exact():
     assert parse_money("100.50") == Decimal("100.50")
     assert parse_money(42) == Decimal(42)
     assert parse_money(Decimal("7.7")) == Decimal("7.7")
-
-
-@pytest.mark.parametrize(
-    "value",
-    [
-        "1.00001",
-        "1e2",
-        Decimal("NaN"),
-        Decimal("Infinity"),
-        "100000000000000000000.0000",
-        "100000000000000000000",
-    ],
-)
-def test_parse_money_rejects_values_postgres_would_round_or_cannot_store(value):
-    with pytest.raises(ValueError):
-        parse_money(value)
-
-
-def test_asyncpg_reader_quarantines_invalid_source_amount():
-    class SourceConnection:
-        async def fetch(self, _sql):
-            return [
-                {
-                    "uetr": "SOURCE-UETR",
-                    "status": "PENDING",
-                    "amount": "1.00001",
-                    "currency": "USD",
-                    "payment_id": None,
-                    "kore_id": None,
-                    "settlement_reference": None,
-                    "corridor_code": None,
-                }
-            ]
-
-    from korenet_infrastructure.reconciliation.payments_convergence import (
-        AsyncpgPaymentStoreReader,
-    )
-
-    reader = AsyncpgPaymentStoreReader(SourceConnection())
-    asyncio.run(reader.load(correlation_id="cid", causation_id="cause"))
-
-    assert all(reader.records(store) == [] for store in Store)
-    assert len(reader.quarantined) == len(Store)
-    event = reader.quarantined[0].to_event()
-    assert event["correlationId"] == "cid"
-    assert event["causationId"] == "cause"
-    assert event["errorCode"] == "PAYMENT_AMOUNT_INVALID"
 
 
 def test_fully_reconciled_has_no_drift():

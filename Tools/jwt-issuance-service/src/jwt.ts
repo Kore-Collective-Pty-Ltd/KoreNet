@@ -23,6 +23,8 @@ export interface IssueTokenInput {
   role: Role;
   /** Token lifetime in seconds. */
   expiresInSeconds: number;
+  /** Allowlisted audience for the target KoreNet service. */
+  audience?: "korenet-agents" | "korenet-fleet";
 }
 
 export interface KoreNetClaims {
@@ -61,7 +63,7 @@ export async function issueToken(input: IssueTokenInput): Promise<IssuedToken> {
   const key = await getPrivateKey();
 
   const issuer = process.env.JWT_ISSUER ?? "https://auth.korenet.cloud";
-  const audience = process.env.JWT_AUDIENCE ?? "korenet-agents";
+  const audience = input.audience ?? process.env.JWT_AUDIENCE ?? "korenet-agents";
   const keyId = process.env.JWT_KEY_ID ?? "korenet-jwt-rs256";
 
   const jti = uuidv4();

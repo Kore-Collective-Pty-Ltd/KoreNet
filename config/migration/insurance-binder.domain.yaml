@@ -17,7 +17,7 @@ version: 0.2.0
 status: DRAFT
 reviewStatus: UNDER_REVIEW
 ratifiedBy: null                     # human PR only — never an agent
-authoredBy: "Copilot Prime (agent) — scaffold only, no certification"
+authoredBy: "KoreNet Prime (agent) — scaffold only, no certification"
 authoredAt: "2026-07-16T00:00:00Z"
 
 # --- Honest provenance -----------------------------------------------------

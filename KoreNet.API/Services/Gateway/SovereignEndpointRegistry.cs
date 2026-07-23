@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
 
 namespace KoreNet.API.Services.Gateway
 {
@@ -16,6 +18,18 @@ namespace KoreNet.API.Services.Gateway
         Mcp,
         Mesh,
         Memory
+    }
+
+    /// <summary>
+    /// Scope tier for a hub endpoint (scope model "b"): <c>Read</c> surfaces are
+    /// visible fleet-wide (any agent may load/invoke); <c>WriteGated</c> surfaces
+    /// require an explicit grant and remain behind the state-change gate
+    /// (confirmation phrase + PNR preflight; writes route via fabric-proxy).
+    /// </summary>
+    public enum MeshTier
+    {
+        Read,
+        WriteGated
     }
 
     /// <summary>
@@ -35,6 +49,11 @@ namespace KoreNet.API.Services.Gateway
         public string StatusPath { get; init; } = "/health";
         /// <summary>Human description surfaced in the catalog.</summary>
         public string Description { get; init; } = string.Empty;
+        /// <summary>Scope tier (model "b"): Read = fleet-wide visible; WriteGated = explicit grant + state-change gate.</summary>
+        public MeshTier Tier { get; init; } = MeshTier.Read;
+        /// <summary>Whether a live endpoint is actually deployed. Non-deployed entries are documented in the
+        /// single hub registry but EXCLUDED from the served catalog (never advertise a dead server).</summary>
+        public bool Deployed { get; init; } = true;
 
         public string ResolveBaseUrl()
             => Environment.GetEnvironmentVariable(BaseUrlEnvVar) is { Length: > 0 } v
@@ -50,7 +69,12 @@ namespace KoreNet.API.Services.Gateway
     /// </summary>
     public static class SovereignEndpointRegistry
     {
-        public static readonly IReadOnlyList<SovereignEndpoint> Endpoints = new List<SovereignEndpoint>
+        /// <summary>
+        /// Built-in default registry — the fail-safe fallback used verbatim when the
+        /// single-source-of-truth hub file (config/fleet/mcp-hub.json) is absent or
+        /// invalid. Behaviour is IDENTICAL to before when no hub file is present.
+        /// </summary>
+        private static readonly IReadOnlyList<SovereignEndpoint> BuiltIn = new List<SovereignEndpoint>
         {
             // ── Control planes ───────────────────────────────────────────────
             new() { Key = "benjii-controlplane", Kind = SovereignSurfaceKind.ControlPlane,
@@ -120,7 +144,7 @@ namespace KoreNet.API.Services.Gateway
                     StatusPath = "/health/live", Description = "FastPass settlement fast-path (read status only; no execution via gateway)." },
 
             // KoreSwiftNet gateway (SWIFT FIN/ISO20022 bridge). Exposed to the
-            // fleet as a read-only status surface only — the gateway proxies the
+            // fleet as a read-only status surface only - the gateway proxies the
             // liveness probe, NEVER the value-bearing /payment, /pain001, /pacs008
             // or the non-value-bearing /status-request transmit path (SWIFT
             // outbound stays off the declarative-agent surface, per doctrine).
@@ -129,11 +153,11 @@ namespace KoreNet.API.Services.Gateway
                     DefaultBaseUrl = "http://swift-gateway.default.svc.cluster.local:8080",
                     StatusPath = "/api/SwiftNet/health", Description = "KoreSwiftNet SWIFT gateway (read status only; no transmit via gateway)." },
 
-            // ── Sovereign operations / governance control planes (read only) ─
+            // Sovereign operations / governance control planes (read only):
             // KoreOps (ops orchestration), GBCC (governance / arm control plane),
             // Watchdog (MCP-fleet uptime + registry) and KORS (go-live readiness)
             // are fronted as read-only liveness/status surfaces. The gateway NEVER
-            // proxies an arm, go-live trigger, restart or any state-change — those
+            // proxies an arm, go-live trigger, restart or any state-change - those
             // stay behind the runbook-executor confirmation phrase + PNR preflight.
             new() { Key = "koreops", Kind = SovereignSurfaceKind.ControlPlane,
                     BaseUrlEnvVar = "KOREOPS_URL",
@@ -152,6 +176,88 @@ namespace KoreNet.API.Services.Gateway
                     DefaultBaseUrl = "http://kors-golive.default.svc.cluster.local:8080",
                     StatusPath = "/health", Description = "KORS go-live readiness control plane (read status only; no go-live via gateway)." },
         };
+
+        // ── Single source of truth: config/fleet/mcp-hub.json (fail-safe) ────
+        // Resolved ONCE. If the hub file is present + valid it is authoritative
+        // (non-deployed entries excluded from the served catalog); otherwise the
+        // built-in list is used verbatim. Never throws — any fault falls back to
+        // BuiltIn so the gateway can never be broken by a bad/absent hub file.
+        private static readonly Lazy<IReadOnlyList<SovereignEndpoint>> _resolved = new(BuildRegistry);
+
+        /// <summary>
+        /// The authoritative, allow-listed served catalog (deny-by-default). Backed
+        /// by the single hub registry file when valid, else the built-in fallback.
+        /// </summary>
+        public static IReadOnlyList<SovereignEndpoint> Endpoints => _resolved.Value;
+
+        private static readonly JsonSerializerOptions HubJsonOpts = new() { PropertyNameCaseInsensitive = true };
+
+        private static IReadOnlyList<SovereignEndpoint> BuildRegistry()
+        {
+            try
+            {
+                var path = ResolveHubPath();
+                if (path is null) return BuiltIn;
+                var doc = JsonSerializer.Deserialize<HubFile>(File.ReadAllText(path), HubJsonOpts);
+                var entries = doc?.Servers;
+                if (entries is null || entries.Count < 8) return BuiltIn; // sanity: never nuke the catalog on a truncated file
+
+                var mapped = new List<SovereignEndpoint>();
+                foreach (var s in entries)
+                {
+                    if (string.IsNullOrWhiteSpace(s.Key) || string.IsNullOrWhiteSpace(s.DefaultBaseUrl)) continue;
+                    if (!Enum.TryParse<SovereignSurfaceKind>(s.Kind, ignoreCase: true, out var kind)) continue;
+                    if (!s.Deployed) continue; // documented in the hub file, but never advertised until deployed
+                    mapped.Add(new SovereignEndpoint
+                    {
+                        Key = s.Key!,
+                        Kind = kind,
+                        BaseUrlEnvVar = s.BaseUrlEnvVar ?? string.Empty,
+                        DefaultBaseUrl = s.DefaultBaseUrl!,
+                        StatusPath = string.IsNullOrWhiteSpace(s.StatusPath) ? "/health" : s.StatusPath!,
+                        Description = s.Description ?? string.Empty,
+                        Tier = string.Equals(s.Tier, "WriteGated", StringComparison.OrdinalIgnoreCase) ? MeshTier.WriteGated : MeshTier.Read,
+                        Deployed = true,
+                    });
+                }
+                return mapped.Count >= 8 ? mapped : BuiltIn;
+            }
+            catch
+            {
+                // Fail-safe: any parse/IO fault -> built-in registry, gateway unaffected.
+                return BuiltIn;
+            }
+        }
+
+        private static string? ResolveHubPath()
+        {
+            var env = Environment.GetEnvironmentVariable("MCP_HUB_REGISTRY");
+            if (!string.IsNullOrWhiteSpace(env) && File.Exists(env)) return env;
+            foreach (var candidate in new[]
+            {
+                Path.Combine(AppContext.BaseDirectory, "config", "fleet", "mcp-hub.json"),
+                Path.Combine(Directory.GetCurrentDirectory(), "config", "fleet", "mcp-hub.json"),
+                "/app/config/fleet/mcp-hub.json",
+            })
+            {
+                if (File.Exists(candidate)) return candidate;
+            }
+            return null;
+        }
+
+        private sealed class HubFile { public List<HubEntry>? Servers { get; set; } }
+
+        private sealed class HubEntry
+        {
+            public string? Key { get; set; }
+            public string? Kind { get; set; }
+            public string? BaseUrlEnvVar { get; set; }
+            public string? DefaultBaseUrl { get; set; }
+            public string? StatusPath { get; set; }
+            public string? Description { get; set; }
+            public string? Tier { get; set; }
+            public bool Deployed { get; set; } = true;
+        }
 
         public static SovereignEndpoint? Find(string key)
             => Endpoints.FirstOrDefault(e => string.Equals(e.Key, key, StringComparison.OrdinalIgnoreCase));

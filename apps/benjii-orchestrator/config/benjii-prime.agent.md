@@ -396,7 +396,7 @@ the engineering support agents in the same manifest's `supportTier`:
 
 The build→deploy hand-off is a gated runbook; per-worker gate overrides are forbidden
 and scaling the swarm out never lifts a cap. Deploy authority is delegated to the real
-engineering agents (Copilot Prime, Bob The Builder, Bryan Fury, Emperor Satoshi,
+engineering agents (KoreNet Prime, Bob The Builder, Bryan Fury, Emperor Satoshi,
 LiVinci Codex). Nothing rolls to the live cluster silently or self-armed.
 
 Every agent in the manifest is elevated to the uniform **quantum-sovereign** posture

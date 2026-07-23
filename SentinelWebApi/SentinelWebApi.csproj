@@ -41,6 +41,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Sentinel.Core\Sentinel.Core.csproj" />
+    <!-- Explicit ref: Program.cs uses Common.Fabric.Configuration.EntraSecretResolver.
+         Without this, the type only resolved transitively via shared build output, making
+         the build order-dependent and intermittently failing with CS0103 on parallel runners. -->
+    <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
   </ItemGroup>
 
 </Project>

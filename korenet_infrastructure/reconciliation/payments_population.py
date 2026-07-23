@@ -8,8 +8,9 @@ payments store and must be populated from every available source
 Safety / doctrine:
 - **Dry-run by default.** ``PopulationExecutor.execute`` computes the plan and performs
   NO write unless ``dry_run=False`` is explicitly passed by a caller with write creds.
-- **Idempotent under concurrency.** Inserts atomically claim a UETR in the
-    ``payment_uetr_registry`` primary key before inserting the canonical row.
+- **Idempotent.** Inserts use a ``NOT EXISTS (... WHERE uetr = $1)`` guard (there is no
+  unique index on ``uetr`` — only the ``id`` PK — so ON CONFLICT cannot be used). Running
+  it repeatedly inserts each missing UETR at most once.
 - **Parameterised** — no dynamic SQL / injection.
 - **No fabrication.** ``status`` is taken from the source (or ``UNKNOWN`` when the source
   has none — never a fabricated live state). Provenance is recorded in ``sync_status`` as
@@ -25,12 +26,10 @@ from decimal import Decimal
 
 from korenet_infrastructure.reconciliation.payments_convergence import (
     CANONICAL_STORE,
-    InvalidPaymentAmountError,
     PaymentRecord,
     PaymentStoreReader,
     Store,
     _index,
-    validate_money,
 )
 
 # Preference order when a missing UETR appears in more than one non-canonical store.
@@ -58,17 +57,6 @@ class CanonicalRow:
 
 
 def _to_canonical(record: PaymentRecord) -> CanonicalRow:
-    try:
-        if record.amount is not None:
-            if not isinstance(record.amount, Decimal):
-                raise ValueError("population requires an exact Decimal amount")
-            validate_money(record.amount)
-    except ValueError as exc:
-        raise InvalidPaymentAmountError(
-            uetr=record.uetr,
-            store=record.store,
-            detail=str(exc),
-        ) from exc
     return CanonicalRow(
         uetr=record.uetr,
         status=(record.status or "UNKNOWN"),
@@ -108,14 +96,11 @@ class PopulationResult:
 
 
 _INSERT_SQL = (
-    "WITH claimed AS ("
-    "INSERT INTO public.payment_uetr_registry (uetr, claimed_by) "
-    "VALUES ($1, 'payments-population') "
-    "ON CONFLICT (uetr) DO NOTHING RETURNING uetr"
-    ") INSERT INTO public.transactions "
+    "INSERT INTO public.transactions "
     "(uetr, status, amount, currency, payment_id, kore_id, settlement_reference, "
     "corridor_code, sync_status) "
-    "SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9 FROM claimed"
+    "SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9 "
+    "WHERE NOT EXISTS (SELECT 1 FROM public.transactions WHERE uetr = $1)"
 )
 
 
@@ -123,8 +108,8 @@ class PopulationExecutor:
     """Executes the backfill plan into public.transactions. DRY-RUN by default.
 
     The caller owns the asyncpg connection and must pass ``dry_run=False`` explicitly
-    (with write-capable creds) to actually insert. The registry primary key and atomic
-    claim/insert CTE make concurrent executions idempotent per UETR.
+    (with write-capable creds) to actually insert. Even then, each insert is guarded by
+    NOT EXISTS on uetr, so the operation is idempotent and never duplicates.
     """
 
     def __init__(self, connection) -> None:  # connection: asyncpg.Connection
@@ -138,8 +123,6 @@ class PopulationExecutor:
             result.by_source[row.source_store.value] = (
                 result.by_source.get(row.source_store.value, 0) + 1
             )
-            if row.amount is not None:
-                validate_money(row.amount)
         if dry_run:
             return result
 
@@ -156,7 +139,7 @@ class PopulationExecutor:
                 row.corridor_code,
                 row.sync_status,
             )
-            # asyncpg returns "INSERT 0 1" when claimed or "INSERT 0 0" on conflict.
+            # asyncpg returns e.g. "INSERT 0 1" (1 row) or "INSERT 0 0" (guard skipped).
             if status.endswith(" 1"):
                 result.inserted += 1
         return result

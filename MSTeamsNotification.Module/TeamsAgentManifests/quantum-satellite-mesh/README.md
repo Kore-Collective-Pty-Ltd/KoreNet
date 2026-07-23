@@ -1,9 +1,9 @@
 ﻿# Resilient Satellite Mesh  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 111.1.2
+**Version**: 111.1.1
 **Bot ID / App ID**: `ed9e6eda-e675-4a43-aedb-88c094d2c25b`
 **Folder**: `advanced-satellite-mesh`
-**Generated**: 20260720_030549
+**Generated**: 20260720_014753
 
 ## Endpoints
 

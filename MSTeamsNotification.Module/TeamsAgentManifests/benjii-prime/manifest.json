@@ -1,7 +1,7 @@
-{
+﻿{
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.24/MicrosoftTeams.schema.json",
   "manifestVersion": "1.24",
-  "version": "777.7.0",
+  "version": "111.1.1",
   "id": "0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -83,6 +83,36 @@
         "file": "declarative-agent-manifest.json"
       }
     ]
+  },
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "ChannelMessage.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChannelMessage.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamsActivity.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamMember.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChatMessage.Read.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "Sites.Read.All.Group",
+          "type": "Application"
+        }
+      ]
+    }
   },
   "activities": {
     "activityTypes": [

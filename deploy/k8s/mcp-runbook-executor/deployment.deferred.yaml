@@ -144,6 +144,11 @@ spec:
                   name: kore-lick-hmac
                   key: KORE_LICK_HMAC_KEY
                   optional: true
+            # Writable sovereign evidence root (rootfs is read-only). See the
+            # canonical deployment.yaml for rationale — prevents PermissionError
+            # when a runbook persists an evidence pack.
+            - name: KORENET_SOVEREIGN_EVIDENCE_DIR
+              value: "/app/deployments/sovereign_evidence"
 
           securityContext:
             allowPrivilegeEscalation: false
@@ -182,6 +187,9 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            # Writable evidence root (rootfs is read-only); ephemeral per pod.
+            - name: sovereign-evidence
+              mountPath: /app/deployments/sovereign_evidence
             # NOTE: the canonical CSI governance mount is intentionally OMITTED
             # here — a CSI mount crashes the pod if any referenced KV object is
             # missing, which is exactly the pre-Phase-0 state. Full secret sync is
@@ -189,6 +197,8 @@ spec:
 
       volumes:
         - name: tmp
+          emptyDir: {}
+        - name: sovereign-evidence
           emptyDir: {}
 
       topologySpreadConstraints:

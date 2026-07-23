@@ -8,6 +8,16 @@ from __future__ import annotations
 import hashlib
 import hmac
 import os
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import sys
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 import re
 import uuid
 from datetime import datetime, timezone
@@ -431,6 +441,7 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
     coupon = ctx["coupon_rate"]
     period = ctx["period_years"]
     ncd_id = ctx["ncd_id"]
+    require_verified_custody_registration("DEPOSITORY", ncd_id)
     isin = ctx["isin"]
     cusip = ctx["cusip"]
     uetr = ctx["uetr"]

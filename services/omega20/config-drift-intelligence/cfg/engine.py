@@ -8,13 +8,7 @@ from typing import List
 
 from . import drift, runbooks
 from .config import Settings
-from .models import (
-    DriftReport,
-    DriftSnapshot,
-    DriftState,
-    ResourceAssessment,
-    Severity,
-)
+from .models import DriftReport, DriftSnapshot, DriftState, ResourceAssessment, Severity
 from .security import LickSigner
 
 _SEVERITY_ORDER = {Severity.OK: 0, Severity.WARNING: 1, Severity.CRITICAL: 2}

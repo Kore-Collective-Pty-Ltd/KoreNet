@@ -1,9 +1,9 @@
 ﻿# Autonomous Operator  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 111.1.2
+**Version**: 111.1.1
 **Bot ID / App ID**: `e27d344e-568d-4d2a-bd46-30207143337a`
 **Folder**: `operator-guided-operator`
-**Generated**: 20260720_030549
+**Generated**: 20260720_014753
 
 ## Endpoints
 

@@ -20,39 +20,12 @@ no-PG store is used automatically. SQLite is NOT used.
 import json
 import logging
 import os
-import time
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Any, Dict, Generator, List, Optional
 
 logger = logging.getLogger("KoreNet.PostgreSQL")
-
-
-def _env_int(name: str, default: int) -> int:
-    try:
-        return int(os.environ.get(name, "").strip() or default)
-    except (TypeError, ValueError):
-        return default
-
-
-def _env_float(name: str, default: float) -> float:
-    try:
-        return float(os.environ.get(name, "").strip() or default)
-    except (TypeError, ValueError):
-        return default
-
-
-# Bounded connection-establishment behaviour. Without an explicit
-# connect_timeout, libpq blocks indefinitely when the server-side connection
-# accept path stalls (e.g. under a connection burst or Azure PostgreSQL gateway
-# throttling). An indefinite hang during connect blocks application startup
-# forever, so we fail fast and retry transient establishment failures with
-# exponential backoff. All values are env-overridable for operational tuning.
-_PG_CONNECT_TIMEOUT_SECONDS = _env_int("KORENET_PG_CONNECT_TIMEOUT", 10)
-_PG_CONNECT_MAX_ATTEMPTS = _env_int("KORENET_PG_CONNECT_MAX_ATTEMPTS", 5)
-_PG_CONNECT_BACKOFF_BASE = _env_float("KORENET_PG_CONNECT_BACKOFF_BASE", 0.5)
-_PG_CONNECT_BACKOFF_MAX = _env_float("KORENET_PG_CONNECT_BACKOFF_MAX", 5.0)
 
 def _bootstrap_pg_connection_env() -> str:
     """Normalize KORENET_PG_CONNECTION_STRING to korenetprog at import."""
@@ -296,45 +269,10 @@ class KoreNetPGDatabase:
         params = normalized
         if self._database:
             params["dbname"] = self._database
-
-        # Enforce a bounded connect timeout so a stalled server-side accept
-        # fails fast instead of hanging the caller (and application startup)
-        # indefinitely. Only inject when the caller/DSN has not already set one.
-        if "connect_timeout" not in params and not (dsn and "connect_timeout" in dsn):
-            params["connect_timeout"] = _PG_CONNECT_TIMEOUT_SECONDS
-
-        conn = None
-        for attempt in range(1, _PG_CONNECT_MAX_ATTEMPTS + 1):
-            try:
-                if dsn:
-                    conn = psycopg2.connect(dsn, **params)
-                else:
-                    conn = psycopg2.connect(**params)
-                break
-            except psycopg2.OperationalError as exc:
-                # Transient establishment failure (timeout / connection refused /
-                # too many clients). Retry with exponential backoff; re-raise on
-                # the final attempt to fail closed honestly.
-                if attempt >= _PG_CONNECT_MAX_ATTEMPTS:
-                    logger.error(
-                        "KoreNetPGDatabase: PostgreSQL connect failed after %d attempts: %s",
-                        _PG_CONNECT_MAX_ATTEMPTS,
-                        exc,
-                    )
-                    raise
-                delay = min(
-                    _PG_CONNECT_BACKOFF_BASE * (2 ** (attempt - 1)),
-                    _PG_CONNECT_BACKOFF_MAX,
-                )
-                logger.warning(
-                    "KoreNetPGDatabase: PostgreSQL connect attempt %d/%d failed (%s); "
-                    "retrying in %.1fs",
-                    attempt,
-                    _PG_CONNECT_MAX_ATTEMPTS,
-                    exc.__class__.__name__,
-                    delay,
-                )
-                time.sleep(delay)
+        if dsn:
+            conn = psycopg2.connect(dsn, **params)
+        else:
+            conn = psycopg2.connect(**params)
         conn.autocommit = False
         try:
             yield conn

@@ -67,6 +67,9 @@ spec:
         - |
           objectName: korenet-pg-connection-string
           objectType: secret
+        - |
+          objectName: teams-webhook-url
+          objectType: secret
   secretObjects:
     - secretName: omega20-carb-secrets
       type: Opaque
@@ -79,6 +82,8 @@ spec:
           key: CARB_LICK_KEY
         - objectName: korenet-pg-connection-string
           key: KORENET_PG_CONNECTION_STRING
+        - objectName: teams-webhook-url
+          key: TEAMS_WEBHOOK_URL
 ---
 apiVersion: apps/v1
 kind: Deployment

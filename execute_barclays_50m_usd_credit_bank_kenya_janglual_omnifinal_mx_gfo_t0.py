@@ -32,6 +32,12 @@ from typing import Any, Dict, List
 
 sys.path.insert(0, str(Path(__file__).parent / "tools"))
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(0, str(Path(__file__).parent / "services" / "shared"))
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 try:
     import requests
 except ImportError:
@@ -300,6 +306,7 @@ def register_isin_in_registry(isin: str, ncd_data: Dict) -> Dict:
     The registry generates the authoritative ISIN. The isin parameter is ignored
     as the registry creates a new ISIN based on the instrument details.
     """
+    require_verified_custody_registration("CLEARSTREAM", isin)
     try:
         from tools.isin_registry import ISINRegistry
 
@@ -467,6 +474,7 @@ def execute_swift_usd_transfer() -> Dict[str, Any]:
 
 def issue_ncd_on_balance_sheet(isin: str) -> Dict[str, Any]:
     """Issue bank NCD on balance sheet, deliver via INTGT, register with Clearstream"""
+    require_verified_custody_registration("CLEARSTREAM", isin)
     print("\n" + "=" * 80)
     print("NCD ISSUANCE ON BALANCE SHEET - CREDIT BANK KENYA")
     print("=" * 80)

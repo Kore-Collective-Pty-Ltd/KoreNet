@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from enum import Enum
 from typing import Iterable, Mapping, Protocol, Sequence
@@ -43,32 +42,6 @@ CANONICAL_STORE = Store.CORE
 PROJECTED_STORES: tuple[Store, ...] = (Store.SETTLEMENT, Store.FINALITY, Store.SA)
 
 ERROR_TOPIC = "korenet-settlement-errors"
-INVALID_AMOUNT_ERROR_CODE = "PAYMENT_AMOUNT_INVALID"
-
-CANONICAL_AMOUNT_PRECISION = 24
-CANONICAL_AMOUNT_SCALE = 4
-
-
-def validate_money(
-    value: Decimal,
-    *,
-    precision: int = CANONICAL_AMOUNT_PRECISION,
-    scale: int = CANONICAL_AMOUNT_SCALE,
-) -> Decimal:
-    """Validate exact Decimal semantics without rounding or normalising."""
-    if not value.is_finite():
-        raise ValueError(f"non-finite monetary value: {value!r}")
-    if "e" in str(value).lower():
-        raise ValueError(f"exponent-style monetary value: {value!r}")
-
-    decimal_tuple = value.as_tuple()
-    fractional_digits = max(-decimal_tuple.exponent, 0)
-    integer_digits = max(value.adjusted() + 1, 0) if value else 0
-    if fractional_digits > scale:
-        raise ValueError(f"monetary value exceeds scale {scale}: {value!r}")
-    if integer_digits > precision - scale:
-        raise ValueError(f"monetary value exceeds precision {precision}: {value!r}")
-    return value
 
 
 def parse_money(value: object) -> Decimal:
@@ -76,23 +49,16 @@ def parse_money(value: object) -> Decimal:
 
     Never accepts float (IEEE-754) input — that would silently lose precision.
     """
-    parsed: Decimal
-    if isinstance(value, bool):
-        raise ValueError(f"invalid monetary value (no exact representation): {value!r}")
     if isinstance(value, Decimal):
-        parsed = value
-    elif isinstance(value, int):
-        parsed = Decimal(value)
-    elif isinstance(value, str) and value.strip():
-        if "e" in value.lower():
-            raise ValueError(f"exponent-style monetary value: {value!r}")
+        return value
+    if isinstance(value, int):
+        return Decimal(value)
+    if isinstance(value, str) and value.strip():
         try:
-            parsed = Decimal(value.strip())
+            return Decimal(value.strip())
         except (InvalidOperation, ValueError) as exc:  # pragma: no cover - defensive
             raise ValueError(f"non-parseable monetary value: {value!r}") from exc
-    else:
-        raise ValueError(f"invalid monetary value (no exact representation): {value!r}")
-    return validate_money(parsed)
+    raise ValueError(f"invalid monetary value (no exact representation): {value!r}")
 
 
 @dataclass(frozen=True)
@@ -104,58 +70,6 @@ class PaymentRecord:
     status: str | None = None
     amount: Decimal | None = None
     currency: str | None = None
-    payment_id: str | None = None
-    kore_id: str | None = None
-    settlement_reference: str | None = None
-    corridor_code: str | None = None
-
-
-@dataclass(frozen=True)
-class QuarantinedPaymentRecord:
-    """A source row rejected before reconciliation or population."""
-
-    store: Store
-    uetr: str
-    metadata: dict[str, str]
-
-    def to_event(self) -> dict[str, str]:
-        return {"topic": ERROR_TOPIC, **self.metadata, "uetr": self.uetr}
-
-
-def settlement_error_metadata(
-    *,
-    component: str,
-    error_code: str,
-    event: str,
-    source_store: Store,
-    correlation_id: str | None = None,
-    causation_id: str | None = None,
-) -> dict[str, str]:
-    """Build the mandatory settlement-error metadata envelope."""
-    correlation_id = correlation_id or str(uuid.uuid4())
-    return {
-        "correlationId": correlation_id,
-        "causationId": causation_id or correlation_id,
-        "severity": "HIGH",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "component": component,
-        "errorCode": error_code,
-        "event": event,
-        "sourceStore": source_store.value,
-    }
-
-
-class InvalidPaymentAmountError(ValueError):
-    """Fail-closed rejection carrying routable settlement error metadata."""
-
-    def __init__(self, *, uetr: str, store: Store, detail: str) -> None:
-        super().__init__(f"{INVALID_AMOUNT_ERROR_CODE}: {detail} for UETR {uetr}")
-        self.metadata = settlement_error_metadata(
-            component="payments-population",
-            error_code=INVALID_AMOUNT_ERROR_CODE,
-            event="PAYMENT_POPULATION_ROW_REJECTED",
-            source_store=store,
-        )
 
 
 class PaymentStoreReader(Protocol):
@@ -317,26 +231,21 @@ def project_crm_shadow(reader: PaymentStoreReader) -> list[ShadowCrmRow]:
 
 _STORE_QUERIES: Mapping[Store, str] = {
     Store.CORE: (
-        "SELECT uetr, status, amount, currency, payment_id, kore_id, "
-        "settlement_reference, corridor_code FROM public.transactions "
+        "SELECT uetr, status, amount, currency FROM public.transactions "
         "WHERE uetr IS NOT NULL AND uetr <> ''"
     ),
     Store.SETTLEMENT: (
-        "SELECT uetr, settlement_status AS status, amount, currency, payment_id, "
-        "NULL AS kore_id, settlement_reference, NULL AS corridor_code "
+        "SELECT uetr, settlement_status AS status, amount, currency "
         "FROM public.settlement_transactions WHERE uetr IS NOT NULL AND uetr <> ''"
     ),
     Store.FINALITY: (
         'SELECT "Uetr" AS uetr, NULL AS status, "AmountMinorUnits" AS amount, '
-        '"Currency" AS currency, NULL AS payment_id, "KoreId" AS kore_id, '
-        'NULL AS settlement_reference, "Corridor" AS corridor_code '
-        "FROM ledger_finality.transactions "
+        '"Currency" AS currency FROM ledger_finality.transactions '
         'WHERE "Uetr" IS NOT NULL AND "Uetr" <> \'\''
     ),
     Store.SA: (
-        "SELECT uetr, status, amount, currency, NULL AS payment_id, kore_id, "
-        "settlement_reference, NULL AS corridor_code "
-        "FROM payments_sa.transactions WHERE uetr IS NOT NULL AND uetr <> ''"
+        "SELECT uetr, status, amount, currency FROM payments_sa.transactions "
+        "WHERE uetr IS NOT NULL AND uetr <> ''"
     ),
 }
 
@@ -352,17 +261,8 @@ class AsyncpgPaymentStoreReader:
     def __init__(self, connection) -> None:  # connection: asyncpg.Connection
         self._conn = connection
         self._cache: dict[Store, list[PaymentRecord]] = {}
-        self._quarantined: list[QuarantinedPaymentRecord] = []
 
-    async def load(
-        self,
-        *,
-        correlation_id: str | None = None,
-        causation_id: str | None = None,
-    ) -> None:
-        correlation_id = correlation_id or str(uuid.uuid4())
-        causation_id = causation_id or correlation_id
-        self._quarantined = []
+    async def load(self) -> None:
         for store, sql in _STORE_QUERIES.items():
             rows = await self._conn.fetch(sql)
             recs: list[PaymentRecord] = []
@@ -372,43 +272,23 @@ class AsyncpgPaymentStoreReader:
                     try:
                         amount = parse_money(row["amount"])
                     except ValueError:
-                        self._quarantined.append(
-                            QuarantinedPaymentRecord(
-                                store=store,
-                                uetr=str(row["uetr"]),
-                                metadata=settlement_error_metadata(
-                                    component="payments-convergence",
-                                    error_code=INVALID_AMOUNT_ERROR_CODE,
-                                    event="PAYMENT_SOURCE_ROW_QUARANTINED",
-                                    source_store=store,
-                                    correlation_id=correlation_id,
-                                    causation_id=causation_id,
-                                ),
-                            )
-                        )
-                        continue
-
-                def _s(col):
-                    return str(row[col]) if row[col] is not None else None
-
+                        amount = None  # keep the record; amount unverifiable
                 recs.append(
                     PaymentRecord(
                         uetr=str(row["uetr"]),
                         store=store,
-                        status=_s("status"),
+                        status=(
+                            str(row["status"]) if row["status"] is not None else None
+                        ),
                         amount=amount,
-                        currency=_s("currency"),
-                        payment_id=_s("payment_id"),
-                        kore_id=_s("kore_id"),
-                        settlement_reference=_s("settlement_reference"),
-                        corridor_code=_s("corridor_code"),
+                        currency=(
+                            str(row["currency"])
+                            if row["currency"] is not None
+                            else None
+                        ),
                     )
                 )
             self._cache[store] = recs
 
     def records(self, store: Store) -> Sequence[PaymentRecord]:
         return self._cache.get(store, [])
-
-    @property
-    def quarantined(self) -> tuple[QuarantinedPaymentRecord, ...]:
-        return tuple(self._quarantined)

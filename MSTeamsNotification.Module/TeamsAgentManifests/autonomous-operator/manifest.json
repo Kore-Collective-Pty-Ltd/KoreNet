@@ -1,8 +1,8 @@
-{
+﻿{
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.24/MicrosoftTeams.schema.json",
   "manifestVersion": "1.24",
-  "version": "777.7.0",
-  "id": "838c2000-0daf-43db-a934-62a84806f0ab",
+  "version": "111.1.1",
+  "id": "e27d344e-568d-4d2a-bd46-30207143337a",
   "developer": {
     "name": "Kore Collective Pty Ltd",
     "websiteUrl": "https://korenet.cloud",
@@ -24,7 +24,7 @@
   "accentColor": "#1F6F3D",
   "bots": [
     {
-      "botId": "838c2000-0daf-43db-a934-62a84806f0ab",
+      "botId": "e27d344e-568d-4d2a-bd46-30207143337a",
       "scopes": [
         "team",
         "personal",
@@ -54,8 +54,8 @@
     }
   ],
   "webApplicationInfo": {
-    "id": "838c2000-0daf-43db-a934-62a84806f0ab",
-    "resource": "api://teams-bot.korenet.cloud/838c2000-0daf-43db-a934-62a84806f0ab"
+    "id": "e27d344e-568d-4d2a-bd46-30207143337a",
+    "resource": "api://teams-bot.korenet.cloud/e27d344e-568d-4d2a-bd46-30207143337a"
   },
   "permissions": [
     "identity",
@@ -83,6 +83,36 @@
         "file": "declarative-agent-manifest.json"
       }
     ]
+  },
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "ChannelMessage.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChannelMessage.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamsActivity.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "TeamMember.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChatMessage.Read.Chat",
+          "type": "Delegated"
+        },
+        {
+          "name": "Sites.Read.All.Group",
+          "type": "Application"
+        }
+      ]
+    }
   },
   "activities": {
     "activityTypes": [

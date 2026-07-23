@@ -27,7 +27,8 @@ service:
   targetPort: 8080
   name: http
 ingress:
-  enabled: true
+  enabled: false
+  # DISABLED (2026-07-21): umbrella ingress backend service is never created (MISSING_SVC) and a healthy ingress already serves this host; disabled to remove the collision (same pattern as PR #5816 koreledger). Re-enable only with a backing Service + Deployment.
   className: nginx
   host: smartcontract.korenet.cloud
   annotations:
