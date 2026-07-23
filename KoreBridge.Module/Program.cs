@@ -11,6 +11,7 @@ using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
 using Azure.Messaging.EventGrid;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
+using Common.Fabric.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -120,6 +121,10 @@ builder.Services.AddSingleton<IEvmJsonRpcClient, EvmJsonRpcClient>();
 // from the control-plane Event Hub fan-out. Dropping both overrides lets the
 // canonical Common.Fabric wiring stand.
 Common.Fabric.DependencyInjection.AddCommonFabric(builder.Services, builder.Configuration);
+// KoreID-enforcement Stage 1 - Warn (non-breaking): logs any event-bus publish lacking its own
+// KoreID or a sender/predecessor KoreID but still emits. Advance to Enforce per
+// docs/runbooks/koreid-enforcement-rollout.md once lineage coverage is 100%.
+builder.Services.AddKoreIdEnforcement(Common.Fabric.Messaging.KoreIdEnforcementMode.Warn, requirePredecessor: true);
 
 // KoreChain client — KoreBridge-specific overrides. Must run AFTER AddCommonFabric
 // because Common.Fabric/DependencyInjection.cs:297-304 also registers KoreChainOptions
