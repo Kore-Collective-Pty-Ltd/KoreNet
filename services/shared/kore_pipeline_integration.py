@@ -25,7 +25,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from enum import Enum
-from typing import Any, Dict, List, Mapping, Optional, Protocol, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Protocol, Tuple
 
 try:  # services/shared on sys.path (tests + runtime container)
     import koreid
@@ -61,6 +61,10 @@ __all__ = [
     "GateOutcome",
     "GateResult",
     "SettlementPreRoutingGate",
+    "GateBlockedError",
+    "SettlementInitiateFn",
+    "GatedInitiation",
+    "GatedSettlementInitiator",
 ]
 
 
@@ -313,3 +317,149 @@ class SettlementPreRoutingGate:
             aml=aml,
             anchor=anchor,
         )
+
+
+# ------------------------------------------------ enforcement: gated settlement init
+class GateBlockedError(KoreFinancialPipelineError):
+    """Raised when the pre-routing gate refuses to clear a settlement (fail-closed).
+
+    Carries the :class:`GateResult` so the caller can inspect the outcome, reasons
+    and discrepancies. The settlement was NOT initiated.
+    """
+
+    def __init__(self, result: "GateResult") -> None:
+        self.result = result
+        super().__init__(
+            f"settlement pre-routing {result.outcome.value}: "
+            + "; ".join(result.reasons or ("blocked",))
+        )
+
+
+class SettlementInitiateFn(Protocol):
+    """The settlement engine's initiate entrypoint (e.g. ``SettlementEngine.initiate``).
+
+    Matches ``settlement_modernization.SettlementEngine.initiate`` / its state machine:
+    keyword-only debtor/creditor/amount/currency/corridor/rail plus optional extras.
+    Injected rather than imported so this control stays decoupled from any one engine.
+    """
+
+    def __call__(
+        self,
+        *,
+        debtor: str,
+        creditor: str,
+        amount: Any,
+        currency: str,
+        corridor: str,
+        rail: str,
+        **kwargs: Any,
+    ) -> Any: ...
+
+
+@dataclass(frozen=True)
+class GatedInitiation:
+    """Result of a gate-cleared settlement initiation."""
+
+    gate: GateResult
+    settlement: Any  # whatever the injected engine's initiate returns
+
+    def as_dict(self) -> Dict[str, Any]:
+        settlement: Any
+        if hasattr(self.settlement, "as_dict"):
+            settlement = self.settlement.as_dict()
+        else:
+            settlement = getattr(self.settlement, "id", repr(self.settlement))
+        return {"gate": self.gate.as_dict(), "settlement": settlement}
+
+
+class GatedSettlementInitiator:
+    """Fail-closed enforcement wrapper that sits in front of the settlement engine.
+
+    This is the real wiring of control (b): a settlement can ONLY be initiated when the
+    :class:`SettlementPreRoutingGate` returns ``CLEARED``. On ``HOLD_FOR_REVIEW`` or
+    ``BLOCKED`` it raises :class:`GateBlockedError` and the injected engine's ``initiate``
+    is **never called** — no money-movement path is reachable past a non-cleared gate.
+
+    The engine is injected as a callable (``SettlementInitiateFn``) so this control does
+    not import or depend on any specific settlement implementation. On CLEAR it maps the
+    validated KoreID/AML object onto the engine's initiate contract:
+    debtor = transaction.sourceKoreId, creditor = transaction.destinationKoreId,
+    amount/currency from the validated transaction (so the money figures are the
+    gate-checked ones), and threads the AML + gate anchors into ``metadata`` for
+    end-to-end traceability.
+    """
+
+    def __init__(
+        self,
+        initiate: SettlementInitiateFn,
+        *,
+        gate: Optional[SettlementPreRoutingGate] = None,
+        event_sink: Optional[Callable[[str, Mapping[str, Any]], None]] = None,
+    ) -> None:
+        if not callable(initiate):
+            raise KoreFinancialPipelineError(
+                "GatedSettlementInitiator requires a callable settlement initiate fn"
+            )
+        self._initiate = initiate
+        self._gate = gate or SettlementPreRoutingGate()
+        self._sink = event_sink
+
+    def _emit(self, subject: str, body: Mapping[str, Any]) -> None:
+        if self._sink is not None:
+            self._sink(subject, dict(body))
+
+    def initiate(
+        self,
+        aml_raw: Mapping[str, Any],
+        *,
+        corridor: str,
+        rail: str,
+        priority: Any = None,
+        uetr: Optional[str] = None,
+        metadata: Optional[Mapping[str, Any]] = None,
+    ) -> GatedInitiation:
+        """Evaluate the gate, then initiate the settlement iff CLEARED (fail-closed)."""
+        obj = None
+        result = self._gate.evaluate(aml_raw)
+        obj = result.aml.obj
+
+        if result.outcome is not GateOutcome.CLEARED:
+            self._emit(
+                "pipeline.gate.settlement_refused",
+                {
+                    "outcome": result.outcome.value,
+                    "anchor": result.anchor,
+                    "discrepancies": list(result.discrepancies),
+                },
+            )
+            raise GateBlockedError(result)
+
+        kwargs: Dict[str, Any] = {
+            "debtor": obj.transaction.source_kore_id,
+            "creditor": obj.transaction.destination_kore_id,
+            "amount": obj.transaction.amount,
+            "currency": obj.transaction.currency,
+            "corridor": corridor,
+            "rail": rail,
+            "metadata": {
+                **dict(metadata or {}),
+                "aml_anchor": result.aml.anchor,
+                "gate_anchor": result.anchor,
+                "kore_id": obj.kore_id,
+            },
+        }
+        if priority is not None:
+            kwargs["priority"] = priority
+        if uetr is not None:
+            kwargs["uetr"] = uetr
+
+        settlement = self._initiate(**kwargs)
+        self._emit(
+            "pipeline.gate.settlement_initiated",
+            {
+                "outcome": result.outcome.value,
+                "gate_anchor": result.anchor,
+                "settlement_id": getattr(settlement, "id", None),
+            },
+        )
+        return GatedInitiation(gate=result, settlement=settlement)
