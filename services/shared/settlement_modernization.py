@@ -61,6 +61,19 @@ except ImportError:  # pragma: no cover - package-style import fallback
         Obligation,
     )
 
+try:  # pre-routing AML/screening gate (services/shared on sys.path)
+    from kore_pipeline_integration import (
+        GateOutcome,
+        GateResult,
+        SettlementPreRoutingGate,
+    )
+except ImportError:  # pragma: no cover - package-style import fallback
+    from .kore_pipeline_integration import (  # type: ignore[no-redef]
+        GateOutcome,
+        GateResult,
+        SettlementPreRoutingGate,
+    )
+
 __all__ = [
     "SettlementError",
     "IllegalTransition",
@@ -83,6 +96,10 @@ __all__ = [
     "SlaTarget",
     "SlaManager",
     "SettlementEngine",
+    "PreRoutingBlocked",
+    "GateOutcome",
+    "GateResult",
+    "SettlementPreRoutingGate",
 ]
 
 
@@ -101,6 +118,22 @@ class GovernanceRejected(SettlementError):
 
 class ExposureBreach(SettlementError):
     """Raised when an action would breach a configured exposure limit."""
+
+
+class PreRoutingBlocked(SettlementError):
+    """Raised when the pre-routing AML/screening gate refuses to route a settlement.
+
+    Fail-closed: any outcome other than ``GateOutcome.CLEARED`` (``BLOCKED`` or
+    ``HOLD_FOR_REVIEW``) stops ``SettlementEngine.initiate`` before the instruction
+    is created, enqueued or exposed. The offending :class:`GateResult` is attached
+    as ``.gate_result`` for the caller's audit/escalation flow.
+    """
+
+    def __init__(
+        self, message: str, *, gate_result: "Optional[GateResult]" = None
+    ) -> None:
+        super().__init__(message)
+        self.gate_result = gate_result
 
 
 # --------------------------------------------------------------------------- helpers
@@ -1269,6 +1302,7 @@ class SettlementEngine:
         *,
         clock: Callable[[], datetime] = _utcnow,
         event_sink: Optional[Callable[[str, Mapping[str, Any]], None]] = None,
+        pre_routing_gate: Optional[SettlementPreRoutingGate] = None,
     ) -> None:
         self.machine = SettlementStateMachine(clock=clock, event_sink=event_sink)
         self.queue = SettlementQueue()
@@ -1283,9 +1317,59 @@ class SettlementEngine:
             self.machine, clock=clock, event_sink=event_sink
         )
         self.sla = SlaManager(clock=clock)
+        self._pre_routing_gate = pre_routing_gate
 
     # -- lifecycle helpers --------------------------------------------------
-    def initiate(self, **kwargs: Any) -> SettlementInstruction:
+    def initiate(
+        self, *, aml_object: Optional[Mapping[str, Any]] = None, **kwargs: Any
+    ) -> SettlementInstruction:
+        """Initiate a settlement, enforcing the pre-routing AML gate when configured.
+
+        GOVERNANCE_BEFORE_EXECUTION / fail-closed:
+
+        * If a ``pre_routing_gate`` is configured, ``aml_object`` is REQUIRED and is
+          evaluated (validate + independent screening + amount/currency consistency)
+          before anything is created. Only ``GateOutcome.CLEARED`` may route; any
+          ``BLOCKED`` or ``HOLD_FOR_REVIEW`` raises :class:`PreRoutingBlocked` and no
+          instruction is created, enqueued or exposed. The gate anchor is stamped into
+          the instruction ``metadata`` for the immutable trace.
+        * If ``aml_object`` is supplied but no gate is configured, this RAISES rather
+          than silently skipping screening (NO_SILENT_FAILURES).
+        * If no gate is configured and no ``aml_object`` is supplied, behaviour is
+          unchanged (backward compatible).
+        """
+        if self._pre_routing_gate is not None:
+            if aml_object is None:
+                raise PreRoutingBlocked(
+                    "pre-routing gate configured but no aml_object supplied "
+                    "(GOVERNANCE_BEFORE_EXECUTION: refusing to route an un-screened "
+                    "settlement)"
+                )
+            gate_result = self._pre_routing_gate.evaluate(
+                aml_object,
+                settlement_amount=kwargs.get("amount"),
+                settlement_currency=kwargs.get("currency"),
+            )
+            if not gate_result.may_route:
+                raise PreRoutingBlocked(
+                    "settlement blocked by pre-routing gate: outcome="
+                    f"{gate_result.outcome.value} reasons={list(gate_result.reasons)} "
+                    f"discrepancies={list(gate_result.discrepancies)}",
+                    gate_result=gate_result,
+                )
+            metadata = dict(kwargs.get("metadata") or {})
+            metadata["pre_routing_gate"] = {
+                "outcome": gate_result.outcome.value,
+                "anchor": gate_result.anchor,
+                "aml_anchor": gate_result.aml.anchor,
+                "clearance": gate_result.clearance.value,
+            }
+            kwargs["metadata"] = metadata
+        elif aml_object is not None:
+            raise PreRoutingBlocked(
+                "aml_object supplied but SettlementEngine has no pre_routing_gate "
+                "configured (NO_SILENT_FAILURES: refusing to silently skip screening)"
+            )
         inst = self.machine.initiate(**kwargs)
         self.queue.enqueue(inst)
         self.exposure.add(inst)
