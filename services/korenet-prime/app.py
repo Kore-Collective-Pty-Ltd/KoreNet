@@ -34,6 +34,12 @@ from typing import Any, Dict, List, Optional
 
 import embeddings
 from commandcentre import CommandCentre, CommandCentreError
+from enterprise_search import (
+    EnterpriseSearch,
+    EnterpriseSearchError,
+    GraphSearchSource,
+    MemorySearchSource,
+)
 from eventfabric import EventPublisher, EventValidationError
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import StreamingResponse
@@ -103,6 +109,14 @@ _registry = AgentRegistry()
 _command_centre = CommandCentre()
 _graph = KnowledgeGraph()
 _rca = RootCauseAnalyzer()
+_enterprise_search = EnterpriseSearch(
+    [
+        MemorySearchSource(_memory, "session"),
+        MemorySearchSource(_memory, "agent"),
+        MemorySearchSource(_memory, "org"),
+        GraphSearchSource(_graph),
+    ]
+)
 _trust, _trust_ephemeral = get_engine()
 if _trust_ephemeral:
     _emit(
@@ -240,6 +254,13 @@ class RcaSignal(BaseModel):
 class RcaAnalyze(BaseModel):
     signals: List[RcaSignal] = Field(default_factory=list)
     windowSeconds: Optional[float] = Field(default=None, gt=0)
+
+
+class SearchQuery(BaseModel):
+    query: str = Field(..., min_length=1)
+    limit: int = Field(default=10, ge=1, le=100)
+    sources: Optional[List[str]] = None
+    perSourceLimit: Optional[int] = Field(default=None, ge=1, le=100)
 
 
 # ---------------------------------------------------------------- app
@@ -651,4 +672,32 @@ def rca_get(report_id: str) -> Dict[str, Any]:
     if report is None:
         raise HTTPException(status_code=404, detail=f"RCA report {report_id} not found")
     return report
+
+
+# ---------------------------------------------------------------- enterprise search (#12)
+@app.post("/api/v1/search")
+def enterprise_search_query(req: SearchQuery,
+                            x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+    """Enterprise Semantic Search (capability #12) — one ranked query federated
+    across the memory fabric scopes and the knowledge graph, semantic when
+    embeddings are configured (else lexical). READ-ONLY; never mutates state."""
+    cid = _cid(x_correlation_id)
+    try:
+        report = _enterprise_search.query(
+            req.query, limit=req.limit, sources=req.sources,
+            per_source_limit=req.perSourceLimit,
+        )
+    except EnterpriseSearchError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    _emit("korenet_prime.search.query", cid,
+          {"count": report["count"], "mode": report["mode"], "totalHits": report["totalHits"]},
+          severity="LOW")
+    report["correlationId"] = cid
+    return report
+
+
+@app.get("/api/v1/search/sources")
+def enterprise_search_sources() -> Dict[str, Any]:
+    """List the federated search sources (declaration order = rank priority)."""
+    return {"sources": _enterprise_search.source_names()}
 
