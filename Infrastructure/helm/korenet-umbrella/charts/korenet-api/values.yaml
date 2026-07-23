@@ -408,8 +408,12 @@ env:
   # blockchain-monitor (for its REDIS_CONNECTION_STRING env).
   - name: JWT__Issuer
     value: korenet.cloud
+  # Comma-separated audience allow-list (accept-either). Honours per-agent bundle JWTs
+  # (aud=korenet-sovereign) and freshly-minted fleet tokens (aud=korenet-fleet) alongside
+  # the primary api.korenet.cloud, without re-minting. Requires the Common.Fabric
+  # multi-audience validator (JwtValidationOptions/JwtManualValidator) in the running image.
   - name: JWT__Audience
-    value: api.korenet.cloud
+    value: api.korenet.cloud,korenet-sovereign,korenet-fleet
   - name: WiseBusiness__BaseUrl
     value: https://api.transferwise.com
   - name: DEPLOY_NONCE

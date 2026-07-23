@@ -127,10 +127,18 @@
     "graph-mcp": {
       "url": "https://mcp-graph.korenet.cloud/mcp",
       "tools": [
-        "msgraph.postTeamsMessage"
+        "msgraph_postTeamsMessage",
+        "msgraph_listSubscriptions"
       ],
       "healthEndpoint": "https://mcp-graph.korenet.cloud/health",
       "applyToAgents": "all",
+      "privilegedToolsRemainGated": [
+        "msgraph_sendMail",
+        "msgraph_subscribeToChannel",
+        "msgraph_subscribeToOpsMailbox",
+        "msgraph_renewSubscription",
+        "msgraph_deleteSubscription"
+      ],
       "authentication": {
         "type": "jwt-bearer-and-lick-hmac",
         "jwt": {
@@ -156,6 +164,26 @@
           "X-KoreNet-Nonce"
         ]
       }
+    },
+    "graph-subscription-admin-mcp": {
+      "url": "https://mcp-graph.korenet.cloud/mcp",
+      "tools": [
+        "msgraph_sendMail",
+        "msgraph_subscribeToChannel",
+        "msgraph_subscribeToOpsMailbox",
+        "msgraph_renewSubscription",
+        "msgraph_deleteSubscription"
+      ],
+      "healthEndpoint": "https://mcp-graph.korenet.cloud/health",
+      "applyToAgents": [
+        "sovereign-cloud",
+        "copilot-prime",
+        "the-commander",
+        "sentinel",
+        "koremesh",
+        "autonomous-operator"
+      ],
+      "authorizationPolicy": "AGENTS.md#authorized-graph-subscription-managers"
     },
     "runbook-mcp": {
       "url": "https://mcp-runbook-executor.korenet.cloud/mcp",

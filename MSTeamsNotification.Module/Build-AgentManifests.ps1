@@ -1176,25 +1176,19 @@ foreach ($entry in $TargetFleet) {
         Set-ManifestValidDomains -Manifest $manifest -Folder $folder
         Write-Ok "validDomains set ($($manifest.validDomains.Count)/$TeamsValidDomainsMaxItems domains, wildcard-expanded)"
 
-        # 2d. Enhance authorization.permissions.resourceSpecific
-        if (-not ($manifest.PSObject.Properties.Name -contains 'authorization')) {
-            $manifest | Add-Member -NotePropertyName 'authorization' -NotePropertyValue ([pscustomobject]@{
-                permissions = [pscustomobject]@{
-                    resourceSpecific = $StandardRsc
-                }
-            }) -Force
-            Write-Ok "Created authorization.permissions.resourceSpecific"
+        # 2d. Auth model: TENANT-WIDE Graph app permissions (NOT per-team RSC).
+        # Rationale: per-team resource-specific-consent (RSC) grants hit a Teams
+        # backend "IsUserAuthorizedToGrantGroupResourceSpecificPermissions /
+        # Workload Unknown" block on team install. Dropping the RSC block lets the
+        # app install into teams with NO per-team consent grant; proactive channel
+        # send/read is served by tenant-wide Microsoft Graph application permissions
+        # (admin-consented once in Entra) + Azure Bot Framework messaging + SSO
+        # (webApplicationInfo). Team-install therefore needs no consentedPermissionSet.
+        if ($manifest.PSObject.Properties.Name -contains 'authorization') {
+            $manifest.PSObject.Properties.Remove('authorization')
+            Write-Ok "Removed authorization.resourceSpecific (tenant Graph app auth; no per-team RSC consent)"
         } else {
-            # Merge: keep existing, add any missing standard entries
-            $existing = @($manifest.authorization.permissions.resourceSpecific)
-            $existingNames = $existing | ForEach-Object { $_.name }
-            $toAdd = $StandardRsc | Where-Object { $_.name -notin $existingNames }
-            if ($toAdd) {
-                $manifest.authorization.permissions.resourceSpecific = $existing + $toAdd
-                Write-Ok "Merged $($toAdd.Count) new RSC permission(s)"
-            } else {
-                Write-Ok "RSC permissions already up to date"
-            }
+            Write-Ok "No RSC authorization block (tenant Graph app auth)"
         }
 
         # 2e. Activities (Activity Protocol endpoint)  -  always overwrite to ensure correct shape
