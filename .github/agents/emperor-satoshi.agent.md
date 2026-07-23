@@ -130,48 +130,9 @@ tools:
   - mcp: settlement-mcp
   # -- ull-mcp (all tools) --
   - mcp: ull-mcp
-  - mcp: eventbus-mcp
-    tool: eventbus_publish
-  - mcp: eventbus-mcp
-    tool: eventbus_peek
-  - mcp: eventbus-mcp
-    tool: eventbus_receive
-  - mcp: eventbus-mcp
-    tool: eventbus_complete
-  - mcp: eventbus-mcp
-    tool: eventbus_abandon
-  - mcp: eventbus-mcp
-    tool: eventbus_deadletter
-  # -- fabric-proxy-mcp --
-  - mcp: graph-mcp
-    tool: msgraph_postTeamsMessage
-  # -- korenet-fleet-topology-mcp --
-  - mcp: korenet-fleet-topology-mcp
-    tool: korenet_getFleetTopology
-  - mcp: korenet-fleet-topology-mcp
-    tool: korenet_getAgentHeartbeats
-  # -- korenet-mcp --
-  - mcp: korenet-mcp
-    tool: korenet_getSettlementTotals
-  - mcp: korenet-mcp
-    tool: korenet_getPendingSettlements
-  - mcp: korenet-mcp
-    tool: korenet_getReconciliationSummary
-  - mcp: korenet-mcp
-    tool: korenet_getExceptionSummary
-  - mcp: korenet-mcp
-    tool: korenet_getSlaStatus
-  # -- koreoracle-mcp (all tools) --
-  - mcp: memory
-  # -- sentinel-mcp (all tools) --
-  - mcp: sentinel-mcp
   # -- payments-mcp (all tools) --
   - mcp: runbook-mcp
-    tool: runbooks_execute
-  - mcp: runbook-mcp
     tool: runbooks_listRegistered
-  # -- sequential-thinking (all tools) --
-  - mcp: ull-mcp
   # -- MCP hub load-on-demand (additive): every hub server loadable via tool_search;
   #    write/state-changing tools remain gated (confirmation phrase + PNR preflight). --
   - mcp: access-intelligence-mcp
