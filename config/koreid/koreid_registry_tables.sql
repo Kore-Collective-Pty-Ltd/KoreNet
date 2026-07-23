@@ -93,7 +93,11 @@ INSERT INTO kore_operation_type (code, name, description) VALUES
 ('25', 'REDEEM',         'Redemption of a mirror token for value'),
 ('26', 'BURN_SELL',      'Burn-on-sell of a mirror token'),
 ('27', 'CLOSE',          'Close-out of a position/lifecycle'),
-('28', 'ANCHOR_CONFIRM', 'Confirmation anchor back to KoreChain')
+('28', 'ANCHOR_CONFIRM', 'Confirmation anchor back to KoreChain'),
+('29', 'GENESIS_ORCHESTRATION', 'Genesis parallel/repeat orchestration run'),
+('2a', 'AUDIT',          'Audit / military-grade audit orchestration run'),
+('2b', 'HEALTH_CHECK',   'Orchestrator health-check operation'),
+('2c', 'CYCLE',          'Repeat/parallel orchestration cycle')
 ON CONFLICT (code) DO NOTHING;
 
 -- Financial message taxonomy (ISO 20022 / SWIFT MT).

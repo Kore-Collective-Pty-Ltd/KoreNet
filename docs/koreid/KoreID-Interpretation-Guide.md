@@ -113,6 +113,8 @@ bridging value out easy: the id itself names both the source and destination net
 | `22` | PAYMENT | | `27` | CLOSE |
 | `23` | MINT | | `28` | ANCHOR_CONFIRM |
 | `24` | SETTLE | | | |
+| `29` | GENESIS_ORCHESTRATION | | `2b` | HEALTH_CHECK |
+| `2a` | AUDIT | | `2c` | CYCLE |
 
 Operations live in Tier 2 (uncapped) but carry a 2-hex code so they can be embedded
 in an operation-KoreID's display id-type when needed — without colliding with the
