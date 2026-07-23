@@ -23,7 +23,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Any, Dict, List, Mapping, Optional, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Protocol, Tuple
 
 try:  # services/shared on sys.path (tests + runtime container)
     import koreid
@@ -51,8 +51,21 @@ __all__ = [
     "StageStatus",
     "StageRecord",
     "PipelineTraceRecord",
+    "TreasuryRegistry",
     "PipelineReporter",
 ]
+
+
+class TreasuryRegistry(Protocol):
+    """Read-only treasury account registry (e.g. ``MultiEntityTreasury``).
+
+    Only the read is used here; the reporting layer never registers or mutates
+    treasury state. Any implementation exposing ``get_account(kore_id)`` (returning
+    an object with ``entity_id`` / ``domain`` / ``currency`` and raising on an
+    unknown account) satisfies this protocol.
+    """
+
+    def get_account(self, kore_id: str) -> Any: ...
 
 
 class StageStatus(str, Enum):
@@ -145,11 +158,13 @@ class PipelineReporter:
         *,
         gate: Optional[SettlementPreRoutingGate] = None,
         screening_provider: Optional[ScreeningProvider] = None,
+        treasury_registry: Optional[TreasuryRegistry] = None,
     ) -> None:
         if gate is not None:
             self._gate = gate
         else:
             self._gate = SettlementPreRoutingGate(screening_provider=screening_provider)
+        self._treasury = treasury_registry
 
     def build_trace(
         self,
@@ -226,27 +241,9 @@ class PipelineReporter:
                     StageRecord(stage, gate_status, result.anchor, detail, refs=refs)
                 )
             elif stage == "treasury":
-                # Treasury registration is a downstream, separately-gated step. It is
-                # only reachable once settlement PASSes; otherwise it is not applicable.
-                if gate_status is StageStatus.PASS and settlement_id is not None:
-                    t_status, t_detail = (
-                        StageStatus.PENDING,
-                        "awaiting settlement finality before treasury registration",
-                    )
-                elif gate_status is StageStatus.PASS:
-                    t_status, t_detail = (
-                        StageStatus.PENDING,
-                        "settlement cleared but not initiated; treasury not reached",
-                    )
-                else:
-                    t_status, t_detail = (
-                        (
-                            StageStatus.BLOCK
-                            if gate_status is StageStatus.BLOCK
-                            else StageStatus.HOLD
-                        ),
-                        f"treasury not reached: settlement {gate_status.value}",
-                    )
+                t_status, t_detail = self._treasury_stage(
+                    obj, gate_status, settlement_id
+                )
                 anchor = koreid.mint(
                     "PIPETRE",
                     "PIPE",
@@ -298,6 +295,60 @@ class PipelineReporter:
         if any(s is StageStatus.HOLD for s in statuses):
             return StageStatus.HOLD
         return StageStatus.PASS
+
+    def _treasury_stage(
+        self, obj: Any, gate_status: StageStatus, settlement_id: Optional[str]
+    ) -> Tuple[StageStatus, str]:
+        """Derive the treasury-stage verdict.
+
+        Treasury registration is a downstream, separately-gated step reachable only
+        once settlement PASSes. When a read-only :class:`TreasuryRegistry` is injected
+        the stage reflects the ACTUAL registry state for the object's bank account
+        (PASS = registered, PENDING = awaiting registration); with no registry it
+        stays PENDING (not yet reached). A non-PASS gate short-circuits treasury.
+        """
+        if gate_status is not StageStatus.PASS:
+            return (
+                (
+                    StageStatus.BLOCK
+                    if gate_status is StageStatus.BLOCK
+                    else StageStatus.HOLD
+                ),
+                f"treasury not reached: settlement {gate_status.value}",
+            )
+
+        bank_kore_id = obj.account.bank_kore_id
+        if self._treasury is not None:
+            try:
+                account = self._treasury.get_account(bank_kore_id)
+            except (
+                Exception
+            ):  # noqa: BLE001 - unknown account is a legitimate "not registered"
+                account = None
+            if account is not None:
+                entity = getattr(account, "entity_id", "?")
+                domain = getattr(getattr(account, "domain", None), "value", "?")
+                currency = getattr(account, "currency", "?")
+                return (
+                    StageStatus.PASS,
+                    f"treasury account registered: entity {entity} "
+                    f"({domain}, {currency})",
+                )
+            return (
+                StageStatus.PENDING,
+                f"bank account {bank_kore_id} not registered in treasury; "
+                "awaiting registration",
+            )
+
+        if settlement_id is not None:
+            return (
+                StageStatus.PENDING,
+                "awaiting settlement finality before treasury registration",
+            )
+        return (
+            StageStatus.PENDING,
+            "settlement cleared but not initiated; treasury not reached",
+        )
 
     def verify(self, record: PipelineTraceRecord) -> bool:
         """Recompute the reporting anchor from the recorded upstream chain.

@@ -173,3 +173,60 @@ def test_as_dict_shape():
     assert len(d["stages"]) == 6
     assert d["stages"][0]["stage"] == "kore"
     assert d["anchor"] == rec.anchor
+
+
+# --------------------------------------------- treasury registry integration
+def _treasury_with(bank_kore_id):
+    from treasury_foundation import MultiEntityTreasury
+
+    t = MultiEntityTreasury()
+    t.register_entity("ENT-ACME", name="Acme Trading Ltd", jurisdiction="ZA")
+    t.register_account(
+        bank_kore_id,
+        entity_id="ENT-ACME",
+        domain="TREASURY_CORE",
+        currency="USD",
+    )
+    return t
+
+
+def test_treasury_registered_marks_pass():
+    obj = _obj()
+    bank_kore_id = obj["account"]["bankKoreId"]
+    reporter = PipelineReporter(treasury_registry=_treasury_with(bank_kore_id))
+    rec = reporter.build_trace(obj)
+    treasury = next(s for s in rec.stages if s.stage == "treasury")
+    assert treasury.status is StageStatus.PASS
+    assert "ENT-ACME" in treasury.detail
+    assert reporter.verify(rec) is True
+
+
+def test_treasury_unregistered_marks_pending():
+    from treasury_foundation import MultiEntityTreasury
+
+    reporter = PipelineReporter(treasury_registry=MultiEntityTreasury())
+    rec = reporter.build_trace(_obj())
+    treasury = next(s for s in rec.stages if s.stage == "treasury")
+    assert treasury.status is StageStatus.PENDING
+    assert "not registered" in treasury.detail
+
+
+def test_treasury_no_registry_stays_pending():
+    rec = PipelineReporter().build_trace(_obj())
+    treasury = next(s for s in rec.stages if s.stage == "treasury")
+    assert treasury.status is StageStatus.PENDING
+
+
+def test_treasury_not_reached_when_blocked():
+    obj = _obj()
+    bank_kore_id = obj["account"]["bankKoreId"]
+    prov = StaticScreeningProvider(sanctioned_names=["Acme Trading Ltd"])
+    reporter = PipelineReporter(
+        gate=SettlementPreRoutingGate(screening_provider=prov),
+        treasury_registry=_treasury_with(bank_kore_id),
+    )
+    rec = reporter.build_trace(obj)
+    treasury = next(s for s in rec.stages if s.stage == "treasury")
+    # even though the account IS registered, a BLOCKED gate short-circuits treasury
+    assert treasury.status is StageStatus.BLOCK
+    assert "not reached" in treasury.detail
