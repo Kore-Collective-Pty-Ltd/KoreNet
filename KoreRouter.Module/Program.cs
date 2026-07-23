@@ -1,5 +1,6 @@
 using KoreRouter.Module.Services;
 using Common.Fabric;
+using Common.Fabric.Messaging;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
