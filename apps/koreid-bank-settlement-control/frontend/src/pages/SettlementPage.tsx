@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Header } from '../components/Header';
 import { SettlementForm } from '../components/SettlementForm';
 import { ConfirmationModal } from '../components/ConfirmationModal';
@@ -7,7 +7,7 @@ import { ProcessingTimeline, deriveSteps } from '../components/ProcessingTimelin
 import { ResultDashboard } from '../components/ResultDashboard';
 import { BankConfirmationButton } from '../components/BankConfirmationButton';
 import { useToast } from '../components/Toast';
-import { forceBankResettleResync, newUuid } from '../lib/api';
+import { forceBankResettleResync, getSettlementRails, newUuid } from '../lib/api';
 import { isValid, type FormState } from '../lib/validation';
 import type { ForceBankSettlementRequest, ForceBankSettlementResponse } from '../lib/types';
 import { appConfig } from '../config';
@@ -16,6 +16,7 @@ const EMPTY: FormState = {
   koreId: '',
   bankRequestReference: '',
   bankName: '',
+  settlementRail: '',
   accountIdentifier: '',
   operatorNotes: '',
   confirmed: false,
@@ -26,6 +27,15 @@ export function SettlementPage({ username }: { username: string }): JSX.Element 
   const toast = useToast();
   const [form, setForm] = useState<FormState>(EMPTY);
   const [modalOpen, setModalOpen] = useState(false);
+  const railsQuery = useQuery({
+    queryKey: ['settlement-rails', form.koreId.trim()],
+    queryFn: () => getSettlementRails(form.koreId.trim()),
+    enabled: form.koreId.trim().length > 0,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+  });
+  const rails = railsQuery.data?.rails ?? [];
+  const railsUnavailable = railsQuery.isError || (!railsQuery.isLoading && rails.length === 0);
 
   const mutation = useMutation<ForceBankSettlementResponse, Error & { body?: unknown }, ForceBankSettlementRequest>({
     mutationFn: forceBankResettleResync,
@@ -60,6 +70,7 @@ export function SettlementPage({ username }: { username: string }): JSX.Element 
       koreId: form.koreId.trim(),
       bankRequestReference: form.bankRequestReference.trim(),
       bankName: form.bankName.trim(),
+      settlementRail: form.settlementRail,
       accountIdentifier: form.accountIdentifier.trim() || undefined,
       operatorNotes: form.operatorNotes.trim(),
       forceResettle: true,
@@ -89,6 +100,9 @@ export function SettlementPage({ username }: { username: string }): JSX.Element 
               onSubmit={() => { if (isValid(form)) setModalOpen(true); }}
               onClear={() => setForm(EMPTY)}
               submitting={mutation.isPending}
+              rails={rails}
+              railsLoading={railsQuery.isLoading}
+              railsUnavailable={railsUnavailable}
             />
           </div>
 

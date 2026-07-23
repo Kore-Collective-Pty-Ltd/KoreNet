@@ -36,6 +36,11 @@ public sealed class AccountResult
     /// <summary>Downstream eligibility verdict for settlement (real).</summary>
     public bool Eligible { get; set; }
     public string? Uetr { get; set; }
+    public string? Currency { get; set; }
+    public string? BankBic { get; set; }
+    public string? CanonicalDisplayId { get; set; }
+    public string? KoreIdType { get; set; }
+    public string? ResolutionSource { get; set; }
 }
 
 public sealed class SettlementResult

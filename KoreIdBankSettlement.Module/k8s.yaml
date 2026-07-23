@@ -91,6 +91,12 @@ spec:
             # Reconciliation targets the already-deployed in-cluster PCR service.
             - name: KoreIdSettlement__PaymentReconcilerApiBaseUrl
               value: "http://payment-confirmation-reconciler.default.svc.cluster.local"
+            - name: KoreIdSettlement__PcrWebhookSecret
+              valueFrom:
+                secretKeyRef:
+                  name: payment-confirmation-reconciler-secret
+                  key: PCR_WEBHOOK_SECRET
+                  optional: false
           resources:
             requests:
               cpu: "100m"
@@ -160,6 +166,13 @@ metadata:
     cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/session-cookie-name: "kore_force_route"
+    nginx.ingress.kubernetes.io/session-cookie-hash: "sha1"
+    nginx.ingress.kubernetes.io/session-cookie-samesite: "Lax"
+    nginx.ingress.kubernetes.io/session-cookie-secure: "true"
+    nginx.ingress.kubernetes.io/session-cookie-path: "/"
+    nginx.ingress.kubernetes.io/session-cookie-change-on-failure: "true"
 spec:
   ingressClassName: nginx
   tls:

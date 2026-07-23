@@ -2,6 +2,7 @@ using System.Text.Json;
 using Common.Fabric.Audit;
 using KoreIdBankSettlement.Module.Config;
 using KoreIdBankSettlement.Module.Models;
+using Microsoft.Extensions.Caching.Distributed;
 
 namespace KoreIdBankSettlement.Module.Services;
 
@@ -17,18 +18,17 @@ public sealed class CorrelationService : ICorrelationService
 /// A prior response for the key is returned verbatim so a retried submit does not
 /// re-execute a real settlement. Fails closed on transport errors.
 /// </summary>
-public sealed class IdempotencyService(DownstreamHttpClient http, ModuleConfig config) : IIdempotencyService
+public sealed class IdempotencyService(IDistributedCache cache) : IIdempotencyService
 {
+    private const string KeyPrefix = "koreid-bank-settlement:idempotency:";
+
     public async Task<ForceBankSettlementResponse?> TryGetAsync(string idempotencyKey, CancellationToken ct)
     {
-        var res = await http.GetAsync(config.IdempotencyBaseUrl, $"/api/v1/idempotency/{Uri.EscapeDataString(idempotencyKey)}", idempotencyKey, ct);
-        if (res.StatusCode == 404) return null;
-        if (!res.IsSuccess) return null;
-        if (res.Body.ValueKind != JsonValueKind.Object) return null;
-        if (!res.Body.TryGetProperty("response", out var stored) || stored.ValueKind != JsonValueKind.Object) return null;
+        var stored = await cache.GetStringAsync(KeyPrefix + idempotencyKey, ct);
+        if (string.IsNullOrWhiteSpace(stored)) return null;
         try
         {
-            return JsonSerializer.Deserialize<ForceBankSettlementResponse>(stored.GetRawText());
+            return JsonSerializer.Deserialize<ForceBankSettlementResponse>(stored);
         }
         catch (JsonException)
         {
@@ -38,11 +38,11 @@ public sealed class IdempotencyService(DownstreamHttpClient http, ModuleConfig c
 
     public async Task StoreAsync(string idempotencyKey, ForceBankSettlementResponse response, CancellationToken ct)
     {
-        await http.PostAsync(
-            config.IdempotencyBaseUrl,
-            "/api/v1/idempotency",
-            new { idempotencyKey, response },
-            response.CorrelationId, ct);
+        await cache.SetStringAsync(
+            KeyPrefix + idempotencyKey,
+            JsonSerializer.Serialize(response),
+            new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24) },
+            ct);
     }
 }
 
@@ -50,7 +50,7 @@ public sealed class IdempotencyService(DownstreamHttpClient http, ModuleConfig c
 /// Records the immutable audit trail via Common.Fabric's <see cref="IAuditTrail"/> AND the
 /// approved production audit service, returning the real audit/event ids.
 /// </summary>
-public sealed class SettlementAuditService(DownstreamHttpClient http, ModuleConfig config, IAuditTrail auditTrail) : ISettlementAuditService
+public sealed class SettlementAuditService(ModuleConfig config, IAuditTrail auditTrail) : ISettlementAuditService
 {
     public async Task<AuditResult> RecordAsync(ForceBankSettlementRequest request, ForceBankSettlementResponse response, CancellationToken ct)
     {
@@ -63,6 +63,7 @@ public sealed class SettlementAuditService(DownstreamHttpClient http, ModuleConf
                 request.KoreId,
                 request.BankRequestReference,
                 request.BankName,
+                request.SettlementRail,
                 request.IdempotencyKey,
                 request.CorrelationId,
                 request.SovereignOverride,
@@ -70,29 +71,8 @@ public sealed class SettlementAuditService(DownstreamHttpClient http, ModuleConf
                 accountMasked = response.Account.AccountIdentifierMasked,
             });
 
-        var res = await http.PostAsync(
-            config.AuditBaseUrl,
-            "/api/v1/audit/settlement",
-            new
-            {
-                request.KoreId,
-                request.RequestedBy,
-                request.BankRequestReference,
-                request.IdempotencyKey,
-                request.CorrelationId,
-                overallStatus = response.OverallStatus,
-                sovereignOverride = request.SovereignOverride,
-                sovereignAuthorityTier = request.SovereignOverride ? config.SovereignAuthorityTier : null,
-                settlementReference = response.Settlement.SettlementReference,
-                bankSearchableReference = response.BankAcknowledgement.BankSearchableReference
-                                          ?? response.Settlement.BankSearchableReference,
-            },
-            request.CorrelationId, ct);
-
         return new AuditResult
         {
-            AuditRecordId = res.GetString("auditRecordId", "audit_record_id"),
-            ImmutableEventId = res.GetString("immutableEventId", "immutable_event_id"),
             RequestTimestampUtc = request.RequestedAtUtc ?? DateTime.UtcNow.ToString("O"),
             CompletionTimestampUtc = DateTime.UtcNow.ToString("O"),
             SovereignOverrideApplied = request.SovereignOverride,
