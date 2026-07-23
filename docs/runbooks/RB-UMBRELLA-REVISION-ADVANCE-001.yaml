@@ -1,0 +1,157 @@
+runbookId: RB-UMBRELLA-REVISION-ADVANCE-001
+version: v1
+status: GOVERNANCE_REVIEW
+title: KoreNet umbrella ArgoCD pinned-revision advance — staged, health-gated waves (korenet-akskoreneet)
+
+# Gated Tier-adjacent infrastructure rollout that advances the ArgoCD Application
+# `korenet-akskoreneet` pinned targetRevision from the current 2026-07-14 pin to a newer,
+# operator-chosen commit SHA on origin/main, bringing the live cluster up to the merged
+# umbrella chart tree (ingress collision fixes + ~31 days of prior un-applied umbrella fixes).
+#
+# This runbook DEFINES the gate; it does NOT self-execute. Execution is only via the runbook
+# executor after a human supplies the confirmation phrase and the PNR preflight passes. The
+# agent holds no private keys, may not sign, and may not advance the pin autonomously.
+#
+# ACCURACY NOTE (do not remove): The ArgoCD app runs automated sync with selfHeal:true and
+# prune:true. While selfHeal is ON, advancing targetRevision converges the ENTIRE rendered
+# tree to the new desired state — you CANNOT isolate a single commit or a single subchart.
+# Genuine per-wave staging is only possible by first switching the app to manual sync
+# (automated.selfHeal:false + automated off), advancing the pin, selectively syncing resource
+# groups in ordered waves with a health gate between each, then restoring automated selfHeal.
+# That exact sequence is what executionPlan encodes below. No secret values appear in this file.
+
+armedContract:
+  executeMode: gated
+  shadowMode: false
+  armed: false
+  irreversibleActions: gated
+  failClosed: true
+  fabricFirst: true
+  directDatabaseWrites: prohibited
+  eventBusRequired: true
+  correlationIdRequired: true
+  killSwitchHonored: true
+  pnrPreflightRequired: true
+  quorumRequired: false
+  confirmationPhraseRequired: true
+
+governance:
+  owner: KoreNet Sovereign Governance Board
+  selfApprovalAllowed: false
+  changeClass: infrastructure-rollout
+  moneyMovement: false
+  blastRadius: fleet-wide
+  authorityRecord: docs/runbooks/registration/QUORUM_REQUEST_RB-UMBRELLA-REVISION-ADVANCE-001.json
+
+# Non-secret rollout inputs. targetRevision MUST be a full 40-char commit SHA on origin/main
+# (never a floating branch name or HEAD alias) captured from `git rev-parse origin/main` and
+# reviewed via `argocd app diff` at proposal time. currentPinRevision is the rollback anchor.
+inputs:
+  application: korenet-akskoreneet
+  argocdNamespace: argocd
+  sourcePath: Infrastructure/helm/korenet-umbrella
+  currentPinRevision: c2fdc85a64448c5942573acfba03e5d0b973d2f2 # 2026-07-14 — rollback anchor
+  targetRevision: "" # e.g. 07e9f81232... — set at proposal time from `git rev-parse origin/main`
+  healthGateHosts:
+    - ledger.korenet.cloud
+    - api.korenet.cloud
+
+armingGateSequence:
+  - id: policy-parse
+    requirement: armed contract toggles match runbook
+  - id: target-revision-pinned
+    requirement: "inputs.targetRevision is a 40-char hex SHA present on origin/main (no branch names, no HEAD)"
+    failClosedOnUnset: true
+  - id: diff-reviewed
+    requirement: "operator has run `argocd app diff korenet-akskoreneet --revision {inputs.targetRevision}` and attached the reviewed delta to the change record"
+    failClosedOnUnset: true
+  - id: pnr-preflight
+    requirement: "state == Armed AND killSwitchArmed == false AND reachable"
+    failClosedOnUnset: true
+  - id: kill-switch
+    requirement: "local kill-switch not armed"
+  - id: confirmation-phrase
+    requirement: "CONFIRM RUNBOOK EXECUTION: RB-UMBRELLA-REVISION-ADVANCE-001"
+  - id: executor-dispatch
+    requirement: "runbooks.execute only; gate decision allowed == true"
+
+# Ordered, idempotent, health-gated steps the executor performs once the gate opens.
+# Waves let the operator stop between phases if a health gate fails; step 1 (disable selfHeal)
+# is what makes waves real — without it ArgoCD auto-converges the whole tree in one pass.
+executionPlan:
+  - id: pre-snapshot
+    action: record
+    note: "capture current app targetRevision (= inputs.currentPinRevision), sync/health status, and the reviewed diff hash for the audit trail"
+
+  - id: suspend-automation
+    action: argocd-app-patch
+    target: application/korenet-akskoreneet
+    namespace: argocd
+    mutation: "spec.syncPolicy.automated = null (switch to MANUAL sync so waves apply in order; selfHeal no longer auto-converges the whole tree)"
+    reversedBy: restore-automation
+
+  - id: advance-pin
+    action: argocd-app-patch
+    target: application/korenet-akskoreneet
+    namespace: argocd
+    mutation: "spec.source.targetRevision = {inputs.targetRevision}"
+
+  - id: wave-1-ingress-and-unify
+    action: argocd-app-sync-selective
+    resources:
+      - "networking.k8s.io/Ingress:*" # ingress collision fixes #5816/#5820/#5821
+      - "*/Service:korenet-akskoreneet-unify" # #5827 orphaned-endpoints selector fix
+    healthGate:
+      action: http-get
+      urls: ["https://ledger.korenet.cloud/health"]
+      expect: "200"
+    stopOnFailure: true
+
+  - id: wave-2-api-auth
+    action: argocd-app-sync-selective
+    resources:
+      - "apps/Deployment:korenet-akskoreneet-korenet-api"
+      - "*/ServiceAccount:korenet-akskoreneet-korenet-api"
+      - "secrets-store.csi.x-k8s.io/SecretProviderClass:*" # FNB / StandardBank / Vector Zulu providers
+    healthGate:
+      action: http-get
+      urls: ["https://api.korenet.cloud/health"]
+      expect: "200"
+    stopOnFailure: true
+
+  - id: wave-3-fleet-remainder
+    action: argocd-app-sync
+    note: "full sync converges the remainder (teams-integration fleet, koretradex, stripe-webhook-injector cronjob, teams-approval-integration) to {inputs.targetRevision}"
+    healthGate:
+      action: argocd-app-wait
+      expect: "Synced AND Healthy"
+    stopOnFailure: true
+
+  - id: restore-automation
+    action: argocd-app-patch
+    target: application/korenet-akskoreneet
+    namespace: argocd
+    mutation: "spec.syncPolicy.automated = { prune: true, selfHeal: true } (restore the original policy)"
+
+  - id: rollback-on-failure
+    action: composite
+    when: "any wave healthGate failed"
+    steps:
+      - "argocd-app-patch spec.source.targetRevision = {inputs.currentPinRevision}"
+      - "argocd-app-sync (converge back to the prior pin)"
+      - "argocd-app-patch spec.syncPolicy.automated = { prune: true, selfHeal: true }"
+
+rejection:
+  event: RUNBOOK_EXECUTION_REJECTED
+  topic: korenet-infrastructure-errors
+  includes:
+    - correlationId
+    - failedGate
+    - reason
+    - severity
+
+currentStatus:
+  armed: false
+  pnrState: unknown
+  targetRevisionPinned: false
+  gateDecision: REFUSED
