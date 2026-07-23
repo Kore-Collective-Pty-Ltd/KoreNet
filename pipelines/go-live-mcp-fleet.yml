@@ -58,8 +58,12 @@ variables:
   AZURE_SERVICE_CONNECTION: azure
   MCP_NAMESPACE: ${{ parameters.namespace }}
 
+# Microsoft-hosted pool: the self-hosted KoreNet-Private pool has no online
+# agents, which strands builds in notStarted. The build stage runs server-side
+# `az acr build`, so a hosted agent is sufficient; deploy/ingress/health stages
+# are gated by allowPipelineDeploy=false and skip on build-only runs.
 pool:
-  name: KoreNet-Private
+  vmImage: ubuntu-latest
 
 stages:
   # ---------------------------------------------------------------
