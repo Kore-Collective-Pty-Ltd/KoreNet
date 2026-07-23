@@ -1,0 +1,50 @@
+name: Fail-Closed Tests
+
+# Runs the integration-style fail-closed regression suite that asserts KoreNet
+# services refuse to fabricate a success when their downstream dependency is
+# unreachable or a privileged capability is requested at runtime. These test
+# projects are intentionally NOT in KoreNet.Solution.sln, so this workflow is
+# what actually exercises them on PRs (mirrors the per-csproj pattern used by
+# gitops-contract.yml for KoreTradeX.Module.Tests).
+
+on:
+  pull_request:
+    paths:
+      - 'Escrow.Module/**'
+      - 'Escrow.Module.Tests/**'
+      - 'Sentinel/Core/**'
+      - 'Sentinel.FailClosed.Tests/**'
+      - 'Common.Fabric/ULL/**'
+      - 'Common.Fabric.Tests/ULL/**'
+      - '.github/workflows/fail-closed-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fail-closed:
+    runs-on: [self-hosted, linux]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Escrow smart-contract fail-closed (unreachable KoreChain node)
+        run: >-
+          dotnet test Escrow.Module.Tests/Escrow.Module.Tests.csproj
+          --configuration Release
+
+      - name: Sentinel HSM vault + smart-contract compliance fail-closed
+        run: >-
+          dotnet test Sentinel.FailClosed.Tests/Sentinel.FailClosed.Tests.csproj
+          --configuration Release
+
+      # Common.Fabric.Tests carries unrelated pre-existing LedgerLayerOrchestrator
+      # failures, so scope this job to only the ULL fail-closed coverage.
+      - name: ULL compliance broadcast fail-closed (unreachable Fabric.Data)
+        run: >-
+          dotnet test Common.Fabric.Tests/Common.Fabric.Tests.csproj
+          --configuration Release
+          --filter "FullyQualifiedName~UllComplianceBroadcastFailClosedTests"
