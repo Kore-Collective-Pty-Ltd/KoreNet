@@ -75,6 +75,9 @@ namespace Common.Fabric.Services
         private static readonly Regex QuantumSatelliteKoreIdPattern = new(@"^KORE-SAT-[A-F0-9]{8}-[A-F0-9]{4}$", RegexOptions.Compiled);
         private static readonly Regex AssetRegistryKoreIdPattern = new(@"^KORE-ASR-[A-F0-9]{8}-[A-F0-9]{4}$", RegexOptions.Compiled);
         private static readonly Regex ClearingChannelKoreIdPattern = new(@"^KORE-CLR-[A-F0-9]{8}-[A-F0-9]{4}$", RegexOptions.Compiled);
+        private static readonly Regex LegacyOperationalKoreIdPattern = new(
+            @"^KORE-(?<prefix>[A-Z0-9]+(?:-[A-Z0-9]+)*)-(?<suffix>[A-F0-9]{8,32})$",
+            RegexOptions.Compiled);
         private static readonly Regex CorridorVaultKoreIdPattern = new(@"^[A-Z0-9_]+_CORRIDOR$", RegexOptions.Compiled);
         private static readonly Regex NostroVaultKoreIdPattern = new(@"^[A-Z0-9_]+_NOMFC_[A-Z0-9_]+$", RegexOptions.Compiled);
 
@@ -151,7 +154,10 @@ namespace Common.Fabric.Services
             if (string.IsNullOrWhiteSpace(koreId))
                 return string.Empty; // Production: empty string return
 
-            return GenerateKoreIdDisplay("01", null, "USD");
+            var type = GetKoreIdType(koreId);
+            return type == KoreIdType.Unknown
+                ? string.Empty
+                : GenerateKoreIdDisplay(GetIdTypeHex(type.ToString()), null, "USD");
         }
 
         public bool ValidateKoreId(string koreId)
@@ -174,7 +180,8 @@ namespace Common.Fabric.Services
                    SovereignRegistryKoreIdPattern.IsMatch(koreId) ||
                    QuantumSatelliteKoreIdPattern.IsMatch(koreId) ||
                    AssetRegistryKoreIdPattern.IsMatch(koreId) ||
-                   ClearingChannelKoreIdPattern.IsMatch(koreId);
+                   ClearingChannelKoreIdPattern.IsMatch(koreId) ||
+                   TryGetLegacyOperationType(koreId, out _);
         }
 
         public Task<KoreIdAsyncValidationResult> ValidateKoreIdAsync(string koreId, CancellationToken ct = default)
@@ -210,8 +217,24 @@ namespace Common.Fabric.Services
             if (AssetRegistryKoreIdPattern.IsMatch(koreId)) return KoreIdType.AssetRegistry;
             if (ClearingChannelKoreIdPattern.IsMatch(koreId)) return KoreIdType.ClearingChannel;
             if (StandardKoreIdPattern.IsMatch(koreId)) return KoreIdType.Standard;
+            if (TryGetLegacyOperationType(koreId, out var operationType)) return operationType;
 
             return KoreIdType.Unknown;
+        }
+
+        private static bool TryGetLegacyOperationType(string koreId, out KoreIdType type)
+        {
+            type = KoreIdType.Unknown;
+            var match = LegacyOperationalKoreIdPattern.Match(koreId);
+            if (!match.Success)
+                return false;
+
+            var ct = OperationClassForPrefix(match.Groups["prefix"].Value);
+            if (ct == "00")
+                return false;
+
+            type = CtHexToType(ct);
+            return type != KoreIdType.Standard && type != KoreIdType.Unknown;
         }
 
         // Reverse of GetIdTypeHex: canonical CT id-type byte -> KoreIdType.
@@ -491,6 +514,7 @@ namespace Common.Fabric.Services
             ("FULL-CYCLE", "2c"), ("BRIDGE-CYCLE", "2c"), ("PAYMENT-CYCLE", "2c"),
             ("SWIFT-CYCLE", "2c"), ("CYCLE", "2c"),
             ("GENESIS", "29"), ("PAYMENT", "22"), ("PASA", "22"),
+            ("STB", "22"), ("TD", "22"),
             ("SWIFT", "24"), ("RAILS", "24"), ("CORRIDORS", "24"), ("COMPLIANCE", "24"),
             ("BRIDGES", "24"), ("SECURITY", "24"), ("AIML", "24"),
             ("GFR", "24"), ("GOAA", "24"), ("GLIB", "24"), ("GBLR", "24"), ("GFRW", "24"),
@@ -587,8 +611,21 @@ namespace Common.Fabric.Services
                 "sync" or "syn" => "10",
                 "broadcast" or "brd" => "11",
                 "registration" or "reg" => "12",
+                "deposit" => "20",
+                "withdrawal" => "21",
+                "payment" => "22",
+                "mint" => "23",
+                "settle" => "24",
+                "redeem" => "25",
+                "burnsell" => "26",
+                "close" => "27",
+                "anchorconfirm" => "28",
+                "genesisorchestration" => "29",
+                "audit" => "2a",
+                "healthcheck" => "2b",
+                "cycle" => "2c",
                 "standard" or "std" => "00",
-                _ => "01"
+                _ => "00"
             };
         }
     }
