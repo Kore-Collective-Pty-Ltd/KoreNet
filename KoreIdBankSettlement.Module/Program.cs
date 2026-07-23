@@ -23,6 +23,19 @@ builder.Services.AddSwaggerGen();
 var moduleConfig = ModuleConfig.Load(builder.Configuration);
 builder.Services.AddSingleton(moduleConfig);
 
+var redisConnection =
+    builder.Configuration.GetConnectionString("Redis") ??
+    builder.Configuration["REDIS_CONNECTION_STRING"] ??
+    builder.Configuration["KORENET_REDIS_URL"];
+var managedRedisConnection = Common.Fabric.Configuration.RedisManagedServicePolicy.ValidateOrNull(redisConnection)
+    ?? throw new KoreIdSettlementConfigurationException(
+        "A managed Azure Redis connection is required for cross-replica settlement idempotency.");
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = managedRedisConnection;
+    options.InstanceName = "koreid-bank-settlement:";
+});
+
 builder.Services.AddHttpClient("downstream");
 builder.Services.AddHttpClient("m365-sso", client => client.Timeout = TimeSpan.FromSeconds(15));
 builder.Services.AddSingleton(sp =>
@@ -46,6 +59,7 @@ builder.Services.AddScoped<IBankConfirmationSlipService, BankConfirmationSlipSer
 builder.Services.AddScoped<IPaymentConfirmationReconciler, PaymentConfirmationReconciler>();
 builder.Services.AddScoped<IIdempotencyService, IdempotencyService>();
 builder.Services.AddScoped<ISettlementAuditService, SettlementAuditService>();
+builder.Services.AddScoped<IForcedSettlementAttemptStore, ForcedSettlementAttemptStore>();
 builder.Services.AddSingleton<SovereignAuthorizationService>();
 builder.Services.AddScoped<ForceResettleOrchestrator>();
 
@@ -86,7 +100,15 @@ app.Use(async (context, next) =>
             return;
         }
 
-        var fleetJwt = await M365SsoEndpoints.GetFleetJwtAsync(context);
+        // Mint the downstream fleet JWT PER-REQUEST (BFF pattern): the caller's identity
+        // is already proven by the M365 cookie above, so we sign a fresh short-lived token
+        // here rather than relying on one stored in the cookie at login. This is robust
+        // against stale/empty cookie tokens (e.g. sessions created before the signing
+        // secret was available). Fall back to a cookie-stored token only if minting is
+        // unavailable.
+        var cfg = context.RequestServices.GetRequiredService<IConfiguration>();
+        var fleetJwt = M365SsoEndpoints.MintFleetJwt(cfg, moduleConfig.AllowedUser)
+                       ?? await M365SsoEndpoints.GetFleetJwtAsync(context);
         if (string.IsNullOrWhiteSpace(fleetJwt))
         {
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
@@ -130,27 +152,112 @@ app.UseStaticFiles();
 app.MapControllers();
 app.MapM365Sso(moduleConfig);
 
-app.MapGet("/config.js", () => Results.Text(
-    $"window.__KORENET_CONFIG__={JsonSerializer.Serialize(new
-    {
-        apiBaseUrl = string.Empty,
-        allowedUser = moduleConfig.AllowedUser,
-        environment = moduleConfig.Environment
-    })};",
-    "application/javascript"));
+var frontendApiBaseUrl =
+    (app.Configuration["KoreIdSettlement:ApiBaseUrl"]
+     ?? app.Configuration["KoreIdSettlement:PublicApiBaseUrl"]
+     ?? "https://api.korenet.cloud").TrimEnd('/');
+
+app.MapGet("/config.js", (HttpContext ctx) =>
+{
+    ctx.Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate";
+    ctx.Response.Headers["Pragma"] = "no-cache";
+    return Results.Text(
+        $"window.__KORENET_CONFIG__={JsonSerializer.Serialize(new
+        {
+            apiBaseUrl = frontendApiBaseUrl,
+            allowedUser = moduleConfig.AllowedUser,
+            environment = moduleConfig.Environment
+        })};",
+        "application/javascript");
+});
 
 app.MapGet("/api/info", () => new
 {
     service = "KoreID Bank Settlement Control",
-    version = "1.4.0",
+    version = "1.6.1",
     environment = moduleConfig.Environment,
     allowedUser = moduleConfig.AllowedUser,
     authentication = "M365 secure cookie + server-side fleet JWT + LICK",
     productionReady = true
 });
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreIdBankSettlement", version = "1.4.0" }));
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KoreIdBankSettlement", version = "1.4.0" }));
-app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreIdBankSettlement", version = "1.4.0" }));
+app.MapGet("/api/settlement/rails", async (
+    string koreId,
+    IAccountResolutionService accountResolution,
+    DownstreamHttpClient downstream,
+    CancellationToken ct) =>
+{
+    var correlationId = Guid.NewGuid().ToString();
+    if (string.IsNullOrWhiteSpace(koreId))
+        return Results.BadRequest(new { status = "UNAVAILABLE", correlationId, detail = "koreId is required." });
+
+    var account = await accountResolution.ResolveAsync(koreId.Trim(), null, correlationId, ct);
+    if (!account.Resolved || string.IsNullOrWhiteSpace(account.Currency))
+    {
+        return Results.Json(new
+        {
+            status = "UNAVAILABLE",
+            correlationId,
+            rails = Array.Empty<object>(),
+            detail = "Payment currency and beneficiary bank must be resolved before rail selection.",
+        }, statusCode: StatusCodes.Status422UnprocessableEntity);
+    }
+
+    var response = await downstream.GetAsync(
+        moduleConfig.SettlementOrchestrationBaseUrl,
+        "/api/payment-rails",
+        correlationId,
+        ct);
+
+    if (!response.IsSuccess)
+    {
+        return Results.Json(new
+        {
+            status = "UNAVAILABLE",
+            correlationId,
+            rails = Array.Empty<object>(),
+            upstream = response.RawObject(),
+        }, statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+
+    var bicCountry = account.BankBic is { Length: >= 6 } ? account.BankBic[4..6].ToUpperInvariant() : null;
+    var currency = account.Currency.ToUpperInvariant();
+    var eligibleCorridors = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "global" };
+    if (bicCountry == "ZA" || currency == "ZAR") eligibleCorridors.Add("za");
+    if (bicCountry == "US" || currency == "USD") eligibleCorridors.Add("us");
+    if (currency == "EUR" || bicCountry is "AT" or "BE" or "CY" or "DE" or "EE" or "ES" or "FI" or "FR" or "GR" or "HR" or "IE" or "IT" or "LT" or "LU" or "LV" or "MT" or "NL" or "PT" or "SI" or "SK")
+        eligibleCorridors.Add("eu");
+
+    var rails = new List<object>();
+    if (response.Body.ValueKind == JsonValueKind.Object &&
+        response.Body.TryGetProperty("rails", out var railArray) &&
+        railArray.ValueKind == JsonValueKind.Array)
+    {
+        foreach (var rail in railArray.EnumerateArray())
+        {
+            if (rail.ValueKind != JsonValueKind.Object) continue;
+            var corridor = rail.TryGetProperty("corridor", out var c) ? c.GetString() : null;
+            var status = rail.TryGetProperty("status", out var s) ? s.GetString() : null;
+            if (string.IsNullOrWhiteSpace(corridor) || !eligibleCorridors.Contains(corridor)) continue;
+            if (!string.IsNullOrWhiteSpace(status) && !string.Equals(status, "active", StringComparison.OrdinalIgnoreCase)) continue;
+
+            rails.Add(JsonSerializer.Deserialize<object>(rail.GetRawText())!);
+        }
+    }
+
+    return Results.Ok(new
+    {
+        status = rails.Count > 0 ? "LIVE" : "UNAVAILABLE",
+        correlationId,
+        koreId,
+        paymentCurrency = account.Currency,
+        beneficiaryBicCountry = bicCountry,
+        rails,
+        count = rails.Count,
+    });
+}).RequireAuthorization();
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreIdBankSettlement", version = "1.6.1" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KoreIdBankSettlement", version = "1.6.1" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreIdBankSettlement", version = "1.6.1" }));
 app.MapFallbackToFile("index.html");
 
 app.Run();

@@ -140,6 +140,8 @@ public sealed class KoreIdDisplayFormatServiceTests
     [InlineData("GOAA", KoreIdType.Settle)]
     [InlineData("PASA-CROSS", KoreIdType.Payment)]
     [InlineData("PAYMENT-BATCH-P15", KoreIdType.Payment)]
+    [InlineData("STB", KoreIdType.Payment)]
+    [InlineData("TD", KoreIdType.Payment)]
     [InlineData("SWIFT-SETTLE", KoreIdType.Settle)]
     [InlineData("KORECHAIN-XFER", KoreIdType.Mint)]
     [InlineData("GENESIS-P15", KoreIdType.GenesisOrchestration)]
@@ -157,5 +159,21 @@ public sealed class KoreIdDisplayFormatServiceTests
         Assert.True(VerifyChecksum(id), $"{id} fails XOR checksum");
         // Operation class is recoverable from the canonical id via CT (Option 1).
         Assert.Equal(expected, svc.GetKoreIdType(id));
+    }
+
+    [Theory]
+    [InlineData("KORE-STB-C0DA407176EA")]
+    [InlineData("KORE-TD-252426FED0F3")]
+    public void LegacyBankPaymentKoreIdGeneratesPaymentDisplayId(string legacy)
+    {
+        var svc = new KoreIdService();
+
+        Assert.True(svc.ValidateKoreId(legacy));
+        Assert.Equal(KoreIdType.Payment, svc.GetKoreIdType(legacy));
+
+        var displayId = svc.GenerateDisplayId(legacy);
+        Assert.Matches(DisplayRegex, displayId);
+        Assert.Equal("22", displayId.Substring(6, 2));
+        Assert.True(VerifyChecksum(displayId));
     }
 }
