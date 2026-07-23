@@ -76,6 +76,10 @@ $scriptFiles = @(
     "Scripts/rb_mcp_fleet_digest_rollout_001.py",
     "Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py",
     "Scripts/rb_platform_rollout_001.py",
+    "Scripts/rb_one_kore_blueprint_validate_001.py",
+    "Scripts/rb_copilot_prime_catalog_deploy_001.py",
+    "Scripts/rb_vz_mtls_cert_reissue_001.py",
+    "Scripts/rb_swift_confirmation_escalation_tx_001.py",
     "Scripts/issue_fleet_koreids.py"
 )
 foreach ($rel in $scriptFiles) {
