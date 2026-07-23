@@ -107,6 +107,45 @@ async function pnrPreflight(correlationId: string): Promise<void> {
   }
 }
 
+// Read-only PNR status — mirrors pnrPreflight but never throws; used by the
+// diagnostic (fabric.health / fabric.repair) tools to REPORT the gate state
+// instead of enforcing it. Enforcement stays in pnrPreflight on the write path.
+interface PnrStatusReport {
+  configured: boolean;
+  disabled: boolean;
+  armed?: boolean;
+  killSwitchArmed?: boolean;
+  state?: string | number;
+  reachable?: boolean;
+  error?: string;
+}
+
+async function readPnrStatus(correlationId: string): Promise<PnrStatusReport> {
+  if (PNR_PREFLIGHT_DISABLED) return { configured: Boolean(PNR_PREFLIGHT_URL), disabled: true };
+  if (!PNR_PREFLIGHT_URL) return { configured: false, disabled: false, error: 'PNR_PREFLIGHT_URL unset' };
+  try {
+    const headers: Record<string, string> = { 'x-correlation-id': correlationId, Accept: 'application/json' };
+    if (PNR_PREFLIGHT_TOKEN) headers['Authorization'] = `Bearer ${PNR_PREFLIGHT_TOKEN}`;
+    const r = await fetch(`${PNR_PREFLIGHT_URL}/api/v1/pnr/go-live/status`, { method: 'GET', headers, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+    if (!r.ok) return { configured: true, disabled: false, reachable: true, error: `PNR HTTP ${r.status}` };
+    const raw: unknown = await r.json();
+    if (raw === null || typeof raw !== 'object') return { configured: true, disabled: false, reachable: true, error: 'PNR malformed response' };
+    const body = raw as PnrStatus;
+    const stateField = pickStateField(body);
+    const killSwitchField = pickKillSwitchArmedField(body);
+    return {
+      configured: true,
+      disabled: false,
+      reachable: true,
+      state: stateField,
+      armed: pnrStateIsArmed(stateField),
+      killSwitchArmed: killSwitchField,
+    };
+  } catch (err) {
+    return { configured: true, disabled: false, reachable: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
 async function routeError(correlationId: string, errorCode: string, message: string, context?: unknown): Promise<void> {
   log(correlationId, 'HIGH', message, { errorCode, topic: ERROR_TOPIC, context });
   if (!serviceBusClient) return;
@@ -254,6 +293,114 @@ function createMcpServer(): McpServer {
         const res = await apiRequest('POST', '/internal/fabric/execute', { operation: 'postgres.execute', entityId: agentId, payload: { sql: trimmed, parameters }, correlationId: corrId, agentId, timestamp: ts }, corrId);
         return { correlationId: corrId, timestamp: ts, routedVia: 'fabric-gateway', fabricResponse: res.body, httpStatus: res.status };
       }, { agentId });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'fabric.health',
+    'Read-only deep health of the Fabric write gate: front (this server) + back (KoreNet API Fabric gateway reachability) + PNR gate state. Returns verdict HEALTHY | DEGRADED | DOWN. No state change.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('fabric.health', corrId, async () => {
+        const fabricConfigured = Boolean(KORENET_API_BASE_URL);
+        // Back-end (KoreNet API Fabric gateway) reachability — timed, non-throwing.
+        let backend: { reachable: boolean; httpStatus?: number; latencyMs: number; error?: string };
+        const started = Date.now();
+        try {
+          const res = await apiRequest('GET', KORENET_API_HEALTH_PATH, undefined, corrId);
+          backend = { reachable: true, httpStatus: res.status, latencyMs: Date.now() - started };
+        } catch (err: unknown) {
+          backend = { reachable: false, latencyMs: Date.now() - started, error: err instanceof Error ? err.message : String(err) };
+        }
+        const pnr = await readPnrStatus(corrId);
+        // Verdict: front is up (we are answering). DOWN if unconfigured/back unreachable;
+        // DEGRADED if back reachable but not ready, or PNR gate closed; else HEALTHY.
+        let verdict: 'HEALTHY' | 'DEGRADED' | 'DOWN';
+        if (!fabricConfigured || !backend.reachable) verdict = 'DOWN';
+        else if ((backend.httpStatus && backend.httpStatus >= 400) || pnr.killSwitchArmed === true || pnr.armed === false || pnr.reachable === false) verdict = 'DEGRADED';
+        else verdict = 'HEALTHY';
+        return {
+          service: SERVICE_NAME,
+          correlationId: corrId,
+          timestamp: new Date().toISOString(),
+          verdict,
+          front: { listening: true, mcpHttp: process.env['MCP_HTTP_ENABLED'] === 'true' },
+          back: { fabricConfigured, baseUrl: KORENET_API_BASE_URL || null, healthPath: KORENET_API_HEALTH_PATH, ...backend },
+          pnr,
+        };
+      });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'fabric.repair',
+    'Diagnose a Fabric-gate fault and PROPOSE a remediation (propose-only; never executes). Returns a root-cause classification and, when a state change is required, the exact runbook-executor confirmation phrase for a human to authorize. Fail-closed: does not mutate infrastructure.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('fabric.repair', corrId, async () => {
+        const fabricConfigured = Boolean(KORENET_API_BASE_URL);
+        let backend: { reachable: boolean; httpStatus?: number; error?: string };
+        try {
+          const res = await apiRequest('GET', KORENET_API_HEALTH_PATH, undefined, corrId);
+          backend = { reachable: true, httpStatus: res.status };
+        } catch (err: unknown) {
+          backend = { reachable: false, error: err instanceof Error ? err.message : String(err) };
+        }
+        const pnr = await readPnrStatus(corrId);
+
+        // Classify the fault → map to the correct, honest remediation. None of
+        // these branches mutate state; each returns a PROPOSAL only.
+        let classification: string;
+        let requiresRunbook: boolean;
+        let proposedRunbookId: string | null = null;
+        let remediation: string;
+
+        if (!fabricConfigured) {
+          classification = 'MISCONFIGURED_BACKEND';
+          requiresRunbook = true;
+          proposedRunbookId = 'RB-MCP-FABRIC-PROXY-CONFIG-001';
+          remediation = 'KORENET_API_BASE_URL/KORENET_API_URL is unset on the deployment. Set it (KoreNet API Fabric gateway service URL) and roll the deployment. Config + rollout is a state change — authorize via runbook-executor.';
+        } else if (pnr.killSwitchArmed === true) {
+          classification = 'PNR_KILL_SWITCH_ARMED';
+          requiresRunbook = false;
+          remediation = 'The PNR kill-switch is armed — the gate is intentionally fail-closed. This is not a fabric-proxy fault. Disarming the kill-switch is a sovereign PNR action, not a proxy repair.';
+        } else if (pnr.configured && pnr.armed === false) {
+          classification = 'PNR_NOT_ARMED';
+          requiresRunbook = false;
+          remediation = 'GO-LIVE is not Armed, so write tools fail-closed by design. Reads/health are unaffected. Arming is a sovereign PNR action (arm≠launch), not a proxy repair.';
+        } else if (!backend.reachable) {
+          classification = 'BACKEND_UNREACHABLE';
+          requiresRunbook = true;
+          proposedRunbookId = 'RB-MCP-FABRIC-PROXY-RESTART-001';
+          remediation = `The KoreNet API Fabric gateway (${KORENET_API_BASE_URL}${KORENET_API_HEALTH_PATH}) is unreachable from this pod (${backend.error ?? 'timeout'}). First confirm the backend korenet-api is Ready; if the backend is healthy, the proxy pods may need a rollout to re-establish the connection. Restart is a state change — authorize via runbook-executor.`;
+        } else if (backend.httpStatus && backend.httpStatus >= 400) {
+          classification = 'BACKEND_NOT_READY';
+          requiresRunbook = false;
+          remediation = `The backend responded HTTP ${backend.httpStatus} — the fault is in the KoreNet API Fabric gateway's own readiness (its DB/Fabric dependency), NOT in fabric-proxy. Repair the backend dependency; restarting the proxy will not help.`;
+        } else {
+          classification = 'HEALTHY';
+          requiresRunbook = false;
+          remediation = 'No fault detected — front and back are connected and the PNR gate is open. No repair required.';
+        }
+
+        return {
+          service: SERVICE_NAME,
+          correlationId: corrId,
+          timestamp: new Date().toISOString(),
+          mode: 'propose-only',
+          classification,
+          evidence: { fabricConfigured, backend, pnr },
+          remediation,
+          requiresRunbook,
+          proposedRunbookId,
+          confirmationPhrase: requiresRunbook && proposedRunbookId ? `CONFIRM RUNBOOK EXECUTION: ${proposedRunbookId}` : null,
+          note: 'This tool never executes a state change. Execution is performed only by runbook-executor after a human supplies the confirmation phrase and PNR preflight passes.',
+        };
+      });
     }
   );
 

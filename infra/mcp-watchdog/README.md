@@ -61,7 +61,7 @@ When publishing MCP integration for agents, use:
 
 And run:
 
-- `pwsh infra/mcp-watchdog/update-agent-manifests.ps1 -Profile production`
+- `pwsh infra/mcp-watchdog/update-agent-manifests.ps1 -ManifestMode production`
 
 Before publishing, validate the production manifest:
 

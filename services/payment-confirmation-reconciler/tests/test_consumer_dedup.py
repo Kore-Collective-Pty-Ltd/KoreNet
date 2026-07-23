@@ -53,17 +53,21 @@ class _FakeReceiver:
         self.completed: List[str] = []
         self.dead_lettered: List[str] = []
         self.abandoned: List[str] = []
+        self.operations: List[str] = []
 
     async def complete_message(self, msg) -> None:
         self.completed.append(msg.message_id)
+        self.operations.append("complete")
 
     async def dead_letter_message(
         self, msg, reason: str = "", error_description: str = ""
     ) -> None:
         self.dead_lettered.append(msg.message_id)
+        self.operations.append(f"dead-letter:{reason}")
 
     async def abandon_message(self, msg) -> None:
         self.abandoned.append(msg.message_id)
+        self.operations.append("abandon")
 
 
 @pytest.fixture
@@ -71,6 +75,7 @@ def dedup_settings() -> Settings:
     return dataclasses.replace(Settings(), dedup_enabled=True)
 
 
+@pytest.mark.asyncio
 async def test_duplicate_message_processed_once(monkeypatch, dedup_settings):
     calls: List[str] = []
 
@@ -113,6 +118,7 @@ async def test_duplicate_message_processed_once(monkeypatch, dedup_settings):
     assert "BankConfirmationRequestDuplicateSkipped" in events
 
 
+@pytest.mark.asyncio
 async def test_dedup_not_recorded_on_transient_failure(monkeypatch, dedup_settings):
     calls: List[str] = []
 
@@ -137,3 +143,45 @@ async def test_dedup_not_recorded_on_transient_failure(monkeypatch, dedup_settin
     assert calls == ["U1", "U1"]
     assert receiver.abandoned == ["m-9", "m-9"]
     assert receiver.completed == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("body", "error_code", "reason"),
+    [
+        ("{broken", "CONSUMER_MALFORMED_MESSAGE", "malformed-json"),
+        (
+            '{"requestType":"confirmation"}',
+            "CONSUMER_MISSING_UETR",
+            "missing-uetr",
+        ),
+        (
+            '{"requestType":"teleport","uetr":"U1"}',
+            "CONSUMER_UNKNOWN_REQUEST_TYPE",
+            "unknown-request-type",
+        ),
+    ],
+)
+async def test_permanent_failure_emits_error_before_dead_letter(
+    monkeypatch, dedup_settings, body, error_code, reason
+):
+    receiver = _FakeReceiver()
+    errors = []
+
+    def fake_emit_error(*_args, **kwargs):
+        errors.append(kwargs)
+        receiver.operations.append("error")
+
+    monkeypatch.setattr("pcr.consumer.emit_error", fake_emit_error, raising=True)
+    consumer = ConfirmationRequestConsumer(FakeSources(), dedup_settings)
+
+    await consumer._process(
+        receiver, _FakeMessage(body, message_id="message-1", correlation_id="corr-1")
+    )
+
+    assert receiver.operations == ["error", f"dead-letter:{reason}"]
+    assert errors[0]["code"] == error_code
+    assert errors[0]["correlation_id"] == "corr-1"
+    assert errors[0]["causation_id"] == "message-1"
+    assert receiver.completed == []
+    assert receiver.abandoned == []
