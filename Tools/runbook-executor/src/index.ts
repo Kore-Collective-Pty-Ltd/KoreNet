@@ -110,6 +110,10 @@ const PNR_GOLIVE_ARM_RUNBOOK_ID = 'RB-PNR-GOLIVE-ARM-20260612';
 const RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID = 'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03';
 const MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID = 'RB-MCP-FLEET-DIGEST-ROLLOUT-001';
 const ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID = 'RB-ADO-MCP-FLEET-PIPELINE-SETUP-001';
+// Gated Tier-2 rollout of the KoreNet.Platform control plane (Tool Hub / MCP /
+// governance / orchestration). Dry-run by default; live mutation requires
+// params.execute===true AND an sha256-pinned image digest. No money movement.
+const PLATFORM_ROLLOUT_RUNBOOK_ID = 'RB-PLATFORM-ROLLOUT-001';
 const QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID =
   'RB-QUANTUM-SOVEREIGN-MESH-WIREUP-DEPLOY-V1';
 const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0';
@@ -2320,6 +2324,19 @@ function createMcpServer(): McpServer {
               note: 'DRY-RUN by default. Requires exactly 17 korenetsacr.azurecr.io/mcp/*@sha256 digests. Live execution requires execute=true, signed approval envelope, exact phrase, PNR preflight, and execution intent.',
             },
             {
+              runbookId: PLATFORM_ROLLOUT_RUNBOOK_ID,
+              title: 'KoreNet Platform Control-Plane Rollout — apply manifest, pin sha256 image, set Workload Identity SA, rollout-status + /readyz health gate, rollback on failure',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_platform_rollout_001.py',
+              requiredParams: ['imageDigest'],
+              optionalParams: ['uamiClientId', 'execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. imageDigest MUST be sha256-pinned (korenetsacr.azurecr.io/platform/korenet-platform@sha256:...); floating tags rejected. Targets deployment/korenet-platform in namespace korenet-copilot. Live execution requires execute=true, signed approval envelope, exact phrase, and PNR preflight. Health-gated on https://platform.korenet.cloud/readyz with automatic rollback.',
+            },
+            {
               runbookId: ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID,
               title: 'Azure DevOps MCP Fleet Pipeline Setup — fixed KoreNet project/repository/YAML, idempotent conflict detection',
               executable: true,
@@ -3307,6 +3324,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Azure DevOps pipeline setup diagnostics.`);
+      }
+    } else if (runbookId === PLATFORM_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_platform_rollout_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review platform control-plane rollout diagnostics (dry-run unless params carry execute=true; image digest must be sha256-pinned).`);
       }
     } else if (isEmergencyPayrollRunbookId(runbookId)) {
       const dispatched = dispatchEmergencyPayrollRunbook(
