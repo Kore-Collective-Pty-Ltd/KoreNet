@@ -103,6 +103,11 @@ readinessProbe:
   timeoutSeconds: 3
   failureThreshold: 3
 env:
+  - name: Redis__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: REDIS_CONNECTION_STRING
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
