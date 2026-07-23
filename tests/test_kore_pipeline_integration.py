@@ -147,3 +147,102 @@ def test_null_provider_does_no_screening():
     r = g.evaluate(_obj())
     assert r.screening is None  # NullProvider.performs_screening is False
     assert r.outcome is GateOutcome.CLEARED
+
+
+# ------------------------------------- enforcement: GatedSettlementInitiator (b)
+import koreid  # noqa: E402
+from kore_pipeline_integration import (  # noqa: E402
+    GateBlockedError,
+    GatedInitiation,
+    GatedSettlementInitiator,
+)
+
+
+def _minted_obj(**over):
+    """Build an AML object with fully-minted KoreIDs so the REAL settlement engine
+    (which requires canonical KoreIDs) accepts the mapped debtor/creditor."""
+    src = koreid.mint("SRC", "PIPE", {"n": 1})
+    dst = koreid.mint("DST", "PIPE", {"n": 2})
+    obj = _obj(
+        koreId=koreid.mint("ENT", "PIPE", {"n": 3}),
+        account={
+            "bankKoreId": koreid.mint("BANK", "PIPE", {"n": 4}),
+            "vaultType": "nostro",
+        },
+        transaction={
+            "transactionId": "TX-1",
+            "amount": "1000.00",
+            "currency": "USD",
+            "timestamp": "2026-07-10T10:30:00Z",
+            "sourceKoreId": src,
+            "destinationKoreId": dst,
+        },
+        routing={
+            "koreRouteId": koreid.mint("ROUTE", "PIPE", {"n": 5}),
+            "path": ["kore", "vault", "settlement"],
+        },
+    )
+    obj.update(over)
+    return obj
+
+
+def test_gated_initiator_clears_and_initiates_real_engine():
+    from settlement_modernization import SettlementEngine, SettlementInstruction
+
+    engine = SettlementEngine()
+    gi = GatedSettlementInitiator(engine.initiate)
+    result = gi.initiate(_minted_obj(), corridor="ZA-US", rail="swift")
+    assert isinstance(result, GatedInitiation)
+    assert result.gate.outcome is GateOutcome.CLEARED
+    assert isinstance(result.settlement, SettlementInstruction)
+    # The settlement really exists in the engine's authoritative store.
+    assert engine.machine.get(result.settlement.id).id == result.settlement.id
+    assert result.settlement.metadata["gate_anchor"] == result.gate.anchor
+
+
+def test_gated_initiator_blocks_sanctioned_and_never_initiates():
+    calls = {"n": 0}
+
+    def spy(**kwargs):
+        calls["n"] += 1
+        return type("S", (), {"id": "should-not-happen"})()
+
+    prov = StaticScreeningProvider(sanctioned_names=["Acme Trading Ltd"])
+    gi = GatedSettlementInitiator(
+        spy, gate=SettlementPreRoutingGate(screening_provider=prov)
+    )
+    with pytest.raises(GateBlockedError) as exc:
+        gi.initiate(_minted_obj(), corridor="ZA-US", rail="swift")
+    assert exc.value.result.outcome is GateOutcome.BLOCKED
+    assert calls["n"] == 0  # engine initiate was NEVER reached (fail-closed)
+
+
+def test_gated_initiator_hold_for_review_never_initiates():
+    calls = {"n": 0}
+
+    def spy(**kwargs):
+        calls["n"] += 1
+
+    gi = GatedSettlementInitiator(spy)
+    obj = _minted_obj(
+        compliance={"sanctionsStatus": "clear", "pepStatus": True, "countryRisk": "low"}
+    )
+    with pytest.raises(GateBlockedError) as exc:
+        gi.initiate(obj, corridor="ZA-US", rail="swift")
+    assert exc.value.result.outcome is GateOutcome.HOLD_FOR_REVIEW
+    assert calls["n"] == 0
+
+
+def test_gated_initiator_rejects_non_callable():
+    with pytest.raises(kpi.KoreFinancialPipelineError):
+        GatedSettlementInitiator(None)  # type: ignore[arg-type]
+
+
+def test_gated_initiation_as_dict_roundtrip():
+    from settlement_modernization import SettlementEngine
+
+    gi = GatedSettlementInitiator(SettlementEngine().initiate)
+    d = gi.initiate(_minted_obj(), corridor="ZA-US", rail="swift").as_dict()
+    assert d["gate"]["outcome"] == "CLEARED"
+    assert d["gate"]["may_route"] is True
+    assert "id" in d["settlement"] or isinstance(d["settlement"], str)
