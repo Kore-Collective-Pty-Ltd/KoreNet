@@ -1,8 +1,8 @@
-"""korepipeline — Kore Financial Pipeline control plane (Core ID/AML + gate).
+"""korepipeline — Kore Financial Pipeline control plane (KoreID/AML + gate).
 
 A thin, fail-closed HTTP surface over the pipeline validator
 (``kore_financial_pipeline``) and the integration controls
-(``kore_pipeline_integration``): validate a Core ID/AML object, produce an AML
+(``kore_pipeline_integration``): validate a KoreID/AML object, produce an AML
 clearance decision, run independent sanctions/PEP screening, and evaluate the
 settlement pre-routing gate. Shadow-mode: it validates, screens and decides — it
 moves no money, touches no vault, executes no settlement.
@@ -22,7 +22,7 @@ import sys
 from typing import Any, Dict, List, Mapping, Optional
 
 from fastapi import FastAPI
-from kore_financial_pipeline import CoreIdAmlValidator, KoreFinancialPipelineError
+from kore_financial_pipeline import KoreFinancialPipelineError, KoreIdAmlValidator
 from kore_pipeline_integration import (
     NullScreeningProvider,
     SettlementPreRoutingGate,
@@ -45,12 +45,12 @@ def _event(subject: str, body: Mapping[str, Any]) -> None:
     )
 
 
-VALIDATOR = CoreIdAmlValidator()
+VALIDATOR = KoreIdAmlValidator()
 
 app = FastAPI(
     title="KoreNet Financial Pipeline",
     version=VERSION,
-    description="Core ID/AML validation, screening & settlement pre-routing gate (shadow-mode).",
+    description="KoreID/AML validation, screening & settlement pre-routing gate (shadow-mode).",
 )
 
 
@@ -85,11 +85,11 @@ def readyz() -> Dict[str, Any]:
 
 
 # --------------------------------------------------------------------- models
-class CoreAmlRequest(BaseModel):
-    """The Core ID / AML data object (board-spec schema)."""
+class KoreAmlRequest(BaseModel):
+    """The KoreID / AML data object (board-spec schema)."""
 
     model_config = {"extra": "allow"}
-    coreId: str
+    koreId: str
     entityType: str
     legalName: str
     jurisdiction: str
@@ -107,7 +107,7 @@ class ScreeningLists(BaseModel):
 
 
 class GateRequest(BaseModel):
-    object: CoreAmlRequest
+    object: KoreAmlRequest
     settlement_amount: Optional[str] = None
     settlement_currency: Optional[str] = None
     # optional in-memory screening lists (dev/test only); omit to skip screening
@@ -115,14 +115,14 @@ class GateRequest(BaseModel):
 
 
 # --------------------------------------------------------------------- endpoints
-@app.post("/api/v1/coreaml/validate")
-def validate(req: CoreAmlRequest) -> Dict[str, Any]:
+@app.post("/api/v1/koreaml/validate")
+def validate(req: KoreAmlRequest) -> Dict[str, Any]:
     obj = VALIDATOR.validate(req.model_dump())
     return {"valid": True, "object": obj.as_dict()}
 
 
-@app.post("/api/v1/coreaml/assess")
-def assess(req: CoreAmlRequest) -> Dict[str, Any]:
+@app.post("/api/v1/koreaml/assess")
+def assess(req: KoreAmlRequest) -> Dict[str, Any]:
     d = VALIDATOR.assess(req.model_dump())
     _event("pipeline.aml.assessed", {"clearance": d.clearance.value})
     return d.as_dict()
