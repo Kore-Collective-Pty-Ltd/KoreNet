@@ -43,22 +43,34 @@ $workspaceMcpServers = @($workspaceMcp.servers.PSObject.Properties.Name | Sort-O
 function Remove-AllToolsSections {
     param([string]$Yaml)
 
-    $result = $Yaml
-    $result = [regex]::Replace(
-        $result,
-        '(?ms)^tools:[^\r\n]*(?:\r?\n\s{2}# -- VS Code built-in tools --)?(?:\r?\n\[[^\r\n]*\])?\r?\n?',
-        ''
-    )
-
-    while ($result -match '(?m)^tools:\s*$') {
-        $result = [regex]::Replace(
-            $result,
-            '(?ms)^tools:\r?\n(?:  .*\r?\n)*',
-            '',
-            1
-        )
+    # Fully strip EVERY tools: section (block-list OR inline-array form), including
+    # its indented children and any '# --' comments, so the caller can rebuild one
+    # canonical block idempotently. The previous regex removed only the 'tools:'
+    # header + the VS Code comment and left the list items orphaned; the rebuild
+    # step then absorbed those orphans as duplicate grants -- the root cause of the
+    # recurring dedupe PRs (#5887 / #5895). A line-based walk is robust to both
+    # formats and to multiple/duplicate sections.
+    $lines = [regex]::Split($Yaml, '\r?\n')
+    $out = New-Object System.Collections.Generic.List[string]
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '^tools:') {
+            $i++
+            while ($i -lt $lines.Count) {
+                if ($lines[$i] -match '^[ \t]') { $i++; continue }
+                if ($lines[$i] -eq '') {
+                    $j = $i + 1
+                    while ($j -lt $lines.Count -and $lines[$j] -eq '') { $j++ }
+                    if ($j -lt $lines.Count -and $lines[$j] -match '^[ \t]') { $i = $j; continue }
+                }
+                break
+            }
+            $i--
+            continue
+        }
+        $out.Add($lines[$i])
     }
 
+    $result = ($out -join "`n")
     $result = [regex]::Replace($result, '(\r?\n){3,}', "`n`n")
     return $result.TrimEnd()
 }
