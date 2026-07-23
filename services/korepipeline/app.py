@@ -1,8 +1,8 @@
-"""korepipeline — Kore Financial Pipeline control plane (Core ID/AML + gate).
+"""korepipeline — Kore Financial Pipeline control plane (KoreID/AML + gate).
 
 A thin, fail-closed HTTP surface over the pipeline validator
 (``kore_financial_pipeline``) and the integration controls
-(``kore_pipeline_integration``): validate a Core ID/AML object, produce an AML
+(``kore_pipeline_integration``): validate a KoreID/AML object, produce an AML
 clearance decision, run independent sanctions/PEP screening, and evaluate the
 settlement pre-routing gate. Shadow-mode: it validates, screens and decides — it
 moves no money, touches no vault, executes no settlement.
@@ -50,7 +50,7 @@ VALIDATOR = KoreIdAmlValidator()
 app = FastAPI(
     title="KoreNet Financial Pipeline",
     version=VERSION,
-    description="Core ID/AML validation, screening & settlement pre-routing gate (shadow-mode).",
+    description="KoreID/AML validation, screening & settlement pre-routing gate (shadow-mode).",
 )
 
 
