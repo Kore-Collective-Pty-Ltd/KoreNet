@@ -99,44 +99,11 @@ tools:
   - mcp: settlement-mcp
   # -- ull-mcp (all tools) --
   - mcp: ull-mcp
-  - type: vscode
-    tool: search
-  - type: vscode
-    tool: problems
-  # -- korenet-mcp (read-only observability) --
-  - mcp: korenet-mcp
-    tool: korenet_getSettlementTotals
-  - mcp: korenet-mcp
-    tool: korenet_getPendingSettlements
-  - mcp: korenet-mcp
-    tool: korenet_getReconciliationSummary
-  - mcp: korenet-mcp
-    tool: korenet_getExceptionSummary
-  - mcp: korenet-mcp
-    tool: korenet_getSlaStatus
   # -- korenet-fleet-topology-mcp (system health reporting) --
   - mcp: korenet-fleet-topology-mcp
     tool: korenet_getFleetTopology
   - mcp: korenet-fleet-topology-mcp
     tool: korenet_getAgentHeartbeats
-  # -- settlement-mcp (all read tools) --
-  - mcp: settlement-mcp
-  # -- eventbus-mcp (LIMITED_EVENT_ACTIONS: monitor receipts + audit/alert) --
-  - mcp: eventbus-mcp
-    tool: eventbus_peek
-  - mcp: eventbus-mcp
-    tool: eventbus_receive
-  - mcp: eventbus-mcp
-    tool: eventbus_complete
-  - mcp: eventbus-mcp
-    tool: eventbus_abandon
-  - mcp: eventbus-mcp
-    tool: eventbus_deadletter
-  - mcp: eventbus-mcp
-    tool: eventbus_publish
-  # -- graph-mcp (Teams alerts only) --
-  - mcp: graph-mcp
-    tool: msgraph_postTeamsMessage
   # -- koreoracle-mcp (validate_integrity + audit_trace_tracking) --
   - mcp: koreoracle-mcp
     tool: koreoracle_verifyDataIntegrity
@@ -153,16 +120,9 @@ tools:
     tool: github_listIssues
   - mcp: github-mcp
     tool: github_listWorkflowRuns
-  # -- postgres-mcp (read-only audit-trace queries) --
-  - mcp: postgres-mcp
-    tool: postgres.describeTable
   # -- runbook-mcp (READ ONLY — may inspect/propose, may NOT execute) --
   - mcp: runbook-mcp
     tool: runbooks_listRegistered
-  # -- memory (all tools) --
-  - mcp: memory
-  # -- sequential-thinking (all tools) --
-  - mcp: sequential-thinking
   # -- MCP hub load-on-demand (additive): every hub server loadable via tool_search;
   #    write/state-changing tools remain gated (confirmation phrase + PNR preflight). --
   - mcp: access-intelligence-mcp
