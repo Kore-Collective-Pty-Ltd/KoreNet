@@ -1,9 +1,9 @@
-"""Kore Financial Pipeline — Core ID / AML Data Object validator (shadow-mode).
+"""Kore Financial Pipeline — KoreID / AML Data Object validator (shadow-mode).
 
 Operationalizes the "KORE FINANCIAL PIPELINE" board reference packet as
 enforceable, fail-closed code. Kore is the identity + control + routing plane;
 bank vaults are the money + settlement layer; treasury is the final registry of
-record. This module VALIDATES a Core ID / AML data object against the pipeline's
+record. This module VALIDATES a KoreID / AML data object against the pipeline's
 System Principles and produces an AML clearance decision + a traceability anchor.
 It does NOT move money, touch a vault, or execute settlement (shadow-mode).
 
@@ -12,8 +12,8 @@ Core flow (traceability spine, Principle 5):
     (nostro/vostro/escrow/treasury) -> Execution -> Settlement -> Treasury -> Reporting
 
 System Principles enforced (fail-closed):
-  1. Core ID is required for every entity (root identity anchor) —
-     NO_FIELD_WITHOUT_KOREID_REJECT: object, source, destination, bank all need a Core ID.
+  1. KoreID is required for every entity (root identity anchor) —
+     NO_FIELD_WITHOUT_KOREID_REJECT: object, source, destination, bank all need a KoreID.
   2. Kore controls identity, access and routing — the route MUST enter through "kore".
   3. Banks control funds/vaults/execution/settlement — vaultType is a bank vault kind.
   4. A single routing path applies; NO BYPASS — the path must be an ordered subsequence
@@ -50,14 +50,14 @@ __all__ = [
     "Routing",
     "Risk",
     "Compliance",
-    "CoreIdAmlObject",
+    "KoreIdAmlObject",
     "AmlDecision",
-    "CoreIdAmlValidator",
+    "KoreIdAmlValidator",
 ]
 
 
 class KoreFinancialPipelineError(Exception):
-    """Fail-closed error for any Core ID / AML validation violation."""
+    """Fail-closed error for any KoreID / AML validation violation."""
 
 
 # --------------------------------------------------------------------------- enums
@@ -163,11 +163,11 @@ def _require(raw: Mapping[str, Any], key: str, *, field_name: str) -> Any:
     return raw[key]
 
 
-def _require_core_id(value: Any, *, field_name: str) -> str:
-    """Principle 1 — every entity carries a Core ID (root identity anchor)."""
+def _require_kore_id(value: Any, *, field_name: str) -> str:
+    """Principle 1 — every entity carries a KoreID (root identity anchor)."""
     if value in (None, ""):
         raise KoreFinancialPipelineError(
-            f"{field_name} Core ID is required (NO_FIELD_WITHOUT_KOREID_REJECT)"
+            f"{field_name} KoreID is required (NO_FIELD_WITHOUT_KOREID_REJECT)"
         )
     return str(value).strip()
 
@@ -248,11 +248,11 @@ def _validate_path(path: Sequence[Any]) -> Tuple[str, ...]:
 # --------------------------------------------------------------------------- model
 @dataclass(frozen=True)
 class Account:
-    bank_core_id: str
+    bank_kore_id: str
     vault_type: VaultType
 
     def as_dict(self) -> Dict[str, Any]:
-        return {"bankCoreId": self.bank_core_id, "vaultType": self.vault_type.value}
+        return {"bankKoreId": self.bank_kore_id, "vaultType": self.vault_type.value}
 
 
 @dataclass(frozen=True)
@@ -261,8 +261,8 @@ class Transaction:
     amount: Decimal
     currency: str
     timestamp: str
-    source_core_id: str
-    destination_core_id: str
+    source_kore_id: str
+    destination_kore_id: str
 
     def as_dict(self) -> Dict[str, Any]:
         return {
@@ -270,8 +270,8 @@ class Transaction:
             "amount": str(self.amount),
             "currency": self.currency,
             "timestamp": self.timestamp,
-            "sourceCoreId": self.source_core_id,
-            "destinationCoreId": self.destination_core_id,
+            "sourceKoreId": self.source_kore_id,
+            "destinationKoreId": self.destination_kore_id,
         }
 
 
@@ -311,8 +311,8 @@ class Compliance:
 
 
 @dataclass(frozen=True)
-class CoreIdAmlObject:
-    core_id: str
+class KoreIdAmlObject:
+    kore_id: str
     entity_type: EntityType
     legal_name: str
     jurisdiction: str
@@ -324,7 +324,7 @@ class CoreIdAmlObject:
 
     def as_dict(self) -> Dict[str, Any]:
         return {
-            "coreId": self.core_id,
+            "koreId": self.kore_id,
             "entityType": self.entity_type.value,
             "legalName": self.legal_name,
             "jurisdiction": self.jurisdiction,
@@ -338,14 +338,14 @@ class CoreIdAmlObject:
 
 @dataclass(frozen=True)
 class AmlDecision:
-    """Clearance decision + traceability anchor for a validated Core ID/AML object."""
+    """Clearance decision + traceability anchor for a validated KoreID/AML object."""
 
     valid: bool
     clearance: Clearance
     reasons: Tuple[str, ...]
     trace: Tuple[str, ...]
     anchor: str
-    obj: CoreIdAmlObject
+    obj: KoreIdAmlObject
 
     def as_dict(self) -> Dict[str, Any]:
         return {
@@ -359,21 +359,21 @@ class AmlDecision:
 
 
 # ----------------------------------------------------------------------- validator
-class CoreIdAmlValidator:
-    """Validate a Core ID / AML data object and produce an AML clearance decision.
+class KoreIdAmlValidator:
+    """Validate a KoreID / AML data object and produce an AML clearance decision.
 
     ``validate`` fail-closes on any structural violation and returns a typed
-    :class:`CoreIdAmlObject`. ``assess`` additionally applies the AML clearance gate
+    :class:`KoreIdAmlObject`. ``assess`` additionally applies the AML clearance gate
     (sanctions-flagged -> BLOCK; PEP / high country-risk / high risk-score ->
     REVIEW; otherwise ALLOW) and anchors the whole object with a KoreID for
     end-to-end traceability (Principle 5).
     """
 
-    def validate(self, raw: Mapping[str, Any]) -> CoreIdAmlObject:
+    def validate(self, raw: Mapping[str, Any]) -> KoreIdAmlObject:
         if not isinstance(raw, Mapping):
-            raise KoreFinancialPipelineError("Core ID/AML object must be a mapping")
+            raise KoreFinancialPipelineError("KoreID/AML object must be a mapping")
 
-        core_id = _require_core_id(raw.get("coreId"), field_name="coreId")
+        kore_id = _require_kore_id(raw.get("koreId"), field_name="koreId")
         entity_type = EntityType.coerce(
             _require(raw, "entityType", field_name="entityType")
         )
@@ -384,8 +384,8 @@ class CoreIdAmlValidator:
 
         acct_raw = _require(raw, "account", field_name="account")
         account = Account(
-            bank_core_id=_require_core_id(
-                acct_raw.get("bankCoreId"), field_name="account.bankCoreId"
+            bank_kore_id=_require_kore_id(
+                acct_raw.get("bankKoreId"), field_name="account.bankKoreId"
             ),
             vault_type=VaultType.coerce(
                 _require(acct_raw, "vaultType", field_name="account.vaultType")
@@ -406,18 +406,18 @@ class CoreIdAmlValidator:
             timestamp=_timestamp(
                 _require(tx_raw, "timestamp", field_name="transaction.timestamp")
             ),
-            source_core_id=_require_core_id(
-                tx_raw.get("sourceCoreId"), field_name="transaction.sourceCoreId"
+            source_kore_id=_require_kore_id(
+                tx_raw.get("sourceKoreId"), field_name="transaction.sourceKoreId"
             ),
-            destination_core_id=_require_core_id(
-                tx_raw.get("destinationCoreId"),
-                field_name="transaction.destinationCoreId",
+            destination_kore_id=_require_kore_id(
+                tx_raw.get("destinationKoreId"),
+                field_name="transaction.destinationKoreId",
             ),
         )
 
         rt_raw = _require(raw, "routing", field_name="routing")
         routing = Routing(
-            kore_route_id=_require_core_id(
+            kore_route_id=_require_kore_id(
                 rt_raw.get("koreRouteId"), field_name="routing.koreRouteId"
             ),
             path=_validate_path(rt_raw.get("path") or ()),
@@ -451,8 +451,8 @@ class CoreIdAmlValidator:
             ),
         )
 
-        return CoreIdAmlObject(
-            core_id=core_id,
+        return KoreIdAmlObject(
+            kore_id=kore_id,
             entity_type=entity_type,
             legal_name=legal_name,
             jurisdiction=jurisdiction,
@@ -488,17 +488,17 @@ class CoreIdAmlValidator:
 
         # Traceability spine (Principle 5): identity -> routing stages -> registry.
         trace = (
-            f"identity:{obj.core_id}",
-            f"source:{obj.transaction.source_core_id}",
-            f"destination:{obj.transaction.destination_core_id}",
-            f"bank:{obj.account.bank_core_id}",
+            f"identity:{obj.kore_id}",
+            f"source:{obj.transaction.source_kore_id}",
+            f"destination:{obj.transaction.destination_kore_id}",
+            f"bank:{obj.account.bank_kore_id}",
             f"vault:{obj.account.vault_type.value}",
             *(f"route:{stage}" for stage in obj.routing.path),
             f"tx:{obj.transaction.transaction_id}",
         )
 
         anchor = koreid.mint(
-            "COREAML",
+            "KOREAML",
             "PIPE",
             {
                 "object": obj.as_dict(),
