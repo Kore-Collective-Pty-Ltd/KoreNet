@@ -28,6 +28,12 @@ from kore_pipeline_integration import (
     SettlementPreRoutingGate,
     StaticScreeningProvider,
 )
+from kore_pipeline_reporting import (
+    PipelineReporter,
+    PipelineTraceRecord,
+    StageRecord,
+    StageStatus,
+)
 from pydantic import BaseModel, Field
 
 VERSION = "1.0.0"
@@ -114,6 +120,23 @@ class GateRequest(BaseModel):
     screening: Optional[ScreeningLists] = None
 
 
+class TraceRequest(BaseModel):
+    object: KoreAmlRequest
+    settlement_id: Optional[str] = None
+    # optional in-memory screening lists (dev/test only); omit to skip screening
+    screening: Optional[ScreeningLists] = None
+
+
+def _provider(screening: Optional["ScreeningLists"]):
+    if screening is None:
+        return NullScreeningProvider()
+    return StaticScreeningProvider(
+        sanctioned_names=screening.sanctioned_names,
+        pep_names=screening.pep_names,
+        high_risk_countries=screening.high_risk_countries,
+    )
+
+
 # --------------------------------------------------------------------- endpoints
 @app.post("/api/v1/koreaml/validate")
 def validate(req: KoreAmlRequest) -> Dict[str, Any]:
@@ -149,3 +172,55 @@ def pre_routing(req: GateRequest) -> Dict[str, Any]:
         {"outcome": result.outcome.value, "may_route": result.may_route},
     )
     return result.as_dict()
+
+
+@app.post("/api/v1/pipeline/trace")
+def pipeline_trace(req: TraceRequest) -> Dict[str, Any]:
+    """Reporting stage: build the full, KoreID-anchored end-to-end pipeline trace.
+
+    Runs validate + AML assess + independent screening + the pre-routing gate and
+    stitches every stage's anchor into one verifiable record. Read-only: no money
+    movement, no settlement is initiated (pass an already-created settlement id to
+    have it recorded on the settlement stage).
+    """
+    reporter = PipelineReporter(
+        gate=SettlementPreRoutingGate(
+            validator=VALIDATOR, screening_provider=_provider(req.screening)
+        )
+    )
+    settlement = (
+        type("S", (), {"id": req.settlement_id})() if req.settlement_id else None
+    )
+    record = reporter.build_trace(req.object.model_dump(), settlement=settlement)
+    _event(
+        "pipeline.trace.built",
+        {"overall": record.overall.value, "anchor": record.anchor},
+    )
+    return record.as_dict()
+
+
+@app.post("/api/v1/pipeline/trace/verify")
+def pipeline_trace_verify(record: Dict[str, Any]) -> Dict[str, Any]:
+    """Recompute a trace's reporting anchor to confirm the chain is untampered."""
+    try:
+        stages = tuple(
+            StageRecord(
+                stage=s["stage"],
+                status=StageStatus(s["status"]),
+                anchor=s["anchor"],
+                detail=s.get("detail", ""),
+                refs=tuple(s.get("refs", [])),
+            )
+            for s in record.get("stages", [])
+        )
+        rec = PipelineTraceRecord(
+            kore_id=record["koreId"],
+            overall=StageStatus(record["overall"]),
+            stages=stages,
+            trace_chain=tuple(record.get("traceChain", [])),
+            anchor=record["anchor"],
+        )
+    except (KeyError, ValueError, TypeError):
+        return {"verified": False, "reason": "malformed trace record"}
+    verified = PipelineReporter().verify(rec)
+    return {"verified": verified, "anchor": rec.anchor}
