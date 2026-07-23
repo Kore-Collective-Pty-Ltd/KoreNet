@@ -98,7 +98,6 @@ tools:
   - mcp: settlement-mcp
   # -- ull-mcp (all tools) --
   - mcp: ull-mcp
-  - mcp: ull-mcp
   # -- MCP hub load-on-demand (additive): every hub server loadable via tool_search;
   #    write/state-changing tools remain gated (confirmation phrase + PNR preflight). --
   - mcp: access-intelligence-mcp
