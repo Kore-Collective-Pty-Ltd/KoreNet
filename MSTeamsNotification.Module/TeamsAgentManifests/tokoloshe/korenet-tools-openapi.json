@@ -1,9 +1,9 @@
-﻿{
+{
   "openapi": "3.0.1",
   "info": {
     "title": "KoreNet Orchestration Tools API",
     "description": "Standard tool contracts for all KoreNet Foundry fleet agents. Provides fleet registry lookup, agent-to-agent routing, HTTP orchestration, Microsoft Graph API messaging, Azure Service Bus EventBus event publishing, EventHub callback endpoints, GitHub repository posture, AKS/cluster runtime posture, and Entra/Agents 365 posture. All errors MUST be published via publishError before returning.",
-    "version": "80.0.0",
+    "version": "777.7.0",
     "contact": {
       "name": "KoreNet Teams Integration",
       "url": "https://korenet.cloud",
@@ -16,11 +16,7 @@
       "description": "KoreNet Production API \u2014 .NET 10, Managed Identity auth"
     }
   ],
-  "security": [
-    {
-      "ManagedIdentity": []
-    }
-  ],
+  "security": [],
   "paths": {
     "/api/v1/fleet/agents": {
       "get": {
@@ -936,17 +932,11 @@
   },
   "components": {
     "securitySchemes": {
-      "ManagedIdentity": {
-        "type": "oauth2",
-        "description": "Azure Managed Identity / OBO token. Scope: api://api.korenet.cloud/.default",
-        "flows": {
-          "clientCredentials": {
-            "tokenUrl": "https://login.microsoftonline.com/korenet.cloud/oauth2/v2.0/token",
-            "scopes": {
-              "api://api.korenet.cloud/.default": "Full access to KoreNet APIs via Managed Identity"
-            }
-          }
-        }
+      "KoreNetJwt": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Per-agent KoreNet sovereign JWT (HS256, minted from the agent's Key Vault identity bundle). Presented as 'Authorization: Bearer <jwt>'. Registered in the Teams Admin Center secret vault and injected by the plugin runtime (ApiKeyPluginVault). The gateway validates it via KoreNetAuth; LICK-HMAC + mTLS are applied server-side on the downstream sovereign hop."
       }
     },
     "schemas": {

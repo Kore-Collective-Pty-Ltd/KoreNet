@@ -1,0 +1,124 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-vectormesh
+  namespace: default
+  labels:
+    app: mcp-vectormesh
+    tier: brain-layer
+    component: unified-memory
+spec:
+  selector:
+    app: mcp-vectormesh
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+    - name: mcp
+      port: 9116
+      targetPort: 8080
+      protocol: TCP
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-vectormesh
+  namespace: default
+  labels:
+    app: mcp-vectormesh
+    tier: brain-layer
+    component: unified-memory
+  annotations:
+    autoheal.korenet.cloud/enabled: "true"
+    korenet.cloud/description: "Unified VectorMesh brain layer - semantic search + presence + persistence + observability"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-vectormesh
+  template:
+    metadata:
+      labels:
+        app: mcp-vectormesh
+        tier: brain-layer
+        component: unified-memory
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: korenet-workload-identity
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: vectormesh
+          image: korenetsacr.azurecr.io/mcp-vectormesh-server:1.0.0-20260719-unified
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          env:
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: korenet-servicebus.servicebus.windows.net
+            - name: HEALTH_PORT
+              value: "8080"
+            - name: VECTORMESH_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: vectormesh-db-url
+                  optional: true
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+                  optional: true
+            - name: VECTORMESH_SCHEMA
+              value: "public"
+            - name: VECTORMESH_TABLE
+              value: "vectormesh_embeddings"
+            - name: VECTORMESH_EMBEDDING_COLUMN
+              value: "embedding"
+            - name: VECTORMESH_ID_COLUMN
+              value: "id"
+            - name: VECTORMESH_CONTENT_COLUMN
+              value: "content"
+            - name: VECTORMESH_STATEMENT_TIMEOUT_MS
+              value: "15000"
+            - name: VECTORMESH_POOL_MAX
+              value: "5"
+            - name: NODE_ENV
+              value: production
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: 2000m
+              memory: 2Gi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 2
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop:
+                - ALL
