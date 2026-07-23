@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -113,6 +113,17 @@ namespace Common.Fabric.Services
                 }
 
                 var ullBroadcast = await BroadcastToULLAsync(request.SettlementId, ct);
+
+                if (!ullBroadcast.Success)
+                {
+                    return new SettlementResult
+                    {
+                        Success = false,
+                        SettlementId = request.SettlementId,
+                        TransactionHash = transactionResult.TransactionHash,
+                        ErrorMessage = "Settlement transaction executed but ULL broadcast was not delivered to every target"
+                    };
+                }
 
                 await _auditTrail.LogAsync("UniversalSettlementInitiated", new
                 {
@@ -367,8 +378,6 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Broadcasting settlement {SettlementId} to ULL", settlementId);
 
-                var broadcastId = $"ULL-BC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-                
                 var targets = new[] 
                 { 
                     "KoreNetwork", 
@@ -380,13 +389,18 @@ namespace Common.Fabric.Services
                 };
 
                 var broadcastResults = new Dictionary<string, bool>();
+                var broadcastEvidence = new Dictionary<string, string>();
                 foreach (var target in targets)
                 {
-                    var success = await BroadcastToTargetAsync(target, settlementId, ct);
-                    broadcastResults[target] = success;
+                    var delivery = await BroadcastToTargetAsync(target, settlementId, ct);
+                    broadcastResults[target] = delivery.Success;
+                    if (delivery.Success) broadcastEvidence[target] = delivery.BroadcastId;
                 }
 
-                var allSuccess = broadcastResults.Values.All(s => s);
+                var allSuccess = broadcastResults.Values.All(s => s) && broadcastEvidence.Count == targets.Length;
+                var broadcastId = allSuccess
+                    ? $"ULL-BC-{Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(string.Join('|', broadcastEvidence.OrderBy(item => item.Key).Select(item => $"{item.Key}:{item.Value}")))))}"
+                    : string.Empty;
 
                 await _auditTrail.LogAsync("UniversalULLBroadcast", new
                 {
@@ -425,9 +439,20 @@ namespace Common.Fabric.Services
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                if (string.IsNullOrWhiteSpace(lickKey))
+                    return new ComplianceValidationResult { IsCompliant = false, Issues = new List<string> { "KORE_LICK_HMAC_KEY is not configured" } };
+                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/compliance/settlement/validate", content, ct);
-                if (response.IsSuccessStatusCode) { var responseContent = await response.Content.ReadAsStringAsync(ct); _logger.LogInformation("Settlement {SettlementId} compliance validated", request.SettlementId); return new ComplianceValidationResult { IsCompliant = true, ProofHash = $"COMP-{Guid.NewGuid():N}" }; }
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    if (SettlementEvidenceParser.TryParseCompliance(responseContent, out var proofHash))
+                    {
+                        _logger.LogInformation("Settlement {SettlementId} compliance validated", request.SettlementId);
+                        return new ComplianceValidationResult { IsCompliant = true, ProofHash = proofHash };
+                    }
+                    return new ComplianceValidationResult { IsCompliant = false, Issues = new List<string> { "Compliance response omitted explicit approval or proof" } };
+                }
                 _logger.LogWarning("Settlement compliance validation returned {StatusCode}", response.StatusCode);
                 return new ComplianceValidationResult { IsCompliant = false, Issues = new List<string> { $"Compliance check returned {response.StatusCode}" } };
             }
@@ -445,9 +470,20 @@ namespace Common.Fabric.Services
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                if (string.IsNullOrWhiteSpace(lickKey)) { _logger.LogError("KORE_LICK_HMAC_KEY is not configured for settlement reservation"); return false; }
+                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/vault/funds/reserve", content, ct);
-                if (response.IsSuccessStatusCode) { _logger.LogInformation("Funds reserved for settlement {SettlementId}", request.SettlementId); return true; }
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    if (SettlementEvidenceParser.TryParsePositive(responseContent, "reserved", "success"))
+                    {
+                        _logger.LogInformation("Funds reserved for settlement {SettlementId}", request.SettlementId);
+                        return true;
+                    }
+                    _logger.LogError("Fund reservation response omitted explicit positive evidence for {SettlementId}", request.SettlementId);
+                    return false;
+                }
                 _logger.LogWarning("Fund reservation returned {StatusCode}", response.StatusCode);
                 return false;
             }
@@ -467,9 +503,27 @@ namespace Common.Fabric.Services
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                if (string.IsNullOrWhiteSpace(lickKey)) return new TransactionResult { Success = false, ErrorMessage = "KORE_LICK_HMAC_KEY is not configured" };
+                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/settlement/transaction/execute", content, ct);
-                if (response.IsSuccessStatusCode) { var responseContent = await response.Content.ReadAsStringAsync(ct); var result = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(responseContent); _logger.LogInformation("Settlement transaction executed for {SettlementId}", request.SettlementId); return new TransactionResult { Success = true, TransactionHash = result?.GetValueOrDefault("transaction_hash", $"0x{Guid.NewGuid():N}") ?? $"0x{Guid.NewGuid():N}" }; }
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    if (!SettlementEvidenceParser.TryParseTransaction(responseContent, out var transactionHash))
+                    {
+                        _logger.LogError(
+                            "Settlement transaction response omitted explicit success or transaction hash for {SettlementId}",
+                            request.SettlementId);
+                        return new TransactionResult
+                        {
+                            Success = false,
+                            ErrorMessage = "Settlement transaction response omitted explicit success or transaction hash"
+                        };
+                    }
+
+                    _logger.LogInformation("Settlement transaction executed for {SettlementId}", request.SettlementId);
+                    return new TransactionResult { Success = true, TransactionHash = transactionHash };
+                }
                 _logger.LogWarning("Settlement transaction returned {StatusCode}", response.StatusCode);
                 return new TransactionResult { Success = false, ErrorMessage = $"Settlement transaction returned {response.StatusCode}" };
             }
@@ -516,9 +570,19 @@ namespace Common.Fabric.Services
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                if (string.IsNullOrWhiteSpace(lickKey)) return new ULLSettlementStatus { SettlementId = settlementId, Status = "ERROR", IsConfirmed = false };
+                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/ull/settlement/status", content, ct);
-                if (response.IsSuccessStatusCode) { var responseContent = await response.Content.ReadAsStringAsync(ct); var result = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(responseContent); _logger.LogInformation("ULL settlement status retrieved for {SettlementId}", settlementId); return new ULLSettlementStatus { SettlementId = settlementId, Status = result?.GetValueOrDefault("status", "CONFIRMED")?.ToString() ?? "CONFIRMED", IsConfirmed = true, TransactionHash = result?.GetValueOrDefault("transaction_hash", $"0x{Guid.NewGuid():N}")?.ToString() ?? $"0x{Guid.NewGuid():N}" }; }
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    if (SettlementEvidenceParser.TryParseSettlementStatus(responseContent, out var status, out var transactionHash))
+                    {
+                        _logger.LogInformation("ULL settlement status retrieved for {SettlementId}", settlementId);
+                        return new ULLSettlementStatus { SettlementId = settlementId, Status = status, IsConfirmed = true, TransactionHash = transactionHash };
+                    }
+                    _logger.LogError("ULL settlement status response omitted explicit confirmation evidence for {SettlementId}", settlementId);
+                }
                 _logger.LogWarning("ULL settlement status returned {StatusCode}", response.StatusCode);
                 return new ULLSettlementStatus { SettlementId = settlementId, Status = "UNKNOWN", IsConfirmed = false };
             }
@@ -567,7 +631,7 @@ namespace Common.Fabric.Services
             catch (Exception ex) { _logger.LogError(ex, "Compliance records fetch failed for {SettlementId}", settlementId); return new ComplianceRecordsResult { IsValid = false }; }
         }
 
-        private async Task<bool> BroadcastToTargetAsync(string target, string settlementId, CancellationToken ct)
+        private async Task<(bool Success, string BroadcastId)> BroadcastToTargetAsync(string target, string settlementId, CancellationToken ct)
         {
             try
             {
@@ -578,13 +642,24 @@ namespace Common.Fabric.Services
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                if (string.IsNullOrWhiteSpace(lickKey)) { _logger.LogError("KORE_LICK_HMAC_KEY is not configured for ULL broadcast"); return (false, string.Empty); }
+                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/ull/broadcast/target", content, ct);
-                if (response.IsSuccessStatusCode) { _logger.LogInformation("Broadcast to {Target} completed for {SettlementId}", target, settlementId); return true; }
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseContent = await response.Content.ReadAsStringAsync(ct);
+                    if (SettlementEvidenceParser.TryParseBroadcast(responseContent, out var broadcastId))
+                    {
+                        _logger.LogInformation("Broadcast to {Target} completed for {SettlementId}", target, settlementId);
+                        return (true, broadcastId);
+                    }
+                    _logger.LogError("ULL broadcast response omitted explicit delivery evidence for {Target}/{SettlementId}", target, settlementId);
+                    return (false, string.Empty);
+                }
                 _logger.LogWarning("Broadcast to {Target} returned {StatusCode}", target, response.StatusCode);
-                return false;
+                return (false, string.Empty);
             }
-            catch (Exception ex) { _logger.LogError(ex, "Broadcast to {Target} failed for {SettlementId}", target, settlementId); return false; }
+            catch (Exception ex) { _logger.LogError(ex, "Broadcast to {Target} failed for {SettlementId}", target, settlementId); return (false, string.Empty); }
         }
 
         public async Task ReserveVaultFundsAsync(string vaultId, double amount, string currency, string holdId)
@@ -803,6 +878,113 @@ namespace Common.Fabric.Services
         public bool Success { get; set; }
         public string TransactionHash { get; set; } = string.Empty;
         public string ErrorMessage { get; set; } = string.Empty;
+    }
+
+    internal static class SettlementEvidenceParser
+    {
+        internal static bool TryParseCompliance(string json, out string proofHash)
+        {
+            proofHash = string.Empty;
+            if (!TryParseObject(json, out var root) ||
+                !TryGetBoolean(root, out var approved, "isCompliant", "compliant", "success") ||
+                !approved ||
+                !TryGetString(root, out proofHash, "proofHash", "complianceProof", "proof"))
+            {
+                proofHash = string.Empty;
+                return false;
+            }
+            return true;
+        }
+
+        internal static bool TryParsePositive(string json, params string[] propertyNames) =>
+            TryParseObject(json, out var root) &&
+            TryGetBoolean(root, out var positive, propertyNames) &&
+            positive;
+
+        internal static bool TryParseTransaction(string json, out string transactionHash)
+        {
+            transactionHash = string.Empty;
+            return TryParseObject(json, out var root) &&
+                   TryGetBoolean(root, out var success, "success", "executed", "settled") &&
+                   success &&
+                   TryGetString(root, out transactionHash, "transaction_hash", "transactionHash", "settlementReference");
+        }
+
+        internal static bool TryParseBroadcast(string json, out string broadcastId)
+        {
+            broadcastId = string.Empty;
+            return TryParseObject(json, out var root) &&
+                   TryGetBoolean(root, out var delivered, "delivered", "success") &&
+                   delivered &&
+                   TryGetString(root, out broadcastId, "broadcastId", "broadcast_id", "deliveryId", "delivery_id");
+        }
+
+        internal static bool TryParseSettlementStatus(
+            string json,
+            out string status,
+            out string transactionHash)
+        {
+            status = string.Empty;
+            transactionHash = string.Empty;
+            if (!TryParseObject(json, out var root) ||
+                !TryGetBoolean(root, out var confirmed, "confirmed", "isConfirmed") ||
+                !confirmed ||
+                !TryGetString(root, out var parsedStatus, "status") ||
+                !TryGetString(root, out var parsedTransactionHash, "transaction_hash", "transactionHash"))
+            {
+                return false;
+            }
+            status = parsedStatus;
+            transactionHash = parsedTransactionHash;
+            return true;
+        }
+
+        private static bool TryParseObject(string json, out System.Text.Json.JsonElement root)
+        {
+            root = default;
+            try
+            {
+                using var document = System.Text.Json.JsonDocument.Parse(json);
+                if (document.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object) return false;
+                root = document.RootElement.Clone();
+                return true;
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                return false;
+            }
+        }
+
+        private static bool TryGetBoolean(
+            System.Text.Json.JsonElement root,
+            out bool value,
+            params string[] propertyNames)
+        {
+            foreach (var property in root.EnumerateObject())
+            {
+                if (!propertyNames.Contains(property.Name, StringComparer.OrdinalIgnoreCase)) continue;
+                if (property.Value.ValueKind == System.Text.Json.JsonValueKind.True) { value = true; return true; }
+                if (property.Value.ValueKind == System.Text.Json.JsonValueKind.False) { value = false; return true; }
+            }
+            value = false;
+            return false;
+        }
+
+        private static bool TryGetString(
+            System.Text.Json.JsonElement root,
+            out string value,
+            params string[] propertyNames)
+        {
+            foreach (var property in root.EnumerateObject())
+            {
+                if (!propertyNames.Contains(property.Name, StringComparer.OrdinalIgnoreCase) ||
+                    property.Value.ValueKind != System.Text.Json.JsonValueKind.String) continue;
+                value = property.Value.GetString()?.Trim() ?? string.Empty;
+                return value.Length > 0;
+            }
+            value = string.Empty;
+            return false;
+        }
     }
 
     public class ULLSettlementStatus
