@@ -166,3 +166,80 @@ def test_proofing_and_screening_endpoints():
     client.post("/api/v1/fraud/link", json={"identity_id": "b", "attributes": ["device:X"]})
     ring = client.get("/api/v1/fraud/ring/a").json()
     assert set(ring["members"]) == {"a", "b"}
+
+
+def _issue_vc(subject_ref: str, credential_type: str = "AMLCleared"):
+    """Register identity + DID + credential; return (agg_id, did, vc)."""
+    agg_id = client.post(
+        "/api/v1/identities", json={"subject_ref": subject_ref}
+    ).json()["identity"]["aggregateId"]
+    did = client.post(
+        f"/api/v1/identities/{agg_id}/dids",
+        json={"public_key_multibase": "zH3C2AVvL", "key_type": "Ed25519"},
+    ).json()["did"]
+    vc = client.post(
+        f"/api/v1/identities/{agg_id}/credentials",
+        json={"subject_did": did, "credential_type": credential_type, "claims": {"ok": True}},
+    ).json()["credential"]
+    return agg_id, did, vc
+
+
+def test_credential_revocation_lifecycle():
+    agg_id, _did, vc = _issue_vc("revoke-user")
+    credential_id = vc["id"].rsplit(":", 1)[-1]
+
+    # valid before revocation
+    r = client.post("/api/v1/credentials/verify", json=vc)
+    assert r.json()["valid"] is True
+    assert r.json()["credentialStatus"] == "active"
+
+    # status endpoint reflects active
+    st = client.get(f"/api/v1/credentials/{credential_id}/status").json()
+    assert st["revoked"] is False and st["status"] == "active"
+
+    # revoke
+    r = client.post(
+        f"/api/v1/identities/{agg_id}/credentials/{credential_id}/revoke",
+        json={"reason": "key_compromise"},
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["revoked"] is True
+
+    # a cryptographically-valid but revoked credential MUST NOT verify
+    r = client.post("/api/v1/credentials/verify", json=vc)
+    body = r.json()
+    assert body["valid"] is False
+    assert "revoked" in body["reasons"]
+    assert body["credentialStatus"] == "revoked"
+
+    # status endpoint reflects revoked
+    st = client.get(f"/api/v1/credentials/{credential_id}/status").json()
+    assert st["revoked"] is True and st["status"] == "revoked"
+
+
+def test_double_revoke_rejected():
+    agg_id, _did, vc = _issue_vc("double-revoke")
+    credential_id = vc["id"].rsplit(":", 1)[-1]
+    assert client.post(
+        f"/api/v1/identities/{agg_id}/credentials/{credential_id}/revoke", json={}
+    ).status_code == 200
+    # second revoke is fail-closed rejected
+    r = client.post(
+        f"/api/v1/identities/{agg_id}/credentials/{credential_id}/revoke", json={}
+    )
+    assert r.status_code == 400
+
+
+def test_revoke_unknown_credential_rejected():
+    agg_id = client.post(
+        "/api/v1/identities", json={"subject_ref": "no-cred"}
+    ).json()["identity"]["aggregateId"]
+    r = client.post(
+        f"/api/v1/identities/{agg_id}/credentials/unknown-credential-id/revoke", json={}
+    )
+    assert r.status_code == 400
+
+
+def test_credential_status_not_found():
+    assert client.get("/api/v1/credentials/does-not-exist/status").status_code == 404
+
