@@ -1,0 +1,84 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sqga-audit-status
+  namespace: default
+  labels:
+    app.kubernetes.io/part-of: korenet-sqga
+    korenet.cloud/purpose: sqga-audit-observability
+  annotations:
+    # TLS + transport hardening
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    # WAF: ModSecurity + OWASP CRS
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/enable-owasp-core-rules: "true"
+    # Rate limiting (unauthenticated read-only surface)
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    # Keep body tiny — these are GET status endpoints only
+    nginx.ingress.kubernetes.io/proxy-body-size: "8k"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - sqga.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: sqga.korenet.cloud
+      http:
+        paths:
+          # Read-only SQGA audit-plane observability ONLY.
+          # Authoritative POSTs (gfo/execute, citizen/register, jurisdiction/activate,
+          # lick/authenticate, cross-integration/sync) are deliberately NOT routed here
+          # and resolve to 404 — they remain in-cluster only.
+          - path: /api/korenation/audit/sqga/status
+            pathType: Exact
+            backend:
+              service:
+                name: fastapi
+                port:
+                  number: 8080
+          - path: /api/korenation/status
+            pathType: Exact
+            backend:
+              service:
+                name: fastapi
+                port:
+                  number: 8080
+          - path: /api/korenation/readiness
+            pathType: Exact
+            backend:
+              service:
+                name: fastapi
+                port:
+                  number: 8080
+          - path: /api/korenation/health
+            pathType: Exact
+            backend:
+              service:
+                name: fastapi
+                port:
+                  number: 8080
+          - path: /api/korenation/overview
+            pathType: Exact
+            backend:
+              service:
+                name: fastapi
+                port:
+                  number: 8080
+          - path: /api/korenation/metrics
+            pathType: Exact
+            backend:
+              service:
+                name: fastapi
+                port:
+                  number: 8080
+          - path: /api/korenation/sovereignty/score
+            pathType: Exact
+            backend:
+              service:
+                name: fastapi
+                port:
+                  number: 8080
