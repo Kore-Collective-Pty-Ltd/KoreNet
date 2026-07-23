@@ -1604,6 +1604,64 @@
           }
         }
       }
+    },
+    "/api/v1/anomaly/detect": {
+      "post": {
+        "summary": "Anomaly Detect",
+        "description": "Score a metric time-series for anomalies (capability #26). READ-ONLY\nanalytics: robust z-score (median/MAD) or EWMA residual detection with\nper-point severity + a summary roster. Never mutates any financial or\nsettlement state. Fail-closed on malformed input.",
+        "operationId": "anomaly_detect_api_v1_anomaly_detect_post",
+        "parameters": [
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnomalyDetect"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Anomaly Detect Api V1 Anomaly Detect Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1641,6 +1699,34 @@
           "displayName"
         ],
         "title": "AgentRegistration"
+      },
+      "AnomalyDetect": {
+        "properties": {
+          "metric": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Metric"
+          },
+          "points": {
+            "items": {},
+            "type": "array",
+            "minItems": 1,
+            "title": "Points",
+            "description": "ordered numbers, or {value, timestamp?, label?}"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "description": "robust_z | ewma",
+            "default": "robust_z"
+          }
+        },
+        "type": "object",
+        "required": [
+          "metric",
+          "points"
+        ],
+        "title": "AnomalyDetect"
       },
       "CredentialIssue": {
         "properties": {
