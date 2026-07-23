@@ -1,0 +1,125 @@
+# Exact-host nginx ingresses for the 5 omega10 MCP intelligence servers.
+# Hosts match .vscode/mcp.json hub entries; backends are the mcp-<name> ClusterIP services (port 80 -> 8080).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-collective-intelligence
+  namespace: default
+  labels: { app.kubernetes.io/name: mcp-collective-intelligence, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    korenet.cloud/integration-boundary: machine-to-machine
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-collective-intelligence.korenet.cloud
+      http:
+        paths:
+          - backend: { service: { name: mcp-collective-intelligence, port: { number: 80 } } }
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts: [mcp-collective-intelligence.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-compliance-mesh
+  namespace: default
+  labels: { app.kubernetes.io/name: mcp-compliance-mesh, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    korenet.cloud/integration-boundary: machine-to-machine
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-compliance-mesh.korenet.cloud
+      http:
+        paths:
+          - backend: { service: { name: mcp-compliance-mesh, port: { number: 80 } } }
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts: [mcp-compliance-mesh.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-enterprise-kg
+  namespace: default
+  labels: { app.kubernetes.io/name: mcp-enterprise-kg, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    korenet.cloud/integration-boundary: machine-to-machine
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-enterprise-kg.korenet.cloud
+      http:
+        paths:
+          - backend: { service: { name: mcp-enterprise-kg, port: { number: 80 } } }
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts: [mcp-enterprise-kg.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-self-healing
+  namespace: default
+  labels: { app.kubernetes.io/name: mcp-self-healing, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    korenet.cloud/integration-boundary: machine-to-machine
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-self-healing.korenet.cloud
+      http:
+        paths:
+          - backend: { service: { name: mcp-self-healing, port: { number: 80 } } }
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts: [mcp-self-healing.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-treasury-os
+  namespace: default
+  labels: { app.kubernetes.io/name: mcp-treasury-os, app.kubernetes.io/part-of: korenet-mcp }
+  annotations:
+    korenet.cloud/integration-boundary: machine-to-machine
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: mcp-treasury-os.korenet.cloud
+      http:
+        paths:
+          - backend: { service: { name: mcp-treasury-os, port: { number: 80 } } }
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts: [mcp-treasury-os.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
