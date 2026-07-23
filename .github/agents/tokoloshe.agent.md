@@ -96,27 +96,6 @@ tools:
   - mcp: settlement-mcp
   # -- ull-mcp (all tools) --
   - mcp: ull-mcp
-  - type: vscode
-    tool: search
-  - mcp: eventbus-mcp
-    tool: eventbus_publish
-  - mcp: eventbus-mcp
-    tool: eventbus_peek
-  - mcp: eventbus-mcp
-    tool: eventbus_receive
-  - mcp: eventbus-mcp
-    tool: eventbus_complete
-  - mcp: eventbus-mcp
-    tool: eventbus_abandon
-  - mcp: eventbus-mcp
-    tool: eventbus_deadletter
-  - mcp: korenet-mcp
-    tool: korenet_getSettlementTotals
-  - mcp: korenet-mcp
-    tool: korenet_getPendingSettlements
-  - mcp: korenet-mcp
-    tool: korenet_getExceptionSummary
-  - mcp: sequential-thinking
   # -- MCP hub load-on-demand (additive): every hub server loadable via tool_search;
   #    write/state-changing tools remain gated (confirmation phrase + PNR preflight). --
   - mcp: access-intelligence-mcp
