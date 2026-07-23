@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.Security.Cryptography;
 using Common.Fabric.Security;
 
 namespace KoreIdBankSettlement.Module.Services;
@@ -85,8 +86,18 @@ public sealed class DownstreamHttpClient
     public Task<DownstreamResponse> GetAsync(Uri baseUrl, string path, string correlationId, CancellationToken ct)
         => SendAsync(HttpMethod.Get, baseUrl, path, null, correlationId, ct);
 
+    public Task<DownstreamResponse> PostHmacAsync(
+        Uri baseUrl, string path, object payload, string correlationId, string hmacSecret, CancellationToken ct)
+    {
+        var body = JsonSerializer.Serialize(payload);
+        var signature = Convert.ToHexStringLower(
+            HMACSHA256.HashData(Encoding.UTF8.GetBytes(hmacSecret), Encoding.UTF8.GetBytes(body)));
+        return SendAsync(HttpMethod.Post, baseUrl, path, payload, correlationId, ct, signature);
+    }
+
     private async Task<DownstreamResponse> SendAsync(
-        HttpMethod method, Uri baseUrl, string path, object? payload, string correlationId, CancellationToken ct)
+        HttpMethod method, Uri baseUrl, string path, object? payload, string correlationId, CancellationToken ct,
+        string? bankFacingSignature = null)
     {
         var url = new Uri(baseUrl, path);
         using var request = new HttpRequestMessage(method, url);
@@ -97,6 +108,8 @@ public sealed class DownstreamHttpClient
         request.Headers.TryAddWithoutValidation("x-lick-ts", lickTimestamp.ToString());
         request.Headers.TryAddWithoutValidation("x-lick-sig", _lickSigner.Sign(requestBody, lickTimestamp));
         request.Headers.TryAddWithoutValidation("x-lick-variant", "settlement");
+        if (!string.IsNullOrWhiteSpace(bankFacingSignature))
+            request.Headers.TryAddWithoutValidation("X-Kore-Signature", bankFacingSignature);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
         if (payload is not null)
