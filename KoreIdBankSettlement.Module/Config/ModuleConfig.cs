@@ -39,6 +39,8 @@ public sealed class ModuleConfig
 
     /// <summary>Bearer secret (or resolved Key Vault ref) for downstream service auth.</summary>
     public required string DownstreamAuthSecret { get; init; }
+    public required string PcrWebhookSecret { get; init; }
+    public required string AttemptLogConnectionString { get; init; }
 
     /// <summary>Omega777 master quantum-sovereign authority tier label (audit/identity only).</summary>
     public required string SovereignAuthorityTier { get; init; }
@@ -150,6 +152,17 @@ public sealed class ModuleConfig
         const string coreApi = "https://api.korenet.cloud";
         const string pcr = "http://payment-confirmation-reconciler.default.svc.cluster.local";
 
+        var attemptLogConnection =
+            configuration.GetConnectionString("KoreNetDb") ??
+            configuration.GetConnectionString("FabricDb") ??
+            configuration["DB_CONNECTION_STRING"] ??
+            configuration["FABRIC_DB_CONNECTION_STRING"] ??
+            configuration["AZURE_POSTGRESQL_CONNECTION_STRING"];
+        var managedAttemptLogConnection = Common.Fabric.Configuration.PostgresManagedServicePolicy
+            .ValidateOrNull(attemptLogConnection)
+            ?? throw new KoreIdSettlementConfigurationException(
+                "A managed Azure PostgreSQL connection is required for forced settlement attempt logging.");
+
         return new ModuleConfig
         {
             AllowedUser = allowedUser,
@@ -168,6 +181,11 @@ public sealed class ModuleConfig
                                    ?? configuration["KORENET_MCP_JWT"]?.Trim()
                                    ?? configuration["JWT_API_KEY"]?.Trim()
                                    ?? string.Empty,
+            PcrWebhookSecret = configuration["KoreIdSettlement:PcrWebhookSecret"]?.Trim()
+                               ?? configuration["PCR_WEBHOOK_SECRET"]?.Trim()
+                               ?? throw new KoreIdSettlementConfigurationException(
+                                   "PCR_WEBHOOK_SECRET is required for authenticated PACS.028 transmission."),
+            AttemptLogConnectionString = managedAttemptLogConnection,
             SovereignAuthorityTier = configuration["KoreIdSettlement:SovereignAuthorityTier"]?.Trim()
                                      ?? "omega777-master-quantum-sovereign",
             AllowPendingRowInsert = allowInsert,

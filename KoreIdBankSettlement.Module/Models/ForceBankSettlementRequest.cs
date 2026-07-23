@@ -10,6 +10,7 @@ public sealed class ForceBankSettlementRequest
     public string KoreId { get; set; } = string.Empty;
     public string BankRequestReference { get; set; } = string.Empty;
     public string BankName { get; set; } = string.Empty;
+    public string SettlementRail { get; set; } = string.Empty;
     public string? AccountIdentifier { get; set; }
     public string OperatorNotes { get; set; } = string.Empty;
 

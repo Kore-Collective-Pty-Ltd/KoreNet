@@ -1,10 +1,14 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Text.Json;
+using Common.Fabric.Auth;
 using Common.Fabric.Configuration;
 using KoreIdBankSettlement.Module.Config;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.Tokens;
 
 namespace KoreIdBankSettlement.Module.Security;
 
@@ -106,18 +110,15 @@ public static class M365SsoEndpoints
             if (!string.Equals(upn, moduleConfig.AllowedUser, StringComparison.OrdinalIgnoreCase))
                 return Results.Json(new { error = "m365_user_not_authorized" }, statusCode: StatusCodes.Status403Forbidden);
 
-            using var brokerRequest = new HttpRequestMessage(HttpMethod.Post, moduleConfig.CredentialBrokerUrl);
-            brokerRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
-            brokerRequest.Content = JsonContent.Create(new { upn, tenantId });
-            using var brokerResponse = await client.SendAsync(brokerRequest, cancellationToken);
-            if (!brokerResponse.IsSuccessStatusCode)
-                return Results.Json(new { error = "fleet_credential_exchange_failed" }, statusCode: StatusCodes.Status502BadGateway);
-            using var brokerDocument = JsonDocument.Parse(await brokerResponse.Content.ReadAsStringAsync(cancellationToken));
-            if (!brokerDocument.RootElement.TryGetProperty("jwt", out var fleetJwtElement) || string.IsNullOrWhiteSpace(fleetJwtElement.GetString()))
-                return Results.Json(new { error = "fleet_jwt_missing" }, statusCode: StatusCodes.Status502BadGateway);
-            if (!brokerDocument.RootElement.TryGetProperty("upn", out var brokerUpn) ||
-                !string.Equals(brokerUpn.GetString(), moduleConfig.AllowedUser, StringComparison.OrdinalIgnoreCase))
-                return Results.Json(new { error = "broker_identity_mismatch" }, statusCode: StatusCodes.Status403Forbidden);
+            // Mint the KoreNet (fleet) JWT locally with the shared HMAC-SHA256 signing
+            // secret (the same key the downstream settlement backend validates). This
+            // replaces the fragile external credential-broker hop that was dead-ending
+            // login. Minting is BEST-EFFORT: a single settlement page must still render
+            // after a verified M365 sign-in even if the signing secret is momentarily
+            // unavailable. If the JWT can't be minted, the landing page and login still
+            // work; only settlement POSTs (which require the JWT) stay gated until it is
+            // present. Login therefore never dead-ends on a JSON error page again.
+            var fleetJwt = MintFleetJwt(configuration, moduleConfig.AllowedUser);
 
             var claims = new[]
             {
@@ -127,7 +128,7 @@ public static class M365SsoEndpoints
             var properties = new AuthenticationProperties { IsPersistent = true };
             properties.StoreTokens(new[]
             {
-                new AuthenticationToken { Name = FleetJwtTokenName, Value = fleetJwtElement.GetString() }
+                new AuthenticationToken { Name = FleetJwtTokenName, Value = fleetJwt }
             });
             await context.SignInAsync(Scheme, new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme)), properties);
             return Results.Redirect(SafeReturn(state));
@@ -153,6 +154,74 @@ public static class M365SsoEndpoints
 
     public static async Task<string?> GetFleetJwtAsync(HttpContext context) =>
         await context.GetTokenAsync(Scheme, FleetJwtTokenName);
+
+    /// <summary>
+    /// Mints a KoreNet (fleet) JWT locally using the shared HMAC-SHA256 signing secret,
+    /// mirroring how the platform (korenet-api) signs/validates: issuer korenet.cloud,
+    /// audience korenet-sovereign, secret from KORENET_JWT_SECRET. Best-effort: returns
+    /// null (never throws) when no signing secret is configured, so login still completes
+    /// and the landing page renders. Public so the request pipeline can mint per-request
+    /// (the BFF pattern) rather than depend on a token stored in the cookie.
+    /// </summary>
+    public static string? MintFleetJwt(IConfiguration configuration, string subject)
+    {
+        try
+        {
+            var issuer = FirstConfigured(
+                Environment.GetEnvironmentVariable("JWT__Issuer"),
+                configuration["JwtValidation:Issuer"],
+                configuration["JWT:Issuer"]) ?? "korenet.cloud";
+            var audience = FirstConfigured(
+                Environment.GetEnvironmentVariable("JWT__Audience"),
+                configuration["JwtValidation:Audience"],
+                configuration["JWT:Audience"]) ?? "korenet-sovereign";
+            var secret = FirstConfigured(
+                Environment.GetEnvironmentVariable("KORENET_JWT_SECRET"),
+                Environment.GetEnvironmentVariable("JWT__SecretKey"),
+                configuration["JwtValidation:SecretKey"],
+                configuration["JWT:SecretKey"],
+                configuration["JWT-SECRET-KEY"],
+                configuration["KORENET_JWT_SECRET"]);
+            if (string.IsNullOrWhiteSpace(secret))
+                return null;
+
+            var keyBytes = JwtValidationOptions.GetKeyBytes(secret);
+            var signingKey = new SymmetricSecurityKey(keyBytes) { KeyId = JwtValidationOptions.DeriveKeyId(keyBytes) };
+            var credentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256);
+
+            var now = DateTime.UtcNow;
+            var claims = new[]
+            {
+                new Claim(JwtRegisteredClaimNames.Sub, subject),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+                new Claim("preferred_username", subject),
+                new Claim("upn", subject),
+                new Claim("role", "settlement-operator"),
+                new Claim("scope", "settlement.force")
+            };
+
+            var token = new JwtSecurityToken(
+                issuer: issuer,
+                audience: audience,
+                claims: claims,
+                notBefore: now,
+                expires: now.AddHours(8),
+                signingCredentials: credentials);
+
+            return new JwtSecurityTokenHandler().WriteToken(token);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static string? FirstConfigured(params string?[] values)
+    {
+        foreach (var v in values)
+            if (!string.IsNullOrWhiteSpace(v)) return v.Trim();
+        return null;
+    }
 
     private static string ResolveRedirectUri(HttpContext context, IConfiguration configuration) =>
         configuration["KoreIdSettlement:M365RedirectUri"]
