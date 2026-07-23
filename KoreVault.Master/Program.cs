@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Fabric.Data.Data;
 using KoreNet.Common.Extensions;
 using Common.Fabric;
+using Common.Fabric.Messaging;
 using KoreVault.Master.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
