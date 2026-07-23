@@ -34,6 +34,7 @@ from typing import Any, Dict, List, Optional
 
 import embeddings
 from commandcentre import CommandCentre, CommandCentreError
+from diagnostics import AgentDiagnostics, DiagnosticsError
 from enterprise_search import (
     EnterpriseSearch,
     EnterpriseSearchError,
@@ -109,6 +110,7 @@ _registry = AgentRegistry()
 _command_centre = CommandCentre()
 _graph = KnowledgeGraph()
 _rca = RootCauseAnalyzer()
+_diagnostics = AgentDiagnostics()
 _enterprise_search = EnterpriseSearch(
     [
         MemorySearchSource(_memory, "session"),
@@ -261,6 +263,15 @@ class SearchQuery(BaseModel):
     limit: int = Field(default=10, ge=1, le=100)
     sources: Optional[List[str]] = None
     perSourceLimit: Optional[int] = Field(default=None, ge=1, le=100)
+
+
+class DiagnosticsSample(BaseModel):
+    agentId: str = Field(..., min_length=1)
+    latencyMs: float = Field(..., ge=0)
+    success: bool
+    tokens: Optional[int] = Field(default=None, ge=0)
+    qualityScore: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    timestamp: Optional[float] = None
 
 
 # ---------------------------------------------------------------- app
@@ -700,4 +711,53 @@ def enterprise_search_query(req: SearchQuery,
 def enterprise_search_sources() -> Dict[str, Any]:
     """List the federated search sources (declaration order = rank priority)."""
     return {"sources": _enterprise_search.source_names()}
+
+
+# ---------------------------------------------------------------- diagnostics (#24/#25/#29)
+@app.post("/api/v1/diagnostics/samples")
+def diagnostics_ingest(req: DiagnosticsSample,
+                       x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+    """Record one agent telemetry sample (AI observability #24). READ-ONLY
+    observability: stores + summarizes telemetry, never mutates any financial or
+    settlement state. Fail-closed on malformed input."""
+    cid = _cid(x_correlation_id)
+    try:
+        sample = _diagnostics.ingest(
+            req.agentId, req.latencyMs, req.success, tokens=req.tokens,
+            quality_score=req.qualityScore, correlation_id=cid,
+            timestamp=req.timestamp,
+        )
+    except DiagnosticsError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    _emit("korenet_prime.diagnostics.sample", cid,
+          {"agentId": sample["agentId"], "success": sample["success"]},
+          severity="LOW")
+    return {"correlationId": cid, "accepted": True, "seq": sample["seq"]}
+
+
+@app.get("/api/v1/diagnostics")
+def diagnostics_fleet(x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+    """Fleet-wide diagnostic rollup (agent diagnostics #25 + quality scoring #29)."""
+    cid = _cid(x_correlation_id)
+    report = _diagnostics.fleet_report()
+    _emit("korenet_prime.diagnostics.fleet", cid,
+          {"agentCount": report["agentCount"], "fleetStatus": report["fleetStatus"]},
+          severity="HIGH" if report["fleetStatus"] == "UNHEALTHY" else
+          "MEDIUM" if report["fleetStatus"] == "DEGRADED" else "LOW")
+    report["correlationId"] = cid
+    return report
+
+
+@app.get("/api/v1/diagnostics/{agent_id}")
+def diagnostics_agent(agent_id: str,
+                      x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+    """Per-agent diagnostic rollup (latency p50/p95/p99, error rate, throughput,
+    quality + composite health score, HEALTHY/DEGRADED/UNHEALTHY status)."""
+    cid = _cid(x_correlation_id)
+    try:
+        report = _diagnostics.agent_report(agent_id)
+    except DiagnosticsError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    report["correlationId"] = cid
+    return report
 
