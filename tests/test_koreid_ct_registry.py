@@ -14,8 +14,14 @@ import pathlib
 
 _REPO = pathlib.Path(__file__).resolve().parents[1]
 _REGISTRY = _REPO / "config" / "koreid" / "id-type-registry.json"
+_CURRENT_RECORDS = _REPO / "config" / "koreid" / "current-koreid-records.json"
 
 _HEX2 = re.compile(r"^[0-9a-f]{2}$")
+_DISPLAY = re.compile(
+    r"^(\d{6})([0-9a-f]{2})/([0-9a-f]{8})-([0-9a-f]{4})-"
+    r"([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{12})$"
+)
+_LEGACY_PAYMENT = re.compile(r"\bKORE-([A-Z0-9]+)-[A-F0-9]{12,32}\b")
 
 
 def _load():
@@ -85,3 +91,57 @@ def test_python_type_codes_are_wellformed_hex():
 
     for name, code in mod.KoreIdDisplayFormatService.TYPE_CODES.items():
         assert _HEX2.match(code), f"TYPE_CODES[{name!r}]={code!r} is not 2 hex digits"
+
+
+def test_current_legacy_records_have_valid_canonical_display_ids():
+    registry = _load()
+    records = json.loads(_CURRENT_RECORDS.read_text(encoding="utf-8"))["records"]
+    valid_codes = {
+        code
+        for section in ("entityTypes", "operationTypes")
+        for code in registry[section]
+        if not code.startswith("_")
+    }
+
+    for legacy_id, record in records.items():
+        match = _DISPLAY.fullmatch(record["canonicalDisplayId"])
+        assert match, f"{legacy_id} has invalid canonical display ID"
+        assert match.group(2) == record["canonicalTypeCode"]
+        assert match.group(2) in valid_codes
+
+        # The stored checksum is the last nibble of the S3 group.
+        checksum_payload = (
+            match.group(1)
+            + match.group(2)
+            + match.group(3)
+            + match.group(4)[:3]
+            + match.group(5)
+            + match.group(6)
+            + match.group(7)
+        )
+        expected = 0
+        for nibble in checksum_payload:
+            expected ^= int(nibble, 16)
+        assert int(match.group(4)[3], 16) == expected
+
+
+def test_current_treasury_transfer_legacy_prefixes_are_registered():
+    registry = _load()
+    prefix_map = {
+        key
+        for key in registry["operationPrefixMap"]
+        if not key.startswith("_")
+    }
+    docs_root = _REPO / "docs" / "treasury_transfers"
+    observed = set()
+    for path in docs_root.rglob("*"):
+        if not path.is_file() or path.suffix.lower() not in {".json", ".txt", ".xml"}:
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        observed.update(_LEGACY_PAYMENT.findall(text))
+
+    assert observed, "no current treasury legacy KoreIDs found"
+    assert observed <= prefix_map, (
+        "unmapped current treasury KoreID prefixes: "
+        + ", ".join(sorted(observed - prefix_map))
+    )
