@@ -1,4 +1,4 @@
-"""Tests for the Kore Financial Pipeline Core ID / AML Data Object validator.
+"""Tests for the Kore Financial Pipeline KoreID / AML Data Object validator.
 
 Covers the schema validation, the five System Principles (Core-ID-required,
 Kore-controls-routing, single-path/no-bypass, full traceability) and the
@@ -18,25 +18,25 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "services", "sh
 import kore_financial_pipeline as kfp  # noqa: E402
 from kore_financial_pipeline import (  # noqa: E402
     Clearance,
-    CoreIdAmlValidator,
     KoreFinancialPipelineError,
+    KoreIdAmlValidator,
 )
 
 
 def _obj(**over):
     base = {
-        "coreId": "KID-ENT-001",
+        "koreId": "KID-ENT-001",
         "entityType": "org",
         "legalName": "Acme Trading Ltd",
         "jurisdiction": "ZA",
-        "account": {"bankCoreId": "KID-BANK-9", "vaultType": "nostro"},
+        "account": {"bankKoreId": "KID-BANK-9", "vaultType": "nostro"},
         "transaction": {
             "transactionId": "TX-1",
             "amount": "1000.00",
             "currency": "USD",
             "timestamp": "2026-07-10T10:30:00Z",
-            "sourceCoreId": "KID-SRC-1",
-            "destinationCoreId": "KID-DST-1",
+            "sourceKoreId": "KID-SRC-1",
+            "destinationKoreId": "KID-DST-1",
         },
         "routing": {
             "koreRouteId": "KID-ROUTE-1",
@@ -53,8 +53,8 @@ def _obj(**over):
     return base
 
 
-def _v() -> CoreIdAmlValidator:
-    return CoreIdAmlValidator()
+def _v() -> KoreIdAmlValidator:
+    return KoreIdAmlValidator()
 
 
 # ------------------------------------------------------------ happy path + anchor
@@ -62,33 +62,33 @@ def test_valid_object_clears_and_anchors():
     d = _v().assess(_obj())
     assert d.valid is True
     assert d.clearance is Clearance.ALLOW
-    assert d.anchor.startswith("KID-COREAML-PIPE-")
+    assert d.anchor.startswith("KID-KOREAML-PIPE-")
     assert d.obj.transaction.amount == Decimal("1000.00")
     # traceability spine present (Principle 5)
     assert d.trace[0] == "identity:KID-ENT-001"
     assert "route:kore" in d.trace and "tx:TX-1" in d.trace
 
 
-# ------------------------------------------------- Principle 1: Core ID required
-def test_missing_core_id_fails_closed():
+# ------------------------------------------------- Principle 1: KoreID required
+def test_missing_kore_id_fails_closed():
     with pytest.raises(KoreFinancialPipelineError):
-        _v().validate(_obj(coreId=""))
+        _v().validate(_obj(koreId=""))
 
 
-def test_missing_source_or_destination_core_id_fails_closed():
+def test_missing_source_or_destination_kore_id_fails_closed():
     o = _obj()
-    o["transaction"] = {**o["transaction"], "sourceCoreId": ""}
+    o["transaction"] = {**o["transaction"], "sourceKoreId": ""}
     with pytest.raises(KoreFinancialPipelineError):
         _v().validate(o)
     o2 = _obj()
-    o2["transaction"] = {**o2["transaction"], "destinationCoreId": None}
+    o2["transaction"] = {**o2["transaction"], "destinationKoreId": None}
     with pytest.raises(KoreFinancialPipelineError):
         _v().validate(o2)
 
 
-def test_missing_bank_core_id_fails_closed():
+def test_missing_bank_kore_id_fails_closed():
     o = _obj()
-    o["account"] = {"vaultType": "nostro"}  # no bankCoreId
+    o["account"] = {"vaultType": "nostro"}  # no bankKoreId
     with pytest.raises(KoreFinancialPipelineError):
         _v().validate(o)
 
@@ -168,7 +168,7 @@ def test_bad_enum_values_fail_closed():
     with pytest.raises(KoreFinancialPipelineError):
         _v().validate(_obj(entityType="alien"))
     o = _obj()
-    o["account"] = {"bankCoreId": "B", "vaultType": "mattress"}
+    o["account"] = {"bankKoreId": "B", "vaultType": "mattress"}
     with pytest.raises(KoreFinancialPipelineError):
         _v().validate(o)
 
