@@ -492,9 +492,9 @@ for _domain in (
     "atomic-settlement",
     "gbcc-sentinel",
 ):
-    _register(_domain, "status", lambda d, **_: {**_base_status(), "serviceState": "LIVE"})
-    _register(_domain, "overview", lambda d, **_: _base_overview())
-    _register(_domain, "metrics", lambda d, **_: _base_metrics())
+    _register(_domain, "status", lambda **_: {**_base_status(), "serviceState": "LIVE"})
+    _register(_domain, "overview", lambda **_: _base_overview())
+    _register(_domain, "metrics", lambda **_: _base_metrics())
 
 _register("vault-dashboard", "status", lambda **_: _vault_status())
 _register("vault-dashboard", "overview", lambda **_: _vault_overview())

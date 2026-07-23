@@ -129,25 +129,42 @@ public static class JwtManualValidator
                 throw new SecurityTokenException($"Invalid issuer: '{iss}'");
         }
 
-        // Validate audience (supports both string and array per RFC 7519 section 4.1.3)
+        // Validate audience (supports both string and array per RFC 7519 section 4.1.3).
+        // Accepts a match against EITHER TokenValidationParameters.ValidAudience (single)
+        // or any entry in ValidAudiences (comma-separated allow-list) so a gateway
+        // configured with "api.korenet.cloud,korenet-sovereign" honours tokens minted
+        // for either audience.
         if (tvp.ValidateAudience)
         {
-            string? aud = null;
+            var accepted = new HashSet<string>(StringComparer.Ordinal);
+            if (!string.IsNullOrEmpty(tvp.ValidAudience)) accepted.Add(tvp.ValidAudience);
+            if (tvp.ValidAudiences != null)
+            {
+                foreach (var a in tvp.ValidAudiences)
+                    if (!string.IsNullOrEmpty(a)) accepted.Add(a);
+            }
+
+            bool audOk = false;
+            string? audSeen = null;
             if (root.TryGetProperty("aud", out var audProp))
             {
                 if (audProp.ValueKind == JsonValueKind.String)
-                    aud = audProp.GetString();
+                {
+                    audSeen = audProp.GetString();
+                    audOk = audSeen != null && accepted.Contains(audSeen);
+                }
                 else if (audProp.ValueKind == JsonValueKind.Array)
                 {
                     foreach (var item in audProp.EnumerateArray())
                     {
-                        if (string.Equals(item.GetString(), tvp.ValidAudience, StringComparison.Ordinal))
-                        { aud = tvp.ValidAudience; break; }
+                        var v = item.GetString();
+                        if (audSeen == null) audSeen = v;
+                        if (v != null && accepted.Contains(v)) { audOk = true; break; }
                     }
                 }
             }
-            if (!string.Equals(aud, tvp.ValidAudience, StringComparison.Ordinal))
-                throw new SecurityTokenException($"Invalid audience: '{aud}'");
+            if (!audOk)
+                throw new SecurityTokenException($"Invalid audience: '{audSeen}'");
         }
 
         // Build ClaimsPrincipal from payload — expand JSON array claims

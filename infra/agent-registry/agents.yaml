@@ -1076,7 +1076,10 @@ agents:
     azureBotService: true
 - slug: autonomous-operator
   tier: production
-  botId: e27d344e-568d-4d2a-bd46-30207143337a
+  # botId points at the real registered Entra app (has an AAD app + Graph User.Read
+  # + admin consent). Prior value e27d344e-568d-4d2a-bd46-30207143337a was a phantom
+  # with no app registration; replaced with the provisioned app on 2026-07-20.
+  botId: 838c2000-0daf-43db-a934-62a84806f0ab
   displayName: Autonomous Operator
   accentColor: '#1F6F3D'
   errorTopics:
