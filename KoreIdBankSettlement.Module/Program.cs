@@ -174,7 +174,7 @@ app.MapGet("/config.js", (HttpContext ctx) =>
 app.MapGet("/api/info", () => new
 {
     service = "KoreID Bank Settlement Control",
-    version = "1.6.1",
+    version = "1.6.2",
     environment = moduleConfig.Environment,
     allowedUser = moduleConfig.AllowedUser,
     authentication = "M365 secure cookie + server-side fleet JWT + LICK",
@@ -255,9 +255,9 @@ app.MapGet("/api/settlement/rails", async (
         count = rails.Count,
     });
 }).RequireAuthorization();
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreIdBankSettlement", version = "1.6.1" }));
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KoreIdBankSettlement", version = "1.6.1" }));
-app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreIdBankSettlement", version = "1.6.1" }));
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreIdBankSettlement", version = "1.6.2" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KoreIdBankSettlement", version = "1.6.2" }));
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreIdBankSettlement", version = "1.6.2" }));
 app.MapFallbackToFile("index.html");
 
 app.Run();
