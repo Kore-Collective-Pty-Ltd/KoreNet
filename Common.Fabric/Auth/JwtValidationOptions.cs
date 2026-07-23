@@ -69,12 +69,27 @@ namespace Common.Fabric.Auth
                 KeyId = DeriveKeyId(keyBytes)
             };
 
+            // Audience may be a single value ("api.korenet.cloud") or a comma-separated
+            // allow-list ("api.korenet.cloud,korenet-sovereign"). Splitting into
+            // ValidAudiences lets the gateway accept tokens minted for EITHER audience
+            // without re-minting existing per-agent JWTs. A single value is fully
+            // backward-compatible (the list collapses to one entry).
+            var audienceRaw = options?.Audience ?? "api.korenet.cloud";
+            var audiences = new List<string>();
+            foreach (var a in audienceRaw.Split(','))
+            {
+                var trimmed = a.Trim();
+                if (trimmed.Length > 0) audiences.Add(trimmed);
+            }
+            if (audiences.Count == 0) audiences.Add("api.korenet.cloud");
+
             return new TokenValidationParameters
             {
                 ValidateIssuer = true,
                 ValidIssuer = options?.Issuer ?? "korenet.cloud",
                 ValidateAudience = true,
-                ValidAudience = options?.Audience ?? "api.korenet.cloud",
+                ValidAudience = audiences[0],
+                ValidAudiences = audiences,
                 ValidateIssuerSigningKey = true,
                 IssuerSigningKey = signingKey,
                 // IssuerSigningKeyResolver bypasses kid-matching entirely — returns

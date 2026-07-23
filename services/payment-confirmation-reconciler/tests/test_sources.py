@@ -48,8 +48,53 @@ def test_pending_source_fail_closed_on_error(monkeypatch):
         raise RuntimeError("unreachable")
 
     monkeypatch.setattr(sources_mod, "_http_get_json_sync", boom)
+    errors = []
+    monkeypatch.setattr(
+        sources_mod,
+        "emit_error",
+        lambda *_args, **kwargs: errors.append(kwargs),
+    )
     src = DefaultSources(settings)
-    assert src.get_pending_payments(max_batch=10) == []
+    assert (
+        src.get_pending_payments(
+            max_batch=10, correlation_id="corr-source", causation_id="cause-source"
+        )
+        == []
+    )
+    assert errors[0]["code"] == "PENDING_HTTP_SOURCE_FAILED"
+    assert errors[0]["correlation_id"] == "corr-source"
+    assert errors[0]["causation_id"] == "cause-source"
+
+
+def test_evidence_source_emits_before_postgres_fallback(monkeypatch):
+    settings = _settings_with(evidence_source_url="http://evidence.local/ev")
+    order = []
+
+    def boom(url, params, timeout_s):
+        raise RuntimeError("unreachable")
+
+    class FallbackPg:
+        def get_evidence(self, uetr, **kwargs):
+            order.append("fallback")
+            assert kwargs == {
+                "correlation_id": "corr-source",
+                "causation_id": "U1",
+            }
+            return None
+
+    monkeypatch.setattr(sources_mod, "_http_get_json_sync", boom)
+    monkeypatch.setattr(
+        sources_mod,
+        "emit_error",
+        lambda *_args, **kwargs: order.append(f"error:{kwargs['code']}"),
+    )
+    src = DefaultSources(settings)
+    src._pg = FallbackPg()
+
+    assert (
+        src.get_evidence("U1", correlation_id="corr-source", causation_id="U1") is None
+    )
+    assert order[:2] == ["error:EVIDENCE_HTTP_SOURCE_FAILED", "fallback"]
 
 
 def test_evidence_source_returns_real_reference(monkeypatch):

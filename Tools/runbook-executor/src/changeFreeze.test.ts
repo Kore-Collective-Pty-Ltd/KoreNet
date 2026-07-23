@@ -15,6 +15,17 @@ describe('evaluateChangeFreeze', () => {
     });
   });
 
+  it('allows the registered go-live remediation validator while Phase 0 is active', () => {
+    expect(evaluateChangeFreeze('RB-GOLIVE-REMEDIATION-VALIDATE-001', 'true')).toEqual({
+      allowed: true,
+      freezeActive: true,
+    });
+    expect(evaluateChangeFreeze('RB-GOLIVE-REMEDIATION-VALIDATE-20260613', 'true')).toMatchObject({
+      allowed: false,
+      reason: 'CHANGE_FREEZE_ACTIVE',
+    });
+  });
+
   it('allows the verification-only Vector Zulu preflight without lifting the freeze', () => {
     expect(evaluateChangeFreeze('RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1', 'true')).toEqual({
       allowed: true,
@@ -28,6 +39,17 @@ describe('evaluateChangeFreeze', () => {
 
   it('allows governed executor self-rollout while ordinary settlement remains frozen', () => {
     expect(evaluateChangeFreeze('RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03', 'true')).toEqual({
+      allowed: true,
+      freezeActive: true,
+    });
+    expect(evaluateChangeFreeze('RB-SETTLEMENT-RETRY-001', 'true')).toMatchObject({
+      allowed: false,
+      reason: 'CHANGE_FREEZE_ACTIVE',
+    });
+  });
+
+  it('allows only the governed non-value SWIFT status-request path during Phase 0', () => {
+    expect(evaluateChangeFreeze('RB-SWIFT-CONFIRMATION-ESCALATION-TX-001', 'true')).toEqual({
       allowed: true,
       freezeActive: true,
     });

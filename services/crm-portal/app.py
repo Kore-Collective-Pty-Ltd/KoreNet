@@ -17604,11 +17604,15 @@ def get_crypto_transactions():
 @app.route("/api/crypto/transactions", methods=["POST"])
 def create_crypto_transaction():
     data = request.get_json(force=True) or {}
-    import secrets
+    tx_hash = str(data.get("tx_hash") or "").strip() or None
+    payment_ref = str(data.get("payment_ref") or "").strip() or None
+    if not tx_hash and not payment_ref:
+        return _err(
+            "tx_hash or payment_ref is required for authoritative reconciliation"
+        )
 
     async def _do():
         async with _pool.acquire() as conn:
-            tx_hash = data.get("tx_hash") or ("0x" + secrets.token_hex(32))
             vid = data.get("vault_id") or None
             row = await conn.fetchrow(
                 """INSERT INTO crm_crypto_transactions
@@ -17627,14 +17631,142 @@ def create_crypto_transaction():
                 float(data.get("gas_fee", 0)) if data.get("gas_fee") else None,
                 data.get("beneficiary_id"),
                 vid,
-                data.get("payment_ref"),
+                payment_ref,
                 data.get("notes"),
                 "PENDING",
             )
-            return tx_hash
+            return str(row["id"]) if row else None
 
-    tx = run_async(_do())
-    return jsonify({"tx_hash": tx}), 201
+    transaction_id = run_async(_do())
+    if transaction_id is None:
+        return jsonify({"error": "Transaction identifier already exists"}), 409
+    return jsonify(
+        {"id": transaction_id, "tx_hash": tx_hash, "payment_ref": payment_ref}
+    ), 201
+
+
+_CRYPTO_TERMINAL_STATUSES = frozenset({"CONFIRMED", "COMPLETED", "FAILED", "REJECTED"})
+
+
+async def _reconcile_crypto_transactions_from_fabric(correlation_id: str) -> Dict[str, Any]:
+    """Apply authoritative Fabric crypto outcomes to CRM tracking records."""
+    if not KORENET_DSN:
+        raise RuntimeError("KORENET_PG_CONNECTION_STRING is not configured")
+
+    base_dsn = KORENET_DSN.rsplit("/", 1)[0]
+    if base_dsn.endswith("/postgres"):
+        base_dsn = base_dsn[: -len("/postgres")]
+    fabric_pool = await asyncpg.create_pool(
+        dsn=base_dsn + "/korenet_fabric",
+        min_size=1,
+        max_size=2,
+        command_timeout=30,
+        ssl="require",
+    )
+    try:
+        async with fabric_pool.acquire() as fabric_conn:
+            source_rows = await fabric_conn.fetch(
+                """SELECT transaction_id, tx_hash, status, confirmations,
+                          block_number, confirmed_at
+                     FROM public.crypto_transactions
+                    WHERE UPPER(status) = ANY($1::text[])
+                      AND (tx_hash IS NOT NULL OR transaction_id IS NOT NULL)
+                    ORDER BY created_at
+                    LIMIT 10000""",
+                list(_CRYPTO_TERMINAL_STATUSES),
+            )
+    finally:
+        await fabric_pool.close()
+
+    matched = 0
+    payment_updates = 0
+    unchanged = 0
+    async with _pool.acquire() as crm_conn:
+        async with crm_conn.transaction():
+            for source in source_rows:
+                status = str(source["status"]).upper()
+                result = await crm_conn.execute(
+                    """UPDATE crm_crypto_transactions
+                          SET status=$1,
+                              block_number=COALESCE($2, block_number),
+                              confirmed_at=CASE
+                                  WHEN $1 IN ('CONFIRMED', 'COMPLETED')
+                                  THEN COALESCE($3, confirmed_at, NOW())
+                                  ELSE confirmed_at
+                              END
+                        WHERE (tx_hash=$4 OR payment_ref=$5)
+                          AND (status IS DISTINCT FROM $1
+                               OR block_number IS DISTINCT FROM COALESCE($2, block_number)
+                               OR ($1 IN ('CONFIRMED', 'COMPLETED') AND confirmed_at IS NULL))""",
+                    status,
+                    source["block_number"],
+                    source["confirmed_at"],
+                    source["tx_hash"],
+                    source["transaction_id"],
+                )
+                updated = int(result.rsplit(" ", 1)[-1])
+                matched += updated
+                payment_result = await crm_conn.execute(
+                    """UPDATE crm_payments
+                          SET status=$1, updated_at=NOW()
+                        WHERE payment_ref=$2
+                          AND payment_type IN ('CRYPTO', 'CRYPTO_PURCHASE')
+                          AND status IS DISTINCT FROM $1""",
+                    status,
+                    source["transaction_id"],
+                )
+                payment_updated = int(payment_result.rsplit(" ", 1)[-1])
+                payment_updates += payment_updated
+                unchanged += 1 if updated == 0 and payment_updated == 0 else 0
+
+    summary = {
+        "correlationId": correlation_id,
+        "sourceRecords": len(source_rows),
+        "updated": matched,
+        "paymentUpdates": payment_updates,
+        "unmatchedOrUnchanged": unchanged,
+    }
+    log.info(
+        '{"event":"crm.crypto.reconciled","correlationId":"%s",'
+        '"severity":"INFO","source":"crm-portal","sourceRecords":%d,'
+        '"updated":%d,"paymentUpdates":%d,"unmatchedOrUnchanged":%d}',
+        correlation_id,
+        len(source_rows),
+        matched,
+        payment_updates,
+        unchanged,
+    )
+    return summary
+
+
+@app.route("/api/crypto/transactions/reconcile", methods=["POST"])
+@require_role("admin", "superadmin", "crm_admin", "service")
+def reconcile_crypto_transactions():
+    correlation_id = (
+        request.headers.get("X-Correlation-ID")
+        or request.headers.get("X-Correlation-Id")
+        or str(uuid.uuid4())
+    )
+    try:
+        return jsonify(
+            run_async(
+                _reconcile_crypto_transactions_from_fabric(correlation_id),
+                timeout=60.0,
+            )
+        )
+    except Exception as exc:
+        log.error(
+            '{"event":"crm.crypto.reconcile.failed","correlationId":"%s",'
+            '"severity":"HIGH","source":"crm-portal","error":"%s"}',
+            correlation_id,
+            str(exc),
+        )
+        return jsonify(
+            {
+                "error": "Crypto reconciliation failed closed",
+                "correlationId": correlation_id,
+            }
+        ), 503
 
 
 # Terminal crypto statuses that are authoritative in the Fabric ledger.

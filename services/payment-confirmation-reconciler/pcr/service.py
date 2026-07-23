@@ -8,7 +8,9 @@ implemented — no stubs. Fail-closed throughout; never fabricates a bank refere
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, Optional
+import re
+from typing import Any, Dict, List, Optional
+from uuid import UUID
 
 from .config import Settings
 from .events import emit_error, emit_event
@@ -24,6 +26,15 @@ from .transmit import (
 )
 
 logger = logging.getLogger("pcr.service")
+
+_BIC_PATTERN = re.compile(r"^[A-Z0-9]{6}[A-Z2-9][A-NP-Z0-9](?:[A-Z0-9]{3})?$")
+
+
+def _valid_uetr(value: str) -> bool:
+    try:
+        return str(UUID(value)) == value.lower()
+    except (ValueError, AttributeError):
+        return False
 
 
 async def _maybe_transmit_confirmation(
@@ -174,6 +185,89 @@ async def _request_bank_ack(
         return {"transmit": "failed", "reason": str(exc)}
 
 
+async def request_historical_pacs028(
+    *,
+    bank_bics: List[str],
+    max_batch: int,
+    correlation_id: str,
+    sources: Sources,
+    settings: Settings,
+) -> Dict[str, Any]:
+    """Send bounded pacs.028 nudges for historical, unconfirmed target payments."""
+    normalized = sorted({bic.strip().upper() for bic in bank_bics if bic.strip()})
+    invalid = [bic for bic in normalized if not _BIC_PATTERN.fullmatch(bic)]
+    if invalid:
+        raise ValueError(f"invalid BICs: {', '.join(invalid)}")
+    if (
+        not settings.is_active
+        or not settings.transmit_configured
+        or not settings.lick_key
+    ):
+        raise TransmitUnavailable(
+            "historical pacs.028 requires ACTIVE mode, SWIFT gateway, sender BIC, and LICK key"
+        )
+    limit = min(max(1, max_batch), settings.max_batch, settings.escalate_max_per_cycle)
+    payments = sources.get_historical_unconfirmed_payments(
+        normalized, limit, correlation_id=correlation_id
+    )
+    receipts: List[Dict[str, Any]] = []
+    skipped_confirmed = 0
+    skipped_invalid_uetr = 0
+    for payment in payments:
+        if not _valid_uetr(payment.uetr):
+            skipped_invalid_uetr += 1
+            emit_error(
+                settings,
+                code="HISTORICAL_PACS028_INVALID_UETR",
+                message=f"historical payment has invalid UETR: {payment.uetr}",
+                correlation_id=correlation_id,
+                category="payment",
+            )
+            continue
+        evidence = sources.get_evidence(payment.uetr, correlation_id=correlation_id)
+        if evidence is not None:
+            skipped_confirmed += 1
+            continue
+        purpose = "PAYMENT_STATUS_REQUEST"
+        signature, lick_timestamp = lick_sign_timestamped(
+            {
+                "uetr": payment.uetr,
+                "correlationId": correlation_id,
+                "purpose": purpose,
+            },
+            key=settings.lick_key,
+        )
+        result = await transmit_pacs028_status_request(
+            receiver_bic=payment.beneficiary_bic or "",
+            uetr=payment.uetr,
+            correlation_id=correlation_id,
+            payload={"uetr": payment.uetr, "purpose": purpose},
+            lick_signature=signature or "",
+            lick_timestamp=lick_timestamp,
+            settings=settings,
+        )
+        receipt = {
+            "uetr": payment.uetr,
+            "receiverBic": payment.beneficiary_bic,
+            "source": payment.source,
+            **result,
+        }
+        receipts.append(receipt)
+        emit_event(
+            settings,
+            event_type="HistoricalPacs028Transmitted",
+            correlation_id=correlation_id,
+            payload=receipt,
+        )
+    return {
+        "selected": len(payments),
+        "skippedConfirmed": skipped_confirmed,
+        "skippedInvalidUetr": skipped_invalid_uetr,
+        "transmitted": len(receipts),
+        "receipts": receipts,
+    }
+
+
 async def handle_request(
     *,
     request_type: RequestType,
@@ -252,6 +346,7 @@ async def handle_request(
         code=f"{request_type.value.upper()}_UNAVAILABLE",
         message=f"{backend} lookup for UETR {uetr} unavailable: {reason}",
         correlation_id=correlation_id,
+        causation_id=uetr,
         severity="MEDIUM",
     )
     return RequestOutcome(
