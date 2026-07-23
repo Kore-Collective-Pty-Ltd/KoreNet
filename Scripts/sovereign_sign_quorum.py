@@ -1,4 +1,8 @@
-"""Sovereign quorum registration + signing CLI for RB-MASTER-SOVEREIGN-ARMED-V1.
+"""Sovereign quorum registration + signing CLI for gated runbooks.
+
+Operates on a QUORUM_REQUEST_*.json authority record. Defaults to the
+RB-MASTER-SOVEREIGN-ARMED-V1 registration; target any other runbook's record with
+--request (e.g. an infrastructure-rollout runbook).
 
 Commands:
   register  Register a named signer (and optionally provision their Key Vault key).
@@ -20,6 +24,8 @@ Examples:
   python Scripts/sovereign_sign_quorum.py register --signer alice
   python Scripts/sovereign_sign_quorum.py sign --signer alice --vault koreconfigsa
   python Scripts/sovereign_sign_quorum.py sign --signer alice   # key already in env
+  python Scripts/sovereign_sign_quorum.py status \\
+    --request docs/runbooks/registration/QUORUM_REQUEST_RB-PLATFORM-ROLLOUT-001.json
 """
 
 from __future__ import annotations
@@ -45,7 +51,7 @@ REQUEST_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "docs", "runbooks", "registration",
     "QUORUM_REQUEST_RB-MASTER-SOVEREIGN-ARMED-V1.json",
-)
+)  # default; override at runtime with --request <path>
 KEY_ENV = "SOVEREIGN_SIGNING_KEY"
 SIGNER_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}$")
 
@@ -299,26 +305,48 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Sovereign quorum registration + signing CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
+    def _add_request(p: argparse.ArgumentParser) -> None:
+        p.add_argument(
+            "--request",
+            help="Path to the QUORUM_REQUEST_*.json to operate on "
+                 "(default: the master runbook registration).",
+        )
+
     p_reg = sub.add_parser("register", help="Register a named signer")
     p_reg.add_argument("--signer", required=True, help="Signer id (lowercase alphanumeric/hyphen)")
     p_reg.add_argument("--role", default="sovereign-signer", help="Signer role label")
     p_reg.add_argument("--provision-key", action="store_true", help="Generate + store the signer's KV key")
     p_reg.add_argument("--vault", help="Key Vault name (required with --provision-key)")
+    _add_request(p_reg)
     p_reg.set_defaults(func=cmd_register)
 
     p_rev = sub.add_parser("revoke", help="Revoke a registered signer")
     p_rev.add_argument("--signer", required=True)
+    _add_request(p_rev)
     p_rev.set_defaults(func=cmd_revoke)
 
     p_sign = sub.add_parser("sign", help="Sign your slot")
     p_sign.add_argument("--signer", required=True)
     p_sign.add_argument("--vault", help="Key Vault to fetch the signing key from (if not in env)")
+    _add_request(p_sign)
     p_sign.set_defaults(func=cmd_sign)
 
     p_status = sub.add_parser("status", help="Show quorum status")
+    _add_request(p_status)
     p_status.set_defaults(func=cmd_status)
 
     args = parser.parse_args()
+
+    # Optionally target a different quorum request file (e.g. an infrastructure-rollout
+    # runbook's authority record). Defaults to the master runbook registration.
+    request = getattr(args, "request", None)
+    if request:
+        global REQUEST_PATH
+        REQUEST_PATH = os.path.abspath(request)
+        if not os.path.isfile(REQUEST_PATH):
+            print(f"ERROR: request file not found: {REQUEST_PATH}", file=sys.stderr)
+            return 2
+
     return args.func(args)
 
 
