@@ -94,6 +94,12 @@ spec:
             limits:
               cpu: "500m"
               memory: "512Mi"
+          volumeMounts:
+            # Mounting the CSI volume is what triggers the Key Vault -> k8s Secret
+            # sync (secretObjects) that materializes investec-pb-secrets.
+            - name: investec-secrets-store
+              mountPath: /mnt/secrets-store
+              readOnly: true
           livenessProbe:
             httpGet:
               path: /health
@@ -106,6 +112,13 @@ spec:
               port: 8080
             initialDelaySeconds: 5
             periodSeconds: 15
+      volumes:
+        - name: investec-secrets-store
+          csi:
+            driver: secrets-store.csi.x-k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: investec-pb-spc
 ---
 apiVersion: v1
 kind: Service
@@ -122,3 +135,52 @@ spec:
       port: 80
       targetPort: 8080
   type: ClusterIP
+---
+# Key Vault -> k8s Secret sync for the Investec Programmable Banking integration.
+#
+# Projects the three Investec API credentials from Azure Key Vault (koreconfigsa)
+# via the Secrets Store CSI driver into the Secret `investec-pb-secrets`, whose keys
+# (clientId / clientSecret / apiKey) are consumed by the deployment env above. The
+# service fails closed (/readyz -> 503) until these are present. Mounting the SPC
+# volume in the deployment (see volumes/volumeMounts) is what triggers the sync.
+#
+# PRECONDITION (operator, out-of-band): the three Key Vault secret objects named
+# below (investec-client-id / investec-client-secret / investec-api-key) must be
+# created in the `koreconfigsa` Key Vault with the REAL Investec credentials. These
+# values never appear in this repo, an image, or a ConfigMap.
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: investec-pb-spc
+  namespace: default
+  labels:
+    app: investec-pb
+spec:
+  provider: azure
+  parameters:
+    keyvaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
+    objects: |
+      array:
+        - |
+          objectName: investec-client-id
+          objectType: secret
+        - |
+          objectName: investec-client-secret
+          objectType: secret
+        - |
+          objectName: investec-api-key
+          objectType: secret
+  secretObjects:
+    - secretName: investec-pb-secrets
+      type: Opaque
+      data:
+        - key: clientId
+          objectName: investec-client-id
+        - key: clientSecret
+          objectName: investec-client-secret
+        - key: apiKey
+          objectName: investec-api-key
