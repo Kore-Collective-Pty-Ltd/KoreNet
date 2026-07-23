@@ -19,12 +19,17 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "services", "sh
 
 import koreid  # noqa: E402
 import settlement_modernization as sm  # noqa: E402
+from kore_pipeline_integration import (  # noqa: E402
+    SettlementPreRoutingGate,
+    StaticScreeningProvider,
+)
 from settlement_modernization import (  # noqa: E402
     Decision,
     ExposureBreach,
     GovernanceGate,
     GovernanceRejected,
     IllegalTransition,
+    PreRoutingBlocked,
     Priority,
     SettlementEngine,
     SettlementError,
@@ -395,3 +400,149 @@ def test_sla_register_rejects_non_positive():
     engine = _engine()
     with pytest.raises(SettlementError):
         engine.sla.register("*", SettlementState.FINALIZED, max_seconds=0)
+
+
+# ------------------------------------------------ pre-routing AML gate wiring
+def _aml_obj(**over):
+    """A clean CoreID/AML object whose tx is 1000.00 USD (matches gated initiate)."""
+    base = {
+        "coreId": "KID-ENT-001",
+        "entityType": "org",
+        "legalName": "Acme Trading Ltd",
+        "jurisdiction": "ZA",
+        "account": {"bankCoreId": "KID-BANK-9", "vaultType": "nostro"},
+        "transaction": {
+            "transactionId": "TX-1",
+            "amount": "1000.00",
+            "currency": "USD",
+            "timestamp": "2026-07-10T10:30:00Z",
+            "sourceCoreId": "KID-SRC-1",
+            "destinationCoreId": "KID-DST-1",
+        },
+        "routing": {
+            "koreRouteId": "KID-ROUTE-1",
+            "path": ["kore", "vault", "settlement"],
+        },
+        "risk": {"riskScore": "low", "expectedBehavior": "trade-settlement"},
+        "compliance": {
+            "sanctionsStatus": "clear",
+            "pepStatus": False,
+            "countryRisk": "low",
+        },
+    }
+    base.update(over)
+    return base
+
+
+def _gated_engine(**gate_kw) -> SettlementEngine:
+    return SettlementEngine(
+        clock=_Clock(), pre_routing_gate=SettlementPreRoutingGate(**gate_kw)
+    )
+
+
+def _ginit(engine: SettlementEngine, *, amount="1000.00", aml_object=None, **kw):
+    """initiate() that forwards aml_object (the shared _initiate helper drops it)."""
+    return engine.initiate(
+        debtor=kw.get("debtor", _kid("debtor")),
+        creditor=kw.get("creditor", _kid("creditor")),
+        amount=amount,
+        currency=kw.get("currency", "USD"),
+        corridor=kw.get("corridor", "ZA-US"),
+        rail=kw.get("rail", "SWIFT"),
+        priority=kw.get("priority", "NORMAL"),
+        aml_object=aml_object,
+    )
+
+
+def test_gated_initiate_cleared_routes_and_stamps_anchor():
+    engine = _gated_engine()
+    inst = _ginit(engine, amount="1000.00", aml_object=_aml_obj())
+    # instruction created + enqueued + exposed
+    assert engine.machine.get(inst.id).id == inst.id
+    assert len(engine.queue) == 1
+    stamp = inst.metadata["pre_routing_gate"]
+    assert stamp["outcome"] == "CLEARED"
+    assert stamp["anchor"].startswith("KID-PREGATE-PIPE-")
+    assert stamp["aml_anchor"]
+
+
+def test_gated_initiate_requires_aml_object():
+    engine = _gated_engine()
+    with pytest.raises(PreRoutingBlocked) as exc:
+        _ginit(engine, amount="1000.00", aml_object=None)  # no aml_object
+    assert "un-screened" in str(exc.value)
+    # nothing was created
+    assert engine.machine.all() == []
+
+
+def test_gated_initiate_blocks_on_declared_sanctions_and_creates_nothing():
+    engine = _gated_engine()
+    obj = _aml_obj(
+        compliance={
+            "sanctionsStatus": "flagged",
+            "pepStatus": False,
+            "countryRisk": "low",
+        }
+    )
+    with pytest.raises(PreRoutingBlocked) as exc:
+        _ginit(engine, amount="1000.00", aml_object=obj)
+    assert exc.value.gate_result is not None
+    assert exc.value.gate_result.outcome.value == "BLOCKED"
+    assert engine.machine.all() == []  # fail-closed: no instruction, no queue entry
+
+
+def test_gated_initiate_holds_for_review_is_fail_closed():
+    engine = _gated_engine()
+    obj = _aml_obj(
+        compliance={
+            "sanctionsStatus": "clear",
+            "pepStatus": True,
+            "countryRisk": "low",
+        }
+    )
+    with pytest.raises(PreRoutingBlocked) as exc:
+        _ginit(engine, amount="1000.00", aml_object=obj)
+    assert exc.value.gate_result.outcome.value == "HOLD_FOR_REVIEW"
+    assert engine.machine.all() == []
+
+
+def test_gated_initiate_amount_mismatch_holds():
+    engine = _gated_engine()
+    # aml tx is 1000.00 but we initiate 500.00 -> discrepancy -> HOLD -> blocked route
+    with pytest.raises(PreRoutingBlocked):
+        _ginit(engine, amount="500.00", aml_object=_aml_obj())
+    assert engine.machine.all() == []
+
+
+def test_gated_initiate_screening_override_blocks():
+    engine = _gated_engine(
+        screening_provider=StaticScreeningProvider(
+            sanctioned_names=["Acme Trading Ltd"]
+        )
+    )
+    with pytest.raises(PreRoutingBlocked) as exc:
+        _ginit(engine, amount="1000.00", aml_object=_aml_obj())
+    assert exc.value.gate_result.outcome.value == "BLOCKED"
+    assert engine.machine.all() == []
+
+
+def test_ungated_engine_rejects_aml_object_no_silent_skip():
+    engine = _engine()  # no pre_routing_gate configured
+    with pytest.raises(PreRoutingBlocked) as exc:
+        _ginit(engine, amount="1000.00", aml_object=_aml_obj())
+    assert "silently skip screening" in str(exc.value)
+    assert engine.machine.all() == []
+
+
+def test_ungated_engine_unchanged_when_no_aml_object():
+    engine = _engine()
+    inst = _initiate(engine, amount="1000.00")
+    assert engine.machine.get(inst.id).id == inst.id
+    assert "pre_routing_gate" not in inst.metadata
+
+
+def test_gated_cleared_settlement_completes_happy_path():
+    engine = _gated_engine()
+    inst = _ginit(engine, amount="1000.00", aml_object=_aml_obj())
+    _happy_path(engine, inst.id)
+    assert engine.machine.get(inst.id).state is SettlementState.RECONCILED
