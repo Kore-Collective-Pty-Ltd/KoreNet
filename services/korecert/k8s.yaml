@@ -1,0 +1,170 @@
+# korecert — KoreNet Certification & Verification service.
+#
+# Issues signed internal certificates and serves the public verification
+# endpoint that backs each credential's `verifiable` claim. A credential is
+# VERIFIED only when it was issued here, its signature still matches, and it is
+# not revoked — the service asserts NO external accreditation.
+#
+# Durability: certificate records persist to a JSON file on a PVC
+# (KORECERT_STORE_FILE=/data/certs.json). Root filesystem stays read-only; only
+# /data is writable. Single replica (RWO PVC + file store) — for HA, swap the
+# store for the Postgres-backed store and raise replicas.
+#
+# Signing key: sourced from Key Vault via the CSI SecretProviderClass below and
+# projected into env as KORECERT_SIGNING_KEY. It is NEVER hardcoded here.
+#
+# OPERATOR PRECONDITION (out-of-band, no values in this repo/image):
+#   1. Create Key Vault secret `korecert-signing-key` in vault `koreconfigsa`
+#      with a strong random value (>= 32 bytes).
+#   2. Set the SecretProviderClass userAssignedIdentityID + tenantId to the
+#      SAME UAMI/tenant the sibling CSI SecretProviderClasses use on this cluster.
+#   Applying to the live cluster is a separate gated action.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korecert
+  namespace: default
+  labels:
+    app: korecert
+    version: "1.0.0"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: korecert
+  template:
+    metadata:
+      labels:
+        app: korecert
+        version: "1.0.0"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: korecert
+          image: korenetsacr.azurecr.io/korecert:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          env:
+            - name: KORECERT_SIGNING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korecert-secrets
+                  key: signingKey
+            - name: KORECERT_STORE_FILE
+              value: "/data/certs.json"
+            - name: KORECERT_VERIFY_BASE_URL
+              value: "https://verify.korenet.cloud"
+            # - name: SERVICE_BUS_NAMESPACE_FQDN
+            #   value: "korenet-servicebus.servicebus.windows.net"
+            - name: KORECERT_EVENT_TOPIC
+              value: "korenet-certification-events"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: cert-store
+              mountPath: /data
+            - name: kv-secrets
+              mountPath: /mnt/secrets-store
+              readOnly: true
+      volumes:
+        - name: cert-store
+          persistentVolumeClaim:
+            claimName: korecert-store
+        - name: kv-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: korecert-spc
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: korecert-store
+  namespace: default
+  labels:
+    app: korecert
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korecert
+  namespace: default
+  labels:
+    app: korecert
+spec:
+  type: ClusterIP
+  selector:
+    app: korecert
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
+---
+# CSI SecretProviderClass — syncs the signing key from Key Vault into the
+# `korecert-secrets` Secret. Fill userAssignedIdentityID + tenantId to match the
+# sibling SecretProviderClasses on this cluster (operator precondition).
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: korecert-spc
+  namespace: default
+  labels:
+    app: korecert
+spec:
+  provider: azure
+  secretObjects:
+    - secretName: korecert-secrets
+      type: Opaque
+      data:
+        - objectName: korecert-signing-key
+          key: signingKey
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: "<SET_TO_CLUSTER_KV_UAMI_CLIENT_ID>"
+    keyvaultName: "koreconfigsa"
+    tenantId: "<SET_TO_TENANT_ID>"
+    objects: |
+      array:
+        - |
+          objectName: korecert-signing-key
+          objectType: secret
