@@ -39,6 +39,12 @@ public sealed class ModuleConfig
 
     /// <summary>Bearer secret (or resolved Key Vault ref) for downstream service auth.</summary>
     public required string DownstreamAuthSecret { get; init; }
+
+    /// <summary>
+    /// HMAC shared secret for the authenticated PACS.028 nudge to PCR. May be empty when not
+    /// provisioned; in that case the nudge path is skipped (fail-closed at call-time) rather
+    /// than blocking module startup, matching PCR's own request-time posture.
+    /// </summary>
     public required string PcrWebhookSecret { get; init; }
     public required string AttemptLogConnectionString { get; init; }
 
@@ -183,8 +189,7 @@ public sealed class ModuleConfig
                                    ?? string.Empty,
             PcrWebhookSecret = configuration["KoreIdSettlement:PcrWebhookSecret"]?.Trim()
                                ?? configuration["PCR_WEBHOOK_SECRET"]?.Trim()
-                               ?? throw new KoreIdSettlementConfigurationException(
-                                   "PCR_WEBHOOK_SECRET is required for authenticated PACS.028 transmission."),
+                               ?? string.Empty,
             AttemptLogConnectionString = managedAttemptLogConnection,
             SovereignAuthorityTier = configuration["KoreIdSettlement:SovereignAuthorityTier"]?.Trim()
                                      ?? "omega777-master-quantum-sovereign",
