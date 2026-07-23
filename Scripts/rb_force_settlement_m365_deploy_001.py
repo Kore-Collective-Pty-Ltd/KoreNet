@@ -20,9 +20,13 @@ EXPECTED = {
     "registry": "korenetsacr",
     "repository": "koreid-bank-settlement-control",
     "imageTag": "1.6.2",
+    "apiRepository": "korenet-api",
+    "apiImageTag": "koreid-force-settlement-1.6.2",
     "namespace": "default",
     "deployment": "koreid-bank-settlement-control",
     "container": "koreid-bank-settlement",
+    "apiDeployment": "korenet-api",
+    "apiContainer": "korenet-api",
 }
 
 
@@ -139,6 +143,17 @@ def main() -> int:
     if build.returncode != 0:
         fail("ACR build failed", 5)
 
+    api_build = run([
+        "az", "acr", "build",
+        "--registry", EXPECTED["registry"],
+        "--image", f"{EXPECTED['apiRepository']}:{EXPECTED['apiImageTag']}",
+        "--file", "KoreNet.API/Dockerfile",
+        ".",
+        "--only-show-errors",
+    ], 3600)
+    if api_build.returncode != 0:
+        fail("KoreNet API ACR build failed", 5)
+
     migration_path = "Fabric.Data/Migrations/20260723021000_AddKoreIdForcedSettlementAttempts.sql"
     if not os.path.isfile(migration_path):
         fail("Forced settlement attempt migration is missing", 5, migrationPath=migration_path)
@@ -250,6 +265,17 @@ def main() -> int:
         fail("Unable to resolve immutable ACR digest", 5)
     immutable_image = f"korenetsacr.azurecr.io/{EXPECTED['repository']}@{digest}"
 
+    api_digest_result = run([
+        "az", "acr", "repository", "show",
+        "--name", EXPECTED["registry"],
+        "--image", f"{EXPECTED['apiRepository']}:{EXPECTED['apiImageTag']}",
+        "--query", "digest", "-o", "tsv", "--only-show-errors",
+    ], 120)
+    api_digest = api_digest_result.stdout.strip()
+    if api_digest_result.returncode != 0 or not api_digest.startswith("sha256:"):
+        fail("Unable to resolve immutable KoreNet API digest", 5)
+    immutable_api_image = f"korenetsacr.azurecr.io/{EXPECTED['apiRepository']}@{api_digest}"
+
     previous_result = run([
         "kubectl", "get", "deployment", EXPECTED["deployment"], "-n", EXPECTED["namespace"],
         "-o", "jsonpath={.spec.template.spec.containers[?(@.name==\"koreid-bank-settlement\")].image}",
@@ -258,12 +284,43 @@ def main() -> int:
     if previous_result.returncode != 0 or not previous_image:
         fail("Unable to resolve rollback image", 6)
 
+    previous_api_result = run([
+        "kubectl", "get", "deployment", EXPECTED["apiDeployment"], "-n", EXPECTED["namespace"],
+        "-o", f"jsonpath={{.spec.template.spec.containers[?(@.name==\"{EXPECTED['apiContainer']}\")].image}}",
+    ], 120)
+    previous_api_image = previous_api_result.stdout.strip()
+    if previous_api_result.returncode != 0 or not previous_api_image:
+        fail("Unable to resolve KoreNet API rollback image", 6)
+
+    api_image_result = run([
+        "kubectl", "set", "image", f"deployment/{EXPECTED['apiDeployment']}",
+        f"{EXPECTED['apiContainer']}={immutable_api_image}", "-n", EXPECTED["namespace"],
+    ], 180)
+    if api_image_result.returncode != 0:
+        fail("Failed to set immutable KoreNet API image", 6)
+
+    api_rollout = run([
+        "kubectl", "rollout", "status", f"deployment/{EXPECTED['apiDeployment']}",
+        "-n", EXPECTED["namespace"], "--timeout=900s",
+    ], 960)
+    if api_rollout.returncode != 0:
+        run([
+            "kubectl", "set", "image", f"deployment/{EXPECTED['apiDeployment']}",
+            f"{EXPECTED['apiContainer']}={previous_api_image}", "-n", EXPECTED["namespace"],
+        ], 180)
+        run(["kubectl", "rollout", "status", f"deployment/{EXPECTED['apiDeployment']}", "-n", EXPECTED["namespace"], "--timeout=900s"], 960)
+        fail("KoreNet API health gate failed; previous image restored", 7, previousApiImage=previous_api_image)
+
     env_result = run([
         "kubectl", "set", "env", f"deployment/{EXPECTED['deployment']}", "-n", EXPECTED["namespace"],
         f"KoreIdSettlement__CredentialBrokerUrl=https://auth.korenet.cloud/api/v1/identity/session",
         f"KoreIdSettlement__M365RedirectUri={EXPECTED['callbackUri']}",
     ], 180)
     if env_result.returncode != 0:
+        run([
+            "kubectl", "set", "image", f"deployment/{EXPECTED['apiDeployment']}",
+            f"{EXPECTED['apiContainer']}={previous_api_image}", "-n", EXPECTED["namespace"],
+        ], 180)
         fail("Failed to apply M365 runtime configuration", 6)
 
     image_result = run([
@@ -271,6 +328,10 @@ def main() -> int:
         f"{EXPECTED['container']}={immutable_image}", "-n", EXPECTED["namespace"],
     ], 180)
     if image_result.returncode != 0:
+        run([
+            "kubectl", "set", "image", f"deployment/{EXPECTED['apiDeployment']}",
+            f"{EXPECTED['apiContainer']}={previous_api_image}", "-n", EXPECTED["namespace"],
+        ], 180)
         fail("Failed to set immutable deployment image", 6)
 
     rollout = run([
@@ -283,10 +344,15 @@ def main() -> int:
             f"{EXPECTED['container']}={previous_image}", "-n", EXPECTED["namespace"],
         ], 180)
         run(["kubectl", "rollout", "status", f"deployment/{EXPECTED['deployment']}", "-n", EXPECTED["namespace"], "--timeout=600s"], 660)
-        fail("Deployment health gate failed; previous image restored", 7, previousImage=previous_image)
+        run([
+            "kubectl", "set", "image", f"deployment/{EXPECTED['apiDeployment']}",
+            f"{EXPECTED['apiContainer']}={previous_api_image}", "-n", EXPECTED["namespace"],
+        ], 180)
+        run(["kubectl", "rollout", "status", f"deployment/{EXPECTED['apiDeployment']}", "-n", EXPECTED["namespace"], "--timeout=900s"], 960)
+        fail("Deployment health gate failed; previous site and API images restored", 7, previousImage=previous_image, previousApiImage=previous_api_image)
 
     verify_public_site()
-    emit("HIGH", "Force Settlement M365 deployment completed", image=immutable_image, callbackUri=EXPECTED["callbackUri"])
+    emit("HIGH", "Force Settlement M365 deployment completed", image=immutable_image, apiImage=immutable_api_image, callbackUri=EXPECTED["callbackUri"])
     return 0
 
 

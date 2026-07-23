@@ -1760,6 +1760,8 @@ builder.Services.AddScoped<KoreNet.API.Services.INotificationService, KoreNet.AP
 builder.Services.AddScoped<global::Common.Fabric.Services.IEscrowSmartContractService, global::Common.Fabric.Services.EscrowSmartContractService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalSettlementService, global::Common.Fabric.Services.UniversalSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IUniversalSettlementService, KoreNet.API.Services.CorePlatform.UniversalSettlementService>();
+builder.Services.AddScoped<KoreNet.API.Services.Settlement.ISettlementRailEligibilityService, KoreNet.API.Services.Settlement.SettlementRailEligibilityService>();
+builder.Services.AddScoped<KoreNet.API.Services.Settlement.IForcedSettlementExecutionGuard, KoreNet.API.Services.Settlement.ForcedSettlementExecutionGuard>();
 
 // STP/1 Layer Service - Straight-Through Processing for automated end-to-end payment processing
 builder.Services.AddScoped<global::Common.Fabric.Services.ISTP1LayerService, global::Common.Fabric.Services.STP1LayerService>();

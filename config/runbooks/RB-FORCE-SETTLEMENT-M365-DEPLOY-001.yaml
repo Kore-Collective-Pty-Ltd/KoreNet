@@ -20,9 +20,13 @@ deployment:
   registry: korenetsacr
   repository: koreid-bank-settlement-control
   imageTag: "1.6.2"
+  apiRepository: korenet-api
+  apiImageTag: koreid-force-settlement-1.6.2
   namespace: default
   deployment: koreid-bank-settlement-control
   container: koreid-bank-settlement
+  apiDeployment: korenet-api
+  apiContainer: korenet-api
 
 implementation:
   executionPath: python-script
