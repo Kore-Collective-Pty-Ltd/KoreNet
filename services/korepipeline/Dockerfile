@@ -8,7 +8,7 @@ COPY korepipeline/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 ARG CACHEBUST=0
 # Canonical shared modules (single source of truth in services/shared).
-COPY shared/koreid.py shared/kore_financial_pipeline.py shared/kore_pipeline_integration.py /app/
+COPY shared/koreid.py shared/kore_financial_pipeline.py shared/kore_pipeline_integration.py shared/kore_pipeline_reporting.py /app/
 COPY korepipeline/app.py /app/
 RUN useradd -m -u 1000 appuser
 USER appuser
