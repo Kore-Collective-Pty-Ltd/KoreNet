@@ -1441,6 +1441,169 @@
           }
         }
       }
+    },
+    "/api/v1/diagnostics/samples": {
+      "post": {
+        "summary": "Diagnostics Ingest",
+        "description": "Record one agent telemetry sample (AI observability #24). READ-ONLY\nobservability: stores + summarizes telemetry, never mutates any financial or\nsettlement state. Fail-closed on malformed input.",
+        "operationId": "diagnostics_ingest_api_v1_diagnostics_samples_post",
+        "parameters": [
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiagnosticsSample"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Diagnostics Ingest Api V1 Diagnostics Samples Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diagnostics": {
+      "get": {
+        "summary": "Diagnostics Fleet",
+        "description": "Fleet-wide diagnostic rollup (agent diagnostics #25 + quality scoring #29).",
+        "operationId": "diagnostics_fleet_api_v1_diagnostics_get",
+        "parameters": [
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Diagnostics Fleet Api V1 Diagnostics Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diagnostics/{agent_id}": {
+      "get": {
+        "summary": "Diagnostics Agent",
+        "description": "Per-agent diagnostic rollup (latency p50/p95/p99, error rate, throughput,\nquality + composite health score, HEALTHY/DEGRADED/UNHEALTHY status).",
+        "operationId": "diagnostics_agent_api_v1_diagnostics__agent_id__get",
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Diagnostics Agent Api V1 Diagnostics  Agent Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1532,6 +1695,67 @@
           "proof"
         ],
         "title": "CredentialVerify"
+      },
+      "DiagnosticsSample": {
+        "properties": {
+          "agentId": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Agentid"
+          },
+          "latencyMs": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Latencyms"
+          },
+          "success": {
+            "type": "boolean",
+            "title": "Success"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens"
+          },
+          "qualityScore": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qualityscore"
+          },
+          "timestamp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "agentId",
+          "latencyMs",
+          "success"
+        ],
+        "title": "DiagnosticsSample"
       },
       "GadgetSignal": {
         "properties": {
