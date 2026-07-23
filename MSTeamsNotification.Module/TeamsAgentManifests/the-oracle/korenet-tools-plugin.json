@@ -8,7 +8,8 @@
     {
       "type": "OpenApi",
       "auth": {
-        "type": "None"
+        "type": "ApiKeyPluginVault",
+        "reference_id": "${{THE_ORACLE_KORENET_API_KEY_REGISTRATION_ID}}"
       },
       "spec": {
         "url": "korenet-tools-openapi.json"
