@@ -49,8 +49,8 @@ public sealed class PaymentConfirmationReconciler(DownstreamHttpClient http, Mod
         // Step 2: request a real historical reconcile for this UETR.
         var res = await http.PostAsync(
             config.PaymentReconcilerBaseUrl,
-            "/reconcile/historical",
-            new { uetrs = new[] { uetr } },
+            "/api/v1/confirmations/reconcile/historical",
+            new { uetrs = new[] { uetr }, correlationId = request.CorrelationId },
             request.CorrelationId, ct);
 
         // The PCR returns per-UETR results; extract this UETR's real status. Never assume CONFIRMED.
@@ -113,7 +113,7 @@ public sealed class PaymentConfirmationReconciler(DownstreamHttpClient http, Mod
         JsonElement entry = default;
         var found = false;
 
-        if (body.TryGetProperty("results", out var results) && results.ValueKind == JsonValueKind.Array)
+        if (body.TryGetProperty("outcomes", out var results) && results.ValueKind == JsonValueKind.Array)
         {
             foreach (var item in results.EnumerateArray())
             {
