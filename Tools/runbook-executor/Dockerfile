@@ -46,6 +46,7 @@ COPY Scripts/rb_koreid_workforce_issue_001.py ./Scripts/rb_koreid_workforce_issu
 COPY Scripts/rb_onboarding_backfill_purge_001.py ./Scripts/rb_onboarding_backfill_purge_001.py
 COPY Scripts/rb_mcp_fleet_digest_rollout_001.py ./Scripts/rb_mcp_fleet_digest_rollout_001.py
 COPY Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py ./Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py
+COPY Scripts/rb_platform_rollout_001.py ./Scripts/rb_platform_rollout_001.py
 COPY Scripts/rb_copilot_prime_catalog_deploy_001.py ./Scripts/rb_copilot_prime_catalog_deploy_001.py
 COPY Scripts/rb_vz_mtls_cert_reissue_001.py ./Scripts/rb_vz_mtls_cert_reissue_001.py
 COPY Scripts/rb_swift_confirmation_escalation_tx_001.py ./Scripts/rb_swift_confirmation_escalation_tx_001.py
