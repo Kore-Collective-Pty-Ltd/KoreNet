@@ -33,6 +33,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import embeddings
+from anomaly import AnomalyDetector, AnomalyError
 from commandcentre import CommandCentre, CommandCentreError
 from diagnostics import AgentDiagnostics, DiagnosticsError
 from enterprise_search import (
@@ -111,6 +112,7 @@ _command_centre = CommandCentre()
 _graph = KnowledgeGraph()
 _rca = RootCauseAnalyzer()
 _diagnostics = AgentDiagnostics()
+_anomaly = AnomalyDetector()
 _enterprise_search = EnterpriseSearch(
     [
         MemorySearchSource(_memory, "session"),
@@ -272,6 +274,13 @@ class DiagnosticsSample(BaseModel):
     tokens: Optional[int] = Field(default=None, ge=0)
     qualityScore: Optional[float] = Field(default=None, ge=0.0, le=1.0)
     timestamp: Optional[float] = None
+
+
+class AnomalyDetect(BaseModel):
+    metric: str = Field(..., min_length=1)
+    points: List[Any] = Field(..., min_length=1,
+                              description="ordered numbers, or {value, timestamp?, label?}")
+    method: str = Field(default="robust_z", description="robust_z | ewma")
 
 
 # ---------------------------------------------------------------- app
@@ -758,6 +767,29 @@ def diagnostics_agent(agent_id: str,
         report = _diagnostics.agent_report(agent_id)
     except DiagnosticsError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
+    report["correlationId"] = cid
+    return report
+
+
+# ---------------------------------------------------------------- anomaly detection (#26)
+@app.post("/api/v1/anomaly/detect")
+def anomaly_detect(req: AnomalyDetect,
+                   x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+    """Score a metric time-series for anomalies (capability #26). READ-ONLY
+    analytics: robust z-score (median/MAD) or EWMA residual detection with
+    per-point severity + a summary roster. Never mutates any financial or
+    settlement state. Fail-closed on malformed input."""
+    cid = _cid(x_correlation_id)
+    try:
+        report = _anomaly.detect(req.metric, req.points, method=req.method)
+    except AnomalyError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    _emit("korenet_prime.anomaly.detect", cid,
+          {"metric": report["metric"], "method": report["method"],
+           "anomalyCount": report["anomalyCount"],
+           "worstSeverity": report["worstSeverity"]},
+          severity="HIGH" if report["worstSeverity"] in ("HIGH", "CRITICAL") else
+          "MEDIUM" if report["worstSeverity"] == "MEDIUM" else "LOW")
     report["correlationId"] = cid
     return report
 
