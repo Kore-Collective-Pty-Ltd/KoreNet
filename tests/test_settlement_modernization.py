@@ -406,18 +406,18 @@ def test_sla_register_rejects_non_positive():
 def _aml_obj(**over):
     """A clean CoreID/AML object whose tx is 1000.00 USD (matches gated initiate)."""
     base = {
-        "coreId": "KID-ENT-001",
+        "koreId": "KID-ENT-001",
         "entityType": "org",
         "legalName": "Acme Trading Ltd",
         "jurisdiction": "ZA",
-        "account": {"bankCoreId": "KID-BANK-9", "vaultType": "nostro"},
+        "account": {"bankKoreId": "KID-BANK-9", "vaultType": "nostro"},
         "transaction": {
             "transactionId": "TX-1",
             "amount": "1000.00",
             "currency": "USD",
             "timestamp": "2026-07-10T10:30:00Z",
-            "sourceCoreId": "KID-SRC-1",
-            "destinationCoreId": "KID-DST-1",
+            "sourceKoreId": "KID-SRC-1",
+            "destinationKoreId": "KID-DST-1",
         },
         "routing": {
             "koreRouteId": "KID-ROUTE-1",
