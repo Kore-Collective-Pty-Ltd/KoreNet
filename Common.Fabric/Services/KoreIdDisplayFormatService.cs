@@ -31,27 +31,43 @@ namespace Common.Fabric.Services
 
         /// <summary>
         /// SINGLE POINT: Generate a new KoreID with proper display format
-        /// Display Format: "DDMMYYTT/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
-        /// ID Format: "DDMMYYTT/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
+        /// Display Format: "DDMMYYTT/PPTNNNNN-CCCK-AAAA-BBBB-PPPPTCCCCRRR"
+        /// The id is NOT opaque random hex: it carries the KoreNet platform
+        /// lineage (parent/current network, treasury, currency) and a
+        /// tamper-evident S3 XOR checksum, exactly as the KoreID Display Number
+        /// specification requires (mirrors the canonical Python
+        /// symbolic/core/koreid_display_service.build_display_number).
         /// </summary>
         public async Task<KoreIdPair> GenerateKoreIdAsync(string context = "system")
         {
             using var rng = System.Security.Cryptography.RandomNumberGenerator.Create();
-            
+
             var now = DateTime.UtcNow;
-            var datePrefix = now.ToString("ddMMyy");
-            var typeCode = GenerateHexSegmentInternal(rng, 2);
-            var uuid = Guid.NewGuid().ToString("D").ToLowerInvariant();
-            
-            var koreId = $"{datePrefix}{typeCode}/{uuid}";
-            
+            // CT (current id-type): 2 hex. Retained random here for the
+            // context-only convenience path; callers that know their real
+            // lineage should pass explicit segments (future overload).
+            var typeCode = RandomHex(rng, 2);
+
+            var koreId = BuildDisplayNumber(
+                now: now,
+                currentIdType: typeCode,
+                parentIdType: typeCode,
+                parentTreasury: DEFAULT_TREASURY,
+                parentNetwork: DEFAULT_PARENT_NETWORK,
+                currencyIsoNumeric: DEFAULT_CURRENCY_ISO,
+                currentNetwork: DEFAULT_CURRENT_NETWORK,
+                currentTreasury: DEFAULT_TREASURY,
+                parentMonthlySeq: 0,
+                currentMonthlySeq: 0,
+                rng: rng);
+
             var result = new KoreIdPair
             {
                 DisplayFormat = koreId,
                 IdFormat = koreId,
                 GeneratedAt = now,
                 GeneratedBy = context,
-                IsValid = true
+                IsValid = DISPLAY_REGEX.IsMatch(koreId) && VerifyChecksum(koreId)
             };
             
             await _auditTrail.LogAsync("KoreIdGenerated", new
@@ -67,6 +83,115 @@ namespace Common.Fabric.Services
                 result.DisplayFormat, context);
             
             return result;
+        }
+
+        // Canonical KoreNet platform lineage defaults for the convenience path.
+        // These anchor an id to the KoreNet identity plane (KoreChain
+        // origin/mainnet, KoreNet Sovereign treasury family, USD). Kept in sync
+        // with koreid_service._KORENET_* / koreid_display_service._DEFAULT_*.
+        private const string DEFAULT_PARENT_NETWORK = "40001";      // 5 hex
+        private const string DEFAULT_CURRENT_NETWORK = "0a1b03e8";  // 8 hex
+        private const string DEFAULT_TREASURY = "5";                // 1 hex
+        private const int DEFAULT_CURRENCY_ISO = 840;               // USD
+
+        /// <summary>
+        /// Deterministically assemble a spec-compliant display number. Mirrors
+        /// the canonical Python build_display_number: encodes parent lineage
+        /// (S2 + PPPP), current/child network/treasury/currency/sequence
+        /// (S1/S3/S4/S5/S6), with the S3 nibble a tamper-evident XOR checksum.
+        /// </summary>
+        private static string BuildDisplayNumber(
+            DateTime now,
+            string currentIdType,
+            string parentIdType,
+            string parentTreasury,
+            string parentNetwork,
+            int currencyIsoNumeric,
+            string currentNetwork,
+            string currentTreasury,
+            int parentMonthlySeq,
+            int currentMonthlySeq,
+            System.Security.Cryptography.RandomNumberGenerator rng)
+        {
+            string s1 = now.ToString("ddMMyy") + NormHex(currentIdType, 2, nameof(currentIdType));
+            string s2 = NormHex(parentIdType, 2, nameof(parentIdType))
+                        + NormHex(parentTreasury, 1, nameof(parentTreasury))
+                        + NormHex(parentNetwork, 5, nameof(parentNetwork));
+
+            string net8 = NormHex(currentNetwork, 8, nameof(currentNetwork));
+            string s4 = net8.Substring(0, 4);
+            string s5 = net8.Substring(4, 4);
+
+            string rrr = RandomHex(rng, 3);
+            string s6 = HexN(parentMonthlySeq, 4, nameof(parentMonthlySeq))
+                        + NormHex(currentTreasury, 1, nameof(currentTreasury))
+                        + HexN(currentMonthlySeq, 4, nameof(currentMonthlySeq))
+                        + rrr;
+
+            string ccc = CurrencyIsoToHex(currencyIsoNumeric);
+            string s3 = ccc + XorChecksum(s1 + s2 + ccc + s4 + s5 + s6);
+
+            return $"{s1}/{s2}-{s3}-{s4}-{s5}-{s6}";
+        }
+
+        /// <summary>Single-nibble XOR checksum over every hex nibble of <paramref name="hexPayload"/>.</summary>
+        private static string XorChecksum(string hexPayload)
+        {
+            int acc = 0;
+            foreach (char ch in hexPayload.ToLowerInvariant())
+            {
+                acc ^= Convert.ToInt32(ch.ToString(), 16);
+            }
+            return (acc & 0xF).ToString("x");
+        }
+
+        /// <summary>Verify the S3 XOR checksum of a structurally valid display number.</summary>
+        private static bool VerifyChecksum(string display)
+        {
+            var m = DISPLAY_REGEX.Match(display);
+            if (!m.Success) return false;
+            var parts = display.Split('/');
+            var head = parts[0];                 // S1
+            var rest = parts[1].Split('-');      // S2, S3, S4, S5, S6
+            if (rest.Length != 5) return false;
+            string s2 = rest[0], s3 = rest[1], s4 = rest[2], s5 = rest[3], s6 = rest[4];
+            string ccc = s3.Substring(0, 3);
+            string expected = XorChecksum(head + s2 + ccc + s4 + s5 + s6);
+            return s3.Substring(3, 1) == expected;
+        }
+
+        private static string CurrencyIsoToHex(int isoNumeric)
+        {
+            if (isoNumeric < 0 || isoNumeric > 0xFFF)
+                throw new ArgumentOutOfRangeException(nameof(isoNumeric),
+                    $"currency must be the ISO-4217 numeric code in [0,4095], got {isoNumeric}");
+            return HexN(isoNumeric, 3, nameof(isoNumeric));
+        }
+
+        private static string HexN(int value, int width, string field)
+        {
+            if (value < 0 || value >= (1 << (4 * width)))
+                throw new ArgumentOutOfRangeException(field,
+                    $"{field}={value} does not fit in {width} hex digits");
+            return value.ToString("x").PadLeft(width, '0');
+        }
+
+        private static string NormHex(string value, int width, string field)
+        {
+            var v = (value ?? string.Empty).Trim().ToLowerInvariant();
+            if (!Regex.IsMatch(v, $"^[0-9a-f]{{{width}}}$"))
+                throw new ArgumentException($"{field} must be exactly {width} hex digits, got '{value}'", field);
+            return v;
+        }
+
+        /// <summary>Cryptographically-random string of exactly <paramref name="nibbles"/> hex digits.</summary>
+        private static string RandomHex(System.Security.Cryptography.RandomNumberGenerator rng, int nibbles)
+        {
+            var bytes = new byte[nibbles];
+            rng.GetBytes(bytes);
+            var sb = new System.Text.StringBuilder(nibbles);
+            foreach (var b in bytes) sb.Append((b & 0xF).ToString("x"));
+            return sb.ToString();
         }
         
         private static string GenerateHexSegmentInternal(System.Security.Cryptography.RandomNumberGenerator rng, int length)
