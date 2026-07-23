@@ -100,6 +100,7 @@ export interface ForceBankSettlementRequest {
   koreId: string;
   bankRequestReference: string;
   bankName: string;
+  settlementRail: string;
   accountIdentifier?: string;
   operatorNotes: string;
   forceResettle: boolean;
@@ -112,6 +113,20 @@ export interface ForceBankSettlementRequest {
   idempotencyKey: string;
   correlationId: string;
   sovereignOverride: boolean;
+}
+
+export interface SettlementRail {
+  id: string;
+  name: string;
+  status?: string | null;
+  corridor?: string | null;
+}
+
+export interface SettlementRailCatalogue {
+  status: string;
+  correlationId: string;
+  rails: SettlementRail[];
+  count?: number;
 }
 
 export interface BankConfirmationSlipResult {

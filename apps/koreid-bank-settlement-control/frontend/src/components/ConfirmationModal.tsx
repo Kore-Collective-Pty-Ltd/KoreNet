@@ -37,6 +37,7 @@ export function ConfirmationModal({ open, form, onCancel, onConfirm, submitting 
           <div className="flex justify-between gap-4"><dt className="text-slate-400">KoreID</dt><dd className="font-medium text-white">{form.koreId}</dd></div>
           <div className="flex justify-between gap-4"><dt className="text-slate-400">Bank Request Reference</dt><dd className="font-medium text-white">{form.bankRequestReference}</dd></div>
           <div className="flex justify-between gap-4"><dt className="text-slate-400">Bank Name</dt><dd className="font-medium text-white">{form.bankName}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-slate-400">Settlement Rail</dt><dd className="font-medium text-emerald-300">{form.settlementRail} — LIVE</dd></div>
           <div className="flex justify-between gap-4"><dt className="text-slate-400">Authenticated User</dt><dd className="font-medium text-white">{appConfig.allowedUser}</dd></div>
           {form.sovereignOverride && (
             <div className="flex justify-between gap-4"><dt className="text-amber-400">Sovereign Override</dt><dd className="font-medium text-amber-300">Omega777 (audited, non-bypassing)</dd></div>
