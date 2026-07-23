@@ -75,6 +75,7 @@ $scriptFiles = @(
     "Scripts/rb_onboarding_backfill_purge_001.py",
     "Scripts/rb_mcp_fleet_digest_rollout_001.py",
     "Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py",
+    "Scripts/rb_platform_rollout_001.py",
     "Scripts/issue_fleet_koreids.py"
 )
 foreach ($rel in $scriptFiles) {
