@@ -49,6 +49,9 @@ Parameters (KORENET_RUNBOOK_PARAMETERS JSON object):
     approvedExecution  : required true for a non-dry-run publish.
     namespace          : optional Service Bus namespace (default korenet-servicebus).
     topic              : optional topic name (default pnr.readiness).
+    window             : optional settlement window identifier required by the
+                         reconciliation/exceptions endpoints (default 24h;
+                         env KORENET_SETTLEMENT_WINDOW).
 """
 
 from __future__ import annotations
@@ -58,6 +61,7 @@ import os
 import sys
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -67,7 +71,10 @@ from typing import Any
 RUNBOOK_ID = "RB-GOLIVE-REMEDIATION-VALIDATE-001"
 DEFAULT_NAMESPACE = "korenet-servicebus"
 DEFAULT_TOPIC = "pnr.readiness"
-DEFAULT_API_BASE = "http://korenet-api.default.svc.cluster.local"
+# korenet-api listens on :8080 in-cluster; omitting the port resolves to :80 and 404s.
+DEFAULT_API_BASE = "http://korenet-api.default.svc.cluster.local:8080"
+# The settlement reconciliation/exceptions endpoints REQUIRE a ?window= identifier.
+DEFAULT_WINDOW = "24h"
 READY_EVENT = "pnr.ready"
 NOT_READY_EVENT = "pnr.not.ready"
 HTTP_TIMEOUT_SECONDS = 10
@@ -123,6 +130,16 @@ class RunbookContext:
     @property
     def topic(self) -> str:
         return str(self._param("topic") or DEFAULT_TOPIC).strip()
+
+    @property
+    def window(self) -> str:
+        # Settlement window identifier required by the reconciliation/exceptions
+        # endpoints. Free-form string matched by the backend (e.g. "24h").
+        return str(
+            self._param("window")
+            or os.environ.get("KORENET_SETTLEMENT_WINDOW")
+            or DEFAULT_WINDOW
+        ).strip()
 
     @property
     def api_base(self) -> str:
@@ -264,11 +281,14 @@ def evaluate_steps(ctx: RunbookContext) -> list[dict[str, Any]]:
     pnr, pnr_err = http_get_json(
         f"{ctx.pnr_base}/api/v1/pnr/go-live/status", ctx.pnr_token
     )
+    window_qs = urllib.parse.urlencode({"window": ctx.window})
     recon, recon_err = http_get_json(
-        f"{ctx.api_base}/api/v1/korenet/settlement/reconciliation", ctx.auth_token
+        f"{ctx.api_base}/api/v1/korenet/settlement/reconciliation?{window_qs}",
+        ctx.auth_token,
     )
     exceptions, exc_err = http_get_json(
-        f"{ctx.api_base}/api/v1/korenet/settlement/exceptions", ctx.auth_token
+        f"{ctx.api_base}/api/v1/korenet/settlement/exceptions?{window_qs}",
+        ctx.auth_token,
     )
 
     steps: list[dict[str, Any]] = []
