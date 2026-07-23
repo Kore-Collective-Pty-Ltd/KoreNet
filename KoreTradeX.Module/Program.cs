@@ -5,10 +5,15 @@ using Common.Fabric.Audit;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using KoreTradeX.Module.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Common.Fabric.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddCommonFabric(builder.Configuration);
+// KoreID-enforcement Stage 1 - Warn (non-breaking): logs any event-bus publish lacking its own
+// KoreID or a sender/predecessor KoreID but still emits. Advance to Enforce per
+// docs/runbooks/koreid-enforcement-rollout.md once lineage coverage is 100%.
+builder.Services.AddKoreIdEnforcement(Common.Fabric.Messaging.KoreIdEnforcementMode.Warn, requirePredecessor: true);
 builder.Services.RemoveAll<IAuditTrail>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<IInfrastructureErrorPublisher, ServiceBusInfrastructureErrorPublisher>();
