@@ -1,3 +1,4 @@
+using Common.Fabric.Messaging;
 using System.Text.Json;
 using Common.Fabric;
 using Common.Fabric.Auth;
@@ -64,6 +65,11 @@ builder.Services.AddSingleton<SovereignAuthorizationService>();
 builder.Services.AddScoped<ForceResettleOrchestrator>();
 
 builder.WebHost.ConfigureKestrel(options => options.ListenAnyIP(8080));
+// KoreID-enforcement rollout Stage 1 - Warn (non-breaking): logs any publish lacking a
+// KoreID or sender/predecessor KoreID but still emits. Guarantees every event-bus message
+// carries its own KoreID + the sender's KoreID (lineage predecessor). Advance to Enforce
+// per docs/runbooks/koreid-enforcement-rollout.md once coverage is 100%.
+builder.Services.AddKoreIdEnforcement(Common.Fabric.Messaging.KoreIdEnforcementMode.Warn, requirePredecessor: true);
 builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
