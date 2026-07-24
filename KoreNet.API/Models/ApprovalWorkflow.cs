@@ -71,6 +71,24 @@ namespace KoreNet.API.Models
         public string Reason { get; set; } = string.Empty;
     }
 
+    /// <summary>
+    /// Request to create a mandatory per-payment approval for a force-settle action. Keyed by
+    /// the settlement PaymentId (koreId) so the force-settle executor can find it. Never
+    /// auto-approves. Approver identities are supplied by the caller — never fabricated.
+    /// </summary>
+    public class PaymentApprovalCreateRequest
+    {
+        public string PaymentId { get; set; } = string.Empty;   // == settlement koreId
+        public string? Uetr { get; set; }
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public string FromVaultId { get; set; } = string.Empty;
+        public string[] RequiredApprovers { get; set; } = Array.Empty<string>();
+        public int RequiredApprovalCount { get; set; } = 2;
+        public int ExpirationHours { get; set; } = 24;
+    }
+
     public class ApprovalNotification
     {
         public string NotificationId { get; set; } = string.Empty;
