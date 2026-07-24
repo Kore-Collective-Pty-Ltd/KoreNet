@@ -1720,7 +1720,7 @@ builder.Services.AddHttpClient("watchdog", client =>
     client.BaseAddress = new Uri(
         builder.Configuration["Watchdog:BaseUrl"]
         ?? Environment.GetEnvironmentVariable("WATCHDOG_API_ENDPOINT")
-        ?? "http://korenet-watchdog.korenet.svc.cluster.local:8080");
+        ?? "http://watchdog.korenet.svc.cluster.local:8080");
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddScoped<KoreNet.API.Orchestration.Interfaces.IOrchestrationEngine, KoreNet.API.Orchestration.Services.OrchestrationEngine>();
