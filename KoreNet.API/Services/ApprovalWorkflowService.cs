@@ -168,6 +168,64 @@ namespace KoreNet.API.Services
             return request ?? throw new KeyNotFoundException($"Approval request not found: {requestId}");
         }
 
+        public async Task<ApprovalRequest> CreatePaymentApprovalAsync(
+            PaymentApprovalCreateRequest request, string initiatedBy, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(request.PaymentId))
+                throw new ArgumentException("PaymentId (koreId) is required for a per-payment approval.");
+            if (request.Amount <= 0 || string.IsNullOrWhiteSpace(request.Currency) ||
+                string.IsNullOrWhiteSpace(request.BeneficiaryAccount))
+                throw new ArgumentException("Amount, currency, and beneficiary account are required.");
+            if (request.RequiredApprovers.Length == 0 || request.RequiredApprovalCount < 1)
+                throw new ArgumentException("A mandatory approval needs at least one approver and a positive approval count.");
+            if (request.RequiredApprovalCount > request.RequiredApprovers.Length)
+                throw new ArgumentException("Required approval count cannot exceed the number of approvers.");
+
+            var approvalRequest = new ApprovalRequest
+            {
+                RequestId = Guid.NewGuid().ToString(),
+                PaymentId = request.PaymentId,
+                PaymentType = "force_settlement",
+                Amount = request.Amount,
+                Currency = request.Currency,
+                FromVaultId = request.FromVaultId,
+                ToAddress = request.BeneficiaryAccount,
+                InitiatedBy = initiatedBy,
+                Status = ApprovalStatus.Pending,
+                RequiredApprovers = request.RequiredApprovers,
+                RequiredApprovalCount = request.RequiredApprovalCount,
+                ExpiresAt = DateTime.UtcNow.AddHours(request.ExpirationHours <= 0 ? 24 : request.ExpirationHours),
+                Metadata = JsonSerializer.Serialize(new
+                {
+                    uetr = request.Uetr,
+                    beneficiary = request.BeneficiaryAccount
+                })
+            };
+
+            await SetRequestAsync(approvalRequest);
+
+            await _auditTrail.LogAsync("ForceSettlementApprovalCreated", new
+            {
+                requestId = approvalRequest.RequestId,
+                paymentId = approvalRequest.PaymentId,
+                uetr = request.Uetr,
+                amount = request.Amount,
+                currency = request.Currency,
+                initiatedBy,
+                requiredApprovers = request.RequiredApprovers,
+                requiredCount = request.RequiredApprovalCount
+            });
+
+            await NotifyApproversAsync(approvalRequest);
+
+            // BPM hook: emit an approval-requested event so the BPM workflow can negotiate
+            // routing/escalation. The approve/reject transitions already publish payment.approved
+            // / payment.rejected via EvaluateApprovalStatusAsync.
+            await _messageBus.PublishAsync("approval.requested", approvalRequest);
+
+            return approvalRequest;
+        }
+
         public async Task<ApprovalRequest[]> GetPendingApprovalsForUserAsync(string userId)
         {
             var pending = await GetAllPendingRequestsAsync();
@@ -242,6 +300,65 @@ namespace KoreNet.API.Services
         {
             var request = await GetApprovalRequestAsync(requestId);
             return request.Status == ApprovalStatus.Approved;
+        }
+
+        public async Task<ApprovalRequest?> GetApprovalByPaymentAsync(
+            string paymentId, string? uetr = null, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(paymentId)) return null;
+
+            var requestId = await _cache.GetStringAsync($"approval:index:payment:{paymentId}", cancellationToken);
+            if (string.IsNullOrWhiteSpace(requestId)) return null;
+
+            var request = await GetRequestAsync(requestId);
+            if (request == null) return null;
+
+            // If a UETR was supplied and the approval recorded one in metadata, they must match —
+            // fail closed on mismatch rather than authorizing the wrong payment.
+            if (!string.IsNullOrWhiteSpace(uetr) && !string.IsNullOrWhiteSpace(request.Metadata))
+            {
+                try
+                {
+                    using var doc = JsonDocument.Parse(request.Metadata);
+                    if (doc.RootElement.ValueKind == JsonValueKind.Object &&
+                        doc.RootElement.TryGetProperty("uetr", out var uetrEl) &&
+                        uetrEl.ValueKind == JsonValueKind.String)
+                    {
+                        var recordedUetr = uetrEl.GetString();
+                        if (!string.IsNullOrWhiteSpace(recordedUetr) &&
+                            !string.Equals(recordedUetr, uetr, StringComparison.OrdinalIgnoreCase))
+                        {
+                            return null;
+                        }
+                    }
+                }
+                catch (JsonException)
+                {
+                    // Non-JSON metadata: cannot cross-check UETR here; the caller still
+                    // independently validates amount/currency/beneficiary before executing.
+                }
+            }
+
+            return request;
+        }
+
+        public async Task<bool> MarkApprovalExecutedAsync(
+            string requestId, CancellationToken cancellationToken = default)
+        {
+            var request = await GetRequestAsync(requestId);
+            if (request == null) return false;
+
+            request.Status = ApprovalStatus.Executed;
+            await SetRequestAsync(request);
+
+            await _auditTrail.LogAsync("ApprovalConsumed", new
+            {
+                requestId = request.RequestId,
+                paymentId = request.PaymentId,
+                consumedAt = DateTime.UtcNow
+            });
+
+            return true;
         }
 
         public async Task<ApprovalRule[]> GetApprovalRulesAsync()
@@ -450,6 +567,14 @@ namespace KoreNet.API.Services
         {
             var key = $"approval:request:{request.RequestId}";
             await _cache.SetStringAsync(key, JsonSerializer.Serialize(request), RequestTtlOptions);
+
+            // Payment-keyed index (survives status transitions, unlike the pending index) so the
+            // per-payment force-settle gate can find the approval by PaymentId once it is Approved.
+            if (!string.IsNullOrWhiteSpace(request.PaymentId))
+            {
+                await _cache.SetStringAsync(
+                    $"approval:index:payment:{request.PaymentId}", request.RequestId, RequestTtlOptions);
+            }
 
             var indexKey = "approval:index:pending";
             var indexJson = await _cache.GetStringAsync(indexKey);
