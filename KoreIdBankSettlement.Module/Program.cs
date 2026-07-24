@@ -255,6 +255,145 @@ app.MapGet("/api/settlement/rails", async (
         count = rails.Count,
     });
 }).RequireAuthorization();
+// ------------------------------------------------------------------------------------
+// GET /api/settlement/gate-status
+// Read-only surface of the GO-LIVE action gate for the console. Proxies the PNR preflight
+// and reports whether a force-settle USER ACTION may be authorized. This gates the ACTION,
+// not development: it NEVER arms anything and it fails closed (canProceed=false) whenever
+// PNR is unreachable, not Armed, or the kill-switch is armed. The authoritative gate is
+// still re-enforced server-side by the runbook executor at action time.
+// ------------------------------------------------------------------------------------
+app.MapGet("/api/settlement/gate-status", async (
+    DownstreamHttpClient downstream,
+    ModuleConfig config,
+    CancellationToken ct) =>
+{
+    var correlationId = Guid.NewGuid().ToString();
+    try
+    {
+        var response = await downstream.GetAsync(
+            config.PnrPreflightBaseUrl,
+            "/api/v1/pnr/go-live/status",
+            correlationId,
+            ct);
+
+        if (!response.IsSuccess)
+        {
+            return Results.Ok(new
+            {
+                canProceed = false,
+                correlationId,
+                reachable = true,
+                state = (string?)null,
+                killSwitchArmed = (bool?)null,
+                reason = "PNR preflight returned a non-success status; force-settle actions are blocked (fail-closed).",
+                upstream = response.RawObject(),
+            });
+        }
+
+        var state = response.GetString("state", "State");
+        var killSwitchArmed = response.GetBool("killSwitchArmed", "KillSwitchArmed") ?? true;
+        var armed = string.Equals(state, "Armed", StringComparison.OrdinalIgnoreCase);
+        var canProceed = armed && !killSwitchArmed;
+
+        return Results.Ok(new
+        {
+            canProceed,
+            correlationId,
+            reachable = true,
+            state,
+            killSwitchArmed,
+            reason = canProceed
+                ? "GO-LIVE is Armed and the kill-switch is clear. A force-settle action may be authorized (still subject to confirmation phrase + approval envelope at action time)."
+                : !armed
+                    ? $"GO-LIVE state is '{state ?? "unknown"}', not 'Armed'. Force-settle actions are blocked."
+                    : "Kill-switch is armed. Force-settle actions are blocked.",
+        });
+    }
+    catch (DownstreamCallException ex)
+    {
+        return Results.Ok(new
+        {
+            canProceed = false,
+            correlationId,
+            reachable = false,
+            state = (string?)null,
+            killSwitchArmed = (bool?)null,
+            reason = "PNR preflight is unreachable; force-settle actions are blocked (fail-closed).",
+            detail = ex.Message,
+        });
+    }
+}).RequireAuthorization();
+// ------------------------------------------------------------------------------------
+// Per-payment approvals queue (maker-checker) — console BFF proxy to the central approvals
+// service (KoreNet.API ApprovalsV1Controller). Surfaces the queue + approve button so the
+// ACTION is gated, not development. The force-settle executor independently re-enforces that
+// a matching Approved entry exists before it moves funds, so this BFF holds no authority.
+// ------------------------------------------------------------------------------------
+app.MapGet("/api/settlement/approvals/queue", async (
+    HttpContext ctx, DownstreamHttpClient downstream, ModuleConfig config, CancellationToken ct) =>
+{
+    var correlationId = ctx.Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
+    try
+    {
+        var res = await downstream.GetAsync(config.ApprovalsBaseUrl, "/api/v1/approvals/queue", correlationId, ct);
+        return Results.Json(res.RawObject(), statusCode: res.StatusCode);
+    }
+    catch (DownstreamCallException ex)
+    {
+        return Results.Json(new { error = "Approvals queue unavailable.", detail = ex.Message },
+            statusCode: StatusCodes.Status502BadGateway);
+    }
+}).RequireAuthorization();
+app.MapPost("/api/settlement/approvals/request", async (
+    HttpContext ctx, DownstreamHttpClient downstream, ModuleConfig config, CancellationToken ct) =>
+{
+    var correlationId = ctx.Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
+    ctx.Request.EnableBuffering();
+    ctx.Request.Body.Position = 0;
+    using var reader = new StreamReader(ctx.Request.Body, leaveOpen: true);
+    var raw = await reader.ReadToEndAsync(ct);
+    ctx.Request.Body.Position = 0;
+    JsonElement payload;
+    try { payload = JsonSerializer.Deserialize<JsonElement>(string.IsNullOrWhiteSpace(raw) ? "{}" : raw); }
+    catch (JsonException) { return Results.BadRequest(new { error = "Invalid JSON body." }); }
+    try
+    {
+        var res = await downstream.PostAsync(config.ApprovalsBaseUrl, "/api/v1/approvals/for-payment", payload, correlationId, ct);
+        return Results.Json(res.RawObject(), statusCode: res.StatusCode);
+    }
+    catch (DownstreamCallException ex)
+    {
+        return Results.Json(new { error = "Approval creation failed.", detail = ex.Message },
+            statusCode: StatusCodes.Status502BadGateway);
+    }
+}).RequireAuthorization();
+app.MapPost("/api/settlement/approvals/{requestId}/approve", async (
+    string requestId, HttpContext ctx, DownstreamHttpClient downstream, ModuleConfig config, CancellationToken ct) =>
+{
+    var correlationId = ctx.Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
+    ctx.Request.EnableBuffering();
+    ctx.Request.Body.Position = 0;
+    using var reader = new StreamReader(ctx.Request.Body, leaveOpen: true);
+    var raw = await reader.ReadToEndAsync(ct);
+    ctx.Request.Body.Position = 0;
+    object payload;
+    try { payload = string.IsNullOrWhiteSpace(raw) ? new { } : JsonSerializer.Deserialize<JsonElement>(raw); }
+    catch (JsonException) { return Results.BadRequest(new { error = "Invalid JSON body." }); }
+    try
+    {
+        var res = await downstream.PostAsync(
+            config.ApprovalsBaseUrl,
+            $"/api/v1/approvals/{Uri.EscapeDataString(requestId)}/approve",
+            payload, correlationId, ct);
+        return Results.Json(res.RawObject(), statusCode: res.StatusCode);
+    }
+    catch (DownstreamCallException ex)
+    {
+        return Results.Json(new { error = "Approval vote failed.", detail = ex.Message },
+            statusCode: StatusCodes.Status502BadGateway);
+    }
+}).RequireAuthorization();
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreIdBankSettlement", version = "1.6.2" }));
 app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KoreIdBankSettlement", version = "1.6.2" }));
 app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreIdBankSettlement", version = "1.6.2" }));
