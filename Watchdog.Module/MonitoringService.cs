@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net.Http.Json;
+using System.Threading;
 
 namespace Watchdog.Module;
 
@@ -18,6 +19,17 @@ public class MonitoringService : IMonitoringService
     private readonly HttpClient _httpClient;
     private readonly ConcurrentDictionary<string, ServiceMetrics> _metricsCache = new();
 
+    // Cached status snapshot refreshed by a background timer. The aggregate status
+    // endpoint serves this snapshot instantly instead of blocking on live probes,
+    // so its latency stays well under upstream control-plane / MCP client deadlines
+    // even when several downstream /health endpoints are unreachable.
+    private volatile List<ServiceStatus> _cachedStatuses = new();
+    private DateTime _lastRefreshUtc = DateTime.MinValue;
+    private readonly SemaphoreSlim _refreshLock = new(1, 1);
+    private readonly System.Threading.Timer _refreshTimer;
+    private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan StalenessWindow = TimeSpan.FromSeconds(60);
+
     private readonly List<MonitoredService> _services = new()
     {
         new() { Id = "korenet-api", Name = "KoreNet API", Endpoint = "https://api.korenet.cloud/health", Priority = "CRITICAL" },
@@ -33,10 +45,15 @@ public class MonitoringService : IMonitoringService
     {
         _logger = logger;
         _httpClient = httpClient;
-        // Per-service probe timeout kept low so the aggregate status endpoint
-        // (parallel probes of all services) responds within upstream control-plane
-        // deadlines even when several downstream /health endpoints are unreachable.
+        // Per-service probe timeout kept low so a single background refresh cycle
+        // completes quickly even when several downstream /health endpoints are
+        // unreachable (each unreachable probe costs at most this timeout).
         _httpClient.Timeout = TimeSpan.FromSeconds(2);
+
+        // Warm the cache immediately, then keep it fresh in the background. Serving
+        // requests from this snapshot keeps the status endpoint fast (sub-100ms) and
+        // deterministic regardless of downstream health-endpoint availability.
+        _refreshTimer = new System.Threading.Timer(_ => _ = RefreshCacheAsync(), null, TimeSpan.Zero, RefreshInterval);
     }
 
     public async Task<SystemHealthReport> GetSystemHealthAsync()
@@ -60,6 +77,55 @@ public class MonitoringService : IMonitoringService
     }
 
     public async Task<List<ServiceStatus>> GetAllServicesStatusAsync()
+    {
+        // Serve the cached snapshot when it is fresh. Only probe synchronously when
+        // the cache is cold (first call after startup) or stale.
+        if (_cachedStatuses.Count > 0 && DateTime.UtcNow - _lastRefreshUtc < StalenessWindow)
+        {
+            return _cachedStatuses;
+        }
+
+        await RefreshCacheAsync(waitForLock: true);
+        return _cachedStatuses;
+    }
+
+    private async Task RefreshCacheAsync(bool waitForLock = false)
+    {
+        // Background refreshes skip if one is already running; a cold/stale caller
+        // waits so it gets a real snapshot.
+        if (waitForLock)
+        {
+            await _refreshLock.WaitAsync();
+        }
+        else if (!await _refreshLock.WaitAsync(0))
+        {
+            return;
+        }
+
+        try
+        {
+            // Double-check: another refresh may have populated a fresh snapshot while
+            // we waited for the lock.
+            if (_cachedStatuses.Count > 0 && DateTime.UtcNow - _lastRefreshUtc < StalenessWindow)
+            {
+                return;
+            }
+
+            var statuses = await ProbeAllServicesAsync();
+            _cachedStatuses = statuses;
+            _lastRefreshUtc = DateTime.UtcNow;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Health-check refresh failed");
+        }
+        finally
+        {
+            _refreshLock.Release();
+        }
+    }
+
+    private async Task<List<ServiceStatus>> ProbeAllServicesAsync()
     {
         var statusTasks = _services.Select(async service =>
         {
@@ -137,8 +203,8 @@ public class MonitoringService : IMonitoringService
         }
 
         _logger.LogInformation("Triggering health check for {ServiceName}", service.Name);
-        
-        await GetAllServicesStatusAsync();
+
+        await RefreshCacheAsync(waitForLock: true);
     }
 
     private void UpdateMetrics(string serviceId, long responseTime, string status)
