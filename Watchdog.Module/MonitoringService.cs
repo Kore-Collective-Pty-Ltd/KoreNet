@@ -33,7 +33,10 @@ public class MonitoringService : IMonitoringService
     {
         _logger = logger;
         _httpClient = httpClient;
-        _httpClient.Timeout = TimeSpan.FromSeconds(5);
+        // Per-service probe timeout kept low so the aggregate status endpoint
+        // (parallel probes of all services) responds within upstream control-plane
+        // deadlines even when several downstream /health endpoints are unreachable.
+        _httpClient.Timeout = TimeSpan.FromSeconds(2);
     }
 
     public async Task<SystemHealthReport> GetSystemHealthAsync()
