@@ -18,7 +18,7 @@ namespace KoreNet.API.Controllers
 
         private static readonly string WatchdogBaseUrl =
             Environment.GetEnvironmentVariable("WATCHDOG_API_ENDPOINT")
-            ?? "http://korenet-watchdog.korenet.svc.cluster.local:8080";
+            ?? "http://watchdog.korenet.svc.cluster.local:8080";
 
         public WatchdogController(ILogger<WatchdogController> logger, IHttpClientFactory httpClientFactory)
         {
