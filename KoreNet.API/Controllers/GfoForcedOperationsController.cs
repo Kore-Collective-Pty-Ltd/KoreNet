@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -14,6 +14,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using KoreNet.API.Messaging;
+using KoreNet.API.Models;
+using KoreNet.API.Services;
 using KoreNet.API.Services.Settlement;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
@@ -81,6 +83,7 @@ namespace KoreNet.API.Controllers
         private readonly ISettlementRailEligibilityService _railEligibility;
         private readonly IForcedSettlementExecutionGuard _executionGuard;
         private readonly IKipResyncOrchestrator _kipResync;
+        private readonly IApprovalWorkflowService _approvalWorkflow;
 
         private static readonly string[] UllBroadcastTargets = new[]
         {
@@ -110,7 +113,8 @@ namespace KoreNet.API.Controllers
             IEventPublisher eventPublisher,
             ISettlementRailEligibilityService railEligibility,
             IForcedSettlementExecutionGuard executionGuard,
-            IKipResyncOrchestrator kipResync)
+            IKipResyncOrchestrator kipResync,
+            IApprovalWorkflowService approvalWorkflow)
         {
             _logger = logger;
             _dbContext = dbContext;
@@ -124,6 +128,7 @@ namespace KoreNet.API.Controllers
             _railEligibility = railEligibility;
             _executionGuard = executionGuard;
             _kipResync = kipResync;
+            _approvalWorkflow = approvalWorkflow;
         }
 
         // ==================================================================================
@@ -541,6 +546,50 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
+                // -----------------------------------------------------------------------------
+                // PER-PAYMENT APPROVAL GATE (maker-checker). Every force-settle requires an
+                // Approved entry in the central approvals queue that matches THIS payment's
+                // amount, currency, and beneficiary. No approval / not-yet-approved / wrong
+                // amount / already-consumed => fail closed. This is the "gate every payment"
+                // control and can never be satisfied by this executor itself — a human approver
+                // must have voted it through the queue (BPM-routed).
+                // -----------------------------------------------------------------------------
+                var approval = await _approvalWorkflow.GetApprovalByPaymentAsync(
+                    transaction.PaymentId, transaction.Uetr, ct);
+                if (approval is null)
+                {
+                    return StatusCode(403, new
+                    {
+                        success = false,
+                        correlationId,
+                        status = "APPROVAL_REQUIRED",
+                        error = "No approval exists for this payment. It must be approved in the approvals queue before force-settle."
+                    });
+                }
+                if (approval.Status != ApprovalStatus.Approved)
+                {
+                    return StatusCode(403, new
+                    {
+                        success = false,
+                        correlationId,
+                        status = "APPROVAL_NOT_GRANTED",
+                        approvalStatus = approval.Status.ToString(),
+                        error = $"Payment approval is '{approval.Status}', not 'Approved'. Force-settle is blocked."
+                    });
+                }
+                if (approval.Amount != transaction.Amount ||
+                    !string.Equals(approval.Currency, transaction.Currency, StringComparison.OrdinalIgnoreCase) ||
+                    !string.Equals(approval.ToAddress, transaction.AccountNumber, StringComparison.Ordinal))
+                {
+                    return Conflict(new
+                    {
+                        success = false,
+                        correlationId,
+                        status = "APPROVAL_MISMATCH",
+                        error = "The approval does not match the persisted payment amount, currency, or beneficiary. Force-settle is blocked (fail-closed)."
+                    });
+                }
+
                 var claimStatus = await _executionGuard.TryClaimAsync(idempotencyKey, correlationId, ct);
                 if (claimStatus != ForcedSettlementClaimStatus.Claimed)
                 {
@@ -622,6 +671,9 @@ namespace KoreNet.API.Controllers
                 transaction.SettledAt = result.SettledAt;
                 transaction.LastError = null;
                 await _dbContext.SaveChangesAsync(ct);
+
+                // Single-use: consume the approval so it can never authorize a second settlement.
+                await _approvalWorkflow.MarkApprovalExecutedAsync(approval.RequestId, ct);
 
                 await _auditTrail.LogAsync("GFO.FORCED_SETTLE", new
                 {

@@ -6,6 +6,7 @@ import { ConfirmationModal } from '../components/ConfirmationModal';
 import { ProcessingTimeline, deriveSteps } from '../components/ProcessingTimeline';
 import { ResultDashboard } from '../components/ResultDashboard';
 import { BankConfirmationButton } from '../components/BankConfirmationButton';
+import { ApprovalsQueue } from '../components/ApprovalsQueue';
 import { useToast } from '../components/Toast';
 import { forceBankResettleResync, getSettlementRails, newUuid } from '../lib/api';
 import { isValid, type FormState } from '../lib/validation';
@@ -118,6 +119,8 @@ export function SettlementPage({ username }: { username: string }): JSX.Element 
                 <BankConfirmationButton result={result} sovereignOverride={form.sovereignOverride} />
               </>
             )}
+
+            <ApprovalsQueue defaultKoreId={form.koreId.trim()} />
           </div>
         </div>
       </main>
