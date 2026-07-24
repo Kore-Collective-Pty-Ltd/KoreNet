@@ -261,6 +261,102 @@ app.MapGet("/api/settlement/rails", async (
         count = rails.Count,
     });
 }).RequireAuthorization();
+
+app.MapGet("/api/settlement/approvals/queue", async (
+    HttpContext context,
+    DownstreamHttpClient downstream,
+    ModuleConfig config,
+    CancellationToken cancellationToken) =>
+{
+    var correlationId = context.Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
+    try
+    {
+        var response = await downstream.GetAsync(
+            config.ApprovalsBaseUrl,
+            "/api/v1/approvals/queue",
+            correlationId,
+            cancellationToken);
+        return Results.Json(response.RawObject(), statusCode: response.StatusCode);
+    }
+    catch (DownstreamCallException ex)
+    {
+        return Results.Json(
+            new { error = "Approvals queue unavailable.", detail = ex.Message, correlationId },
+            statusCode: StatusCodes.Status502BadGateway);
+    }
+}).RequireAuthorization();
+
+app.MapPost("/api/settlement/approvals/request", async (
+    HttpContext context,
+    DownstreamHttpClient downstream,
+    ModuleConfig config,
+    CancellationToken cancellationToken) =>
+{
+    var correlationId = context.Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
+    JsonElement payload;
+    try
+    {
+        payload = await context.Request.ReadFromJsonAsync<JsonElement>(cancellationToken: cancellationToken);
+    }
+    catch (JsonException)
+    {
+        return Results.BadRequest(new { error = "Invalid JSON body.", correlationId });
+    }
+
+    try
+    {
+        var response = await downstream.PostAsync(
+            config.ApprovalsBaseUrl,
+            "/api/v1/approvals/for-payment",
+            payload,
+            correlationId,
+            cancellationToken);
+        return Results.Json(response.RawObject(), statusCode: response.StatusCode);
+    }
+    catch (DownstreamCallException ex)
+    {
+        return Results.Json(
+            new { error = "Approval creation failed.", detail = ex.Message, correlationId },
+            statusCode: StatusCodes.Status502BadGateway);
+    }
+}).RequireAuthorization();
+
+app.MapPost("/api/settlement/approvals/{requestId}/approve", async (
+    string requestId,
+    HttpContext context,
+    DownstreamHttpClient downstream,
+    ModuleConfig config,
+    CancellationToken cancellationToken) =>
+{
+    var correlationId = context.Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
+    JsonElement payload;
+    try
+    {
+        payload = await context.Request.ReadFromJsonAsync<JsonElement>(cancellationToken: cancellationToken);
+    }
+    catch (JsonException)
+    {
+        return Results.BadRequest(new { error = "Invalid JSON body.", correlationId });
+    }
+
+    try
+    {
+        var response = await downstream.PostAsync(
+            config.ApprovalsBaseUrl,
+            $"/api/v1/approvals/{Uri.EscapeDataString(requestId)}/approve",
+            payload,
+            correlationId,
+            cancellationToken);
+        return Results.Json(response.RawObject(), statusCode: response.StatusCode);
+    }
+    catch (DownstreamCallException ex)
+    {
+        return Results.Json(
+            new { error = "Approval vote failed.", detail = ex.Message, correlationId },
+            statusCode: StatusCodes.Status502BadGateway);
+    }
+}).RequireAuthorization();
+
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "KoreIdBankSettlement", version = "1.6.1" }));
 app.MapGet("/health/ready", () => Results.Ok(new { status = "ready", module = "KoreIdBankSettlement", version = "1.6.1" }));
 app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "KoreIdBankSettlement", version = "1.6.1" }));
