@@ -65,3 +65,53 @@ export function retrieveBankConfirmation(
 ): Promise<BankConfirmationSlipResult> {
   return post('/api/settlement/retrieve-bank-confirmation', request, request.correlationId);
 }
+
+// --- Per-payment approvals queue (maker-checker). The console surfaces + collects; the
+// force-settle executor independently re-enforces a matching Approved entry server-side. ---
+
+export interface ApprovalQueueItem {
+  id: string;
+  requestId: string;
+  status: string;
+  requestedBy?: string;
+  approvedBy?: string;
+  amount: string;
+  currency: string;
+  beneficiary?: string;
+  beneficiaryAccount?: string;
+  createdAt?: string;
+  expiresAt?: string;
+  complianceSummary?: string;
+  blockers?: string[];
+  auditTrail?: string[];
+}
+
+export interface CreateApprovalRequest {
+  paymentId: string;
+  uetr?: string;
+  amount: number;
+  currency: string;
+  beneficiaryAccount: string;
+  fromVaultId?: string;
+  requiredApprovers: string[];
+  requiredApprovalCount: number;
+  expirationHours?: number;
+}
+
+export async function getApprovalsQueue(): Promise<ApprovalQueueItem[]> {
+  const res = await fetch(`${appConfig.apiBaseUrl}/api/settlement/approvals/queue`, {
+    headers: { Accept: 'application/json' },
+    credentials: 'same-origin',
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error(`Approvals queue unavailable (${res.status})`);
+  return (await res.json()) as ApprovalQueueItem[];
+}
+
+export function requestPaymentApproval(request: CreateApprovalRequest): Promise<ApprovalQueueItem> {
+  return post('/api/settlement/approvals/request', request, newUuid());
+}
+
+export function approvePaymentRequest(requestId: string, reason: string): Promise<ApprovalQueueItem> {
+  return post(`/api/settlement/approvals/${encodeURIComponent(requestId)}/approve`, { reason }, newUuid());
+}
