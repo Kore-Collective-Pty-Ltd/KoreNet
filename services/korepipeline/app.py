@@ -34,6 +34,7 @@ from kore_pipeline_reporting import (
     StageRecord,
     StageStatus,
 )
+from kore_pipeline_risk import DynamicRiskEngine
 from pydantic import BaseModel, Field
 
 VERSION = "1.0.0"
@@ -52,6 +53,7 @@ def _event(subject: str, body: Mapping[str, Any]) -> None:
 
 
 VALIDATOR = KoreIdAmlValidator()
+RISK_ENGINE = DynamicRiskEngine(validator=VALIDATOR)
 
 app = FastAPI(
     title="KoreNet Financial Pipeline",
@@ -118,6 +120,8 @@ class GateRequest(BaseModel):
     settlement_currency: Optional[str] = None
     # optional in-memory screening lists (dev/test only); omit to skip screening
     screening: Optional[ScreeningLists] = None
+    # opt-in independent dynamic-risk cross-check against the declared riskScore
+    use_risk: bool = False
 
 
 class TraceRequest(BaseModel):
@@ -151,6 +155,17 @@ def assess(req: KoreAmlRequest) -> Dict[str, Any]:
     return d.as_dict()
 
 
+@app.post("/api/v1/risk/assess")
+def risk_assess(req: KoreAmlRequest) -> Dict[str, Any]:
+    """Independent dynamic-risk score for a KoreID/AML object (explainable factors)."""
+    a = RISK_ENGINE.assess(req.model_dump())
+    _event(
+        "pipeline.risk.assessed",
+        {"band": a.band.value, "score": str(a.score), "anchor": a.anchor},
+    )
+    return a.as_dict()
+
+
 @app.post("/api/v1/gate/pre-routing")
 def pre_routing(req: GateRequest) -> Dict[str, Any]:
     if req.screening is not None:
@@ -161,7 +176,11 @@ def pre_routing(req: GateRequest) -> Dict[str, Any]:
         )
     else:
         provider = NullScreeningProvider()
-    gate = SettlementPreRoutingGate(validator=VALIDATOR, screening_provider=provider)
+    gate = SettlementPreRoutingGate(
+        validator=VALIDATOR,
+        screening_provider=provider,
+        risk_engine=RISK_ENGINE if req.use_risk else None,
+    )
     result = gate.evaluate(
         req.object.model_dump(),
         settlement_amount=req.settlement_amount,
