@@ -48,6 +48,17 @@ describe('evaluateChangeFreeze', () => {
     });
   });
 
+  it('allows the fully governed force-settlement gate deployment without allowing settlement execution', () => {
+    expect(evaluateChangeFreeze('RB-FORCE-SETTLEMENT-M365-DEPLOY-001', 'true')).toEqual({
+      allowed: true,
+      freezeActive: true,
+    });
+    expect(evaluateChangeFreeze('RB-SETTLEMENT-RETRY-001', 'true')).toMatchObject({
+      allowed: false,
+      reason: 'CHANGE_FREEZE_ACTIVE',
+    });
+  });
+
   it('allows only the governed non-value SWIFT status-request path during Phase 0', () => {
     expect(evaluateChangeFreeze('RB-SWIFT-CONFIRMATION-ESCALATION-TX-001', 'true')).toEqual({
       allowed: true,
