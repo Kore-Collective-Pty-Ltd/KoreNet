@@ -62,7 +62,13 @@ inputs:
 # gate below still applies at execution time. selfHeal makes this fleet-wide — see
 # executionPlan for the staged, health-gated wave sequence.
 schedule:
-  status: SCHEDULED_AWAITING_QUORUM
+  status: ON_HOLD # HELD by owner directive 2026-07-25; quorum collection + arming frozen (resume -> SCHEDULED_AWAITING_QUORUM)
+  hold:
+    held: true
+    heldUtc: "2026-07-25"
+    requestedBy: platform-owner
+    reason: "Owner directive to hold quorum. Do NOT collect sovereign signatures or arm this advance."
+    resumeStatus: SCHEDULED_AWAITING_QUORUM
   scheduledUtc: "" # Board sets the exact maintenance-window start (UTC); no timestamp fabricated
   changeClass: infrastructure-rollout
   blastRadius: fleet-wide
