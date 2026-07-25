@@ -139,6 +139,21 @@ public sealed class ApprovalsV1Controller : ControllerBase
         }
     }
 
+    [HttpPost("for-payment")]
+    public async Task<IActionResult> CreateForPayment([FromBody] PaymentApprovalCreateRequest body, CancellationToken ct = default)
+    {
+        var actor = User.Identity?.Name ?? User.FindFirst("sub")?.Value ?? "maker";
+        try
+        {
+            var created = await _approvalWorkflow.CreatePaymentApprovalAsync(body, actor, ct);
+            return Ok(MapQueueItem(created));
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { success = false, error = ex.Message });
+        }
+    }
+
     private static object MapQueueItem(ApprovalRequest request)
     {
         var metadata = ParseMetadata(request.Metadata);
@@ -150,11 +165,11 @@ public sealed class ApprovalsV1Controller : ControllerBase
 
         var auditTrail = new List<string>
         {
-            $"{request.CreatedAt:u} ù Request submitted by {request.InitiatedBy}"
+            $"{request.CreatedAt:u} ÔøΩ Request submitted by {request.InitiatedBy}"
         };
         foreach (var vote in request.Votes)
         {
-            auditTrail.Add($"{vote.VotedAt:u} ù {vote.VoterUsername} voted {vote.Decision}");
+            auditTrail.Add($"{vote.VotedAt:u} ÔøΩ {vote.VoterUsername} voted {vote.Decision}");
         }
 
         return new
