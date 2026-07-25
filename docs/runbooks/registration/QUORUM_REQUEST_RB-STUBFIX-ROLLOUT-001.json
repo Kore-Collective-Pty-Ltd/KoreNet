@@ -12,7 +12,7 @@
     "selfApprovalAllowed": false,
     "signatureScheme": "Ed25519-over-canonical-request",
     "agentMayNotSign": true,
-    "note": "Rebuilds and rolls the PR #5838 stub-removal fixes (fabricated Success=true paths made real or fail-closed) to akskoreneet for money-adjacent services: korenet-api, escrow, kore-jpm-gateway-v2, korevault-master, korevaultdao, sentinel (+ confirmed siblings resolved by the runbook S00 discovery step). No money movement — image rollout only. Requires one authorized sovereign approver PLUS the runbook confirmation phrase, a passing PNR preflight, and the change freeze to be clear. The governance board may raise quorumSize given the money-adjacent blast radius."
+    "note": "Rebuilds and rolls the PR #5838 stub-removal fixes (fabricated Success=true paths made real or fail-closed) to akskoreneet for money-adjacent services: korenet-api, escrow, kore-jpm-gateway-v2, korevault-master, korevaultdao, sentinel (+ confirmed siblings resolved by the runbook S00 discovery step). No money movement - image rollout only. Requires one authorized sovereign approver PLUS the runbook confirmation phrase, a passing PNR preflight, and the change freeze to be clear. The governance board may raise quorumSize given the money-adjacent blast radius."
   },
   "authorizedSigners": [
     {
