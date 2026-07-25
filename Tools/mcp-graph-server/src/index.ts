@@ -53,6 +53,7 @@ import { ServiceBusClient } from '@azure/service-bus';
 import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
+import { runWithDeadline } from './boundedOperation.js';
 import { createToolFailureResult } from './toolFailureResult.js';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -105,6 +106,8 @@ const GRAPH_NOTIFICATION_URL = process.env['GRAPH_NOTIFICATION_URL'];
 const GRAPH_CLIENT_STATE_SECRET = process.env['GRAPH_CLIENT_STATE_SECRET'];
 const OPS_MAILBOX_UPN = process.env['OPS_MAILBOX_UPN'];
 const GRAPH_EVENTS_TOPIC = 'korenet-graph-events';
+const BOT_PROXY_TIMEOUT_MS = 4000;
+const TEAMS_POST_DEADLINE_MS = 8000;
 
 // Observability/desktop mode (e.g. the Benjii Prime orchestrator spawns this
 // server locally with KORENET_MCP_MODE=observability). In this mode the inbound
@@ -340,24 +343,27 @@ function createMcpServer(): McpServer {
           severity,
         };
 
-        const resp = await fetch(`${BOT_PROXY_URL}/api/proactive-message`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(proactivePayload),
-        });
+        await runWithDeadline((async () => {
+          const resp = await fetch(`${BOT_PROXY_URL}/api/proactive-message`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(proactivePayload),
+            signal: AbortSignal.timeout(BOT_PROXY_TIMEOUT_MS),
+          });
 
-        if (!resp.ok) {
-          // Fallback: try Graph API directly (may work in delegated contexts)
-          const graphPayload = {
-            body: {
-              contentType: 'text',
-              content: `⚡ KoreNet Alert — ${severity}\n\n${message}\n\nCorrelationId: ${corrId} | Source: mcp-graph-server | ${new Date().toISOString()}`,
-            },
-          };
-          await graphClient
-            .api(`/teams/${TEAMS_TEAM_ID}/channels/${targetChannel}/messages`)
-            .post(graphPayload);
-        }
+          if (!resp.ok) {
+            // Fallback: try Graph API directly (may work in delegated contexts).
+            const graphPayload = {
+              body: {
+                contentType: 'text',
+                content: `⚡ KoreNet Alert — ${severity}\n\n${message}\n\nCorrelationId: ${corrId} | Source: mcp-graph-server | ${new Date().toISOString()}`,
+              },
+            };
+            await graphClient
+              .api(`/teams/${TEAMS_TEAM_ID}/channels/${targetChannel}/messages`)
+              .post(graphPayload);
+          }
+        })(), TEAMS_POST_DEADLINE_MS, 'Teams post');
 
         log(corrId, severity, 'Teams message posted', { channelId: targetChannel });
 
