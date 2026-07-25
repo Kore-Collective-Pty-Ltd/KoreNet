@@ -39,6 +39,7 @@ try:  # services/shared on sys.path (tests + runtime container)
         RiskScore,
         SanctionsStatus,
     )
+    from kore_pipeline_risk import RiskAssessment, RiskBand
 except ImportError:  # pragma: no cover - package-style import fallback
     from . import koreid  # type: ignore[no-redef]
     from .kore_financial_pipeline import (  # type: ignore[no-redef]
@@ -51,6 +52,7 @@ except ImportError:  # pragma: no cover - package-style import fallback
         RiskScore,
         SanctionsStatus,
     )
+    from .kore_pipeline_risk import RiskAssessment, RiskBand  # type: ignore[no-redef]
 
 __all__ = [
     "ScreeningError",
@@ -60,6 +62,7 @@ __all__ = [
     "StaticScreeningProvider",
     "GateOutcome",
     "GateResult",
+    "RiskEngine",
     "SettlementPreRoutingGate",
     "GateBlockedError",
     "SettlementInitiateFn",
@@ -181,6 +184,7 @@ class GateResult:
     screening: Optional[ScreeningResult]
     aml: AmlDecision
     anchor: str
+    risk: Optional[RiskAssessment] = None
 
     @property
     def may_route(self) -> bool:
@@ -194,6 +198,7 @@ class GateResult:
             "reasons": list(self.reasons),
             "discrepancies": list(self.discrepancies),
             "screening": self.screening.as_dict() if self.screening else None,
+            "risk": self.risk.as_dict() if self.risk else None,
             "aml_anchor": self.aml.anchor,
             "anchor": self.anchor,
         }
@@ -211,6 +216,17 @@ def _money(value: Any, *, field_name: str) -> Decimal:
     return amount
 
 
+class RiskEngine(Protocol):
+    """Independent risk scorer (e.g. ``kore_pipeline_risk.DynamicRiskEngine``).
+
+    ``assess(obj)`` returns a :class:`RiskAssessment` for a validated
+    KoreIdAmlObject. Injected rather than imported concretely so the gate stays
+    decoupled and testable.
+    """
+
+    def assess(self, obj: Any) -> RiskAssessment: ...
+
+
 class SettlementPreRoutingGate:
     """Pre-routing AML gate that sits in front of the settlement engine (#b).
 
@@ -226,9 +242,11 @@ class SettlementPreRoutingGate:
         *,
         validator: Optional[KoreIdAmlValidator] = None,
         screening_provider: Optional[ScreeningProvider] = None,
+        risk_engine: Optional["RiskEngine"] = None,
     ) -> None:
         self._validator = validator or KoreIdAmlValidator()
         self._screen = screening_provider or NullScreeningProvider()
+        self._risk_engine = risk_engine
 
     def evaluate(
         self,
@@ -283,6 +301,17 @@ class SettlementPreRoutingGate:
                     f"{obj.transaction.currency}"
                 )
 
+        # Independent dynamic-risk cross-check — never trust the declared riskScore.
+        risk: Optional[RiskAssessment] = None
+        if self._risk_engine is not None:
+            risk = self._risk_engine.assess(obj)
+            if risk.escalates_over_declared:
+                discrepancies.append(
+                    f"risk engine rates {risk.band.value.upper()} "
+                    f"(score {risk.score}) but object declared "
+                    f"{obj.risk.risk_score.value}"
+                )
+
         # Final outcome — fail-closed.
         sanctions_block = aml.clearance is Clearance.BLOCK or (
             screening is not None and screening.sanctions is SanctionsStatus.FLAGGED
@@ -316,6 +345,7 @@ class SettlementPreRoutingGate:
             screening=screening,
             aml=aml,
             anchor=anchor,
+            risk=risk,
         )
 
 
