@@ -20,6 +20,14 @@ $ScriptDir = $PSScriptRoot
 $RootDir = Split-Path (Split-Path $ScriptDir -Parent) -Parent
 $AgentsDir = Join-Path $RootDir '.github\agents'
 
+# Agents whose .agent.md is HAND-AUTHORED with a curated inline `tools: [ ... ]`
+# grant (lean always-on core + MCP hub on-demand, or a maximal wildcard superset)
+# and MUST NOT be regenerated/stripped by this generator. This is the durable fix
+# for the recurring tool-stripping incident: these carry deliberate tool surfaces
+# (copilot-prime = lean core + hub; benjii-prime = v777 maximal grant). Any agent
+# already using the inline array form is auto-protected below as well.
+$ProtectedAgents = @('copilot-prime', 'benjii-prime')
+
 $ConfigPath = if ($ManifestMode -eq 'production') {
     Join-Path $ScriptDir 'agent-mcp-integration.production.json'
 } else {
@@ -153,7 +161,17 @@ foreach ($file in $agentFiles) {
     
     try {
         $content = Get-Content $file.FullName -Raw
-        
+
+        # PROTECT hand-authored agents from regeneration/stripping. Explicit list
+        # plus auto-detect of the inline `tools: [ ... ]` array form (only ever used
+        # for curated maximal/lean grants). Block-list `tools:` sections remain
+        # generator-managed.
+        if ($agentName -in $ProtectedAgents -or $content -match '(?m)^tools:\s*\[') {
+            Write-Host "  Hand-authored (protected) - skipping to preserve curated tools" -ForegroundColor DarkYellow
+            $skipped++
+            continue
+        }
+
         # Extract YAML frontmatter
         if ($content -notmatch '(?s)^---\s*\n(.+?)\n---') {
             Write-Warning "  No YAML frontmatter found - skipping"
@@ -261,12 +279,27 @@ foreach ($file in $agentFiles) {
         
         if ($DryRun) {
             Write-Host "  [DRY RUN] Would update $($file.Name)" -ForegroundColor Magenta
+            $updated++
+        } elseif ($newContent -eq $content) {
+            # Idempotent: don't rewrite (or thrash mtime) when nothing changed.
+            Write-Host "  Unchanged - skipping write (idempotent)" -ForegroundColor Gray
+            $skipped++
         } else {
-            Set-Content -Path $file.FullName -Value $newContent -Encoding UTF8 -NoNewline
-            Write-Host "  Updated successfully" -ForegroundColor Green
+            # Safety guard: NEVER persist a malformed tools section. Require exactly
+            # one `tools:` header and no orphan bracket line at column 0 (the exact
+            # corruption signature seen on benjii-prime: `tools:vscode,...` + a stray
+            # `[...]` line -> YAML 'while scanning a simple key').
+            $toolsHeaders = ([regex]::Matches($newContent, '(?m)^tools:')).Count
+            $orphanArray = [bool]([regex]::IsMatch($newContent, '(?m)^\['))
+            if ($toolsHeaders -ne 1 -or $orphanArray) {
+                Write-Warning "  Refusing to write malformed tools section (tools-headers=$toolsHeaders orphan-array=$orphanArray) - skipping"
+                $errors++
+            } else {
+                Set-Content -Path $file.FullName -Value $newContent -Encoding UTF8 -NoNewline
+                Write-Host "  Updated successfully" -ForegroundColor Green
+                $updated++
+            }
         }
-        
-        $updated++
     }
     catch {
         Write-Error "  Failed to process $($file.Name): $_"
@@ -297,21 +330,28 @@ if (-not $DryRun -and $errors -eq 0) {
     )
     $graphValidationErrors = @()
 
-    $copilotPrimePath = Join-Path $AgentsDir 'copilot-prime.agent.md'
-    $copilotPrimeContent = Get-Content $copilotPrimePath -Raw
-    $missingPrimeServers = @($workspaceMcpServers | Where-Object {
-        $copilotPrimeContent -notmatch [regex]::Escape("'$_/*'")
-    })
-    if ($missingPrimeServers.Count -gt 0) {
-        $graphValidationErrors += "copilot-prime is missing MCP selectors: $($missingPrimeServers -join ', ')"
-    }
-    if (([regex]::Matches($copilotPrimeContent, '(?m)^tools:\s*\[')).Count -ne 1) {
-        $graphValidationErrors += 'copilot-prime does not have exactly one explicit tools array'
+    if ('copilot-prime' -notin $ProtectedAgents) {
+        $copilotPrimePath = Join-Path $AgentsDir 'copilot-prime.agent.md'
+        $copilotPrimeContent = Get-Content $copilotPrimePath -Raw
+        $missingPrimeServers = @($workspaceMcpServers | Where-Object {
+            $copilotPrimeContent -notmatch [regex]::Escape("'$_/*'")
+        })
+        if ($missingPrimeServers.Count -gt 0) {
+            $graphValidationErrors += "copilot-prime is missing MCP selectors: $($missingPrimeServers -join ', ')"
+        }
+        if (([regex]::Matches($copilotPrimeContent, '(?m)^tools:\s*\[')).Count -ne 1) {
+            $graphValidationErrors += 'copilot-prime does not have exactly one explicit tools array'
+        }
     }
 
     foreach ($file in $agentFiles) {
         $agentName = $file.BaseName -replace '\.agent$', ''
         $content = Get-Content $file.FullName -Raw
+        # Protected / hand-authored (inline `tools: [ ... ]`) agents manage their own
+        # grant and are exempt from the block-list Graph-defaults validation below.
+        if ($agentName -in $ProtectedAgents -or $content -match '(?m)^tools:\s*\[') {
+            continue
+        }
         if ($agentName -ne 'copilot-prime' -and
             ($content -notmatch '(?m)^\s+- mcp: graph-mcp\s*$' -or
              $content -notmatch '(?m)^\s+tool: msgraph_postTeamsMessage\s*$' -or
