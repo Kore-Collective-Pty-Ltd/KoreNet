@@ -82,7 +82,7 @@ namespace KoreNet.API.Controllers
         private readonly IEventPublisher _eventPublisher;
         private readonly ISettlementRailEligibilityService _railEligibility;
         private readonly IForcedSettlementExecutionGuard _executionGuard;
-        private readonly IKipResyncOrchestrator _kipResync;
+        private readonly global::Common.Fabric.SettlementTruth.IKipResyncOrchestrator _kipResync;
         private readonly IApprovalWorkflowService _approvalWorkflow;
 
         private static readonly string[] UllBroadcastTargets = new[]
@@ -113,7 +113,7 @@ namespace KoreNet.API.Controllers
             IEventPublisher eventPublisher,
             ISettlementRailEligibilityService railEligibility,
             IForcedSettlementExecutionGuard executionGuard,
-            IKipResyncOrchestrator kipResync,
+            global::Common.Fabric.SettlementTruth.IKipResyncOrchestrator kipResync,
             IApprovalWorkflowService approvalWorkflow)
         {
             _logger = logger;
@@ -623,7 +623,7 @@ namespace KoreNet.API.Controllers
                     throw new InvalidOperationException("LICK signing failed for forced settlement");
                 }
 
-                var result = await _settlementService.InitiateSettlementAsync(new SettlementRequest
+                var result = await _settlementService.InitiateSettlementAsync(new global::Common.Fabric.Services.SettlementRequest
                 {
                     SettlementId = settlementId,
                     KoreId = koreId,
@@ -954,7 +954,7 @@ namespace KoreNet.API.Controllers
                     });
                 }
 
-                var result = await _kipResync.ResyncPaymentAsync(new KipResyncRequest
+                var result = await _kipResync.ResyncPaymentAsync(new global::Common.Fabric.SettlementTruth.KipResyncRequest
                 {
                     KoreId = koreId,
                     Uetr = uetr,
