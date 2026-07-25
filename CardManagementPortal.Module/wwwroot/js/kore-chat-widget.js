@@ -846,11 +846,33 @@
         }
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => new KoreChatWidget());
-    } else {
-        new KoreChatWidget();
+    function bootKoreChatWidget() {
+        window.koreChatWidgetInstance = new KoreChatWidget();
+        return window.koreChatWidgetInstance;
     }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootKoreChatWidget);
+    } else {
+        bootKoreChatWidget();
+    }
+
+    // Public helper for a top-bar "Ask Benjii" search box: opens the widget,
+    // switches to the Benjii Prime persona, and sends the query through the same
+    // real /api/v1/agent/chat backend the widget already uses (no fabricated path).
+    window.koreAskBenjii = function (query) {
+        const q = (query || '').trim();
+        const inst = window.koreChatWidgetInstance || bootKoreChatWidget();
+        if (!inst.isOpen) inst.toggleChat();
+        const benjiiKey = PERSONAS['benjii-prime'] ? 'benjii-prime' : inst.currentPersona;
+        inst.changePersona(benjiiKey);
+        const sel = document.getElementById('widgetPersonaSelect');
+        if (sel) sel.value = benjiiKey;
+        if (!q) return;
+        const input = document.getElementById('widgetInput');
+        if (input) input.value = q;
+        inst.sendMessage();
+    };
 
     window.KoreChatWidget = KoreChatWidget;
 })();

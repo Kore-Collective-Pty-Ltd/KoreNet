@@ -465,6 +465,12 @@
     <div class="container">
         <div class="header">
             <div class="logo">KORENET</div>
+            <div class="ask-benjii-bar" style="flex:1;max-width:520px;margin:0 24px;display:flex;gap:8px;align-items:center">
+                <input type="text" id="askBenjiiInput" placeholder="Ask Benjii..." aria-label="Ask Benjii" autocomplete="off"
+                    style="flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(102,126,234,0.35);border-radius:10px;padding:10px 14px;color:#e2e8f0;font-size:14px;outline:none"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();askBenjiiFromBar();}">
+                <button type="button" class="btn btn-small" onclick="askBenjiiFromBar()" style="white-space:nowrap">Ask Benjii</button>
+            </div>
             <div class="user-info">
                 <span class="user-email" id="userEmail">Loading...</span>
                 <a href="/dashboard.html" class="btn btn-small btn-secondary">Dashboard</a>
@@ -472,6 +478,19 @@
                 <button class="btn btn-small" onclick="logout()">Logout</button>
             </div>
         </div>
+        <script>
+            // Wires the top-bar Ask Benjii box to the shared chat widget (Benjii Prime persona).
+            function askBenjiiFromBar() {
+                var el = document.getElementById('askBenjiiInput');
+                var q = el ? el.value.trim() : '';
+                if (typeof window.koreAskBenjii === 'function') {
+                    window.koreAskBenjii(q);
+                    if (el) el.value = '';
+                } else {
+                    console.warn('Benjii chat widget not loaded yet');
+                }
+            }
+        </script>
 
         <div class="tabs">
             <button class="tab active" data-tab="cards">💳 Cards</button>
