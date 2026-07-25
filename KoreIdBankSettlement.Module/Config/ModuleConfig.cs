@@ -37,6 +37,9 @@ public sealed class ModuleConfig
     public required Uri AuditBaseUrl { get; init; }
     public required Uri IdempotencyBaseUrl { get; init; }
 
+    /// <summary>Central maker-checker approvals queue API.</summary>
+    public required Uri ApprovalsBaseUrl { get; init; }
+
     /// <summary>Bearer secret (or resolved Key Vault ref) for downstream service auth.</summary>
     public required string DownstreamAuthSecret { get; init; }
     public required string PcrWebhookSecret { get; init; }
@@ -177,6 +180,7 @@ public sealed class ModuleConfig
             PaymentReconcilerBaseUrl = RequiredHttpsUrl("KoreIdSettlement:PaymentReconcilerApiBaseUrl", pcr),
             AuditBaseUrl = RequiredHttpsUrl("KoreIdSettlement:AuditApiBaseUrl", coreApi),
             IdempotencyBaseUrl = RequiredHttpsUrl("KoreIdSettlement:IdempotencyApiBaseUrl", coreApi),
+            ApprovalsBaseUrl = RequiredHttpsUrl("KoreIdSettlement:ApprovalsApiBaseUrl", coreApi),
             DownstreamAuthSecret = configuration["KoreIdSettlement:ApiAuthSecret"]?.Trim()
                                    ?? configuration["KORENET_MCP_JWT"]?.Trim()
                                    ?? configuration["JWT_API_KEY"]?.Trim()
