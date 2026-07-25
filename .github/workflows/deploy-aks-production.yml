@@ -55,8 +55,16 @@ env:
   MONITORING_NAMESPACE: monitoring
 
 jobs:
+  governance-gate:
+    uses: ./.github/workflows/_reusable-governance-gate.yml
+    with:
+      policy-path: policy
+      run-bicep-whatif: false
+      run-schema-check: false
+
   pre-deployment-security:
     name: Security & Compliance Checks
+    needs: governance-gate
     runs-on: self-hosted
     outputs:
       security-passed: ${{ steps.security-check.outputs.passed }}
