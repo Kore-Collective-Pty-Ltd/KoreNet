@@ -1,0 +1,109 @@
+# =====================================================================
+# KoreNet API — durable VectorMesh volume (GATED artifact, NOT applied)
+#
+# Wires the in-app Benjii VectorMesh (korenet_infrastructure.services.
+# benjii_vectormesh) to a persistent Azure Files (RWX) volume so the shared
+# twin memory corpus survives pod restarts and reschedules, mirroring the
+# proven services/benjii-prime/k8s-durable.yaml pattern.
+#
+# This manifest is DECLARATIVE ONLY. Applying it is a gated live rollout and is
+# NOT performed by the agent. To apply (operator, supervised):
+#
+#   kubectl apply -f k8s/korenet-api-vectormesh-durable.yaml
+#   kubectl -n korenet rollout status deploy/korenet-api
+#
+# Verify durability: POST a memory, delete the pod, confirm
+#   GET /api/v1/benjii/twin/memory/corpus  shows recallableEntries > 0 and
+#   "durable": true after the restart.
+#
+# NOTE: set the container name in the patch below to the container that runs
+# the FastAPI app in your cluster (the Python korenet-infrastructure image).
+# RWX (azurefile-csi) is used deliberately so the volume reattaches on any node
+# without Multi-Attach errors when the pod reschedules.
+# =====================================================================
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: korenet-api-vectormesh
+  namespace: korenet
+  labels:
+    app: korenet-infrastructure-fastapi
+    component: vectormesh
+spec:
+  accessModes: ["ReadWriteMany"] # Azure Files -> reschedulable, no Multi-Attach
+  storageClassName: azurefile-csi
+  resources:
+    requests:
+      storage: 2Gi
+---
+# Strategic-merge patch: mount the durable volume and point the VectorMesh at it.
+# TARGET: the deployment that runs the Python FastAPI app (korenet_infrastructure.
+# api.app), fronted by service korenet-infrastructure-fastapi.korenet:8000.
+# Confirm the deployment + container name before applying:
+#   kubectl -n korenet get deploy | grep -i fastapi
+# (Discovered alternative: deploy/fastapi in namespace default.)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-infrastructure-fastapi
+  namespace: korenet
+spec:
+  template:
+    spec:
+      volumes:
+        - name: vectormesh-durable
+          persistentVolumeClaim:
+            claimName: korenet-api-vectormesh
+      containers:
+        - name: korenet-infrastructure-fastapi # <-- confirm container name
+          env:
+            # Durable persistence: atomic snapshot after every mutation +
+            # restore-on-boot + fail-closed (vectormesh.persist.failed ->
+            # korenet-infrastructure-errors).
+            - name: BENJII_VECTORMESH_PATH
+              value: "/data/vectormesh/corpus.json"
+            # Fusion write-through to the sovereign benjii-prime VectorMesh
+            # (one corpus). Discovered: svc benjii-prime.default:80.
+            - name: BENJII_PRIME_MESH_URL
+              value: "http://benjii-prime.default.svc.cluster.local:80"
+            # --- Ecosystem fan-out planes (benjii_mesh_fanout.MeshFanout) ------
+            # Endpoints below are the REAL in-cluster services discovered via
+            # `kubectl get svc -A`. Each plane activates ONLY when its URL is set;
+            # an unset plane reports "not-configured" (never a fabricated success).
+            # All fan-out calls route through the fabric-proxy write-gate, are
+            # LICK-HMAC signed, correlationId-tagged, and fail-closed.
+            - name: FABRIC_PROXY_URL # mandatory write-gate for every fan-out call
+              value: "http://mcp-fabric-proxy.korenet-copilot.svc.cluster.local:8080"
+            - name: KOREMESH_URL
+              value: "http://koremesh.korenet.svc.cluster.local:80"
+            - name: GLOBALMESH_URL
+              value: "http://globalmesh.korenet.svc.cluster.local:5023"
+            # NEXUS Quantum Sovereign Mesh Fabric has NO dedicated service — per
+            # doctrine it is realized via the fabric-proxy write-gate + KoreChain
+            # anchor (above/below). Left unset ON PURPOSE (reports not-configured);
+            # do not point it at an unrelated service.
+            # - name: NEXUS_FABRIC_URL
+            #   value: ""
+            - name: KNOWLEDGE_GRAPH_URL
+              value: "http://mcp-knowledge-graph.korenet-copilot.svc.cluster.local:8080"
+            # Sovereign gateway: best-match discovered service is sovereign-core.
+            # Alternative candidate: eternal-gateway.korenet:80. Confirm which is
+            # your sovereign gateway mirror endpoint before relying on it.
+            - name: SOVEREIGN_GATEWAY_URL
+              value: "http://korenet-sovereign-core.default.svc.cluster.local:80"
+            # KoreChain anchor: benjii-prime exposes /api/v1/chain/* (svc :80).
+            - name: KORECHAIN_ANCHOR_URL
+              value: "http://benjii-prime.default.svc.cluster.local:80"
+            - name: CONTROL_PLANE_URL
+              value: "http://mcp-control-plane.korenet-copilot.svc.cluster.local:8080"
+            # LICK-HMAC signing key — Key Vault ref, NEVER inline. Absent =>
+            # fan-out calls are marked unsigned (still gated by fabric-proxy).
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORE-LICK-HMAC-KEY
+                  optional: true
+          volumeMounts:
+            - name: vectormesh-durable
+              mountPath: /data/vectormesh
