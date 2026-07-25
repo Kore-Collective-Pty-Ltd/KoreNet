@@ -37,6 +37,7 @@ import { evaluateChangeFreeze } from './changeFreeze';
 import { createRunbookFailureResult, serializeRunbookErrorChain } from './runbookFailureResult';
 import { runbookExecuteInputSchema } from './runbookExecuteSchema';
 import { postTeamsAlert, requiresTeamsAlert } from './teamsAlert';
+import { handleStatelessMcpHttpRequest } from './statelessMcpHttp';
 import {
   INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID,
   executeInstitutionalWalletAccessRunbook,
@@ -2151,8 +2152,9 @@ function createMcpServer(): McpServer {
   'List registered runbooks including emergency payroll entries and executable GODMODE verification runbooks.',
   {},
   async () => {
+   log('runbooks_listRegistered', 'LOW', 'runbooks_listRegistered started');
    try {
-    return {
+    const result = {
     content: [
       {
         type: 'text',
@@ -2398,6 +2400,10 @@ function createMcpServer(): McpServer {
       },
     ],
     };
+    log('runbooks_listRegistered', 'LOW', 'runbooks_listRegistered completed', {
+      responseBytes: Buffer.byteLength(result.content[0].text, 'utf8'),
+    });
+    return result;
    } catch (err) {
     // Fail-safe: always return a well-formed MCP CallToolResult so the client
     // never sees a rejected/aborted call. An internal failure surfaces as a
@@ -3705,6 +3711,7 @@ app.get('/readyz', async (_req, res) => {
 
 async function main(): Promise<void> {
   const MCP_HTTP_ENABLED = process.env['MCP_HTTP_ENABLED'] === 'true';
+  const MCP_HTTP_STATELESS = process.env['MCP_HTTP_STATELESS'] !== 'false';
 
   if (MCP_HTTP_ENABLED) {
     app.use(express.json());
@@ -3712,7 +3719,11 @@ async function main(): Promise<void> {
     app.all('/mcp', async (req, res, next) => {
       try {
         ensureStreamableMcpAcceptHeader(req);
-        await handleMcpHttpRequest(sessions, req, res);
+        if (MCP_HTTP_STATELESS) {
+          await handleStatelessMcpHttpRequest(createMcpServer, req, res);
+        } else {
+          await handleMcpHttpRequest(sessions, req, res);
+        }
       } catch (err: unknown) {
         const correlationId = req.header('mcp-session-id') ?? 'mcp-http';
         log(correlationId, 'CRITICAL', `MCP HTTP request failed: ${err instanceof Error ? err.message : String(err)}`);
@@ -3726,7 +3737,11 @@ async function main(): Promise<void> {
   }
 
   const healthServer = app.listen(PORT, () => {
-    log('startup', 'LOW', `Health server listening on :${PORT}${MCP_HTTP_ENABLED ? ' (MCP HTTP at /mcp)' : ''}`);
+    log(
+      'startup',
+      'LOW',
+      `Health server listening on :${PORT}${MCP_HTTP_ENABLED ? ` (MCP HTTP at /mcp, ${MCP_HTTP_STATELESS ? 'stateless' : 'stateful'})` : ''}`,
+    );
   });
 
   // Guard the health/HTTP listener against a fatal, un-catchable process crash.
