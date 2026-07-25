@@ -51,7 +51,7 @@ inputs:
   argocdNamespace: argocd
   sourcePath: Infrastructure/helm/korenet-umbrella
   currentPinRevision: c2fdc85a64448c5942573acfba03e5d0b973d2f2 # 2026-07-14 — rollback anchor
-  targetRevision: "" # e.g. 07e9f81232... — set at proposal time from `git rev-parse origin/main`
+  targetRevision: "7564831e049540d46b7bb97d722af982d7402429" # 2026-07-25 origin/main HEAD — PROPOSAL; Board must re-confirm via `argocd app diff` before arming
   healthGateHosts:
     - ledger.korenet.cloud
     - api.korenet.cloud
@@ -153,5 +153,6 @@ rejection:
 currentStatus:
   armed: false
   pnrState: unknown
-  targetRevisionPinned: false
+  targetRevisionPinned: true # proposal targetRevision set 2026-07-25; NOT armed, gate still REFUSED
   gateDecision: REFUSED
+  changeRecord: docs/runbooks/change-records/RB-UMBRELLA-REVISION-ADVANCE-001-proposal-20260725.md
