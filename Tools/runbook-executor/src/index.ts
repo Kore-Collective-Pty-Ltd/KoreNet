@@ -48,6 +48,10 @@ import {
   VECTOR_ZULU_PROPOSAL_RUNBOOK_ID,
   type VectorZuluProposalRunbookResult,
 } from './vectorZuluProposalRunbook';
+import {
+  executeKoreVaultFundVerification,
+  type KoreVaultFundRunbookResult,
+} from './koreVaultFundRunbook';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -1590,6 +1594,7 @@ type RunbookRegistration = {
 type RunbookExecutionResult =
   | InstitutionalWalletAccessResult
   | VectorZuluProposalRunbookResult
+  | KoreVaultFundRunbookResult
   | {
       status: string;
       message: string;
@@ -1641,6 +1646,23 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     directExecutionSupported: false,
     risk: 'HIGH',
     note: 'Legacy ID retained for adapter compatibility. This handler performs verification only and returns VERIFIED_PENDING_RAIL_ADAPTER. It cannot call payment, settlement, ledger, or bank execution APIs.',
+  },
+  {
+    runbookId: KRN_VAULT_FUND_RUNBOOK_ID,
+    title: 'KoreID Vault Funding Verification (verification only)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KRN_VAULT_FUND', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: true,
+    executionPath: 'in-process-verification',
+    requiredParams: ['executionIntentObject', 'allocations'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'HIGH',
+    note: 'Verification-only handler. Validates the vault funding plan + per-allocation readiness and returns VERIFIED_PENDING_TREASURY_ADAPTER. It CANNOT mint KoreID, create a vault, or call any payment/settlement/ledger/treasury API; it moves no funds. disabledForExecution defaults TRUE (must be explicitly enabled). Lloyds sub-ledger stays blocked until Syndicate 4472 confirmation checklist is all CONFIRMED. Actual funding is a separate Tier-2 operator/adapter action (confirmation phrase + PNR preflight + signed approval envelope).',
   },
   {
     runbookId: KOREID_REGISTRY_MIGRATE_RUNBOOK_ID,
@@ -2447,17 +2469,6 @@ function createMcpServer(): McpServer {
               setsCustomerVisible: false,
               risk: 'LOW',
               note: 'DRAFT / UNRATIFIED. REGISTRATION-ONLY: no executable script is bound and execution is disabled. Spec: config/runbooks/rb-krn-domain-migration-001.yaml. Nine lanes each carry a PROPOSED (mint-gated) KoreID; read-only inventory now, per-lane import is Tier-2 requiring human PR ratification + authoritative source records + confirmation phrase + PNR preflight. Listing this runbook grants NO ability to run it.',
-            },
-            {
-              runbookId: KRN_VAULT_FUND_RUNBOOK_ID,
-              title: 'Vault Provisioning + Funding (DRAFT) - KoreID mint / vault create / fund; Tier-2 gated, no in-process handler',
-              registered: true,
-              executable: false,
-              disabledForExecution: true,
-              movesMoney: true,
-              setsCustomerVisible: false,
-              risk: 'CRITICAL',
-              note: 'DRAFT / UNRATIFIED. REGISTRATION-ONLY: no executable script is bound and execution is disabled. Spec: config/runbooks/rb-krn-vault-fund-001.yaml + config/vaults/koreid-vault-provisioning.proposal.yaml. movesMoney=true: every step re-checks confirmation phrase + PNR preflight + signed approval envelope; amounts operator-supplied and never inferred; balances asserted by evidence only. Lloyds sub-ledger fund blocked until config/migration/lloyds-syndicate-4472-independent-confirmation.checklist.yaml is all CONFIRMED. Listing this runbook grants NO ability to run it.',
             },
           ];
 
@@ -3628,6 +3639,11 @@ function createMcpServer(): McpServer {
       });
     } else if (runbookId === VECTOR_ZULU_PROPOSAL_RUNBOOK_ID) {
       result = await executeVectorZuluProposalRunbook({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === KRN_VAULT_FUND_RUNBOOK_ID) {
+      result = executeKoreVaultFundVerification({
         parameters,
         correlationId: corrId,
       });
