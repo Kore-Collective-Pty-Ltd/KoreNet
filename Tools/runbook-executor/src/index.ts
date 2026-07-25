@@ -50,7 +50,6 @@ import {
 } from './vectorZuluProposalRunbook';
 import {
   executeKoreVaultFundVerification,
-  KRN_VAULT_FUND_RUNBOOK_ID,
   type KoreVaultFundRunbookResult,
 } from './koreVaultFundRunbook';
 
