@@ -43,8 +43,16 @@ const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN
 // client's own retry accounting.
 const ERROR_PUBLISH_TIMEOUT_MS = 5000;
 // Hard ceiling on a single backend GET so a hung/unreachable backend fails fast
-// instead of stalling the tool call.
-const KORENET_GET_TIMEOUT_MS = 15000;
+// instead of stalling the tool call. MUST stay well under the MCP client's own
+// cancellation cutoff so a slow/hung backend surfaces as a structured error
+// result, never as a client-side "user cancelled".
+const KORENET_GET_TIMEOUT_MS = 8000;
+// Absolute ceiling on the WHOLE tool response path (token acquisition + backend
+// GET together). Guarantees the worst case is a structured error returned to the
+// caller within this bound, never a hang the MCP client renders as a spurious
+// "user cancelled". Kept just above the single-GET ceiling to also cover a
+// hanging credential/token acquisition.
+const TOOL_RESPONSE_DEADLINE_MS = 9000;
 
 function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
   process.stdout.write(JSON.stringify({ timestamp: new Date().toISOString(), source: SERVICE_NAME, correlationId, severity, message, ...(data !== undefined ? { data } : {}) }) + '\n');
@@ -105,13 +113,30 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
 }
 
 async function readTool(tool: string, path: string, correlationId: string, context?: unknown) {
+  const failureCode = `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`;
   try {
-    const data = await korenetGet(path, correlationId);
+    // Bound the ENTIRE response path (token acquisition + backend GET). If it
+    // exceeds the deadline we reject here and fall into the catch below, which
+    // ALWAYS returns a structured error result — the worst case is an error
+    // message, never a hang that the MCP client renders as "user cancelled".
+    const data = await Promise.race([
+      korenetGet(path, correlationId),
+      new Promise<never>((_, reject) =>
+        setTimeout(
+          () => reject(new Error(`${tool} exceeded ${TOOL_RESPONSE_DEADLINE_MS}ms response deadline`)),
+          TOOL_RESPONSE_DEADLINE_MS
+        ).unref?.()
+      ),
+    ]);
     log(correlationId, 'LOW', tool, context);
     return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
-    await routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, context);
+    // Fire-and-forget the error-routing forward. Awaiting it (a Service Bus
+    // publish that can take seconds) is exactly what previously pushed the
+    // response past the client cutoff and surfaced as a fake cancellation.
+    // The structured error result is returned to the caller IMMEDIATELY.
+    void routeError(correlationId, failureCode, `${tool} failed: ${message}`, context).catch(() => undefined);
     return createToolFailureResult(tool, correlationId, { context }, err);
   }
 }
