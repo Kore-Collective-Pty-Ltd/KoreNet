@@ -1,0 +1,82 @@
+# Treasury Funding Executor — Contract Spec (external, human-owned)
+# ---------------------------------------------------------------------------
+# Reviewable governance ARTIFACT. Defines the interface that a SEPARATE,
+# human-owned treasury execution service MUST implement to action a funding
+# instruction produced (propose-only) by RB-KRN-VAULT-FUND-001's verification
+# handler (Tools/runbook-executor/src/koreVaultFundRunbook.ts).
+#
+# BOUNDARY (MACHINE LAW): the KoreNet agent + the runbook-executor NEVER move
+# funds, mint KoreIDs, or create vaults. They only VERIFY a plan and EMIT an
+# inert, unsigned PROPOSED_PENDING_EXTERNAL_EXECUTOR instruction. The actual
+# money movement lives ONLY in the executor described here, which is owned and
+# operated outside the agent's authority and behind its own sovereign gate.
+
+contractId: TREASURY-FUNDING-EXECUTOR-CONTRACT-001
+version: "0.1.0"
+status: DRAFT
+mode: FAIL_CLOSED
+consumes: PROPOSED_PENDING_EXTERNAL_EXECUTOR   # from koreVaultFundRunbook fundingInstruction
+producedBy: Tools/runbook-executor/src/koreVaultFundRunbook.ts (propose-only, unsigned)
+
+# --- Who implements this (NOT the agent, NOT the runbook-executor) ----------
+owner:
+  system: "KoreTreasury / KoreLedger settlement service (human-owned)"
+  authority: "sovereign treasury operator + sovereign signer"
+  explicitlyNotImplementedBy:
+    - "the KoreNet coding agent (holds no keys; writes no money-movement code)"
+    - "the runbook-executor verification handler (verification-only)"
+
+# --- Input the executor receives --------------------------------------------
+input:
+  fundingInstruction:
+    status: PROPOSED_PENDING_EXTERNAL_EXECUTOR
+    instructionHash: "sha256 of {runbookId, perAllocation}"
+    perAllocation:
+      - { target: "<vaultId>", koreId: "<koreId>", class: "sovereign_reserve|insurance_wrap_subledger|operational", currency: "<ISO4217|null>", amount: "<decimal string|null>" }
+
+# --- Preconditions the executor MUST re-verify independently (fail-closed) ---
+# The executor does NOT trust the proposal; it re-checks every gate itself.
+mustReverify:
+  - "instructionHash matches a recomputed canonical hash"
+  - "a fresh signed approval envelope (RS256) bound to instructionHash + short expiry + nonce"
+  - "PNR preflight PASS (GO-LIVE Armed, kill-switch not armed) at execution time"
+  - "sovereign signature over the instruction (LICK + Ed25519); agentMayNotSign"
+  - "per-allocation gates: KoreID minted, source-of-funds evidenced + KoreID-anchored, amount present + positive + ISO 4217, no round-trip, no duplicate, reserve/operational not commingled"
+  - "Lloyds insurance_wrap_subledger requires Syndicate 4472 confirmation checklist all CONFIRMED"
+
+# --- Required interface (the executor implements these; the agent does NOT) --
+operations:
+  - id: mintKoreId
+    tier: TIER2
+    note: "Mint via compulsory-KoreID gate. Idempotent by koreId."
+  - id: createVault
+    tier: TIER2
+    note: "Create KORE-VLT-* operational vault / bind reserve mandate. Idempotent by target."
+  - id: fundAllocation
+    tier: TIER2
+    movesMoney: true
+    note: "The ONLY money-movement step. Debits an evidenced source, credits target, writes ledger + audit. Idempotent by (instructionHash,target)."
+
+# --- Invariants -------------------------------------------------------------
+invariants:
+  - agent_and_executor_are_separate_trust_domains
+  - executor_reverifies_every_gate_and_never_trusts_the_proposal
+  - money_movement_only_in_fundAllocation_only_in_this_executor
+  - idempotent_operations_no_double_fund
+  - every_action_emits_audit_event_with_correlationId_and_instructionHash
+  - fail_closed_on_any_missing_gate_or_evidence
+
+# --- Error routing ----------------------------------------------------------
+observability:
+  correlationIdRequired: true
+  errorRouting:
+    payment: korenet-payment-errors
+    settlement: korenet-settlement-errors
+    vault_auth: korenet-vault-errors
+    compliance: korenet-compliance-errors
+  visibility: [eventbus, dashboard, teams]
+
+note: >-
+  This spec is a CONTRACT only. It implements nothing and authorises nothing.
+  It documents the boundary so the money-movement code is built + operated by a
+  human-owned treasury system behind its own sovereign gate — never by the agent.
