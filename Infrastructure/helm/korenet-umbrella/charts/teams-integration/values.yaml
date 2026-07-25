@@ -613,7 +613,7 @@ env:
         key: sovereign-cloud-secret
         optional: true
   - name: BotAgents__37__AppId
-    value: a3f8e21c-4b7d-4e9a-b5c6-d7e8f9a0b1c2
+    value: 5b8ec159-1e06-438a-92e2-66209e22f83e
   - name: BotAgents__37__AppPassword
     valueFrom:
       secretKeyRef:
