@@ -56,6 +56,33 @@ inputs:
     - ledger.korenet.cloud
     - api.korenet.cloud
 
+# Change-management schedule. REGISTERS this advance as SCHEDULED; does NOT arm or
+# execute it, and fabricates no signature, window, or diff. The exact maintenance-window
+# start is set by the Sovereign Governance Board at approval. Every armingGateSequence
+# gate below still applies at execution time. selfHeal makes this fleet-wide — see
+# executionPlan for the staged, health-gated wave sequence.
+schedule:
+  status: SCHEDULED_AWAITING_QUORUM
+  scheduledUtc: "" # Board sets the exact maintenance-window start (UTC); no timestamp fabricated
+  changeClass: infrastructure-rollout
+  blastRadius: fleet-wide
+  executionModel: staged-waves # executionPlan: suspend-automation -> advance-pin -> wave-1 ingress -> wave-2 api/auth -> wave-3 remainder -> restore-automation
+  reviewedDelta:
+    fromPin: c2fdc85a64448c5942573acfba03e5d0b973d2f2 # rollback anchor (2026-07-14)
+    toProposal: 7564831e049540d46b7bb97d722af982d7402429 # pinned targetRevision (2026-07-25)
+    reviewedUtc: "2026-07-25"
+    commitsInRange: 1873
+    umbrellaFilesChanged: 154
+    includesWatchdogProbeFix: true # charts/watchdog #5957 — the fix that motivated the advance
+    note: "git-level delta captured for review; operator MUST run `argocd app diff korenet-akskoreneet --revision <targetRevision>` for the true Helm-rendered delta and attach it before arming"
+  prerequisitesBeforeArming:
+    - "sovereign quorum signature(s) on registration/QUORUM_REQUEST_RB-UMBRELLA-REVISION-ADVANCE-001.json (currently UNSIGNED; the executing agent may not sign and holds no keys)"
+    - "operator-reviewed argocd app diff attached to the change record"
+    - "PNR preflight: state == Armed AND killSwitchArmed == false AND reachable"
+    - "confirmation phrase: CONFIRM RUNBOOK EXECUTION: RB-UMBRELLA-REVISION-ADVANCE-001"
+    - "runbook-executor reachable to dispatch"
+  armed: false
+
 armingGateSequence:
   - id: policy-parse
     requirement: armed contract toggles match runbook
