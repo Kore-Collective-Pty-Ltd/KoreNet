@@ -72,6 +72,15 @@ spec:
             # read/repair allow-list enforced by changeFreeze.ts.
             - name: KORENET_CHANGE_FREEZE
               value: "true"
+            # Verification-only handler eligibility for RB-KRN-VAULT-FUND-001.
+            # "false" ENABLES ELIGIBILITY ONLY. The handler is verification-only
+            # (movesMoney:false; it cannot mint KoreID, create a vault, or call any
+            # payment/settlement/ledger/treasury API; it moves NO funds). Execution
+            # STILL requires: (1) KORENET_CHANGE_FREEZE allow-list, (2) signed RS256
+            # approval envelope, (3) PNR preflight (GO-LIVE Armed, kill-switch clear),
+            # (4) exact phrase "CONFIRM RUNBOOK EXECUTION: RB-KRN-VAULT-FUND-001".
+            - name: RUNBOOK_DISABLE_KRN_VAULT_FUND
+              value: "false"
             # Trusted approval authorities are provisioned through the governed
             # Key Vault sync process. Missing registry data prevents pod startup.
             - name: KORENET_TRUSTED_AUTHORITY_REGISTRY_JSON
