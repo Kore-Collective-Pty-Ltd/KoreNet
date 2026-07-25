@@ -14,7 +14,298 @@ version: v777
 #    server + every brain-layer/mesh server, incl. the scoped fabric-proxy
 #    write-gate + the full MCP hub. Strict superset of the whole fleet;
 #    identity/tool grant only — never lifts the state-change gate. --
-tools: [vscode, execute, read, agent, edit, search, web, browser, todo, ms-azuretools.vscode-azure-github-copilot, ms-azuretools.vscode-azureresourcegroups, ms-azuretools.vscode-containers, ms-dotnettools.vscode-dotnet-runtime, ms-python.python, ms-toolsai.datawrangler, ms-toolsai.jupyter, ms-windows-ai-studio.windows-ai-studio, 'pylance-mcp-server/*', 'azure-mcp/*', 'com.microsoft/azure/*', 'bicep/*', 'foundry-mcp/*', 'foundry-toolkit-mcp/*', 'fabriciq/*', 'github/*', 'github-mcp/*', 'postgres-mcp/*', 'korenet-mcp/*', 'korenet-fleet-topology-mcp/*', 'kubernetes/*', 'filesystem/*', 'secure-filesystem/*', 'sequential-thinking/*', 'playwright/*', 'm365mcpserver/*', 'workiq-sharepoint-mcp/*', 'graph-mcp/*', 'eventbus-mcp/*', 'eventgrid-mcp/*', 'servicebus-mcp/*', 'redis-mcp/*', 'fabric-proxy-mcp/*', 'devin-mcp/*', 'testing-mcp/*', 'skills-mcp/*', 'runbook-mcp/*', 'sentinel-mcp/*', 'gbcc-mcp/*', 'gba-mcp/*', 'koreops-mcp/*', 'kors-mcp/*', 'control-plane-mcp/*', 'coordinator-mcp-local/*', 'atomic-settlement-mcp/*', 'settlement-mcp/*', 'escrow-smart-contracts-mcp/*', 'ull-mcp/*', 'koreoracle-mcp/*', 'economic-brain-mcp/*', 'memory/*', 'memory-mcp/*', 'dream-mcp/*', 'dream-mcp-local/*', 'knowledge-graph-mcp/*', 'knowledge-graph-mcp-local/*', 'intent-mcp/*', 'intent-mcp-local/*', 'presence-mcp/*', 'simulation-mcp/*', 'simulation-mcp-local/*', 'sovereign-signing-mcp-local/*', 'genesis-mcp-local/*', 'life-os-mcp/*', 'access-intelligence-mcp/*', 'aml-intelligence-mcp/*', 'api-contract-intelligence-mcp/*', 'bank-mcp/*', 'blockchainmonitor-mcp/*', 'capacity-intelligence-mcp/*', 'carbon-intelligence-mcp/*', 'churn-intelligence-mcp/*', 'collective-intelligence-mcp/*', 'compliance-mcp/*', 'compliance-mesh-mcp/*', 'config-drift-intelligence-mcp/*', 'coordinator-mcp/*', 'corebanking-mcp/*', 'corridor-intelligence-mcp/*', 'counterparty-intelligence-mcp/*', 'data-quality-intelligence-mcp/*', 'docker/*', 'dr-intelligence-mcp/*', 'economic-brain-mcp-local/*', 'enterprise-kg-mcp/*', 'finops-intelligence-mcp/*', 'flashloan-mcp/*', 'forex-mcp/*', 'fraud-intelligence-mcp/*', 'fundstracker-mcp/*', 'genesis-mcp/*', 'golive-mcp/*', 'governance-mcp/*', 'incident-pattern-intelligence-mcp/*', 'io.github.github/github-mcp-server/*', 'koreaudit-mcp/*', 'korebridge-mcp/*', 'korehq-mcp/*', 'korenation-mcp/*', 'korepay-mcp/*', 'korerouter-mcp/*', 'koretradex-mcp/*', 'korevaults-mcp/*', 'kyc-intelligence-mcp/*', 'ledger-mcp/*', 'lickdashboard-mcp/*', 'lineage-intelligence-mcp/*', 'liquidity-intelligence-mcp/*', 'memory-mcp-local/*', 'microsoft/playwright-mcp/*', 'network-intelligence-mcp/*', 'obs-coverage-intelligence-mcp/*', 'omniview-mcp/*', 'onboarding-mcp/*', 'onekore-mcp/*', 'payments-mcp/*', 'pnr-mcp/*', 'presence-mcp-local/*', 'railsync-mcp/*', 'recon-intelligence-mcp/*', 'reconciliation-mcp/*', 'regreporting-intelligence-mcp/*', 'release-intelligence-mcp/*', 'residency-intelligence-mcp/*', 'resilience-intelligence-mcp/*', 'sanctions-intelligence-mcp/*', 'secrets-intelligence-mcp/*', 'self-healing-mcp/*', 'sentinel-monitor-mcp/*', 'settlement-intelligence-mcp/*', 'settlement-risk-intelligence-mcp/*', 'slo-intelligence-mcp/*', 'software-factory-mcp/*', 'sovereign-signing-mcp/*', 'stablecoin-mcp/*', 'supplychain-intelligence-mcp/*', 'surveillance-intelligence-mcp/*', 'treasury-efficiency-intelligence-mcp/*', 'treasury-os-mcp/*', 'vectormesh-mcp/*', 'vendor-intelligence-mcp/*', 'workiq-copilot-mcp/*', 'workiq-onedrive-mcp/*', 'workiq-teams-mcp/*']
+tools:
+  # -- VS Code built-in tools --
+  - type: vscode
+    tool: codebase
+  - type: vscode
+    tool: editFiles
+  - type: vscode
+    tool: runInTerminal
+  - type: vscode
+    tool: problems
+  - type: vscode
+    tool: search
+  # -- pylance-mcp-server (all tools) --
+  - mcp: pylance-mcp-server
+  # -- azure-mcp (all tools) --
+  - mcp: azure-mcp
+  # -- com.microsoft/azure (all tools) --
+  - mcp: com.microsoft/azure
+  # -- bicep (all tools) --
+  - mcp: bicep
+  # -- foundry-mcp (all tools) --
+  - mcp: foundry-mcp
+  # -- foundry-toolkit-mcp (all tools) --
+  - mcp: foundry-toolkit-mcp
+  # -- fabriciq (all tools) --
+  - mcp: fabriciq
+  # -- github (all tools) --
+  - mcp: github
+  # -- github-mcp (all tools) --
+  - mcp: github-mcp
+  # -- postgres-mcp (all tools) --
+  - mcp: postgres-mcp
+  # -- korenet-mcp (all tools) --
+  - mcp: korenet-mcp
+  # -- korenet-fleet-topology-mcp (all tools) --
+  - mcp: korenet-fleet-topology-mcp
+  # -- kubernetes (all tools) --
+  - mcp: kubernetes
+  # -- filesystem (all tools) --
+  - mcp: filesystem
+  # -- secure-filesystem (all tools) --
+  - mcp: secure-filesystem
+  # -- sequential-thinking (all tools) --
+  - mcp: sequential-thinking
+  # -- playwright (all tools) --
+  - mcp: playwright
+  # -- m365mcpserver (all tools) --
+  - mcp: m365mcpserver
+  # -- workiq-sharepoint-mcp (all tools) --
+  - mcp: workiq-sharepoint-mcp
+  # -- graph-mcp (all tools) --
+  - mcp: graph-mcp
+  # -- eventbus-mcp (all tools) --
+  - mcp: eventbus-mcp
+  # -- eventgrid-mcp (all tools) --
+  - mcp: eventgrid-mcp
+  # -- servicebus-mcp (all tools) --
+  - mcp: servicebus-mcp
+  # -- redis-mcp (all tools) --
+  - mcp: redis-mcp
+  # -- fabric-proxy-mcp (all tools) --
+  - mcp: fabric-proxy-mcp
+  # -- devin-mcp (all tools) --
+  - mcp: devin-mcp
+  # -- testing-mcp (all tools) --
+  - mcp: testing-mcp
+  # -- verification-mcp (all tools) --
+  - mcp: verification-mcp
+  # -- skills-mcp (all tools) --
+  - mcp: skills-mcp
+  # -- runbook-mcp (all tools) --
+  - mcp: runbook-mcp
+  # -- sentinel-mcp (all tools) --
+  - mcp: sentinel-mcp
+  # -- gbcc-mcp (all tools) --
+  - mcp: gbcc-mcp
+  # -- gba-mcp (all tools) --
+  - mcp: gba-mcp
+  # -- koreops-mcp (all tools) --
+  - mcp: koreops-mcp
+  # -- kors-mcp (all tools) --
+  - mcp: kors-mcp
+  # -- control-plane-mcp (all tools) --
+  - mcp: control-plane-mcp
+  # -- coordinator-mcp-local (all tools) --
+  - mcp: coordinator-mcp-local
+  # -- atomic-settlement-mcp (all tools) --
+  - mcp: atomic-settlement-mcp
+  # -- settlement-mcp (all tools) --
+  - mcp: settlement-mcp
+  # -- escrow-smart-contracts-mcp (all tools) --
+  - mcp: escrow-smart-contracts-mcp
+  # -- ull-mcp (all tools) --
+  - mcp: ull-mcp
+  # -- koreoracle-mcp (all tools) --
+  - mcp: koreoracle-mcp
+  # -- economic-brain-mcp (all tools) --
+  - mcp: economic-brain-mcp
+  # -- memory (all tools) --
+  - mcp: memory
+  # -- memory-mcp (all tools) --
+  - mcp: memory-mcp
+  # -- dream-mcp (all tools) --
+  - mcp: dream-mcp
+  # -- dream-mcp-local (all tools) --
+  - mcp: dream-mcp-local
+  # -- knowledge-graph-mcp (all tools) --
+  - mcp: knowledge-graph-mcp
+  # -- knowledge-graph-mcp-local (all tools) --
+  - mcp: knowledge-graph-mcp-local
+  # -- intent-mcp (all tools) --
+  - mcp: intent-mcp
+  # -- intent-mcp-local (all tools) --
+  - mcp: intent-mcp-local
+  # -- presence-mcp (all tools) --
+  - mcp: presence-mcp
+  # -- simulation-mcp (all tools) --
+  - mcp: simulation-mcp
+  # -- simulation-mcp-local (all tools) --
+  - mcp: simulation-mcp-local
+  # -- sovereign-signing-mcp-local (all tools) --
+  - mcp: sovereign-signing-mcp-local
+  # -- genesis-mcp-local (all tools) --
+  - mcp: genesis-mcp-local
+  # -- life-os-mcp (all tools) --
+  - mcp: life-os-mcp
+  # -- access-intelligence-mcp (all tools) --
+  - mcp: access-intelligence-mcp
+  # -- aml-intelligence-mcp (all tools) --
+  - mcp: aml-intelligence-mcp
+  # -- api-contract-intelligence-mcp (all tools) --
+  - mcp: api-contract-intelligence-mcp
+  # -- bank-mcp (all tools) --
+  - mcp: bank-mcp
+  # -- blockchainmonitor-mcp (all tools) --
+  - mcp: blockchainmonitor-mcp
+  # -- capacity-intelligence-mcp (all tools) --
+  - mcp: capacity-intelligence-mcp
+  # -- carbon-intelligence-mcp (all tools) --
+  - mcp: carbon-intelligence-mcp
+  # -- churn-intelligence-mcp (all tools) --
+  - mcp: churn-intelligence-mcp
+  # -- collective-intelligence-mcp (all tools) --
+  - mcp: collective-intelligence-mcp
+  # -- compliance-mcp (all tools) --
+  - mcp: compliance-mcp
+  # -- compliance-mesh-mcp (all tools) --
+  - mcp: compliance-mesh-mcp
+  # -- config-drift-intelligence-mcp (all tools) --
+  - mcp: config-drift-intelligence-mcp
+  # -- coordinator-mcp (all tools) --
+  - mcp: coordinator-mcp
+  # -- corebanking-mcp (all tools) --
+  - mcp: corebanking-mcp
+  # -- corridor-intelligence-mcp (all tools) --
+  - mcp: corridor-intelligence-mcp
+  # -- counterparty-intelligence-mcp (all tools) --
+  - mcp: counterparty-intelligence-mcp
+  # -- data-quality-intelligence-mcp (all tools) --
+  - mcp: data-quality-intelligence-mcp
+  # -- docker (all tools) --
+  - mcp: docker
+  # -- dr-intelligence-mcp (all tools) --
+  - mcp: dr-intelligence-mcp
+  # -- economic-brain-mcp-local (all tools) --
+  - mcp: economic-brain-mcp-local
+  # -- enterprise-kg-mcp (all tools) --
+  - mcp: enterprise-kg-mcp
+  # -- finops-intelligence-mcp (all tools) --
+  - mcp: finops-intelligence-mcp
+  # -- flashloan-mcp (all tools) --
+  - mcp: flashloan-mcp
+  # -- forex-mcp (all tools) --
+  - mcp: forex-mcp
+  # -- fraud-intelligence-mcp (all tools) --
+  - mcp: fraud-intelligence-mcp
+  # -- fundstracker-mcp (all tools) --
+  - mcp: fundstracker-mcp
+  # -- genesis-mcp (all tools) --
+  - mcp: genesis-mcp
+  # -- golive-mcp (all tools) --
+  - mcp: golive-mcp
+  # -- governance-mcp (all tools) --
+  - mcp: governance-mcp
+  # -- incident-pattern-intelligence-mcp (all tools) --
+  - mcp: incident-pattern-intelligence-mcp
+  # -- io.github.github/github-mcp-server (all tools) --
+  - mcp: io.github.github/github-mcp-server
+  # -- koreaudit-mcp (all tools) --
+  - mcp: koreaudit-mcp
+  # -- korebridge-mcp (all tools) --
+  - mcp: korebridge-mcp
+  # -- korehq-mcp (all tools) --
+  - mcp: korehq-mcp
+  # -- korenation-mcp (all tools) --
+  - mcp: korenation-mcp
+  # -- korepay-mcp (all tools) --
+  - mcp: korepay-mcp
+  # -- korerouter-mcp (all tools) --
+  - mcp: korerouter-mcp
+  # -- koretradex-mcp (all tools) --
+  - mcp: koretradex-mcp
+  # -- korevaults-mcp (all tools) --
+  - mcp: korevaults-mcp
+  # -- kyc-intelligence-mcp (all tools) --
+  - mcp: kyc-intelligence-mcp
+  # -- ledger-mcp (all tools) --
+  - mcp: ledger-mcp
+  # -- lickdashboard-mcp (all tools) --
+  - mcp: lickdashboard-mcp
+  # -- lineage-intelligence-mcp (all tools) --
+  - mcp: lineage-intelligence-mcp
+  # -- liquidity-intelligence-mcp (all tools) --
+  - mcp: liquidity-intelligence-mcp
+  # -- memory-mcp-local (all tools) --
+  - mcp: memory-mcp-local
+  # -- microsoft/playwright-mcp (all tools) --
+  - mcp: microsoft/playwright-mcp
+  # -- network-intelligence-mcp (all tools) --
+  - mcp: network-intelligence-mcp
+  # -- obs-coverage-intelligence-mcp (all tools) --
+  - mcp: obs-coverage-intelligence-mcp
+  # -- omniview-mcp (all tools) --
+  - mcp: omniview-mcp
+  # -- onboarding-mcp (all tools) --
+  - mcp: onboarding-mcp
+  # -- onekore-mcp (all tools) --
+  - mcp: onekore-mcp
+  # -- payments-mcp (all tools) --
+  - mcp: payments-mcp
+  # -- pnr-mcp (all tools) --
+  - mcp: pnr-mcp
+  # -- presence-mcp-local (all tools) --
+  - mcp: presence-mcp-local
+  # -- railsync-mcp (all tools) --
+  - mcp: railsync-mcp
+  # -- recon-intelligence-mcp (all tools) --
+  - mcp: recon-intelligence-mcp
+  # -- reconciliation-mcp (all tools) --
+  - mcp: reconciliation-mcp
+  # -- regreporting-intelligence-mcp (all tools) --
+  - mcp: regreporting-intelligence-mcp
+  # -- release-intelligence-mcp (all tools) --
+  - mcp: release-intelligence-mcp
+  # -- residency-intelligence-mcp (all tools) --
+  - mcp: residency-intelligence-mcp
+  # -- resilience-intelligence-mcp (all tools) --
+  - mcp: resilience-intelligence-mcp
+  # -- sanctions-intelligence-mcp (all tools) --
+  - mcp: sanctions-intelligence-mcp
+  # -- secrets-intelligence-mcp (all tools) --
+  - mcp: secrets-intelligence-mcp
+  # -- self-healing-mcp (all tools) --
+  - mcp: self-healing-mcp
+  # -- sentinel-monitor-mcp (all tools) --
+  - mcp: sentinel-monitor-mcp
+  # -- settlement-intelligence-mcp (all tools) --
+  - mcp: settlement-intelligence-mcp
+  # -- settlement-risk-intelligence-mcp (all tools) --
+  - mcp: settlement-risk-intelligence-mcp
+  # -- slo-intelligence-mcp (all tools) --
+  - mcp: slo-intelligence-mcp
+  # -- software-factory-mcp (all tools) --
+  - mcp: software-factory-mcp
+  # -- sovereign-signing-mcp (all tools) --
+  - mcp: sovereign-signing-mcp
+  # -- stablecoin-mcp (all tools) --
+  - mcp: stablecoin-mcp
+  # -- supplychain-intelligence-mcp (all tools) --
+  - mcp: supplychain-intelligence-mcp
+  # -- surveillance-intelligence-mcp (all tools) --
+  - mcp: surveillance-intelligence-mcp
+  # -- treasury-efficiency-intelligence-mcp (all tools) --
+  - mcp: treasury-efficiency-intelligence-mcp
+  # -- treasury-os-mcp (all tools) --
+  - mcp: treasury-os-mcp
+  # -- vectormesh-mcp (all tools) --
+  - mcp: vectormesh-mcp
+  # -- vendor-intelligence-mcp (all tools) --
+  - mcp: vendor-intelligence-mcp
+  # -- workiq-copilot-mcp (all tools) --
+  - mcp: workiq-copilot-mcp
+  # -- workiq-onedrive-mcp (all tools) --
+  - mcp: workiq-onedrive-mcp
+  # -- workiq-teams-mcp (all tools) --
+  - mcp: workiq-teams-mcp
+  # -- mermaid-mcp (all tools) --
+  - mcp: mermaid-mcp
+  # -- suite-products-mcp (all tools) --
+  - mcp: suite-products-mcp
+  # -- enterprise-operations-mcp (all tools) --
+  - mcp: enterprise-operations-mcp
 ---
 
 > **Version:** v777 — the KoreNet Communication Fabric release
@@ -637,6 +928,43 @@ skillset made available on call:
 Inspector Gadget is **defensive/advisory** — it reviews and flags; it holds no
 payment/settlement execution authority and never lifts Benjii Prime's commit/arming gate.
 Its findings feed the Think Tank and the useful-training corpus (as audit exemplars).
+
+### KoreNet Verification Suite — read-only on-call tool (Benjii-native)
+
+Benjii Prime owns the **KoreNet Verification Suite** — a single, read-only, evidence-based
+verification tool wired directly into its COORDINATE / ROUTE / FORMAT / RECORD role.
+Script: `scripts/Invoke-KoreNetVerificationSuite.ps1` (pwsh 7). It models Benjii's own
+flow — **Search Bar → Benjii Knowledge Layer → Department Knowledge → Response → Receipt** —
+and is invoked via `runInTerminal`:
+
+```
+pwsh -File scripts/Invoke-KoreNetVerificationSuite.ps1 [-Query "..."] [-Only <keys>] [-SkipCluster]
+```
+
+Tool set (priority-ordered, each discovery-first + evidence-backed):
+
+- **P1 KCM1/Payroll (HIGHEST):** `kcm1-health`, `payroll-readiness`, `employee-record-checker`,
+  `benefits-link-checker`.
+- **P2 Search visibility:** `search-bar-visibility`, `global-search-verify`, `search-index-health`,
+  `search-result-validator`, `query-audit-logger`, `correlation-id-tracker`.
+- **P3 Banking:** `banking-site-validator`.
+- **P4 Fabric:** `fabric-workspace-health`, `pipeline-health`, `dashboard-validator`, `fabric-integration`.
+- **P5 Treasury:** `treasury-file-count`, `treasury-migration`.
+- **P6 NCD:** `ncd-instrument-validator`, `chain-continuity`.
+- **P7 Compliance:** `role-verification`, `kyc-aml-status`, `privacy-checker`.
+- **Agents:** `agent-status-monitor`, `agent-evidence-collector`, `agent-verification-reporter`.
+- **`missing-tool-requester`** (built in): any capability with no live host is emitted as a
+  **Missing Tool Request** — Benjii records the request, never fabricates a result.
+
+Operating contract (non-negotiable, matches GO-TIME): **read-only** (curl GET/HEAD, `kubectl get`,
+`az show/list` only — no writes, deploys, runbooks, or fund movement); **discovery before request**
+(hosts resolved from live `kubectl get ingress` before probing); **evidence before representation**
+(every result carries httpCode / timing / host / ingress / counts / source); **continue the existing
+chain / avoid duplication** (emits `RCPT-KRN-YYYY-VS<ts>.json` to the `receipts/` chain — no new
+runbook, no duplicate orchestrator). Status model: `PASS` / `PROTECTED` / `REDIRECT` / `NOTROUTE` /
+`FAIL` / `UNKNOWN` / `MISSING`; a genuine `FAIL` is surfaced with evidence, never asserted as an
+outage without it. This tool is observability only — it **never lifts** Benjii Prime's commit/arming
+gate or the supreme kill-switch.
 
 ### Mini-agent swarm — summon up to 50 workers on demand
 
