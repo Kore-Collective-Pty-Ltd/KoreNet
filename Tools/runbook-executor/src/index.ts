@@ -182,6 +182,14 @@ const SWIFT_CONFIRMATION_ESCALATION_TX_RUNBOOK_ID = 'RB-SWIFT-CONFIRMATION-ESCAL
 // (ArmedExecutionGate): PNR armed + kill-switch clear + verified Ed25519 sovereign
 // quorum + RS256 approval envelope + exact confirmation phrase. Fail-closed.
 const MASTER_SOVEREIGN_ARMED_RUNBOOK_ID = 'RB-MASTER-SOVEREIGN-ARMED-V1';
+// Sentinel security control-plane ARMING gate (RB-SENTINEL-ARM-001). Registered
+// for visibility + authority provenance ONLY: no in-process handler and
+// directExecutionSupported=false, so this executor can never dispatch it. Arming
+// (PUT /sentinel/arm on arming-control-plane, korenetprod) is Tier-2 and gated by
+// the same armed-gate contract: signed shadow-mode rehearsal attestation + PNR
+// armed + kill-switch clear + verified Ed25519 sovereign quorum + RS256 approval
+// envelope + exact confirmation phrase. Fail-closed.
+const SENTINEL_ARM_RUNBOOK_ID = 'RB-SENTINEL-ARM-001';
 const EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN =
   /^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$/;
 const EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN =
@@ -1930,6 +1938,23 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     directExecutionSupported: false,
     risk: 'CRITICAL',
     note: 'Master-sovereign arming gate (RB-MASTER-SOVEREIGN-ARMED-V1). Status GOVERNANCE_REVIEW, armed=false. Registered for visibility + authority provenance only; NO in-process handler is wired, directExecutionSupported=false, disabled-by-default. Arming requires PNR armed + kill-switch clear + verified distinct Ed25519 sovereign quorum (>= quorumSize) + RS256 approval envelope + exact confirmation phrase (CONFIRM RUNBOOK EXECUTION: RB-MASTER-SOVEREIGN-ARMED-V1). Gate evaluated by core/governance/armed_gate.py. Fail-closed.',
+  },
+  {
+    // Sentinel control-plane ARMING gate. Registered for visibility + authority
+    // provenance ONLY: there is no in-process handler and directExecutionSupported=false,
+    // so this executor can never dispatch it. Arming (PUT /sentinel/arm on
+    // arming-control-plane, korenetprod) is Tier-2 and fail-closed.
+    runbookId: SENTINEL_ARM_RUNBOOK_ID,
+    title: 'Sentinel Control-Plane ARM Gate (governance-review — no in-process handler)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SENTINEL_ARM_001', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    note: 'Sentinel arming gate (RB-SENTINEL-ARM-001). Status GOVERNANCE_REVIEW, armed=false, quorum UNSIGNED (0-of-3). Registered for visibility + authority provenance only; NO in-process handler is wired, directExecutionSupported=false, disabled-by-default. Arming requires a signed shadow-mode rehearsal attestation + PNR armed + kill-switch clear + verified distinct Ed25519 sovereign quorum (>= quorumSize) + RS256 approval envelope + exact confirmation phrase (CONFIRM RUNBOOK EXECUTION: RB-SENTINEL-ARM-001). Target: PUT /sentinel/arm on arming-control-plane (korenetprod). Fail-closed.',
   },
 ];
 
