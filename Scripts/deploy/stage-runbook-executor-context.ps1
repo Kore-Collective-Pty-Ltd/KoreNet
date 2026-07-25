@@ -72,6 +72,7 @@ $scriptFiles = @(
     "Scripts/rb_golive_remediation_validate_001.py",
     "Scripts/rb_koreid_registry_migrate_001.py",
     "Scripts/rb_koreid_workforce_issue_001.py",
+    "Scripts/rb_force_settlement_m365_deploy_001.py",
     "Scripts/rb_onboarding_backfill_purge_001.py",
     "Scripts/rb_mcp_fleet_digest_rollout_001.py",
     "Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py",
@@ -102,6 +103,7 @@ Copy-RepoPath "korenet_infrastructure/persistence/sync_ledger_schema.py"
 Copy-RepoPath "korenet_infrastructure/middleware/event_bus_singleton.py"
 Copy-RepoPath "symbolic/core/koreid_display_service.py"
 Copy-RepoPath "_all_employees_extracted.json"
+Copy-RepoPath "Fabric.Data/Migrations/20260723021000_AddKoreIdForcedSettlementAttempts.sql"
 Copy-RepoPath "infra/agent-registry/agents.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/deployment.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml"

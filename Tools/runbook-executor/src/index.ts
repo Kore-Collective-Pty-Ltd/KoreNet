@@ -182,6 +182,22 @@ const SWIFT_CONFIRMATION_ESCALATION_TX_RUNBOOK_ID = 'RB-SWIFT-CONFIRMATION-ESCAL
 // (ArmedExecutionGate): PNR armed + kill-switch clear + verified Ed25519 sovereign
 // quorum + RS256 approval envelope + exact confirmation phrase. Fail-closed.
 const MASTER_SOVEREIGN_ARMED_RUNBOOK_ID = 'RB-MASTER-SOVEREIGN-ARMED-V1';
+// Sentinel security control-plane ARMING gate (RB-SENTINEL-ARM-001). Registered
+// for visibility + authority provenance ONLY: no in-process handler and
+// directExecutionSupported=false, so this executor can never dispatch it. Arming
+// (PUT /sentinel/arm on arming-control-plane, korenetprod) is Tier-2 and gated by
+// the same armed-gate contract: signed shadow-mode rehearsal attestation + PNR
+// armed + kill-switch clear + verified Ed25519 sovereign quorum + RS256 approval
+// envelope + exact confirmation phrase. Fail-closed.
+const SENTINEL_ARM_RUNBOOK_ID = 'RB-SENTINEL-ARM-001';
+// Master-sovereign FULL-STACK ARMABLE variant. Ships un-armed (armed=false,
+// executeMode=false, armable=true) per docs/runbooks/
+// RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.yaml. Registered for visibility +
+// authority provenance ONLY: no in-process handler is wired and
+// directExecutionSupported=false, so this executor can never dispatch it. The
+// gated arming transition is a HUMAN action; no agent may perform it. Fail-closed.
+const MASTER_SOVEREIGN_FULLSTACK_ARMABLE_RUNBOOK_ID =
+  'RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE';
 const EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN =
   /^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$/;
 const EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN =
@@ -1619,6 +1635,12 @@ function isVectorZuluProposalRunbookResult(
   return result.runbookId === VECTOR_ZULU_PROPOSAL_RUNBOOK_ID && 'verificationOnly' in result;
 }
 
+function isKoreVaultFundRunbookResult(
+  result: RunbookExecutionResult
+): result is KoreVaultFundRunbookResult {
+  return result.runbookId === KRN_VAULT_FUND_RUNBOOK_ID && 'verificationOnly' in result;
+}
+
 const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
   {
     runbookId: VECTOR_ZULU_PROPOSAL_RUNBOOK_ID,
@@ -1925,6 +1947,40 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     risk: 'CRITICAL',
     note: 'Master-sovereign arming gate (RB-MASTER-SOVEREIGN-ARMED-V1). Status GOVERNANCE_REVIEW, armed=false. Registered for visibility + authority provenance only; NO in-process handler is wired, directExecutionSupported=false, disabled-by-default. Arming requires PNR armed + kill-switch clear + verified distinct Ed25519 sovereign quorum (>= quorumSize) + RS256 approval envelope + exact confirmation phrase (CONFIRM RUNBOOK EXECUTION: RB-MASTER-SOVEREIGN-ARMED-V1). Gate evaluated by core/governance/armed_gate.py. Fail-closed.',
   },
+  {
+    // Sentinel control-plane ARMING gate. Registered for visibility + authority
+    // provenance ONLY: there is no in-process handler and directExecutionSupported=false,
+    // so this executor can never dispatch it. Arming (PUT /sentinel/arm on
+    // arming-control-plane, korenetprod) is Tier-2 and fail-closed.
+    runbookId: SENTINEL_ARM_RUNBOOK_ID,
+    title: 'Sentinel Control-Plane ARM Gate (governance-review — no in-process handler)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SENTINEL_ARM_001', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    note: 'Sentinel arming gate (RB-SENTINEL-ARM-001). Status GOVERNANCE_REVIEW, armed=false, quorum UNSIGNED (0-of-3). Registered for visibility + authority provenance only; NO in-process handler is wired, directExecutionSupported=false, disabled-by-default. Arming requires a signed shadow-mode rehearsal attestation + PNR armed + kill-switch clear + verified distinct Ed25519 sovereign quorum (>= quorumSize) + RS256 approval envelope + exact confirmation phrase (CONFIRM RUNBOOK EXECUTION: RB-SENTINEL-ARM-001). Target: PUT /sentinel/arm on arming-control-plane (korenetprod). Fail-closed.',
+  },
+  {
+    // Master-sovereign FULL-STACK ARMABLE variant. Ships un-armed; declares a
+    // GATED arming transition only a human operator can complete. Registered for
+    // visibility + authority provenance ONLY: no in-process handler is wired and
+    // directExecutionSupported=false, so this executor can never dispatch it.
+    runbookId: MASTER_SOVEREIGN_FULLSTACK_ARMABLE_RUNBOOK_ID,
+    title: 'Master Sovereign Full-Stack ARMABLE (ships un-armed - no in-process handler)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MASTER_SOVEREIGN_FULLSTACK_ARMABLE_V1', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    note: 'Master-sovereign full-stack ARMABLE variant (RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE). Ships armed=false, executeMode=false, armable=true. Registered for visibility + authority provenance only; NO in-process handler is wired, directExecutionSupported=false, disabled-by-default. The gated arming transition is performed by a HUMAN operator via the gated executor (never an agent) and requires ALL of: golive readiness green + GO_LIVE_AUTHORIZATION_CHECKLIST Section 1 + PNR armed + kill-switch clear + verified distinct Ed25519 sovereign quorum (>= quorumSize) + role witnesses (GBCC chair, Sentinel witness, Scribe) + RS256 approval envelope + human executeMode flip + exact confirmation phrase (CONFIRM RUNBOOK EXECUTION: RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE). onAnyGateFail=FAIL_CLOSED.',
+  },
 ];
 
 function isEmergencyPayrollRunbookId(runbookId: string): boolean {
@@ -2067,6 +2123,18 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
   }
 
   if (isVectorZuluProposalRunbookResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      movementExecuted: result.movementExecuted,
+      executionStatus: result.executionStatus,
+    };
+  }
+
+  if (isKoreVaultFundRunbookResult(result)) {
     return {
       status: result.status,
       runbookId: result.runbookId,

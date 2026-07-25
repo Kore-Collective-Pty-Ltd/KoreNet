@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
 
@@ -18,7 +19,7 @@ namespace KoreNet.API.Controllers
 
         private static readonly string WatchdogBaseUrl =
             Environment.GetEnvironmentVariable("WATCHDOG_API_ENDPOINT")
-            ?? "http://watchdog.korenet.svc.cluster.local:8080";
+            ?? "http://korenet-watchdog.korenet.svc.cluster.local:8080";
 
         public WatchdogController(ILogger<WatchdogController> logger, IHttpClientFactory httpClientFactory)
         {
@@ -26,7 +27,16 @@ namespace KoreNet.API.Controllers
             _httpClientFactory = httpClientFactory;
         }
 
-        private HttpClient CreateClient() => _httpClientFactory.CreateClient("watchdog");
+        private HttpClient CreateClient()
+        {
+            var client = _httpClientFactory.CreateClient("watchdog");
+            var authorization = Request.Headers.Authorization.ToString();
+            if (AuthenticationHeaderValue.TryParse(authorization, out var parsed))
+            {
+                client.DefaultRequestHeaders.Authorization = parsed;
+            }
+            return client;
+        }
 
         private async Task<IActionResult> ProxyGetAsync(string path)
         {
