@@ -1,0 +1,101 @@
+runbookId: RB-SENTINEL-ARM-001
+version: v1
+status: GOVERNANCE_REVIEW
+proposeOnly: true
+authoredInert: true
+supersedesExecutionOf: none
+
+# ---------------------------------------------------------------------------
+# Prepared, gated, PROPOSE-ONLY arming path for the KoreNet Sentinel security
+# control plane. Authored INERT and fail-closed. It cannot arm anything until
+# EVERY gate in `armingGateSequence` passes at runtime. No agent may self-arm;
+# the preparing agent (Benjii Prime) holds no signing authority.
+# ---------------------------------------------------------------------------
+
+objective: >-
+  Provide a governed, auditable path to ARM the KoreNet Sentinel security control
+  plane. Arming is gated behind a signed shadow-mode rehearsal attestation, PNR
+  preflight (GO-LIVE Armed + kill-switch off), sovereign quorum with the required
+  witness roles, local kill-switch posture, and an exact human confirmation
+  phrase. Authored inert; no in-place promotion; fail-closed.
+
+target:
+  service: arming-control-plane
+  namespace: korenetprod
+  endpoint: "PUT /sentinel/arm"
+  requiredHeaders:
+    - authorization      # sovereign Bearer token — Key Vault / operator supplied, NEVER inline
+    - x-lick-signature   # LICK HMAC-SHA256 over the canonical arm payload
+  requestBody: none
+  readStateEndpoints:
+    - "GET /sentinel/state"    # auth-gated (401 without a sovereign token)
+    - "GET /governance/state"  # auth-gated
+
+armedContract:
+  executeMode: gated
+  shadowMode: false
+  armed: false
+  irreversibleActions: gated
+  failClosed: true
+  fabricFirst: true
+  directDatabaseWrites: prohibited
+  eventBusRequired: true
+  correlationIdRequired: true
+  killSwitchHonored: true
+  pnrPreflightRequired: true
+  quorumRequired: true
+  confirmationPhraseRequired: true
+  shadowRehearsalAttestationRequired: true
+
+governance:
+  owner: KoreNet Sovereign Governance Board
+  quorumSize: 3
+  selfApprovalAllowed: false
+  agentMayNotSign: true
+  # Per RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE: the GO-LIVE quorum for an arm
+  # must include these witness roles (LICK-signed decision log entry).
+  requiredWitnessRoles:
+    - sovereign-signer
+    - gbcc-chair
+    - sentinel-witness
+    - scribe
+  authorityRecord: docs/runbooks/registration/QUORUM_REQUEST_RB-SENTINEL-ARM-001.json
+
+armingGateSequence:
+  - id: shadow-rehearsal-attestation
+    requirement: "signed shadow-mode rehearsal attestation present; absence => AUTO-REJECT"
+    failClosedOnUnset: true
+  - id: policy-parse
+    requirement: "armed contract toggles match this runbook (Section armedContract)"
+  - id: pnr-preflight
+    requirement: "GET ${PNR_PREFLIGHT_URL}/api/v1/pnr/go-live/status: state == Armed AND killSwitchArmed == false AND reachable"
+    failClosedOnUnset: true
+  - id: quorum
+    requirement: "verified distinct sovereign signatures >= quorumSize AND required witness roles present"
+  - id: kill-switch
+    requirement: "local kill-switch not armed"
+  - id: confirmation-phrase
+    requirement: "CONFIRM RUNBOOK EXECUTION: RB-SENTINEL-ARM-001"
+  - id: executor-dispatch
+    requirement: "runbooks.execute only; gate decision allowed == true; Bearer + x-lick-signature attached to PUT /sentinel/arm"
+
+rejection:
+  event: RUNBOOK_EXECUTION_REJECTED
+  topic: korenet-infrastructure-errors
+  includes:
+    - correlationId
+    - failedGate
+    - reason
+    - severity
+
+currentStatus:
+  armed: false
+  quorumObtained: false
+  signaturesPresent: 0
+  signaturesRequired: 3
+  pnrState: must-verify-at-runtime
+  killSwitchState: must-verify-at-runtime
+  sentinelState: unread   # GET /sentinel/state is 401 without a sovereign token
+  gateDecision: REFUSED
+  preparedBy: benjii-prime   # propose-only; holds no signing authority; cannot arm
+  liveHealth: "all Sentinel modules healthy/deployed (default ns READY==DESIRED; mcp-sentinel 2/2; arming-control-plane /healthz ok)"
