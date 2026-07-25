@@ -200,7 +200,7 @@ def main() -> int:
                     "restartPolicy": "Never",
                     "containers": [{
                         "name": "migration",
-                        "image": "korenetsacr.azurecr.io/migration-runner:77.7.7",
+                        "image": "korenetsacr.azurecr.io/migration-runner:koreid-settlement-162",
                         "command": [
                             "python3", "-c",
                             "import os,sys,migration_runner as m; "
