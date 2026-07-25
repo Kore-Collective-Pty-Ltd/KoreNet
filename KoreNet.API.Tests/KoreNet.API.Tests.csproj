@@ -28,6 +28,7 @@
     <Compile Include="..\KoreNet.API\Tests\GfoForcedSettlementControllerTests.cs" Link="Tests\GfoForcedSettlementControllerTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\VectorZuluFlowCompatibilityTests.cs" Link="Tests\VectorZuluFlowCompatibilityTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\TrustTransparencyControllerTests.cs" Link="Tests\TrustTransparencyControllerTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\AgentApiKeyAuthenticationHandlerTests.cs" Link="Tests\AgentApiKeyAuthenticationHandlerTests.cs" />
   </ItemGroup>
 
   <ItemGroup>

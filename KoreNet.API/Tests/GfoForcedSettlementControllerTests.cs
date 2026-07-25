@@ -325,7 +325,8 @@ public sealed class GfoForcedSettlementControllerTests
             (events ?? new Mock<IEventPublisher>()).Object,
             railEligibility.Object,
             executionGuard.Object,
-            (kipResync ?? new Mock<IKipResyncOrchestrator>()).Object);
+            (kipResync ?? new Mock<IKipResyncOrchestrator>()).Object,
+            Mock.Of<KoreNet.API.Services.IApprovalWorkflowService>());
         controller.ControllerContext = new ControllerContext
         {
             HttpContext = new DefaultHttpContext
