@@ -1,7 +1,14 @@
 {
   "requestId": "QUORUM-RB-UMBRELLA-REVISION-ADVANCE-001",
   "runbookId": "RB-UMBRELLA-REVISION-ADVANCE-001",
-  "status": "UNSIGNED",
+  "status": "HELD",
+  "hold": {
+    "held": true,
+    "heldUtc": "2026-07-25",
+    "requestedBy": "platform-owner",
+    "reason": "Owner directive to hold quorum. Signers MUST NOT sign while held.",
+    "resumeStatus": "UNSIGNED"
+  },
   "createdUtc": "{{UTC_ISO8601}}",
   "changeClass": "infrastructure-rollout",
   "moneyMovement": false,
