@@ -39,6 +39,14 @@ spec:
         - name: {{ .Values.service.name }}
           containerPort: {{ .Values.service.targetPort }}
           protocol: TCP
+        {{- with .Values.livenessProbe }}
+        livenessProbe:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        {{- with .Values.readinessProbe }}
+        readinessProbe:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
         env:
           {{- toYaml .Values.env | nindent 10 }}
           - name: SERVICEBUS_CONNECTION_STRING
