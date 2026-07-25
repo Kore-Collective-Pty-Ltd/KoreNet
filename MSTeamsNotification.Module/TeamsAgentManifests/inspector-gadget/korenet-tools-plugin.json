@@ -1,4 +1,4 @@
-{
+﻿{
   "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.2/schema.json",
   "schema_version": "v2.2",
   "name_for_human": "KoreNet Tools",
@@ -8,7 +8,8 @@
     {
       "type": "OpenApi",
       "auth": {
-        "type": "None"
+        "type": "ApiKeyPluginVault",
+        "reference_id": "5b2601d7-1ef0-48c9-963c-c8d2a69d21ee"
       },
       "spec": {
         "url": "korenet-tools-openapi.json"

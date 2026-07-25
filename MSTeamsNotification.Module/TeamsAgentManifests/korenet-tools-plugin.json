@@ -8,7 +8,7 @@
     {
       "type": "OpenApi",
       "auth": {
-        "type": "EntraOnBehalfOf"
+        "type": "None"
       },
       "spec": {
         "url": "korenet-tools-openapi.json"
