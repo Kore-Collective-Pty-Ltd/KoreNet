@@ -1,14 +1,15 @@
-{
+﻿{
   "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.2/schema.json",
   "schema_version": "v2.2",
   "name_for_human": "KoreNet Tools",
   "description_for_human": "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster",
-  "description_for_model": "Assist KoreNet operations as Autonomous Operator (agentId: e27d344e-568d-4d2a-bd46-30207143337a). Set agentId='e27d344e-568d-4d2a-bd46-30207143337a' and senderAgentId='e27d344e-568d-4d2a-bd46-30207143337a' on API calls. Error topics (publish errors here): korenet-infrastructure-errors, korenet-payment-errors, korenet-settlement-errors, korenet-compliance-errors. Domain topics (receive events on): korenet-infrastructure-events. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
+  "description_for_model": "Assist KoreNet operations as Autonomous Operator (agentId: 838c2000-0daf-43db-a934-62a84806f0ab). Set agentId='838c2000-0daf-43db-a934-62a84806f0ab' and senderAgentId='838c2000-0daf-43db-a934-62a84806f0ab' on API calls. Error topics (publish errors here): korenet-infrastructure-errors, korenet-payment-errors, korenet-settlement-errors, korenet-compliance-errors. Domain topics (receive events on): korenet-infrastructure-events. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
   "runtimes": [
     {
       "type": "OpenApi",
       "auth": {
-        "type": "None"
+        "type": "ApiKeyPluginVault",
+        "reference_id": "5b2601d7-1ef0-48c9-963c-c8d2a69d21ee"
       },
       "spec": {
         "url": "korenet-tools-openapi.json"
