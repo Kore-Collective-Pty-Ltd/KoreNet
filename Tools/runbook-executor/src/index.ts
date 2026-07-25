@@ -151,6 +151,7 @@ const ONE_KORE_BLUEPRINT_VALIDATE_RUNBOOK_ID = 'RB-ONE-KORE-BLUEPRINT-VALIDATE-0
 // DRY-RUN by default; REFERENCE-DATA only — never moves money, never customer-visible.
 const KOREID_REGISTRY_MIGRATE_RUNBOOK_ID = 'RB-KOREID-REGISTRY-MIGRATE-001';
 const KOREID_WORKFORCE_ISSUE_RUNBOOK_ID = 'RB-KOREID-WORKFORCE-ISSUE-001';
+const FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID = 'RB-FORCE-SETTLEMENT-M365-DEPLOY-001';
 // Onboarding backfill/seed row purge (bank + entity applications). DATA
 // MAINTENANCE only; DRY-RUN by default; internal-submitter-ONLY eligibility with
 // a fail-closed external-domain abort guard. Transactional with in-transaction
@@ -1576,6 +1577,11 @@ type RunbookRegistration = {
   requiredParams?: string[];
   movesMoney?: boolean;
   setsCustomerVisible?: boolean;
+  idempotent?: boolean;
+  pnrPreflightRequired?: boolean;
+  approvalEnvelopeRequired?: boolean;
+  confirmationPhrase?: string;
+  autoRollbackOnFailure?: boolean;
   directExecutionSupported?: boolean;
   risk?: Severity;
   note?: string;
@@ -1651,6 +1657,22 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KOREID_WORKFORCE_ISSUE', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
+  },
+  {
+    runbookId: FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID,
+    title: 'Force Settlement M365 Authentication Deployment',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FORCE_SETTLEMENT_M365_DEPLOY', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    movesMoney: false,
+    setsCustomerVisible: false,
+    idempotent: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-FORCE-SETTLEMENT-M365-DEPLOY-001',
+    risk: 'HIGH',
+    autoRollbackOnFailure: true,
   },
   {
     runbookId: EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID,
@@ -2313,6 +2335,29 @@ function createMcpServer(): McpServer {
               setsCustomerVisible: false,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Live issuance requires execute=true, durable managed PostgreSQL, production LICK signing, no dev/volatile flags, confirmation phrase, signed approval envelope, PNR preflight, and execution intent.',
+            },
+            {
+              runbookId: FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID,
+              title: 'Force Settlement M365 Authentication Deployment',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_force_settlement_m365_deploy_001.py',
+              requiredParams: [
+                'sourceCommit', 'imageTag', 'apiImageTag', 'migrationRunnerImage',
+                'entraAppId', 'callbackUri', 'registry', 'repository', 'apiRepository',
+                'namespace', 'deployment', 'container', 'apiDeployment', 'apiContainer',
+                'executionIntentObject', 'execute',
+              ],
+              optionalParams: [],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-FORCE-SETTLEMENT-M365-DEPLOY-001',
+              risk: 'HIGH',
+              autoRollbackOnFailure: true,
+              note: 'DRY-RUN by default. Builds the site and API from the exact caller-approved Git commit using commit-derived tags, resolves immutable ACR digests, applies the reviewed forced-settlement-attempts migration, gates API before site, verifies the public site, and restores both prior images on rollout or verification failure.',
             },
             {
               runbookId: MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID,
@@ -3038,6 +3083,36 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${KOREID_WORKFORCE_ISSUE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review issuance diagnostics; live mode requires durable PostgreSQL and production LICK signing.`
+        );
+      }
+    } else if (runbookId === FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_force_settlement_m365_deploy_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review source/build/migration/rollout evidence; both deployment images auto-rollback after mutation failures.`
         );
       }
     } else if (runbookId === VZ_MTLS_CERT_REISSUE_RUNBOOK_ID) {
