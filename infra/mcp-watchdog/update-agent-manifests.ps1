@@ -20,6 +20,14 @@ $ScriptDir = $PSScriptRoot
 $RootDir = Split-Path (Split-Path $ScriptDir -Parent) -Parent
 $AgentsDir = Join-Path $RootDir '.github\agents'
 
+# Agents whose .agent.md is HAND-AUTHORED with a curated inline `tools: [ ... ]`
+# grant (lean always-on core + MCP hub on-demand, or a maximal wildcard superset)
+# and MUST NOT be regenerated/stripped by this generator. This is the durable fix
+# for the recurring tool-stripping incident: these carry deliberate tool surfaces
+# (copilot-prime = lean core + hub; benjii-prime = v777 maximal grant). Any agent
+# already using the inline array form is auto-protected below as well.
+$ProtectedAgents = @('copilot-prime', 'benjii-prime')
+
 $ConfigPath = if ($ManifestMode -eq 'production') {
     Join-Path $ScriptDir 'agent-mcp-integration.production.json'
 } else {
@@ -43,22 +51,34 @@ $workspaceMcpServers = @($workspaceMcp.servers.PSObject.Properties.Name | Sort-O
 function Remove-AllToolsSections {
     param([string]$Yaml)
 
-    $result = $Yaml
-    $result = [regex]::Replace(
-        $result,
-        '(?ms)^tools:[^\r\n]*(?:\r?\n\s{2}# -- VS Code built-in tools --)?(?:\r?\n\[[^\r\n]*\])?\r?\n?',
-        ''
-    )
-
-    while ($result -match '(?m)^tools:\s*$') {
-        $result = [regex]::Replace(
-            $result,
-            '(?ms)^tools:\r?\n(?:  .*\r?\n)*',
-            '',
-            1
-        )
+    # Fully strip EVERY tools: section (block-list OR inline-array form), including
+    # its indented children and any '# --' comments, so the caller can rebuild one
+    # canonical block idempotently. The previous regex removed only the 'tools:'
+    # header + the VS Code comment and left the list items orphaned; the rebuild
+    # step then absorbed those orphans as duplicate grants -- the root cause of the
+    # recurring dedupe PRs (#5887 / #5895). A line-based walk is robust to both
+    # formats and to multiple/duplicate sections.
+    $lines = [regex]::Split($Yaml, '\r?\n')
+    $out = New-Object System.Collections.Generic.List[string]
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '^tools:') {
+            $i++
+            while ($i -lt $lines.Count) {
+                if ($lines[$i] -match '^[ \t]') { $i++; continue }
+                if ($lines[$i] -eq '') {
+                    $j = $i + 1
+                    while ($j -lt $lines.Count -and $lines[$j] -eq '') { $j++ }
+                    if ($j -lt $lines.Count -and $lines[$j] -match '^[ \t]') { $i = $j; continue }
+                }
+                break
+            }
+            $i--
+            continue
+        }
+        $out.Add($lines[$i])
     }
 
+    $result = ($out -join "`n")
     $result = [regex]::Replace($result, '(\r?\n){3,}', "`n`n")
     return $result.TrimEnd()
 }
@@ -141,7 +161,17 @@ foreach ($file in $agentFiles) {
     
     try {
         $content = Get-Content $file.FullName -Raw
-        
+
+        # PROTECT hand-authored agents from regeneration/stripping. Explicit list
+        # plus auto-detect of the inline `tools: [ ... ]` array form (only ever used
+        # for curated maximal/lean grants). Block-list `tools:` sections remain
+        # generator-managed.
+        if ($agentName -in $ProtectedAgents -or $content -match '(?m)^tools:\s*\[') {
+            Write-Host "  Hand-authored (protected) - skipping to preserve curated tools" -ForegroundColor DarkYellow
+            $skipped++
+            continue
+        }
+
         # Extract YAML frontmatter
         if ($content -notmatch '(?s)^---\s*\n(.+?)\n---') {
             Write-Warning "  No YAML frontmatter found - skipping"
@@ -211,34 +241,22 @@ foreach ($file in $agentFiles) {
             $toolsYaml = "tools: [$($quotedSelectors -join ', ')]`n"
         }
         else {
-            # Build tools section for YAML
-            $toolsYaml = "tools:`n"
-            $toolsYaml += "  # -- VS Code built-in tools --`n"
-            $toolsYaml += "  - type: vscode`n"
-            $toolsYaml += "    tool: codebase`n"
-            $toolsYaml += "  - type: vscode`n"
-            $toolsYaml += "    tool: editFiles`n"
-            $toolsYaml += "  - type: vscode`n"
-            $toolsYaml += "    tool: runInTerminal`n"
-            $toolsYaml += "  - type: vscode`n"
-            $toolsYaml += "    tool: problems`n"
-            $toolsYaml += "  - type: vscode`n"
-            $toolsYaml += "    tool: search`n"
-
-            # Add MCP server declarations
-            foreach ($serverName in $mcpServers | Sort-Object) {
-                $serverConfig = $config.mcpServers.$serverName
-                if ($serverConfig.tools) {
-                    $toolsYaml += "  # -- $serverName --`n"
-                    foreach ($tool in $serverConfig.tools) {
-                        $toolsYaml += "  - mcp: $serverName`n"
-                        $toolsYaml += "    tool: $tool`n"
-                    }
-                } else {
-                    $toolsYaml += "  # -- $serverName (all tools) --`n"
-                    $toolsYaml += "  - mcp: $serverName`n"
-                }
-            }
+            # Emit the VS Code-parseable INLINE string-array form: a flat list of
+            # built-in tool-set names + `<server>/*` wildcards. The block
+            # `- mcp:` / `- type:` MAPPING form is NOT understood by the VS Code
+            # chat-agent loader, which silently strips every entry on load -- the
+            # long-standing "tools keep getting stripped" symptom. Keep this in lock
+            # step with the copilot-prime branch above (same selector vocabulary).
+            $builtInTools = @(
+                'vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web',
+                'browser', 'todo'
+            )
+            $selectors = @($builtInTools)
+            $selectors += @($mcpServers | Sort-Object | ForEach-Object { "$_/*" })
+            $quotedSelectors = @($selectors | Select-Object -Unique | ForEach-Object {
+                "'$(($_ -replace "'", "''"))'"
+            })
+            $toolsYaml = "tools: [$($quotedSelectors -join ', ')]`n"
         }
         
         # Replace any existing tools section(s) with one canonical block (idempotent).
@@ -249,12 +267,27 @@ foreach ($file in $agentFiles) {
         
         if ($DryRun) {
             Write-Host "  [DRY RUN] Would update $($file.Name)" -ForegroundColor Magenta
+            $updated++
+        } elseif ($newContent -eq $content) {
+            # Idempotent: don't rewrite (or thrash mtime) when nothing changed.
+            Write-Host "  Unchanged - skipping write (idempotent)" -ForegroundColor Gray
+            $skipped++
         } else {
-            Set-Content -Path $file.FullName -Value $newContent -Encoding UTF8 -NoNewline
-            Write-Host "  Updated successfully" -ForegroundColor Green
+            # Safety guard: NEVER persist a malformed tools section. Require exactly
+            # one `tools:` header and no orphan bracket line at column 0 (the exact
+            # corruption signature seen on benjii-prime: `tools:vscode,...` + a stray
+            # `[...]` line -> YAML 'while scanning a simple key').
+            $toolsHeaders = ([regex]::Matches($newContent, '(?m)^tools:')).Count
+            $orphanArray = [bool]([regex]::IsMatch($newContent, '(?m)^\['))
+            if ($toolsHeaders -ne 1 -or $orphanArray) {
+                Write-Warning "  Refusing to write malformed tools section (tools-headers=$toolsHeaders orphan-array=$orphanArray) - skipping"
+                $errors++
+            } else {
+                Set-Content -Path $file.FullName -Value $newContent -Encoding UTF8 -NoNewline
+                Write-Host "  Updated successfully" -ForegroundColor Green
+                $updated++
+            }
         }
-        
-        $updated++
     }
     catch {
         Write-Error "  Failed to process $($file.Name): $_"
@@ -285,41 +318,44 @@ if (-not $DryRun -and $errors -eq 0) {
     )
     $graphValidationErrors = @()
 
-    $copilotPrimePath = Join-Path $AgentsDir 'copilot-prime.agent.md'
-    $copilotPrimeContent = Get-Content $copilotPrimePath -Raw
-    $missingPrimeServers = @($workspaceMcpServers | Where-Object {
-        $copilotPrimeContent -notmatch [regex]::Escape("'$_/*'")
-    })
-    if ($missingPrimeServers.Count -gt 0) {
-        $graphValidationErrors += "copilot-prime is missing MCP selectors: $($missingPrimeServers -join ', ')"
-    }
-    if (([regex]::Matches($copilotPrimeContent, '(?m)^tools:\s*\[')).Count -ne 1) {
-        $graphValidationErrors += 'copilot-prime does not have exactly one explicit tools array'
+    if ('copilot-prime' -notin $ProtectedAgents) {
+        $copilotPrimePath = Join-Path $AgentsDir 'copilot-prime.agent.md'
+        $copilotPrimeContent = Get-Content $copilotPrimePath -Raw
+        $missingPrimeServers = @($workspaceMcpServers | Where-Object {
+            $copilotPrimeContent -notmatch [regex]::Escape("'$_/*'")
+        })
+        if ($missingPrimeServers.Count -gt 0) {
+            $graphValidationErrors += "copilot-prime is missing MCP selectors: $($missingPrimeServers -join ', ')"
+        }
+        if (([regex]::Matches($copilotPrimeContent, '(?m)^tools:\s*\[')).Count -ne 1) {
+            $graphValidationErrors += 'copilot-prime does not have exactly one explicit tools array'
+        }
     }
 
     foreach ($file in $agentFiles) {
         $agentName = $file.BaseName -replace '\.agent$', ''
         $content = Get-Content $file.FullName -Raw
-        if ($agentName -ne 'copilot-prime' -and
-            ($content -notmatch '(?m)^\s+- mcp: graph-mcp\s*$' -or
-             $content -notmatch '(?m)^\s+tool: msgraph_postTeamsMessage\s*$' -or
-             $content -notmatch '(?m)^\s+tool: msgraph_listSubscriptions\s*$')) {
-            $graphValidationErrors += "$agentName is missing fleet-wide Graph defaults"
+        # Hand-authored (explicitly protected) agents manage their own grant and are
+        # exempt from the generated-defaults validation. copilot-prime is validated
+        # separately above. Every other agent is now generator-managed in the same
+        # VS Code-parseable INLINE `tools: [ ... ]` string-array form.
+        if ($agentName -in $ProtectedAgents) { continue }
+        if ($agentName -eq 'copilot-prime') { continue }
+
+        if (([regex]::Matches($content, '(?m)^tools:\s*\[')).Count -ne 1) {
+            $graphValidationErrors += "$agentName does not have exactly one explicit tools array"
         }
 
-        $hasGraphAdmin = if ($agentName -eq 'copilot-prime') {
-            $content -match [regex]::Escape("'graph-mcp/*'")
+        # Fleet-wide Graph messaging default (the `/*` wildcard covers
+        # msgraph_postTeamsMessage / msgraph_listSubscriptions and the rest).
+        if ($content -notmatch [regex]::Escape("'graph-mcp/*'")) {
+            $graphValidationErrors += "$agentName is missing fleet-wide Graph defaults ('graph-mcp/*')"
         }
-        else {
-            $content -match '(?m)^\s+- mcp: graph-subscription-admin-mcp\s*$'
-        }
+
+        # Privileged Graph subscription admin limited to the governance allowlist.
+        $hasGraphAdmin = $content -match [regex]::Escape("'graph-subscription-admin-mcp/*'")
         if ($hasGraphAdmin -ne ($agentName -in $authorizedGraphAdmins)) {
             $graphValidationErrors += "$agentName Graph admin grant does not match governance allowlist"
-        }
-
-        if ($agentName -ne 'copilot-prime' -and
-            ([regex]::Matches($content, '(?m)^tools:\s*$')).Count -ne 1) {
-            $graphValidationErrors += "$agentName does not have exactly one canonical tools section"
         }
     }
 
