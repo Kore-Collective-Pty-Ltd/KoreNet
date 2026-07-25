@@ -33,7 +33,16 @@ qsize = policy["quorumSize"]
 payload = {f: doc[f] for f in fields}
 
 # Try several plausible canonicalizations of "canonical-request".
+# The FIRST candidate is byte-identical to the official signer
+# (Scripts/sovereign_sign_quorum.py `_canonical_message`): sorted keys, compact
+# separators, and ensure_ascii=True (json.dumps default). Without this, any
+# payload containing a non-ASCII character (e.g. an em-dash in a note) signs as
+# \uXXXX but was only ever checked against raw-UTF-8 forms below, so a valid
+# signature would fail to verify. The ensure_ascii=False variants are kept for
+# backward compatibility with older signatures.
 candidates = {
+    "signer-canonical": json.dumps(payload, sort_keys=True, separators=(",", ":")),
+    "compact-ordered-ascii": json.dumps(payload, separators=(",", ":")),
     "compact-ordered":  json.dumps(payload, separators=(",", ":"), ensure_ascii=False),
     "compact-sorted":   json.dumps(payload, separators=(",", ":"), sort_keys=True, ensure_ascii=False),
     "spaced-ordered":   json.dumps(payload, ensure_ascii=False),
