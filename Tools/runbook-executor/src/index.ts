@@ -50,6 +50,7 @@ import {
 } from './vectorZuluProposalRunbook';
 import {
   executeKoreVaultFundVerification,
+  KRN_VAULT_FUND_RUNBOOK_ID,
   type KoreVaultFundRunbookResult,
 } from './koreVaultFundRunbook';
 
@@ -1619,6 +1620,12 @@ function isVectorZuluProposalRunbookResult(
   return result.runbookId === VECTOR_ZULU_PROPOSAL_RUNBOOK_ID && 'verificationOnly' in result;
 }
 
+function isKoreVaultFundRunbookResult(
+  result: RunbookExecutionResult
+): result is KoreVaultFundRunbookResult {
+  return result.runbookId === KRN_VAULT_FUND_RUNBOOK_ID && 'verificationOnly' in result;
+}
+
 const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
   {
     runbookId: VECTOR_ZULU_PROPOSAL_RUNBOOK_ID,
@@ -2067,6 +2074,18 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
   }
 
   if (isVectorZuluProposalRunbookResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      movementExecuted: result.movementExecuted,
+      executionStatus: result.executionStatus,
+    };
+  }
+
+  if (isKoreVaultFundRunbookResult(result)) {
     return {
       status: result.status,
       runbookId: result.runbookId,
