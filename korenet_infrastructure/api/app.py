@@ -350,6 +350,10 @@ class HealthResponse(BaseModel):
 # ── Application factory ──────────────────────────────────────────────
 
 from korenet_infrastructure.api.engines_router import router as engines_router
+from korenet_infrastructure.api.digital_twin_router import digital_twin_router
+from korenet_infrastructure.api.benjii_twin_router import benjii_twin_router
+from korenet_infrastructure.api.nexus_fabric_router import nexus_fabric_router
+from korenet_infrastructure.api.sovereign_gateway_router import sovereign_gateway_router
 from korenet_infrastructure.api.fleet_heartbeat_router import fleet_heartbeat_router
 from korenet_infrastructure.api.korenet_tools_router import korenet_tools_router
 from korenet_infrastructure.api.project_office_router import (
@@ -2551,6 +2555,11 @@ def create_app(
     # Fleet heartbeat (anonymous) — restores POST /api/v1/fleet/agents/{id}/heartbeat
     # and GET /api/v1/fleet/agents/heartbeats consumed by the MSTeams fleet reporter.
     app.include_router(fleet_heartbeat_router)
+
+    app.include_router(digital_twin_router, dependencies=[Depends(auth_mw.require_auth)])
+    app.include_router(benjii_twin_router, dependencies=[Depends(auth_mw.require_auth)])
+    app.include_router(nexus_fabric_router, dependencies=[Depends(auth_mw.require_auth)])
+    app.include_router(sovereign_gateway_router, dependencies=[Depends(auth_mw.require_auth)])
 
     # Certificate compliance — read-only license-activation gating view over the
     # KoreNet Live Certificate Registry. GET routes are pure reads (no events);
