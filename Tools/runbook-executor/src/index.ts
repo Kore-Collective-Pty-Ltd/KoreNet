@@ -130,6 +130,8 @@ const EMP001_PAYROLL_VERIFY_RUNBOOK_ID = 'RB-EMP001-JAN-PAYROLL-VERIFY-001';
 // money / sets no customer-visible state. Step-9 import stays Tier-2
 // human-gated. Listed so it is visible + auditable; grants NO ability to run.
 const KRN_CONT_MIGRATION_RUNBOOK_ID = 'RB-KRN-CONT-MIGRATION-001';
+const KRN_DOMAIN_MIGRATION_RUNBOOK_ID = 'RB-KRN-DOMAIN-MIGRATION-001';
+const KRN_VAULT_FUND_RUNBOOK_ID = 'RB-KRN-VAULT-FUND-001';
 const KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID =
   'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612';
 // Recalculate corridor scoring — recomputes liquidity-coverage score per corridor
@@ -2389,6 +2391,28 @@ function createMcpServer(): McpServer {
               setsCustomerVisible: false,
               risk: 'LOW',
               note: 'DRAFT / UNRATIFIED. REGISTRATION-ONLY: no executable script is bound and execution is disabled. Spec: config/runbooks/rb-krn-cont-migration-001.yaml + config/migration/*. Steps 2-8 are read-only evidence-gathering; step-9 import is Tier-2 and requires human PR ratification of the orchestrator, authoritative KRN-* source records, the exact confirmation phrase, and PNR preflight. Listing this runbook grants NO ability to run it.',
+            },
+            {
+              runbookId: KRN_DOMAIN_MIGRATION_RUNBOOK_ID,
+              title: 'Domain Migration (DRAFT) - CRM/NCD/Trading/KCM1/Treasury/Compliance lanes; per-lane import Tier-2 human-gated',
+              registered: true,
+              executable: false,
+              disabledForExecution: true,
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'LOW',
+              note: 'DRAFT / UNRATIFIED. REGISTRATION-ONLY: no executable script is bound and execution is disabled. Spec: config/runbooks/rb-krn-domain-migration-001.yaml. Nine lanes each carry a PROPOSED (mint-gated) KoreID; read-only inventory now, per-lane import is Tier-2 requiring human PR ratification + authoritative source records + confirmation phrase + PNR preflight. Listing this runbook grants NO ability to run it.',
+            },
+            {
+              runbookId: KRN_VAULT_FUND_RUNBOOK_ID,
+              title: 'Vault Provisioning + Funding (DRAFT) - KoreID mint / vault create / fund; Tier-2 gated, no in-process handler',
+              registered: true,
+              executable: false,
+              disabledForExecution: true,
+              movesMoney: true,
+              setsCustomerVisible: false,
+              risk: 'CRITICAL',
+              note: 'DRAFT / UNRATIFIED. REGISTRATION-ONLY: no executable script is bound and execution is disabled. Spec: config/runbooks/rb-krn-vault-fund-001.yaml + config/vaults/koreid-vault-provisioning.proposal.yaml. movesMoney=true: every step re-checks confirmation phrase + PNR preflight + signed approval envelope; amounts operator-supplied and never inferred; balances asserted by evidence only. Lloyds sub-ledger fund blocked until config/migration/lloyds-syndicate-4472-independent-confirmation.checklist.yaml is all CONFIRMED. Listing this runbook grants NO ability to run it.',
             },
           ];
 
