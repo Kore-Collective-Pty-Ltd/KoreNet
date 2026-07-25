@@ -1,0 +1,51 @@
+runbookId: RB-FORCE-SETTLEMENT-M365-DEPLOY-001
+version: "1.1.0"
+status: ACTIVE
+title: Force Settlement M365 Authentication Deployment
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FORCE-SETTLEMENT-M365-DEPLOY-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  executionIntentRequired: true
+  autoRollbackOnFailure: true
+  dryRunByDefault: true
+
+deployment:
+  sourceRepository: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
+  sourceCommit: caller-supplied-40-character-commit
+  sourceCommitRule: must-equal-current-main-at-execution
+  tagRule: caller-supplied-tags-must-end-with-sourceCommit-first-12
+  entraAppId: 806affba-91cf-427b-b5bd-2442e24b4961
+  callbackUri: https://forcesettlement.korenet.cloud/auth/callback
+  registry: korenetsacr
+  repository: koreid-bank-settlement-control
+  dockerfile: KoreIdBankSettlement.Module/Dockerfile
+  apiRepository: korenet-api
+  apiDockerfile: KoreNet.API/Dockerfile
+  migration: Fabric.Data/Migrations/20260723021000_AddKoreIdForcedSettlementAttempts.sql
+  migrationRunnerImage: caller-supplied-korenetsacr-digest
+  namespace: default
+  deployment: koreid-bank-settlement-control
+  container: koreid-bank-settlement
+  apiDeployment: korenet-api
+  apiContainer: korenet-api
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_force_settlement_m365_deploy_001.py
+  buildSource: exact-sourceCommit
+  immutableDigestResolution: true
+  healthGateOrder:
+    - api-rollout
+    - site-rollout
+    - public-site-verification
+  rollbackTargets:
+    - site-image-and-runtime-environment
+    - api-image
+    - entra-callback
