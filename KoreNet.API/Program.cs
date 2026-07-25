@@ -1380,23 +1380,31 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("CardPortalPolicy", policy =>
     {
-        var isProduction = builder.Environment.IsProduction();
-        if (isProduction)
+        // Base production origins for the card-portal surface. kcm1.korenet.cloud
+        // serves the KoreOne Card Management Portal SPA and must be allowed to
+        // call this API (its login was failing CORS/network-error before this).
+        // Additional portal hosts can be appended via CARD_PORTAL_CORS_ORIGINS
+        // (comma-separated) without a rebuild.
+        var corsOrigins = new List<string>
         {
-            // PRODUCTION: Only allow production origins, no localhost
-            policy.WithOrigins("https://cards.korenet.cloud")
-                  .AllowAnyMethod()
-                  .AllowAnyHeader()
-                  .AllowCredentials();
-        }
-        else
+            "https://cards.korenet.cloud",
+            "https://kcm1.korenet.cloud",
+        };
+        var extraOrigins = Environment.GetEnvironmentVariable("CARD_PORTAL_CORS_ORIGINS");
+        if (!string.IsNullOrWhiteSpace(extraOrigins))
         {
-            // Non-production: Allow localhost for development
-            policy.WithOrigins("https://cards.korenet.cloud", "http://localhost:3000")
-                  .AllowAnyMethod()
-                  .AllowAnyHeader()
-                  .AllowCredentials();
+            corsOrigins.AddRange(
+                extraOrigins.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
         }
+        if (!builder.Environment.IsProduction())
+        {
+            // Non-production: also allow localhost for development
+            corsOrigins.Add("http://localhost:3000");
+        }
+        policy.WithOrigins(corsOrigins.ToArray())
+              .AllowAnyMethod()
+              .AllowAnyHeader()
+              .AllowCredentials();
     });
 });
 
