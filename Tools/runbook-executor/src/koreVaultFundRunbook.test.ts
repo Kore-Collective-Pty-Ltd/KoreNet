@@ -9,6 +9,7 @@ const readyAllocation = {
   class: 'sovereign_reserve',
   koreIdMinted: true,
   amount: '1000000.00',
+  currency: 'USD',
   sourceOfFundsEvidenceRef: 'EVIDENCE-REF-001',
 };
 
@@ -36,6 +37,46 @@ describe('executeKoreVaultFundVerification', () => {
     expect(result.overallReady).toBe(true);
     expect(result.allocations[0].ready).toBe(true);
     expect(result.allocations[0].blockingReasons).toHaveLength(0);
+    // propose-only instruction is emitted only when ready; it is inert + unsigned.
+    expect(result.fundingInstruction).toBeDefined();
+    expect(result.fundingInstruction!.status).toBe('PROPOSED_PENDING_EXTERNAL_EXECUTOR');
+    expect(result.fundingInstruction!.signed).toBe(false);
+    expect(result.fundingInstruction!.instructionHash).toMatch(/^[a-f0-9]{64}$/);
+  });
+
+  it('requires an ISO 4217 currency once an amount is supplied', () => {
+    const { currency, ...noCurrency } = readyAllocation;
+    const result = executeKoreVaultFundVerification({
+      parameters: { executionIntentObject: intent, allocations: [noCurrency] },
+      correlationId: '88888888-8888-8888-8888-888888888888',
+    });
+    expect(result.overallReady).toBe(false);
+    expect(result.fundingInstruction).toBeUndefined();
+    expect(result.allocations[0].blockingReasons.join(' ')).toContain('ISO 4217');
+  });
+
+  it('rejects a round-trip (sourceVaultId equals target)', () => {
+    const result = executeKoreVaultFundVerification({
+      parameters: {
+        executionIntentObject: intent,
+        allocations: [{ ...readyAllocation, sourceVaultId: readyAllocation.target }],
+      },
+      correlationId: '99999999-9999-9999-8999-999999999999',
+    });
+    expect(result.overallReady).toBe(false);
+    expect(result.allocations[0].blockingReasons.join(' ')).toContain('round-trip');
+  });
+
+  it('flags duplicate koreId / target across allocations', () => {
+    const result = executeKoreVaultFundVerification({
+      parameters: {
+        executionIntentObject: intent,
+        allocations: [readyAllocation, { ...readyAllocation }],
+      },
+      correlationId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    });
+    expect(result.overallReady).toBe(false);
+    expect(result.allocations[0].blockingReasons.join(' ')).toMatch(/duplicate (koreId|target)/);
   });
 
   it('reports not-ready (never throws) when KoreID unminted, amount pending, or evidence absent', () => {
@@ -68,6 +109,7 @@ describe('executeKoreVaultFundVerification', () => {
             class: 'insurance_wrap_subledger',
             koreIdMinted: true,
             amount: '1.00',
+            currency: 'USD',
             sourceOfFundsEvidenceRef: 'EVIDENCE-REF-002',
             lloydsPreconditionsSatisfied: false,
           },
