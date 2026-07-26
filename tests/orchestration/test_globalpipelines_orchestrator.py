@@ -12,6 +12,8 @@ Verifies:
 from __future__ import annotations
 
 import asyncio
+import json
+from pathlib import Path
 
 from korenet_infrastructure.orchestration.globalpipelines_orchestrator import (
     GATED_TREASURY_RUNBOOKS,
@@ -29,6 +31,7 @@ def test_extended_cycle_returns_all_domains_sealed():
     domains = {r.domain for r in results}
     assert {
         "cards",
+        "payment_evidence_ingestion",
         "trading",
         "smart_contracts",
         "ml_feedback",
@@ -85,3 +88,50 @@ def test_missing_module_degrades_to_skipped_not_fabricated():
     assert r.status == "SKIPPED"
     assert r.items_processed == 0
     assert r.lick_signature
+
+
+def test_cards_cycle_verifies_existing_issuer_attestations():
+    orch = GlobalPipelinesOrchestrator()
+    cards = _run(orch._cycle_cards())
+    assert cards.status == "WARN"
+    assert cards.items_processed > 0
+    assert cards.errors[0].startswith("issuer-attested cards ready: ")
+    assert cards.errors[0] != (
+        f"issuer-attested cards ready: {cards.items_processed}/{cards.items_processed}"
+    )
+    assert any("cardStatus must be 'activated'" in error for error in cards.errors)
+    assert cards.lick_signature
+
+
+def test_cards_cycle_fails_closed_when_evidence_is_missing(tmp_path: Path):
+    orch = GlobalPipelinesOrchestrator(
+        card_attestation_path=tmp_path / "missing-card-attestations.json"
+    )
+    cards = _run(orch._cycle_cards())
+    assert cards.status == "ERROR"
+    assert cards.items_processed == 0
+    assert "card readiness evidence unavailable" in cards.errors[0]
+    assert cards.lick_signature
+
+
+def test_cards_cycle_fails_closed_when_evidence_has_no_cards(tmp_path: Path):
+    payload = tmp_path / "card-attestations.json"
+    payload.write_text(json.dumps({"cards": []}), encoding="utf-8")
+    orch = GlobalPipelinesOrchestrator(card_attestation_path=payload)
+    cards = _run(orch._cycle_cards())
+    assert cards.status == "ERROR"
+    assert cards.items_processed == 0
+    assert "contains no card records" in cards.errors[0]
+    assert cards.lick_signature
+
+
+def test_payment_evidence_cycle_is_read_only_and_blocked_without_external_files():
+    orch = GlobalPipelinesOrchestrator(payment_evidence_paths={})
+    evidence = _run(orch._cycle_payment_evidence_ingestion())
+    assert evidence.status == "BLOCKED"
+    assert evidence.items_processed >= 5
+    assert any("CIS file is not present" in error for error in evidence.errors)
+    assert any(
+        "bank confirmation file is not present" in error for error in evidence.errors
+    )
+    assert evidence.lick_signature
