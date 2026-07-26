@@ -14,12 +14,12 @@ FROM node:20-alpine AS runtime
 LABEL org.opencontainers.image.source="https://github.com/korenet/korenet"
 LABEL org.opencontainers.image.description="KoreNet Runbook Executor â€” Gated State-Change API"
 
-RUN apk add --no-cache git python3 py3-requests py3-pip
+RUN apk add --no-cache python3 py3-requests py3-pip
 # Azure SDK for the corridor.scored publish path (RB-CORRIDOR-RESCORE-001).
 # musllinux wheels exist for cryptography/azure-identity so no build toolchain
 # is required. --break-system-packages is needed on PEP 668 (externally-managed)
 # alpine python.
-RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-cli azure-servicebus azure-identity cryptography pyyaml psycopg2-binary
+RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity pyyaml psycopg2-binary
 
 RUN addgroup -S mcpgroup && adduser -S mcpuser -G mcpgroup
 
@@ -43,18 +43,17 @@ COPY Scripts/rb_golive_remediation_validate_001.py ./Scripts/rb_golive_remediati
 COPY Scripts/rb_one_kore_blueprint_validate_001.py ./Scripts/rb_one_kore_blueprint_validate_001.py
 COPY Scripts/rb_koreid_registry_migrate_001.py ./Scripts/rb_koreid_registry_migrate_001.py
 COPY Scripts/rb_koreid_workforce_issue_001.py ./Scripts/rb_koreid_workforce_issue_001.py
-COPY Scripts/rb_force_settlement_m365_deploy_001.py ./Scripts/rb_force_settlement_m365_deploy_001.py
 COPY Scripts/rb_onboarding_backfill_purge_001.py ./Scripts/rb_onboarding_backfill_purge_001.py
 COPY Scripts/rb_mcp_fleet_digest_rollout_001.py ./Scripts/rb_mcp_fleet_digest_rollout_001.py
+COPY Scripts/rb_globalpipelines_rollout_001.py ./Scripts/rb_globalpipelines_rollout_001.py
 COPY Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py ./Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py
-COPY Scripts/rb_mcp_golive_preflight_config_repair_001.py ./Scripts/rb_mcp_golive_preflight_config_repair_001.py
-COPY Scripts/rb_platform_rollout_001.py ./Scripts/rb_platform_rollout_001.py
 COPY Scripts/rb_copilot_prime_catalog_deploy_001.py ./Scripts/rb_copilot_prime_catalog_deploy_001.py
 COPY Scripts/rb_vz_mtls_cert_reissue_001.py ./Scripts/rb_vz_mtls_cert_reissue_001.py
 COPY Scripts/rb_swift_confirmation_escalation_tx_001.py ./Scripts/rb_swift_confirmation_escalation_tx_001.py
+COPY Scripts/rb_inotrah_trusted_beneficiary_onboard_001.py ./Scripts/rb_inotrah_trusted_beneficiary_onboard_001.py
+COPY Scripts/rb_force_settlement_m365_deploy_001.py ./Scripts/rb_force_settlement_m365_deploy_001.py
 COPY Scripts/issue_fleet_koreids.py ./Scripts/issue_fleet_koreids.py
 COPY _all_employees_extracted.json ./_all_employees_extracted.json
-COPY Fabric.Data/Migrations/20260723021000_AddKoreIdForcedSettlementAttempts.sql ./Fabric.Data/Migrations/20260723021000_AddKoreIdForcedSettlementAttempts.sql
 COPY infra/agent-registry/agents.yaml ./infra/agent-registry/agents.yaml
 COPY execute_global_vault_sync_and_pairing_release.py ./execute_global_vault_sync_and_pairing_release.py
 COPY deployments/sovereign_evidence/fnb_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_plan.json ./deployments/sovereign_evidence/fnb_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_plan.json
