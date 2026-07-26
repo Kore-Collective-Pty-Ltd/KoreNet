@@ -57,6 +57,23 @@ spec:
                 name: mcp-common-config
 
           env:
+            - name: AZURE_CONFIG_DIR
+              value: "/tmp/.azure"
+            - name: GITHUB_APP_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-github-config
+                  key: GITHUB_APP_ID
+            - name: GITHUB_APP_INSTALLATION_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-github-config
+                  key: GITHUB_APP_INSTALLATION_ID
+            - name: GITHUB_APP_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-github-secrets
+                  key: GITHUB_APP_PRIVATE_KEY
             # UNPIN PHASE-0 (opt-in): to run this executor on a current-source
             # image BEFORE the governed Phase-0 artifacts exist, do NOT edit this
             # canonical manifest (it relies on the CSI governance mount below to
