@@ -7732,6 +7732,13 @@ def create_app(
         )
         return HTMLResponse(content=html)
 
+    @app.get("/africa-dashboard", response_class=HTMLResponse, tags=["Dashboard"])
+    async def africa_dashboard_page() -> HTMLResponse:
+        """Pan-African sovereign payment intelligence dashboard (live /api/africa-dashboard/*)."""
+        from ..dashboard.africa_dashboard import generate_africa_dashboard_html
+
+        return HTMLResponse(content=generate_africa_dashboard_html())
+
     @app.get("/dashboard/data", tags=["Dashboard"])
     async def dashboard_data() -> Dict[str, Any]:
         """Get real-time dashboard data (JSON endpoint for AJAX polling)."""
