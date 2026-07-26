@@ -1,0 +1,227 @@
+"""Environment-driven configuration for the KoreNet Chat Gateway.
+
+No secrets are hardcoded. Endpoints and deployment names are non-secret
+identifiers with sane sovereign defaults; every value is overridable via env.
+Secrets (Anthropic key, Service Bus connection string, fleet JWT, LICK key) are
+read from the environment only and are never logged.
+"""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from functools import lru_cache
+from pathlib import Path
+
+
+def _env(name: str, default: str = "") -> str:
+    return os.environ.get(name, default).strip()
+
+
+def _env_bool(name: str, default: bool = False) -> bool:
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(os.environ.get(name, "").strip() or default)
+    except (TypeError, ValueError):
+        return default
+
+
+def _repo_root() -> Path:
+    """Resolve the KoreNet repo root.
+
+    Prefer an explicit override, else walk up from this file until a directory
+    containing ``.github/agents`` is found, else fall back to the CWD.
+    """
+    override = _env("KORENET_REPO_ROOT")
+    if override and Path(override).is_dir():
+        return Path(override)
+    here = Path(__file__).resolve()
+    for parent in [here, *here.parents]:
+        if (parent / ".github" / "agents").is_dir():
+            return parent
+    return Path.cwd()
+
+
+# Cognitive Services / Azure OpenAI token scope (matches the desktop client).
+COGNITIVE_SERVICES_SCOPE = "https://cognitiveservices.azure.com/.default"
+
+
+@dataclass(frozen=True)
+class Settings:
+    """Immutable resolved settings snapshot."""
+
+    # --- Service identity -------------------------------------------------
+    service_name: str = "chat-gateway"
+    environment: str = field(default_factory=lambda: _env("KORENET_ENV", "production"))
+    repo_root: Path = field(default_factory=_repo_root)
+
+    # --- HTTP -------------------------------------------------------------
+    host: str = field(default_factory=lambda: _env("HOST", "0.0.0.0"))
+    port: int = field(default_factory=lambda: _env_int("PORT", 8080))
+    cors_origins: tuple[str, ...] = field(
+        default_factory=lambda: tuple(
+            o.strip()
+            for o in _env(
+                "CHAT_GATEWAY_CORS_ORIGINS",
+                "https://chat.korenet.cloud",
+            ).split(",")
+            if o.strip()
+        )
+    )
+    # Directory of the built web SPA to serve (index.html + assets).
+    web_dist: str = field(default_factory=lambda: _env("CHAT_GATEWAY_WEB_DIST", "web/dist"))
+
+    # --- Anthropic (primary, Claude Opus 4.8) ----------------------------
+    anthropic_api_key: str = field(default_factory=lambda: _env("ANTHROPIC_API_KEY"))
+    anthropic_model: str = field(default_factory=lambda: _env("ANTHROPIC_MODEL", "claude-opus-4-8"))
+    anthropic_base_url: str = field(
+        default_factory=lambda: _env("ANTHROPIC_BASE_URL", "https://api.anthropic.com").rstrip("/")
+    )
+    anthropic_version: str = field(default_factory=lambda: _env("ANTHROPIC_VERSION", "2023-06-01"))
+
+    # --- Azure OpenAI (fallback + cognitive services) --------------------
+    azure_openai_endpoint: str = field(
+        default_factory=lambda: _env(
+            "AZURE_OPENAI_ENDPOINT",
+            "https://korehubservices.cognitiveservices.azure.com",
+        ).rstrip("/")
+    )
+    azure_openai_api_version: str = field(
+        default_factory=lambda: _env("AZURE_OPENAI_API_VERSION", "2025-04-01-preview")
+    )
+    azure_openai_api_key: str = field(default_factory=lambda: _env("AZURE_OPENAI_API_KEY"))
+    azure_openai_ad_token: str = field(default_factory=lambda: _env("AZURE_OPENAI_AD_TOKEN"))
+    azure_chat_deployment: str = field(
+        default_factory=lambda: _env("AZURE_OPENAI_DEPLOYMENT", "gpt-5.5")
+    )
+    azure_fallback_deployments: tuple[str, ...] = field(
+        default_factory=lambda: tuple(
+            d.strip()
+            for d in _env("CHAT_GATEWAY_AZURE_FALLBACKS", "gpt-5.5,gpt-4o").split(",")
+            if d.strip()
+        )
+    )
+    tts_deployment: str = field(default_factory=lambda: _env("BENJII_TTS_DEPLOYMENT", "gpt-4o-mini-tts"))
+    tts_voice: str = field(default_factory=lambda: _env("BENJII_TTS_VOICE", "alloy"))
+    stt_deployment: str = field(default_factory=lambda: _env("BENJII_STT_DEPLOYMENT", "whisper"))
+    image_deployment: str = field(default_factory=lambda: _env("CHAT_GATEWAY_IMAGE_DEPLOYMENT", "dall-e-3"))
+    embedding_deployment: str = field(
+        default_factory=lambda: _env("AZURE_OPENAI_EMBEDDING_DEPLOYMENT", "text-embedding-3-large")
+    )
+
+    # --- VectorMesh unified memory ---------------------------------------
+    vectormesh_url: str = field(
+        default_factory=lambda: _env("BENJII_MEMORY_URL", "https://benjii-prime.korenet.cloud").rstrip("/")
+    )
+    vectormesh_namespace: str = field(default_factory=lambda: _env("BENJII_MEMORY_NAMESPACE", "korenet-fleet"))
+    vectormesh_disabled: bool = field(default_factory=lambda: _env_bool("BENJII_MEMORY_DISABLED", False))
+
+    # --- PRIME instance registry (digital twins / versions) --------------
+    prime_url: str = field(
+        default_factory=lambda: _env("BENJII_CONTROLPLANE_URL", "https://benjii-prime.korenet.cloud").rstrip("/")
+    )
+
+    # --- Status board (RAG) extra sources --------------------------------
+    # Optional master control plane health probe target (/health or /readyz).
+    master_controlplane_url: str = field(default_factory=lambda: _env("MASTER_CONTROLPLANE_URL", "").rstrip("/"))
+    # Optional ops endpoint returning JSON {cronJobs:[{name,lastRun,status}],
+    # hydration:[{name,status,detail}], metrics:[{name,value,rag,detail}]}.
+    ops_metrics_url: str = field(default_factory=lambda: _env("CHAT_GATEWAY_OPS_METRICS_URL", "").rstrip("/"))
+    # Canonical Service Bus namespace FQDN; a mismatch vs the configured one is
+    # surfaced as a possible split-brain (see teams-events namespace split-brain).
+    canonical_sb_namespace: str = field(default_factory=lambda: _env("KORENET_CANONICAL_SB_NAMESPACE", ""))
+    # Namespace whose CronJobs are read (in-cluster k8s API) for the cron view.
+    cron_namespace: str = field(default_factory=lambda: _env("CHAT_GATEWAY_CRON_NAMESPACE", "default"))
+
+    # --- Azure Service Bus (EventBus monitor + error routing) ------------
+    servicebus_connection_string: str = field(
+        default_factory=lambda: _env("SERVICEBUS_CONNECTION_STRING")
+    )
+    servicebus_namespace_fqdn: str = field(
+        default_factory=lambda: _env("SERVICE_BUS_NAMESPACE_FQDN")
+    )
+    eventbus_topics: tuple[str, ...] = field(
+        default_factory=lambda: tuple(
+            t.strip()
+            for t in _env(
+                "CHAT_GATEWAY_EVENTBUS_TOPICS",
+                "korenet-payment-errors,korenet-settlement-errors,"
+                "korenet-compliance-errors,korenet-infrastructure-errors,"
+                "korenet-vault-errors,quest-decision-log,quest-campaign-events,"
+                "sentinel-events,korenet-graph-events",
+            ).split(",")
+            if t.strip()
+        )
+    )
+    eventbus_subscription: str = field(
+        default_factory=lambda: _env("CHAT_GATEWAY_EVENTBUS_SUBSCRIPTION", "chat-gateway-monitor")
+    )
+
+    # --- Fleet auth (attached to outbound mesh/memory calls) -------------
+    # A short-lived HS256 fleet JWT is minted per call from ``jwt_secret`` when
+    # present (the benjii-prime Q.U.E.S.T. validator verifies HS256 with the
+    # shared Key Vault secret); ``fleet_jwt`` is the static fallback.
+    fleet_jwt: str = field(default_factory=lambda: _env("KORENET_BEARER_TOKEN"))
+    jwt_secret: str = field(default_factory=lambda: _env("KORENET_JWT_SECRET"))
+    jwt_issuer: str = field(default_factory=lambda: _env("KORENET_JWT_ISSUER", "https://auth.korenet.cloud"))
+    jwt_audience: str = field(default_factory=lambda: _env("KORENET_JWT_AUDIENCE", "korenet-fleet"))
+    jwt_ttl_seconds: int = field(default_factory=lambda: _env_int("KORENET_JWT_TTL_SECONDS", 300))
+    lick_hmac_key: str = field(default_factory=lambda: _env("KORE_LICK_HMAC_KEY"))
+    lick_agent: str = field(default_factory=lambda: _env("CHAT_GATEWAY_LICK_AGENT", "chat-gateway"))
+
+    # --- Files ------------------------------------------------------------
+    files_root: str = field(default_factory=lambda: _env("CHAT_GATEWAY_FILES_ROOT", "/tmp/chat-gateway-files"))
+    max_upload_bytes: int = field(default_factory=lambda: _env_int("CHAT_GATEWAY_MAX_UPLOAD_BYTES", 25 * 1024 * 1024))
+
+    # --- Connectors persistence ------------------------------------------
+    connectors_path: str = field(
+        default_factory=lambda: _env("CHAT_GATEWAY_CONNECTORS_PATH", "/tmp/chat-gateway-connectors.json")
+    )
+
+    # --- Chat sessions persistence ---------------------------------------
+    # Durable, replica-shared agent chat history. Primary backing is a
+    # ConfigMap written via the in-cluster k8s API; the file path is a local
+    # cache / dev fallback. Caps keep the ConfigMap under the 1 MiB object limit.
+    sessions_namespace: str = field(
+        default_factory=lambda: _env("CHAT_GATEWAY_SESSIONS_NAMESPACE", "korenet-copilot")
+    )
+    sessions_configmap: str = field(
+        default_factory=lambda: _env("CHAT_GATEWAY_SESSIONS_CONFIGMAP", "chat-gateway-sessions")
+    )
+    sessions_path: str = field(
+        default_factory=lambda: _env("CHAT_GATEWAY_SESSIONS_PATH", "/data/chat-gateway-sessions.json")
+    )
+    max_sessions: int = field(default_factory=lambda: _env_int("CHAT_GATEWAY_MAX_SESSIONS", 100))
+    max_turns: int = field(default_factory=lambda: _env_int("CHAT_GATEWAY_MAX_TURNS_PER_SESSION", 400))
+
+    # --- Error-topic routing map -----------------------------------------
+    @property
+    def error_topic_map(self) -> dict[str, str]:
+        return {
+            "payment": "korenet-payment-errors",
+            "settlement": "korenet-settlement-errors",
+            "compliance": "korenet-compliance-errors",
+            "infrastructure": "korenet-infrastructure-errors",
+            "vault": "korenet-vault-errors",
+            "auth": "korenet-vault-errors",
+        }
+
+    @property
+    def anthropic_configured(self) -> bool:
+        return bool(self.anthropic_api_key)
+
+    @property
+    def azure_openai_configured(self) -> bool:
+        # Endpoint is always resolved; auth is api-key, static AD token, or an
+        # Entra token minted at runtime via DefaultAzureCredential.
+        return bool(self.azure_openai_endpoint)
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()
