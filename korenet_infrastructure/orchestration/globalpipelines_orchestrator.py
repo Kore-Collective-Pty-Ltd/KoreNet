@@ -55,7 +55,7 @@ import os
 import time
 from collections import Counter
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 from korenet_infrastructure.orchestration.sovereign_stack_unified_orchestrator import (
     CycleResult,
@@ -75,6 +75,10 @@ from korenet_infrastructure.services.virtual_card_readiness_verification import 
 )
 
 logger = logging.getLogger(__name__)
+
+
+class PipelineStateStore(Protocol):
+    async def persist(self, snapshot: dict[str, Any]) -> None: ...
 
 
 # Money-movement domains are ALWAYS propose-only. The gated runbooks a human
@@ -101,6 +105,7 @@ class GlobalPipelinesOrchestrator:
         core: SovereignStackUnifiedOrchestrator | None = None,
         card_attestation_path: Path | None = None,
         payment_evidence_paths: dict[str, Path] | None = None,
+        state_store: PipelineStateStore | None = None,
     ) -> None:
         self._core = core or SovereignStackUnifiedOrchestrator()
         # Shadow by default. Even when true, money domains stay propose-only.
@@ -110,6 +115,9 @@ class GlobalPipelinesOrchestrator:
         self._running = False
         self._cycle_count = 0
         self._last_results: dict[str, CycleResult] = {}
+        self._last_publish_error: str | None = None
+        self._state_store = state_store
+        self._last_persistence_error: str | None = None
         self._card_attestation_path = card_attestation_path or Path(
             os.environ.get(
                 "GLOBALPIPELINES_CARD_ATTESTATION_PATH",
@@ -138,6 +146,10 @@ class GlobalPipelinesOrchestrator:
                 if value
             }
         )
+        self._payment_evidence_enabled = os.environ.get(
+            "GLOBALPIPELINES_PAYMENT_EVIDENCE_ENABLED", ""
+        ).lower() == "true" or bool(self._payment_evidence_paths)
+        self._teams_webhook_url = os.environ.get("TEAMS_WEBHOOK_URL", "").strip()
 
     # ------------------------------------------------------------------ #
     #  Availability-probe helper (shadow-safe: import only, no side effects)
@@ -232,6 +244,13 @@ class GlobalPipelinesOrchestrator:
         result = CycleResult(
             "payment_evidence_ingestion", _correlation_id(), _now_iso()
         )
+        if not self._payment_evidence_enabled:
+            result.status = "SKIPPED"
+            result.errors.append(
+                "payment evidence disabled; configure an approved read-only evidence mount"
+            )
+            result.seal(self._lick_key)
+            return result
         try:
             manifest = build_repository_evidence_manifest(
                 self._repo_root,
@@ -395,6 +414,69 @@ class GlobalPipelinesOrchestrator:
             self._last_results[r.domain] = r
         return results
 
+    async def run_shadow(self) -> None:
+        """Run only extended read/propose cycles; never start the core writer loop."""
+        self._running = True
+        logger.info(
+            "GlobalPipelines shadow service starting (cycle=%ds); "
+            "core writer loop disabled; money domains propose-only",
+            self._cycle_s,
+        )
+        while self._running:
+            started = time.monotonic()
+            self._cycle_count += 1
+            results = await self.run_extended_cycle_once()
+            await self._persist_results(results)
+            await self._publish_results(results)
+            elapsed = time.monotonic() - started
+            await asyncio.sleep(max(0, self._cycle_s - elapsed))
+
+    def set_state_store(self, state_store: PipelineStateStore) -> None:
+        if self._running:
+            raise RuntimeError(
+                "cannot replace state store while GlobalPipelines is running"
+            )
+        self._state_store = state_store
+
+    def _snapshot(self, results: list[CycleResult]) -> dict[str, Any]:
+        if not results:
+            raise ValueError("cannot persist an empty GlobalPipelines cycle")
+        correlation_id = results[0].correlation_id
+        return {
+            "eventType": "globalpipelines.shadow.state.persisted",
+            "correlationId": correlation_id,
+            "causationId": correlation_id,
+            "timestampUtc": _now_iso(),
+            "cycle": self._cycle_count,
+            "shadowMode": True,
+            "armed": False,
+            "liveEffect": self._live_effect,
+            "moneyDomains": "PROPOSE_ONLY",
+            "results": [
+                {
+                    "domain": result.domain,
+                    "correlationId": result.correlation_id,
+                    "status": result.status,
+                    "itemsProcessed": result.items_processed,
+                    "evidence": result.errors,
+                    "lickSignature": result.lick_signature,
+                }
+                for result in results
+            ],
+        }
+
+    async def _persist_results(self, results: list[CycleResult]) -> None:
+        if self._state_store is None:
+            self._last_persistence_error = None
+            return
+        try:
+            await self._state_store.persist(self._snapshot(results))
+            self._last_persistence_error = None
+        except Exception as exc:
+            self._last_persistence_error = str(exc)
+            logger.error("[globalpipelines.persistence] %s", exc)
+            await self._notify_teams_error(str(exc), results)
+
     # ------------------------------------------------------------------ #
     #  Unified perpetual loop: core 13 cycles + extended domains           #
     # ------------------------------------------------------------------ #
@@ -433,8 +515,9 @@ class GlobalPipelinesOrchestrator:
             core_task.cancel()
 
     async def _publish_results(self, results: list[CycleResult]) -> None:
-        """Best-effort EventBus publication (transparent, non-blocking)."""
+        """Publish cycle evidence; surface failures through service readiness."""
         if not self._core._sb_fqdn:
+            self._last_publish_error = None
             return
         try:
             import json
@@ -447,14 +530,19 @@ class GlobalPipelinesOrchestrator:
             async with ServiceBusClient(self._core._sb_fqdn, cred) as client:
                 sender = client.get_topic_sender("korenet-infrastructure-events")
                 async with sender:
+                    correlation_id = results[0].correlation_id
                     payload = {
+                        "eventType": "globalpipelines.shadow.cycle.completed",
+                        "correlationId": correlation_id,
+                        "causationId": correlation_id,
                         "source": "globalpipelines-orchestrator",
                         "cycle": self._cycle_count,
                         "live_effect": self._live_effect,
-                        "timestamp": _now_iso(),
+                        "timestampUtc": _now_iso(),
                         "results": [
                             {
                                 "domain": r.domain,
+                                "correlation_id": r.correlation_id,
                                 "status": r.status,
                                 "items_processed": r.items_processed,
                                 "evidence": r.errors,
@@ -463,9 +551,45 @@ class GlobalPipelinesOrchestrator:
                             for r in results
                         ],
                     }
-                    await sender.send_messages(ServiceBusMessage(json.dumps(payload)))
+                    message = ServiceBusMessage(
+                        json.dumps(payload),
+                        message_id=f"globalpipelines:{correlation_id}",
+                        correlation_id=correlation_id,
+                        subject="globalpipelines.shadow.cycle.completed",
+                    )
+                    await sender.send_messages(message)
+            self._last_publish_error = None
         except Exception as exc:
-            logger.debug("[globalpipelines.publish] %s", exc)
+            self._last_publish_error = str(exc)
+            logger.error("[globalpipelines.publish] %s", exc)
+            await self._notify_teams_error(str(exc), results)
+
+    async def _notify_teams_error(self, error: str, results: list[CycleResult]) -> None:
+        if not self._teams_webhook_url:
+            logger.error("[globalpipelines.teams] TEAMS_WEBHOOK_URL is not configured")
+            return
+        correlation_id = results[0].correlation_id
+        payload = {
+            "text": (
+                "GlobalPipelines shadow publication failed\n"
+                f"CorrelationId: {correlation_id}\n"
+                f"Error: {error[:500]}"
+            )
+        }
+        try:
+            import aiohttp
+
+            timeout = aiohttp.ClientTimeout(total=10)
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                async with session.post(
+                    self._teams_webhook_url, json=payload
+                ) as response:
+                    if response.status >= 300:
+                        raise RuntimeError(
+                            f"Teams webhook returned HTTP {response.status}"
+                        )
+        except Exception as exc:
+            logger.error("[globalpipelines.teams] %s", exc)
 
     def stop(self) -> None:
         self._running = False
@@ -478,6 +602,9 @@ class GlobalPipelinesOrchestrator:
             "live_effect": self._live_effect,
             "cycle_count": self._cycle_count,
             "money_domains": "PROPOSE_ONLY",
+            "publication_healthy": self._last_publish_error is None,
+            "persistence_enabled": self._state_store is not None,
+            "persistence_healthy": self._last_persistence_error is None,
             "extended_domains": {
                 d: {"status": r.status, "items_processed": r.items_processed}
                 for d, r in self._last_results.items()
