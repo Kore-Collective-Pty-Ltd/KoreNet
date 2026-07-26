@@ -1,8 +1,8 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
+  repository: korenetsacr.azurecr.io/cardportal
   pullPolicy: Always
-  tag: 20260429-live1
+  tag: 20260726-portalux
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
