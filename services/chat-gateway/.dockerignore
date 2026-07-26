@@ -1,0 +1,12 @@
+# Keep the ACR build context lean. The web SPA is built inside the Dockerfile's
+# node stage from source, so we exclude installed deps and prior build outputs.
+web/node_modules
+web/dist
+desktop/node_modules
+desktop/release
+desktop/web
+**/__pycache__
+**/*.pyc
+.venv
+release
+*.log
