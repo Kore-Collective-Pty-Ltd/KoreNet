@@ -1,7 +1,7 @@
 """Regression tests for the GlobalPipelines Docker build context."""
 
+import shlex
 from pathlib import Path
-
 
 ROOT = Path(__file__).resolve().parents[2]
 ATTESTATION = (
@@ -34,3 +34,19 @@ def test_globalpipelines_dockerfile_copies_only_the_attestation_artifact():
 
     assert f"COPY {ATTESTATION} /app/{ATTESTATION}" in dockerfile
     assert "COPY artifacts/ /app/artifacts/" not in dockerfile
+
+
+def test_runbook_executor_dockerfile_copy_sources_exist():
+    dockerfile = (ROOT / "Tools/runbook-executor/Dockerfile").read_text(
+        encoding="utf-8"
+    )
+    missing = []
+
+    for line in dockerfile.splitlines():
+        if not line.startswith("COPY ") or "--from=" in line:
+            continue
+        source = shlex.split(line)[1]
+        if "*" not in source and not (ROOT / source).exists():
+            missing.append(source)
+
+    assert missing == []
