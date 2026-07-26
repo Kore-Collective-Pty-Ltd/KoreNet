@@ -249,7 +249,10 @@ function Header({
   const s = board?.summary;
   return (
     <header className="topbar">
-      <div className="brand">KoreNet Chat — Sovereign Multi-Agent Console</div>
+      <div className="brand">
+        KoreNet Chat — Sovereign Multi-Agent Console
+        <span className="ver">v3.0.0</span>
+      </div>
       <div className="pills">
         <button
           className={`rag-control ${rag}`}
