@@ -2592,6 +2592,19 @@ def create_app(
     # mcp-korenet / mcp-settlement observability servers (previously 404).
     app.include_router(korenet_tools_router)
 
+    # Africa dashboard READ-ONLY API (GET only). Mounted explicitly (NOT via the
+    # external-router allowlist) so the state-changing POST actions in
+    # api/fastapi/africa_dashboard_endpoints.py (/gfo/execute, /corridor/enable,
+    # /lick/authenticate, /cross-integration/sync -> start BPM workflows, no
+    # auth) are NEVER exposed on the public gateway. Handlers are read-only +
+    # fail-closed (dashboard_live). Feeds the /africa-dashboard HTML page's
+    # client-side /api/africa-dashboard/* fetches (africa.korenet.cloud).
+    from korenet_infrastructure.api.africa_dashboard_read import (
+        router as africa_dashboard_read_router,
+    )
+
+    app.include_router(africa_dashboard_read_router)
+
     # Business Suite BPM workflow engine — mounts /api/v1/bpm/* (workflow
     # definitions, instances, tasks, approvals). The bridge/orchestrators
     # (start_orchestration_workflow, bpm_sovereign_orchestrator) were already
