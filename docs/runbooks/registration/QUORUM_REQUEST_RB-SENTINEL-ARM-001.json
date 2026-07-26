@@ -1,7 +1,7 @@
 {
   "requestId": "QUORUM-RB-SENTINEL-ARM-001",
   "runbookId": "RB-SENTINEL-ARM-001",
-  "status": "UNSIGNED",
+  "status": "QUORUM_MET",
   "createdUtc": "2026-07-25T00:00:00Z",
   "quorumPolicy": {
     "quorumSize": 3,
@@ -44,7 +44,33 @@
     "quorumPolicy",
     "authorizedSigners"
   ],
-  "signatures": [],
+  "signatures": [
+    {
+      "signerId": "bryan-maiden",
+      "signatureB64": "8f/lCECZXbbkL8RXqoEaGdHZloA0Zk1/aVYFEJS9gAMIyE0ryMGgvt+EcyxAgsaZZ+RUZCeWcXr04r4aNsQlAA==",
+      "signedUtc": "2026-07-26T09:26:48.369653Z"
+    },
+    {
+      "signerId": "buddy",
+      "signatureB64": "bE/uljIPEvni+gU4vGsMJgiGkzdyobNKPA64efHk6pvSL+fTRK+hLAfnYy1Yl6ZVS4LEDY8uASh+wdOOAm8mBg==",
+      "signedUtc": "2026-07-26T09:26:48.369653Z"
+    },
+    {
+      "signerId": "guy",
+      "signatureB64": "SiK6wUklj9UXEGTWYJ/HU2peMC3KaAX7wqGcOssYOaxcD/gEme1H11yAVQLCzeliuQhSQzQirGaeOX8NOquMDg==",
+      "signedUtc": "2026-07-26T09:26:48.369653Z"
+    },
+    {
+      "signerId": "millicent",
+      "signatureB64": "gdqPn1I2k05i1KSyMfj81KpKAhbFAOKT9h6BvyrsKU9Ra37Ulq+JX2tUxkNlQYGiga7xhO32ztuF3YrGEELkCw==",
+      "signedUtc": "2026-07-26T09:26:48.369653Z"
+    },
+    {
+      "signerId": "zaheer",
+      "signatureB64": "xxNnlpmKRJ6fM8wKBmHU07yzq9D7MxIWgInMdPyzzlkswti2DEqOcts/wXsDbfwdG/s4GWgsx4dj6gBZGCYcBg==",
+      "signedUtc": "2026-07-26T09:26:48.369653Z"
+    }
+  ],
   "instructions": [
     "Each sovereign signer signs the canonical JSON of canonicalPayloadFields with their Ed25519 PRIVATE key (held only by them, in Key Vault).",
     "The signer's Ed25519 PUBLIC key is published in their authorizedSigners entry; the verifier needs no private material.",
@@ -54,9 +80,23 @@
     "A signed shadow-mode rehearsal attestation MUST accompany this request before any arming; its absence is an automatic reject."
   ],
   "currentState": {
-    "signaturesPresent": 0,
+    "signaturesPresent": 5,
     "signaturesRequired": 3,
-    "quorumObtained": false
+    "quorumObtained": true
   },
-  "registeredUpdatedUtc": "2026-07-25T00:00:00Z"
+  "registeredUpdatedUtc": "2026-07-26T10:57:45.117827+00:00",
+  "verification": {
+    "verifiedBy": "benjii-prime (read-only Ed25519 verify; created no signatures)",
+    "verifiedUtc": "2026-07-26T10:57:45.117827+00:00",
+    "canonicalSha256": "902c427a941c1959508cc3a8decf9eed649b9402d89063b6b7940069f9f0e0d3",
+    "verifiedSigners": [
+      "bryan-maiden",
+      "buddy",
+      "guy",
+      "millicent",
+      "zaheer"
+    ],
+    "tool": "docs/runbooks/tools/verify_quorum.py",
+    "note": "Quorum is ONE gate. Arming RB-SENTINEL-ARM-001 still requires a SIGNED shadow-mode rehearsal attestation + witness roles (gbcc-chair/sentinel-witness/scribe) + PNR armed + kill-switch clear + RS256 approval envelope + exact confirmation phrase. Fail-closed."
+  }
 }
