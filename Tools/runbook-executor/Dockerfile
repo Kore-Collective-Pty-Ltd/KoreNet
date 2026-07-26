@@ -47,6 +47,7 @@ COPY Scripts/rb_force_settlement_m365_deploy_001.py ./Scripts/rb_force_settlemen
 COPY Scripts/rb_onboarding_backfill_purge_001.py ./Scripts/rb_onboarding_backfill_purge_001.py
 COPY Scripts/rb_mcp_fleet_digest_rollout_001.py ./Scripts/rb_mcp_fleet_digest_rollout_001.py
 COPY Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py ./Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py
+COPY Scripts/rb_mcp_golive_preflight_config_repair_001.py ./Scripts/rb_mcp_golive_preflight_config_repair_001.py
 COPY Scripts/rb_platform_rollout_001.py ./Scripts/rb_platform_rollout_001.py
 COPY Scripts/rb_copilot_prime_catalog_deploy_001.py ./Scripts/rb_copilot_prime_catalog_deploy_001.py
 COPY Scripts/rb_vz_mtls_cert_reissue_001.py ./Scripts/rb_vz_mtls_cert_reissue_001.py
