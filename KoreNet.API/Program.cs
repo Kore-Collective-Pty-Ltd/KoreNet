@@ -2937,9 +2937,13 @@ catch (Exception ex)
 
 app.UseRateLimiter();
 
-app.UseCors("CardPortalPolicy");
-
 app.UseRouting();
+
+// CORS must run AFTER UseRouting (and before authentication/authorization) so
+// the CardPortalPolicy is actually applied to endpoint responses. When placed
+// before UseRouting it emitted no Access-Control-Allow-Origin header, which
+// broke the browser login for the card portal (net::ERR_FAILED / "network error").
+app.UseCors("CardPortalPolicy");
 
 // Enable request body buffering early so controllers can re-read the body
 // after [FromBody] model binding has consumed it (needed for LICK HMAC validation
