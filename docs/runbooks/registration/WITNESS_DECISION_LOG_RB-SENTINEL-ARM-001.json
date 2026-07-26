@@ -54,6 +54,11 @@
       "signerId": "corne",
       "signatureB64": "DfEcv3F9S8/nsvAo+AwQef7E85MbwMu3+tGpGtUVJtggKK4TGzronJO/2q2s2Q2lLeQe9ShoyR+FVAjlqSOVCA==",
       "signedUtc": "2026-07-26T12:14:33.788125Z"
+    },
+    {
+      "signerId": "millicent",
+      "signatureB64": "4D8TW0HpPZJW2AIUulZpH7xZmZvuyhddOjrv5/TkCRqXEOkOqGwxhN/meX/Na3aivWDfvYfIAQhhQPfBxxCPCQ==",
+      "signedUtc": "2026-07-26T12:21:21.133431Z"
     }
   ],
   "instructions": [
@@ -65,22 +70,32 @@
     "The executing agent MUST NOT generate, fabricate, or self-supply any signature, and holds no private keys."
   ],
   "currentState": {
-    "signaturesPresent": 2,
+    "signaturesPresent": 3,
     "signaturesRequired": 3,
-    "quorumObtained": false
+    "quorumObtained": true,
+    "rolesPresent": [
+      "gbcc-chair",
+      "scribe",
+      "sentinel-witness"
+    ]
   },
-  "registeredUpdatedUtc": "2026-07-26T12:20:00+00:00",
+  "registeredUpdatedUtc": "2026-07-26T12:23:00.466687+00:00",
   "verification": {
     "verifiedBy": "benjii-prime (read-only Ed25519 verify; created no signatures)",
-    "verifiedUtc": "2026-07-26T12:20:00+00:00",
-    "tool": "docs/runbooks/tools/verify_quorum.py",
+    "verifiedUtc": "2026-07-26T12:23:00.466687+00:00",
     "verifiedSigners": [
       "brett",
-      "corne"
+      "corne",
+      "millicent"
     ],
-    "outstandingRoles": [
-      "millicent (scribe)"
+    "verifiedRoles": [
+      "gbcc-chair",
+      "sentinel-witness",
+      "scribe"
     ],
-    "note": "2 of 3 witness roles verified: brett=gbcc-chair, corne=sentinel-witness. SCRIBE (millicent) is OUTSTANDING: the file supplied (millicent.sentinel.sig.json) is millicent's SOVEREIGN-QUORUM signature (already recorded in QUORUM-RB-SENTINEL-ARM-001), signed over the quorum canonical payload -- it does NOT verify against this witness decision-log payload and was NOT merged. millicent must sign THIS document as scribe: korenet-signer.exe sign --signer millicent --request WITNESS_DECISION_LOG_RB-SENTINEL-ARM-001.json --vault koreconfigsa --out millicent.witness.sig.json. Signing this log arms nothing; arming stays fail-closed behind the full gate."
-  }
+    "boundEvidenceHash": "a0e0ed1c29f9ec454ebd2f37d07d1b6163fc1df1efff93eb94d53d07a3405de5",
+    "tool": "docs/runbooks/tools/verify_quorum.py",
+    "note": "GO-LIVE witness decision log COMPLETE + independently verified (3/3, all required roles). Satisfies the witness-roles gate. Arming RB-SENTINEL-ARM-001 STILL requires PNR armed + kill-switch clear + RS256 approval envelope + exact confirmation phrase. Fail-closed."
+  },
+  "status": "WITNESSED"
 }
