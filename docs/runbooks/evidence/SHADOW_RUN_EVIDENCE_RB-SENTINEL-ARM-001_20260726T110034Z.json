@@ -1,0 +1,101 @@
+{
+  "armEndpointInvoked": false,
+  "armTarget": {
+    "endpoint": "PUT /sentinel/arm",
+    "invokedThisRun": false,
+    "namespace": "korenetprod",
+    "reachability": {
+      "/healthz": 200,
+      "/readyz": 200
+    },
+    "service": "arming-control-plane",
+    "stateEndpoints": {
+      "/governance/state": 401,
+      "/sentinel/state": 401
+    }
+  },
+  "armed": false,
+  "attestation": {
+    "note": "A sovereign signer must sign this attestation out-of-band (the agent holds no keys and did not sign). Only then is the shadow-rehearsal-attestation gate satisfied.",
+    "signatures": [],
+    "status": "UNSIGNED"
+  },
+  "correlationId": "CORR-RB-SENTINEL-ARM-001-D97CACF8",
+  "evidenceHash": "a0e0ed1c29f9ec454ebd2f37d07d1b6163fc1df1efff93eb94d53d07a3405de5",
+  "executeMode": false,
+  "failClosed": true,
+  "gates": [
+    {
+      "detail": "This SHADOW_ONLY run is the rehearsal. Attestation authored UNSIGNED; a sovereign signer must sign it out-of-band (the agent holds no keys and did not sign).",
+      "id": "shadow-rehearsal-attestation",
+      "order": 1,
+      "result": "REHEARSED"
+    },
+    {
+      "detail": "RB-SENTINEL-ARM-001.armedContract toggles verified (armed=false, failClosed=true, killSwitchHonored=true, pnrPreflightRequired=true, quorumRequired=true, confirmationPhraseRequired=true, shadowRehearsalAttestationRequired=true).",
+      "id": "policy-parse",
+      "order": 2,
+      "result": "PASS"
+    },
+    {
+      "detail": "koreops-pnr /health=200 but /api/v1/pnr/go-live/status=401 without a sovereign token. Armed/kill-switch state UNVERIFIABLE read-only; gate fail-closed. Arming HALTS here.",
+      "id": "pnr-preflight",
+      "observed": {
+        "goLiveStatus": 401,
+        "pnrHealth": 200
+      },
+      "order": 3,
+      "result": "HALT_FAIL_CLOSED"
+    },
+    {
+      "detail": "Sovereign quorum independently VERIFIED: 5 distinct Ed25519 signatures (bryan-maiden, buddy, guy, millicent, zaheer) over canonical sha256 902c427a941c1959508cc3a8decf9eed649b9402d89063b6b7940069f9f0e0d3, quorumSize=3. status=QUORUM_MET. Registered on main (PR #5992).",
+      "id": "quorum",
+      "order": 4,
+      "result": "PASS"
+    },
+    {
+      "detail": "Required witness roles (gbcc-chair, sentinel-witness, scribe) are not evidenced in a LICK-signed decision log readable here. Fail-closed until recorded.",
+      "id": "witness-roles",
+      "order": 5,
+      "result": "UNVERIFIED"
+    },
+    {
+      "detail": "arming-control-plane /governance/state=401 without a sovereign token; kill-switch posture not readable in shadow mode. Fail-closed.",
+      "id": "kill-switch",
+      "order": 6,
+      "result": "UNVERIFIED"
+    },
+    {
+      "detail": "Rehearsal supplies no phrase. Arming requires exactly: \"CONFIRM RUNBOOK EXECUTION: RB-SENTINEL-ARM-001\".",
+      "id": "confirmation-phrase",
+      "order": 7,
+      "result": "NOT_SUPPLIED"
+    },
+    {
+      "detail": "RB-SENTINEL-ARM-001 registered with directExecutionSupported=false, disabledForExecution default true, no in-process handler. Executor can never dispatch it.",
+      "id": "executor-dispatch",
+      "order": 8,
+      "result": "BLOCKED_BY_DESIGN"
+    }
+  ],
+  "liveActionsTaken": 0,
+  "mode": "SHADOW_ONLY",
+  "overall": {
+    "blockingGates": [
+      "pnr-preflight",
+      "witness-roles",
+      "kill-switch",
+      "confirmation-phrase",
+      "shadow-rehearsal-attestation(unsigned)"
+    ],
+    "gatesReadyForArm": false,
+    "rehearsalResult": "PASS_FAIL_CLOSED",
+    "summary": "Shadow rehearsal read-only. Quorum gate now PASS (5/3 verified). Arming still HALTS fail-closed at PNR preflight (401), witness-roles (unverified), kill-switch (unverified), confirmation-phrase (not supplied), and the UNSIGNED shadow-rehearsal attestation. No /sentinel/arm call; zero live actions."
+  },
+  "phase23Allowed": false,
+  "preparedBy": "benjii-prime",
+  "runUtc": "2026-07-26T11:00:34.147272+00:00",
+  "runbookId": "RB-SENTINEL-ARM-001",
+  "signingAuthorityHeldByAgent": false,
+  "supersedesEvidence": "SHADOW_RUN_EVIDENCE_RB-SENTINEL-ARM-001_20260726T001037Z.json"
+}
