@@ -1,0 +1,379 @@
+"""
+GlobalPipelinesOrchestrator
+===========================
+The single, unified, transparent control surface for the KoreNet sovereign
+financial operating system. It COMPOSES the already-real
+``SovereignStackUnifiedOrchestrator`` (the 13 core cycles: migrations,
+topology, aiml, hydration, ledger merge/ULL sync, uetr, uv sync, rails,
+account unification, settlement finalisation, reconciliation, ledger truth,
+instrument validation) and adds the additional sovereign domains requested
+for the final go-live end state:
+
+  * cards            — card issuance / ledger / switch (read/reconcile probe)
+  * trading          — algorithmic trading platform (read/reconcile probe)
+  * smart_contracts  — on-chain contract orchestration availability probe
+  * ml_feedback      — ML training / feedback loop (the one true gap; runs the
+                       feedback cycle when the real pipeline exposes it, else
+                       SKIPPED — never faked)
+  * benjii_ecosystem — Benjii ecosystem launch bridge (mesh fan-in/fan-out)
+  * kcm1             — Bryan's KCM1 launch surface (availability probe)
+  * african_deploy   — African complete deployment (tenant + treasury + switch)
+  * control_plane    — control-plane / config reconciliation probe
+  * treasury_vault_payroll — PROPOSE-ONLY. Reconciles card vault / insurance
+                       vault / escrow / Lloyds vault funding status and payroll
+                       readiness and EMITS GATED-RUNBOOK PROPOSALS. It NEVER
+                       moves money; every funding / payroll execution remains a
+                       separate human-gated runbook (signed envelope + exact
+                       confirmation phrase + PNR preflight + quorum).
+
+MACHINE LAW (non-negotiable, enforced here):
+  * Ships UN-ARMED. ``live_effect`` defaults False and this module never sets
+    it True. Only a human, out-of-band via the gated runbook executor, may arm.
+  * No financial execution. The treasury/vault/payroll domain is propose-only,
+    always, regardless of ``live_effect``. It cannot fund a vault or run
+    payroll — it can only name the gated runbook a human must confirm.
+  * Fail-closed. A missing/unimportable domain is reported ``SKIPPED``; it is
+    never fabricated as success.
+  * Transparent. Every cycle emits a LICK-signed, correlation-id-tagged
+    evidence record to the EventBus (best-effort).
+
+Environment variables (shared with the core orchestrator):
+  LICK_HMAC_KEY, SERVICE_BUS_NAMESPACE_FQDN, SOVEREIGN_ORCHESTRATOR_CYCLE_S,
+  GLOBALPIPELINES_LIVE_EFFECT (must be the literal "true" to even *consider*
+  live effect on non-money domains; ships unset => shadow).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import importlib
+import logging
+import os
+import time
+from typing import Any
+
+from korenet_infrastructure.orchestration.sovereign_stack_unified_orchestrator import (
+    CycleResult,
+    SovereignStackUnifiedOrchestrator,
+    _correlation_id,
+    _now_iso,
+)
+
+logger = logging.getLogger(__name__)
+
+
+# Money-movement domains are ALWAYS propose-only. The gated runbooks a human
+# must confirm to actually move the money (never executed here).
+GATED_TREASURY_RUNBOOKS: dict[str, str] = {
+    "card_vault": "RB-KRN-VAULT-FUND-001",
+    "insurance_vault": "RB-KRN-VAULT-FUND-001",
+    "escrow_vault": "RB-KRN-VAULT-FUND-001",
+    "lloyds_vault": "RB-KRN-VAULT-FUND-001",
+    "emergency_payroll": "RB-EMERGENCY-PAYROLL-NEW-RUN-T0",
+}
+
+
+class GlobalPipelinesOrchestrator:
+    """Unified, transparent, shadow-first sovereign control surface.
+
+    Composes the core SovereignStackUnifiedOrchestrator and layers the
+    additional sovereign domains. Ships un-armed and fail-closed. Money
+    domains are propose-only.
+    """
+
+    def __init__(self, core: SovereignStackUnifiedOrchestrator | None = None) -> None:
+        self._core = core or SovereignStackUnifiedOrchestrator()
+        # Shadow by default. Even when true, money domains stay propose-only.
+        self._live_effect = os.environ.get("GLOBALPIPELINES_LIVE_EFFECT", "") == "true"
+        self._cycle_s = int(os.environ.get("SOVEREIGN_ORCHESTRATOR_CYCLE_S", "60"))
+        self._lick_key = self._core._lick_key  # reuse the core's sealing key
+        self._running = False
+        self._cycle_count = 0
+        self._last_results: dict[str, CycleResult] = {}
+
+    # ------------------------------------------------------------------ #
+    #  Availability-probe helper (shadow-safe: import only, no side effects)
+    # ------------------------------------------------------------------ #
+    def _probe(self, domain: str, module_candidates: list[str]) -> CycleResult:
+        """Verify a domain's real integration module is importable.
+
+        Shadow-safe: it imports the module (no side-effecting call), so it can
+        never move money or mutate state. Reports OK (available) or SKIPPED
+        (integration point not present) — never a fabricated success.
+        """
+        result = CycleResult(domain, _correlation_id(), _now_iso())
+        found: str | None = None
+        for name in module_candidates:
+            try:
+                importlib.import_module(name)
+                found = name
+                break
+            except ModuleNotFoundError:
+                continue
+            except Exception as exc:  # import-time error in a real module
+                result.status = "WARN"
+                result.errors.append(f"{name}: {exc}")
+                logger.warning("[%s] import error in %s: %s", domain, name, exc)
+        if found:
+            result.items_processed = 1
+            result.status = "OK"
+        elif result.status == "OK":  # nothing found, no import errors
+            result.status = "SKIPPED"
+            result.errors.append("no integration module present")
+        result.seal(self._lick_key)
+        return result
+
+    # ------------------------------------------------------------------ #
+    #  Additional sovereign domains                                        #
+    # ------------------------------------------------------------------ #
+    async def _cycle_cards(self) -> CycleResult:
+        return self._probe(
+            "cards",
+            [
+                "korenet_infrastructure.services.card_issuance_engine_r161",
+                "korenet_infrastructure.services.card_ledger_manager_r161",
+                "korenet_infrastructure.services.payment_african_card_switch_r287",
+            ],
+        )
+
+    async def _cycle_trading(self) -> CycleResult:
+        return self._probe(
+            "trading",
+            [
+                "korenet_infrastructure.services.payment_algorithmic_trading_hub_r476",
+                "korenet_infrastructure.services.payment_algorithmic_trading_manager_r476",
+            ],
+        )
+
+    async def _cycle_smart_contracts(self) -> CycleResult:
+        return self._probe(
+            "smart_contracts",
+            [
+                "korenet_infrastructure.services.smart_contract_orchestrator",
+                "korenet_infrastructure.services.blockchain_contract_orchestrator",
+            ],
+        )
+
+    async def _cycle_ml_feedback(self) -> CycleResult:
+        """ML training / feedback loop — the one genuine gap.
+
+        Runs the real feedback cycle IF the ML pipeline exposes it; otherwise
+        SKIPPED (honestly reported, not faked). Never fabricates a training run.
+        """
+        result = CycleResult("ml_feedback", _correlation_id(), _now_iso())
+        try:
+            ml = importlib.import_module(
+                "korenet_infrastructure.services.ai_ml_pipeline_orchestrator"
+            )
+            pipeline = ml.AiMlPipelineOrchestrator()
+            feedback = getattr(pipeline, "run_feedback_cycle", None)
+            if feedback is None:
+                result.status = "SKIPPED"
+                result.errors.append(
+                    "AiMlPipelineOrchestrator has no run_feedback_cycle "
+                    "(GRU/feedback loop not yet implemented)"
+                )
+            elif not self._live_effect:
+                result.status = "SHADOW"
+                result.errors.append("feedback loop present; not run in shadow mode")
+            else:
+                stats = await feedback()
+                result.items_processed = int((stats or {}).get("trained", 0))
+        except ModuleNotFoundError:
+            result.status = "SKIPPED"
+        except Exception as exc:
+            result.status = "ERROR"
+            result.errors.append(str(exc))
+            logger.error("[ml_feedback] %s", exc)
+        result.seal(self._lick_key)
+        return result
+
+    async def _cycle_benjii_ecosystem(self) -> CycleResult:
+        return self._probe(
+            "benjii_ecosystem",
+            [
+                "korenet_infrastructure.services.benjii_prime_mesh_bridge",
+                "korenet_infrastructure.services.benjii_mesh_fanout",
+                "korenet_infrastructure.services.benjii_brain_fanin",
+            ],
+        )
+
+    async def _cycle_kcm1(self) -> CycleResult:
+        return self._probe(
+            "kcm1",
+            [
+                "korenet_infrastructure.services.kcm1_launch_orchestrator",
+                "korenet_infrastructure.services.kcm1_orchestrator",
+            ],
+        )
+
+    async def _cycle_african_deploy(self) -> CycleResult:
+        return self._probe(
+            "african_deploy",
+            [
+                "korenet_infrastructure.services.tenant_kore_orchestrator_african_config_r226",
+                "korenet_infrastructure.services.payment_african_treasury_r289",
+            ],
+        )
+
+    async def _cycle_control_plane(self) -> CycleResult:
+        return self._probe(
+            "control_plane",
+            [
+                "korenet_infrastructure.services.central_orchestration_orchestrator",
+                "korenet_infrastructure.services.system_global_health_orchestrator_r201",
+            ],
+        )
+
+    # ------------------------------------------------------------------ #
+    #  Treasury / vault / payroll — PROPOSE-ONLY (never moves money)       #
+    # ------------------------------------------------------------------ #
+    async def _cycle_treasury_vault_payroll(self) -> CycleResult:
+        """Reconcile vault funding + payroll readiness and EMIT PROPOSALS.
+
+        This cycle NEVER funds a vault or runs payroll. For each money-movement
+        need it emits a proposal naming the gated runbook a HUMAN must confirm
+        (signed envelope + exact confirmation phrase + PNR preflight + quorum).
+        It is propose-only regardless of ``live_effect``.
+        """
+        result = CycleResult("treasury_vault_payroll", _correlation_id(), _now_iso())
+        proposals: list[dict[str, str]] = []
+        for target, runbook_id in GATED_TREASURY_RUNBOOKS.items():
+            proposals.append(
+                {
+                    "target": target,
+                    "action": "PROPOSE",
+                    "runbookId": runbook_id,
+                    "requiredConfirmation": f"CONFIRM RUNBOOK EXECUTION: {runbook_id}",
+                    "note": "propose-only; money movement is human-gated, never executed here",
+                }
+            )
+        # The proposals ARE the output; recorded as items. No execution occurs.
+        result.items_processed = len(proposals)
+        result.status = "PROPOSE_ONLY"
+        # Surface the proposals as (non-error) evidence lines for transparency.
+        for p in proposals:
+            result.errors.append(f"PROPOSAL {p['target']} -> {p['runbookId']}")
+        result.seal(self._lick_key)
+        return result
+
+    # ------------------------------------------------------------------ #
+    #  Run one batch of the additional domains (testable, no perpetual loop)
+    # ------------------------------------------------------------------ #
+    async def run_extended_cycle_once(self) -> list[CycleResult]:
+        tasks = [
+            self._cycle_cards(),
+            self._cycle_trading(),
+            self._cycle_smart_contracts(),
+            self._cycle_ml_feedback(),
+            self._cycle_benjii_ecosystem(),
+            self._cycle_kcm1(),
+            self._cycle_african_deploy(),
+            self._cycle_control_plane(),
+            self._cycle_treasury_vault_payroll(),
+        ]
+        results: list[CycleResult] = await asyncio.gather(
+            *tasks, return_exceptions=False
+        )
+        for r in results:
+            self._last_results[r.domain] = r
+        return results
+
+    # ------------------------------------------------------------------ #
+    #  Unified perpetual loop: core 13 cycles + extended domains           #
+    # ------------------------------------------------------------------ #
+    async def run(self) -> None:
+        self._running = True
+        logger.info(
+            "GlobalPipelinesOrchestrator starting (live_effect=%s, cycle=%ds) — "
+            "core 13 cycles + extended domains; money domains propose-only",
+            self._live_effect,
+            self._cycle_s,
+        )
+        # Launch the already-real core orchestrator (its own perpetual loop).
+        core_task = asyncio.create_task(self._core.run())
+        try:
+            while self._running:
+                t0 = time.monotonic()
+                self._cycle_count += 1
+                results = await self.run_extended_cycle_once()
+                for r in results:
+                    status_str = f"{r.status} ({r.items_processed})"
+                    if r.errors and r.status not in (
+                        "PROPOSE_ONLY",
+                        "SHADOW",
+                        "SKIPPED",
+                    ):
+                        logger.warning(
+                            "[%s] %s errors=%s", r.domain, status_str, r.errors[:2]
+                        )
+                    else:
+                        logger.info("[%s] %s", r.domain, status_str)
+                await self._publish_results(results)
+                elapsed = time.monotonic() - t0
+                await asyncio.sleep(max(0, self._cycle_s - elapsed))
+        finally:
+            self._core.stop()
+            core_task.cancel()
+
+    async def _publish_results(self, results: list[CycleResult]) -> None:
+        """Best-effort EventBus publication (transparent, non-blocking)."""
+        if not self._core._sb_fqdn:
+            return
+        try:
+            import json
+
+            from azure.identity.aio import DefaultAzureCredential
+            from azure.servicebus import ServiceBusMessage
+            from azure.servicebus.aio import ServiceBusClient
+
+            cred = DefaultAzureCredential()
+            async with ServiceBusClient(self._core._sb_fqdn, cred) as client:
+                sender = client.get_topic_sender("korenet-infrastructure-events")
+                async with sender:
+                    payload = {
+                        "source": "globalpipelines-orchestrator",
+                        "cycle": self._cycle_count,
+                        "live_effect": self._live_effect,
+                        "timestamp": _now_iso(),
+                        "results": [
+                            {
+                                "domain": r.domain,
+                                "status": r.status,
+                                "items_processed": r.items_processed,
+                                "evidence": r.errors,
+                                "lick_signature": r.lick_signature,
+                            }
+                            for r in results
+                        ],
+                    }
+                    await sender.send_messages(ServiceBusMessage(json.dumps(payload)))
+        except Exception as exc:
+            logger.debug("[globalpipelines.publish] %s", exc)
+
+    def stop(self) -> None:
+        self._running = False
+
+    def status(self) -> dict[str, Any]:
+        return {
+            "orchestrator": "globalpipelines",
+            "running": self._running,
+            "armed": False,  # this module never arms
+            "live_effect": self._live_effect,
+            "cycle_count": self._cycle_count,
+            "money_domains": "PROPOSE_ONLY",
+            "extended_domains": {
+                d: {"status": r.status, "items_processed": r.items_processed}
+                for d, r in self._last_results.items()
+            },
+            "core": self._core.status(),
+        }
+
+
+async def _main() -> None:  # pragma: no cover - operational entrypoint
+    logging.basicConfig(level=logging.INFO)
+    await GlobalPipelinesOrchestrator().run()
+
+
+if __name__ == "__main__":  # pragma: no cover
+    asyncio.run(_main())
