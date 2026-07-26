@@ -7,15 +7,20 @@ import subprocess
 from pathlib import Path
 from unittest.mock import patch
 
-
-SCRIPT = Path(__file__).resolve().parents[1] / "Scripts" / "rb_mcp_golive_preflight_config_repair_001.py"
+SCRIPT = (
+    Path(__file__).resolve().parents[1]
+    / "Scripts"
+    / "rb_mcp_golive_preflight_config_repair_001.py"
+)
 SPEC = importlib.util.spec_from_file_location("golive_config_repair", SCRIPT)
 assert SPEC and SPEC.loader
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
 
-def completed(args: list[str], stdout: str = "", returncode: int = 0) -> subprocess.CompletedProcess[str]:
+def completed(
+    args: list[str], stdout: str = "", returncode: int = 0
+) -> subprocess.CompletedProcess[str]:
     return subprocess.CompletedProcess(args, returncode, stdout=stdout, stderr="")
 
 
@@ -38,17 +43,27 @@ def governance_env(execute: bool) -> dict[str, str]:
 
 
 def test_dry_run_uses_server_validation_without_restart() -> None:
-    current = {"data": {"PNR_PREFLIGHT_URL": "https://pnr.korenet.cloud", "PNR_PREFLIGHT_DISABLED": "true"}}
+    current = {
+        "data": {
+            "PNR_PREFLIGHT_URL": "https://pnr.korenet.cloud",
+            "PNR_PREFLIGHT_DISABLED": "true",
+        }
+    }
     calls: list[list[str]] = []
 
-    def fake_kubectl(args: list[str], timeout: int = 240) -> subprocess.CompletedProcess[str]:
+    def fake_kubectl(
+        args: list[str], timeout: int = 240
+    ) -> subprocess.CompletedProcess[str]:
         del timeout
         calls.append(args)
         if "get" in args:
             return completed(args, json.dumps(current))
         return completed(args, json.dumps({"data": MODULE.desired_values()}))
 
-    with patch.dict(os.environ, governance_env(False), clear=True), patch.object(MODULE, "run_kubectl", fake_kubectl):
+    with (
+        patch.dict(os.environ, governance_env(False), clear=True),
+        patch.object(MODULE, "run_kubectl", fake_kubectl),
+    ):
         result = MODULE.execute_repair(MODULE.load_parameters())
 
     assert result["status"] == "DRY_RUN"
@@ -57,7 +72,10 @@ def test_dry_run_uses_server_validation_without_restart() -> None:
 
 
 def test_live_readiness_failure_restores_previous_config_and_rolls_back() -> None:
-    previous = {"PNR_PREFLIGHT_URL": "https://pnr.korenet.cloud", "PNR_PREFLIGHT_DISABLED": "true"}
+    previous = {
+        "PNR_PREFLIGHT_URL": "https://pnr.korenet.cloud",
+        "PNR_PREFLIGHT_DISABLED": "true",
+    }
     patches: list[dict[str, object]] = []
     restart_count = 0
 
@@ -91,7 +109,10 @@ def test_live_readiness_failure_restores_previous_config_and_rolls_back() -> Non
 
 
 def test_live_success_verifies_readiness() -> None:
-    current = {"PNR_PREFLIGHT_URL": "https://pnr.korenet.cloud", "PNR_PREFLIGHT_DISABLED": "true"}
+    current = {
+        "PNR_PREFLIGHT_URL": "https://pnr.korenet.cloud",
+        "PNR_PREFLIGHT_DISABLED": "true",
+    }
     readiness_calls = 0
 
     def fake_read_config() -> dict[str, str]:
@@ -103,7 +124,9 @@ def test_live_success_verifies_readiness() -> None:
 
     with (
         patch.dict(os.environ, governance_env(True), clear=True),
-        patch.object(MODULE, "read_config", side_effect=[current, MODULE.desired_values()]),
+        patch.object(
+            MODULE, "read_config", side_effect=[current, MODULE.desired_values()]
+        ),
         patch.object(MODULE, "patch_config"),
         patch.object(MODULE, "restart_and_wait"),
         patch.object(MODULE, "probe_readiness", side_effect=ready),

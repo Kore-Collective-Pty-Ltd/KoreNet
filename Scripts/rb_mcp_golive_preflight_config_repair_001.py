@@ -68,7 +68,9 @@ def require_governance(parameters: dict[str, Any]) -> bool:
     return parameters.get("execute") is True
 
 
-def run_kubectl(args: list[str], timeout: int = 240) -> subprocess.CompletedProcess[str]:
+def run_kubectl(
+    args: list[str], timeout: int = 240
+) -> subprocess.CompletedProcess[str]:
     process = subprocess.run(
         ["kubectl", *args],
         text=True,
@@ -98,7 +100,9 @@ def require_success(process: subprocess.CompletedProcess[str], operation: str) -
 
 
 def read_config() -> dict[str, str]:
-    process = run_kubectl(["-n", NAMESPACE, "get", "configmap", CONFIGMAP, "-o", "json"])
+    process = run_kubectl(
+        ["-n", NAMESPACE, "get", "configmap", CONFIGMAP, "-o", "json"]
+    )
     require_success(process, "ConfigMap read")
     try:
         document = json.loads(process.stdout)
@@ -112,7 +116,16 @@ def read_config() -> dict[str, str]:
 
 def patch_config(values: dict[str, str | None], *, dry_run: bool) -> None:
     patch = json.dumps({"data": values}, separators=(",", ":"), sort_keys=True)
-    args = ["-n", NAMESPACE, "patch", "configmap", CONFIGMAP, "--type=merge", "-p", patch]
+    args = [
+        "-n",
+        NAMESPACE,
+        "patch",
+        "configmap",
+        CONFIGMAP,
+        "--type=merge",
+        "-p",
+        patch,
+    ]
     if dry_run:
         args.extend(["--dry-run=server", "-o", "json"])
     require_success(run_kubectl(args), "ConfigMap patch")
@@ -120,12 +133,21 @@ def patch_config(values: dict[str, str | None], *, dry_run: bool) -> None:
 
 def restart_and_wait() -> None:
     require_success(
-        run_kubectl(["-n", NAMESPACE, "rollout", "restart", f"deployment/{DEPLOYMENT}"]),
+        run_kubectl(
+            ["-n", NAMESPACE, "rollout", "restart", f"deployment/{DEPLOYMENT}"]
+        ),
         "Deployment restart",
     )
     require_success(
         run_kubectl(
-            ["-n", NAMESPACE, "rollout", "status", f"deployment/{DEPLOYMENT}", "--timeout=180s"],
+            [
+                "-n",
+                NAMESPACE,
+                "rollout",
+                "status",
+                f"deployment/{DEPLOYMENT}",
+                "--timeout=180s",
+            ],
             timeout=210,
         ),
         "Deployment rollout health gate",
@@ -140,18 +162,32 @@ def probe_readiness(attempts: int = 12, interval_seconds: float = 5.0) -> None:
                 READINESS_URL,
                 headers={
                     "Accept": "application/json",
-                    "X-Correlation-Id": os.environ.get("KORENET_CORRELATION_ID", "unknown"),
+                    "X-Correlation-Id": os.environ.get(
+                        "KORENET_CORRELATION_ID", "unknown"
+                    ),
                 },
             )
             with urllib.request.urlopen(request, timeout=8) as response:
                 body = response.read().decode("utf-8", errors="replace")
                 if response.status == 200:
-                    emit("LOW", "mcp-golive readiness gate passed", httpStatus=200, responseBody=body[:1000])
+                    emit(
+                        "LOW",
+                        "mcp-golive readiness gate passed",
+                        httpStatus=200,
+                        responseBody=body[:1000],
+                    )
                     return
                 last_error = f"HTTP {response.status}: {body[:500]}"
-        except Exception as error:  # urllib exposes transport and non-2xx failures as exceptions.
+        except (
+            Exception
+        ) as error:  # urllib exposes transport and non-2xx failures as exceptions.
             last_error = f"{type(error).__name__}: {error}"
-        emit("MEDIUM", "mcp-golive readiness probe not ready", attempt=attempt, detail=last_error)
+        emit(
+            "MEDIUM",
+            "mcp-golive readiness probe not ready",
+            attempt=attempt,
+            detail=last_error,
+        )
         if attempt < attempts:
             time.sleep(interval_seconds)
     raise RuntimeError(f"mcp-golive readiness did not pass: {last_error}")
@@ -179,7 +215,10 @@ def execute_repair(parameters: dict[str, Any]) -> dict[str, Any]:
         "HIGH",
         "mcp-golive PNR preflight configuration repair planned",
         mode="EXECUTE" if execute else "DRY_RUN",
-        scope=[f"{NAMESPACE}/configmap/{CONFIGMAP}", f"{NAMESPACE}/deployment/{DEPLOYMENT}"],
+        scope=[
+            f"{NAMESPACE}/configmap/{CONFIGMAP}",
+            f"{NAMESPACE}/deployment/{DEPLOYMENT}",
+        ],
         previous={key: previous.get(key) for key in expected},
         desired=expected,
     )
@@ -196,7 +235,11 @@ def execute_repair(parameters: dict[str, Any]) -> dict[str, Any]:
             raise RuntimeError("ConfigMap verification mismatch after rollout")
         probe_readiness()
     except BaseException as error:
-        emit("CRITICAL", "Repair failed; restoring previous ConfigMap values", error=str(error))
+        emit(
+            "CRITICAL",
+            "Repair failed; restoring previous ConfigMap values",
+            error=str(error),
+        )
         rollback_error: str | None = None
         try:
             patch_config(rollback_values(previous), dry_run=False)
@@ -204,9 +247,18 @@ def execute_repair(parameters: dict[str, Any]) -> dict[str, Any]:
         except BaseException as rollback_exception:
             rollback_error = str(rollback_exception)
             emit("CRITICAL", "Automatic rollback failed", error=rollback_error)
-        fail("mcp-golive PNR preflight configuration repair failed", 1, error=str(error), rollbackError=rollback_error)
+        fail(
+            "mcp-golive PNR preflight configuration repair failed",
+            1,
+            error=str(error),
+            rollbackError=rollback_error,
+        )
 
-    emit("HIGH", "mcp-golive PNR preflight configuration repair completed", observed=expected)
+    emit(
+        "HIGH",
+        "mcp-golive PNR preflight configuration repair completed",
+        observed=expected,
+    )
     return {"status": "COMPLETED", "previous": previous, "observed": expected}
 
 
