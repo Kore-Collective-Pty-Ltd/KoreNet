@@ -60,6 +60,15 @@ spec:
                     configMapKeyRef:
                       name: mcp-graph-config
                       key: TEAMS_CHANNEL_ID
+                # Comma-separated list of ALL monitored channel IDs. When present
+                # the renewer self-heals (recreates) every lapsed channel, not
+                # just the singular TEAMS_CHANNEL_ID. Optional for backward compat.
+                - name: TEAMS_CHANNEL_IDS
+                  valueFrom:
+                    configMapKeyRef:
+                      name: mcp-graph-config
+                      key: TEAMS_CHANNEL_IDS
+                      optional: true
                 - name: GRAPH_NOTIFICATION_URL
                   valueFrom:
                     configMapKeyRef:
