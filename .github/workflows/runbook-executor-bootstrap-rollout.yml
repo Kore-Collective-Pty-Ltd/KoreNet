@@ -71,24 +71,74 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          test -n "$(kubectl -n "${NAMESPACE}" get configmap mcp-github-config \
+            -o jsonpath='{.data.GITHUB_APP_ID}')"
+          test -n "$(kubectl -n "${NAMESPACE}" get configmap mcp-github-config \
+            -o jsonpath='{.data.GITHUB_APP_INSTALLATION_ID}')"
+          test -n "$(kubectl -n "${NAMESPACE}" get secret mcp-github-secrets \
+            -o jsonpath='{.data.GITHUB_APP_PRIVATE_KEY}')"
+          for name in AZURE_CONFIG_DIR GITHUB_APP_ID GITHUB_APP_INSTALLATION_ID GITHUB_APP_PRIVATE_KEY; do
+            test -z "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+              -o "jsonpath={.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='${name}')].name}")"
+          done
           PREVIOUS_IMAGE="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].image}")"
           rollback() {
-            kubectl -n "${NAMESPACE}" set image \
-              "deployment/${DEPLOYMENT}" "${CONTAINER}=${PREVIOUS_IMAGE}"
+            kubectl -n "${NAMESPACE}" patch "deployment/${DEPLOYMENT}" --type=strategic -p "$(cat <<JSON
+          {
+            "spec": {"template": {"spec": {"containers": [{
+              "name": "${CONTAINER}",
+              "image": "${PREVIOUS_IMAGE}",
+              "env": [
+                {"name": "AZURE_CONFIG_DIR", "\$patch": "delete"},
+                {"name": "GITHUB_APP_ID", "\$patch": "delete"},
+                {"name": "GITHUB_APP_INSTALLATION_ID", "\$patch": "delete"},
+                {"name": "GITHUB_APP_PRIVATE_KEY", "\$patch": "delete"}
+              ]
+            }]}}}
+          }
+          JSON
+          )"
             kubectl -n "${NAMESPACE}" rollout status \
               "deployment/${DEPLOYMENT}" --timeout=10m
           }
           trap rollback ERR
 
-          kubectl -n "${NAMESPACE}" set image \
-            "deployment/${DEPLOYMENT}" "${CONTAINER}=${REQUESTED_IMAGE}"
+          kubectl -n "${NAMESPACE}" patch "deployment/${DEPLOYMENT}" --type=strategic -p "$(cat <<JSON
+          {
+            "spec": {"template": {"spec": {"containers": [{
+              "name": "${CONTAINER}",
+              "image": "${REQUESTED_IMAGE}",
+              "env": [
+                {"name": "AZURE_CONFIG_DIR", "value": "/tmp/.azure"},
+                {"name": "GITHUB_APP_ID", "valueFrom": {"configMapKeyRef": {"name": "mcp-github-config", "key": "GITHUB_APP_ID"}}},
+                {"name": "GITHUB_APP_INSTALLATION_ID", "valueFrom": {"configMapKeyRef": {"name": "mcp-github-config", "key": "GITHUB_APP_INSTALLATION_ID"}}},
+                {"name": "GITHUB_APP_PRIVATE_KEY", "valueFrom": {"secretKeyRef": {"name": "mcp-github-secrets", "key": "GITHUB_APP_PRIVATE_KEY"}}}
+              ]
+            }]}}}
+          }
+          JSON
+          )"
           kubectl -n "${NAMESPACE}" rollout status \
             "deployment/${DEPLOYMENT}" --timeout=10m
 
           ACTUAL_IMAGE="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].image}")"
           test "${ACTUAL_IMAGE}" = "${REQUESTED_IMAGE}"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='AZURE_CONFIG_DIR')].value}")" = "/tmp/.azure"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='GITHUB_APP_ID')].valueFrom.configMapKeyRef.name}")" = "mcp-github-config"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='GITHUB_APP_ID')].valueFrom.configMapKeyRef.key}")" = "GITHUB_APP_ID"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='GITHUB_APP_INSTALLATION_ID')].valueFrom.configMapKeyRef.name}")" = "mcp-github-config"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='GITHUB_APP_INSTALLATION_ID')].valueFrom.configMapKeyRef.key}")" = "GITHUB_APP_INSTALLATION_ID"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='GITHUB_APP_PRIVATE_KEY')].valueFrom.secretKeyRef.name}")" = "mcp-github-secrets"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='GITHUB_APP_PRIVATE_KEY')].valueFrom.secretKeyRef.key}")" = "GITHUB_APP_PRIVATE_KEY"
 
           kubectl -n "${NAMESPACE}" port-forward \
             "service/${DEPLOYMENT}" 19094:8080 >/tmp/runbook-executor-port-forward.log 2>&1 &
