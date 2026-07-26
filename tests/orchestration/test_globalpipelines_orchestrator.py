@@ -15,9 +15,15 @@ import asyncio
 import json
 from pathlib import Path
 
+from fastapi.testclient import TestClient
+
 from korenet_infrastructure.orchestration.globalpipelines_orchestrator import (
     GATED_TREASURY_RUNBOOKS,
     GlobalPipelinesOrchestrator,
+)
+from korenet_infrastructure.orchestration.globalpipelines_service import app
+from korenet_infrastructure.orchestration.globalpipelines_service import (
+    _validate_runtime_config,
 )
 
 
@@ -125,13 +131,90 @@ def test_cards_cycle_fails_closed_when_evidence_has_no_cards(tmp_path: Path):
     assert cards.lick_signature
 
 
-def test_payment_evidence_cycle_is_read_only_and_blocked_without_external_files():
+def test_payment_evidence_cycle_is_skipped_without_approved_mount():
     orch = GlobalPipelinesOrchestrator(payment_evidence_paths={})
     evidence = _run(orch._cycle_payment_evidence_ingestion())
-    assert evidence.status == "BLOCKED"
-    assert evidence.items_processed >= 5
-    assert any("CIS file is not present" in error for error in evidence.errors)
+    assert evidence.status == "SKIPPED"
+    assert evidence.items_processed == 0
     assert any(
-        "bank confirmation file is not present" in error for error in evidence.errors
+        "approved read-only evidence mount" in error for error in evidence.errors
     )
     assert evidence.lick_signature
+
+
+def test_shadow_service_health_and_status_never_arm():
+    with TestClient(app) as client:
+        health = client.get("/health")
+        status = client.get("/api/v1/globalpipelines/status")
+
+    assert health.status_code == 200
+    assert health.json()["shadowMode"] is True
+    assert health.json()["armed"] is False
+    assert status.status_code == 200
+    assert status.json()["armed"] is False
+    assert status.json()["money_domains"] == "PROPOSE_ONLY"
+
+
+def test_production_service_fails_closed_without_signing_and_eventbus(monkeypatch):
+    monkeypatch.setenv("KORENET_ENVIRONMENT", "Production")
+    monkeypatch.delenv("LICK_HMAC_KEY", raising=False)
+    monkeypatch.delenv("SERVICE_BUS_NAMESPACE_FQDN", raising=False)
+    monkeypatch.delenv("TEAMS_WEBHOOK_URL", raising=False)
+    monkeypatch.delenv("KORENET_PG_CONNECTION_STRING", raising=False)
+    monkeypatch.delenv("KORENET_REDIS_URL", raising=False)
+
+    try:
+        _validate_runtime_config()
+    except RuntimeError as exc:
+        assert "LICK_HMAC_KEY" in str(exc)
+        assert "SERVICE_BUS_NAMESPACE_FQDN" in str(exc)
+        assert "TEAMS_WEBHOOK_URL" in str(exc)
+        assert "KORENET_PG_CONNECTION_STRING" in str(exc)
+        assert "KORENET_REDIS_URL" in str(exc)
+    else:
+        raise AssertionError("production configuration must fail closed")
+
+
+def test_production_service_accepts_complete_runtime_config(monkeypatch):
+    monkeypatch.setenv("KORENET_ENVIRONMENT", "Production")
+    monkeypatch.setenv("LICK_HMAC_KEY", "test-only-nonempty-key")
+    monkeypatch.setenv(
+        "SERVICE_BUS_NAMESPACE_FQDN", "korenet-servicebus.servicebus.windows.net"
+    )
+    monkeypatch.setenv("TEAMS_WEBHOOK_URL", "https://example.invalid/teams")
+    monkeypatch.setenv(
+        "KORENET_PG_CONNECTION_STRING",
+        "postgresql://user:pass@server.postgres.database.azure.com/db?sslmode=require",
+    )
+    monkeypatch.setenv(
+        "KORENET_REDIS_URL",
+        "rediss://:pass@cache.redis.cache.windows.net:6380/0",
+    )
+
+    _validate_runtime_config()
+
+
+class _RecordingStateStore:
+    def __init__(self) -> None:
+        self.snapshots: list[dict] = []
+
+    async def persist(self, snapshot: dict) -> None:
+        self.snapshots.append(snapshot)
+
+
+def test_cycle_snapshot_is_persisted_with_governance_metadata():
+    store = _RecordingStateStore()
+    orch = GlobalPipelinesOrchestrator(state_store=store)
+    orch._cycle_count = 1
+    results = _run(orch.run_extended_cycle_once())
+    _run(orch._persist_results(results))
+
+    assert len(store.snapshots) == 1
+    snapshot = store.snapshots[0]
+    assert snapshot["eventType"] == "globalpipelines.shadow.state.persisted"
+    assert snapshot["correlationId"] == snapshot["causationId"]
+    assert snapshot["correlationId"] == results[0].correlation_id
+    assert snapshot["shadowMode"] is True
+    assert snapshot["armed"] is False
+    assert snapshot["moneyDomains"] == "PROPOSE_ONLY"
+    assert len(snapshot["results"]) == len(results)
