@@ -44,7 +44,18 @@
     "quorumPolicy",
     "authorizedSigners"
   ],
-  "signatures": [],
+  "signatures": [
+    {
+      "signerId": "brett",
+      "signatureB64": "+Dbt2qFGTTUk7wBG7s2uysts21PT5f88SiU9jHqk3z3ryS88aAHoWBY68yqmuLf47+1Ytcsk5JaCufznHalgDg==",
+      "signedUtc": "2026-07-26T12:09:22.386794Z"
+    },
+    {
+      "signerId": "corne",
+      "signatureB64": "DfEcv3F9S8/nsvAo+AwQef7E85MbwMu3+tGpGtUVJtggKK4TGzronJO/2q2s2Q2lLeQe9ShoyR+FVAjlqSOVCA==",
+      "signedUtc": "2026-07-26T12:14:33.788125Z"
+    }
+  ],
   "instructions": [
     "Confirm attestationEvidenceHash matches the shadow-rehearsal evidence (a0e0ed1c...) before signing. If it differs, DO NOT sign.",
     "Sign with YOUR OWN Ed25519 key (korenet-signer.exe, same tool as the quorum):",
@@ -54,9 +65,22 @@
     "The executing agent MUST NOT generate, fabricate, or self-supply any signature, and holds no private keys."
   ],
   "currentState": {
-    "signaturesPresent": 0,
+    "signaturesPresent": 2,
     "signaturesRequired": 3,
     "quorumObtained": false
   },
-  "registeredUpdatedUtc": "2026-07-26T00:00:00Z"
+  "registeredUpdatedUtc": "2026-07-26T12:20:00+00:00",
+  "verification": {
+    "verifiedBy": "benjii-prime (read-only Ed25519 verify; created no signatures)",
+    "verifiedUtc": "2026-07-26T12:20:00+00:00",
+    "tool": "docs/runbooks/tools/verify_quorum.py",
+    "verifiedSigners": [
+      "brett",
+      "corne"
+    ],
+    "outstandingRoles": [
+      "millicent (scribe)"
+    ],
+    "note": "2 of 3 witness roles verified: brett=gbcc-chair, corne=sentinel-witness. SCRIBE (millicent) is OUTSTANDING: the file supplied (millicent.sentinel.sig.json) is millicent's SOVEREIGN-QUORUM signature (already recorded in QUORUM-RB-SENTINEL-ARM-001), signed over the quorum canonical payload -- it does NOT verify against this witness decision-log payload and was NOT merged. millicent must sign THIS document as scribe: korenet-signer.exe sign --signer millicent --request WITNESS_DECISION_LOG_RB-SENTINEL-ARM-001.json --vault koreconfigsa --out millicent.witness.sig.json. Signing this log arms nothing; arming stays fail-closed behind the full gate."
+  }
 }
