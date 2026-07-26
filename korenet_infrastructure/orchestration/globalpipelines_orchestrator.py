@@ -10,6 +10,8 @@ instrument validation) and adds the additional sovereign domains requested
 for the final go-live end state:
 
   * cards            — card issuance / ledger / switch (read/reconcile probe)
+    * payment_evidence_ingestion — hash-verified, read-only payment evidence
+                                             consolidation and operational-ingestion gate reporting
   * trading          — algorithmic trading platform (read/reconcile probe)
   * smart_contracts  — on-chain contract orchestration availability probe
   * ml_feedback      — ML training / feedback loop (the one true gap; runs the
@@ -47,9 +49,12 @@ from __future__ import annotations
 
 import asyncio
 import importlib
+import json
 import logging
 import os
 import time
+from collections import Counter
+from pathlib import Path
 from typing import Any
 
 from korenet_infrastructure.orchestration.sovereign_stack_unified_orchestrator import (
@@ -57,6 +62,16 @@ from korenet_infrastructure.orchestration.sovereign_stack_unified_orchestrator i
     SovereignStackUnifiedOrchestrator,
     _correlation_id,
     _now_iso,
+)
+from korenet_infrastructure.reconciliation.payments_population import (
+    build_repository_evidence_manifest,
+)
+from korenet_infrastructure.services.virtual_card_readiness_verification import (
+    EmployeeHashBinding,
+    LicensedProviderVirtualCardRecord,
+    ReadinessVerificationPolicy,
+    VirtualCardReadinessVerificationError,
+    VirtualCardReadinessVerificationService,
 )
 
 logger = logging.getLogger(__name__)
@@ -81,7 +96,12 @@ class GlobalPipelinesOrchestrator:
     domains are propose-only.
     """
 
-    def __init__(self, core: SovereignStackUnifiedOrchestrator | None = None) -> None:
+    def __init__(
+        self,
+        core: SovereignStackUnifiedOrchestrator | None = None,
+        card_attestation_path: Path | None = None,
+        payment_evidence_paths: dict[str, Path] | None = None,
+    ) -> None:
         self._core = core or SovereignStackUnifiedOrchestrator()
         # Shadow by default. Even when true, money domains stay propose-only.
         self._live_effect = os.environ.get("GLOBALPIPELINES_LIVE_EFFECT", "") == "true"
@@ -90,6 +110,34 @@ class GlobalPipelinesOrchestrator:
         self._running = False
         self._cycle_count = 0
         self._last_results: dict[str, CycleResult] = {}
+        self._card_attestation_path = card_attestation_path or Path(
+            os.environ.get(
+                "GLOBALPIPELINES_CARD_ATTESTATION_PATH",
+                Path(__file__).resolve().parents[2]
+                / "artifacts"
+                / "virtual_card_readiness"
+                / "2026-05"
+                / "emergency_payroll_virtual_cards_attestation_payload.json",
+            )
+        )
+        self._repo_root = Path(__file__).resolve().parents[2]
+        self._payment_evidence_paths = (
+            payment_evidence_paths
+            if payment_evidence_paths is not None
+            else {
+                key: Path(value)
+                for key, value in {
+                    "cis": os.environ.get("GLOBALPIPELINES_CIS_PATH", ""),
+                    "bank_confirmation": os.environ.get(
+                        "GLOBALPIPELINES_BANK_CONFIRMATION_PATH", ""
+                    ),
+                    "payment_pack_refresh": os.environ.get(
+                        "GLOBALPIPELINES_PAYMENT_PACK_PATH", ""
+                    ),
+                }.items()
+                if value
+            }
+        )
 
     # ------------------------------------------------------------------ #
     #  Availability-probe helper (shadow-safe: import only, no side effects)
@@ -127,14 +175,81 @@ class GlobalPipelinesOrchestrator:
     #  Additional sovereign domains                                        #
     # ------------------------------------------------------------------ #
     async def _cycle_cards(self) -> CycleResult:
-        return self._probe(
-            "cards",
-            [
-                "korenet_infrastructure.services.card_issuance_engine_r161",
-                "korenet_infrastructure.services.card_ledger_manager_r161",
-                "korenet_infrastructure.services.payment_african_card_switch_r287",
-            ],
+        """Verify every issuer-attested card without issuing or funding cards."""
+        result = CycleResult("cards", _correlation_id(), _now_iso())
+        try:
+            payload = json.loads(
+                self._card_attestation_path.read_text(encoding="utf-8")
+            )
+            cards = payload.get("cards")
+            if not isinstance(cards, list) or not cards:
+                raise ValueError("card attestation payload contains no card records")
+
+            service = VirtualCardReadinessVerificationService()
+            ready = 0
+            failure_counts: Counter[str] = Counter()
+            for entry in cards:
+                if not isinstance(entry, dict):
+                    raise ValueError("card attestation entry must be an object")
+                record = LicensedProviderVirtualCardRecord.from_mapping(
+                    entry.get("cardRecord") or {}
+                )
+                employee = EmployeeHashBinding.from_mapping(
+                    entry.get("employeeBinding") or {}
+                )
+                policy = ReadinessVerificationPolicy.from_mapping(entry.get("policy"))
+                try:
+                    report = service.verify(
+                        record,
+                        employee,
+                        policy=policy,
+                        correlation_id=result.correlation_id,
+                    )
+                except VirtualCardReadinessVerificationError as exc:
+                    failure_counts.update(exc.failure_reasons)
+                    continue
+                if report.overall_ready:
+                    ready += 1
+                else:
+                    failure_counts.update(report.failure_reasons)
+
+            result.items_processed = len(cards)
+            result.status = "OK" if ready == len(cards) else "WARN"
+            result.errors.append(f"issuer-attested cards ready: {ready}/{len(cards)}")
+            result.errors.extend(
+                f"{reason} ({count})"
+                for reason, count in sorted(failure_counts.items())
+            )
+        except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
+            result.status = "ERROR"
+            result.errors.append(f"card readiness evidence unavailable: {exc}")
+            logger.error("[cards] %s", exc)
+        result.seal(self._lick_key)
+        return result
+
+    async def _cycle_payment_evidence_ingestion(self) -> CycleResult:
+        """Consolidate and verify payment evidence; never write settlement state."""
+        result = CycleResult(
+            "payment_evidence_ingestion", _correlation_id(), _now_iso()
         )
+        try:
+            manifest = build_repository_evidence_manifest(
+                self._repo_root,
+                "KORE-STB-C0DA407176EA",
+                external_evidence_paths=self._payment_evidence_paths,
+            )
+            result.items_processed = len(manifest.files)
+            result.status = (
+                "READY" if manifest.ready_for_operational_ingestion else "BLOCKED"
+            )
+            result.errors.append(f"evidence files verified: {len(manifest.files)}")
+            result.errors.extend(manifest.blockers)
+        except (OSError, ValueError, TypeError) as exc:
+            result.status = "ERROR"
+            result.errors.append(f"payment evidence ingestion failed: {exc}")
+            logger.error("[payment_evidence_ingestion] %s", exc)
+        result.seal(self._lick_key)
+        return result
 
     async def _cycle_trading(self) -> CycleResult:
         return self._probe(
@@ -263,6 +378,7 @@ class GlobalPipelinesOrchestrator:
     async def run_extended_cycle_once(self) -> list[CycleResult]:
         tasks = [
             self._cycle_cards(),
+            self._cycle_payment_evidence_ingestion(),
             self._cycle_trading(),
             self._cycle_smart_contracts(),
             self._cycle_ml_feedback(),
