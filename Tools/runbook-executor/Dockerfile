@@ -19,7 +19,7 @@ RUN apk add --no-cache git python3 py3-requests py3-pip
 # musllinux wheels exist for cryptography/azure-identity so no build toolchain
 # is required. --break-system-packages is needed on PEP 668 (externally-managed)
 # alpine python.
-RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-cli azure-servicebus azure-identity pyyaml psycopg2-binary
+RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-cli azure-servicebus azure-identity cryptography pyyaml psycopg2-binary
 
 RUN addgroup -S mcpgroup && adduser -S mcpuser -G mcpgroup
 
