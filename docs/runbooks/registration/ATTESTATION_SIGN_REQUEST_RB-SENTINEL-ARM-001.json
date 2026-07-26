@@ -48,7 +48,13 @@
     "quorumPolicy",
     "authorizedSigners"
   ],
-  "signatures": [],
+  "signatures": [
+    {
+      "signerId": "bryan-maiden",
+      "signatureB64": "x6puzQr3gaoUaLfGPzDW0ACGyzP/V2KPgF7lTmy5r1bJffxsmFvE/0bKDyS4DWpMV2ApZwmQEGdP0N881xfxDQ==",
+      "signedUtc": "2026-07-26T11:17:09.796499Z"
+    }
+  ],
   "instructions": [
     "This binds a sovereign signature to the shadow-mode rehearsal evidence via attestationEvidenceHash.",
     "Sign with your OWN Ed25519 key using korenet-signer.exe (the same tool used for the quorum):",
@@ -58,9 +64,20 @@
     "The executing agent MUST NOT generate, fabricate, or self-supply any signature, and holds no private keys."
   ],
   "currentState": {
-    "signaturesPresent": 0,
+    "signaturesPresent": 1,
     "signaturesRequired": 1,
-    "quorumObtained": false
+    "quorumObtained": true
   },
-  "registeredUpdatedUtc": "2026-07-26T00:00:00Z"
+  "registeredUpdatedUtc": "2026-07-26T11:18:55.367569+00:00",
+  "status": "ATTESTED",
+  "verification": {
+    "verifiedBy": "benjii-prime (read-only Ed25519 verify; created no signatures)",
+    "verifiedUtc": "2026-07-26T11:18:55.367569+00:00",
+    "verifiedSigners": [
+      "bryan-maiden"
+    ],
+    "boundEvidenceHash": "a0e0ed1c29f9ec454ebd2f37d07d1b6163fc1df1efff93eb94d53d07a3405de5",
+    "tool": "docs/runbooks/tools/verify_quorum.py",
+    "note": "Sovereign shadow-rehearsal attestation SIGNED + VERIFIED. Satisfies the RB-SENTINEL-ARM-001 shadow-rehearsal-attestation gate. Arming still requires PNR armed + kill-switch clear + witness roles + RS256 approval envelope + exact confirmation phrase. Fail-closed."
+  }
 }
