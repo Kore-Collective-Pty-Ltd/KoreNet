@@ -182,3 +182,12 @@ _dossier_*.xml
 !deployments/sovereign_evidence/onboarding_backfill_purge_20260713/
 !deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_plan.json
 !deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_registration_request.json
+
+# --- GlobalPipelines card readiness (non-PII issuer attestation only) ---
+!artifacts/
+artifacts/*
+!artifacts/virtual_card_readiness/
+artifacts/virtual_card_readiness/*
+!artifacts/virtual_card_readiness/2026-05/
+artifacts/virtual_card_readiness/2026-05/*
+!artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json
