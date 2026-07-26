@@ -2283,7 +2283,60 @@ def _lookup_manifest_agent(agent_id: str) -> Dict[str, Any]:
         }
         if agent_id in {str(value) for value in identifiers if value}:
             return agent
+    # Fallback: resolve against the live fleet-manager registry. The Teams/Copilot
+    # manifest packages may not be bundled into every runtime image (manifestRoot
+    # absent -> 0 manifest agents), but the runtime fleet (AgentFleetManager) still
+    # holds the real agents. Without this, getAgentStatus/routeToAgent/orchestrate
+    # 404 for every live agent id (AGT-*/BOT-*/name) even though queryFleet lists
+    # them. Returns a manifest-lookup-compatible shape so downstream handlers work.
+    fleet_agent = _lookup_fleet_manager_agent(agent_id)
+    if fleet_agent is not None:
+        return fleet_agent
     raise HTTPException(status_code=404, detail=f"Agent {agent_id} not found")
+
+
+def _lookup_fleet_manager_agent(agent_id: str) -> Optional[Dict[str, Any]]:
+    """Resolve a live fleet-manager agent by id/name/bot and adapt it to the
+    manifest-lookup return shape (agentId/name/botId/health)."""
+    try:
+        fleet_agents = _get_fleet().list_agents()
+    except Exception:  # noqa: BLE001 - fleet init/list must never 500 the lookup
+        return None
+    needle = str(agent_id)
+    for fa in fleet_agents:
+        assigned_bots = fa.get("assigned_bots") or []
+        identifiers = {
+            fa.get("agent_id"),
+            fa.get("agent_name"),
+            fa.get("assigned_bot"),
+            *assigned_bots,
+        }
+        if needle in {str(value) for value in identifiers if value}:
+            healthy = str(fa.get("status", "")).upper() == "ACTIVE"
+            return {
+                "folder": None,
+                "agentId": fa.get("agent_id"),
+                "name": fa.get("agent_name"),
+                "description": fa.get("role"),
+                "botId": fa.get("assigned_bot"),
+                "conversationStarters": [],
+                "capabilities": fa.get("capabilities", []),
+                "authorization": {},
+                "health": {
+                    "source": "fleet-manager",
+                    "healthy": healthy,
+                    "status": fa.get("status"),
+                    "armed": fa.get("armed"),
+                    "autonomous": fa.get("autonomous"),
+                    "uptimePct": fa.get("uptime_pct"),
+                    "lastHeartbeat": str(fa.get("last_heartbeat"))
+                    if fa.get("last_heartbeat")
+                    else None,
+                    "missingInstructionMarkers": [],
+                    "missingFunctions": [],
+                },
+            }
+    return None
 
 
 def _permission_runtime_status() -> Dict[str, Any]:
