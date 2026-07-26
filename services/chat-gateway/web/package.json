@@ -1,7 +1,7 @@
 {
   "name": "korenet-chat-web",
   "private": true,
-  "version": "1.0.0",
+  "version": "3.0.0",
   "description": "KoreNet multi-agent chat web client (chat.korenet.cloud).",
   "type": "module",
   "scripts": {
