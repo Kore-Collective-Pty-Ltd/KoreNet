@@ -1,0 +1,177 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chat-gateway
+  namespace: korenet-copilot
+  labels:
+    app: chat-gateway
+    app.kubernetes.io/name: chat-gateway
+    app.kubernetes.io/part-of: korenet-chat
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: chat-gateway
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: chat-gateway
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: chat-gateway-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: chat-gateway
+          # Built + pushed by: az acr build -r korenetsacr -t chat-gateway:<tag> \
+          #   -f services/chat-gateway/Dockerfile services/chat-gateway
+          image: korenetsacr.azurecr.io/chat-gateway:hub-v2-sbfix-20260726
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: KORENET_ENV
+              value: "production"
+            - name: PORT
+              value: "8080"
+            - name: CHAT_GATEWAY_CORS_ORIGINS
+              value: "https://chat.korenet.cloud"
+            # Azure OpenAI / Cognitive Services (auth via Workload Identity — no key).
+            - name: AZURE_OPENAI_ENDPOINT
+              value: "https://korehubservices.cognitiveservices.azure.com"
+            - name: AZURE_OPENAI_API_VERSION
+              value: "2025-04-01-preview"
+            # Agent model served from Azure AI Foundry (korehubservices/AI). Primary
+            # deployment + a fallback chain of models that actually exist in that
+            # Foundry resource (the old default "gpt-4o" is NOT deployed there and
+            # would 404 on failover). Verified via `az cognitiveservices account
+            # deployment list -n korehubservices -g AI`.
+            - name: AZURE_OPENAI_DEPLOYMENT
+              value: "gpt-5.5"
+            - name: CHAT_GATEWAY_AZURE_FALLBACKS
+              value: "gpt-5.4-pro,gpt-4.1"
+            # VectorMesh unified memory + PRIME instance registry (digital twins).
+            - name: BENJII_MEMORY_URL
+              value: "http://benjii-prime.default.svc.cluster.local"
+            - name: BENJII_MEMORY_NAMESPACE
+              value: "korenet-fleet"
+            - name: BENJII_CONTROLPLANE_URL
+              value: "http://benjii-prime.default.svc.cluster.local"
+            # Status board (RAG) sources — all real, in-cluster.
+            #  * master control plane health probe (enterprise orchestration tier)
+            #  * canonical Service Bus namespace enables the split-brain check
+            #  * cron view reads CronJob last-run from the k8s API in this namespace
+            - name: MASTER_CONTROLPLANE_URL
+              value: "http://enterprise-orchestration.default.svc.cluster.local/health"
+            - name: KORENET_CANONICAL_SB_NAMESPACE
+              value: "korenet-servicebus.servicebus.windows.net"
+            - name: CHAT_GATEWAY_CRON_NAMESPACE
+              value: "default"
+            # EventBus monitor — Service Bus via Workload Identity (the FQDN of the
+            # KoreNet Service Bus namespace; a connection string is NOT required).
+            # korenet-servicebus is the namespace that actually hosts the error/quest
+            # topics and on which uami-mcp-eventbus-korenet-prod holds Data Sender +
+            # Data Receiver. Peek reuses the pre-existing, non-destructive mcp-korenet
+            # subscription (present on all monitored topics); peek never consumes.
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: "korenet-servicebus.servicebus.windows.net"
+            - name: CHAT_GATEWAY_EVENTBUS_SUBSCRIPTION
+              value: "mcp-korenet"
+            # Claude Opus 4.8 primary key (optional). Present only when the optional
+            # SecretProviderClass overlay (secretproviderclass.yaml) is applied +
+            # mounted; otherwise the gateway falls back to Azure OpenAI (gpt-5.5).
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: chat-gateway-secrets
+                  key: ANTHROPIC_API_KEY
+                  optional: true
+            # Q.U.E.S.T. envelope material for benjii-prime unified-memory calls.
+            # A short-lived HS256 fleet JWT is minted per call from KORENET_JWT_SECRET
+            # (the benjii-prime validator verifies HS256 with the shared Key Vault
+            # secret) and LICK-signed with KORE_LICK_HMAC_KEY (= benjii-prime's
+            # KORENET_LICK_HMAC_KEY). Both optional — absent => memory fails open.
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: chat-gateway-secrets
+                  key: KORE_LICK_HMAC_KEY
+                  optional: true
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: chat-gateway-secrets
+                  key: KORENET_JWT_SECRET
+                  optional: true
+            - name: KORENET_BEARER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: chat-gateway-secrets
+                  key: KORENET_BEARER_TOKEN
+                  optional: true
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+            # 44 fleet agent definitions (.agent.md) mounted where the gateway's
+            # repo_root fallback (/app) looks: /app/.github/agents. Sourced from a
+            # ConfigMap generated from repo .github/agents so the console is populated
+            # without baking the files into the image / restructuring the build context.
+            - name: agents
+              mountPath: /app/.github/agents
+              readOnly: true
+            # MCP hub registry (config/fleet/mcp-hub.json) mounted where the
+            # gateway's repo_root fallback (/app) looks: /app/config/fleet. The
+            # Dockerfile only copies app/ + web/dist, so without this mount the
+            # hub catalog has no source file and /api/tools/catalog returns
+            # serverCount:0 (empty hub in web + Windows client). Sourced from a
+            # ConfigMap generated from repo config/fleet/mcp-hub.json.
+            - name: mcp-hub
+              mountPath: /app/config/fleet
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 8
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+      volumes:
+        - name: data
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        - name: agents
+          configMap:
+            name: chat-gateway-agents
+        - name: mcp-hub
+          configMap:
+            name: chat-gateway-mcp-hub
