@@ -1,0 +1,52 @@
+{
+  "requestId": "QUORUM-RB-CARD-SYNC-EVIDENCE-001",
+  "runbookId": "RB-CARD-SYNC-EVIDENCE-001",
+  "status": "UNSIGNED",
+  "createdUtc": "{{UTC_ISO8601}}",
+  "changeClass": "card-synchronization",
+  "moneyMovement": false,
+  "cardInstrumentStateChange": true,
+  "blastRadius": "card-issuance-instrument-state",
+  "quorumPolicy": {
+    "quorumSize": 2,
+    "distinctSignersRequired": true,
+    "selfApprovalAllowed": false,
+    "signatureScheme": "Ed25519-over-canonical-request",
+    "agentMayNotSign": true,
+    "note": "Card SYNCHRONIZATION runbook (card_issuance). Runs a REAL synchronization through the card-issuance fabric pipeline that creates genuine virtual_card_mirrors, assigns mirror_group_id, and emits a LICK-signed sync-evidence bundle so the readiness verifier's 'Synchronization Complete' check passes from REAL data. It performs NO money movement, NO transfer, NO settlement, and NO direct database writes (fabric-first). It does NOT fabricate evidence or write a synthetic 'Verified' status; if the fabric sync cannot complete, the verdict stays NOT VERIFIED (fail-closed). Because it changes card-instrument (mirror) state it is money-adjacent, so quorumSize=2 distinct sovereign approvers PLUS the runbook confirmation phrase and a passing PNR preflight (Armed, kill-switch clear) are all required. The proposing agent holds no private keys and may not sign."
+  },
+  "authorizedSigners": [
+    {
+      "signerId": "bryan-maiden",
+      "role": "sovereign-signer",
+      "publicKey": "wzVM4dGK/lsx9zJNGjpyOQeXO9NH3/RGziJHzqM6UTI="
+    },
+    {
+      "signerId": "guy",
+      "role": "sovereign-signer",
+      "publicKey": "I+aByfb8IdwU1YE5hoq86uLLLsbkow0gJyXoVI7FNUI="
+    },
+    {
+      "signerId": "zaheer",
+      "role": "sovereign-signer",
+      "publicKey": "KpCFDv6DXicv3z0n5xpzRKkn72UYS3iGEN0SN/ba4Qk="
+    },
+    {
+      "signerId": "buddy",
+      "role": "sovereign-signer",
+      "publicKey": "rHHf5Bt0V4rHMTQpbVfIuGB0OOeaHGXP5Ivfn/Gd6GA="
+    },
+    {
+      "signerId": "millicent",
+      "role": "sovereign-signer",
+      "publicKey": "3tNKLFw+bDSHwS4VEbkjVqSwFmZ1Cg8R0lBthhtSEiE="
+    }
+  ],
+  "canonicalPayloadFields": [
+    "requestId",
+    "runbookId",
+    "quorumPolicy",
+    "authorizedSigners"
+  ],
+  "signatures": []
+}
