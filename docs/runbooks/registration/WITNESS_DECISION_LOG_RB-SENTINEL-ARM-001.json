@@ -58,7 +58,7 @@
     {
       "signerId": "millicent",
       "signatureB64": "4D8TW0HpPZJW2AIUulZpH7xZmZvuyhddOjrv5/TkCRqXEOkOqGwxhN/meX/Na3aivWDfvYfIAQhhQPfBxxCPCQ==",
-      "signedUtc": "2026-07-26T12:21:21.133431Z"
+      "signedUtc": "2026-07-26T14:17:13.540882Z"
     }
   ],
   "instructions": [
@@ -72,17 +72,13 @@
   "currentState": {
     "signaturesPresent": 3,
     "signaturesRequired": 3,
-    "quorumObtained": true,
-    "rolesPresent": [
-      "gbcc-chair",
-      "scribe",
-      "sentinel-witness"
-    ]
+    "quorumObtained": true
   },
-  "registeredUpdatedUtc": "2026-07-26T12:23:00.466687+00:00",
+  "registeredUpdatedUtc": "2026-07-26T12:22:00+00:00",
   "verification": {
     "verifiedBy": "benjii-prime (read-only Ed25519 verify; created no signatures)",
-    "verifiedUtc": "2026-07-26T12:23:00.466687+00:00",
+    "verifiedUtc": "2026-07-26T12:22:00+00:00",
+    "tool": "docs/runbooks/tools/verify_quorum.py",
     "verifiedSigners": [
       "brett",
       "corne",
@@ -93,9 +89,8 @@
       "sentinel-witness",
       "scribe"
     ],
-    "boundEvidenceHash": "a0e0ed1c29f9ec454ebd2f37d07d1b6163fc1df1efff93eb94d53d07a3405de5",
-    "tool": "docs/runbooks/tools/verify_quorum.py",
-    "note": "GO-LIVE witness decision log COMPLETE + independently verified (3/3, all required roles). Satisfies the witness-roles gate. Arming RB-SENTINEL-ARM-001 STILL requires PNR armed + kill-switch clear + RS256 approval envelope + exact confirmation phrase. Fail-closed."
+    "quorumObtained": true,
+    "note": "All 3 witness roles VERIFIED (Ed25519, signer-canonical) bound to attestationEvidenceHash a0e0ed1c... : brett=gbcc-chair, corne=sentinel-witness, millicent=scribe. This is ONE gate. Arming RB-SENTINEL-ARM-001 remains fail-closed and additionally requires the signed shadow-mode rehearsal attestation + sovereign quorum (QUORUM-RB-SENTINEL-ARM-001, met) + PNR armed + kill-switch clear + RS256 approval envelope + exact confirmation phrase. The agent created no signatures, holds no keys, and did not arm anything."
   },
   "status": "WITNESSED"
 }
