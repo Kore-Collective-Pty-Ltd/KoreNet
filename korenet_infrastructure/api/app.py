@@ -2409,17 +2409,32 @@ def create_app(
                     uv_variants=["UV-CORE", "UV-UNIVERSAL"],
                 )
 
-            try:
-                await loop.run_in_executor(None, _do_warm)
-                logger.info("Rail dispatcher warm-up complete")
-            except Exception as exc:  # noqa: BLE001 - startup must never crash
-                # Non-fatal: rails stay uninitialized (dispatch fail-closes)
-                # and repair_routing_tables() retries on the orchestrator cycle.
-                logger.error(
-                    "Rail dispatcher warm-up failed (non-fatal, "
-                    "dispatch fail-closed until reconnect): %s",
-                    exc,
-                )
+            async def _warm_bg() -> None:
+                try:
+                    await loop.run_in_executor(None, _do_warm)
+                    logger.info("Rail dispatcher warm-up complete")
+                except Exception as exc:  # noqa: BLE001 - startup must never crash
+                    # Non-fatal: rails stay uninitialized (dispatch fail-closes)
+                    # and repair_routing_tables() retries on the orchestrator cycle.
+                    logger.error(
+                        "Rail dispatcher warm-up failed (non-fatal, "
+                        "dispatch fail-closed until reconnect): %s",
+                        exc,
+                    )
+
+            # Fire-and-forget: the startup handler MUST return promptly so the
+            # ASGI lifespan startup completes and uvicorn begins serving
+            # /api/v1/health immediately.  AWAITING the warm-up here (the prior
+            # behaviour) keeps the lifespan pending until all ~13 bank OAuth
+            # probes finish — each up to 10s, and effectively unbounded when an
+            # endpoint hangs — so the readiness probe never passes and the pod
+            # never goes Ready even though the app is otherwise fully up (the
+            # w12 not-Ready failure mode).  Offloading to a detached background
+            # task lets the server serve health right away while warm-up
+            # continues; dispatch_payment() already fail-closes with
+            # NOT_INITIALIZED until warm-up completes, so payment safety is
+            # unchanged.  Keep a reference so the task is not garbage-collected.
+            app.state._rail_warmup_task = asyncio.create_task(_warm_bg())
 
     interceptor = KorePaymentInterceptor(
         paypack_output_dir=paypack_output_dir,
