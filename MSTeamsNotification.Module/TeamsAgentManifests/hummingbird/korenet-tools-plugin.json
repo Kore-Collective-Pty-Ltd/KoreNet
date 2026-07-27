@@ -9,7 +9,7 @@
       "type": "OpenApi",
       "auth": {
         "type": "ApiKeyPluginVault",
-        "reference_id": "${{HUMMINGBIRD_KORENET_API_KEY_REGISTRATION_ID}}"
+        "reference_id": "5b2601d7-1ef0-48c9-963c-c8d2a69d21ee"
       },
       "spec": {
         "url": "korenet-tools-openapi.json"
