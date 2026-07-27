@@ -601,3 +601,41 @@ spec:
                 name: mcp-golive
                 port:
                   number: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-treasury-ops
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-treasury-ops
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    korenet.cloud/integration-boundary: "treasury-ops-mcp"
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [mcp-treasury-ops.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-treasury-ops.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-treasury-ops
+                port:
+                  number: 8080
