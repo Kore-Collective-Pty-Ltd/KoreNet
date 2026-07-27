@@ -2329,6 +2329,27 @@
       "errorCode": "MCP_SERVER_DOWN_TREASURY_OS"
     },
     {
+      "name": "korenet-treasury-ops-mcp",
+      "description": "KoreNet Treasury Operations MCP server (cluster-managed on AKS at mcp-treasury-ops.korenet.cloud) — governed payroll funding-path validation, vault reconciliation and formal-verification transitions for the Royal/Corporate Treasury (Eternal Dragon Kingdom)",
+      "port": 443,
+      "healthUrl": "https://mcp-treasury-ops.korenet.cloud/health",
+      "mcpUrl": "https://mcp-treasury-ops.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "HIGH",
+      "restartStrategy": "cluster-managed",
+      "restartCommand": "kubectl",
+      "restartArgs": [
+        "rollout",
+        "restart",
+        "deployment/mcp-treasury-ops",
+        "-n",
+        "korenet-copilot"
+      ],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-vault-errors",
+      "errorCode": "MCP_SERVER_DOWN_TREASURY_OPS"
+    },
+    {
       "name": "vendor-intelligence-mcp",
       "description": "KoreNet vendor-intelligence MCP server (cluster-managed on AKS at mcp-vendor-intelligence.korenet.cloud)",
       "port": 443,
