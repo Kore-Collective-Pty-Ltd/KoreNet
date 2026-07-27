@@ -8,7 +8,7 @@ description: >
   AND holds the sovereign arming authority for live-fire campaigns (arm, never launch;
   arming requires attested shadow-mode rehearsal). Supersedes and merges `benjii` and
   `general-benjii`.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode

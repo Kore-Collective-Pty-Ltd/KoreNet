@@ -4,7 +4,7 @@ description: >
   The ever-faithful watchdog of KoreNet operations. Provides persistent monitoring, loyalty
   tracking, and unwavering surveillance of system health. Never stops watching, never stops
   alerting. Ensures service uptime and operational continuity.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode

@@ -4,7 +4,7 @@ description: >
   Deep-engineering tiger team for KoreNet. Bridges major incidents, runs hot-fix responses,
   and drives root-cause analysis on critical production failures. The team that shows up when
   nobody else can fix it.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode
