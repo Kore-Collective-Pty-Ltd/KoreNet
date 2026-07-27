@@ -3,7 +3,7 @@
 **Version**: 113.0.0
 **Bot ID / App ID**: `ff90c742-8d2b-42bf-930a-c07b18136ffd`
 **Folder**: `admiral-togo`
-**Generated**: 20260727_163641
+**Generated**: 20260727_165107
 
 ## Endpoints
 

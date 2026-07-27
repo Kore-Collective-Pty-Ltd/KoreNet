@@ -1002,7 +1002,7 @@
           "required": ["sql"],
           "properties": {
             "sql": { "type": "string", "minLength": 1, "description": "Parameterized SELECT/WITH statement. Use $1, $2 placeholders bound to params." },
-            "params": { "type": "array", "items": { "type": ["string", "number", "boolean", "null"] }, "description": "Positional parameter values for the placeholders." },
+            "params": { "type": "array", "items": { "description": "A single positional parameter value (string, number, boolean, or null)." }, "description": "Positional parameter values for the placeholders." },
             "maxRows": { "type": "integer", "default": 100, "minimum": 1, "maximum": 1000, "description": "Maximum rows to return (1-1000, default 100)." },
             "correlationId": { "type": "string", "description": "Correlation id for tracing." }
           },
