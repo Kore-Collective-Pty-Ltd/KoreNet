@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-msteams
   pullPolicy: Always
-  tag: 7.7.9
+  tag: opus5-primary-gpt54pro-fallback-20260727
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -98,6 +98,17 @@ env:
     valueFrom:
       secretKeyRef:
         name: azure-foundry-credentials
+        key: api-key
+  # Primary conversational model: Claude Opus 5 (Anthropic Messages API, korenetfoundry-resource).
+  # Falls back to AzureOpenAI__ above (gpt-5.4-pro) per-message on any Opus failure.
+  - name: AzureAnthropic__Endpoint
+    value: "https://korenetfoundry-resource.cognitiveservices.azure.com/"
+  - name: AzureAnthropic__Model
+    value: "claude-opus-5"
+  - name: AzureAnthropic__ApiKey
+    valueFrom:
+      secretKeyRef:
+        name: azure-anthropic-credentials
         key: api-key
   - name: BOT_SECRET_GENERALBENJII
     valueFrom:
