@@ -4,7 +4,7 @@ description: >
   Infrastructure architect and DevOps specialist for KoreNet. Can we build it? Yes we can!
   Handles cloud-native deployment, scalability engineering, DevOps pipeline mastery, security
   hardening, performance optimization, and disaster recovery planning.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode

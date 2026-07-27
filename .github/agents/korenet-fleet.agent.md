@@ -5,7 +5,7 @@ description: >
   Reads settlement totals, pending queues, reconciliation state,
   SLA status, and exceptions. Routes errors to Service Bus. Posts
   Teams alerts. Cannot trigger payments or settlements.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode

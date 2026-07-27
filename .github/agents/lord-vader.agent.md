@@ -4,7 +4,7 @@ description: >
   Banking operations commander and crypto asset manager for KoreNet. Commands
   fiat/crypto transfer operations, manages treasury positions, and enforces
   banking-grade controls across all payment corridors.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode

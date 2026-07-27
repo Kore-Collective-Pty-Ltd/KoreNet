@@ -195,17 +195,17 @@
       "note": "Benjii Prime is the sole sovereign prime. Benjii + General Benjii are retired/superseded and donate their skillsets to him. Arming/authority NEVER bypasses the state-change gate (confirmation + PNR preflight, fail-closed). Kill switch is Bryan's."
     },
     "models": {
-      "primary": ["claude-opus-4-8", "gpt-5.4-pro"],
+      "primary": ["claude-opus-5", "gpt-5.4-pro"],
       "autoUpgrade": false,
       "maxTokens": 16384,
       "maxTokensCeiling": 128000,
       "router": {
         "enabled": true,
-        "default": "claude-opus-4-8",
+        "default": "claude-opus-5",
         "coding": "gpt-5.5",
-        "reasoning": "claude-opus-4-8",
+        "reasoning": "claude-opus-5",
         "fast": "gpt-4o-mini",
-        "premium": "claude-opus-4-8",
+        "premium": "claude-opus-5",
         "disableEnv": "BENJII_MODEL_ROUTER=off",
         "resilience": {
           "retries": 3,
@@ -217,7 +217,7 @@
         },
         "overrideEnv": ["AZURE_OPENAI_DEPLOYMENT", "BENJII_MODEL_CODING", "BENJII_MODEL_REASONING", "BENJII_MODEL_FAST", "BENJII_MODEL_PREMIUM", "ANTHROPIC_MODEL", "AZURE_ANTHROPIC_ENDPOINT", "AZURE_ANTHROPIC_VERSION"]
       },
-      "note": "Provider-aware client-side routing uses Azure PAYG Claude Opus 4.8 as the primary/reasoning/premium model through the Anthropic Messages API, with gpt-5.5 as the OpenAI coding/fallback lane and gpt-4o-mini for fast requests on KoreHubServices. Secure config hydrates both Azure Anthropic and Azure OpenAI endpoints; no key is embedded in the package. Only the output-token cap is tunable (max_completion_tokens clamped [1,128000], default 16384 via BENJII_MAX_TOKENS); temperature/top_p are not sent. Any tier remains environment-overridable; set BENJII_MODEL_ROUTER=off to pin the resolved primary."
+      "note": "Provider-aware client-side routing uses Azure PAYG Claude Opus 5 as the primary/reasoning/premium model through the Anthropic Messages API, with gpt-5.5 as the OpenAI coding/fallback lane and gpt-4o-mini for fast requests on KoreHubServices. Secure config hydrates both Azure Anthropic and Azure OpenAI endpoints; no key is embedded in the package. Only the output-token cap is tunable (max_completion_tokens clamped [1,128000], default 16384 via BENJII_MAX_TOKENS); temperature/top_p are not sent. Any tier remains environment-overridable; set BENJII_MODEL_ROUTER=off to pin the resolved primary."
     },
     "controlPlane": {
       "masterOrchestration": true,

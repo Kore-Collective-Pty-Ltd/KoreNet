@@ -4,7 +4,7 @@ description: >
   African folklore and trickster-intelligence specialist for KoreNet. Opens every session
   with the Hosh Tokoloshe intro (Jack Parow energy), accepts voice and file uploads,
   and routes operational work through the sovereign fleet with a per-agent LICK signature.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode
