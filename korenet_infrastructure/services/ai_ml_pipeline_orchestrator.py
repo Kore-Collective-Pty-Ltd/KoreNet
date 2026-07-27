@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import uuid
 from datetime import datetime, timezone
@@ -56,10 +57,12 @@ INFRA_TOPIC = "korenet-infrastructure-errors"
 _MAX_IDLE_ENV = "AI_ML_DECAY_MAX_IDLE_SECONDS"
 _MIN_REINF_ENV = "AI_ML_DECAY_MIN_REINFORCEMENT"
 _BATCH_LIMIT_ENV = "AI_ML_TRAINING_BATCH_LIMIT"
+_MIN_CONFIDENCE_ENV = "AI_ML_INFERENCE_MIN_CONFIDENCE"
 
 _DEFAULT_MAX_IDLE_SECONDS = 86_400
 _DEFAULT_MIN_REINFORCEMENT = 2
 _DEFAULT_BATCH_LIMIT = 512
+_DEFAULT_MIN_CONFIDENCE = 0.35
 
 
 def _now_iso() -> str:
@@ -79,6 +82,18 @@ def _env_int(name: str, default: int) -> int:
     return value if value >= 0 else default
 
 
+def _env_float(name: str, default: float) -> float:
+    """Read a float from the environment, falling back safely."""
+    raw = (os.getenv(name) or "").strip()
+    if not raw:
+        return default
+    try:
+        return float(raw)
+    except ValueError:
+        logger.warning("invalid float for %s=%r; using %s", name, raw, default)
+        return default
+
+
 class AiMlPipelineOrchestrator:
     """Sovereign AI/ML feedback loop over the shared VectorMesh corpus.
 
@@ -95,6 +110,7 @@ class AiMlPipelineOrchestrator:
         max_idle_seconds: Optional[int] = None,
         min_reinforcement: Optional[int] = None,
         batch_limit: Optional[int] = None,
+        min_confidence: Optional[float] = None,
     ) -> None:
         self._mesh = mesh
         self._event_sink = event_sink
@@ -117,6 +133,12 @@ class AiMlPipelineOrchestrator:
         # used to detect which memories were recalled in between.
         self._last_seen: Dict[str, int] = {}
         self._cycles: List[Dict[str, Any]] = []
+        self._min_confidence = (
+            min_confidence
+            if min_confidence is not None
+            else _env_float(_MIN_CONFIDENCE_ENV, _DEFAULT_MIN_CONFIDENCE)
+        )
+        self._inferences: List[Dict[str, Any]] = []
 
     # -- wiring ----------------------------------------------------------- #
     @property
@@ -184,6 +206,122 @@ class AiMlPipelineOrchestrator:
         """Current recallable corpus (never the quarantined audit log)."""
         return list(self.mesh.snapshot().get("corpus", []))
 
+    # -- inference cycle -------------------------------------------------- #
+    @staticmethod
+    def _centroid(vectors: List[List[float]]) -> List[float]:
+        """L2-normalised mean of the corpus vectors."""
+        if not vectors:
+            return []
+        dim = len(vectors[0])
+        total = [0.0] * dim
+        for vec in vectors:
+            for i, value in enumerate(vec[:dim]):
+                total[i] += value
+        norm = math.sqrt(sum(v * v for v in total))
+        if norm == 0.0:
+            return total
+        return [v / norm for v in total]
+
+    async def run_inference_cycle(
+        self, *, min_confidence: Optional[float] = None
+    ) -> Dict[str, Any]:
+        """Score every recallable memory by its coherence with the corpus.
+
+        Deterministic and unsupervised: each memory is scored by the cosine
+        similarity of its embedding to the corpus centroid, so the same corpus
+        always yields the same scores. Entries below ``min_confidence`` are
+        counted as low-confidence for review -- they are never deleted or
+        rewritten here.
+
+        The threshold is corpus-dependent and the default is only a starting
+        point: calibrate it against the reported ``meanScore``, which is why
+        that value is returned. On a topically-coherent corpus, on-topic
+        entries cluster well above it and outliers fall well below.
+
+        Returns a stats dict including ``scored``, which the sovereign stack
+        ``aiml`` cycle reports as ``items_processed``.
+
+        Fail-closed: any error is emitted to ``korenet-infrastructure-errors``
+        and re-raised, so a failure is never reported as a scoring run.
+        """
+        threshold = (
+            min_confidence if min_confidence is not None else self._min_confidence
+        )
+        correlation_id = str(uuid.uuid4())
+        started_at = _now_iso()
+        try:
+            # Imported here so this module stays import-side-effect free.
+            from korenet_infrastructure.services.benjii_vectormesh import _cosine
+
+            corpus = self._snapshot_corpus()
+            vectors = [
+                list(m["embedding"])
+                for m in corpus
+                if isinstance(m.get("embedding"), list) and m["embedding"]
+            ]
+            centroid = self._centroid(vectors)
+
+            scores: List[Dict[str, Any]] = []
+            for entry in corpus:
+                vector = entry.get("embedding")
+                if not isinstance(vector, list) or not vector or not centroid:
+                    # Unscoreable is reported, never silently treated as 0.0.
+                    scores.append(
+                        {
+                            "memoryId": entry.get("memoryId"),
+                            "kind": entry.get("kind"),
+                            "score": None,
+                            "scoreable": False,
+                        }
+                    )
+                    continue
+                scores.append(
+                    {
+                        "memoryId": entry.get("memoryId"),
+                        "kind": entry.get("kind"),
+                        "score": _cosine(list(vector), centroid),
+                        "scoreable": True,
+                        "reinforcement": int(entry.get("reinforcement", 1)),
+                    }
+                )
+
+            scoreable = [s for s in scores if s["scoreable"]]
+            low_confidence = [s for s in scoreable if s["score"] < threshold]
+            mean_score = (
+                sum(s["score"] for s in scoreable) / len(scoreable)
+                if scoreable
+                else None
+            )
+
+            stats: Dict[str, Any] = {
+                "scored": len(scoreable),
+                "unscoreable": len(scores) - len(scoreable),
+                "lowConfidence": len(low_confidence),
+                "lowConfidenceIds": [s["memoryId"] for s in low_confidence],
+                "meanScore": mean_score,
+                "minConfidence": threshold,
+                "corpusSize": len(corpus),
+                "correlationId": correlation_id,
+                "startedAt": started_at,
+                "completedAt": _now_iso(),
+            }
+            self._inferences.append(stats)
+            self._emit(
+                "korenet.aiml.inference_cycle.completed.v1",
+                correlation_id=correlation_id,
+                data={k: v for k, v in stats.items() if k != "lowConfidenceIds"},
+            )
+            return stats
+        except Exception as exc:
+            self._emit(
+                "korenet.aiml.inference_cycle.failed.v1",
+                correlation_id=correlation_id,
+                severity="HIGH",
+                audit_topic=INFRA_TOPIC,
+                data={"error": str(exc), "startedAt": started_at},
+            )
+            raise
+
     def build_training_batch(self) -> List[Dict[str, Any]]:
         """Training batch = strongest recallable memories, reinforcement-first.
 
@@ -199,7 +337,7 @@ class AiMlPipelineOrchestrator:
                 "memoryId": m.get("memoryId"),
                 "kind": m.get("kind"),
                 "text": m.get("text"),
-                "vector": m.get("vector"),
+                "vector": m.get("embedding"),
                 "reinforcement": int(m.get("reinforcement", 1)),
                 "instanceId": m.get("instanceId"),
             }

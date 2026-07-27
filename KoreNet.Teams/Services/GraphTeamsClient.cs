@@ -179,8 +179,12 @@ public sealed class GraphTeamsClient : ITeamsClient
         {
             _logger.LogInformation("Posting adaptive card to team {TeamId}, channel {ChannelId}", teamId, channelId);
 
+            // Graph renders the card only when the body references the attachment by id.
+            var attachmentId = Guid.NewGuid().ToString();
+
             var attachment = new ChatMessageAttachment
             {
+                Id = attachmentId,
                 ContentType = "application/vnd.microsoft.card.adaptive",
                 Content = adaptiveCardJson
             };
@@ -190,7 +194,7 @@ public sealed class GraphTeamsClient : ITeamsClient
                 Body = new ItemBody
                 {
                     ContentType = BodyType.Html,
-                    Content = fallbackText
+                    Content = BuildCardBody(attachmentId, fallbackText)
                 },
                 Attachments = new List<ChatMessageAttachment> { attachment }
             };
@@ -237,8 +241,12 @@ public sealed class GraphTeamsClient : ITeamsClient
         {
             _logger.LogInformation("Replying with adaptive card to thread {ParentMessageId}", parentMessageId);
 
+            // Graph renders the card only when the body references the attachment by id.
+            var attachmentId = Guid.NewGuid().ToString();
+
             var attachment = new ChatMessageAttachment
             {
+                Id = attachmentId,
                 ContentType = "application/vnd.microsoft.card.adaptive",
                 Content = adaptiveCardJson
             };
@@ -248,7 +256,7 @@ public sealed class GraphTeamsClient : ITeamsClient
                 Body = new ItemBody
                 {
                     ContentType = BodyType.Html,
-                    Content = fallbackText
+                    Content = BuildCardBody(attachmentId, fallbackText)
                 },
                 Attachments = new List<ChatMessageAttachment> { attachment }
             };
@@ -412,5 +420,17 @@ public sealed class GraphTeamsClient : ITeamsClient
             "urgent" => ChatMessageImportance.Urgent,
             _ => ChatMessageImportance.Normal
         };
+    }
+
+    /// <summary>
+    /// Builds the HTML body for an Adaptive Card post. Graph only renders the card when
+    /// the body references the attachment by the same id carried on the attachment.
+    /// </summary>
+    private static string BuildCardBody(string attachmentId, string? fallbackText)
+    {
+        var reference = $"<attachment id=\"{attachmentId}\"></attachment>";
+        return string.IsNullOrWhiteSpace(fallbackText)
+            ? reference
+            : $"{fallbackText}<br/>{reference}";
     }
 }

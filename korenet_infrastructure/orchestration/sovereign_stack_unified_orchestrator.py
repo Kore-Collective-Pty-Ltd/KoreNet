@@ -187,12 +187,40 @@ class SovereignStackUnifiedOrchestrator:
         result.seal(self._lick_key)
         return result
 
+    def _sealed_delegate_shadow(
+        self, result: CycleResult, operation: str
+    ) -> CycleResult:
+        """Seal a rehearsal for a cycle that delegates to a mutating module.
+
+        There is no read-only equivalent to count, so the rehearsal records the
+        operation it withheld rather than a row estimate.
+        """
+        result.status = "SHADOW"
+        result.errors.append(
+            f"shadow mode: would invoke {operation}; not invoked "
+            "(set SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT=true to apply)"
+        )
+        result.seal(self._lick_key)
+        return result
+
     # ------------------------------------------------------------------ #
     #  1. Migration Orchestration                                          #
     # ------------------------------------------------------------------ #
     async def _cycle_migrations(self) -> CycleResult:
         result = CycleResult("migrations", _correlation_id(), _now_iso())
         try:
+            if not self._live_effect:
+                # Applying a migration is DDL against the canonical database and
+                # has no read-only equivalent to count, so a rehearsal reports
+                # the pending migration rather than applying it.
+                result.status = "SHADOW"
+                result.errors.append(
+                    "shadow mode: apply_settlement_status_column would be applied; "
+                    "no DDL executed (set SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT=true "
+                    "to apply)"
+                )
+                result.seal(self._lick_key)
+                return result
             from korenet_infrastructure.migrations.apply_settlement_status_column import run as apply_migration
             outcome = await asyncio.get_event_loop().run_in_executor(None, apply_migration)
             result.items_processed = len(outcome.get("applied", []))
@@ -210,6 +238,10 @@ class SovereignStackUnifiedOrchestrator:
     async def _cycle_topology(self) -> CycleResult:
         result = CycleResult("topology", _correlation_id(), _now_iso())
         try:
+            if not self._live_effect:
+                return self._sealed_delegate_shadow(
+                    result, "TopologyHydrationOrchestrator.hydrate_all()"
+                )
             import importlib
             topo = importlib.import_module("korenet_infrastructure.services.topology_hydration_orchestrator", package=None)
             hydrator = topo.TopologyHydrationOrchestrator()
@@ -232,6 +264,10 @@ class SovereignStackUnifiedOrchestrator:
     async def _cycle_aiml(self) -> CycleResult:
         result = CycleResult("aiml", _correlation_id(), _now_iso())
         try:
+            if not self._live_effect:
+                return self._sealed_delegate_shadow(
+                    result, "AiMlPipelineOrchestrator.run_inference_cycle()"
+                )
             import importlib
             ml = importlib.import_module("korenet_infrastructure.services.ai_ml_pipeline_orchestrator")
             pipeline = ml.AiMlPipelineOrchestrator()
@@ -252,6 +288,10 @@ class SovereignStackUnifiedOrchestrator:
     async def _cycle_hydration(self) -> CycleResult:
         result = CycleResult("hydration", _correlation_id(), _now_iso())
         try:
+            if not self._live_effect:
+                return self._sealed_delegate_shadow(
+                    result, "AccountHydrationOrchestrator.hydrate()"
+                )
             import importlib
             h = importlib.import_module("korenet_infrastructure.services.account_hydration_orchestrator")
             hydrator = h.AccountHydrationOrchestrator()
@@ -272,6 +312,10 @@ class SovereignStackUnifiedOrchestrator:
     async def _cycle_ledger_merge(self) -> CycleResult:
         result = CycleResult("ledger_merge", _correlation_id(), _now_iso())
         try:
+            if not self._live_effect:
+                return self._sealed_delegate_shadow(
+                    result, "GlobalLedgerSyncOrchestrator.run_sync_cycle()"
+                )
             # GlobalLedgerSyncOrchestrator requires GLOBAL_SYNC_* env vars and
             # a UetrStateStore.  Build a minimal in-memory state store and only
             # run if the required endpoints are configured.
@@ -368,6 +412,17 @@ class SovereignStackUnifiedOrchestrator:
     async def _cycle_uv_sync(self) -> CycleResult:
         result = CycleResult("uv_sync", _correlation_id(), _now_iso())
         try:
+            if not self._live_effect:
+                # The ULL sync POST mutates ledger state on the remote service,
+                # so a rehearsal never issues it.
+                result.status = "SHADOW"
+                result.errors.append(
+                    f"shadow mode: would POST ULL sync to {self._ull_endpoint}"
+                    "/api/UniversalLiquidityLedger/sync; no request issued "
+                    "(set SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT=true to apply)"
+                )
+                result.seal(self._lick_key)
+                return result
             import aiohttp
             async with aiohttp.ClientSession() as session:
                 async with session.post(
@@ -394,6 +449,10 @@ class SovereignStackUnifiedOrchestrator:
     async def _cycle_rails(self) -> CycleResult:
         result = CycleResult("rails", _correlation_id(), _now_iso())
         try:
+            if not self._live_effect:
+                return self._sealed_delegate_shadow(
+                    result, "RailDispatcher.repair_routing_tables()"
+                )
             from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher
             dispatcher = RailDispatcher()
             stats = await dispatcher.repair_routing_tables()
@@ -663,6 +722,17 @@ class SovereignStackUnifiedOrchestrator:
             import asyncpg
             conn = await asyncpg.connect(self._pg_dsn)
             try:
+                if not self._live_effect:
+                    return self._sealed_shadow(
+                        result,
+                        await self._shadow_count(
+                            conn,
+                            """
+                            SELECT COUNT(*) FROM ncd_issuances
+                            WHERE isin_validated IS NULL OR isin_validated = false
+                            """,
+                        ),
+                    )
                 # Find NCDs / instruments with unvalidated ISINs
                 rows = await conn.fetch("""
                     SELECT id, isin, cusip, cins
