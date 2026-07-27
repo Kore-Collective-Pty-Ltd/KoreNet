@@ -4,7 +4,7 @@ description: >
   Keeper of records for KoreNet. Maintains immutable audit trails, compliance
   documentation, and evidence packs for all regulated operations. Every transaction
   leaves a provable paper trail.
-model: claude-opus-4-8
+model: claude-opus-5
 tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'atomic-settlement-mcp/*', 'control-plane-mcp/*', 'escrow-smart-contracts-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'filesystem/*', 'foundry-toolkit-mcp/*', 'github/*', 'github-mcp/*', 'graph-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/*', 'koreoracle-mcp/*', 'memory/*', 'payments-mcp/*', 'postgres-mcp/*', 'redis-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'ull-mcp/*']
 ---
 > **Sovereignty tier:** master-sovereign (minimum) → quantum-sovereign (target). Inherited from config/fleet/quantum-sovereign-mesh-topology.option3.yaml.

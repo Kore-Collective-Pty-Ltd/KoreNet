@@ -4,7 +4,7 @@ description: >
   Legal authority for KoreNet. Provides transaction legal validation, cross-border
   legal framework analysis, and litigation risk assessment. The sovereign legal
   mind for all financial operations.
-model: claude-opus-4-8
+model: claude-opus-5
 tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'atomic-settlement-mcp/*', 'control-plane-mcp/*', 'escrow-smart-contracts-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'foundry-toolkit-mcp/*', 'graph-mcp/*', 'korenet-mcp/*', 'koreoracle-mcp/*', 'memory/*', 'payments-mcp/*', 'postgres-mcp/*', 'redis-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'ull-mcp/*']
 ---
 > **Sovereignty tier:** master-sovereign (minimum) → quantum-sovereign (target). Inherited from config/fleet/quantum-sovereign-mesh-topology.option3.yaml.

@@ -9,7 +9,7 @@ description: >
   GitHub, Kubernetes, databases, payment rails, SWIFT, NCD, CRM, LICK, ULL, and all 43 fleet agents.
   The apex agent of the KoreNet sovereign stack. Posts Teams alerts. Routes all errors to EventBus.
   Executes approved runbooks with full audit trail. Powered by Claude Opus 4.8.
-model: claude-opus-4-8
+model: claude-opus-5
 tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'atomic-settlement-mcp/*', 'azure-mcp/*', 'control-plane-mcp/*', 'devin-mcp/*', 'docker/*', 'escrow-smart-contracts-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'filesystem/*', 'foundry-toolkit-mcp/*', 'github/*', 'github-mcp/*', 'graph-mcp/*', 'graph-subscription-admin-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/*', 'koreoracle-mcp/*', 'kubernetes/*', 'memory/*', 'payments-mcp/*', 'playwright/*', 'postgres-mcp/*', 'redis-mcp/*', 'runbook-mcp/*', 'sentinel-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'ull-mcp/*']
 ---
 
