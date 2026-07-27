@@ -2668,6 +2668,12 @@ function createMcpServer(): McpServer {
       authorityId: z.string().min(1).max(200).optional(),
       limit: z.number().int().min(1).max(100).default(50),
     },
+    {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     async ({ requestCorrelationId, approvalCorrelationId, runbookId, authorityId, limit }: {
       requestCorrelationId: string;
       approvalCorrelationId?: string;
@@ -2709,8 +2715,26 @@ function createMcpServer(): McpServer {
           causationId: 'runbooks_getAuthorityProvenance',
           errorCode: 'AUTHORITY_PROVENANCE_QUERY_FAILED',
           message,
+        }).catch((publishError: unknown) => {
+          log(requestCorrelationId, 'CRITICAL', 'Failed to publish authority provenance query failure', {
+            causationId: 'runbooks_getAuthorityProvenance',
+            message: errorMessage(publishError),
+          });
         });
-        throw new Error(`Authority provenance query failed: ${message}`);
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({
+              eventType: 'authority.provenance.query.failed',
+              timestampUtc: new Date().toISOString(),
+              correlationId: requestCorrelationId,
+              causationId: 'runbooks_getAuthorityProvenance',
+              errorCode: 'AUTHORITY_PROVENANCE_QUERY_FAILED',
+              message,
+            }),
+          }],
+          isError: true,
+        };
       }
     },
   );
@@ -2727,6 +2751,12 @@ function createMcpServer(): McpServer {
     'DO NOT call this without human operator confirmation.',
   ].join(' '),
   runbookExecuteInputSchema,
+  {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: false,
+    openWorldHint: true,
+  },
   async ({ runbookId, parameters, confirmationPhrase, correlationId, severity, approvalEnvelope }: { runbookId: string; parameters: Record<string, unknown>; confirmationPhrase: string; correlationId?: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'; approvalEnvelope: ApprovalEnvelope }) => {
     const corrId = correlationId ?? approvalEnvelope.correlationId;
 
@@ -4023,8 +4053,20 @@ async function main(): Promise<void> {
         await handleMcpHttpRequest(sessions, req, res);
       } catch (err: unknown) {
         const correlationId = req.header('mcp-session-id') ?? 'mcp-http';
-        log(correlationId, 'CRITICAL', `MCP HTTP request failed: ${err instanceof Error ? err.message : String(err)}`);
-        next(err);
+        const message = errorMessage(err);
+        log(correlationId, 'CRITICAL', `MCP HTTP request failed: ${message}`);
+        if (res.headersSent) {
+          res.end();
+          return;
+        }
+        const requestId = req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+          ? (req.body as { id?: unknown }).id ?? null
+          : null;
+        res.status(500).json({
+          jsonrpc: '2.0',
+          error: { code: -32603, message: 'Internal error', data: { correlationId, detail: message } },
+          id: requestId,
+        });
       }
     });
   } else {
