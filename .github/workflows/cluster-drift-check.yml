@@ -53,7 +53,7 @@ jobs:
         run: kubelogin convert-kubeconfig -l azurecli
 
       - name: Install PyYAML
-        run: python3 -m pip install --quiet --user pyyaml
+        run: python3 -c "import yaml" 2>/dev/null || python3 -m pip install --quiet --user --break-system-packages pyyaml
 
       - name: Detect drift between committed manifests and live cluster
         run: python3 Scripts/detect_cluster_drift.py
