@@ -26,7 +26,9 @@ securityContext:
 service:
   type: ClusterIP
   port: 8081
-  targetPort: 80
+  # Must match ASPNETCORE_URLS (http://+:8081) below; targetPort 80 sent traffic to a
+  # port the container never listens on, so unify.korenet.cloud served 504/503.
+  targetPort: 8081
   name: http
   # No selectorOverride: the Service must select the Helm-managed pods via the
   # standard unify.selectorLabels. A stale override (app=unify) targeted a pod
@@ -57,15 +59,14 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
-  - host: unified.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
+  # unified.korenet.cloud is intentionally NOT claimed here: it is served by the default-ns
+  # ai-chat-unified ingress -> one-korenet (the admin SPA). Claiming it here pointed the host
+  # at the unify service (korenet-api JSON) and only lost the host-collision because
+  # ai-chat-unified is older; removed to eliminate that latent conflict.
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
     - unify.korenet.cloud
-    - unified.korenet.cloud
   backend:
     service:
       name: '{{ include "unify.fullname" . }}'
