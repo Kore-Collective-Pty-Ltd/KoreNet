@@ -99,6 +99,49 @@
   cursor: not-allowed;
 }
 
+.vip-divider {
+  display: flex;
+  align-items: center;
+  margin: 20px 0;
+}
+
+.vip-divider::before,
+.vip-divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.vip-divider span {
+  padding: 0 14px;
+  color: #a0aec0;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.m365-login-btn {
+  width: 100%;
+  padding: 14px;
+  background: #ffffff;
+  color: #2d3748;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.3s ease;
+}
+
+.m365-login-btn:hover {
+  border-color: #0f3460;
+  box-shadow: 0 6px 16px rgba(15, 52, 96, 0.18);
+}
+
 .quick-access {
   text-align: center;
   margin-bottom: 30px;
