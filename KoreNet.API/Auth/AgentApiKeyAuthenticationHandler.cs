@@ -38,7 +38,10 @@ namespace KoreNet.API.Auth
 
         // Headers the key may arrive in. The OpenAPI apiKey securityScheme picks one
         // (X-Api-Key is the canonical choice); the others are accepted defensively so
-        // the gateway is robust to the exact registration header.
+        // the gateway is robust to the exact registration header. In addition to these,
+        // the M365 Copilot ApiKeyPluginVault runtime transmits the tenant-registered
+        // key as "Authorization: Bearer <key>" (regardless of the OpenAPI apiKey header
+        // name), so ExtractPresentedKey also treats a Bearer value as a candidate key.
         private static readonly string[] CandidateHeaders =
         {
             "X-Api-Key", "Api-Key", "X-Agent-Auth-Key"
@@ -141,6 +144,22 @@ namespace KoreNet.API.Auth
                 var v = Request.Headers[header].ToString();
                 if (!string.IsNullOrWhiteSpace(v))
                     return v.Trim();
+            }
+
+            // M365 Copilot ApiKeyPluginVault sends the key as "Authorization: Bearer <key>".
+            // Treat the Bearer value as a candidate key. If it is actually a JWT for the
+            // Bearer scheme, it simply won't match the configured agent key and this
+            // handler returns NoResult (the JWT bearer scheme already had/gets its turn).
+            var authorization = Request.Headers["Authorization"].ToString();
+            if (!string.IsNullOrWhiteSpace(authorization))
+            {
+                const string bearerPrefix = "Bearer ";
+                if (authorization.StartsWith(bearerPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    var token = authorization.Substring(bearerPrefix.Length).Trim();
+                    if (!string.IsNullOrWhiteSpace(token))
+                        return token;
+                }
             }
 
             return null;
