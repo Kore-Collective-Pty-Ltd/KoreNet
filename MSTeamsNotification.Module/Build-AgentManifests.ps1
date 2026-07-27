@@ -31,7 +31,13 @@
 param(
     [string]$Agent = "",           # Build single agent by folder name; empty = all 43
     [switch]$DryRun,               # Validate + patch but do not write ZIPs
-    [string]$NewVersion = "90.0.0"
+    [string]$NewVersion = "90.0.0",
+    # Teams Developer Portal / TAC API-key vault registration id applied to EVERY
+    # agent's OpenApi tools runtime (auth.type = ApiKeyPluginVault). One shared
+    # registration authorised for all fleet app ids. Override if the fleet
+    # registration id differs from the committed benjii-prime one. An agent that
+    # already carries its own ApiKeyPluginVault reference_id keeps it (preserved).
+    [string]$PluginVaultReferenceId = "5b2601d7-1ef0-48c9-963c-c8d2a69d21ee"
 )
 
 # Teams / M365 manifest schema. Pinned to 1.24 — the ceiling BELOW 1.25, at which
@@ -1434,6 +1440,9 @@ EventHub: EventHub is never used as an agent discovery mechanism; errors publish
         # ── 4. Copy shared OpenAPI file; write per-agent customised plugin ─────
         if (-not $DryRun) {
             $openApiPath = Join-Path $agentDir "korenet-tools-openapi.json"
+            $existingOpenApi = if ($folder -eq 'benjii-prime' -and (Test-Path $openApiPath)) {
+                Get-SafeJson $openApiPath
+            } else { $null }
             Copy-Item $OpenApiSrc $openApiPath -Force
             if ($null -ne $existingOpenApi) {
                 $generatedOpenApi = Get-SafeJson $openApiPath
@@ -1476,11 +1485,65 @@ EventHub: EventHub is never used as an agent discovery mechanism; errors publish
                 $generatedToolsRuntime.auth = $existingToolsRuntime.auth
             }
 
+            if ($null -ne $existingOpenApi) {
+                $generatedOpenApi = Get-SafeJson $openApiPath
+                $agentApiKey = $existingOpenApi.components.securitySchemes.AgentApiKey
+                if ($null -eq $agentApiKey) { throw 'Benjii Prime OpenAPI is missing AgentApiKey security scheme' }
+                $generatedOpenApi.security = @()
+                $generatedOpenApi.components.securitySchemes | Add-Member -NotePropertyName AgentApiKey -NotePropertyValue $agentApiKey -Force
+                foreach ($binding in @(
+                    @{ Path = '/api/v1/controlplane'; Method = 'get' },
+                    @{ Path = '/api/v1/controlplane/{plane}/status'; Method = 'get' },
+                    @{ Path = '/api/v1/mesh/status'; Method = 'get' },
+                    @{ Path = '/api/v1/mcp'; Method = 'get' },
+                    @{ Path = '/api/v1/mcp/{server}/invoke'; Method = 'post' }
+                )) {
+                    $operation = $generatedOpenApi.paths.($binding.Path).($binding.Method)
+                    if ($null -eq $operation) { throw "Benjii Prime OpenAPI operation missing: $($binding.Method) $($binding.Path)" }
+                    $operation | Add-Member -NotePropertyName security -NotePropertyValue @([pscustomobject]@{ AgentApiKey = @() }) -Force
+                }
+                Set-SafeJson $generatedOpenApi $openApiPath
+                Write-Ok 'Benjii Prime AgentApiKey OpenAPI bindings preserved'
+            }
+
             # Build per-agent plugin: inject fleet identity (agentId, topics) into descriptions
             $errorTopicsStr  = $entry.ErrorTopics  -join ", "
             $domainTopicsStr = if (@($entry.DomainTopics).Count -gt 0) { $entry.DomainTopics -join ", " } else { "none" }
 
             $agentPlugin = Get-SafeJson $PluginSrc
+            # ── Vault auth (ApiKeyPluginVault) for EVERY agent's tools runtime ──
+            # The KoreNet Tools OpenApi runtime must authenticate from the Teams
+            # secure vault, otherwise M365 Copilot drops the plugin functions
+            # (tools stripped) and the 2-way / Adaptive Card path has no backing
+            # auth. Preserve an agent's own committed reference_id if it already
+            # has one (e.g. benjii-prime); otherwise stamp the shared fleet
+            # registration id. Fail closed on a missing/empty reference_id.
+            $generatedToolsRuntime = @($agentPlugin.runtimes | Where-Object {
+                $_.type -eq 'OpenApi' -and [string]$_.spec.url -eq 'korenet-tools-openapi.json'
+            }) | Select-Object -First 1
+            if ($null -eq $generatedToolsRuntime) {
+                throw "Plugin manifest for '$folder' is missing the korenet-tools-openapi.json OpenApi runtime"
+            }
+            $existingPluginPath = Join-Path $agentDir "korenet-tools-plugin.json"
+            $pluginVaultRef = $PluginVaultReferenceId
+            if (Test-Path $existingPluginPath) {
+                $existingPlugin = Get-SafeJson $existingPluginPath
+                $existingToolsRuntime = @($existingPlugin.runtimes | Where-Object {
+                    $_.type -eq 'OpenApi' -and [string]$_.spec.url -eq 'korenet-tools-openapi.json'
+                }) | Select-Object -First 1
+                if ($null -ne $existingToolsRuntime -and
+                    $existingToolsRuntime.auth.type -eq 'ApiKeyPluginVault' -and
+                    $existingToolsRuntime.auth.reference_id) {
+                    $pluginVaultRef = [string]$existingToolsRuntime.auth.reference_id
+                }
+            }
+            if ([string]::IsNullOrWhiteSpace($pluginVaultRef)) {
+                throw "No ApiKeyPluginVault reference_id available for '$folder'; pass -PluginVaultReferenceId <guid>"
+            }
+            $generatedToolsRuntime.auth = [pscustomobject]@{
+                type         = 'ApiKeyPluginVault'
+                reference_id = $pluginVaultRef
+            }
             $existingFunctionNames = @($agentPlugin.functions | ForEach-Object { $_.name })
             $missingFunctions = @($RequiredPluginFunctions | Where-Object { $_ -notin $existingFunctionNames })
             if ($missingFunctions.Count -gt 0) {
