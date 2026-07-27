@@ -196,3 +196,59 @@ export function isTransientError(err: unknown): boolean {
   }
   return false;
 }
+
+// ---------------------------------------------------------------------------
+// Per-channel routing
+// ---------------------------------------------------------------------------
+
+/**
+ * How a subscribed channel is handled:
+ *   ai-reply  — benjii-prime answers in-thread via the reply backend.
+ *   crm-desk  — inbound message opens a CRM incident on a manned desk.
+ *   off       — subscribed but not acted on (drain only).
+ */
+export type ChannelMode = 'ai-reply' | 'crm-desk' | 'off';
+
+export interface ChannelRoute {
+  mode: ChannelMode;
+  /** CRM desk code for crm-desk mode (OPS|TREASURY_OPS|SUPPORT|DEV|GBCC). */
+  desk?: string;
+  /** Optional CRM category tag (e.g. SENTINEL). */
+  category?: string;
+  /** Optional human-friendly label for logs + ack messages. */
+  label?: string;
+}
+
+const VALID_CHANNEL_MODES: ReadonlySet<string> = new Set<string>(['ai-reply', 'crm-desk', 'off']);
+
+/**
+ * Parse the CHANNEL_ROUTES env var: a JSON object mapping Teams channelId ->
+ * { mode, desk?, category?, label? }. Malformed/invalid entries are skipped
+ * (fail-closed); a channel absent from the returned map is treated as 'off' by
+ * the caller, so the responder never acts on an unconfigured channel.
+ */
+export function parseChannelRoutes(json: string | undefined): Map<string, ChannelRoute> {
+  const map = new Map<string, ChannelRoute>();
+  if (!json || !json.trim()) return map;
+  let obj: unknown;
+  try {
+    obj = JSON.parse(json);
+  } catch {
+    return map; // malformed config -> no routes (fail-closed)
+  }
+  if (!obj || typeof obj !== 'object') return map;
+  for (const [channelId, raw] of Object.entries(obj as Record<string, unknown>)) {
+    if (!channelId || typeof raw !== 'object' || raw === null) continue;
+    const r = raw as Record<string, unknown>;
+    const mode = typeof r['mode'] === 'string' ? (r['mode'] as string).trim() : '';
+    if (!VALID_CHANNEL_MODES.has(mode)) continue;
+    const route: ChannelRoute = { mode: mode as ChannelMode };
+    if (typeof r['desk'] === 'string') route.desk = (r['desk'] as string).trim().toUpperCase();
+    if (typeof r['category'] === 'string') route.category = (r['category'] as string).trim().toUpperCase();
+    if (typeof r['label'] === 'string') route.label = r['label'] as string;
+    // crm-desk requires a desk code, otherwise the incident cannot be routed.
+    if (route.mode === 'crm-desk' && !route.desk) continue;
+    map.set(channelId, route);
+  }
+  return map;
+}

@@ -1,6 +1,6 @@
 {
   "name": "teams-inbound-responder",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "KoreNet inbound Teams 2-way consumer — drains korenet-graph-events, reads the Teams message, generates a reply via the reply backend, and posts it back into the channel thread. Read+reply only; never triggers payments/settlements.",
   "main": "dist/index.js",
   "scripts": {
