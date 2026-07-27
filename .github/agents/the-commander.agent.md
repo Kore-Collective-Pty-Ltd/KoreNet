@@ -4,7 +4,7 @@ description: >
   Sovereign Operations Commander for KoreNet. Commands tactical fleet orchestration,
   mission-critical payment execution, and sovereign operations with full command
   authority across all payment and settlement corridors.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode

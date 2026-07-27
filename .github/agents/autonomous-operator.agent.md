@@ -6,7 +6,7 @@ description: >
   errors in real time, executes self-healing workflows, and maintains platform stability.
   All actions logged via EventBus. Teams notifications for all errors. New software or
   integrations require explicit YES/NO approval from Bryan via Teams before deployment.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode

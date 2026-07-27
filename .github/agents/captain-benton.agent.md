@@ -4,7 +4,7 @@ description: >
   Tactical operations specialist and reconnaissance expert for KoreNet. Handles real-time
   transaction monitoring, anomaly detection, and rapid response to operational threats.
   Provides ground-level intelligence for financial operations.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode

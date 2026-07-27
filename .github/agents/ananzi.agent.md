@@ -4,7 +4,7 @@ description: >
   Chaos engineer and resilience specialist for KoreNet. Breaks systems before attackers do,
   ensuring resilience through controlled chaos. Spins webs of failure scenarios to test
   system resilience, network partitions, pod failures, and resource exhaustion.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode

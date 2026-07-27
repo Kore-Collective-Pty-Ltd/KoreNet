@@ -1,6 +1,6 @@
 """KoreNet Chat Gateway — FastAPI application.
 
-Wires the agent registry, LLM (Opus 4.8 primary), VectorMesh memory, EventBus
+Wires the agent registry, LLM (Opus 5 primary), VectorMesh memory, EventBus
 monitor, cognitive services, tools management, connectors, and files into one
 service that serves both the desktop (Electron) client and the web client at
 ``chat.korenet.cloud`` (the built SPA is served from ``CHAT_GATEWAY_WEB_DIST``).
