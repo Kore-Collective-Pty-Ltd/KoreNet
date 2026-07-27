@@ -398,7 +398,7 @@ function Test-DeclarativeNeedsCatalogBaseline([string]$Instructions) {
 }
 
 $Script:CatalogDisplayNameOverrides = @{
-    'eternal-dragon-kingdom'   = 'KoreNet Royal Treasury'
+    'eternal-dragon-kingdom'   = 'Eternal Dragon Kingdom'
     'lord-vader'               = 'Treasury Operations'
     'quantum-satellite-mesh'   = 'Satellite Continuity Mesh'
     'the-dominatrix'           = 'Compliance Director'
@@ -1429,6 +1429,12 @@ EventHub: EventHub is never used as an agent discovery mechanism; errors publish
                 Limit-TeamsManifestDescriptions -Manifest $manifestSync
                 $manifestSyncText = Clear-RaiBlockedWording(($manifestSync | ConvertTo-Json -Depth 30))
                 $manifestSync = $manifestSyncText | ConvertFrom-Json
+                # Word-pair sanitisation runs over the whole manifest and can re-mangle the
+                # chosen catalog name itself (e.g. dragon -> treasury); restore it verbatim.
+                if ($manifestSync.PSObject.Properties.Name -contains 'name') {
+                    $manifestSync.name.short = $catalogName
+                    $manifestSync.name.full = "$catalogName - KoreNet Fleet Agent"
+                }
                 Set-SafeJson $manifestSync $manifestF
                 Write-Ok "manifest.json display name synced to catalog-safe label"
             $existingOpenApi = if ($folder -eq 'benjii-prime' -and (Test-Path $openApiPath)) {
