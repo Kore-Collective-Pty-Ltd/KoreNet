@@ -4,7 +4,7 @@ description: >
   KoreNet system health and diagnostics agent. Platform healing, performance tuning,
   predictive maintenance, and self-healing orchestration across AKS, MCP control plane,
   and sovereign stack services at doctor.korenet.cloud.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode

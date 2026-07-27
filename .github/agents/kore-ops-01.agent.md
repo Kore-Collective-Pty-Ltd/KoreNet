@@ -7,7 +7,7 @@ description: >
   system health. Read-all observability; write is LIMITED to EventBus
   audit/alert events and Teams alerts. override=false — never overrides
   controls, never triggers or reverses payments/settlements, FAIL-CLOSED.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode

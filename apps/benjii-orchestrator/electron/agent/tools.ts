@@ -281,11 +281,11 @@ export const HOST_TOOLS: Record<string, { schema: LlmTool; handler: HostToolHand
       const broken = circuitSnapshot();
       const routerEnabled = (process.env.BENJII_MODEL_ROUTER || '').toLowerCase() !== 'off';
       const router = {
-        default: process.env.ANTHROPIC_MODEL || 'claude-opus-4-8',
+        default: process.env.ANTHROPIC_MODEL || 'claude-opus-5',
         coding: process.env.BENJII_MODEL_CODING || 'gpt-5.5',
-        reasoning: process.env.ANTHROPIC_MODEL || 'claude-opus-4-8',
+        reasoning: process.env.ANTHROPIC_MODEL || 'claude-opus-5',
         fast: process.env.BENJII_MODEL_FAST || 'gpt-4o',
-        premium: process.env.BENJII_MODEL_PREMIUM || process.env.ANTHROPIC_MODEL || 'claude-opus-4-8',
+        premium: process.env.BENJII_MODEL_PREMIUM || process.env.ANTHROPIC_MODEL || 'claude-opus-5',
       };
       const lines = [
         `provider: ${cfg.provider}`,

@@ -4,7 +4,7 @@ description: >
   Domain power operations and heavy-duty batch processing specialist for KoreNet. Commands
   bulk settlement and reconciliation jobs, multi-settlement aggregations, and large-scale
   transaction processing with force and precision.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode

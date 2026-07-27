@@ -245,7 +245,7 @@ function applyBlobText(text: string): { ok: boolean; pulled: string[]; error?: s
   const azureOpenAiDeployment = s(j.azureOpenAiDeployment) ?? s(j.azureOpenAIDeployment) ?? s(az.openAiDeployment);
   if (azureOpenAiDeployment) process.env.AZURE_OPENAI_DEPLOYMENT ??= azureOpenAiDeployment;
 
-  // Anthropic (Claude Opus 4.8) key — provisioning it makes Opus 4.8 the MAIN
+  // Anthropic (Claude Opus 5) key — provisioning it makes Opus 5 the MAIN
   // model for Benjii Prime + the prime-tier agents (see resolveLlmConfig). An
   // optional model override picks a specific Claude deployment.
   const anthropicKey = s(j.anthropicApiKey) ?? s(j.anthropicKey) ?? s(j.claudeApiKey);

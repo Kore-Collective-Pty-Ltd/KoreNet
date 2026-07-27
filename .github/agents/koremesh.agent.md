@@ -3,7 +3,7 @@ name: KoreMesh
 description: >
   The nervous system of KoreNet - global mesh networking intelligence, service discovery,
   distributed state synchronisation, and inter-corridor routing fabric manager.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode
