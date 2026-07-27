@@ -50,8 +50,10 @@ import {
   shouldReply,
   htmlToText,
   isTransientError,
+  parseChannelRoutes,
   type GraphBusEnvelope,
   type GraphChatMessage,
+  type ChannelRoute,
 } from './parse.js';
 
 // ---------------------------------------------------------------------------
@@ -96,6 +98,19 @@ const PORT = Number(process.env['PORT'] ?? '8080');
 // Fail-closed master switch. The service starts its HTTP health endpoint
 // regardless, but only begins consuming the bus when explicitly enabled.
 const ENABLED = process.env['INBOUND_RESPONDER_ENABLED'] === 'true';
+
+// Per-channel routing. CHANNEL_ROUTES is a JSON map channelId -> {mode,desk,...}.
+// A channel absent from the map is NOT acted on (fail-closed).
+const CHANNEL_ROUTES: Map<string, ChannelRoute> = parseChannelRoutes(process.env['CHANNEL_ROUTES']);
+// CRM portal for crm-desk channels (opens incidents on manned desks).
+const CRM_BASE_URL = (process.env['CRM_BASE_URL'] ?? 'http://crm-portal.default.svc.cluster.local:8080').replace(/\/+$/, '');
+const CRM_BEARER = process.env['CRM_BEARER']; // optional JWT bearer
+// Pre-shared service key (korenet_auth service-key path). Header name is
+// configurable; value comes from a secretRef (never hard-coded).
+const CRM_SERVICE_KEY = process.env['CRM_SERVICE_KEY'];
+const CRM_SERVICE_KEY_HEADER = process.env['CRM_SERVICE_KEY_HEADER'] ?? 'X-KoreNet-Service-Key';
+// Post a short ack in-thread after opening a CRM incident (default true).
+const CRM_ACK_IN_THREAD = process.env['CRM_ACK_IN_THREAD'] !== 'false';
 
 if (!SB_NAMESPACE_FQDN) {
   log('startup', 'CRITICAL', 'SERVICE_BUS_NAMESPACE_FQDN env var is required');
@@ -181,6 +196,57 @@ async function generateReply(correlationId: string, userText: string): Promise<s
 }
 
 // ---------------------------------------------------------------------------
+// CRM incident (manned-desk channels)
+// ---------------------------------------------------------------------------
+
+interface CrmIncidentResult {
+  reference?: string;
+  id?: string;
+}
+
+async function createCrmIncident(
+  correlationId: string,
+  opts: { desk: string; category?: string; subject: string; description: string; requester?: string }
+): Promise<CrmIncidentResult> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REPLY_TIMEOUT_MS);
+  try {
+    const headers: Record<string, string> = { 'content-type': 'application/json', 'x-correlation-id': correlationId };
+    if (CRM_SERVICE_KEY) headers[CRM_SERVICE_KEY_HEADER] = CRM_SERVICE_KEY;
+    if (CRM_BEARER) headers['authorization'] = `Bearer ${CRM_BEARER}`;
+    const res = await fetch(`${CRM_BASE_URL}/api/incidents`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        subject: opts.subject,
+        description: opts.description,
+        desk: opts.desk,
+        category: opts.category,
+        source: 'TEAMS',
+        correlation_id: correlationId,
+        requester_name: opts.requester,
+      }),
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      const err = new Error(`crm incident HTTP ${res.status}`);
+      (err as { statusCode?: number }).statusCode = res.status;
+      throw err;
+    }
+    const j = (await res.json()) as { reference?: string; id?: string };
+    return { reference: j.reference, id: j.id };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function postThreadReply(ref: { teamId: string; channelId: string; messageId: string }, html: string): Promise<void> {
+  await graphClient
+    .api(`/teams/${ref.teamId}/channels/${ref.channelId}/messages/${ref.messageId}/replies`)
+    .post({ body: { contentType: 'html', content: html } });
+}
+
+// ---------------------------------------------------------------------------
 // Message processing
 // ---------------------------------------------------------------------------
 
@@ -196,52 +262,76 @@ async function processMessage(msg: ServiceBusReceivedMessage, receiver: ServiceB
     return;
   }
 
+  // Per-channel routing (fail-closed: no route => do nothing but drain).
+  const route = CHANNEL_ROUTES.get(ref.channelId);
+  if (!route || route.mode === 'off') {
+    log(correlationId, 'LOW', 'no active route for channel — draining', { channelId: ref.channelId });
+    await receiver.completeMessage(msg);
+    return;
+  }
+
   try {
     // 1) Read the message content (requires ChannelMessage.Read.All).
     const message = (await graphClient
       .api(`/teams/${ref.teamId}/channels/${ref.channelId}/messages/${ref.messageId}`)
       .get()) as GraphChatMessage;
 
-    // 2) Loop guard + relevance.
+    // 2) Loop guard + relevance (applies to both modes).
     const decision = shouldReply(message, {
       respondToApplications: RESPOND_TO_APPLICATIONS,
       selfApplicationId: SELF_APPLICATION_ID,
       maxAgeMinutes: STALE_AFTER_MINUTES,
     });
     if (!decision.reply) {
-      log(correlationId, 'LOW', 'not replying', { reason: decision.reason, messageId: ref.messageId });
+      log(correlationId, 'LOW', 'not acting', { reason: decision.reason, messageId: ref.messageId, mode: route.mode });
       await receiver.completeMessage(msg);
       return;
     }
 
-    // 3) Generate the reply.
     const userText = htmlToText(message.body?.content);
-    const reply = await generateReply(correlationId, userText);
+    const senderName = message.from?.user?.displayName ?? undefined;
 
-    // 4) Post the reply into the channel thread (requires ChannelMessage.Send).
-    await graphClient
-      .api(`/teams/${ref.teamId}/channels/${ref.channelId}/messages/${ref.messageId}/replies`)
-      .post({ body: { contentType: 'html', content: escapeHtml(reply) } });
-
-    log(correlationId, 'LOW', 'replied to Teams message', {
-      teamId: ref.teamId,
-      channelId: ref.channelId,
-      messageId: ref.messageId,
-      replyChars: reply.length,
-    });
+    if (route.mode === 'ai-reply') {
+      // 3a) AI reply in-thread.
+      const reply = await generateReply(correlationId, userText);
+      await postThreadReply(ref, escapeHtml(reply));
+      log(correlationId, 'LOW', 'replied to Teams message', {
+        channelId: ref.channelId, messageId: ref.messageId, replyChars: reply.length,
+      });
+    } else {
+      // 3b) Open a CRM incident on the manned desk.
+      const deskLabel = route.label ?? route.desk!;
+      const subject = `[Teams/${deskLabel}] ${userText.slice(0, 120)}`.trim();
+      const inc = await createCrmIncident(correlationId, {
+        desk: route.desk!,
+        category: route.category,
+        subject,
+        description: userText,
+        requester: senderName,
+      });
+      const refLabel = inc.reference ?? inc.id ?? '(created)';
+      log(correlationId, 'LOW', 'created CRM incident', {
+        desk: route.desk, category: route.category, reference: refLabel,
+        channelId: ref.channelId, messageId: ref.messageId,
+      });
+      if (CRM_ACK_IN_THREAD) {
+        const ack = `Logged to the ${deskLabel} desk as incident ${refLabel}. A team member will follow up.`;
+        await postThreadReply(ref, escapeHtml(ack));
+      }
+    }
     await receiver.completeMessage(msg);
   } catch (err) {
     const errMessage = err instanceof Error ? err.message : String(err);
     const transient = isTransientError(err);
     await publishError(correlationId, transient ? 'MEDIUM' : 'HIGH',
-      transient ? 'INBOUND_REPLY_TRANSIENT' : 'INBOUND_REPLY_FAILED', errMessage,
-      { teamId: ref.teamId, channelId: ref.channelId, messageId: ref.messageId, transient });
+      transient ? 'INBOUND_ACTION_TRANSIENT' : 'INBOUND_ACTION_FAILED', errMessage,
+      { teamId: ref.teamId, channelId: ref.channelId, messageId: ref.messageId, mode: route.mode, transient });
     if (transient) {
       log(correlationId, 'MEDIUM', 'transient failure — abandoning for redelivery', { errMessage });
       await receiver.abandonMessage(msg);
     } else {
       log(correlationId, 'HIGH', 'permanent failure — dead-lettering', { errMessage });
-      await receiver.deadLetterMessage(msg, { deadLetterReason: 'inbound-reply-failed', deadLetterErrorDescription: errMessage.slice(0, 4000) });
+      await receiver.deadLetterMessage(msg, { deadLetterReason: 'inbound-action-failed', deadLetterErrorDescription: errMessage.slice(0, 4000) });
     }
   }
 }
