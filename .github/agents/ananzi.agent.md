@@ -4,7 +4,7 @@ description: >
   Chaos engineer and resilience specialist for KoreNet. Breaks systems before attackers do,
   ensuring resilience through controlled chaos. Spins webs of failure scenarios to test
   system resilience, network partitions, pod failures, and resource exhaustion.
-model: claude-opus-4-8
+model: claude-opus-5
 tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'atomic-settlement-mcp/*', 'control-plane-mcp/*', 'escrow-smart-contracts-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'foundry-toolkit-mcp/*', 'graph-mcp/*', 'korenet-mcp/*', 'koreoracle-mcp/*', 'kubernetes/*', 'memory/*', 'payments-mcp/*', 'playwright/*', 'postgres-mcp/*', 'redis-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'ull-mcp/*']
 ---
 > **Sovereignty tier:** master-sovereign (minimum) → quantum-sovereign (target). Inherited from config/fleet/quantum-sovereign-mesh-topology.option3.yaml.
