@@ -1,7 +1,7 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.24/MicrosoftTeams.schema.json",
   "manifestVersion": "1.24",
-  "version": "111.1.1",
+  "version": "113.0.0",
   "id": "704753f4-7b1c-42ab-a8e3-0b3740d2b3ed",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -84,36 +84,28 @@
       }
     ]
   },
-  "authorization": {
-    "permissions": {
-      "resourceSpecific": [
-        {
-          "name": "ChannelMessage.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "ChannelMessage.Send.Group",
-          "type": "Application"
-        },
-        {
-          "name": "TeamsActivity.Send.Group",
-          "type": "Application"
-        },
-        {
-          "name": "TeamMember.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "ChatMessage.Read.Chat",
-          "type": "Delegated"
-        },
-        {
-          "name": "Sites.Read.All.Group",
-          "type": "Application"
-        }
+  "staticTabs": [
+    {
+      "entityId": "deals-portal",
+      "name": "Deals",
+      "contentUrl": "https://deals.korenet.cloud",
+      "websiteUrl": "https://deals.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "eventhub-dashboard",
+      "name": "Event Hub",
+      "contentUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
       ]
     }
-  },
+  ],
   "activities": {
     "activityTypes": [
       {
@@ -137,27 +129,5 @@
         "templateText": "{agent} training complete for {capabilitySet}"
       }
     ]
-  },
-  "staticTabs": [
-    {
-      "entityId": "deals-portal",
-      "name": "Deals",
-      "contentUrl": "https://deals.korenet.cloud",
-      "websiteUrl": "https://deals.korenet.cloud",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "eventhub-dashboard",
-      "name": "Event Hub",
-      "contentUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
-      "websiteUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    }
-  ]
+  }
 }
