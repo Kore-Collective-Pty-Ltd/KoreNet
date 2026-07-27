@@ -1839,12 +1839,7 @@
                   "params": {
                     "type": "array",
                     "items": {
-                      "type": [
-                        "string",
-                        "number",
-                        "boolean",
-                        "null"
-                      ]
+                      "description": "A single positional parameter value (string, number, boolean, or null)."
                     },
                     "description": "Positional parameter values for the placeholders."
                   },
