@@ -23,6 +23,7 @@ from typing import Any, Optional
 import httpx
 
 from .config import Settings
+from .lick import fleet_headers
 from .tools import load_hub_catalog
 
 _ORDER = {"grey": 0, "green": 1, "amber": 2, "red": 3}
@@ -45,14 +46,13 @@ async def _probe(
     client: httpx.AsyncClient,
     url: str,
     timeout: float = 6.0,
-    token: Optional[str] = None,
+    headers: Optional[dict[str, str]] = None,
 ) -> tuple[Optional[int], Optional[str]]:
     """GET a URL, returning (httpStatus, error). Never raises.
 
     ``token`` is required for QUEST-protected paths; probing them without it
     returns 401 and emits a quest.rejected event on the callee.
     """
-    headers = {"Authorization": f"Bearer {token}"} if token else None
     try:
         r = await client.get(url, timeout=timeout, headers=headers)
         return r.status_code, None
@@ -168,16 +168,17 @@ async def _controlplane_view(settings: Settings, client: httpx.AsyncClient) -> d
     base = settings.prime_url
     if base:
         origin = _origin(base)
-        prime_token = settings.fleet_jwt or None
+        prime_hdrs = fleet_headers(settings, "GET", "/api/v1/prime/operational")
         st, err = await _probe(
-            client, f"{origin}/api/v1/prime/operational", token=prime_token)
+            client, f"{origin}/api/v1/prime/operational", headers=prime_hdrs)
         if st is None:
             items.append(_item("cp-operational", "Control plane (Benjii Prime) — operational gate", "grey",
                                f"unreachable: {err}"))
         elif st in (401, 403):
             items.append(_item("cp-operational", "Control plane (Benjii Prime) — operational gate", "red",
-                               f"HTTP {st} — QUEST rejected probe credential"
-                               + ("" if prime_token else " (KORENET_BEARER_TOKEN not set)")))
+                               f"HTTP {st} — QUEST rejected the minted fleet credential"
+                               + ("" if prime_hdrs.get("Authorization")
+                                  else " (no KORENET_JWT_SECRET/KORENET_BEARER_TOKEN to sign with)")))
         elif st >= 400:
             items.append(_item("cp-operational", "Control plane (Benjii Prime) — operational gate", "red",
                                f"HTTP {st}"))
@@ -185,7 +186,8 @@ async def _controlplane_view(settings: Settings, client: httpx.AsyncClient) -> d
             items.append(_item("cp-operational", "Control plane (Benjii Prime) — operational gate", "green",
                                f"HTTP {st}"))
         st2, err2 = await _probe(
-            client, f"{origin}/api/v1/prime/status", token=prime_token)
+            client, f"{origin}/api/v1/prime/status",
+            headers=fleet_headers(settings, "GET", "/api/v1/prime/status"))
         items.append(_item(
             "cp-status", "Control plane — PRIME instance registry",
             "green" if st2 and st2 < 400 else ("grey" if st2 is None else "red"),
@@ -311,8 +313,7 @@ async def _benjii_hydration(settings: Settings, client: httpx.AsyncClient) -> Op
     base = settings.prime_url
     if not base:
         return None
-    token = settings.fleet_jwt or None
-    headers = {"Authorization": f"Bearer {token}"} if token else None
+    headers = fleet_headers(settings, "GET", "/api/v1/prime/status")
     try:
         r = await client.get(
             f"{_origin(base)}/api/v1/prime/status", timeout=6.0, headers=headers)
