@@ -108,6 +108,11 @@ const OPS_MAILBOX_UPN = process.env['OPS_MAILBOX_UPN'];
 const GRAPH_EVENTS_TOPIC = 'korenet-graph-events';
 const BOT_PROXY_TIMEOUT_MS = 4000;
 const TEAMS_POST_DEADLINE_MS = 8000;
+// Bounds every remaining outbound Graph/Service-Bus call so a stalled request
+// always settles and the tool returns a real error instead of hanging.
+const GRAPH_REQUEST_DEADLINE_MS = Number(process.env['GRAPH_REQUEST_TIMEOUT_MS'] ?? '20000');
+// Kept under Graph's ~10s webhook response window so we still return 202 in time.
+const WEBHOOK_PUBLISH_DEADLINE_MS = Number(process.env['WEBHOOK_PUBLISH_TIMEOUT_MS'] ?? '5000');
 
 // Observability/desktop mode (e.g. the Benjii Prime orchestrator spawns this
 // server locally with KORENET_MCP_MODE=observability). In this mode the inbound
@@ -419,7 +424,11 @@ function createMcpServer(): McpServer {
           },
           saveToSentItems,
         };
-        await graphClient.api(`/users/${encodeURIComponent(sender)}/sendMail`).post(mail);
+        await runWithDeadline(
+          graphClient.api(`/users/${encodeURIComponent(sender)}/sendMail`).post(mail),
+          GRAPH_REQUEST_DEADLINE_MS,
+          'msgraph.sendMail',
+        );
         log(corrId, 'LOW', 'Graph mail sent', { from: sender, recipients: to.length, subject });
         return {
           content: [
@@ -460,7 +469,11 @@ function createMcpServer(): McpServer {
           expirationMinutes: input.expirationMinutes,
           changeType: input.changeType,
         });
-        const created = await graphClient.api('/subscriptions').post(body);
+        const created = await runWithDeadline(
+          graphClient.api('/subscriptions').post(body),
+          GRAPH_REQUEST_DEADLINE_MS,
+          'msgraph.subscribeToChannel',
+        );
         log(corrId, 'LOW', 'Graph subscription created', {
           subscriptionId: created.id,
           resource: body.resource,
@@ -510,7 +523,11 @@ function createMcpServer(): McpServer {
           expirationMinutes: input.expirationMinutes,
           changeType: input.changeType,
         });
-        const created = await graphClient.api('/subscriptions').post(body);
+        const created = await runWithDeadline(
+          graphClient.api('/subscriptions').post(body),
+          GRAPH_REQUEST_DEADLINE_MS,
+          'msgraph.subscribeToOpsMailbox',
+        );
         log(corrId, 'LOW', 'Graph ops mailbox subscription created', {
           subscriptionId: created.id,
           resource: body.resource,
@@ -552,7 +569,11 @@ function createMcpServer(): McpServer {
           expirationMinutes: input.expirationMinutes,
           resourceType: input.resourceType,
         });
-        const renewed = await graphClient.api(`/subscriptions/${input.subscriptionId}`).patch(body);
+        const renewed = await runWithDeadline(
+          graphClient.api(`/subscriptions/${input.subscriptionId}`).patch(body),
+          GRAPH_REQUEST_DEADLINE_MS,
+          'msgraph.renewSubscription',
+        );
         log(corrId, 'LOW', 'Graph subscription renewed', {
           subscriptionId: input.subscriptionId,
           expirationDateTime: renewed.expirationDateTime,
@@ -587,7 +608,11 @@ function createMcpServer(): McpServer {
     async (input: z.infer<typeof ListInputSchema>) => {
       const corrId = input.correlationId ?? uuidv4();
       try {
-        const list = await graphClient.api('/subscriptions').get();
+        const list = await runWithDeadline(
+          graphClient.api('/subscriptions').get(),
+          GRAPH_REQUEST_DEADLINE_MS,
+          'msgraph.listSubscriptions',
+        );
         const subs = Array.isArray(list?.value) ? list.value : [];
         return {
           content: [
@@ -622,7 +647,11 @@ function createMcpServer(): McpServer {
     async (input: z.infer<typeof DeleteInputSchema>) => {
       const corrId = input.correlationId ?? uuidv4();
       try {
-        await graphClient.api(`/subscriptions/${input.subscriptionId}`).delete();
+        await runWithDeadline(
+          graphClient.api(`/subscriptions/${input.subscriptionId}`).delete(),
+          GRAPH_REQUEST_DEADLINE_MS,
+          'msgraph.deleteSubscription',
+        );
         log(corrId, 'LOW', 'Graph subscription deleted', { subscriptionId: input.subscriptionId });
         return {
           content: [
@@ -808,19 +837,24 @@ app.post(
     for (const notification of accepted) {
       const envelope = buildBusEnvelope(notification, uuidv4());
       try {
-        await graphEventsSender.sendMessages({
-          body: envelope,
-          contentType: 'application/json',
-          correlationId: envelope.correlationId,
-          subject: `graph.${envelope.changeType}`,
-          applicationProperties: {
+        // Graph drops the webhook if we don't answer in ~10s, so bound the publish.
+        await runWithDeadline(
+          graphEventsSender.sendMessages({
+            body: envelope,
+            contentType: 'application/json',
             correlationId: envelope.correlationId,
-            source: envelope.source,
-            topic: envelope.topic,
-            changeType: envelope.changeType,
-            subscriptionId: envelope.subscriptionId,
-          },
-        });
+            subject: `graph.${envelope.changeType}`,
+            applicationProperties: {
+              correlationId: envelope.correlationId,
+              source: envelope.source,
+              topic: envelope.topic,
+              changeType: envelope.changeType,
+              subscriptionId: envelope.subscriptionId,
+            },
+          }),
+          WEBHOOK_PUBLISH_DEADLINE_MS,
+          'webhook.publishToGraphEvents',
+        );
         published += 1;
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
