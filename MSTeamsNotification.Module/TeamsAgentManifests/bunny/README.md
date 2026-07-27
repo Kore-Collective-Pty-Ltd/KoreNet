@@ -1,9 +1,9 @@
 ﻿# Bunny  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 112.0.0
+**Version**: 113.0.0
 **Bot ID / App ID**: `7432b262-e0b0-4e5e-9116-f932e20dbb62`
 **Folder**: `bunny`
-**Generated**: 20260727_150220
+**Generated**: 20260727_163641
 
 ## Endpoints
 
