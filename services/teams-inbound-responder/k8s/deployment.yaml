@@ -42,7 +42,7 @@ metadata:
   namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: teams-inbound-responder
-    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/version: "1.1.0"
     app.kubernetes.io/part-of: korenet-mcp
 spec:
   replicas: 1
@@ -69,7 +69,7 @@ spec:
 
       containers:
         - name: teams-inbound-responder
-          image: "korenetsacr.azurecr.io/korenet/teams-inbound-responder:1.0.0"
+          image: "korenetsacr.azurecr.io/korenet/teams-inbound-responder:1.1.0"
           imagePullPolicy: Always
 
           ports:
@@ -105,9 +105,40 @@ spec:
             # backlog — only answer messages newer than this many minutes.
             - name: STALE_AFTER_MINUTES
               value: "15"
-            # Set to this bot's appId once known (belt-and-braces loop guard).
-            # - name: SELF_APPLICATION_ID
-            #   value: "9af5cceb-3e55-4f49-9d70-8d5dadfd7e05"
+            # Belt-and-braces loop guard: this bot's appId (mcp-graph app).
+            - name: SELF_APPLICATION_ID
+              value: "9af5cceb-3e55-4f49-9d70-8d5dadfd7e05"
+            # ── Per-channel routing ──────────────────────────────────────────
+            # ask-benjii => AI auto-reply; the desk channels => open a CRM
+            # incident on a manned desk (NOT an AI reply). A channel absent from
+            # this map is NOT acted on (fail-closed).
+            #   koreops         korenet-ops      19:fcd6cdda...  -> CRM OPS
+            #   gbcc            korenet-gbcc     19:c87e3c32...  -> CRM GBCC
+            #   sentinel        sentinel-alerts  19:87e55e81...  -> CRM OPS (cat SENTINEL)
+            #   koretreasuryops korenet-treasury 19:fee1d175...  -> CRM TREASURY_OPS
+            # PENDING channel creation (Teams admin): ask-benjii (ai-reply),
+            # support (CRM SUPPORT), dev (CRM DEV) — add once the channels exist.
+            - name: CHANNEL_ROUTES
+              value: |
+                {
+                  "19:fcd6cdda961c4e0085a1273eafe77a9f@thread.tacv2": {"mode":"crm-desk","desk":"OPS","label":"KoreOps"},
+                  "19:c87e3c321b5b47b3953982b9e7cb67ce@thread.tacv2": {"mode":"crm-desk","desk":"GBCC","label":"GBCC"},
+                  "19:87e55e81eb834e65a13f807270687d7a@thread.tacv2": {"mode":"crm-desk","desk":"OPS","category":"SENTINEL","label":"Sentinel"},
+                  "19:fee1d1758efc40909d6d5fede9d9ec3b@thread.tacv2": {"mode":"crm-desk","desk":"TREASURY_OPS","label":"KoreTreasuryOps"}
+                }
+            # CRM portal (opens incidents for crm-desk channels).
+            - name: CRM_BASE_URL
+              value: "http://crm-portal.default.svc.cluster.local:8080"
+            # PREREQ (GATED): the CRM service key must be provisioned into this
+            # namespace. crm-portal validates X-KoreNet-Service-Key against
+            # KORENET_SERVICE_SECRET (= korenet-secrets/CRM_PAYROLL_SERVICE_KEY in
+            # the crm-portal namespace). That key is NOT present in korenet-copilot
+            # today — provision it (Key Vault CSI or secret sync) then uncomment:
+            # - name: CRM_SERVICE_KEY
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: korenet-secrets
+            #       key: CRM_PAYROLL_SERVICE_KEY
 
           securityContext:
             allowPrivilegeEscalation: false
