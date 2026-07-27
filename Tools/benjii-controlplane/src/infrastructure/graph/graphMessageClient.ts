@@ -7,6 +7,8 @@
  * `GraphMessageError`) so the caller can publish an error event.
  */
 
+import { randomUUID } from "node:crypto";
+
 import type { CorrelationContext } from "../../core/contracts/correlation";
 import { CorrelationHeaders } from "../../core/contracts/correlation";
 import type { GraphMessagePort } from "../../core/ports";
@@ -89,10 +91,16 @@ export class GraphMessageClient implements GraphMessagePort {
     channelId: string,
     card: Record<string, unknown>,
   ): Promise<void> {
+    // Graph renders the card only when the body references the attachment by id.
+    const attachmentId = randomUUID();
     await this.send(ctx, channelId, {
-      body: { contentType: "html", content: "<attachment></attachment>" },
+      body: {
+        contentType: "html",
+        content: `<attachment id="${attachmentId}"></attachment>`,
+      },
       attachments: [
         {
+          id: attachmentId,
           contentType: "application/vnd.microsoft.card.adaptive",
           content: JSON.stringify({ ...card, correlationId: ctx.correlationId }),
         },
