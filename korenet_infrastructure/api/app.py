@@ -72108,6 +72108,21 @@ async def treasury_liquidity():
 
 
 # ── fabric/query — fabric-proxy MCP (read-only transaction store) ────
+def _fabric_mcp_url() -> str:
+    """Resolve the fabric-proxy MCP URL: registry first, then env/default.
+
+    Falls back to KORENET_FABRIC_MCP_URL (default the public fabric-proxy
+    endpoint) when the running image's MCP registry has no fabric-proxy-mcp
+    entry, so the tool never fails with a spurious 'Unknown MCP server' 404.
+    """
+    try:
+        return _mcp_url_for("fabric-proxy-mcp")
+    except HTTPException:
+        return os.environ.get(
+            "KORENET_FABRIC_MCP_URL", "https://mcp-fabric-proxy.korenet.cloud/mcp"
+        )
+
+
 @app.get("/api/v1/fabric/query")
 async def fabric_query_route(
     uetr: str = Query(..., min_length=1),
@@ -72120,7 +72135,7 @@ async def fabric_query_route(
     correlation_id = correlationId or str(uuid.uuid4())
     try:
         result = _mcp_call(
-            _mcp_url_for("fabric-proxy-mcp"),
+            _fabric_mcp_url(),
             "fabric_query",
             {
                 "uetr": uetr,
