@@ -151,11 +151,41 @@ class SovereignStackUnifiedOrchestrator:
         self._api_base = os.environ.get("KORENET_API_BASE_URL", "https://api.korenet.cloud")
         self._ull_endpoint = os.environ.get("ULL_ENDPOINT", "http://ull.korenet.svc:80")
         self._cycle_s = int(os.environ.get("SOVEREIGN_ORCHESTRATOR_CYCLE_S", "60"))
+        # Fail-closed: only the literal "true" enables writes. Anything else --
+        # unset, "1", "TRUE", a typo -- leaves every mutating cycle in shadow
+        # mode, reporting what it WOULD change instead of changing it.
+        self._live_effect = (
+            os.environ.get("SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT", "") == "true"
+        )
         raw_key = os.environ.get("LICK_HMAC_KEY", "")
         self._lick_key = raw_key.encode() if raw_key else b"dev-lick-key"
         self._running = False
         self._cycle_count = 0
         self._last_results: dict[str, CycleResult] = {}
+
+    @property
+    def live_effect(self) -> bool:
+        """True only when writes are explicitly enabled (default False)."""
+        return self._live_effect
+
+    async def _shadow_count(self, conn: Any, sql: str, *args: Any) -> int:
+        """Count the rows a mutating statement would have affected."""
+        return int(await conn.fetchval(sql, *args) or 0)
+
+    def _sealed_shadow(self, result: CycleResult, would_change: int) -> CycleResult:
+        """Record and seal a rehearsal outcome: measured, never applied.
+
+        Sealing happens here because callers return this result early, skipping
+        the seal at the end of the cycle.
+        """
+        result.status = "SHADOW"
+        result.items_processed = would_change
+        result.errors.append(
+            f"shadow mode: {would_change} row(s) would change; no write performed "
+            "(set SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT=true to apply)"
+        )
+        result.seal(self._lick_key)
+        return result
 
     # ------------------------------------------------------------------ #
     #  1. Migration Orchestration                                          #
@@ -290,6 +320,15 @@ class SovereignStackUnifiedOrchestrator:
             import asyncpg
             conn = await asyncpg.connect(self._pg_dsn)
             try:
+                if not self._live_effect:
+                    return self._sealed_shadow(
+                        result,
+                        await self._shadow_count(
+                            conn,
+                            'SELECT COUNT(*) FROM public."Transactions" '
+                            'WHERE "Uetr" IS NULL OR "Uetr" = \'\'',
+                        ),
+                    )
                 # Assign missing UETRs using ISO 20022 URN format
                 repaired = await conn.fetchval("""
                     WITH missing AS (
@@ -379,6 +418,25 @@ class SovereignStackUnifiedOrchestrator:
             import asyncpg
             conn = await asyncpg.connect(self._pg_dsn)
             try:
+                if not self._live_effect:
+                    return self._sealed_shadow(
+                        result,
+                        await self._shadow_count(
+                            conn,
+                            """
+                            WITH dupes AS (
+                                SELECT MIN(id) AS canonical_id, external_id
+                                FROM public."Accounts"
+                                WHERE external_id IS NOT NULL
+                                GROUP BY external_id HAVING COUNT(*) > 1
+                            )
+                            SELECT COUNT(*) FROM public."Accounts" a
+                            JOIN dupes d ON a.external_id = d.external_id
+                            WHERE a.id != d.canonical_id
+                              AND (a.kore_id IS NULL OR a.kore_id = '')
+                            """,
+                        ),
+                    )
                 # Merge duplicate accounts by external_id where kore_id is NULL
                 merged = await conn.fetchval("""
                     WITH dupes AS (
@@ -419,6 +477,19 @@ class SovereignStackUnifiedOrchestrator:
             import asyncpg
             conn = await asyncpg.connect(self._pg_dsn)
             try:
+                if not self._live_effect:
+                    return self._sealed_shadow(
+                        result,
+                        await self._shadow_count(
+                            conn,
+                            """
+                            SELECT COUNT(*) FROM transaction_legs
+                            WHERE settlement_status = 'SETTLED'
+                              AND finality_at IS NULL
+                              AND created_at < NOW() - INTERVAL '5 minutes'
+                            """,
+                        ),
+                    )
                 # Mark SETTLED transactions as FINALIZED where finality_at is NULL
                 finalized = await conn.fetch("""
                     UPDATE transaction_legs
@@ -469,6 +540,19 @@ class SovereignStackUnifiedOrchestrator:
             import asyncpg
             conn = await asyncpg.connect(self._pg_dsn)
             try:
+                if not self._live_effect:
+                    return self._sealed_shadow(
+                        result,
+                        await self._shadow_count(
+                            conn,
+                            """
+                            SELECT COUNT(*) FROM transaction_legs
+                            WHERE finality_at IS NOT NULL
+                              AND reconciled_at IS NULL
+                              AND settlement_status IN ('FINALIZED','SETTLED')
+                            """,
+                        ),
+                    )
                 # Mark legs reconciled where finality_at is set and reconciled_at is not
                 reconciled = await conn.fetch("""
                     UPDATE transaction_legs
@@ -513,6 +597,18 @@ class SovereignStackUnifiedOrchestrator:
             import asyncpg
             conn = await asyncpg.connect(self._pg_dsn)
             try:
+                if not self._live_effect:
+                    return self._sealed_shadow(
+                        result,
+                        await self._shadow_count(
+                            conn,
+                            """
+                            SELECT COUNT(*) FROM transaction_legs
+                            WHERE settlement_status = 'FINALIZED'
+                              AND (ledger_hash IS NULL OR ledger_hash = '')
+                            """,
+                        ),
+                    )
                 # Compute ledger hash for each FINALIZED leg without a hash
                 rows = await conn.fetch("""
                     SELECT id, transaction_id, settlement_status, finality_at
