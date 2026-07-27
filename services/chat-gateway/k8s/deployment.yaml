@@ -88,9 +88,9 @@ spec:
             - name: CHAT_GATEWAY_EVENTBUS_SUBSCRIPTION
               value: "mcp-korenet"
             # Claude Opus 5 primary, served from Azure AI Foundry (korenetfoundry-resource,
-            # not the public Anthropic API) — present only when the optional
-            # SecretProviderClass overlay (secretproviderclass.yaml) is applied +
-            # mounted; otherwise the gateway falls back to Azure OpenAI (gpt-5.4-pro).
+            # not the public Anthropic API); falls back to Azure OpenAI (gpt-5.4-pro) if
+            # the key is absent or the call fails. Same proven secret as korenet-msteams
+            # (mirrored into this namespace since k8s Secrets are namespace-scoped).
             - name: ANTHROPIC_BASE_URL
               value: "https://korenetfoundry-resource.cognitiveservices.azure.com/anthropic"
             - name: ANTHROPIC_MODEL
@@ -98,8 +98,8 @@ spec:
             - name: ANTHROPIC_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: chat-gateway-secrets
-                  key: ANTHROPIC_API_KEY
+                  name: azure-anthropic-credentials
+                  key: api-key
                   optional: true
             # Q.U.E.S.T. envelope material for benjii-prime unified-memory calls.
             # A short-lived HS256 fleet JWT is minted per call from KORENET_JWT_SECRET
