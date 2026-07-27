@@ -1,9 +1,9 @@
 ﻿# Invisible Force  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 112.0.0
+**Version**: 113.0.0
 **Bot ID / App ID**: `a28298cd-d4b9-49c9-bd09-e59e71a875db`
 **Folder**: `invisible-force`
-**Generated**: 20260727_150220
+**Generated**: 20260727_163641
 
 ## Endpoints
 
