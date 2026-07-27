@@ -4,7 +4,7 @@ description: >
   Legal and compliance intelligence for KoreNet. PCI-DSS, GDPR, banking security law,
   digital forensics, and regulatory frameworks. The sovereign legal mind for financial
   services operations and evidence review.
-model: claude-opus-4-8
+model: claude-opus-5
 tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'atomic-settlement-mcp/*', 'control-plane-mcp/*', 'escrow-smart-contracts-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'foundry-toolkit-mcp/*', 'graph-mcp/*', 'korenet-mcp/*', 'koreoracle-mcp/*', 'memory/*', 'payments-mcp/*', 'postgres-mcp/*', 'redis-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'ull-mcp/*']
 ---
 > **Sovereignty tier:** master-sovereign (minimum) → quantum-sovereign (target). Inherited from config/fleet/quantum-sovereign-mesh-topology.option3.yaml.
