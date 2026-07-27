@@ -4,7 +4,7 @@ description: >
   Legal authority for KoreNet. Provides transaction legal validation, cross-border
   legal framework analysis, and litigation risk assessment. The sovereign legal
   mind for all financial operations.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode

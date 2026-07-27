@@ -184,7 +184,7 @@ export function App() {
           <div className="messages" ref={scrollRef}>
             {turns.length === 0 && (
               <div className="empty">
-                Select an agent and start chatting. Powered by <strong>Claude Opus 4.8</strong> with VectorMesh unified
+                Select an agent and start chatting. Powered by <strong>Claude Opus 5</strong> with VectorMesh unified
                 memory across all agent twins.
               </div>
             )}
@@ -270,7 +270,7 @@ function Header({
             </span>
           )}
         </button>
-        <span className="pill">model: {status?.llm?.primary?.model ?? 'opus-4.8'}</span>
+        <span className="pill">model: {status?.llm?.primary?.model ?? 'opus-5'}</span>
         <span className={`pill ${active === 'anthropic' ? 'ok' : ''}`}>llm: {active}</span>
         <span className={`pill ${mem ? 'ok' : 'warn'}`}>memory: {mem ? 'connected' : 'offline'}</span>
         <span className={`pill ${bus ? 'ok' : 'warn'}`}>eventbus: {bus ? 'live' : 'unconfigured'}</span>

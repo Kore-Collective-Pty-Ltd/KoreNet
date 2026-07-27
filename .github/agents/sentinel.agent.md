@@ -4,7 +4,7 @@ description: >
   AI guardian and security operations agent for KoreNet. Provides real-time threat
   detection, blockchain monitoring, vault security enforcement, and autonomous
   security response across the sovereign stack.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode
