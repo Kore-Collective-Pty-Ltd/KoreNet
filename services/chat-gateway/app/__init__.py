@@ -6,7 +6,7 @@ desktop (Electron) client and the web client served at ``chat.korenet.cloud``.
 Capabilities (all real, no stubs):
   * Agent registry from ``.github/agents/*.agent.md`` — primary + digital twins
     (PRIME instance registry) + versions.
-  * Chat with Claude Opus 4.8 (Anthropic) primary, Azure OpenAI fallback, SSE
+  * Chat with Claude Opus 5 (Anthropic) primary, Azure OpenAI fallback, SSE
     streaming.
   * VectorMesh unified-memory retrieve/store.
   * EventBus monitor — Service Bus peek of emitted/received events (SSE).

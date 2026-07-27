@@ -4,7 +4,7 @@ description: >
   Predictive analytics and risk forecasting engine for KoreNet. Uses ML-based
   pattern recognition to forecast settlement outcomes, optimise routing decisions,
   and surface emerging risks before they materialise.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode

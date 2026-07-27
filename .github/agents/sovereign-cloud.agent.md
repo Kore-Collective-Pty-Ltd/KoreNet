@@ -8,8 +8,8 @@ description: >
   Operates across Layer 3 (Connectivity), Layer 4 (S.A.T.O.S.H.I Settlement), Azure Infrastructure,
   GitHub, Kubernetes, databases, payment rails, SWIFT, NCD, CRM, LICK, ULL, and all 43 fleet agents.
   The apex agent of the KoreNet sovereign stack. Posts Teams alerts. Routes all errors to EventBus.
-  Executes approved runbooks with full audit trail. Powered by Claude Opus 4.8.
-model: claude-opus-4-8
+  Executes approved runbooks with full audit trail. Powered by Claude Opus 5.
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode
