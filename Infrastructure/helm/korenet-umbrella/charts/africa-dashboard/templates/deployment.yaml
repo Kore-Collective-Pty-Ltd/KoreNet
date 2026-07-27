@@ -27,6 +27,13 @@ spec:
           {{- if .Values.env }}
           env:
             {{- toYaml .Values.env | nindent 12 }}
+            # Read-only canonical data source for /api/africa-dashboard/*.
+            - name: KORENET_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_PG_CONNECTION_STRING
+                  optional: true
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
