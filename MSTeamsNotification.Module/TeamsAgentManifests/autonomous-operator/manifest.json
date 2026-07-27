@@ -1,8 +1,8 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.24/MicrosoftTeams.schema.json",
   "manifestVersion": "1.24",
-  "version": "111.1.1",
-  "id": "e27d344e-568d-4d2a-bd46-30207143337a",
+  "version": "112.0.0",
+  "id": "838c2000-0daf-43db-a934-62a84806f0ab",
   "developer": {
     "name": "Kore Collective Pty Ltd",
     "websiteUrl": "https://korenet.cloud",
@@ -24,7 +24,7 @@
   "accentColor": "#1F6F3D",
   "bots": [
     {
-      "botId": "e27d344e-568d-4d2a-bd46-30207143337a",
+      "botId": "838c2000-0daf-43db-a934-62a84806f0ab",
       "scopes": [
         "team",
         "personal",
@@ -54,8 +54,8 @@
     }
   ],
   "webApplicationInfo": {
-    "id": "e27d344e-568d-4d2a-bd46-30207143337a",
-    "resource": "api://teams-bot.korenet.cloud/e27d344e-568d-4d2a-bd46-30207143337a"
+    "id": "838c2000-0daf-43db-a934-62a84806f0ab",
+    "resource": "api://teams-bot.korenet.cloud/838c2000-0daf-43db-a934-62a84806f0ab"
   },
   "permissions": [
     "identity",
@@ -79,62 +79,8 @@
   "copilotAgents": {
     "declarativeAgents": [
       {
-        "id": "da-e27d344e-568d-4d2a-bd46-30207143337a",
+        "id": "da-838c2000-0daf-43db-a934-62a84806f0ab",
         "file": "declarative-agent-manifest.json"
-      }
-    ]
-  },
-  "authorization": {
-    "permissions": {
-      "resourceSpecific": [
-        {
-          "name": "ChannelMessage.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "ChannelMessage.Send.Group",
-          "type": "Application"
-        },
-        {
-          "name": "TeamsActivity.Send.Group",
-          "type": "Application"
-        },
-        {
-          "name": "TeamMember.Read.Group",
-          "type": "Application"
-        },
-        {
-          "name": "ChatMessage.Read.Chat",
-          "type": "Delegated"
-        },
-        {
-          "name": "Sites.Read.All.Group",
-          "type": "Application"
-        }
-      ]
-    }
-  },
-  "activities": {
-    "activityTypes": [
-      {
-        "type": "agentResponse",
-        "description": "KoreNet agent response with EventBus routing",
-        "templateText": "{actor} agent responded to {trigger}"
-      },
-      {
-        "type": "errorEvent",
-        "description": "Error routed to KoreNet EventBus",
-        "templateText": "{component} error: {errorCode} - {message}"
-      },
-      {
-        "type": "runtimeAccessPosture",
-        "description": "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed",
-        "templateText": "{agent} access posture: {status}"
-      },
-      {
-        "type": "trainingComplete",
-        "description": "Agent persona training contract and tool readiness are complete",
-        "templateText": "{agent} training complete for {capabilitySet}"
       }
     ]
   },
@@ -159,5 +105,29 @@
         "team"
       ]
     }
-  ]
+  ],
+  "activities": {
+    "activityTypes": [
+      {
+        "type": "agentResponse",
+        "description": "KoreNet agent response with EventBus routing",
+        "templateText": "{actor} agent responded to {trigger}"
+      },
+      {
+        "type": "errorEvent",
+        "description": "Error routed to KoreNet EventBus",
+        "templateText": "{component} error: {errorCode} - {message}"
+      },
+      {
+        "type": "runtimeAccessPosture",
+        "description": "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed",
+        "templateText": "{agent} access posture: {status}"
+      },
+      {
+        "type": "trainingComplete",
+        "description": "Agent persona training contract and tool readiness are complete",
+        "templateText": "{agent} training complete for {capabilitySet}"
+      }
+    ]
+  }
 }
