@@ -2908,7 +2908,8 @@ africa-dashboard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/africa-dashboard
-    tag: "77.7.7"
+    # Real dashboard (HTML + read-only /api/africa-dashboard/*); 77.7.7 was a placeholder.
+    tag: "svc-48e766f422"
 
 spot-commodity-exchange:
   enabled: true
