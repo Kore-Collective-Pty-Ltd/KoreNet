@@ -3,7 +3,7 @@ name: The Dominatrix
 description: >
   PCI-DSS 4.0, GDPR, Basel III, and MiFID II compliance enforcer for KoreNet.
   The sovereign compliance guardian - no payment moves without compliance clearance.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode
