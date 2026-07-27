@@ -140,6 +140,14 @@ const KRN_DOMAIN_MIGRATION_RUNBOOK_ID = 'RB-KRN-DOMAIN-MIGRATION-001';
 // ability to run. Lloyd's sub-ledger fund blocked until Syndicate 4472
 // independent confirmation checklist is all CONFIRMED.
 const KRN_VAULT_FUND_RUNBOOK_ID = 'RB-KRN-VAULT-FUND-001';
+// Card synchronization evidence runbook (DRAFT). REGISTRATION-ONLY: no
+// executable script is bound and it is disabled for execution. movesMoney=false
+// but it changes card-instrument (mirror) state, so it stays Tier-2: confirmation
+// phrase + PNR preflight + signed approval envelope. Exists because the card
+// readiness verifier correctly reports "Synchronization Complete -> Not Verified"
+// (virtual_card_mirrors=0, mirror_group_id=NULL, evidence bundles=0). Listed for
+// visibility; grants NO ability to run.
+const CARD_SYNC_EVIDENCE_RUNBOOK_ID = 'RB-CARD-SYNC-EVIDENCE-001';
 const KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID =
   'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612';
 // Recalculate corridor scoring — recomputes liquidity-coverage score per corridor
@@ -2623,6 +2631,17 @@ function createMcpServer(): McpServer {
               setsCustomerVisible: false,
               risk: 'CRITICAL',
               note: 'DRAFT / UNRATIFIED. REGISTRATION-ONLY: no executable script is bound and execution is disabled. Spec: config/runbooks/rb-krn-vault-fund-001.yaml governing config/vaults/koreid-vault-provisioning.proposal.yaml. All 5 steps blocked; movesMoney=true so funding is Tier-2 and each step re-checks the confirmation phrase + PNR preflight + signed approval envelope. Amounts are operator-supplied (never inferred); balances asserted by evidence only. The Lloyd\'s sub-ledger fund is blocked until config/migration/lloyds-syndicate-4472-independent-confirmation.checklist.yaml is all CONFIRMED. Listing this runbook grants NO ability to run it.',
+            },
+            {
+              runbookId: CARD_SYNC_EVIDENCE_RUNBOOK_ID,
+              title: 'Card Synchronization Evidence (DRAFT) — real mirror sync + LICK-signed evidence; Tier-2 gated',
+              registered: true,
+              executable: false,
+              disabledForExecution: true,
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'HIGH',
+              note: 'DRAFT / UNRATIFIED. REGISTRATION-ONLY: no executable script is bound and execution is disabled. Spec: config/runbooks/rb-card-sync-evidence-001.yaml; full definition docs/runbooks/RB-CARD-SYNC-EVIDENCE-001.yaml; Ed25519 quorum record docs/runbooks/registration/QUORUM_REQUEST_RB-CARD-SYNC-EVIDENCE-001.json (2/2 obtained). Exists because the card readiness verifier correctly reports "Synchronization Complete -> Not Verified" (card_issuance.virtual_card_mirrors=0, issued_cards.mirror_group_id=NULL, railsync.evidence_bundle=0). Enablement still requires a bound card-issuance fabric sync handler, human PR ratification, and at run time the confirmation phrase + PNR preflight + signed approval envelope from an ENROLLED authority. Writes no synthetic evidence: if the fabric sync fails the verdict stays NOT VERIFIED. Listing this runbook grants NO ability to run it.',
             },
           ];
 
