@@ -20,19 +20,14 @@ ingress:
     nginx.ingress.kubernetes.io/enable-http2: 'true'
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
   hosts:
-  - host: korenet.vip
-    paths:
-    - path: /
-      pathType: Prefix
-  - host: www.korenet.vip
+  - host: vip.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
   tls:
-  - secretName: wildcardvipcert
+  - secretName: wildcardcloudcert-fullchain
     hosts:
-    - korenet.vip
-    - www.korenet.vip
+    - vip.korenet.cloud
 resources:
   limits:
     cpu: 500m
