@@ -1,0 +1,101 @@
+# KoreNet Treasury Operations MCP — CI/CD (OIDC only).
+# Builds and deploys korenet-treasury-ops-mcp (mcp-treasury-ops) for the
+# Eternal Dragon Kingdom Royal / Corporate Treasury.
+name: treasury-ops-mcp-cicd
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Tools/mcp-treasury-ops-server/**'
+      - 'deploy/k8s/mcp-treasury-ops/**'
+      - '.github/workflows/treasury-ops-mcp-cicd.yml'
+  pull_request:
+    paths:
+      - 'Tools/mcp-treasury-ops-server/**'
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Image tag to build/deploy'
+        required: false
+        default: ''
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  ACR_NAME: korenetsacr
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  MCP_IMAGE: mcp/treasury-ops
+  NAMESPACE: korenet-copilot
+
+jobs:
+  build-mcp:
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: Tools/mcp-treasury-ops-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm install --ignore-scripts
+      - run: npm run build
+      - run: npm run lint
+
+  build-and-push:
+    needs: [build-mcp]
+    if: github.event_name != 'pull_request'
+    runs-on: self-hosted
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute tag
+        id: tag
+        run: |
+          TAG="${{ github.event.inputs.image_tag }}"
+          if [ -z "$TAG" ]; then TAG="1.0.0-$(date +%Y%m%d)-${GITHUB_SHA::7}"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - name: Build MCP image (ACR)
+        run: |
+          az acr build --registry "$ACR_NAME" \
+            --image "$MCP_IMAGE:${{ steps.tag.outputs.tag }}" \
+            --file Tools/mcp-treasury-ops-server/Dockerfile \
+            Tools/mcp-treasury-ops-server
+
+  deploy:
+    needs: build-and-push
+    if: github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - name: Get AKS credentials
+        run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+      - name: Apply manifests
+        run: |
+          kubectl apply -f deploy/k8s/mcp-treasury-ops/configmap.yaml
+          kubectl apply -f deploy/k8s/mcp-treasury-ops/service.yaml
+          kubectl apply -f deploy/k8s/mcp-treasury-ops/deployment.yaml
+      - name: Roll out new image
+        run: |
+          TAG="${{ needs.build-and-push.outputs.tag }}"
+          kubectl set image deployment/mcp-treasury-ops \
+            mcp-treasury-ops="$ACR_NAME.azurecr.io/$MCP_IMAGE:$TAG" -n "$NAMESPACE"
+      - name: Wait for rollout (health gate)
+        run: kubectl rollout status deployment/mcp-treasury-ops -n "$NAMESPACE" --timeout=180s
+      - name: Rollback on failure
+        if: failure()
+        run: kubectl rollout undo deployment/mcp-treasury-ops -n "$NAMESPACE" || true

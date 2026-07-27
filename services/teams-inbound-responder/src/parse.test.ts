@@ -4,6 +4,7 @@ import {
   shouldReply,
   htmlToText,
   isTransientError,
+  parseChannelRoutes,
   type GraphChatMessage,
 } from './parse.js';
 
@@ -129,5 +130,40 @@ describe('isTransientError', () => {
     expect(isTransientError({ statusCode: 400 })).toBe(false);
     expect(isTransientError({ statusCode: 404 })).toBe(false);
     expect(isTransientError(new Error('bad envelope json'))).toBe(false);
+  });
+});
+
+describe('parseChannelRoutes', () => {
+  it('parses ai-reply and crm-desk routes', () => {
+    const m = parseChannelRoutes(JSON.stringify({
+      '19:askbenjii@thread.tacv2': { mode: 'ai-reply', label: 'Ask Benjii' },
+      '19:ops@thread.tacv2': { mode: 'crm-desk', desk: 'ops', label: 'KoreOps' },
+    }));
+    expect(m.get('19:askbenjii@thread.tacv2')).toEqual({ mode: 'ai-reply', label: 'Ask Benjii' });
+    expect(m.get('19:ops@thread.tacv2')).toEqual({ mode: 'crm-desk', desk: 'OPS', label: 'KoreOps' });
+  });
+
+  it('skips crm-desk routes without a desk', () => {
+    const m = parseChannelRoutes(JSON.stringify({ '19:x@thread.tacv2': { mode: 'crm-desk' } }));
+    expect(m.has('19:x@thread.tacv2')).toBe(false);
+  });
+
+  it('skips entries with an invalid mode', () => {
+    const m = parseChannelRoutes(JSON.stringify({ '19:x@thread.tacv2': { mode: 'delete-everything' } }));
+    expect(m.size).toBe(0);
+  });
+
+  it('fail-closed on malformed / empty JSON', () => {
+    expect(parseChannelRoutes('not json').size).toBe(0);
+    expect(parseChannelRoutes('').size).toBe(0);
+    expect(parseChannelRoutes(undefined).size).toBe(0);
+    expect(parseChannelRoutes('[]').size).toBe(0);
+  });
+
+  it('normalizes desk + category to upper-case and keeps category', () => {
+    const m = parseChannelRoutes(JSON.stringify({
+      '19:s@thread.tacv2': { mode: 'crm-desk', desk: 'ops', category: 'sentinel', label: 'Sentinel' },
+    }));
+    expect(m.get('19:s@thread.tacv2')).toEqual({ mode: 'crm-desk', desk: 'OPS', category: 'SENTINEL', label: 'Sentinel' });
   });
 });
