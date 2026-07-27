@@ -29,6 +29,22 @@ CRITICAL_INGRESS_ANNOTATIONS = (
 DEFAULT_MANIFEST_GLOB = "deploy/k8s/*.yaml"
 
 
+def tracked_manifests(glob: str) -> list[Path]:
+    """Git-tracked manifests only.
+
+    Untracked scratch files in deploy/k8s are not a source of truth, and treating
+    them as declared state produces drift findings for things git never promised.
+    """
+    result = subprocess.run(
+        ["git", "ls-files", "--", glob], capture_output=True
+    )
+    if result.returncode != 0:
+        print("  WARN git ls-files failed; falling back to filesystem glob", file=sys.stderr)
+        return sorted(Path().glob(glob))
+    listed = result.stdout.decode("utf-8", "replace").splitlines()
+    return [Path(p) for p in listed if p.strip()]
+
+
 def load_manifest_docs(paths: list[Path], default_ns: str) -> dict[tuple[str, str, str], dict]:
     """Index every document in the given manifests by (kind, namespace, name)."""
     indexed: dict[tuple[str, str, str], dict] = {}
@@ -113,7 +129,7 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", help="emit findings as JSON")
     args = parser.parse_args()
 
-    paths = [Path(p) for p in args.manifest] if args.manifest else sorted(Path().glob(DEFAULT_MANIFEST_GLOB))
+    paths = [Path(p) for p in args.manifest] if args.manifest else tracked_manifests(DEFAULT_MANIFEST_GLOB)
     desired = load_manifest_docs(paths, args.namespace)
     if not desired:
         print("no manifest documents loaded", file=sys.stderr)
@@ -132,7 +148,7 @@ def main() -> int:
         print(json.dumps({"namespace": args.namespace, "checked": declared, "findings": findings}, indent=2))
     else:
         print(f"  default ns  : {args.namespace} (used only when a manifest omits one)")
-        print(f"  manifests   : {len(paths)} file(s) scanned")
+        print(f"  manifests   : {len(paths)} tracked file(s) scanned")
         print(f"  ingresses   : {declared} declared in git")
         print(f"  drift found : {len(findings)}")
         for f in findings:
