@@ -1,0 +1,63 @@
+name: Cluster Drift Check
+
+# Guards the failure mode behind the mcp-graph "cancelled tool call" incident (#6055):
+# ingress session-affinity annotations that were correct in git but absent from the
+# cluster. Read-only; fails the job on drift so divergence surfaces instead of lurking.
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'deploy/k8s/**'
+      - 'Scripts/detect_cluster_drift.py'
+      - '.github/workflows/cluster-drift-check.yml'
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: cluster-drift-check
+  cancel-in-progress: false
+
+jobs:
+  drift:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: azure/aks-set-context@v4
+        with:
+          resource-group: korenetprod
+          cluster-name: akskoreneet
+
+      - name: Install kubelogin
+        uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: 'v0.0.30'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Convert kubeconfig for non-interactive auth
+        run: kubelogin convert-kubeconfig -l azurecli
+
+      - name: Install PyYAML
+        run: python3 -m pip install --quiet --user pyyaml
+
+      - name: Detect drift between committed manifests and live cluster
+        run: python3 Scripts/detect_cluster_drift.py
+
+      - name: Emit machine-readable report on failure
+        if: failure()
+        run: python3 Scripts/detect_cluster_drift.py --json || true
