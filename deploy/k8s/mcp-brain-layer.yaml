@@ -64,6 +64,64 @@ data:
   # Service Bus namespace for error routing + event fan-out.
   SERVICE_BUS_NAMESPACE_FQDN: "${MCP_BRAIN_SERVICE_BUS_FQDN}"
 
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: mcp-sovereign-signing-keyvault
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-sovereign-signing
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "false"
+    clientID: "${MCP_BRAIN_CLIENT_ID}"
+    keyvaultName: koreconfigsa
+    tenantId: "${MCP_BRAIN_TENANT_ID}"
+    objects: |
+      array:
+        - |
+          objectName: mcp-sovereign-signing-ed25519-private-pem
+          objectType: secret
+  secretObjects:
+    - secretName: mcp-signing-ed25519
+      type: Opaque
+      data:
+        - objectName: mcp-sovereign-signing-ed25519-private-pem
+          key: private.pem
+
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: mcp-vectormesh-keyvault
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-vectormesh
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "false"
+    clientID: "${MCP_BRAIN_CLIENT_ID}"
+    keyvaultName: koreconfigsa
+    tenantId: "${MCP_BRAIN_TENANT_ID}"
+    objects: |
+      array:
+        - |
+          objectName: FabricDb-ConnectionString
+          objectType: secret
+  secretObjects:
+    - secretName: mcp-vectormesh-db
+      type: Opaque
+      data:
+        - objectName: FabricDb-ConnectionString
+          key: POSTGRES_CONNECTION_STRING
+
 # -----------------------------------------------------------------------------
 # memory  (Knowledge Memory Fabric)
 # -----------------------------------------------------------------------------
@@ -571,7 +629,7 @@ metadata:
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-sovereign-signing, app.kubernetes.io/part-of: korenet-mcp }
 spec:
-  replicas: 2
+  replicas: 1
   selector: { matchLabels: { app: mcp-sovereign-signing } }
   template:
     metadata:
@@ -599,13 +657,21 @@ spec:
           resources: { requests: { cpu: "50m", memory: "96Mi" }, limits: { cpu: "300m", memory: "256Mi" } }
           livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 10, periodSeconds: 20, failureThreshold: 3 }
           readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 5, periodSeconds: 10, failureThreshold: 3 }
-          volumeMounts: [{ name: tmp, mountPath: /tmp }]
-      volumes: [{ name: tmp, emptyDir: {} }]
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: signing-keyvault, mountPath: /mnt/secrets-store, readOnly: true }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        - name: signing-keyvault
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes: { secretProviderClass: mcp-sovereign-signing-keyvault }
 ---
 apiVersion: v1
 kind: Service
 metadata: { name: mcp-sovereign-signing, namespace: korenet-copilot, labels: { app.kubernetes.io/name: mcp-sovereign-signing, app.kubernetes.io/part-of: korenet-mcp } }
-spec: { selector: { app: mcp-sovereign-signing }, type: ClusterIP, ports: [{ name: health, port: 8080, targetPort: health, protocol: TCP }] }
+spec: { selector: { app: mcp-sovereign-signing }, type: ClusterIP, sessionAffinity: ClientIP, ports: [{ name: health, port: 8080, targetPort: health, protocol: TCP }] }
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -710,7 +776,7 @@ metadata:
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-vectormesh, app.kubernetes.io/part-of: korenet-mcp }
 spec:
-  replicas: 2
+  replicas: 1
   selector: { matchLabels: { app: mcp-vectormesh } }
   template:
     metadata:
@@ -720,21 +786,29 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: RuntimeDefault } }
       containers:
         - name: mcp-vectormesh
-          image: "korenetsacr.azurecr.io/mcp/vectormesh:7.7.7"
+          image: "korenetsacr.azurecr.io/mcp/vectormesh:1.0.1"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
-          envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-brain-db } }]
+          envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-vectormesh-db } }]
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: "100m", memory: "160Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
           livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
           readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 10, periodSeconds: 10, failureThreshold: 3 }
-          volumeMounts: [{ name: tmp, mountPath: /tmp }]
-      volumes: [{ name: tmp, emptyDir: {} }]
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: vectormesh-keyvault, mountPath: /mnt/secrets-store, readOnly: true }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        - name: vectormesh-keyvault
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes: { secretProviderClass: mcp-vectormesh-keyvault }
 ---
 apiVersion: v1
 kind: Service
 metadata: { name: mcp-vectormesh, namespace: korenet-copilot, labels: { app.kubernetes.io/name: mcp-vectormesh, app.kubernetes.io/part-of: korenet-mcp } }
-spec: { selector: { app: mcp-vectormesh }, type: ClusterIP, ports: [{ name: health, port: 8080, targetPort: health, protocol: TCP }] }
+spec: { selector: { app: mcp-vectormesh }, type: ClusterIP, sessionAffinity: ClientIP, ports: [{ name: health, port: 8080, targetPort: health, protocol: TCP }] }
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
