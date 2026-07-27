@@ -1,9 +1,9 @@
 ﻿# The Commander  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 111.1.1
+**Version**: 112.0.0
 **Bot ID / App ID**: `86d9c3a6-504a-4d79-8bbb-ddbaf379df07`
 **Folder**: `the-commander`
-**Generated**: 20260720_014753
+**Generated**: 20260727_150220
 
 ## Endpoints
 
