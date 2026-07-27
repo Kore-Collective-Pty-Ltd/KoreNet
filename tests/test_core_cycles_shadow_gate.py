@@ -23,6 +23,7 @@ MUTATING_CYCLES = (
     "_cycle_settlement_finalisation",
     "_cycle_reconciliation",
     "_cycle_ledger_truth",
+    "_cycle_instrument_validation",
 )
 
 
@@ -39,6 +40,9 @@ class RecordingConnection:
 
     async def fetch(self, sql: str, *args: object) -> list[object]:
         self.statements.append(sql)
+        # instrument validation writes per row, so it needs one to iterate.
+        if "ncd_issuances" in sql:
+            return [{"id": 1, "isin": "US0378331005", "cusip": None, "cins": None}]
         return []
 
     async def execute(self, sql: str, *args: object) -> str:
@@ -154,3 +158,146 @@ def test_shadow_mode_skips_cleanly_without_a_dsn(
     result = asyncio.run(orchestrator._cycle_settlement_finalisation())
 
     assert result.status == "SKIPPED"
+
+
+# --------------------------------------------------------------------------- #
+#  Non-SQL writers: schema DDL and the remote ULL sync
+# --------------------------------------------------------------------------- #
+def test_migrations_applies_no_ddl_in_shadow_mode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A rehearsal must not apply schema migrations."""
+    applied: list[str] = []
+
+    def _explode() -> dict[str, object]:
+        applied.append("apply_settlement_status_column")
+        return {"applied": ["settlement_status"], "status": "OK"}
+
+    module = types.ModuleType(
+        "korenet_infrastructure.migrations.apply_settlement_status_column"
+    )
+    module.run = _explode  # type: ignore[attr-defined]
+    monkeypatch.setitem(
+        sys.modules,
+        "korenet_infrastructure.migrations.apply_settlement_status_column",
+        module,
+    )
+    monkeypatch.setenv("SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT", "")
+
+    result = asyncio.run(SovereignStackUnifiedOrchestrator()._cycle_migrations())
+
+    assert result.status == "SHADOW"
+    assert applied == [], "shadow mode applied a migration"
+    assert result.lick_signature
+
+
+def test_migrations_does_apply_in_live_mode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Guard against the gate disabling migrations altogether."""
+    applied: list[str] = []
+
+    def _apply() -> dict[str, object]:
+        applied.append("apply_settlement_status_column")
+        return {"applied": ["settlement_status"], "status": "OK"}
+
+    module = types.ModuleType(
+        "korenet_infrastructure.migrations.apply_settlement_status_column"
+    )
+    module.run = _apply  # type: ignore[attr-defined]
+    monkeypatch.setitem(
+        sys.modules,
+        "korenet_infrastructure.migrations.apply_settlement_status_column",
+        module,
+    )
+    monkeypatch.setenv("SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT", "true")
+
+    result = asyncio.run(SovereignStackUnifiedOrchestrator()._cycle_migrations())
+
+    assert result.status != "SHADOW"
+    assert applied == ["apply_settlement_status_column"]
+
+
+def test_uv_sync_issues_no_request_in_shadow_mode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A rehearsal must not POST the ULL sync, which mutates remote state."""
+
+    class _Exploding:
+        def ClientSession(self, *_a: object, **_k: object) -> object:
+            raise AssertionError("shadow mode opened an HTTP session")
+
+    monkeypatch.setitem(sys.modules, "aiohttp", _Exploding())
+    monkeypatch.setenv("SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT", "")
+
+    result = asyncio.run(SovereignStackUnifiedOrchestrator()._cycle_uv_sync())
+
+    assert result.status == "SHADOW"
+    assert result.lick_signature
+    assert any("no request issued" in e for e in result.errors)
+
+
+# --------------------------------------------------------------------------- #
+#  Cycles that delegate to a mutating module
+# --------------------------------------------------------------------------- #
+DELEGATING_CYCLES = {
+    "_cycle_topology": "TopologyHydrationOrchestrator.hydrate_all()",
+    "_cycle_aiml": "AiMlPipelineOrchestrator.run_inference_cycle()",
+    "_cycle_hydration": "AccountHydrationOrchestrator.hydrate()",
+    "_cycle_ledger_merge": "GlobalLedgerSyncOrchestrator.run_sync_cycle()",
+    "_cycle_rails": "RailDispatcher.repair_routing_tables()",
+}
+
+
+@pytest.mark.parametrize("cycle_name,operation", sorted(DELEGATING_CYCLES.items()))
+def test_delegating_cycles_invoke_nothing_in_shadow_mode(
+    cycle_name: str, operation: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """These delegate to modules that mutate, so a rehearsal must not call them.
+
+    Any import of the downstream module fails the test, which is stricter than
+    checking the call itself.
+    """
+    import builtins
+
+    real_import = builtins.__import__
+    forbidden = (
+        "topology_hydration_orchestrator",
+        "ai_ml_pipeline_orchestrator",
+        "account_hydration_orchestrator",
+        "global_ledger_sync_orchestrator",
+        "rail_dispatcher",
+    )
+
+    def _guard(name: str, *args: object, **kwargs: object) -> object:
+        if any(f in name for f in forbidden):
+            raise AssertionError(f"shadow mode imported {name}")
+        return real_import(name, *args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(builtins, "__import__", _guard)
+    monkeypatch.setenv("SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT", "")
+
+    result = asyncio.run(getattr(SovereignStackUnifiedOrchestrator(), cycle_name)())
+
+    assert result.status == "SHADOW"
+    assert result.lick_signature
+    assert any(operation in e for e in result.errors)
+
+
+def test_every_cycle_is_gated() -> None:
+    """No cycle may be added later without a shadow gate."""
+    import inspect
+
+    import korenet_infrastructure.orchestration.sovereign_stack_unified_orchestrator as mod
+
+    ungated = []
+    for name, fn in inspect.getmembers(
+        SovereignStackUnifiedOrchestrator, inspect.isfunction
+    ):
+        if not name.startswith("_cycle_"):
+            continue
+        if "_live_effect" not in inspect.getsource(fn):
+            ungated.append(name)
+
+    assert ungated == [], f"cycles missing a shadow gate: {ungated}"
+    assert mod  # module import is part of the assertion surface
