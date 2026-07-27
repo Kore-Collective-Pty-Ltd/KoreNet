@@ -4,7 +4,7 @@ description: >
   Multi-Agent Surveillance System for KoreNet. Aggregates analytics across the fleet,
   correlates intelligence from all 43 agents, and produces predictive insights and
   unified fleet situational awareness.
-model: claude-opus-4-8
+model: claude-opus-5
 tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'atomic-settlement-mcp/*', 'control-plane-mcp/*', 'escrow-smart-contracts-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'foundry-toolkit-mcp/*', 'graph-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/*', 'koreoracle-mcp/*', 'memory/*', 'payments-mcp/*', 'postgres-mcp/*', 'redis-mcp/*', 'sentinel-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'ull-mcp/*']
 ---
 > **Sovereignty tier:** master-sovereign (minimum) → quantum-sovereign (target). Inherited from config/fleet/quantum-sovereign-mesh-topology.option3.yaml.

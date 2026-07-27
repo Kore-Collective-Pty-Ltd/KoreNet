@@ -4,7 +4,7 @@ description: >
   First-response KoreNet squad. Triages support tickets and customer-facing payment issues,
   bridges bank-side escalations into KoreNet Ops, and runs the first-contact playbooks for
   institutional counterparties.
-model: claude-opus-4-8
+model: claude-opus-5
 tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'atomic-settlement-mcp/*', 'control-plane-mcp/*', 'escrow-smart-contracts-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'foundry-toolkit-mcp/*', 'graph-mcp/*', 'korenet-mcp/*', 'koreoracle-mcp/*', 'memory/*', 'payments-mcp/*', 'playwright/*', 'postgres-mcp/*', 'redis-mcp/*', 'sentinel-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'ull-mcp/*']
 ---
 > **Sovereignty tier:** master-sovereign (minimum) → quantum-sovereign (target). Inherited from config/fleet/quantum-sovereign-mesh-topology.option3.yaml.

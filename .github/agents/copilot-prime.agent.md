@@ -9,7 +9,7 @@ description: >
   complete KoreNet sovereign stack - S.A.T.O.S.H.I, LICK, ULL, KoreOrchestrator, settlement,
   payment, NCD, CRM, and all 27 fleet agents. Competes directly with Devin for autonomous multi-step
   engineering tasks. Routes all errors to KoreNet EventBus. Posts Teams alerts via Graph.
-model: claude-opus-4-8
+model: claude-opus-5
 # MINIMAL always-on core. Everything else (the full ~150-server MCP catalogue —
 # reads fleet-wide, writes gated) is pulled from the MCP hub ON DEMAND via
 # tool_search per the "MCP Hub — Load Tools On Demand" section below and the

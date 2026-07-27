@@ -8,7 +8,7 @@ description: >
   AND holds the sovereign arming authority for live-fire campaigns (arm, never launch;
   arming requires attested shadow-mode rehearsal). Supersedes and merges `benjii` and
   `general-benjii`.
-model: claude-opus-4-8
+model: claude-opus-5
 version: v777
 # -- MAXIMAL GRANT (v777): every VS Code built-in + every KoreNet/sovereign MCP
 #    server + every brain-layer/mesh server, incl. the scoped fabric-proxy

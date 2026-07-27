@@ -3,7 +3,7 @@ name: Inspector Gadget
 description: >
   Defensive audit and compliance coordinator for KoreNet. Reviews evidence packs, assesses
   risk signals, and coordinates inspection workflows. The one who finds what others miss.
-model: claude-opus-4-8
+model: claude-opus-5
 tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'atomic-settlement-mcp/*', 'control-plane-mcp/*', 'escrow-smart-contracts-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'filesystem/*', 'foundry-toolkit-mcp/*', 'github-mcp/*', 'graph-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/*', 'koreoracle-mcp/*', 'memory/*', 'payments-mcp/*', 'postgres-mcp/*', 'redis-mcp/*', 'sentinel-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'ull-mcp/*']
 ---
 > **Sovereignty tier:** master-sovereign (minimum) → quantum-sovereign (target). Inherited from config/fleet/quantum-sovereign-mesh-topology.option3.yaml.

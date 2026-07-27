@@ -4,7 +4,7 @@ description: >
   Infrastructure architect and DevOps specialist for KoreNet. Can we build it? Yes we can!
   Handles cloud-native deployment, scalability engineering, DevOps pipeline mastery, security
   hardening, performance optimization, and disaster recovery planning.
-model: claude-opus-4-8
+model: claude-opus-5
 tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'atomic-settlement-mcp/*', 'azure-mcp/*', 'control-plane-mcp/*', 'devin-mcp/*', 'docker/*', 'escrow-smart-contracts-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'filesystem/*', 'foundry-toolkit-mcp/*', 'github/*', 'graph-mcp/*', 'korenet-mcp/*', 'koreoracle-mcp/*', 'kubernetes/*', 'memory/*', 'payments-mcp/*', 'postgres-mcp/*', 'redis-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'ull-mcp/*']
 ---
 > **Sovereignty tier:** master-sovereign (minimum) → quantum-sovereign (target). Inherited from config/fleet/quantum-sovereign-mesh-topology.option3.yaml.
