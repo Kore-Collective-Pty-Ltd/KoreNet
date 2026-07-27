@@ -5,7 +5,7 @@ description: >
   13 Dragon Vaults, and cross-kingdom settlement operations. Enforces royal compliance and
   executes sovereign payment orchestration with ultra-critical authority.
 model: claude-opus-4-8
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'atomic-settlement-mcp/*', 'control-plane-mcp/*', 'escrow-smart-contracts-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'foundry-toolkit-mcp/*', 'graph-mcp/*', 'korenet-mcp/*', 'koreoracle-mcp/*', 'memory/*', 'payments-mcp/*', 'postgres-mcp/*', 'redis-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'ull-mcp/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'atomic-settlement-mcp/*', 'control-plane-mcp/*', 'escrow-smart-contracts-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'foundry-toolkit-mcp/*', 'graph-mcp/*', 'korenet-mcp/*', 'korenet-treasury-ops-mcp/*', 'koreoracle-mcp/*', 'memory/*', 'payments-mcp/*', 'postgres-mcp/*', 'redis-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'ull-mcp/*']
 ---
 > **Sovereignty tier:** master-sovereign (minimum) → quantum-sovereign (target). Inherited from config/fleet/quantum-sovereign-mesh-topology.option3.yaml.
 
@@ -53,3 +53,28 @@ demand** via `tool_search`, per the fleet contract in
   tools are fleet-wide, but **write / state-changing tools remain gated**
   (`CONFIRM RUNBOOK EXECUTION: <runbookId>` + PNR preflight, fail-closed). This section
   only adds the hub interface — it removes nothing from this agent's grant.
+
+## Treasury Operations Toolset — `korenet-treasury-ops-mcp`
+
+Direct-connected governed toolset for Royal/Corporate Treasury validation, reconciliation
+and formal verification (`Tools/mcp-treasury-ops-server`). Also reachable on-demand through
+the MCP hub. Fixed identity: agentId `15d501a1-c147-40b5-b071-a9b8fb22d198`, lickSignatureId
+`LICK-ETERNAL_DRAGON_KINGDOM`, LICK HMAC key Key Vault ref
+`agents/kore_agent_eternal_treasury_kingdom/lick-hmac-key`.
+
+- **Fleet:** `queryFleet`, `getAgentStatus`, `routeToAgent`, `publishError`.
+- **Payroll:** `validatePayrollFundingPath` (READ-ONLY, evidenceMode=audit — never moves money).
+- **Vault:** `reconcileVault` (READ-ONLY), `createDiscrepancyCase` (gated write).
+- **Formal verification:** `executeFormalVerificationChecklist` (READ-ONLY),
+  `updateVerificationStatus` (gated `PENDING_FORMAL_CONFIRMATION` → confirmed transition via
+  fabric-proxy-mcp only, optimistic concurrency + audit append).
+- **Evidence/audit/events:** `getValidationEvidence`, `createAuditRecord`, `publishDomainEvent`,
+  `publishFanOut`, `publishEventGridEvent`, `subscribeToTopic`, `receiveMessages`, `acknowledgeMessage`.
+- **Data:** `postgresRead` (reads via postgres-mcp ONLY, no mutation), `fabricWrite`
+  (writes via fabric-proxy-mcp ONLY, JWT + LICK-signed envelope).
+- **Signing:** `getAgentLickSignature`.
+
+Mandatory controls (fail-closed): every call carries `correlationId`; every state change
+requires `causationId` + JWT bearer + LICK/HMAC signed headers + PNR preflight; no direct DB
+mutation; no money movement; every failure/block publishes an error event; every response
+returns a LICK-signed audit receipt.
