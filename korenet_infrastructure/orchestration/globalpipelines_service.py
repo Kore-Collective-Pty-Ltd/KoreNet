@@ -39,6 +39,11 @@ def _validate_runtime_config() -> None:
         )
 
 
+def _core_cycles_enabled() -> bool:
+    """True only for the literal "true" -- anything else stays shadow-only."""
+    return os.environ.get("GLOBALPIPELINES_CORE_CYCLES", "") == "true"
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     global state_store
@@ -55,7 +60,15 @@ async def lifespan(_: FastAPI):
         )
         await state_store.initialize()
         orchestrator.set_state_store(state_store)
-    task = asyncio.create_task(orchestrator.run_shadow())
+    # run() additionally drives the 13 core cycles. They are individually
+    # fail-closed on SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT, so with that unset they
+    # measure what they would change and write nothing -- that measurement is
+    # the whole point of enabling this. Off by default; flipping the env and
+    # restarting is enough, no rebuild.
+    if _core_cycles_enabled():
+        task = asyncio.create_task(orchestrator.run())
+    else:
+        task = asyncio.create_task(orchestrator.run_shadow())
     try:
         yield
     finally:
@@ -115,7 +128,14 @@ async def readiness() -> dict[str, object]:
 
 @app.get("/api/v1/globalpipelines/status")
 async def globalpipelines_status() -> dict[str, object]:
-    return orchestrator.status()
+    status = orchestrator.status()
+    # Surfaced so an operator can tell a real rehearsal from a stopped core
+    # loop without reading the deployment env.
+    status["core_cycles_enabled"] = _core_cycles_enabled()
+    status["core_writes_enabled"] = (
+        os.environ.get("SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT", "") == "true"
+    )
+    return status
 
 
 @app.get("/api/v1/globalpipelines/state/latest")
