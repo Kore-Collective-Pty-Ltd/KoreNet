@@ -8,17 +8,18 @@ using OpenAI.Chat;
 namespace MSTeamsNotification.Module.Services;
 
 /// <summary>
-/// Conversational AI service backed by Claude Opus 4.8 on Azure AI Foundry, served via the
+/// Conversational AI service backed by Claude Opus 5 on Azure AI Foundry, served via the
 /// Anthropic Messages API (POST {endpoint}/anthropic/v1/messages). Claude models do NOT support
 /// the OpenAI Assistants API, so this service uses the native Messages format with
 /// Redis-backed multi-turn history (IConversationMemoryService), keeping each persona's system
-/// prompt server-independent. The OpenAI/tool path (Foundry Assistants on gpt-5.4-pro) is a
-/// separate service; this one is the premium Opus conversational path.
+/// prompt server-independent. This is the PRIMARY conversational path; on failure the caller
+/// (<see cref="PrimaryOpusWithGptFallbackConversationalService"/>) falls back to gpt-5.4-pro via
+/// <see cref="GptResponsesFallbackService"/>.
 ///
 /// Config (never inline — Key Vault / k8s secret injected):
 ///   AzureAnthropic__Endpoint          e.g. https://bryan-1778-resource.cognitiveservices.azure.com
 ///   AzureAnthropic__ApiKey            data-plane key (x-api-key)
-///   AzureAnthropic__Model             deployment/model name (default: claude-opus-4-8)
+///   AzureAnthropic__Model             deployment/model name (default: claude-opus-5)
 ///   AzureAnthropic__AnthropicVersion  anthropic-version header (default: 2023-06-01)
 ///   AzureAnthropic__MaxTokens         max output tokens (default: 1500)
 /// </summary>
@@ -59,7 +60,7 @@ public sealed class AnthropicConversationalService : IConversationalAIService
         _model = configuration["AzureAnthropic__Model"]
             ?? configuration["AzureAnthropic:Model"]
             ?? Environment.GetEnvironmentVariable("AZURE_ANTHROPIC_MODEL")
-            ?? "claude-opus-4-8";
+            ?? "claude-opus-5";
 
         _anthropicVersion = configuration["AzureAnthropic__AnthropicVersion"]
             ?? configuration["AzureAnthropic:AnthropicVersion"]
@@ -98,10 +99,24 @@ public sealed class AnthropicConversationalService : IConversationalAIService
         AgentPersona persona, string userMessage, string userName,
         string conversationId, CancellationToken cancellationToken = default)
     {
+        var (success, text) = await TryGetOpusResponseAsync(persona, userMessage, userName, conversationId, cancellationToken);
+        if (success) return text;
+        return _configured ? BuildErrorMessage(persona) : BuildUnavailableMessage(persona);
+    }
+
+    /// <summary>
+    /// Same call as <see cref="GetResponseAsync(AgentPersona,string,string,string,CancellationToken)"/> but
+    /// reports success/failure instead of collapsing failure into a user-facing message, so a caller
+    /// (e.g. a primary/fallback composite service) can decide what to do next.
+    /// </summary>
+    public async Task<(bool Success, string Text)> TryGetOpusResponseAsync(
+        AgentPersona persona, string userMessage, string userName,
+        string conversationId, CancellationToken cancellationToken = default)
+    {
         if (!_configured)
         {
-            _logger.LogWarning("[{Persona}] Anthropic (Opus) not configured — fallback response", persona.Name);
-            return BuildUnavailableMessage(persona);
+            _logger.LogWarning("[{Persona}] Anthropic (Opus) not configured", persona.Name);
+            return (false, string.Empty);
         }
 
         for (var attempt = 1; attempt <= MaxTransientRetries; attempt++)
@@ -145,21 +160,21 @@ public sealed class AnthropicConversationalService : IConversationalAIService
                     }
                     _logger.LogError("[{Persona}] Opus call failed {Status}: {Body}",
                         persona.Name, (int)resp.StatusCode, Truncate(raw, 400));
-                    return BuildErrorMessage(persona);
+                    return (false, string.Empty);
                 }
 
                 var text = ExtractText(raw);
                 if (string.IsNullOrWhiteSpace(text))
                 {
                     _logger.LogError("[{Persona}] Opus returned empty content: {Body}", persona.Name, Truncate(raw, 300));
-                    return BuildErrorMessage(persona);
+                    return (false, string.Empty);
                 }
 
                 await _memory.AddMessageAsync(conversationId, persona.Name, "user", $"[{userName}]: {userMessage}");
                 await _memory.AddMessageAsync(conversationId, persona.Name, "assistant", text);
 
                 _logger.LogInformation("[{Persona}] Opus response: {Chars} chars", persona.Name, text.Length);
-                return text;
+                return (true, text);
             }
             catch (Exception ex)
             {
@@ -170,11 +185,11 @@ public sealed class AnthropicConversationalService : IConversationalAIService
                     continue;
                 }
                 _logger.LogError(ex, "[{Persona}] Opus call failed", persona.Name);
-                return BuildErrorMessage(persona);
+                return (false, string.Empty);
             }
         }
 
-        return BuildErrorMessage(persona);
+        return (false, string.Empty);
     }
 
     public async Task ResetConversationAsync(
@@ -216,7 +231,7 @@ public sealed class AnthropicConversationalService : IConversationalAIService
             .Select(c => $"- {c.Name}: {c.Description}"));
 
         return $"""
-            You are {persona.Name}, {persona.Title}, a sovereign KoreNet fleet agent powered by Claude Opus 4.8.
+            You are {persona.Name}, {persona.Title}, a sovereign KoreNet fleet agent powered by Claude Opus 5.
             You provide operational intelligence, status, alerts and analysis across the KoreNet settlement
             and connectivity platform (Layer 3 KoreNet Connectivity and Layer 4 S.A.T.O.S.H.I Settlement).
 
@@ -238,8 +253,8 @@ public sealed class AnthropicConversationalService : IConversationalAIService
     private static string Truncate(string s, int n) => string.IsNullOrEmpty(s) || s.Length <= n ? s : s[..n];
 
     private static string BuildUnavailableMessage(AgentPersona persona) =>
-        $"{persona.Name} is online, but the Opus 4.8 model endpoint is not configured yet. Please try again shortly.";
+        $"{persona.Name} is online, but the Opus 5 model endpoint is not configured yet. Please try again shortly.";
 
     private static string BuildErrorMessage(AgentPersona persona) =>
-        $"{persona.Name} hit a temporary issue reaching the Opus 4.8 model. Please try again in a moment.";
+        $"{persona.Name} hit a temporary issue reaching the Opus 5 model. Please try again in a moment.";
 }
