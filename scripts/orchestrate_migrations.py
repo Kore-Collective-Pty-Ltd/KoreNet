@@ -191,11 +191,65 @@ def normalize_conn_string(raw: str):
     return kwargs or s
 
 
+# Physical database each logical target must resolve to. Only targets whose
+# physical database is documented are listed; unlisted targets stay unconstrained
+# rather than being pinned to a guess.
+#   entities -> v002_add_entities_schema / AddEntitiesSchema.sql headers
+#   fabric   -> the CONN_STRING_ENV_VARS note above
+#   crm      -> v006_overdraft_facilities, whose tables live in korenet_crm
+EXPECTED_PHYSICAL_DATABASE: Dict[str, str] = {
+    "entities": "korenet_entities",
+    "fabric": "korenet_fabric",
+    "crm": "korenet_crm",
+}
+
+
+def _dbname_of(conn_string: str) -> Optional[str]:
+    """Best-effort database name from either a libpq URI or .NET keyword string."""
+    s = (conn_string or "").strip()
+    if s.startswith("postgres://") or s.startswith("postgresql://"):
+        from urllib.parse import urlparse
+
+        path = (urlparse(s).path or "").lstrip("/").split("/")[0]
+        return path or None
+    parsed = normalize_conn_string(s)
+    if isinstance(parsed, dict):
+        return parsed.get("dbname")
+    return None
+
+
+def assert_expected_database(
+    target: str, conn_string: str, *, source_env_var: str
+) -> None:
+    """Fail closed when a logical target resolves to the wrong physical database.
+
+    Every target falls back to the shared ``KORENET_PG_CONNECTION_STRING``. Without
+    this check a missing target-specific variable silently applies that target's
+    migrations to whatever the shared string points at - which for ``entities``
+    means creating the entities schema in ``postgres`` instead of
+    ``korenet_entities``, with no error.
+    """
+    expected = EXPECTED_PHYSICAL_DATABASE.get(target)
+    if not expected:
+        return
+    actual = _dbname_of(conn_string)
+    if actual is None or actual == expected:
+        return
+    raise RuntimeError(
+        f"Refusing to run '{target}' migrations against database {actual!r}: "
+        f"expected {expected!r}. The connection string came from {source_env_var}. "
+        f"Set the target-specific variable "
+        f"({CONN_STRING_ENV_VARS[target][0]}) rather than relying on the shared "
+        f"fallback."
+    )
+
+
 def resolve_conn_string(target: str) -> Optional[str]:
     env_keys = CONN_STRING_ENV_VARS.get(target, ())
     for key in env_keys:
         v = os.environ.get(key)
         if v:
+            assert_expected_database(target, v, source_env_var=key)
             return v
     return None
 
