@@ -223,11 +223,12 @@ spec:
         - name: KORENET_SOVEREIGN_EVIDENCE_DIR
           value: /tmp/sovereign-evidence
         resources:
+          # 1 uvicorn worker peaks at ~2026Mi, so the old 2Gi ceiling OOMKilled both replicas.
           requests:
-            memory: "512Mi"
+            memory: "1536Mi"
             cpu: "250m"
           limits:
-            memory: "2Gi"
+            memory: "4Gi"
             cpu: "1000m"
         livenessProbe:
           httpGet:
