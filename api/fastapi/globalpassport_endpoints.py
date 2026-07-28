@@ -39,11 +39,12 @@ def _identity_stats() -> Dict[str, Any]:
             "revokedPassports": 0,
             "digitalIds": 0,
             "jurisdictionsRecognised": 0,
-            "biometricVerificationsToday": 0,
+            "biometricVerificationsToday": None,
         }
     files = list(id_dir.glob("*.json"))
     active = 0
     revoked = 0
+    jurisdictions: set[str] = set()
     for path in files:
         try:
             import json
@@ -54,6 +55,9 @@ def _identity_stats() -> Dict[str, Any]:
                 revoked += 1
             else:
                 active += 1
+            code = data.get("jurisdiction")
+            if code:
+                jurisdictions.add(str(code))
         except (OSError, ValueError, json.JSONDecodeError):
             continue
     return {
@@ -61,12 +65,26 @@ def _identity_stats() -> Dict[str, Any]:
         "activePassports": active,
         "revokedPassports": revoked,
         "digitalIds": active,
-        "jurisdictionsRecognised": min(len(files), 195),
-        "biometricVerificationsToday": 0,
+        "jurisdictionsRecognised": len(jurisdictions),
+        "biometricVerificationsToday": None,
     }
 
 
 router = APIRouter(prefix="/api/global-passport", tags=["Global Passport"])
+
+_JURISDICTION_CONFIG = Path("config/koreid/jurisdiction-requirements.json")
+
+
+def _jurisdiction_entry(code: str) -> Dict[str, Any] | None:
+    """Configured KYC requirements for a jurisdiction, or None if not configured."""
+    if not _JURISDICTION_CONFIG.is_file():
+        return None
+    try:
+        data = json.loads(_JURISDICTION_CONFIG.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    entry = (data or {}).get(str(code).upper())
+    return entry if isinstance(entry, dict) else None
 
 
 @router.get("/health")
@@ -119,6 +137,7 @@ def _load_passport_records() -> list[Dict[str, Any]]:
                     "holderRef": data.get("owner_id"),
                     "state": str(data.get("status", "ACTIVE")).upper(),
                     "jurisdiction": data.get("jurisdiction"),
+                    "verificationLevel": data.get("verification_level"),
                 }
             )
         except (OSError, ValueError, json.JSONDecodeError):
@@ -129,12 +148,15 @@ def _load_passport_records() -> list[Dict[str, Any]]:
 @router.get("/metrics")
 async def metrics():
     stats = _identity_stats()
+    # null, not 0: these are not instrumented, and reporting 0 asserts a measurement.
     return _ok(
         service="GlobalPassport",
-        issuancesPerDay=stats["passportsIssued"],
-        verificationsPerDay=stats["biometricVerificationsToday"],
-        avgIssuanceTimeMs=0,
-        fraudAttempts=0,
+        passportsIssuedTotal=stats["passportsIssued"],
+        issuancesPerDay=None,
+        verificationsPerDay=None,
+        avgIssuanceTimeMs=None,
+        fraudAttempts=None,
+        measured=False,
     )
 
 
@@ -169,7 +191,7 @@ async def digital_id_registry():
         service="GlobalPassport",
         digitalIds=records,
         total=len(records),
-        verifiedToday=0,
+        verifiedToday=None,
         levels=["L1", "L2", "L3", "SOVEREIGN"],
     )
 
@@ -177,15 +199,37 @@ async def digital_id_registry():
 @router.get("/digital-id/{id}/verify")
 async def digital_id_verify(id: str):
     for record in _load_passport_records():
-        if record.get("passportId") == id:
+        if record.get("passportId") != id:
+            continue
+        # A record existing is not proof it is valid: revoked ids must fail closed.
+        state = str(record.get("state") or "").upper()
+        if state != "ACTIVE":
             return _ok(
                 service="GlobalPassport",
                 digitalId=id,
-                verified=True,
-                level="SOVEREIGN",
+                verified=False,
+                level=None,
+                state=state or None,
+                reason="identity is not ACTIVE",
                 jurisdiction=record.get("jurisdiction"),
             )
-    return _ok(service="GlobalPassport", digitalId=id, verified=False, level=None, jurisdiction=None)
+        return _ok(
+            service="GlobalPassport",
+            digitalId=id,
+            verified=True,
+            level=record.get("verificationLevel"),
+            state=state,
+            jurisdiction=record.get("jurisdiction"),
+        )
+    return _ok(
+        service="GlobalPassport",
+        digitalId=id,
+        verified=False,
+        level=None,
+        state=None,
+        reason="no such identity",
+        jurisdiction=None,
+    )
 
 
 @router.get("/jurisdictions")
@@ -197,23 +241,39 @@ async def jurisdictions():
 
 @router.get("/jurisdictions/{code}/requirements")
 async def jurisdiction_requirements(code: str):
+    entry = _jurisdiction_entry(code)
+    if entry is None:
+        # Returning plausible-looking requirements for an unconfigured jurisdiction
+        # would be worse than returning nothing: callers would act on invented rules.
+        return _ok(
+            service="GlobalPassport",
+            code=code,
+            configured=False,
+            requirements=None,
+            recognisedPassportTypes=None,
+            kycLevel=None,
+            reason=f"no requirements configured for jurisdiction {code!r}",
+        )
     return _ok(
         service="GlobalPassport",
         code=code,
-        requirements=["KYC_L2", "BIOMETRIC"],
-        recognisedPassportTypes=["SOVEREIGN", "DIGITAL"],
-        kycLevel="L2",
+        configured=True,
+        requirements=entry.get("requirements"),
+        recognisedPassportTypes=entry.get("recognisedPassportTypes"),
+        kycLevel=entry.get("kycLevel"),
     )
 
 
 @router.get("/biometric/status")
 async def biometric_status():
+    # Engine list is configuration, not a health signal; counts are not instrumented.
     return _ok(
         service="GlobalPassport",
-        biometricState="LIVE",
+        biometricState="CONFIGURED",
         verificationEngines=["FACE", "FINGERPRINT", "IRIS", "VOICE"],
-        verificationsToday=0,
-        successRate=100.0,
+        verificationsToday=None,
+        successRate=None,
+        measured=False,
     )
 
 

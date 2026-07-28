@@ -68,9 +68,10 @@ builder.Services.AddSingleton<IConversationMemoryService, ConversationMemoryServ
 builder.Services.AddSingleton<IConversationReferenceStore, ConversationReferenceStore>();
 builder.Services.AddHttpClient("foundry");
 builder.Services.AddHttpClient("anthropic");
-// Primary conversational model: Claude Opus 4.8 via the Anthropic Messages API when the
-// Azure Anthropic endpoint + key are configured; otherwise fall back to the OpenAI/Foundry
-// Assistants path (gpt-5.4-pro). Opus can't use the OpenAI Assistants API, hence the dedicated service.
+// Primary conversational model: Claude Opus 5 via the Anthropic Messages API when the
+// Azure Anthropic endpoint + key are configured, with automatic per-message fallback to
+// gpt-5.4-pro (Responses API, KoreHubServices) on any Opus failure. If Anthropic isn't
+// configured at all, fall back to the OpenAI/Foundry Assistants path (per-persona gpt-4.1).
 var anthropicConfigured =
     !string.IsNullOrEmpty(builder.Configuration["AzureAnthropic__Endpoint"]
         ?? builder.Configuration["AzureAnthropic:Endpoint"]
@@ -79,7 +80,12 @@ var anthropicConfigured =
         ?? builder.Configuration["AzureAnthropic:ApiKey"]
         ?? Environment.GetEnvironmentVariable("AZURE_ANTHROPIC_API_KEY"));
 if (anthropicConfigured)
-    builder.Services.AddSingleton<IConversationalAIService, AnthropicConversationalService>();
+{
+    builder.Services.AddSingleton<AnthropicConversationalService>();
+    builder.Services.AddSingleton<GptResponsesFallbackService>();
+    builder.Services.AddSingleton<IConversationalModelErrorPublisher, ServiceBusConversationalModelErrorPublisher>();
+    builder.Services.AddSingleton<IConversationalAIService, PrimaryOpusWithGptFallbackConversationalService>();
+}
 else
     builder.Services.AddSingleton<IConversationalAIService, FoundryAssistantsConversationalService>();
 builder.Services.AddTransient<IBot, KoreNetTeamsBotWithMemory>();

@@ -76,6 +76,14 @@ spec:
                 secretKeyRef:
                   name: korenet-portal-auth
                   key: KORENET_JWT_SECRET
+            # Overdraft persistence: same PostgreSQL DB as the CRM (crm_* tables)
+            # so overdraft_* tables are CRM-schema compatible (FKs to
+            # crm_beneficiaries / crm_accounts / crm_bank_entities).
+            - name: KORENET_CRM_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_CRM_PG_CONNECTION_STRING
           resources:
             requests:
               memory: "128Mi"

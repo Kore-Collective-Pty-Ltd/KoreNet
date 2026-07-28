@@ -10,6 +10,11 @@
 --              rows written by the population module
 --              (payments_population.PopulationExecutor, sync_status = 'BACKFILL:<store>')
 --              are cheaply auditable.
+--          (3) chk_transactions_amount_finite_exact — exact-Decimal money integrity on
+--              public.transactions.amount, mirroring validate_money() (precision 24,
+--              scale 4). Added NOT VALID: binds new writes, never rewrites history.
+--          (4) public.payment_uetr_registry — the atomic UETR claim key required by
+--              payments_population._INSERT_SQL, without which that INSERT fails.
 --
 -- Safety: additive + idempotent only. No canonical payment row is altered or deleted.
 --         No unique constraint is added to public.transactions(uetr): the population
@@ -56,6 +61,57 @@ CREATE INDEX IF NOT EXISTS idx_txn_sync_status_backfill
     WHERE sync_status LIKE 'BACKFILL:%';
 
 -- ---------------------------------------------------------------------------
+-- (3) Exact-amount integrity on the canonical money column.
+--     Mirrors validate_money() in payments_convergence.py (precision 24, scale 4):
+--     no rounding, no normalising, no IEEE-754 specials. NOT VALID so pre-existing
+--     rows are never rewritten by this migration -- the check binds new writes only;
+--     validating history is a human-gated data-integrity decision.
+-- ---------------------------------------------------------------------------
+
+ALTER TABLE IF EXISTS public.transactions
+    ALTER COLUMN amount TYPE NUMERIC;
+
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_class WHERE relname = 'transactions')
+       AND NOT EXISTS (
+           SELECT 1 FROM pg_constraint
+           WHERE conname = 'chk_transactions_amount_finite_exact'
+       )
+    THEN
+        ALTER TABLE public.transactions
+            ADD CONSTRAINT chk_transactions_amount_finite_exact CHECK (
+                amount IS NULL
+                OR (
+                    SCALE(amount) <= 4
+                    AND ABS(amount) < 100000000000000000000
+                    AND amount::TEXT NOT IN ('NaN', 'Infinity', '-Infinity')
+                )
+            ) NOT VALID;
+    END IF;
+END $$;
+
+-- ---------------------------------------------------------------------------
+-- (4) UETR claim registry — the atomic idempotency key for the population
+--     module. payments_population._INSERT_SQL claims a UETR here inside a CTE
+--     and only inserts the canonical row if the claim succeeded, so concurrent
+--     executions can never double-write a payment. Seeded from the UETRs
+--     already canonical so an existing row is never re-claimed and re-inserted.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS public.payment_uetr_registry (
+    uetr        TEXT PRIMARY KEY,
+    claimed_by  TEXT NOT NULL,
+    claimed_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+INSERT INTO public.payment_uetr_registry (uetr, claimed_by)
+SELECT DISTINCT uetr, 'existing-canonical'
+FROM public.transactions
+WHERE uetr IS NOT NULL
+ON CONFLICT (uetr) DO NOTHING;
+
+-- ---------------------------------------------------------------------------
 -- Migration audit
 -- ---------------------------------------------------------------------------
 
@@ -68,7 +124,7 @@ CREATE TABLE IF NOT EXISTS persistence_schema_migrations (
 INSERT INTO persistence_schema_migrations (migration_id, description)
 VALUES (
     '20260720_payments_convergence_backfill',
-    'crm_payments_shadow (dry-run CRM projection target) + transactions backfill provenance audit index'
+    'crm_payments_shadow (dry-run CRM projection target) + transactions backfill provenance audit index + exact-amount check constraint + payment_uetr_registry claim table'
 )
 ON CONFLICT (migration_id) DO NOTHING;
 

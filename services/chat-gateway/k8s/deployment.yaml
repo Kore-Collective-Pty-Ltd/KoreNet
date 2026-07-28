@@ -57,9 +57,9 @@ spec:
             # would 404 on failover). Verified via `az cognitiveservices account
             # deployment list -n korehubservices -g AI`.
             - name: AZURE_OPENAI_DEPLOYMENT
-              value: "gpt-5.5"
+              value: "gpt-5.4-pro"
             - name: CHAT_GATEWAY_AZURE_FALLBACKS
-              value: "gpt-5.4-pro,gpt-4.1"
+              value: "gpt-5.5,gpt-4.1"
             # VectorMesh unified memory + PRIME instance registry (digital twins).
             - name: BENJII_MEMORY_URL
               value: "http://benjii-prime.default.svc.cluster.local"
@@ -87,14 +87,19 @@ spec:
               value: "korenet-servicebus.servicebus.windows.net"
             - name: CHAT_GATEWAY_EVENTBUS_SUBSCRIPTION
               value: "mcp-korenet"
-            # Claude Opus 4.8 primary key (optional). Present only when the optional
-            # SecretProviderClass overlay (secretproviderclass.yaml) is applied +
-            # mounted; otherwise the gateway falls back to Azure OpenAI (gpt-5.5).
+            # Claude Opus 5 primary, served from Azure AI Foundry (korenetfoundry-resource,
+            # not the public Anthropic API); falls back to Azure OpenAI (gpt-5.4-pro) if
+            # the key is absent or the call fails. Same proven secret as korenet-msteams
+            # (mirrored into this namespace since k8s Secrets are namespace-scoped).
+            - name: ANTHROPIC_BASE_URL
+              value: "https://korenetfoundry-resource.cognitiveservices.azure.com/anthropic"
+            - name: ANTHROPIC_MODEL
+              value: "claude-opus-5"
             - name: ANTHROPIC_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: chat-gateway-secrets
-                  key: ANTHROPIC_API_KEY
+                  name: azure-anthropic-credentials
+                  key: api-key
                   optional: true
             # Q.U.E.S.T. envelope material for benjii-prime unified-memory calls.
             # A short-lived HS256 fleet JWT is minted per call from KORENET_JWT_SECRET

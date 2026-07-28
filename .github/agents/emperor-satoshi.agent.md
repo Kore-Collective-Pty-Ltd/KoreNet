@@ -5,7 +5,7 @@ description: >
   on-chain payment finality, BTC treasury operations, UTXO management, and
   cross-chain bridge settlement with sovereign-grade security and LICK-anchored
   audit trails.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode

@@ -1,4 +1,4 @@
-{
+﻿{
   "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.2/schema.json",
   "schema_version": "v2.2",
   "name_for_human": "KoreNet Tools",
@@ -9,7 +9,7 @@
       "type": "OpenApi",
       "auth": {
         "type": "ApiKeyPluginVault",
-        "reference_id": "${{HYDRATION_AGENT_KORENET_API_KEY_REGISTRATION_ID}}"
+        "reference_id": "5b2601d7-1ef0-48c9-963c-c8d2a69d21ee"
       },
       "spec": {
         "url": "korenet-tools-openapi.json"
@@ -76,6 +76,34 @@
     {
       "name": "invokeMcp",
       "description": "Forward a JSON-RPC 2.0 request to a named MCP server via the Sovereign Gateway (approval-required access allow-list, approval-required). Use the server key from listMcpServers. Body: { jsonrpc, id, method, params }. Always include correlationId. On any error call publishError before returning."
+    },
+    {
+      "name": "getTreasuryPositions",
+      "description": "Read per-currency net treasury positions (native + base) from the treasury-os service. Read-only. Use to see the live treasury position by currency."
+    },
+    {
+      "name": "getTreasuryLiquidity",
+      "description": "Read the treasury liquidity-coverage snapshot (LCR / coverage ratios) from the treasury-os service. Read-only."
+    },
+    {
+      "name": "queryFabricTransaction",
+      "description": "Read a transaction from the Microsoft Fabric transaction store by UETR through the approval-required Fabric gateway. Read-only. Use ROUTE-{routeId} as the uetr to read fleet route delivery status."
+    },
+    {
+      "name": "listPostgresSchemas",
+      "description": "List non-system PostgreSQL schemas via the read-only postgres gateway (Workload Identity). Read-only  -  no DDL/DML."
+    },
+    {
+      "name": "listPostgresTables",
+      "description": "List tables and views within a PostgreSQL schema via the read-only postgres gateway. Read-only. Query param: schema (default public)."
+    },
+    {
+      "name": "describePostgresTable",
+      "description": "Describe a PostgreSQL table's column metadata and indexes via the read-only postgres gateway. Read-only. Query params: table (required), schema (default public)."
+    },
+    {
+      "name": "runPostgresQuery",
+      "description": "Run a read-only parameterized SELECT/WITH query via the postgres gateway. No DDL/DML/stored-procedures (enforced server-side). Body: { sql, params, maxRows, correlationId }. Always include correlationId."
     },
     {
       "name": "queryFleet",

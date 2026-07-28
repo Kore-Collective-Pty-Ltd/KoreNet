@@ -795,6 +795,10 @@
       "type": "http",
       "url": "https://mcp-treasury-os.korenet.cloud/mcp"
     },
+    "korenet-treasury-ops-mcp": {
+      "type": "http",
+      "url": "https://mcp-treasury-ops.korenet.cloud/mcp"
+    },
     "vendor-intelligence-mcp": {
       "type": "http",
       "url": "https://mcp-vendor-intelligence.korenet.cloud/mcp"

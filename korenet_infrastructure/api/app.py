@@ -2283,7 +2283,60 @@ def _lookup_manifest_agent(agent_id: str) -> Dict[str, Any]:
         }
         if agent_id in {str(value) for value in identifiers if value}:
             return agent
+    # Fallback: resolve against the live fleet-manager registry. The Teams/Copilot
+    # manifest packages may not be bundled into every runtime image (manifestRoot
+    # absent -> 0 manifest agents), but the runtime fleet (AgentFleetManager) still
+    # holds the real agents. Without this, getAgentStatus/routeToAgent/orchestrate
+    # 404 for every live agent id (AGT-*/BOT-*/name) even though queryFleet lists
+    # them. Returns a manifest-lookup-compatible shape so downstream handlers work.
+    fleet_agent = _lookup_fleet_manager_agent(agent_id)
+    if fleet_agent is not None:
+        return fleet_agent
     raise HTTPException(status_code=404, detail=f"Agent {agent_id} not found")
+
+
+def _lookup_fleet_manager_agent(agent_id: str) -> Optional[Dict[str, Any]]:
+    """Resolve a live fleet-manager agent by id/name/bot and adapt it to the
+    manifest-lookup return shape (agentId/name/botId/health)."""
+    try:
+        fleet_agents = _get_fleet().list_agents()
+    except Exception:  # noqa: BLE001 - fleet init/list must never 500 the lookup
+        return None
+    needle = str(agent_id)
+    for fa in fleet_agents:
+        assigned_bots = fa.get("assigned_bots") or []
+        identifiers = {
+            fa.get("agent_id"),
+            fa.get("agent_name"),
+            fa.get("assigned_bot"),
+            *assigned_bots,
+        }
+        if needle in {str(value) for value in identifiers if value}:
+            healthy = str(fa.get("status", "")).upper() == "ACTIVE"
+            return {
+                "folder": None,
+                "agentId": fa.get("agent_id"),
+                "name": fa.get("agent_name"),
+                "description": fa.get("role"),
+                "botId": fa.get("assigned_bot"),
+                "conversationStarters": [],
+                "capabilities": fa.get("capabilities", []),
+                "authorization": {},
+                "health": {
+                    "source": "fleet-manager",
+                    "healthy": healthy,
+                    "status": fa.get("status"),
+                    "armed": fa.get("armed"),
+                    "autonomous": fa.get("autonomous"),
+                    "uptimePct": fa.get("uptime_pct"),
+                    "lastHeartbeat": str(fa.get("last_heartbeat"))
+                    if fa.get("last_heartbeat")
+                    else None,
+                    "missingInstructionMarkers": [],
+                    "missingFunctions": [],
+                },
+            }
+    return None
 
 
 def _permission_runtime_status() -> Dict[str, Any]:
@@ -2409,17 +2462,32 @@ def create_app(
                     uv_variants=["UV-CORE", "UV-UNIVERSAL"],
                 )
 
-            try:
-                await loop.run_in_executor(None, _do_warm)
-                logger.info("Rail dispatcher warm-up complete")
-            except Exception as exc:  # noqa: BLE001 - startup must never crash
-                # Non-fatal: rails stay uninitialized (dispatch fail-closes)
-                # and repair_routing_tables() retries on the orchestrator cycle.
-                logger.error(
-                    "Rail dispatcher warm-up failed (non-fatal, "
-                    "dispatch fail-closed until reconnect): %s",
-                    exc,
-                )
+            async def _warm_bg() -> None:
+                try:
+                    await loop.run_in_executor(None, _do_warm)
+                    logger.info("Rail dispatcher warm-up complete")
+                except Exception as exc:  # noqa: BLE001 - startup must never crash
+                    # Non-fatal: rails stay uninitialized (dispatch fail-closes)
+                    # and repair_routing_tables() retries on the orchestrator cycle.
+                    logger.error(
+                        "Rail dispatcher warm-up failed (non-fatal, "
+                        "dispatch fail-closed until reconnect): %s",
+                        exc,
+                    )
+
+            # Fire-and-forget: the startup handler MUST return promptly so the
+            # ASGI lifespan startup completes and uvicorn begins serving
+            # /api/v1/health immediately.  AWAITING the warm-up here (the prior
+            # behaviour) keeps the lifespan pending until all ~13 bank OAuth
+            # probes finish — each up to 10s, and effectively unbounded when an
+            # endpoint hangs — so the readiness probe never passes and the pod
+            # never goes Ready even though the app is otherwise fully up (the
+            # w12 not-Ready failure mode).  Offloading to a detached background
+            # task lets the server serve health right away while warm-up
+            # continues; dispatch_payment() already fail-closes with
+            # NOT_INITIALIZED until warm-up completes, so payment safety is
+            # unchanged.  Keep a reference so the task is not garbage-collected.
+            app.state._rail_warmup_task = asyncio.create_task(_warm_bg())
 
     interceptor = KorePaymentInterceptor(
         paypack_output_dir=paypack_output_dir,
@@ -2576,6 +2644,19 @@ def create_app(
     # security boundary) — restores /api/v1/korenet/settlement/* consumed by the
     # mcp-korenet / mcp-settlement observability servers (previously 404).
     app.include_router(korenet_tools_router)
+
+    # Africa dashboard READ-ONLY API (GET only). Mounted explicitly (NOT via the
+    # external-router allowlist) so the state-changing POST actions in
+    # api/fastapi/africa_dashboard_endpoints.py (/gfo/execute, /corridor/enable,
+    # /lick/authenticate, /cross-integration/sync -> start BPM workflows, no
+    # auth) are NEVER exposed on the public gateway. Handlers are read-only +
+    # fail-closed (dashboard_live). Feeds the /africa-dashboard HTML page's
+    # client-side /api/africa-dashboard/* fetches (africa.korenet.cloud).
+    from korenet_infrastructure.api.africa_dashboard_read import (
+        router as africa_dashboard_read_router,
+    )
+
+    app.include_router(africa_dashboard_read_router)
 
     # Business Suite BPM workflow engine — mounts /api/v1/bpm/* (workflow
     # definitions, instances, tasks, approvals). The bridge/orchestrators
@@ -71963,6 +72044,229 @@ async def mcp_invoke(server: str, payload: Dict[str, Any] = Body(default_factory
         _emit_tool_error("mcp-invoke", "INFRA_MCP_FAILED", str(exc), correlation_id)
         raise HTTPException(
             status_code=502, detail=f"MCP invoke failed. Error published: {exc}"
+        ) from exc
+
+
+# ── korenet/treasury/* — treasury-os MCP (read-only) ────────────────
+#   positions  -> tos_getPositions        (per-currency net positions)
+#   liquidity  -> tos_getLiquidityCoverage (LCR / coverage snapshot)
+# These expose the Treasury capability as first-class Copilot/Teams tools
+# instead of only being reachable through the generic mcp/{server}/invoke.
+_TREASURY_MCP_DEFAULT = "https://mcp-treasury-os.korenet.cloud/mcp"
+
+
+def _treasury_mcp_url() -> str:
+    return os.environ.get("KORENET_TREASURY_MCP_URL", _TREASURY_MCP_DEFAULT)
+
+
+@app.get("/api/v1/korenet/treasury/positions")
+async def treasury_positions():
+    """Per-currency net treasury positions (native + base) via treasury-os MCP. READ-ONLY."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        result = _mcp_call(
+            _treasury_mcp_url(),
+            "tos_getPositions",
+            {"correlationId": correlation_id},
+            correlation_id,
+        )
+        return {"correlationId": correlation_id, "positions": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "treasury", "SETTLEMENT_TREASURY_POSITIONS_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502,
+            detail=f"Treasury positions failed. Error published: {exc}",
+        ) from exc
+
+
+@app.get("/api/v1/korenet/treasury/liquidity")
+async def treasury_liquidity():
+    """Treasury liquidity-coverage snapshot via treasury-os MCP. READ-ONLY."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        result = _mcp_call(
+            _treasury_mcp_url(),
+            "tos_getLiquidityCoverage",
+            {"correlationId": correlation_id},
+            correlation_id,
+        )
+        return {"correlationId": correlation_id, "liquidity": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "treasury", "SETTLEMENT_TREASURY_LIQUIDITY_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502,
+            detail=f"Treasury liquidity failed. Error published: {exc}",
+        ) from exc
+
+
+# ── fabric/query — fabric-proxy MCP (read-only transaction store) ────
+def _fabric_mcp_url() -> str:
+    """Resolve the fabric-proxy MCP URL: registry first, then env/default.
+
+    Falls back to KORENET_FABRIC_MCP_URL (default the public fabric-proxy
+    endpoint) when the running image's MCP registry has no fabric-proxy-mcp
+    entry, so the tool never fails with a spurious 'Unknown MCP server' 404.
+    """
+    try:
+        return _mcp_url_for("fabric-proxy-mcp")
+    except HTTPException:
+        return os.environ.get(
+            "KORENET_FABRIC_MCP_URL", "https://mcp-fabric-proxy.korenet.cloud/mcp"
+        )
+
+
+@app.get("/api/v1/fabric/query")
+async def fabric_query_route(
+    uetr: str = Query(..., min_length=1),
+    correlationId: Optional[str] = Query(default=None),
+):
+    """Read the Fabric transaction store by UETR via fabric-proxy MCP. READ-ONLY.
+
+    Use ROUTE-{routeId} as the uetr to read fleet route delivery status.
+    """
+    correlation_id = correlationId or str(uuid.uuid4())
+    try:
+        result = _mcp_call(
+            _fabric_mcp_url(),
+            "fabric_query",
+            {
+                "uetr": uetr,
+                "correlationId": correlation_id,
+                "source": "korenet-tools-gateway",
+            },
+            correlation_id,
+        )
+        return {"correlationId": correlation_id, "uetr": uetr, "transaction": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error("fabric", "INFRA_FABRIC_QUERY_FAILED", str(exc), correlation_id)
+        raise HTTPException(
+            status_code=502, detail=f"Fabric query failed. Error published: {exc}"
+        ) from exc
+
+
+# ── postgres/* — postgres MCP (read-only schema discovery + SELECT) ──
+@app.get("/api/v1/postgres/schemas")
+async def postgres_schemas():
+    """List non-system PostgreSQL schemas via postgres MCP. READ-ONLY."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        result = _mcp_call(
+            _mcp_url_for("postgres-mcp"),
+            "postgres_listSchemas",
+            {"correlationId": correlation_id},
+            correlation_id,
+        )
+        return {"correlationId": correlation_id, "schemas": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "postgres", "INFRA_POSTGRES_SCHEMAS_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502, detail=f"Postgres schemas failed. Error published: {exc}"
+        ) from exc
+
+
+@app.get("/api/v1/postgres/tables")
+async def postgres_tables(schema: str = Query(default="public", min_length=1)):
+    """List tables and views within a schema via postgres MCP. READ-ONLY."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        result = _mcp_call(
+            _mcp_url_for("postgres-mcp"),
+            "postgres_listTables",
+            {"schema": schema, "correlationId": correlation_id},
+            correlation_id,
+        )
+        return {"correlationId": correlation_id, "schema": schema, "tables": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "postgres", "INFRA_POSTGRES_TABLES_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502, detail=f"Postgres tables failed. Error published: {exc}"
+        ) from exc
+
+
+@app.get("/api/v1/postgres/table")
+async def postgres_describe(
+    table: str = Query(..., min_length=1),
+    schema: str = Query(default="public", min_length=1),
+):
+    """Describe a table (columns + indexes) via postgres MCP. READ-ONLY."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        result = _mcp_call(
+            _mcp_url_for("postgres-mcp"),
+            "postgres_describeTable",
+            {"table": table, "schema": schema, "correlationId": correlation_id},
+            correlation_id,
+        )
+        return {
+            "correlationId": correlation_id,
+            "schema": schema,
+            "table": table,
+            "definition": result,
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "postgres", "INFRA_POSTGRES_DESCRIBE_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502, detail=f"Postgres describe failed. Error published: {exc}"
+        ) from exc
+
+
+@app.post("/api/v1/postgres/query")
+async def postgres_query_route(payload: Dict[str, Any] = Body(default_factory=dict)):
+    """Run a read-only parameterized SELECT/WITH query via postgres MCP. READ-ONLY.
+
+    No DDL/DML/stored-procedures — the postgres MCP enforces this server-side.
+    """
+    correlation_id = payload.get("correlationId") or str(uuid.uuid4())
+    sql = payload.get("sql") or payload.get("query")
+    if not sql:
+        raise HTTPException(status_code=400, detail="sql is required")
+    max_rows = int(payload.get("maxRows", 100))
+    max_rows = max(1, min(max_rows, 1000))
+    params = payload.get("params") or []
+    try:
+        result = _mcp_call(
+            _mcp_url_for("postgres-mcp"),
+            "postgres_query",
+            {
+                "sql": sql,
+                "params": params,
+                "maxRows": max_rows,
+                "correlationId": correlation_id,
+            },
+            correlation_id,
+            timeout=30,
+        )
+        return {"correlationId": correlation_id, "rows": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "postgres", "INFRA_POSTGRES_QUERY_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502, detail=f"Postgres query failed. Error published: {exc}"
         ) from exc
 
 

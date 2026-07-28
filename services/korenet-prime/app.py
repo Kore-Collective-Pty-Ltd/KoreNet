@@ -35,6 +35,7 @@ from typing import Any, Dict, List, Optional
 import embeddings
 from anomaly import AnomalyDetector, AnomalyError
 from commandcentre import CommandCentre, CommandCentreError
+from correlation import CorrelationAnalyzer, CorrelationError
 from diagnostics import AgentDiagnostics, DiagnosticsError
 from enterprise_search import (
     EnterpriseSearch,
@@ -46,6 +47,7 @@ from eventfabric import EventPublisher, EventValidationError
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import StreamingResponse
 from fleet_seed import seed_fleet
+from forecast import Forecaster, ForecastError
 from knowledgegraph import KnowledgeGraph, KnowledgeGraphError
 from memory import MemoryFabric
 from pydantic import BaseModel, Field
@@ -113,6 +115,8 @@ _graph = KnowledgeGraph()
 _rca = RootCauseAnalyzer()
 _diagnostics = AgentDiagnostics()
 _anomaly = AnomalyDetector()
+_forecaster = Forecaster()
+_correlation = CorrelationAnalyzer()
 _enterprise_search = EnterpriseSearch(
     [
         MemorySearchSource(_memory, "session"),
@@ -281,6 +285,21 @@ class AnomalyDetect(BaseModel):
     points: List[Any] = Field(..., min_length=1,
                               description="ordered numbers, or {value, timestamp?, label?}")
     method: str = Field(default="robust_z", description="robust_z | ewma")
+
+
+class ForecastRequest(BaseModel):
+    metric: str = Field(..., min_length=1)
+    points: List[Any] = Field(..., min_length=1,
+                              description="ordered numbers, or {value, timestamp?, label?}")
+    horizon: Optional[int] = Field(default=None, ge=1, le=1000,
+                                   description="steps ahead; defaults to 5")
+    method: str = Field(default="linear", description="linear | holt")
+
+
+class CorrelationRequest(BaseModel):
+    series: Dict[str, List[Any]] = Field(..., min_length=2,
+                                         description="name -> ordered numbers or {value,...}; all equal length")
+    method: str = Field(default="pearson", description="pearson | spearman")
 
 
 # ---------------------------------------------------------------- app
@@ -790,6 +809,53 @@ def anomaly_detect(req: AnomalyDetect,
            "worstSeverity": report["worstSeverity"]},
           severity="HIGH" if report["worstSeverity"] in ("HIGH", "CRITICAL") else
           "MEDIUM" if report["worstSeverity"] == "MEDIUM" else "LOW")
+    report["correlationId"] = cid
+    return report
+
+
+# ---------------------------------------------------------------- forecasting (#27)
+@app.post("/api/v1/forecast")
+def forecast_metric(req: ForecastRequest,
+                    x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+    """Project a metric time-series forward (capability #27). READ-ONLY
+    analytics: OLS linear-trend or Holt double-exponential smoothing with an
+    in-sample residual prediction band. Never mutates any financial or
+    settlement state. Fail-closed on malformed input."""
+    cid = _cid(x_correlation_id)
+    try:
+        report = _forecaster.forecast(req.metric, req.points,
+                                      horizon=req.horizon, method=req.method)
+    except ForecastError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    _emit("korenet_prime.forecast", cid,
+          {"metric": report["metric"], "method": report["method"],
+           "horizon": report["horizon"],
+           "trendDirection": report["trendDirection"],
+           "sufficientData": report["sufficientData"]},
+          severity="LOW")
+    report["correlationId"] = cid
+    return report
+
+
+# ---------------------------------------------------------------- correlation (#28)
+@app.post("/api/v1/correlation")
+def correlation_analyze(req: CorrelationRequest,
+                        x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+    """Compute the pairwise correlation matrix across metric series (capability
+    #28). READ-ONLY analytics: Pearson (linear) or Spearman (rank/monotonic)
+    with per-pair strength + a strongest-relationship roster. Never mutates any
+    financial or settlement state. Fail-closed on malformed input."""
+    cid = _cid(x_correlation_id)
+    try:
+        report = _correlation.analyze(req.series, method=req.method)
+    except CorrelationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    strongest = report["strongestPair"]
+    _emit("korenet_prime.correlation", cid,
+          {"method": report["method"], "seriesCount": report["seriesCount"],
+           "maxAbsCoefficient": report["maxAbsCoefficient"],
+           "strongestStrength": strongest["strength"] if strongest else "NONE"},
+          severity="LOW")
     report["correlationId"] = cid
     return report
 

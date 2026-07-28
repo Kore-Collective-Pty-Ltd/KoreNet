@@ -4,7 +4,7 @@ description: >
   Fleet commander and strategic operations specialist for KoreNet. Manages payment routing
   across global corridors, orchestrates multi-rail settlement, and commands fleet-scale
   transaction processing with military precision.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode

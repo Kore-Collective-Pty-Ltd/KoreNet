@@ -4,7 +4,7 @@ description: >
   KoreNet sovereign policy enforcement agent. Applies hybrid signature gates,
   rate-limit buckets, and compliance enforcement rails for high-assurance payment
   and vault operations. Routes writes through Fabric with full audit trail.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode

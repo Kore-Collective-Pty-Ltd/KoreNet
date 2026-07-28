@@ -4,7 +4,7 @@ description: >
   AI/ML orchestrator and sovereign model registry for KoreNet. Manages MLflow model
   lifecycle, Kafka model-event pipelines, GPU inference fleets, and sovereign AI
   workloads. The intelligence engine of the KoreNet sovereign stack.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode

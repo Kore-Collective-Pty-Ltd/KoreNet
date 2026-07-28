@@ -4,7 +4,7 @@ description: >
   First-response KoreNet squad. Triages support tickets and customer-facing payment issues,
   bridges bank-side escalations into KoreNet Ops, and runs the first-contact playbooks for
   institutional counterparties.
-model: claude-opus-4-8
+model: claude-opus-5
 tools:
   # -- VS Code built-in tools --
   - type: vscode
