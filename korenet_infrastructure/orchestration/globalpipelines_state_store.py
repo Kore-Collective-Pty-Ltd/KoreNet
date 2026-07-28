@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlparse
 
+from korenet_infrastructure.persistence.sync_ledger_schema import normalize_pg_dsn
 from korenet_infrastructure.services.redis_url import normalize_redis_url
 
 logger = logging.getLogger(__name__)
@@ -72,9 +73,12 @@ class AzureManagedPipelineStateStore:
 
     @staticmethod
     def _validate_postgres(dsn: str) -> str:
-        value = (dsn or "").strip()
-        if not value:
+        raw = (dsn or "").strip()
+        if not raw:
             raise ValueError("KORENET_PG_CONNECTION_STRING is required")
+        # The shared Key Vault secret is ADO.NET keyword form (Server=...;User Id=...);
+        # asyncpg only accepts a postgresql:// URI DSN.
+        value = normalize_pg_dsn(raw)
         lowered = value.lower()
         if ".postgres.database.azure.com" not in lowered:
             raise ValueError("PostgreSQL must use Azure Database for PostgreSQL")
