@@ -2031,6 +2031,13 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
 // and approval planning, but keep execution fail-closed. Adding an entry here
 // never grants execution capability and never changes the Phase 0 allow-list.
 const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = [
+  // Authored PROPOSE-ONLY / INERT per docs/runbooks/RB-SENTINEL-ARM-001.yaml
+  // (proposeOnly=true, authoredInert=true, agentMayNotSign=true). Arming the
+  // Sentinel security control plane is Tier-2 "never agent-liftable" per
+  // docs/governance/agent-authority-tiers.md Invariant 1. No dispatcher is
+  // bound and none will be added by an agent; the fail-closed pending registry
+  // below already forces disabledForExecution/executable/directExecutionSupported.
+  ['RB-SENTINEL-ARM-001', 'Sentinel Security Control Plane Arming', 'CRITICAL', 'docs/runbooks/RB-SENTINEL-ARM-001.yaml'],
   ['rb-autonomous-operator-access-v1', 'Autonomous Operator Access', 'HIGH', 'config/runbooks/rb-autonomous-operator-access-v1.yaml'],
   ['rb-autonomous-operator-activate-v1', 'Autonomous Operator Activation', 'HIGH', 'config/runbooks/rb-autonomous-operator-activate-v1.yaml'],
   ['RB-CAPITEC-ABSA-1B-SAMOS-T0-001', 'Capitec to ABSA 1B SAMOS T0', 'CRITICAL', 'config/runbooks/rb-capitec-absa-1b-samos-t0-001.yaml'],
@@ -2983,7 +2990,7 @@ function createMcpServer(): McpServer {
       }).catch((pubErr: unknown) => {
         log(corrId, 'CRITICAL', `Failed to publish rejection audit event: ${pubErr instanceof Error ? pubErr.message : String(pubErr)}`);
       });
-      throw new Error('[SECURITY] Emergency Payroll runbook is ARMED-eligible but execution-disabled.');
+      throw new Error(`[SECURITY] Runbook "${runbookId}" (${registration.title}) is registered but disabled for execution.`);
     }
 
     log(corrId, severity, `Runbook execution AUTHORIZED: ${runbookId}`, {
