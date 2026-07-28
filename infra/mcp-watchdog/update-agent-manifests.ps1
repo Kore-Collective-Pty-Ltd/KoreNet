@@ -241,34 +241,22 @@ foreach ($file in $agentFiles) {
             $toolsYaml = "tools: [$($quotedSelectors -join ', ')]`n"
         }
         else {
-            # Build tools section for YAML
-            $toolsYaml = "tools:`n"
-            $toolsYaml += "  # -- VS Code built-in tools --`n"
-            $toolsYaml += "  - type: vscode`n"
-            $toolsYaml += "    tool: codebase`n"
-            $toolsYaml += "  - type: vscode`n"
-            $toolsYaml += "    tool: editFiles`n"
-            $toolsYaml += "  - type: vscode`n"
-            $toolsYaml += "    tool: runInTerminal`n"
-            $toolsYaml += "  - type: vscode`n"
-            $toolsYaml += "    tool: problems`n"
-            $toolsYaml += "  - type: vscode`n"
-            $toolsYaml += "    tool: search`n"
-
-            # Add MCP server declarations
-            foreach ($serverName in $mcpServers | Sort-Object) {
-                $serverConfig = $config.mcpServers.$serverName
-                if ($serverConfig.tools) {
-                    $toolsYaml += "  # -- $serverName --`n"
-                    foreach ($tool in $serverConfig.tools) {
-                        $toolsYaml += "  - mcp: $serverName`n"
-                        $toolsYaml += "    tool: $tool`n"
-                    }
-                } else {
-                    $toolsYaml += "  # -- $serverName (all tools) --`n"
-                    $toolsYaml += "  - mcp: $serverName`n"
-                }
-            }
+            # Emit the VS Code-parseable INLINE string-array form: a flat list of
+            # built-in tool-set names + `<server>/*` wildcards. The block
+            # `- mcp:` / `- type:` MAPPING form is NOT understood by the VS Code
+            # chat-agent loader, which silently strips every entry on load -- the
+            # long-standing "tools keep getting stripped" symptom. Keep this in lock
+            # step with the copilot-prime branch above (same selector vocabulary).
+            $builtInTools = @(
+                'vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web',
+                'browser', 'todo'
+            )
+            $selectors = @($builtInTools)
+            $selectors += @($mcpServers | Sort-Object | ForEach-Object { "$_/*" })
+            $quotedSelectors = @($selectors | Select-Object -Unique | ForEach-Object {
+                "'$(($_ -replace "'", "''"))'"
+            })
+            $toolsYaml = "tools: [$($quotedSelectors -join ', ')]`n"
         }
         
         # Replace any existing tools section(s) with one canonical block (idempotent).
@@ -347,31 +335,27 @@ if (-not $DryRun -and $errors -eq 0) {
     foreach ($file in $agentFiles) {
         $agentName = $file.BaseName -replace '\.agent$', ''
         $content = Get-Content $file.FullName -Raw
-        # Protected / hand-authored (inline `tools: [ ... ]`) agents manage their own
-        # grant and are exempt from the block-list Graph-defaults validation below.
-        if ($agentName -in $ProtectedAgents -or $content -match '(?m)^tools:\s*\[') {
-            continue
-        }
-        if ($agentName -ne 'copilot-prime' -and
-            ($content -notmatch '(?m)^\s+- mcp: graph-mcp\s*$' -or
-             $content -notmatch '(?m)^\s+tool: msgraph_postTeamsMessage\s*$' -or
-             $content -notmatch '(?m)^\s+tool: msgraph_listSubscriptions\s*$')) {
-            $graphValidationErrors += "$agentName is missing fleet-wide Graph defaults"
+        # Hand-authored (explicitly protected) agents manage their own grant and are
+        # exempt from the generated-defaults validation. copilot-prime is validated
+        # separately above. Every other agent is now generator-managed in the same
+        # VS Code-parseable INLINE `tools: [ ... ]` string-array form.
+        if ($agentName -in $ProtectedAgents) { continue }
+        if ($agentName -eq 'copilot-prime') { continue }
+
+        if (([regex]::Matches($content, '(?m)^tools:\s*\[')).Count -ne 1) {
+            $graphValidationErrors += "$agentName does not have exactly one explicit tools array"
         }
 
-        $hasGraphAdmin = if ($agentName -eq 'copilot-prime') {
-            $content -match [regex]::Escape("'graph-mcp/*'")
+        # Fleet-wide Graph messaging default (the `/*` wildcard covers
+        # msgraph_postTeamsMessage / msgraph_listSubscriptions and the rest).
+        if ($content -notmatch [regex]::Escape("'graph-mcp/*'")) {
+            $graphValidationErrors += "$agentName is missing fleet-wide Graph defaults ('graph-mcp/*')"
         }
-        else {
-            $content -match '(?m)^\s+- mcp: graph-subscription-admin-mcp\s*$'
-        }
+
+        # Privileged Graph subscription admin limited to the governance allowlist.
+        $hasGraphAdmin = $content -match [regex]::Escape("'graph-subscription-admin-mcp/*'")
         if ($hasGraphAdmin -ne ($agentName -in $authorizedGraphAdmins)) {
             $graphValidationErrors += "$agentName Graph admin grant does not match governance allowlist"
-        }
-
-        if ($agentName -ne 'copilot-prime' -and
-            ([regex]::Matches($content, '(?m)^tools:\s*$')).Count -ne 1) {
-            $graphValidationErrors += "$agentName does not have exactly one canonical tools section"
         }
     }
 
