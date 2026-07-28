@@ -36,6 +36,8 @@ jobs:
           CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
         run: |
           set -euo pipefail
+          # self-hosted runner work dirs can be owned by another uid; git aborts without this
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
           test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
           [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
           git fetch origin main
