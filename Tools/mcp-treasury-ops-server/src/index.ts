@@ -41,7 +41,22 @@ type OutcomeStatus = 'PASS' | 'FAIL' | 'BLOCKED' | 'ERROR';
 // Configuration
 // ---------------------------------------------------------------------------
 const SERVICE_NAME = 'mcp-treasury-ops-server';
+const CONNECTOR_NAME = 'korenet-treasury-ops';
 const TOOLSET_NAME = 'korenet-treasury-ops-mcp';
+
+const CONNECTOR_METADATA = {
+  name: CONNECTOR_NAME,
+  version: '1.0',
+  provider: 'KoreNet',
+  aliases: ['korenet', 'treasury', 'vault', 'fleet', 'eventbus', 'fabric', 'postgres', 'verification'],
+  supportsDiscovery: true,
+  supportsActions: true,
+  supportsMCP: true,
+  supportsEvents: true,
+  supportsFiles: true,
+  supportsGraph: true,
+  supportsAgentRouting: true,
+} as const;
 
 const TREASURY_AGENT_ID = process.env['TREASURY_AGENT_ID'] ?? '15d501a1-c147-40b5-b071-a9b8fb22d198';
 const LICK_SIGNATURE_ID = process.env['LICK_SIGNATURE_ID'] ?? 'LICK-ETERNAL_DRAGON_KINGDOM';
@@ -56,6 +71,7 @@ const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? (KORENET_API_BASE_
 
 const POSTGRES_MCP_URL = process.env['POSTGRES_MCP_URL'];
 const FABRIC_PROXY_MCP_URL = process.env['FABRIC_PROXY_MCP_URL'];
+const GRAPH_MCP_URL = process.env['GRAPH_MCP_URL'];
 
 const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
 const DEFAULT_ERROR_TOPIC = process.env['DEFAULT_ERROR_TOPIC'] ?? 'korenet-vault-errors';
@@ -174,6 +190,31 @@ async function routeError(
 ): Promise<string | null> {
   const target = ALLOWED_ERROR_TOPICS.has(topic) ? topic : DEFAULT_ERROR_TOPIC;
   log(correlationId, severity, message, { errorCode, topic: target, context });
+  if (KORENET_API_BASE_URL) {
+    try {
+      await korenetApi(
+        'POST',
+        '/api/v1/events/error',
+        {
+          errorCode,
+          component: SERVICE_NAME,
+          topic: target,
+          message,
+          severity,
+          details: context ?? {},
+          correlationId,
+          agentId: TREASURY_AGENT_ID,
+        },
+        correlationId,
+      );
+      return target;
+    } catch (err) {
+      log(correlationId, 'HIGH', 'KoreNet error fan-out failed; attempting direct Service Bus fallback', {
+        errorCode,
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
   if (!serviceBusClient) return null;
   const sender = serviceBusClient.createSender(target);
   try {
@@ -238,9 +279,20 @@ async function pnrPreflight(correlationId: string): Promise<void> {
 // ---------------------------------------------------------------------------
 // KoreNet API (Workload-Identity token) — fleet registry, audit, events, EventGrid
 // ---------------------------------------------------------------------------
-async function korenetApi(method: 'GET' | 'POST', path: string, body: Record<string, unknown> | undefined, correlationId: string): Promise<{ status: number; body: unknown }> {
+async function korenetApi(
+  method: 'GET' | 'POST',
+  path: string,
+  body: unknown,
+  correlationId: string,
+  additionalHeaders: Record<string, string> = {},
+): Promise<{ status: number; body: unknown }> {
   if (!KORENET_API_BASE_URL) throw new Error('KORENET_API_BASE_URL (or KORENET_API_URL) is required');
-  const headers: Record<string, string> = { Accept: 'application/json', 'x-correlation-id': correlationId, 'X-Kore-Agent-Id': TREASURY_AGENT_ID };
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    'x-correlation-id': correlationId,
+    'X-Kore-Agent-Id': TREASURY_AGENT_ID,
+    ...additionalHeaders,
+  };
   if (body) headers['Content-Type'] = 'application/json';
   if (KORENET_API_SCOPE) {
     const token = await credential.getToken(KORENET_API_SCOPE);
@@ -316,6 +368,30 @@ async function fabricWriteViaProxy(
   });
 }
 
+async function graphToolCall(
+  toolName: string,
+  args: Record<string, unknown>,
+  correlationId: string,
+  signed?: LickEnvelope,
+): Promise<unknown> {
+  if (!GRAPH_MCP_URL) throw new Error('GRAPH_MCP_URL not configured — Graph operations route through graph-mcp only (fail-closed)');
+  const headers: Record<string, string> = { 'X-Kore-Agent-Id': TREASURY_AGENT_ID };
+  if (signed) {
+    headers['X-Kore-LICK-KeyId'] = LICK_SIGNATURE_ID;
+    headers['X-Kore-LICK-Signature'] = signed.signature;
+    headers['X-Kore-LICK-Timestamp'] = signed.timestamp;
+    headers['X-Kore-LICK-Nonce'] = signed.nonce;
+  }
+  return mcpToolCall({
+    baseUrl: GRAPH_MCP_URL,
+    toolName,
+    args,
+    correlationId,
+    timeoutMs: REQUEST_TIMEOUT_MS,
+    headers,
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Response envelope — minimum audit schema for every tool call
 // ---------------------------------------------------------------------------
@@ -366,7 +442,10 @@ function buildEnvelope(input: EnvelopeInput): Record<string, unknown> {
 }
 
 function ok(envelope: Record<string, unknown>) {
-  return { content: [{ type: 'text' as const, text: JSON.stringify(envelope) }] };
+  return {
+    content: [{ type: 'text' as const, text: JSON.stringify(envelope) }],
+    structuredContent: envelope,
+  };
 }
 
 /**
@@ -401,7 +480,11 @@ async function runTool(
     // Return the audit envelope (not isError) so callers always get the schema;
     // include the raw failure detail alongside for debugging.
     const failure = createToolFailureResult(operation, correlationId, { causationId }, err);
-    return { content: [{ type: 'text' as const, text: JSON.stringify(envelope) }, ...failure.content], isError: true as const };
+    return {
+      content: [{ type: 'text' as const, text: JSON.stringify(envelope) }, ...failure.content],
+      structuredContent: envelope,
+      isError: true as const,
+    };
   }
 }
 
@@ -431,6 +514,21 @@ function requireStateChangeAuthority(
   return { ok: true };
 }
 
+async function authorizeStateChange(
+  operation: string,
+  payload: Record<string, unknown>,
+  correlationId: string,
+  causationId: string,
+  lickSignatureId: string | undefined,
+  signedHeaders: SignedHeaders | undefined,
+): Promise<{ authorized: true; digest: string } | { authorized: false; reason: string }> {
+  const digest = sha256Hex(JSON.stringify({ op: operation, ...payload, correlationId, causationId }));
+  const authz = requireStateChangeAuthority(causationId, lickSignatureId, signedHeaders, digest);
+  if (!authz.ok) return { authorized: false, reason: authz.reason };
+  await pnrPreflight(correlationId);
+  return { authorized: true, digest };
+}
+
 // ---------------------------------------------------------------------------
 // Zod shapes
 // ---------------------------------------------------------------------------
@@ -444,27 +542,138 @@ const signedHeadersSchema = z
   })
   .optional();
 
+const toolOutputSchema = z
+  .object({
+    correlationId: z.string(),
+    causationId: z.string().nullable(),
+    status: z.enum(['PASS', 'FAIL', 'BLOCKED', 'ERROR']),
+    operation: z.string(),
+    toolset: z.string(),
+    agentId: z.string(),
+    evidenceIds: z.array(z.string()),
+    auditRecordId: z.string().nullable(),
+    eventsPublished: z.array(z.string()),
+    errors: z.array(z.unknown()),
+    timestamp: z.string(),
+    signedReceipt: z.object({
+      receiptId: z.string(),
+      signatureId: z.string(),
+      hash: z.string(),
+      signature: z.string().nullable(),
+      signed: z.boolean(),
+    }),
+  })
+  .passthrough();
+
 // ---------------------------------------------------------------------------
 // MCP server + tools
 // ---------------------------------------------------------------------------
-function createMcpServer(): McpServer {
-  const mcpServer = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
+export function createMcpServer(): McpServer {
+  const mcpServer = new McpServer({ name: CONNECTOR_NAME, version: '1.0.0' });
+  // Avoid recursive generic expansion across the shared registration wrapper.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const tool = (mcpServer.tool as any).bind(mcpServer);
+  const registerTool = (mcpServer.registerTool as any).bind(mcpServer);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const registerPrompt = (mcpServer.registerPrompt as any).bind(mcpServer);
+  const tool = (
+    name: string,
+    description: string,
+    inputSchema: Record<string, z.ZodTypeAny>,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    handler: (args: any) => Promise<any>,
+  ) =>
+    registerTool(
+      name,
+      {
+        title: name,
+        description,
+        inputSchema,
+        outputSchema: toolOutputSchema.shape,
+      },
+      handler,
+    );
+
+  tool(
+    'getConnectorMetadata',
+    'Return the KoreNet Treasury Operations connector identity, aliases, discovery flags, endpoints and indexed capability terms. READ-ONLY.',
+    { correlationId: z.string().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return runTool('getConnectorMetadata', corrId, undefined, 'korenet-infrastructure-errors', async () => ({
+        status: 'PASS',
+        extra: {
+          connector: CONNECTOR_METADATA,
+          mcpEndpoint: 'https://mcp.korenet.cloud',
+          capabilities: ['treasury', 'vault', 'reconciliation', 'verification', 'funding', 'fleet', 'agent', 'orchestration', 'eventbus', 'eventgrid', 'fabric', 'postgres', 'graph'],
+          protocolMethods: ['tools/list', 'tools/call', 'resources/list', 'resources/read', 'prompts/list', 'prompts/get'],
+        },
+      }));
+    },
+  );
+
+  mcpServer.registerResource(
+    'korenet-treasury-ops-connector',
+    'korenet://connectors/korenet-treasury-ops',
+    {
+      title: 'KoreNet Treasury Operations Connector',
+      description: 'Connector metadata, aliases and indexed operational capabilities.',
+      mimeType: 'application/json',
+    },
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.toString(),
+          mimeType: 'application/json',
+          text: JSON.stringify({
+            ...CONNECTOR_METADATA,
+            capabilities: ['treasury', 'vault', 'reconciliation', 'verification', 'funding', 'fleet', 'agent', 'orchestration', 'eventbus', 'eventgrid', 'fabric', 'postgres', 'graph'],
+          }),
+        },
+      ],
+    }),
+  );
+
+  registerPrompt(
+    'treasury-operations',
+    {
+      title: 'KoreNet Treasury Operations',
+      description: 'Build a correlation-aware treasury operation request using discoverable gateway tools.',
+      argsSchema: {
+        objective: z.string().min(1),
+        correlationId: z.string().optional(),
+      },
+    },
+    async ({ objective, correlationId }: { objective: string; correlationId?: string }) => ({
+      messages: [
+        {
+          role: 'user',
+          content: {
+            type: 'text',
+            text: `Use KoreNet Treasury Operations tools to ${objective}. Preserve correlationId ${correlationId ?? 'generated-by-tool'}, query fleet status before routing, and return signed audit evidence.`,
+          },
+        },
+      ],
+    }),
+  );
 
   // ======================= 1. Fleet discovery & routing =======================
   tool(
     'queryFleet',
     'Discover available KoreNet agents/tools by capability, domain, environment and health. Returns agentId, agentName, capabilities, environment, health, supportedActions, authRequirements and correlationId. Use to find validate/reconcile/verify tools and to decide routing. READ-ONLY.',
     {
+      capability: z.string().default(''),
+      environment: z.string().default(''),
       filters: z.record(z.unknown()).default({}),
       correlationId: z.string().optional(),
     },
-    async ({ filters, correlationId }: { filters: Record<string, unknown>; correlationId?: string }) => {
+    async ({ capability, environment, filters, correlationId }: { capability: string; environment: string; filters: Record<string, unknown>; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return runTool('queryFleet', corrId, undefined, 'korenet-infrastructure-errors', async () => {
-        const res = await korenetApi('POST', '/api/v1/fleet/query', { filters, correlationId: corrId, agentId: TREASURY_AGENT_ID }, corrId);
-        return { status: 'PASS', extra: { fleet: res.body } };
+        const res = await korenetApi('GET', '/api/v1/fleet/agents', undefined, corrId);
+        const body = res.body as { agents?: Array<Record<string, unknown>> };
+        const searchTerms = [capability, environment, ...Object.values(filters).map(String)].filter(Boolean).map((term) => term.toLowerCase());
+        const agents = (body.agents ?? []).filter((agent) => searchTerms.every((term) => JSON.stringify(agent).toLowerCase().includes(term)));
+        return { status: 'PASS', extra: { agents, fleet: body } };
       });
     },
   );
@@ -487,20 +696,27 @@ function createMcpServer(): McpServer {
     'Route a validation/reconciliation/verification task envelope to an approved fleet agent via the EventBus routing layer. Sets senderAgentId to this treasury agent. Requires correlationId + causationId.',
     {
       agentId: z.string().min(1),
-      taskEnvelope: z.record(z.unknown()),
+      task: z.record(z.unknown()).optional(),
+      taskEnvelope: z.record(z.unknown()).optional(),
       correlationId: z.string().min(1),
       causationId: z.string().min(1),
+      lickSignatureId: z.string().optional(),
+      signedHeaders: signedHeadersSchema,
     },
-    async ({ agentId, taskEnvelope, correlationId, causationId }: { agentId: string; taskEnvelope: Record<string, unknown>; correlationId: string; causationId: string }) => {
+    async ({ agentId, task, taskEnvelope, correlationId, causationId, lickSignatureId, signedHeaders }: { agentId: string; task?: Record<string, unknown>; taskEnvelope?: Record<string, unknown>; correlationId: string; causationId: string; lickSignatureId?: string; signedHeaders?: SignedHeaders }) => {
       return runTool('routeToAgent', correlationId, causationId, 'korenet-infrastructure-errors', async () => {
+        const routedTask = task ?? taskEnvelope;
+        if (!routedTask) throw new Error('task is required');
+        const authority = await authorizeStateChange('routeToAgent', { agentId, task: routedTask }, correlationId, causationId, lickSignatureId, signedHeaders);
+        if (!authority.authorized) return { status: 'BLOCKED', errors: [{ code: 'AUTHORITY_MISSING', message: authority.reason }] };
         const res = await korenetApi(
           'POST',
           '/api/v1/fleet/route',
-          { targetAgentId: agentId, senderAgentId: TREASURY_AGENT_ID, taskEnvelope, correlationId, causationId },
+          { targetAgentId: agentId, senderAgentId: TREASURY_AGENT_ID, taskEnvelope: routedTask, correlationId, causationId },
           correlationId,
         );
         const routeId = (res.body as { routeId?: string })?.routeId ?? null;
-        return { status: 'PASS', extra: { agentId, routeId, routeResponse: res.body } };
+        return { status: 'PASS', extra: { agentId, executionId: routeId, routeId, routeResponse: res.body } };
       });
     },
   );
@@ -539,14 +755,14 @@ function createMcpServer(): McpServer {
     'validatePayrollFundingPath',
     'Validate the payroll funding path end-to-end: verify funding source, routing path and settlement behavior, and confirm operational status. READ-ONLY (evidenceMode=audit) unless explicitly authorized for a state transition. Never moves money. Returns PASS/FAIL/BLOCKED with evidenceIds, auditIds, settlementReferences, exceptions and a signed validation outcome.',
     {
-      payrollRunbookId: z.string().min(1),
-      payrollPeriod: z.string().min(1),
+      payrollRunbookId: z.string().default(''),
+      payrollPeriod: z.string().default(''),
       expectedFundingSource: z.string().min(1),
       expectedRoute: z.string().min(1),
       expectedSettlementBehavior: z.string().min(1),
       correlationId: z.string().min(1),
-      causationId: z.string().min(1),
-      evidenceMode: z.literal('audit'),
+      causationId: z.string().optional(),
+      evidenceMode: z.literal('audit').default('audit'),
     },
     async (args: {
       payrollRunbookId: string;
@@ -555,7 +771,7 @@ function createMcpServer(): McpServer {
       expectedRoute: string;
       expectedSettlementBehavior: string;
       correlationId: string;
-      causationId: string;
+      causationId?: string;
       evidenceMode: 'audit';
     }) => {
       return runTool('validatePayrollFundingPath', args.correlationId, args.causationId, 'korenet-settlement-errors', async () => {
@@ -615,34 +831,42 @@ function createMcpServer(): McpServer {
     {
       vaultId: z.string().optional(),
       vaultScope: z.string().optional(),
-      migrationBatchId: z.string().min(1),
-      recordsScope: z.string().min(1),
-      balanceAsOf: z.string().min(1),
+      migrationId: z.string().optional(),
+      migrationBatchId: z.string().optional(),
+      recordsScope: z.string().default('all'),
+      balanceDate: z.string().optional(),
+      balanceAsOf: z.string().optional(),
       correlationId: z.string().min(1),
-      causationId: z.string().min(1),
-      evidenceMode: z.literal('audit'),
+      causationId: z.string().optional(),
+      evidenceMode: z.literal('audit').default('audit'),
     },
     async (args: {
       vaultId?: string;
       vaultScope?: string;
-      migrationBatchId: string;
+      migrationId?: string;
+      migrationBatchId?: string;
       recordsScope: string;
-      balanceAsOf: string;
+      balanceDate?: string;
+      balanceAsOf?: string;
       correlationId: string;
-      causationId: string;
+      causationId?: string;
       evidenceMode: 'audit';
     }) => {
       return runTool('reconcileVault', args.correlationId, args.causationId, 'korenet-vault-errors', async () => {
         if (!args.vaultId && !args.vaultScope) throw new Error('vaultId or vaultScope is required');
+        const migrationBatchId = args.migrationId ?? args.migrationBatchId;
+        const balanceAsOf = args.balanceDate ?? args.balanceAsOf;
+        if (!migrationBatchId) throw new Error('migrationId is required');
+        if (!balanceAsOf) throw new Error('balanceDate is required');
         const res = await korenetApi(
           'POST',
           '/api/v1/treasury/vault/reconcile',
           {
             vaultId: args.vaultId ?? null,
             vaultScope: args.vaultScope ?? null,
-            migrationBatchId: args.migrationBatchId,
+            migrationBatchId,
             recordsScope: args.recordsScope,
-            balanceAsOf: args.balanceAsOf,
+            balanceAsOf,
             evidenceMode: args.evidenceMode,
             correlationId: args.correlationId,
             causationId: args.causationId,
@@ -748,13 +972,52 @@ function createMcpServer(): McpServer {
   );
 
   tool(
+    'executeFormalVerification',
+    'Perform the governed formal-verification checklist for a treasury record. READ-ONLY. Returns PASS/FAIL/BLOCKED with evidence IDs and correlation ID.',
+    {
+      recordId: z.string().min(1),
+      verificationStatus: z.string().min(1),
+      checklistId: z.string().min(1),
+      correlationId: z.string().min(1),
+      causationId: z.string().optional(),
+      evidenceIds: z.array(z.string()).default([]),
+    },
+    async (args: { recordId: string; verificationStatus: string; checklistId: string; correlationId: string; causationId?: string; evidenceIds: string[] }) => {
+      return runTool('executeFormalVerification', args.correlationId, args.causationId, 'korenet-compliance-errors', async () => {
+        const res = await korenetApi(
+          'POST',
+          '/api/v1/treasury/formal-verification/checklist',
+          {
+            targetRecordId: args.recordId,
+            currentVerificationStatus: args.verificationStatus,
+            checklistId: args.checklistId,
+            evidenceIds: args.evidenceIds,
+            reviewerContext: {},
+            correlationId: args.correlationId,
+            causationId: args.causationId ?? null,
+            agentId: TREASURY_AGENT_ID,
+          },
+          args.correlationId,
+        );
+        const body = res.body as { outcome?: OutcomeStatus; formalVerificationEvidenceId?: string; checklistResults?: unknown; approvalSatisfied?: boolean };
+        return {
+          status: body.outcome ?? 'FAIL',
+          evidenceIds: body.formalVerificationEvidenceId ? [body.formalVerificationEvidenceId] : [],
+          extra: { checklistResults: body.checklistResults ?? null, approvalSatisfied: body.approvalSatisfied ?? false },
+        };
+      });
+    },
+  );
+
+  tool(
     'updateVerificationStatus',
     'Transition a record from PENDING_FORMAL_CONFIRMATION to a confirmed state. STATE-CHANGING — routes through fabric-proxy-mcp only (no direct PostgreSQL writes), enforces optimistic concurrency (expected fromStatus), appends an audit event, and requires JWT + LICK-signed headers + formalVerificationEvidenceId + approvalReference. Returns newStatus, auditRecordId, timestamp and signed receipt.',
     {
-      targetRecordId: z.string().min(1),
-      fromStatus: z.literal('PENDING_FORMAL_CONFIRMATION'),
+      recordId: z.string().optional(),
+      targetRecordId: z.string().optional(),
+      fromStatus: z.string().min(1),
       toStatus: z.string().min(1),
-      formalVerificationEvidenceId: z.string().min(1),
+      formalVerificationEvidenceId: z.string().optional(),
       approvalReference: z.string().min(1),
       correlationId: z.string().min(1),
       causationId: z.string().min(1),
@@ -762,10 +1025,11 @@ function createMcpServer(): McpServer {
       signedHeaders: signedHeadersSchema,
     },
     async (args: {
-      targetRecordId: string;
-      fromStatus: 'PENDING_FORMAL_CONFIRMATION';
+      recordId?: string;
+      targetRecordId?: string;
+      fromStatus: string;
       toStatus: string;
-      formalVerificationEvidenceId: string;
+      formalVerificationEvidenceId?: string;
       approvalReference: string;
       correlationId: string;
       causationId: string;
@@ -773,10 +1037,12 @@ function createMcpServer(): McpServer {
       signedHeaders?: SignedHeaders;
     }) => {
       return runTool('updateVerificationStatus', args.correlationId, args.causationId, 'korenet-compliance-errors', async () => {
+        const targetRecordId = args.recordId ?? args.targetRecordId;
+        if (!targetRecordId) throw new Error('recordId is required');
         const digest = sha256Hex(
           JSON.stringify({
             op: 'updateVerificationStatus',
-            targetRecordId: args.targetRecordId,
+            targetRecordId,
             fromStatus: args.fromStatus,
             toStatus: args.toStatus,
             formalVerificationEvidenceId: args.formalVerificationEvidenceId,
@@ -786,13 +1052,13 @@ function createMcpServer(): McpServer {
           }),
         );
         const authz = requireStateChangeAuthority(args.causationId, args.lickSignatureId, args.signedHeaders, digest);
-        if (!authz.ok) return { status: 'BLOCKED', errors: [{ code: 'AUTHORITY_MISSING', message: authz.reason }], evidenceIds: [args.formalVerificationEvidenceId] };
+        if (!authz.ok) return { status: 'BLOCKED', errors: [{ code: 'AUTHORITY_MISSING', message: authz.reason }], evidenceIds: args.formalVerificationEvidenceId ? [args.formalVerificationEvidenceId] : [] };
         await pnrPreflight(args.correlationId);
         const fabricResult = await fabricWriteViaProxy(
           'treasury.verification.transition',
-          args.targetRecordId,
+          targetRecordId,
           {
-            targetRecordId: args.targetRecordId,
+            targetRecordId,
             expectedCurrentStatus: args.fromStatus, // optimistic concurrency
             toStatus: args.toStatus,
             formalVerificationEvidenceId: args.formalVerificationEvidenceId,
@@ -806,7 +1072,7 @@ function createMcpServer(): McpServer {
         return {
           status: 'PASS',
           auditRecordId: fr.auditRecordId ?? null,
-          evidenceIds: [args.formalVerificationEvidenceId],
+          evidenceIds: args.formalVerificationEvidenceId ? [args.formalVerificationEvidenceId] : [],
           extra: { newStatus: fr.newStatus ?? args.toStatus, transitionTimestamp: fr.timestamp ?? new Date().toISOString(), fabricResult },
         };
       });
@@ -855,14 +1121,19 @@ function createMcpServer(): McpServer {
     {
       eventEnvelope: z.object({
         topic: z.string().min(1),
+        eventType: z.string().optional(),
         payload: z.record(z.unknown()),
         correlationId: z.string().min(1),
         causationId: z.string().min(1),
+        lickSignatureId: z.string().optional(),
+        signedHeaders: signedHeadersSchema,
       }),
     },
-    async ({ eventEnvelope }: { eventEnvelope: { topic: string; payload: Record<string, unknown>; correlationId: string; causationId: string } }) => {
-      const { topic, payload, correlationId, causationId } = eventEnvelope;
+    async ({ eventEnvelope }: { eventEnvelope: { topic: string; eventType?: string; payload: Record<string, unknown>; correlationId: string; causationId: string; lickSignatureId?: string; signedHeaders?: SignedHeaders } }) => {
+      const { topic, eventType, payload, correlationId, causationId, lickSignatureId, signedHeaders } = eventEnvelope;
       return runTool('publishDomainEvent', correlationId, causationId, 'korenet-infrastructure-errors', async () => {
+        const authority = await authorizeStateChange('publishDomainEvent', { topic, eventType, payload }, correlationId, causationId, lickSignatureId, signedHeaders);
+        if (!authority.authorized) return { status: 'BLOCKED', errors: [{ code: 'AUTHORITY_MISSING', message: authority.reason }] };
         if (!serviceBusClient) throw new Error('SERVICE_BUS_NAMESPACE_FQDN not configured');
         const sender = serviceBusClient.createSender(topic);
         try {
@@ -889,11 +1160,15 @@ function createMcpServer(): McpServer {
         payload: z.record(z.unknown()),
         correlationId: z.string().min(1),
         causationId: z.string().min(1),
+        lickSignatureId: z.string().optional(),
+        signedHeaders: signedHeadersSchema,
       }),
     },
-    async ({ eventEnvelope }: { eventEnvelope: { topics: string[]; payload: Record<string, unknown>; correlationId: string; causationId: string } }) => {
-      const { topics, payload, correlationId, causationId } = eventEnvelope;
+    async ({ eventEnvelope }: { eventEnvelope: { topics: string[]; payload: Record<string, unknown>; correlationId: string; causationId: string; lickSignatureId?: string; signedHeaders?: SignedHeaders } }) => {
+      const { topics, payload, correlationId, causationId, lickSignatureId, signedHeaders } = eventEnvelope;
       return runTool('publishFanOut', correlationId, causationId, 'korenet-infrastructure-errors', async () => {
+        const authority = await authorizeStateChange('publishFanOut', { topics, payload }, correlationId, causationId, lickSignatureId, signedHeaders);
+        if (!authority.authorized) return { status: 'BLOCKED', errors: [{ code: 'AUTHORITY_MISSING', message: authority.reason }] };
         if (!serviceBusClient) throw new Error('SERVICE_BUS_NAMESPACE_FQDN not configured');
         const published: string[] = [];
         for (const topic of topics) {
@@ -925,11 +1200,15 @@ function createMcpServer(): McpServer {
         data: z.record(z.unknown()),
         correlationId: z.string().min(1),
         causationId: z.string().min(1),
+        lickSignatureId: z.string().optional(),
+        signedHeaders: signedHeadersSchema,
       }),
     },
-    async ({ eventEnvelope }: { eventEnvelope: { eventType: string; subject: string; data: Record<string, unknown>; correlationId: string; causationId: string } }) => {
-      const { eventType, subject, data, correlationId, causationId } = eventEnvelope;
+    async ({ eventEnvelope }: { eventEnvelope: { eventType: string; subject: string; data: Record<string, unknown>; correlationId: string; causationId: string; lickSignatureId?: string; signedHeaders?: SignedHeaders } }) => {
+      const { eventType, subject, data, correlationId, causationId, lickSignatureId, signedHeaders } = eventEnvelope;
       return runTool('publishEventGridEvent', correlationId, causationId, 'korenet-infrastructure-errors', async () => {
+        const authority = await authorizeStateChange('publishEventGridEvent', { eventType, subject, data }, correlationId, causationId, lickSignatureId, signedHeaders);
+        if (!authority.authorized) return { status: 'BLOCKED', errors: [{ code: 'AUTHORITY_MISSING', message: authority.reason }] };
         const res = await korenetApi('POST', '/api/v1/events/eventgrid/publish', { eventType, subject, data, correlationId, causationId, agentId: TREASURY_AGENT_ID }, correlationId);
         return { status: 'PASS', eventsPublished: [eventType], extra: { eventGridResponse: res.body } };
       });
@@ -937,12 +1216,44 @@ function createMcpServer(): McpServer {
   );
 
   tool(
+    'handleEventGridCallback',
+    'Validate or process an Azure Event Grid callback through the governed KoreNet callback handler. Event routing requires JWT, LICK/HMAC, causationId and PNR preflight.',
+    {
+      events: z.array(z.record(z.unknown())).min(1),
+      topic: z.string().default('korenet-infrastructure-errors'),
+      correlationId: z.string().min(1),
+      causationId: z.string().min(1),
+      lickSignatureId: z.string().optional(),
+      signedHeaders: signedHeadersSchema,
+    },
+    async (args: { events: Array<Record<string, unknown>>; topic: string; correlationId: string; causationId: string; lickSignatureId?: string; signedHeaders?: SignedHeaders }) => {
+      return runTool('handleEventGridCallback', args.correlationId, args.causationId, 'korenet-infrastructure-errors', async () => {
+        const digest = sha256Hex(JSON.stringify({ op: 'handleEventGridCallback', events: args.events, topic: args.topic, correlationId: args.correlationId, causationId: args.causationId }));
+        const authz = requireStateChangeAuthority(args.causationId, args.lickSignatureId, args.signedHeaders, digest);
+        if (!authz.ok) return { status: 'BLOCKED', errors: [{ code: 'AUTHORITY_MISSING', message: authz.reason }] };
+        await pnrPreflight(args.correlationId);
+        const res = await korenetApi(
+          'POST',
+          '/api/v1/eventgrid/callbacks',
+          args.events,
+          args.correlationId,
+          { 'X-KoreNet-CorrelationId': args.correlationId, 'X-KoreNet-Topic': args.topic, 'X-KoreNet-CausationId': args.causationId },
+        );
+        return { status: 'PASS', extra: { callbackResponse: res.body } };
+      });
+    },
+  );
+
+  tool(
     'subscribeToTopic',
     'Subscribe to (peek-lock consume from) an approved Service Bus subscription for treasury validation events. Returns the subscription binding. READ-ONLY setup.',
-    { topic: z.string().min(1), correlationId: z.string().min(1) },
-    async ({ topic, correlationId }: { topic: string; correlationId: string }) => {
-      return runTool('subscribeToTopic', correlationId, undefined, 'korenet-infrastructure-errors', async () => {
-        const res = await korenetApi('POST', '/api/v1/events/subscribe', { topic, correlationId, agentId: TREASURY_AGENT_ID }, correlationId);
+    { topic: z.string().min(1), subscription: z.string().optional(), correlationId: z.string().min(1), causationId: z.string().min(1), lickSignatureId: z.string().optional(), signedHeaders: signedHeadersSchema },
+    async ({ topic, subscription, correlationId, causationId, lickSignatureId, signedHeaders }: { topic: string; subscription?: string; correlationId: string; causationId: string; lickSignatureId?: string; signedHeaders?: SignedHeaders }) => {
+      return runTool('subscribeToTopic', correlationId, causationId, 'korenet-infrastructure-errors', async () => {
+        const subscriptionName = subscription ?? `treasury-ops-${topic}`.replace(/[^A-Za-z0-9._-]/g, '-').slice(0, 50);
+        const authority = await authorizeStateChange('subscribeToTopic', { topic, subscription: subscriptionName }, correlationId, causationId, lickSignatureId, signedHeaders);
+        if (!authority.authorized) return { status: 'BLOCKED', errors: [{ code: 'AUTHORITY_MISSING', message: authority.reason }] };
+        const res = await korenetApi('POST', '/api/v1/events/subscribe', { topic, subscription: subscriptionName, correlationId, agentId: TREASURY_AGENT_ID }, correlationId);
         return { status: 'PASS', extra: { topic, subscription: res.body } };
       });
     },
@@ -951,11 +1262,12 @@ function createMcpServer(): McpServer {
   tool(
     'receiveMessages',
     'Peek-lock receive messages from a subscription. Each returned message carries a lockToken that MUST be acknowledged. READ (with lock).',
-    { subscription: z.string().min(1), correlationId: z.string().min(1), maxMessages: z.number().int().positive().max(50).default(10) },
-    async ({ subscription, correlationId, maxMessages }: { subscription: string; correlationId: string; maxMessages: number }) => {
+    { topic: z.string().min(1), subscription: z.string().min(1), correlationId: z.string().min(1), maxMessages: z.number().int().positive().max(50).default(10) },
+    async ({ topic, subscription, correlationId, maxMessages }: { topic: string; subscription: string; correlationId: string; maxMessages: number }) => {
       return runTool('receiveMessages', correlationId, undefined, 'korenet-infrastructure-errors', async () => {
-        const res = await korenetApi('POST', '/api/v1/events/receive', { subscription, maxMessages, correlationId, agentId: TREASURY_AGENT_ID }, correlationId);
-        return { status: 'PASS', extra: { subscription, messages: res.body } };
+        const query = new URLSearchParams({ topic, subscription, maxMessages: String(maxMessages) });
+        const res = await korenetApi('GET', `/api/v1/events/receive?${query.toString()}`, undefined, correlationId);
+        return { status: 'PASS', extra: { topic, subscription, messages: res.body } };
       });
     },
   );
@@ -963,11 +1275,15 @@ function createMcpServer(): McpServer {
   tool(
     'acknowledgeMessage',
     'Acknowledge (complete) a previously received message by id/lockToken.',
-    { messageId: z.string().min(1), correlationId: z.string().min(1), causationId: z.string().optional() },
-    async ({ messageId, correlationId, causationId }: { messageId: string; correlationId: string; causationId?: string }) => {
+    { messageId: z.string().optional(), lockToken: z.string().optional(), topic: z.string().min(1), subscription: z.string().min(1), action: z.enum(['complete', 'abandon', 'deadletter']).default('complete'), correlationId: z.string().min(1), causationId: z.string().min(1), lickSignatureId: z.string().optional(), signedHeaders: signedHeadersSchema },
+    async ({ messageId, lockToken, topic, subscription, action, correlationId, causationId, lickSignatureId, signedHeaders }: { messageId?: string; lockToken?: string; topic: string; subscription: string; action: 'complete' | 'abandon' | 'deadletter'; correlationId: string; causationId: string; lickSignatureId?: string; signedHeaders?: SignedHeaders }) => {
       return runTool('acknowledgeMessage', correlationId, causationId, 'korenet-infrastructure-errors', async () => {
-        const res = await korenetApi('POST', '/api/v1/events/acknowledge', { messageId, correlationId, causationId, agentId: TREASURY_AGENT_ID }, correlationId);
-        return { status: 'PASS', extra: { messageId, ackResponse: res.body } };
+        const settlementToken = lockToken ?? messageId;
+        if (!settlementToken) throw new Error('lockToken is required');
+        const authority = await authorizeStateChange('acknowledgeMessage', { lockToken: settlementToken, topic, subscription, action }, correlationId, causationId, lickSignatureId, signedHeaders);
+        if (!authority.authorized) return { status: 'BLOCKED', errors: [{ code: 'AUTHORITY_MISSING', message: authority.reason }] };
+        const res = await korenetApi('POST', '/api/v1/events/ack', { lockToken: settlementToken, topic, subscription, action, correlationId, causationId, agentId: TREASURY_AGENT_ID }, correlationId);
+        return { status: 'PASS', extra: { messageId: messageId ?? null, lockToken: settlementToken, ackResponse: res.body } };
       });
     },
   );
@@ -1029,12 +1345,14 @@ function createMcpServer(): McpServer {
   tool(
     'getAgentLickSignature',
     `Produce a LICK/HMAC signed envelope for the treasury agent over a request digest. Fixed agentId ${TREASURY_AGENT_ID}, lickSignatureId ${LICK_SIGNATURE_ID}. Attach the returned signed headers to state-changing calls.`,
-    { agentId: z.string().optional(), requestDigest: z.string().min(1), correlationId: z.string().min(1) },
-    async ({ agentId, requestDigest, correlationId }: { agentId?: string; requestDigest: string; correlationId: string }) => {
+    { agentId: z.string().optional(), payloadHash: z.string().optional(), requestDigest: z.string().optional(), correlationId: z.string().min(1) },
+    async ({ agentId, payloadHash, requestDigest, correlationId }: { agentId?: string; payloadHash?: string; requestDigest?: string; correlationId: string }) => {
       return runTool('getAgentLickSignature', correlationId, undefined, 'korenet-vault-errors', async () => {
         if (agentId && agentId !== TREASURY_AGENT_ID) return { status: 'BLOCKED', errors: [{ code: 'AGENT_ID_MISMATCH', message: `agentId must be ${TREASURY_AGENT_ID}` }] };
         if (!lickKey) throw new Error('LICK signing key unavailable (fail-closed)');
-        const env = lickSign(requestDigest);
+        const digest = payloadHash ?? requestDigest;
+        if (!digest) throw new Error('payloadHash is required');
+        const env = lickSign(digest);
         return {
           status: 'PASS',
           extra: {
@@ -1050,6 +1368,108 @@ function createMcpServer(): McpServer {
             },
           },
         };
+      });
+    },
+  );
+
+  const graphAuthority = async (
+    operation: string,
+    payload: Record<string, unknown>,
+    correlationId: string,
+    causationId: string,
+    lickSignatureId: string | undefined,
+    signedHeaders: SignedHeaders | undefined,
+  ): Promise<{ authorized: true; signature: LickEnvelope } | { authorized: false; reason: string }> => {
+    const digest = sha256Hex(JSON.stringify({ op: operation, ...payload, correlationId, causationId }));
+    const authz = requireStateChangeAuthority(causationId, lickSignatureId, signedHeaders, digest);
+    if (!authz.ok) return { authorized: false, reason: authz.reason };
+    await pnrPreflight(correlationId);
+    return { authorized: true, signature: lickSign(digest) };
+  };
+
+  tool(
+    'sendTeamsMessage',
+    'Send a Teams message through graph-mcp. Requires correlationId, causationId, JWT, LICK/HMAC and PNR preflight.',
+    {
+      message: z.string().min(1),
+      channelId: z.string().optional(),
+      severity: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).default('MEDIUM'),
+      correlationId: z.string().min(1),
+      causationId: z.string().min(1),
+      lickSignatureId: z.string().optional(),
+      signedHeaders: signedHeadersSchema,
+    },
+    async (args: { message: string; channelId?: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'; correlationId: string; causationId: string; lickSignatureId?: string; signedHeaders?: SignedHeaders }) => {
+      return runTool('sendTeamsMessage', args.correlationId, args.causationId, 'korenet-infrastructure-errors', async () => {
+        const authority = await graphAuthority('sendTeamsMessage', { message: args.message, channelId: args.channelId, severity: args.severity }, args.correlationId, args.causationId, args.lickSignatureId, args.signedHeaders);
+        if (!authority.authorized) return { status: 'BLOCKED', errors: [{ code: 'AUTHORITY_MISSING', message: authority.reason }] };
+        const graphResult = await graphToolCall('msgraph_postTeamsMessage', { message: args.message, channelId: args.channelId, severity: args.severity, correlationId: args.correlationId }, args.correlationId, authority.signature);
+        return { status: 'PASS', extra: { graphResult } };
+      });
+    },
+  );
+
+  tool(
+    'sendAdaptiveCard',
+    'Send a complete Adaptive Card through graph-mcp. Requires correlationId, causationId, JWT, LICK/HMAC and PNR preflight.',
+    {
+      adaptiveCard: z.record(z.unknown()),
+      fallbackText: z.string().min(1),
+      channelId: z.string().optional(),
+      correlationId: z.string().min(1),
+      causationId: z.string().min(1),
+      lickSignatureId: z.string().optional(),
+      signedHeaders: signedHeadersSchema,
+    },
+    async (args: { adaptiveCard: Record<string, unknown>; fallbackText: string; channelId?: string; correlationId: string; causationId: string; lickSignatureId?: string; signedHeaders?: SignedHeaders }) => {
+      return runTool('sendAdaptiveCard', args.correlationId, args.causationId, 'korenet-infrastructure-errors', async () => {
+        const authority = await graphAuthority('sendAdaptiveCard', { adaptiveCard: args.adaptiveCard, fallbackText: args.fallbackText, channelId: args.channelId }, args.correlationId, args.causationId, args.lickSignatureId, args.signedHeaders);
+        if (!authority.authorized) return { status: 'BLOCKED', errors: [{ code: 'AUTHORITY_MISSING', message: authority.reason }] };
+        const graphResult = await graphToolCall('msgraph_sendAdaptiveCard', { adaptiveCard: args.adaptiveCard, fallbackText: args.fallbackText, channelId: args.channelId, correlationId: args.correlationId }, args.correlationId, authority.signature);
+        return { status: 'PASS', extra: { graphResult } };
+      });
+    },
+  );
+
+  tool(
+    'createChannelSubscription',
+    'Create a Teams channel change-notification subscription through graph-mcp. Requires JWT, LICK/HMAC and PNR preflight.',
+    {
+      teamId: z.string().min(1),
+      channelId: z.string().min(1),
+      expirationMinutes: z.number().int().positive().max(4230).default(60),
+      changeType: z.enum(['created', 'updated', 'deleted']).default('created'),
+      correlationId: z.string().min(1),
+      causationId: z.string().min(1),
+      lickSignatureId: z.string().optional(),
+      signedHeaders: signedHeadersSchema,
+    },
+    async (args: { teamId: string; channelId: string; expirationMinutes: number; changeType: 'created' | 'updated' | 'deleted'; correlationId: string; causationId: string; lickSignatureId?: string; signedHeaders?: SignedHeaders }) => {
+      return runTool('createChannelSubscription', args.correlationId, args.causationId, 'korenet-infrastructure-errors', async () => {
+        const authority = await graphAuthority('createChannelSubscription', { teamId: args.teamId, channelId: args.channelId, expirationMinutes: args.expirationMinutes, changeType: args.changeType }, args.correlationId, args.causationId, args.lickSignatureId, args.signedHeaders);
+        if (!authority.authorized) return { status: 'BLOCKED', errors: [{ code: 'AUTHORITY_MISSING', message: authority.reason }] };
+        const graphResult = await graphToolCall('msgraph_subscribeToChannel', { teamId: args.teamId, channelId: args.channelId, expirationMinutes: args.expirationMinutes, changeType: args.changeType, correlationId: args.correlationId }, args.correlationId, authority.signature);
+        return { status: 'PASS', extra: { graphResult } };
+      });
+    },
+  );
+
+  tool(
+    'removeChannelSubscription',
+    'Delete a Teams channel subscription through graph-mcp. Requires JWT, LICK/HMAC and PNR preflight.',
+    {
+      subscriptionId: z.string().uuid(),
+      correlationId: z.string().min(1),
+      causationId: z.string().min(1),
+      lickSignatureId: z.string().optional(),
+      signedHeaders: signedHeadersSchema,
+    },
+    async (args: { subscriptionId: string; correlationId: string; causationId: string; lickSignatureId?: string; signedHeaders?: SignedHeaders }) => {
+      return runTool('removeChannelSubscription', args.correlationId, args.causationId, 'korenet-infrastructure-errors', async () => {
+        const authority = await graphAuthority('removeChannelSubscription', { subscriptionId: args.subscriptionId }, args.correlationId, args.causationId, args.lickSignatureId, args.signedHeaders);
+        if (!authority.authorized) return { status: 'BLOCKED', errors: [{ code: 'AUTHORITY_MISSING', message: authority.reason }] };
+        const graphResult = await graphToolCall('msgraph_deleteSubscription', { subscriptionId: args.subscriptionId, correlationId: args.correlationId }, args.correlationId, authority.signature);
+        return { status: 'PASS', extra: { graphResult } };
       });
     },
   );
@@ -1107,6 +1527,33 @@ async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, r
   await session.transport.handleRequest(req, res, req.body);
 }
 
+function signedHeadersFromRequest(req: Request): SignedHeaders {
+  const authorization = req.header('authorization');
+  return {
+    jwt: authorization?.replace(/^Bearer\s+/i, ''),
+    signature: req.header('x-kore-lick-signature'),
+    timestamp: req.header('x-kore-lick-timestamp'),
+    nonce: req.header('x-kore-lick-nonce'),
+    lickKeyId: req.header('x-kore-lick-keyid'),
+  };
+}
+
+async function authorizeHubRequest(operation: string, req: Request, payload: Record<string, unknown>, correlationId: string, causationId: string) {
+  return authorizeStateChange(operation, payload, correlationId, causationId, req.header('x-kore-lick-keyid'), signedHeadersFromRequest(req));
+}
+
+async function auditHubMutation(operation: string, payload: Record<string, unknown>, correlationId: string, causationId: string): Promise<{ auditRecordId: string | null; result: unknown }> {
+  const result = await fabricWriteViaProxy('treasury.agentHub.audit.append', operation, { operation, payload, correlationId, causationId }, correlationId);
+  const auditRecordId = (result as { fabricResponse?: { auditRecordId?: string } })?.fabricResponse?.auditRecordId ?? null;
+  return { auditRecordId, result };
+}
+
+async function handleHubFailure(res: Response, correlationId: string, operation: string, err: unknown): Promise<void> {
+  const message = err instanceof Error ? err.message : String(err);
+  await routeError(correlationId, `${operation.toUpperCase()}_FAILED`, `${operation} failed: ${message}`, undefined, 'korenet-infrastructure-errors');
+  res.status(502).json({ status: 'ERROR', operation, error: message, correlationId });
+}
+
 const app = express();
 app.use(express.json({ limit: '4mb' }));
 app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, toolset: TOOLSET_NAME, timestamp: new Date().toISOString() }));
@@ -1115,8 +1562,105 @@ app.get('/readyz', (_req, res) => {
   if (!KORENET_API_BASE_URL) missing.push('KORENET_API_BASE_URL');
   if (!POSTGRES_MCP_URL) missing.push('POSTGRES_MCP_URL');
   if (!FABRIC_PROXY_MCP_URL) missing.push('FABRIC_PROXY_MCP_URL');
+  if (!GRAPH_MCP_URL) missing.push('GRAPH_MCP_URL');
   if (missing.length > 0) return res.status(503).json({ status: 'not ready', reason: `missing config: ${missing.join(', ')}` });
   return res.status(200).json({ status: 'ready', service: SERVICE_NAME, lickKeyLoaded: Boolean(lickKey) });
+});
+
+app.get('/agents', async (req, res) => {
+  const correlationId = req.header('x-correlation-id') ?? uuidv4();
+  try {
+    const result = await korenetApi('GET', '/api/v1/fleet/agents', undefined, correlationId);
+    res.status(200).json({ ...(result.body as object), correlationId });
+  } catch (err) {
+    await handleHubFailure(res, correlationId, 'getAgents', err);
+  }
+});
+
+app.get('/agents/:id', async (req, res) => {
+  const correlationId = req.header('x-correlation-id') ?? uuidv4();
+  try {
+    const result = await korenetApi('GET', `/api/v1/fleet/agents/${encodeURIComponent(req.params.id)}/status`, undefined, correlationId);
+    res.status(200).json({ agentId: req.params.id, status: result.body, correlationId });
+  } catch (err) {
+    await handleHubFailure(res, correlationId, 'getAgent', err);
+  }
+});
+
+app.post('/agents/register', async (req, res) => {
+  const correlationId = String(req.body?.correlationId ?? req.header('x-correlation-id') ?? uuidv4());
+  const causationId = String(req.body?.causationId ?? '');
+  try {
+    const authority = await authorizeHubRequest('agentHub.register', req, req.body ?? {}, correlationId, causationId);
+    if (!authority.authorized) return res.status(403).json({ status: 'BLOCKED', error: authority.reason, correlationId });
+    const agentId = String(req.body?.agentId ?? '');
+    if (!agentId) return res.status(400).json({ status: 'FAIL', error: 'agentId is required', correlationId });
+    const fabricResult = await fabricWriteViaProxy('treasury.agentHub.agent.register', agentId, { ...req.body, correlationId, causationId }, correlationId);
+    const audit = await auditHubMutation('agentHub.register', { agentId }, correlationId, causationId);
+    return res.status(201).json({ status: 'PASS', agentId, fabricResult, auditRecordId: audit.auditRecordId, correlationId });
+  } catch (err) {
+    await handleHubFailure(res, correlationId, 'registerAgent', err);
+  }
+});
+
+const routeHubExecution = async (operation: 'route' | 'execute', req: Request, res: Response): Promise<void> => {
+  const correlationId = String(req.body?.correlationId ?? req.header('x-correlation-id') ?? uuidv4());
+  const causationId = String(req.body?.causationId ?? '');
+  try {
+    const authority = await authorizeHubRequest(`agentHub.${operation}`, req, req.body ?? {}, correlationId, causationId);
+    if (!authority.authorized) {
+      res.status(403).json({ status: 'BLOCKED', error: authority.reason, correlationId });
+      return;
+    }
+    const targetAgentId = String(req.body?.agentId ?? req.body?.targetAgentId ?? '');
+    const taskEnvelope = req.body?.task ?? req.body?.taskEnvelope;
+    if (!targetAgentId || !taskEnvelope) {
+      res.status(400).json({ status: 'FAIL', error: 'agentId and task are required', correlationId });
+      return;
+    }
+    const routed = await korenetApi('POST', '/api/v1/fleet/route', { targetAgentId, senderAgentId: TREASURY_AGENT_ID, taskEnvelope, correlationId, causationId }, correlationId);
+    const audit = await auditHubMutation(`agentHub.${operation}`, { targetAgentId, taskEnvelope }, correlationId, causationId);
+    res.status(202).json({ status: 'PASS', executionId: (routed.body as { routeId?: string })?.routeId ?? null, route: routed.body, auditRecordId: audit.auditRecordId, correlationId });
+  } catch (err) {
+    await handleHubFailure(res, correlationId, `agentHub${operation}`, err);
+  }
+};
+
+app.post('/route', (req, res) => void routeHubExecution('route', req, res));
+app.post('/execute', (req, res) => void routeHubExecution('execute', req, res));
+
+app.post('/events', async (req, res) => {
+  const correlationId = String(req.body?.correlationId ?? req.header('x-correlation-id') ?? uuidv4());
+  const causationId = String(req.body?.causationId ?? '');
+  try {
+    const authority = await authorizeHubRequest('agentHub.events', req, req.body ?? {}, correlationId, causationId);
+    if (!authority.authorized) return res.status(403).json({ status: 'BLOCKED', error: authority.reason, correlationId });
+    const topics = Array.isArray(req.body?.topics) ? req.body.topics : [req.body?.topic].filter(Boolean);
+    if (topics.length === 0) return res.status(400).json({ status: 'FAIL', error: 'topic or topics is required', correlationId });
+    const published = await korenetApi('POST', '/api/v1/events/fanout', { topics, type: req.body?.eventType, payload: req.body?.payload ?? {}, correlationId, causationId }, correlationId);
+    const audit = await auditHubMutation('agentHub.events', { topics, eventType: req.body?.eventType }, correlationId, causationId);
+    return res.status(202).json({ status: 'PASS', result: published.body, auditRecordId: audit.auditRecordId, correlationId });
+  } catch (err) {
+    await handleHubFailure(res, correlationId, 'publishHubEvent', err);
+  }
+});
+
+app.get('/audit/:id', async (req, res) => {
+  const correlationId = req.header('x-correlation-id') ?? uuidv4();
+  try {
+    const result = await korenetApi('GET', `/api/v1/treasury/evidence/${encodeURIComponent(req.params.id)}`, undefined, correlationId);
+    res.status(200).json({ auditId: req.params.id, audit: result.body, correlationId });
+  } catch (err) {
+    await handleHubFailure(res, correlationId, 'getAudit', err);
+  }
+});
+
+app.get('/capabilities', (req, res) => {
+  res.status(200).json({
+    connector: CONNECTOR_METADATA,
+    capabilities: ['treasury', 'vault', 'reconciliation', 'verification', 'funding', 'fleet', 'agent', 'orchestration', 'eventbus', 'eventgrid', 'fabric', 'postgres', 'graph'],
+    correlationId: req.header('x-correlation-id') ?? uuidv4(),
+  });
 });
 
 async function main(): Promise<void> {
@@ -1137,7 +1681,9 @@ async function main(): Promise<void> {
   }
 }
 
-void main().catch((err) => {
-  log(uuidv4(), 'CRITICAL', 'Fatal server error', { message: err instanceof Error ? err.message : String(err) });
-  process.exit(1);
-});
+if (require.main === module) {
+  void main().catch((err) => {
+    log(uuidv4(), 'CRITICAL', 'Fatal server error', { message: err instanceof Error ? err.message : String(err) });
+    process.exit(1);
+  });
+}
