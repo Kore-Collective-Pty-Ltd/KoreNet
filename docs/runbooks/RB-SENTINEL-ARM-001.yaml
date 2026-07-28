@@ -90,12 +90,21 @@ rejection:
 
 currentStatus:
   armed: false
-  quorumObtained: false
-  signaturesPresent: 0
+  quorumObtained: true
+  signaturesPresent: 5
   signaturesRequired: 3
+  shadowRehearsalAttested: true
+  witnessDecisionObtained: true
+  witnessRolesPresent:
+    - gbcc-chair
+    - sentinel-witness
+    - scribe
   pnrState: must-verify-at-runtime
   killSwitchState: must-verify-at-runtime
   sentinelState: unread   # GET /sentinel/state is 401 without a sovereign token
   gateDecision: REFUSED
+  refusalReason: >-
+    No reviewed executor dispatcher or repository-owned arming-control-plane API
+    implementation is available; runtime PNR and kill-switch state remain unverified.
   preparedBy: benjii-prime   # propose-only; holds no signing authority; cannot arm
   liveHealth: "all Sentinel modules healthy/deployed (default ns READY==DESIRED; mcp-sentinel 2/2; arming-control-plane /healthz ok)"
