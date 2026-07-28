@@ -34,7 +34,7 @@ spec:
         - name: chat-gateway
           # Built + pushed by: az acr build -r korenetsacr -t chat-gateway:<tag> \
           #   -f services/chat-gateway/Dockerfile services/chat-gateway
-          image: korenetsacr.azurecr.io/chat-gateway:hub-v2-sbfix-20260726
+          image: korenetsacr.azurecr.io/chat-gateway:v3.0.0-full-20260728
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
