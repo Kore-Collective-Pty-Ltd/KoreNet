@@ -45,14 +45,31 @@ def tracked_manifests(glob: str) -> list[Path]:
     return [Path(p) for p in listed if p.strip()]
 
 
+def read_committed(path: Path) -> bytes | None:
+    """Committed content of a tracked path.
+
+    Read from git, not disk: this repo uses sparse-checkout, so ~90k tracked files
+    are absent from the working tree. Reading the filesystem skipped 123 of 134
+    manifests and still reported a clean scan.
+    """
+    result = subprocess.run(
+        ["git", "show", f"HEAD:{path.as_posix()}"], capture_output=True
+    )
+    if result.returncode != 0:
+        return None
+    return result.stdout
+
+
 def load_manifest_docs(paths: list[Path], default_ns: str) -> dict[tuple[str, str, str], dict]:
     """Index every document in the given manifests by (kind, namespace, name)."""
     indexed: dict[tuple[str, str, str], dict] = {}
+    unreadable = 0
     for path in paths:
-        if not path.is_file():
-            print(f"  WARN manifest not found: {path}", file=sys.stderr)
+        raw = read_committed(path)
+        if raw is None:
+            unreadable += 1
+            print(f"  WARN not readable from HEAD: {path}", file=sys.stderr)
             continue
-        raw = path.read_bytes()
         try:
             text = raw.decode("utf-8")
         except UnicodeDecodeError:
@@ -71,6 +88,8 @@ def load_manifest_docs(paths: list[Path], default_ns: str) -> dict[tuple[str, st
             name = meta.get("name")
             if name:
                 indexed[(doc["kind"], meta.get("namespace") or default_ns, name)] = doc
+    if unreadable:
+        print(f"  WARN {unreadable} tracked manifest(s) unreadable from HEAD", file=sys.stderr)
     return indexed
 
 
