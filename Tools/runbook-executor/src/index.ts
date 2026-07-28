@@ -47,6 +47,10 @@ import {
   VECTOR_ZULU_PROPOSAL_RUNBOOK_ID,
   type VectorZuluProposalRunbookResult,
 } from './vectorZuluProposalRunbook';
+import {
+  executeCardSyncEvidenceVerification,
+  type CardSyncEvidenceRunbookResult,
+} from './cardSyncEvidenceRunbook';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -1675,6 +1679,7 @@ type RunbookRegistration = {
 type RunbookExecutionResult =
   | InstitutionalWalletAccessResult
   | VectorZuluProposalRunbookResult
+  | CardSyncEvidenceRunbookResult
   | {
       status: string;
       message: string;
@@ -1697,6 +1702,14 @@ function isVectorZuluProposalRunbookResult(
   result: RunbookExecutionResult
 ): result is VectorZuluProposalRunbookResult {
   return result.runbookId === VECTOR_ZULU_PROPOSAL_RUNBOOK_ID && 'verificationOnly' in result;
+}
+
+function isCardSyncEvidenceRunbookResult(
+  result: RunbookExecutionResult
+): result is CardSyncEvidenceRunbookResult {
+  return (
+    result.runbookId === CARD_SYNC_EVIDENCE_RUNBOOK_ID && 'synchronizationVerified' in result
+  );
 }
 
 const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
@@ -2211,6 +2224,21 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
     };
   }
 
+  if (isCardSyncEvidenceRunbookResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      mirrorsCreated: result.mirrorsCreated,
+      evidenceBundleWritten: result.evidenceBundleWritten,
+      synchronizationVerified: result.synchronizationVerified,
+      overallReady: result.overallReady,
+      executionStatus: result.executionStatus,
+    };
+  }
+
   return {
     status: result.status,
     runbookId: result.runbookId,
@@ -2634,14 +2662,14 @@ function createMcpServer(): McpServer {
             },
             {
               runbookId: CARD_SYNC_EVIDENCE_RUNBOOK_ID,
-              title: 'Card Synchronization Evidence (DRAFT) — real mirror sync + LICK-signed evidence; Tier-2 gated',
+              title: 'Card Synchronization Evidence — readiness verification + PROPOSE-ONLY sync instruction (creates no mirrors)',
               registered: true,
-              executable: false,
-              disabledForExecution: true,
+              executable: true,
+              disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CARD_SYNC_EVIDENCE', false),
               movesMoney: false,
               setsCustomerVisible: false,
               risk: 'HIGH',
-              note: 'DRAFT / UNRATIFIED. REGISTRATION-ONLY: no executable script is bound and execution is disabled. Spec: config/runbooks/rb-card-sync-evidence-001.yaml; full definition docs/runbooks/RB-CARD-SYNC-EVIDENCE-001.yaml; Ed25519 quorum record docs/runbooks/registration/QUORUM_REQUEST_RB-CARD-SYNC-EVIDENCE-001.json (2/2 obtained). Exists because the card readiness verifier correctly reports "Synchronization Complete -> Not Verified" (card_issuance.virtual_card_mirrors=0, issued_cards.mirror_group_id=NULL, railsync.evidence_bundle=0). Enablement still requires a bound card-issuance fabric sync handler, human PR ratification, and at run time the confirmation phrase + PNR preflight + signed approval envelope from an ENROLLED authority. Writes no synthetic evidence: if the fabric sync fails the verdict stays NOT VERIFIED. Listing this runbook grants NO ability to run it.',
+              note: 'VERIFICATION + PROPOSE-ONLY handler bound (src/cardSyncEvidenceRunbook.ts). It verifies each target card is syncable and emits an INERT, UNSIGNED instruction describing the calls a credentialed card-issuance adapter WOULD make against POST /api/v1/cards/{cardId}/virtual/create (Fabric.Data.Services.CardIssuance.IVirtualCardMirroringService.CreateVirtualCardAsync). It creates NO virtual_card_mirrors, assigns NO mirror_group_id, writes NO evidence bundle, and mints NO LICK signature — the executor holds no LICK key. synchronizationVerified is hard-coded false, so a verifier MUST continue to report NOT VERIFIED until the adapter actually writes real records. Spec: config/runbooks/rb-card-sync-evidence-001.yaml; quorum record docs/runbooks/registration/QUORUM_REQUEST_RB-CARD-SYNC-EVIDENCE-001.json (2/2). Execution still requires the confirmation phrase + PNR preflight + a signed approval envelope from an ENROLLED authority.',
             },
           ];
 
@@ -3880,6 +3908,14 @@ function createMcpServer(): McpServer {
       });
     } else if (runbookId === VECTOR_ZULU_PROPOSAL_RUNBOOK_ID) {
       result = await executeVectorZuluProposalRunbook({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === CARD_SYNC_EVIDENCE_RUNBOOK_ID) {
+      // VERIFICATION + PROPOSE-ONLY. Creates no virtual_card_mirrors, assigns no
+      // mirror_group_id, writes no evidence bundle, mints no LICK signature. The
+      // credentialed card-issuance adapter performs the actual mirror sync.
+      result = executeCardSyncEvidenceVerification({
         parameters,
         correlationId: corrId,
       });
