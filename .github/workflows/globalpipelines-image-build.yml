@@ -24,6 +24,11 @@ env:
 jobs:
   build-only:
     runs-on: self-hosted
+    # Self-hosted runners share $HOME, so a concurrent job's az login/logout
+    # clobbers the default ~/.azure and a later step loses its credentials
+    # mid-job. Give this run its own CLI config directory.
+    env:
+      AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,10 +59,12 @@ jobs:
           test -f Scripts/rb_globalpipelines_rollout_001.py
           grep -Fq 'COPY Scripts/rb_globalpipelines_rollout_001.py' Tools/runbook-executor/Dockerfile
 
-      - name: Azure login
+      - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
-          creds: ${{ secrets.AZURE_CREDENTIALS }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Build GlobalPipelines image in ACR
         shell: bash
