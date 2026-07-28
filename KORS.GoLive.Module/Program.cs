@@ -34,7 +34,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization();
 
 // Register all KORS Go-Live services (CoreBanking Connectors, Messaging Rail Adapters, 15 services + orchestrator)
-builder.Services.AddKorsGoLive();
+builder.Services.AddKorsGoLive(builder.Configuration);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
