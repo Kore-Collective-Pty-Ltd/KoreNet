@@ -41,6 +41,57 @@ public sealed class WatchdogControllerTests
         Assert.Equal("signed-observer-token", captured.Headers.Authorization?.Parameter);
     }
 
+    [Theory]
+    [InlineData(HttpStatusCode.Unauthorized, 401)]
+    [InlineData(HttpStatusCode.NotFound, 404)]
+    public async Task EmptyUpstreamBody_PreservesUpstreamStatus_InsteadOfMasking502(
+        HttpStatusCode upstream, int expected)
+    {
+        var controller = BuildController(_ => new HttpResponseMessage(upstream)
+        {
+            Content = new StringContent(string.Empty),
+        });
+
+        var result = await controller.GetMonitoredServices();
+
+        var status = Assert.IsType<ObjectResult>(result);
+        Assert.Equal(expected, status.StatusCode);
+    }
+
+    [Fact]
+    public async Task NonJsonUpstreamBody_PreservesUpstreamStatus()
+    {
+        var controller = BuildController(_ => new HttpResponseMessage(HttpStatusCode.BadGateway)
+        {
+            Content = new StringContent("<html>gateway error</html>"),
+        });
+
+        var result = await controller.GetMonitoredServices();
+
+        var status = Assert.IsType<ObjectResult>(result);
+        Assert.Equal(StatusCodes.Status502BadGateway, status.StatusCode);
+    }
+
+    [Fact]
+    public async Task TransportFailure_StillReportsBadGateway()
+    {
+        var controller = BuildController(_ => throw new HttpRequestException("connection refused"));
+
+        var result = await controller.GetMonitoredServices();
+
+        var status = Assert.IsType<ObjectResult>(result);
+        Assert.Equal(StatusCodes.Status502BadGateway, status.StatusCode);
+    }
+
+    private static WatchdogController BuildController(
+        Func<HttpRequestMessage, HttpResponseMessage> respond) =>
+        new(
+            NullLogger<WatchdogController>.Instance,
+            new StubHttpClientFactory(new HttpClient(new RecordingHandler(respond))))
+        {
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
+        };
+
     private sealed class StubHttpClientFactory(HttpClient client) : IHttpClientFactory
     {
         public HttpClient CreateClient(string name) => client;
