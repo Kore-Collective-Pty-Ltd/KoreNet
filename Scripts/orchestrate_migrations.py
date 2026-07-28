@@ -110,7 +110,85 @@ CONN_STRING_ENV_VARS: Dict[str, Tuple[str, ...]] = {
         "AZURE_POSTGRESQL_CONNECTION_STRING",
         "POSTGRES_CONNECTION_STRING",
     ),
+    "crm": (
+        "KORENET_PG_CONNECTION_STRING_CRM",
+        "KORENET_CRM_PG_CONNECTION_STRING",
+        "KORENET_PG_CONNECTION_STRING",
+        "AZURE_POSTGRESQL_CONNECTION_STRING",
+        "POSTGRES_CONNECTION_STRING",
+    ),
+    # Main KoreNet application DB.  In the current deployment this resolves to
+    # the same physical database as ``fabric`` (``korenet_fabric``); it is kept
+    # as a distinct logical target so the two can diverge onto separate
+    # physical databases without changing migration modules.
+    "korenet": (
+        "KORENET_PG_CONNECTION_STRING_KORENET",
+        "KORENET_PG_CONNECTION_STRING",
+        "KORENET_KORENET_PG_CONNECTION_STRING",
+        "AZURE_POSTGRESQL_CONNECTION_STRING",
+        "POSTGRES_CONNECTION_STRING",
+    ),
 }
+
+# .NET connection-string keyword => libpq (psycopg2) keyword.
+_DOTNET_TO_LIBPQ = {
+    "host": "host",
+    "server": "host",
+    "port": "port",
+    "database": "dbname",
+    "dbname": "dbname",
+    "user": "user",
+    "user id": "user",
+    "userid": "user",
+    "username": "user",
+    "password": "password",
+    "pwd": "password",
+    "ssl mode": "sslmode",
+    "sslmode": "sslmode",
+}
+_SSLMODE_VALUES = {
+    "require": "require",
+    "prefer": "prefer",
+    "allow": "allow",
+    "disable": "disable",
+    "verifyca": "verify-ca",
+    "verifyfull": "verify-full",
+}
+
+
+def normalize_conn_string(raw: str):
+    """Normalize a connection string into something psycopg2 accepts.
+
+    * ``postgres(ql)://`` URIs are passed through unchanged (str).
+    * .NET / semicolon ``Key=Value`` strings (e.g.
+      ``Host=...;Database=...;Username=...;Password=...;Ssl Mode=Require``) are
+      converted to a libpq keyword dict, since psycopg2 does not understand
+      .NET keywords like ``Ssl Mode`` / ``Username`` / ``Database``.
+
+    Returns either the original str (URI) or a dict of libpq kwargs.
+    """
+    s = raw.strip()
+    if s.lower().startswith(("postgres://", "postgresql://")):
+        return s
+    if ";" not in s and "=" not in s:
+        # bare DSN or already libpq keyword string
+        return s
+    kwargs: Dict[str, str] = {}
+    for segment in s.split(";"):
+        segment = segment.strip()
+        if not segment or "=" not in segment:
+            continue
+        key, value = segment.split("=", 1)
+        libpq = _DOTNET_TO_LIBPQ.get(key.strip().lower())
+        if libpq is None:
+            # ignore unmapped .NET-only keys (e.g. Trust Server Certificate,
+            # Pooling, Timeout) — they have no libpq equivalent
+            continue
+        value = value.strip()
+        if libpq == "sslmode":
+            value = _SSLMODE_VALUES.get(value.lower(), value.lower())
+        kwargs[libpq] = value
+    return kwargs or s
 
 
 def resolve_conn_string(target: str) -> Optional[str]:
@@ -238,8 +316,14 @@ class MigrationOrchestrator:
         psycopg2 = self._psycopg2
         assert psycopg2 is not None
         start = time.time()
+        connect_arg = normalize_conn_string(conn_string)
         try:
-            with psycopg2.connect(conn_string) as conn:
+            conn_ctx = (
+                psycopg2.connect(**connect_arg)
+                if isinstance(connect_arg, dict)
+                else psycopg2.connect(connect_arg)
+            )
+            with conn_ctx as conn:
                 conn.autocommit = False
                 with conn.cursor() as cur:
                     self._ensure_history_table(cur)
@@ -288,7 +372,7 @@ class MigrationOrchestrator:
             f"""
             CREATE TABLE IF NOT EXISTS {self.HISTORY_TABLE} (
                 migration_id    VARCHAR(150) NOT NULL PRIMARY KEY,
-                product_version VARCHAR(32)  NOT NULL,
+                product_version VARCHAR(64)  NOT NULL,
                 applied_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW()
             )
             """
