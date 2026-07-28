@@ -24,6 +24,11 @@ env:
 jobs:
   build-only:
     runs-on: self-hosted
+    # Self-hosted runners share $HOME, so a concurrent job's az login/logout
+    # clobbers the default ~/.azure and a later step loses its credentials
+    # mid-job. Give this run its own CLI config directory.
+    env:
+      AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4
         with:
