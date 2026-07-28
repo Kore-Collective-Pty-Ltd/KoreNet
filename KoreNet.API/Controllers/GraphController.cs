@@ -109,15 +109,19 @@ namespace KoreNet.API.Controllers
                 var graphClient = BuildGraphClient();
                 var cardJson    = cardElement.GetRawText();
 
+                // Graph renders the card only when the body references the attachment by id.
+                var attachmentId = Guid.NewGuid().ToString();
+
                 var attachment = new GChatMessageAttachment
                 {
+                    Id          = attachmentId,
                     ContentType = "application/vnd.microsoft.card.adaptive",
                     Content     = cardJson
                 };
 
                 var msg = new GChatMessage
                 {
-                    Body        = new GItemBody { Content = "<attachment></attachment>", ContentType = GBodyType.Html },
+                    Body        = new GItemBody { Content = $"<attachment id=\"{attachmentId}\"></attachment>", ContentType = GBodyType.Html },
                     Attachments = [attachment]
                 };
 

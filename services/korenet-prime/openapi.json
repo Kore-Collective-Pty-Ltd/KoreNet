@@ -1662,6 +1662,122 @@
           }
         }
       }
+    },
+    "/api/v1/forecast": {
+      "post": {
+        "summary": "Forecast Metric",
+        "description": "Project a metric time-series forward (capability #27). READ-ONLY\nanalytics: OLS linear-trend or Holt double-exponential smoothing with an\nin-sample residual prediction band. Never mutates any financial or\nsettlement state. Fail-closed on malformed input.",
+        "operationId": "forecast_metric_api_v1_forecast_post",
+        "parameters": [
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForecastRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Forecast Metric Api V1 Forecast Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/correlation": {
+      "post": {
+        "summary": "Correlation Analyze",
+        "description": "Compute the pairwise correlation matrix across metric series (capability\n#28). READ-ONLY analytics: Pearson (linear) or Spearman (rank/monotonic)\nwith per-pair strength + a strongest-relationship roster. Never mutates any\nfinancial or settlement state. Fail-closed on malformed input.",
+        "operationId": "correlation_analyze_api_v1_correlation_post",
+        "parameters": [
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrelationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Correlation Analyze Api V1 Correlation Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1727,6 +1843,31 @@
           "points"
         ],
         "title": "AnomalyDetect"
+      },
+      "CorrelationRequest": {
+        "properties": {
+          "series": {
+            "additionalProperties": {
+              "items": {},
+              "type": "array"
+            },
+            "type": "object",
+            "minProperties": 2,
+            "title": "Series",
+            "description": "name -> ordered numbers or {value,...}; all equal length"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "description": "pearson | spearman",
+            "default": "pearson"
+          }
+        },
+        "type": "object",
+        "required": [
+          "series"
+        ],
+        "title": "CorrelationRequest"
       },
       "CredentialIssue": {
         "properties": {
@@ -1842,6 +1983,48 @@
           "success"
         ],
         "title": "DiagnosticsSample"
+      },
+      "ForecastRequest": {
+        "properties": {
+          "metric": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Metric"
+          },
+          "points": {
+            "items": {},
+            "type": "array",
+            "minItems": 1,
+            "title": "Points",
+            "description": "ordered numbers, or {value, timestamp?, label?}"
+          },
+          "horizon": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horizon",
+            "description": "steps ahead; defaults to 5"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "description": "linear | holt",
+            "default": "linear"
+          }
+        },
+        "type": "object",
+        "required": [
+          "metric",
+          "points"
+        ],
+        "title": "ForecastRequest"
       },
       "GadgetSignal": {
         "properties": {
