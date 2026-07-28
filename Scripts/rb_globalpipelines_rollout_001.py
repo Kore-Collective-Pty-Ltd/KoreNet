@@ -55,8 +55,51 @@ def run(args: list[str], timeout: int = 600) -> subprocess.CompletedProcess[str]
     return subprocess.run(args, capture_output=True, text=True, timeout=timeout)
 
 
+def _failure_detail(result: subprocess.CompletedProcess[str]) -> str:
+    if result.returncode == 0:
+        return ""
+    stderr = (result.stderr or result.stdout or "").strip()
+    return f" stderr={stderr[-500:]}"
+
+
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+_SERVER_MANAGED_METADATA = (
+    "resourceVersion",
+    "uid",
+    "creationTimestamp",
+    "generation",
+    "managedFields",
+    "selfLink",
+)
+_SERVER_MANAGED_ANNOTATIONS = (
+    "kubectl.kubernetes.io/last-applied-configuration",
+    "deployment.kubernetes.io/revision",
+)
+
+
+def sanitise_snapshot(document: str) -> str:
+    """Strip server-managed fields so a snapshot is a valid `kubectl apply` source.
+
+    `kubectl get -o json` includes resourceVersion/uid/status. Applying that dump
+    verbatim writes those fields into last-applied-configuration, after which every
+    later apply fails with `metadata.resourceVersion: Invalid value: 0x0`.
+    """
+    obj: dict[str, Any] = json.loads(document)
+    obj.pop("status", None)
+    metadata = obj.get("metadata")
+    if isinstance(metadata, dict):
+        for field in _SERVER_MANAGED_METADATA:
+            metadata.pop(field, None)
+        annotations = metadata.get("annotations")
+        if isinstance(annotations, dict):
+            for key in _SERVER_MANAGED_ANNOTATIONS:
+                annotations.pop(key, None)
+            if not annotations:
+                metadata.pop("annotations", None)
+    return json.dumps(obj, indent=2)
 
 
 def snapshot_resources(directory: Path) -> dict[tuple[str, str], bool]:
@@ -78,7 +121,7 @@ def snapshot_resources(directory: Path) -> dict[tuple[str, str], bool]:
         existed[key] = result.returncode == 0
         if result.returncode == 0:
             (directory / f"{resource_type}-{name}.json").write_text(
-                result.stdout, encoding="utf-8"
+                sanitise_snapshot(result.stdout), encoding="utf-8"
             )
     return existed
 
@@ -96,7 +139,10 @@ def rollback(directory: Path, existed: dict[tuple[str, str], bool]) -> list[str]
                     str(directory / f"{resource_type}-{name}.json"),
                 ]
             )
-            outcomes.append(f"restore {resource_type}/{name}: {result.returncode}")
+            outcomes.append(
+                f"restore {resource_type}/{name}: {result.returncode}"
+                f"{_failure_detail(result)}"
+            )
         else:
             result = run(
                 [
@@ -109,7 +155,10 @@ def rollback(directory: Path, existed: dict[tuple[str, str], bool]) -> list[str]
                     "--ignore-not-found=true",
                 ]
             )
-            outcomes.append(f"delete {resource_type}/{name}: {result.returncode}")
+            outcomes.append(
+                f"delete {resource_type}/{name}: {result.returncode}"
+                f"{_failure_detail(result)}"
+            )
     return outcomes
 
 
