@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+import re
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlparse
@@ -12,6 +14,21 @@ from korenet_infrastructure.persistence.sync_ledger_schema import normalize_pg_d
 from korenet_infrastructure.services.redis_url import normalize_redis_url
 
 logger = logging.getLogger(__name__)
+
+# The shared Key Vault secret is also consumed by the .NET services, so its
+# Database= cannot be repointed for this service alone. This overrides only the
+# database component of the parsed DSN; host, credentials and TLS are untouched.
+_PG_DATABASE_ENV = "GLOBALPIPELINES_PG_DATABASE"
+_PG_DATABASE_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_$-]{0,62}$")
+
+
+def _database_override() -> str | None:
+    value = os.environ.get(_PG_DATABASE_ENV, "").strip()
+    if not value:
+        return None
+    if not _PG_DATABASE_RE.fullmatch(value):
+        raise ValueError(f"{_PG_DATABASE_ENV} is not a valid PostgreSQL database name")
+    return value
 
 _SCHEMA_SQL = """
 CREATE SCHEMA IF NOT EXISTS globalpipelines;
@@ -78,7 +95,7 @@ class AzureManagedPipelineStateStore:
             raise ValueError("KORENET_PG_CONNECTION_STRING is required")
         # The shared Key Vault secret is ADO.NET keyword form (Server=...;User Id=...);
         # asyncpg only accepts a postgresql:// URI DSN.
-        value = normalize_pg_dsn(raw)
+        value = normalize_pg_dsn(raw, database=_database_override())
         lowered = value.lower()
         if ".postgres.database.azure.com" not in lowered:
             raise ValueError("PostgreSQL must use Azure Database for PostgreSQL")
