@@ -130,7 +130,7 @@ CONN_STRING_ENV_VARS: Dict[str, Tuple[str, ...]] = {
     ),
 }
 
-# .NET connection-string keyword ⇒ libpq (psycopg2) keyword.
+# .NET connection-string keyword => libpq (psycopg2) keyword.
 _DOTNET_TO_LIBPQ = {
     "host": "host",
     "server": "host",
@@ -368,13 +368,15 @@ class MigrationOrchestrator:
         return info
 
     def _ensure_history_table(self, cur) -> None:
-        cur.execute(f"""
+        cur.execute(
+            f"""
             CREATE TABLE IF NOT EXISTS {self.HISTORY_TABLE} (
                 migration_id    VARCHAR(150) NOT NULL PRIMARY KEY,
                 product_version VARCHAR(64)  NOT NULL,
                 applied_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW()
             )
-            """)
+            """
+        )
 
     def _is_applied(self, cur, revision: str) -> bool:
         cur.execute(
@@ -431,13 +433,9 @@ class MigrationOrchestrator:
         statuses = {r["status"] for r in run_summary["results"]}
         if "FAILED" in statuses:
             run_summary["status"] = "FAILED"
-        elif (
-            any(
-                r["status"] in ("ABORTED_NO_CONN_STRING",)
-                for r in run_summary["results"]
-            )
-            and not self.dry_run
-        ):
+        elif any(
+            r["status"] in ("ABORTED_NO_CONN_STRING",) for r in run_summary["results"]
+        ) and not self.dry_run:
             run_summary["status"] = "FAILED"
         elif self.dry_run:
             run_summary["status"] = "DRY_RUN_OK"
@@ -495,9 +493,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             scripts_dir = REPO_ROOT / "Scripts"
             if str(scripts_dir) not in sys.path:
                 sys.path.insert(0, str(scripts_dir))
-            from apply_transactions_party_migration import (
-                apply as apply_party_migration,
-            )
+            from apply_transactions_party_migration import apply as apply_party_migration
 
             summary["backfill_gfo36"] = apply_party_migration(
                 use_file=True, backfill=True
