@@ -209,22 +209,54 @@ class SovereignStackUnifiedOrchestrator:
     async def _cycle_migrations(self) -> CycleResult:
         result = CycleResult("migrations", _correlation_id(), _now_iso())
         try:
+            from korenet_infrastructure.migrations import sql_runner
+
             if not self._live_effect:
-                # Applying a migration is DDL against the canonical database and
-                # has no read-only equivalent to count, so a rehearsal reports
-                # the pending migration rather than applying it.
+                # Listing pending migrations is read-only - the ledger table is
+                # only created when an apply is actually authorised - so unlike the
+                # DDL itself a rehearsal can report exactly what is outstanding.
+                names: list[str] = []
+                if self._pg_dsn:
+                    import asyncpg
+
+                    conn = await asyncpg.connect(self._pg_dsn)
+                    try:
+                        names = sql_runner.describe(await sql_runner.pending(conn))
+                    finally:
+                        await conn.close()
+                result.items_processed = len(names)
                 result.status = "SHADOW"
                 result.errors.append(
-                    "shadow mode: apply_settlement_status_column would be applied; "
-                    "no DDL executed (set SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT=true "
-                    "to apply)"
+                    "shadow mode: apply_settlement_status_column and "
+                    f"{len(names)} pending SQL migration(s) would be applied; no DDL "
+                    "executed (set SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT=true to apply)"
                 )
+                if names:
+                    result.errors.append("pending: " + ", ".join(names))
                 result.seal(self._lick_key)
                 return result
+
             from korenet_infrastructure.migrations.apply_settlement_status_column import run as apply_migration
+
             outcome = await asyncio.get_event_loop().run_in_executor(None, apply_migration)
-            result.items_processed = len(outcome.get("applied", []))
-            result.status = outcome.get("status", "OK")
+            applied = list(outcome.get("applied", []))
+            status = outcome.get("status", "OK")
+            if self._pg_dsn:
+                import asyncpg
+
+                conn = await asyncpg.connect(self._pg_dsn)
+                try:
+                    sql_outcome = await sql_runner.apply_pending(conn)
+                finally:
+                    await conn.close()
+                applied.extend(sql_outcome["applied"])
+                if sql_outcome["status"] != "OK":
+                    status = "ERROR"
+                    result.errors.append(
+                        f"migration {sql_outcome['failed']} failed: {sql_outcome['error']}"
+                    )
+            result.items_processed = len(applied)
+            result.status = status
         except Exception as exc:
             result.status = "ERROR"
             result.errors.append(str(exc))
