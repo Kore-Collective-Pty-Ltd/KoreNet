@@ -95,7 +95,7 @@ spec:
         - name: PYTHONPATH
           value: /app/api/fastapi:/app/api:/app
         - name: UVICORN_WORKERS
-          value: "2"
+          value: "1"
         - name: KORE_ENVIRONMENT
           value: "production"
         - name: AZURE_OPENAI_ENDPOINT
