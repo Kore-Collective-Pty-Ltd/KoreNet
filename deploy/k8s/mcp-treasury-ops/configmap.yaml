@@ -15,9 +15,10 @@ data:
   LICK_SIGNATURE_ID: "LICK-ETERNAL_DRAGON_KINGDOM"
   LICK_HMAC_KEYVAULT_REF: "agents/kore_agent_eternal_treasury_kingdom/lick-hmac-key"
 
-  # Reads route ONLY through postgres-mcp; writes route ONLY through fabric-proxy-mcp.
+  # Reads and governed writes route only through their owning MCP servers.
   POSTGRES_MCP_URL: "http://mcp-postgres.korenet-copilot.svc.cluster.local:8080/mcp"
   FABRIC_PROXY_MCP_URL: "http://mcp-fabric-proxy.korenet-copilot.svc.cluster.local:8080/mcp"
+  GRAPH_MCP_URL: "http://mcp-graph.korenet-copilot.svc.cluster.local:8080/mcp"
 
   # Error routing default (vault-scoped for treasury operations).
   DEFAULT_ERROR_TOPIC: "korenet-vault-errors"
