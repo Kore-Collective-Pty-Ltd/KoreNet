@@ -24,8 +24,11 @@ spec:
   strategy:
     type: RollingUpdate
     rollingUpdate:
-      maxSurge: 1
-      maxUnavailable: 0
+      # /readyz intentionally fails until real Investec credentials exist.
+      # Allow dormant-mode revisions to replace unavailable predecessors
+      # without accumulating a permanent surge pod.
+      maxSurge: 0
+      maxUnavailable: 100%
   selector:
     matchLabels:
       app: investec-pb
