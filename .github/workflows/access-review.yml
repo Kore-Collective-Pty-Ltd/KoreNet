@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   review:
@@ -21,16 +22,12 @@ jobs:
         run: |
           gh api repos/${{ github.repository }}/collaborators --paginate --jq '.[].login' || echo "Unable to list collaborators (requires admin access)"
 
-      - name: Azure Login
+      - name: Azure Login (OIDC)
         uses: azure/login@v2
         with:
-          creds: >
-            {
-              "clientId": "${{ secrets.AZURE_CLIENT_ID }}",
-              "clientSecret": "${{ secrets.AZURE_CLIENT_SECRET }}",
-              "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
-              "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
-            }
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Get AKS credentials
         run: |
@@ -44,11 +41,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
 
       - name: Convert kubeconfig for non-interactive auth
-        run: |
-          kubelogin convert-kubeconfig -l spn \
-            --client-id "${{ secrets.AZURE_CLIENT_ID }}" \
-            --tenant-id "${{ secrets.AZURE_TENANT_ID }}" \
-            --client-secret "${{ secrets.AZURE_CLIENT_SECRET }}"
+        run: kubelogin convert-kubeconfig -l azurecli
 
       - name: List Kubernetes RBAC users
         run: kubectl get clusterrolebinding -o yaml
