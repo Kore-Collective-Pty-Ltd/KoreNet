@@ -405,8 +405,10 @@ class SovereignStackUnifiedOrchestrator:
                             'WHERE "Uetr" IS NULL OR "Uetr" = \'\'',
                         ),
                     )
-                # Assign missing UETRs using ISO 20022 URN format
-                repaired = await conn.fetchval("""
+                # Assign missing UETRs using ISO 20022 URN format.
+                # fetch(), not fetchval() - the latter returns the first RETURNING
+                # id, which would be reported as if it were the repaired-row count.
+                repaired_rows = await conn.fetch("""
                     WITH missing AS (
                         SELECT id FROM public."Transactions"
                         WHERE "Uetr" IS NULL OR "Uetr" = ''
@@ -416,9 +418,8 @@ class SovereignStackUnifiedOrchestrator:
                     SET "Uetr" = 'urn:uuid:' || gen_random_uuid()::text
                     FROM missing WHERE t."Id" = missing.id
                     RETURNING t."Id"
-                """) or 0
-                if isinstance(repaired, str):
-                    repaired = 1
+                """)
+                repaired = len(repaired_rows)
                 # Sync UETR to transaction_legs
                 await conn.execute("""
                     UPDATE transaction_legs tl
@@ -428,7 +429,7 @@ class SovereignStackUnifiedOrchestrator:
                       AND (tl.reconciliation_ref IS NULL OR tl.reconciliation_ref = '')
                       AND t."Uetr" IS NOT NULL
                 """)
-                result.items_processed = int(repaired) if repaired else 0
+                result.items_processed = repaired
             finally:
                 await conn.close()
         except Exception as exc:
@@ -528,8 +529,10 @@ class SovereignStackUnifiedOrchestrator:
                             """,
                         ),
                     )
-                # Merge duplicate accounts by external_id where kore_id is NULL
-                merged = await conn.fetchval("""
+                # Merge duplicate accounts by external_id where kore_id is NULL.
+                # fetch(), not fetchval() - the latter returns the first RETURNING
+                # id, which would be reported as if it were the merged-row count.
+                merged_rows = await conn.fetch("""
                     WITH dupes AS (
                         SELECT MIN(id) AS canonical_id, external_id
                         FROM public."Accounts"
@@ -544,8 +547,8 @@ class SovereignStackUnifiedOrchestrator:
                       AND a.id != d.canonical_id
                       AND (a.kore_id IS NULL OR a.kore_id = '')
                     RETURNING a.id
-                """) or 0
-                result.items_processed = int(merged) if isinstance(merged, int) else 0
+                """)
+                result.items_processed = len(merged_rows)
             finally:
                 await conn.close()
         except Exception as exc:
