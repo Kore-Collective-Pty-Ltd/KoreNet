@@ -35,6 +35,7 @@ from typing import Any, Dict, List, Optional
 import embeddings
 from anomaly import AnomalyDetector, AnomalyError
 from commandcentre import CommandCentre, CommandCentreError
+from correlation import CorrelationAnalyzer, CorrelationError
 from diagnostics import AgentDiagnostics, DiagnosticsError
 from enterprise_search import (
     EnterpriseSearch,
@@ -115,6 +116,7 @@ _rca = RootCauseAnalyzer()
 _diagnostics = AgentDiagnostics()
 _anomaly = AnomalyDetector()
 _forecaster = Forecaster()
+_correlation = CorrelationAnalyzer()
 _enterprise_search = EnterpriseSearch(
     [
         MemorySearchSource(_memory, "session"),
@@ -292,6 +294,12 @@ class ForecastRequest(BaseModel):
     horizon: Optional[int] = Field(default=None, ge=1, le=1000,
                                    description="steps ahead; defaults to 5")
     method: str = Field(default="linear", description="linear | holt")
+
+
+class CorrelationRequest(BaseModel):
+    series: Dict[str, List[Any]] = Field(..., min_length=2,
+                                         description="name -> ordered numbers or {value,...}; all equal length")
+    method: str = Field(default="pearson", description="pearson | spearman")
 
 
 # ---------------------------------------------------------------- app
@@ -824,6 +832,29 @@ def forecast_metric(req: ForecastRequest,
            "horizon": report["horizon"],
            "trendDirection": report["trendDirection"],
            "sufficientData": report["sufficientData"]},
+          severity="LOW")
+    report["correlationId"] = cid
+    return report
+
+
+# ---------------------------------------------------------------- correlation (#28)
+@app.post("/api/v1/correlation")
+def correlation_analyze(req: CorrelationRequest,
+                        x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+    """Compute the pairwise correlation matrix across metric series (capability
+    #28). READ-ONLY analytics: Pearson (linear) or Spearman (rank/monotonic)
+    with per-pair strength + a strongest-relationship roster. Never mutates any
+    financial or settlement state. Fail-closed on malformed input."""
+    cid = _cid(x_correlation_id)
+    try:
+        report = _correlation.analyze(req.series, method=req.method)
+    except CorrelationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    strongest = report["strongestPair"]
+    _emit("korenet_prime.correlation", cid,
+          {"method": report["method"], "seriesCount": report["seriesCount"],
+           "maxAbsCoefficient": report["maxAbsCoefficient"],
+           "strongestStrength": strongest["strength"] if strongest else "NONE"},
           severity="LOW")
     report["correlationId"] = cid
     return report
