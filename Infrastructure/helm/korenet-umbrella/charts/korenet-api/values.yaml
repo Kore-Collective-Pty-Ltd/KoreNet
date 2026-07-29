@@ -4,6 +4,12 @@ global:
 replicaCount: 2
 zeroTrust:
   enabled: true
+# AKS workload identity. When enabled, AZURE_CLIENT_SECRET must not be set: DefaultAzureCredential
+# tries EnvironmentCredential first and throws on a managed identity paired with a secret
+# (AADSTS7000232), never reaching WorkloadIdentityCredential.
+workloadIdentity:
+  enabled: true
+  clientId: ba42ea46-b325-423a-81c2-86312933808a
 # Live SWIFT GPI tracker for RailSync (SwiftGpiExternalTracker). When disabled or
 # secret missing, tracker returns NOT_CONFIGURED — no simulated ACSC.
 swiftGpi:
@@ -20,6 +26,7 @@ vectorZuluCredentials:
   jwtSigningSecretName: portal-vector-zulu-jwt-signing-secret
   # Key Vault object name; synchronized into the dedicated Kubernetes secret.
   lickSecretName: VECTOR-ZULU-LICK-KEY
+  agentAuthSecretName: AGENT-AUTH-KEY
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
@@ -815,6 +822,7 @@ standardBankCredentials:
   enabled: true
   useKeyVaultCsi: false
   keyVaultName: koreconfigsa
+  managedIdentityClientId: ''
   tenantId: ''
   secretName: korenet-api-standardbank-credentials
   optional: true
