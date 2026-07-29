@@ -53,7 +53,7 @@ jobs:
           set -euo pipefail
           test -f deploy/globalpipelines/Dockerfile
           test -f Tools/runbook-executor/Dockerfile
-          test -f Scripts/deploy/stage-runbook-executor-context.ps1
+          test -f Scripts/deploy/stage_runbook_executor_context.py
           test -f Scripts/deploy/validate_acr_build_context.py
           test -f Scripts/rb_globalpipelines_rollout_001.py
           grep -Fq 'COPY Scripts/rb_globalpipelines_rollout_001.py' Tools/runbook-executor/Dockerfile
@@ -76,8 +76,9 @@ jobs:
           cp artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json \
             "${GLOBALPIPELINES_CONTEXT}/artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json"
 
-          pwsh -NoProfile -File Scripts/deploy/stage-runbook-executor-context.ps1 \
-            -StageRoot "${EXECUTOR_CONTEXT}"
+          python Scripts/deploy/stage_runbook_executor_context.py \
+            --repo-root "${GITHUB_WORKSPACE}" \
+            --stage-root "${EXECUTOR_CONTEXT}"
           python Scripts/deploy/validate_acr_build_context.py \
             "${GLOBALPIPELINES_CONTEXT}" deploy/globalpipelines/Dockerfile
           python Scripts/deploy/validate_acr_build_context.py \
