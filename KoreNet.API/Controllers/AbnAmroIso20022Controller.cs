@@ -13,27 +13,31 @@ namespace KoreNet.API.Controllers;
 [Route("api/v1/abnamro/iso20022")]
 public class AbnAmroIso20022Controller : ControllerBase
 {
-    private readonly IConfiguration _configuration;
+    private readonly IAbnAmroApiService _apiService;
     private readonly IAbnAmroPortalCredentialsService _portalCredentials;
 
     public AbnAmroIso20022Controller(
-        IConfiguration configuration,
+        IAbnAmroApiService apiService,
         IAbnAmroPortalCredentialsService portalCredentials)
     {
-        _configuration = configuration;
+        _apiService = apiService;
         _portalCredentials = portalCredentials;
     }
 
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() => Ok(new
+    public async Task<IActionResult> Health(CancellationToken ct)
     {
-        success = true,
-        service = "abnamro-iso20022",
-        productionConfigured = AbnAmroApiCredentialResolver.IsConfigured(_configuration, AbnAmroRail.Production),
-        sandboxConfigured = AbnAmroApiCredentialResolver.IsConfigured(_configuration, AbnAmroRail.Sandbox),
-        timestamp = DateTime.UtcNow.ToString("O"),
-    });
+        var status = await _portalCredentials.GetStatusAsync(ct);
+        return Ok(new
+        {
+            success = true,
+            service = "abnamro-iso20022",
+            productionConfigured = status.FullyConfigured,
+            sandboxConfigured = status.SandboxFullyConfigured,
+            timestamp = DateTime.UtcNow.ToString("O"),
+        });
+    }
 
     [HttpGet("integration")]
     [AllowAnonymous]
@@ -54,6 +58,8 @@ public class AbnAmroIso20022Controller : ControllerBase
             health = "/api/v1/abnamro/iso20022/health",
             credentialsStatus = "/api/v1/abnamro/iso20022/credentials/status",
             credentialsUpload = "/api/v1/abnamro/iso20022/credentials",
+            initiate = "/api/v1/abnamro/iso20022/initiate",
+            paymentStatus = "/api/v1/abnamro/iso20022/status/{uetr}",
         },
         rails = new[] { "production", "sandbox" },
         timestamp = DateTime.UtcNow.ToString("O"),
@@ -105,5 +111,33 @@ public class AbnAmroIso20022Controller : ControllerBase
             result.Message,
             status = result.Status,
         });
+    }
+
+    [HttpPost("initiate")]
+    [Authorize]
+    public async Task<IActionResult> Initiate(
+        [FromBody] AbnAmroIso20022InitiationRequest request,
+        CancellationToken ct)
+    {
+        var result = await _apiService.InitiateAsync(request, ct);
+        if (!result.Success)
+        {
+            return StatusCode(result.Transmitted ? StatusCodes.Status502BadGateway : StatusCodes.Status400BadRequest, result);
+        }
+
+        return Ok(result);
+    }
+
+    [HttpGet("status/{uetr}")]
+    [Authorize]
+    public async Task<IActionResult> PaymentStatus(
+        string uetr,
+        [FromQuery] string? bankPaymentId,
+        [FromQuery] string? rail,
+        CancellationToken ct)
+    {
+        var selectedRail = AbnAmroApiCredentialResolver.ParseRail(rail);
+        var result = await _apiService.GetStatusAsync(uetr, bankPaymentId, selectedRail, ct);
+        return result.Success ? Ok(result) : StatusCode(StatusCodes.Status502BadGateway, result);
     }
 }

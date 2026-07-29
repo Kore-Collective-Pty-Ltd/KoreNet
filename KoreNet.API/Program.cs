@@ -2773,6 +2773,16 @@ builder.Services.Replace(ServiceDescriptor.Scoped<
     global::Common.Fabric.Services.UnifiedAccount.IUnifiedAccountBalanceService,
     KoreNet.API.Services.UnifiedAccount.MinimalUnifiedAccountBalanceService>());
 
+builder.Services.AddSingleton<
+    KoreNet.API.Services.AbnAmro.IAbnAmroCredentialProvider,
+    KoreNet.API.Services.AbnAmro.AbnAmroCredentialProvider>();
+builder.Services.AddScoped<
+    KoreNet.API.Services.AbnAmro.IAbnAmroPortalCredentialsService,
+    KoreNet.API.Services.AbnAmro.AbnAmroPortalCredentialsService>();
+builder.Services.AddHttpClient<
+    KoreNet.API.Services.AbnAmro.IAbnAmroApiService,
+    KoreNet.API.Services.AbnAmro.AbnAmroApiService>();
+
 var app = builder.Build();
 
 app.Use(async (context, next) =>
@@ -2802,10 +2812,6 @@ app.Use(async (context, next) =>
 
             try
             {
-builder.Services.AddScoped<
-    KoreNet.API.Services.AbnAmro.IAbnAmroPortalCredentialsService,
-    KoreNet.API.Services.AbnAmro.AbnAmroPortalCredentialsService>();
-
                 if (!context.Response.HasStarted && await TryWriteRawUpstreamOpenApiJsonAsync(context, fastApiUpstream))
                 {
                     return;
