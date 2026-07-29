@@ -2782,6 +2782,12 @@ builder.Services.AddScoped<
 builder.Services.AddHttpClient<
     KoreNet.API.Services.AbnAmro.IAbnAmroApiService,
     KoreNet.API.Services.AbnAmro.AbnAmroApiService>();
+builder.Services.AddSingleton<
+    KoreNet.API.Services.Ecb.IEcbCredentialProvider,
+    KoreNet.API.Services.Ecb.EcbCredentialProvider>();
+builder.Services.AddHttpClient<
+    KoreNet.API.Services.Ecb.IEcbRegulatoryService,
+    KoreNet.API.Services.Ecb.EcbRegulatoryService>();
 
 var app = builder.Build();
 
