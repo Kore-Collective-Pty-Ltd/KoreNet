@@ -1,0 +1,110 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-api-abnamro
+  namespace: korenet
+  labels:
+    app: korenet-api-abnamro
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: korenet-api-abnamro
+  template:
+    metadata:
+      labels:
+        app: korenet-api-abnamro
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: korenet-akskoreneet-korenet-api
+      containers:
+        - name: korenet-api
+          image: korenetsacr.azurecr.io/korenet-api:abnamro-20260729c
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: ASPNETCORE_URLS
+              value: http://+:8080
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: AZURE_CLIENT_ID
+              value: ba42ea46-b325-423a-81c2-86312933808a
+            - name: AbnAmroCredentials__ManagedIdentityClientId
+              value: ba42ea46-b325-423a-81c2-86312933808a
+            - name: ABN_AMRO_PORTAL_CREDENTIALS_UPLOAD_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: abn-amro-portal-credentials-upload-token
+            - name: VECTOR_ZULU_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-vector-zulu-credentials
+                  key: VECTOR_ZULU_JWT_SECRET
+            - name: VECTOR_ZULU_LICK_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-vector-zulu-credentials
+                  key: VECTOR_ZULU_LICK_KEY
+          readinessProbe:
+            httpGet:
+              path: /api/v1/abnamro/iso20022/health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/v1/abnamro/iso20022/health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-api-abnamro
+  namespace: korenet
+spec:
+  type: ClusterIP
+  selector:
+    app: korenet-api-abnamro
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: abnamro-tenant-api
+  namespace: korenet
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - abnamro.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: abnamro.korenet.cloud
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-abnamro
+                port:
+                  number: 8080
