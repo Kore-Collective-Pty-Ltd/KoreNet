@@ -1,8 +1,10 @@
 extern alias AtomicSettlementRef;
 extern alias FabricDataRef;
 
+using Common.Fabric.Messaging;
 using Serilog;
 using KoreNet.API.Services;
+using KoreNet.API.Services.StandardBank;
 using Fabric.Data.Repositories;
 using Sentinel.LedgerFinality;
 using RailSync.Module;
@@ -100,6 +102,20 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONM
 
 builder.Configuration.AddJsonFile("appsettings.Orchestration.json", optional: true, reloadOnChange: true);
 builder.Configuration.AddYamlFile("appsettings.GlobalServices.yaml", optional: true, reloadOnChange: true);
+
+var standardBankKeyVaultUrl = builder.Configuration["Azure:KeyVault:Url"]
+    ?? builder.Configuration["AZURE_KEYVAULT_URI"];
+if (Uri.TryCreate(standardBankKeyVaultUrl, UriKind.Absolute, out var standardBankKeyVaultUri)
+    && StandardBankKeyVaultCredentialFactory.TryCreate(
+        builder.Configuration,
+        out var standardBankKeyVaultCredential,
+        out _))
+{
+    builder.Configuration.AddStandardBankKeyVault(
+        standardBankKeyVaultUri,
+        standardBankKeyVaultCredential!,
+        TimeSpan.FromMinutes(1));
+}
 
 static bool IsMissingOrPlaceholder(string? value)
 {
@@ -1379,23 +1395,31 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("CardPortalPolicy", policy =>
     {
-        var isProduction = builder.Environment.IsProduction();
-        if (isProduction)
+        // Base production origins for the card-portal surface. kcm2.korenet.cloud
+        // serves the KoreOne Card Management Portal SPA and must be allowed to
+        // call this API (its login was failing CORS/network-error before this).
+        // Additional portal hosts can be appended via CARD_PORTAL_CORS_ORIGINS
+        // (comma-separated) without a rebuild.
+        var corsOrigins = new List<string>
         {
-            // PRODUCTION: Only allow production origins, no localhost
-            policy.WithOrigins("https://cards.korenet.cloud")
-                  .AllowAnyMethod()
-                  .AllowAnyHeader()
-                  .AllowCredentials();
-        }
-        else
+            "https://cards.korenet.cloud",
+            "https://kcm2.korenet.cloud",
+        };
+        var extraOrigins = Environment.GetEnvironmentVariable("CARD_PORTAL_CORS_ORIGINS");
+        if (!string.IsNullOrWhiteSpace(extraOrigins))
         {
-            // Non-production: Allow localhost for development
-            policy.WithOrigins("https://cards.korenet.cloud", "http://localhost:3000")
-                  .AllowAnyMethod()
-                  .AllowAnyHeader()
-                  .AllowCredentials();
+            corsOrigins.AddRange(
+                extraOrigins.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
         }
+        if (!builder.Environment.IsProduction())
+        {
+            // Non-production: also allow localhost for development
+            corsOrigins.Add("http://localhost:3000");
+        }
+        policy.WithOrigins(corsOrigins.ToArray())
+              .AllowAnyMethod()
+              .AllowAnyHeader()
+              .AllowCredentials();
     });
 });
 
@@ -1719,7 +1743,7 @@ builder.Services.AddHttpClient("watchdog", client =>
     client.BaseAddress = new Uri(
         builder.Configuration["Watchdog:BaseUrl"]
         ?? Environment.GetEnvironmentVariable("WATCHDOG_API_ENDPOINT")
-        ?? "http://korenet-watchdog.korenet.svc.cluster.local:8080");
+        ?? "http://watchdog.korenet.svc.cluster.local:8080");
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddScoped<KoreNet.API.Orchestration.Interfaces.IOrchestrationEngine, KoreNet.API.Orchestration.Services.OrchestrationEngine>();
@@ -1760,8 +1784,6 @@ builder.Services.AddScoped<KoreNet.API.Services.INotificationService, KoreNet.AP
 builder.Services.AddScoped<global::Common.Fabric.Services.IEscrowSmartContractService, global::Common.Fabric.Services.EscrowSmartContractService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalSettlementService, global::Common.Fabric.Services.UniversalSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IUniversalSettlementService, KoreNet.API.Services.CorePlatform.UniversalSettlementService>();
-builder.Services.AddScoped<KoreNet.API.Services.Settlement.ISettlementRailEligibilityService, KoreNet.API.Services.Settlement.SettlementRailEligibilityService>();
-builder.Services.AddScoped<KoreNet.API.Services.Settlement.IForcedSettlementExecutionGuard, KoreNet.API.Services.Settlement.ForcedSettlementExecutionGuard>();
 
 // STP/1 Layer Service - Straight-Through Processing for automated end-to-end payment processing
 builder.Services.AddScoped<global::Common.Fabric.Services.ISTP1LayerService, global::Common.Fabric.Services.STP1LayerService>();
@@ -2405,6 +2427,7 @@ global::Common.Fabric.Auth.JwtManualValidator.Initialize(jwtKeyBytes);
 
 // JWT:Audience allow-list (single value or comma-separated). Split so tokens minted
 // for any listed audience (e.g. api.korenet.cloud OR korenet-sovereign) are accepted.
+// Default is unchanged (single "api.korenet.cloud") unless config lists more.
 var jwtAudiences = (builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud")
     .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 if (jwtAudiences.Length == 0) { jwtAudiences = new[] { "api.korenet.cloud" }; }
@@ -2418,8 +2441,7 @@ var jwtTvp = new TokenValidationParameters
     ValidateAudience = true,
     // JWT:Audience may be a single value or a comma-separated allow-list
     // (e.g. "api.korenet.cloud,korenet-sovereign,korenet-fleet"). Split into
-    // ValidAudiences so a token minted for ANY listed audience is accepted; the
-    // JwtManualValidator validates the token aud against {ValidAudience} + ValidAudiences.
+    // ValidAudiences so a token minted for ANY listed audience is accepted.
     ValidAudience = jwtAudiences[0],
     ValidAudiences = jwtAudiences,
     ValidateLifetime = true,
@@ -2540,6 +2562,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             }
         };
     })
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.AgentApiKeyAuthenticationHandler>(
+        KoreNet.API.Auth.AgentApiKeyAuthenticationHandler.SchemeName, null)
     .AddCertificate(options =>
     {
         options.AllowedCertificateTypes = Microsoft.AspNetCore.Authentication.Certificate.CertificateTypes.All;
@@ -2767,11 +2791,20 @@ builder.Services
 // pre-registration silently no-op'd the EventHub mirroring decorator
 // (the exact class of bug KoreBridge hit in PR #4431 and KoreNet.API hit in
 // PR #4462). Runs once at startup — zero cost in the hot path.
+// KoreID-enforcement rollout Stage 1 - Warn (non-breaking): logs any publish lacking a
+// KoreID or sender/predecessor KoreID but still emits. Guarantees every event-bus message
+// carries its own KoreID + the sender's KoreID (lineage predecessor). Advance to Enforce
+// per docs/runbooks/koreid-enforcement-rollout.md once coverage is 100%.
+builder.Services.AddKoreIdEnforcement(Common.Fabric.Messaging.KoreIdEnforcementMode.Warn, requirePredecessor: true);
 builder.Services.ValidateCommonFabricMessaging();
 
 builder.Services.Replace(ServiceDescriptor.Scoped<
     global::Common.Fabric.Services.UnifiedAccount.IUnifiedAccountBalanceService,
     KoreNet.API.Services.UnifiedAccount.MinimalUnifiedAccountBalanceService>());
+
+builder.Services.AddScoped<
+    KoreNet.API.Services.AbnAmro.IAbnAmroPortalCredentialsService,
+    KoreNet.API.Services.AbnAmro.AbnAmroPortalCredentialsService>();
 
 var app = builder.Build();
 
@@ -2923,9 +2956,13 @@ catch (Exception ex)
 
 app.UseRateLimiter();
 
-app.UseCors("CardPortalPolicy");
-
 app.UseRouting();
+
+// CORS must run AFTER UseRouting (and before authentication/authorization) so
+// the CardPortalPolicy is actually applied to endpoint responses. When placed
+// before UseRouting it emitted no Access-Control-Allow-Origin header, which
+// broke the browser login for the card portal (net::ERR_FAILED / "network error").
+app.UseCors("CardPortalPolicy");
 
 // Enable request body buffering early so controllers can re-read the body
 // after [FromBody] model binding has consumed it (needed for LICK HMAC validation
