@@ -4,7 +4,9 @@ using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Security.Cryptography;
+using System.Threading;
 using Common.Fabric.Audit;
+using Common.Fabric.Auth;
 
 namespace CardManagementPortal.Module.Controllers;
 
@@ -188,6 +190,95 @@ public class CardPortalBFFController : ControllerBase
         Response.Cookies.Delete("korenet_auth");
         _logger.LogInformation("User logged out, cookie deleted");
         return Ok(new { success = true, message = "Logged out successfully" });
+    }
+
+    /// <summary>
+    /// Begins Microsoft 365 (Entra ID) single sign-on for the card portal. Additive —
+    /// the email/password login above is unchanged. Redirects the browser to Entra.
+    /// </summary>
+    [HttpGet("auth/login/m365")]
+    [AllowAnonymous]
+    public IActionResult LoginM365([FromQuery] string? returnUrl)
+    {
+        if (!M365LoginFlow.IsConfigured(_configuration))
+            return StatusCode(StatusCodes.Status503ServiceUnavailable,
+                new { success = false, error = "m365_not_configured", detail = "Set AzureAd:* / MicrosoftGraph-* (tenant, client id, secret) on the deployment." });
+
+        var redirectUri = BuildM365CallbackUri();
+        var state = M365LoginFlow.SafeReturnUrl(returnUrl, "/portal.html");
+        var authorizeUrl = M365LoginFlow.BuildAuthorizeUrl(_configuration, redirectUri, state);
+        if (authorizeUrl is null)
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { success = false, error = "m365_not_configured" });
+
+        return Redirect(authorizeUrl);
+    }
+
+    /// <summary>
+    /// Entra redirects back here with an authorization code. On a verified sign-in the
+    /// standard KoreNet session JWT is minted and set as the <c>korenet_auth</c> cookie
+    /// (same shape as the password-login cookie), then the browser is sent to the portal.
+    /// </summary>
+    [HttpGet("auth/callback/m365")]
+    [AllowAnonymous]
+    public async Task<IActionResult> CallbackM365(
+        [FromQuery] string? code,
+        [FromQuery] string? state,
+        [FromQuery] string? error,
+        CancellationToken cancellationToken)
+    {
+        if (!string.IsNullOrEmpty(error) || string.IsNullOrWhiteSpace(code))
+        {
+            _logger.LogWarning("Card portal M365 sign-in returned error or no code: {Error}", error);
+            return M365FailurePage("Microsoft sign-in was cancelled or failed.");
+        }
+
+        var redirectUri = BuildM365CallbackUri();
+        var http = _httpClientFactory.CreateClient();
+        var identity = await M365LoginFlow.ExchangeCodeAsync(_configuration, http, code!, redirectUri, cancellationToken);
+        if (identity is null)
+        {
+            _logger.LogWarning("Card portal M365 code exchange failed");
+            return M365FailurePage("Could not complete Microsoft sign-in.");
+        }
+
+        if (!M365LoginFlow.IsTenantAllowed(_configuration, identity))
+        {
+            _logger.LogWarning("Card portal M365 sign-in rejected: tenant {Tenant} not allowed for {Email}", identity.TenantId, identity.Email);
+            return M365FailurePage("This Microsoft account's organization is not authorized for KoreNet.");
+        }
+
+        var userId = $"M365-{identity.Upn}";
+        var token = M365LoginFlow.MintSessionJwt(_configuration, userId, identity.Email);
+
+        Response.Cookies.Append("korenet_auth", token, new Microsoft.AspNetCore.Http.CookieOptions
+        {
+            HttpOnly = true,
+            Secure = true,
+            SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Lax,
+            Path = "/",
+            MaxAge = TimeSpan.FromDays(7)
+        });
+
+        _logger.LogInformation("Card portal M365 sign-in succeeded for {Email}", identity.Email);
+        var returnUrl = M365LoginFlow.SafeReturnUrl(state, "/portal.html");
+        return Redirect(returnUrl);
+    }
+
+    private string BuildM365CallbackUri()
+    {
+        var proto = Request.Headers["X-Forwarded-Proto"].FirstOrDefault() ?? Request.Scheme;
+        var host = Request.Headers["X-Forwarded-Host"].FirstOrDefault() ?? Request.Host.Value;
+        return $"{proto}://{host}/api/auth/callback/m365";
+    }
+
+    private IActionResult M365FailurePage(string message)
+    {
+        var safe = System.Net.WebUtility.HtmlEncode(message);
+        var html = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Sign-in failed</title></head>" +
+                   "<body style=\"font-family:sans-serif;text-align:center;padding:60px\">" +
+                   $"<h2>Microsoft sign-in failed</h2><p>{safe}</p>" +
+                   "<p><a href=\"/login.html\">Return to sign in</a></p></body></html>";
+        return Content(html, "text/html");
     }
 
     /// <summary>

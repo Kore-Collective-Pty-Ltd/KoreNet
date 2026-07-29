@@ -221,6 +221,12 @@ namespace Common.Fabric.SettlementTruth
                 _logger.LogInformation("Activating all 16 UV variants with OmniVision");
                 var uvActivation = await ActivateAllUvVariantsAsync(request, ct);
                 result.UvActivation = uvActivation;
+                if (!uvActivation.AllVariantsActivated)
+                {
+                    result.Success = false;
+                    result.ErrorMessage = "UV activation failed";
+                    return result;
+                }
 
                 // Step 3: Fetch existing artifacts
                 _logger.LogInformation("Fetching existing artifacts for {KoreId}", request.KoreId);
@@ -235,15 +241,33 @@ namespace Common.Fabric.SettlementTruth
                 {
                     _logger.LogInformation("Rebuilding {Count} missing stages", result.MissingStages.Count);
                     result.RebuildResults = await RebuildMissingStagesAsync(request, result.MissingStages, ct);
+                    if (result.RebuildResults.Values.Any(rebuild => !rebuild.Success))
+                    {
+                        result.Success = false;
+                        result.ErrorMessage = "One or more missing artifact stages could not be rebuilt";
+                        return result;
+                    }
                 }
 
                 // Step 6: Reconcile GL vs messages vs ACKs
                 _logger.LogInformation("Reconciling GL vs messages vs ACKs");
                 result.Reconciliation = await ReconcileGlMessagesAcksAsync(request.KoreId, ct);
+                if (!result.Reconciliation.Success)
+                {
+                    result.Success = false;
+                    result.ErrorMessage = "Ledger, message, and acknowledgement reconciliation failed";
+                    return result;
+                }
 
                 // Step 7: Generate comprehensive PDF pack
                 _logger.LogInformation("Generating comprehensive PDF pack (19 pages)");
                 result.PdfPack = await GenerateComprehensivePdfPackAsync(request, ct);
+                if (!result.PdfPack.Success)
+                {
+                    result.Success = false;
+                    result.ErrorMessage = "Comprehensive PDF evidence pack generation failed";
+                    return result;
+                }
 
                 // Step 8: Broadcast resync completion
                 await BroadcastResyncCompletionAsync(result, ct);
@@ -260,8 +284,8 @@ namespace Common.Fabric.SettlementTruth
                     PdfGenerated = result.PdfPack?.Success ?? false
                 });
 
-                result.Success = true;
                 result.CompletedAt = DateTime.UtcNow;
+                result.Success = true;
 
                 _logger.LogInformation(
                     "KIP resync completed for {KoreId}: {Artifacts} artifacts, {Missing} stages rebuilt",
@@ -438,9 +462,7 @@ namespace Common.Fabric.SettlementTruth
 
                 var response = await _httpClient.SendAsync(httpRequest, ct);
 
-                result.Success = response.IsSuccessStatusCode;
                 result.ResponseCode = (int)response.StatusCode;
-                result.TotalPages = 19;
                 result.CompletedAt = DateTime.UtcNow;
 
                 if (response.IsSuccessStatusCode)
@@ -450,6 +472,13 @@ namespace Common.Fabric.SettlementTruth
                     result.PdfUrl = pdfData?.GetValueOrDefault("url")?.ToString();
                     result.PdfPath = pdfData?.GetValueOrDefault("path")?.ToString();
                 }
+
+                result.TotalPages = result.Sections.Values.Count(section => section.Success);
+                result.Success = response.IsSuccessStatusCode &&
+                                 result.TotalPages == PDF_SECTIONS.Length &&
+                                 result.Signatures.Count == SIGNATORIES.Length &&
+                                 result.Signatures.All(item => !string.IsNullOrWhiteSpace(item.Signature)) &&
+                                 (!string.IsNullOrWhiteSpace(result.PdfUrl) || !string.IsNullOrWhiteSpace(result.PdfPath));
 
                 return result;
             }
@@ -812,6 +841,8 @@ namespace Common.Fabric.SettlementTruth
                     httpRequest.Headers.Add("x-lick-sig", signature);
 
                     var response = await _httpClient.SendAsync(httpRequest, ct);
+                    if (!response.IsSuccessStatusCode || string.IsNullOrWhiteSpace(signature))
+                        return null;
 
                     return new DigitalSignature
                     {
@@ -824,22 +855,12 @@ namespace Common.Fabric.SettlementTruth
                 catch (Exception ex)
                 {
                     _logger.LogWarning(ex, "Failed to generate signature for {Signatory}", signatory);
-                    var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                    var payload = $"{signatory}:{request.KoreId}:{request.Uetr}";
-                    var signature = _lickSigner.Sign(payload, ts);
-
-                    return new DigitalSignature
-                    {
-                        Signatory = signatory,
-                        Signature = signature,
-                        Timestamp = DateTime.UtcNow,
-                        Algorithm = "RSA-SHA256"
-                    };
+                    return null;
                 }
             });
 
             var results = await Task.WhenAll(signatureTasks);
-            signatures.AddRange(results);
+            signatures.AddRange(results.Where(result => result is not null).Select(result => result!));
 
             return signatures;
         }
@@ -901,7 +922,7 @@ namespace Common.Fabric.SettlementTruth
 
                     var response = await _httpClient.SendAsync(httpRequest, ct);
 
-                    return (variant, success: response.IsSuccessStatusCode || !string.IsNullOrEmpty(signature));
+                    return (variant, success: response.IsSuccessStatusCode && !string.IsNullOrWhiteSpace(signature));
                 }
                 catch (Exception ex)
                 {
@@ -963,7 +984,7 @@ namespace Common.Fabric.SettlementTruth
                 catch (Exception ex)
                 {
                     _logger.LogWarning(ex, "UV variant {Variant} activation failed", variant);
-                    return (variant, success: true);
+                    return (variant, success: false);
                 }
             });
 
