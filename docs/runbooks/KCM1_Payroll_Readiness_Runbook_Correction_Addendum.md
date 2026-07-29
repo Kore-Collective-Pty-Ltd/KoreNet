@@ -5,8 +5,13 @@
 | | |
 |---|---|
 | **Prepared for** | Guy Vandal / KoreNet operational review |
+<<<<<<< HEAD
 | **Prepared by** | Benjii Prime (KoreNet sovereign strategic orchestrator) |
 | **Generated** | 2026-07-22 04:56 UTC |
+=======
+| **Prepared by** | Copilot Prime (KoreNet sovereign engineering) |
+| **Generated** | 2026-07-23 UTC |
+>>>>>>> origin/main
 | **Companion runbook** | `RB-KCM1-PAYROLL-READINESS-001` (status `GOVERNANCE_REVIEW`) |
 | **Purpose** | Correct KCM1 classification and give the site owner a concrete runbook-action view **without** creating payroll or money-movement authority. |
 

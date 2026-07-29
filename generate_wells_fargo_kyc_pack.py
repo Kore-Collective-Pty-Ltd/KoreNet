@@ -18,9 +18,17 @@ import hashlib
 import hmac
 import json
 import os
+import sys
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 
 from PIL import Image as PILImage
 from PIL import ImageDraw, ImageFont
@@ -3060,6 +3068,12 @@ class WellsFargoKYCPackGenerator:
 
     def generate_all(self, output_dir):
         os.makedirs(output_dir, exist_ok=True)
+        # Fail-closed anti-fabrication gate: every NCD in this pack asserts DTC
+        # depository registration plus Clearstream/Euroclear references. Refuse to
+        # emit any document unless each instrument's custody registration is
+        # independently attested via KORE_CUSTODY_CONFIRMATIONS.
+        for _ncd in WELLS_FARGO.get("ncd_holdings", []):
+            require_verified_custody_registration("DTC", _ncd["isin"])
         results = {}
         results["origin_of_funds"] = self.generate_origin_of_funds(output_dir)
         results["proof_of_funds"] = self.generate_proof_of_funds(output_dir)

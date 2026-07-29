@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -1214,25 +1216,68 @@ namespace Common.Fabric.ULL
         public async Task<bool> BroadcastToHubAsync(string operationId, string hubId, CancellationToken ct = default)
         {
             _logger.LogInformation("Broadcasting operation {OperationId} to hub {HubId}", operationId, hubId);
+            var broadcastId = await PostBroadcastAsync("broadcast/hub", new { operationId, hubId }, ct);
+            await _auditTrail.LogAsync("ULLBroadcastToHub", new { operationId, hubId, broadcastId });
             return true;
         }
 
         public async Task<ULLCompletionBroadcastResult> BroadcastCompletionAsync(string operationId, string broadcastType, CancellationToken ct = default)
         {
             _logger.LogInformation("Broadcasting completion for operation {OperationId} with type {BroadcastType}", operationId, broadcastType);
-            return new ULLCompletionBroadcastResult { Success = true };
+            var broadcastId = await PostBroadcastAsync("broadcast/completion", new { operationId, broadcastType }, ct);
+            await _auditTrail.LogAsync("ULLBroadcastCompletion", new { operationId, broadcastType, broadcastId });
+            return new ULLCompletionBroadcastResult
+            {
+                Success = true,
+                OperationId = operationId,
+                BroadcastType = broadcastType,
+                BroadcastedAt = DateTime.UtcNow
+            };
         }
 
         public async Task<bool> BroadcastToTargetAsync(string broadcastId, string target, string broadcastType, bool overrideAuthAck, CancellationToken ct = default)
         {
             _logger.LogInformation("Broadcasting {BroadcastId} to target {Target} with type {BroadcastType}", broadcastId, target, broadcastType);
+            var deliveredBroadcastId = await PostBroadcastAsync("broadcast/target", new { broadcastId, target, broadcastType, overrideAuthAck }, ct);
+            await _auditTrail.LogAsync("ULLBroadcastToTarget", new { broadcastId, target, broadcastType, overrideAuthAck, deliveredBroadcastId });
             return true;
         }
 
         public async Task<ULLEscrowReleaseBroadcastResult> BroadcastEscrowReleaseAsync(string escrowId, string releaseType, CancellationToken ct = default)
         {
             _logger.LogInformation("Broadcasting escrow release for {EscrowId} with type {ReleaseType}", escrowId, releaseType);
-            return new ULLEscrowReleaseBroadcastResult { Success = true };
+            var broadcastId = await PostBroadcastAsync("broadcast/escrow-release", new { escrowId, releaseType }, ct);
+            await _auditTrail.LogAsync("ULLBroadcastEscrowRelease", new { escrowId, releaseType, broadcastId });
+            return new ULLEscrowReleaseBroadcastResult
+            {
+                Success = true,
+                EscrowId = escrowId,
+                ReleaseType = releaseType,
+                BroadcastedAt = DateTime.UtcNow
+            };
+        }
+
+        // Real Fabric.Data broadcast transport (mirrors UniversalLiquidityLedgerService).
+        // Fail-closed: any non-2xx or transport failure raises rather than reporting a
+        // delivered broadcast that never left the process.
+        private async Task<string> PostBroadcastAsync(string path, object payload, CancellationToken ct)
+        {
+            var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
+            var broadcastId = $"BC{DateTime.UtcNow:yyyyMMddHHmmss}{System.Security.Cryptography.RandomNumberGenerator.GetHexString(12)}";
+            try
+            {
+                using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                var body = new { broadcastId, payload, timestamp = DateTime.UtcNow.ToString("O") };
+                var response = await httpClient.PostAsJsonAsync($"{endpoint}/{path}", body, ct);
+                response.EnsureSuccessStatusCode();
+                return broadcastId;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "ULL broadcast to {Path} failed", path);
+                throw new InvalidOperationException(
+                    $"ULL broadcast to '{path}' failed; refusing to report a delivered broadcast (fail-closed).", ex);
+            }
         }
     }
 

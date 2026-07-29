@@ -30,6 +30,7 @@ import InvestecPaymentWhitescreen from './components/InvestecPaymentWhitescreen'
 import InvestecPaymentYellowscreen from './components/InvestecPaymentYellowscreen';
 import InvestecPaymentBlackscreen from './components/InvestecPaymentBlackscreen';
 import InvestecCov202Screen from './components/InvestecCov202Screen';
+import PayrollReadinessDashboard from './components/PayrollReadinessDashboard';
 import './App.css';
 
 interface User {
@@ -95,6 +96,7 @@ function AppContent() {
               <a href="/investec-cov202-yellow" className="nav-link">COV202 Yellow</a>
               <a href="/investec-cov202-black" className="nav-link">COV202 Black</a>
               <a href="/chat" className="nav-link">Chat</a>
+              <a href="/payroll-readiness" className="nav-link">Payroll Readiness</a>
               <a href="/profile" className="nav-link">Profile</a>
             </nav>
           )}
@@ -157,6 +159,10 @@ function AppContent() {
           <Route
             path="/proof-of-reserves"
             element={<ProofOfReserves />}
+          />
+          <Route
+            path="/payroll-readiness"
+            element={<PayrollReadinessDashboard />}
           />
           <Route
             path="/profile"

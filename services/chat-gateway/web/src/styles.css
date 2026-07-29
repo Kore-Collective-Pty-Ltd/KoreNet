@@ -558,6 +558,7 @@ h4 {
   cursor: pointer;
 }
 .modal-body { padding: 14px 16px; overflow-y: auto; }
+<<<<<<< HEAD
 
 /* --- Chat sessions (left sidebar) ------------------------------------- */
 .sessions {
@@ -636,3 +637,5 @@ h4 {
 .session-actions .icon:hover { background: var(--bg); color: var(--fg); }
 .session-actions .icon.danger:hover { color: var(--err); }
 
+=======
+>>>>>>> origin/main

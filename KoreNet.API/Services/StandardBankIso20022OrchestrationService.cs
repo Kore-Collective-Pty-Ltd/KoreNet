@@ -60,7 +60,7 @@ public class StandardBankIso20022OrchestrationService : IStandardBankIso20022Orc
                 request.Pain001Xml.Length);
         }
 
-        var result = await _standardBankApi.SubmitH2HPain001Async(request, ct);
+        var result = await _standardBankApi.SubmitH2HPain001Async(request, StandardBankRail.H2H, ct);
         if (result.Success)
         {
             _ackStore.RegisterInitiation(request.Uetr, request.RunbookId, result.StandardBankPaymentId);
@@ -280,7 +280,7 @@ public class StandardBankIso20022OrchestrationService : IStandardBankIso20022Orc
 
     public async Task<StandardBankIso20022AckState?> PollAckStateAsync(string uetr, CancellationToken ct = default)
     {
-        var polledAcks = await _standardBankApi.PollH2HStatusesAsync(uetr, null, ct);
+        var polledAcks = await _standardBankApi.PollH2HStatusesAsync(uetr, null, StandardBankRail.H2H, ct);
         foreach (var polled in polledAcks)
         {
             _ackStore.UpsertAck(polled);
@@ -304,7 +304,7 @@ public class StandardBankIso20022OrchestrationService : IStandardBankIso20022Orc
         {
             ct.ThrowIfCancellationRequested();
 
-            var polledAcks = await _standardBankApi.PollH2HStatusesAsync(uetr, paymentId, ct);
+            var polledAcks = await _standardBankApi.PollH2HStatusesAsync(uetr, paymentId, StandardBankRail.H2H, ct);
             foreach (var polled in polledAcks)
             {
                 polled.RunbookId ??= runbookId;

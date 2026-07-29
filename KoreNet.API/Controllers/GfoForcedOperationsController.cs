@@ -13,10 +13,15 @@ using Fabric.Data.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
+<<<<<<< HEAD
 using KoreNet.API.Messaging;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using KoreNet.API.Services.Settlement;
+=======
+using KoreNet.API.Models;
+using KoreNet.API.Services;
+>>>>>>> origin/main
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -78,11 +83,14 @@ namespace KoreNet.API.Controllers
         private readonly IAuditTrail _auditTrail;
         private readonly IReconciliationService _reconciliationService;
         private readonly IUniversalAbstractionLayer _ual;
+<<<<<<< HEAD
         private readonly IUniversalSettlementService _settlementService;
         private readonly IEventPublisher _eventPublisher;
         private readonly ISettlementRailEligibilityService _railEligibility;
         private readonly IForcedSettlementExecutionGuard _executionGuard;
         private readonly global::Common.Fabric.SettlementTruth.IKipResyncOrchestrator _kipResync;
+=======
+>>>>>>> origin/main
         private readonly IApprovalWorkflowService _approvalWorkflow;
 
         private static readonly string[] UllBroadcastTargets = new[]
@@ -109,11 +117,14 @@ namespace KoreNet.API.Controllers
             IAuditTrail auditTrail,
             IReconciliationService reconciliationService,
             IUniversalAbstractionLayer ual,
+<<<<<<< HEAD
             IUniversalSettlementService settlementService,
             IEventPublisher eventPublisher,
             ISettlementRailEligibilityService railEligibility,
             IForcedSettlementExecutionGuard executionGuard,
             global::Common.Fabric.SettlementTruth.IKipResyncOrchestrator kipResync,
+=======
+>>>>>>> origin/main
             IApprovalWorkflowService approvalWorkflow)
         {
             _logger = logger;
@@ -123,11 +134,14 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
             _reconciliationService = reconciliationService;
             _ual = ual;
+<<<<<<< HEAD
             _settlementService = settlementService;
             _eventPublisher = eventPublisher;
             _railEligibility = railEligibility;
             _executionGuard = executionGuard;
             _kipResync = kipResync;
+=======
+>>>>>>> origin/main
             _approvalWorkflow = approvalWorkflow;
         }
 
@@ -448,6 +462,7 @@ namespace KoreNet.API.Controllers
         // ==================================================================================
         /// <summary>Force T+0 end-to-end settlement</summary>
         [HttpPost("/api/v1/settlement/force-settle")]
+<<<<<<< HEAD
         public async Task<IActionResult> ForcedSettle([FromBody] JsonElement request, CancellationToken ct)
         {
             var correlationId = ExtractString(request, "correlationId")
@@ -725,6 +740,87 @@ namespace KoreNet.API.Controllers
                     errorEventPublished = errorRouted
                 });
             }
+=======
+        public async Task<IActionResult> ForcedSettle(
+            [FromBody] JsonElement request,
+            CancellationToken cancellationToken)
+        {
+            var koreId = ExtractString(request, "koreId")?.Trim();
+            var uetr = ExtractString(request, "uetr")?.Trim();
+            if (string.IsNullOrWhiteSpace(koreId))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    status = "REJECTED",
+                    error = "koreId is required for per-payment approval validation"
+                });
+            }
+
+            var transaction = await _dbContext.SettlementTransactions
+                .AsNoTracking()
+                .FirstOrDefaultAsync(
+                    item => item.PaymentId == koreId ||
+                            (!string.IsNullOrWhiteSpace(uetr) && item.Uetr == uetr),
+                    cancellationToken);
+            if (transaction is null)
+            {
+                return NotFound(new
+                {
+                    success = false,
+                    status = "PAYMENT_NOT_FOUND",
+                    error = "No persisted payment matches the supplied koreId or UETR"
+                });
+            }
+
+            var approval = await _approvalWorkflow.GetApprovalByPaymentAsync(
+                transaction.PaymentId,
+                transaction.Uetr,
+                cancellationToken);
+            if (approval is null)
+            {
+                return StatusCode(403, new
+                {
+                    success = false,
+                    status = "APPROVAL_REQUIRED",
+                    error = "No approval exists for this payment"
+                });
+            }
+            if (approval.Status != ApprovalStatus.Approved)
+            {
+                return StatusCode(403, new
+                {
+                    success = false,
+                    status = "APPROVAL_NOT_GRANTED",
+                    approvalStatus = approval.Status.ToString(),
+                    error = "The payment approval is not Approved"
+                });
+            }
+            if (approval.Amount != transaction.Amount ||
+                !string.Equals(approval.Currency, transaction.Currency, StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(approval.ToAddress, transaction.AccountNumber, StringComparison.Ordinal))
+            {
+                return Conflict(new
+                {
+                    success = false,
+                    status = "APPROVAL_MISMATCH",
+                    error = "The approval does not match the persisted payment amount, currency, or beneficiary"
+                });
+            }
+
+            var result = ExecuteForcedOperation("FORCED_SETTLE", 9, request, new
+            {
+                settlementType = "T+0",
+                escrowRelease = true,
+                e2eSettlement = true,
+                settled = true,
+                settledAt = DateTime.UtcNow,
+                settlementReference = $"STTL-{Guid.NewGuid().ToString("N")[..12].ToUpper()}"
+            });
+
+            await _approvalWorkflow.MarkApprovalExecutedAsync(approval.RequestId, cancellationToken);
+            return result;
+>>>>>>> origin/main
         }
 
         // ==================================================================================

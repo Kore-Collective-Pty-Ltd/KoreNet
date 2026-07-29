@@ -121,7 +121,11 @@ def bullets(items: list[str], s: dict[str, ParagraphStyle]) -> ListFlowable:
     )
 
 
+<<<<<<< HEAD
 def build(output: Path, contact: str, contact_email: str, sender: str, reference: str, reissue: bool) -> Path:
+=======
+def build(output: Path, contact: str, sender: str, reference: str, reissue: bool) -> Path:
+>>>>>>> origin/main
     s = build_styles()
     generated = datetime.now(timezone.utc).strftime("%d %B %Y")
 
@@ -140,7 +144,11 @@ def build(output: Path, contact: str, contact_email: str, sender: str, reference
         f"&nbsp;|&nbsp; Reference {reference} &nbsp;|&nbsp; {generated}", s["subtitle"]))
     f.append(HRFlowable(width="100%", thickness=1.1, color=ACCENT, spaceAfter=10))
 
+<<<<<<< HEAD
     f.append(Paragraph(f"For the attention of: {contact} &lt;{contact_email}&gt;", s["body"]))
+=======
+    f.append(Paragraph(f"For the attention of: {contact}", s["body"]))
+>>>>>>> origin/main
     f.append(Paragraph(
         "This document sets out what KoreNet requires from First National Bank (BIC FIRNZAJJ) "
         "to complete the Host-to-Host integration, how the credentials should be delivered, "
@@ -191,9 +199,12 @@ def build(output: Path, contact: str, contact_email: str, sender: str, reference
     f.append(Paragraph("This endpoint is read-only and returns no secret values:", s["body"]))
     f.append(code_block(f"GET {API_BASE}{STATUS_PATH}", s))
     f.append(Paragraph(
+<<<<<<< HEAD
         "A successful upload is confirmed by <font face='Courier'>fullyConfigured</font> reading "
         "<font face='Courier'>true</font>.", s["body"]))
     f.append(Paragraph(
+=======
+>>>>>>> origin/main
         "It reports only whether each item is <i>present</i>. It does not and cannot assert that "
         "FNB will accept them &mdash; that is only established by a live authenticated call.", s["body"]))
 
@@ -250,9 +261,12 @@ X-Fnb-Portal-Credential-Token: <upload token supplied separately>
     f.append(Paragraph("9. Contact", s["h2"]))
     f.append(Paragraph(
         f"{sender}<br/>KoreNet &mdash; Banking Integration<br/>Reference: {reference}", s["body"]))
+<<<<<<< HEAD
     f.append(Paragraph(
         f"Correspondence for this onboarding should be addressed to "
         f"<b>{contact_email}</b>.", s["body"]))
+=======
+>>>>>>> origin/main
 
     f.append(Spacer(1, 10))
     f.append(HRFlowable(width="100%", thickness=0.6, color=colors.HexColor("#C6D2DE")))
@@ -269,7 +283,10 @@ def main() -> None:
     ap.add_argument("--output", type=Path,
                     default=Path("docs/fnb/KoreNet_FNB_H2H_Credential_Request.pdf"))
     ap.add_argument("--contact", default="Shaun")
+<<<<<<< HEAD
     ap.add_argument("--contact-email", dest="contact_email", default="shaun@korenet.cloud")
+=======
+>>>>>>> origin/main
     ap.add_argument("--sender", default="Bryan Maiden")
     ap.add_argument("--reference", default="KN-FNB-H2H-ONBOARD-001")
     ap.add_argument("--reissue", action="store_true", default=True,
@@ -279,7 +296,11 @@ def main() -> None:
     args = ap.parse_args()
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
+<<<<<<< HEAD
     out = build(args.output, args.contact, args.contact_email, args.sender, args.reference, args.reissue)
+=======
+    out = build(args.output, args.contact, args.sender, args.reference, args.reissue)
+>>>>>>> origin/main
     print(f"written: {out.resolve()}  ({out.stat().st_size:,} bytes)")
 
 

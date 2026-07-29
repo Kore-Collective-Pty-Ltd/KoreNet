@@ -398,7 +398,7 @@ function Test-DeclarativeNeedsCatalogBaseline([string]$Instructions) {
 }
 
 $Script:CatalogDisplayNameOverrides = @{
-    'eternal-dragon-kingdom'   = 'KoreNet Royal Treasury'
+    'eternal-dragon-kingdom'   = 'Eternal Dragon Kingdom'
     'lord-vader'               = 'Treasury Operations'
     'quantum-satellite-mesh'   = 'Satellite Continuity Mesh'
     'the-dominatrix'           = 'Compliance Director'
@@ -1429,8 +1429,17 @@ EventHub: EventHub is never used as an agent discovery mechanism; errors publish
                 Limit-TeamsManifestDescriptions -Manifest $manifestSync
                 $manifestSyncText = Clear-RaiBlockedWording(($manifestSync | ConvertTo-Json -Depth 30))
                 $manifestSync = $manifestSyncText | ConvertFrom-Json
+                # Word-pair sanitisation runs over the whole manifest and can re-mangle the
+                # chosen catalog name itself (e.g. dragon -> treasury); restore it verbatim.
+                if ($manifestSync.PSObject.Properties.Name -contains 'name') {
+                    $manifestSync.name.short = $catalogName
+                    $manifestSync.name.full = "$catalogName - KoreNet Fleet Agent"
+                }
                 Set-SafeJson $manifestSync $manifestF
                 Write-Ok "manifest.json display name synced to catalog-safe label"
+            $existingOpenApi = if ($folder -eq 'benjii-prime' -and (Test-Path $openApiPath)) {
+                Get-SafeJson $openApiPath
+            } else { $null }
             }
         }
 
@@ -1441,11 +1450,67 @@ EventHub: EventHub is never used as an agent discovery mechanism; errors publish
                 Get-SafeJson $openApiPath
             } else { $null }
             Copy-Item $OpenApiSrc $openApiPath -Force
+            if ($null -ne $existingOpenApi) {
+                $generatedOpenApi = Get-SafeJson $openApiPath
+                $agentApiKey = $existingOpenApi.components.securitySchemes.AgentApiKey
+                if ($null -eq $agentApiKey) { throw 'Benjii Prime OpenAPI is missing AgentApiKey security scheme' }
+                $generatedOpenApi.security = @()
+                $generatedOpenApi.components.securitySchemes | Add-Member -NotePropertyName AgentApiKey -NotePropertyValue $agentApiKey -Force
+                foreach ($binding in @(
+                    @{ Path = '/api/v1/controlplane'; Method = 'get' },
+                    @{ Path = '/api/v1/controlplane/{plane}/status'; Method = 'get' },
+                    @{ Path = '/api/v1/mesh/status'; Method = 'get' },
+                    @{ Path = '/api/v1/mcp'; Method = 'get' },
+                    @{ Path = '/api/v1/mcp/{server}/invoke'; Method = 'post' }
+                )) {
+                    $operation = $generatedOpenApi.paths.($binding.Path).($binding.Method)
+                    if ($null -eq $operation) { throw "Benjii Prime OpenAPI operation missing: $($binding.Method) $($binding.Path)" }
+                    $operation | Add-Member -NotePropertyName security -NotePropertyValue @([pscustomobject]@{ AgentApiKey = @() }) -Force
+                }
+                Set-SafeJson $generatedOpenApi $openApiPath
+                Write-Ok 'Benjii Prime AgentApiKey OpenAPI bindings preserved'
+            }
+
             $openApiRaw = Clear-RaiBlockedWording([System.IO.File]::ReadAllText($openApiPath, [System.Text.Encoding]::UTF8))
             $openApiRaw = Repair-OpenApiPosturePaths $openApiRaw
             $openApiRaw = $openApiRaw -replace 'List all 42 KoreNet', "List all $($Fleet.Count) KoreNet"
             $openApiRaw = $openApiRaw -replace 'all 42 KoreNet Foundry fleet agents', "all $($Fleet.Count) KoreNet Foundry fleet agents"
             [System.IO.File]::WriteAllText($openApiPath, $openApiRaw, [System.Text.Encoding]::UTF8)
+            if ($folder -eq 'benjii-prime') {
+                $existingPluginPath = Join-Path $agentDir "korenet-tools-plugin.json"
+                $existingPlugin = Get-SafeJson $existingPluginPath
+                $existingToolsRuntime = @($existingPlugin.runtimes | Where-Object {
+                    $_.type -eq 'OpenApi' -and [string]$_.spec.url -eq 'korenet-tools-openapi.json'
+                }) | Select-Object -First 1
+                $generatedToolsRuntime = @($agentPlugin.runtimes | Where-Object {
+                    $_.type -eq 'OpenApi' -and [string]$_.spec.url -eq 'korenet-tools-openapi.json'
+                }) | Select-Object -First 1
+                if ($existingToolsRuntime.auth.type -ne 'ApiKeyPluginVault' -or -not $existingToolsRuntime.auth.reference_id) {
+                    throw 'Benjii Prime tools runtime is missing its ApiKeyPluginVault registration'
+                }
+                $generatedToolsRuntime.auth = $existingToolsRuntime.auth
+            }
+
+            if ($null -ne $existingOpenApi) {
+                $generatedOpenApi = Get-SafeJson $openApiPath
+                $agentApiKey = $existingOpenApi.components.securitySchemes.AgentApiKey
+                if ($null -eq $agentApiKey) { throw 'Benjii Prime OpenAPI is missing AgentApiKey security scheme' }
+                $generatedOpenApi.security = @()
+                $generatedOpenApi.components.securitySchemes | Add-Member -NotePropertyName AgentApiKey -NotePropertyValue $agentApiKey -Force
+                foreach ($binding in @(
+                    @{ Path = '/api/v1/controlplane'; Method = 'get' },
+                    @{ Path = '/api/v1/controlplane/{plane}/status'; Method = 'get' },
+                    @{ Path = '/api/v1/mesh/status'; Method = 'get' },
+                    @{ Path = '/api/v1/mcp'; Method = 'get' },
+                    @{ Path = '/api/v1/mcp/{server}/invoke'; Method = 'post' }
+                )) {
+                    $operation = $generatedOpenApi.paths.($binding.Path).($binding.Method)
+                    if ($null -eq $operation) { throw "Benjii Prime OpenAPI operation missing: $($binding.Method) $($binding.Path)" }
+                    $operation | Add-Member -NotePropertyName security -NotePropertyValue @([pscustomobject]@{ AgentApiKey = @() }) -Force
+                }
+                Set-SafeJson $generatedOpenApi $openApiPath
+                Write-Ok 'Benjii Prime AgentApiKey OpenAPI bindings preserved'
+            }
 
             if ($null -ne $existingOpenApi) {
                 $generatedOpenApi = Get-SafeJson $openApiPath

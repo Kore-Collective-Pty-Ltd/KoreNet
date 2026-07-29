@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -1150,9 +1150,8 @@ namespace Common.Fabric.Services
 
         private string GenerateKoreId(string prefix)
         {
-            var datePart = DateTime.UtcNow.ToString("ddMMyy02");
-            var guidPart = Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper();
-            return $"KORE-{prefix}-{datePart}/{guidPart}";
+            // Migrated to canonical KoreID (Option 1): operation class recoverable via CT.
+            return Common.Fabric.Services.KoreIdService.OperationalKoreId(prefix);
         }
     }
 

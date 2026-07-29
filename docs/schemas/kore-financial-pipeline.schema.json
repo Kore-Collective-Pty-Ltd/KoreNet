@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://korenet.cloud/schemas/kore-financial-pipeline.schema.json",
+  "title": "Kore Financial Pipeline Entity",
+  "description": "Canonical entity contract for the Kore Financial Pipeline. Core flow: all activity -> Kore ecosystem (identity + control + routing) -> bank vaults (nostro / vostro / escrow / treasury) -> settlement -> treasury -> reporting. Identity fields use the canonical KoreID naming per docs/legal/quantum-law/2026-07-11-koreid-canonical-terminology-migration.md; the legacy aliases coreId / CoreId / CoreID / bankCoreId / sourceCoreId / destinationCoreId are non-canonical and MUST NOT be used. This schema is a data contract only: it grants no authority and does not bypass KoreID validation, LICK verification, approval quorum, PNR preflight, or runbook confirmation.",
+  "type": "object",
+  "required": ["koreId", "entityType", "legalName", "jurisdiction"],
+  "additionalProperties": false,
+  "properties": {
+    "koreId": {
+      "type": "string",
+      "description": "Canonical KoreID of this entity (was: coreId). Unique entity identifier.",
+      "minLength": 1
+    },
+    "entityType": {
+      "type": "string",
+      "description": "Class of entity this KoreID represents.",
+      "enum": ["person", "bank", "org"]
+    },
+    "legalName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "jurisdiction": {
+      "type": "string",
+      "description": "ISO country / jurisdiction of record."
+    },
+    "account": {
+      "type": "object",
+      "required": ["bankKoreId", "vaultType"],
+      "additionalProperties": false,
+      "properties": {
+        "bankKoreId": {
+          "type": "string",
+          "description": "Canonical KoreID of the holding bank (was: bankCoreId).",
+          "minLength": 1
+        },
+        "vaultType": {
+          "type": "string",
+          "description": "Bank vault classification the account settles through.",
+          "enum": ["nostro", "vostro", "escrow", "treasury"]
+        }
+      }
+    },
+    "transaction": {
+      "type": "object",
+      "required": ["transactionId", "amount", "currency", "timestamp", "sourceKoreId", "destinationKoreId"],
+      "additionalProperties": false,
+      "properties": {
+        "transactionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount": {
+          "type": "number",
+          "description": "Transaction amount. Money must be validated at the boundary; never auto-rounded.",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "description": "ISO 4217 currency code.",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp with time zone."
+        },
+        "sourceKoreId": {
+          "type": "string",
+          "description": "Canonical KoreID of the source entity (was: sourceCoreId).",
+          "minLength": 1
+        },
+        "destinationKoreId": {
+          "type": "string",
+          "description": "Canonical KoreID of the destination entity (was: destinationCoreId).",
+          "minLength": 1
+        }
+      }
+    },
+    "routing": {
+      "type": "object",
+      "required": ["koreRouteId", "path"],
+      "additionalProperties": false,
+      "properties": {
+        "koreRouteId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "array",
+          "description": "Ordered routing path through the pipeline.",
+          "items": {
+            "type": "string",
+            "enum": ["kore", "vault", "settlement", "treasury", "reporting"]
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "risk": {
+      "type": "object",
+      "required": ["riskScore", "expectedBehavior"],
+      "additionalProperties": false,
+      "properties": {
+        "riskScore": {
+          "type": "string",
+          "enum": ["low", "medium", "high"]
+        },
+        "expectedBehavior": {
+          "type": "string",
+          "description": "Expected-behaviour profile type for this entity."
+        }
+      }
+    },
+    "compliance": {
+      "type": "object",
+      "required": ["sanctionsStatus", "pepStatus", "countryRisk"],
+      "additionalProperties": false,
+      "properties": {
+        "sanctionsStatus": {
+          "type": "string",
+          "enum": ["clear", "flagged"]
+        },
+        "pepStatus": {
+          "type": "boolean"
+        },
+        "countryRisk": {
+          "type": "string",
+          "enum": ["low", "medium", "high"]
+        }
+      }
+    }
+  }
+}

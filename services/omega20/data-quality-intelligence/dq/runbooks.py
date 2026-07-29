@@ -14,12 +14,7 @@ from __future__ import annotations
 
 from typing import List
 
-from .models import (
-    DatasetQuality,
-    DatasetStatus,
-    DimensionStatus,
-    RunbookProposal,
-)
+from .models import DatasetQuality, DatasetStatus, DimensionStatus, RunbookProposal
 
 RB_QUARANTINE = "RB-DQ-QUARANTINE-DATASET-001"
 RB_BACKFILL = "RB-DQ-BACKFILL-001"

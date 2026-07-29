@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # korenet-infrastructure-fastapi (legacy upstream — scaled to 0 in unified API mode)
 #
 # Previously deployed the FastAPI service backing korenet_infrastructure/api/app.py.
@@ -234,3 +235,241 @@ spec:
   selector:
     matchLabels:
       app: korenet-infrastructure-fastapi
+=======
+# korenet-infrastructure-fastapi (legacy upstream — scaled to 0 in unified API mode)
+#
+# Previously deployed the FastAPI service backing korenet_infrastructure/api/app.py.
+# Public traffic now routes through KoreNet.API (.NET unified gateway) only.
+# See config/api/unified-api-rollout.yaml (gateway.fastapi_upstream_enabled: false).
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korenet-infrastructure-fastapi
+  namespace: korenet
+  labels:
+    app: korenet-infrastructure-fastapi
+    azure.workload.identity/use: "true"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-infrastructure-fastapi
+  namespace: korenet
+  labels:
+    app: korenet-infrastructure-fastapi
+    app.kubernetes.io/component: fastapi-gateway
+    app.kubernetes.io/part-of: korenet-api
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 8000
+    targetPort: 8000
+    protocol: TCP
+  selector:
+    app: korenet-infrastructure-fastapi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-infrastructure-fastapi
+  namespace: korenet
+  labels:
+    app: korenet-infrastructure-fastapi
+    app.kubernetes.io/component: fastapi-gateway
+    app.kubernetes.io/part-of: korenet-api
+# Unified API mode: KoreNet.API serves all public routes; FastAPI upstream scaled to 0.
+# Re-enable by setting replicas: 2 and gateway.fastapi_upstream_enabled: true.
+spec:
+  replicas: 0
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: korenet-infrastructure-fastapi
+  template:
+    metadata:
+      labels:
+        app: korenet-infrastructure-fastapi
+        app.kubernetes.io/component: fastapi-gateway
+        app.kubernetes.io/part-of: korenet-api
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: korenet-infrastructure-fastapi
+      containers:
+      - name: korenet-infrastructure-fastapi
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7.7.7-wave1
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+          name: http
+          protocol: TCP
+        env:
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        - name: UVICORN_WORKERS
+          value: "1"
+        - name: KORE_ENVIRONMENT
+          value: "production"
+        - name: AZURE_OPENAI_ENDPOINT
+          value: "https://korehubservices.cognitiveservices.azure.com/"
+        - name: AZURE_OPENAI_DEPLOYMENT
+          value: "gpt-4.1-mini"
+        - name: AZURE_OPENAI_API_VERSION
+          value: "2024-06-01"
+        - name: KORENET_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: superadmin-credentials
+              key: SUPERADMIN_PASSWORD
+        - name: KORENET_SIGNING_KEY
+          valueFrom:
+            secretKeyRef:
+              name: kore-security-secrets
+              key: ENCRYPTION_KEY
+        - name: JWT__SecretKey
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: JWT__SecretKey
+        - name: KORENET_JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: JWT__SecretKey
+        - name: JWT__Issuer
+          value: "korenet.cloud"
+        - name: JWT__Audience
+          value: "api.korenet.cloud"
+        - name: KORENET_PG_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORENET_PG_CONNECTION_STRING
+        - name: KORENET_REDIS_URL
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: REDIS_CONNECTION_STRING
+              optional: true
+        - name: REDIS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: REDIS_CONNECTION_STRING
+              optional: true
+        - name: KORENET_SKIP_PG_SCHEMA_ON_BOOT
+          value: "true"
+        - name: LICK_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: UNIVERSAL_LICK_HMAC_KEY
+        - name: UNIVERSAL_LICK_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: UNIVERSAL_LICK_HMAC_KEY
+        - name: CITIBANK_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CITIBANK_CLIENT_ID
+              optional: true
+        - name: CITIBANK_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CITIBANK_CLIENT_SECRET
+              optional: true
+        - name: CITIBANK_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CITIBANK_API_KEY
+              optional: true
+        - name: CITIBANK_API_BASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CITIBANK_API_BASE_URL
+              optional: true
+        - name: CITIBANK_AUTH_URL
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CITIBANK_AUTH_URL
+              optional: true
+        - name: CITIBANK_OPERATOR_APPROVAL_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CITIBANK_OPERATOR_APPROVAL_SECRET
+              optional: true
+        - name: CITIBANK_MTLS_REQUIRED
+          value: "1"
+        - name: KORENET_SOVEREIGN_EVIDENCE_DIR
+          value: /tmp/sovereign-evidence
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+        livenessProbe:
+          httpGet:
+            path: /api/v1/health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 15
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /api/v1/health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        startupProbe:
+          httpGet:
+            path: /api/v1/health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          failureThreshold: 36
+          timeoutSeconds: 10
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: false
+          capabilities:
+            drop:
+            - ALL
+---
+# PodDisruptionBudget — failgate: at least 1 replica must remain available
+# during voluntary disruptions (node drains, rolling updates, etc.) so the
+# YARP upstream is never fully down.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-infrastructure-fastapi
+  namespace: korenet
+  labels:
+    app: korenet-infrastructure-fastapi
+    app.kubernetes.io/component: fastapi-gateway
+    app.kubernetes.io/part-of: korenet-api
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: korenet-infrastructure-fastapi
+>>>>>>> origin/main

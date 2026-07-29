@@ -2,6 +2,13 @@ import React, { useState, useEffect } from 'react';
 import './PaymentsManagement.css';
 import RazorpayCheckout from './RazorpayCheckout';
 import SovereignBinderButton from './SovereignBinderButton';
+import {
+  RUNBOOK_RECEIPT_BOUNDARY,
+  RunbookAuditReceipt,
+  createRunbookAuditReceipt,
+  downloadRunbookAuditReceipt,
+  serializeRunbookAuditReceipt
+} from '../utils/runbookAuditReceipt';
 
 interface User {
   email: string;
@@ -84,6 +91,13 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
     evidenceFrameworkIntact: false,
     armingBound: false
   });
+  const [runbookReceiptForm, setRunbookReceiptForm] = useState({
+    runbookReference: '',
+    evidenceReference: '',
+    humanCompletedRunbook: false,
+    evidenceCaptured: false
+  });
+  const [runbookAuditReceipt, setRunbookAuditReceipt] = useState<RunbookAuditReceipt | null>(null);
 
   const emergencyPayrollArmingReady = Boolean(
     emergencyPayrollIntent.intentId.trim() &&
@@ -122,6 +136,45 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
     const msg = 'Emergency Payroll intent bound: ARMED – NON-EXECUTING. No execution job or payment instruction was created.';
     setSuccess(msg);
     appendLog('success', msg, 'PAYROLL_ARMING');
+  };
+
+  const updateRunbookReceiptForm = (updates: Partial<typeof runbookReceiptForm>) => {
+    setRunbookReceiptForm(prev => ({ ...prev, ...updates }));
+    setRunbookAuditReceipt(null);
+  };
+
+  const runbookReceiptReady = Boolean(
+    runbookReceiptForm.runbookReference.trim() &&
+    runbookReceiptForm.evidenceReference.trim() &&
+    runbookReceiptForm.humanCompletedRunbook &&
+    runbookReceiptForm.evidenceCaptured
+  );
+
+  const generateRunbookAuditReceipt = () => {
+    setError('');
+    setSuccess('');
+    if (!runbookReceiptReady) {
+      const msg = 'Audit receipt remains fail-closed. Runbook reference, evidence reference, and both human attestations are required.';
+      setError(msg);
+      appendLog('error', msg, 'RUNBOOK_AUDIT');
+      return;
+    }
+
+    const receipt = createRunbookAuditReceipt({
+      runbookReference: runbookReceiptForm.runbookReference,
+      evidenceReference: runbookReceiptForm.evidenceReference,
+      generatedBy: user.email
+    });
+    setRunbookAuditReceipt(receipt);
+    const msg = `Audit receipt ${receipt.receiptId} generated for review. No operational workflow was invoked.`;
+    setSuccess(msg);
+    appendLog('success', msg, 'RUNBOOK_AUDIT');
+  };
+
+  const downloadAuditReceipt = () => {
+    if (!runbookAuditReceipt) return;
+    downloadRunbookAuditReceipt(runbookAuditReceipt);
+    appendLog('success', `Audit receipt ${runbookAuditReceipt.receiptId} downloaded.`, 'RUNBOOK_AUDIT');
   };
 
   const [paymentForm, setPaymentForm] = useState<{
@@ -810,6 +863,88 @@ const PaymentsManagement: React.FC<PaymentsManagementProps> = ({ user }) => {
           Bind Intent Only
         </button>
       </div>
+
+      <section className="runbook-receipt-card" aria-labelledby="runbook-receipt-title">
+        <div className="runbook-receipt-header">
+          <div>
+            <h3 id="runbook-receipt-title">Human Runbook Audit Receipt</h3>
+            <p>Existing approved workflow remains separate.</p>
+          </div>
+          <span className={`runbook-receipt-state ${runbookAuditReceipt ? 'ready' : 'pending'}`}>
+            <span className="runbook-receipt-light" aria-hidden="true" />
+            {runbookAuditReceipt ? 'RECEIPT READY FOR REVIEW' : 'EVIDENCE REQUIRED'}
+          </span>
+        </div>
+
+        <div className="runbook-receipt-form">
+          <div className="form-group">
+            <label htmlFor="completed-runbook-reference">Human-completed runbook reference</label>
+            <input
+              id="completed-runbook-reference"
+              type="text"
+              value={runbookReceiptForm.runbookReference}
+              onChange={(event) => updateRunbookReceiptForm({ runbookReference: event.target.value })}
+              placeholder="RB-..."
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="captured-evidence-reference">Captured evidence reference</label>
+            <input
+              id="captured-evidence-reference"
+              type="text"
+              value={runbookReceiptForm.evidenceReference}
+              onChange={(event) => updateRunbookReceiptForm({ evidenceReference: event.target.value })}
+              placeholder="File, receipt, log, or system-of-record reference"
+            />
+          </div>
+          <label className="emergency-payroll-check">
+            <input
+              type="checkbox"
+              checked={runbookReceiptForm.humanCompletedRunbook}
+              onChange={(event) => updateRunbookReceiptForm({ humanCompletedRunbook: event.target.checked })}
+            />
+            Human completed runbook
+          </label>
+          <label className="emergency-payroll-check">
+            <input
+              type="checkbox"
+              checked={runbookReceiptForm.evidenceCaptured}
+              onChange={(event) => updateRunbookReceiptForm({ evidenceCaptured: event.target.checked })}
+            />
+            Evidence captured
+          </label>
+        </div>
+
+        <div className="runbook-receipt-boundary">{RUNBOOK_RECEIPT_BOUNDARY}</div>
+        <div className="runbook-receipt-actions">
+          <button
+            type="button"
+            className="btn-generate-receipt"
+            disabled={!runbookReceiptReady}
+            onClick={generateRunbookAuditReceipt}
+          >
+            Generate audit receipt
+          </button>
+          <button
+            type="button"
+            className="btn-download-receipt"
+            disabled={!runbookAuditReceipt}
+            onClick={downloadAuditReceipt}
+          >
+            Download receipt JSON
+          </button>
+        </div>
+
+        {runbookAuditReceipt && (
+          <div className="runbook-receipt-output">
+            <div className="runbook-receipt-correlation">
+              <span>Correlation ID</span>
+              <code>{runbookAuditReceipt.correlationId}</code>
+            </div>
+            <pre aria-label="Audit receipt JSON">{serializeRunbookAuditReceipt(runbookAuditReceipt)}</pre>
+          </div>
+        )}
+      </section>
     </div>
   );
 

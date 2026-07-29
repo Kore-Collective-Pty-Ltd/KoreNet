@@ -75,7 +75,7 @@ Example prompts these tools answer:
 
 Every call is correlationId-tagged; failures route to
 `korenet-infrastructure-errors`. Authorized operational-intelligence + security
-agents (Sovereign Cloud, Copilot Prime, Bob The Builder, The Commander, The
+agents (Sovereign Cloud, KoreNet Prime, Bob The Builder, The Commander, The
 Oracle, MASS, Inspector Gadget, The Scribe, KoreNet Fleet Intel, Autonomous
 Operator, Sentinel) may consume these tools for supply-chain SITREP and
 remediation decision-support. Any agent adding these tools must declare them in

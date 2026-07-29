@@ -2,8 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "KoreNet Prime \u2014 Agent OS",
-    "version": "1.2.0",
-    "description": "KoreNet Prime Agent OS control plane \u2014 orchestration brain, memory fabric, identity/trust, command centre, knowledge graph. Shadow-mode, fail-closed, propose-only for Tier-2."
+    "version": "1.2.0"
   },
   "paths": {
     "/health": {
@@ -1246,6 +1245,539 @@
           }
         }
       }
+    },
+    "/api/v1/rca/analyze": {
+      "post": {
+        "summary": "Rca Analyze",
+        "description": "Root Cause Analysis (capability #23) \u2014 PROPOSE-ONLY. Correlates error/event\nsignals into incidents, identifies the probable root cause with an explainable\ncausal chain + confidence, and PROPOSES a gated remediation runbook. Never\nexecutes, approves, or reverses anything (`executed` is always False).",
+        "operationId": "rca_analyze_api_v1_rca_analyze_post",
+        "parameters": [
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RcaAnalyze"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Rca Analyze Api V1 Rca Analyze Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/rca/runbooks": {
+      "get": {
+        "summary": "Rca Runbooks",
+        "description": "Read-only catalogue of the category -> PROPOSE-ONLY remediation runbook mapping.",
+        "operationId": "rca_runbooks_api_v1_rca_runbooks_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Rca Runbooks Api V1 Rca Runbooks Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/rca/{report_id}": {
+      "get": {
+        "summary": "Rca Get",
+        "operationId": "rca_get_api_v1_rca__report_id__get",
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Rca Get Api V1 Rca  Report Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/search": {
+      "post": {
+        "summary": "Enterprise Search Query",
+        "description": "Enterprise Semantic Search (capability #12) \u2014 one ranked query federated\nacross the memory fabric scopes and the knowledge graph, semantic when\nembeddings are configured (else lexical). READ-ONLY; never mutates state.",
+        "operationId": "enterprise_search_query_api_v1_search_post",
+        "parameters": [
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchQuery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Enterprise Search Query Api V1 Search Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/search/sources": {
+      "get": {
+        "summary": "Enterprise Search Sources",
+        "description": "List the federated search sources (declaration order = rank priority).",
+        "operationId": "enterprise_search_sources_api_v1_search_sources_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Enterprise Search Sources Api V1 Search Sources Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diagnostics/samples": {
+      "post": {
+        "summary": "Diagnostics Ingest",
+        "description": "Record one agent telemetry sample (AI observability #24). READ-ONLY\nobservability: stores + summarizes telemetry, never mutates any financial or\nsettlement state. Fail-closed on malformed input.",
+        "operationId": "diagnostics_ingest_api_v1_diagnostics_samples_post",
+        "parameters": [
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiagnosticsSample"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Diagnostics Ingest Api V1 Diagnostics Samples Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diagnostics": {
+      "get": {
+        "summary": "Diagnostics Fleet",
+        "description": "Fleet-wide diagnostic rollup (agent diagnostics #25 + quality scoring #29).",
+        "operationId": "diagnostics_fleet_api_v1_diagnostics_get",
+        "parameters": [
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Diagnostics Fleet Api V1 Diagnostics Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diagnostics/{agent_id}": {
+      "get": {
+        "summary": "Diagnostics Agent",
+        "description": "Per-agent diagnostic rollup (latency p50/p95/p99, error rate, throughput,\nquality + composite health score, HEALTHY/DEGRADED/UNHEALTHY status).",
+        "operationId": "diagnostics_agent_api_v1_diagnostics__agent_id__get",
+        "parameters": [
+          {
+            "name": "agent_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Agent Id"
+            }
+          },
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Diagnostics Agent Api V1 Diagnostics  Agent Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/anomaly/detect": {
+      "post": {
+        "summary": "Anomaly Detect",
+        "description": "Score a metric time-series for anomalies (capability #26). READ-ONLY\nanalytics: robust z-score (median/MAD) or EWMA residual detection with\nper-point severity + a summary roster. Never mutates any financial or\nsettlement state. Fail-closed on malformed input.",
+        "operationId": "anomaly_detect_api_v1_anomaly_detect_post",
+        "parameters": [
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnomalyDetect"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Anomaly Detect Api V1 Anomaly Detect Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/forecast": {
+      "post": {
+        "summary": "Forecast Metric",
+        "description": "Project a metric time-series forward (capability #27). READ-ONLY\nanalytics: OLS linear-trend or Holt double-exponential smoothing with an\nin-sample residual prediction band. Never mutates any financial or\nsettlement state. Fail-closed on malformed input.",
+        "operationId": "forecast_metric_api_v1_forecast_post",
+        "parameters": [
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForecastRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Forecast Metric Api V1 Forecast Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/correlation": {
+      "post": {
+        "summary": "Correlation Analyze",
+        "description": "Compute the pairwise correlation matrix across metric series (capability\n#28). READ-ONLY analytics: Pearson (linear) or Spearman (rank/monotonic)\nwith per-pair strength + a strongest-relationship roster. Never mutates any\nfinancial or settlement state. Fail-closed on malformed input.",
+        "operationId": "correlation_analyze_api_v1_correlation_post",
+        "parameters": [
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrelationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Correlation Analyze Api V1 Correlation Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1283,6 +1815,59 @@
           "displayName"
         ],
         "title": "AgentRegistration"
+      },
+      "AnomalyDetect": {
+        "properties": {
+          "metric": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Metric"
+          },
+          "points": {
+            "items": {},
+            "type": "array",
+            "minItems": 1,
+            "title": "Points",
+            "description": "ordered numbers, or {value, timestamp?, label?}"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "description": "robust_z | ewma",
+            "default": "robust_z"
+          }
+        },
+        "type": "object",
+        "required": [
+          "metric",
+          "points"
+        ],
+        "title": "AnomalyDetect"
+      },
+      "CorrelationRequest": {
+        "properties": {
+          "series": {
+            "additionalProperties": {
+              "items": {},
+              "type": "array"
+            },
+            "type": "object",
+            "minProperties": 2,
+            "title": "Series",
+            "description": "name -> ordered numbers or {value,...}; all equal length"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "description": "pearson | spearman",
+            "default": "pearson"
+          }
+        },
+        "type": "object",
+        "required": [
+          "series"
+        ],
+        "title": "CorrelationRequest"
       },
       "CredentialIssue": {
         "properties": {
@@ -1337,6 +1922,109 @@
           "proof"
         ],
         "title": "CredentialVerify"
+      },
+      "DiagnosticsSample": {
+        "properties": {
+          "agentId": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Agentid"
+          },
+          "latencyMs": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Latencyms"
+          },
+          "success": {
+            "type": "boolean",
+            "title": "Success"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens"
+          },
+          "qualityScore": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qualityscore"
+          },
+          "timestamp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "agentId",
+          "latencyMs",
+          "success"
+        ],
+        "title": "DiagnosticsSample"
+      },
+      "ForecastRequest": {
+        "properties": {
+          "metric": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Metric"
+          },
+          "points": {
+            "items": {},
+            "type": "array",
+            "minItems": 1,
+            "title": "Points",
+            "description": "ordered numbers, or {value, timestamp?, label?}"
+          },
+          "horizon": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Horizon",
+            "description": "steps ahead; defaults to 5"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "description": "linear | holt",
+            "default": "linear"
+          }
+        },
+        "type": "object",
+        "required": [
+          "metric",
+          "points"
+        ],
+        "title": "ForecastRequest"
       },
       "GadgetSignal": {
         "properties": {
@@ -1705,6 +2393,105 @@
         ],
         "title": "OrchestrationRequest"
       },
+      "RcaAnalyze": {
+        "properties": {
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/RcaSignal"
+            },
+            "type": "array",
+            "title": "Signals"
+          },
+          "windowSeconds": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Windowseconds"
+          }
+        },
+        "type": "object",
+        "title": "RcaAnalyze"
+      },
+      "RcaSignal": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "timestamp": {
+            "title": "Timestamp",
+            "description": "epoch seconds or ISO-8601"
+          },
+          "severity": {
+            "type": "string",
+            "title": "Severity",
+            "description": "LOW | MEDIUM | HIGH | CRITICAL"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "correlationId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlationid"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "timestamp",
+          "severity"
+        ],
+        "title": "RcaSignal"
+      },
       "RiskScore": {
         "properties": {
           "signals": {
@@ -1738,6 +2525,54 @@
           "rationale"
         ],
         "title": "RunbookProposal"
+      },
+      "SearchQuery": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Query"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "default": 10
+          },
+          "sources": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sources"
+          },
+          "perSourceLimit": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Persourcelimit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "SearchQuery"
       },
       "ValidationError": {
         "properties": {

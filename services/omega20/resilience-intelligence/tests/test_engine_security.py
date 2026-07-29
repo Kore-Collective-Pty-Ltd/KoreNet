@@ -5,11 +5,7 @@ from __future__ import annotations
 from decimal import Decimal
 
 import pytest
-from res2.blastradius import (
-    _reverse_dependents,
-    _transitive_dependents,
-    assess_nodes,
-)
+from res2.blastradius import _reverse_dependents, _transitive_dependents, assess_nodes
 from res2.config import Settings
 from res2.engine import ResilienceEngine
 from res2.models import ResilienceSnapshot, ResilienceState, Severity

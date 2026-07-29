@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {
   "version": "1.0.0",
   "description": "Canonical display-ID aliases and approved evidence pointers for current persisted legacy KoreIDs. Append-only; legacy IDs remain aliases, never reassigned.",
@@ -28,3 +29,35 @@
     }
   }
 }
+=======
+{
+  "version": "1.0.0",
+  "description": "Canonical display-ID aliases and approved evidence pointers for current persisted legacy KoreIDs. Append-only; legacy IDs remain aliases, never reassigned.",
+  "records": {
+    "KORE-STB-C0DA407176EA": {
+      "canonicalDisplayId": "19122522/01140013-2c6b-0a1b-0402-789aa5d38183",
+      "canonicalTypeCode": "22",
+      "canonicalType": "payment",
+      "source": "docs/treasury_transfers/stb_2720m_zar_innovators/stb_treasury_transfer_2720m_zar_results_20251219_105638.json",
+      "payment": {
+        "transferId": "STB-TREAS-20251219105638-D263FC01",
+        "uetr": "805107d0-19e5-4a98-8561-c1a09270309f",
+        "amount": "2720007000.00",
+        "currency": "ZAR",
+        "beneficiaryAccount": "020739273",
+        "beneficiaryName": "Innovators & Trail Blazers Holdings",
+        "bankName": "The Standard Bank of South Africa Limited",
+        "bankSwift": "SBZAZAJJ",
+        "branchCode": "011842",
+        "trustStatus": "ACTIVE"
+      }
+    },
+    "KORE-TD-252426FED0F3": {
+      "canonicalDisplayId": "19122522/01140013-3484-0a1b-0402-6614da809b78",
+      "canonicalTypeCode": "22",
+      "canonicalType": "payment",
+      "source": "docs/treasury_transfers/td_bank_500m_usd_cs_collateral/td_bank_500m_usd_results_20251219_123621.json"
+    }
+  }
+}
+>>>>>>> origin/main

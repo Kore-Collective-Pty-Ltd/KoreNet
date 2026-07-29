@@ -24,6 +24,9 @@ from . import v002_add_entities_schema  # noqa: F401
 from . import v003_add_citibank_ny_sovereign_backfill  # noqa: F401
 from . import v004_fix_credit_lines_precision  # noqa: F401
 from . import v005_transaction_party_references  # noqa: F401
+from . import v006_overdraft_facilities  # noqa: F401
+from . import v007_overdraft_facilities_fabric  # noqa: F401
+from . import v008_overdraft_facilities_korenet  # noqa: F401
 
 MIGRATIONS: List[Dict[str, Any]] = [
     {
@@ -65,6 +68,30 @@ MIGRATIONS: List[Dict[str, Any]] = [
         "target_database": v005_transaction_party_references.TARGET_DATABASE,
         "description": v005_transaction_party_references.DESCRIPTION,
         "module": v005_transaction_party_references,
+    },
+    {
+        "revision": v006_overdraft_facilities.REVISION,
+        "down_revision": v006_overdraft_facilities.DOWN_REVISION,
+        "depends_on": v006_overdraft_facilities.DEPENDS_ON,
+        "target_database": v006_overdraft_facilities.TARGET_DATABASE,
+        "description": v006_overdraft_facilities.DESCRIPTION,
+        "module": v006_overdraft_facilities,
+    },
+    {
+        "revision": v007_overdraft_facilities_fabric.REVISION,
+        "down_revision": v007_overdraft_facilities_fabric.DOWN_REVISION,
+        "depends_on": v007_overdraft_facilities_fabric.DEPENDS_ON,
+        "target_database": v007_overdraft_facilities_fabric.TARGET_DATABASE,
+        "description": v007_overdraft_facilities_fabric.DESCRIPTION,
+        "module": v007_overdraft_facilities_fabric,
+    },
+    {
+        "revision": v008_overdraft_facilities_korenet.REVISION,
+        "down_revision": v008_overdraft_facilities_korenet.DOWN_REVISION,
+        "depends_on": v008_overdraft_facilities_korenet.DEPENDS_ON,
+        "target_database": v008_overdraft_facilities_korenet.TARGET_DATABASE,
+        "description": v008_overdraft_facilities_korenet.DESCRIPTION,
+        "module": v008_overdraft_facilities_korenet,
     },
 ]
 

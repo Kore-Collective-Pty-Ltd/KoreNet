@@ -29,6 +29,7 @@ CRITICAL_INGRESS_ANNOTATIONS = (
 DEFAULT_MANIFEST_GLOB = "deploy/k8s/*.yaml"
 
 
+<<<<<<< HEAD
 def load_manifest_docs(paths: list[Path], default_ns: str) -> dict[tuple[str, str, str], dict]:
     """Index every document in the given manifests by (kind, namespace, name)."""
     indexed: dict[tuple[str, str, str], dict] = {}
@@ -37,6 +38,49 @@ def load_manifest_docs(paths: list[Path], default_ns: str) -> dict[tuple[str, st
             print(f"  WARN manifest not found: {path}", file=sys.stderr)
             continue
         raw = path.read_bytes()
+=======
+def tracked_manifests(glob: str) -> list[Path]:
+    """Git-tracked manifests only.
+
+    Untracked scratch files in deploy/k8s are not a source of truth, and treating
+    them as declared state produces drift findings for things git never promised.
+    """
+    result = subprocess.run(
+        ["git", "ls-files", "--", glob], capture_output=True
+    )
+    if result.returncode != 0:
+        print("  WARN git ls-files failed; falling back to filesystem glob", file=sys.stderr)
+        return sorted(Path().glob(glob))
+    listed = result.stdout.decode("utf-8", "replace").splitlines()
+    return [Path(p) for p in listed if p.strip()]
+
+
+def read_committed(path: Path) -> bytes | None:
+    """Committed content of a tracked path.
+
+    Read from git, not disk: this repo uses sparse-checkout, so ~90k tracked files
+    are absent from the working tree. Reading the filesystem skipped 123 of 134
+    manifests and still reported a clean scan.
+    """
+    result = subprocess.run(
+        ["git", "show", f"HEAD:{path.as_posix()}"], capture_output=True
+    )
+    if result.returncode != 0:
+        return None
+    return result.stdout
+
+
+def load_manifest_docs(paths: list[Path], default_ns: str) -> dict[tuple[str, str, str], dict]:
+    """Index every document in the given manifests by (kind, namespace, name)."""
+    indexed: dict[tuple[str, str, str], dict] = {}
+    unreadable = 0
+    for path in paths:
+        raw = read_committed(path)
+        if raw is None:
+            unreadable += 1
+            print(f"  WARN not readable from HEAD: {path}", file=sys.stderr)
+            continue
+>>>>>>> origin/main
         try:
             text = raw.decode("utf-8")
         except UnicodeDecodeError:
@@ -55,6 +99,11 @@ def load_manifest_docs(paths: list[Path], default_ns: str) -> dict[tuple[str, st
             name = meta.get("name")
             if name:
                 indexed[(doc["kind"], meta.get("namespace") or default_ns, name)] = doc
+<<<<<<< HEAD
+=======
+    if unreadable:
+        print(f"  WARN {unreadable} tracked manifest(s) unreadable from HEAD", file=sys.stderr)
+>>>>>>> origin/main
     return indexed
 
 
@@ -113,7 +162,11 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", help="emit findings as JSON")
     args = parser.parse_args()
 
+<<<<<<< HEAD
     paths = [Path(p) for p in args.manifest] if args.manifest else sorted(Path().glob(DEFAULT_MANIFEST_GLOB))
+=======
+    paths = [Path(p) for p in args.manifest] if args.manifest else tracked_manifests(DEFAULT_MANIFEST_GLOB)
+>>>>>>> origin/main
     desired = load_manifest_docs(paths, args.namespace)
     if not desired:
         print("no manifest documents loaded", file=sys.stderr)
@@ -132,7 +185,11 @@ def main() -> int:
         print(json.dumps({"namespace": args.namespace, "checked": declared, "findings": findings}, indent=2))
     else:
         print(f"  default ns  : {args.namespace} (used only when a manifest omits one)")
+<<<<<<< HEAD
         print(f"  manifests   : {len(paths)} file(s) scanned")
+=======
+        print(f"  manifests   : {len(paths)} tracked file(s) scanned")
+>>>>>>> origin/main
         print(f"  ingresses   : {declared} declared in git")
         print(f"  drift found : {len(findings)}")
         for f in findings:

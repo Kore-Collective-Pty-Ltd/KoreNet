@@ -356,7 +356,7 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                 var testPayload = new WebhookPayload
                 {
                     Event = "test.ping",
-                    TransactionId = "TEST-$"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"N"),
+                    TransactionId = $"TEST-ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Timestamp = DateTime.UtcNow,
                     Data = new Dictionary<string, object>
                     {

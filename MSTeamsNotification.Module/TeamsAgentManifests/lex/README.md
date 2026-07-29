@@ -1,9 +1,16 @@
 ﻿# Lex  -  KoreNet Foundry Toolkit Agent Manifest
 
+<<<<<<< HEAD
 **Version**: 111.1.2
 **Bot ID / App ID**: `9f15c904-0b62-4a46-94c6-02f7bf7b84a0`
 **Folder**: `lex`
 **Generated**: 20260720_030549
+=======
+**Version**: 113.0.0
+**Bot ID / App ID**: `9f15c904-0b62-4a46-94c6-02f7bf7b84a0`
+**Folder**: `lex`
+**Generated**: 20260727_165107
+>>>>>>> origin/main
 
 ## Endpoints
 

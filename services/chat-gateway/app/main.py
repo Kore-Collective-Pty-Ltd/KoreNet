@@ -1,6 +1,10 @@
 """KoreNet Chat Gateway — FastAPI application.
 
+<<<<<<< HEAD
 Wires the agent registry, LLM (Opus 4.8 primary), VectorMesh memory, EventBus
+=======
+Wires the agent registry, LLM (Opus 5 primary), VectorMesh memory, EventBus
+>>>>>>> origin/main
 monitor, cognitive services, tools management, connectors, and files into one
 service that serves both the desktop (Electron) client and the web client at
 ``chat.korenet.cloud`` (the built SPA is served from ``CHAT_GATEWAY_WEB_DIST``).
@@ -37,7 +41,10 @@ from .logging_utils import (
     set_correlation_id,
 )
 from .memory import MemoryClient
+<<<<<<< HEAD
 from .sessions import SessionStore
+=======
+>>>>>>> origin/main
 from .status_board import build_status_board
 from .tools import load_hub_catalog, scan_agents, update_agents
 
@@ -63,7 +70,10 @@ memory = MemoryClient(settings)
 eventbus = EventBusClient(settings)
 connectors = ConnectorStore(settings)
 files = FileStore(settings)
+<<<<<<< HEAD
 sessions = SessionStore(settings)
+=======
+>>>>>>> origin/main
 _http: httpx.AsyncClient | None = None
 
 
@@ -232,6 +242,7 @@ async def chat(payload: dict = Body(...)) -> StreamingResponse:
     latest_user = next((m.content for m in reversed(messages) if m.role == "user"), "")
     cid = get_correlation_id()
 
+<<<<<<< HEAD
     session_id = str(payload.get("sessionId", "")).strip() or None
     if session_id and latest_user:
         # Persist the user turn up front (fail-open) so a mid-stream disconnect
@@ -246,11 +257,17 @@ async def chat(payload: dict = Body(...)) -> StreamingResponse:
         except Exception as exc:  # noqa: BLE001 - never break chat on persistence
             log(_LOG, logging.WARNING, "session user-turn persist failed", error=str(exc))
 
+=======
+>>>>>>> origin/main
     async def gen() -> AsyncIterator[bytes]:
         system = await _build_system(agent_id, use_memory, latest_user, twin)
         result: dict = {}
         collected: list[str] = []
+<<<<<<< HEAD
         yield _sse({"type": "start", "agentId": agent_id, "correlationId": cid, "sessionId": session_id})
+=======
+        yield _sse({"type": "start", "agentId": agent_id, "correlationId": cid})
+>>>>>>> origin/main
         try:
             async for delta in llm.stream(http(), system, messages, model_override, _result=result):
                 collected.append(delta)
@@ -274,6 +291,7 @@ async def chat(payload: dict = Body(...)) -> StreamingResponse:
                 f"User: {latest_user}\n{registry.get(agent_id).name}: {full}",
                 {"agentId": agent_id, "twin": twin, "correlationId": cid, "kind": "chat-exchange"},
             )
+<<<<<<< HEAD
         # Persist the assistant turn to the durable session (fail-open).
         if session_id and full:
             turn_meta = {
@@ -289,6 +307,8 @@ async def chat(payload: dict = Body(...)) -> StreamingResponse:
                 )
             except Exception as exc:  # noqa: BLE001 - never break chat on persistence
                 log(_LOG, logging.WARNING, "session assistant-turn persist failed", error=str(exc))
+=======
+>>>>>>> origin/main
         yield _sse(
             {
                 "type": "done",
@@ -296,7 +316,10 @@ async def chat(payload: dict = Body(...)) -> StreamingResponse:
                 "provider": result.get("provider"),
                 "usage": result.get("usage", {}),
                 "memoryStored": store_status.get("stored", False),
+<<<<<<< HEAD
                 "sessionId": session_id,
+=======
+>>>>>>> origin/main
                 "correlationId": cid,
             }
         )
@@ -324,6 +347,7 @@ async def chat_complete(payload: dict = Body(...)) -> dict:
             f"User: {latest_user}\n{registry.get(agent_id).name}: {result.content}",
             {"agentId": agent_id, "twin": twin, "correlationId": get_correlation_id(), "kind": "chat-exchange"},
         )
+<<<<<<< HEAD
     session_id = str(payload.get("sessionId", "")).strip() or None
     if session_id:
         try:
@@ -338,17 +362,23 @@ async def chat_complete(payload: dict = Body(...)) -> dict:
                 )
         except Exception as exc:  # noqa: BLE001 - never break chat on persistence
             log(_LOG, logging.WARNING, "session persist (complete) failed", error=str(exc))
+=======
+>>>>>>> origin/main
     return {
         "content": result.content,
         "model": result.model,
         "provider": result.provider,
         "usage": result.usage,
         "memoryStored": store_status.get("stored", False),
+<<<<<<< HEAD
         "sessionId": session_id,
+=======
+>>>>>>> origin/main
     }
 
 
 # ===========================================================================
+<<<<<<< HEAD
 # Chat sessions (durable, replica-shared conversation history)
 # ===========================================================================
 @app.get("/api/sessions")
@@ -398,11 +428,18 @@ async def sessions_delete(session_id: str) -> dict:
 
 
 # ===========================================================================
+=======
+>>>>>>> origin/main
 # Memory
 # ===========================================================================
 @app.get("/api/memory/health")
 async def memory_health() -> dict:
     return await memory.health(http())
+<<<<<<< HEAD
+=======
+
+
+>>>>>>> origin/main
 @app.post("/api/memory/retrieve")
 async def memory_retrieve(payload: dict = Body(...)) -> dict:
     query = str(payload.get("query", ""))

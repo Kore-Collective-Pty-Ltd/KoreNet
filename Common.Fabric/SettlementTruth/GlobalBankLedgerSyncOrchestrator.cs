@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -805,13 +805,8 @@ namespace Common.Fabric.SettlementTruth
 
         private static string GenerateKoreId(string prefix)
         {
-            var randomBytes = new byte[6];
-            using (var rng = RandomNumberGenerator.Create())
-            {
-                rng.GetBytes(randomBytes);
-            }
-            var randomHex = BitConverter.ToString(randomBytes).Replace("-", "");
-            return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{randomHex}";
+            // Migrated to canonical KoreID (Option 1): operation class recoverable via CT.
+            return Common.Fabric.Services.KoreIdService.OperationalKoreId(prefix);
         }
     }
 

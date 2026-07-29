@@ -1,4 +1,4 @@
-# Banking.Module — sovereign banking API at banking-api.korenet.cloud
+# Banking.Module â€” sovereign banking API at banking-api.korenet.cloud
 # Does NOT replace banking-portal at banking.korenet.cloud
 apiVersion: apps/v1
 kind: Deployment

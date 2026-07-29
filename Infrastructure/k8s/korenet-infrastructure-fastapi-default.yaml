@@ -21,6 +21,7 @@
 # Override via (1) or (2) if needed.
 
 apiVersion: v1
+<<<<<<< HEAD
 kind: ServiceAccount
 metadata:
   name: korenet-infrastructure-fastapi
@@ -30,6 +31,17 @@ metadata:
     azure.workload.identity/use: "true"
 ---
 apiVersion: v1
+=======
+kind: ServiceAccount
+metadata:
+  name: korenet-infrastructure-fastapi
+  namespace: default
+  labels:
+    app: korenet-infrastructure-fastapi
+    azure.workload.identity/use: "true"
+---
+apiVersion: v1
+>>>>>>> origin/main
 kind: Service
 metadata:
   name: korenet-infrastructure-fastapi
@@ -78,9 +90,15 @@ spec:
         app: korenet-infrastructure-fastapi
         app.kubernetes.io/component: fastapi-gateway
         app.kubernetes.io/part-of: korenet-api
+<<<<<<< HEAD
         azure.workload.identity/use: "true"
     spec:
       serviceAccountName: korenet-infrastructure-fastapi
+=======
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: korenet-infrastructure-fastapi
+>>>>>>> origin/main
       containers:
       - name: korenet-infrastructure-fastapi
         image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:5d0e5059d8
@@ -95,15 +113,24 @@ spec:
         - name: PYTHONPATH
           value: /app/api/fastapi:/app/api:/app
         - name: UVICORN_WORKERS
-          value: "2"
+          value: "1"
         - name: KORE_ENVIRONMENT
           value: "production"
+<<<<<<< HEAD
         - name: AZURE_OPENAI_ENDPOINT
           value: "https://korehubservices.cognitiveservices.azure.com/"
         - name: AZURE_OPENAI_DEPLOYMENT
           value: "gpt-4.1-mini"
         - name: AZURE_OPENAI_API_VERSION
           value: "2024-06-01"
+=======
+        - name: AZURE_OPENAI_ENDPOINT
+          value: "https://korehubservices.cognitiveservices.azure.com/"
+        - name: AZURE_OPENAI_DEPLOYMENT
+          value: "gpt-4.1-mini"
+        - name: AZURE_OPENAI_API_VERSION
+          value: "2024-06-01"
+>>>>>>> origin/main
         - name: KORENET_ADMIN_PASSWORD
           valueFrom:
             secretKeyRef:
@@ -223,11 +250,12 @@ spec:
         - name: KORENET_SOVEREIGN_EVIDENCE_DIR
           value: /tmp/sovereign-evidence
         resources:
+          # 1 uvicorn worker peaks at ~2026Mi, so the old 2Gi ceiling OOMKilled both replicas.
           requests:
-            memory: "512Mi"
+            memory: "1536Mi"
             cpu: "250m"
           limits:
-            memory: "2Gi"
+            memory: "4Gi"
             cpu: "1000m"
         livenessProbe:
           httpGet:

@@ -71,24 +71,64 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          test -n "$(kubectl -n "${NAMESPACE}" get configmap mcp-github-config \
+            -o jsonpath='{.data.GITHUB_APP_ID}')"
+          test -n "$(kubectl -n "${NAMESPACE}" get configmap mcp-github-config \
+            -o jsonpath='{.data.GITHUB_APP_INSTALLATION_ID}')"
+          test -n "$(kubectl -n "${NAMESPACE}" get secret mcp-github-secrets \
+            -o jsonpath='{.data.GITHUB_APP_PRIVATE_KEY}')"
           PREVIOUS_IMAGE="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].image}")"
+          PREVIOUS_REVISION="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}')"
+          test -n "${PREVIOUS_REVISION}"
+          ROLLOUT_STARTED=false
           rollback() {
-            kubectl -n "${NAMESPACE}" set image \
-              "deployment/${DEPLOYMENT}" "${CONTAINER}=${PREVIOUS_IMAGE}"
-            kubectl -n "${NAMESPACE}" rollout status \
-              "deployment/${DEPLOYMENT}" --timeout=10m
+            if [ "${ROLLOUT_STARTED}" = "true" ]; then
+              kubectl -n "${NAMESPACE}" rollout undo \
+                "deployment/${DEPLOYMENT}" --to-revision="${PREVIOUS_REVISION}"
+              kubectl -n "${NAMESPACE}" rollout status \
+                "deployment/${DEPLOYMENT}" --timeout=10m
+            fi
           }
           trap rollback ERR
 
-          kubectl -n "${NAMESPACE}" set image \
-            "deployment/${DEPLOYMENT}" "${CONTAINER}=${REQUESTED_IMAGE}"
+          kubectl -n "${NAMESPACE}" patch "deployment/${DEPLOYMENT}" --type=strategic -p "$(cat <<JSON
+          {
+            "spec": {"template": {"spec": {"containers": [{
+              "name": "${CONTAINER}",
+              "image": "${REQUESTED_IMAGE}",
+              "env": [
+                {"name": "AZURE_CONFIG_DIR", "value": "/tmp/.azure"},
+                {"name": "GITHUB_APP_ID", "valueFrom": {"configMapKeyRef": {"name": "mcp-github-config", "key": "GITHUB_APP_ID"}}},
+                {"name": "GITHUB_APP_INSTALLATION_ID", "valueFrom": {"configMapKeyRef": {"name": "mcp-github-config", "key": "GITHUB_APP_INSTALLATION_ID"}}},
+                {"name": "GITHUB_APP_PRIVATE_KEY", "valueFrom": {"secretKeyRef": {"name": "mcp-github-secrets", "key": "GITHUB_APP_PRIVATE_KEY"}}}
+              ]
+            }]}}}
+          }
+          JSON
+          )"
+          ROLLOUT_STARTED=true
           kubectl -n "${NAMESPACE}" rollout status \
             "deployment/${DEPLOYMENT}" --timeout=10m
 
           ACTUAL_IMAGE="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].image}")"
           test "${ACTUAL_IMAGE}" = "${REQUESTED_IMAGE}"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='AZURE_CONFIG_DIR')].value}")" = "/tmp/.azure"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='GITHUB_APP_ID')].valueFrom.configMapKeyRef.name}")" = "mcp-github-config"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='GITHUB_APP_ID')].valueFrom.configMapKeyRef.key}")" = "GITHUB_APP_ID"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='GITHUB_APP_INSTALLATION_ID')].valueFrom.configMapKeyRef.name}")" = "mcp-github-config"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='GITHUB_APP_INSTALLATION_ID')].valueFrom.configMapKeyRef.key}")" = "GITHUB_APP_INSTALLATION_ID"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='GITHUB_APP_PRIVATE_KEY')].valueFrom.secretKeyRef.name}")" = "mcp-github-secrets"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='GITHUB_APP_PRIVATE_KEY')].valueFrom.secretKeyRef.key}")" = "GITHUB_APP_PRIVATE_KEY"
 
           kubectl -n "${NAMESPACE}" port-forward \
             "service/${DEPLOYMENT}" 19094:8080 >/tmp/runbook-executor-port-forward.log 2>&1 &
@@ -128,11 +168,24 @@ jobs:
               if (registered.directExecutionSupported !== false) {
                 throw new Error('Vector Zulu direct execution must remain unsupported');
               }
+              const globalPipelines = body.runbooks?.find(
+                (entry) => entry.runbookId === 'RB-GLOBALPIPELINES-ROLLOUT-001'
+              );
+              if (!globalPipelines) throw new Error('GlobalPipelines rollout runbook is not registered');
+              if (globalPipelines.executable !== true) {
+                throw new Error('GlobalPipelines rollout runbook is not executable');
+              }
+              if (globalPipelines.movesMoney !== false) {
+                throw new Error('GlobalPipelines rollout runbook movesMoney contract is not false');
+              }
               process.stdout.write(JSON.stringify({
                 runbookId: registered.runbookId,
                 verificationOnly: registered.verificationOnly,
                 movesMoney: registered.movesMoney,
                 directExecutionSupported: registered.directExecutionSupported,
+                globalPipelinesRunbookId: globalPipelines.runbookId,
+                globalPipelinesExecutable: globalPipelines.executable,
+                globalPipelinesMovesMoney: globalPipelines.movesMoney,
               }) + '\n');
             } finally {
               await transport.close();

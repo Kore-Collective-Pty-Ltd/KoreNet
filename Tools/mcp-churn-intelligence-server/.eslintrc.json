@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {
   "root": true,
   "parser": "@typescript-eslint/parser",
@@ -14,3 +15,21 @@
     "jest": true
   }
 }
+=======
+{
+  "root": true,
+  "parser": "@typescript-eslint/parser",
+  "plugins": ["@typescript-eslint"],
+  "extends": ["eslint:recommended", "plugin:@typescript-eslint/recommended"],
+  "parserOptions": {
+    "ecmaVersion": 2022,
+    "sourceType": "module",
+    "project": "./tsconfig.json"
+  },
+  "env": {
+    "es2022": true,
+    "node": true,
+    "jest": true
+  }
+}
+>>>>>>> origin/main

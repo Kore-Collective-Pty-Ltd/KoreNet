@@ -1,0 +1,163 @@
+name: GlobalPipelines Images - Build Only
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact 40-character commit SHA from main to build
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact image-build confirmation phrase
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  ACR_NAME: korenetsacr
+  REGISTRY: korenetsacr.azurecr.io
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-GLOBALPIPELINES-IMAGE-BUILD-001'
+
+jobs:
+  build-only:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate source SHA and confirmation
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+        run: |
+          set -euo pipefail
+          # self-hosted runner work dirs can be owned by another uid; git aborts without this
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          git fetch origin main
+          git cat-file -e "${SOURCE_SHA}^{commit}"
+          git merge-base --is-ancestor "${SOURCE_SHA}" origin/main
+          test "$(git rev-parse origin/main)" = "${SOURCE_SHA}"
+          git checkout --detach "${SOURCE_SHA}"
+          echo "SOURCE_SHA=${SOURCE_SHA}" >> "${GITHUB_ENV}"
+
+      - name: Verify exact build inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f deploy/globalpipelines/Dockerfile
+          test -f Tools/runbook-executor/Dockerfile
+          test -f Scripts/deploy/stage_runbook_executor_context.py
+          test -f Scripts/deploy/validate_acr_build_context.py
+          test -f Scripts/rb_globalpipelines_rollout_001.py
+          grep -Fq 'COPY Scripts/rb_globalpipelines_rollout_001.py' Tools/runbook-executor/Dockerfile
+
+      - name: Stage minimal build contexts
+        shell: bash
+        run: |
+          set -euo pipefail
+          GLOBALPIPELINES_CONTEXT="${RUNNER_TEMP}/globalpipelines-context-${GITHUB_RUN_ID}"
+          EXECUTOR_CONTEXT="${RUNNER_TEMP}/runbook-executor-context-${GITHUB_RUN_ID}"
+          rm -rf "${GLOBALPIPELINES_CONTEXT}" "${EXECUTOR_CONTEXT}"
+
+          mkdir -p \
+            "${GLOBALPIPELINES_CONTEXT}/deploy/globalpipelines" \
+            "${GLOBALPIPELINES_CONTEXT}/artifacts/virtual_card_readiness/2026-05"
+          cp requirements.txt "${GLOBALPIPELINES_CONTEXT}/requirements.txt"
+          cp -R korenet_infrastructure "${GLOBALPIPELINES_CONTEXT}/korenet_infrastructure"
+          cp deploy/globalpipelines/Dockerfile \
+            "${GLOBALPIPELINES_CONTEXT}/deploy/globalpipelines/Dockerfile"
+          cp artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json \
+            "${GLOBALPIPELINES_CONTEXT}/artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json"
+
+          python Scripts/deploy/stage_runbook_executor_context.py \
+            --repo-root "${GITHUB_WORKSPACE}" \
+            --stage-root "${EXECUTOR_CONTEXT}"
+          python Scripts/deploy/validate_acr_build_context.py \
+            "${GLOBALPIPELINES_CONTEXT}" deploy/globalpipelines/Dockerfile
+          python Scripts/deploy/validate_acr_build_context.py \
+            "${EXECUTOR_CONTEXT}" Tools/runbook-executor/Dockerfile
+          {
+            echo "GLOBALPIPELINES_CONTEXT=${GLOBALPIPELINES_CONTEXT}"
+            echo "EXECUTOR_CONTEXT=${EXECUTOR_CONTEXT}"
+          } >> "${GITHUB_ENV}"
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        # Self-hosted runners share $HOME, so a concurrent job's az login/logout
+        # clobbers the default ~/.azure and a later step loses its credentials.
+        # runner.* is only resolvable at step level, never in job-level env.
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build GlobalPipelines image in ACR
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          az acr build \
+            --registry "${ACR_NAME}" \
+            --image "korenet/globalpipelines:${SOURCE_SHA}" \
+            --file deploy/globalpipelines/Dockerfile \
+            "${GLOBALPIPELINES_CONTEXT}"
+
+      - name: Build runbook executor image in ACR
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          az acr build \
+            --registry "${ACR_NAME}" \
+            --image "mcp/runbook-executor:${SOURCE_SHA}" \
+            --file Tools/runbook-executor/Dockerfile \
+            "${EXECUTOR_CONTEXT}"
+
+      - name: Resolve immutable digests
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          GLOBALPIPELINES_DIGEST="$(az acr repository show \
+            --name "${ACR_NAME}" \
+            --image "korenet/globalpipelines:${SOURCE_SHA}" \
+            --query digest -o tsv)"
+          EXECUTOR_DIGEST="$(az acr repository show \
+            --name "${ACR_NAME}" \
+            --image "mcp/runbook-executor:${SOURCE_SHA}" \
+            --query digest -o tsv)"
+          [[ "${GLOBALPIPELINES_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          [[ "${EXECUTOR_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          {
+            echo "### Build-only outputs"
+            echo "- source: \`${SOURCE_SHA}\`"
+            echo "- GlobalPipelines: \`${REGISTRY}/korenet/globalpipelines@${GLOBALPIPELINES_DIGEST}\`"
+            echo "- Runbook executor: \`${REGISTRY}/mcp/runbook-executor@${EXECUTOR_DIGEST}\`"
+            echo "- deployment performed: **no**"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Emit build receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' "{\"eventType\":\"globalpipelines.images.built\",\"sourceSha\":\"${SOURCE_SHA}\",\"movesMoney\":false,\"deploymentPerformed\":false}"
+
+      - name: Remove staged build contexts
+        if: always()
+        shell: bash
+        run: |
+          rm -rf \
+            "${GLOBALPIPELINES_CONTEXT:-}" \
+            "${EXECUTOR_CONTEXT:-}"

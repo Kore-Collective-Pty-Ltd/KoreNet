@@ -31,6 +31,7 @@ export interface ChatMessage {
   content: string;
 }
 
+<<<<<<< HEAD
 export interface SessionMeta {
   id: string;
   title: string;
@@ -59,6 +60,8 @@ export interface Session {
   turns: SessionTurn[];
 }
 
+=======
+>>>>>>> origin/main
 export interface BusEvent {
   topic: string;
   messageId: string | null;
@@ -201,6 +204,7 @@ export const api = {
   addConnector: (c: Partial<Connector>) => jsend<Connector>('/api/connectors', 'POST', c),
   deleteConnector: (id: string) => jsend<{ deleted: boolean }>(`/api/connectors/${id}`, 'DELETE'),
 
+<<<<<<< HEAD
   // Durable, replica-shared agent chat sessions.
   sessions: () => jget<{ sessions: SessionMeta[]; count: number }>('/api/sessions'),
   createSession: (agentId: string, twinId = '', title = '') =>
@@ -210,6 +214,8 @@ export const api = {
   clearSession: (id: string) => jsend<SessionMeta>(`/api/sessions/${id}/clear`, 'POST'),
   deleteSession: (id: string) => jsend<{ deleted: boolean }>(`/api/sessions/${id}`, 'DELETE'),
 
+=======
+>>>>>>> origin/main
   files: () => jget<{ files: StoredFile[] }>('/api/files'),
   createFile: (name: string, content: string, contentType = 'text/plain') =>
     jsend<StoredFile>('/api/files/create', 'POST', { name, content, contentType }),
@@ -251,7 +257,10 @@ export const api = {
       twinInstanceId?: string;
       useMemory?: boolean;
       model?: string;
+<<<<<<< HEAD
       sessionId?: string;
+=======
+>>>>>>> origin/main
     },
     onDelta: (text: string) => void,
     onDone: (meta: any) => void,

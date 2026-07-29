@@ -1,9 +1,16 @@
 ﻿# Admiral Togo  -  KoreNet Foundry Toolkit Agent Manifest
 
+<<<<<<< HEAD
 **Version**: 111.1.2
 **Bot ID / App ID**: `ff90c742-8d2b-42bf-930a-c07b18136ffd`
 **Folder**: `admiral-togo`
 **Generated**: 20260720_030549
+=======
+**Version**: 113.0.0
+**Bot ID / App ID**: `ff90c742-8d2b-42bf-930a-c07b18136ffd`
+**Folder**: `admiral-togo`
+**Generated**: 20260727_165107
+>>>>>>> origin/main
 
 ## Endpoints
 

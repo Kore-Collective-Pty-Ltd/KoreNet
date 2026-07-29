@@ -1,9 +1,16 @@
 ﻿# Chain Index Agent  -  KoreNet Foundry Toolkit Agent Manifest
 
+<<<<<<< HEAD
 **Version**: 111.1.2
 **Bot ID / App ID**: `704753f4-7b1c-42ab-a8e3-0b3740d2b3ed`
 **Folder**: `chain-index-agent`
 **Generated**: 20260720_030549
+=======
+**Version**: 113.0.0
+**Bot ID / App ID**: `704753f4-7b1c-42ab-a8e3-0b3740d2b3ed`
+**Folder**: `chain-index-agent`
+**Generated**: 20260727_165107
+>>>>>>> origin/main
 
 ## Endpoints
 

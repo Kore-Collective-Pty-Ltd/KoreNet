@@ -6,7 +6,7 @@ Generates:
   - Summary Sheet PDF
   - All zipped into one archive
 """
-import os, zipfile
+import os, sys, zipfile
 from datetime import datetime
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
@@ -15,6 +15,9 @@ from reportlab.platypus import (SimpleDocTemplate, Table, TableStyle,
                                  Paragraph, Spacer, HRFlowable)
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared"))
+from custody_registration_guard import require_verified_custody_registration  # noqa: E402
 
 BASE    = r"C:\Code\KoreNetFinal\KoreNet"
 OUT_DIR = os.path.join(BASE, "absa_v777_complete_packs")
@@ -286,6 +289,9 @@ def make_pay_pack(p, out_dir):
 
 def make_instrument_pack(ins, out_dir):
     iid, date, name, holder, issuer, custodian, fv, ccy, isin, itype, maturity, coupon = ins
+    # Fail-closed: this pack asserts "Clearstream: REGISTERED" and "registered under
+    # ISIN". Do not emit unless the CSD registration is independently confirmed.
+    require_verified_custody_registration("CLEARSTREAM", isin)
     fname = f"{iid}_{name[:30].replace(' ','_').replace('/','_')}_InstrumentPack_v7.7.7.pdf"
     path  = os.path.join(out_dir, fname)
 

@@ -7,7 +7,10 @@ import {
   type Connector,
   type HubServer,
   type HubAlert,
+<<<<<<< HEAD
   type SessionMeta,
+=======
+>>>>>>> origin/main
   type StatusBoard,
   type StatusView,
   type Rag,
@@ -31,8 +34,11 @@ export function App() {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<any>(null);
+<<<<<<< HEAD
   const [sessions, setSessions] = useState<SessionMeta[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(null);
+=======
+>>>>>>> origin/main
   const [board, setBoard] = useState<StatusBoard | null>(null);
   const [statusOpen, setStatusOpen] = useState(false);
   const [live, setLive] = useState(false);
@@ -58,6 +64,7 @@ export function App() {
     })();
   }, []);
 
+<<<<<<< HEAD
   // --- sessions -----------------------------------------------------------
   const refreshSessions = useCallback(async () => {
     try {
@@ -123,6 +130,8 @@ export function App() {
     [sessionId, newChat, refreshSessions],
   );
 
+=======
+>>>>>>> origin/main
   // --- eventbus live stream ----------------------------------------------
   useEffect(() => {
     const ctrl = new AbortController();
@@ -155,6 +164,7 @@ export function App() {
     async (text: string) => {
       if (!text.trim() || !agentId || busy) return;
       setError('');
+<<<<<<< HEAD
       // Ensure a durable session exists so this exchange is persisted.
       let sid = sessionId;
       if (!sid) {
@@ -167,6 +177,8 @@ export function App() {
           setError(`Session not created (chat not saved): ${e}`);
         }
       }
+=======
+>>>>>>> origin/main
       const history = turns.filter((t) => !t.streaming).map((t) => ({ role: t.role, content: t.content }));
       const userTurn: Turn = { role: 'user', content: text };
       const asstTurn: Turn = { role: 'assistant', content: '', streaming: true };
@@ -179,7 +191,10 @@ export function App() {
           agentId,
           twinInstanceId: twinId || undefined,
           useMemory,
+<<<<<<< HEAD
           sessionId: sid || undefined,
+=======
+>>>>>>> origin/main
           messages: [...history, { role: 'user', content: text }],
         },
         (delta) => {
@@ -197,7 +212,10 @@ export function App() {
             return copy;
           });
           setBusy(false);
+<<<<<<< HEAD
           void refreshSessions();
+=======
+>>>>>>> origin/main
           if (speak && acc.trim()) void playTts(acc);
         },
         (msg) => {
@@ -211,7 +229,11 @@ export function App() {
         },
       );
     },
+<<<<<<< HEAD
     [agentId, twinId, useMemory, turns, busy, speak, sessionId, refreshSessions],
+=======
+    [agentId, twinId, useMemory, turns, busy, speak],
+>>>>>>> origin/main
   );
 
   async function playTts(text: string) {
@@ -240,6 +262,7 @@ export function App() {
       {error && <div className="banner error">{error}</div>}
       <div className="layout">
         <aside className="sidebar">
+<<<<<<< HEAD
           <SessionsList
             sessions={sessions}
             currentId={sessionId}
@@ -249,6 +272,8 @@ export function App() {
             onRename={renameSession}
             onDelete={deleteSession}
           />
+=======
+>>>>>>> origin/main
           <AgentPicker
             agents={agents}
             agentId={agentId}
@@ -275,7 +300,11 @@ export function App() {
           <div className="messages" ref={scrollRef}>
             {turns.length === 0 && (
               <div className="empty">
+<<<<<<< HEAD
                 Select an agent and start chatting. Powered by <strong>Claude Opus 4.8</strong> with VectorMesh unified
+=======
+                Select an agent and start chatting. Powered by <strong>Claude Opus 5</strong> with VectorMesh unified
+>>>>>>> origin/main
                 memory across all agent twins.
               </div>
             )}
@@ -324,6 +353,7 @@ export function App() {
   );
 }
 
+<<<<<<< HEAD
 function SessionsList({
   sessions,
   currentId,
@@ -394,6 +424,8 @@ function SessionsList({
   );
 }
 
+=======
+>>>>>>> origin/main
 function Header({
   status,
   board,
@@ -431,7 +463,11 @@ function Header({
             </span>
           )}
         </button>
+<<<<<<< HEAD
         <span className="pill">model: {status?.llm?.primary?.model ?? 'opus-4.8'}</span>
+=======
+        <span className="pill">model: {status?.llm?.primary?.model ?? 'opus-5'}</span>
+>>>>>>> origin/main
         <span className={`pill ${active === 'anthropic' ? 'ok' : ''}`}>llm: {active}</span>
         <span className={`pill ${mem ? 'ok' : 'warn'}`}>memory: {mem ? 'connected' : 'offline'}</span>
         <span className={`pill ${bus ? 'ok' : 'warn'}`}>eventbus: {bus ? 'live' : 'unconfigured'}</span>

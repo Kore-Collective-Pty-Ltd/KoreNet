@@ -47,6 +47,10 @@ import {
   VECTOR_ZULU_PROPOSAL_RUNBOOK_ID,
   type VectorZuluProposalRunbookResult,
 } from './vectorZuluProposalRunbook';
+import {
+  executeCardSyncEvidenceVerification,
+  type CardSyncEvidenceRunbookResult,
+} from './cardSyncEvidenceRunbook';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -109,6 +113,7 @@ const PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID = 'RB-PNR-GOLIVE-ROUTE-REPAIR-20260612'
 const PNR_GOLIVE_ARM_RUNBOOK_ID = 'RB-PNR-GOLIVE-ARM-20260612';
 const RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID = 'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03';
 const MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID = 'RB-MCP-FLEET-DIGEST-ROLLOUT-001';
+const GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID = 'RB-GLOBALPIPELINES-ROLLOUT-001';
 const ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID = 'RB-ADO-MCP-FLEET-PIPELINE-SETUP-001';
 const COPILOT_PRIME_CATALOG_DEPLOY_RUNBOOK_ID = 'RB-COPILOT-PRIME-CATALOG-DEPLOY-001';
 const QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID =
@@ -126,6 +131,27 @@ const EMP001_PAYROLL_VERIFY_RUNBOOK_ID = 'RB-EMP001-JAN-PAYROLL-VERIFY-001';
 // money / sets no customer-visible state. Step-9 import stays Tier-2
 // human-gated. Listed so it is visible + auditable; grants NO ability to run.
 const KRN_CONT_MIGRATION_RUNBOOK_ID = 'RB-KRN-CONT-MIGRATION-001';
+// Domain-migration runbook (DRAFT). REGISTRATION-ONLY: no executable script is
+// bound, disabled for execution, moves no money. Nine lanes (Migration
+// Orchestrator, CRM, NCD, Trading, Trading.1, KCM1, KCM1.1, Treasury,
+// Compliance) each carry a PROPOSED (mint-gated) KoreID; per-lane import stays
+// Tier-2 human-gated. Listed for visibility; grants NO ability to run.
+const KRN_DOMAIN_MIGRATION_RUNBOOK_ID = 'RB-KRN-DOMAIN-MIGRATION-001';
+// Vault provisioning + funding runbook (DRAFT). REGISTRATION-ONLY: no
+// executable script is bound and it is disabled for execution. movesMoney=true
+// (funding is Tier-2), so every step re-checks confirmation phrase + PNR
+// preflight + signed approval envelope. Listed for visibility; grants NO
+// ability to run. Lloyd's sub-ledger fund blocked until Syndicate 4472
+// independent confirmation checklist is all CONFIRMED.
+const KRN_VAULT_FUND_RUNBOOK_ID = 'RB-KRN-VAULT-FUND-001';
+// Card synchronization evidence runbook (DRAFT). REGISTRATION-ONLY: no
+// executable script is bound and it is disabled for execution. movesMoney=false
+// but it changes card-instrument (mirror) state, so it stays Tier-2: confirmation
+// phrase + PNR preflight + signed approval envelope. Exists because the card
+// readiness verifier correctly reports "Synchronization Complete -> Not Verified"
+// (virtual_card_mirrors=0, mirror_group_id=NULL, evidence bundles=0). Listed for
+// visibility; grants NO ability to run.
+const CARD_SYNC_EVIDENCE_RUNBOOK_ID = 'RB-CARD-SYNC-EVIDENCE-001';
 const KORESAFE_KUSD10K_ETH_USDC_SWAP_T0_RUNBOOK_ID =
   'RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612';
 // Recalculate corridor scoring — recomputes liquidity-coverage score per corridor
@@ -145,6 +171,9 @@ const ONE_KORE_BLUEPRINT_VALIDATE_RUNBOOK_ID = 'RB-ONE-KORE-BLUEPRINT-VALIDATE-0
 // DRY-RUN by default; REFERENCE-DATA only — never moves money, never customer-visible.
 const KOREID_REGISTRY_MIGRATE_RUNBOOK_ID = 'RB-KOREID-REGISTRY-MIGRATE-001';
 const KOREID_WORKFORCE_ISSUE_RUNBOOK_ID = 'RB-KOREID-WORKFORCE-ISSUE-001';
+const INOTRAH_TRUSTED_BENEFICIARY_ONBOARD_RUNBOOK_ID =
+  'RB-INOTRAH-TRUSTED-BENEFICIARY-ONBOARD-001';
+const FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID = 'RB-FORCE-SETTLEMENT-M365-DEPLOY-001';
 // Onboarding backfill/seed row purge (bank + entity applications). DATA
 // MAINTENANCE only; DRY-RUN by default; internal-submitter-ONLY eligibility with
 // a fail-closed external-domain abort guard. Transactional with in-transaction
@@ -1650,6 +1679,7 @@ type RunbookRegistration = {
 type RunbookExecutionResult =
   | InstitutionalWalletAccessResult
   | VectorZuluProposalRunbookResult
+  | CardSyncEvidenceRunbookResult
   | {
       status: string;
       message: string;
@@ -1672,6 +1702,14 @@ function isVectorZuluProposalRunbookResult(
   result: RunbookExecutionResult
 ): result is VectorZuluProposalRunbookResult {
   return result.runbookId === VECTOR_ZULU_PROPOSAL_RUNBOOK_ID && 'verificationOnly' in result;
+}
+
+function isCardSyncEvidenceRunbookResult(
+  result: RunbookExecutionResult
+): result is CardSyncEvidenceRunbookResult {
+  return (
+    result.runbookId === CARD_SYNC_EVIDENCE_RUNBOOK_ID && 'synchronizationVerified' in result
+  );
 }
 
 const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
@@ -1715,6 +1753,22 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     title: 'KoreID Workforce Issuance',
     registered: true,
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KOREID_WORKFORCE_ISSUE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
+  {
+    runbookId: INOTRAH_TRUSTED_BENEFICIARY_ONBOARD_RUNBOOK_ID,
+    title: 'Inotrah Standard Bank Trusted Beneficiary Onboarding',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_INOTRAH_TRUSTED_BENEFICIARY_ONBOARD', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+  },
+  {
+    runbookId: FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID,
+    title: 'Force Settlement M365 Authentication Deployment',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FORCE_SETTLEMENT_M365_DEPLOY', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
   },
@@ -1828,6 +1882,21 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MCP_FLEET_DIGEST_ROLLOUT', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
+  },
+  {
+    runbookId: GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID,
+    title: 'GlobalPipelines Azure-Managed Shadow Service Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_GLOBALPIPELINES_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['image', 'manifestSha256', 'executionIntentObject'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    risk: 'HIGH',
+    note: 'DRY-RUN by default. Requires immutable ACR digest + exact reviewed manifest SHA-256. Applies SecretProviderClass/Deployment/Service, verifies rollout and /readyz, and restores or deletes all resources on failure.',
   },
   {
     runbookId: ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID,
@@ -1962,6 +2031,16 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
 // and approval planning, but keep execution fail-closed. Adding an entry here
 // never grants execution capability and never changes the Phase 0 allow-list.
 const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = [
+<<<<<<< HEAD
+=======
+  // Authored PROPOSE-ONLY / INERT per docs/runbooks/RB-SENTINEL-ARM-001.yaml
+  // (proposeOnly=true, authoredInert=true, agentMayNotSign=true). Arming the
+  // Sentinel security control plane is Tier-2 "never agent-liftable" per
+  // docs/governance/agent-authority-tiers.md Invariant 1. No dispatcher is
+  // bound and none will be added by an agent; the fail-closed pending registry
+  // below already forces disabledForExecution/executable/directExecutionSupported.
+  ['RB-SENTINEL-ARM-001', 'Sentinel Security Control Plane Arming', 'CRITICAL', 'docs/runbooks/RB-SENTINEL-ARM-001.yaml'],
+>>>>>>> origin/main
   ['rb-autonomous-operator-access-v1', 'Autonomous Operator Access', 'HIGH', 'config/runbooks/rb-autonomous-operator-access-v1.yaml'],
   ['rb-autonomous-operator-activate-v1', 'Autonomous Operator Activation', 'HIGH', 'config/runbooks/rb-autonomous-operator-activate-v1.yaml'],
   ['RB-CAPITEC-ABSA-1B-SAMOS-T0-001', 'Capitec to ABSA 1B SAMOS T0', 'CRITICAL', 'config/runbooks/rb-capitec-absa-1b-samos-t0-001.yaml'],
@@ -2151,6 +2230,21 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
       executedAt: result.executedAt,
       verificationOnly: result.verificationOnly,
       movementExecuted: result.movementExecuted,
+      executionStatus: result.executionStatus,
+    };
+  }
+
+  if (isCardSyncEvidenceRunbookResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      mirrorsCreated: result.mirrorsCreated,
+      evidenceBundleWritten: result.evidenceBundleWritten,
+      synchronizationVerified: result.synchronizationVerified,
+      overallReady: result.overallReady,
       executionStatus: result.executionStatus,
     };
   }
@@ -2436,6 +2530,35 @@ function createMcpServer(): McpServer {
               note: 'DRY-RUN by default. Live issuance requires execute=true, durable managed PostgreSQL, production LICK signing, no dev/volatile flags, confirmation phrase, signed approval envelope, PNR preflight, and execution intent.',
             },
             {
+              runbookId: INOTRAH_TRUSTED_BENEFICIARY_ONBOARD_RUNBOOK_ID,
+              title: 'Inotrah Standard Bank Trusted Beneficiary Onboarding — CIS+BCL evidence-bound Fabric upsert',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_inotrah_trusted_beneficiary_onboard_001.py',
+              requiredParams: [
+                'beneficiaryId', 'accountNumber', 'legalName', 'registrationNumber',
+                'swiftCode', 'branchCode', 'cisSha256', 'bankConfirmationSha256',
+              ],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'HIGH',
+              note: 'Idempotent trusted-beneficiary reference-data upsert through the Fabric gateway. Exact CIS+BCL hashes and account identity are hard-gated. No balance mutation or payment execution.',
+            },
+            {
+              runbookId: FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID,
+              title: 'Force Settlement M365 Authentication Deployment',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_force_settlement_m365_deploy_001.py',
+              requiredParams: ['imageTag', 'entraAppId', 'callbackUri', 'namespace', 'deployment', 'container'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'HIGH',
+              note: 'Idempotently appends the Force Settlement callback to the shared M365 app, builds an immutable ACR image, and performs a health-gated AKS rollout with image rollback on failure.',
+            },
+            {
               runbookId: MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID,
               title: 'MCP Fleet Immutable Digest Rollout — preflight all 17 deployments, roll sequentially, restore prior images on failure',
               executable: true,
@@ -2447,6 +2570,19 @@ function createMcpServer(): McpServer {
               setsCustomerVisible: false,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Requires exactly 17 korenetsacr.azurecr.io/mcp/*@sha256 digests. Live execution requires execute=true, signed approval envelope, exact phrase, PNR preflight, and execution intent.',
+            },
+            {
+              runbookId: GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID,
+              title: 'GlobalPipelines Azure-Managed Shadow Service Rollout',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_globalpipelines_rollout_001.py',
+              requiredParams: ['image', 'manifestSha256', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Digest-pinned, manifest-hash-bound, health-gated, rollback-capable AKS rollout.',
             },
             {
               runbookId: ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID,
@@ -2512,6 +2648,39 @@ function createMcpServer(): McpServer {
               risk: 'LOW',
               note: 'DRAFT / UNRATIFIED. REGISTRATION-ONLY: no executable script is bound and execution is disabled. Spec: config/runbooks/rb-krn-cont-migration-001.yaml + config/migration/*. Steps 2-8 are read-only evidence-gathering; step-9 import is Tier-2 and requires human PR ratification of the orchestrator, authoritative KRN-* source records, the exact confirmation phrase, and PNR preflight. Listing this runbook grants NO ability to run it.',
             },
+            {
+              runbookId: KRN_DOMAIN_MIGRATION_RUNBOOK_ID,
+              title: 'Domain Migration (DRAFT) — 9 KoreID-tagged lanes (CRM/NCD/Trading/KCM1/Treasury/Compliance); per-lane import Tier-2 human-gated',
+              registered: true,
+              executable: false,
+              disabledForExecution: true,
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'LOW',
+              note: 'DRAFT / UNRATIFIED. REGISTRATION-ONLY: no executable script is bound and execution is disabled. Spec: config/runbooks/rb-krn-domain-migration-001.yaml. Nine lanes each carry a PROPOSED (mint-gated) KoreID; read-only inventory now, per-lane import is Tier-2 requiring human PR ratification + authoritative source records + confirmation phrase + PNR preflight. Non-KoreID data is quarantined, never imported. Listing this runbook grants NO ability to run it.',
+            },
+            {
+              runbookId: KRN_VAULT_FUND_RUNBOOK_ID,
+              title: 'Vault Provisioning + Funding (DRAFT) — KoreID mint -> vault create -> fund; every step Tier-2 gated',
+              registered: true,
+              executable: false,
+              disabledForExecution: true,
+              movesMoney: true,
+              setsCustomerVisible: false,
+              risk: 'CRITICAL',
+              note: 'DRAFT / UNRATIFIED. REGISTRATION-ONLY: no executable script is bound and execution is disabled. Spec: config/runbooks/rb-krn-vault-fund-001.yaml governing config/vaults/koreid-vault-provisioning.proposal.yaml. All 5 steps blocked; movesMoney=true so funding is Tier-2 and each step re-checks the confirmation phrase + PNR preflight + signed approval envelope. Amounts are operator-supplied (never inferred); balances asserted by evidence only. The Lloyd\'s sub-ledger fund is blocked until config/migration/lloyds-syndicate-4472-independent-confirmation.checklist.yaml is all CONFIRMED. Listing this runbook grants NO ability to run it.',
+            },
+            {
+              runbookId: CARD_SYNC_EVIDENCE_RUNBOOK_ID,
+              title: 'Card Synchronization Evidence — readiness verification + PROPOSE-ONLY sync instruction (creates no mirrors)',
+              registered: true,
+              executable: true,
+              disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CARD_SYNC_EVIDENCE', false),
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'HIGH',
+              note: 'VERIFICATION + PROPOSE-ONLY handler bound (src/cardSyncEvidenceRunbook.ts). It verifies each target card is syncable and emits an INERT, UNSIGNED instruction describing the calls a credentialed card-issuance adapter WOULD make against POST /api/v1/cards/{cardId}/virtual/create (Fabric.Data.Services.CardIssuance.IVirtualCardMirroringService.CreateVirtualCardAsync). It creates NO virtual_card_mirrors, assigns NO mirror_group_id, writes NO evidence bundle, and mints NO LICK signature — the executor holds no LICK key. synchronizationVerified is hard-coded false, so a verifier MUST continue to report NOT VERIFIED until the adapter actually writes real records. Spec: config/runbooks/rb-card-sync-evidence-001.yaml; quorum record docs/runbooks/registration/QUORUM_REQUEST_RB-CARD-SYNC-EVIDENCE-001.json (2/2). Execution still requires the confirmation phrase + PNR preflight + a signed approval envelope from an ENROLLED authority.',
+            },
           ];
 
           return {
@@ -2556,6 +2725,12 @@ function createMcpServer(): McpServer {
       authorityId: z.string().min(1).max(200).optional(),
       limit: z.number().int().min(1).max(100).default(50),
     },
+    {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     async ({ requestCorrelationId, approvalCorrelationId, runbookId, authorityId, limit }: {
       requestCorrelationId: string;
       approvalCorrelationId?: string;
@@ -2597,8 +2772,26 @@ function createMcpServer(): McpServer {
           causationId: 'runbooks_getAuthorityProvenance',
           errorCode: 'AUTHORITY_PROVENANCE_QUERY_FAILED',
           message,
+        }).catch((publishError: unknown) => {
+          log(requestCorrelationId, 'CRITICAL', 'Failed to publish authority provenance query failure', {
+            causationId: 'runbooks_getAuthorityProvenance',
+            message: errorMessage(publishError),
+          });
         });
-        throw new Error(`Authority provenance query failed: ${message}`);
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({
+              eventType: 'authority.provenance.query.failed',
+              timestampUtc: new Date().toISOString(),
+              correlationId: requestCorrelationId,
+              causationId: 'runbooks_getAuthorityProvenance',
+              errorCode: 'AUTHORITY_PROVENANCE_QUERY_FAILED',
+              message,
+            }),
+          }],
+          isError: true,
+        };
       }
     },
   );
@@ -2615,6 +2808,12 @@ function createMcpServer(): McpServer {
     'DO NOT call this without human operator confirmation.',
   ].join(' '),
   runbookExecuteInputSchema,
+  {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: false,
+    openWorldHint: true,
+  },
   async ({ runbookId, parameters, confirmationPhrase, correlationId, severity, approvalEnvelope }: { runbookId: string; parameters: Record<string, unknown>; confirmationPhrase: string; correlationId?: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'; approvalEnvelope: ApprovalEnvelope }) => {
     const corrId = correlationId ?? approvalEnvelope.correlationId;
 
@@ -2794,7 +2993,7 @@ function createMcpServer(): McpServer {
       }).catch((pubErr: unknown) => {
         log(corrId, 'CRITICAL', `Failed to publish rejection audit event: ${pubErr instanceof Error ? pubErr.message : String(pubErr)}`);
       });
-      throw new Error('[SECURITY] Emergency Payroll runbook is ARMED-eligible but execution-disabled.');
+      throw new Error(`[SECURITY] Runbook "${runbookId}" (${registration.title}) is registered but disabled for execution.`);
     }
 
     log(corrId, severity, `Runbook execution AUTHORIZED: ${runbookId}`, {
@@ -3072,6 +3271,58 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${KOREID_REGISTRY_MIGRATE_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review script stderr/stdout (dry-run unless params carry execute=true).`
+        );
+      }
+    } else if (runbookId === INOTRAH_TRUSTED_BENEFICIARY_ONBOARD_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_inotrah_trusted_beneficiary_onboard_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(INOTRAH_TRUSTED_BENEFICIARY_ONBOARD_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${INOTRAH_TRUSTED_BENEFICIARY_ONBOARD_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review Fabric gateway response.`
+        );
+      }
+    } else if (runbookId === FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_force_settlement_m365_deploy_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review callback/build/rollout evidence.`
         );
       }
     } else if (runbookId === ONBOARDING_BACKFILL_PURGE_RUNBOOK_ID) {
@@ -3439,6 +3690,16 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review digest rollout diagnostics.`);
       }
+    } else if (runbookId === GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_globalpipelines_rollout_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review GlobalPipelines rollout diagnostics.`);
+      }
     } else if (runbookId === ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
         path.join('Scripts', 'rb_ado_mcp_fleet_pipeline_setup_001.py'), corrId,
@@ -3660,6 +3921,14 @@ function createMcpServer(): McpServer {
         parameters,
         correlationId: corrId,
       });
+    } else if (runbookId === CARD_SYNC_EVIDENCE_RUNBOOK_ID) {
+      // VERIFICATION + PROPOSE-ONLY. Creates no virtual_card_mirrors, assigns no
+      // mirror_group_id, writes no evidence bundle, mints no LICK signature. The
+      // credentialed card-issuance adapter performs the actual mirror sync.
+      result = executeCardSyncEvidenceVerification({
+        parameters,
+        correlationId: corrId,
+      });
     } else {
       throw new Error(
         `[RUNBOOK] No dispatcher for runbookId=${runbookId}. ` +
@@ -3849,8 +4118,20 @@ async function main(): Promise<void> {
         await handleMcpHttpRequest(sessions, req, res);
       } catch (err: unknown) {
         const correlationId = req.header('mcp-session-id') ?? 'mcp-http';
-        log(correlationId, 'CRITICAL', `MCP HTTP request failed: ${err instanceof Error ? err.message : String(err)}`);
-        next(err);
+        const message = errorMessage(err);
+        log(correlationId, 'CRITICAL', `MCP HTTP request failed: ${message}`);
+        if (res.headersSent) {
+          res.end();
+          return;
+        }
+        const requestId = req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+          ? (req.body as { id?: unknown }).id ?? null
+          : null;
+        res.status(500).json({
+          jsonrpc: '2.0',
+          error: { code: -32603, message: 'Internal error', data: { correlationId, detail: message } },
+          id: requestId,
+        });
       }
     });
   } else {

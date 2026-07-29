@@ -1,0 +1,178 @@
+# KoreNet — Event Compliance Monitor (enhancement #71) production manifests.
+#
+#   Apply (CI fills ${...} via envsubst):
+#     envsubst '$EVENTCOMPLIANCE_WORKLOAD_IDENTITY_CLIENT_ID' \
+#       < deploy/event-compliance-monitor/k8s.yaml | kubectl apply -f -
+#     kubectl apply -f deploy/event-compliance-monitor/ingress.yaml
+#
+# Read-only / shadow-mode service: it reconciles observed workflow events against
+# expectation rules and fans out PASS / control-gap events. It executes no
+# financial or state-changing action. Service Bus publish uses the pod's
+# workload identity; if the Data-Sender role is not yet granted, publish degrades
+# to a structured audit log (fail-soft) and pods still become ready.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: event-compliance-monitor
+  namespace: default
+  labels:
+    app: event-compliance-monitor
+    tier: compliance
+  annotations:
+    azure.workload.identity/client-id: "${EVENTCOMPLIANCE_WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: event-compliance-monitor-config
+  namespace: default
+  labels:
+    app: event-compliance-monitor
+data:
+  EVENTCOMPLIANCE_TOPIC: "korenet-compliance-errors"
+  # Phase 1 does not gate the HTTP routes on JWT; flip to "true" once the fleet
+  # JWT public key is provisioned and route-level auth is wired.
+  EVENTCOMPLIANCE_AUTH_ENFORCE: "false"
+  # Set to the namespace FQDN to fan control events onto the bus; the pod's
+  # workload identity must hold "Azure Service Bus Data Sender" on the topic.
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  # Live ingestion (the consumer). Leave EVENTCOMPLIANCE_INPUT_TOPICS empty to run
+  # API-only/shadow; set it to a comma-separated topic list to start the read-only
+  # peek-lock consumer that feeds observed workflow events into reconciliation. The
+  # consumer only starts when SERVICE_BUS_NAMESPACE_FQDN *and* input topics are both
+  # set; the workload identity must also hold "Azure Service Bus Data Receiver" on
+  # each input topic's subscription.
+  EVENTCOMPLIANCE_INPUT_TOPICS: ""
+  EVENTCOMPLIANCE_SUBSCRIPTION: "event-compliance-monitor"
+  EVENTCOMPLIANCE_SWEEP_SECONDS: "60"
+  HEALTH_PORT: "8080"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: event-compliance-monitor
+  namespace: default
+  labels:
+    app: event-compliance-monitor
+    version: "1.0.0"
+    tier: compliance
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: event-compliance-monitor
+  template:
+    metadata:
+      labels:
+        app: event-compliance-monitor
+        version: "1.0.0"
+        tier: compliance
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: event-compliance-monitor
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: event-compliance-monitor
+      containers:
+        - name: eventcompliance
+          image: korenetsacr.azurecr.io/event-compliance-monitor:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: event-compliance-monitor-config
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: event-compliance-monitor
+  namespace: default
+  labels:
+    app: event-compliance-monitor
+spec:
+  type: ClusterIP
+  selector:
+    app: event-compliance-monitor
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: event-compliance-monitor-pdb
+  namespace: default
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: event-compliance-monitor
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: event-compliance-monitor-hpa
+  namespace: default
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: event-compliance-monitor
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
