@@ -29,7 +29,7 @@ ACCENT = colors.HexColor("#1B6CA8")
 LIGHT = colors.HexColor("#EEF3F8")
 GREY = colors.HexColor("#5A6672")
 
-PORTAL_UI = None  # no Standard Bank upload page exists; API or verbal handover only
+PORTAL_UI = "https://standardbank.korenet.cloud/h2h-credentials"
 API_BASE = "https://standardbank.korenet.cloud"
 STATUS_PATH = "/api/v1/standardbank/h2h/credentials/status"
 UPLOAD_PATH = "/api/v1/standardbank/h2h/credentials"
@@ -166,16 +166,21 @@ def build(output: Path, contact: str, contact_email: str, sender: str, reference
         "will request them once separate storage is released.", s["body"]))
 
     f.append(Paragraph("3. How to deliver them securely", s["h2"]))
-    f.append(Paragraph("Please do <b>not</b> send these by email. Either option below is acceptable:", s["body"]))
+    f.append(Paragraph("Please do <b>not</b> send these by email. Any option below is acceptable:", s["body"]))
     f.append(bullets([
-        "<b>Option A &mdash; verbal handover.</b> Call the KoreNet contact below and read the "
-        "values out. This is the quickest route and needs nothing from your side beforehand.",
-        "<b>Option B &mdash; API.</b> If your team prefers machine-to-machine, see section 5. "
-        "This requires a one-time upload token, which KoreNet will issue to you directly.",
+        "<b>Option A &mdash; secure upload page (recommended).</b> Open the page below, paste "
+        "the four values and the upload token KoreNet sent you separately, and submit. Nothing "
+        "is stored in your browser.",
+        "<b>Option B &mdash; verbal handover.</b> Call the KoreNet contact below and read the "
+        "values out.",
+        "<b>Option C &mdash; API.</b> If your team prefers machine-to-machine, see section 5.",
     ], s))
+    f.append(Spacer(1, 4))
+    f.append(code_block(PORTAL_UI, s))
     f.append(Paragraph(
-        "KoreNet does not currently provide a self-service web page for Standard Bank credential "
-        "capture. Please disregard any earlier reference to one.", s["note"]))
+        "The page is served over TLS on KoreNet's own domain and posts directly to the capture "
+        "endpoint. It requires the upload token, which is deliberately not embedded in the page.",
+        s["note"]))
 
     f.append(Paragraph("4. Checking the current state", s["h2"]))
     f.append(Paragraph("This endpoint is read-only and returns no secret values:", s["body"]))
@@ -247,6 +252,7 @@ X-StandardBank-Portal-Credential-Token: <upload token supplied separately>
         "<b>H2H credential set</b> &mdash; Client ID, Client Secret, API Key, API Base URL. Required.",
         "<b>One set only</b> &mdash; please do not send sandbox credentials at this stage. They would "
         "replace the live set rather than sit alongside it.",
+        "Delivered via the secure upload page, verbally, or by API &mdash; never by email.",
         "Delivered verbally or by API &mdash; never by email.",
     ], s))
 
