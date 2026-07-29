@@ -99,42 +99,27 @@ public sealed class AnthropicConversationalService : IConversationalAIService
         AgentPersona persona, string userMessage, string userName,
         string conversationId, CancellationToken cancellationToken = default)
     {
-<<<<<<< HEAD
-        var (success, text) = await TryGetOpusResponseAsync(persona, userMessage, userName, conversationId, cancellationToken);
-=======
         var (success, text, _) = await TryGetOpusResponseAsync(persona, userMessage, userName, conversationId, cancellationToken);
->>>>>>> origin/main
         if (success) return text;
         return _configured ? BuildErrorMessage(persona) : BuildUnavailableMessage(persona);
     }
 
     /// <summary>
     /// Same call as <see cref="GetResponseAsync(AgentPersona,string,string,string,CancellationToken)"/> but
-<<<<<<< HEAD
-    /// reports success/failure instead of collapsing failure into a user-facing message, so a caller
-    /// (e.g. a primary/fallback composite service) can decide what to do next.
-    /// </summary>
-    public async Task<(bool Success, string Text)> TryGetOpusResponseAsync(
-=======
     /// reports success/failure plus a classified <see cref="ModelFailure"/> instead of collapsing failure
     /// into a user-facing message, so a caller (e.g. a primary/fallback composite service) can decide what
     /// to do next and route the error to the correct EventBus topic.
     /// </summary>
     public async Task<(bool Success, string Text, ModelFailure? Failure)> TryGetOpusResponseAsync(
->>>>>>> origin/main
         AgentPersona persona, string userMessage, string userName,
         string conversationId, CancellationToken cancellationToken = default)
     {
         if (!_configured)
         {
             _logger.LogWarning("[{Persona}] Anthropic (Opus) not configured", persona.Name);
-<<<<<<< HEAD
-            return (false, string.Empty);
-=======
             return (false, string.Empty, new ModelFailure(
                 ModelFailureCategory.NotConfigured, _model,
                 "AzureAnthropic__Endpoint or AzureAnthropic__ApiKey missing"));
->>>>>>> origin/main
         }
 
         for (var attempt = 1; attempt <= MaxTransientRetries; attempt++)
@@ -178,38 +163,26 @@ public sealed class AnthropicConversationalService : IConversationalAIService
                     }
                     _logger.LogError("[{Persona}] Opus call failed {Status}: {Body}",
                         persona.Name, (int)resp.StatusCode, Truncate(raw, 400));
-<<<<<<< HEAD
-                    return (false, string.Empty);
-=======
                     var status = (int)resp.StatusCode;
                     var category = status is 401 or 403
                         ? ModelFailureCategory.Auth
                         : IsTransient(status) ? ModelFailureCategory.Transient : ModelFailureCategory.Request;
                     return (false, string.Empty, new ModelFailure(category, _model, Truncate(raw, 400), status));
->>>>>>> origin/main
                 }
 
                 var text = ExtractText(raw);
                 if (string.IsNullOrWhiteSpace(text))
                 {
                     _logger.LogError("[{Persona}] Opus returned empty content: {Body}", persona.Name, Truncate(raw, 300));
-<<<<<<< HEAD
-                    return (false, string.Empty);
-=======
                     return (false, string.Empty, new ModelFailure(
                         ModelFailureCategory.EmptyContent, _model, Truncate(raw, 300), (int)resp.StatusCode));
->>>>>>> origin/main
                 }
 
                 await _memory.AddMessageAsync(conversationId, persona.Name, "user", $"[{userName}]: {userMessage}");
                 await _memory.AddMessageAsync(conversationId, persona.Name, "assistant", text);
 
                 _logger.LogInformation("[{Persona}] Opus response: {Chars} chars", persona.Name, text.Length);
-<<<<<<< HEAD
-                return (true, text);
-=======
                 return (true, text, null);
->>>>>>> origin/main
             }
             catch (Exception ex)
             {
@@ -220,13 +193,6 @@ public sealed class AnthropicConversationalService : IConversationalAIService
                     continue;
                 }
                 _logger.LogError(ex, "[{Persona}] Opus call failed", persona.Name);
-<<<<<<< HEAD
-                return (false, string.Empty);
-            }
-        }
-
-        return (false, string.Empty);
-=======
                 return (false, string.Empty, new ModelFailure(
                     ModelFailureCategory.Transient, _model, $"{ex.GetType().Name}: {ex.Message}"));
             }
@@ -234,7 +200,6 @@ public sealed class AnthropicConversationalService : IConversationalAIService
 
         return (false, string.Empty, new ModelFailure(
             ModelFailureCategory.Transient, _model, $"exhausted {MaxTransientRetries} attempts"));
->>>>>>> origin/main
     }
 
     public async Task ResetConversationAsync(

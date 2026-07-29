@@ -6,13 +6,9 @@ fake reader and a fake asyncpg connection.
 """
 
 import asyncio
-<<<<<<< HEAD
-from decimal import Decimal
-=======
 import json
 from decimal import Decimal
 from pathlib import Path
->>>>>>> origin/main
 
 import pytest
 
@@ -25,13 +21,9 @@ from korenet_infrastructure.reconciliation.payments_population import (
     CanonicalRow,
     PopulationExecutor,
     PopulationResult,
-<<<<<<< HEAD
-    build_population_plan,
-=======
     build_repository_evidence_manifest,
     build_population_plan,
     verify_external_evidence,
->>>>>>> origin/main
 )
 
 
@@ -292,8 +284,6 @@ def test_migration_seeds_duplicate_safe_uetr_claim_registry():
     assert "SELECT DISTINCT uetr, 'existing-canonical'" in migration
     assert "FROM public.transactions" in migration
     assert "ON CONFLICT (uetr) DO NOTHING" in migration
-<<<<<<< HEAD
-=======
 
 
 def test_standard_bank_repository_evidence_is_consolidated_fail_closed():
@@ -391,4 +381,3 @@ def test_refreshed_payment_pack_is_ingested_as_generated_support(tmp_path: Path)
         "receiving-bank final posting/settlement acknowledgement is pending"
         in manifest.blockers
     )
->>>>>>> origin/main

@@ -83,10 +83,7 @@ if (anthropicConfigured)
 {
     builder.Services.AddSingleton<AnthropicConversationalService>();
     builder.Services.AddSingleton<GptResponsesFallbackService>();
-<<<<<<< HEAD
-=======
     builder.Services.AddSingleton<IConversationalModelErrorPublisher, ServiceBusConversationalModelErrorPublisher>();
->>>>>>> origin/main
     builder.Services.AddSingleton<IConversationalAIService, PrimaryOpusWithGptFallbackConversationalService>();
 }
 else

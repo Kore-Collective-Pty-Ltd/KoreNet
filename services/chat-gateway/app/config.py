@@ -76,15 +76,9 @@ class Settings:
     # Directory of the built web SPA to serve (index.html + assets).
     web_dist: str = field(default_factory=lambda: _env("CHAT_GATEWAY_WEB_DIST", "web/dist"))
 
-<<<<<<< HEAD
-    # --- Anthropic (primary, Claude Opus 4.8) ----------------------------
-    anthropic_api_key: str = field(default_factory=lambda: _env("ANTHROPIC_API_KEY"))
-    anthropic_model: str = field(default_factory=lambda: _env("ANTHROPIC_MODEL", "claude-opus-4-8"))
-=======
     # --- Anthropic (primary, Claude Opus 5) -------------------------------
     anthropic_api_key: str = field(default_factory=lambda: _env("ANTHROPIC_API_KEY"))
     anthropic_model: str = field(default_factory=lambda: _env("ANTHROPIC_MODEL", "claude-opus-5"))
->>>>>>> origin/main
     anthropic_base_url: str = field(
         default_factory=lambda: _env("ANTHROPIC_BASE_URL", "https://api.anthropic.com").rstrip("/")
     )
@@ -103,20 +97,12 @@ class Settings:
     azure_openai_api_key: str = field(default_factory=lambda: _env("AZURE_OPENAI_API_KEY"))
     azure_openai_ad_token: str = field(default_factory=lambda: _env("AZURE_OPENAI_AD_TOKEN"))
     azure_chat_deployment: str = field(
-<<<<<<< HEAD
-        default_factory=lambda: _env("AZURE_OPENAI_DEPLOYMENT", "gpt-5.5")
-=======
         default_factory=lambda: _env("AZURE_OPENAI_DEPLOYMENT", "gpt-5.4-pro")
->>>>>>> origin/main
     )
     azure_fallback_deployments: tuple[str, ...] = field(
         default_factory=lambda: tuple(
             d.strip()
-<<<<<<< HEAD
-            for d in _env("CHAT_GATEWAY_AZURE_FALLBACKS", "gpt-5.5,gpt-4o").split(",")
-=======
             for d in _env("CHAT_GATEWAY_AZURE_FALLBACKS", "gpt-5.4-pro,gpt-5.5,gpt-4o").split(",")
->>>>>>> origin/main
             if d.strip()
         )
     )
@@ -197,25 +183,6 @@ class Settings:
         default_factory=lambda: _env("CHAT_GATEWAY_CONNECTORS_PATH", "/tmp/chat-gateway-connectors.json")
     )
 
-<<<<<<< HEAD
-    # --- Chat sessions persistence ---------------------------------------
-    # Durable, replica-shared agent chat history. Primary backing is a
-    # ConfigMap written via the in-cluster k8s API; the file path is a local
-    # cache / dev fallback. Caps keep the ConfigMap under the 1 MiB object limit.
-    sessions_namespace: str = field(
-        default_factory=lambda: _env("CHAT_GATEWAY_SESSIONS_NAMESPACE", "korenet-copilot")
-    )
-    sessions_configmap: str = field(
-        default_factory=lambda: _env("CHAT_GATEWAY_SESSIONS_CONFIGMAP", "chat-gateway-sessions")
-    )
-    sessions_path: str = field(
-        default_factory=lambda: _env("CHAT_GATEWAY_SESSIONS_PATH", "/data/chat-gateway-sessions.json")
-    )
-    max_sessions: int = field(default_factory=lambda: _env_int("CHAT_GATEWAY_MAX_SESSIONS", 100))
-    max_turns: int = field(default_factory=lambda: _env_int("CHAT_GATEWAY_MAX_TURNS_PER_SESSION", 400))
-
-=======
->>>>>>> origin/main
     # --- Error-topic routing map -----------------------------------------
     @property
     def error_topic_map(self) -> dict[str, str]:

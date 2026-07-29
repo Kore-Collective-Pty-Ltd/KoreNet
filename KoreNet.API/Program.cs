@@ -1769,8 +1769,6 @@ builder.Services.AddScoped<KoreNet.API.Services.INotificationService, KoreNet.AP
 builder.Services.AddScoped<global::Common.Fabric.Services.IEscrowSmartContractService, global::Common.Fabric.Services.EscrowSmartContractService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalSettlementService, global::Common.Fabric.Services.UniversalSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IUniversalSettlementService, KoreNet.API.Services.CorePlatform.UniversalSettlementService>();
-builder.Services.AddScoped<KoreNet.API.Services.Settlement.ISettlementRailEligibilityService, KoreNet.API.Services.Settlement.SettlementRailEligibilityService>();
-builder.Services.AddScoped<KoreNet.API.Services.Settlement.IForcedSettlementExecutionGuard, KoreNet.API.Services.Settlement.ForcedSettlementExecutionGuard>();
 
 // STP/1 Layer Service - Straight-Through Processing for automated end-to-end payment processing
 builder.Services.AddScoped<global::Common.Fabric.Services.ISTP1LayerService, global::Common.Fabric.Services.STP1LayerService>();
@@ -2414,10 +2412,7 @@ global::Common.Fabric.Auth.JwtManualValidator.Initialize(jwtKeyBytes);
 
 // JWT:Audience allow-list (single value or comma-separated). Split so tokens minted
 // for any listed audience (e.g. api.korenet.cloud OR korenet-sovereign) are accepted.
-<<<<<<< HEAD
-=======
 // Default is unchanged (single "api.korenet.cloud") unless config lists more.
->>>>>>> origin/main
 var jwtAudiences = (builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud")
     .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 if (jwtAudiences.Length == 0) { jwtAudiences = new[] { "api.korenet.cloud" }; }
@@ -2431,12 +2426,7 @@ var jwtTvp = new TokenValidationParameters
     ValidateAudience = true,
     // JWT:Audience may be a single value or a comma-separated allow-list
     // (e.g. "api.korenet.cloud,korenet-sovereign,korenet-fleet"). Split into
-<<<<<<< HEAD
-    // ValidAudiences so a token minted for ANY listed audience is accepted; the
-    // JwtManualValidator validates the token aud against {ValidAudience} + ValidAudiences.
-=======
     // ValidAudiences so a token minted for ANY listed audience is accepted.
->>>>>>> origin/main
     ValidAudience = jwtAudiences[0],
     ValidAudiences = jwtAudiences,
     ValidateLifetime = true,
@@ -2796,22 +2786,6 @@ builder.Services.ValidateCommonFabricMessaging();
 builder.Services.Replace(ServiceDescriptor.Scoped<
     global::Common.Fabric.Services.UnifiedAccount.IUnifiedAccountBalanceService,
     KoreNet.API.Services.UnifiedAccount.MinimalUnifiedAccountBalanceService>());
-
-builder.Services.AddSingleton<
-    KoreNet.API.Services.AbnAmro.IAbnAmroCredentialProvider,
-    KoreNet.API.Services.AbnAmro.AbnAmroCredentialProvider>();
-builder.Services.AddScoped<
-    KoreNet.API.Services.AbnAmro.IAbnAmroPortalCredentialsService,
-    KoreNet.API.Services.AbnAmro.AbnAmroPortalCredentialsService>();
-builder.Services.AddHttpClient<
-    KoreNet.API.Services.AbnAmro.IAbnAmroApiService,
-    KoreNet.API.Services.AbnAmro.AbnAmroApiService>();
-builder.Services.AddSingleton<
-    KoreNet.API.Services.Ecb.IEcbCredentialProvider,
-    KoreNet.API.Services.Ecb.EcbCredentialProvider>();
-builder.Services.AddHttpClient<
-    KoreNet.API.Services.Ecb.IEcbRegulatoryService,
-    KoreNet.API.Services.Ecb.EcbRegulatoryService>();
 
 var app = builder.Build();
 

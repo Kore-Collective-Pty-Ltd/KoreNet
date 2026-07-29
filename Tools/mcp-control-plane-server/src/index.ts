@@ -113,11 +113,7 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
   });
   const response = await fetch(`${KORENET_API_BASE_URL}${path}`, {
     method: 'GET',
-<<<<<<< HEAD
-    headers: { Authorization: `Bearer ${tokenResponse.token}`, 'x-correlation-id': correlationId, Accept: 'application/json' },
-=======
     headers: { Authorization: `Bearer ${token}`, 'x-correlation-id': correlationId, Accept: 'application/json' },
->>>>>>> origin/main
     signal: AbortSignal.timeout(KORENET_GET_TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`KoreNet API error ${response.status} for ${path}: ${await response.text()}`);

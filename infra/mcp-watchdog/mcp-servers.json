@@ -16,13 +16,8 @@
       "name": "korenet-mcp",
       "description": "KoreNet S.A.T.O.S.H.I settlement observability MCP ΓÇö settlement totals, pending queues, reconciliation, SLA metrics, exception queues",
       "port": 9091,
-<<<<<<< HEAD
-      "healthUrl": "http://127.0.0.1:9091/health",
-      "mcpUrl": "http://127.0.0.1:9091/mcp",
-=======
       "healthUrl": "https://mcp-korenet.korenet.cloud/healthz",
       "mcpUrl": "https://mcp-korenet.korenet.cloud/mcp",
->>>>>>> origin/main
       "transport": "http",
       "severity": "CRITICAL",
       "restartStrategy": "docker",
@@ -43,13 +38,8 @@
       "name": "eventbus-mcp",
       "description": "KoreNet EventBus MCP ΓÇö Azure Service Bus publisher for domain events, error events, and agent collaboration routing",
       "port": 9092,
-<<<<<<< HEAD
-      "healthUrl": "http://127.0.0.1:9092/health",
-      "mcpUrl": "http://127.0.0.1:9092/mcp",
-=======
       "healthUrl": "https://mcp-eventbus.korenet.cloud/healthz",
       "mcpUrl": "https://mcp-eventbus.korenet.cloud/mcp",
->>>>>>> origin/main
       "transport": "http",
       "severity": "CRITICAL",
       "restartStrategy": "docker",
@@ -70,13 +60,8 @@
       "name": "graph-mcp",
       "description": "KoreNet Microsoft Graph MCP ΓÇö Teams messages, Adaptive Cards, file attachments via Graph API",
       "port": 9093,
-<<<<<<< HEAD
-      "healthUrl": "http://127.0.0.1:9093/health",
-      "mcpUrl": "http://127.0.0.1:9093/mcp",
-=======
       "healthUrl": "https://mcp-graph.korenet.cloud/healthz",
       "mcpUrl": "https://mcp-graph.korenet.cloud/mcp",
->>>>>>> origin/main
       "transport": "http",
       "severity": "HIGH",
       "restartStrategy": "docker",
@@ -97,13 +82,8 @@
       "name": "runbook-mcp",
       "description": "KoreNet Runbook MCP ΓÇö gated execution of approved state-changing runbooks (confirmation phrase required)",
       "port": 9094,
-<<<<<<< HEAD
-      "healthUrl": "http://127.0.0.1:9094/health",
-      "mcpUrl": "http://127.0.0.1:9094/mcp",
-=======
       "healthUrl": "https://mcp-runbook-executor.korenet.cloud/healthz",
       "mcpUrl": "https://mcp-runbook-executor.korenet.cloud/mcp",
->>>>>>> origin/main
       "transport": "http",
       "severity": "HIGH",
       "restartStrategy": "docker",
@@ -268,13 +248,8 @@
       "name": "fabric-proxy-mcp",
       "description": "KoreNet Fabric Proxy MCP ΓÇö mandatory write/execute gate routing all mutations through Fabric internal API",
       "port": 9101,
-<<<<<<< HEAD
-      "healthUrl": "http://127.0.0.1:9101/health",
-      "mcpUrl": "http://127.0.0.1:9101/mcp",
-=======
       "healthUrl": "https://mcp-fabric-proxy.korenet.cloud/healthz",
       "mcpUrl": "https://mcp-fabric-proxy.korenet.cloud/mcp",
->>>>>>> origin/main
       "transport": "http",
       "severity": "CRITICAL",
       "restartStrategy": "docker",
@@ -295,13 +270,8 @@
       "name": "redis-mcp",
       "description": "KoreNet Redis MCP ΓÇö 2-way cache read/write with Fabric-gated mutations",
       "port": 9110,
-<<<<<<< HEAD
-      "healthUrl": "http://127.0.0.1:9110/health",
-      "mcpUrl": "http://127.0.0.1:9110/mcp",
-=======
       "healthUrl": "https://mcp-redis.korenet.cloud/healthz",
       "mcpUrl": "https://mcp-redis.korenet.cloud/mcp",
->>>>>>> origin/main
       "transport": "http",
       "severity": "HIGH",
       "restartStrategy": "docker",
@@ -322,13 +292,8 @@
       "name": "devin-mcp",
       "description": "KoreNet Devin MCP ΓÇö engineering session bridge for autonomous code tasks",
       "port": 9111,
-<<<<<<< HEAD
-      "healthUrl": "http://127.0.0.1:9111/health",
-      "mcpUrl": "http://127.0.0.1:9111/mcp",
-=======
       "healthUrl": "https://mcp-devin.korenet.cloud/healthz",
       "mcpUrl": "https://mcp-devin.korenet.cloud/mcp",
->>>>>>> origin/main
       "transport": "http",
       "severity": "HIGH",
       "restartStrategy": "docker",
@@ -349,13 +314,8 @@
       "name": "foundry-toolkit-mcp",
       "description": "KoreNet Foundry Toolkit MCP ΓÇö AI model management, agent invocation, and evaluation status via Microsoft Foundry Toolkit",
       "port": 9112,
-<<<<<<< HEAD
-      "healthUrl": "http://127.0.0.1:9112/health",
-      "mcpUrl": "http://127.0.0.1:9112/mcp",
-=======
       "healthUrl": "https://mcp-foundry-toolkit.korenet.cloud/healthz",
       "mcpUrl": "https://mcp-foundry-toolkit.korenet.cloud/mcp",
->>>>>>> origin/main
       "transport": "http",
       "severity": "MEDIUM",
       "restartStrategy": "docker",
@@ -805,32 +765,6 @@
       "errorCode": "MCP_SERVER_DOWN_WORKIQ_ONEDRIVE"
     },
     {
-<<<<<<< HEAD
-      "name": "auditor-mcp",
-      "description": "KoreNet Auditor MCP ΓÇö READ-ONLY audit observability (audit trail, settlement evidence, reconciliation, exceptions, SLA, PNR status). Workload Identity auth ΓÇö no static JWT.",
-      "port": 9116,
-      "healthUrl": "http://127.0.0.1:9116/health",
-      "mcpUrl": "http://127.0.0.1:9116/mcp",
-      "transport": "http",
-      "severity": "MEDIUM",
-      "accessLevel": "READ_ONLY",
-      "restartStrategy": "docker",
-      "restartCommand": "docker",
-      "restartArgs": [
-        "restart",
-        "auditor-mcp"
-      ],
-      "fallbackRestartCommand": "node",
-      "fallbackRestartArgs": [
-        "infra/mcp-watchdog/servers/auditor-mcp.js"
-      ],
-      "workingDirectory": "C:\\Code\\korenetnew",
-      "errorTopic": "korenet-infrastructure-errors",
-      "errorCode": "MCP_SERVER_DOWN_AUDITOR"
-    },
-    {
-=======
->>>>>>> origin/main
       "name": "bank-mcp",
       "description": "KoreNet Bank MCP — read-only bank dashboard observability (banks, correspondents, nostro coverage, connectivity, onboarding queue)",
       "port": 9126,
@@ -1735,11 +1669,7 @@
       "restartArgs": [
         "rollout",
         "restart",
-<<<<<<< HEAD
-        "deployment/compliance-mesh-mcp",
-=======
         "deployment/mcp-compliance-mesh",
->>>>>>> origin/main
         "-n",
         "default"
       ],
@@ -2439,8 +2369,6 @@
       "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_VENDOR_INTELLIGENCE"
-<<<<<<< HEAD
-=======
     },
     {
       "name": "eventgrid-mcp",
@@ -2559,7 +2487,6 @@
       "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_KOREORCHESTRATOR"
->>>>>>> origin/main
     }
   ]
 }

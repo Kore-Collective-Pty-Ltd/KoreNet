@@ -17767,8 +17767,6 @@ def reconcile_crypto_transactions():
                 "correlationId": correlation_id,
             }
         ), 503
-<<<<<<< HEAD
-=======
 
 
 # Terminal crypto statuses that are authoritative in the Fabric ledger.
@@ -18012,7 +18010,6 @@ def mark_seed_crypto_transactions():
                 "correlationId": correlation_id,
             }
         ), 503
->>>>>>> origin/main
 
 
 # Pool is now initialized lazily per-worker via _ensure_pool() inside run_async()

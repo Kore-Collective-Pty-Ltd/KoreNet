@@ -7,10 +7,6 @@ import {
   type Connector,
   type HubServer,
   type HubAlert,
-<<<<<<< HEAD
-  type SessionMeta,
-=======
->>>>>>> origin/main
   type StatusBoard,
   type StatusView,
   type Rag,
@@ -34,11 +30,6 @@ export function App() {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<any>(null);
-<<<<<<< HEAD
-  const [sessions, setSessions] = useState<SessionMeta[]>([]);
-  const [sessionId, setSessionId] = useState<string | null>(null);
-=======
->>>>>>> origin/main
   const [board, setBoard] = useState<StatusBoard | null>(null);
   const [statusOpen, setStatusOpen] = useState(false);
   const [live, setLive] = useState(false);
@@ -64,74 +55,6 @@ export function App() {
     })();
   }, []);
 
-<<<<<<< HEAD
-  // --- sessions -----------------------------------------------------------
-  const refreshSessions = useCallback(async () => {
-    try {
-      const r = await api.sessions();
-      setSessions(r.sessions);
-    } catch {
-      /* fail-open: keep last list */
-    }
-  }, []);
-  useEffect(() => {
-    void refreshSessions();
-  }, [refreshSessions]);
-
-  const newChat = useCallback(() => {
-    setSessionId(null);
-    setTurns([]);
-    setInput('');
-    setError('');
-  }, []);
-
-  const openSession = useCallback(
-    async (id: string) => {
-      if (busy) return;
-      setError('');
-      try {
-        const s = await api.getSession(id);
-        setSessionId(s.id);
-        if (s.agentId && agents.some((a) => a.id === s.agentId)) setAgentId(s.agentId);
-        setTwinId(s.twinId || '');
-        setTurns(s.turns.map((t) => ({ role: t.role, content: t.content, meta: t.meta })));
-      } catch (e) {
-        setError(String(e));
-      }
-    },
-    [busy, agents],
-  );
-
-  const renameSession = useCallback(
-    async (id: string, current: string) => {
-      const title = window.prompt('Rename chat', current);
-      if (title == null) return;
-      try {
-        await api.renameSession(id, title.trim() || current);
-        await refreshSessions();
-      } catch (e) {
-        setError(String(e));
-      }
-    },
-    [refreshSessions],
-  );
-
-  const deleteSession = useCallback(
-    async (id: string) => {
-      if (!window.confirm('Delete this chat session? This cannot be undone.')) return;
-      try {
-        await api.deleteSession(id);
-        if (id === sessionId) newChat();
-        await refreshSessions();
-      } catch (e) {
-        setError(String(e));
-      }
-    },
-    [sessionId, newChat, refreshSessions],
-  );
-
-=======
->>>>>>> origin/main
   // --- eventbus live stream ----------------------------------------------
   useEffect(() => {
     const ctrl = new AbortController();
@@ -164,21 +87,6 @@ export function App() {
     async (text: string) => {
       if (!text.trim() || !agentId || busy) return;
       setError('');
-<<<<<<< HEAD
-      // Ensure a durable session exists so this exchange is persisted.
-      let sid = sessionId;
-      if (!sid) {
-        try {
-          const created = await api.createSession(agentId, twinId, text.trim());
-          sid = created.id;
-          setSessionId(sid);
-        } catch (e) {
-          // Fail-open: chat still works, just not persisted this turn.
-          setError(`Session not created (chat not saved): ${e}`);
-        }
-      }
-=======
->>>>>>> origin/main
       const history = turns.filter((t) => !t.streaming).map((t) => ({ role: t.role, content: t.content }));
       const userTurn: Turn = { role: 'user', content: text };
       const asstTurn: Turn = { role: 'assistant', content: '', streaming: true };
@@ -191,10 +99,6 @@ export function App() {
           agentId,
           twinInstanceId: twinId || undefined,
           useMemory,
-<<<<<<< HEAD
-          sessionId: sid || undefined,
-=======
->>>>>>> origin/main
           messages: [...history, { role: 'user', content: text }],
         },
         (delta) => {
@@ -212,10 +116,6 @@ export function App() {
             return copy;
           });
           setBusy(false);
-<<<<<<< HEAD
-          void refreshSessions();
-=======
->>>>>>> origin/main
           if (speak && acc.trim()) void playTts(acc);
         },
         (msg) => {
@@ -229,11 +129,7 @@ export function App() {
         },
       );
     },
-<<<<<<< HEAD
-    [agentId, twinId, useMemory, turns, busy, speak, sessionId, refreshSessions],
-=======
     [agentId, twinId, useMemory, turns, busy, speak],
->>>>>>> origin/main
   );
 
   async function playTts(text: string) {
@@ -262,18 +158,6 @@ export function App() {
       {error && <div className="banner error">{error}</div>}
       <div className="layout">
         <aside className="sidebar">
-<<<<<<< HEAD
-          <SessionsList
-            sessions={sessions}
-            currentId={sessionId}
-            busy={busy}
-            onNew={newChat}
-            onOpen={openSession}
-            onRename={renameSession}
-            onDelete={deleteSession}
-          />
-=======
->>>>>>> origin/main
           <AgentPicker
             agents={agents}
             agentId={agentId}
@@ -300,11 +184,7 @@ export function App() {
           <div className="messages" ref={scrollRef}>
             {turns.length === 0 && (
               <div className="empty">
-<<<<<<< HEAD
-                Select an agent and start chatting. Powered by <strong>Claude Opus 4.8</strong> with VectorMesh unified
-=======
                 Select an agent and start chatting. Powered by <strong>Claude Opus 5</strong> with VectorMesh unified
->>>>>>> origin/main
                 memory across all agent twins.
               </div>
             )}
@@ -353,79 +233,6 @@ export function App() {
   );
 }
 
-<<<<<<< HEAD
-function SessionsList({
-  sessions,
-  currentId,
-  busy,
-  onNew,
-  onOpen,
-  onRename,
-  onDelete,
-}: {
-  sessions: SessionMeta[];
-  currentId: string | null;
-  busy: boolean;
-  onNew: () => void;
-  onOpen: (id: string) => void;
-  onRename: (id: string, current: string) => void;
-  onDelete: (id: string) => void;
-}) {
-  return (
-    <div className="sessions">
-      <div className="sessions-head">
-        <span className="lbl">Chats</span>
-        <button className="new-chat" onClick={onNew} disabled={busy} title="Start a new chat">
-          + New
-        </button>
-      </div>
-      <div className="sessions-list">
-        {sessions.length === 0 && <div className="muted small">No saved chats yet.</div>}
-        {sessions.map((s) => (
-          <div
-            key={s.id}
-            className={`session-item ${s.id === currentId ? 'active' : ''}`}
-            onClick={() => onOpen(s.id)}
-            title={s.preview || s.title}
-          >
-            <div className="session-main">
-              <div className="session-title">{s.title}</div>
-              <div className="session-sub muted small">
-                {s.agentId ? `${s.agentId} · ` : ''}
-                {s.turnCount} msg{s.turnCount === 1 ? '' : 's'}
-              </div>
-            </div>
-            <div className="session-actions">
-              <button
-                className="icon"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onRename(s.id, s.title);
-                }}
-                title="Rename"
-              >
-                ✎
-              </button>
-              <button
-                className="icon danger"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDelete(s.id);
-                }}
-                title="Delete"
-              >
-                🗑
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-=======
->>>>>>> origin/main
 function Header({
   status,
   board,
@@ -463,11 +270,7 @@ function Header({
             </span>
           )}
         </button>
-<<<<<<< HEAD
-        <span className="pill">model: {status?.llm?.primary?.model ?? 'opus-4.8'}</span>
-=======
         <span className="pill">model: {status?.llm?.primary?.model ?? 'opus-5'}</span>
->>>>>>> origin/main
         <span className={`pill ${active === 'anthropic' ? 'ok' : ''}`}>llm: {active}</span>
         <span className={`pill ${mem ? 'ok' : 'warn'}`}>memory: {mem ? 'connected' : 'offline'}</span>
         <span className={`pill ${bus ? 'ok' : 'warn'}`}>eventbus: {bus ? 'live' : 'unconfigured'}</span>

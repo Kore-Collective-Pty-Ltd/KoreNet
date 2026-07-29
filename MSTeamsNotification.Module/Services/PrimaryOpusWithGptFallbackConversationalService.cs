@@ -4,12 +4,6 @@ namespace MSTeamsNotification.Module.Services;
 
 /// <summary>
 /// Primary/fallback composite: tries Claude Opus 5 via <see cref="AnthropicConversationalService"/>
-<<<<<<< HEAD
-/// first; on any failure (unconfigured, transient error, non-2xx, empty content) transparently
-/// retries the same turn through <see cref="GptResponsesFallbackService"/> (gpt-5.4-pro, Responses API).
-/// The fallback is per-message — callers never see the failure, only which model ultimately answered
-/// (logged, never surfaced to the user).
-=======
 /// first; on any failure (unconfigured, auth, transient, non-2xx, empty content) transparently
 /// retries the same turn through <see cref="GptResponsesFallbackService"/> (gpt-5.4-pro, Responses API).
 /// The fallback is per-message — the user never sees the primary failure, only the answer.
@@ -18,35 +12,24 @@ namespace MSTeamsNotification.Module.Services;
 /// <see cref="IConversationalModelErrorPublisher"/> (doctrine: no silent errors). A turn where BOTH
 /// models fail is published as CRITICAL. Each turn carries a UUID v4 correlationId, with the
 /// conversationId-derived causationId, so a Teams thread can be traced end to end.
->>>>>>> origin/main
 /// </summary>
 public sealed class PrimaryOpusWithGptFallbackConversationalService : IConversationalAIService
 {
     private readonly ILogger<PrimaryOpusWithGptFallbackConversationalService> _logger;
     private readonly AnthropicConversationalService _opus;
     private readonly GptResponsesFallbackService _fallback;
-<<<<<<< HEAD
-=======
     private readonly IConversationalModelErrorPublisher _errorPublisher;
->>>>>>> origin/main
 
     public PrimaryOpusWithGptFallbackConversationalService(
         ILogger<PrimaryOpusWithGptFallbackConversationalService> logger,
         AnthropicConversationalService opus,
-<<<<<<< HEAD
-        GptResponsesFallbackService fallback)
-=======
         GptResponsesFallbackService fallback,
         IConversationalModelErrorPublisher errorPublisher)
->>>>>>> origin/main
     {
         _logger = logger;
         _opus = opus;
         _fallback = fallback;
-<<<<<<< HEAD
-=======
         _errorPublisher = errorPublisher;
->>>>>>> origin/main
     }
 
     public Task<string> GetResponseAsync(
@@ -58,15 +41,6 @@ public sealed class PrimaryOpusWithGptFallbackConversationalService : IConversat
         AgentPersona persona, string userMessage, string userName,
         string conversationId, CancellationToken cancellationToken = default)
     {
-<<<<<<< HEAD
-        var (success, text) = await _opus.TryGetOpusResponseAsync(persona, userMessage, userName, conversationId, cancellationToken);
-        if (success) return text;
-
-        _logger.LogWarning("[{Persona}] Opus 5 unavailable — falling back to gpt-5.4-pro for this turn", persona.Name);
-        return await _fallback.GetResponseAsync(persona, userMessage, userName, conversationId, cancellationToken);
-    }
-
-=======
         var correlationId = Guid.NewGuid().ToString();
 
         var (opusOk, opusText, opusFailure) =
@@ -123,14 +97,10 @@ public sealed class PrimaryOpusWithGptFallbackConversationalService : IConversat
     /// <see cref="IConversationMemoryService"/> and conversation key, so one reset covers both;
     /// each is invoked explicitly so neither can drift to its own store unnoticed.
     /// </summary>
->>>>>>> origin/main
     public async Task ResetConversationAsync(
         string conversationId, AgentPersona persona, CancellationToken cancellationToken = default)
     {
         await _opus.ResetConversationAsync(conversationId, persona, cancellationToken);
-<<<<<<< HEAD
-    }
-=======
         await _fallback.ResetConversationAsync(conversationId, persona, cancellationToken);
     }
 
@@ -140,5 +110,4 @@ public sealed class PrimaryOpusWithGptFallbackConversationalService : IConversat
     private static string BuildAllModelsUnavailableMessage(AgentPersona persona) =>
         $"**{persona.Name}** could not reach either the primary or fallback model. " +
         "The failure has been logged and routed to KoreNet Ops. Please try again shortly.";
->>>>>>> origin/main
 }

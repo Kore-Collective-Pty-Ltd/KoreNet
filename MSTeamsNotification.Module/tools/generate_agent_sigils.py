@@ -10,15 +10,9 @@ to each agent's FUNCTIONAL MANDATE within the KoreNet stack. It never depicts,
 imitates, or references any copyrighted character, likeness, or franchise.
 
 Image backend: Azure OpenAI `gpt-image-1` deployment on the
-<<<<<<< HEAD
-`soraproject333-resource` Cognitive Services account (swedencentral).
-Authentication uses `DefaultAzureCredential` and a short-lived bearer token;
-account keys are never requested or written to disk.
-=======
 `soraproject333-resource` Cognitive Services account (resource-group `AI`,
 swedencentral). The account key is fetched at runtime via the Azure CLI, so the
 caller must be `az login`-authenticated. No secrets are written to disk.
->>>>>>> origin/main
 
 Outputs, per agent, into MSTeamsNotification.Module/TeamsAgentManifests/<slug>/:
     color.png    192x192  (Teams full-colour icon)
@@ -38,10 +32,7 @@ import base64
 import json
 import os
 import pathlib
-<<<<<<< HEAD
-=======
 import subprocess
->>>>>>> origin/main
 import sys
 import time
 import urllib.error
@@ -53,10 +44,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent  # MSTeamsNotification.Mod
 MANIFEST_DIR = ROOT / "TeamsAgentManifests"
 MASTER_DIR = MANIFEST_DIR / "_sigil_masters"
 
-<<<<<<< HEAD
-=======
 AZURE_RG = os.environ.get("AZURE_IMAGEGEN_RG", "AI")
->>>>>>> origin/main
 AZURE_ACCOUNT = os.environ.get("AZURE_IMAGEGEN_ACCOUNT", "soraproject333-resource")
 ENDPOINT = os.environ.get(
     "AZURE_IMAGEGEN_ENDPOINT",
@@ -65,10 +53,6 @@ ENDPOINT = os.environ.get(
 DEPLOYMENT = os.environ.get("AZURE_IMAGEGEN_DEPLOYMENT", "gpt-image-1")
 API_VERSION = os.environ.get("AZURE_IMAGEGEN_API_VERSION", "2025-04-01-preview")
 QUALITY = os.environ.get("AZURE_IMAGEGEN_QUALITY", "high")
-<<<<<<< HEAD
-COGNITIVE_SERVICES_SCOPE = "https://cognitiveservices.azure.com/.default"
-=======
->>>>>>> origin/main
 
 # Agents that already have bespoke hero art -- skip unless --force.
 HAS_REAL_ART = {
@@ -151,21 +135,6 @@ def slug_prompt(slug: str) -> str:
     return f"{STYLE} The central motif is {motif}."
 
 
-<<<<<<< HEAD
-def _default_credential():
-    from azure.identity import DefaultAzureCredential
-
-    return DefaultAzureCredential()
-
-
-def _get_access_token() -> str:
-    credential = _default_credential()
-    return credential.get_token(COGNITIVE_SERVICES_SCOPE).token
-
-
-def _generate_master(prompt: str, out_path: pathlib.Path) -> bool:
-    access_token = _get_access_token()
-=======
 def _get_key() -> str:
     key = os.environ.get("AZURE_IMAGEGEN_KEY")
     if key:
@@ -184,7 +153,6 @@ def _get_key() -> str:
 
 
 def _generate_master(key: str, prompt: str, out_path: pathlib.Path) -> bool:
->>>>>>> origin/main
     url = f"{ENDPOINT}/openai/deployments/{DEPLOYMENT}/images/generations?api-version={API_VERSION}"
     body = json.dumps(
         {
@@ -196,17 +164,8 @@ def _generate_master(key: str, prompt: str, out_path: pathlib.Path) -> bool:
         }
     ).encode()
     req = urllib.request.Request(
-<<<<<<< HEAD
-        url,
-        data=body,
-        headers={
-            "Authorization": f"Bearer {access_token}",
-            "Content-Type": "application/json",
-        },
-=======
         url, data=body,
         headers={"api-key": key, "Content-Type": "application/json"},
->>>>>>> origin/main
     )
     t0 = time.time()
     try:
@@ -220,22 +179,10 @@ def _generate_master(key: str, prompt: str, out_path: pathlib.Path) -> bool:
         else:
             print(f"  ! {out_path.name}: no image in response", file=sys.stderr)
             return False
-<<<<<<< HEAD
-        print(
-            f"  master {out_path.name}: {out_path.stat().st_size:>8} B in {time.time()-t0:4.1f}s"
-        )
-        return True
-    except urllib.error.HTTPError as e:
-        print(
-            f"  x {out_path.name}: HTTP {e.code} - {e.read().decode()[:400]}",
-            file=sys.stderr,
-        )
-=======
         print(f"  master {out_path.name}: {out_path.stat().st_size:>8} B in {time.time()-t0:4.1f}s")
         return True
     except urllib.error.HTTPError as e:
         print(f"  x {out_path.name}: HTTP {e.code} - {e.read().decode()[:400]}", file=sys.stderr)
->>>>>>> origin/main
     except Exception as e:  # pragma: no cover
         print(f"  x {out_path.name}: {type(e).__name__} - {e}", file=sys.stderr)
     return False
@@ -260,12 +207,7 @@ def _derive_icons(master: pathlib.Path, dest_dir: pathlib.Path) -> None:
 
 def all_slugs() -> list[str]:
     return sorted(
-<<<<<<< HEAD
-        d.name
-        for d in MANIFEST_DIR.iterdir()
-=======
         d.name for d in MANIFEST_DIR.iterdir()
->>>>>>> origin/main
         if d.is_dir() and not d.name.startswith("_") and d.name != "production_zips"
     )
 
@@ -288,10 +230,7 @@ def main(argv: list[str]) -> int:
         return 0
 
     MASTER_DIR.mkdir(parents=True, exist_ok=True)
-<<<<<<< HEAD
-=======
     key = _get_key()
->>>>>>> origin/main
     ok = 0
     for slug in targets:
         dest = MANIFEST_DIR / slug
@@ -301,11 +240,7 @@ def main(argv: list[str]) -> int:
         master = MASTER_DIR / f"{slug}.png"
         if master.exists() and not force:
             print(f"  . {slug}: master cached - re-derive icons only")
-<<<<<<< HEAD
-        elif not _generate_master(slug_prompt(slug), master):
-=======
         elif not _generate_master(key, slug_prompt(slug), master):
->>>>>>> origin/main
             continue
         _derive_icons(master, dest)
         print(f"  OK {slug}: color.png + outline.png written")

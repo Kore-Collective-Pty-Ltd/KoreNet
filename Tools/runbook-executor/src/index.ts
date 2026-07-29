@@ -2031,8 +2031,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
 // and approval planning, but keep execution fail-closed. Adding an entry here
 // never grants execution capability and never changes the Phase 0 allow-list.
 const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = [
-<<<<<<< HEAD
-=======
   // Authored PROPOSE-ONLY / INERT per docs/runbooks/RB-SENTINEL-ARM-001.yaml
   // (proposeOnly=true, authoredInert=true, agentMayNotSign=true). Arming the
   // Sentinel security control plane is Tier-2 "never agent-liftable" per
@@ -2040,7 +2038,6 @@ const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = [
   // bound and none will be added by an agent; the fail-closed pending registry
   // below already forces disabledForExecution/executable/directExecutionSupported.
   ['RB-SENTINEL-ARM-001', 'Sentinel Security Control Plane Arming', 'CRITICAL', 'docs/runbooks/RB-SENTINEL-ARM-001.yaml'],
->>>>>>> origin/main
   ['rb-autonomous-operator-access-v1', 'Autonomous Operator Access', 'HIGH', 'config/runbooks/rb-autonomous-operator-access-v1.yaml'],
   ['rb-autonomous-operator-activate-v1', 'Autonomous Operator Activation', 'HIGH', 'config/runbooks/rb-autonomous-operator-activate-v1.yaml'],
   ['RB-CAPITEC-ABSA-1B-SAMOS-T0-001', 'Capitec to ABSA 1B SAMOS T0', 'CRITICAL', 'config/runbooks/rb-capitec-absa-1b-samos-t0-001.yaml'],

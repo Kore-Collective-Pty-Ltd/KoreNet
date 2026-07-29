@@ -1,16 +1,9 @@
 ﻿# Liquidity Oracle Agent  -  KoreNet Foundry Toolkit Agent Manifest
 
-<<<<<<< HEAD
-**Version**: 111.1.2
-**Bot ID / App ID**: `6072b632-58b7-4a49-8db1-ea1bbb3fbc89`
-**Folder**: `liquidity-oracle-agent`
-**Generated**: 20260720_030549
-=======
 **Version**: 113.0.0
 **Bot ID / App ID**: `6072b632-58b7-4a49-8db1-ea1bbb3fbc89`
 **Folder**: `liquidity-oracle-agent`
 **Generated**: 20260727_165107
->>>>>>> origin/main
 
 ## Endpoints
 

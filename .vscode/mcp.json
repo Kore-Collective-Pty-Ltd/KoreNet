@@ -146,15 +146,12 @@
       "args": ["Tools/mcp-testing-server/dist/index.js"],
       "env": { "TEST_RESULTS_ROOT": ".korenet/test-results" }
     },
-<<<<<<< HEAD
-=======
     "verification-mcp": {
       "type": "stdio",
       "command": "node",
       "args": ["Tools/mcp-verification-server/dist/index.js"],
       "env": { "VERIFY_REPO_ROOT": "${workspaceFolder}" }
     },
->>>>>>> origin/main
     "secure-filesystem": {
       "type": "stdio",
       "command": "C:\\Program Files\\nodejs\\npx.cmd",
@@ -172,8 +169,6 @@
       "type": "http",
       "url": "https://mcp-eventbus.korenet.cloud/mcp"
     },
-<<<<<<< HEAD
-=======
     "eventgrid-mcp": {
       "type": "http",
       "url": "https://mcp-eventgrid.korenet.cloud/mcp"
@@ -198,7 +193,6 @@
       "type": "http",
       "url": "https://mcp-enterprise-operations.korenet.cloud/mcp"
     },
->>>>>>> origin/main
     "graph-mcp": {
       "type": "http",
       "url": "https://mcp-graph.korenet.cloud/mcp"
@@ -253,8 +247,6 @@
         "@playwright/mcp@latest"
       ]
     },
-<<<<<<< HEAD
-=======
     "mermaid-mcp": {
       "type": "stdio",
       "command": "C:\\Program Files\\nodejs\\npx.cmd",
@@ -263,7 +255,6 @@
         "mcp-mermaid"
       ]
     },
->>>>>>> origin/main
     "docker": {
       "type": "stdio",
       "command": "C:\\Program Files\\nodejs\\npx.cmd",

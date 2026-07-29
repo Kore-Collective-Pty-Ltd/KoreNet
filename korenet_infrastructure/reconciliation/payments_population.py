@@ -20,17 +20,12 @@ Safety / doctrine:
 
 from __future__ import annotations
 
-<<<<<<< HEAD
-from dataclasses import dataclass, field
-from decimal import Decimal
-=======
 import hashlib
 import json
 from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
->>>>>>> origin/main
 
 from korenet_infrastructure.reconciliation.payments_convergence import (
     CANONICAL_STORE,
@@ -48,8 +43,6 @@ SOURCE_PRECEDENCE: tuple[Store, ...] = (Store.SETTLEMENT, Store.FINALITY, Store.
 
 
 @dataclass(frozen=True)
-<<<<<<< HEAD
-=======
 class EvidenceFile:
     path: str
     sha256: str
@@ -358,7 +351,6 @@ def build_repository_evidence_manifest(
 
 
 @dataclass(frozen=True)
->>>>>>> origin/main
 class CanonicalRow:
     """A row to be inserted into public.transactions (only when uetr is absent)."""
 

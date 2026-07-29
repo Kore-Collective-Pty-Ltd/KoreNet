@@ -1,16 +1,9 @@
 ﻿# Hummingbird  -  KoreNet Foundry Toolkit Agent Manifest
 
-<<<<<<< HEAD
-**Version**: 111.1.2
-**Bot ID / App ID**: `4f057869-1c5c-4186-b116-658c6576bf17`
-**Folder**: `hummingbird`
-**Generated**: 20260720_030549
-=======
 **Version**: 113.0.0
 **Bot ID / App ID**: `4f057869-1c5c-4186-b116-658c6576bf17`
 **Folder**: `hummingbird`
 **Generated**: 20260727_165107
->>>>>>> origin/main
 
 ## Endpoints
 

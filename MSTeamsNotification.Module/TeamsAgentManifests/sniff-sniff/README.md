@@ -1,16 +1,9 @@
 ﻿# Sniff Sniff  -  KoreNet Foundry Toolkit Agent Manifest
 
-<<<<<<< HEAD
-**Version**: 111.1.2
-**Bot ID / App ID**: `f974d3d5-87d9-451f-aba8-a8f32d641619`
-**Folder**: `sniff-sniff`
-**Generated**: 20260720_030549
-=======
 **Version**: 113.0.0
 **Bot ID / App ID**: `f974d3d5-87d9-451f-aba8-a8f32d641619`
 **Folder**: `sniff-sniff`
 **Generated**: 20260727_165107
->>>>>>> origin/main
 
 ## Endpoints
 

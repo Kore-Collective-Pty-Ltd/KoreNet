@@ -12,14 +12,11 @@ const PHASE_ZERO_ALLOWED_RUNBOOKS = new Set([
   // Infrastructure-only self-update. Still requires a fresh RS256 envelope,
   // exact phrase, PNR Armed/kill-switch clear, and execution intent.
   'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03',
-<<<<<<< HEAD
-=======
   // Non-money-moving deployment of the maker-checker force-settlement gate.
   // The runbook remains independently gated by PNR, a fresh RS256 approval
   // envelope, exact confirmation phrase, execution intent, immutable source/
   // image binding, health checks, and automatic rollback.
   'RB-FORCE-SETTLEMENT-M365-DEPLOY-001',
->>>>>>> origin/main
   // Non-value-bearing MT199/pacs.028 status inquiries only. The dispatcher
   // forces SWIFT_LIVE_OUTBOUND=false and still requires PNR, RS256 approval,
   // exact confirmation, digest-pinned images, and a Key Vault-backed endpoint.

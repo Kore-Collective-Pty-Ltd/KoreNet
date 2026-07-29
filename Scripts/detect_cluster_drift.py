@@ -29,16 +29,6 @@ CRITICAL_INGRESS_ANNOTATIONS = (
 DEFAULT_MANIFEST_GLOB = "deploy/k8s/*.yaml"
 
 
-<<<<<<< HEAD
-def load_manifest_docs(paths: list[Path], default_ns: str) -> dict[tuple[str, str, str], dict]:
-    """Index every document in the given manifests by (kind, namespace, name)."""
-    indexed: dict[tuple[str, str, str], dict] = {}
-    for path in paths:
-        if not path.is_file():
-            print(f"  WARN manifest not found: {path}", file=sys.stderr)
-            continue
-        raw = path.read_bytes()
-=======
 def tracked_manifests(glob: str) -> list[Path]:
     """Git-tracked manifests only.
 
@@ -80,7 +70,6 @@ def load_manifest_docs(paths: list[Path], default_ns: str) -> dict[tuple[str, st
             unreadable += 1
             print(f"  WARN not readable from HEAD: {path}", file=sys.stderr)
             continue
->>>>>>> origin/main
         try:
             text = raw.decode("utf-8")
         except UnicodeDecodeError:
@@ -99,11 +88,8 @@ def load_manifest_docs(paths: list[Path], default_ns: str) -> dict[tuple[str, st
             name = meta.get("name")
             if name:
                 indexed[(doc["kind"], meta.get("namespace") or default_ns, name)] = doc
-<<<<<<< HEAD
-=======
     if unreadable:
         print(f"  WARN {unreadable} tracked manifest(s) unreadable from HEAD", file=sys.stderr)
->>>>>>> origin/main
     return indexed
 
 
@@ -162,11 +148,7 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", help="emit findings as JSON")
     args = parser.parse_args()
 
-<<<<<<< HEAD
-    paths = [Path(p) for p in args.manifest] if args.manifest else sorted(Path().glob(DEFAULT_MANIFEST_GLOB))
-=======
     paths = [Path(p) for p in args.manifest] if args.manifest else tracked_manifests(DEFAULT_MANIFEST_GLOB)
->>>>>>> origin/main
     desired = load_manifest_docs(paths, args.namespace)
     if not desired:
         print("no manifest documents loaded", file=sys.stderr)
@@ -185,11 +167,7 @@ def main() -> int:
         print(json.dumps({"namespace": args.namespace, "checked": declared, "findings": findings}, indent=2))
     else:
         print(f"  default ns  : {args.namespace} (used only when a manifest omits one)")
-<<<<<<< HEAD
-        print(f"  manifests   : {len(paths)} file(s) scanned")
-=======
         print(f"  manifests   : {len(paths)} tracked file(s) scanned")
->>>>>>> origin/main
         print(f"  ingresses   : {declared} declared in git")
         print(f"  drift found : {len(findings)}")
         for f in findings:

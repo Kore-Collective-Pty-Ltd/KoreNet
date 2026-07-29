@@ -23,10 +23,7 @@ from typing import Any, Optional
 import httpx
 
 from .config import Settings
-<<<<<<< HEAD
-=======
 from .lick import fleet_headers
->>>>>>> origin/main
 from .tools import load_hub_catalog
 
 _ORDER = {"grey": 0, "green": 1, "amber": 2, "red": 3}
@@ -45,12 +42,6 @@ def _rollup(items: list[dict]) -> str:
     return max(non_grey, key=lambda r: _ORDER.get(r, 0))
 
 
-<<<<<<< HEAD
-async def _probe(client: httpx.AsyncClient, url: str, timeout: float = 6.0) -> tuple[Optional[int], Optional[str]]:
-    """GET a URL, returning (httpStatus, error). Never raises."""
-    try:
-        r = await client.get(url, timeout=timeout)
-=======
 async def _probe(
     client: httpx.AsyncClient,
     url: str,
@@ -64,7 +55,6 @@ async def _probe(
     """
     try:
         r = await client.get(url, timeout=timeout, headers=headers)
->>>>>>> origin/main
         return r.status_code, None
     except Exception as exc:  # noqa: BLE001 - report, never swallow
         return None, str(exc).split("\n")[0][:160]
@@ -178,13 +168,6 @@ async def _controlplane_view(settings: Settings, client: httpx.AsyncClient) -> d
     base = settings.prime_url
     if base:
         origin = _origin(base)
-<<<<<<< HEAD
-        st, err = await _probe(client, f"{origin}/api/v1/prime/operational")
-        if st is None:
-            items.append(_item("cp-operational", "Control plane (Benjii Prime) — operational gate", "grey",
-                               f"unreachable: {err}"))
-        elif st >= 500:
-=======
         prime_hdrs = fleet_headers(settings, "GET", "/api/v1/prime/operational")
         st, err = await _probe(
             client, f"{origin}/api/v1/prime/operational", headers=prime_hdrs)
@@ -197,19 +180,14 @@ async def _controlplane_view(settings: Settings, client: httpx.AsyncClient) -> d
                                + ("" if prime_hdrs.get("Authorization")
                                   else " (no KORENET_JWT_SECRET/KORENET_BEARER_TOKEN to sign with)")))
         elif st >= 400:
->>>>>>> origin/main
             items.append(_item("cp-operational", "Control plane (Benjii Prime) — operational gate", "red",
                                f"HTTP {st}"))
         else:
             items.append(_item("cp-operational", "Control plane (Benjii Prime) — operational gate", "green",
                                f"HTTP {st}"))
-<<<<<<< HEAD
-        st2, err2 = await _probe(client, f"{origin}/api/v1/prime/status")
-=======
         st2, err2 = await _probe(
             client, f"{origin}/api/v1/prime/status",
             headers=fleet_headers(settings, "GET", "/api/v1/prime/status"))
->>>>>>> origin/main
         items.append(_item(
             "cp-status", "Control plane — PRIME instance registry",
             "green" if st2 and st2 < 400 else ("grey" if st2 is None else "red"),
@@ -327,14 +305,6 @@ async def _k8s_cronjobs(namespace: str) -> Optional[dict]:
 
 
 async def _benjii_hydration(settings: Settings, client: httpx.AsyncClient) -> Optional[dict]:
-<<<<<<< HEAD
-    """Real hydration/mesh state from the Benjii Prime control plane (open path)."""
-    base = settings.prime_url
-    if not base:
-        return None
-    try:
-        r = await client.get(f"{_origin(base)}/api/v1/prime/status", timeout=6.0)
-=======
     """Real hydration/mesh state from the Benjii Prime control plane.
 
     /api/v1/prime/status is QUEST-protected (prime.read); it needs the fleet
@@ -347,7 +317,6 @@ async def _benjii_hydration(settings: Settings, client: httpx.AsyncClient) -> Op
     try:
         r = await client.get(
             f"{_origin(base)}/api/v1/prime/status", timeout=6.0, headers=headers)
->>>>>>> origin/main
         if r.status_code < 400:
             return r.json()
         return {"error": f"HTTP {r.status_code}"}

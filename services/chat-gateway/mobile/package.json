@@ -1,15 +1,8 @@
 {
   "name": "korenet-chat-mobile",
-<<<<<<< HEAD
-  "version": "3.0.0",
-  "private": true,
-  "description": "KoreNet Chat — Android (Capacitor) native shell around the web chat (chat.korenet.cloud).",
-  "type": "module",
-=======
   "version": "4.1.2",
   "private": true,
   "description": "KoreNet Chat — Android (Capacitor) native shell around the web chat (chat.korenet.cloud).",
->>>>>>> origin/main
   "scripts": {
     "add:android": "cap add android",
     "sync": "cap sync android",
@@ -22,11 +15,7 @@
     "@capacitor/core": "^6.2.0"
   },
   "devDependencies": {
-<<<<<<< HEAD
-    "@capacitor/cli": "^6.2.0"
-=======
     "@capacitor/cli": "^6.2.0",
     "typescript": "^7.0.2"
->>>>>>> origin/main
   }
 }
