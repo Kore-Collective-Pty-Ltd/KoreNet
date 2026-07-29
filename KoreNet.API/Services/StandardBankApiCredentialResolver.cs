@@ -78,6 +78,22 @@ public static class StandardBankApiCredentialResolver
         "STANDARD_BANK_AUTH_URL",
     ];
 
+    private static readonly string[] SandboxAuthUrlKeys =
+    [
+        "StandardBankApi:Sandbox:AuthUrl",
+        "StandardBankApi__Sandbox__AuthUrl",
+        "STANDARD_BANK_SANDBOX_AUTH_URL",
+        "STANDARD-BANK-SANDBOX-AUTH-URL",
+    ];
+
+    private static readonly string[] H2HAuthUrlKeys =
+    [
+        "StandardBankApi:H2H:AuthUrl",
+        "StandardBankApi__H2H__AuthUrl",
+        "STANDARD_BANK_H2H_AUTH_URL",
+        "STANDARD-BANK-H2H-AUTH-URL",
+    ];
+
     // --- Sandbox rail credential sets (independent from production) ---
 
     private static readonly string[] SandboxClientIdKeys =
@@ -226,6 +242,16 @@ public static class StandardBankApiCredentialResolver
     public static string ResolveAuthUrl(IConfiguration configuration) =>
         FirstNonEmpty(ResolveFromConfiguration(configuration, AuthUrlKeys))
         ?? "https://identity.standardbank.co.za/oauth2/token";
+
+    /// <summary>Rail-scoped token endpoint, falling back to the shared issuer.</summary>
+    public static string ResolveAuthUrl(IConfiguration configuration, StandardBankRail rail) => rail switch
+    {
+        StandardBankRail.Sandbox =>
+            FirstNonEmpty(ResolveFromConfiguration(configuration, SandboxAuthUrlKeys)) ?? ResolveAuthUrl(configuration),
+        StandardBankRail.H2H =>
+            FirstNonEmpty(ResolveFromConfiguration(configuration, H2HAuthUrlKeys)) ?? ResolveAuthUrl(configuration),
+        _ => ResolveAuthUrl(configuration),
+    };
 
     public static bool RequiresSovereignStackPath(IConfiguration configuration) =>
         Truthy(configuration["StandardBankApi:UseSovereignStack"])
