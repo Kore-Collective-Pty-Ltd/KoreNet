@@ -1512,6 +1512,27 @@ EventHub: EventHub is never used as an agent discovery mechanism; errors publish
                 Write-Ok 'Benjii Prime AgentApiKey OpenAPI bindings preserved'
             }
 
+            if ($null -ne $existingOpenApi) {
+                $generatedOpenApi = Get-SafeJson $openApiPath
+                $agentApiKey = $existingOpenApi.components.securitySchemes.AgentApiKey
+                if ($null -eq $agentApiKey) { throw 'Benjii Prime OpenAPI is missing AgentApiKey security scheme' }
+                $generatedOpenApi.security = @()
+                $generatedOpenApi.components.securitySchemes | Add-Member -NotePropertyName AgentApiKey -NotePropertyValue $agentApiKey -Force
+                foreach ($binding in @(
+                    @{ Path = '/api/v1/controlplane'; Method = 'get' },
+                    @{ Path = '/api/v1/controlplane/{plane}/status'; Method = 'get' },
+                    @{ Path = '/api/v1/mesh/status'; Method = 'get' },
+                    @{ Path = '/api/v1/mcp'; Method = 'get' },
+                    @{ Path = '/api/v1/mcp/{server}/invoke'; Method = 'post' }
+                )) {
+                    $operation = $generatedOpenApi.paths.($binding.Path).($binding.Method)
+                    if ($null -eq $operation) { throw "Benjii Prime OpenAPI operation missing: $($binding.Method) $($binding.Path)" }
+                    $operation | Add-Member -NotePropertyName security -NotePropertyValue @([pscustomobject]@{ AgentApiKey = @() }) -Force
+                }
+                Set-SafeJson $generatedOpenApi $openApiPath
+                Write-Ok 'Benjii Prime AgentApiKey OpenAPI bindings preserved'
+            }
+
             # Build per-agent plugin: inject fleet identity (agentId, topics) into descriptions
             $errorTopicsStr  = $entry.ErrorTopics  -join ", "
             $domainTopicsStr = if (@($entry.DomainTopics).Count -gt 0) { $entry.DomainTopics -join ", " } else { "none" }
