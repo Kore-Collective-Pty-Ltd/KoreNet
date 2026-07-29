@@ -33,7 +33,11 @@ spec:
         prometheus.io/port: "{{ .Values.metrics.port }}"
         prometheus.io/path: {{ .Values.metrics.path | quote }}
         {{- end }}
-      labels: {{ include "korenet-api.selectorLabels" . | nindent 8 }}
+      labels:
+        {{- include "korenet-api.selectorLabels" . | nindent 8 }}
+        {{- if .Values.workloadIdentity.enabled }}
+        azure.workload.identity/use: "true"
+        {{- end }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -271,6 +275,12 @@ spec:
             {{- end }}
             {{- end }}
             {{- if .Values.standardBankCredentials.enabled }}
+            - name: Azure__KeyVault__Url
+              value: {{ printf "https://%s.vault.azure.net/" .Values.standardBankCredentials.keyVaultName | quote }}
+            {{- if .Values.standardBankCredentials.managedIdentityClientId }}
+            - name: StandardBankCredentials__ManagedIdentityClientId
+              value: {{ .Values.standardBankCredentials.managedIdentityClientId | quote }}
+            {{- end }}
             {{- $sbCredSecret := .Values.standardBankCredentials.secretName }}
             {{- $sbClientIdKey := "StandardBankApi__ClientId" }}
             {{- $sbClientSecretKey := "StandardBankApi__ClientSecret" }}
@@ -473,6 +483,12 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-tenant-id
+            {{- if .Values.workloadIdentity.enabled }}
+            - name: AZURE_CLIENT_ID
+              value: {{ .Values.workloadIdentity.clientId | quote }}
+            - name: StandardBankCredentials__ManagedIdentityClientId
+              value: {{ .Values.workloadIdentity.clientId | quote }}
+            {{- else }}
             - name: AZURE_CLIENT_ID
               valueFrom:
                 secretKeyRef:
@@ -483,6 +499,13 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-secret
+            {{- end }}
+            - name: FNB_PORTAL_CREDENTIALS_UPLOAD_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: fnb-portal-credentials-upload-token
+                  optional: true
             - name: SUPERADMIN_EMAIL
               value: "bryan@korenet.cloud"
             - name: SuperAdmin__Email
@@ -507,6 +530,11 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.vectorZuluCredentials.secretName }}
                   key: VECTOR_ZULU_LICK_KEY
+            - name: KORENET_AGENT_AUTH_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.vectorZuluCredentials.secretName }}
+                  key: AGENT_AUTH_KEY
             {{- if .Values.swiftGpi.enabled }}
             - name: SwiftGpi__ApiKey
               valueFrom:
