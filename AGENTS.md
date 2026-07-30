@@ -13,6 +13,27 @@ Agents in this repository assist the KoreNet operations and engineering team wit
 - Error routing: publishing events to Azure Service Bus
 - Runbook execution: gated, audited state-changing operations
 
+## Agent / Staff Runbook Handoff Boundary
+
+Before disputing a staff statement, requesting repeated background, or blocking
+work covered by the current runbook handoff, agents must read:
+
+- `docs/runbooks/registration/korenet_agent_staff_file_location_and_boundary_packet.json`
+- The current runbook declared in that packet, when the agent has read access
+
+The controlling line is: **No Benjii control - authorized humans, banks, and
+operators only.** Benjii Prime is a coordination command centre only and has no
+money-movement, settlement, approval, bank-instruction, deployment, or
+operational authority. This boundary does not weaken the confirmation-phrase,
+PNR preflight, kill-switch, RBAC, Workload Identity, Key Vault, mTLS, LICK, or
+shadow-mode controls in this file.
+
+The packet and its prepared receipt are operating context, not proof of live
+runbook writeback or registration. If an item cannot be verified, name the
+exact missing file, permission, log, endpoint, or system-of-record evidence.
+Correct improper or repetitive disputes as an operational quality issue and
+escalate only with evidence, file references, and the missing-item list.
+
 ---
 
 ## Fleet Standardization Baseline (Option 3)
