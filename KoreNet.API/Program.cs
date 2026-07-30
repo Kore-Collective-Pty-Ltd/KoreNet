@@ -700,6 +700,9 @@ builder.Services.AddSovereignErrorEventBus(builder.Configuration);
 // Production implementation with real FabricDbContext queries
 builder.Services.AddScoped<Common.Fabric.SurvivableFinancialOS.Data.ISurvivableDataAccess, KoreNet.API.Data.SurvivableDataAccess>();
 
+// Registered after AddFabricData so FabricDbContext is available.
+builder.Services.AddScoped<KoreNet.API.Services.Settlement.ISettlementQueryService, KoreNet.API.Services.Settlement.SettlementQueryService>();
+
 var koreNetDbCs = GetFirstReal(
     builder.Configuration.GetConnectionString("KoreNetDb"),
     builder.Configuration.GetConnectionString("FabricDb"),
