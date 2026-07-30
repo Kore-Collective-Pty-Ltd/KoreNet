@@ -30,6 +30,7 @@ LIGHT = colors.HexColor("#EEF3F8")
 GREY = colors.HexColor("#5A6672")
 
 API_BASE = "https://abnamro.korenet.cloud"
+PORTAL_UI = "https://abnamro.korenet.cloud/iso20022-credentials"
 STATUS_PATH = "/api/v1/abnamro/iso20022/credentials/status"
 UPLOAD_PATH = "/api/v1/abnamro/iso20022/credentials"
 INTEGRATION_PATH = "/api/v1/abnamro/iso20022/integration"
@@ -190,13 +191,17 @@ def build(output: Path, contact: str, contact_email: str, sender: str, reference
         "production rail and cannot authorize a production payment.", s["note"]))
 
     f.append(Paragraph("4. How to deliver them securely", s["h2"]))
-    f.append(Paragraph("Please do <b>not</b> send these by email. Either option below is acceptable:", s["body"]))
+    f.append(Paragraph("Please do <b>not</b> send these by email. Any option below is acceptable:", s["body"]))
     f.append(bullets([
-        "<b>Option A &mdash; verbal handover.</b> Call the KoreNet contact below and read the "
-        "values out. This is the quickest route and needs nothing from your side beforehand.",
-        "<b>Option B &mdash; API.</b> If your team prefers machine-to-machine, see section 6. "
-        "This requires a one-time upload token, which KoreNet will issue to you directly.",
+        "<b>Option A &mdash; secure upload page (recommended).</b> Open the page below, select "
+        "sandbox or production, and enter the credentials plus the upload token supplied separately.",
+        "<b>Option B &mdash; verbal handover.</b> Call the KoreNet contact below and read the values out.",
+        "<b>Option C &mdash; API.</b> If your team prefers machine-to-machine, see section 6.",
     ], s))
+    f.append(code_block(PORTAL_UI, s))
+    f.append(Paragraph(
+        "The upload token is not embedded in the page. It remains reusable for authorised "
+        "credential rotation or replacement.", s["note"]))
 
     f.append(Paragraph("5. Checking the current state", s["h2"]))
     f.append(Paragraph("These endpoints are read-only and return no secret values:", s["body"]))
@@ -212,7 +217,7 @@ def build(output: Path, contact: str, contact_email: str, sender: str, reference
 
     f.append(Paragraph("6. API upload (optional, for your integration team)", s["h2"]))
     f.append(Paragraph(
-        "This route requires the one-time upload token KoreNet will supply separately. Without "
+        "This route requires the upload token KoreNet will supply separately. Without "
         "it the endpoint returns HTTP 401 and no credentials are accepted.", s["body"]))
     f.append(code_block(f"""
 POST {API_BASE}{UPLOAD_PATH}
