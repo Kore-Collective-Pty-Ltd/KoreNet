@@ -84,10 +84,7 @@ def _matches_host(settlement: dict[str, Any], host: str, scope: Optional[str] = 
     bank_filter = _host_filter(host)
     if not bank_filter:
         return True
-    bank = str(settlement.get("bank") or "")
-    beneficiary = str(settlement.get("beneficiary") or "")
-    needle = bank_filter.lower()
-    return needle in bank.lower() or needle in beneficiary.lower()
+    return matches_deals_scope(settlement, bank_filter)
 
 
 def lookup_settlement(

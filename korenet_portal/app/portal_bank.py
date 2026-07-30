@@ -74,13 +74,7 @@ def _filter_settlements(host: str, scope: Optional[str] = None) -> list[dict[str
         rows = [s for s in rows if matches_deals_scope(s, scope)]
     if not bank_filter:
         return rows
-    needle = bank_filter.lower()
-    return [
-        s
-        for s in rows
-        if needle in str(s.get("bank", "")).lower()
-        or needle in str(s.get("beneficiary", "")).lower()
-    ]
+    return [s for s in rows if matches_deals_scope(s, bank_filter)]
 
 
 def fetch_proof_of_reserves() -> dict[str, Any]:
@@ -95,6 +89,47 @@ def fetch_proof_of_reserves() -> dict[str, Any]:
             "source": POR_URL,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
+
+
+def proof_of_reserves_feed(host: str, scope: Optional[str] = None) -> dict[str, Any]:
+    payload = fetch_proof_of_reserves()
+    bank_filter = DEALS_HOST_FILTERS.get(host.lower())
+    if payload.get("success") is False:
+        return {**payload, "host": host, "scope": scope, "scoped": True}
+    if not bank_filter and not scope:
+        return payload
+    scoped = dict(payload)
+    collection_found = False
+    for key in ("vaults", "assets", "reserves"):
+        entries = payload.get(key)
+        if not isinstance(entries, list):
+            continue
+        collection_found = True
+        scoped[key] = [
+            entry for entry in entries
+            if isinstance(entry, dict)
+            and (not scope or matches_deals_scope(entry, scope))
+            and (not bank_filter or matches_deals_scope(entry, bank_filter))
+        ]
+    if not collection_found:
+        return {
+            "success": False,
+            "status": "NOT_AVAILABLE",
+            "error": "scoped_proof_of_reserves_unavailable",
+            "detail": "The attestation has no bank-identifiable reserve collection.",
+            "host": host,
+            "scope": scope,
+            "scoped": True,
+            "source": POR_URL,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+    for key in tuple(scoped):
+        if "total" in key.lower() and key not in {"total_vaults", "total_assets"}:
+            scoped[key] = None
+    scoped["total_vaults"] = len(scoped.get("vaults", []))
+    scoped["total_assets"] = len(scoped.get("assets", []))
+    scoped.update({"host": host, "scope": scope, "scoped": True})
+    return scoped
 
 
 def build_integration_pack(host: str) -> dict[str, Any]:
