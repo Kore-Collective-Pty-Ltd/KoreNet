@@ -67,7 +67,7 @@ BANKS = {
         "host": "abnamro.korenet.cloud",
         "routes": "api/v1/abnamro/iso20022",
         "upload": "/api/v1/abnamro/iso20022/credentials",
-        "page": "API credential capture (web page not yet published)",
+        "page": "https://abnamro.korenet.cloud/iso20022-credentials",
         "token": "X-AbnAmro-Portal-Credential-Token",
         "phrase": "CONFIRM ABN AMRO PORTAL CREDENTIALS",
         "secret": "ABN-AMRO-* / ABN-AMRO-SANDBOX-*",
