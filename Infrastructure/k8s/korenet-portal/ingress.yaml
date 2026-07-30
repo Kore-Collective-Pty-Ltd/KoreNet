@@ -61,6 +61,7 @@ spec:
         - fnb.korenet.cloud
         - nedbank.korenet.cloud
         - standardbank.korenet.cloud
+        - abn-amro.korenet.cloud
         - capitec.korenet.cloud
         - capitec-business.korenet.cloud
         - rmb.korenet.cloud
@@ -173,6 +174,16 @@ spec:
                 port:
                   number: 80
     - host: standardbank.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: abn-amro.korenet.cloud
       http:
         paths:
           - path: /
