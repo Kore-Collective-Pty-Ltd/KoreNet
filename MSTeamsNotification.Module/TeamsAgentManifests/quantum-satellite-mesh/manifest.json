@@ -10,12 +10,12 @@
     "termsOfUseUrl": "https://korenet.cloud/terms"
   },
   "name": {
-    "short": "Satellite Continuity Mesh",
-    "full": "Satellite Continuity Mesh - KoreNet Fleet Agent"
+    "short": "Quantum Satellite Mesh",
+    "full": "Quantum Satellite Mesh - KoreNet Fleet Agent"
   },
   "description": {
     "short": "KoreNet treasury and fleet operations observability.",
-    "full": "KoreNet agent Satellite Continuity Mesh. Routes writes through Fabric gateway; reads settlement, Graph, and EventBus observability."
+    "full": "KoreNet agent Quantum Satellite Mesh. Routes writes through Fabric gateway; reads settlement, Graph, and EventBus observability."
   },
   "icons": {
     "color": "color.png",

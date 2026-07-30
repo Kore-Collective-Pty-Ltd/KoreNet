@@ -611,7 +611,7 @@ agents:
 - slug: lord-vader
   tier: production
   botId: 2873d0d6-d8d5-4ef6-8ed7-5fadf627659d
-  displayName: Lord Vader
+  displayName: Treasury Operations
   accentColor: '#1A1A2E'
   errorTopics:
   - korenet-payment-errors
@@ -775,7 +775,7 @@ agents:
 - slug: the-dominatrix
   tier: production
   botId: 09f910fc-1190-45da-854f-573fd9894c8d
-  displayName: The Dominatrix
+  displayName: Compliance Director
   accentColor: '#4A0E4E'
   errorTopics:
   - korenet-compliance-errors
@@ -833,7 +833,7 @@ agents:
 - slug: the-scribe
   tier: production
   botId: 24168ede-0dcd-4775-8864-6aaecef9ddea
-  displayName: The Scribe
+  displayName: Records Agent
   accentColor: '#2E4057'
   errorTopics:
   - korenet-compliance-errors
