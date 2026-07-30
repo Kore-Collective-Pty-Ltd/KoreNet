@@ -1,4 +1,4 @@
-# tenants.korenet.cloud, vector.korenet.cloud, fnb.korenet.cloud
+# tenants.korenet.cloud and bank tenant subdomains
 # Portal UI (/) -> korenet-portal (Infrastructure/k8s/korenet-portal/ingress.yaml).
 # Portal-native API (/api/v1/deals/* documents + redeem) -> korenet-portal (first ingress).
 # KoreNet.API JSON feeds (/api/*) -> korenet-api (second ingress).
@@ -25,6 +25,8 @@ spec:
         - tenants.korenet.cloud
         - vector.korenet.cloud
         - fnb.korenet.cloud
+        - standardbank.korenet.cloud
+        - abn-amro.korenet.cloud
       secretName: wildcardcloudcert-fullchain
   rules:
     - host: tenants.korenet.cloud
@@ -51,6 +53,89 @@ spec:
       http:
         paths:
           - path: /api/v1/deals
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+          - path: /api/v1/tenants/deals
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+          - path: /api/v1/tenants/portal
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+          - path: /api/v1/bank/settlements
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: standardbank.korenet.cloud
+      http:
+        paths:
+          - path: /api/v1/deals
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+          - path: /api/v1/tenants/deals
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+          - path: /api/v1/tenants/portal
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+          - path: /api/v1/bank/settlements
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+    - host: abn-amro.korenet.cloud
+      http:
+        paths:
+          - path: /api/v1/deals
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+          - path: /api/v1/tenants/deals
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+          - path: /api/v1/tenants/portal
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-portal
+                port:
+                  number: 80
+          - path: /api/v1/bank/settlements
             pathType: Prefix
             backend:
               service:
@@ -85,6 +170,8 @@ spec:
         - tenants.korenet.cloud
         - vector.korenet.cloud
         - fnb.korenet.cloud
+        - standardbank.korenet.cloud
+        - abn-amro.korenet.cloud
       secretName: wildcardcloudcert-fullchain
   rules:
     - host: tenants.korenet.cloud
@@ -108,6 +195,26 @@ spec:
                 port:
                   number: 8080
     - host: fnb.korenet.cloud
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-akskoreneet-korenet-api
+                port:
+                  number: 8080
+    - host: standardbank.korenet.cloud
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-akskoreneet-korenet-api
+                port:
+                  number: 8080
+    - host: abn-amro.korenet.cloud
       http:
         paths:
           - path: /api
