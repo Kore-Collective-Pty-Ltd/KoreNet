@@ -146,6 +146,12 @@
       "args": ["Tools/mcp-testing-server/dist/index.js"],
       "env": { "TEST_RESULTS_ROOT": ".korenet/test-results" }
     },
+    "verification-mcp": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["Tools/mcp-verification-server/dist/index.js"],
+      "env": { "VERIFY_REPO_ROOT": "${workspaceFolder}" }
+    },
     "secure-filesystem": {
       "type": "stdio",
       "command": "C:\\Program Files\\nodejs\\npx.cmd",
@@ -162,6 +168,30 @@
     "eventbus-mcp": {
       "type": "http",
       "url": "https://mcp-eventbus.korenet.cloud/mcp"
+    },
+    "eventgrid-mcp": {
+      "type": "http",
+      "url": "https://mcp-eventgrid.korenet.cloud/mcp"
+    },
+    "servicebus-mcp": {
+      "type": "http",
+      "url": "https://mcp-servicebus.korenet.cloud/mcp"
+    },
+    "suite-products-mcp": {
+      "type": "http",
+      "url": "https://mcp-suite-products.korenet.cloud/mcp"
+    },
+    "koreid-mcp": {
+      "type": "http",
+      "url": "https://mcp-koreid.korenet.cloud/mcp"
+    },
+    "koreorchestrator-mcp": {
+      "type": "http",
+      "url": "https://mcp-koreorchestrator.korenet.cloud/mcp"
+    },
+    "enterprise-operations-mcp": {
+      "type": "http",
+      "url": "https://mcp-enterprise-operations.korenet.cloud/mcp"
     },
     "graph-mcp": {
       "type": "http",
@@ -215,6 +245,14 @@
       "args": [
         "-y",
         "@playwright/mcp@latest"
+      ]
+    },
+    "mermaid-mcp": {
+      "type": "stdio",
+      "command": "C:\\Program Files\\nodejs\\npx.cmd",
+      "args": [
+        "-y",
+        "mcp-mermaid"
       ]
     },
     "docker": {
