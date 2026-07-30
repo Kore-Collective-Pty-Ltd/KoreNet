@@ -16,7 +16,7 @@ public static class DependencyInjection
 
         // Register upstream modules
         services.AddCoreBankingConnectors(configuration);
-        services.AddMessagingRailAdapters();
+        services.AddMessagingRailAdapters(configuration);
 
         // Register the service-to-service JWT auth handler
         services.AddTransient<ServiceJwtDelegatingHandler>();

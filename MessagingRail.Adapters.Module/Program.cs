@@ -15,7 +15,7 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 builder.Services.AddHealthChecks();
-builder.Services.AddMessagingRailAdapters();
+builder.Services.AddMessagingRailAdapters(builder.Configuration);
 
 var app = builder.Build();
 
