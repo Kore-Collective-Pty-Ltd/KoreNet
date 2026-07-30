@@ -23,7 +23,7 @@ from app import sentinel as sentinel_feed
 from app.tenants import Tenant, load_all, redact
 from app.vector_zulu import config as _vz_config
 from fastapi import FastAPI, Form, HTTPException, Request, Response, status
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -268,6 +268,9 @@ def ctx(request: Request, **extra) -> dict:
         "version": "Rev 7.7.12",
         "portal_version": "7.7.12",
         "registration": "Kore Collective (Pty) Ltd · 2020/118214/07",
+        "portal_operator_email": request.session.get("operator_email"),
+        "portal_operator_display": request.session.get("operator_display"),
+        "deals_scope": request.session.get("deals_scope"),
         **extra,
     }
 
@@ -340,13 +343,29 @@ def signin_get(request: Request, error: Optional[str] = None):
 @app.post("/signin")
 def signin_post(
     request: Request,
-    client_id: str = Form(...),
-    client_secret: str = Form(...),
+    operator_email: Optional[str] = Form(None),
+    operator_password: Optional[str] = Form(None),
+    client_id: Optional[str] = Form(None),
+    client_secret: Optional[str] = Form(None),
 ):
+    if operator_email or operator_password:
+        from app.portal_operators import authenticate_operator, operator_session_payload
+
+        operator = authenticate_operator(operator_email or "", operator_password or "")
+        if not operator:
+            return RedirectResponse("/signin?error=Invalid+operator+email+or+password", status_code=303)
+        request.session.clear()
+        request.session.update(operator_session_payload(operator))
+        request.session["signed_in_at"] = int(time.time())
+        return RedirectResponse("/deals", status_code=303)
+
+    if not client_id or not client_secret:
+        return RedirectResponse("/signin?error=Client+credentials+are+required", status_code=303)
     for t in TENANTS.values():
         if hmac.compare_digest(t.client_id, client_id.strip()) and hmac.compare_digest(
             t.client_secret, client_secret.strip()
         ):
+            request.session.clear()
             request.session["tenant_id"] = t.tenant_id
             request.session["signed_in_at"] = int(time.time())
             return RedirectResponse("/dashboard", status_code=303)
@@ -779,6 +798,114 @@ def _portal_scope(request: Request) -> Optional[str]:
         return deals_scope_from_session(request.session)
     except Exception:  # pragma: no cover - anonymous viewer / no session
         return None
+
+
+@app.get("/deals", response_class=HTMLResponse)
+def portal_deals(request: Request):
+    host, scope = _portal_host(request), _portal_scope(request)
+    return templates.TemplateResponse(
+        request=request,
+        name="deals.html",
+        context=ctx(
+            request,
+            deals=deals_feed.load_deals(host, scope=scope),
+            portal_host=host,
+            deals_scope_label=scope,
+            feed_url=f"https://{host}/api/v1/tenants/deals/feed",
+        ),
+    )
+
+
+@app.get("/deals/{deal_id}", response_class=HTMLResponse)
+def portal_deal_detail(request: Request, deal_id: str):
+    bundle = portal_bank.deal_bundle(_portal_host(request), deal_id, _portal_scope(request))
+    if not bundle.get("success"):
+        raise HTTPException(404, "Deal not found")
+    return templates.TemplateResponse(
+        request=request,
+        name="deal_detail.html",
+        context=ctx(
+            request,
+            settlement=bundle["settlement"],
+            reconciliation=bundle["reconciliation"],
+            documents=bundle["documents"],
+            audit_trail=bundle["auditTrail"],
+        ),
+    )
+
+
+@app.get("/settlements", response_class=HTMLResponse)
+def portal_settlements(request: Request):
+    host = _portal_host(request)
+    feed = portal_bank.settlements_feed(host, scope=_portal_scope(request))
+    return templates.TemplateResponse(
+        request=request, name="settlements.html",
+        context=ctx(request, settlements=feed["settlements"], portal_host=host, feed_url=feed["feed"]),
+    )
+
+
+@app.get("/payments", response_class=HTMLResponse)
+def portal_payments(request: Request):
+    host = _portal_host(request)
+    feed = portal_bank.payments_feed(host, scope=_portal_scope(request))
+    return templates.TemplateResponse(
+        request=request, name="payments.html",
+        context=ctx(request, payments=feed["payments"], portal_host=host, feed_url=feed["feed"]),
+    )
+
+
+@app.get("/proof-of-reserves", response_class=HTMLResponse)
+def portal_proof_of_reserves(request: Request):
+    host = _portal_host(request)
+    por = portal_bank.proof_of_reserves_feed(host, _portal_scope(request))
+    return templates.TemplateResponse(
+        request=request, name="proof_of_reserves.html",
+        context=ctx(
+            request, por=por, por_json=json.dumps(por, indent=2, default=str),
+            portal_host=host,
+            feed_url=f"https://{host}/api/v1/tenants/portal/proof-of-reserves/feed",
+        ),
+    )
+
+
+@app.get("/api/v1/tenants/deals/feed")
+def portal_deals_feed(request: Request, limit: Optional[int] = None):
+    return deals_feed.deals_feed_payload(_portal_host(request), limit=limit, scope=_portal_scope(request))
+
+
+@app.get("/api/v1/tenants/portal/integration")
+def portal_integration(request: Request):
+    return portal_bank.build_integration_pack(_portal_host(request))
+
+
+@app.get("/api/v1/tenants/portal/settlements/feed")
+def portal_settlements_feed(request: Request, limit: Optional[int] = None):
+    return portal_bank.settlements_feed(_portal_host(request), limit=limit, scope=_portal_scope(request))
+
+
+@app.get("/api/v1/tenants/portal/payments/feed")
+def portal_payments_feed(request: Request, limit: Optional[int] = None):
+    return portal_bank.payments_feed(_portal_host(request), limit=limit, scope=_portal_scope(request))
+
+
+@app.get("/api/v1/tenants/portal/proof-of-reserves/feed")
+def portal_por_feed(request: Request):
+    return portal_bank.proof_of_reserves_feed(_portal_host(request), scope=_portal_scope(request))
+
+
+@app.get("/api/v1/tenants/portal/proof-of-reserves/pdf")
+def portal_por_pdf(request: Request):
+    por = portal_bank.proof_of_reserves_feed(_portal_host(request), scope=_portal_scope(request))
+    return Response(portal_bank.build_por_pdf(por), media_type="application/pdf")
+
+
+@app.get("/api/v1/tenants/portal/settlements/stream")
+@app.get("/api/v1/bank/settlements/stream")
+def portal_settlements_stream(request: Request, limit: Optional[int] = None):
+    return StreamingResponse(
+        portal_bank.settlements_stream_lines(_portal_host(request), limit=limit, scope=_portal_scope(request)),
+        media_type="application/x-ndjson",
+    )
 
 
 portal_ux.register(

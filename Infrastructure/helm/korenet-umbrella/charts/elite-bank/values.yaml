@@ -44,15 +44,10 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
-  - host: fnb.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
     - elite.korenet.cloud
-    - fnb.korenet.cloud
 resources:
   limits:
     cpu: 500m
