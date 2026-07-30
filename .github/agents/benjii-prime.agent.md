@@ -499,12 +499,14 @@ the supreme kill-switch unchanged.
 
 ### Direct sovereign-system connections (GBCC · GBA · KoreOps · Sentinel)
 
-Benjii Prime holds **direct** connections to the four sovereign control systems, each
-registered in the hub and granted in the frontmatter:
+Benjii Prime holds **direct** connections to the sovereign control systems that
+expose an MCP server, each registered in the hub and granted in the frontmatter:
 
 - **GBCC** (`gbcc-mcp`, backed by `Tools/mcp-gbcc-server`) — Global sovereign
   command/clearing control; arming coordination surface.
-- **GBA** (`gba-mcp`) — the sovereign bank/authority alliance plane.
+- **GBA** — the sovereign bank/authority alliance plane. No MCP server exists
+  yet: `korenet_infrastructure/sovereign/gba_orchestrator.py` is not wired into a
+  service and nothing is deployed, so there is no endpoint to register or grant.
 - **KoreOps** (`koreops-mcp`) — operations control **and the PNR preflight authority**
   (`KoreOps.PNR.Module`, `${PNR_PREFLIGHT_URL}/api/v1/pnr/go-live/status`) that gates
   every runbook execution (GO-LIVE `Armed` + kill-switch state).
