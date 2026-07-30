@@ -29,6 +29,12 @@ UGANDA_BANK_NEEDLES = (
     "barbugkx",
 )
 
+BANK_SCOPE_NEEDLES: dict[str, tuple[str, ...]] = {
+    "fnb": ("fnb", "first national bank", "firnzajj"),
+    "standardbank": ("standard bank", "standardbank", "sbzazajj"),
+    "abn-amro": ("abn amro", "abnamro", "abn-amro", "abnanl2a"),
+}
+
 
 @dataclass(frozen=True)
 class PortalOperator:
@@ -39,6 +45,18 @@ class PortalOperator:
 
 
 OPERATORS: dict[str, PortalOperator] = {
+    "bryan@korenet.cloud": PortalOperator(
+        email="bryan@korenet.cloud",
+        display="Bryan Maiden",
+        deals_scope="fnb,standardbank,abn-amro",
+        password_env="",
+    ),
+    "shaun@korenet.cloud": PortalOperator(
+        email="shaun@korenet.cloud",
+        display="Shaun",
+        deals_scope="fnb",
+        password_env="",
+    ),
     "philip@korenet.cloud": PortalOperator(
         email="philip@korenet.cloud",
         display="Philip",
@@ -59,24 +77,32 @@ def authenticate_operator(email: str, password: str) -> Optional[PortalOperator]
 
     op = OPERATORS.get(normalized)
     if op:
-        expected = os.environ.get(op.password_env, "").strip()
+        expected = os.environ.get(op.password_env, "").strip() if op.password_env else ""
+        if not expected:
+            expected = _shared_password()
         if expected and hmac.compare_digest(expected, password):
             return op
 
     # Any fleet operator domain with the shared password gets full deals scope.
     domain = normalized.rsplit("@", 1)[-1] if "@" in normalized else ""
     if domain in FLEET_OPERATOR_DOMAINS:
-        shared = os.environ.get("KORENET_PORTAL_KORENET_CLOUD_PASSWORD", "").strip()
-        if not shared:
-            shared = os.environ.get("KORENET_ADMIN_PASSWORD", "").strip()
+        shared = _shared_password()
         if shared and hmac.compare_digest(shared, password):
             local = normalized.split("@", 1)[0].replace(".", " ").title()
             return PortalOperator(
                 email=normalized,
                 display=local or normalized,
                 deals_scope="",
+                password_env="",
             )
     return None
+
+
+def _shared_password() -> str:
+    return (
+        os.environ.get("KORENET_PORTAL_KORENET_CLOUD_PASSWORD", "").strip()
+        or os.environ.get("KORENET_ADMIN_PASSWORD", "").strip()
+    )
 
 
 def operator_session_payload(op: PortalOperator) -> dict[str, str]:
@@ -102,9 +128,30 @@ def is_operator_session(session: dict[str, Any]) -> bool:
 def matches_deals_scope(settlement: dict[str, Any], scope: Optional[str]) -> bool:
     if not scope:
         return True
+    return any(_matches_scope(settlement, item) for item in _scope_tokens(scope))
+
+
+def _scope_tokens(scope: str) -> tuple[str, ...]:
+    return tuple(item.strip().lower() for item in scope.split(",") if item.strip())
+
+
+def _matches_scope(settlement: dict[str, Any], scope: str) -> bool:
     if scope == "uganda":
         return _matches_uganda(settlement)
-    return True
+    needles = BANK_SCOPE_NEEDLES.get(scope)
+    if not needles:
+        return False
+    tenant = str(settlement.get("tenant") or settlement.get("tenantId") or "").lower()
+    if tenant == scope:
+        return True
+    haystack = " ".join(
+        str(settlement.get(key) or "")
+        for key in (
+            "bank", "bankName", "beneficiary", "institution", "institutionName",
+            "owner", "reference", "koreId", "vaultName",
+        )
+    ).lower()
+    return any(needle in haystack for needle in needles)
 
 
 def _matches_uganda(settlement: dict[str, Any]) -> bool:
