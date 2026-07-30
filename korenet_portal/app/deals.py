@@ -13,7 +13,9 @@ DEALS_HOST_FILTERS: dict[str, Optional[str]] = {
     "tenants.korenet.cloud": None,
     "tenant.korenet.cloud": None,
     "vector.korenet.cloud": "vector",
-    "fnb.korenet.cloud": "FNB",
+    "fnb.korenet.cloud": "fnb",
+    "standardbank.korenet.cloud": "standardbank",
+    "abn-amro.korenet.cloud": "abn-amro",
 }
 
 
@@ -82,10 +84,10 @@ def load_deals(
         for s in settlements:
             if scope and not matches_deals_scope(s, scope):
                 continue
+            if bank_filter and not matches_deals_scope(s, bank_filter):
+                continue
             bank = str(s.get("bank") or "")
             beneficiary = str(s.get("beneficiary") or "")
-            if bank_filter and bank_filter.lower() not in bank.lower() and bank_filter.lower() not in beneficiary.lower():
-                continue
             deal_id = str(s.get("koreId") or s.get("reference") or "")
             mirror = s.get("kmirrorMirror") or {}
             rows.append(
