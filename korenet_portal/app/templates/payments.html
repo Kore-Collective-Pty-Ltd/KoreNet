@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Payments · KoreNet Tenant Portal{% endblock %}
+{% block title %}Payments - KoreNet Tenant Portal{% endblock %}
 {% block content %}
 <div class="card">
   <h2>Payments</h2>
@@ -21,7 +21,7 @@
         <td class="mono">{{ p.paymentId }}</td>
         <td>{{ p.amount }} {{ p.currency }}</td>
         <td>{{ p.beneficiary }}</td>
-        <td class="mono">{{ p.uetr or '—' }}</td>
+        <td class="mono">{{ p.uetr or '-' }}</td>
         <td><span class="pill ok">{{ p.status }}</span></td>
       </tr>
     {% endfor %}
