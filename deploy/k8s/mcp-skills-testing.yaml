@@ -204,3 +204,77 @@ spec:
       name: http
   selector:
     app: mcp-testing
+---
+# Ingresses so the hub can reach these over HTTP instead of spawning them per
+# workstation. Plain TLS, matching the other MCP ingresses: the VS Code hub sends
+# no client certificate, so an mTLS ingress here would return 400 and the server
+# would be unreachable.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-skills
+  namespace: korenet-copilot
+  labels:
+    app: mcp-skills
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: mcp_skills_route
+    nginx.ingress.kubernetes.io/session-cookie-path: /mcp
+    nginx.ingress.kubernetes.io/session-cookie-expires: "3600"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "3600"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - mcp-skills.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-skills.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-skills
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-testing
+  namespace: korenet-copilot
+  labels:
+    app: mcp-testing
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: mcp_testing_route
+    nginx.ingress.kubernetes.io/session-cookie-path: /mcp
+    nginx.ingress.kubernetes.io/session-cookie-expires: "3600"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "3600"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - mcp-testing.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-testing.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-testing
+                port:
+                  number: 80
