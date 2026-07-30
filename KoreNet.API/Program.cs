@@ -990,6 +990,7 @@ builder.Services.AddTopologyDiscovery(koreNetDbCs!);
 // global BIC bank deployment + entity merge + orchestration.
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddKorsGoLive(builder.Configuration);
+GBA.Module.DependencyInjection.AddGba(builder.Services);
 builder.Services.AddKoreOpsPnrControlPlane();
 builder.Services.AddGenesysControlPlane();
 
@@ -1258,7 +1259,9 @@ builder.Services.AddControllers(options =>
     // KoreOps Genuine Genesys omnichannel orchestration
     .AddApplicationPart(typeof(Genesys.Module.Controllers.GenesysController).Assembly)
     // KORS Global Autonomy Go-Live pipeline (Sections 1–16)
-    .AddApplicationPart(typeof(KORS.GoLive.Module.Controllers.GoLiveController).Assembly);
+    .AddApplicationPart(typeof(KORS.GoLive.Module.Controllers.GoLiveController).Assembly)
+    // GBA read plane: rail reachability across the configured messaging rails
+    .AddApplicationPart(typeof(GBA.Module.Controllers.GbaController).Assembly);
 
 // Welcome-pack onboarding: allow sovereign override to reach controller soft-pass before automatic 400.
 builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options =>
