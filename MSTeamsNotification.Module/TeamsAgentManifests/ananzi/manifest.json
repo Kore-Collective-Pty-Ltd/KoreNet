@@ -10,12 +10,12 @@
     "termsOfUseUrl": "https://korenet.cloud/terms"
   },
   "name": {
-    "short": "KoreNet Resilience",
-    "full": "KoreNet Resilience - KoreNet Fleet Agent"
+    "short": "Ananzi",
+    "full": "Ananzi - KoreNet Fleet Agent"
   },
   "description": {
     "short": "KoreNet treasury and fleet operations observability.",
-    "full": "KoreNet agent KoreNet Resilience. Routes writes through Fabric gateway; reads settlement, Graph, and EventBus observability."
+    "full": "KoreNet agent Ananzi. Routes writes through Fabric gateway; reads settlement, Graph, and EventBus observability."
   },
   "icons": {
     "color": "color.png",
