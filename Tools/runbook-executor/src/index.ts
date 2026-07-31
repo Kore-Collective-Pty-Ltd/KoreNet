@@ -38,6 +38,12 @@ import { createRunbookFailureResult, serializeRunbookErrorChain } from './runboo
 import { runbookExecuteInputSchema } from './runbookExecuteSchema';
 import { postTeamsAlert, requiresTeamsAlert } from './teamsAlert';
 import {
+  EMERGENCY_PAYRUN_FINAL_OPTIONAL_PARAMS,
+  EMERGENCY_PAYRUN_FINAL_REQUIRED_PARAMS,
+  EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID,
+  validateEmergencyPayrunFinalParameters,
+} from './emergencyPayrunFinalContract';
+import {
   INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID,
   executeInstitutionalWalletAccessRunbook,
   type InstitutionalWalletAccessResult,
@@ -120,7 +126,6 @@ const QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID =
   'RB-QUANTUM-SOVEREIGN-MESH-WIREUP-DEPLOY-V1';
 const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0';
 const EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH';
-const EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID = 'RB-EMERGENCY-PAYRUN-FINAL-001';
 const CRM_INITIATED_PAYROLL_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-CRM-INITIATED-2026-06-03';
 const KORENET_GO_LIVE_PROD_RUNBOOK_ID = 'RB-KORENET-GO-LIVE-PROD-001';
 const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
@@ -1667,6 +1672,7 @@ type RunbookRegistration = {
   verificationOnly?: boolean;
   executionPath?: string;
   requiredParams?: string[];
+  optionalParams?: string[];
   movesMoney?: boolean;
   setsCustomerVisible?: boolean;
   directExecutionSupported?: boolean;
@@ -1807,6 +1813,8 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executionIntentRequired: true,
     executable: true,
     executionPath: 'python-script',
+    requiredParams: [...EMERGENCY_PAYRUN_FINAL_REQUIRED_PARAMS],
+    optionalParams: [...EMERGENCY_PAYRUN_FINAL_OPTIONAL_PARAMS],
     directExecutionSupported: true,
     movesMoney: false,
     setsCustomerVisible: false,
@@ -2839,6 +2847,10 @@ function createMcpServer(): McpServer {
     const corrId = correlationId ?? approvalEnvelope.correlationId;
 
     try {
+
+    if (runbookId === EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID) {
+      validateEmergencyPayrunFinalParameters(parameters);
+    }
 
     let approvalDecision;
     try {
