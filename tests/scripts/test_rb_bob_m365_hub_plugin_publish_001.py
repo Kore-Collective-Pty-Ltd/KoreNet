@@ -55,16 +55,48 @@ def test_arbitrary_version_digest_and_action_fail_closed() -> None:
     assert "requestedAction" in RUNBOOK.validate_parameters(parameters)
 
 
-def test_executor_registration_and_digest_locked_publisher_are_bound() -> None:
+def test_executor_registration_and_app_only_publisher_are_bound() -> None:
     index = (REPO / "Tools" / "runbook-executor" / "src" / "index.ts").read_text(
         encoding="utf-8"
     )
     dockerfile = (REPO / "Tools" / "runbook-executor" / "Dockerfile").read_text(
         encoding="utf-8"
     )
+    dockerignore = (REPO / ".dockerignore").read_text(encoding="utf-8")
     source = SCRIPT.read_text(encoding="utf-8")
     assert RUNBOOK.RUNBOOK_ID in index
     assert "rb_bob_m365_hub_plugin_publish_001.py" in index
     assert "rb_bob_m365_hub_plugin_publish_001.py" in dockerfile
-    assert '"-PackagePath"' in source
-    assert '"-ExpectedSha256"' in source
+    assert "DefaultAzureCredential" in source
+    assert RUNBOOK.PUBLISHER_APP_ID_SECRET in source
+    assert RUNBOOK.PUBLISHER_CLIENT_SECRET in source
+    assert "fleet-deploy-refresh.dat" not in source
+    assert "subprocess" not in source
+    assert "bob-the-builder-copilot-manifest-v90009.0.0.zip" in dockerfile
+    assert (
+        "!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/"
+        "bob-the-builder-copilot-manifest-v90009.0.0.zip" in dockerignore
+    )
+
+
+def test_published_version_detection_is_fail_closed() -> None:
+    assert RUNBOOK._version_is_published(
+        {
+            "appDefinitions": [
+                {
+                    "version": RUNBOOK.EXPECTED_VERSION,
+                    "publishingState": "published",
+                }
+            ]
+        }
+    )
+    assert not RUNBOOK._version_is_published(
+        {
+            "appDefinitions": [
+                {
+                    "version": RUNBOOK.EXPECTED_VERSION,
+                    "publishingState": "submitted",
+                }
+            ]
+        }
+    )
