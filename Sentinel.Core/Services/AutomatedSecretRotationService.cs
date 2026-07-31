@@ -1,10 +1,8 @@
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Configuration;
 using Azure.Security.KeyVault.Secrets;
-using Azure.Identity;
 using System.Security.Cryptography;
-using System.Text;
+using System.Text.Json;
 
 namespace Sentinel.Core.Services;
 
@@ -21,24 +19,19 @@ public class AutomatedSecretRotationService : BackgroundService, IAutomatedSecre
 {
     private readonly SecretClient _secretClient;
     private readonly ILogger<AutomatedSecretRotationService> _logger;
-    private readonly IConfiguration _configuration;
     private readonly IEnhancedKeyVaultMonitoringService _monitoringService;
-    private readonly Timer _rotationTimer;
+    private readonly IDatabaseCredentialRotationProvider _databaseRotationProvider;
 
     public AutomatedSecretRotationService(
-        IConfiguration configuration,
+        SecretClient secretClient,
         ILogger<AutomatedSecretRotationService> logger,
-        IEnhancedKeyVaultMonitoringService monitoringService)
+        IEnhancedKeyVaultMonitoringService monitoringService,
+        IDatabaseCredentialRotationProvider databaseRotationProvider)
     {
-        _configuration = configuration;
+        _secretClient = secretClient;
         _logger = logger;
         _monitoringService = monitoringService;
-        
-        var keyVaultUrl = configuration["KeyVault:Url"] ?? "https://koreconfigsa.vault.azure.net/";
-        var credential = new DefaultAzureCredential();
-        _secretClient = new SecretClient(new Uri(keyVaultUrl), credential);
-
-        _rotationTimer = new Timer(async state => await CheckAndRotateSecrets(state), null, TimeSpan.Zero, TimeSpan.FromHours(24));
+        _databaseRotationProvider = databaseRotationProvider;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -49,7 +42,7 @@ public class AutomatedSecretRotationService : BackgroundService, IAutomatedSecre
         {
             try
             {
-                await CheckAndRotateSecrets(null);
+                await CheckAndRotateSecrets();
                 await Task.Delay(TimeSpan.FromHours(24), stoppingToken);
             }
             catch (OperationCanceledException)
@@ -64,7 +57,7 @@ public class AutomatedSecretRotationService : BackgroundService, IAutomatedSecre
         }
     }
 
-    private async Task CheckAndRotateSecrets(object? state)
+    private async Task CheckAndRotateSecrets()
     {
         try
         {
@@ -223,15 +216,52 @@ public class AutomatedSecretRotationService : BackgroundService, IAutomatedSecre
 
     public async Task RotateDatabaseConnectionStringAsync()
     {
+        var secretName = Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING_NAME")
+            ?? "DatabaseConnectionString";
+        var correlationId = Guid.NewGuid();
+        var requestedAt = DateTimeOffset.UtcNow;
+
         try
         {
-            _logger.LogInformation("Rotating database connection string");
-            
-            
-            
-            _logger.LogWarning("Database connection string rotation triggered but not implemented - manual intervention required");
-            
-            await _secretClient.SetSecretAsync($"{Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING_NAME") ?? "DatabaseConnectionString"}-LastRotationAttempt", DateTime.UtcNow.ToString("O"));
+            _logger.LogInformation(
+                "Requesting atomic database credential rotation. SecretName: {SecretName}, CorrelationId: {CorrelationId}",
+                secretName,
+                correlationId);
+
+            var receipt = await _databaseRotationProvider.RotateAsync(
+                secretName,
+                correlationId,
+                requestedAt);
+
+            if (!receipt.Success || string.IsNullOrWhiteSpace(receipt.OperationId))
+            {
+                _logger.LogError(
+                    "Database credential rotation failed closed. SecretName: {SecretName}, Status: {Status}, ErrorCode: {ErrorCode}, CorrelationId: {CorrelationId}",
+                    secretName,
+                    receipt.Status,
+                    receipt.ErrorCode,
+                    correlationId);
+                throw new InvalidOperationException(
+                    "Database credential rotation did not return a successful receipt with an operation id.");
+            }
+
+            var receiptMetadata = JsonSerializer.Serialize(new
+            {
+                operationId = receipt.OperationId,
+                status = receipt.Status ?? "Succeeded",
+                timestamp = requestedAt,
+                correlationId
+            });
+
+            await _secretClient.SetSecretAsync(
+                $"{secretName}-LastRotationReceipt",
+                receiptMetadata);
+
+            _logger.LogInformation(
+                "Database credential rotation completed. SecretName: {SecretName}, OperationId: {OperationId}, CorrelationId: {CorrelationId}",
+                secretName,
+                receipt.OperationId,
+                correlationId);
         }
         catch (Azure.RequestFailedException ex)
         {
@@ -265,9 +295,4 @@ public class AutomatedSecretRotationService : BackgroundService, IAutomatedSecre
         return Task.FromResult((privateKey, publicKey));
     }
 
-    public override void Dispose()
-    {
-        _rotationTimer?.Dispose();
-        base.Dispose();
-    }
 }
