@@ -993,7 +993,7 @@ builder.Services.AddTopologyDiscovery(koreNetDbCs!);
 // force local posting, LICK/UV/ServiceBus/GraphAPI integration,
 // global BIC bank deployment + entity merge + orchestration.
 // ═══════════════════════════════════════════════════════════════════════════
-builder.Services.AddKorsGoLive();
+builder.Services.AddKorsGoLive(builder.Configuration);
 builder.Services.AddKoreOpsPnrControlPlane();
 builder.Services.AddGenesysControlPlane();
 
