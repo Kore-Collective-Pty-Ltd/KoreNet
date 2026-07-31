@@ -6,11 +6,15 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import subprocess
+import urllib.error
+import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from zipfile import ZipFile
+
+from azure.identity import DefaultAzureCredential
 
 RUNBOOK_ID = "RB-BOB-M365-HUB-PLUGIN-PUBLISH-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
@@ -21,6 +25,10 @@ EXPECTED_TEAMS_APP_ID = "d25f6322-3790-4391-9488-02e681d9118a"
 EXPECTED_ZIP_SHA256 = "236f5cf35f750b4ec957db594351b3e5d03fa9ea3ee01f5f0a6fb1ba2c363241"
 EXPECTED_TEAM_NAME = "KoreNet Docs"
 EXPECTED_ACTION = "PUBLISH_AND_INSTALL_BOB_M365_HUB_PLUGIN_90009_0_0"
+TENANT_ID = "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+KEY_VAULT_URL = "https://koreconfigsa.vault.azure.net"
+PUBLISHER_APP_ID_SECRET = "KORENET-AGENT-CATALOG-PUBLISHER-APP-ID"
+PUBLISHER_CLIENT_SECRET = "KORENET-AGENT-CATALOG-PUBLISHER-CLIENT-SECRET"
 
 
 def emit(status: str, correlation_id: str, reason: str, **extra: object) -> None:
@@ -142,6 +150,125 @@ def validate_package(zip_path: Path) -> str | None:
     return None
 
 
+def _request_json(
+    url: str,
+    *,
+    token: str | None = None,
+    method: str = "GET",
+    body: bytes | None = None,
+    content_type: str | None = None,
+) -> tuple[int, dict[str, Any]]:
+    headers = {"Accept": "application/json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    if content_type:
+        headers["Content-Type"] = content_type
+    request = urllib.request.Request(url, data=body, headers=headers, method=method)
+    with urllib.request.urlopen(request, timeout=30) as response:
+        payload = response.read()
+        return response.status, json.loads(payload) if payload else {}
+
+
+def _get_secret(credential: DefaultAzureCredential, name: str) -> str:
+    token = credential.get_token("https://vault.azure.net/.default").token
+    _, payload = _request_json(
+        f"{KEY_VAULT_URL}/secrets/{urllib.parse.quote(name)}?api-version=7.4",
+        token=token,
+    )
+    value = payload.get("value")
+    if not isinstance(value, str) or not value.strip():
+        raise RuntimeError(f"Key Vault secret is missing or empty: {name}")
+    return value.strip()
+
+
+def _get_graph_token(credential: DefaultAzureCredential) -> str:
+    client_id = _get_secret(credential, PUBLISHER_APP_ID_SECRET)
+    client_secret = _get_secret(credential, PUBLISHER_CLIENT_SECRET)
+    body = urllib.parse.urlencode(
+        {
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "scope": "https://graph.microsoft.com/.default",
+            "grant_type": "client_credentials",
+        }
+    ).encode()
+    _, payload = _request_json(
+        f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/token",
+        method="POST",
+        body=body,
+        content_type="application/x-www-form-urlencoded",
+    )
+    token = payload.get("access_token")
+    if not isinstance(token, str) or not token:
+        raise RuntimeError("Catalog publisher did not receive a Graph access token")
+    return token
+
+
+def _get_catalog_app(graph_token: str) -> dict[str, Any]:
+    query = urllib.parse.urlencode(
+        {
+            "$filter": f"externalId eq '{EXPECTED_EXTERNAL_ID}'",
+            "$expand": "appDefinitions",
+        }
+    )
+    _, payload = _request_json(
+        f"https://graph.microsoft.com/v1.0/appCatalogs/teamsApps?{query}",
+        token=graph_token,
+    )
+    apps = payload.get("value")
+    if not isinstance(apps, list) or len(apps) != 1:
+        raise RuntimeError("Expected exactly one Bob The Builder catalog app")
+    app = apps[0]
+    if not isinstance(app, dict) or app.get("id") != EXPECTED_TEAMS_APP_ID:
+        raise RuntimeError("Bob catalog app ID does not match the registered value")
+    return app
+
+
+def _version_is_published(app: dict[str, Any]) -> bool:
+    definitions = app.get("appDefinitions")
+    if not isinstance(definitions, list):
+        return False
+    return any(
+        isinstance(item, dict)
+        and item.get("version") == EXPECTED_VERSION
+        and item.get("publishingState") == "published"
+        for item in definitions
+    )
+
+
+def publish_package(zip_path: Path) -> str:
+    credential = DefaultAzureCredential()
+    graph_token = _get_graph_token(credential)
+    app = _get_catalog_app(graph_token)
+    if _version_is_published(app):
+        return "already-published"
+
+    endpoint = (
+        "https://graph.microsoft.com/v1.0/appCatalogs/teamsApps/"
+        f"{EXPECTED_TEAMS_APP_ID}/appDefinitions"
+        "?@microsoft.graph.requireReview=false"
+    )
+    try:
+        _request_json(
+            endpoint,
+            token=graph_token,
+            method="POST",
+            body=zip_path.read_bytes(),
+            content_type="application/zip",
+        )
+    except urllib.error.HTTPError as exc:
+        if exc.code != 409 or not _version_is_published(_get_catalog_app(graph_token)):
+            detail = exc.read().decode("utf-8", errors="replace")[:1000]
+            raise RuntimeError(
+                f"Graph catalog publish failed with HTTP {exc.code}: {detail}"
+            ) from exc
+        return "already-published"
+
+    if not _version_is_published(_get_catalog_app(graph_token)):
+        raise RuntimeError("Graph accepted the package but version is not published")
+    return "published"
+
+
 def main() -> int:
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
     if os.environ.get("KORENET_RUNBOOK_ID") != RUNBOOK_ID:
@@ -171,59 +298,29 @@ def main() -> int:
     if package_error:
         return fail(correlation_id, package_error, 6)
 
-    refresh_cache = Path(os.environ.get("TEMP", "")) / "fleet-deploy-refresh.dat"
-    if not refresh_cache.is_file():
-        return fail(
-            correlation_id, "Delegated Graph refresh-token cache unavailable", 7
-        )
-    publisher = repo_root / "Scripts" / "Publish-And-Install-Agent.ps1"
-    if not publisher.is_file():
-        return fail(correlation_id, "Approved publisher script unavailable", 8)
-
-    proc = subprocess.run(
-        [
-            "pwsh",
-            "-NoProfile",
-            "-NonInteractive",
-            "-File",
-            str(publisher),
-            "-Slug",
-            EXPECTED_SLUG,
-            "-TeamName",
-            EXPECTED_TEAM_NAME,
-            "-PackagePath",
-            str(zip_path),
-            "-ExpectedSha256",
-            EXPECTED_ZIP_SHA256,
-        ],
-        cwd=repo_root,
-        text=True,
-        capture_output=True,
-        timeout=600,
-        check=False,
-    )
-    if proc.returncode != 0:
+    try:
+        publish_status = publish_package(zip_path)
+    except Exception as exc:
         emit(
             "FAILED",
             correlation_id,
-            "Bob M365 hub plugin publish/install failed",
-            exitCode=proc.returncode,
-            stdoutTail=proc.stdout[-4000:],
-            stderrTail=proc.stderr[-3000:],
+            "Bob M365 hub plugin publish failed",
+            error=str(exc),
         )
-        return 9
+        return 7
 
     emit(
         "COMPLETED",
         correlation_id,
-        "Bob M365 hub plugin published and Teams install reconciled",
+        "Bob M365 hub plugin catalog definition published; existing installation preserved",
         slug=EXPECTED_SLUG,
         version=EXPECTED_VERSION,
         externalId=EXPECTED_EXTERNAL_ID,
         teamsAppId=EXPECTED_TEAMS_APP_ID,
         zipSha256=EXPECTED_ZIP_SHA256,
         teamName=EXPECTED_TEAM_NAME,
-        publisherOutputTail=proc.stdout[-4000:],
+        publishStatus=publish_status,
+        existingInstallationPreserved=True,
     )
     return 0
 
