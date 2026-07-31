@@ -109,6 +109,7 @@ phases:
     sequence: [add_payroll_run, write_audit_trail, resync_crm]
 
 requiredParams:
+  - trialRun
   - topologyHydrationEvidence
   - pathwaysClear
   - cardsVault
@@ -118,6 +119,13 @@ requiredParams:
   - purposeCode
   - emp201Prn
   - employmentContractRegistrationEvidence
+
+optionalParams:
+  - employeeIds
+  - paymentRoute
+  - payrollTemplatePath
+  - currency
+  - execute
 
 authorityBoundary: >-
   Tier-2 per docs/governance/agent-authority-tiers.md. No agent may supply the
