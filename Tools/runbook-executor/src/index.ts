@@ -107,7 +107,6 @@ const FNB_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
 const STANDARD_BANK_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
   'RB-STANDARD-BANK-OP-TREASURY-H2H-INTRACOMPANY-LIQUIDITY-6030000000-20260603';
 const INGRESS_WAVE1_PARALLEL30_RUNBOOK_ID = 'RB-INGRESS-WAVE1-PARALLEL30-2026-06-02';
-const KCM_HOST_SWAP_RUNBOOK_ID = 'RB-KCM-HOST-SWAP-001';
 const API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID = 'RB-API-DEPLOYMENT-ROLLOUT-KORENET-API-2026-06-03';
 const CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID = 'RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612';
 const PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID = 'RB-PNR-GOLIVE-ROUTE-REPAIR-20260612';
@@ -176,9 +175,6 @@ const KOREID_WORKFORCE_ISSUE_RUNBOOK_ID = 'RB-KOREID-WORKFORCE-ISSUE-001';
 const INOTRAH_TRUSTED_BENEFICIARY_ONBOARD_RUNBOOK_ID =
   'RB-INOTRAH-TRUSTED-BENEFICIARY-ONBOARD-001';
 const FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID = 'RB-FORCE-SETTLEMENT-M365-DEPLOY-001';
-const PORTAL_AAD_CALLBACKS_RUNBOOK_ID = 'RB-PORTAL-AAD-CALLBACKS-001';
-const STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID =
-  'RB-STANDARDBANK-CREDENTIAL-IDENTITY-PROVISION-001';
 // Onboarding backfill/seed row purge (bank + entity applications). DATA
 // MAINTENANCE only; DRY-RUN by default; internal-submitter-ONLY eligibility with
 // a fail-closed external-domain abort guard. Transactional with in-transaction
@@ -1778,74 +1774,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executionIntentRequired: true,
   },
   {
-    runbookId: PORTAL_AAD_CALLBACKS_RUNBOOK_ID,
-    title: 'Portal Entra Callback Repair — KCM1 and Unify',
-    registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PORTAL_AAD_CALLBACKS', false),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'python-script',
-    requiredParams: ['appId', 'redirectUris', 'executionIntentObject'],
-    movesMoney: false,
-    setsCustomerVisible: true,
-    directExecutionSupported: true,
-    risk: 'HIGH',
-    specPath: 'config/runbooks/rb-portal-aad-callbacks-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Additive-only, exact allow-list for KCM1 and Unify callbacks; preserves the full existing Entra web configuration and restores it on verification failure.',
-  },
-  {
-    runbookId: STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID,
-    title: 'Standard Bank Credential Identity and Per-Secret RBAC Provisioning',
-    registered: true,
-    disabledForExecution: parseBooleanEnv(
-      'RUNBOOK_DISABLE_STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION',
-      false
-    ),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'python-script',
-    requiredParams: [
-      'subscriptionId', 'tenantId', 'resourceGroup', 'identityName',
-      'vaultResourceId', 'oidcIssuer', 'subject', 'federatedCredentialName',
-      'roleDefinitionId', 'secretNames', 'executionIntentObject',
-    ],
-    movesMoney: false,
-    setsCustomerVisible: false,
-    directExecutionSupported: true,
-    risk: 'HIGH',
-    specPath: 'config/runbooks/RB-STANDARDBANK-CREDENTIAL-IDENTITY-PROVISION-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Creates or verifies one dedicated UAMI, one exact AKS federation, and Key Vault Secrets Officer assignments at the 12 Standard Bank secret scopes only. Never grants vault-wide access, arms a rail, or deploys the API.',
-  },
-  {
-    runbookId: KCM_HOST_SWAP_RUNBOOK_ID,
-    title: 'KCM Host Swap — KCM1 to CRM and KCM2 to CardPortal',
-    registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KCM_HOST_SWAP', false),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'python-script',
-    requiredParams: [
-      'crmIngressSha256',
-      'cardPortalIngressSha256',
-      'executionIntentObject',
-    ],
-    movesMoney: false,
-    setsCustomerVisible: true,
-    directExecutionSupported: true,
-    risk: 'HIGH',
-    specPath: 'config/runbooks/rb-kcm-host-swap-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Hash-bound exact ingress swap with live verification and automatic restoration of both prior ingress snapshots on failure.',
-  },
-  {
     runbookId: EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID,
     title: 'Emergency Payroll - New Run (T+0)',
     registered: true,
@@ -2652,63 +2580,6 @@ function createMcpServer(): McpServer {
               note: 'Idempotently appends the Force Settlement callback to the shared M365 app, builds an immutable ACR image, and performs a health-gated AKS rollout with image rollback on failure.',
             },
             {
-              runbookId: PORTAL_AAD_CALLBACKS_RUNBOOK_ID,
-              title: 'Portal Entra Callback Repair — KCM1 and Unify',
-              executable: true,
-              executionPath: 'python-script',
-              scriptPath: 'Scripts/rb_portal_aad_callbacks_001.py',
-              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-PORTAL-AAD-CALLBACKS-001',
-              requiredParams: ['appId', 'redirectUris', 'executionIntentObject'],
-              optionalParams: ['execute'],
-              movesMoney: false,
-              setsCustomerVisible: true,
-              idempotent: true,
-              pnrPreflightRequired: true,
-              approvalEnvelopeRequired: true,
-              autoRollbackOnFailure: true,
-              risk: 'HIGH',
-              note: 'DRY-RUN by default. Appends only the exact KCM1 and Unify callbacks to the fixed Entra app, preserves all existing web settings, and restores the original web object on verification failure.',
-            },
-            {
-              runbookId: STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID,
-              title: 'Standard Bank Credential Identity and Per-Secret RBAC Provisioning',
-              executable: true,
-              executionPath: 'python-script',
-              scriptPath: 'Scripts/rb_standardbank_credential_identity_provision_001.py',
-              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-STANDARDBANK-CREDENTIAL-IDENTITY-PROVISION-001',
-              requiredParams: [
-                'subscriptionId', 'tenantId', 'resourceGroup', 'identityName',
-                'vaultResourceId', 'oidcIssuer', 'subject', 'federatedCredentialName',
-                'roleDefinitionId', 'secretNames', 'executionIntentObject',
-              ],
-              optionalParams: ['execute'],
-              movesMoney: false,
-              setsCustomerVisible: false,
-              idempotent: true,
-              pnrPreflightRequired: true,
-              approvalEnvelopeRequired: true,
-              risk: 'HIGH',
-              note: 'Creates or verifies the dedicated Standard Bank credential identity and per-secret RBAC. Vault-wide access, rail arming, credential values, and application rollout are out of scope.',
-            },
-            {
-              runbookId: KCM_HOST_SWAP_RUNBOOK_ID,
-              title: 'KCM Host Swap — KCM1 to CRM and KCM2 to CardPortal',
-              executable: true,
-              executionPath: 'python-script',
-              scriptPath: 'Scripts/rb_kcm_host_swap_001.py',
-              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-KCM-HOST-SWAP-001',
-              requiredParams: ['crmIngressSha256', 'cardPortalIngressSha256', 'executionIntentObject'],
-              optionalParams: ['execute'],
-              movesMoney: false,
-              setsCustomerVisible: true,
-              idempotent: true,
-              pnrPreflightRequired: true,
-              approvalEnvelopeRequired: true,
-              autoRollbackOnFailure: true,
-              risk: 'HIGH',
-              note: 'DRY-RUN by default. Applies only the reviewed crm-portal and korenet-kcm1 ingress manifests, verifies exact host ownership, and restores both prior snapshots on failure.',
-            },
-            {
               runbookId: MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID,
               title: 'MCP Fleet Immutable Digest Rollout — preflight all 17 deployments, roll sequentially, restore prior images on failure',
               executable: true,
@@ -3473,90 +3344,6 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review callback/build/rollout evidence.`
-        );
-      }
-    } else if (runbookId === PORTAL_AAD_CALLBACKS_RUNBOOK_ID) {
-      const dispatched = dispatchSimplePythonRunbook(
-        path.join('Scripts', 'rb_portal_aad_callbacks_001.py'),
-        corrId,
-        confirmationPhrase,
-        runbookId,
-        parameters
-      );
-      result = {
-        status: dispatched.status,
-        message: buildRunbookExecutionMessage(PORTAL_AAD_CALLBACKS_RUNBOOK_ID, dispatched),
-        runbookId,
-        correlationId: corrId,
-        executedAt: new Date().toISOString(),
-        script: dispatched,
-      };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
-          status: dispatched.status, script: dispatched,
-        });
-        throw new Error(
-          `[RUNBOOK] ${PORTAL_AAD_CALLBACKS_RUNBOOK_ID} failed ` +
-            `(exit ${dispatched.exitCode}). Review Graph update and rollback evidence.`
-        );
-      }
-    } else if (runbookId === STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID) {
-      const dispatched = dispatchSimplePythonRunbook(
-        path.join('Scripts', 'rb_standardbank_credential_identity_provision_001.py'),
-        corrId,
-        confirmationPhrase,
-        runbookId,
-        parameters
-      );
-      result = {
-        status: dispatched.status,
-        message: buildRunbookExecutionMessage(
-          STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID,
-          dispatched
-        ),
-        runbookId,
-        correlationId: corrId,
-        executedAt: new Date().toISOString(),
-        script: dispatched,
-      };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
-          status: dispatched.status, script: dispatched,
-        });
-        throw new Error(
-          `[RUNBOOK] ${STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID} failed ` +
-            `(exit ${dispatched.exitCode}). Review identity, federation, and per-secret RBAC evidence.`
-        );
-      }
-    } else if (runbookId === KCM_HOST_SWAP_RUNBOOK_ID) {
-      const dispatched = dispatchSimplePythonRunbook(
-        path.join('Scripts', 'rb_kcm_host_swap_001.py'),
-        corrId,
-        confirmationPhrase,
-        runbookId,
-        parameters
-      );
-      result = {
-        status: dispatched.status,
-        message: buildRunbookExecutionMessage(KCM_HOST_SWAP_RUNBOOK_ID, dispatched),
-        runbookId,
-        correlationId: corrId,
-        executedAt: new Date().toISOString(),
-        script: dispatched,
-      };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED',
-          runbookId,
-          severity,
-          status: dispatched.status,
-          script: dispatched,
-        });
-        throw new Error(
-          `[RUNBOOK] ${KCM_HOST_SWAP_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
-            `Review ingress validation, apply, verification, and rollback evidence.`
         );
       }
     } else if (runbookId === ONBOARDING_BACKFILL_PURGE_RUNBOOK_ID) {
