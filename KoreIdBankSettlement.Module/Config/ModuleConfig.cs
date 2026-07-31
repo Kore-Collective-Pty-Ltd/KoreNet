@@ -37,11 +37,27 @@ public sealed class ModuleConfig
     public required Uri AuditBaseUrl { get; init; }
     public required Uri IdempotencyBaseUrl { get; init; }
 
-    /// <summary>Central maker-checker approvals queue API.</summary>
+    /// <summary>
+    /// Read-only PNR preflight (GO-LIVE arming state + kill-switch). The console surfaces
+    /// this so an operator can see WHY a force-settle action is allowed or blocked. It is
+    /// observability only — it never arms anything. Defaults to the in-cluster PNR service.
+    /// </summary>
+    public required Uri PnrPreflightBaseUrl { get; init; }
+
+    /// <summary>
+    /// Central approvals queue API (KoreNet.API ApprovalsV1Controller). The console proxies
+    /// this for the per-payment maker-checker queue + approve button. Defaults to the core API.
+    /// </summary>
     public required Uri ApprovalsBaseUrl { get; init; }
 
     /// <summary>Bearer secret (or resolved Key Vault ref) for downstream service auth.</summary>
     public required string DownstreamAuthSecret { get; init; }
+
+    /// <summary>
+    /// HMAC shared secret for the authenticated PACS.028 nudge to PCR. May be empty when not
+    /// provisioned; in that case the nudge path is skipped (fail-closed at call-time) rather
+    /// than blocking module startup, matching PCR's own request-time posture.
+    /// </summary>
     public required string PcrWebhookSecret { get; init; }
     public required string AttemptLogConnectionString { get; init; }
 
@@ -180,6 +196,10 @@ public sealed class ModuleConfig
             PaymentReconcilerBaseUrl = RequiredHttpsUrl("KoreIdSettlement:PaymentReconcilerApiBaseUrl", pcr),
             AuditBaseUrl = RequiredHttpsUrl("KoreIdSettlement:AuditApiBaseUrl", coreApi),
             IdempotencyBaseUrl = RequiredHttpsUrl("KoreIdSettlement:IdempotencyApiBaseUrl", coreApi),
+            // Read-only GO-LIVE gate. Sourced from PNR_PREFLIGHT_URL (fleet-standard env),
+            // defaulting to the in-cluster PNR service. Never used to arm — only to display.
+            PnrPreflightBaseUrl = RequiredHttpsUrl("PNR_PREFLIGHT_URL", "http://koreops-pnr.default.svc.cluster.local"),
+            // Central approvals queue (maker-checker). Core API by default; operator overridable.
             ApprovalsBaseUrl = RequiredHttpsUrl("KoreIdSettlement:ApprovalsApiBaseUrl", coreApi),
             DownstreamAuthSecret = configuration["KoreIdSettlement:ApiAuthSecret"]?.Trim()
                                    ?? configuration["KORENET_MCP_JWT"]?.Trim()
@@ -187,8 +207,7 @@ public sealed class ModuleConfig
                                    ?? string.Empty,
             PcrWebhookSecret = configuration["KoreIdSettlement:PcrWebhookSecret"]?.Trim()
                                ?? configuration["PCR_WEBHOOK_SECRET"]?.Trim()
-                               ?? throw new KoreIdSettlementConfigurationException(
-                                   "PCR_WEBHOOK_SECRET is required for authenticated PACS.028 transmission."),
+                               ?? string.Empty,
             AttemptLogConnectionString = managedAttemptLogConnection,
             SovereignAuthorityTier = configuration["KoreIdSettlement:SovereignAuthorityTier"]?.Trim()
                                      ?? "omega777-master-quantum-sovereign",

@@ -82,25 +82,10 @@ public sealed class GptResponsesFallbackService : IConversationalAIService
         AgentPersona persona, string userMessage, string userName,
         string conversationId, CancellationToken cancellationToken = default)
     {
-        var (success, text, _) = await TryGetFallbackResponseAsync(persona, userMessage, userName, conversationId, cancellationToken);
-        return success ? text : BuildErrorMessage(persona);
-    }
-
-    /// <summary>
-    /// Same call as <see cref="GetResponseAsync(AgentPersona,string,string,string,CancellationToken)"/> but
-    /// reports success/failure plus a classified <see cref="ModelFailure"/>, so the primary/fallback
-    /// composite can publish an accurate both-models-failed event to the EventBus.
-    /// </summary>
-    public async Task<(bool Success, string Text, ModelFailure? Failure)> TryGetFallbackResponseAsync(
-        AgentPersona persona, string userMessage, string userName,
-        string conversationId, CancellationToken cancellationToken = default)
-    {
         if (!_configured)
         {
             _logger.LogWarning("[{Persona}] gpt-5.4-pro fallback not configured", persona.Name);
-            return (false, string.Empty, new ModelFailure(
-                ModelFailureCategory.NotConfigured, _model,
-                "AzureOpenAI__Endpoint or AzureOpenAI__ApiKey missing"));
+            return BuildErrorMessage(persona);
         }
 
         for (var attempt = 1; attempt <= MaxTransientRetries; attempt++)
@@ -139,26 +124,21 @@ public sealed class GptResponsesFallbackService : IConversationalAIService
                     }
                     _logger.LogError("[{Persona}] gpt-5.4-pro call failed {Status}: {Body}",
                         persona.Name, (int)resp.StatusCode, Truncate(raw, 400));
-                    var status = (int)resp.StatusCode;
-                    var category = status is 401 or 403
-                        ? ModelFailureCategory.Auth
-                        : IsTransient(status) ? ModelFailureCategory.Transient : ModelFailureCategory.Request;
-                    return (false, string.Empty, new ModelFailure(category, _model, Truncate(raw, 400), status));
+                    return BuildErrorMessage(persona);
                 }
 
                 var text = ExtractText(raw);
                 if (string.IsNullOrWhiteSpace(text))
                 {
                     _logger.LogError("[{Persona}] gpt-5.4-pro returned empty content: {Body}", persona.Name, Truncate(raw, 300));
-                    return (false, string.Empty, new ModelFailure(
-                        ModelFailureCategory.EmptyContent, _model, Truncate(raw, 300), (int)resp.StatusCode));
+                    return BuildErrorMessage(persona);
                 }
 
                 await _memory.AddMessageAsync(conversationId, persona.Name, "user", $"[{userName}]: {userMessage}");
                 await _memory.AddMessageAsync(conversationId, persona.Name, "assistant", text);
 
                 _logger.LogInformation("[{Persona}] gpt-5.4-pro fallback response: {Chars} chars", persona.Name, text.Length);
-                return (true, text, null);
+                return text;
             }
             catch (Exception ex)
             {
@@ -169,13 +149,11 @@ public sealed class GptResponsesFallbackService : IConversationalAIService
                     continue;
                 }
                 _logger.LogError(ex, "[{Persona}] gpt-5.4-pro call failed", persona.Name);
-                return (false, string.Empty, new ModelFailure(
-                    ModelFailureCategory.Transient, _model, $"{ex.GetType().Name}: {ex.Message}"));
+                return BuildErrorMessage(persona);
             }
         }
 
-        return (false, string.Empty, new ModelFailure(
-            ModelFailureCategory.Transient, _model, $"exhausted {MaxTransientRetries} attempts"));
+        return BuildErrorMessage(persona);
     }
 
     public async Task ResetConversationAsync(

@@ -1,7 +1,7 @@
-﻿{
+{
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.24/MicrosoftTeams.schema.json",
   "manifestVersion": "1.24",
-  "version": "113.0.0",
+  "version": "777.7.0",
   "id": "9f15c904-0b62-4a46-94c6-02f7bf7b84a0",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -183,16 +183,6 @@
       "name": "Banking",
       "contentUrl": "https://banking.korenet.cloud",
       "websiteUrl": "https://banking.korenet.cloud",
-      "scopes": [
-        "personal",
-        "team"
-      ]
-    },
-    {
-      "entityId": "deals-portal",
-      "name": "Deals",
-      "contentUrl": "https://deals.korenet.cloud",
-      "websiteUrl": "https://deals.korenet.cloud",
       "scopes": [
         "personal",
         "team"
