@@ -5,7 +5,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
-    <IsTestProject>true</IsTestProject>
   </PropertyGroup>
 
   <ItemGroup>
@@ -30,6 +29,7 @@
     <Compile Include="..\KoreNet.API\Tests\VectorZuluFlowCompatibilityTests.cs" Link="Tests\VectorZuluFlowCompatibilityTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\TrustTransparencyControllerTests.cs" Link="Tests\TrustTransparencyControllerTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\AgentApiKeyAuthenticationHandlerTests.cs" Link="Tests\AgentApiKeyAuthenticationHandlerTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\BankSovereignStackRoutingTests.cs" Link="Tests\BankSovereignStackRoutingTests.cs" />
   </ItemGroup>
 
   <ItemGroup>

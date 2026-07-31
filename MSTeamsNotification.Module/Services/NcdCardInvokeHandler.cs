@@ -31,12 +31,19 @@ public sealed class NcdCardInvokeHandler
     // rotation via IHttpClientFactory intact.
     private readonly IServiceScopeFactory _scopeFactory;
 
+    // Best-effort Sentinel wiring: every recognised adaptive-card action is
+    // mirrored to the sentinel-events Service Bus topic for audit. Nullable so
+    // the handler still works in deployments/tests where it is not registered.
+    private readonly SentinelCardAuditPublisher? _sentinelAudit;
+
     public NcdCardInvokeHandler(
         ILogger<NcdCardInvokeHandler> logger,
-        IServiceScopeFactory scopeFactory)
+        IServiceScopeFactory scopeFactory,
+        SentinelCardAuditPublisher? sentinelAudit = null)
     {
         _logger = logger;
         _scopeFactory = scopeFactory;
+        _sentinelAudit = sentinelAudit;
     }
 
     /// <summary>
@@ -60,6 +67,27 @@ public sealed class NcdCardInvokeHandler
         if (!string.Equals(actionKind, ActionKind, StringComparison.OrdinalIgnoreCase))
         {
             return null;
+        }
+
+        // Sentinel wiring: mirror the card action to sentinel-events before we
+        // act on it. Best-effort — never blocks or fails the invoke.
+        if (_sentinelAudit is not null)
+        {
+            var auditContext = new Dictionary<string, string?>
+            {
+                ["team"] = data!["team"]?.ToString(),
+                ["recordId"] = data["recordId"]?.ToString(),
+                ["mode"] = data["mode"]?.ToString(),
+                ["evidencePath"] = data["evidencePath"]?.ToString(),
+                ["conversationId"] = turnContext.Activity.Conversation?.Id,
+                ["actorId"] = turnContext.Activity.From?.AadObjectId
+                    ?? turnContext.Activity.From?.Id,
+            };
+            await _sentinelAudit.PublishCardActionAsync(
+                ActionKind,
+                data["correlationId"]?.ToString(),
+                auditContext,
+                cancellationToken).ConfigureAwait(false);
         }
 
         var reply = await CreateTicketAsync(turnContext, data!, cancellationToken)

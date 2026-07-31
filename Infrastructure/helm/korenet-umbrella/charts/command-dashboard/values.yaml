@@ -1,7 +1,10 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
-  tag: 20260429-live1
+  # This chart serves the Command Center UI (services/command-dashboard, a Flask app on 8080).
+  # It previously pinned korenet-api, so ArgoCD selfHeal kept replacing the UI with the API's
+  # JSON banner on command-dashboard.korenet.cloud.
+  repository: korenetsacr.azurecr.io/command-dashboard
+  tag: live-20260725
   pullPolicy: Always
 service:
   type: ClusterIP

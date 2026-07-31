@@ -30,9 +30,6 @@
     <Compile Remove="Controllers/SettlementAuthorityController.cs" />
     <!-- TreasuryBypass: ITreasuryBypassService excluded from Common.Fabric (circular dep) -->
     <Compile Remove="Controllers/TreasuryBypassController.cs" />
-    <!-- ComplianceDigest: IComplianceDigestService/ComplianceDigestResult defined in excluded service file -->
-    <Compile Remove="Services/ComplianceDigestService.cs" />
-    <Compile Remove="Controllers/ComplianceDigestController.cs" />
     <!-- Test files: exclude ALL test files from production build (test deps not for production) -->
     <Compile Remove="Tests/TestWebApplicationFactory.cs" />
     <Compile Remove="Tests/TreasuryReservationServiceTests.cs" />
