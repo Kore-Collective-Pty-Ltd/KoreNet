@@ -24,10 +24,21 @@ public class StandardBankApiService : IStandardBankApiService
 
     public async Task<StandardBankIso20022InitiationResult> SubmitH2HPain001Async(
         StandardBankIso20022InitiationRequest request,
+        StandardBankRail rail = StandardBankRail.H2H,
         CancellationToken ct = default)
     {
         try
         {
+            if (rail != StandardBankRail.H2H)
+            {
+                return new StandardBankIso20022InitiationResult
+                {
+                    Success = false,
+                    Uetr = request.Uetr,
+                    Error = $"Host-to-host pain.001 submission requires the H2H rail; received {rail}."
+                };
+            }
+
             StandardBankApiCredentialResolver.EnsureOAuthConfigured(_configuration);
             StandardBankApiCredentialResolver.EnsureTransportSecurityConfigured(_configuration);
             var scope = _configuration["StandardBankApi:Iso20022Scope"] ?? "payments accounts host_to_host";
@@ -100,11 +111,18 @@ public class StandardBankApiService : IStandardBankApiService
     public async Task<IReadOnlyList<StandardBankIso20022InboundAckRequest>> PollH2HStatusesAsync(
         string uetr,
         string? standardBankPaymentId,
+        StandardBankRail rail = StandardBankRail.H2H,
         CancellationToken ct = default)
     {
         var acks = new List<StandardBankIso20022InboundAckRequest>();
         try
         {
+            if (rail != StandardBankRail.H2H)
+            {
+                _logger.LogWarning("Standard Bank H2H status poll rejected for non-H2H rail {Rail}, UETR {Uetr}", rail, uetr);
+                return acks;
+            }
+
             var scope = _configuration["StandardBankApi:Iso20022Scope"] ?? "payments accounts host_to_host";
             var accessToken = await GetAccessTokenAsync(scope, ct);
             var statusPathTemplate = _configuration["StandardBankApi:Iso20022StatusPath"]

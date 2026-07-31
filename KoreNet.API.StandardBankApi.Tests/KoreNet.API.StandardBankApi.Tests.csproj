@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\KoreNet.API\Models\StandardBankIso20022Models.cs" Link="Models\StandardBankIso20022Models.cs" />
+    <Compile Include="..\KoreNet.API\Services\IStandardBankApiService.cs" Link="Services\IStandardBankApiService.cs" />
+    <Compile Include="..\KoreNet.API\Services\StandardBankApiCredentialResolver.cs" Link="Services\StandardBankApiCredentialResolver.cs" />
+    <Compile Include="..\KoreNet.API\Services\StandardBankApiService.cs" Link="Services\StandardBankApiService.cs" />
+  </ItemGroup>
+</Project>
