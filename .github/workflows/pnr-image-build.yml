@@ -1,0 +1,89 @@
+name: PNR Image - Build Only
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact 40-character commit SHA from main to build
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact PNR image-build confirmation phrase
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  ACR_NAME: korenetsacr
+  REGISTRY: korenetsacr.azurecr.io
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-PNR-IMAGE-BUILD-001'
+
+jobs:
+  build-only:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate source SHA and confirmation
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+        run: |
+          set -euo pipefail
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          git fetch origin main
+          git cat-file -e "${SOURCE_SHA}^{commit}"
+          git merge-base --is-ancestor "${SOURCE_SHA}" origin/main
+          test "$(git rev-parse origin/main)" = "${SOURCE_SHA}"
+          git checkout --detach "${SOURCE_SHA}"
+          echo "SOURCE_SHA=${SOURCE_SHA}" >> "${GITHUB_ENV}"
+
+      - name: Verify exact build inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f KoreOps.PNR.StandaloneHost/Dockerfile
+          test -f KoreOps.PNR.StandaloneHost/KoreOps.PNR.StandaloneHost.csproj
+          test -f KoreOps.PNR.Module/KoreOps.PNR.Module.csproj
+          grep -Fq 'KoreOps.PNR.Module/KoreOps.PNR.Module.csproj' KoreOps.PNR.StandaloneHost/Dockerfile
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build immutable PNR image in ACR
+        shell: bash
+        run: |
+          set -euo pipefail
+          az acr build \
+            --registry "${ACR_NAME}" \
+            --image "koreops-pnr:${SOURCE_SHA}" \
+            --file KoreOps.PNR.StandaloneHost/Dockerfile \
+            .
+
+      - name: Resolve immutable digest and emit receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          PNR_DIGEST="$(az acr repository show \
+            --name "${ACR_NAME}" \
+            --image "koreops-pnr:${SOURCE_SHA}" \
+            --query digest -o tsv)"
+          [[ "${PNR_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          {
+            echo "### PNR build-only output"
+            echo "- source: \`${SOURCE_SHA}\`"
+            echo "- image: \`${REGISTRY}/koreops-pnr@${PNR_DIGEST}\`"
+            echo "- deployment performed: **no**"
+          } >> "${GITHUB_STEP_SUMMARY}"
+          printf '%s\n' "{\"eventType\":\"pnr.image.built\",\"sourceSha\":\"${SOURCE_SHA}\",\"imageDigest\":\"${PNR_DIGEST}\",\"movesMoney\":false,\"deploymentPerformed\":false}"
