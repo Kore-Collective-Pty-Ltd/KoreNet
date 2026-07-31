@@ -2569,26 +2569,25 @@ def create_app(
     # mcp-korenet / mcp-settlement observability servers (previously 404).
     app.include_router(korenet_tools_router)
 
-    # Business Suite BPM workflow engine — mounts /api/v1/bpm/* (workflow
-    # definitions, instances, tasks, approvals). The bridge/orchestrators
-    # (start_orchestration_workflow, bpm_sovereign_orchestrator) were already
-    # wired internally, but this CRUD/observability router was never exposed
-    # (register_business_suite was defined but never called). The companion
+    # Business Suite - mounts all eleven modules (BPM, Workspace, Intranet,
+    # Neobank, Ticketing, HR, Accounting, Finance, Fleet, Driver, suite index)
+    # under /api/v1/*. Only bpm_router used to be included because
+    # register_business_suite was defined but never called, so the
+    # business-suite-portal fetched dashboards no backend served. The companion
     # /api/bpm/* dashboard router (bpm_endpoints) is mounted via the external
     # FastAPI module list. Guarded fail-soft so a business-suite import issue can
     # never take down the core payment/settlement API surface.
     try:
-        from korenet_infrastructure.api.business_suite.bpm_router import (
-            router as business_suite_bpm_router,
+        from korenet_infrastructure.api.business_suite.register import (
+            register_business_suite,
         )
 
-        app.include_router(
-            business_suite_bpm_router,
-            dependencies=[Depends(auth_mw.require_auth)],
+        _business_suite_modules = register_business_suite(app, auth_mw.require_auth)
+        logger.info(
+            "Business Suite mounted: %d routers", _business_suite_modules
         )
-        logger.info("Business Suite BPM router mounted at /api/v1/bpm")
     except Exception as exc:  # noqa: BLE001
-        logger.error("Business Suite BPM router mount failed (non-fatal): %s", exc)
+        logger.error("Business Suite mount failed (non-fatal): %s", exc)
 
     # Segregated Treasury Clearing Core — clearing-based, fail-closed treasury
     # operating model (Treasury Core / Clearing / Switch / Settlement / Payroll /

@@ -1,0 +1,53 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-tenant-api-routes
+  namespace: default
+  labels:
+    app.kubernetes.io/name: korenet-tenant-api-routes
+    app.kubernetes.io/part-of: korenet
+  annotations:
+    # Lives in `default` so it can target korenet-korenet-api directly. The previous
+    # korenet-namespace bridge needed Endpoints pointing at another Service's ClusterIP,
+    # which nginx could reach but pod->Service traffic could not (double DNAT).
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - standardbank.korenet.cloud
+        - tenants.korenet.cloud
+        - vector.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: standardbank.korenet.cloud
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+    - host: tenants.korenet.cloud
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+    - host: vector.korenet.cloud
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
