@@ -1,4 +1,4 @@
-using Azure.Identity;
+using Azure;
 using Azure.Security.KeyVault.Secrets;
 using global::Common.Fabric.Audit;
 using KoreNet.API.Services;
@@ -97,9 +97,23 @@ public sealed class StandardBankPortalCredentialsService : IStandardBankPortalCr
             ?? $"https://{vaultName}.vault.azure.net";
 
         var stored = new List<string>();
+        if (!StandardBankKeyVaultCredentialFactory.TryCreate(
+                _configuration,
+                out var credential,
+                out var credentialReason))
+        {
+            return new StandardBankPortalCredentialStoreResult
+            {
+                Success = false,
+                CorrelationId = correlationId,
+                KeyVaultName = vaultName,
+                Message = $"Dedicated Standard Bank managed identity is unavailable: {credentialReason}",
+            };
+        }
+
         try
         {
-            var client = new SecretClient(new Uri(vaultUrl), new DefaultAzureCredential());
+            var client = new SecretClient(new Uri(vaultUrl), credential);
             await client.SetSecretAsync($"{prefix}-CLIENT-ID", request.ClientId.Trim(), cancellationToken);
             stored.Add($"{prefix}-CLIENT-ID");
             await client.SetSecretAsync($"{prefix}-CLIENT-SECRET", request.ClientSecret.Trim(), cancellationToken);
@@ -112,6 +126,24 @@ public sealed class StandardBankPortalCredentialsService : IStandardBankPortalCr
                 : request.BaseUrl.Trim().TrimEnd('/');
             await client.SetSecretAsync($"{prefix}-API-BASE-URL", baseUrl, cancellationToken);
             stored.Add($"{prefix}-API-BASE-URL");
+        }
+        catch (RequestFailedException ex) when (
+            ex.Status == 409
+            && string.Equals(ex.ErrorCode, "Conflict", StringComparison.OrdinalIgnoreCase))
+        {
+            _logger.LogWarning(
+                ex,
+                "Standard Bank credential alias is soft-deleted. CorrelationId={CorrelationId} Rail={Rail} Vault={Vault}",
+                correlationId,
+                rail,
+                vaultName);
+            return new StandardBankPortalCredentialStoreResult
+            {
+                Success = false,
+                CorrelationId = correlationId,
+                KeyVaultName = vaultName,
+                Message = $"The {rail} credential alias is soft-deleted in Key Vault and must be recovered or replaced before reuse.",
+            };
         }
         catch (Exception ex)
         {
@@ -126,7 +158,7 @@ public sealed class StandardBankPortalCredentialsService : IStandardBankPortalCr
                 Success = false,
                 CorrelationId = correlationId,
                 KeyVaultName = vaultName,
-                Message = "Failed to store credentials in Key Vault. Check API managed identity RBAC on koreconfigsa.",
+                Message = "Failed to store credentials in Key Vault. Review the audited server error for this correlation ID.",
             };
         }
 
@@ -147,7 +179,7 @@ public sealed class StandardBankPortalCredentialsService : IStandardBankPortalCr
             CorrelationId = correlationId,
             KeyVaultName = vaultName,
             StoredSecretNames = stored.ToArray(),
-            Message = "Standard Bank H2H credentials stored in Key Vault.",
+            Message = $"Standard Bank {rail} credentials stored in Key Vault.",
             Status = status,
         };
     }
