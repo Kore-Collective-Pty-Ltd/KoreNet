@@ -63,6 +63,7 @@ welcome-packs
 korenet-cli*
 # Large binary/archive files
 *.zip
+!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90013.0.0.zip
 *.pfx
 *.p12
 # Dev tooling

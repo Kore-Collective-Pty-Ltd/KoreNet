@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
+from zipfile import ZipFile
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "Scripts" / "rb_bob_m365_hub_plugin_publish_001.py"
@@ -30,23 +32,23 @@ def valid_parameters() -> dict:
     }
 
 
-def test_registered_parameters_and_package_pass() -> None:
-    assert RUNBOOK.validate_parameters(valid_parameters()) is None
-    zip_path = (
+def package_path() -> Path:
+    return (
         REPO
         / "MSTeamsNotification.Module"
         / "TeamsAgentManifests"
         / "production_zips"
         / f"{RUNBOOK.EXPECTED_SLUG}-copilot-manifest-v{RUNBOOK.EXPECTED_VERSION}.zip"
     )
-    assert RUNBOOK.validate_package(zip_path) is None
+
+
+def test_registered_parameters_and_package_pass() -> None:
+    assert RUNBOOK.validate_parameters(valid_parameters()) is None
+    assert RUNBOOK.validate_package(package_path()) is None
 
 
 def test_arbitrary_version_digest_and_action_fail_closed() -> None:
-    for key, value in (
-        ("version", "90012.0.0"),
-        ("zipSha256", "0" * 64),
-    ):
+    for key, value in (("version", "90014.0.0"), ("zipSha256", "0" * 64)):
         parameters = valid_parameters()
         parameters[key] = value
         assert key in RUNBOOK.validate_parameters(parameters)
@@ -64,6 +66,7 @@ def test_executor_registration_and_app_only_publisher_are_bound() -> None:
     )
     dockerignore = (REPO / ".dockerignore").read_text(encoding="utf-8")
     source = SCRIPT.read_text(encoding="utf-8")
+    package_name = "bob-the-builder-copilot-manifest-v90013.0.0.zip"
     assert RUNBOOK.RUNBOOK_ID in index
     assert "rb_bob_m365_hub_plugin_publish_001.py" in index
     assert "rb_bob_m365_hub_plugin_publish_001.py" in dockerfile
@@ -72,31 +75,19 @@ def test_executor_registration_and_app_only_publisher_are_bound() -> None:
     assert RUNBOOK.PUBLISHER_CLIENT_SECRET in source
     assert "fleet-deploy-refresh.dat" not in source
     assert "subprocess" not in source
-    assert "bob-the-builder-copilot-manifest-v90011.0.0.zip" in dockerfile
+    assert package_name in dockerfile
     assert (
-        "!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/"
-        "bob-the-builder-copilot-manifest-v90011.0.0.zip" in dockerignore
+        f"!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/{package_name}"
+        in dockerignore
     )
 
 
-def test_package_exposes_every_openapi_operation_to_m365() -> None:
-    zip_path = (
-        REPO
-        / "MSTeamsNotification.Module"
-        / "TeamsAgentManifests"
-        / "production_zips"
-        / f"{RUNBOOK.EXPECTED_SLUG}-copilot-manifest-v{RUNBOOK.EXPECTED_VERSION}.zip"
-    )
-    assert RUNBOOK.validate_package(zip_path) is None
-
-    from zipfile import ZipFile
-    import json
-
-    with ZipFile(zip_path) as archive:
+def test_package_exposes_all_governed_operations_to_m365() -> None:
+    assert RUNBOOK.validate_package(package_path()) is None
+    with ZipFile(package_path()) as archive:
         plugin = json.loads(archive.read("korenet-tools-plugin.json"))
         openapi = json.loads(archive.read("korenet-tools-openapi.json"))
 
-    assert plugin["namespace"] == "KoreNetTools"
     operations = {
         operation["operationId"]
         for path_item in openapi["paths"].values()
@@ -105,8 +96,23 @@ def test_package_exposes_every_openapi_operation_to_m365() -> None:
     }
     functions = {function["name"] for function in plugin["functions"]}
     runtime_bindings = set(plugin["runtimes"][0]["run_for_functions"])
+    registration = next(
+        function
+        for function in plugin["functions"]
+        if function["name"] == "requestRunbookRegistration"
+    )
+    assert plugin["namespace"] == "KoreNetTools"
     assert operations == functions == runtime_bindings
-    assert len(operations) == 57
+    assert len(operations) == 60
+    assert {
+        "getPnrGoLiveStatus",
+        "prepareApprovalEnvelopeSigningRequest",
+        "requestRunbookRegistration",
+    } <= operations
+    assert registration["capabilities"]["security_info"]["data_handling"] == [
+        "ResourceStateUpdate"
+    ]
+    assert registration["capabilities"]["confirmation"]["type"] == "AdaptiveCard"
 
 
 def test_published_version_detection_is_fail_closed() -> None:
