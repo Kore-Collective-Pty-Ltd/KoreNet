@@ -21,5 +21,8 @@ CREATE TABLE IF NOT EXISTS koreid_control.forced_settlement_attempts (
 CREATE INDEX IF NOT EXISTS ix_forced_settlement_attempts_idempotency
     ON koreid_control.forced_settlement_attempts (idempotency_key);
 
+CREATE UNIQUE INDEX IF NOT EXISTS ux_forced_settlement_attempts_idempotency
+    ON koreid_control.forced_settlement_attempts (idempotency_key);
+
 CREATE INDEX IF NOT EXISTS ix_forced_settlement_attempts_kore_id_created
     ON koreid_control.forced_settlement_attempts (kore_id, created_at_utc DESC);

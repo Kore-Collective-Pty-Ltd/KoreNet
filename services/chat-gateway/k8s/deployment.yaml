@@ -34,7 +34,7 @@ spec:
         - name: chat-gateway
           # Built + pushed by: az acr build -r korenetsacr -t chat-gateway:<tag> \
           #   -f services/chat-gateway/Dockerfile services/chat-gateway
-          image: korenetsacr.azurecr.io/chat-gateway:v3.0.0-full-20260728
+          image: korenetsacr.azurecr.io/chat-gateway:hub-v2-sbfix-20260726
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -57,9 +57,9 @@ spec:
             # would 404 on failover). Verified via `az cognitiveservices account
             # deployment list -n korehubservices -g AI`.
             - name: AZURE_OPENAI_DEPLOYMENT
-              value: "gpt-5.4-pro"
+              value: "gpt-5.5"
             - name: CHAT_GATEWAY_AZURE_FALLBACKS
-              value: "gpt-5.5,gpt-4.1"
+              value: "gpt-5.4-pro,gpt-4.1"
             # VectorMesh unified memory + PRIME instance registry (digital twins).
             - name: BENJII_MEMORY_URL
               value: "http://benjii-prime.default.svc.cluster.local"
@@ -77,6 +77,16 @@ spec:
               value: "korenet-servicebus.servicebus.windows.net"
             - name: CHAT_GATEWAY_CRON_NAMESPACE
               value: "default"
+            # Durable, replica-shared agent chat sessions. Primary backing is the
+            # ConfigMap chat-gateway-sessions in this namespace (written via the
+            # in-cluster k8s API; RBAC in k8s/sessions-rbac.yaml). The /data path
+            # is a per-pod cache/fallback. Caps keep the ConfigMap under 1 MiB.
+            - name: CHAT_GATEWAY_SESSIONS_NAMESPACE
+              value: "korenet-copilot"
+            - name: CHAT_GATEWAY_SESSIONS_CONFIGMAP
+              value: "chat-gateway-sessions"
+            - name: CHAT_GATEWAY_SESSIONS_PATH
+              value: "/data/chat-gateway-sessions.json"
             # EventBus monitor — Service Bus via Workload Identity (the FQDN of the
             # KoreNet Service Bus namespace; a connection string is NOT required).
             # korenet-servicebus is the namespace that actually hosts the error/quest
@@ -87,19 +97,14 @@ spec:
               value: "korenet-servicebus.servicebus.windows.net"
             - name: CHAT_GATEWAY_EVENTBUS_SUBSCRIPTION
               value: "mcp-korenet"
-            # Claude Opus 5 primary, served from Azure AI Foundry (korenetfoundry-resource,
-            # not the public Anthropic API); falls back to Azure OpenAI (gpt-5.4-pro) if
-            # the key is absent or the call fails. Same proven secret as korenet-msteams
-            # (mirrored into this namespace since k8s Secrets are namespace-scoped).
-            - name: ANTHROPIC_BASE_URL
-              value: "https://korenetfoundry-resource.cognitiveservices.azure.com/anthropic"
-            - name: ANTHROPIC_MODEL
-              value: "claude-opus-5"
+            # Claude Opus 4.8 primary key (optional). Present only when the optional
+            # SecretProviderClass overlay (secretproviderclass.yaml) is applied +
+            # mounted; otherwise the gateway falls back to Azure OpenAI (gpt-5.5).
             - name: ANTHROPIC_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: azure-anthropic-credentials
-                  key: api-key
+                  name: chat-gateway-secrets
+                  key: ANTHROPIC_API_KEY
                   optional: true
             # Q.U.E.S.T. envelope material for benjii-prime unified-memory calls.
             # A short-lived HS256 fleet JWT is minted per call from KORENET_JWT_SECRET

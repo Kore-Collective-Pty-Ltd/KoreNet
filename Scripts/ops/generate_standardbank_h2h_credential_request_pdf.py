@@ -29,8 +29,8 @@ ACCENT = colors.HexColor("#1B6CA8")
 LIGHT = colors.HexColor("#EEF3F8")
 GREY = colors.HexColor("#5A6672")
 
-PORTAL_UI = "https://standardbank.edge.korenet.cloud/h2h-credentials"
-API_BASE = "https://standardbank.edge.korenet.cloud"
+PORTAL_UI = "https://standardbank.korenet.cloud/h2h-credentials"
+API_BASE = "https://standardbank.korenet.cloud"
 STATUS_PATH = "/api/v1/standardbank/h2h/credentials/status"
 UPLOAD_PATH = "/api/v1/standardbank/h2h/credentials"
 CONFIRMATION_PHRASE = "CONFIRM STANDARD BANK PORTAL CREDENTIALS"
@@ -117,7 +117,7 @@ def bullets(items: list[str], s: dict[str, ParagraphStyle]) -> ListFlowable:
     )
 
 
-def build(output: Path, contact: str, sender: str, reference: str) -> Path:
+def build(output: Path, contact: str, contact_email: str, sender: str, reference: str) -> Path:
     s = build_styles()
     generated = datetime.now(timezone.utc).strftime("%d %B %Y")
 
@@ -136,7 +136,7 @@ def build(output: Path, contact: str, sender: str, reference: str) -> Path:
         f"Reference {reference} &nbsp;|&nbsp; {generated}", s["subtitle"]))
     f.append(HRFlowable(width="100%", thickness=1.1, color=ACCENT, spaceAfter=10))
 
-    f.append(Paragraph(f"For the attention of: {contact}", s["body"]))
+    f.append(Paragraph(f"For the attention of: {contact} &lt;{contact_email}&gt;", s["body"]))
     f.append(Paragraph(
         "This document sets out what KoreNet requires from Standard Bank to complete the "
         "Host-to-Host (H2H) integration, how the credentials should be delivered, and what "
@@ -160,45 +160,54 @@ def build(output: Path, contact: str, sender: str, reference: str) -> Path:
     f.append(credential_table(s))
     f.append(Spacer(1, 6))
     f.append(Paragraph(
-        "If a <b>sandbox</b> credential set is also available, please issue both. KoreNet keeps sandbox "
-        "and production as fully independent rails, and having sandbox lets us prove the integration "
-        "end-to-end before anything is pointed at production.", s["body"]))
+        "Please send <b>one set only</b> &mdash; the live H2H set. The build currently deployed stores a "
+        "single credential set, so a sandbox set sent now would <b>replace</b> the live one rather than "
+        "sit alongside it. If Standard Bank also issues sandbox credentials, please hold them; KoreNet "
+        "will request them once separate storage is released.", s["body"]))
 
     f.append(Paragraph("3. How to deliver them securely", s["h2"]))
-    f.append(Paragraph("Please do <b>not</b> send these by email. Either option below is acceptable:", s["body"]))
+    f.append(Paragraph("Please do <b>not</b> send these by email. Any option below is acceptable:", s["body"]))
     f.append(bullets([
-        f"<b>Option A &mdash; secure upload page.</b> Enter them directly at "
-        f"<font color='#1B6CA8'>{PORTAL_UI}</font>. Values are written straight into our "
-        "Azure Key Vault and are not visible to KoreNet staff in transit or at rest.",
-        "<b>Option B &mdash; verbal handover.</b> Call the KoreNet contact below and read the values out.",
+        "<b>Option A &mdash; secure upload page (recommended).</b> Open the page below, paste "
+        "the four values and the upload token KoreNet sent you separately, and submit. Nothing "
+        "is stored in your browser.",
+        "<b>Option B &mdash; verbal handover.</b> Call the KoreNet contact below and read the "
+        "values out.",
         "<b>Option C &mdash; API.</b> If your team prefers machine-to-machine, see section 5.",
     ], s))
+    f.append(Spacer(1, 4))
+    f.append(code_block(PORTAL_UI, s))
     f.append(Paragraph(
-        "Options A and C require a one-time upload token, which KoreNet will issue to you directly "
-        "and separately from this document.", s["note"]))
+        "The page is served over TLS on KoreNet's own domain and posts directly to the capture "
+        "endpoint. It requires the upload token, which is deliberately not embedded in the page.",
+        s["note"]))
 
     f.append(Paragraph("4. Checking the current state", s["h2"]))
     f.append(Paragraph("This endpoint is read-only and returns no secret values:", s["body"]))
     f.append(code_block(f"GET {API_BASE}{STATUS_PATH}", s))
     f.append(Paragraph(
-        "Before onboarding, every <font face='Courier'>h2H*Configured</font> flag reads "
-        "<font face='Courier'>false</font>. After a successful upload, "
-        "<font face='Courier'>h2HFullyConfigured</font> becomes <font face='Courier'>true</font>.", s["body"]))
+        "Before onboarding, <font face='Courier'>clientIdConfigured</font>, "
+        "<font face='Courier'>clientSecretConfigured</font> and "
+        "<font face='Courier'>apiKeyConfigured</font> all read <font face='Courier'>false</font>. "
+        "After a successful upload, <font face='Courier'>fullyConfigured</font> becomes "
+        "<font face='Courier'>true</font>.", s["body"]))
 
     f.append(PageBreak())
 
     f.append(Paragraph("5. API upload (optional, for your integration team)", s["h2"]))
+    f.append(Paragraph(
+        "This route requires the one-time upload token KoreNet will supply separately. Without "
+        "it the endpoint returns HTTP 503 and no credentials are accepted.", s["body"]))
     f.append(code_block(f"""
 POST {API_BASE}{UPLOAD_PATH}
 Content-Type: application/json
 X-StandardBank-Portal-Credential-Token: <upload token supplied separately>
 
 {{
-  "rail": "h2h",
-  "clientId": "<H2H client id>",
-  "clientSecret": "<H2H client secret>",
-  "apiKey": "<H2H api key>",
-  "baseUrl": "<H2H endpoint URL>",
+  "clientId": "<client id>",
+  "clientSecret": "<client secret>",
+  "apiKey": "<api key>",
+  "baseUrl": "<endpoint URL, optional>",
   "confirmationPhrase": "{CONFIRMATION_PHRASE}"
 }}
 """, s))
@@ -207,16 +216,20 @@ X-StandardBank-Portal-Credential-Token: <upload token supplied separately>
         f"character: <b>{CONFIRMATION_PHRASE}</b>. Any variation is rejected. "
         f"<font face='Courier'>baseUrl</font> may be omitted to accept the default.", s["body"]))
     f.append(Paragraph(
-        "Set <font face='Courier'>\"rail\": \"sandbox\"</font> to load the sandbox set. Each rail is "
-        "stored independently &mdash; loading one does not affect the other.", s["body"]))
+        "<b>Do not send a <font face='Courier'>rail</font> field.</b> The deployed build ignores it and "
+        "always writes the live slot, so naming a rail does not create a separate set &mdash; it "
+        "silently replaces the live one.", s["body"]))
+    f.append(Paragraph(
+        "Send this call <b>once</b>. Each successful upload overwrites the previous values. To correct "
+        "a value later, resend the complete set of four rather than a partial update.", s["body"]))
 
     f.append(Paragraph("6. What happens after you upload", s["h2"]))
     f.append(bullets([
         "Credentials are written directly to KoreNet's Azure Key Vault. They are never logged, "
         "never written to disk, and are not retrievable by KoreNet operators.",
         "The rail remains <b>inactive</b>. Capturing credentials does not enable payments.",
-        "Each rail is independent and starts <b>disarmed</b>. A second, separate authorisation "
-        "step arms it, performed by KoreNet's sovereign signer and independently audited.",
+        "The rail starts <b>disarmed</b>. A second, separate authorisation step arms it, performed "
+        "by KoreNet's sovereign signer and independently audited.",
         "A disarmed rail cannot transmit, but its payment statuses remain readable &mdash; so "
         "anything already in flight can still be reconciled.",
         "Both steps are reversible &mdash; the rail can be disarmed and credentials rotated at any time.",
@@ -237,9 +250,10 @@ X-StandardBank-Portal-Credential-Token: <upload token supplied separately>
     f.append(Paragraph("8. Summary of what we are asking for", s["h2"]))
     f.append(bullets([
         "<b>H2H credential set</b> &mdash; Client ID, Client Secret, API Key, API Base URL. Required.",
-        "<b>Sandbox credential set</b> &mdash; the same four items for the sandbox environment. "
-        "Optional, but strongly preferred so we can prove the integration without touching production.",
+        "<b>One set only</b> &mdash; please do not send sandbox credentials at this stage. They would "
+        "replace the live set rather than sit alongside it.",
         "Delivered via the secure upload page, verbally, or by API &mdash; never by email.",
+        "Delivered verbally or by API &mdash; never by email.",
     ], s))
 
     f.append(Paragraph("9. Contact", s["h2"]))
@@ -262,12 +276,13 @@ def main() -> None:
     ap.add_argument("--output", type=Path,
                     default=Path("docs/standard_bank/KoreNet_StandardBank_H2H_Credential_Request.pdf"))
     ap.add_argument("--contact", default="Phemelo")
+    ap.add_argument("--contact-email", dest="contact_email", default="phemelo@korenet.cloud")
     ap.add_argument("--sender", default="Bryan Maiden")
     ap.add_argument("--reference", default="KN-SB-H2H-ONBOARD-001")
     args = ap.parse_args()
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    out = build(args.output, args.contact, args.sender, args.reference)
+    out = build(args.output, args.contact, args.contact_email, args.sender, args.reference)
     print(f"written: {out.resolve()}  ({out.stat().st_size:,} bytes)")
 
 

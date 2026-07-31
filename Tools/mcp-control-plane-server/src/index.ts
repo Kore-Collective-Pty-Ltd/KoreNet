@@ -14,7 +14,6 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
-import { getKoreNetApiBearer } from './korenetApiAuth.js';
 import { createToolFailureResult } from './toolFailureResult.js';
 
 
@@ -27,11 +26,6 @@ type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 const SERVICE_NAME = 'mcp-control-plane-server';
 const KORENET_API_BASE_URL = process.env['KORENET_API_BASE_URL'];
 const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? `${KORENET_API_BASE_URL}/.default`;
-const KORENET_API_BEARER = process.env['KORENET_API_BEARER'];
-const KORENET_JWT_SECRET = process.env['KORENET_JWT_SECRET'];
-const KORENET_JWT_ISSUER = process.env['KORENET_JWT_ISSUER'] ?? 'korenet.cloud';
-const KORENET_JWT_AUDIENCE = process.env['KORENET_JWT_AUDIENCE'] ?? 'api.korenet.cloud';
-const KORENET_JWT_SUBJECT = process.env['KORENET_JWT_SUBJECT'] ?? 'mcp-control-plane-observability';
 const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
 const ERROR_TOPIC = 'korenet-infrastructure-errors';
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
@@ -100,20 +94,11 @@ async function routeError(correlationId: string, errorCode: string, message: str
 
 async function korenetGet(path: string, correlationId: string): Promise<unknown> {
   if (!KORENET_API_BASE_URL) throw new Error('KORENET_API_BASE_URL env var is required');
-  const token = await getKoreNetApiBearer({
-    bearer: KORENET_API_BEARER,
-    jwtSecret: KORENET_JWT_SECRET,
-    issuer: KORENET_JWT_ISSUER,
-    audience: KORENET_JWT_AUDIENCE,
-    subject: KORENET_JWT_SUBJECT,
-    acquireEntraToken: async () => {
-      const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
-      return tokenResponse?.token ?? '';
-    },
-  });
+  const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
+  if (!tokenResponse?.token) throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
   const response = await fetch(`${KORENET_API_BASE_URL}${path}`, {
     method: 'GET',
-    headers: { Authorization: `Bearer ${token}`, 'x-correlation-id': correlationId, Accept: 'application/json' },
+    headers: { Authorization: `Bearer ${tokenResponse.token}`, 'x-correlation-id': correlationId, Accept: 'application/json' },
     signal: AbortSignal.timeout(KORENET_GET_TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`KoreNet API error ${response.status} for ${path}: ${await response.text()}`);
