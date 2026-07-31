@@ -138,6 +138,17 @@ public sealed class ComplianceDigestServiceTests
         Assert.IsType<ComplianceDigestService>(scope.ServiceProvider.GetRequiredService<IComplianceDigestService>());
     }
 
+    [Fact]
+    public void ProductionRegistration_UsesScopedComplianceDigestService()
+    {
+        var repositoryRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
+        var programSource = File.ReadAllText(Path.Combine(repositoryRoot, "KoreNet.API", "Program.cs"));
+        Assert.Contains(
+            "AddScoped<KoreNet.API.Services.IComplianceDigestService, KoreNet.API.Services.ComplianceDigestService>()",
+            programSource,
+            StringComparison.Ordinal);
+    }
+
     private static ComplianceDigestService CreateService(
         Dictionary<string, VaultConfigEntry> mappings,
         FakeMasterService master,
