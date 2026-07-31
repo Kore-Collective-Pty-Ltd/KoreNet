@@ -1,4 +1,8 @@
+using Azure.Core;
+using Azure.Identity;
+using Azure.Security.KeyVault.Secrets;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -88,9 +92,28 @@ public static class DependencyInjectionExtensions
         services.AddHttpClient<CapitecService>();
         
         services.AddSingleton<IEnhancedKeyVaultMonitoringService, EnhancedKeyVaultMonitoringService>();
-        services.AddHostedService<AutomatedSecretRotationService>();
-        services.AddScoped<IAutomatedSecretRotationService>(provider => 
-            provider.GetServices<IHostedService>().OfType<AutomatedSecretRotationService>().First());
+        services.TryAddSingleton<TokenCredential>(_ => new DefaultAzureCredential(
+            new DefaultAzureCredentialOptions
+            {
+                ExcludeEnvironmentCredential = true,
+                ExcludeSharedTokenCacheCredential = true,
+                ExcludeVisualStudioCredential = true,
+                ExcludeVisualStudioCodeCredential = true,
+                ExcludeAzureCliCredential = true,
+                ExcludeAzurePowerShellCredential = true,
+                ExcludeAzureDeveloperCliCredential = true,
+                ExcludeInteractiveBrowserCredential = true
+            }));
+        services.TryAddSingleton(provider =>
+        {
+            var keyVaultUrl = configuration["KeyVault:Url"] ?? "https://koreconfigsa.vault.azure.net/";
+            return new SecretClient(new Uri(keyVaultUrl), provider.GetRequiredService<TokenCredential>());
+        });
+        services.AddHttpClient<IDatabaseCredentialRotationProvider, ManagedIdentityDatabaseCredentialRotationProvider>();
+        services.TryAddSingleton<AutomatedSecretRotationService>();
+        services.TryAddSingleton<IAutomatedSecretRotationService>(provider =>
+            provider.GetRequiredService<AutomatedSecretRotationService>());
+        services.AddHostedService(provider => provider.GetRequiredService<AutomatedSecretRotationService>());
         
         services.AddScoped<IKeyVaultService, KeyVaultService>();
         services.AddScoped<IBarclaysPdfService, BarclaysPdfService>();

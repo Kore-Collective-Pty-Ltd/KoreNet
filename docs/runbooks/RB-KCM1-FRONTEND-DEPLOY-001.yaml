@@ -1,0 +1,60 @@
+apiVersion: korenet.cloud/v1
+kind: Runbook
+metadata:
+  name: RB-KCM1-FRONTEND-DEPLOY-001
+  title: KCM1 Payroll-Ready Control Center Frontend Deployment
+  classification: infrastructure-customer-visible
+  status: ACTIVE
+spec:
+  armed: false
+  moneyMovement: false
+  payrollExecution: false
+  customerVisible: true
+  severity: HIGH
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KCM1-FRONTEND-DEPLOY-001"
+  gates:
+    pnrPreflight: required
+    killSwitchClear: required
+    rs256ApprovalEnvelope: required
+    trustedAuthorityRegistry: required
+    singleUseNonce: required
+    changeFreeze: required
+    exactConfirmationPhrase: required
+  target:
+    namespace: default
+    ingress: korenet-kcm1
+    host: kcm1.korenet.cloud
+    sourceCommit: fe444094f3
+    previousBackend:
+      service: crm-portal
+      port: 8080
+    targetBackend:
+      service: kcm1-controlcenter-bridge
+      port: 80
+  validation:
+    kubernetes:
+      exactHost: kcm1.korenet.cloud
+      exactPath: /
+      compareAndSwap: true
+    publicPaths:
+      - /
+      - /health
+      - /payroll-readiness
+    requiredBundleSignals:
+      - payroll-readiness
+      - KCM1 Payroll Readiness
+      - RB-KCM1-PAYROLL-READINESS-001
+      - STOP CONDITION
+    propagationWindowSeconds: 180
+  rollback:
+    enabled: true
+    restoreBackend:
+      service: crm-portal
+      port: 8080
+  audit:
+    topic: korenet-infrastructure-errors
+    teamsAlert: true
+    events:
+      - RUNBOOK_EXECUTION_AUTHORIZED
+      - RUNBOOK_EXECUTION_FAILED
+      - RUNBOOK_EXECUTION_COMPLETED

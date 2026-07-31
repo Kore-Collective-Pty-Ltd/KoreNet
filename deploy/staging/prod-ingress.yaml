@@ -11553,9 +11553,9 @@ items:
         paths:
         - backend:
             service:
-              name: korenet-api
+              name: kcm1-controlcenter-bridge
               port:
-                number: 8080
+                number: 80
           path: /
           pathType: Prefix
     tls:
