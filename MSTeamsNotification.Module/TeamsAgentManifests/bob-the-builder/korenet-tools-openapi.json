@@ -1,9 +1,9 @@
-{
+﻿{
   "openapi": "3.0.1",
   "info": {
     "title": "KoreNet Orchestration Tools API",
-    "description": "Standard tool contracts for all KoreNet Foundry fleet agents. Provides fleet registry lookup, agent-to-agent routing, HTTP orchestration, Microsoft Graph API messaging, Azure Service Bus EventBus event publishing, EventHub callback endpoints, GitHub repository posture, AKS/cluster runtime posture, and Entra/Agents 365 posture. All errors MUST be published via publishError before returning.",
-    "version": "777.7.0",
+    "description": "Standard tool contracts for all KoreNet Foundry fleet agents. Provides fleet registry lookup, agent-to-agent routing, HTTP orchestration, Microsoft Graph API messaging, Azure Service Bus EventBus event publishing, EventHub callback endpoints, GitHub repository posture, AKS/cluster runtime posture, Entra/Agents 365 posture, Treasury positions/liquidity, Microsoft Fabric transaction reads, and read-only PostgreSQL schema discovery and queries. All errors MUST be published via publishError before returning.",
+    "version": "81.0.0",
     "contact": {
       "name": "KoreNet Teams Integration",
       "url": "https://korenet.cloud",
@@ -16,7 +16,11 @@
       "description": "KoreNet Production API \u2014 .NET 10, Managed Identity auth"
     }
   ],
-  "security": [],
+  "security": [
+    {
+      "ManagedIdentity": []
+    }
+  ],
   "paths": {
     "/api/v1/fleet/agents": {
       "get": {
@@ -638,6 +642,42 @@
         "responses": { "201": { "description": "Issue created.", "content": { "application/json": { "schema": { "type": "object" } } } } }
       }
     },
+    "/api/v1/github/runbook-registration-requests": {
+      "post": {
+        "operationId": "requestRunbookRegistration",
+        "summary": "Request governed runbook registration review",
+        "description": "Creates a validated, deduplicated GitHub registration-review issue with runbook metadata, implementation paths, tests, movement flags, and evidence. This does not register, enable, sign, arm, or execute a runbook.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["runbookId", "title", "risk", "movesMoney", "setsCustomerVisible", "defaultDryRun", "specPath", "handlerPath", "requiredParameters", "testPaths", "implementationEvidence"],
+                "properties": {
+                  "runbookId": { "type": "string", "pattern": "^RB-[A-Za-z0-9-]+$" },
+                  "title": { "type": "string", "maxLength": 200 },
+                  "risk": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+                  "movesMoney": { "type": "boolean" },
+                  "setsCustomerVisible": { "type": "boolean" },
+                  "defaultDryRun": { "type": "boolean" },
+                  "specPath": { "type": "string" },
+                  "handlerPath": { "type": "string" },
+                  "requiredParameters": { "type": "array", "items": { "type": "string" } },
+                  "testPaths": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+                  "implementationEvidence": { "type": "string", "maxLength": 4000 },
+                  "correlationId": { "type": "string", "format": "uuid" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Registration request created in PENDING_REVIEW state.", "content": { "application/json": { "schema": { "type": "object" } } } },
+          "409": { "description": "An open registration request already exists." }
+        }
+      }
+    },
     "/api/v1/events/fanout": {
       "post": {
         "operationId": "publishFanOut",
@@ -883,6 +923,42 @@
         "responses": { "200": { "description": "Control-plane status.", "content": { "application/json": { "schema": { "type": "object" } } } } }
       }
     },
+    "/api/v1/governance/pnr/status": {
+      "get": {
+        "operationId": "getPnrGoLiveStatus",
+        "summary": "Read the live PNR go-live gate",
+        "description": "Returns the live PNR arming state and safety stop control status through the Sovereign Gateway. Read-only: this function cannot arm or revoke PNR.",
+        "responses": { "200": { "description": "PNR gate status.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/governance/approval-envelope/prepare": {
+      "post": {
+        "operationId": "prepareApprovalEnvelopeSigningRequest",
+        "summary": "Prepare an unsigned runbook approval envelope",
+        "description": "Builds the canonical parameter hash, nonce, timestamps, and unsigned RS256 envelope for an enrolled human authority to sign externally. This function has no signing key and cannot approve or execute a runbook.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["runbookId", "authorityId", "authorityRole", "sourceChannel", "parameters"],
+                "properties": {
+                  "runbookId": { "type": "string" },
+                  "authorityId": { "type": "string" },
+                  "authorityRole": { "type": "string" },
+                  "sourceChannel": { "type": "string" },
+                  "parameters": { "type": "object" },
+                  "correlationId": { "type": "string", "format": "uuid" },
+                  "lifetimeSeconds": { "type": "integer", "minimum": 1, "maximum": 300, "default": 300 }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Unsigned envelope and signing payload.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
     "/api/v1/mesh/status": {
       "get": {
         "operationId": "getMeshStatus",
@@ -928,15 +1004,99 @@
         "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } },
         "responses": { "200": { "description": "MCP response.", "content": { "application/json": { "schema": { "type": "object" } } } } }
       }
+    },
+    "/api/v1/korenet/treasury/positions": {
+      "get": {
+        "operationId": "getTreasuryPositions",
+        "summary": "Get treasury positions",
+        "description": "Per-currency net treasury positions (native + base) from the treasury-os service. Read-only. Always include correlationId when tracing.",
+        "responses": { "200": { "description": "Per-currency net positions.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/korenet/treasury/liquidity": {
+      "get": {
+        "operationId": "getTreasuryLiquidity",
+        "summary": "Get treasury liquidity coverage",
+        "description": "Treasury liquidity-coverage snapshot (LCR / coverage ratios) from the treasury-os service. Read-only.",
+        "responses": { "200": { "description": "Liquidity coverage snapshot.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/fabric/query": {
+      "get": {
+        "operationId": "queryFabricTransaction",
+        "summary": "Query the Fabric transaction store by UETR",
+        "description": "Read a transaction from the Microsoft Fabric transaction store by UETR through the approval-required Fabric gateway. Read-only. Use ROUTE-{routeId} as the uetr to read fleet route delivery status.",
+        "parameters": [
+          { "name": "uetr", "in": "query", "required": true, "schema": { "type": "string", "minLength": 1 }, "description": "Unique end-to-end transaction reference, or ROUTE-{routeId} for a fleet route." },
+          { "name": "correlationId", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Correlation id for tracing." }
+        ],
+        "responses": { "200": { "description": "Fabric transaction record.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/postgres/schemas": {
+      "get": {
+        "operationId": "listPostgresSchemas",
+        "summary": "List PostgreSQL schemas",
+        "description": "List non-system PostgreSQL schemas via the read-only postgres gateway (Workload Identity). Read-only  -  no DDL/DML.",
+        "responses": { "200": { "description": "Schema list.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/postgres/tables": {
+      "get": {
+        "operationId": "listPostgresTables",
+        "summary": "List PostgreSQL tables in a schema",
+        "description": "List tables and views within a schema via the read-only postgres gateway. Read-only.",
+        "parameters": [
+          { "name": "schema", "in": "query", "required": false, "schema": { "type": "string", "default": "public", "minLength": 1 }, "description": "Schema name (default: public)." }
+        ],
+        "responses": { "200": { "description": "Table/view list.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/postgres/table": {
+      "get": {
+        "operationId": "describePostgresTable",
+        "summary": "Describe a PostgreSQL table",
+        "description": "Describe a table's column metadata and indexes via the read-only postgres gateway. Read-only.",
+        "parameters": [
+          { "name": "table", "in": "query", "required": true, "schema": { "type": "string", "minLength": 1 }, "description": "Table name." },
+          { "name": "schema", "in": "query", "required": false, "schema": { "type": "string", "default": "public", "minLength": 1 }, "description": "Schema name (default: public)." }
+        ],
+        "responses": { "200": { "description": "Column and index metadata.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/postgres/query": {
+      "post": {
+        "operationId": "runPostgresQuery",
+        "summary": "Run a read-only PostgreSQL SELECT",
+        "description": "Run a read-only parameterized SELECT/WITH query via the postgres gateway. No DDL/DML/stored-procedures  -  enforced server-side. Always include correlationId.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object",
+          "required": ["sql"],
+          "properties": {
+            "sql": { "type": "string", "minLength": 1, "description": "Parameterized SELECT/WITH statement. Use $1, $2 placeholders bound to params." },
+            "params": { "type": "array", "items": { "description": "A single positional parameter value (string, number, boolean, or null)." }, "description": "Positional parameter values for the placeholders." },
+            "maxRows": { "type": "integer", "default": 100, "minimum": 1, "maximum": 1000, "description": "Maximum rows to return (1-1000, default 100)." },
+            "correlationId": { "type": "string", "description": "Correlation id for tracing." }
+          },
+          "additionalProperties": false
+        } } } },
+        "responses": { "200": { "description": "Query rows.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
     }
   },
   "components": {
     "securitySchemes": {
-      "KoreNetJwt": {
-        "type": "http",
-        "scheme": "bearer",
-        "bearerFormat": "JWT",
-        "description": "Per-agent KoreNet sovereign JWT (HS256, minted from the agent's Key Vault identity bundle). Presented as 'Authorization: Bearer <jwt>'. Registered in the Teams Admin Center secret vault and injected by the plugin runtime (ApiKeyPluginVault). The gateway validates it via KoreNetAuth; LICK-HMAC + mTLS are applied server-side on the downstream sovereign hop."
+      "ManagedIdentity": {
+        "type": "oauth2",
+        "description": "Azure Managed Identity / OBO token. Scope: api://api.korenet.cloud/.default",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://login.microsoftonline.com/korenet.cloud/oauth2/v2.0/token",
+            "scopes": {
+              "api://api.korenet.cloud/.default": "Full access to KoreNet APIs via Managed Identity"
+            }
+          }
+        }
       }
     },
     "schemas": {
