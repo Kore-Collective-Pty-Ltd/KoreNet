@@ -1505,6 +1505,10 @@ EventHub: EventHub is never used as an agent discovery mechanism; errors publish
             $domainTopicsStr = if (@($entry.DomainTopics).Count -gt 0) { $entry.DomainTopics -join ", " } else { "none" }
 
             $agentPlugin = Get-SafeJson $PluginSrc
+            if ([string]::IsNullOrWhiteSpace([string]$agentPlugin.namespace) -or
+                [string]$agentPlugin.namespace -notmatch '^[A-Za-z0-9]+$') {
+                throw "Plugin manifest namespace is required and must match ^[A-Za-z0-9]+$"
+            }
             # ── Vault auth (ApiKeyPluginVault) for EVERY agent's tools runtime ──
             # The KoreNet Tools OpenApi runtime must authenticate from the Teams
             # secure vault, otherwise M365 Copilot drops the plugin functions
