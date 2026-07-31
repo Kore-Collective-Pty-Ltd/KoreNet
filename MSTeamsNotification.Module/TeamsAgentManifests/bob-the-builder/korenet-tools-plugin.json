@@ -41,6 +41,7 @@
         "getGitHubPullRequests",
         "getGitHubActions",
         "createGitHubIssue",
+        "requestRunbookRegistration",
         "publishFanOut",
         "subscribeToTopic",
         "receiveMessages",
@@ -61,6 +62,8 @@
         "getCrmData",
         "listControlPlanes",
         "getControlPlaneStatus",
+        "getPnrGoLiveStatus",
+        "prepareApprovalEnvelopeSigningRequest",
         "getMeshStatus",
         "retrieveMemory",
         "writeMemory",
@@ -254,6 +257,22 @@
       "description": "Verify Microsoft Entra app roles, Microsoft Graph consent, M365 Copilot integration, and Agents 365 assignment posture. Global Administrator or Privileged Role Administrator approval is required for privileged tenant access; agents must not auto-assign privileged access."
     },
     {
+      "name": "requestRunbookRegistration",
+      "description": "Submit a complete runbook registration request for human engineering and governance review. Requires canonical metadata, implementation paths, tests, parameters, and evidence. Returns PENDING_REVIEW only; never registered, enabled, signed, armed, or executed.",
+      "capabilities": {
+        "confirmation": {
+          "type": "AdaptiveCard",
+          "title": "Submit runbook registration request?",
+          "body": "This creates a GitHub governance-review issue. It does not register, enable, sign, arm, or execute the runbook."
+        },
+        "security_info": {
+          "data_handling": [
+            "ResourceStateUpdate"
+          ]
+        }
+      }
+    },
+    {
       "name": "getManifestHealth",
       "description": "Returns deterministic health for every Teams/Copilot manifest package including required files, plugin tools, persona training, two-way communications, EventHub, Graph API, GitHub, cluster/runtime, and Agents 365/Entra posture."
     },
@@ -332,6 +351,14 @@
     {
       "name": "getCrmData",
       "description": "Returns CRM portal summary: active customers, onboarding queue, KYC status, recent interactions, and customer health scores."
+    },
+    {
+      "name": "getPnrGoLiveStatus",
+      "description": "Returns the live PNR arming state and safety stop control status through the Sovereign Gateway. Read-only: this function cannot arm or revoke PNR."
+    },
+    {
+      "name": "prepareApprovalEnvelopeSigningRequest",
+      "description": "Builds the canonical parameter hash, nonce, timestamps, and unsigned RS256 envelope for an enrolled human authority to sign externally. This function has no signing key and cannot approve or execute a runbook."
     }
   ]
 }
