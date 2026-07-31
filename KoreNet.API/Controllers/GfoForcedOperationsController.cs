@@ -21,6 +21,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
+// Two IUniversalSettlementService types are in scope; this controller settles via the Common.Fabric rail.
+using IUniversalSettlementService = Common.Fabric.Services.IUniversalSettlementService;
+
 namespace KoreNet.API.Controllers
 {
     /// <summary>
