@@ -47,7 +47,10 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 ingress:
-  enabled: true
+  # Disabled: unify.korenet.cloud is the Command Center and is served by the default-ns
+  # command-dashboard deployment. This chart's ingress is older, so it won the host collision
+  # and pointed unify at its own korenet-api pod, which returned the API JSON banner.
+  enabled: false
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
