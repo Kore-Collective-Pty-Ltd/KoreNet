@@ -1,9 +1,9 @@
-﻿{
+{
   "openapi": "3.0.1",
   "info": {
     "title": "KoreNet Orchestration Tools API",
-    "description": "Standard tool contracts for all KoreNet Foundry fleet agents. Provides fleet registry lookup, agent-to-agent routing, HTTP orchestration, Microsoft Graph API messaging, Azure Service Bus EventBus event publishing, EventHub callback endpoints, GitHub repository posture, AKS/cluster runtime posture, Entra/Agents 365 posture, Treasury positions/liquidity, Microsoft Fabric transaction reads, and read-only PostgreSQL schema discovery and queries. All errors MUST be published via publishError before returning.",
-    "version": "81.0.0",
+    "description": "Standard tool contracts for all KoreNet Foundry fleet agents. Provides fleet registry lookup, agent-to-agent routing, HTTP orchestration, Microsoft Graph API messaging, Azure Service Bus EventBus event publishing, EventHub callback endpoints, GitHub repository posture, AKS/cluster runtime posture, and Entra/Agents 365 posture. All errors MUST be published via publishError before returning.",
+    "version": "777.7.0",
     "contact": {
       "name": "KoreNet Teams Integration",
       "url": "https://korenet.cloud",
@@ -16,11 +16,7 @@
       "description": "KoreNet Production API \u2014 .NET 10, Managed Identity auth"
     }
   ],
-  "security": [
-    {
-      "ManagedIdentity": []
-    }
-  ],
+  "security": [],
   "paths": {
     "/api/v1/fleet/agents": {
       "get": {
@@ -932,99 +928,15 @@
         "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } },
         "responses": { "200": { "description": "MCP response.", "content": { "application/json": { "schema": { "type": "object" } } } } }
       }
-    },
-    "/api/v1/korenet/treasury/positions": {
-      "get": {
-        "operationId": "getTreasuryPositions",
-        "summary": "Get treasury positions",
-        "description": "Per-currency net treasury positions (native + base) from the treasury-os service. Read-only. Always include correlationId when tracing.",
-        "responses": { "200": { "description": "Per-currency net positions.", "content": { "application/json": { "schema": { "type": "object" } } } } }
-      }
-    },
-    "/api/v1/korenet/treasury/liquidity": {
-      "get": {
-        "operationId": "getTreasuryLiquidity",
-        "summary": "Get treasury liquidity coverage",
-        "description": "Treasury liquidity-coverage snapshot (LCR / coverage ratios) from the treasury-os service. Read-only.",
-        "responses": { "200": { "description": "Liquidity coverage snapshot.", "content": { "application/json": { "schema": { "type": "object" } } } } }
-      }
-    },
-    "/api/v1/fabric/query": {
-      "get": {
-        "operationId": "queryFabricTransaction",
-        "summary": "Query the Fabric transaction store by UETR",
-        "description": "Read a transaction from the Microsoft Fabric transaction store by UETR through the approval-required Fabric gateway. Read-only. Use ROUTE-{routeId} as the uetr to read fleet route delivery status.",
-        "parameters": [
-          { "name": "uetr", "in": "query", "required": true, "schema": { "type": "string", "minLength": 1 }, "description": "Unique end-to-end transaction reference, or ROUTE-{routeId} for a fleet route." },
-          { "name": "correlationId", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Correlation id for tracing." }
-        ],
-        "responses": { "200": { "description": "Fabric transaction record.", "content": { "application/json": { "schema": { "type": "object" } } } } }
-      }
-    },
-    "/api/v1/postgres/schemas": {
-      "get": {
-        "operationId": "listPostgresSchemas",
-        "summary": "List PostgreSQL schemas",
-        "description": "List non-system PostgreSQL schemas via the read-only postgres gateway (Workload Identity). Read-only  -  no DDL/DML.",
-        "responses": { "200": { "description": "Schema list.", "content": { "application/json": { "schema": { "type": "object" } } } } }
-      }
-    },
-    "/api/v1/postgres/tables": {
-      "get": {
-        "operationId": "listPostgresTables",
-        "summary": "List PostgreSQL tables in a schema",
-        "description": "List tables and views within a schema via the read-only postgres gateway. Read-only.",
-        "parameters": [
-          { "name": "schema", "in": "query", "required": false, "schema": { "type": "string", "default": "public", "minLength": 1 }, "description": "Schema name (default: public)." }
-        ],
-        "responses": { "200": { "description": "Table/view list.", "content": { "application/json": { "schema": { "type": "object" } } } } }
-      }
-    },
-    "/api/v1/postgres/table": {
-      "get": {
-        "operationId": "describePostgresTable",
-        "summary": "Describe a PostgreSQL table",
-        "description": "Describe a table's column metadata and indexes via the read-only postgres gateway. Read-only.",
-        "parameters": [
-          { "name": "table", "in": "query", "required": true, "schema": { "type": "string", "minLength": 1 }, "description": "Table name." },
-          { "name": "schema", "in": "query", "required": false, "schema": { "type": "string", "default": "public", "minLength": 1 }, "description": "Schema name (default: public)." }
-        ],
-        "responses": { "200": { "description": "Column and index metadata.", "content": { "application/json": { "schema": { "type": "object" } } } } }
-      }
-    },
-    "/api/v1/postgres/query": {
-      "post": {
-        "operationId": "runPostgresQuery",
-        "summary": "Run a read-only PostgreSQL SELECT",
-        "description": "Run a read-only parameterized SELECT/WITH query via the postgres gateway. No DDL/DML/stored-procedures  -  enforced server-side. Always include correlationId.",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": {
-          "type": "object",
-          "required": ["sql"],
-          "properties": {
-            "sql": { "type": "string", "minLength": 1, "description": "Parameterized SELECT/WITH statement. Use $1, $2 placeholders bound to params." },
-            "params": { "type": "array", "items": { "description": "A single positional parameter value (string, number, boolean, or null)." }, "description": "Positional parameter values for the placeholders." },
-            "maxRows": { "type": "integer", "default": 100, "minimum": 1, "maximum": 1000, "description": "Maximum rows to return (1-1000, default 100)." },
-            "correlationId": { "type": "string", "description": "Correlation id for tracing." }
-          },
-          "additionalProperties": false
-        } } } },
-        "responses": { "200": { "description": "Query rows.", "content": { "application/json": { "schema": { "type": "object" } } } } }
-      }
     }
   },
   "components": {
     "securitySchemes": {
-      "ManagedIdentity": {
-        "type": "oauth2",
-        "description": "Azure Managed Identity / OBO token. Scope: api://api.korenet.cloud/.default",
-        "flows": {
-          "clientCredentials": {
-            "tokenUrl": "https://login.microsoftonline.com/korenet.cloud/oauth2/v2.0/token",
-            "scopes": {
-              "api://api.korenet.cloud/.default": "Full access to KoreNet APIs via Managed Identity"
-            }
-          }
-        }
+      "KoreNetJwt": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Per-agent KoreNet sovereign JWT (HS256, minted from the agent's Key Vault identity bundle). Presented as 'Authorization: Bearer <jwt>'. Registered in the Teams Admin Center secret vault and injected by the plugin runtime (ApiKeyPluginVault). The gateway validates it via KoreNetAuth; LICK-HMAC + mTLS are applied server-side on the downstream sovereign hop."
       }
     },
     "schemas": {

@@ -752,6 +752,7 @@ DO $$ BEGIN
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS from_account TEXT;
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS to_account TEXT;
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS sovereign_registration_number TEXT;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS destination_kore_id TEXT;
 END $$;
 CREATE INDEX IF NOT EXISTS crm_payments_payroll_run_ref_idx
     ON crm_payments (payroll_run_ref);
@@ -908,7 +909,12 @@ DO $$ BEGIN
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS payslip_generated_at TIMESTAMPTZ;
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS payslip_artifact_dir TEXT;
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS beneficial_holder TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS kore_id TEXT;
 END $$;
+
+-- KoreID is the canonical payroll payee identity, so it must be unique per employee.
+CREATE UNIQUE INDEX IF NOT EXISTS crm_payroll_employees_kore_id_uidx
+    ON crm_payroll_employees (kore_id) WHERE kore_id IS NOT NULL;
 
 -- Emergency payroll sovereign cases (PNR orchestration anchor)
 CREATE TABLE IF NOT EXISTS crm_emergency_payroll_cases (
@@ -5525,10 +5531,7 @@ def preview_payroll_compliance_settlement():
 
         async def _vault():
             async with _pool.acquire() as conn:
-                v = await conn.fetchrow(
-                    "SELECT * FROM crm_vaults WHERE vault_type='VAULT_PAYROLL' "
-                    "AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1"
-                )
+                v = await conn.fetchrow(PAYROLL_CARD_VAULT_SQL)
                 return dict(v) if v else None
 
         funding = run_async(_vault())
@@ -5681,6 +5684,14 @@ def create_payroll_employee():
         start_date = _parse_iso_date_field(body, "start_date")
     except ValueError as exc:
         return _err(str(exc))
+    kore_id = None
+    if str(body.get("kore_id") or "").strip():
+        from payroll_card_vault_policy import normalize_employee_kore_id
+
+        try:
+            kore_id = normalize_employee_kore_id(body.get("kore_id"))
+        except ValueError as exc:
+            return _err(str(exc))
 
     async def _q():
         import re
@@ -5712,8 +5723,8 @@ def create_payroll_employee():
                 """INSERT INTO crm_payroll_employees
                    (employee_id, full_name, position, department, salary_usd, currency,
                     email, username, status, start_date, notes, recovery_email, physical_address,
-                    account_number, bank_name, branch_code, swift_bic, beneficial_holder)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
+                    account_number, bank_name, branch_code, swift_bic, beneficial_holder, kore_id)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
                    ON CONFLICT (employee_id) DO UPDATE
                    SET full_name=$2, position=$3, department=$4, salary_usd=$5,
                        currency=$6, email=$7, username=$8, status=$9, start_date=$10,
@@ -5723,6 +5734,7 @@ def create_payroll_employee():
                        branch_code=COALESCE(EXCLUDED.branch_code, crm_payroll_employees.branch_code),
                        swift_bic=COALESCE(EXCLUDED.swift_bic, crm_payroll_employees.swift_bic),
                        beneficial_holder=COALESCE(EXCLUDED.beneficial_holder, crm_payroll_employees.beneficial_holder),
+                       kore_id=COALESCE(EXCLUDED.kore_id, crm_payroll_employees.kore_id),
                        updated_at=NOW()
                    RETURNING *""",
                 emp_id,
@@ -5743,6 +5755,7 @@ def create_payroll_employee():
                 (body.get("branch_code") or body.get("routing_code") or "").strip() or None,
                 (body.get("swift_bic") or body.get("swift_code") or "").strip().upper() or None,
                 (body.get("beneficial_holder") or raw_name).strip() or None,
+                kore_id,
             )
             # Also upsert into crm_m365_users so they appear in the Users page
             await conn.execute(
@@ -5802,6 +5815,14 @@ def create_payroll_employee():
 @app.route("/api/payroll/<employee_id>", methods=["PUT"])
 def update_payroll_employee(employee_id: str):
     body = request.get_json(force=True, silent=True) or {}
+    kore_id = None
+    if str(body.get("kore_id") or "").strip():
+        from payroll_card_vault_policy import normalize_employee_kore_id
+
+        try:
+            kore_id = normalize_employee_kore_id(body.get("kore_id"))
+        except ValueError as exc:
+            return _err(str(exc))
 
     async def _q():
         async with _pool.acquire() as conn:
@@ -5829,6 +5850,7 @@ def update_payroll_employee(employee_id: str):
                        branch_code=COALESCE($16, branch_code),
                        swift_bic=COALESCE($17, swift_bic),
                        beneficial_holder=COALESCE($18, beneficial_holder),
+                       kore_id=COALESCE($19, kore_id),
                        updated_at=NOW()
                    WHERE employee_id=$1 RETURNING *""",
                 employee_id,
@@ -5881,6 +5903,7 @@ def update_payroll_employee(employee_id: str):
                     if "beneficial_holder" in body
                     else None
                 ),
+                kore_id,
             )
             if updated and any(
                 k in body
@@ -6211,10 +6234,7 @@ def run_payroll():
 
     async def _q():
         async with _pool.acquire() as conn:
-            payroll_vault = await conn.fetchrow(
-                "SELECT * FROM crm_vaults WHERE vault_type='VAULT_PAYROLL' "
-                "AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1"
-            )
+            payroll_vault = await conn.fetchrow(PAYROLL_CARD_VAULT_SQL)
             payroll_vault_dict = dict(payroll_vault) if payroll_vault else None
             koresafe_wallet = None
             if payment_mirroring:
@@ -6320,6 +6340,20 @@ def run_payroll():
                     )
                     continue
 
+                # Payment is addressed to the employee's KoreID, so an unidentified
+                # payee must never be dispatched.
+                try:
+                    destination_kore_id = normalize_employee_kore_id(emp.get("kore_id"))
+                except ValueError as exc:
+                    skipped.append(
+                        {
+                            "employee_id": emp["employee_id"],
+                            "full_name": emp["full_name"],
+                            "reason": f"Canonical KoreID required for payroll dispatch: {exc}",
+                        }
+                    )
+                    continue
+
                 uetr = (
                     _new_payroll_uetr() if route["payment_type"] == "SWIFT_MX" else None
                 )
@@ -6419,8 +6453,8 @@ def run_payroll():
                             payment_type, value_date, narrative, uetr, message_type,
                             wrap_mt103, payroll_run_ref, payroll_employee_id, purpose_code,
                             payslip_template, from_account, to_account,
-                            sovereign_registration_number)
-                           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+                            sovereign_registration_number, destination_kore_id)
+                           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
                            ON CONFLICT (payment_ref) DO UPDATE
                            SET beneficiary_id = EXCLUDED.beneficiary_id,
                                amount = EXCLUDED.amount,
@@ -6443,6 +6477,7 @@ def run_payroll():
                                from_account = EXCLUDED.from_account,
                                to_account = EXCLUDED.to_account,
                                sovereign_registration_number = EXCLUDED.sovereign_registration_number,
+                               destination_kore_id = EXCLUDED.destination_kore_id,
                                updated_at = NOW()""",
                         payment_ref,
                         ben_uuid,
@@ -6462,6 +6497,7 @@ def run_payroll():
                         from_account,
                         to_account,
                         sovereign_reg,
+                        destination_kore_id,
                     )
                     if payment_status in _PAYROLL_TERMINAL_STATUSES:
                         await conn.execute(
@@ -7476,9 +7512,7 @@ def get_payroll_funding_account():
 
     async def _q():
         async with _pool.acquire() as conn:
-            vault = await conn.fetchrow(
-                "SELECT * FROM crm_vaults WHERE vault_type='VAULT_PAYROLL' AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1"
-            )
+            vault = await conn.fetchrow(PAYROLL_CARD_VAULT_SQL)
             total_salary = await conn.fetchval(
                 "SELECT COALESCE(SUM(salary_usd),0) FROM crm_payroll_employees WHERE status='ACTIVE'"
             )
@@ -8799,10 +8833,7 @@ def _build_employee_profile_data(employee_id: str):
                 "SELECT * FROM crm_vaults WHERE name ILIKE $1 ORDER BY created_at DESC LIMIT 10",
                 f"%{emp_name}%",
             )
-            payroll_vault = await conn.fetchrow(
-                "SELECT * FROM crm_vaults WHERE vault_type='VAULT_PAYROLL' "
-                "AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1"
-            )
+            payroll_vault = await conn.fetchrow(PAYROLL_CARD_VAULT_SQL)
             salary = float(emp_dict.get("salary_usd") or 0)
             benefits = _rows_to_list(ben_rows)
             total_cash = 0.0
@@ -9179,10 +9210,7 @@ def _fetch_payroll_funding_for_payslip() -> dict:
 
     async def _q():
         async with _pool.acquire() as conn:
-            vault = await conn.fetchrow(
-                "SELECT * FROM crm_vaults WHERE vault_type='VAULT_PAYROLL' "
-                "AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1"
-            )
+            vault = await conn.fetchrow(PAYROLL_CARD_VAULT_SQL)
         if not vault:
             return {"exists": False}
         v = _serialize_row(vault)
@@ -17769,249 +17797,6 @@ def reconcile_crypto_transactions():
         ), 503
 
 
-# Terminal crypto statuses that are authoritative in the Fabric ledger.
-_CRYPTO_TERMINAL_STATUSES = frozenset({"CONFIRMED", "COMPLETED", "FAILED", "REJECTED"})
-
-
-async def _reconcile_crypto_transactions_from_fabric(
-    correlation_id: str,
-) -> Dict[str, Any]:
-    """Apply authoritative Fabric crypto outcomes to CRM tracking records.
-
-    crm_crypto_transactions rows are inserted PENDING and only ever advanced by
-    this reconciler, which reads terminal outcomes (CONFIRMED/COMPLETED/FAILED/
-    REJECTED) from the authoritative korenet_fabric.public.crypto_transactions
-    table and mirrors them onto the CRM tracking rows (and matching crm_payments).
-    Fails closed if the Fabric DSN is not configured.
-    """
-    fabric_dsn = _fabric_dsn()
-    if not fabric_dsn:
-        raise RuntimeError("KORENET_PG_CONNECTION_STRING is not configured")
-
-    fabric_pool = await asyncpg.create_pool(
-        dsn=fabric_dsn, min_size=1, max_size=2, command_timeout=30, ssl="require"
-    )
-    try:
-        async with fabric_pool.acquire() as fabric_conn:
-            source_rows = await fabric_conn.fetch(
-                """SELECT transaction_id, tx_hash, status, confirmations,
-                          block_number, confirmed_at
-                     FROM public.crypto_transactions
-                    WHERE UPPER(status) = ANY($1::text[])
-                      AND (tx_hash IS NOT NULL OR transaction_id IS NOT NULL)
-                    ORDER BY created_at
-                    LIMIT 10000""",
-                list(_CRYPTO_TERMINAL_STATUSES),
-            )
-    finally:
-        await fabric_pool.close()
-
-    matched = 0
-    payment_updates = 0
-    unchanged = 0
-    async with _pool.acquire() as crm_conn:
-        async with crm_conn.transaction():
-            for source in source_rows:
-                status = str(source["status"]).upper()
-                result = await crm_conn.execute(
-                    """UPDATE crm_crypto_transactions
-                          SET status=$1,
-                              block_number=COALESCE($2, block_number),
-                              confirmed_at=CASE
-                                  WHEN $1 IN ('CONFIRMED', 'COMPLETED')
-                                  THEN COALESCE($3, confirmed_at, NOW())
-                                  ELSE confirmed_at
-                              END
-                        WHERE (tx_hash=$4 OR payment_ref=$5)
-                          AND (status IS DISTINCT FROM $1
-                               OR block_number IS DISTINCT FROM COALESCE($2, block_number)
-                               OR ($1 IN ('CONFIRMED', 'COMPLETED') AND confirmed_at IS NULL))""",
-                    status,
-                    source["block_number"],
-                    source["confirmed_at"],
-                    source["tx_hash"],
-                    source["transaction_id"],
-                )
-                updated = int(result.rsplit(" ", 1)[-1])
-                matched += updated
-
-                payment_result = await crm_conn.execute(
-                    """UPDATE crm_payments
-                          SET status=$1, updated_at=NOW()
-                        WHERE payment_ref=$2
-                          AND payment_type IN ('CRYPTO', 'CRYPTO_PURCHASE')
-                          AND status IS DISTINCT FROM $1""",
-                    status,
-                    source["transaction_id"],
-                )
-                payment_updated = int(payment_result.rsplit(" ", 1)[-1])
-                payment_updates += payment_updated
-
-                if updated == 0 and payment_updated == 0:
-                    unchanged += 1
-
-    summary = {
-        "correlationId": correlation_id,
-        "sourceRecords": len(source_rows),
-        "updated": matched,
-        "paymentUpdates": payment_updates,
-        "unmatchedOrUnchanged": unchanged,
-    }
-    log.info(
-        '{"event":"crm.crypto.reconciled","correlationId":"%s",'
-        '"severity":"INFO","source":"crm-portal","sourceRecords":%d,'
-        '"updated":%d,"paymentUpdates":%d,"unmatchedOrUnchanged":%d}',
-        correlation_id,
-        len(source_rows),
-        matched,
-        payment_updates,
-        unchanged,
-    )
-    return summary
-
-
-@app.route("/api/crypto/transactions/reconcile", methods=["POST"])
-@require_role("admin", "superadmin", "crm_admin", "service")
-def reconcile_crypto_transactions():
-    correlation_id = (
-        request.headers.get("X-Correlation-ID")
-        or request.headers.get("X-Correlation-Id")
-        or str(uuid.uuid4())
-    )
-    try:
-        return jsonify(
-            run_async(
-                _reconcile_crypto_transactions_from_fabric(correlation_id),
-                timeout=60.0,
-            )
-        )
-    except Exception as exc:  # noqa: BLE001 — fail closed, never silently swallow
-        log.error(
-            '{"event":"crm.crypto.reconcile.failed","correlationId":"%s",'
-            '"severity":"HIGH","source":"crm-portal","error":"%s"}',
-            correlation_id,
-            str(exc),
-        )
-        return jsonify(
-            {
-                "error": "Crypto reconciliation failed closed",
-                "correlationId": correlation_id,
-            }
-        ), 503
-
-
-# WHERE clause selecting PENDING CRM crypto rows that have NO backing record in
-# the authoritative Fabric ledger (by tx_hash or payment_ref). $1 = text[] of
-# backed identifiers; `x <> ALL('{}')` is TRUE so an empty ledger => all PENDING.
-_SEED_CANDIDATE_WHERE = (
-    "status = 'PENDING' "
-    "AND (tx_hash IS NULL OR tx_hash <> ALL($1::text[])) "
-    "AND (payment_ref IS NULL OR payment_ref <> ALL($1::text[]))"
-)
-
-
-async def _mark_unbacked_pending_as_seed(
-    correlation_id: str, apply: bool
-) -> Dict[str, Any]:
-    """Relabel PENDING crypto rows with no authoritative on-chain backing as SEED.
-
-    A row is 'backed' only if its tx_hash/payment_ref matches a record in the
-    authoritative korenet_fabric.public.crypto_transactions ledger. Rows with no
-    such backing are demo/seed data — they are relabelled SEED (a truthful,
-    non-settlement status), never SETTLED/CONFIRMED. Dry-run unless apply=True.
-    Self-correcting: if the ledger later confirms a row, the reconciler promotes
-    it out of SEED (its WHERE matches on tx_hash/payment_ref regardless of status).
-    """
-    fabric_dsn = _fabric_dsn()
-    if not fabric_dsn:
-        raise RuntimeError("KORENET_PG_CONNECTION_STRING is not configured")
-
-    backed: set = set()
-    fabric_pool = await asyncpg.create_pool(
-        dsn=fabric_dsn, min_size=1, max_size=2, command_timeout=30, ssl="require"
-    )
-    try:
-        async with fabric_pool.acquire() as fabric_conn:
-            rows = await fabric_conn.fetch(
-                """SELECT tx_hash, transaction_id
-                     FROM public.crypto_transactions
-                    WHERE tx_hash IS NOT NULL OR transaction_id IS NOT NULL
-                    LIMIT 100000"""
-            )
-            for r in rows:
-                if r["tx_hash"]:
-                    backed.add(r["tx_hash"])
-                if r["transaction_id"]:
-                    backed.add(r["transaction_id"])
-    finally:
-        await fabric_pool.close()
-
-    backed_list = list(backed)
-    async with _pool.acquire() as conn:
-        candidates = await conn.fetchval(
-            f"SELECT count(*) FROM crm_crypto_transactions WHERE {_SEED_CANDIDATE_WHERE}",
-            backed_list,
-        )
-        marked = 0
-        if apply and candidates:
-            result = await conn.execute(
-                f"UPDATE crm_crypto_transactions SET status = 'SEED' "
-                f"WHERE {_SEED_CANDIDATE_WHERE}",
-                backed_list,
-            )
-            marked = int(result.rsplit(" ", 1)[-1])
-
-    summary = {
-        "correlationId": correlation_id,
-        "mode": "applied" if apply else "dryRun",
-        "backedLedgerRecords": len(backed_list),
-        "unbackedPendingCandidates": int(candidates or 0),
-        "markedSeed": marked,
-    }
-    log.info(
-        '{"event":"crm.crypto.mark_seed","correlationId":"%s","severity":"INFO",'
-        '"source":"crm-portal","mode":"%s","backed":%d,"candidates":%d,"marked":%d}',
-        correlation_id,
-        summary["mode"],
-        len(backed_list),
-        int(candidates or 0),
-        marked,
-    )
-    return summary
-
-
-@app.route("/api/crypto/transactions/mark-seed", methods=["POST"])
-@require_role("admin", "superadmin", "crm_admin", "service")
-def mark_seed_crypto_transactions():
-    correlation_id = (
-        request.headers.get("X-Correlation-ID")
-        or request.headers.get("X-Correlation-Id")
-        or str(uuid.uuid4())
-    )
-    data = request.get_json(silent=True) or {}
-    apply = bool(data.get("apply", False))
-    try:
-        return jsonify(
-            run_async(
-                _mark_unbacked_pending_as_seed(correlation_id, apply),
-                timeout=60.0,
-            )
-        )
-    except Exception as exc:  # noqa: BLE001 — fail closed, never silently swallow
-        log.error(
-            '{"event":"crm.crypto.mark_seed.failed","correlationId":"%s",'
-            '"severity":"HIGH","source":"crm-portal","error":"%s"}',
-            correlation_id,
-            str(exc),
-        )
-        return jsonify(
-            {
-                "error": "Crypto mark-seed failed closed",
-                "correlationId": correlation_id,
-            }
-        ), 503
-
-
 # Pool is now initialized lazily per-worker via _ensure_pool() inside run_async()
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ ISIN Registry Bulk Import â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -18782,6 +18567,18 @@ KORE_PAYROLL_USD_SOURCE_ACCOUNT = os.environ.get(
 )
 _PAYROLL_SSI_PREFIXES = ("KORE-", "SSI-", "NOSTRO-", "VAULT-")
 
+# Payroll may only be funded from a payroll vault that is backed by a live card
+# instrument, so a disbursement can never debit an unbacked vault balance.
+PAYROLL_CARD_VAULT_SQL = (
+    "SELECT v.* FROM crm_vaults v "
+    "JOIN crm_instruments i ON i.id = v.instrument_id "
+    "WHERE v.vault_type='VAULT_PAYROLL' AND v.status='ACTIVE' "
+    "AND i.status='ACTIVE' "
+    "AND (i.instrument_type LIKE 'CARD_%' "
+    "OR i.instrument_type IN ('ISSUED_CARD','VAULT_BINDING')) "
+    "ORDER BY v.created_at ASC LIMIT 1"
+)
+
 
 def _mask_account_number(account: str) -> str:
     acct = (account or "").strip()
@@ -18853,18 +18650,16 @@ def _payroll_pacs_creditor_account_xml(account: str) -> str:
 
 def _payroll_source_account(currency: str, vault: dict | None = None) -> str:
     """Treasury / nostro account debited for payroll (not employee beneficiary accounts)."""
-    ccy = (currency or "USD").strip().upper()
-    if ccy == "USD":
-        return KORE_PAYROLL_USD_SOURCE_ACCOUNT
-    if vault:
-        acct_ref = (vault.get("account_ref") or "").strip()
-        if acct_ref and not _payroll_looks_like_ssi_ref(acct_ref):
-            return acct_ref
-        vid = (vault.get("vault_id") or "").strip()
-        if vid:
-            return vid
-    return os.environ.get(
-        "KORE_PAYROLL_DEFAULT_SOURCE_ACCOUNT", KORE_PAYROLL_USD_SOURCE_ACCOUNT
+    from payroll_card_vault_policy import resolve_payroll_source_account
+
+    return resolve_payroll_source_account(
+        currency,
+        vault,
+        usd_fallback=KORE_PAYROLL_USD_SOURCE_ACCOUNT,
+        default_fallback=os.environ.get(
+            "KORE_PAYROLL_DEFAULT_SOURCE_ACCOUNT", KORE_PAYROLL_USD_SOURCE_ACCOUNT
+        ),
+        is_ssi_ref=_payroll_looks_like_ssi_ref,
     )
 
 

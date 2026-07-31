@@ -1,7 +1,6 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.2/schema.json",
   "schema_version": "v2.2",
-  "namespace": "KoreNetTools",
   "name_for_human": "KoreNet Tools",
   "description_for_human": "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster/runtime, Entra, and Agents 365 posture tools.",
   "description_for_model": "Use these tools to: (A) call the KoreNet Orchestrator API and emit domain events, (B) read/write Teams messages and post Adaptive Cards via Microsoft Graph, (C) publish domain events or ErrorEvents to Azure Service Bus topics, (D) receive event-driven callbacks from EventHub, (E) query the KoreNet agent fleet registry to discover and collaborate with other agents, (F) route tasks or messages to specific fleet agents by agentId, (G) check live fleet status, (H) verify GitHub repository posture, (I) verify AKS/cluster runtime posture, (J) verify Entra/Agents 365 posture, (K) list and read the live status of every KoreNet control plane, (L) read the mesh/fleet topology status, (M) retrieve from and write LICK-sealed records to VectorMesh unified memory, and (N) list and invoke the KoreNet MCP fleet (JSON-RPC) through the fail-closed Sovereign Gateway. Always include correlationId and causationId. Always call publishError on any tool error before returning.",
@@ -9,7 +8,7 @@
     {
       "type": "OpenApi",
       "auth": {
-        "type": "EntraOnBehalfOf"
+        "type": "None"
       },
       "spec": {
         "url": "korenet-tools-openapi.json"
@@ -44,14 +43,7 @@
         "retrieveMemory",
         "writeMemory",
         "listMcpServers",
-        "invokeMcp",
-        "getTreasuryPositions",
-        "getTreasuryLiquidity",
-        "queryFabricTransaction",
-        "listPostgresSchemas",
-        "listPostgresTables",
-        "describePostgresTable",
-        "runPostgresQuery"
+        "invokeMcp"
       ]
     }
   ],
@@ -83,34 +75,6 @@
     {
       "name": "invokeMcp",
       "description": "Forward a JSON-RPC 2.0 request to a named MCP server via the Sovereign Gateway (deny-by-default allow-list, fail-closed). Use the server key from listMcpServers. Body: { jsonrpc, id, method, params }. Always include correlationId. On any error call publishError before returning."
-    },
-    {
-      "name": "getTreasuryPositions",
-      "description": "Read per-currency net treasury positions (native + base) from the treasury-os service. Read-only. Use to see the live treasury position by currency."
-    },
-    {
-      "name": "getTreasuryLiquidity",
-      "description": "Read the treasury liquidity-coverage snapshot (LCR / coverage ratios) from the treasury-os service. Read-only."
-    },
-    {
-      "name": "queryFabricTransaction",
-      "description": "Read a transaction from the Microsoft Fabric transaction store by UETR through the fail-closed Fabric gateway. Read-only. Use ROUTE-{routeId} as the uetr to read fleet route delivery status."
-    },
-    {
-      "name": "listPostgresSchemas",
-      "description": "List non-system PostgreSQL schemas via the read-only postgres gateway (Workload Identity). Read-only \u2014 no DDL/DML."
-    },
-    {
-      "name": "listPostgresTables",
-      "description": "List tables and views within a PostgreSQL schema via the read-only postgres gateway. Read-only. Query param: schema (default public)."
-    },
-    {
-      "name": "describePostgresTable",
-      "description": "Describe a PostgreSQL table's column metadata and indexes via the read-only postgres gateway. Read-only. Query params: table (required), schema (default public)."
-    },
-    {
-      "name": "runPostgresQuery",
-      "description": "Run a read-only parameterized SELECT/WITH query via the postgres gateway. No DDL/DML/stored-procedures (enforced server-side). Body: { sql, params, maxRows, correlationId }. Always include correlationId."
     },
     {
       "name": "queryFleet",

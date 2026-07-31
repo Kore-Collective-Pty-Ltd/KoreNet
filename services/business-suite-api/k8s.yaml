@@ -30,11 +30,9 @@ spec:
           ports:
             - containerPort: 8080
           env:
-            # Postgres-backed via the Key Vault-synced secret (same secret/key
-            # as korenet-api). Persists module state across restarts. Schema
-            # init is guarded by a transaction-scoped advisory lock so the 2
-            # replicas cannot deadlock on concurrent CREATE TABLE. Falls back to
-            # volatile in-memory only if the secret/connection string is absent.
+            # Postgres-backed persistence via Workload Identity secret (same
+            # store the core API uses). Falls back to volatile in-memory only
+            # when KORENET_PG_CONNECTION_STRING is unset (AGENTS.md dev mode).
             - name: KORENET_PG_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:

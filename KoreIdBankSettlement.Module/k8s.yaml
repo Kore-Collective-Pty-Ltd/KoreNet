@@ -96,7 +96,7 @@ spec:
                 secretKeyRef:
                   name: payment-confirmation-reconciler-secret
                   key: PCR_WEBHOOK_SECRET
-                  optional: false
+                  optional: true
           resources:
             requests:
               cpu: "100m"
