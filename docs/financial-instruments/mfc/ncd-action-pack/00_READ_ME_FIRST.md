@@ -1,10 +1,10 @@
 # MFC NCD Action Pack
 
-**Status:** Draft, not submitted or settled  
-**Instrument:** MFC NCD  
-**Issuer:** [VERIFY FROM ORIGINAL MFC NCD]  
-**Intended beneficiary/holder:** MMU Property Investment (Pty) Ltd  
-**Transaction intent:** Intra-bank delivery, followed by put exercise for full registered face value  
+**Status:** Draft, not submitted or settled
+**Instrument:** MFC NCD
+**Issuer:** [VERIFY FROM ORIGINAL MFC NCD]
+**Intended beneficiary/holder:** MMU Property Investment (Pty) Ltd
+**Transaction intent:** Intra-bank delivery, followed by put exercise for full registered face value
 **Correlation ID:** `d63cb93b-e0e4-489f-9194-827d27c75f2f`
 
 No MFC NCD instrument or registry record was available when this pack was prepared. The issuer, NCD reference, identifiers, face value, dates, economics, current holder, custody position and put terms must be transcribed and independently verified from the original MFC NCD and systems of record.
