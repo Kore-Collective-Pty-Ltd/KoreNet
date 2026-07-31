@@ -18,7 +18,13 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s [%(nam
 log = logging.getLogger("sovereign-launcher")
 
 KORENET_API = "http://korenet-api.default.svc.cluster.local:8080"
-SENTINEL = os.environ.get("SENTINEL_BEARER", "lPVhht4VBS5kD5PhX9zeS8YPgyaacLft1LCkLezYQdjyXesBOzGhEwO4MplXilO2")
+# Never hardcode the bearer — source it only from the environment / Key Vault. Fail closed if absent.
+SENTINEL = os.environ.get("SENTINEL_BEARER", "")
+if not SENTINEL:
+    raise SystemExit(
+        "SENTINEL_BEARER not set — refusing to run with no credential (fail-closed). "
+        "Source it from Key Vault / secret, not source code."
+    )
 
 
 def http_get(url: str, timeout: int = 10) -> tuple[int, str]:
