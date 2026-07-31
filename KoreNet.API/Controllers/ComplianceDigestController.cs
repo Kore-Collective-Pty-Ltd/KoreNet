@@ -25,11 +25,13 @@ namespace KoreNet.API.Controllers
         private readonly IAuditTrail _auditTrail;
 
         public ComplianceDigestController(
+            ILogger<ComplianceDigestController> logger,
             IComplianceDigestService complianceDigestService,
             IAuditTrail auditTrail,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
         {
+            _logger = logger;
             _lickService = lickService;
             _visibilityService = visibilityService;
             _complianceDigestService = complianceDigestService;

@@ -960,39 +960,6 @@ function Rename-PluginFunction {
 
 $GrandmasterOmegaUltraTiers = @("grandmaster-omega-ultra")
 
-$RequiredPluginFunctions = @(
-    "queryFleet",
-    "getAgentStatus",
-    "routeToAgent",
-    "orchestrate",
-    "publishDomainEvent",
-    "publishError",
-    "sendTeamsMessage",
-    "postAdaptiveCard",
-    "getChannelContext",
-    "handleEventCallback",
-    "receiveMessages",
-    "subscribeToTopic",
-    "acknowledgeMessage",
-    "publishFanOut",
-    "publishEventGridEvent",
-    "handleEventGridCallback",
-    "getLickPlatformAccess",
-    "getAgentLickSignature",
-    "getJwtPlatformAccess",
-    "getDevinAccess",
-    "getGitHubRepositoryAccess",
-    "getClusterRuntimeAccess",
-    "getEntraAgents365Access",
-    "listControlPlanes",
-    "getControlPlaneStatus",
-    "getMeshStatus",
-    "retrieveMemory",
-    "writeMemory",
-    "listMcpServers",
-    "invokeMcp"
-)
-
 # ── Standard activities block (Activity Protocol endpoint) ──────────────────────
 $StandardActivities = [pscustomobject]@{
     activityTypes = @(
@@ -1538,6 +1505,10 @@ EventHub: EventHub is never used as an agent discovery mechanism; errors publish
             $domainTopicsStr = if (@($entry.DomainTopics).Count -gt 0) { $entry.DomainTopics -join ", " } else { "none" }
 
             $agentPlugin = Get-SafeJson $PluginSrc
+            if ([string]::IsNullOrWhiteSpace([string]$agentPlugin.namespace) -or
+                [string]$agentPlugin.namespace -notmatch '^[A-Za-z0-9]+$') {
+                throw "Plugin manifest namespace is required and must match ^[A-Za-z0-9]+$"
+            }
             # ── Vault auth (ApiKeyPluginVault) for EVERY agent's tools runtime ──
             # The KoreNet Tools OpenApi runtime must authenticate from the Teams
             # secure vault, otherwise M365 Copilot drops the plugin functions
@@ -1571,14 +1542,52 @@ EventHub: EventHub is never used as an agent discovery mechanism; errors publish
                 type         = 'ApiKeyPluginVault'
                 reference_id = $pluginVaultRef
             }
-            $existingFunctionNames = @($agentPlugin.functions | ForEach-Object { $_.name })
-            $missingFunctions = @($RequiredPluginFunctions | Where-Object { $_ -notin $existingFunctionNames })
-            if ($missingFunctions.Count -gt 0) {
-                throw "Plugin manifest missing required function(s): $($missingFunctions -join ', ')"
+
+            # The OpenAPI document is authoritative for the M365 tool surface.
+            # Derive both plugin function declarations and run_for_functions from
+            # its operationIds so newly added KoreNet tools cannot be silently
+            # omitted by a stale hand-maintained allow-list.
+            $toolsOpenApi = Get-SafeJson $openApiPath
+            $requiredPluginFunctions = [System.Collections.Generic.List[string]]::new()
+            $operationDescriptions = @{}
+            foreach ($pathProp in $toolsOpenApi.paths.PSObject.Properties) {
+                foreach ($methodProp in $pathProp.Value.PSObject.Properties) {
+                    $operation = $methodProp.Value
+                    $operationId = [string]$operation.operationId
+                    if ([string]::IsNullOrWhiteSpace($operationId)) { continue }
+                    if ($operationDescriptions.ContainsKey($operationId)) {
+                        throw "OpenAPI contains duplicate operationId '$operationId'"
+                    }
+                    $description = [string]$operation.description
+                    if ([string]::IsNullOrWhiteSpace($description)) {
+                        $description = [string]$operation.summary
+                    }
+                    if ([string]::IsNullOrWhiteSpace($description)) {
+                        $description = "Invoke the $operationId KoreNet operation."
+                    }
+                    $operationDescriptions[$operationId] = $description
+                    $requiredPluginFunctions.Add($operationId)
+                }
+            }
+            if ($requiredPluginFunctions.Count -eq 0) {
+                throw "KoreNet tools OpenAPI exposes no operationIds"
+            }
+
+            $existingFunctionNames = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+            foreach ($fn in @($agentPlugin.functions)) {
+                [void]$existingFunctionNames.Add([string]$fn.name)
+            }
+            foreach ($operationId in $requiredPluginFunctions) {
+                if ($existingFunctionNames.Add($operationId)) {
+                    $agentPlugin.functions = @($agentPlugin.functions) + [pscustomobject]@{
+                        name        = $operationId
+                        description = $operationDescriptions[$operationId]
+                    }
+                }
             }
             foreach ($runtime in @($agentPlugin.runtimes)) {
                 if ($runtime.type -eq "OpenApi") {
-                    $runtime.run_for_functions = $RequiredPluginFunctions
+                    $runtime.run_for_functions = @($requiredPluginFunctions)
                 }
             }
             $displayName = Get-DeclarativeStringField -Value $da.name -Fallback $entry.Short
