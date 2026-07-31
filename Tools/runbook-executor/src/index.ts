@@ -51,6 +51,7 @@ import {
   executeCardSyncEvidenceVerification,
   type CardSyncEvidenceRunbookResult,
 } from './cardSyncEvidenceRunbook';
+import { buildSelfRolloutJob, selfRolloutJobName } from './selfRolloutJob';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -1390,102 +1391,47 @@ function dispatchRunbookExecutorRolloutRunbook(
       stderrTail: `Unable to resolve previous executor image; refusing rollout. ${(previousImageProc.stderr ?? '').slice(-2000)}`,
     };
   }
-
-  const rollback = (): { stdout: string; stderr: string; status: number | null } => {
-    const restoreProc = spawnSync(
-      'kubectl',
-      ['-n', namespace, 'set', 'image', `deployment/${deployment}`, `${container}=${previousImage}`],
-      { cwd: REPO_ROOT, encoding: 'utf8', timeout: 300_000, env: { ...process.env, REPO_ROOT } }
-    );
-    const restoreRolloutProc = restoreProc.status === 0
-      ? spawnSync(
-          'kubectl',
-          ['-n', namespace, 'rollout', 'status', `deployment/${deployment}`, '--timeout=300s'],
-          { cwd: REPO_ROOT, encoding: 'utf8', timeout: 360_000, env: { ...process.env, REPO_ROOT } }
-        )
-      : null;
-    return {
-      stdout: `${restoreProc.stdout ?? ''}\n${restoreRolloutProc?.stdout ?? ''}`.slice(-5000),
-      stderr: `${restoreProc.stderr ?? ''}\n${restoreRolloutProc?.stderr ?? ''}`.slice(-3000),
-      status: restoreRolloutProc?.status ?? restoreProc.status,
-    };
-  };
-
-  const setImageProc = spawnSync(
-    'kubectl',
-    ['-n', namespace, 'set', 'image', `deployment/${deployment}`, `${container}=${image}`],
-    {
-      cwd: REPO_ROOT,
-      encoding: 'utf8',
-      timeout: 300_000,
-      env: {
-        ...process.env,
-        REPO_ROOT,
-        KORENET_RUNBOOK_ID: runbookId,
-        KORENET_CORRELATION_ID: correlationId,
-        KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
-        KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
-      },
-    }
-  );
-
-  if (setImageProc.status !== 0) {
+  let job: Record<string, unknown>;
+  try {
+    job = buildSelfRolloutJob({
+      correlationId,
+      namespace,
+      deployment,
+      container,
+      previousImage,
+      targetImage: image,
+    });
+  } catch (error: unknown) {
     return {
       status: 'FAILED',
-      exitCode: setImageProc.status,
-      stdoutTail: (setImageProc.stdout ?? '').slice(-8000),
-      stderrTail: (setImageProc.stderr ?? '').slice(-3000),
+      exitCode: 2,
+      stdoutTail: '',
+      stderrTail: error instanceof Error ? error.message : String(error),
     };
   }
 
-  const rolloutProc = spawnSync(
-    'kubectl',
-    ['-n', namespace, 'rollout', 'status', `deployment/${deployment}`, '--timeout=300s'],
-    {
-      cwd: REPO_ROOT,
-      encoding: 'utf8',
-      timeout: 360_000,
-      env: {
-        ...process.env,
-        REPO_ROOT,
-      },
-    }
-  );
-
-  if (rolloutProc.status !== 0) {
-    const restored = rollback();
+  const jobName = selfRolloutJobName(job);
+  const createJobProc = spawnSync('kubectl', ['create', '-f', '-'], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    input: JSON.stringify(job),
+    timeout: 60_000,
+    env: { ...process.env, REPO_ROOT },
+  });
+  if (createJobProc.status !== 0) {
     return {
       status: 'FAILED',
-      exitCode: rolloutProc.status,
-      stdoutTail: `${(setImageProc.stdout ?? '').slice(-2000)}\n${(rolloutProc.stdout ?? '').slice(-3000)}\nrollback=${restored.stdout}`,
-      stderrTail: `${(rolloutProc.stderr ?? '').slice(-1500)}\nrollbackStatus=${restored.status}\n${restored.stderr}`,
-    };
-  }
-
-  const imageVerifyProc = spawnSync(
-    'kubectl',
-    [
-      '-n', namespace, 'get', 'deployment', deployment, '-o',
-      `jsonpath={.spec.template.spec.containers[?(@.name=="${container}")].image}`,
-    ],
-    { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000, env: { ...process.env, REPO_ROOT } }
-  );
-  const liveImage = (imageVerifyProc.stdout ?? '').trim();
-  if (imageVerifyProc.status !== 0 || liveImage !== image) {
-    const restored = rollback();
-    return {
-      status: 'FAILED',
-      exitCode: imageVerifyProc.status ?? 1,
-      stdoutTail: `${(rolloutProc.stdout ?? '').slice(-3000)}\nliveImage=${liveImage}\nrollback=${restored.stdout}`,
-      stderrTail: `Expected final image ${image} but found ${liveImage || '<empty>'}; rollbackStatus=${restored.status}\n${restored.stderr}`,
+      exitCode: createJobProc.status,
+      stdoutTail: (createJobProc.stdout ?? '').slice(-3000),
+      stderrTail: (createJobProc.stderr ?? '').slice(-3000),
     };
   }
 
   return {
-    status: 'COMPLETED',
+    status: 'ACCEPTED',
     exitCode: 0,
-    stdoutTail: `${(setImageProc.stdout ?? '').slice(-3000)}\n${(rolloutProc.stdout ?? '').slice(-5000)}\npreviousImage=${previousImage}\nliveImage=${liveImage}`,
-    stderrTail: `${(setImageProc.stderr ?? '').slice(-1500)}\n${(rolloutProc.stderr ?? '').slice(-1500)}`,
+    stdoutTail: `${(createJobProc.stdout ?? '').slice(-3000)}\njob=${jobName}\npreviousImage=${previousImage}\ntargetImage=${image}`,
+    stderrTail: (createJobProc.stderr ?? '').slice(-1500),
   };
 }
 
@@ -2315,7 +2261,7 @@ function buildRunbookExecutionMessage(
   runbookId: string,
   dispatched: { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string }
 ): string {
-  if (dispatched.status === 'COMPLETED') {
+  if (dispatched.status === 'COMPLETED' || dispatched.status === 'ACCEPTED') {
     return `${runbookId} execution ${dispatched.status} (exitCode=${dispatched.exitCode ?? 'null'}).`;
   }
 
@@ -3206,7 +3152,7 @@ function createMcpServer(): McpServer {
         executedAt: new Date().toISOString(),
         script: dispatched,
       };
-      if (dispatched.status !== 'COMPLETED') {
+      if (dispatched.status !== 'COMPLETED' && dispatched.status !== 'ACCEPTED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
           event: 'RUNBOOK_EXECUTION_FAILED',
           runbookId,
@@ -4211,15 +4157,20 @@ function createMcpServer(): McpServer {
       );
     }
 
+      const resultStatus = 'status' in result && result.status === 'ACCEPTED'
+        ? 'ACCEPTED'
+        : 'COMPLETED';
       await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-        event: 'RUNBOOK_EXECUTION_COMPLETED',
+        event: resultStatus === 'ACCEPTED'
+          ? 'RUNBOOK_EXECUTION_ACCEPTED'
+          : 'RUNBOOK_EXECUTION_COMPLETED',
         runbookId,
         severity,
-        status: 'COMPLETED',
+        status: resultStatus,
         result,
       });
 
-      log(corrId, severity, `Runbook execution completed: ${runbookId}`, runbookResultLogSummary(result));
+      log(corrId, severity, `Runbook execution ${resultStatus.toLowerCase()}: ${runbookId}`, runbookResultLogSummary(result));
 
       return {
         content: [
