@@ -7,7 +7,7 @@ import {
 function validParameters(): Record<string, unknown> {
   return {
     trialRun: true,
-    topologyHydrationEvidence: { receipt: 'topology' },
+    topologyHydrationEvidence: 'TOPOLOGY-RECEIPT-001',
     pathwaysClear: true,
     cardsVault: { vault_id: 'VLT-CARD-001' },
     vaultMasterSynced: true,
@@ -15,7 +15,7 @@ function validParameters(): Record<string, unknown> {
     bopCode: 'SALARY',
     purposeCode: 'PAYROLL',
     emp201Prn: 'EMP201-001',
-    employmentContractRegistrationEvidence: { receipt: 'labour' },
+    employmentContractRegistrationEvidence: 'LABOUR-RECEIPT-001',
   };
 }
 
@@ -79,6 +79,12 @@ describe('Emergency Payrun Final parameter contract', () => {
         employmentContractRegistrationEvidence: {},
       })
     ).toThrow('requires non-empty employmentContractRegistrationEvidence');
+    expect(() =>
+      validateEmergencyPayrunFinalParameters({
+        ...validParameters(),
+        topologyHydrationEvidence: { junk: true },
+      })
+    ).toThrow('requires non-empty topologyHydrationEvidence');
   });
 
   it('rejects malformed optional values before approval', () => {

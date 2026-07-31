@@ -25,11 +25,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isEvidence(value: unknown): boolean {
-  return (
-    (typeof value === 'string' && value.trim().length > 0) ||
-    (isRecord(value) && Object.keys(value).length > 0)
-  );
+function isEvidenceReceipt(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
 }
 
 function isNonEmptyString(value: unknown): value is string {
@@ -64,7 +61,7 @@ export function validateEmergencyPayrunFinalParameters(
   if (parameters.execute === true) {
     throw new Error(`[SECURITY] ${EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID} refuses execute=true`);
   }
-  if (!isEvidence(parameters.topologyHydrationEvidence)) {
+  if (!isEvidenceReceipt(parameters.topologyHydrationEvidence)) {
     throw new Error(
       `[SECURITY] ${EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID} requires non-empty topologyHydrationEvidence`
     );
@@ -97,7 +94,7 @@ export function validateEmergencyPayrunFinalParameters(
       throw new Error(`[SECURITY] ${EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID} requires non-empty ${name}`);
     }
   }
-  if (!isEvidence(parameters.employmentContractRegistrationEvidence)) {
+  if (!isEvidenceReceipt(parameters.employmentContractRegistrationEvidence)) {
     throw new Error(
       `[SECURITY] ${EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID} requires non-empty employmentContractRegistrationEvidence`
     );
