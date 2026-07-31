@@ -699,6 +699,11 @@ builder.Services.AddSovereignErrorEventBus(builder.Configuration);
 // Production implementation with real FabricDbContext queries
 builder.Services.AddScoped<Common.Fabric.SurvivableFinancialOS.Data.ISurvivableDataAccess, KoreNet.API.Data.SurvivableDataAccess>();
 
+// Settlement reporting (read-only) over FabricDbContext.SettlementTransactions.
+// Required by SettlementReportingController; registered after AddFabricData so
+// FabricDbContext is available.
+builder.Services.AddScoped<KoreNet.API.Services.Settlement.ISettlementQueryService, KoreNet.API.Services.Settlement.SettlementQueryService>();
+
 var koreNetDbCs = GetFirstReal(
     builder.Configuration.GetConnectionString("KoreNetDb"),
     builder.Configuration.GetConnectionString("FabricDb"),
@@ -3579,6 +3584,11 @@ app.MapMethods("/swagger", new[] { "HEAD" }, () => Results.Redirect("/swagger/in
 app.MapHealthChecks("/health/live", new HealthCheckOptions
 {
     Predicate = _ => false
+}).AllowAnonymous();
+app.MapHealthChecks("/api/health", new HealthCheckOptions
+{
+    Predicate = _ => false,
+    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
 }).AllowAnonymous();
 app.MapHealthChecks("/health/ready", new HealthCheckOptions
 {
