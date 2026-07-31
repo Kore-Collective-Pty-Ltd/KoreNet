@@ -1,5 +1,6 @@
 using Common.Fabric.Audit;
 using KoreNet.API.Services;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Xunit;
@@ -210,6 +211,35 @@ public sealed class BatchMigrationServiceTests
         Assert.NotSame(first, second);
     }
 
+    [Fact]
+    public void ProductionRegistration_UsesSingletonStateAndScopedService()
+    {
+        var programSource = File.ReadAllText(Path.Combine(RepositoryRoot(), "KoreNet.API", "Program.cs"));
+        Assert.Contains("AddSingleton<KoreNet.API.Services.BatchMigrationState>()", programSource, StringComparison.Ordinal);
+        Assert.Contains(
+            "AddScoped<KoreNet.API.Services.IBatchMigrationService, KoreNet.API.Services.BatchMigrationService>()",
+            programSource,
+            StringComparison.Ordinal);
+
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton(Mock.Of<IUserMigrationService>());
+        services.AddSingleton(Mock.Of<IAuditTrail>());
+        services.AddSingleton(Mock.Of<IWebhookService>());
+        services.AddSingleton<BatchMigrationState>();
+        services.AddScoped<IBatchMigrationService, BatchMigrationService>();
+        using var provider = services.BuildServiceProvider();
+        using var firstScope = provider.CreateScope();
+        using var secondScope = provider.CreateScope();
+
+        Assert.NotSame(
+            firstScope.ServiceProvider.GetRequiredService<IBatchMigrationService>(),
+            secondScope.ServiceProvider.GetRequiredService<IBatchMigrationService>());
+        Assert.Same(
+            firstScope.ServiceProvider.GetRequiredService<BatchMigrationState>(),
+            secondScope.ServiceProvider.GetRequiredService<BatchMigrationState>());
+    }
+
     private static BatchMigrationService CreateService(
         Mock<IUserMigrationService> migration,
         BatchMigrationState? state = null,
@@ -263,4 +293,7 @@ public sealed class BatchMigrationServiceTests
 
     private static string? ReadStringProperty(object value, string propertyName)
         => value.GetType().GetProperty(propertyName)?.GetValue(value) as string;
+
+    private static string RepositoryRoot()
+        => Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
 }
