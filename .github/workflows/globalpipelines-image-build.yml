@@ -51,6 +51,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          required_inputs=(
+            deploy/globalpipelines/Dockerfile
+            Tools/runbook-executor/Dockerfile
+            Scripts/deploy/stage_runbook_executor_context.py
+            Scripts/deploy/validate_acr_build_context.py
+            Scripts/rb_globalpipelines_rollout_001.py
+          )
+          for path in "${required_inputs[@]}"; do
+            mkdir -p "$(dirname "${path}")"
+            git show "${SOURCE_SHA}:${path}" > "${path}"
+          done
           test -f deploy/globalpipelines/Dockerfile
           test -f Tools/runbook-executor/Dockerfile
           test -f Scripts/deploy/stage_runbook_executor_context.py
