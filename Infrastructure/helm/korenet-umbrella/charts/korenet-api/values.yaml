@@ -715,8 +715,11 @@ env:
         name: korenet-secrets
         key: standard-bank-portal-credentials-upload-token
         optional: true
+  # fnb.edge.korenet.cloud resolves to our own ingress with no rule and no cert,
+  # so the sovereign-stack branch of FnbApiCredentialResolver.ResolveBaseUrl is a
+  # dead end. False falls through to the real FNB endpoint.
   - name: FnbApi__UseSovereignStack
-    value: 'true'
+    value: 'false'
   - name: FnbApi__EdgeBaseUrl
     value: https://fnb.edge.korenet.cloud
   - name: SWIFT_LIVE_TRANSMIT
