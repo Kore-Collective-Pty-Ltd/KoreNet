@@ -1,0 +1,55 @@
+# KoreOps Comms auth + fan-out env wiring for the korenet-msteams deployment.
+# Strategic-merge patch: adds only the KoreOps Comms env vars (all sourced from
+# korenet-secrets / Key Vault-backed keys) to the existing container. Apply with:
+#   kubectl patch deployment korenet-korenet-msteams -n default \
+#     --type strategic --patch-file Infrastructure/k8s/koreops-comms/deployment-env-patch.yaml
+#
+# JWT reuses the existing JWT__SecretKey (config JWT:SecretKey); LICK reuses the
+# existing LICK__HmacKey. Graph app-only creds reuse the same registration the
+# module already uses for Microsoft Graph.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-korenet-msteams
+  namespace: default
+spec:
+  template:
+    spec:
+      containers:
+        - name: korenet-msteams
+          env:
+            - name: LICK__HmacKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: lick-hmac-key
+            - name: KOREOPS_COMMS_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret
+            - name: KOREOPS_COMMS_JWT_ISSUER
+              value: https://auth.korenet.cloud
+            - name: KOREOPS_COMMS_JWT_AUDIENCE
+              value: korenet-fleet
+            - name: KOREOPS_COMMS_MTLS_REQUIRED
+              value: "true"
+            - name: KOREOPS_COMMS_MTLS_VERIFY_HEADER
+              value: ssl-client-verify
+            - name: KOREOPS_COMMS_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
+            - name: KOREOPS_COMMS_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-id
+            - name: KOREOPS_COMMS_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-client-secret
+            - name: KOREOPS_COMMS_DEFAULT_TEAM_ID
+              value: fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4
