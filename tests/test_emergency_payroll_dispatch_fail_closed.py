@@ -66,6 +66,37 @@ def _trial_roster(tmp_path: Path, *, canonical_koreid: str = "") -> Path:
     return path
 
 
+def _ready_trial_roster(tmp_path: Path) -> Path:
+    path = tmp_path / "ready-crm-roster.json"
+    registrations = {
+        "eternal-gateway": "REGISTERED",
+        "sovereign-gateway": "REGISTERED",
+        "fastpass": "REGISTERED",
+    }
+    path.write_text(
+        json.dumps(
+            {
+                "all_employees": [
+                    {
+                        "beneficiaryId": "EMP-001",
+                        "employeeNumber": "EMP-001",
+                        "canonicalKoreId": "30072608/01140001-3486-abcd-1234-0123456789ab",
+                        "amount": 1000,
+                        "currency": "ZAR",
+                        "email": "employee@example.invalid",
+                        "passport": True,
+                        "biometrics": True,
+                        "esim": True,
+                        "treatyRegistrations": registrations,
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    return path
+
+
 def test_final_trial_emp001_emits_no_instructions(tmp_path: Path) -> None:
     roster = _trial_roster(tmp_path)
     env = os.environ.copy()
@@ -155,3 +186,54 @@ def test_final_trial_rejects_execute_true(tmp_path: Path) -> None:
     )
     assert result.returncode == 1
     assert "refusing execute=true" in result.stderr
+
+
+def test_final_trial_ready_still_exits_nonzero_and_reports_not_executed(
+    tmp_path: Path,
+) -> None:
+    roster = _ready_trial_roster(tmp_path)
+    template = tmp_path / "Payslip_Template.docx"
+    template.write_bytes(b"trial-template")
+    env = os.environ.copy()
+    env.update(
+        {
+            "REPO_ROOT": str(REPO),
+            "KORENET_SOVEREIGN_EVIDENCE_DIR": str(tmp_path / "evidence"),
+            "KORENET_RUNBOOK_ID": FINAL_RUNBOOK_ID,
+            "KORENET_CORRELATION_ID": "006fc9e0-da99-40df-a80a-509935d5d00e",
+            "KORENET_CONFIRMATION_PHRASE": f"CONFIRM RUNBOOK EXECUTION: {FINAL_RUNBOOK_ID}",
+            "PAYROLL_TRIAL_ROSTER_FILE": str(roster),
+            "KORENET_RUNBOOK_PARAMETERS": json.dumps(
+                {
+                    "trialRun": True,
+                    "execute": False,
+                    "employeeIds": ["EMP-001"],
+                    "paymentRoute": "KOREID",
+                    "payrollTemplatePath": str(template),
+                    "topologyHydrationEvidence": "TOPOLOGY-RECEIPT-001",
+                    "pathwaysClear": True,
+                    "cardsVault": {"vault_id": "VLT-CARD-001"},
+                    "vaultMasterSynced": True,
+                    "vaultPairingsResolved": True,
+                    "bopCode": "SALARY",
+                    "purposeCode": "PAYROLL",
+                    "emp201Prn": "EMP201-001",
+                    "employmentContractRegistrationEvidence": "LABOUR-RECEIPT-001",
+                }
+            ),
+        }
+    )
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT)],
+        cwd=REPO,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode != 0
+    payload = json.loads(result.stdout)
+    assert payload["status"] == "TRIAL_READY"
+    assert payload["executionStatus"] == "NOT_EXECUTED"
+    assert payload["instructionStatus"] == "NOT_SUBMITTED"
+    assert payload["bankInstructionSent"] is False

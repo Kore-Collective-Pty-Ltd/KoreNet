@@ -571,7 +571,7 @@ def main() -> int:
             parameters=parameters,
         )
         print(json.dumps(result, indent=2))
-        return 0 if result["status"] == "TRIAL_READY" else 2
+        return 3 if result["status"] == "TRIAL_READY" else 2
 
     raise RuntimeError(
         "No downstream payroll settlement adapter is bound to this dispatcher. "

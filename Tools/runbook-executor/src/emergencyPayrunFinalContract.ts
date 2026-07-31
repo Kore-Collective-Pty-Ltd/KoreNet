@@ -21,6 +21,18 @@ export const EMERGENCY_PAYRUN_FINAL_OPTIONAL_PARAMS = [
   'execute',
 ] as const;
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isEvidenceReceipt(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
 export function validateEmergencyPayrunFinalParameters(
   parameters: Record<string, unknown>
 ): void {
@@ -48,5 +60,79 @@ export function validateEmergencyPayrunFinalParameters(
   }
   if (parameters.execute === true) {
     throw new Error(`[SECURITY] ${EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID} refuses execute=true`);
+  }
+  if (!isEvidenceReceipt(parameters.topologyHydrationEvidence)) {
+    throw new Error(
+      `[SECURITY] ${EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID} requires non-empty topologyHydrationEvidence`
+    );
+  }
+  if (typeof parameters.pathwaysClear !== 'boolean') {
+    throw new Error(`[SECURITY] ${EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID} requires boolean pathwaysClear`);
+  }
+  if (!isRecord(parameters.cardsVault)) {
+    throw new Error(`[SECURITY] ${EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID} requires cardsVault object`);
+  }
+  const vaultId = parameters.cardsVault.vault_id;
+  const accountRef = parameters.cardsVault.account_ref;
+  if (!isNonEmptyString(vaultId) && !isNonEmptyString(accountRef)) {
+    throw new Error(
+      `[SECURITY] ${EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID} requires cardsVault.vault_id or cardsVault.account_ref`
+    );
+  }
+  if (typeof parameters.vaultMasterSynced !== 'boolean') {
+    throw new Error(
+      `[SECURITY] ${EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID} requires boolean vaultMasterSynced`
+    );
+  }
+  if (typeof parameters.vaultPairingsResolved !== 'boolean') {
+    throw new Error(
+      `[SECURITY] ${EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID} requires boolean vaultPairingsResolved`
+    );
+  }
+  for (const name of ['bopCode', 'purposeCode', 'emp201Prn'] as const) {
+    if (!isNonEmptyString(parameters[name])) {
+      throw new Error(`[SECURITY] ${EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID} requires non-empty ${name}`);
+    }
+  }
+  if (!isEvidenceReceipt(parameters.employmentContractRegistrationEvidence)) {
+    throw new Error(
+      `[SECURITY] ${EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID} requires non-empty employmentContractRegistrationEvidence`
+    );
+  }
+
+  if (parameters.employeeIds !== undefined) {
+    if (
+      !Array.isArray(parameters.employeeIds) ||
+      parameters.employeeIds.length !== 1 ||
+      parameters.employeeIds[0] !== 'EMP-001'
+    ) {
+      throw new Error(
+        `[SECURITY] ${EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID} employeeIds must equal ["EMP-001"]`
+      );
+    }
+  }
+  if (parameters.paymentRoute !== undefined) {
+    const route = String(parameters.paymentRoute).trim().toUpperCase();
+    if (!['CHOICE_REQUIRED', 'KOREID', 'ACCOUNT'].includes(route)) {
+      throw new Error(
+        `[SECURITY] ${EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID} paymentRoute must be CHOICE_REQUIRED, KOREID, or ACCOUNT`
+      );
+    }
+  }
+  if (parameters.payrollTemplatePath !== undefined && !isNonEmptyString(parameters.payrollTemplatePath)) {
+    throw new Error(
+      `[SECURITY] ${EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID} payrollTemplatePath must be a non-empty string`
+    );
+  }
+  if (
+    parameters.currency !== undefined &&
+    (typeof parameters.currency !== 'string' || !/^[A-Za-z]{3}$/.test(parameters.currency.trim()))
+  ) {
+    throw new Error(
+      `[SECURITY] ${EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID} currency must be a three-letter code`
+    );
+  }
+  if (parameters.execute !== undefined && parameters.execute !== false) {
+    throw new Error(`[SECURITY] ${EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID} execute must be false`);
   }
 }
