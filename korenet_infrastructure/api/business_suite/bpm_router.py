@@ -9,6 +9,7 @@ sealed event, and fanned out to the Service Bus. Human steps spawn *tasks* and
 
 from __future__ import annotations
 
+import logging
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, HTTPException, Query
@@ -18,6 +19,19 @@ from .core import EntityStore, module_health, status_breakdown
 from ..business_module_base import utc_now
 
 router = APIRouter(prefix="/api/v1/bpm", tags=["Business Suite - BPM"])
+
+logger = logging.getLogger("KoreNet.BusinessSuite.BPM")
+
+
+def _try_dispatch(event_type: str, entity_id: str, context: Dict[str, Any]) -> Dict[str, Any]:
+    """Fire a cross-integration dispatch. Best-effort; never breaks the BPM write."""
+    try:
+        from .orchestrator import get_orchestrator
+
+        return get_orchestrator().dispatch("bpm", event_type, entity_id, context)
+    except Exception as exc:  # noqa: BLE001 - cross-integration is best-effort
+        logger.warning("bpm xint dispatch failed event=%s id=%s: %s", event_type, entity_id, exc)
+        return {"status": "error", "error": str(exc)[:160]}
 
 _DEFS = EntityStore(
     "bpm_definition", id_prefix="WFD", entity_key="definition_id",
@@ -151,7 +165,12 @@ def start_instance(req: InstanceCreate) -> Dict[str, Any]:
         "status": "running",
         "history": [],
     })
-    return _INSTANCES.create(data, alert=True)
+    instance = _INSTANCES.create(data, alert=True)
+    instance["_xint"] = _try_dispatch("workflow.started", instance["instance_id"], {
+        "subject": req.subject, "definition_id": req.definition_id,
+        "definition_name": definition.get("name"), **(req.context or {}),
+    })
+    return instance
 
 
 @router.get("/instances")
@@ -196,6 +215,16 @@ def transition_instance(instance_id: str, req: TransitionRequest) -> Dict[str, A
         _INSTANCES.emit("WORKFLOW_INSTANCE_COMPLETED", instance_id, {
             "final_state": req.to_state, "at": now,
         }, alert=True)
+        _try_dispatch("workflow.completed", instance_id, {
+            "subject": instance.get("subject"), "definition_id": instance["definition_id"],
+            "definition_name": definition.get("name"), "final_state": req.to_state,
+            "actor": req.actor, **(instance.get("context") or {}),
+        })
+    else:
+        _try_dispatch("workflow.transitioned", instance_id, {
+            "subject": instance.get("subject"), "from_state": current,
+            "to_state": req.to_state, "actor": req.actor,
+        })
 
     return _INSTANCES.get(instance_id)
 
@@ -230,7 +259,12 @@ def complete_task(task_id: str) -> Dict[str, Any]:
 def create_approval(req: ApprovalCreate) -> Dict[str, Any]:
     data = req.model_dump()
     data["status"] = "pending"
-    return _APPROVALS.create(data, alert=True)
+    approval = _APPROVALS.create(data, alert=True)
+    approval["_xint"] = _try_dispatch("approval.requested", approval["approval_id"], {
+        "subject": req.subject, "approver": req.approver,
+        "instance_id": req.instance_id, "actor": req.approver,
+    })
+    return approval
 
 
 @router.get("/approvals")
@@ -243,9 +277,13 @@ def list_approvals(status: Optional[str] = Query(default=None)) -> Dict[str, Any
 def decide_approval(approval_id: str, req: ApprovalDecision) -> Dict[str, Any]:
     if req.decision not in ("approved", "rejected"):
         raise HTTPException(status_code=422, detail="decision must be approved|rejected")
-    return _APPROVALS.update(approval_id, {
+    updated = _APPROVALS.update(approval_id, {
         "status": req.decision, "decision_note": req.note, "decided_at": utc_now(),
     }, alert=True)
+    updated["_xint"] = _try_dispatch("approval.decided", approval_id, {
+        "decision": req.decision, "approval_id": approval_id, "note": req.note,
+    })
+    return updated
 
 
 # ?? Dashboard ??????????????????????????????????????????????????????????????????????
