@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-runbook-executor
+  namespace: korenet-copilot
+spec:
+  template:
+    spec:
+      containers:
+        - name: mcp-runbook-executor
+          env:
+            - name: RUNBOOK_DISABLE_BOFA_PROLOGIS_H2H_SUBMIT
+              value: "false"
+            - name: BOFA_PROLOGIS_H2H_API_BASE_URL
+              value: "https://api.bankofamerica.com"
+            - name: BOFA_PROLOGIS_H2H_TOKEN_ENDPOINT
+              value: "https://oauth.bankofamerica.com/token"
+            - name: BOFA_PROLOGIS_H2H_PAYMENT_PATH
+              value: "/cashpro/v1/payments"
+            - name: BOFA_PROLOGIS_H2H_SCOPE
+              value: "payments host_to_host"
+            - name: BOFA_PROLOGIS_H2H_ALLOWED_HOSTS
+              value: "api.bankofamerica.com,oauth.bankofamerica.com"
+            - name: BOFA_PROLOGIS_H2H_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-bofa-prologis-h2h
+                  key: BOFA_PROLOGIS_H2H_CLIENT_ID
+            - name: BOFA_PROLOGIS_H2H_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-bofa-prologis-h2h
+                  key: BOFA_PROLOGIS_H2H_CLIENT_SECRET
+            - name: BOFA_PROLOGIS_H2H_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-bofa-prologis-h2h
+                  key: BOFA_PROLOGIS_H2H_API_KEY
+            - name: BOFA_PROLOGIS_H2H_TRANSPORT_CERT_PFX
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-bofa-prologis-h2h
+                  key: BOFA_PROLOGIS_H2H_TRANSPORT_CERT_PFX
+            - name: BOFA_PROLOGIS_H2H_TRANSPORT_CERT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-bofa-prologis-h2h
+                  key: BOFA_PROLOGIS_H2H_TRANSPORT_CERT_PASSWORD
+          volumeMounts:
+            - name: bofa-prologis-h2h-kv
+              mountPath: /mnt/bofa-prologis-h2h
+              readOnly: true
+      volumes:
+        - name: bofa-prologis-h2h-kv
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: runbook-executor-bofa-prologis-h2h
