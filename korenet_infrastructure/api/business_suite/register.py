@@ -27,6 +27,7 @@ def register_business_suite(app: FastAPI, auth_dependency: Optional[Any] = None)
     from .hr_router import router as hr_router
     from .intranet_router import router as intranet_router
     from .neobank_router import router as neobank_router
+    from .orchestration_router import router as orchestration_router
     from .suite_router import router as suite_router
     from .ticketing_router import router as ticketing_router
     from .workspace_router import router as workspace_router
@@ -34,7 +35,7 @@ def register_business_suite(app: FastAPI, auth_dependency: Optional[Any] = None)
     routers = [
         bpm_router, workspace_router, intranet_router, neobank_router,
         ticketing_router, hr_router, accounting_router, finance_router,
-        fleet_router, driver_router, suite_router,
+        fleet_router, driver_router, suite_router, orchestration_router,
     ]
 
     dependencies = []
