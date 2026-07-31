@@ -216,8 +216,6 @@ builder.Services.AddHostedService<PersonaHealthMonitor>();
 builder.Services.AddHostedService<ComplianceMonitor>();
 builder.Services.AddHostedService<TelemetryCollector>();
 
-builder.Services.AddScoped<IEnhancedKeyVaultMonitoringService, EnhancedKeyVaultMonitoringService>();
-builder.Services.AddHostedService<AutomatedSecretRotationService>();
 builder.Services.AddScoped<ICallableVaultService, CallableVaultService>();
 builder.Services.AddScoped<ISovereignTransferAuthorizationService, SovereignTransferAuthorizationService>();
 builder.Services.AddSingleton<IFabricVaultClient, FabricVaultClient>();
