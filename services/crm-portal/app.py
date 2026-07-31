@@ -752,6 +752,7 @@ DO $$ BEGIN
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS from_account TEXT;
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS to_account TEXT;
     ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS sovereign_registration_number TEXT;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS destination_kore_id TEXT;
 END $$;
 CREATE INDEX IF NOT EXISTS crm_payments_payroll_run_ref_idx
     ON crm_payments (payroll_run_ref);
@@ -908,7 +909,12 @@ DO $$ BEGIN
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS payslip_generated_at TIMESTAMPTZ;
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS payslip_artifact_dir TEXT;
     ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS beneficial_holder TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS kore_id TEXT;
 END $$;
+
+-- KoreID is the canonical payroll payee identity, so it must be unique per employee.
+CREATE UNIQUE INDEX IF NOT EXISTS crm_payroll_employees_kore_id_uidx
+    ON crm_payroll_employees (kore_id) WHERE kore_id IS NOT NULL;
 
 -- Emergency payroll sovereign cases (PNR orchestration anchor)
 CREATE TABLE IF NOT EXISTS crm_emergency_payroll_cases (
@@ -5525,10 +5531,7 @@ def preview_payroll_compliance_settlement():
 
         async def _vault():
             async with _pool.acquire() as conn:
-                v = await conn.fetchrow(
-                    "SELECT * FROM crm_vaults WHERE vault_type='VAULT_PAYROLL' "
-                    "AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1"
-                )
+                v = await conn.fetchrow(PAYROLL_CARD_VAULT_SQL)
                 return dict(v) if v else None
 
         funding = run_async(_vault())
@@ -5681,6 +5684,14 @@ def create_payroll_employee():
         start_date = _parse_iso_date_field(body, "start_date")
     except ValueError as exc:
         return _err(str(exc))
+    kore_id = None
+    if str(body.get("kore_id") or "").strip():
+        from payroll_card_vault_policy import normalize_employee_kore_id
+
+        try:
+            kore_id = normalize_employee_kore_id(body.get("kore_id"))
+        except ValueError as exc:
+            return _err(str(exc))
 
     async def _q():
         import re
@@ -5712,8 +5723,8 @@ def create_payroll_employee():
                 """INSERT INTO crm_payroll_employees
                    (employee_id, full_name, position, department, salary_usd, currency,
                     email, username, status, start_date, notes, recovery_email, physical_address,
-                    account_number, bank_name, branch_code, swift_bic, beneficial_holder)
-                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
+                    account_number, bank_name, branch_code, swift_bic, beneficial_holder, kore_id)
+                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
                    ON CONFLICT (employee_id) DO UPDATE
                    SET full_name=$2, position=$3, department=$4, salary_usd=$5,
                        currency=$6, email=$7, username=$8, status=$9, start_date=$10,
@@ -5723,6 +5734,7 @@ def create_payroll_employee():
                        branch_code=COALESCE(EXCLUDED.branch_code, crm_payroll_employees.branch_code),
                        swift_bic=COALESCE(EXCLUDED.swift_bic, crm_payroll_employees.swift_bic),
                        beneficial_holder=COALESCE(EXCLUDED.beneficial_holder, crm_payroll_employees.beneficial_holder),
+                       kore_id=COALESCE(EXCLUDED.kore_id, crm_payroll_employees.kore_id),
                        updated_at=NOW()
                    RETURNING *""",
                 emp_id,
@@ -5743,6 +5755,7 @@ def create_payroll_employee():
                 (body.get("branch_code") or body.get("routing_code") or "").strip() or None,
                 (body.get("swift_bic") or body.get("swift_code") or "").strip().upper() or None,
                 (body.get("beneficial_holder") or raw_name).strip() or None,
+                kore_id,
             )
             # Also upsert into crm_m365_users so they appear in the Users page
             await conn.execute(
@@ -5802,6 +5815,14 @@ def create_payroll_employee():
 @app.route("/api/payroll/<employee_id>", methods=["PUT"])
 def update_payroll_employee(employee_id: str):
     body = request.get_json(force=True, silent=True) or {}
+    kore_id = None
+    if str(body.get("kore_id") or "").strip():
+        from payroll_card_vault_policy import normalize_employee_kore_id
+
+        try:
+            kore_id = normalize_employee_kore_id(body.get("kore_id"))
+        except ValueError as exc:
+            return _err(str(exc))
 
     async def _q():
         async with _pool.acquire() as conn:
@@ -5829,6 +5850,7 @@ def update_payroll_employee(employee_id: str):
                        branch_code=COALESCE($16, branch_code),
                        swift_bic=COALESCE($17, swift_bic),
                        beneficial_holder=COALESCE($18, beneficial_holder),
+                       kore_id=COALESCE($19, kore_id),
                        updated_at=NOW()
                    WHERE employee_id=$1 RETURNING *""",
                 employee_id,
@@ -5881,6 +5903,7 @@ def update_payroll_employee(employee_id: str):
                     if "beneficial_holder" in body
                     else None
                 ),
+                kore_id,
             )
             if updated and any(
                 k in body
@@ -6211,10 +6234,7 @@ def run_payroll():
 
     async def _q():
         async with _pool.acquire() as conn:
-            payroll_vault = await conn.fetchrow(
-                "SELECT * FROM crm_vaults WHERE vault_type='VAULT_PAYROLL' "
-                "AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1"
-            )
+            payroll_vault = await conn.fetchrow(PAYROLL_CARD_VAULT_SQL)
             payroll_vault_dict = dict(payroll_vault) if payroll_vault else None
             koresafe_wallet = None
             if payment_mirroring:
@@ -6320,6 +6340,20 @@ def run_payroll():
                     )
                     continue
 
+                # Payment is addressed to the employee's KoreID, so an unidentified
+                # payee must never be dispatched.
+                try:
+                    destination_kore_id = normalize_employee_kore_id(emp.get("kore_id"))
+                except ValueError as exc:
+                    skipped.append(
+                        {
+                            "employee_id": emp["employee_id"],
+                            "full_name": emp["full_name"],
+                            "reason": f"Canonical KoreID required for payroll dispatch: {exc}",
+                        }
+                    )
+                    continue
+
                 uetr = (
                     _new_payroll_uetr() if route["payment_type"] == "SWIFT_MX" else None
                 )
@@ -6419,8 +6453,8 @@ def run_payroll():
                             payment_type, value_date, narrative, uetr, message_type,
                             wrap_mt103, payroll_run_ref, payroll_employee_id, purpose_code,
                             payslip_template, from_account, to_account,
-                            sovereign_registration_number)
-                           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+                            sovereign_registration_number, destination_kore_id)
+                           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
                            ON CONFLICT (payment_ref) DO UPDATE
                            SET beneficiary_id = EXCLUDED.beneficiary_id,
                                amount = EXCLUDED.amount,
@@ -6443,6 +6477,7 @@ def run_payroll():
                                from_account = EXCLUDED.from_account,
                                to_account = EXCLUDED.to_account,
                                sovereign_registration_number = EXCLUDED.sovereign_registration_number,
+                               destination_kore_id = EXCLUDED.destination_kore_id,
                                updated_at = NOW()""",
                         payment_ref,
                         ben_uuid,
@@ -6462,6 +6497,7 @@ def run_payroll():
                         from_account,
                         to_account,
                         sovereign_reg,
+                        destination_kore_id,
                     )
                     if payment_status in _PAYROLL_TERMINAL_STATUSES:
                         await conn.execute(
@@ -7476,9 +7512,7 @@ def get_payroll_funding_account():
 
     async def _q():
         async with _pool.acquire() as conn:
-            vault = await conn.fetchrow(
-                "SELECT * FROM crm_vaults WHERE vault_type='VAULT_PAYROLL' AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1"
-            )
+            vault = await conn.fetchrow(PAYROLL_CARD_VAULT_SQL)
             total_salary = await conn.fetchval(
                 "SELECT COALESCE(SUM(salary_usd),0) FROM crm_payroll_employees WHERE status='ACTIVE'"
             )
@@ -8799,10 +8833,7 @@ def _build_employee_profile_data(employee_id: str):
                 "SELECT * FROM crm_vaults WHERE name ILIKE $1 ORDER BY created_at DESC LIMIT 10",
                 f"%{emp_name}%",
             )
-            payroll_vault = await conn.fetchrow(
-                "SELECT * FROM crm_vaults WHERE vault_type='VAULT_PAYROLL' "
-                "AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1"
-            )
+            payroll_vault = await conn.fetchrow(PAYROLL_CARD_VAULT_SQL)
             salary = float(emp_dict.get("salary_usd") or 0)
             benefits = _rows_to_list(ben_rows)
             total_cash = 0.0
@@ -9179,10 +9210,7 @@ def _fetch_payroll_funding_for_payslip() -> dict:
 
     async def _q():
         async with _pool.acquire() as conn:
-            vault = await conn.fetchrow(
-                "SELECT * FROM crm_vaults WHERE vault_type='VAULT_PAYROLL' "
-                "AND status='ACTIVE' ORDER BY created_at ASC LIMIT 1"
-            )
+            vault = await conn.fetchrow(PAYROLL_CARD_VAULT_SQL)
         if not vault:
             return {"exists": False}
         v = _serialize_row(vault)
@@ -18539,6 +18567,18 @@ KORE_PAYROLL_USD_SOURCE_ACCOUNT = os.environ.get(
 )
 _PAYROLL_SSI_PREFIXES = ("KORE-", "SSI-", "NOSTRO-", "VAULT-")
 
+# Payroll may only be funded from a payroll vault that is backed by a live card
+# instrument, so a disbursement can never debit an unbacked vault balance.
+PAYROLL_CARD_VAULT_SQL = (
+    "SELECT v.* FROM crm_vaults v "
+    "JOIN crm_instruments i ON i.id = v.instrument_id "
+    "WHERE v.vault_type='VAULT_PAYROLL' AND v.status='ACTIVE' "
+    "AND i.status='ACTIVE' "
+    "AND (i.instrument_type LIKE 'CARD_%' "
+    "OR i.instrument_type IN ('ISSUED_CARD','VAULT_BINDING')) "
+    "ORDER BY v.created_at ASC LIMIT 1"
+)
+
 
 def _mask_account_number(account: str) -> str:
     acct = (account or "").strip()
@@ -18610,18 +18650,16 @@ def _payroll_pacs_creditor_account_xml(account: str) -> str:
 
 def _payroll_source_account(currency: str, vault: dict | None = None) -> str:
     """Treasury / nostro account debited for payroll (not employee beneficiary accounts)."""
-    ccy = (currency or "USD").strip().upper()
-    if ccy == "USD":
-        return KORE_PAYROLL_USD_SOURCE_ACCOUNT
-    if vault:
-        acct_ref = (vault.get("account_ref") or "").strip()
-        if acct_ref and not _payroll_looks_like_ssi_ref(acct_ref):
-            return acct_ref
-        vid = (vault.get("vault_id") or "").strip()
-        if vid:
-            return vid
-    return os.environ.get(
-        "KORE_PAYROLL_DEFAULT_SOURCE_ACCOUNT", KORE_PAYROLL_USD_SOURCE_ACCOUNT
+    from payroll_card_vault_policy import resolve_payroll_source_account
+
+    return resolve_payroll_source_account(
+        currency,
+        vault,
+        usd_fallback=KORE_PAYROLL_USD_SOURCE_ACCOUNT,
+        default_fallback=os.environ.get(
+            "KORE_PAYROLL_DEFAULT_SOURCE_ACCOUNT", KORE_PAYROLL_USD_SOURCE_ACCOUNT
+        ),
+        is_ssi_ref=_payroll_looks_like_ssi_ref,
     )
 
 
