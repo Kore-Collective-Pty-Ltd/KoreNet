@@ -44,7 +44,7 @@ def test_registered_parameters_and_package_pass() -> None:
 
 def test_arbitrary_version_digest_and_action_fail_closed() -> None:
     for key, value in (
-        ("version", "90010.0.0"),
+        ("version", "90011.0.0"),
         ("zipSha256", "0" * 64),
     ):
         parameters = valid_parameters()
@@ -72,11 +72,40 @@ def test_executor_registration_and_app_only_publisher_are_bound() -> None:
     assert RUNBOOK.PUBLISHER_CLIENT_SECRET in source
     assert "fleet-deploy-refresh.dat" not in source
     assert "subprocess" not in source
-    assert "bob-the-builder-copilot-manifest-v90009.0.0.zip" in dockerfile
+    assert "bob-the-builder-copilot-manifest-v90010.0.0.zip" in dockerfile
     assert (
         "!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/"
-        "bob-the-builder-copilot-manifest-v90009.0.0.zip" in dockerignore
+        "bob-the-builder-copilot-manifest-v90010.0.0.zip" in dockerignore
     )
+
+
+def test_package_exposes_every_openapi_operation_to_m365() -> None:
+    zip_path = (
+        REPO
+        / "MSTeamsNotification.Module"
+        / "TeamsAgentManifests"
+        / "production_zips"
+        / f"{RUNBOOK.EXPECTED_SLUG}-copilot-manifest-v{RUNBOOK.EXPECTED_VERSION}.zip"
+    )
+    assert RUNBOOK.validate_package(zip_path) is None
+
+    from zipfile import ZipFile
+    import json
+
+    with ZipFile(zip_path) as archive:
+        plugin = json.loads(archive.read("korenet-tools-plugin.json"))
+        openapi = json.loads(archive.read("korenet-tools-openapi.json"))
+
+    operations = {
+        operation["operationId"]
+        for path_item in openapi["paths"].values()
+        for operation in path_item.values()
+        if "operationId" in operation
+    }
+    functions = {function["name"] for function in plugin["functions"]}
+    runtime_bindings = set(plugin["runtimes"][0]["run_for_functions"])
+    assert operations == functions == runtime_bindings
+    assert len(operations) == 57
 
 
 def test_published_version_detection_is_fail_closed() -> None:

@@ -19,12 +19,12 @@ from azure.identity import DefaultAzureCredential
 RUNBOOK_ID = "RB-BOB-M365-HUB-PLUGIN-PUBLISH-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 EXPECTED_SLUG = "bob-the-builder"
-EXPECTED_VERSION = "90009.0.0"
+EXPECTED_VERSION = "90010.0.0"
 EXPECTED_EXTERNAL_ID = "8c8a3bd1-bb93-45a6-a495-380783e62b49"
 EXPECTED_TEAMS_APP_ID = "d25f6322-3790-4391-9488-02e681d9118a"
-EXPECTED_ZIP_SHA256 = "236f5cf35f750b4ec957db594351b3e5d03fa9ea3ee01f5f0a6fb1ba2c363241"
+EXPECTED_ZIP_SHA256 = "3e74f0c636bb8fe747fb89dda83f0f4ed0d57f5b8388abd4f7f5ddee057801ea"
 EXPECTED_TEAM_NAME = "KoreNet Docs"
-EXPECTED_ACTION = "PUBLISH_AND_INSTALL_BOB_M365_HUB_PLUGIN_90009_0_0"
+EXPECTED_ACTION = "PUBLISH_AND_INSTALL_BOB_M365_HUB_PLUGIN_90010_0_0"
 TENANT_ID = "c44685be-fd01-4433-a3b6-c46d3e11b82c"
 KEY_VAULT_URL = "https://koreconfigsa.vault.azure.net"
 PUBLISHER_APP_ID_SECRET = "KORENET-AGENT-CATALOG-PUBLISHER-APP-ID"
@@ -140,13 +140,28 @@ def validate_package(zip_path: Path) -> str | None:
         for operation in path_item.values()
         if isinstance(operation, dict) and operation.get("operationId")
     }
-    for required in ("listMcpServers", "invokeMcp"):
-        if (
-            required not in function_names
-            or required not in run_for
-            or required not in operations
-        ):
-            return f"Package hub function is not fully bound: {required}"
+    if not operations:
+        return "Package OpenAPI exposes no operations"
+    missing_functions = sorted(operations - function_names)
+    if missing_functions:
+        return "Package operations missing plugin functions: " + ", ".join(
+            missing_functions
+        )
+    missing_runtime_bindings = sorted(operations - run_for)
+    if missing_runtime_bindings:
+        return "Package operations missing runtime bindings: " + ", ".join(
+            missing_runtime_bindings
+        )
+    unknown_functions = sorted(function_names - operations)
+    if unknown_functions:
+        return "Package plugin functions missing OpenAPI operations: " + ", ".join(
+            unknown_functions
+        )
+    unknown_runtime_bindings = sorted(run_for - operations)
+    if unknown_runtime_bindings:
+        return "Package runtime bindings missing OpenAPI operations: " + ", ".join(
+            unknown_runtime_bindings
+        )
     return None
 
 
