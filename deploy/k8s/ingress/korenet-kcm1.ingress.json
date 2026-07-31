@@ -25,9 +25,9 @@
             {
               "backend": {
                 "service": {
-                  "name": "cardportal",
+                  "name": "kcm1-controlcenter-bridge",
                   "port": {
-                    "number": 8080
+                    "number": 80
                   }
                 }
               },
