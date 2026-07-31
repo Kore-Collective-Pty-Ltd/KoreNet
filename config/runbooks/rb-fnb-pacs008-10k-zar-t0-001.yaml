@@ -8,15 +8,10 @@ senderBic: FIRNZAJJ
 registration:
   registered: true
   registrationStatus: ACTIVE
-  # Verified 2026-07-31. Two independent stacks exist and only one is on the live path:
-  #  * services/shared/iso20022_rails.py BankApiConnector.transmit() raises RailError
-  #    unconditionally, but is imported ONLY by services/koreiso/app.py. Not on this path.
-  #  * KoreNet.API FnbApiService (behind /api/v1/fnb/*) uses a real HttpClient against
-  #    api.fnb.co.za and DOES transmit. A live call returned HTTP 502 HttpRequestException,
-  #    which requires an actual connection attempt, so it is not shadow-mode.
-  # The remaining blocker is the absent FNB-issued mTLS transport certificate, not a
-  # missing adapter. Do not treat this runbook as architecturally unable to transmit.
-  implementationStatus: BLOCKED_NO_TRANSPORT_CERTIFICATE
+  # services/shared/iso20022_rails.py BankApiConnector.transmit() raises RailError
+  # unconditionally (API_FIRST_BANK_CONNECTIVITY). Messages can be built and
+  # validated; none can be put on the wire.
+  implementationStatus: BLOCKED_NO_TRANSMIT_ADAPTER
   executable: false
   directExecutionSupported: false
 
@@ -137,19 +132,8 @@ monitoring:
     - any RJCT
 
 blockers:
-  - id: TRANSPORT_CERTIFICATE_ABSENT
-    detail: >-
-      FNB-issued mTLS client certificate is not provisioned (Key Vault alias
-      FNB-TRANSPORT-CERT-PFX). Measured from the cluster: DNS resolves and the TLS
-      handshake completes against api.fnb.co.za, then the gateway drops the session
-      with no HTTP response. KoreNet-issued certificates cannot substitute; they are
-      signed by KoreNet-CA, which is not in FNB's trust store.
-    severity: FATAL
-  - id: ROUTING_POINTS_AT_NONEXISTENT_HOST
-    detail: >-
-      On korenet/korenet-akskoreneet-korenet-api, FOURONE7_REQUIRE_SOVEREIGN_STACK=1
-      resolves the base URL to fnb.edge.korenet.cloud, for which no ingress rule
-      exists. Calls from that deployment reach nothing.
+  - id: TRANSMIT_ADAPTER_ABSENT
+    detail: BankApiConnector.transmit() raises RailError; no HTTP client exists.
     severity: FATAL
   - id: IDEMPOTENCY_CONTRACT_UNKNOWN
     detail: Duplicate-submission semantics unconfirmed; retry could double-pay.

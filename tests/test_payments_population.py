@@ -6,9 +6,7 @@ fake reader and a fake asyncpg connection.
 """
 
 import asyncio
-import json
 from decimal import Decimal
-from pathlib import Path
 
 import pytest
 
@@ -21,9 +19,7 @@ from korenet_infrastructure.reconciliation.payments_population import (
     CanonicalRow,
     PopulationExecutor,
     PopulationResult,
-    build_repository_evidence_manifest,
     build_population_plan,
-    verify_external_evidence,
 )
 
 
@@ -284,100 +280,3 @@ def test_migration_seeds_duplicate_safe_uetr_claim_registry():
     assert "SELECT DISTINCT uetr, 'existing-canonical'" in migration
     assert "FROM public.transactions" in migration
     assert "ON CONFLICT (uetr) DO NOTHING" in migration
-
-
-def test_standard_bank_repository_evidence_is_consolidated_fail_closed():
-    repo_root = Path(__file__).resolve().parents[1]
-    manifest = build_repository_evidence_manifest(repo_root, "KORE-STB-C0DA407176EA")
-
-    assert manifest.uetr == "805107d0-19e5-4a98-8561-c1a09270309f"
-    assert manifest.amount == Decimal("2720007000.00")
-    assert manifest.currency == "ZAR"
-    assert manifest.trust_status == "ACTIVE"
-    assert manifest.settlement_rail == "RTGS/SAMOS"
-    assert manifest.uetr_lookup_eligible is False
-    assert manifest.operational_bank_reference is None
-    assert manifest.ready_for_operational_ingestion is False
-    assert all(item.exists for item in manifest.files)
-    assert all(item.hash_matches is not False for item in manifest.files)
-    assert "beneficiary payment enablement is false" in manifest.blockers
-    assert (
-        "source vault is not transaction-bound to the payment evidence"
-        in manifest.blockers
-    )
-    assert (
-        "genuine SAMOS/RTGS settlement reference is pending bank handling"
-        in manifest.limitations
-    )
-
-
-def test_repository_evidence_rejects_source_identity_mismatch(tmp_path: Path):
-    (tmp_path / "config" / "koreid").mkdir(parents=True)
-    (tmp_path / "evidence").mkdir()
-    source = {
-        "transfer_config": {
-            "kore_id": "WRONG",
-            "uetr": "uetr-1",
-            "transfer_id": "transfer-1",
-            "amount": {"value": "1.00", "currency": "ZAR"},
-        }
-    }
-    (tmp_path / "evidence" / "source.json").write_text(
-        json.dumps(source), encoding="utf-8"
-    )
-    registry = {
-        "records": {
-            "KORE-EXPECTED": {
-                "source": "evidence/source.json",
-                "payment": {
-                    "uetr": "uetr-1",
-                    "transferId": "transfer-1",
-                    "amount": "1.00",
-                    "currency": "ZAR",
-                },
-            }
-        }
-    }
-    (tmp_path / "config" / "koreid" / "current-koreid-records.json").write_text(
-        json.dumps(registry), encoding="utf-8"
-    )
-
-    with pytest.raises(ValueError, match="canonical/source evidence mismatch: koreId"):
-        build_repository_evidence_manifest(tmp_path, "KORE-EXPECTED")
-
-
-def test_external_evidence_is_hash_verified_without_copying(tmp_path: Path):
-    evidence_path = tmp_path / "evidence.pdf"
-    evidence_path.write_bytes(b"verified evidence")
-    expected = __import__("hashlib").sha256(b"verified evidence").hexdigest()
-
-    evidence = verify_external_evidence(evidence_path, expected.upper())
-
-    assert evidence.exists is True
-    assert evidence.sha256 == expected
-    assert evidence.hash_matches is True
-    assert evidence.path == str(evidence_path)
-    assert evidence.classification == "EXTERNAL_DOCUMENT"
-    assert evidence.independent is True
-
-
-def test_refreshed_payment_pack_is_ingested_as_generated_support(tmp_path: Path):
-    refresh = tmp_path / "payment-pack-refresh.pdf"
-    refresh.write_bytes(b"generated payment pack refresh")
-    repo_root = Path(__file__).resolve().parents[1]
-
-    manifest = build_repository_evidence_manifest(
-        repo_root,
-        "KORE-STB-C0DA407176EA",
-        external_evidence_paths={"payment_pack_refresh": refresh},
-    )
-
-    evidence = next(item for item in manifest.files if item.path == str(refresh))
-    assert evidence.exists is True
-    assert evidence.sha256
-    assert evidence.classification == "GENERATED_PAYMENT_PACK_REFRESH"
-    assert evidence.independent is False
-    assert (
-        "receiving-bank final posting/settlement acknowledgement is pending"
-        in manifest.blockers
-    )

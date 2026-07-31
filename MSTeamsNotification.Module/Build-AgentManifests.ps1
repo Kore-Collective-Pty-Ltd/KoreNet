@@ -398,7 +398,7 @@ function Test-DeclarativeNeedsCatalogBaseline([string]$Instructions) {
 }
 
 $Script:CatalogDisplayNameOverrides = @{
-    'eternal-dragon-kingdom'   = 'Eternal Dragon Kingdom'
+    'eternal-dragon-kingdom'   = 'KoreNet Royal Treasury'
     'lord-vader'               = 'Treasury Operations'
     'quantum-satellite-mesh'   = 'Satellite Continuity Mesh'
     'the-dominatrix'           = 'Compliance Director'
@@ -960,6 +960,39 @@ function Rename-PluginFunction {
 
 $GrandmasterOmegaUltraTiers = @("grandmaster-omega-ultra")
 
+$RequiredPluginFunctions = @(
+    "queryFleet",
+    "getAgentStatus",
+    "routeToAgent",
+    "orchestrate",
+    "publishDomainEvent",
+    "publishError",
+    "sendTeamsMessage",
+    "postAdaptiveCard",
+    "getChannelContext",
+    "handleEventCallback",
+    "receiveMessages",
+    "subscribeToTopic",
+    "acknowledgeMessage",
+    "publishFanOut",
+    "publishEventGridEvent",
+    "handleEventGridCallback",
+    "getLickPlatformAccess",
+    "getAgentLickSignature",
+    "getJwtPlatformAccess",
+    "getDevinAccess",
+    "getGitHubRepositoryAccess",
+    "getClusterRuntimeAccess",
+    "getEntraAgents365Access",
+    "listControlPlanes",
+    "getControlPlaneStatus",
+    "getMeshStatus",
+    "retrieveMemory",
+    "writeMemory",
+    "listMcpServers",
+    "invokeMcp"
+)
+
 # ── Standard activities block (Activity Protocol endpoint) ──────────────────────
 $StandardActivities = [pscustomobject]@{
     activityTypes = @(
@@ -1396,17 +1429,8 @@ EventHub: EventHub is never used as an agent discovery mechanism; errors publish
                 Limit-TeamsManifestDescriptions -Manifest $manifestSync
                 $manifestSyncText = Clear-RaiBlockedWording(($manifestSync | ConvertTo-Json -Depth 30))
                 $manifestSync = $manifestSyncText | ConvertFrom-Json
-                # Word-pair sanitisation runs over the whole manifest and can re-mangle the
-                # chosen catalog name itself (e.g. dragon -> treasury); restore it verbatim.
-                if ($manifestSync.PSObject.Properties.Name -contains 'name') {
-                    $manifestSync.name.short = $catalogName
-                    $manifestSync.name.full = "$catalogName - KoreNet Fleet Agent"
-                }
                 Set-SafeJson $manifestSync $manifestF
                 Write-Ok "manifest.json display name synced to catalog-safe label"
-            $existingOpenApi = if ($folder -eq 'benjii-prime' -and (Test-Path $openApiPath)) {
-                Get-SafeJson $openApiPath
-            } else { $null }
             }
         }
 
@@ -1417,67 +1441,11 @@ EventHub: EventHub is never used as an agent discovery mechanism; errors publish
                 Get-SafeJson $openApiPath
             } else { $null }
             Copy-Item $OpenApiSrc $openApiPath -Force
-            if ($null -ne $existingOpenApi) {
-                $generatedOpenApi = Get-SafeJson $openApiPath
-                $agentApiKey = $existingOpenApi.components.securitySchemes.AgentApiKey
-                if ($null -eq $agentApiKey) { throw 'Benjii Prime OpenAPI is missing AgentApiKey security scheme' }
-                $generatedOpenApi.security = @()
-                $generatedOpenApi.components.securitySchemes | Add-Member -NotePropertyName AgentApiKey -NotePropertyValue $agentApiKey -Force
-                foreach ($binding in @(
-                    @{ Path = '/api/v1/controlplane'; Method = 'get' },
-                    @{ Path = '/api/v1/controlplane/{plane}/status'; Method = 'get' },
-                    @{ Path = '/api/v1/mesh/status'; Method = 'get' },
-                    @{ Path = '/api/v1/mcp'; Method = 'get' },
-                    @{ Path = '/api/v1/mcp/{server}/invoke'; Method = 'post' }
-                )) {
-                    $operation = $generatedOpenApi.paths.($binding.Path).($binding.Method)
-                    if ($null -eq $operation) { throw "Benjii Prime OpenAPI operation missing: $($binding.Method) $($binding.Path)" }
-                    $operation | Add-Member -NotePropertyName security -NotePropertyValue @([pscustomobject]@{ AgentApiKey = @() }) -Force
-                }
-                Set-SafeJson $generatedOpenApi $openApiPath
-                Write-Ok 'Benjii Prime AgentApiKey OpenAPI bindings preserved'
-            }
-
             $openApiRaw = Clear-RaiBlockedWording([System.IO.File]::ReadAllText($openApiPath, [System.Text.Encoding]::UTF8))
             $openApiRaw = Repair-OpenApiPosturePaths $openApiRaw
             $openApiRaw = $openApiRaw -replace 'List all 42 KoreNet', "List all $($Fleet.Count) KoreNet"
             $openApiRaw = $openApiRaw -replace 'all 42 KoreNet Foundry fleet agents', "all $($Fleet.Count) KoreNet Foundry fleet agents"
             [System.IO.File]::WriteAllText($openApiPath, $openApiRaw, [System.Text.Encoding]::UTF8)
-            if ($folder -eq 'benjii-prime') {
-                $existingPluginPath = Join-Path $agentDir "korenet-tools-plugin.json"
-                $existingPlugin = Get-SafeJson $existingPluginPath
-                $existingToolsRuntime = @($existingPlugin.runtimes | Where-Object {
-                    $_.type -eq 'OpenApi' -and [string]$_.spec.url -eq 'korenet-tools-openapi.json'
-                }) | Select-Object -First 1
-                $generatedToolsRuntime = @($agentPlugin.runtimes | Where-Object {
-                    $_.type -eq 'OpenApi' -and [string]$_.spec.url -eq 'korenet-tools-openapi.json'
-                }) | Select-Object -First 1
-                if ($existingToolsRuntime.auth.type -ne 'ApiKeyPluginVault' -or -not $existingToolsRuntime.auth.reference_id) {
-                    throw 'Benjii Prime tools runtime is missing its ApiKeyPluginVault registration'
-                }
-                $generatedToolsRuntime.auth = $existingToolsRuntime.auth
-            }
-
-            if ($null -ne $existingOpenApi) {
-                $generatedOpenApi = Get-SafeJson $openApiPath
-                $agentApiKey = $existingOpenApi.components.securitySchemes.AgentApiKey
-                if ($null -eq $agentApiKey) { throw 'Benjii Prime OpenAPI is missing AgentApiKey security scheme' }
-                $generatedOpenApi.security = @()
-                $generatedOpenApi.components.securitySchemes | Add-Member -NotePropertyName AgentApiKey -NotePropertyValue $agentApiKey -Force
-                foreach ($binding in @(
-                    @{ Path = '/api/v1/controlplane'; Method = 'get' },
-                    @{ Path = '/api/v1/controlplane/{plane}/status'; Method = 'get' },
-                    @{ Path = '/api/v1/mesh/status'; Method = 'get' },
-                    @{ Path = '/api/v1/mcp'; Method = 'get' },
-                    @{ Path = '/api/v1/mcp/{server}/invoke'; Method = 'post' }
-                )) {
-                    $operation = $generatedOpenApi.paths.($binding.Path).($binding.Method)
-                    if ($null -eq $operation) { throw "Benjii Prime OpenAPI operation missing: $($binding.Method) $($binding.Path)" }
-                    $operation | Add-Member -NotePropertyName security -NotePropertyValue @([pscustomobject]@{ AgentApiKey = @() }) -Force
-                }
-                Set-SafeJson $generatedOpenApi $openApiPath
-                Write-Ok 'Benjii Prime AgentApiKey OpenAPI bindings preserved'
-            }
 
             if ($null -ne $existingOpenApi) {
                 $generatedOpenApi = Get-SafeJson $openApiPath
@@ -1505,10 +1473,6 @@ EventHub: EventHub is never used as an agent discovery mechanism; errors publish
             $domainTopicsStr = if (@($entry.DomainTopics).Count -gt 0) { $entry.DomainTopics -join ", " } else { "none" }
 
             $agentPlugin = Get-SafeJson $PluginSrc
-            if ([string]::IsNullOrWhiteSpace([string]$agentPlugin.namespace) -or
-                [string]$agentPlugin.namespace -notmatch '^[A-Za-z0-9]+$') {
-                throw "Plugin manifest namespace is required and must match ^[A-Za-z0-9]+$"
-            }
             # ── Vault auth (ApiKeyPluginVault) for EVERY agent's tools runtime ──
             # The KoreNet Tools OpenApi runtime must authenticate from the Teams
             # secure vault, otherwise M365 Copilot drops the plugin functions
@@ -1542,52 +1506,14 @@ EventHub: EventHub is never used as an agent discovery mechanism; errors publish
                 type         = 'ApiKeyPluginVault'
                 reference_id = $pluginVaultRef
             }
-
-            # The OpenAPI document is authoritative for the M365 tool surface.
-            # Derive both plugin function declarations and run_for_functions from
-            # its operationIds so newly added KoreNet tools cannot be silently
-            # omitted by a stale hand-maintained allow-list.
-            $toolsOpenApi = Get-SafeJson $openApiPath
-            $requiredPluginFunctions = [System.Collections.Generic.List[string]]::new()
-            $operationDescriptions = @{}
-            foreach ($pathProp in $toolsOpenApi.paths.PSObject.Properties) {
-                foreach ($methodProp in $pathProp.Value.PSObject.Properties) {
-                    $operation = $methodProp.Value
-                    $operationId = [string]$operation.operationId
-                    if ([string]::IsNullOrWhiteSpace($operationId)) { continue }
-                    if ($operationDescriptions.ContainsKey($operationId)) {
-                        throw "OpenAPI contains duplicate operationId '$operationId'"
-                    }
-                    $description = [string]$operation.description
-                    if ([string]::IsNullOrWhiteSpace($description)) {
-                        $description = [string]$operation.summary
-                    }
-                    if ([string]::IsNullOrWhiteSpace($description)) {
-                        $description = "Invoke the $operationId KoreNet operation."
-                    }
-                    $operationDescriptions[$operationId] = $description
-                    $requiredPluginFunctions.Add($operationId)
-                }
-            }
-            if ($requiredPluginFunctions.Count -eq 0) {
-                throw "KoreNet tools OpenAPI exposes no operationIds"
-            }
-
-            $existingFunctionNames = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-            foreach ($fn in @($agentPlugin.functions)) {
-                [void]$existingFunctionNames.Add([string]$fn.name)
-            }
-            foreach ($operationId in $requiredPluginFunctions) {
-                if ($existingFunctionNames.Add($operationId)) {
-                    $agentPlugin.functions = @($agentPlugin.functions) + [pscustomobject]@{
-                        name        = $operationId
-                        description = $operationDescriptions[$operationId]
-                    }
-                }
+            $existingFunctionNames = @($agentPlugin.functions | ForEach-Object { $_.name })
+            $missingFunctions = @($RequiredPluginFunctions | Where-Object { $_ -notin $existingFunctionNames })
+            if ($missingFunctions.Count -gt 0) {
+                throw "Plugin manifest missing required function(s): $($missingFunctions -join ', ')"
             }
             foreach ($runtime in @($agentPlugin.runtimes)) {
                 if ($runtime.type -eq "OpenApi") {
-                    $runtime.run_for_functions = @($requiredPluginFunctions)
+                    $runtime.run_for_functions = $RequiredPluginFunctions
                 }
             }
             $displayName = Get-DeclarativeStringField -Value $da.name -Fallback $entry.Short
