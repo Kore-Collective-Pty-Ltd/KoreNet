@@ -61,6 +61,8 @@
         "getCrmData",
         "listControlPlanes",
         "getControlPlaneStatus",
+        "getPnrGoLiveStatus",
+        "prepareApprovalEnvelopeSigningRequest",
         "getMeshStatus",
         "retrieveMemory",
         "writeMemory",
@@ -332,6 +334,14 @@
     {
       "name": "getCrmData",
       "description": "Returns CRM portal summary: active customers, onboarding queue, KYC status, recent interactions, and customer health scores."
+    },
+    {
+      "name": "getPnrGoLiveStatus",
+      "description": "Returns the live PNR arming state and safety stop control status through the Sovereign Gateway. Read-only: this function cannot arm or revoke PNR."
+    },
+    {
+      "name": "prepareApprovalEnvelopeSigningRequest",
+      "description": "Builds the canonical parameter hash, nonce, timestamps, and unsigned RS256 envelope for an enrolled human authority to sign externally. This function has no signing key and cannot approve or execute a runbook."
     }
   ]
 }

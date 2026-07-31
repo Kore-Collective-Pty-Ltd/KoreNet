@@ -1,6 +1,9 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -102,6 +105,129 @@ namespace KoreNet.API.Controllers
             return result.ToResponse(correlationId);
         }
     }
+
+    /// <summary>
+    /// Governance preparation surface. It can read PNR state and prepare an
+    /// unsigned approval payload, but it cannot arm PNR or sign/execute a runbook.
+    /// </summary>
+    [ApiController]
+    [Route("api/v1/governance")]
+    [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
+    public sealed class GovernanceGatewayController : ControllerBase
+    {
+        private readonly ISovereignGatewayService _gateway;
+        private readonly ILogger<GovernanceGatewayController> _logger;
+
+        public GovernanceGatewayController(
+            ISovereignGatewayService gateway,
+            ILogger<GovernanceGatewayController> logger)
+        {
+            _gateway = gateway;
+            _logger = logger;
+        }
+
+        /// <summary>Read the live PNR arming and kill-switch state.</summary>
+        [HttpGet("pnr/status")]
+        public async Task<IActionResult> GetPnrGoLiveStatus(CancellationToken ct)
+        {
+            var correlationId = GatewayHttp.CorrelationId(Request);
+            _logger.LogInformation("{CorrelationId} governance.pnr.status", correlationId);
+            var result = await _gateway.GetStatusAsync("pnr", correlationId, ct);
+            return result.ToResponse(correlationId);
+        }
+
+        /// <summary>
+        /// Build the canonical unsigned RS256 envelope that an enrolled human
+        /// authority may sign outside this service. No key material is accepted.
+        /// </summary>
+        [HttpPost("approval-envelope/prepare")]
+        public IActionResult PrepareApprovalEnvelope([FromBody] PrepareApprovalEnvelopeRequest request)
+        {
+            var correlationId = string.IsNullOrWhiteSpace(request.CorrelationId)
+                ? GatewayHttp.CorrelationId(Request)
+                : request.CorrelationId.Trim();
+            if (!Guid.TryParse(correlationId, out _))
+                return BadRequest(new { correlationId, error = "correlationId must be a UUID" });
+            if (string.IsNullOrWhiteSpace(request.RunbookId) || request.RunbookId.Length > 200)
+                return BadRequest(new { correlationId, error = "runbookId is required and must be <= 200 characters" });
+            if (string.IsNullOrWhiteSpace(request.AuthorityId) ||
+                string.IsNullOrWhiteSpace(request.AuthorityRole) ||
+                string.IsNullOrWhiteSpace(request.SourceChannel))
+                return BadRequest(new { correlationId, error = "authorityId, authorityRole, and sourceChannel are required" });
+
+            var lifetimeSeconds = request.LifetimeSeconds ?? 300;
+            if (lifetimeSeconds is < 1 or > 300)
+                return BadRequest(new { correlationId, error = "lifetimeSeconds must be between 1 and 300" });
+
+            var issuedAt = DateTimeOffset.UtcNow;
+            var unsigned = new
+            {
+                version = 1,
+                algorithm = "RS256",
+                authorityId = request.AuthorityId.Trim(),
+                authorityRole = request.AuthorityRole.Trim(),
+                sourceChannel = request.SourceChannel.Trim(),
+                runbookId = request.RunbookId.Trim(),
+                correlationId,
+                parametersSha256 = ComputeCanonicalSha256(request.Parameters),
+                nonce = Base64Url(RandomNumberGenerator.GetBytes(24)),
+                issuedAt = issuedAt.ToString("O"),
+                expiresAt = issuedAt.AddSeconds(lifetimeSeconds).ToString("O")
+            };
+            var signingPayload = Canonicalize(JsonSerializer.SerializeToElement(unsigned));
+            _logger.LogInformation(
+                "{CorrelationId} governance.approval.prepare runbook={RunbookId} authority={AuthorityId}",
+                correlationId,
+                request.RunbookId,
+                request.AuthorityId);
+            return Ok(new
+            {
+                correlationId,
+                unsignedEnvelope = unsigned,
+                signingPayload,
+                signingPayloadSha256 = Sha256(signingPayload),
+                signingRequired = true,
+                signingPerformed = false,
+                executionPerformed = false
+            });
+        }
+
+        private static string ComputeCanonicalSha256(JsonElement parameters)
+            => Sha256(Canonicalize(parameters.ValueKind == JsonValueKind.Undefined
+                ? JsonSerializer.SerializeToElement(new { })
+                : parameters));
+
+        private static string Sha256(string value)
+            => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value))).ToLowerInvariant();
+
+        private static string Base64Url(byte[] value)
+            => Convert.ToBase64String(value).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+
+        private static string Canonicalize(JsonElement value) => value.ValueKind switch
+        {
+            JsonValueKind.Object => "{" + string.Join(",", value.EnumerateObject()
+                .OrderBy(property => property.Name, StringComparer.Ordinal)
+                .Select(property => JsonSerializer.Serialize(property.Name) + ":" + Canonicalize(property.Value))) + "}",
+            JsonValueKind.Array => "[" + string.Join(",", value.EnumerateArray().Select(Canonicalize)) + "]",
+            JsonValueKind.String => JsonSerializer.Serialize(value.GetString()),
+            JsonValueKind.Number => value.TryGetInt64(out var integer)
+                ? integer.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                : value.GetDouble().ToString("R", System.Globalization.CultureInfo.InvariantCulture),
+            JsonValueKind.True => "true",
+            JsonValueKind.False => "false",
+            JsonValueKind.Null => "null",
+            _ => throw new InvalidOperationException($"Unsupported canonical JSON value: {value.ValueKind}")
+        };
+    }
+
+    public sealed record PrepareApprovalEnvelopeRequest(
+        string RunbookId,
+        string AuthorityId,
+        string AuthorityRole,
+        string SourceChannel,
+        JsonElement Parameters,
+        string? CorrelationId = null,
+        int? LifetimeSeconds = 300);
 
     /// <summary>VectorMesh unified durable memory (retrieve + signed write) via the Benjii Prime backend.</summary>
     [ApiController]

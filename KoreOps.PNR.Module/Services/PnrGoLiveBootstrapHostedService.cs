@@ -11,20 +11,23 @@ namespace KoreOps.PNR.Module.Services;
 public sealed class PnrGoLiveBootstrapHostedService : IHostedService
 {
     private readonly IPnrGoLiveStateStore _state;
+    private readonly IPnrCrmGoLiveAnchoringClient _crm;
     private readonly IConfiguration _configuration;
     private readonly ILogger<PnrGoLiveBootstrapHostedService> _logger;
 
     public PnrGoLiveBootstrapHostedService(
         IPnrGoLiveStateStore state,
+        IPnrCrmGoLiveAnchoringClient crm,
         IConfiguration configuration,
         ILogger<PnrGoLiveBootstrapHostedService> logger)
     {
         _state = state;
+        _crm = crm;
         _configuration = configuration;
         _logger = logger;
     }
 
-    public Task StartAsync(CancellationToken cancellationToken)
+    public async Task StartAsync(CancellationToken cancellationToken)
     {
         var envArmed = string.Equals(
             Environment.GetEnvironmentVariable("PNR_GO_LIVE_ARMED"),
@@ -39,7 +42,32 @@ public sealed class PnrGoLiveBootstrapHostedService : IHostedService
                 "Execute sovereign arming: POST /api/v1/pnr/go-live/arm or .\\Scripts\\arm-pnr-go-live.ps1");
         }
 
-        return Task.CompletedTask;
+        if (_crm.IsConfigured)
+        {
+            var status = _state.IsKillSwitchArmed
+                ? "KILL_SWITCH_ARMED"
+                : _state.IsGoLiveArmed ? "ARMED" : "NOT_ARMED";
+            var correlationId = _state.LastCorrelationId == Guid.Empty
+                ? Guid.NewGuid()
+                : _state.LastCorrelationId;
+            var anchored = await _crm.SetGoLiveStatusAsync(
+                status,
+                correlationId,
+                new
+                {
+                    reconciliation = "startup",
+                    _state.GoLiveArmedBy,
+                    _state.GoLiveArmedAtUtc,
+                    _state.KillSwitchArmedAtUtc
+                },
+                cancellationToken);
+            if (!anchored)
+            {
+                _logger.LogWarning(
+                    "Persisted PNR state {Status} could not be reconciled to CRM at startup; runtime remains fail-closed.",
+                    status);
+            }
+        }
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;

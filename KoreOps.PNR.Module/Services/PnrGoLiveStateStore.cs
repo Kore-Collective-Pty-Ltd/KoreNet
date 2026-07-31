@@ -10,6 +10,7 @@ public interface IPnrGoLiveStateStore
     DateTime? GoLiveArmedAtUtc { get; }
     string? GoLiveArmedBy { get; }
     DateTime? KillSwitchArmedAtUtc { get; }
+    Guid LastCorrelationId { get; }
 
     void ArmGoLive(string armedBy, Guid correlationId);
     void RevokeGoLive(string revokedBy);

@@ -887,6 +887,42 @@
         "responses": { "200": { "description": "Control-plane status.", "content": { "application/json": { "schema": { "type": "object" } } } } }
       }
     },
+    "/api/v1/governance/pnr/status": {
+      "get": {
+        "operationId": "getPnrGoLiveStatus",
+        "summary": "Read the live PNR go-live gate",
+        "description": "Returns the live PNR arming state and safety stop control status through the Sovereign Gateway. Read-only: this function cannot arm or revoke PNR.",
+        "responses": { "200": { "description": "PNR gate status.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/governance/approval-envelope/prepare": {
+      "post": {
+        "operationId": "prepareApprovalEnvelopeSigningRequest",
+        "summary": "Prepare an unsigned runbook approval envelope",
+        "description": "Builds the canonical parameter hash, nonce, timestamps, and unsigned RS256 envelope for an enrolled human authority to sign externally. This function has no signing key and cannot approve or execute a runbook.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["runbookId", "authorityId", "authorityRole", "sourceChannel", "parameters"],
+                "properties": {
+                  "runbookId": { "type": "string" },
+                  "authorityId": { "type": "string" },
+                  "authorityRole": { "type": "string" },
+                  "sourceChannel": { "type": "string" },
+                  "parameters": { "type": "object" },
+                  "correlationId": { "type": "string", "format": "uuid" },
+                  "lifetimeSeconds": { "type": "integer", "minimum": 1, "maximum": 300, "default": 300 }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Unsigned envelope and signing payload.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
     "/api/v1/mesh/status": {
       "get": {
         "operationId": "getMeshStatus",
