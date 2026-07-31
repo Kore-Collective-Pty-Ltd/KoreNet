@@ -126,6 +126,7 @@ const MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID = 'RB-MCP-FLEET-DIGEST-ROLLOUT-001';
 const GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID = 'RB-GLOBALPIPELINES-ROLLOUT-001';
 const ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID = 'RB-ADO-MCP-FLEET-PIPELINE-SETUP-001';
 const COPILOT_PRIME_CATALOG_DEPLOY_RUNBOOK_ID = 'RB-COPILOT-PRIME-CATALOG-DEPLOY-001';
+const BOB_M365_HUB_PLUGIN_PUBLISH_RUNBOOK_ID = 'RB-BOB-M365-HUB-PLUGIN-PUBLISH-001';
 const QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID =
   'RB-QUANTUM-SOVEREIGN-MESH-WIREUP-DEPLOY-V1';
 const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0';
@@ -2672,6 +2673,18 @@ function createMcpServer(): McpServer {
               note: 'Digest-locked to copilot-prime v111.1.3. Requires exact phrase, RS256 approval envelope, durable nonce, PNR Armed/kill-switch clear, execution intent, and workstation delegated Graph cache.',
             },
             {
+              runbookId: BOB_M365_HUB_PLUGIN_PUBLISH_RUNBOOK_ID,
+              title: 'Bob The Builder 90009.0.0 M365 Hub Plugin Publish',
+              executable: true,
+              executionPath: 'workstation-delegated-graph-publish',
+              scriptPath: 'Scripts/rb_bob_m365_hub_plugin_publish_001.py',
+              requiredParams: ['slug', 'version', 'externalId', 'teamsAppId', 'zipSha256', 'teamName', 'install', 'execute', 'executionFlag', 'executionIntentObject'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              risk: 'HIGH',
+              note: 'Digest-locked to bob-the-builder v90009.0.0 with authenticated MCP hub discovery/invocation. Requires exact phrase, RS256 approval envelope, durable nonce, PNR Armed/kill-switch clear, execution intent, and workstation delegated Graph cache.',
+            },
+            {
               runbookId: VZ_MTLS_CERT_REISSUE_RUNBOOK_ID,
               title: 'Vector Zulu mTLS Client-Cert Re-Issue — sign VZ CSR off the DEPLOYED G2 CA (SKI B9:91:59:F7)',
               executable: true,
@@ -3809,6 +3822,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Teams catalog deployment diagnostics.`);
+      }
+    } else if (runbookId === BOB_M365_HUB_PLUGIN_PUBLISH_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_bob_m365_hub_plugin_publish_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Bob M365 hub plugin publication diagnostics.`);
       }
     } else if (runbookId === SWIFT_CONFIRMATION_ESCALATION_TX_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
