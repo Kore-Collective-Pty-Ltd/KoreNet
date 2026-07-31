@@ -142,11 +142,28 @@ public static class FnbApiCredentialResolver
             + "(with FNB-TRANSPORT-CERT-PASSWORD).");
     }
 
-    public static bool RequiresSovereignStackPath(IConfiguration configuration) =>
-        Truthy(configuration["FnbApi:UseSovereignStack"])
-        || Truthy(configuration["FOURONE7_REQUIRE_SOVEREIGN_STACK"])
-        || Truthy(Environment.GetEnvironmentVariable("FOURONE7_REQUIRE_SOVEREIGN_STACK"))
-        || Truthy(Environment.GetEnvironmentVariable("FnbApi__UseSovereignStack"));
+    /// <summary>
+    /// True when FNB calls route to the KoreNet sovereign edge instead of FNB directly. An
+    /// explicit per-bank setting wins over the fleet-wide flag; without that precedence
+    /// FnbApi:UseSovereignStack=false cannot turn the edge path off while
+    /// FOURONE7_REQUIRE_SOVEREIGN_STACK is set.
+    /// </summary>
+    public static bool RequiresSovereignStackPath(IConfiguration configuration)
+    {
+        var perBank = FirstNonEmpty(new[]
+        {
+            configuration["FnbApi:UseSovereignStack"],
+            Environment.GetEnvironmentVariable("FnbApi__UseSovereignStack"),
+        });
+
+        if (!string.IsNullOrWhiteSpace(perBank))
+        {
+            return Truthy(perBank);
+        }
+
+        return Truthy(configuration["FOURONE7_REQUIRE_SOVEREIGN_STACK"])
+            || Truthy(Environment.GetEnvironmentVariable("FOURONE7_REQUIRE_SOVEREIGN_STACK"));
+    }
 
     public static void EnsureOAuthConfigured(IConfiguration configuration)
     {

@@ -311,11 +311,28 @@ public static class StandardBankApiCredentialResolver
             + "KoreNet-internal certificates are not accepted by Standard Bank's gateway.");
     }
 
-    public static bool RequiresSovereignStackPath(IConfiguration configuration) =>
-        Truthy(configuration["StandardBankApi:UseSovereignStack"])
-        || Truthy(configuration["FOURONE7_REQUIRE_SOVEREIGN_STACK"])
-        || Truthy(Environment.GetEnvironmentVariable("FOURONE7_REQUIRE_SOVEREIGN_STACK"))
-        || Truthy(Environment.GetEnvironmentVariable("StandardBankApi__UseSovereignStack"));
+    /// <summary>
+    /// True when Standard Bank calls route to the KoreNet sovereign edge instead of the bank
+    /// directly. An explicit per-bank setting wins over the fleet-wide flag; without that
+    /// precedence StandardBankApi:UseSovereignStack=false cannot turn the edge path off while
+    /// FOURONE7_REQUIRE_SOVEREIGN_STACK is set.
+    /// </summary>
+    public static bool RequiresSovereignStackPath(IConfiguration configuration)
+    {
+        var perBank = FirstNonEmpty(new[]
+        {
+            configuration["StandardBankApi:UseSovereignStack"],
+            Environment.GetEnvironmentVariable("StandardBankApi__UseSovereignStack"),
+        });
+
+        if (!string.IsNullOrWhiteSpace(perBank))
+        {
+            return Truthy(perBank);
+        }
+
+        return Truthy(configuration["FOURONE7_REQUIRE_SOVEREIGN_STACK"])
+            || Truthy(Environment.GetEnvironmentVariable("FOURONE7_REQUIRE_SOVEREIGN_STACK"));
+    }
 
     public static void EnsureOAuthConfigured(IConfiguration configuration)
     {
