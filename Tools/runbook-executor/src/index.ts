@@ -124,6 +124,7 @@ const PNR_GOLIVE_ARM_RUNBOOK_ID = 'RB-PNR-GOLIVE-ARM-20260612';
 const RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID = 'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03';
 const MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID = 'RB-MCP-FLEET-DIGEST-ROLLOUT-001';
 const GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID = 'RB-GLOBALPIPELINES-ROLLOUT-001';
+const PIPELINE_ROLLOUT_RUNBOOK_ID = 'RB-PIPELINE-ROLLOUT-001';
 const ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID = 'RB-ADO-MCP-FLEET-PIPELINE-SETUP-001';
 const COPILOT_PRIME_CATALOG_DEPLOY_RUNBOOK_ID = 'RB-COPILOT-PRIME-CATALOG-DEPLOY-001';
 const BOB_M365_HUB_PLUGIN_PUBLISH_RUNBOOK_ID = 'RB-BOB-M365-HUB-PLUGIN-PUBLISH-001';
@@ -1964,6 +1965,22 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Requires immutable ACR digest + exact reviewed manifest SHA-256. Applies SecretProviderClass/Deployment/Service, verifies rollout and /readyz, and restores or deletes all resources on failure.',
   },
   {
+    runbookId: PIPELINE_ROLLOUT_RUNBOOK_ID,
+    title: 'KORE FINANCIAL PIPELINE Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PIPELINE_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: [],
+    optionalParams: ['execute', 'executionFlag', 'executionIntentObject'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    risk: 'HIGH',
+    note: 'SHADOW by default. Hash-bound first deploy of korepipeline plus compare-and-swap koresettle:20260725 rollout, with readiness gates and automatic rollback.',
+  },
+  {
     runbookId: ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID,
     title: 'Azure DevOps MCP Fleet Pipeline Setup',
     registered: true,
@@ -2646,6 +2663,19 @@ function createMcpServer(): McpServer {
               setsCustomerVisible: false,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Digest-pinned, manifest-hash-bound, health-gated, rollback-capable AKS rollout.',
+            },
+            {
+              runbookId: PIPELINE_ROLLOUT_RUNBOOK_ID,
+              title: 'KORE FINANCIAL PIPELINE Rollout',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_pipeline_rollout_001.py',
+              requiredParams: [],
+              optionalParams: ['execute', 'executionFlag', 'executionIntentObject'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              risk: 'HIGH',
+              note: 'SHADOW by default. Reviewed artifact hashes, exact dated images, server-side dry-run, readiness gates, and automatic rollback.',
             },
             {
               runbookId: ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID,
@@ -3802,6 +3832,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review GlobalPipelines rollout diagnostics.`);
+      }
+    } else if (runbookId === PIPELINE_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_pipeline_rollout_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review pipeline rollout and rollback diagnostics.`);
       }
     } else if (runbookId === ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
