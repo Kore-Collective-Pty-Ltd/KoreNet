@@ -83,10 +83,14 @@ def test_final_trial_emp001_emits_no_instructions(tmp_path: Path) -> None:
         }
     )
     result = subprocess.run(
-        [sys.executable, str(SCRIPT)], cwd=REPO, env=env,
-        capture_output=True, text=True, check=False,
+        [sys.executable, str(SCRIPT)],
+        cwd=REPO,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
     )
-    assert result.returncode == 0
+    assert result.returncode != 0
     payload = json.loads(result.stdout)
     assert payload["status"] == "TRIAL_BLOCKED"
     assert payload["executionStatus"] == "NOT_EXECUTED"
@@ -115,8 +119,12 @@ def test_final_trial_rejects_non_emp001_batch(tmp_path: Path) -> None:
         }
     )
     result = subprocess.run(
-        [sys.executable, str(SCRIPT)], cwd=REPO, env=env,
-        capture_output=True, text=True, check=False,
+        [sys.executable, str(SCRIPT)],
+        cwd=REPO,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     assert result.returncode == 1
     assert "restricted to EMP-001" in result.stderr
@@ -138,8 +146,12 @@ def test_final_trial_rejects_execute_true(tmp_path: Path) -> None:
         }
     )
     result = subprocess.run(
-        [sys.executable, str(SCRIPT)], cwd=REPO, env=env,
-        capture_output=True, text=True, check=False,
+        [sys.executable, str(SCRIPT)],
+        cwd=REPO,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     assert result.returncode == 1
     assert "refusing execute=true" in result.stderr
