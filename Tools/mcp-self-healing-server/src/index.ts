@@ -8,7 +8,6 @@
  */
 
 import { DefaultAzureCredential } from '@azure/identity';
-import { createHmac } from 'node:crypto';
 import { ServiceBusClient } from '@azure/service-bus';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
@@ -17,6 +16,7 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
+import { getShiBearerToken } from './shiAuth.js';
 import { createToolFailureResult } from './toolFailureResult.js';
 
 type StatefulMcpSession = {
@@ -32,38 +32,10 @@ const ERROR_TOPIC = 'korenet-infrastructure-errors';
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
 const SHI_BEARER = process.env['SHI_API_BEARER'];
-const SHI_JWT_SECRET = process.env['KORENET_JWT_SECRET'];
-const SHI_JWT_ISSUER = process.env['KORENET_JWT_ISSUER'] ?? 'korenet.cloud';
-const SHI_JWT_AUDIENCE = process.env['KORENET_JWT_AUDIENCE'] ?? 'api.korenet.cloud';
-const SHI_JWT_SUBJECT = process.env['KORENET_JWT_SUBJECT'] ?? 'mcp-self-healing';
+const SHI_API_SCOPE = process.env['SHI_API_SCOPE'];
 
 const credential = new DefaultAzureCredential();
 const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
-
-function base64Url(input: string | Buffer): string {
-  return Buffer.from(input).toString('base64url');
-}
-
-function mintKorenetJwt(secret: string): string {
-  const now = Math.floor(Date.now() / 1000);
-  const header = base64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
-  const payload = base64Url(
-    JSON.stringify({ sub: SHI_JWT_SUBJECT, iss: SHI_JWT_ISSUER, aud: SHI_JWT_AUDIENCE, role: 'observer', iat: now, nbf: now, exp: now + 300 }),
-  );
-  const signature = createHmac('sha256', secret).update(`${header}.${payload}`).digest('base64url');
-  return `${header}.${payload}.${signature}`;
-}
-
-async function getBearerToken(): Promise<string | undefined> {
-  if (SHI_BEARER) return SHI_BEARER;
-  if (SHI_JWT_SECRET) return mintKorenetJwt(SHI_JWT_SECRET);
-  try {
-    const tokenResponse = await credential.getToken(`${SHI_API_BASE_URL}/.default`);
-    return tokenResponse?.token;
-  } catch {
-    return undefined;
-  }
-}
 
 function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
   process.stdout.write(
@@ -92,9 +64,13 @@ async function routeError(correlationId: string, errorCode: string, message: str
 async function shiGet(path: string, correlationId: string, query: Record<string, string>): Promise<unknown> {
   const params = new URLSearchParams(query);
   const url = `${SHI_API_BASE_URL}${path}?${params.toString()}`;
-  const token = await getBearerToken();
+  const token = await getShiBearerToken({
+    bearer: SHI_BEARER,
+    entraScope: SHI_API_SCOPE,
+    credential,
+  });
   const headers: Record<string, string> = { 'x-correlation-id': correlationId, Accept: 'application/json' };
-  if (token) headers['Authorization'] = `Bearer ${token}`;
+  headers['Authorization'] = `Bearer ${token}`;
   const response = await fetch(url, { method: 'GET', headers });
   if (!response.ok) throw new Error(`SHI API error ${response.status} for ${path}: ${await response.text()}`);
   return response.json();
