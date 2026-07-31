@@ -160,6 +160,32 @@ def test_live_rollout_failure_invokes_full_rollback(monkeypatch, capsys) -> None
     assert '"status": "FAILED"' in capsys.readouterr().out
 
 
+def test_service_ready_uses_direct_cluster_dns_without_proxy_rbac(monkeypatch) -> None:
+    class Response:
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
+        @staticmethod
+        def read() -> bytes:
+            return b'{"status":"READY"}'
+
+    requested: list[str] = []
+
+    def fake_urlopen(url, timeout=10):
+        requested.append(url)
+        return Response()
+
+    monkeypatch.setattr(RUNBOOK.urllib.request, "urlopen", fake_urlopen)
+    assert RUNBOOK.service_ready("korepipeline") == '{"status":"READY"}'
+    assert requested == ["http://korepipeline.default.svc.cluster.local/readyz"]
+    assert "services/proxy" not in SCRIPT.read_text(encoding="utf-8")
+
+
 def test_executor_registration_is_executable_and_packaged() -> None:
     index = (REPO / "Tools/runbook-executor/src/index.ts").read_text(encoding="utf-8")
     dockerfile = (REPO / "Tools/runbook-executor/Dockerfile").read_text(
