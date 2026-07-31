@@ -1,7 +1,6 @@
 extern alias AtomicSettlementRef;
 extern alias FabricDataRef;
 
-using Common.Fabric.Messaging;
 using Serilog;
 using KoreNet.API.Services;
 using Fabric.Data.Repositories;
@@ -700,7 +699,9 @@ builder.Services.AddSovereignErrorEventBus(builder.Configuration);
 // Production implementation with real FabricDbContext queries
 builder.Services.AddScoped<Common.Fabric.SurvivableFinancialOS.Data.ISurvivableDataAccess, KoreNet.API.Data.SurvivableDataAccess>();
 
-// Registered after AddFabricData so FabricDbContext is available.
+// Settlement reporting (read-only) over FabricDbContext.SettlementTransactions.
+// Required by SettlementReportingController; registered after AddFabricData so
+// FabricDbContext is available.
 builder.Services.AddScoped<KoreNet.API.Services.Settlement.ISettlementQueryService, KoreNet.API.Services.Settlement.SettlementQueryService>();
 
 var koreNetDbCs = GetFirstReal(
@@ -992,8 +993,7 @@ builder.Services.AddTopologyDiscovery(koreNetDbCs!);
 // force local posting, LICK/UV/ServiceBus/GraphAPI integration,
 // global BIC bank deployment + entity merge + orchestration.
 // ═══════════════════════════════════════════════════════════════════════════
-builder.Services.AddKorsGoLive(builder.Configuration);
-GBA.Module.DependencyInjection.AddGba(builder.Services);
+builder.Services.AddKorsGoLive();
 builder.Services.AddKoreOpsPnrControlPlane();
 builder.Services.AddGenesysControlPlane();
 
@@ -1262,9 +1262,7 @@ builder.Services.AddControllers(options =>
     // KoreOps Genuine Genesys omnichannel orchestration
     .AddApplicationPart(typeof(Genesys.Module.Controllers.GenesysController).Assembly)
     // KORS Global Autonomy Go-Live pipeline (Sections 1–16)
-    .AddApplicationPart(typeof(KORS.GoLive.Module.Controllers.GoLiveController).Assembly)
-    // GBA read plane: rail reachability across the configured messaging rails
-    .AddApplicationPart(typeof(GBA.Module.Controllers.GbaController).Assembly);
+    .AddApplicationPart(typeof(KORS.GoLive.Module.Controllers.GoLiveController).Assembly);
 
 // Welcome-pack onboarding: allow sovereign override to reach controller soft-pass before automatic 400.
 builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options =>
@@ -1386,31 +1384,23 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("CardPortalPolicy", policy =>
     {
-        // Base production origins for the card-portal surface. kcm1.korenet.cloud
-        // serves the KoreOne Card Management Portal SPA and must be allowed to
-        // call this API (its login was failing CORS/network-error before this).
-        // Additional portal hosts can be appended via CARD_PORTAL_CORS_ORIGINS
-        // (comma-separated) without a rebuild.
-        var corsOrigins = new List<string>
+        var isProduction = builder.Environment.IsProduction();
+        if (isProduction)
         {
-            "https://cards.korenet.cloud",
-            "https://kcm1.korenet.cloud",
-        };
-        var extraOrigins = Environment.GetEnvironmentVariable("CARD_PORTAL_CORS_ORIGINS");
-        if (!string.IsNullOrWhiteSpace(extraOrigins))
-        {
-            corsOrigins.AddRange(
-                extraOrigins.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+            // PRODUCTION: Only allow production origins, no localhost
+            policy.WithOrigins("https://cards.korenet.cloud")
+                  .AllowAnyMethod()
+                  .AllowAnyHeader()
+                  .AllowCredentials();
         }
-        if (!builder.Environment.IsProduction())
+        else
         {
-            // Non-production: also allow localhost for development
-            corsOrigins.Add("http://localhost:3000");
+            // Non-production: Allow localhost for development
+            policy.WithOrigins("https://cards.korenet.cloud", "http://localhost:3000")
+                  .AllowAnyMethod()
+                  .AllowAnyHeader()
+                  .AllowCredentials();
         }
-        policy.WithOrigins(corsOrigins.ToArray())
-              .AllowAnyMethod()
-              .AllowAnyHeader()
-              .AllowCredentials();
     });
 });
 
@@ -1734,7 +1724,7 @@ builder.Services.AddHttpClient("watchdog", client =>
     client.BaseAddress = new Uri(
         builder.Configuration["Watchdog:BaseUrl"]
         ?? Environment.GetEnvironmentVariable("WATCHDOG_API_ENDPOINT")
-        ?? "http://watchdog.korenet.svc.cluster.local:8080");
+        ?? "http://korenet-watchdog.korenet.svc.cluster.local:8080");
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddScoped<KoreNet.API.Orchestration.Interfaces.IOrchestrationEngine, KoreNet.API.Orchestration.Services.OrchestrationEngine>();
@@ -1762,7 +1752,7 @@ builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
 builder.Services.AddScoped<Stablecoin.Module.Services.IStablecoinService, Stablecoin.Module.Services.StablecoinModuleService>();
 builder.Services.AddScoped<global::Common.Fabric.Security.IEncryptionService, global::Common.Fabric.Security.EncryptionService>();
 builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditTrail, global::Common.Fabric.Audit.AuditTrail>();
-builder.Services.AddScoped<KoreNet.API.Services.IComplianceDigestService, KoreNet.API.Services.ComplianceDigestService>();
+// builder.Services.AddScoped<KoreNet.API.Services.IComplianceDigestService, KoreNet.API.Services.ComplianceDigestService>(); // Service not implemented
 
 builder.Services.AddHttpClient("TrueLayer");
 builder.Services.AddScoped<KoreNet.API.Services.IOpenBankingProvider, KoreNet.API.Services.TrueLayerOpenBankingProvider>();
@@ -1775,6 +1765,8 @@ builder.Services.AddScoped<KoreNet.API.Services.INotificationService, KoreNet.AP
 builder.Services.AddScoped<global::Common.Fabric.Services.IEscrowSmartContractService, global::Common.Fabric.Services.EscrowSmartContractService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IUniversalSettlementService, global::Common.Fabric.Services.UniversalSettlementService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.IUniversalSettlementService, KoreNet.API.Services.CorePlatform.UniversalSettlementService>();
+builder.Services.AddScoped<KoreNet.API.Services.Settlement.ISettlementRailEligibilityService, KoreNet.API.Services.Settlement.SettlementRailEligibilityService>();
+builder.Services.AddScoped<KoreNet.API.Services.Settlement.IForcedSettlementExecutionGuard, KoreNet.API.Services.Settlement.ForcedSettlementExecutionGuard>();
 
 // STP/1 Layer Service - Straight-Through Processing for automated end-to-end payment processing
 builder.Services.AddScoped<global::Common.Fabric.Services.ISTP1LayerService, global::Common.Fabric.Services.STP1LayerService>();
@@ -2022,12 +2014,39 @@ builder.Services.AddHttpClient<KoreNet.API.Services.IthalaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IFnbApiService, KoreNet.API.Services.FnbApiService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IFnbIso20022AckStore, KoreNet.API.Services.FnbIso20022AckStore>();
 builder.Services.AddScoped<KoreNet.API.Services.IFnbIso20022OrchestrationService, KoreNet.API.Services.FnbIso20022OrchestrationService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>()
+    .ConfigurePrimaryHttpMessageHandler(sp =>
+    {
+        // FNB's gateway completes the TLS handshake and then drops the session unless a
+        // client certificate is presented, which surfaces as a bare HttpRequestException.
+        var handler = new HttpClientHandler();
+        var certificate = KoreNet.API.Services.FnbApiCredentialResolver
+            .ResolveTransportCertificate(sp.GetRequiredService<IConfiguration>());
+        if (certificate is not null)
+        {
+            handler.ClientCertificates.Add(certificate);
+        }
+        return handler;
+    });
 builder.Services.AddScoped<KoreNet.API.Services.IStandardBankApiService, KoreNet.API.Services.StandardBankApiService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IStandardBankIso20022AckStore, KoreNet.API.Services.StandardBankIso20022AckStore>();
 builder.Services.AddScoped<KoreNet.API.Services.IStandardBankIso20022OrchestrationService, KoreNet.API.Services.StandardBankIso20022OrchestrationService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.StandardBankApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.StandardBankApiService>()
+    .ConfigurePrimaryHttpMessageHandler(sp =>
+    {
+        // Standard Bank's gateway authenticates the caller by client certificate; without it the
+        // TLS handshake fails before any OAuth token is presented.
+        var handler = new HttpClientHandler();
+        var certificate = KoreNet.API.Services.StandardBankApiCredentialResolver
+            .ResolveTransportCertificate(sp.GetRequiredService<IConfiguration>());
+        if (certificate is not null)
+        {
+            handler.ClientCertificates.Add(certificate);
+        }
+        return handler;
+    });
 builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankH2HOmegaUltraOrchestrator, KoreNet.API.Services.StandardBank.StandardBankH2HOmegaUltraOrchestrator>();
+builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankBankAckPersister, KoreNet.API.Services.StandardBank.StandardBankBankAckPersister>();
 builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankPortalCredentialsService, KoreNet.API.Services.StandardBank.StandardBankPortalCredentialsService>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalOmegaUltraOrchestrator, KoreNet.API.Services.Fnb.FnbPortalOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalCredentialsService, KoreNet.API.Services.Fnb.FnbPortalCredentialsService>();
@@ -2078,8 +2097,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IFraudDetectionService, KoreNet.
 builder.Services.AddScoped<KoreNet.API.Services.IEmailNotificationService, KoreNet.API.Services.EmailNotificationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWebhookService, KoreNet.API.Services.WebhookService>();
 builder.Services.AddHttpClient("WebhookClient");
-builder.Services.AddSingleton<KoreNet.API.Services.BatchMigrationState>();
-builder.Services.AddScoped<KoreNet.API.Services.IBatchMigrationService, KoreNet.API.Services.BatchMigrationService>();
+// builder.Services.AddScoped<KoreNet.API.Services.IBatchMigrationService, KoreNet.API.Services.BatchMigrationService>(); // Service not implemented
 builder.Services.AddScoped<KoreNet.API.Services.IAdvancedNotificationService, KoreNet.API.Services.AdvancedNotificationService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.AdvancedNotificationService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBlockchainMigrationService, KoreNet.API.Services.BlockchainMigrationService>();
@@ -2195,11 +2213,33 @@ builder.Services.AddHttpClient<KoreNet.API.Services.IthalaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IFnbApiService, KoreNet.API.Services.FnbApiService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IFnbIso20022AckStore, KoreNet.API.Services.FnbIso20022AckStore>();
 builder.Services.AddScoped<KoreNet.API.Services.IFnbIso20022OrchestrationService, KoreNet.API.Services.FnbIso20022OrchestrationService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>()
+    .ConfigurePrimaryHttpMessageHandler(sp =>
+    {
+        var handler = new HttpClientHandler();
+        var certificate = KoreNet.API.Services.FnbApiCredentialResolver
+            .ResolveTransportCertificate(sp.GetRequiredService<IConfiguration>());
+        if (certificate is not null)
+        {
+            handler.ClientCertificates.Add(certificate);
+        }
+        return handler;
+    });
 builder.Services.AddScoped<KoreNet.API.Services.IStandardBankApiService, KoreNet.API.Services.StandardBankApiService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IStandardBankIso20022AckStore, KoreNet.API.Services.StandardBankIso20022AckStore>();
 builder.Services.AddScoped<KoreNet.API.Services.IStandardBankIso20022OrchestrationService, KoreNet.API.Services.StandardBankIso20022OrchestrationService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.StandardBankApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.StandardBankApiService>()
+    .ConfigurePrimaryHttpMessageHandler(sp =>
+    {
+        var handler = new HttpClientHandler();
+        var certificate = KoreNet.API.Services.StandardBankApiCredentialResolver
+            .ResolveTransportCertificate(sp.GetRequiredService<IConfiguration>());
+        if (certificate is not null)
+        {
+            handler.ClientCertificates.Add(certificate);
+        }
+        return handler;
+    });
 builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankH2HOmegaUltraOrchestrator, KoreNet.API.Services.StandardBank.StandardBankH2HOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankPortalCredentialsService, KoreNet.API.Services.StandardBank.StandardBankPortalCredentialsService>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalOmegaUltraOrchestrator, KoreNet.API.Services.Fnb.FnbPortalOmegaUltraOrchestrator>();
@@ -2419,7 +2459,6 @@ global::Common.Fabric.Auth.JwtManualValidator.Initialize(jwtKeyBytes);
 
 // JWT:Audience allow-list (single value or comma-separated). Split so tokens minted
 // for any listed audience (e.g. api.korenet.cloud OR korenet-sovereign) are accepted.
-// Default is unchanged (single "api.korenet.cloud") unless config lists more.
 var jwtAudiences = (builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud")
     .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 if (jwtAudiences.Length == 0) { jwtAudiences = new[] { "api.korenet.cloud" }; }
@@ -2433,7 +2472,8 @@ var jwtTvp = new TokenValidationParameters
     ValidateAudience = true,
     // JWT:Audience may be a single value or a comma-separated allow-list
     // (e.g. "api.korenet.cloud,korenet-sovereign,korenet-fleet"). Split into
-    // ValidAudiences so a token minted for ANY listed audience is accepted.
+    // ValidAudiences so a token minted for ANY listed audience is accepted; the
+    // JwtManualValidator validates the token aud against {ValidAudience} + ValidAudiences.
     ValidAudience = jwtAudiences[0],
     ValidAudiences = jwtAudiences,
     ValidateLifetime = true,
@@ -2554,8 +2594,6 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             }
         };
     })
-    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.AgentApiKeyAuthenticationHandler>(
-        KoreNet.API.Auth.AgentApiKeyAuthenticationHandler.SchemeName, null)
     .AddCertificate(options =>
     {
         options.AllowedCertificateTypes = Microsoft.AspNetCore.Authentication.Certificate.CertificateTypes.All;
@@ -2783,16 +2821,27 @@ builder.Services
 // pre-registration silently no-op'd the EventHub mirroring decorator
 // (the exact class of bug KoreBridge hit in PR #4431 and KoreNet.API hit in
 // PR #4462). Runs once at startup — zero cost in the hot path.
-// KoreID-enforcement rollout Stage 1 - Warn (non-breaking): logs any publish lacking a
-// KoreID or sender/predecessor KoreID but still emits. Guarantees every event-bus message
-// carries its own KoreID + the sender's KoreID (lineage predecessor). Advance to Enforce
-// per docs/runbooks/koreid-enforcement-rollout.md once coverage is 100%.
-builder.Services.AddKoreIdEnforcement(Common.Fabric.Messaging.KoreIdEnforcementMode.Warn, requirePredecessor: true);
 builder.Services.ValidateCommonFabricMessaging();
 
 builder.Services.Replace(ServiceDescriptor.Scoped<
     global::Common.Fabric.Services.UnifiedAccount.IUnifiedAccountBalanceService,
     KoreNet.API.Services.UnifiedAccount.MinimalUnifiedAccountBalanceService>());
+
+builder.Services.AddSingleton<
+    KoreNet.API.Services.AbnAmro.IAbnAmroCredentialProvider,
+    KoreNet.API.Services.AbnAmro.AbnAmroCredentialProvider>();
+builder.Services.AddScoped<
+    KoreNet.API.Services.AbnAmro.IAbnAmroPortalCredentialsService,
+    KoreNet.API.Services.AbnAmro.AbnAmroPortalCredentialsService>();
+builder.Services.AddHttpClient<
+    KoreNet.API.Services.AbnAmro.IAbnAmroApiService,
+    KoreNet.API.Services.AbnAmro.AbnAmroApiService>();
+builder.Services.AddSingleton<
+    KoreNet.API.Services.Ecb.IEcbCredentialProvider,
+    KoreNet.API.Services.Ecb.EcbCredentialProvider>();
+builder.Services.AddHttpClient<
+    KoreNet.API.Services.Ecb.IEcbRegulatoryService,
+    KoreNet.API.Services.Ecb.EcbRegulatoryService>();
 
 var app = builder.Build();
 
@@ -2944,13 +2993,9 @@ catch (Exception ex)
 
 app.UseRateLimiter();
 
-app.UseRouting();
-
-// CORS must run AFTER UseRouting (and before authentication/authorization) so
-// the CardPortalPolicy is actually applied to endpoint responses. When placed
-// before UseRouting it emitted no Access-Control-Allow-Origin header, which
-// broke the browser login for the card portal (net::ERR_FAILED / "network error").
 app.UseCors("CardPortalPolicy");
+
+app.UseRouting();
 
 // Enable request body buffering early so controllers can re-read the body
 // after [FromBody] model binding has consumed it (needed for LICK HMAC validation
@@ -3588,6 +3633,11 @@ app.MapMethods("/swagger", new[] { "HEAD" }, () => Results.Redirect("/swagger/in
 app.MapHealthChecks("/health/live", new HealthCheckOptions
 {
     Predicate = _ => false
+}).AllowAnonymous();
+app.MapHealthChecks("/api/health", new HealthCheckOptions
+{
+    Predicate = _ => false,
+    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
 }).AllowAnonymous();
 app.MapHealthChecks("/health/ready", new HealthCheckOptions
 {

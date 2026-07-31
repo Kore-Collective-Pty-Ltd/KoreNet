@@ -1,3 +1,5 @@
+using System.Security.Cryptography.X509Certificates;
+
 namespace KoreNet.API.Services;
 
 /// <summary>
@@ -43,6 +45,26 @@ public static class FnbApiCredentialResolver
         "KORENET_FNB_EDGE_BASE_URL",
     ];
 
+    // --- Mutual-TLS transport certificate (FNB-issued, base64 PKCS#12) ---
+
+    private static readonly string[] TransportCertificateKeys =
+    [
+        "FnbApi:TransportCertificatePfxBase64",
+        "FnbApi__TransportCertificatePfxBase64",
+        "FNB_TRANSPORT_CERT_PFX_BASE64",
+        "FNB-TRANSPORT-CERT-PFX",
+        "bank-fnb-transport-cert-pfx",
+    ];
+
+    private static readonly string[] TransportCertificatePasswordKeys =
+    [
+        "FnbApi:TransportCertificatePassword",
+        "FnbApi__TransportCertificatePassword",
+        "FNB_TRANSPORT_CERT_PASSWORD",
+        "FNB-TRANSPORT-CERT-PASSWORD",
+        "bank-fnb-transport-cert-password",
+    ];
+
     public static string? ResolveClientId(IConfiguration configuration) =>
         FirstNonEmpty(ResolveFromConfiguration(configuration, ClientIdKeys));
 
@@ -59,6 +81,65 @@ public static class FnbApiCredentialResolver
 
         return FirstNonEmpty(ResolveFromConfiguration(configuration, BaseUrlKeys))
             ?? "https://api.fnb.co.za";
+    }
+
+    /// <summary>
+    /// Loads the FNB-issued client certificate used for mutual TLS. Returns null when none is
+    /// provisioned. Observed behaviour without it: DNS resolves and the TLS handshake completes,
+    /// then the gateway drops the session with no HTTP response, surfacing as a bare
+    /// HttpRequestException rather than an auth error.
+    /// </summary>
+    public static X509Certificate2? ResolveTransportCertificate(IConfiguration configuration)
+    {
+        var pfxBase64 = FirstNonEmpty(ResolveFromConfiguration(configuration, TransportCertificateKeys));
+        if (string.IsNullOrWhiteSpace(pfxBase64))
+        {
+            return null;
+        }
+
+        byte[] pfxBytes;
+        try
+        {
+            pfxBytes = Convert.FromBase64String(pfxBase64.Trim());
+        }
+        catch (FormatException ex)
+        {
+            throw new InvalidOperationException(
+                "FNB transport certificate is not valid base64 PKCS#12 material.", ex);
+        }
+
+        var password = FirstNonEmpty(ResolveFromConfiguration(configuration, TransportCertificatePasswordKeys));
+        try
+        {
+            return X509CertificateLoader.LoadPkcs12(pfxBytes, password);
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException(
+                "FNB transport certificate could not be loaded (bad password or corrupt PKCS#12).", ex);
+        }
+    }
+
+    /// <summary>True when an FNB-issued transport certificate is provisioned.</summary>
+    public static bool IsTransportCertificateConfigured(IConfiguration configuration) =>
+        !string.IsNullOrWhiteSpace(
+            FirstNonEmpty(ResolveFromConfiguration(configuration, TransportCertificateKeys)));
+
+    /// <summary>
+    /// Fail-closed guard for mutual TLS. The sovereign-edge path terminates inside KoreNet and is
+    /// exempt; the real FNB gateway is not.
+    /// </summary>
+    public static void EnsureTransportSecurityConfigured(IConfiguration configuration)
+    {
+        if (RequiresSovereignStackPath(configuration) || IsTransportCertificateConfigured(configuration))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException(
+            "FNB mutual-TLS transport certificate is not provisioned. Supply the FNB-issued "
+            + "client certificate as base64 PKCS#12 in Key Vault alias FNB-TRANSPORT-CERT-PFX "
+            + "(with FNB-TRANSPORT-CERT-PASSWORD).");
     }
 
     public static bool RequiresSovereignStackPath(IConfiguration configuration) =>

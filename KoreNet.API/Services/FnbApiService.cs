@@ -656,6 +656,7 @@ namespace KoreNet.API.Services
         private async Task<string> GetAccessTokenAsync(string scope = "internal_transfer")
         {
             FnbApiCredentialResolver.EnsureOAuthConfigured(_configuration);
+            FnbApiCredentialResolver.EnsureTransportSecurityConfigured(_configuration);
             var clientId = FnbApiCredentialResolver.ResolveClientId(_configuration)!;
             var clientSecret = FnbApiCredentialResolver.ResolveClientSecret(_configuration)!;
 
@@ -667,7 +668,16 @@ namespace KoreNet.API.Services
                 new KeyValuePair<string, string>("scope", scope)
             });
 
-            var tokenClient = new HttpClient
+            // This client is constructed directly rather than injected, so the transport
+            // certificate must be attached here too or the token call fails the handshake.
+            var tokenHandler = new HttpClientHandler();
+            var tokenCertificate = FnbApiCredentialResolver.ResolveTransportCertificate(_configuration);
+            if (tokenCertificate is not null)
+            {
+                tokenHandler.ClientCertificates.Add(tokenCertificate);
+            }
+
+            using var tokenClient = new HttpClient(tokenHandler, disposeHandler: true)
             {
                 BaseAddress = new Uri(FnbApiCredentialResolver.ResolveBaseUrl(_configuration))
             };
