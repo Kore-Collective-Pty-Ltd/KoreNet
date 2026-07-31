@@ -31,6 +31,9 @@ builder.Services.AddSwaggerGen(c =>
 
 
 // Add module services
+builder.Services.AddHttpClient();
+builder.Services.AddSingleton<IKoreAIService, KoreAIService>();
+builder.Services.AddSingleton<KoreAIIntegrationState>();
 builder.Services.AddScoped<IKoreAIIntegrationService, KoreAIIntegrationService>();
 
 // Add OpenTelemetry
