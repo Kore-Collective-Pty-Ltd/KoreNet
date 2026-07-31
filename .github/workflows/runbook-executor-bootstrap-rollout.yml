@@ -67,6 +67,18 @@ jobs:
             --overwrite-existing
           kubelogin convert-kubeconfig -l azurecli
 
+      - name: Apply and verify detached self-rollout RBAC
+        shell: bash
+        run: |
+          set -euo pipefail
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/self-rollout-rbac.yaml
+          test "$(kubectl auth can-i create jobs.batch \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-eventbus-sa \
+            -n "${NAMESPACE}")" = "yes"
+          test "$(kubectl auth can-i patch deployment/mcp-runbook-executor \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-eventbus-sa \
+            -n "${NAMESPACE}")" = "yes"
+
       - name: Roll out and verify registered Vector Zulu preflight
         shell: bash
         run: |
