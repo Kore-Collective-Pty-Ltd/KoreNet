@@ -1,10 +1,11 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using System.Xml;
 using System.Xml.Xsl;
 using Common.Fabric.Services;
 using Common.Fabric.Compliance;
 using Common.Fabric.Messaging;
+using Common.Fabric.Security;
 using Microsoft.Extensions.Logging;
 
 namespace KoreSwiftNet.Module.Services;
@@ -36,6 +37,7 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
     private readonly IMessageBus _messageBus;
     private readonly IConfiguration _configuration;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly ILickSigner _lickSigner;
 
     private static readonly Dictionary<char, string> AlphaMap = new()
     {
@@ -53,7 +55,8 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
         IRegulatoryComplianceEngine complianceEngine,
         IMessageBus messageBus,
         IConfiguration configuration,
-        IHttpClientFactory httpClientFactory)
+        IHttpClientFactory httpClientFactory,
+        ILickSigner lickSigner)
     {
         _logger = logger;
         _koreIdService = koreIdService;
@@ -61,6 +64,7 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
         _messageBus = messageBus;
         _configuration = configuration;
         _httpClientFactory = httpClientFactory;
+        _lickSigner = lickSigner;
     }
 
     public async Task<SwiftNetResponse> ProcessPaymentAsync(SwiftNetPaymentRequest request)
@@ -70,7 +74,7 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
             _logger.LogInformation("Processing SwiftNet payment: {Amount} {Currency}", request.Amount, request.Currency);
 
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-            
+
             if (!await ValidateIbanAsync(request.SenderIban) || !await ValidateIbanAsync(request.BeneficiaryIban))
             {
                 return new SwiftNetResponse { Success = false, ErrorMessage = "Invalid IBAN", KoreId = koreId };
@@ -259,19 +263,41 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
         var koreId = _koreIdService.GenerateKoreId(KoreIdType.Message);
         var corr = string.IsNullOrWhiteSpace(request.CorrelationId) ? koreId : request.CorrelationId!;
 
-        // KoreNet-native auth: a genuine LICK signature must accompany the request.
-        if (string.IsNullOrWhiteSpace(request.LickSignature))
+        var isMx = request.MessageType.Replace(".", string.Empty)
+            .StartsWith("pacs028", StringComparison.OrdinalIgnoreCase);
+        var isMt199 = string.Equals(request.MessageType, "MT199", StringComparison.OrdinalIgnoreCase);
+        if (!isMx && !isMt199)
         {
-            return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "REJECTED", ErrorMessage = "Missing LICK signature (fail-closed)" };
+            return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "REJECTED", ErrorMessage = "Only non-value-bearing MT199 and pacs.028 status requests are allowed" };
         }
         if (string.IsNullOrWhiteSpace(request.Uetr) || string.IsNullOrWhiteSpace(request.ReceiverBic))
         {
             return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "REJECTED", ErrorMessage = "uetr and receiverBic are required" };
         }
 
-        var isMx = request.MessageType.Replace(".", string.Empty)
-            .StartsWith("pacs028", StringComparison.OrdinalIgnoreCase);
         var messageType = isMx ? "pacs.028.001.03" : "MT199";
+        var allowedPurposes = isMx
+            ? new[] { "PAYMENT_STATUS_REQUEST" }
+            : new[] { "PAYMENT_CONFIRMATION", "REQUEST_ACKNOWLEDGMENT" };
+        if (!allowedPurposes.Contains(request.Purpose, StringComparer.Ordinal))
+        {
+            return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "REJECTED", ErrorMessage = $"Invalid purpose for {messageType} status request" };
+        }
+        var purpose = request.Purpose;
+
+        var signedPayload = SwiftNetStatusRequest.CreateAuthorizationPayload(
+            corr,
+            purpose,
+            request.Uetr);
+        if (!SwiftNetReadiness.Evaluate(_configuration).SignerConfigured)
+        {
+            return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "REJECTED", ErrorMessage = "LICK authorization is not configured (fail-closed)" };
+        }
+        if (request.LickTimestamp is null || string.IsNullOrWhiteSpace(request.LickSignature) ||
+            !_lickSigner.Verify(signedPayload, request.LickTimestamp.Value, request.LickSignature))
+        {
+            return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "REJECTED", ErrorMessage = "Invalid or stale LICK authorization (fail-closed)" };
+        }
 
         // Audit the intent regardless of send outcome. Best-effort: an EventBus
         // outage must never convert the deterministic fail-closed sovereign response
@@ -320,6 +346,7 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
             content.Headers.Add("X-Receiver-Bic", request.ReceiverBic);
             content.Headers.Add("X-Non-Value-Bearing", "true");
             content.Headers.Add("X-LICK-Signature", request.LickSignature);
+            content.Headers.Add("X-LICK-Timestamp", request.LickTimestamp!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
             _logger.LogInformation("Transmitting {MessageType} status-request to SWIFT {Endpoint} UETR={Uetr}", messageType, endpoint, request.Uetr);
             var response = await client.PostAsync(endpoint, content);
@@ -452,7 +479,7 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
             _logger.LogInformation("Transforming pain.001 to pacs.008");
 
             var xsltPath = Path.Combine(AppContext.BaseDirectory, "Transforms", "pain001-to-pacs008.xslt");
-            
+
             if (!File.Exists(xsltPath))
             {
                 throw new FileNotFoundException($"XSLT transformation file not found: {xsltPath}");
@@ -486,7 +513,7 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
 
             var rearranged = cleanIban.Substring(4) + cleanIban.Substring(0, 4);
             var numeric = new StringBuilder();
-            
+
             foreach (var ch in rearranged)
             {
                 if (char.IsDigit(ch))
@@ -499,7 +526,7 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
 
             var numericString = numeric.ToString();
             var remainder = 0;
-            
+
             for (var i = 0; i < numericString.Length; i += 7)
             {
                 var chunk = remainder.ToString() + numericString.Substring(i, Math.Min(7, numericString.Length - i));
@@ -590,4 +617,15 @@ public class SwiftNetStatusRequest
     public string Purpose { get; set; } = "REQUEST_ACKNOWLEDGMENT";
     public string? CorrelationId { get; set; }
     public string? LickSignature { get; set; }
+    public long? LickTimestamp { get; set; }
+
+    public static string CreateAuthorizationPayload(string correlationId, string purpose, string uetr)
+    {
+        return System.Text.Json.JsonSerializer.Serialize(new
+        {
+            correlationId,
+            purpose,
+            uetr,
+        });
+    }
 }

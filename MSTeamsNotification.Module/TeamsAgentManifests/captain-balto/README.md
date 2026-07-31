@@ -1,9 +1,9 @@
 ﻿# Captain Balto  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 113.0.0
+**Version**: 111.1.2
 **Bot ID / App ID**: `03901b0d-dd4e-46d5-bacd-8d825323f448`
 **Folder**: `captain-balto`
-**Generated**: 20260727_165107
+**Generated**: 20260720_030549
 
 ## Endpoints
 

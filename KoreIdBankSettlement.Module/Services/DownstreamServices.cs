@@ -211,6 +211,16 @@ public sealed class Pacs028InvestigationService(DownstreamHttpClient http, Modul
             };
         }
 
+        if (string.IsNullOrWhiteSpace(config.PcrWebhookSecret))
+        {
+            return new Pacs028Result
+            {
+                Status = "UNSUPPORTED",
+                Supported = false,
+                BankOrNetworkResponse = "PCR webhook signing secret is not provisioned; authenticated PACS.028 nudge was not transmitted.",
+            };
+        }
+
         var res = await http.PostHmacAsync(
             config.PaymentReconcilerBaseUrl,
             "/api/v1/confirmations/nudge/historical",

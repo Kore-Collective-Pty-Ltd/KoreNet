@@ -66,6 +66,9 @@ export function retrieveBankConfirmation(
   return post('/api/settlement/retrieve-bank-confirmation', request, request.correlationId);
 }
 
+// --- Per-payment approvals queue (maker-checker). The console surfaces + collects; the
+// force-settle executor independently re-enforces a matching Approved entry server-side. ---
+
 export interface ApprovalQueueItem {
   id: string;
   requestId: string;

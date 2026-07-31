@@ -1,4 +1,4 @@
-"""KoreNet Business Suite API — standalone unified API for every business module.
+"""KoreNet Business Suite API ΓÇö standalone unified API for every business module.
 
 Mounts the full Business Suite router set (BPM, Workspace, Intranet, Neobank,
 Ticketing, HR, Accounting, Finance, Fleet, Driver, Suite aggregator) plus the
@@ -13,7 +13,7 @@ can ship independently of the large core payment/settlement API image.
 
 Access is anonymous at the app layer (ingress mTLS / zero-trust is the security
 boundary), matching how the portal consumes it. No financial execution occurs
-here — the modules are business-operations observability + CRUD only.
+here ΓÇö the modules are business-operations observability + CRUD only.
 """
 
 from __future__ import annotations

@@ -135,12 +135,16 @@
   ],
   "servers": {
     "skills-mcp": {
-      "type": "http",
-      "url": "https://mcp-skills.korenet.cloud/mcp"
+      "type": "stdio",
+      "command": "node",
+      "args": ["Tools/mcp-skills-server/dist/index.js"],
+      "env": { "SKILLS_ROOT": ".agents/skills" }
     },
     "testing-mcp": {
-      "type": "http",
-      "url": "https://mcp-testing.korenet.cloud/mcp"
+      "type": "stdio",
+      "command": "node",
+      "args": ["Tools/mcp-testing-server/dist/index.js"],
+      "env": { "TEST_RESULTS_ROOT": ".korenet/test-results" }
     },
     "verification-mcp": {
       "type": "stdio",

@@ -1,7 +1,7 @@
 {
   "name": "korenet-chat-desktop",
   "productName": "KoreNet Chat",
-  "version": "4.1.2",
+  "version": "3.0.0",
   "description": "KoreNet sovereign multi-agent chat — Windows desktop client. Hosts the same console served at chat.korenet.cloud: agent dropdown (primary + digital twins + versions), Claude Opus 4.8, VectorMesh unified memory, EventBus monitor, TTS/STT, image generation, full toolset + connectors.",
   "author": "KoreNet",
   "license": "UNLICENSED",

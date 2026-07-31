@@ -558,3 +558,81 @@ h4 {
   cursor: pointer;
 }
 .modal-body { padding: 14px 16px; overflow-y: auto; }
+
+/* --- Chat sessions (left sidebar) ------------------------------------- */
+.sessions {
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.sessions-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.sessions-head .lbl {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.new-chat {
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: #fff;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.new-chat:disabled { opacity: 0.5; cursor: default; }
+.sessions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.session-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.session-item:hover { background: var(--panel); }
+.session-item.active {
+  background: var(--panel);
+  border-color: var(--accent);
+}
+.session-main { flex: 1; min-width: 0; }
+.session-title {
+  font-size: 13px;
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.session-sub { margin-top: 2px; }
+.session-actions {
+  display: none;
+  gap: 2px;
+}
+.session-item:hover .session-actions,
+.session-item.active .session-actions {
+  display: flex;
+}
+.session-actions .icon {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px 4px;
+  border-radius: 6px;
+}
+.session-actions .icon:hover { background: var(--bg); color: var(--fg); }
+.session-actions .icon.danger:hover { color: var(--err); }
+
