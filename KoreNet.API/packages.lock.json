@@ -104,8 +104,8 @@
       "Grpc.Tools": {
         "type": "Direct",
         "requested": "[2.*, )",
-        "resolved": "2.82.0",
-        "contentHash": "jqD/u8PHvZLCwSu+kxYMjq+wlMYp6qN9Gk1FAjTvS/SDYafPgRwB2wQiKD0yDwX/5BWQnUG3IIOsNPcqgCLVtg=="
+        "resolved": "2.83.0",
+        "contentHash": "vK2Go/83W0v2Nn7tTP9fGrX4IjmOa93s3M0SZeFimU1vIIr2wL9yNJlIyK21y85SGm3++JncB8IF751cjoLHuQ=="
       },
       "MailKit": {
         "type": "Direct",
@@ -187,8 +187,8 @@
       "Microsoft.Identity.Client": {
         "type": "Direct",
         "requested": "[4.*, )",
-        "resolved": "4.86.1",
-        "contentHash": "cXG5eqMEHr2FJ4JdYguLaYe3hsBXkau4XTmh4f17VQYK4dTEvViLY+Vgl55KaiQ7Qs3H2kKLjjg6fJNAOIb3gA==",
+        "resolved": "4.87.0",
+        "contentHash": "ERObBpS3b6kc92D/Z86zSd/MpWvdJu97BNamRzg5V4y59KwnxzfhM762tgiNnKoIwTbnIBOcwGPFGQ4DvShLvw==",
         "dependencies": {
           "Microsoft.IdentityModel.Abstractions": "8.14.0"
         }
@@ -1991,6 +1991,13 @@
         "dependencies": {
           "Microsoft.Extensions.Http.Polly": "[10.0.3, )",
           "Polly": "[8.5.0, )"
+        }
+      },
+      "gba.module": {
+        "type": "Project",
+        "dependencies": {
+          "Common.Fabric": "[1.0.0, )",
+          "MessagingRail.Adapters.Module": "[7.7.7, )"
         }
       },
       "gbcc.transactionflow": {

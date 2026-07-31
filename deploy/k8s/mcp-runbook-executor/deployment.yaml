@@ -57,6 +57,23 @@ spec:
                 name: mcp-common-config
 
           env:
+            - name: AZURE_CONFIG_DIR
+              value: "/tmp/.azure"
+            - name: GITHUB_APP_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-github-config
+                  key: GITHUB_APP_ID
+            - name: GITHUB_APP_INSTALLATION_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-github-config
+                  key: GITHUB_APP_INSTALLATION_ID
+            - name: GITHUB_APP_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mcp-github-secrets
+                  key: GITHUB_APP_PRIVATE_KEY
             # UNPIN PHASE-0 (opt-in): to run this executor on a current-source
             # image BEFORE the governed Phase-0 artifacts exist, do NOT edit this
             # canonical manifest (it relies on the CSI governance mount below to
@@ -72,6 +89,15 @@ spec:
             # read/repair allow-list enforced by changeFreeze.ts.
             - name: KORENET_CHANGE_FREEZE
               value: "true"
+            # Verification-only handler eligibility for RB-KRN-VAULT-FUND-001.
+            # "false" ENABLES ELIGIBILITY ONLY. The handler is verification-only
+            # (movesMoney:false; it cannot mint KoreID, create a vault, or call any
+            # payment/settlement/ledger/treasury API; it moves NO funds). Execution
+            # STILL requires: (1) KORENET_CHANGE_FREEZE allow-list, (2) signed RS256
+            # approval envelope, (3) PNR preflight (GO-LIVE Armed, kill-switch clear),
+            # (4) exact phrase "CONFIRM RUNBOOK EXECUTION: RB-KRN-VAULT-FUND-001".
+            - name: RUNBOOK_DISABLE_KRN_VAULT_FUND
+              value: "false"
             # Trusted approval authorities are provisioned through the governed
             # Key Vault sync process. Missing registry data prevents pod startup.
             - name: KORENET_TRUSTED_AUTHORITY_REGISTRY_JSON
@@ -138,6 +164,13 @@ spec:
                   name: korenet-life-ladder
                   key: STD_BANK_LEDGER_BALANCE_ZAR
                   optional: true
+            # Sovereign evidence root. The container rootfs is read-only, so the
+            # default relative path (/app/deployments/sovereign_evidence) is not
+            # writable and runbooks that persist an evidence pack fail with
+            # PermissionError (observed: RB-GOLIVE-REMEDIATION-VALIDATE-001). Point
+            # it at the dedicated writable emptyDir mounted below.
+            - name: KORENET_SOVEREIGN_EVIDENCE_DIR
+              value: "/app/deployments/sovereign_evidence"
 
           securityContext:
             allowPrivilegeEscalation: false
@@ -172,6 +205,11 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            # Writable evidence root (rootfs is read-only). Ephemeral per pod;
+            # the authoritative audit trail is the EventBus event stream, this
+            # only holds the local working evidence pack a runbook assembles.
+            - name: sovereign-evidence
+              mountPath: /app/deployments/sovereign_evidence
             - name: runbook-executor-kv
               mountPath: /mnt/runbook-executor-kv
               readOnly: true
@@ -183,6 +221,8 @@ spec:
 
       volumes:
         - name: tmp
+          emptyDir: {}
+        - name: sovereign-evidence
           emptyDir: {}
         - name: runbook-executor-kv
           csi:

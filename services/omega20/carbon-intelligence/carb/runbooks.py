@@ -15,12 +15,7 @@ from decimal import Decimal
 from typing import List
 
 from .config import Settings
-from .models import (
-    RegionRecommendation,
-    RunbookProposal,
-    Severity,
-    WorkloadFootprint,
-)
+from .models import RegionRecommendation, RunbookProposal, Severity, WorkloadFootprint
 
 RB_RESCHEDULE = "RB-CARBON-RESCHEDULE-REGION-001"
 RB_RIGHTSIZE = "RB-CARBON-RIGHTSIZE-001"

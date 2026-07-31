@@ -4,15 +4,19 @@
 # Modelled on the tenant.korenet.cloud tenant-platform ingress: same nginx
 # hardening, wildcard TLS, and /api/v1 + /healthz + /readyz path structure.
 # THREE rails on the tenant host:
-#   1. Production tenant control-plane  -> tenant-platform  (/api/v1, /healthz, /readyz)
-#   2. Sandbox tenant control-plane     -> tenant-platform  (sandbox host)
-#   3. H2H payment rail                 -> korenet-api      (/api/v1/standardbank/*)
+#   1. Production tenant control-plane  -> tenant-platform    (/api/v1, /healthz, /readyz)
+#   2. Sandbox tenant control-plane     -> tenant-platform    (sandbox host)
+#   3. H2H payment rail                 -> korenet-api-sovgw   (/api/v1/standardbank/*)
 #
 # Both rails are fail-closed at the application layer (StandardBankApiCredentialResolver
 # .EnsureOAuthConfigured(config, rail)) and require the Standard Bank tenant's
 # credentials to be captured before they operate. The PRODUCTION rail is
 # ready-but-not-transmitting until armed via the governed runbook path; exposing
 # the host here does not arm money movement.
+#
+# NOTE: /api/v1/standardbank/* is backed by Service `korenet-api-sovgw`
+# (selector app=korenet-api -> .NET KoreNet.API pods), NOT `korenet-api`
+# (selector app.kubernetes.io/name=korenet-api -> Helm FastAPI gateway pods).
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -44,13 +48,14 @@ spec:
     - host: standardbank.bank.korenet.cloud
       http:
         paths:
-          # Rail 3 (H2H): /api/v1/standardbank/* -> korenet-api (ISO 20022 / SWIFT
-          # H2H orchestration). Longest-prefix wins over the /api/v1 tenant route.
+          # Rail 3 (H2H): /api/v1/standardbank/* -> korenet-api-sovgw (.NET
+          # KoreNet.API, ISO 20022 / SWIFT H2H orchestration). Longest-prefix
+          # wins over the /api/v1 tenant route.
           - path: /api/v1/standardbank
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-api-sovgw
                 port:
                   number: 8080
           - path: /api/v1
@@ -77,12 +82,12 @@ spec:
     - host: sandbox.standardbank.bank.korenet.cloud
       http:
         paths:
-          # Rail 3 (H2H) sandbox: /api/v1/standardbank/* -> korenet-api.
+          # Rail 3 (H2H) sandbox: /api/v1/standardbank/* -> korenet-api-sovgw.
           - path: /api/v1/standardbank
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-api-sovgw
                 port:
                   number: 8080
           - path: /api/v1

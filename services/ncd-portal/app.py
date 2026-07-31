@@ -32,6 +32,16 @@ from pathlib import Path
 from xml.dom.minidom import parseString as xml_pretty
 from xml.etree.ElementTree import Element, SubElement, tostring
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+# Clearstream/Euroclear registration certificates assert EXTERNAL CSD registration;
+# without a verifiable external confirmation the guard raises and no cert is emitted.
+_sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 import barcode
 from barcode.writer import ImageWriter
 from dateutil.relativedelta import relativedelta
@@ -1644,6 +1654,16 @@ def generate_ncd_pack(params):
         convert_docx_to_pdf(fpath, output_dir)
         generated_files.append(fname)
         manifest["documents"].append("ISIN & CUSIP Registration Certificate")
+
+    # Fail-closed custody-registration gate (anti-fabrication policy #3): the
+    # Clearstream/Euroclear certificates below assert EXTERNAL CSD registration.
+    # Refuse to emit them unless a verifiable external confirmation is supplied
+    # (KORE_CUSTODY_CONFIRMATIONS); internal state is never a confirmation.
+    _custody_instrument_id = isin or ncd_id
+    if include_clearstream:
+        require_verified_custody_registration("CLEARSTREAM", _custody_instrument_id)
+    if include_euroclear:
+        require_verified_custody_registration("EUROCLEAR", _custody_instrument_id)
 
     # 8. Clearstream Registration
     if include_clearstream:

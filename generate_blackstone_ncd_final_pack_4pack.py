@@ -42,6 +42,16 @@ from reportlab.platypus import (
     PageBreak, HRFlowable
 )
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import sys as _cg_sys  # noqa: E402
+
+_cg_sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
@@ -350,6 +360,12 @@ def _footer_block(story, gen_ts: str):
 def _add_ncd_section(story, ncd: dict, idx: int, gen_ts: str):
     """Append a full NcD section (certificate + ownership + depositary certificate +
     global registrations + tokenisation + verification) into *story*."""
+
+    # Fail-closed: this section emits Euroclear + Clearstream registration
+    # confirmations for the NCD ISIN; refuse to render without a verifiable
+    # EXTERNAL confirmation (KORE_CUSTODY_CONFIRMATIONS). Internal state is NOT one.
+    for _csd in ("CLEARSTREAM", "EUROCLEAR"):
+        require_verified_custody_registration(_csd, ncd["isin"])
 
     (title_s, subtitle_s, section_s, normal_s, bold_s,
      small_s, center_s, mono_s, amount_s, label_s) = _styles()

@@ -70,16 +70,32 @@ def get_graph_token() -> str:
     return payload["access_token"]
 
 
-def channel_resource() -> str:
+def channel_resources() -> list[str]:
+    """Every monitored channel resource to keep alive.
+
+    Prefers the comma-separated ``TEAMS_CHANNEL_IDS`` (all channels in the
+    communication fabric); falls back to the singular ``TEAMS_CHANNEL_ID`` for
+    backward compatibility. De-duplicates while preserving order.
+    """
     team = os.environ["TEAMS_TEAM_ID"]
-    channel = os.environ["TEAMS_CHANNEL_ID"]
-    return f"/teams/{team}/channels/{channel}/messages"
+    ids_raw = os.environ.get("TEAMS_CHANNEL_IDS", "").strip()
+    if ids_raw:
+        channel_ids = [c.strip() for c in ids_raw.split(",") if c.strip()]
+    else:
+        channel_ids = [os.environ["TEAMS_CHANNEL_ID"]]
+    seen: set[str] = set()
+    resources: list[str] = []
+    for cid in channel_ids:
+        if cid not in seen:
+            seen.add(cid)
+            resources.append(f"/teams/{team}/channels/{cid}/messages")
+    return resources
 
 
 def renew_all(token: str) -> int:
     subs = _http("GET", f"{GRAPH}/subscriptions", token).get("value", [])
-    want_resource = channel_resource()
-    found_channel = False
+    want_resources = set(channel_resources())
+    found_resources: set[str] = set()
     renewed = 0
 
     for sub in subs:
@@ -95,15 +111,29 @@ def renew_all(token: str) -> int:
             log("LOW", "subscription renewed", subscriptionId=sub_id, resource=resource, expirationDateTime=new_exp)
         except urllib.error.HTTPError as exc:
             log("MEDIUM", "subscription renew failed", subscriptionId=sub_id, resource=resource, status=exc.code)
-        if is_channel and resource == want_resource:
-            found_channel = True
+        if resource in want_resources:
+            found_resources.add(resource)
 
-    if not found_channel:
-        recreate_channel(token, want_resource)
+    # Self-heal: recreate every monitored channel subscription that lapsed.
+    missing = sorted(want_resources - found_resources)
+    recreate_failures = 0
+    for resource in missing:
+        if not recreate_channel(token, resource):
+            recreate_failures += 1
+    if missing:
+        log("MEDIUM", "self-heal recreate pass complete",
+            missingCount=len(missing), recreated=len(missing) - recreate_failures,
+            failed=recreate_failures, totalMonitored=len(want_resources))
+        # A single bad channel must not abort the others, but a total failure
+        # (e.g. token/scope problem) should still fail the job loudly.
+        if recreate_failures == len(missing):
+            raise RuntimeError(
+                f"all {recreate_failures} missing channel subscriptions failed to recreate"
+            )
     return renewed
 
 
-def recreate_channel(token: str, resource: str) -> None:
+def recreate_channel(token: str, resource: str) -> bool:
     exp = (datetime.now(timezone.utc) + timedelta(minutes=55)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
     body = {
         "changeType": "created,updated",
@@ -116,10 +146,11 @@ def recreate_channel(token: str, resource: str) -> None:
         created = _http("POST", f"{GRAPH}/subscriptions", token, body)
         log("MEDIUM", "channel subscription recreated after lapse",
             subscriptionId=created.get("id"), resource=resource, expirationDateTime=created.get("expirationDateTime"))
+        return True
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode()[:400]
         log("HIGH", "channel subscription recreate FAILED", resource=resource, status=exc.code, detail=detail)
-        raise
+        return False
 
 
 def main() -> int:

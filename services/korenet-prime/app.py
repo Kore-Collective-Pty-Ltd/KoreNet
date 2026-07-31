@@ -33,15 +33,26 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import embeddings
+from anomaly import AnomalyDetector, AnomalyError
 from commandcentre import CommandCentre, CommandCentreError
+from correlation import CorrelationAnalyzer, CorrelationError
+from diagnostics import AgentDiagnostics, DiagnosticsError
+from enterprise_search import (
+    EnterpriseSearch,
+    EnterpriseSearchError,
+    GraphSearchSource,
+    MemorySearchSource,
+)
 from eventfabric import EventPublisher, EventValidationError
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import StreamingResponse
 from fleet_seed import seed_fleet
+from forecast import Forecaster, ForecastError
 from knowledgegraph import KnowledgeGraph, KnowledgeGraphError
 from memory import MemoryFabric
 from pydantic import BaseModel, Field
 from registry import AgentRegistry
+from rootcause import RootCauseAnalyzer, RootCauseError
 from trust import TrustError, get_engine
 
 VERSION = "1.2.0"
@@ -101,6 +112,19 @@ _memory = MemoryFabric()
 _registry = AgentRegistry()
 _command_centre = CommandCentre()
 _graph = KnowledgeGraph()
+_rca = RootCauseAnalyzer()
+_diagnostics = AgentDiagnostics()
+_anomaly = AnomalyDetector()
+_forecaster = Forecaster()
+_correlation = CorrelationAnalyzer()
+_enterprise_search = EnterpriseSearch(
+    [
+        MemorySearchSource(_memory, "session"),
+        MemorySearchSource(_memory, "agent"),
+        MemorySearchSource(_memory, "org"),
+        GraphSearchSource(_graph),
+    ]
+)
 _trust, _trust_ephemeral = get_engine()
 if _trust_ephemeral:
     _emit(
@@ -223,6 +247,59 @@ class GraphQuery(BaseModel):
 class GraphSearch(BaseModel):
     query: str = Field(..., min_length=1)
     limit: int = Field(default=10, ge=1, le=100)
+
+
+class RcaSignal(BaseModel):
+    id: Optional[str] = None
+    timestamp: Any = Field(..., description="epoch seconds or ISO-8601")
+    severity: str = Field(..., description="LOW | MEDIUM | HIGH | CRITICAL")
+    source: Optional[str] = None
+    category: Optional[str] = None
+    correlationId: Optional[str] = None
+    message: Optional[str] = None
+
+
+class RcaAnalyze(BaseModel):
+    signals: List[RcaSignal] = Field(default_factory=list)
+    windowSeconds: Optional[float] = Field(default=None, gt=0)
+
+
+class SearchQuery(BaseModel):
+    query: str = Field(..., min_length=1)
+    limit: int = Field(default=10, ge=1, le=100)
+    sources: Optional[List[str]] = None
+    perSourceLimit: Optional[int] = Field(default=None, ge=1, le=100)
+
+
+class DiagnosticsSample(BaseModel):
+    agentId: str = Field(..., min_length=1)
+    latencyMs: float = Field(..., ge=0)
+    success: bool
+    tokens: Optional[int] = Field(default=None, ge=0)
+    qualityScore: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    timestamp: Optional[float] = None
+
+
+class AnomalyDetect(BaseModel):
+    metric: str = Field(..., min_length=1)
+    points: List[Any] = Field(..., min_length=1,
+                              description="ordered numbers, or {value, timestamp?, label?}")
+    method: str = Field(default="robust_z", description="robust_z | ewma")
+
+
+class ForecastRequest(BaseModel):
+    metric: str = Field(..., min_length=1)
+    points: List[Any] = Field(..., min_length=1,
+                              description="ordered numbers, or {value, timestamp?, label?}")
+    horizon: Optional[int] = Field(default=None, ge=1, le=1000,
+                                   description="steps ahead; defaults to 5")
+    method: str = Field(default="linear", description="linear | holt")
+
+
+class CorrelationRequest(BaseModel):
+    series: Dict[str, List[Any]] = Field(..., min_length=2,
+                                         description="name -> ordered numbers or {value,...}; all equal length")
+    method: str = Field(default="pearson", description="pearson | spearman")
 
 
 # ---------------------------------------------------------------- app
@@ -587,4 +664,198 @@ def graph_archive_node(node_id: str,
 @app.get("/api/v1/graph/stats")
 def graph_stats() -> Dict[str, Any]:
     return _graph.stats()
+
+
+# ---------------------------------------------------------------- root cause (#23)
+@app.post("/api/v1/rca/analyze")
+def rca_analyze(req: RcaAnalyze,
+                x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+    """Root Cause Analysis (capability #23) — PROPOSE-ONLY. Correlates error/event
+    signals into incidents, identifies the probable root cause with an explainable
+    causal chain + confidence, and PROPOSES a gated remediation runbook. Never
+    executes, approves, or reverses anything (`executed` is always False)."""
+    cid = _cid(x_correlation_id)
+    try:
+        report = _rca.analyze(
+            [s.model_dump() for s in req.signals],
+            window_seconds=req.windowSeconds,
+            correlation_id=cid,
+        )
+    except RootCauseError as exc:
+        _emit("korenet_prime.rca.rejected", cid, {"reason": str(exc)}, severity="MEDIUM")
+        raise HTTPException(status_code=400, detail=str(exc))
+    top = report["incidents"][0]["severityPeak"] if report["incidents"] else "NONE"
+    _emit(
+        "korenet_prime.rca.analyzed",
+        cid,
+        {
+            "reportId": report["reportId"],
+            "signalCount": report["signalCount"],
+            "incidentCount": report["incidentCount"],
+            "severityPeak": top,
+        },
+        severity="HIGH" if top == "CRITICAL" else "MEDIUM" if report["incidentCount"] else "LOW",
+    )
+    return report
+
+
+@app.get("/api/v1/rca/runbooks")
+def rca_runbooks() -> Dict[str, Any]:
+    """Read-only catalogue of the category -> PROPOSE-ONLY remediation runbook mapping."""
+    return _rca.remediation_catalogue()
+
+
+@app.get("/api/v1/rca/{report_id}")
+def rca_get(report_id: str) -> Dict[str, Any]:
+    report = _rca.get(report_id)
+    if report is None:
+        raise HTTPException(status_code=404, detail=f"RCA report {report_id} not found")
+    return report
+
+
+# ---------------------------------------------------------------- enterprise search (#12)
+@app.post("/api/v1/search")
+def enterprise_search_query(req: SearchQuery,
+                            x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+    """Enterprise Semantic Search (capability #12) — one ranked query federated
+    across the memory fabric scopes and the knowledge graph, semantic when
+    embeddings are configured (else lexical). READ-ONLY; never mutates state."""
+    cid = _cid(x_correlation_id)
+    try:
+        report = _enterprise_search.query(
+            req.query, limit=req.limit, sources=req.sources,
+            per_source_limit=req.perSourceLimit,
+        )
+    except EnterpriseSearchError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    _emit("korenet_prime.search.query", cid,
+          {"count": report["count"], "mode": report["mode"], "totalHits": report["totalHits"]},
+          severity="LOW")
+    report["correlationId"] = cid
+    return report
+
+
+@app.get("/api/v1/search/sources")
+def enterprise_search_sources() -> Dict[str, Any]:
+    """List the federated search sources (declaration order = rank priority)."""
+    return {"sources": _enterprise_search.source_names()}
+
+
+# ---------------------------------------------------------------- diagnostics (#24/#25/#29)
+@app.post("/api/v1/diagnostics/samples")
+def diagnostics_ingest(req: DiagnosticsSample,
+                       x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+    """Record one agent telemetry sample (AI observability #24). READ-ONLY
+    observability: stores + summarizes telemetry, never mutates any financial or
+    settlement state. Fail-closed on malformed input."""
+    cid = _cid(x_correlation_id)
+    try:
+        sample = _diagnostics.ingest(
+            req.agentId, req.latencyMs, req.success, tokens=req.tokens,
+            quality_score=req.qualityScore, correlation_id=cid,
+            timestamp=req.timestamp,
+        )
+    except DiagnosticsError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    _emit("korenet_prime.diagnostics.sample", cid,
+          {"agentId": sample["agentId"], "success": sample["success"]},
+          severity="LOW")
+    return {"correlationId": cid, "accepted": True, "seq": sample["seq"]}
+
+
+@app.get("/api/v1/diagnostics")
+def diagnostics_fleet(x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+    """Fleet-wide diagnostic rollup (agent diagnostics #25 + quality scoring #29)."""
+    cid = _cid(x_correlation_id)
+    report = _diagnostics.fleet_report()
+    _emit("korenet_prime.diagnostics.fleet", cid,
+          {"agentCount": report["agentCount"], "fleetStatus": report["fleetStatus"]},
+          severity="HIGH" if report["fleetStatus"] == "UNHEALTHY" else
+          "MEDIUM" if report["fleetStatus"] == "DEGRADED" else "LOW")
+    report["correlationId"] = cid
+    return report
+
+
+@app.get("/api/v1/diagnostics/{agent_id}")
+def diagnostics_agent(agent_id: str,
+                      x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+    """Per-agent diagnostic rollup (latency p50/p95/p99, error rate, throughput,
+    quality + composite health score, HEALTHY/DEGRADED/UNHEALTHY status)."""
+    cid = _cid(x_correlation_id)
+    try:
+        report = _diagnostics.agent_report(agent_id)
+    except DiagnosticsError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    report["correlationId"] = cid
+    return report
+
+
+# ---------------------------------------------------------------- anomaly detection (#26)
+@app.post("/api/v1/anomaly/detect")
+def anomaly_detect(req: AnomalyDetect,
+                   x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+    """Score a metric time-series for anomalies (capability #26). READ-ONLY
+    analytics: robust z-score (median/MAD) or EWMA residual detection with
+    per-point severity + a summary roster. Never mutates any financial or
+    settlement state. Fail-closed on malformed input."""
+    cid = _cid(x_correlation_id)
+    try:
+        report = _anomaly.detect(req.metric, req.points, method=req.method)
+    except AnomalyError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    _emit("korenet_prime.anomaly.detect", cid,
+          {"metric": report["metric"], "method": report["method"],
+           "anomalyCount": report["anomalyCount"],
+           "worstSeverity": report["worstSeverity"]},
+          severity="HIGH" if report["worstSeverity"] in ("HIGH", "CRITICAL") else
+          "MEDIUM" if report["worstSeverity"] == "MEDIUM" else "LOW")
+    report["correlationId"] = cid
+    return report
+
+
+# ---------------------------------------------------------------- forecasting (#27)
+@app.post("/api/v1/forecast")
+def forecast_metric(req: ForecastRequest,
+                    x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+    """Project a metric time-series forward (capability #27). READ-ONLY
+    analytics: OLS linear-trend or Holt double-exponential smoothing with an
+    in-sample residual prediction band. Never mutates any financial or
+    settlement state. Fail-closed on malformed input."""
+    cid = _cid(x_correlation_id)
+    try:
+        report = _forecaster.forecast(req.metric, req.points,
+                                      horizon=req.horizon, method=req.method)
+    except ForecastError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    _emit("korenet_prime.forecast", cid,
+          {"metric": report["metric"], "method": report["method"],
+           "horizon": report["horizon"],
+           "trendDirection": report["trendDirection"],
+           "sufficientData": report["sufficientData"]},
+          severity="LOW")
+    report["correlationId"] = cid
+    return report
+
+
+# ---------------------------------------------------------------- correlation (#28)
+@app.post("/api/v1/correlation")
+def correlation_analyze(req: CorrelationRequest,
+                        x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+    """Compute the pairwise correlation matrix across metric series (capability
+    #28). READ-ONLY analytics: Pearson (linear) or Spearman (rank/monotonic)
+    with per-pair strength + a strongest-relationship roster. Never mutates any
+    financial or settlement state. Fail-closed on malformed input."""
+    cid = _cid(x_correlation_id)
+    try:
+        report = _correlation.analyze(req.series, method=req.method)
+    except CorrelationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    strongest = report["strongestPair"]
+    _emit("korenet_prime.correlation", cid,
+          {"method": report["method"], "seriesCount": report["seriesCount"],
+           "maxAbsCoefficient": report["maxAbsCoefficient"],
+           "strongestStrength": strongest["strength"] if strongest else "NONE"},
+          severity="LOW")
+    report["correlationId"] = cid
+    return report
 

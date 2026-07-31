@@ -72,9 +72,19 @@ $scriptFiles = @(
     "Scripts/rb_golive_remediation_validate_001.py",
     "Scripts/rb_koreid_registry_migrate_001.py",
     "Scripts/rb_koreid_workforce_issue_001.py",
+    "Scripts/rb_force_settlement_m365_deploy_001.py",
     "Scripts/rb_onboarding_backfill_purge_001.py",
     "Scripts/rb_mcp_fleet_digest_rollout_001.py",
+    "Scripts/rb_globalpipelines_rollout_001.py",
     "Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py",
+    "Scripts/rb_platform_rollout_001.py",
+    "Scripts/rb_one_kore_blueprint_validate_001.py",
+    "Scripts/rb_copilot_prime_catalog_deploy_001.py",
+    "Scripts/rb_vz_mtls_cert_reissue_001.py",
+    "Scripts/rb_swift_confirmation_escalation_tx_001.py",
+    "Scripts/rb_inotrah_trusted_beneficiary_onboard_001.py",
+    "Scripts/rb_portal_aad_callbacks_001.py",
+    "Scripts/rb_kcm_host_swap_001.py",
     "Scripts/issue_fleet_koreids.py"
 )
 foreach ($rel in $scriptFiles) {
@@ -97,7 +107,10 @@ Copy-RepoPath "korenet_infrastructure/persistence/sync_ledger_schema.py"
 Copy-RepoPath "korenet_infrastructure/middleware/event_bus_singleton.py"
 Copy-RepoPath "symbolic/core/koreid_display_service.py"
 Copy-RepoPath "_all_employees_extracted.json"
+Copy-RepoPath "Fabric.Data/Migrations/20260723021000_AddKoreIdForcedSettlementAttempts.sql"
 Copy-RepoPath "infra/agent-registry/agents.yaml"
+Copy-RepoPath "ops/ingress/crm.korenet.cloud.yaml"
+Copy-RepoPath "deploy/k8s/ingress/korenet-kcm1.ingress.json"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/deployment.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml"
 Copy-RepoPath "config/vaults" -Recurse

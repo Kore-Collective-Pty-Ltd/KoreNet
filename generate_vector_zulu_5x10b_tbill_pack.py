@@ -34,6 +34,12 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape as _xml_escape
 
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 import pytz
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
@@ -1304,6 +1310,11 @@ GLOBAL_DATABASES = [
 
 
 def build_tbill_pack_pdf(t, lick_sigs, uv_events, smart_contract):
+    # Fail-closed anti-fabrication gate: this pack asserts Clearstream Banking S.A.
+    # (CEDELULLXXX) listing plus Euroclear/Bloomberg/ANNA-DSB registration for the
+    # bill's ISIN. Refuse to render unless the CSD registration is independently
+    # attested via KORE_CUSTODY_CONFIRMATIONS.
+    require_verified_custody_registration("CLEARSTREAM", t["isin"])
     filename = (
         OUTPUT_DIR
         / f"Vector_Zulu_Treasury_Bill_{t['bill_num']}_Pack_{TIMESTAMP_STR}.pdf"

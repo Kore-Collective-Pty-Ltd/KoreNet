@@ -48,6 +48,13 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape as _xml_escape
 
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 import pytz
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
@@ -1343,6 +1350,10 @@ def _build_doc(filename: Path) -> SimpleDocTemplate:
 
 
 def build_tbill_pdf(instrument: dict) -> Path:
+    # Fail-closed anti-fabrication gate: this pack asserts Clearstream/Euroclear/DTCC
+    # global registration for the instrument's ISIN. Refuse to render unless the CSD
+    # registration is independently attested via KORE_CUSTODY_CONFIRMATIONS.
+    require_verified_custody_registration("CLEARSTREAM", instrument["isin"])
     filename = OUTPUT_DIR / (
         f"Morgan_Stanley_Treasury_Bill_5B_USD_Pack_{TIMESTAMP_STR}.pdf"
     )
@@ -1413,6 +1424,10 @@ def build_tbill_pdf(instrument: dict) -> Path:
 
 
 def build_surety_pdf(instrument: dict) -> Path:
+    # Fail-closed anti-fabrication gate: this pack asserts Clearstream/Euroclear/DTCC
+    # global registration for the instrument's ISIN. Refuse to render unless the CSD
+    # registration is independently attested via KORE_CUSTODY_CONFIRMATIONS.
+    require_verified_custody_registration("CLEARSTREAM", instrument["isin"])
     filename = OUTPUT_DIR / (
         f"Morgan_Stanley_Sovereign_Surety_Bond_5B_USD_Pack_{TIMESTAMP_STR}.pdf"
     )

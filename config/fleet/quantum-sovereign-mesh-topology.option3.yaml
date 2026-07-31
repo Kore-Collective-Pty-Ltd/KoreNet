@@ -756,10 +756,10 @@ liveIntegrations:
       - { mcp: vectormesh-mcp, port: 9126, surface: korenet.tools/vectormesh, role: read-only VectorMesh semantic search (pgvector durable-memory retrieval) }
   media:
     # Fleet-uniform multimodal model + realtime channel posture (mirrors the
-    # benjii-prime inheritance contract media/models blocks). Opus 4.8 reasoning,
+    # benjii-prime inheritance contract media/models blocks). Opus 5 reasoning,
     # GPT Image 2 imagery, TTS/STT voice, realtime duplex voice + file upload.
     models:
-      reasoning: claude-opus-4-8
+      reasoning: claude-opus-5
       image: gpt-image-2
       tts: azure-openai-tts
       stt: azure-openai-whisper

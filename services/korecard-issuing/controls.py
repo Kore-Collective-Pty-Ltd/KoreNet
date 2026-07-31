@@ -47,6 +47,8 @@ class SpendingControls:
     currency: str
     per_transaction_limit: Optional[Money] = None
     daily_limit: Optional[Money] = None
+    monthly_limit: Optional[Money] = None
+    max_daily_count: Optional[int] = None
     allowed_mccs: Tuple[str, ...] = ()
     blocked_mccs: Tuple[str, ...] = ()
     allowed_countries: Tuple[str, ...] = ()
@@ -76,6 +78,19 @@ class SpendingControls:
                 raise ControlsError(f"{label} must be non-negative")
             return m
 
+        def count(*keys: str) -> Optional[int]:
+            label = keys[0]
+            v = get(*keys)
+            if v is None:
+                return None
+            try:
+                iv = int(v)
+            except (TypeError, ValueError) as exc:
+                raise ControlsError(f"{label} must be an integer") from exc
+            if iv < 0:
+                raise ControlsError(f"{label} must be non-negative")
+            return iv
+
         channels = {c: True for c in CHANNELS}
         for c, on in (get("channels_enabled", "channelsEnabled") or {}).items():
             if c not in CHANNELS:
@@ -85,6 +100,8 @@ class SpendingControls:
             currency=currency,
             per_transaction_limit=money("per_transaction_limit", "perTransactionLimit"),
             daily_limit=money("daily_limit", "dailyLimit"),
+            monthly_limit=money("monthly_limit", "monthlyLimit"),
+            max_daily_count=count("max_daily_count", "maxDailyCount"),
             allowed_mccs=_upper_tuple(get("allowed_mccs", "allowedMccs")),
             blocked_mccs=_upper_tuple(get("blocked_mccs", "blockedMccs")),
             allowed_countries=_upper_tuple(get("allowed_countries", "allowedCountries")),
@@ -98,6 +115,8 @@ class SpendingControls:
             "perTransactionLimit": (self.per_transaction_limit.to_dict()
                                     if self.per_transaction_limit else None),
             "dailyLimit": self.daily_limit.to_dict() if self.daily_limit else None,
+            "monthlyLimit": self.monthly_limit.to_dict() if self.monthly_limit else None,
+            "maxDailyCount": self.max_daily_count,
             "allowedMccs": list(self.allowed_mccs),
             "blockedMccs": list(self.blocked_mccs),
             "allowedCountries": list(self.allowed_countries),
@@ -120,6 +139,8 @@ class AuthorizationContext:
     card_status: str            # must be "active" to approve
     available_balance: Money
     daily_spent: Money
+    monthly_spent: Optional[Money] = None   # rolling calendar-month spend (caller-supplied)
+    daily_count: int = 0                     # approved txns so far today (caller-supplied)
 
 
 @dataclass(frozen=True)
@@ -177,6 +198,21 @@ def evaluate_authorization(controls: SpendingControls, request: AuthorizationReq
             d.append(Decline("OVER_DAILY_LIMIT",
                              f"daily spend would reach {projected.to_string()}, exceeding limit "
                              f"{controls.daily_limit.to_string()}"))
+
+    # monthly velocity limit
+    if controls.monthly_limit is not None:
+        prior_month = context.monthly_spent or Money.zero(controls.currency)
+        projected_month = prior_month.add(request.amount)
+        if projected_month > controls.monthly_limit:
+            d.append(Decline("OVER_MONTHLY_LIMIT",
+                             f"monthly spend would reach {projected_month.to_string()}, exceeding "
+                             f"limit {controls.monthly_limit.to_string()}"))
+
+    # daily transaction-count velocity
+    if controls.max_daily_count is not None and context.daily_count >= controls.max_daily_count:
+        d.append(Decline("OVER_DAILY_COUNT",
+                         f"daily transaction count {context.daily_count} has reached the limit "
+                         f"{controls.max_daily_count}"))
 
     # MCC controls
     mcc = request.mcc.strip().upper()

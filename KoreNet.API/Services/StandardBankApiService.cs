@@ -29,6 +29,7 @@ public class StandardBankApiService : IStandardBankApiService
         try
         {
             StandardBankApiCredentialResolver.EnsureOAuthConfigured(_configuration);
+            StandardBankApiCredentialResolver.EnsureTransportSecurityConfigured(_configuration);
             var scope = _configuration["StandardBankApi:Iso20022Scope"] ?? "payments accounts host_to_host";
             var accessToken = await GetAccessTokenAsync(scope, ct);
             var idempotencyKey = request.IdempotencyKey ?? request.Uetr;

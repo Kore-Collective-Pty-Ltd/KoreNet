@@ -15,9 +15,13 @@ NO SIMULATION — PRODUCTION MODE ONLY
 import hashlib
 import json
 import os
+import sys
 import uuid
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared"))
+from custody_registration_guard import require_verified_custody_registration
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
@@ -76,6 +80,18 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+def _guard_ncd_custody(ncd):
+    """Fail-closed: refuse to emit any CSD-registration proof unless the
+    instrument's custody registration is verified. Keyed on the NCD's ISIN."""
+    isin = (ncd.get("isin") or "").strip()
+    if not isin:
+        return
+    if ncd.get("clearstream") or ncd.get("clearstream_ref"):
+        require_verified_custody_registration("CLEARSTREAM", isin)
+    if ncd.get("euroclear") or ncd.get("euroclear_ref"):
+        require_verified_custody_registration("EUROCLEAR", isin)
+
 
 def _sha256(s: str) -> str:
     return hashlib.sha256(s.encode()).hexdigest()
@@ -439,6 +455,7 @@ def build_corporate_ncd(entity_key):
 
 def build_proof_pack_elements(ncd, pack_id, is_bank=True, styles=None):
     """Build the ReportLab story for one proof pack."""
+    _guard_ncd_custody(ncd)
     if styles is None:
         styles = make_styles()
 
@@ -618,6 +635,7 @@ def build_proof_pack_elements(ncd, pack_id, is_bank=True, styles=None):
 
 def build_genesis_pack_elements(ncd, pack_id, styles=None):
     """Build the Genesis Pack story for Goldman Sachs."""
+    _guard_ncd_custody(ncd)
     if styles is None:
         styles = make_styles()
 
@@ -697,6 +715,7 @@ All nodes confirm: GENESIS COMPLETE. SOVEREIGN LAUNCHED. AUTONOMOUS. ARMED. LIVE
 
 def build_ncd_final_pack_elements(ncd, pack_id, styles=None):
     """NCD Final Pack = proof pack + full certificate JSON summary."""
+    _guard_ncd_custody(ncd)
     if styles is None:
         styles = make_styles()
 

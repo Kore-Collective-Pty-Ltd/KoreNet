@@ -112,6 +112,11 @@ evidence/
 # rules above exclude them via *.py, _*.json and infra/. Re-include exactly the
 # files it needs so a clean `az acr build` (CONTEXT=".") reproduces the image.
 !_all_employees_extracted.json
+!config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml
+!services/korepipeline/
+!services/korepipeline/k8s.yaml
+!services/korepipeline/ingress.yaml
+!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90011.0.0.zip
 !infra/agent-registry/
 !infra/agent-registry/agents.yaml
 !scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
@@ -128,6 +133,12 @@ evidence/
 # slash-only form is not honored by the ACR ignore parser).
 apps
 apps/**
+# Re-include the KoreID bank settlement-control app: its frontend is COPYd by
+# KoreIdBankSettlement.Module/Dockerfile (small source tree, no build artifacts).
+!apps/koreid-bank-settlement-control
+!apps/koreid-bank-settlement-control/**
+apps/koreid-bank-settlement-control/**/node_modules
+apps/koreid-bank-settlement-control/**/dist
 KoreNetMobileApp
 KoreNetMobileApp/**
 SentinelMobileApp
@@ -176,3 +187,12 @@ _dossier_*.xml
 !deployments/sovereign_evidence/onboarding_backfill_purge_20260713/
 !deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_plan.json
 !deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_registration_request.json
+
+# --- GlobalPipelines card readiness (non-PII issuer attestation only) ---
+!artifacts/
+artifacts/*
+!artifacts/virtual_card_readiness/
+artifacts/virtual_card_readiness/*
+!artifacts/virtual_card_readiness/2026-05/
+artifacts/virtual_card_readiness/2026-05/*
+!artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json

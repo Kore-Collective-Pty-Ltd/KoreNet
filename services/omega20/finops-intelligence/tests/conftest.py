@@ -11,12 +11,7 @@ import pytest
 os.environ.setdefault("FIN_LICK_ALLOW_DEV_KEY", "true")
 
 from fin.config import Settings  # noqa: E402
-from fin.models import (  # noqa: E402
-    Budget,
-    Commitment,
-    CostRecord,
-    ResourceUsage,
-)
+from fin.models import Budget, Commitment, CostRecord, ResourceUsage  # noqa: E402
 from fin.security import LickSigner  # noqa: E402
 
 
