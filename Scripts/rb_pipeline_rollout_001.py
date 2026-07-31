@@ -8,6 +8,7 @@ import json
 import os
 import subprocess
 import tempfile
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -118,20 +119,15 @@ def deployment_ready(name: str, expected_image: str) -> dict[str, Any]:
 
 
 def service_ready(name: str) -> str:
-    result = run(
-        [
-            "kubectl",
-            "get",
-            "--raw",
-            f"/api/v1/namespaces/{NAMESPACE}/services/http:{name}:80/proxy/readyz",
-        ],
-        timeout=30,
-    )
-    if result.returncode != 0:
-        raise RuntimeError(
-            f"service/{name} /readyz failed: {(result.stderr or result.stdout)[-1000:]}"
-        )
-    return result.stdout.strip()[:1000]
+    url = f"http://{name}.{NAMESPACE}.svc.cluster.local/readyz"
+    try:
+        with urllib.request.urlopen(url, timeout=10) as response:
+            payload = response.read().decode("utf-8")
+        if response.status != 200:
+            raise RuntimeError(f"HTTP {response.status}")
+        return payload.strip()[:1000]
+    except Exception as exc:
+        raise RuntimeError(f"service/{name} /readyz failed: {exc}") from exc
 
 
 def rollback(previous_koresettle_image: str) -> list[str]:
