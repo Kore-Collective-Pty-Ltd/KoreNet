@@ -155,7 +155,11 @@ def _registration_present(employee: dict[str, Any], *keys: str) -> bool:
     for key in keys:
         value = employee.get(key)
         if isinstance(value, dict):
-            if str(value.get("status") or "").upper() in {"REGISTERED", "ACTIVE", "ENROLLED"}:
+            if str(value.get("status") or "").upper() in {
+                "REGISTERED",
+                "ACTIVE",
+                "ENROLLED",
+            }:
                 return True
             continue
         if isinstance(value, bool):
@@ -178,14 +182,23 @@ def _identity_gate(roster: list[dict[str, Any]]) -> dict[str, Any]:
     }
     for row in roster:
         employee_id = (
-            str(row.get("beneficiaryId") or row.get("employeeId") or row.get("employee_id") or "").strip()
+            str(
+                row.get("beneficiaryId")
+                or row.get("employeeId")
+                or row.get("employee_id")
+                or ""
+            ).strip()
             or "UNKNOWN"
         )
         if not _koreid_valid(_canonical_koreid(row)):
             gaps["canonicalKoreId"].append(employee_id)
-        if not _registration_present(row, "passport", "enterprisePassport", "passport_number"):
+        if not _registration_present(
+            row, "passport", "enterprisePassport", "passport_number"
+        ):
             gaps["passport"].append(employee_id)
-        if not _registration_present(row, "biometrics", "biometricEnrolment", "biometric_status"):
+        if not _registration_present(
+            row, "biometrics", "biometricEnrolment", "biometric_status"
+        ):
             gaps["biometrics"].append(employee_id)
         if not _registration_present(row, "esim", "esimProfile", "esim_status"):
             gaps["esim"].append(employee_id)
@@ -267,13 +280,19 @@ def _final_trial_plan(
     parameters: Dict[str, Any],
 ) -> dict[str, Any]:
     if parameters.get("trialRun") is not True:
-        raise RuntimeError("Emergency Payrun Final is trial-only until trialRun=true is supplied")
+        raise RuntimeError(
+            "Emergency Payrun Final is trial-only until trialRun=true is supplied"
+        )
     if parameters.get("execute") is True:
-        raise RuntimeError("Emergency Payrun Final live execution is not implemented; refusing execute=true")
+        raise RuntimeError(
+            "Emergency Payrun Final live execution is not implemented; refusing execute=true"
+        )
 
     employee_ids = parameters.get("employeeIds") or ["EMP-001"]
     if employee_ids != ["EMP-001"]:
-        raise RuntimeError("Initial Emergency Payrun Final trial is restricted to EMP-001")
+        raise RuntimeError(
+            "Initial Emergency Payrun Final trial is restricted to EMP-001"
+        )
 
     route = str(parameters.get("paymentRoute") or "CHOICE_REQUIRED").strip().upper()
     if route not in {"CHOICE_REQUIRED", "KOREID", "ACCOUNT"}:
@@ -295,13 +314,19 @@ def _final_trial_plan(
         == "EMP-001"
     ]
     if len(trial_rows) != 1:
-        raise RuntimeError(f"CRM roster must contain exactly one EMP-001 row; found {len(trial_rows)}")
+        raise RuntimeError(
+            f"CRM roster must contain exactly one EMP-001 row; found {len(trial_rows)}"
+        )
 
     employee = _redacted_employee(trial_rows[0])
     identity = _identity_gate(roster)
     funding = _funding_source(parameters)
     template_path = Path(
-        str(parameters.get("payrollTemplatePath") or os.getenv("PAYROLL_TEMPLATE_PATH") or "").strip()
+        str(
+            parameters.get("payrollTemplatePath")
+            or os.getenv("PAYROLL_TEMPLATE_PATH")
+            or ""
+        ).strip()
         or repo_root / PAYROLL_TEMPLATE_NAME
     )
     topology_ready = bool(parameters.get("topologyHydrationEvidence"))
@@ -309,7 +334,9 @@ def _final_trial_plan(
 
     blockers: list[str] = []
     if not topology_ready:
-        blockers.append("Topology orchestrator + hydration evidence is required up front")
+        blockers.append(
+            "Topology orchestrator + hydration evidence is required up front"
+        )
     if not pathways_clear:
         blockers.append("Pathways are not confirmed clear")
     if not identity["compliant"]:
@@ -325,7 +352,9 @@ def _final_trial_plan(
     if not employee["canonicalKoreIdValid"]:
         blockers.append("EMP-001 canonical KoreID missing or invalid")
     if employee["employeeNumber"] != "EMP-001":
-        blockers.append("EMP-001 employee number is not the approved display employee number")
+        blockers.append(
+            "EMP-001 employee number is not the approved display employee number"
+        )
     if not employee["amountPresent"]:
         blockers.append("EMP-001 salary amount missing or zero")
     if route == "ACCOUNT" and not employee["accountPresent"]:
@@ -342,7 +371,9 @@ def _final_trial_plan(
     if not str(parameters.get("emp201Prn") or "").strip():
         blockers.append("EMP201 payment reference number is required")
     if not parameters.get("employmentContractRegistrationEvidence"):
-        blockers.append("Department of Employment and Labour contract registration evidence is required")
+        blockers.append(
+            "Department of Employment and Labour contract registration evidence is required"
+        )
 
     phases = [
         {
@@ -355,24 +386,59 @@ def _final_trial_plan(
         {
             "name": "roster_identity_and_treaty_registration",
             "status": "READY" if identity["compliant"] else "BLOCKED",
-            "requires": ["canonicalKoreId", "passport", "biometrics", "esim", *REQUIRED_TREATY_GATEWAYS],
+            "requires": [
+                "canonicalKoreId",
+                "passport",
+                "biometrics",
+                "esim",
+                *REQUIRED_TREATY_GATEWAYS,
+            ],
             "scope": "ALL_EMPLOYEES",
         },
         {
             "name": "cards_vault_funding_and_vault_mirror",
-            "status": "READY" if funding["resolved"] and funding["masterSynced"] and funding["pairedAndMirrored"] else "BLOCKED",
+            "status": (
+                "READY"
+                if funding["resolved"]
+                and funding["masterSynced"]
+                and funding["pairedAndMirrored"]
+                else "BLOCKED"
+            ),
             "fundingSource": "CARDS_VAULT",
         },
-        {"name": "canonical_koreid_and_empno", "status": "BLOCKED" if not employee["canonicalKoreIdValid"] else "READY", "mutates": False},
-        {"name": "route_choice", "status": "CHOICE_REQUIRED" if route == "CHOICE_REQUIRED" else "READY", "choices": ["KOREID", "ACCOUNT"]},
-        {"name": "emp201_sars_uif_sdl", "status": "PLANNED", "runbook": "RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1"},
+        {
+            "name": "canonical_koreid_and_empno",
+            "status": "BLOCKED" if not employee["canonicalKoreIdValid"] else "READY",
+            "mutates": False,
+        },
+        {
+            "name": "route_choice",
+            "status": "CHOICE_REQUIRED" if route == "CHOICE_REQUIRED" else "READY",
+            "choices": ["KOREID", "ACCOUNT"],
+        },
+        {
+            "name": "emp201_sars_uif_sdl",
+            "status": "PLANNED",
+            "runbook": "RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1",
+        },
         {"name": "employment_contract_registration", "status": "EVIDENCE_REQUIRED"},
-        {"name": "payslip_bordereaux_paypack_recon", "status": "BLOCKED" if not template_path.is_file() else "PLANNED", "payPackVersion": "7.7.7", "template": PAYROLL_TEMPLATE_NAME},
+        {
+            "name": "payslip_bordereaux_paypack_recon",
+            "status": "BLOCKED" if not template_path.is_file() else "PLANNED",
+            "payPackVersion": "7.7.7",
+            "template": PAYROLL_TEMPLATE_NAME,
+        },
         {
             "name": "account_iso20022_lane",
-            "status": "PLANNED" if route in {"ACCOUNT", "CHOICE_REQUIRED"} else "NOT_SELECTED",
+            "status": (
+                "PLANNED" if route in {"ACCOUNT", "CHOICE_REQUIRED"} else "NOT_SELECTED"
+            ),
             "corridor": "STANDARD_BANK",
-            "preflight": ["corridor_clear", "payment_method_clear", "iso20022_rail_clear"],
+            "preflight": [
+                "corridor_clear",
+                "payment_method_clear",
+                "iso20022_rail_clear",
+            ],
             "sequence": [
                 "declare_sovereign_salary_with_payslip",
                 "pain.001.001.09",
@@ -383,16 +449,30 @@ def _final_trial_plan(
                 "camt_ingestion_and_reconciliation",
             ],
             "fallback": "SAMOS only through a separately approved bank runbook",
-            "identifierRequirements": ["persistent_searchable_TRN", "RFC4122_UETR", "bank_registered_references"],
+            "identifierRequirements": [
+                "persistent_searchable_TRN",
+                "RFC4122_UETR",
+                "bank_registered_references",
+            ],
         },
         {
             "name": "koreid_card_lane",
-            "status": "PLANNED" if route in {"KOREID", "CHOICE_REQUIRED"} else "NOT_SELECTED",
+            "status": (
+                "PLANNED" if route in {"KOREID", "CHOICE_REQUIRED"} else "NOT_SELECTED"
+            ),
             "endpoint": "https://banking.korenet.cloud",
             "destination": "canonical KoreID/card",
         },
-        {"name": "deliver_employee_and_operator_packs", "status": "PLANNED", "recipients": ["employee", "bryan@korenet.cloud"]},
-        {"name": "final_payrun_reconciliation", "status": "PLANNED", "recipients": ["bryan@korenet.cloud", "buddy@korenet.cloud"]},
+        {
+            "name": "deliver_employee_and_operator_packs",
+            "status": "PLANNED",
+            "recipients": ["employee", "bryan@korenet.cloud"],
+        },
+        {
+            "name": "final_payrun_reconciliation",
+            "status": "PLANNED",
+            "recipients": ["bryan@korenet.cloud", "buddy@korenet.cloud"],
+        },
         {"name": "sentinel_krpt_monitoring", "status": "PLANNED", "escalation": True},
         {
             "name": "close_out_payrun_record_audit_trail_then_crm_resync",
@@ -404,12 +484,18 @@ def _final_trial_plan(
 
     exec_seed = f"{runbook_id}|{correlation_id}|{roster_digest}|{route}"
     exec_id = hashlib.sha256(exec_seed.encode("utf-8")).hexdigest()[:16].upper()
-    output_dir = writable_root / "emergency_payroll_dispatch" / runbook_id / f"trial_{exec_id}"
+    output_dir = (
+        writable_root / "emergency_payroll_dispatch" / runbook_id / f"trial_{exec_id}"
+    )
     output_dir.mkdir(parents=True, exist_ok=True)
 
     result = {
         "success": not blockers and route != "CHOICE_REQUIRED",
-        "status": "TRIAL_READY" if not blockers and route != "CHOICE_REQUIRED" else "TRIAL_BLOCKED",
+        "status": (
+            "TRIAL_READY"
+            if not blockers and route != "CHOICE_REQUIRED"
+            else "TRIAL_BLOCKED"
+        ),
         "executionStatus": "NOT_EXECUTED",
         "instructionStatus": "NOT_SUBMITTED",
         "bankInstructionSent": False,
@@ -425,7 +511,11 @@ def _final_trial_plan(
         "orchestrator": PAYRUN_ORCHESTRATOR,
         "identityGate": identity,
         "fundingSource": funding,
-        "payrollTemplate": {"name": PAYROLL_TEMPLATE_NAME, "path": str(template_path), "present": template_path.is_file()},
+        "payrollTemplate": {
+            "name": PAYROLL_TEMPLATE_NAME,
+            "path": str(template_path),
+            "present": template_path.is_file(),
+        },
         "crmRoster": {
             "source": crm_meta.get("source") or "crm.korenet.cloud",
             "total": len(roster),
@@ -439,11 +529,15 @@ def _final_trial_plan(
             "note": "No message is legally compliant merely because XML was generated; schema, scheme, bank, BOP, purpose, mandate, and approval validation remain mandatory.",
         },
         "phases": phases,
-        "blockers": blockers + (["paymentRoute choice is required"] if route == "CHOICE_REQUIRED" else []),
+        "blockers": blockers
+        + (["paymentRoute choice is required"] if route == "CHOICE_REQUIRED" else []),
     }
     summary_file = output_dir / "trial_plan.json"
     summary_file.write_text(json.dumps(result, indent=2), encoding="utf-8")
-    result["scriptResult"] = {"evidenceDir": str(output_dir), "summaryFile": str(summary_file)}
+    result["scriptResult"] = {
+        "evidenceDir": str(output_dir),
+        "summaryFile": str(summary_file),
+    }
     return result
 
 
@@ -477,7 +571,7 @@ def main() -> int:
             parameters=parameters,
         )
         print(json.dumps(result, indent=2))
-        return 0 if result["status"] in {"TRIAL_READY", "TRIAL_BLOCKED"} else 1
+        return 3 if result["status"] == "TRIAL_READY" else 2
 
     raise RuntimeError(
         "No downstream payroll settlement adapter is bound to this dispatcher. "
