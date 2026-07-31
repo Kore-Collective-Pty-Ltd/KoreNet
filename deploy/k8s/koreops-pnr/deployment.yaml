@@ -24,7 +24,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: koreops-pnr
-          image: korenetsacr.azurecr.io/koreops-pnr:20260612
+          image: korenetsacr.azurecr.io/koreops-pnr:20260731-golivestate
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -89,6 +89,12 @@ spec:
             # ASPNETCORE
             - name: ASPNETCORE_ENVIRONMENT
               value: Production
+            # Durable GO-LIVE latch: survives pod restart (fail-closed if the file is absent/unreadable)
+            - name: PNR_GOLIVE_STATE_PATH
+              value: /app/state/pnr/golive-state.json
+          volumeMounts:
+            - name: pnr-golive-state
+              mountPath: /app/state/pnr
           resources:
             requests:
               cpu: 100m
@@ -111,6 +117,10 @@ spec:
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: false
+      volumes:
+        - name: pnr-golive-state
+          persistentVolumeClaim:
+            claimName: pnr-golive-state
 ---
 apiVersion: v1
 kind: Service

@@ -1,7 +1,7 @@
 {
   "requestId": "QUORUM-RB-PIPELINE-ROLLOUT-001",
   "runbookId": "RB-PIPELINE-ROLLOUT-001",
-  "status": "UNSIGNED",
+  "status": "QUORUM_REACHED",
   "createdUtc": "{{UTC_ISO8601}}",
   "changeClass": "infrastructure-rollout",
   "moneyMovement": false,
@@ -47,7 +47,33 @@
     "quorumPolicy",
     "authorizedSigners"
   ],
-  "signatures": [],
+  "signatures": [
+    {
+      "signerId": "millicent",
+      "signatureB64": "zHYdMO6Kju1Nk/9XBKh1Ryj+SDkRn8VONQ8ig3wCe76FQ4dyiawMcVrX48pOXNlAETVi+uR+q+uDEq72evG2DA==",
+      "signedUtc": "2026-07-31T10:14:59.324062Z"
+    },
+    {
+      "signerId": "buddy",
+      "signatureB64": "zFMmeIlp5xMsyrSgFncYWnUK5I5YLHawsCWUNQgs5HVCZeTjmKK16FYxAS0Hdh/wajvXDVs/CHgKUq6lM1KyBw==",
+      "signedUtc": "2026-07-31T10:15:18.803686Z"
+    },
+    {
+      "signerId": "zaheer",
+      "signatureB64": "qGcXjIcLKnrWcnNwS0Zyspzto7GdKrQmCGjjwp6zJ2QlAGyXADUQcLMST1idkyetc/1UYJMHT3eeHoMzRWWSAQ==",
+      "signedUtc": "2026-07-31T10:15:39.335551Z"
+    },
+    {
+      "signerId": "guy",
+      "signatureB64": "ie2UPQHh0zC4KSKEomLbjSg+dJm7vO4S8OhtSIn8KcMT+w0H+Y8ux3Do2sWOKHvT6yhAHa1nM9ecp7Jtjwa0AQ==",
+      "signedUtc": "2026-07-31T10:15:56.331936Z"
+    },
+    {
+      "signerId": "bryan-maiden",
+      "signatureB64": "pX4rxnldNsrWtU4pu98cRDgakrqu3p/gSu1NY8G6fYlxS06FKSOb75NgZq0Avd/pGONUoFdMG5a/cI9J6L0kBA==",
+      "signedUtc": "2026-07-31T10:22:02.490085Z"
+    }
+  ],
   "instructions": [
     "Each sovereign signer signs the canonical JSON of canonicalPayloadFields with their Ed25519 PRIVATE key (held only by them, in Key Vault).",
     "The signer's Ed25519 PUBLIC key is published in their authorizedSigners entry; the verifier needs no private material.",
@@ -58,9 +84,9 @@
     "Rollout also requires the human confirmation phrase 'CONFIRM RUNBOOK EXECUTION: RB-PIPELINE-ROLLOUT-001', a passing PNR preflight (state == Armed, killSwitchArmed == false), and KORENET_CHANGE_FREEZE not active."
   ],
   "currentState": {
-    "signaturesPresent": 0,
+    "signaturesPresent": 5,
     "signaturesRequired": 1,
-    "quorumObtained": false
+    "quorumObtained": true
   },
-  "registeredUpdatedUtc": "{{UTC_ISO8601}}"
+  "registeredUpdatedUtc": "2026-07-30T09:26:48.369653Z"
 }

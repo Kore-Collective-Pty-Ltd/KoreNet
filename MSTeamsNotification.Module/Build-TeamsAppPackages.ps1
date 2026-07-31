@@ -74,14 +74,21 @@ function Test-DeclarativeAgentManifest([string]$path) {
 function Assert-BotIdAlignment([string]$folder, [string]$manifestPath) {
     $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
     $manifestId = $manifest.id
-    $botId = $manifest.bots[0].botId
     $waiId  = $manifest.webApplicationInfo.id
 
     $ok = $true
-    if ($manifestId -ne $botId) {
-        Write-Host "    [MISMATCH] manifest.id ($manifestId) != bots[0].botId ($botId)" -ForegroundColor Red
-        $ok = $false
+
+    # Bot-less notification apps (e.g. KoreOps Comms posts Adaptive Cards via
+    # app-only Graph) legitimately ship no bots array; only enforce botId
+    # alignment when a bot is actually declared.
+    if ($manifest.bots -and @($manifest.bots).Count -gt 0) {
+        $botId = $manifest.bots[0].botId
+        if ($manifestId -ne $botId) {
+            Write-Host "    [MISMATCH] manifest.id ($manifestId) != bots[0].botId ($botId)" -ForegroundColor Red
+            $ok = $false
+        }
     }
+
     if ($waiId -and ($manifestId -ne $waiId)) {
         Write-Host "    [MISMATCH] manifest.id ($manifestId) != webApplicationInfo.id ($waiId)" -ForegroundColor Red
         $ok = $false
