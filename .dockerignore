@@ -112,6 +112,10 @@ evidence/
 # rules above exclude them via *.py, _*.json and infra/. Re-include exactly the
 # files it needs so a clean `az acr build` (CONTEXT=".") reproduces the image.
 !_all_employees_extracted.json
+!config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml
+!services/korepipeline/
+!services/korepipeline/k8s.yaml
+!services/korepipeline/ingress.yaml
 !MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90009.0.0.zip
 !infra/agent-registry/
 !infra/agent-registry/agents.yaml
