@@ -241,7 +241,7 @@ namespace KoreNet.API.Services
 
         public async Task<BofAPacs008Result> GeneratePacs008MessageAsync(BofAPacs008Request request)
         {
-            var uetr = $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = request.Uetr ?? $"UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
@@ -389,28 +389,22 @@ namespace KoreNet.API.Services
                     pacs008Path = pacs008Result.Pacs008Path
                 });
 
-                // FAIL-CLOSED: generating the PACS.008 message is not the same as a confirmed BofA
-                // submission. With no real BofA payment API wired, never report SUBMITTED/Success.
-                _logger.LogError(
-                    "[PROLOGIS-BOFA] No Bank of America payment API connector configured; PACS.008 generated but payment not submitted {PaymentId} (fail-closed)",
-                    paymentId);
-
                 return new BofAPaymentResult
                 {
                     Success = false,
                     OperationKoreId = operationKoreId,
                     PaymentId = paymentId,
-                    MessageId = messageId,
-                    Uetr = uetr,
+                    MessageId = pacs008Result.MessageId,
+                    Uetr = pacs008Result.Uetr,
                     Amount = request.Amount,
                     Currency = request.Currency,
                     BeneficiaryAccount = accountDetails.AccountNumber,
                     BeneficiarySwift = accountDetails.SwiftCode,
                     BeneficiaryName = accountDetails.AccountName,
                     Pacs008Path = pacs008Result.Pacs008Path,
-                    Status = "FAILED",
+                    Status = "GATED",
                     SubmittedAt = DateTime.UtcNow,
-                    Error = "Bank of America payment API is not configured; PACS.008 was generated but no confirmed BofA submission acknowledgment was received."
+                    Error = "Payment transmission is available only through governed runbook RB-BOFA-PROLOGIS-H2H-SUBMIT-001."
                 };
             }
             catch (Exception ex)
