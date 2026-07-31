@@ -19,12 +19,12 @@ from azure.identity import DefaultAzureCredential
 RUNBOOK_ID = "RB-BOB-M365-HUB-PLUGIN-PUBLISH-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 EXPECTED_SLUG = "bob-the-builder"
-EXPECTED_VERSION = "90011.0.0"
+EXPECTED_VERSION = "90013.0.0"
 EXPECTED_EXTERNAL_ID = "8c8a3bd1-bb93-45a6-a495-380783e62b49"
 EXPECTED_TEAMS_APP_ID = "d25f6322-3790-4391-9488-02e681d9118a"
-EXPECTED_ZIP_SHA256 = "7afa38a99451e161eb6d5db5bd92d17fe4ff14b391e54194e5ef77cf2a8d4d1e"
+EXPECTED_ZIP_SHA256 = "47e9e0885bf09cb7fb4933229404efb06aa04bff074ca60e0ab0eb700690e742"
 EXPECTED_TEAM_NAME = "KoreNet Docs"
-EXPECTED_ACTION = "PUBLISH_AND_INSTALL_BOB_M365_HUB_PLUGIN_90011_0_0"
+EXPECTED_ACTION = "PUBLISH_AND_INSTALL_BOB_M365_HUB_PLUGIN_90013_0_0"
 TENANT_ID = "c44685be-fd01-4433-a3b6-c46d3e11b82c"
 KEY_VAULT_URL = "https://koreconfigsa.vault.azure.net"
 PUBLISHER_APP_ID_SECRET = "KORENET-AGENT-CATALOG-PUBLISHER-APP-ID"
@@ -112,8 +112,8 @@ def validate_package(zip_path: Path) -> str | None:
         return "Package manifest version mismatch"
     if str(manifest.get("id", "")).lower() != EXPECTED_EXTERNAL_ID:
         return "Package manifest identity mismatch"
-    if "MCP tools from the hub" not in str(declarative.get("description", "")):
-        return "Package is missing MCP hub discoverability text"
+    if not str(declarative.get("description", "")).strip():
+        return "Package declarative-agent description is missing"
     namespace = plugin.get("namespace")
     if not isinstance(namespace, str) or not namespace.isalnum():
         return "Package plugin namespace is missing or invalid"
@@ -145,6 +145,9 @@ def validate_package(zip_path: Path) -> str | None:
     }
     if not operations:
         return "Package OpenAPI exposes no operations"
+    required_hub_operations = {"listMcpServers", "invokeMcp"}
+    if not required_hub_operations.issubset(operations):
+        return "Package is missing MCP hub discovery or invocation operations"
     missing_functions = sorted(operations - function_names)
     if missing_functions:
         return "Package operations missing plugin functions: " + ", ".join(
