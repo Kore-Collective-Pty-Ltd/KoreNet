@@ -35,6 +35,8 @@ builder.Services.AddHttpClient();
 builder.Services.AddSingleton<IKoreAIService, KoreAIService>();
 builder.Services.AddSingleton<KoreAIIntegrationState>();
 builder.Services.AddScoped<IKoreAIIntegrationService, KoreAIIntegrationService>();
+builder.Services.AddSingleton<KoreAiPlatformIntegrationState>();
+builder.Services.AddScoped<IKoreAiIntegrationService, KoreAiPlatformIntegrationService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
