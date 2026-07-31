@@ -2704,7 +2704,7 @@ function createMcpServer(): McpServer {
             },
             {
               runbookId: BOB_M365_HUB_PLUGIN_PUBLISH_RUNBOOK_ID,
-              title: 'Bob The Builder 90010.0.0 M365 Hub Plugin Publish',
+              title: 'Bob The Builder 90011.0.0 M365 Hub Plugin Publish',
               executable: true,
               executionPath: 'workload-identity-app-only-graph-publish',
               scriptPath: 'Scripts/rb_bob_m365_hub_plugin_publish_001.py',
@@ -2712,7 +2712,7 @@ function createMcpServer(): McpServer {
               movesMoney: false,
               setsCustomerVisible: true,
               risk: 'HIGH',
-              note: 'Digest-locked to bob-the-builder v90010.0.0 with all KoreNet OpenAPI operations exposed through authenticated M365 plugin bindings. Uses executor Workload Identity to retrieve the dedicated catalog-publisher credentials from Key Vault. Requires exact phrase, RS256 approval envelope, durable nonce, PNR Armed/kill-switch clear, and execution intent.',
+              note: 'Digest-locked to schema-valid bob-the-builder v90011.0.0 with all KoreNet OpenAPI operations exposed through authenticated M365 plugin bindings. Uses executor Workload Identity to retrieve the dedicated catalog-publisher credentials from Key Vault. Requires exact phrase, RS256 approval envelope, durable nonce, PNR Armed/kill-switch clear, and execution intent.',
             },
             {
               runbookId: VZ_MTLS_CERT_REISSUE_RUNBOOK_ID,
