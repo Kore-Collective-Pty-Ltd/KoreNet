@@ -34,9 +34,21 @@ def test_workflow_builds_both_required_images_and_resolves_digests():
     assert "sha256:[a-f0-9]{64}" in text
 
 
-def test_executor_image_contains_globalpipelines_rollout_script():
+def test_workflow_materializes_required_inputs_from_validated_commit():
+    text = WORKFLOW.read_text(encoding="utf-8")
+
+    assert 'git show "${SOURCE_SHA}:${path}" > "${path}"' in text
+    assert "Scripts/deploy/stage_runbook_executor_context.py" in text
+    assert "Scripts/deploy/validate_acr_build_context.py" in text
+
+
+def test_executor_image_contains_globalpipelines_rollout_assets():
     text = EXECUTOR_DOCKERFILE.read_text(encoding="utf-8")
     assert (
         "COPY Scripts/rb_globalpipelines_rollout_001.py "
         "./Scripts/rb_globalpipelines_rollout_001.py"
+    ) in text
+    assert (
+        "COPY deploy/k8s/globalpipelines/deployment.yaml "
+        "./deploy/k8s/globalpipelines/deployment.yaml"
     ) in text
