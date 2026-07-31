@@ -95,7 +95,7 @@ spec:
         - name: PYTHONPATH
           value: /app/api/fastapi:/app/api:/app
         - name: UVICORN_WORKERS
-          value: "1"
+          value: "2"
         - name: KORE_ENVIRONMENT
           value: "production"
         - name: AZURE_OPENAI_ENDPOINT
@@ -223,12 +223,11 @@ spec:
         - name: KORENET_SOVEREIGN_EVIDENCE_DIR
           value: /tmp/sovereign-evidence
         resources:
-          # 1 uvicorn worker peaks at ~2026Mi, so the old 2Gi ceiling OOMKilled both replicas.
           requests:
-            memory: "1536Mi"
+            memory: "512Mi"
             cpu: "250m"
           limits:
-            memory: "4Gi"
+            memory: "2Gi"
             cpu: "1000m"
         livenessProbe:
           httpGet:

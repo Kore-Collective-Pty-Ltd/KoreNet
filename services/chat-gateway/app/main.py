@@ -1,6 +1,6 @@
 """KoreNet Chat Gateway — FastAPI application.
 
-Wires the agent registry, LLM (Opus 5 primary), VectorMesh memory, EventBus
+Wires the agent registry, LLM (Opus 4.8 primary), VectorMesh memory, EventBus
 monitor, cognitive services, tools management, connectors, and files into one
 service that serves both the desktop (Electron) client and the web client at
 ``chat.korenet.cloud`` (the built SPA is served from ``CHAT_GATEWAY_WEB_DIST``).
@@ -37,6 +37,7 @@ from .logging_utils import (
     set_correlation_id,
 )
 from .memory import MemoryClient
+from .sessions import SessionStore
 from .status_board import build_status_board
 from .tools import load_hub_catalog, scan_agents, update_agents
 
@@ -62,6 +63,7 @@ memory = MemoryClient(settings)
 eventbus = EventBusClient(settings)
 connectors = ConnectorStore(settings)
 files = FileStore(settings)
+sessions = SessionStore(settings)
 _http: httpx.AsyncClient | None = None
 
 
@@ -230,11 +232,25 @@ async def chat(payload: dict = Body(...)) -> StreamingResponse:
     latest_user = next((m.content for m in reversed(messages) if m.role == "user"), "")
     cid = get_correlation_id()
 
+    session_id = str(payload.get("sessionId", "")).strip() or None
+    if session_id and latest_user:
+        # Persist the user turn up front (fail-open) so a mid-stream disconnect
+        # still records what was asked.
+        try:
+            await asyncio.to_thread(
+                sessions.append_turn, session_id, "user", latest_user,
+                None, agent_id, twin or "",
+            )
+        except KeyError:
+            session_id = None  # unknown session id — don't persist against it
+        except Exception as exc:  # noqa: BLE001 - never break chat on persistence
+            log(_LOG, logging.WARNING, "session user-turn persist failed", error=str(exc))
+
     async def gen() -> AsyncIterator[bytes]:
         system = await _build_system(agent_id, use_memory, latest_user, twin)
         result: dict = {}
         collected: list[str] = []
-        yield _sse({"type": "start", "agentId": agent_id, "correlationId": cid})
+        yield _sse({"type": "start", "agentId": agent_id, "correlationId": cid, "sessionId": session_id})
         try:
             async for delta in llm.stream(http(), system, messages, model_override, _result=result):
                 collected.append(delta)
@@ -258,6 +274,21 @@ async def chat(payload: dict = Body(...)) -> StreamingResponse:
                 f"User: {latest_user}\n{registry.get(agent_id).name}: {full}",
                 {"agentId": agent_id, "twin": twin, "correlationId": cid, "kind": "chat-exchange"},
             )
+        # Persist the assistant turn to the durable session (fail-open).
+        if session_id and full:
+            turn_meta = {
+                "model": result.get("model"),
+                "provider": result.get("provider"),
+                "usage": result.get("usage", {}),
+                "memoryStored": store_status.get("stored", False),
+            }
+            try:
+                await asyncio.to_thread(
+                    sessions.append_turn, session_id, "assistant", full,
+                    turn_meta, agent_id, twin or "",
+                )
+            except Exception as exc:  # noqa: BLE001 - never break chat on persistence
+                log(_LOG, logging.WARNING, "session assistant-turn persist failed", error=str(exc))
         yield _sse(
             {
                 "type": "done",
@@ -265,6 +296,7 @@ async def chat(payload: dict = Body(...)) -> StreamingResponse:
                 "provider": result.get("provider"),
                 "usage": result.get("usage", {}),
                 "memoryStored": store_status.get("stored", False),
+                "sessionId": session_id,
                 "correlationId": cid,
             }
         )
@@ -292,13 +324,77 @@ async def chat_complete(payload: dict = Body(...)) -> dict:
             f"User: {latest_user}\n{registry.get(agent_id).name}: {result.content}",
             {"agentId": agent_id, "twin": twin, "correlationId": get_correlation_id(), "kind": "chat-exchange"},
         )
+    session_id = str(payload.get("sessionId", "")).strip() or None
+    if session_id:
+        try:
+            if latest_user:
+                await asyncio.to_thread(sessions.append_turn, session_id, "user", latest_user, None, agent_id, twin or "")
+            if result.content:
+                await asyncio.to_thread(
+                    sessions.append_turn, session_id, "assistant", result.content,
+                    {"model": result.model, "provider": result.provider, "usage": result.usage,
+                     "memoryStored": store_status.get("stored", False)},
+                    agent_id, twin or "",
+                )
+        except Exception as exc:  # noqa: BLE001 - never break chat on persistence
+            log(_LOG, logging.WARNING, "session persist (complete) failed", error=str(exc))
     return {
         "content": result.content,
         "model": result.model,
         "provider": result.provider,
         "usage": result.usage,
         "memoryStored": store_status.get("stored", False),
+        "sessionId": session_id,
     }
+
+
+# ===========================================================================
+# Chat sessions (durable, replica-shared conversation history)
+# ===========================================================================
+@app.get("/api/sessions")
+async def sessions_list() -> dict:
+    items = await asyncio.to_thread(sessions.list)
+    return {"sessions": items, "count": len(items)}
+
+
+@app.post("/api/sessions")
+async def sessions_create(payload: dict = Body(default=None)) -> dict:
+    payload = payload or {}
+    return await asyncio.to_thread(
+        sessions.create,
+        str(payload.get("agentId", "")),
+        str(payload.get("twinId", "")),
+        str(payload.get("title", "")),
+    )
+
+
+@app.get("/api/sessions/{session_id}")
+async def sessions_get(session_id: str) -> dict:
+    session = await asyncio.to_thread(sessions.get, session_id)
+    if session is None:
+        raise HTTPException(status_code=404, detail="session not found")
+    return session
+
+
+@app.patch("/api/sessions/{session_id}")
+async def sessions_rename(session_id: str, payload: dict = Body(...)) -> dict:
+    try:
+        return await asyncio.to_thread(sessions.rename, session_id, str(payload.get("title", "")))
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="session not found") from exc
+
+
+@app.post("/api/sessions/{session_id}/clear")
+async def sessions_clear(session_id: str) -> dict:
+    try:
+        return await asyncio.to_thread(sessions.clear, session_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="session not found") from exc
+
+
+@app.delete("/api/sessions/{session_id}")
+async def sessions_delete(session_id: str) -> dict:
+    return {"deleted": await asyncio.to_thread(sessions.delete, session_id)}
 
 
 # ===========================================================================
@@ -307,8 +403,6 @@ async def chat_complete(payload: dict = Body(...)) -> dict:
 @app.get("/api/memory/health")
 async def memory_health() -> dict:
     return await memory.health(http())
-
-
 @app.post("/api/memory/retrieve")
 async def memory_retrieve(payload: dict = Body(...)) -> dict:
     query = str(payload.get("query", ""))

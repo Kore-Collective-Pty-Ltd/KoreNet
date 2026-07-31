@@ -1,8 +1,8 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/cardportal
+  repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: 20260726-portalux
+  tag: 20260429-live1
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -92,6 +92,24 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: jwt-secret
+  # Microsoft 365 (Entra ID) SSO for the card portal login. Resolved by
+  # Common.Fabric EntraSecretResolver; leave unset to disable M365 (email/password
+  # login is unaffected). Sourced from the shared korenet-secrets, never inlined.
+  - name: AZURE_AD_TENANT_ID
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: AZURE_AD_TENANT_ID
+  - name: AZURE_AD_CLIENT_ID
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: AZURE_AD_CLIENT_ID
+  - name: AZURE_AD_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: AZURE_AD_CLIENT_SECRET
   - name: KORECARD_API_URL
     value: https://korecard.korenet.cloud
   - name: QUANTUM_API_URL

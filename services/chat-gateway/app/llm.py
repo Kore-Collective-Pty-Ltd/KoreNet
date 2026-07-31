@@ -1,6 +1,6 @@
 """LLM chat client.
 
-Primary model: **Claude Opus 5** via the Anthropic Messages API (when
+Primary model: **Claude Opus 4.8** via the Anthropic Messages API (when
 ``ANTHROPIC_API_KEY`` is provisioned). Fallback: Azure OpenAI chat completions
 (Entra / api-key auth) so the gateway never fails closed on a missing key.
 
@@ -93,7 +93,7 @@ class LlmClient:
         *,
         _result: dict | None = None,
     ) -> AsyncIterator[str]:
-        """Yield text deltas. Prefers Anthropic Opus 5, falls back to Azure."""
+        """Yield text deltas. Prefers Anthropic Opus 4.8, falls back to Azure."""
         s = self._settings
         if s.anthropic_configured:
             try:
@@ -105,7 +105,7 @@ class LlmClient:
         async for delta in self._stream_azure(client, system, messages, model_override, _result):
             yield delta
 
-    # --- Anthropic (Claude Opus 5) -----------------------------------------
+    # --- Anthropic (Claude Opus 4.8) --------------------------------------
     async def _stream_anthropic(
         self,
         client: httpx.AsyncClient,

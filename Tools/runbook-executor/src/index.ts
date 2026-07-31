@@ -37,13 +37,6 @@ import { evaluateChangeFreeze } from './changeFreeze';
 import { createRunbookFailureResult, serializeRunbookErrorChain } from './runbookFailureResult';
 import { runbookExecuteInputSchema } from './runbookExecuteSchema';
 import { postTeamsAlert, requiresTeamsAlert } from './teamsAlert';
-import { handleStatelessMcpHttpRequest } from './statelessMcpHttp';
-import {
-  EMERGENCY_PAYRUN_FINAL_OPTIONAL_PARAMS,
-  EMERGENCY_PAYRUN_FINAL_REQUIRED_PARAMS,
-  EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID,
-  validateEmergencyPayrunFinalParameters,
-} from './emergencyPayrunFinalContract';
 import {
   INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID,
   executeInstitutionalWalletAccessRunbook,
@@ -58,10 +51,6 @@ import {
   executeCardSyncEvidenceVerification,
   type CardSyncEvidenceRunbookResult,
 } from './cardSyncEvidenceRunbook';
-import {
-  dispatchKcm1FrontendDeployRunbook,
-  KCM1_FRONTEND_DEPLOY_RUNBOOK_ID,
-} from './kcm1FrontendDeployRunbook';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -118,23 +107,21 @@ const FNB_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
 const STANDARD_BANK_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
   'RB-STANDARD-BANK-OP-TREASURY-H2H-INTRACOMPANY-LIQUIDITY-6030000000-20260603';
 const INGRESS_WAVE1_PARALLEL30_RUNBOOK_ID = 'RB-INGRESS-WAVE1-PARALLEL30-2026-06-02';
+const KCM_HOST_SWAP_RUNBOOK_ID = 'RB-KCM-HOST-SWAP-001';
 const API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID = 'RB-API-DEPLOYMENT-ROLLOUT-KORENET-API-2026-06-03';
 const CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID = 'RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612';
 const PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID = 'RB-PNR-GOLIVE-ROUTE-REPAIR-20260612';
 const PNR_GOLIVE_ARM_RUNBOOK_ID = 'RB-PNR-GOLIVE-ARM-20260612';
-const MCP_GOLIVE_PREFLIGHT_CONFIG_REPAIR_RUNBOOK_ID =
-  'RB-MCP-GOLIVE-PREFLIGHT-CONFIG-REPAIR-001';
 const RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID = 'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03';
 const MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID = 'RB-MCP-FLEET-DIGEST-ROLLOUT-001';
 const GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID = 'RB-GLOBALPIPELINES-ROLLOUT-001';
-const PIPELINE_ROLLOUT_RUNBOOK_ID = 'RB-PIPELINE-ROLLOUT-001';
 const ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID = 'RB-ADO-MCP-FLEET-PIPELINE-SETUP-001';
 const COPILOT_PRIME_CATALOG_DEPLOY_RUNBOOK_ID = 'RB-COPILOT-PRIME-CATALOG-DEPLOY-001';
-const BOB_M365_HUB_PLUGIN_PUBLISH_RUNBOOK_ID = 'RB-BOB-M365-HUB-PLUGIN-PUBLISH-001';
 const QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID =
   'RB-QUANTUM-SOVEREIGN-MESH-WIREUP-DEPLOY-V1';
 const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0';
 const EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH';
+const EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID = 'RB-EMERGENCY-PAYRUN-FINAL-001';
 const CRM_INITIATED_PAYROLL_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-CRM-INITIATED-2026-06-03';
 const KORENET_GO_LIVE_PROD_RUNBOOK_ID = 'RB-KORENET-GO-LIVE-PROD-001';
 const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
@@ -189,6 +176,9 @@ const KOREID_WORKFORCE_ISSUE_RUNBOOK_ID = 'RB-KOREID-WORKFORCE-ISSUE-001';
 const INOTRAH_TRUSTED_BENEFICIARY_ONBOARD_RUNBOOK_ID =
   'RB-INOTRAH-TRUSTED-BENEFICIARY-ONBOARD-001';
 const FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID = 'RB-FORCE-SETTLEMENT-M365-DEPLOY-001';
+const PORTAL_AAD_CALLBACKS_RUNBOOK_ID = 'RB-PORTAL-AAD-CALLBACKS-001';
+const STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID =
+  'RB-STANDARDBANK-CREDENTIAL-IDENTITY-PROVISION-001';
 // Onboarding backfill/seed row purge (bank + entity applications). DATA
 // MAINTENANCE only; DRY-RUN by default; internal-submitter-ONLY eligibility with
 // a fail-closed external-domain abort guard. Transactional with in-transaction
@@ -1681,14 +1671,8 @@ type RunbookRegistration = {
   verificationOnly?: boolean;
   executionPath?: string;
   requiredParams?: string[];
-  optionalParams?: string[];
   movesMoney?: boolean;
   setsCustomerVisible?: boolean;
-  idempotent?: boolean;
-  pnrPreflightRequired?: boolean;
-  approvalEnvelopeRequired?: boolean;
-  confirmationPhrase?: string;
-  autoRollbackOnFailure?: boolean;
   directExecutionSupported?: boolean;
   risk?: Severity;
   note?: string;
@@ -1792,14 +1776,74 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FORCE_SETTLEMENT_M365_DEPLOY', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
+  },
+  {
+    runbookId: PORTAL_AAD_CALLBACKS_RUNBOOK_ID,
+    title: 'Portal Entra Callback Repair — KCM1 and Unify',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PORTAL_AAD_CALLBACKS', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['appId', 'redirectUris', 'executionIntentObject'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-portal-aad-callbacks-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Additive-only, exact allow-list for KCM1 and Unify callbacks; preserves the full existing Entra web configuration and restores it on verification failure.',
+  },
+  {
+    runbookId: STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID,
+    title: 'Standard Bank Credential Identity and Per-Secret RBAC Provisioning',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: [
+      'subscriptionId', 'tenantId', 'resourceGroup', 'identityName',
+      'vaultResourceId', 'oidcIssuer', 'subject', 'federatedCredentialName',
+      'roleDefinitionId', 'secretNames', 'executionIntentObject',
+    ],
     movesMoney: false,
     setsCustomerVisible: false,
-    idempotent: true,
-    pnrPreflightRequired: true,
-    approvalEnvelopeRequired: true,
-    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-FORCE-SETTLEMENT-M365-DEPLOY-001',
+    directExecutionSupported: true,
     risk: 'HIGH',
-    autoRollbackOnFailure: true,
+    specPath: 'config/runbooks/RB-STANDARDBANK-CREDENTIAL-IDENTITY-PROVISION-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Creates or verifies one dedicated UAMI, one exact AKS federation, and Key Vault Secrets Officer assignments at the 12 Standard Bank secret scopes only. Never grants vault-wide access, arms a rail, or deploys the API.',
+  },
+  {
+    runbookId: KCM_HOST_SWAP_RUNBOOK_ID,
+    title: 'KCM Host Swap — KCM1 to CRM and KCM2 to CardPortal',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KCM_HOST_SWAP', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: [
+      'crmIngressSha256',
+      'cardPortalIngressSha256',
+      'executionIntentObject',
+    ],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-kcm-host-swap-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Hash-bound exact ingress swap with live verification and automatic restoration of both prior ingress snapshots on failure.',
   },
   {
     runbookId: EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID,
@@ -1835,8 +1879,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executionIntentRequired: true,
     executable: true,
     executionPath: 'python-script',
-    requiredParams: [...EMERGENCY_PAYRUN_FINAL_REQUIRED_PARAMS],
-    optionalParams: [...EMERGENCY_PAYRUN_FINAL_OPTIONAL_PARAMS],
     directExecutionSupported: true,
     movesMoney: false,
     setsCustomerVisible: false,
@@ -1889,35 +1931,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executionIntentRequired: true,
   },
   {
-    runbookId: KCM1_FRONTEND_DEPLOY_RUNBOOK_ID,
-    title: 'KCM1 Payroll-Ready Control Center Frontend Deployment',
-    registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KCM1_FRONTEND_DEPLOY', false),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'in-process-kubernetes-ingress-patch',
-    requiredParams: [
-      'namespace',
-      'ingress',
-      'sourceCommit',
-      'previousBackend',
-      'targetBackend',
-      'verificationPaths',
-      'expectedBundleSignals',
-      'rollbackOnFailure',
-    ],
-    optionalParams: ['dryRun'],
-    movesMoney: false,
-    setsCustomerVisible: true,
-    directExecutionSupported: true,
-    risk: 'HIGH',
-    specPath: 'docs/runbooks/RB-KCM1-FRONTEND-DEPLOY-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'Bound to src/kcm1FrontendDeployRunbook.ts. Restricts mutation to default/korenet-kcm1 and the reviewed crm-portal:8080 -> kcm1-controlcenter-bridge:80 transition. Uses JSON Patch test operations, verifies the exact host/root route, retries the public health and payroll bundle checks through the nginx reload window, and restores the prior backend on any verification failure. PNR Armed, exact confirmation, RS256 authority approval, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
-  },
-  {
     runbookId: API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID,
     title: 'API Deployment Rollout - kore-net-api',
     registered: true,
@@ -1950,26 +1963,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executionIntentRequired: true,
   },
   {
-    runbookId: MCP_GOLIVE_PREFLIGHT_CONFIG_REPAIR_RUNBOOK_ID,
-    title: 'MCP Go-Live PNR Preflight Configuration Repair',
-    registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MCP_GOLIVE_PREFLIGHT_CONFIG_REPAIR', false),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'python-script',
-    requiredParams: ['execute', 'executionFlag', 'executionIntentObject'],
-    movesMoney: false,
-    setsCustomerVisible: false,
-    idempotent: true,
-    pnrPreflightRequired: true,
-    approvalEnvelopeRequired: true,
-    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-MCP-GOLIVE-PREFLIGHT-CONFIG-REPAIR-001',
-    autoRollbackOnFailure: true,
-    risk: 'HIGH',
-    note: 'Repairs only korenet-copilot/mcp-golive-config PNR settings and restarts deployment/mcp-golive. Dry-run unless execute=true. Restores prior ConfigMap values and rolls back pods if readiness fails.',
-  },
-  {
     runbookId: RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID,
     title: 'MCP Runbook Executor Deployment Rollout',
     registered: true,
@@ -1999,22 +1992,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     setsCustomerVisible: false,
     risk: 'HIGH',
     note: 'DRY-RUN by default. Requires immutable ACR digest + exact reviewed manifest SHA-256. Applies SecretProviderClass/Deployment/Service, verifies rollout and /readyz, and restores or deletes all resources on failure.',
-  },
-  {
-    runbookId: PIPELINE_ROLLOUT_RUNBOOK_ID,
-    title: 'KORE FINANCIAL PIPELINE Rollout',
-    registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PIPELINE_ROLLOUT', false),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'python-script',
-    requiredParams: [],
-    optionalParams: ['execute', 'executionFlag', 'executionIntentObject'],
-    movesMoney: false,
-    setsCustomerVisible: true,
-    risk: 'HIGH',
-    note: 'SHADOW by default. Hash-bound first deploy of korepipeline plus compare-and-swap koresettle:20260725 rollout, with readiness gates and automatic rollback.',
   },
   {
     runbookId: ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID,
@@ -2671,13 +2648,65 @@ function createMcpServer(): McpServer {
               optionalParams: ['execute'],
               movesMoney: false,
               setsCustomerVisible: false,
+              risk: 'HIGH',
+              note: 'Idempotently appends the Force Settlement callback to the shared M365 app, builds an immutable ACR image, and performs a health-gated AKS rollout with image rollback on failure.',
+            },
+            {
+              runbookId: PORTAL_AAD_CALLBACKS_RUNBOOK_ID,
+              title: 'Portal Entra Callback Repair — KCM1 and Unify',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_portal_aad_callbacks_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-PORTAL-AAD-CALLBACKS-001',
+              requiredParams: ['appId', 'redirectUris', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
               idempotent: true,
               pnrPreflightRequired: true,
               approvalEnvelopeRequired: true,
-              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-FORCE-SETTLEMENT-M365-DEPLOY-001',
-              risk: 'HIGH',
               autoRollbackOnFailure: true,
-              note: 'Idempotently appends the Force Settlement callback to the shared M365 app, builds an immutable ACR image, and performs a health-gated AKS rollout with image rollback on failure.',
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Appends only the exact KCM1 and Unify callbacks to the fixed Entra app, preserves all existing web settings, and restores the original web object on verification failure.',
+            },
+            {
+              runbookId: STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID,
+              title: 'Standard Bank Credential Identity and Per-Secret RBAC Provisioning',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_standardbank_credential_identity_provision_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-STANDARDBANK-CREDENTIAL-IDENTITY-PROVISION-001',
+              requiredParams: [
+                'subscriptionId', 'tenantId', 'resourceGroup', 'identityName',
+                'vaultResourceId', 'oidcIssuer', 'subject', 'federatedCredentialName',
+                'roleDefinitionId', 'secretNames', 'executionIntentObject',
+              ],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              risk: 'HIGH',
+              note: 'Creates or verifies the dedicated Standard Bank credential identity and per-secret RBAC. Vault-wide access, rail arming, credential values, and application rollout are out of scope.',
+            },
+            {
+              runbookId: KCM_HOST_SWAP_RUNBOOK_ID,
+              title: 'KCM Host Swap — KCM1 to CRM and KCM2 to CardPortal',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_kcm_host_swap_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-KCM-HOST-SWAP-001',
+              requiredParams: ['crmIngressSha256', 'cardPortalIngressSha256', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Applies only the reviewed crm-portal and korenet-kcm1 ingress manifests, verifies exact host ownership, and restores both prior snapshots on failure.',
             },
             {
               runbookId: MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID,
@@ -2706,19 +2735,6 @@ function createMcpServer(): McpServer {
               note: 'DRY-RUN by default. Digest-pinned, manifest-hash-bound, health-gated, rollback-capable AKS rollout.',
             },
             {
-              runbookId: PIPELINE_ROLLOUT_RUNBOOK_ID,
-              title: 'KORE FINANCIAL PIPELINE Rollout',
-              executable: true,
-              executionPath: 'python-script',
-              scriptPath: 'Scripts/rb_pipeline_rollout_001.py',
-              requiredParams: [],
-              optionalParams: ['execute', 'executionFlag', 'executionIntentObject'],
-              movesMoney: false,
-              setsCustomerVisible: true,
-              risk: 'HIGH',
-              note: 'SHADOW by default. Reviewed artifact hashes, exact dated images, server-side dry-run, readiness gates, and automatic rollback.',
-            },
-            {
               runbookId: ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID,
               title: 'Azure DevOps MCP Fleet Pipeline Setup — fixed KoreNet project/repository/YAML, idempotent conflict detection',
               executable: true,
@@ -2742,18 +2758,6 @@ function createMcpServer(): McpServer {
               setsCustomerVisible: true,
               risk: 'HIGH',
               note: 'Digest-locked to copilot-prime v111.1.3. Requires exact phrase, RS256 approval envelope, durable nonce, PNR Armed/kill-switch clear, execution intent, and workstation delegated Graph cache.',
-            },
-            {
-              runbookId: BOB_M365_HUB_PLUGIN_PUBLISH_RUNBOOK_ID,
-              title: 'Bob The Builder 90011.0.0 M365 Hub Plugin Publish',
-              executable: true,
-              executionPath: 'workload-identity-app-only-graph-publish',
-              scriptPath: 'Scripts/rb_bob_m365_hub_plugin_publish_001.py',
-              requiredParams: ['slug', 'version', 'externalId', 'teamsAppId', 'zipSha256', 'teamName', 'install', 'execute', 'executionFlag', 'executionIntentObject'],
-              movesMoney: false,
-              setsCustomerVisible: true,
-              risk: 'HIGH',
-              note: 'Digest-locked to schema-valid bob-the-builder v90011.0.0 with all KoreNet OpenAPI operations exposed through authenticated M365 plugin bindings. Uses executor Workload Identity to retrieve the dedicated catalog-publisher credentials from Key Vault. Requires exact phrase, RS256 approval envelope, durable nonce, PNR Armed/kill-switch clear, and execution intent.',
             },
             {
               runbookId: VZ_MTLS_CERT_REISSUE_RUNBOOK_ID,
@@ -2964,10 +2968,6 @@ function createMcpServer(): McpServer {
     const corrId = correlationId ?? approvalEnvelope.correlationId;
 
     try {
-
-    if (runbookId === EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID) {
-      validateEmergencyPayrunFinalParameters(parameters);
-    }
 
     let approvalDecision;
     try {
@@ -3475,6 +3475,90 @@ function createMcpServer(): McpServer {
             `(exit ${dispatched.exitCode}). Review callback/build/rollout evidence.`
         );
       }
+    } else if (runbookId === PORTAL_AAD_CALLBACKS_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_portal_aad_callbacks_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(PORTAL_AAD_CALLBACKS_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${PORTAL_AAD_CALLBACKS_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review Graph update and rollback evidence.`
+        );
+      }
+    } else if (runbookId === STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_standardbank_credential_identity_provision_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(
+          STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID,
+          dispatched
+        ),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review identity, federation, and per-secret RBAC evidence.`
+        );
+      }
+    } else if (runbookId === KCM_HOST_SWAP_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_kcm_host_swap_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(KCM_HOST_SWAP_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${KCM_HOST_SWAP_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review ingress validation, apply, verification, and rollback evidence.`
+        );
+      }
     } else if (runbookId === ONBOARDING_BACKFILL_PURGE_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
         path.join('Scripts', 'rb_onboarding_backfill_purge_001.py'),
@@ -3653,30 +3737,6 @@ function createMcpServer(): McpServer {
             `Review dispatcher stderr/stdout for artifact and guardrail details.`
         );
       }
-    } else if (runbookId === KCM1_FRONTEND_DEPLOY_RUNBOOK_ID) {
-      const dispatched = dispatchKcm1FrontendDeployRunbook(corrId, runbookId, parameters);
-      result = {
-        status: dispatched.status,
-        message: buildRunbookExecutionMessage(KCM1_FRONTEND_DEPLOY_RUNBOOK_ID, dispatched),
-        runbookId,
-        correlationId: corrId,
-        executedAt: new Date().toISOString(),
-        script: dispatched,
-      };
-
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED',
-          runbookId,
-          severity,
-          status: dispatched.status,
-          script: dispatched,
-        });
-        throw new Error(
-          `[RUNBOOK] ${KCM1_FRONTEND_DEPLOY_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
-            `Review ingress patch, public payroll bundle verification, and rollback diagnostics.`
-        );
-      }
     } else if (runbookId === QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID) {
       const dispatched = dispatchQuantumSovereignMeshWireupRunbook(
         corrId,
@@ -3825,32 +3885,6 @@ function createMcpServer(): McpServer {
               `stdoutTail=${dispatched.stdoutTail.slice(-3000)} stderrTail=${dispatched.stderrTail.slice(-1000)}`
           );
         }
-    } else if (runbookId === MCP_GOLIVE_PREFLIGHT_CONFIG_REPAIR_RUNBOOK_ID) {
-      const dispatched = dispatchSimplePythonRunbook(
-        path.join('Scripts', 'rb_mcp_golive_preflight_config_repair_001.py'),
-        corrId,
-        confirmationPhrase,
-        runbookId,
-        parameters
-      );
-      result = {
-        status: dispatched.status,
-        message: buildRunbookExecutionMessage(runbookId, dispatched),
-        runbookId,
-        correlationId: corrId,
-        executedAt: new Date().toISOString(),
-        script: dispatched,
-      };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED',
-          runbookId,
-          severity,
-          status: dispatched.status,
-          script: dispatched,
-        });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review mcp-golive repair and rollback diagnostics.`);
-      }
     } else if (runbookId === RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchRunbookExecutorRolloutRunbook(
         corrId,
@@ -3900,16 +3934,6 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review GlobalPipelines rollout diagnostics.`);
       }
-    } else if (runbookId === PIPELINE_ROLLOUT_RUNBOOK_ID) {
-      const dispatched = dispatchSimplePythonRunbook(
-        path.join('Scripts', 'rb_pipeline_rollout_001.py'), corrId,
-        confirmationPhrase, runbookId, parameters
-      );
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review pipeline rollout and rollback diagnostics.`);
-      }
     } else if (runbookId === ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
         path.join('Scripts', 'rb_ado_mcp_fleet_pipeline_setup_001.py'), corrId,
@@ -3929,16 +3953,6 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Teams catalog deployment diagnostics.`);
-      }
-    } else if (runbookId === BOB_M365_HUB_PLUGIN_PUBLISH_RUNBOOK_ID) {
-      const dispatched = dispatchSimplePythonRunbook(
-        path.join('Scripts', 'rb_bob_m365_hub_plugin_publish_001.py'), corrId,
-        confirmationPhrase, runbookId, parameters
-      );
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Bob M365 hub plugin publication diagnostics.`);
       }
     } else if (runbookId === SWIFT_CONFIRMATION_ESCALATION_TX_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
@@ -4328,7 +4342,6 @@ app.get('/readyz', async (_req, res) => {
 
 async function main(): Promise<void> {
   const MCP_HTTP_ENABLED = process.env['MCP_HTTP_ENABLED'] === 'true';
-  const MCP_HTTP_STATELESS = process.env['MCP_HTTP_STATELESS'] !== 'false';
 
   if (MCP_HTTP_ENABLED) {
     app.use(express.json());
@@ -4336,11 +4349,7 @@ async function main(): Promise<void> {
     app.all('/mcp', async (req, res, next) => {
       try {
         ensureStreamableMcpAcceptHeader(req);
-        if (MCP_HTTP_STATELESS) {
-          await handleStatelessMcpHttpRequest(createMcpServer, req, res);
-        } else {
-          await handleMcpHttpRequest(sessions, req, res);
-        }
+        await handleMcpHttpRequest(sessions, req, res);
       } catch (err: unknown) {
         const correlationId = req.header('mcp-session-id') ?? 'mcp-http';
         const message = errorMessage(err);
@@ -4366,11 +4375,7 @@ async function main(): Promise<void> {
   }
 
   const healthServer = app.listen(PORT, () => {
-    log(
-      'startup',
-      'LOW',
-      `Health server listening on :${PORT}${MCP_HTTP_ENABLED ? ` (MCP HTTP at /mcp, ${MCP_HTTP_STATELESS ? 'stateless' : 'stateful'})` : ''}`,
-    );
+    log('startup', 'LOW', `Health server listening on :${PORT}${MCP_HTTP_ENABLED ? ' (MCP HTTP at /mcp)' : ''}`);
   });
 
   // Guard the health/HTTP listener against a fatal, un-catchable process crash.
