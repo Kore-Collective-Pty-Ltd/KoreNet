@@ -120,6 +120,7 @@ const QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID =
   'RB-QUANTUM-SOVEREIGN-MESH-WIREUP-DEPLOY-V1';
 const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0';
 const EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-OVERRIDE-BATCH';
+const EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID = 'RB-EMERGENCY-PAYRUN-FINAL-001';
 const CRM_INITIATED_PAYROLL_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-CRM-INITIATED-2026-06-03';
 const KORENET_GO_LIVE_PROD_RUNBOOK_ID = 'RB-KORENET-GO-LIVE-PROD-001';
 const STRIPE_CARD_ISSUING_RUNBOOK_ID = 'RB-STRIPE-CARD-ISSUING-001';
@@ -1795,6 +1796,28 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executionIntentRequired: true,
   },
   {
+    runbookId: EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID,
+    title: 'Emergency Payrun Final - Bob The Builder Orchestrated Trial (EMP-001)',
+    registered: true,
+    disabledForExecution: resolveEmergencyRunbookDisabled(
+      'RUNBOOK_DISABLE_EMERGENCY_PAYRUN_FINAL',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    directExecutionSupported: true,
+    movesMoney: false,
+    setsCustomerVisible: false,
+    risk: 'CRITICAL',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    // The bound dispatcher only emits the validated trial plan; every payment
+    // lane inside it still hard-fails with no settlement adapter bound.
+    note: 'Bound to Scripts/execute_emergency_payroll_dispatch.py. Runs the EMP-001 trial: topology orchestrator + hydration preflight, roster-wide KoreID/passport/biometrics/eSIM and eternal/sovereign/FastPass treaty gate, cards-vault funding with master sync + pairing/mirroring, Payslip_Template.docx pay pack, statutory EMP201/UIF/SDL planning, ISO 20022 lane planning, and close-out payrun record -> audit trail -> CRM resync. Emits executionStatus=NOT_EXECUTED, instructionStatus=NOT_SUBMITTED, bankInstructionSent=false. Still requires PNR armed + confirmation phrase; no disbursement adapter is bound.',
+  },
+  {
     runbookId: FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID,
     title: 'FNB Local Book Transfer ENLOPROX 29.9M T+0 Immediate',
     registered: true,
@@ -2081,6 +2104,7 @@ function isEmergencyPayrollRunbookId(runbookId: string): boolean {
   return (
     runbookId === EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID ||
     runbookId === EMERGENCY_PAYROLL_OVERRIDE_BATCH_RUNBOOK_ID ||
+    runbookId === EMERGENCY_PAYRUN_FINAL_RUNBOOK_ID ||
     runbookId === CRM_INITIATED_PAYROLL_RUNBOOK_ID ||
     EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN.test(runbookId) ||
     EMERGENCY_PAYROLL_ZA_STANDARD_RUNBOOK_PATTERN.test(runbookId)
