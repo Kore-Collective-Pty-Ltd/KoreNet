@@ -55,44 +55,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Stage verification suite in Docker build context
-        shell: pwsh
+        shell: bash
         run: |
-          $context = Join-Path $env:RUNNER_TEMP 'mcp-bob-context'
-          Remove-Item $context -Recurse -Force -ErrorAction SilentlyContinue
-          New-Item $context -ItemType Directory | Out-Null
-          New-Item (Join-Path $context 'src') -ItemType Directory | Out-Null
-          Copy-Item Tools/mcp-bob-server/Dockerfile,Tools/mcp-bob-server/package.json,Tools/mcp-bob-server/package-lock.json,Tools/mcp-bob-server/tsconfig.json,Tools/mcp-bob-server/.dockerignore,Tools/mcp-bob-server/.eslintrc.json $context
-          Copy-Item Tools/mcp-bob-server/src/* (Join-Path $context 'src') -Force
-          Copy-Item Scripts/Invoke-KoreNetVerificationSuite.ps1 $context
+          context="$RUNNER_TEMP/mcp-bob-context"
+          rm -rf "$context"
+          mkdir -p "$context/src"
+          cp Tools/mcp-bob-server/{Dockerfile,package.json,package-lock.json,tsconfig.json,.dockerignore,.eslintrc.json} "$context/"
+          cp Tools/mcp-bob-server/src/* "$context/src/"
+          cp Scripts/Invoke-KoreNetVerificationSuite.ps1 "$context/"
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
       - name: Build and push Bob MCP image only
-        shell: pwsh
+        shell: bash
         run: |
-          $immutableTag = "1.0.0-$($env:GITHUB_SHA.Substring(0, 12))"
-          $images = @('1.0.0', $immutableTag)
-          $requestedTag = '${{ github.event.inputs.image_tag }}'
-          if ($requestedTag) { $images += $requestedTag }
-          $imageArgs = @()
-          foreach ($tag in ($images | Select-Object -Unique)) {
-            $imageArgs += @('--image', "$($env:MCP_IMAGE):$tag")
-          }
-          $azArgs = @(
-            'acr', 'build',
-            '--registry', $env:ACR_NAME
-          ) + $imageArgs + @(
-            '--file', (Join-Path $env:RUNNER_TEMP 'mcp-bob-context/Dockerfile'),
-            (Join-Path $env:RUNNER_TEMP 'mcp-bob-context')
-          )
-          & az @azArgs
-          if ($LASTEXITCODE -ne 0) { throw "ACR build failed with exit code $LASTEXITCODE" }
-          "Built $($env:ACR_NAME).azurecr.io/$($env:MCP_IMAGE):$immutableTag"
+          set -euo pipefail
+          immutable_tag="1.0.0-${GITHUB_SHA:0:12}"
+          image_args=(--image "$MCP_IMAGE:1.0.0" --image "$MCP_IMAGE:$immutable_tag")
+          requested_tag='${{ github.event.inputs.image_tag }}'
+          if [[ -n "$requested_tag" && "$requested_tag" != '1.0.0' && "$requested_tag" != "$immutable_tag" ]]; then
+            image_args+=(--image "$MCP_IMAGE:$requested_tag")
+          fi
+          az acr build \
+            --registry "$ACR_NAME" \
+            "${image_args[@]}" \
+            --file "$RUNNER_TEMP/mcp-bob-context/Dockerfile" \
+            "$RUNNER_TEMP/mcp-bob-context"
+          echo "Built $ACR_NAME.azurecr.io/$MCP_IMAGE:$immutable_tag"
       - name: Remove staged build context
         if: always()
-        shell: pwsh
-        run: Remove-Item (Join-Path $env:RUNNER_TEMP 'mcp-bob-context') -Recurse -Force -ErrorAction SilentlyContinue
+        shell: bash
+        run: rm -rf "$RUNNER_TEMP/mcp-bob-context"
 
   deployment-gate:
     needs: build-and-push
@@ -100,7 +94,7 @@ jobs:
     runs-on: self-hosted
     steps:
       - name: Record gated handoff
-        shell: pwsh
+        shell: bash
         run: |
-          Write-Host 'Image build complete. AKS deployment was NOT executed.'
-          Write-Host 'Deployment requires a registered runbook, exact CONFIRM RUNBOOK EXECUTION phrase, RS256 approval envelope, and passing PNR preflight.'
+          echo 'Image build complete. AKS deployment was NOT executed.'
+          echo 'Deployment requires a registered runbook, exact CONFIRM RUNBOOK EXECUTION phrase, RS256 approval envelope, and passing PNR preflight.'
