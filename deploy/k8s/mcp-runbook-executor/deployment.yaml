@@ -98,6 +98,14 @@ spec:
             # (4) exact phrase "CONFIRM RUNBOOK EXECUTION: RB-KRN-VAULT-FUND-001".
             - name: RUNBOOK_DISABLE_KRN_VAULT_FUND
               value: "false"
+            # BofA bank submission stays closed until bank-issued OAuth/mTLS
+            # credentials and token endpoint metadata are provisioned.
+            - name: RUNBOOK_DISABLE_BOFA_PROLOGIS_H2H_SUBMIT
+              value: "true"
+            # Enables only the non-financial, hash-bound edge convergence runbook.
+            # Signed approval, exact confirmation, PNR and kill-switch gates still apply.
+            - name: RUNBOOK_DISABLE_BOFA_PROLOGIS_EDGE_CONVERGE
+              value: "false"
             # Trusted approval authorities are provisioned through the governed
             # Key Vault sync process. Missing registry data prevents pod startup.
             - name: KORENET_TRUSTED_AUTHORITY_REGISTRY_JSON
