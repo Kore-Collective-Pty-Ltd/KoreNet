@@ -103,9 +103,29 @@ function mintKorenetJwt(secret: string): string {
   return `${header}.${payload}.${signature}`;
 }
 
+// A bearer that is not a well-formed JWT (placeholder / truncated secret) must not
+// short-circuit the mint and Workload Identity paths — that turns a bad secret into
+// a permanent 401 instead of a recoverable one.
+function isWellFormedJwt(token: string): boolean {
+  const parts = token.trim().split('.');
+  return parts.length === 3 && parts.every((p) => p.length > 0);
+}
+
+let staticBearerRejectionLogged = false;
+
 async function getBearerToken(): Promise<string> {
   if (KORENET_API_BEARER) {
-    return KORENET_API_BEARER;
+    if (isWellFormedJwt(KORENET_API_BEARER)) {
+      return KORENET_API_BEARER;
+    }
+    if (!staticBearerRejectionLogged) {
+      staticBearerRejectionLogged = true;
+      log('startup', 'CRITICAL', 'KORENET_API_BEARER is not a well-formed JWT; ignoring it', {
+        length: KORENET_API_BEARER.length,
+        segments: KORENET_API_BEARER.trim().split('.').length,
+        fallback: KORENET_JWT_SECRET ? 'mint-hs256' : 'workload-identity',
+      });
+    }
   }
   if (KORENET_JWT_SECRET) {
     return mintKorenetJwt(KORENET_JWT_SECRET);
