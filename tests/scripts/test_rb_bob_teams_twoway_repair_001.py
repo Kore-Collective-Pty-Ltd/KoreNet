@@ -124,9 +124,11 @@ class FakeCluster:
             assert input_text == ingress_payload()
             self.ingress_present = True
             return "restored"
-        if args[:2] == ["rollout", "undo"]:
+        if args[:2] == ["replace", "--filename"]:
+            restored = json.loads(input_text or "{}")
+            assert restored["metadata"]["name"] == RUNBOOK.DEPLOYMENT_NAME
             self.repaired = False
-            return "undone"
+            return "restored"
         if args[:2] == ["rollout", "status"]:
             return "ready"
         raise AssertionError(f"Unexpected kubectl arguments: {args}")
@@ -160,7 +162,7 @@ def test_dry_run_is_default_safe_and_never_outputs_secret_value(
     assert not {"patch", "delete", "apply"} & {name for name, _ in command_names(cluster)}
 
 
-def test_execute_strategically_patches_only_bob_then_deletes_exact_ingress(
+def test_execute_json_patches_only_bob_then_deletes_exact_ingress(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     cluster = FakeCluster(repaired=False)
@@ -174,14 +176,14 @@ def test_execute_strategically_patches_only_bob_then_deletes_exact_ingress(
     patch = json.loads(patch_args[patch_args.index("--patch") + 1])
     assert patch_args[2] == RUNBOOK.DEPLOYMENT_NAME
     assert patch_args[patch_args.index("--namespace") + 1] == RUNBOOK.DEPLOYMENT_NAMESPACE
-    assert patch_args[patch_args.index("--type") + 1] == "strategic"
-    container = patch["spec"]["template"]["spec"]["containers"]
-    assert [item["name"] for item in container] == [RUNBOOK.CONTAINER_NAME]
-    assert {item["name"] for item in container[0]["env"]} == {
+    assert patch_args[patch_args.index("--type") + 1] == "json"
+    assert {item["value"]["name"] for item in patch} == {
         RUNBOOK.BOB_NAME_ENV,
         RUNBOOK.BOB_APP_ID_ENV,
         RUNBOOK.BOB_PASSWORD_ENV,
     }
+    assert all(item["op"] == "replace" for item in patch)
+    assert all("/env/" in item["path"] for item in patch)
     delete_args = next(args for args, _ in cluster.commands if args[:2] == ["delete", "ingress"])
     assert delete_args[2] == RUNBOOK.STALE_INGRESS_NAME
     assert delete_args[delete_args.index("--namespace") + 1] == RUNBOOK.STALE_INGRESS_NAMESPACE
@@ -198,7 +200,7 @@ def test_post_patch_health_failure_rolls_back_without_deleting_ingress(
 
     assert RUNBOOK.main() == 10
 
-    assert ("rollout", "undo") in command_names(cluster)
+    assert ("replace", "--filename") in command_names(cluster)
     assert ("delete", "ingress") not in command_names(cluster)
     assert cluster.ingress_present
 
@@ -214,7 +216,7 @@ def test_failure_after_ingress_delete_rolls_back_and_restores_captured_yaml(
 
     assert RUNBOOK.main() == 10
 
-    assert ("rollout", "undo") in command_names(cluster)
+    assert ("replace", "--filename") in command_names(cluster)
     assert ("apply", "--filename") in command_names(cluster)
     assert cluster.ingress_present
 
@@ -233,7 +235,7 @@ def test_already_repaired_and_pruned_is_idempotent(
     assert event["idempotentNoOp"] is True
     assert ("patch", "deployment") not in command_names(cluster)
     assert ("delete", "ingress") not in command_names(cluster)
-    assert ("rollout", "undo") not in command_names(cluster)
+    assert ("replace", "--filename") not in command_names(cluster)
 
 
 def test_parameter_and_confirmation_contract_fail_closed(monkeypatch: pytest.MonkeyPatch) -> None:
