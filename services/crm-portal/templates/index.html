@@ -303,6 +303,7 @@ textarea{resize:vertical;min-height:70px}
   <nav>
     <div class="nav-section">Overview</div>
     <div class="nav-item active" data-page="dashboard"><i class="fa-solid fa-chart-pie"></i>Dashboard</div>
+    <div class="nav-item" data-page="control-center"><i class="fa-solid fa-satellite-dish"></i>Control Center</div>
 
     <div class="nav-section">CRM</div>
     <div class="nav-item" data-page="contacts"><i class="fa-solid fa-address-book"></i>Contacts</div>
@@ -327,7 +328,6 @@ textarea{resize:vertical;min-height:70px}
 
     <div class="nav-section">Transactions</div>
     <div class="nav-item" data-page="payments"><i class="fa-solid fa-money-bill-transfer"></i>Payments</div>
-    <div class="nav-item" data-page="crypto"><i class="fa-brands fa-bitcoin"></i>Crypto</div>
 
     <div class="nav-section">Sales</div>
     <div class="nav-item" data-page="pipeline"><i class="fa-solid fa-filter"></i>Pipeline</div>
@@ -435,7 +435,7 @@ function openNew() {
     banks: newBank, 'bank-accounts': newBankAccount, treasuries: newTreasury,
     institutions: newInstitution, corridors: newCorridor, rails: newRail, toggles: newToggle,
     instruments: newInstrument, vaults: newVault, wallets: newWallet, cards: newCard, overdrafts: newOverdraft,
-    payments: newPayment, crypto: newCryptoTx,
+    payments: newPayment,
     pipeline: newDeal, revenue: newRevenue, essl: newEssl, liquidity: newLiquidity,
     orchestration: syncImport,
   };
@@ -597,10 +597,15 @@ document.getElementById('modal-overlay').addEventListener('click', e => {
 async function renderPage(page) {
   _cancelPendingRequests(); // abort all stale in-flight requests from previous page
   const c = document.getElementById('content');
+  if(page === 'crypto') {
+    c.innerHTML = '<div class="empty"><i class="fa-solid fa-ban"></i><p>This page is forbidden by policy.</p></div>';
+    return;
+  }
   c.innerHTML = '<div class="loading"><span class="spinner"></span> Loading...</div>';
   try {
     switch(page) {
       case 'dashboard': await renderDashboard(); break;
+      case 'control-center': await renderControlCenter(); break;
       case 'contacts': await renderContacts(); break;
       case 'beneficiaries': await renderBeneficiaries(); break;
       case 'accounts': await renderAccounts(); break;
@@ -617,7 +622,6 @@ async function renderPage(page) {
       case 'cards': await renderCards(); break;
       case 'overdrafts': await renderOverdrafts(); break;
       case 'payments': await renderPayments(); break;
-      case 'crypto': await renderCrypto(); break;
       case 'pipeline': await renderPipeline(); break;
       case 'revenue': await renderRevenue(); break;
       case 'essl': await renderEssl(); break;
@@ -682,7 +686,6 @@ async function renderDashboard() {
     ${kpi('Vaults', vaults.length, 'fa-vault', 'badge-purple')}
     ${kpi('Wallets', d.wallets??0, 'fa-wallet', 'badge-blue')}
     ${kpi('Payments', d.payments??0, 'fa-money-bill-transfer', 'badge-yellow')}
-    ${kpi('Crypto Txns', d.crypto_txns??0, 'fa-bitcoin-sign', 'badge-purple')}
     ${kpi('ESSL Records', d.essl_records??0, 'fa-shield-halved', 'badge-blue')}
     ${kpi('Nostro Accts', d.nostro_accounts??nostros.length, 'fa-arrow-right-to-bracket', 'badge-green')}
     ${kpi('Vostro Accts', d.vostro_accounts??vostros.length, 'fa-arrow-right-from-bracket', 'badge-blue')}
@@ -776,7 +779,6 @@ async function renderDashboard() {
           ${qbtn('New Payment', 'payments', 'fa-money-bill-transfer')}
           ${qbtn('New Vault', 'vaults', 'fa-vault')}
           ${qbtn('New Beneficiary', 'beneficiaries', 'fa-users')}
-          ${qbtn('New Crypto Tx', 'crypto', 'fa-bitcoin-sign')}
           ${qbtn('New Instrument', 'instruments', 'fa-file-invoice-dollar')}
           ${qbtn('New ESSL', 'essl', 'fa-shield-halved')}
           ${qbtn('Quantum Audit', 'audit', 'fa-cubes-stacked')}
@@ -817,7 +819,6 @@ function dashSearch(q) {
     {page:'vaults',label:'Vaults',icon:'fa-vault'},
     {page:'wallets',label:'Wallets',icon:'fa-wallet'},
     {page:'payments',label:'Payments',icon:'fa-money-bill-transfer'},
-    {page:'crypto',label:'Crypto',icon:'fa-bitcoin-sign'},
     {page:'pipeline',label:'Pipeline',icon:'fa-filter'},
     {page:'revenue',label:'Revenue',icon:'fa-chart-line'},
     {page:'essl',label:'ESSL',icon:'fa-shield-halved'},
@@ -830,6 +831,108 @@ function dashSearch(q) {
   if(!pages.length) { box.style.display='none'; return; }
   box.style.display='block';
   box.innerHTML = `<div class="card" style="padding:10px 14px"><div style="font-size:11px;color:var(--muted);margin-bottom:8px">Navigate to:</div><div style="display:flex;flex-wrap:wrap;gap:6px">${pages.map(p=>`<button class="topbar-btn" onclick="navTo('${p.page}')"><i class="fa-solid ${p.icon}"></i>${p.label}</button>`).join('')}</div></div>`;
+}
+
+// ═══════════════════════ ECOSYSTEM CONTROL CENTER ═══════════════════════
+// Second pane: a comprehensive, data-driven control panel that surfaces the
+// Apex Elite master control plane (channels + every ecosystem control plane)
+// and wires the master toggles to their real backend endpoints. No stubs —
+// everything renders live from /api/apex-elite/* and posts real changes.
+function _ccTitle(k) { return escAttr(String(k).replace(/_/g,' ').replace(/\b\w/g, c => c.toUpperCase())); }
+function _ccIsActive(v) {
+  if (!v || typeof v !== 'object') return false;
+  return !!(v.enabled || v.active || v.armed || v.configured || v.graph_configured
+    || v.status === 'ACTIVE' || v.status === 'OPERATIONAL' || v.state === 'ACTIVE');
+}
+function _ccPill(on, onLabel, offLabel) {
+  return on
+    ? `<span class="badge badge-green" style="font-size:10px">${onLabel||'ACTIVE'}</span>`
+    : `<span class="badge" style="font-size:10px;background:rgba(148,163,184,.12);color:var(--muted)">${offLabel||'OFF'}</span>`;
+}
+function _ccFields(obj) {
+  return Object.entries(obj || {})
+    .filter(([, v]) => ['string','number','boolean'].includes(typeof v))
+    .slice(0, 6)
+    .map(([k, v]) => {
+      const val = typeof v === 'boolean'
+        ? _ccPill(v, 'YES', 'NO')
+        : `<b style="color:var(--text)">${escAttr(v)}</b>`;
+      return `<div style="display:flex;justify-content:space-between;gap:8px;padding:2px 0;font-size:11px;color:var(--muted)"><span>${_ccTitle(k)}</span>${val}</div>`;
+    }).join('');
+}
+async function renderControlCenter() {
+  const d = await api('/apex-elite/master-dashboard');
+  const channels = d.channels || {};
+  const planes = d.control_planes || {};
+  const chEntries = Object.entries(channels);
+  const chOn = chEntries.filter(([, v]) => _ccIsActive(v)).length;
+  const planeEntries = Object.entries(planes);
+  const planeOn = planeEntries.filter(([, v]) => _ccIsActive(v)).length;
+  const c = document.getElementById('content');
+  c.innerHTML = `
+  <div class="kpi-grid" style="margin-bottom:16px">
+    ${kpi('Ecosystem Planes', planeEntries.length, 'fa-satellite-dish', 'text-accent')}
+    ${kpi('Planes Active', planeOn + '/' + planeEntries.length, 'fa-circle-check', 'badge-green')}
+    ${kpi('Channels Live', chOn + '/' + chEntries.length, 'fa-tower-broadcast', 'badge-blue')}
+    ${kpi('Version', d.version || '—', 'fa-code-branch', 'badge-purple')}
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header">
+      <h3><i class="fa-solid fa-satellite-dish text-accent"></i>&nbsp; ${escAttr(d.control_plane || 'Apex Elite Master Control Plane')}</h3>
+      <span class="text-muted text-sm">${escAttr(d.apex_elite_grade || '')}</span>
+    </div>
+    <div style="padding:4px 4px 2px">
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        ${chEntries.map(([k, v]) => `<div style="flex:1;min-width:160px;border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--card2)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="font-size:12px">${_ccTitle(k)}</b>${_ccPill(_ccIsActive(v), 'LIVE', 'IDLE')}</div>
+          ${_ccFields(v)}
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header">
+      <h3><i class="fa-solid fa-sliders text-accent"></i>&nbsp; Master Toggles</h3>
+      <button class="topbar-btn" onclick="renderControlCenter()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+    </div>
+    <div id="cc-toggles" style="padding:6px 4px"><div class="loading"><span class="spinner"></span> Loading toggles…</div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3><i class="fa-solid fa-diagram-project text-accent"></i>&nbsp; Ecosystem Control Planes (${planeEntries.length})</h3></div>
+    <div class="section-grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:4px">
+      ${planeEntries.map(([k, v]) => `<div style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--card2)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:12.5px">${_ccTitle(k)}</b>${_ccPill(_ccIsActive(v))}</div>
+        ${_ccFields(v)}
+      </div>`).join('')}
+    </div>
+  </div>`;
+  _ccLoadToggles();
+}
+async function _ccLoadToggles() {
+  const box = document.getElementById('cc-toggles');
+  if (!box) return;
+  try {
+    const t = await api('/apex-elite/toggles');
+    const map = (t && t.toggles && typeof t.toggles === 'object') ? t.toggles : (t || {});
+    const entries = Object.entries(map).filter(([, v]) => typeof v === 'boolean');
+    if (!entries.length) { box.innerHTML = '<div class="text-muted text-sm" style="padding:6px">No boolean toggles exposed by the control plane.</div>'; return; }
+    box.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:8px">${entries.map(([k, v]) => `
+      <label style="display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:8px;padding:6px 10px;background:var(--card);cursor:pointer;font-size:12px">
+        <input type="checkbox" ${v ? 'checked' : ''} onchange="ccSetToggle('${escAttr(k)}', this)"/>
+        <span>${_ccTitle(k)}</span>
+      </label>`).join('')}</div>`;
+  } catch (e) {
+    box.innerHTML = `<div class="text-muted text-sm" style="padding:6px">Toggles unavailable: ${escAttr(e.message)}</div>`;
+  }
+}
+async function ccSetToggle(key, el) {
+  const enabled = !!(el && el.checked);
+  try {
+    await api('/apex-elite/toggles/' + encodeURIComponent(key), { method: 'POST', body: JSON.stringify({ enabled }) });
+    toast(_ccTitle(key) + ' → ' + (enabled ? 'ENABLED' : 'DISABLED'), 'success');
+  } catch (e) {
+    if (el) el.checked = !enabled;
+  }
 }
 
 // ═══════════════════════ CONTACTS ═══════════════════════
@@ -5614,6 +5717,8 @@ async function editOverdraft(id) {
 
 // ═══════════════════════ CRYPTO TRANSACTIONS ═══════════════════════
 async function renderCrypto() {
+  document.getElementById('content').innerHTML = '<div class="empty"><i class="fa-solid fa-ban"></i><p>This page is forbidden by policy.</p></div>';
+  return;
   const data = await api('/crypto/transactions?limit=200');
   const rows = data.transactions || [];
   const tots = rows.reduce((a,r)=>{ a.total++; if(r.tx_type==='SEND')a.sends++; if(r.tx_type==='RECEIVE')a.receives++; if(r.tx_type==='SWAP')a.swaps++; return a; },{total:0,sends:0,receives:0,swaps:0});
@@ -5700,6 +5805,8 @@ async function renderCrypto() {
   </div>`;
 }
 function newCryptoTx() {
+  toast('Crypto operations are forbidden by policy.', 'error');
+  return;
   openModal('New Crypto Transaction', `
   <div class="form-grid">
     <div class="form-group"><label>Transaction Type *</label>
@@ -5764,6 +5871,8 @@ function newCryptoTx() {
   })();
 }
 async function reconcileCryptoTransactions() {
+  toast('Crypto operations are forbidden by policy.', 'error');
+  return;
   const result = await api('/crypto/transactions/reconcile', {method:'POST'});
   toast(`Reconciled ${result.updated + result.paymentUpdates} records`, 'success');
   await renderCrypto();
@@ -5774,14 +5883,13 @@ async function reconcileCryptoTransactions() {
 // ═══════════════════════ QUANTUM AUDIT TRAIL ═══════════════════════
 async function renderAudit() {
   /* Parallel load of all transactional records for the sovereign audit view */
-  const [payData, esslData, cryptoData, vaultData, instData, liqData] = await Promise.all([
+  const [payData, esslData, vaultData, instData, liqData] = await Promise.all([
     api('/payments?limit=500'), api('/essl?limit=200'),
-    api('/crypto/transactions?limit=200'), api('/vaults?limit=200'),
+    api('/vaults?limit=200'),
     api('/instruments?limit=200'), api('/liquidity?limit=200')
   ]);
   const pays   = payData.payments || [];
   const essls  = esslData.records || [];
-  const cryptos = cryptoData.transactions || [];
   const vaults  = vaultData.vaults || [];
   const insts   = instData.instruments || [];
   const liqs    = liqData.data || liqData.positions || [];
@@ -5790,12 +5898,10 @@ async function renderAudit() {
   const entries = [
     ...pays.map(p => ({time:p.created_at||p.value_date, entity:'PAYMENT', ref:p.payment_ref, actor:p.beneficiary_name||'—', amount:p.amount, currency:p.currency, status:p.status, icon:'fa-money-bill-transfer', badge:'badge-blue'})),
     ...essls.map(e => ({time:e.created_at||e.settlement_date, entity:'ESSL', ref:e.essl_ref, actor:e.beneficiary_name||'—', amount:e.amount, currency:e.currency, status:e.status, icon:'fa-shield-halved', badge:'badge-purple'})),
-    ...cryptos.map(c => ({time:c.created_at, entity:'CRYPTO', ref:(c.tx_hash||'').slice(0,18)+'…', actor:c.network||'—', amount:c.amount, currency:c.asset, status:c.status, icon:'fa-bitcoin-sign', badge:'badge-yellow'})),
   ].sort((a,b) => new Date(b.time||0) - new Date(a.time||0));
 
   const totPaid  = pays.reduce((a,r)=>a+(parseFloat(r.amount)||0), 0);
   const totEssl  = essls.reduce((a,r)=>a+(parseFloat(r.amount)||0), 0);
-  const totCrypto= cryptos.reduce((a,r)=>a+(parseFloat(r.amount)||0), 0);
 
   document.getElementById('content').innerHTML = `
   <div class="stats-bar">
@@ -5804,7 +5910,6 @@ async function renderAudit() {
     <div class="stat-chip"><div class="sc-val" style="color:var(--accent)">${fmtNum(totPaid)}</div><div class="sc-lbl">Payments Vol.</div></div>
     <div class="stat-chip"><div class="sc-val">${essls.length}</div><div class="sc-lbl">ESSL Records</div></div>
     <div class="stat-chip"><div class="sc-val">${fmtNum(totEssl)}</div><div class="sc-lbl">ESSL Vol.</div></div>
-    <div class="stat-chip"><div class="sc-val">${cryptos.length}</div><div class="sc-lbl">Crypto Txns</div></div>
     <div class="stat-chip"><div class="sc-val">${vaults.filter(v=>v.is_tokenised).length}/${vaults.length}</div><div class="sc-lbl">Tokenised Vaults</div></div>
     <div class="stat-chip"><div class="sc-val">${insts.filter(i=>i.status==='ACTIVE').length}</div><div class="sc-lbl">Active Instruments</div></div>
   </div>
