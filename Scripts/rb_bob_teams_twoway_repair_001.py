@@ -246,37 +246,46 @@ def bob_configuration_is_repaired(deployment: dict[str, Any]) -> bool:
     )
 
 
-def strategic_patch() -> dict[str, Any]:
-    return {
-        "spec": {
-            "template": {
-                "spec": {
-                    "containers": [
-                        {
-                            "name": CONTAINER_NAME,
-                            "env": [
-                                {"$patch": "replace", "name": BOB_NAME_ENV, "value": BOB_NAME},
-                                {"$patch": "replace", "name": BOB_APP_ID_ENV, "value": BOB_APP_ID},
-                                {
-                                    "$patch": "replace",
-                                    "name": BOB_PASSWORD_ENV,
-                                    "valueFrom": {
-                                        "secretKeyRef": {
-                                            "name": SECRET_NAME,
-                                            "key": SECRET_KEY,
-                                        }
-                                    },
-                                },
-                            ],
-                        }
-                    ]
-                }
-            }
-        }
+def json_patch(deployment: dict[str, Any]) -> list[dict[str, Any]]:
+    containers = deployment["spec"]["template"]["spec"]["containers"]
+    container_index = next(
+        (index for index, item in enumerate(containers) if item.get("name") == CONTAINER_NAME),
+        None,
+    )
+    if container_index is None:
+        raise RuntimeError("Target Teams container is missing")
+    environment = containers[container_index].get("env")
+    if not isinstance(environment, list):
+        raise RuntimeError("Target Teams container environment is malformed")
+
+    desired = {
+        BOB_NAME_ENV: {"name": BOB_NAME_ENV, "value": BOB_NAME},
+        BOB_APP_ID_ENV: {"name": BOB_APP_ID_ENV, "value": BOB_APP_ID},
+        BOB_PASSWORD_ENV: {
+            "name": BOB_PASSWORD_ENV,
+            "valueFrom": {
+                "secretKeyRef": {"name": SECRET_NAME, "key": SECRET_KEY}
+            },
+        },
     }
+    operations: list[dict[str, Any]] = []
+    base_path = f"/spec/template/spec/containers/{container_index}/env"
+    indices = {
+        item.get("name"): index
+        for index, item in enumerate(environment)
+        if isinstance(item, dict)
+    }
+    for name, value in desired.items():
+        if name in indices:
+            operations.append(
+                {"op": "replace", "path": f"{base_path}/{indices[name]}", "value": value}
+            )
+        else:
+            operations.append({"op": "add", "path": f"{base_path}/-", "value": value})
+    return operations
 
 
-def apply_bob_patch() -> None:
+def apply_bob_patch(deployment: dict[str, Any]) -> None:
     run_kubectl(
         [
             "patch",
@@ -285,9 +294,9 @@ def apply_bob_patch() -> None:
             "--namespace",
             DEPLOYMENT_NAMESPACE,
             "--type",
-            "strategic",
+            "json",
             "--patch",
-            json.dumps(strategic_patch(), separators=(",", ":")),
+            json.dumps(json_patch(deployment), separators=(",", ":")),
         ]
     )
 
@@ -348,19 +357,36 @@ def stale_ingress_is_absent() -> bool:
     )
 
 
-def recover(deployment_mutated: bool, ingress_deleted: bool, ingress_yaml: str | None) -> list[str]:
+def restore_deployment(deployment_payload: str) -> None:
+    deployment = parse_deployment(deployment_payload)
+    metadata = deployment["metadata"]
+    for key in (
+        "managedFields",
+        "resourceVersion",
+        "uid",
+        "creationTimestamp",
+        "generation",
+        "selfLink",
+    ):
+        metadata.pop(key, None)
+    metadata.pop("ownerReferences", None)
+    deployment.pop("status", None)
+    run_kubectl(
+        ["replace", "--filename", "-"],
+        input_text=json.dumps(deployment, separators=(",", ":")),
+    )
+
+
+def recover(
+    deployment_mutated: bool,
+    deployment_payload: str,
+    ingress_deleted: bool,
+    ingress_yaml: str | None,
+) -> list[str]:
     recovery_errors: list[str] = []
     if deployment_mutated:
         try:
-            run_kubectl(
-                [
-                    "rollout",
-                    "undo",
-                    f"deployment/{DEPLOYMENT_NAME}",
-                    "--namespace",
-                    DEPLOYMENT_NAMESPACE,
-                ]
-            )
+            restore_deployment(deployment_payload)
             wait_for_rollout()
         except Exception as exc:
             recovery_errors.append(f"deployment rollback failed: {exc}")
@@ -409,7 +435,7 @@ def execute_repair(correlation_id: str, execute: bool) -> int:
     try:
         if not already_repaired:
             deployment_mutated = True
-            apply_bob_patch()
+            apply_bob_patch(deployment)
             wait_for_rollout()
             _, deployment = capture_deployment()
             if not bob_configuration_is_repaired(deployment):
@@ -426,7 +452,12 @@ def execute_repair(correlation_id: str, execute: bool) -> int:
             if not health_ready():
                 raise RuntimeError("Teams readiness endpoint failed after stale ingress deletion")
     except Exception as exc:
-        recovery_errors = recover(deployment_mutated, ingress_deleted, ingress_yaml)
+        recovery_errors = recover(
+            deployment_mutated,
+            deployment_payload,
+            ingress_deleted,
+            ingress_yaml,
+        )
         emit(
             "FAILED",
             correlation_id,
