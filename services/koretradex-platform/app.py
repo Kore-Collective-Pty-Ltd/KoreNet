@@ -25,12 +25,23 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+from domain import (  # noqa: E402
+    CounterpartyProfile,
+    Invoice,
+    LetterOfCredit,
+    TradeError,
+)
+from ecosystem_control_center import (  # noqa: E402
+    build_autoheal_proposal,
+    build_gaps,
+    build_overview,
+    probe_portals,
+    render_control_center_html,
+)
 from fastapi import Body, FastAPI, Header, HTTPException, Request  # noqa: E402
-from fastapi.responses import JSONResponse  # noqa: E402
-from pydantic import BaseModel, Field  # noqa: E402
-
-from domain import (CounterpartyProfile, Invoice, LetterOfCredit, TradeError)  # noqa: E402
+from fastapi.responses import HTMLResponse, JSONResponse  # noqa: E402
 from money import Money, MoneyError  # noqa: E402
+from pydantic import BaseModel, Field  # noqa: E402
 from store import EventPublisher, EventStore, Repository, emit_error  # noqa: E402
 from ucp import Presentation, PresentedDocument  # noqa: E402
 
@@ -64,7 +75,9 @@ def _parse_date(s: str, label: str) -> date:
     try:
         return date.fromisoformat(s)
     except (ValueError, TypeError):
-        raise HTTPException(status_code=400, detail=f"invalid {label} (expected YYYY-MM-DD): {s!r}")
+        raise HTTPException(
+            status_code=400, detail=f"invalid {label} (expected YYYY-MM-DD): {s!r}"
+        )
 
 
 def _gate(runbook_id: str, note: str) -> Dict[str, Any]:
@@ -83,8 +96,16 @@ async def correlation_mw(request: Request, call_next):
     except HTTPException:
         raise
     except Exception as exc:  # pragma: no cover - defensive
-        emit_error("infrastructure", "UNHANDLED", str(exc), correlation_id=cid, severity="CRITICAL")
-        return JSONResponse(status_code=500, content={"error": "internal", "correlationId": cid})
+        emit_error(
+            "infrastructure",
+            "UNHANDLED",
+            str(exc),
+            correlation_id=cid,
+            severity="CRITICAL",
+        )
+        return JSONResponse(
+            status_code=500, content={"error": "internal", "correlationId": cid}
+        )
     response.headers["X-Correlation-Id"] = cid
     return response
 
@@ -96,8 +117,56 @@ def healthz() -> Dict[str, str]:
 
 @app.get("/readyz")
 def readyz() -> Dict[str, Any]:
-    return {"status": "ready", "service": SERVICE, "executionMode": "propose-only",
-            "runbooks": [LC_PAYMENT_RUNBOOK, INVOICE_FINANCE_RUNBOOK, INVOICE_SETTLE_RUNBOOK]}
+    return {
+        "status": "ready",
+        "service": SERVICE,
+        "executionMode": "propose-only",
+        "runbooks": [
+            LC_PAYMENT_RUNBOOK,
+            INVOICE_FINANCE_RUNBOOK,
+            INVOICE_SETTLE_RUNBOOK,
+        ],
+    }
+
+
+def _control_overview(request: Request, probe: bool) -> Dict[str, Any]:
+    return build_overview(
+        "trading",
+        local_routes=(getattr(route, "path", "") for route in app.routes),
+        peer_status=probe_portals("trading") if probe else None,
+        correlation_id=request.headers.get("X-Correlation-Id"),
+        causation_id=request.headers.get("X-Causation-Id"),
+    )
+
+
+@app.get("/control-center", response_class=HTMLResponse)
+def control_center() -> str:
+    return render_control_center_html("trading")
+
+
+@app.get("/api/ecosystem-control/overview")
+def ecosystem_control_overview(request: Request, probe: bool = False) -> Dict[str, Any]:
+    return _control_overview(request, probe)
+
+
+@app.get("/api/ecosystem-control/gaps")
+def ecosystem_control_gaps(request: Request, probe: bool = False) -> Dict[str, Any]:
+    return build_gaps(_control_overview(request, probe))
+
+
+@app.post("/api/ecosystem-control/autoheal/proposals")
+def ecosystem_control_autoheal(
+    request: Request, body: Dict[str, Any] = Body(...)
+) -> Dict[str, Any]:
+    signals = body.get("signals")
+    if not isinstance(signals, list) or not signals:
+        raise HTTPException(status_code=400, detail="signals must be a non-empty array")
+    return build_autoheal_proposal(
+        "trading",
+        signals,
+        correlation_id=request.headers.get("X-Correlation-Id"),
+        causation_id=request.headers.get("X-Causation-Id"),
+    )
 
 
 # ================================================================= models
