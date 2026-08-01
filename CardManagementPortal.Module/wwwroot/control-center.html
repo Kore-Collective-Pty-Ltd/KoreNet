@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>KCM2 Control Center</title>
+  <style>
+    :root{--ink:#12212b;--paper:#f5f7f4;--panel:#fff;--line:#cbd5cf;--ok:#13795b;--warn:#a15c00;--bad:#b42318}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 "Segoe UI",sans-serif}
+    header{background:#102a33;color:#fff;padding:18px 24px;border-bottom:4px solid #e2b93b}h1{margin:0;font-size:24px;letter-spacing:0}header p{margin:4px 0 0;color:#cfe2e5}
+    main{max-width:1440px;margin:auto;padding:18px;display:grid;gap:14px}.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    button{border:1px solid #174d63;background:#fff;color:#174d63;padding:8px 12px;font-weight:700;cursor:pointer}.pill{padding:3px 7px;border:1px solid var(--line);font-size:12px;font-weight:700}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}section{background:var(--panel);border:1px solid var(--line);padding:14px}h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:0}
+    .row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #e7ece9}.row:first-child{border-top:0}.AVAILABLE{color:var(--ok)}.DEGRADED,.UNKNOWN{color:var(--warn)}.MISSING{color:var(--bad)}
+    pre{white-space:pre-wrap;overflow:auto;max-height:260px;background:#eef2ef;padding:10px;margin:0}.muted{color:#64736d}@media(max-width:600px){header{padding:14px}main{padding:10px}}
+  </style>
+</head>
+<body>
+  <header><h1>KCM2 Control Center</h1><p>Cross-portal operations, fleet visibility, control planes and governed recovery</p></header>
+  <main>
+    <div class="bar"><button id="refresh">Refresh &amp; probe</button><span class="pill">observe-and-propose-only</span><span id="stamp" class="muted"></span></div>
+    <div class="grid">
+      <section><h2>Portal mesh</h2><div id="portals"></div></section>
+      <section><h2>Local capabilities</h2><div id="local"></div></section>
+      <section><h2>Control domains</h2><div id="domains"></div></section>
+      <section><h2>Governance</h2><div id="governance"></div></section>
+    </div>
+    <section><h2>Integration gaps</h2><div id="gaps"></div></section>
+    <section><h2>Autoheal proposal</h2><div class="bar"><button id="propose">Prepare proposal from current gaps</button><span class="muted">Execution requires the registered runbook, exact confirmation phrase and PNR preflight.</span></div><pre id="proposal">No proposal prepared.</pre></section>
+  </main>
+  <script>
+    const api='/api/ecosystem-control';let current=null;
+    const row=(label,status,detail='')=>`<div class="row"><span>${label}</span><span class="${status}"><strong>${status}</strong>${detail?`<br><small>${detail}</small>`:''}</span></div>`;
+    async function load(){const response=await fetch(`${api}/overview?probe=true`,{credentials:'same-origin'});if(!response.ok)throw new Error(`overview HTTP ${response.status}`);current=await response.json();
+      portals.innerHTML=current.portals.map(item=>row(item.label,item.status,item.evidence)).join('');local.innerHTML=current.localCapabilities.map(item=>row(item.name,item.status,(item.evidence||[]).join(', '))).join('');
+      domains.innerHTML=Object.entries(current.capabilityGroups).map(([key,value])=>`<h3>${key}</h3><p>${value.join(' · ')}</p>`).join('');governance.innerHTML=Object.entries(current.governance).map(([key,value])=>row(key,String(value))).join('');stamp.textContent=current.timestampUtc;
+      const gapResponse=await fetch(`${api}/gaps?probe=true`,{credentials:'same-origin'});const data=await gapResponse.json();gaps.innerHTML=data.count?data.gaps.concat(data.peerGaps).map(item=>row(item.name||item.label,item.status,item.evidence||'')).join(''):'<p class="AVAILABLE">No reported gaps.</p>';}
+    async function prepare(){if(!current)return;const signals=current.localCapabilities.filter(item=>item.status!=='AVAILABLE').concat(current.portals.filter(item=>item.status!=='AVAILABLE')).map(item=>({component:item.name||item.key,status:item.status,detail:item.evidence}));
+      const response=await fetch(`${api}/autoheal/proposals`,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Correlation-Id':current.correlationId},body:JSON.stringify({signals})});proposal.textContent=JSON.stringify(await response.json(),null,2);}
+    refresh.onclick=()=>load().catch(error=>gaps.textContent=error.message);propose.onclick=prepare;load().catch(error=>gaps.textContent=error.message);
+  </script>
+</body>
+</html>
