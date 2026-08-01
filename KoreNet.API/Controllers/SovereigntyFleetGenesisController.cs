@@ -563,36 +563,8 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public Task<IActionResult> SovereigntyHealth(CancellationToken ct = default) =>
             ProbeDependencyHealthAsync("sovereignty", "Sovereignty:HealthUrl", "https://api.korenet.cloud/health", ct);
-        /// <summary>
-        /// Fleet Health.
-        /// </summary>
-        /// <returns>An IActionResult with the operation result.</returns>
-        /// <response code="200">Success</response>
-        /// <response code="400">Bad Request</response>
-        /// <response code="401">Unauthorized</response>
-        /// <response code="500">Internal Server Error</response>
-        [HttpGet("api/v1/fleet/health")]
-        [AllowAnonymous]
-        public async Task<IActionResult> FleetHealth(CancellationToken ct = default)
-        {
-            var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
-            var report = await _fleetHealth.CheckAsync(correlationId, ct);
-
-            var payload = new
-            {
-                success = !report.FailClosed,
-                correlationId = report.CorrelationId,
-                overallStatus = report.OverallStatus,
-                failClosed = report.FailClosed,
-                probes = report.Probes,
-                timestamp = report.Timestamp
-            };
-
-            if (report.FailClosed)
-                return StatusCode(StatusCodes.Status503ServiceUnavailable, payload);
-
-            return Ok(payload);
-        }
+        // GET /api/v1/fleet/health is owned by FleetGovernanceController; a duplicate here
+        // made the route ambiguous and returned 500 for every caller.
         /// <summary>
         /// Genesis Health.
         /// </summary>
