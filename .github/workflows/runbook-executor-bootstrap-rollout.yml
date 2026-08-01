@@ -117,7 +117,7 @@ jobs:
                 {"name": "GITHUB_APP_INSTALLATION_ID", "valueFrom": {"configMapKeyRef": {"name": "mcp-github-config", "key": "GITHUB_APP_INSTALLATION_ID"}}},
                 {"name": "GITHUB_APP_PRIVATE_KEY", "valueFrom": {"secretKeyRef": {"name": "mcp-github-secrets", "key": "GITHUB_APP_PRIVATE_KEY"}}},
                 {"name": "RUNBOOK_DISABLE_BOFA_PROLOGIS_H2H_SUBMIT", "value": "true"},
-                {"name": "RUNBOOK_DISABLE_BOFA_PROLOGIS_EDGE_CONVERGE", "value": "false"}
+                {"name": "RUNBOOK_DISABLE_BOFA_PROLOGIS_EDGE_CONVERGE", "value": "true"}
               ]
             }]}}}
           }
