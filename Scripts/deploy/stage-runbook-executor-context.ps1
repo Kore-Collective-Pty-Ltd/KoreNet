@@ -58,13 +58,13 @@ $scriptFiles = @(
     "Scripts/execute_fnb_enloprox_local_book_transfer_29_9m.py",
     "Scripts/execute_fnb_4one7movement_local_book_transfer_5100.py",
     "Scripts/execute_fnb_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py",
-    "scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py",
-    "scripts/execute_emergency_payroll_dispatch.py",
+    "Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py",
+    "Scripts/execute_emergency_payroll_dispatch.py",
     "Scripts/execute_payroll_statutory_remittance_sars_labour_v1.py",
     "Scripts/execute_payroll_quorum_live_disbursement_v1.py",
     "Scripts/load_pnr_env_from_koreconfigsa.py",
     "Scripts/pnr_preflight_check.py",
-    "scripts/execute_korenet_go_live_prod_001.py",
+    "Scripts/execute_korenet_go_live_prod_001.py",
     "Scripts/execute_customer_visible_full_stack_go_live_v1.py",
     "Scripts/probe_life_ladder_phase0.py",
     "Scripts/execute_ingress_wave_runbook.py",
@@ -86,6 +86,8 @@ $scriptFiles = @(
     "Scripts/rb_portal_aad_callbacks_001.py",
     "Scripts/rb_kcm_host_swap_001.py",
     "Scripts/rb_bofa_prologis_edge_converge_001.py",
+    "Scripts/rb_bob_m365_hub_plugin_publish_001.py",
+    "Scripts/rb_bob_teams_twoway_repair_001.py",
     "Scripts/issue_fleet_koreids.py"
 )
 foreach ($rel in $scriptFiles) {
@@ -112,6 +114,8 @@ Copy-RepoPath "Fabric.Data/Migrations/20260723021000_AddKoreIdForcedSettlementAt
 Copy-RepoPath "infra/agent-registry/agents.yaml"
 Copy-RepoPath "ops/ingress/crm.korenet.cloud.yaml"
 Copy-RepoPath "deploy/k8s/ingress/korenet-kcm1.ingress.json"
+Copy-RepoPath "deploy/k8s/globalpipelines/deployment.yaml"
+Copy-RepoPath "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90013.0.0.zip"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/deployment.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml"
