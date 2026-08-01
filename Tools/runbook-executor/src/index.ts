@@ -4509,7 +4509,7 @@ async function main(): Promise<void> {
   if (MCP_HTTP_ENABLED) {
     app.use(express.json());
     const sessions = new Map<string, StatefulMcpSession>();
-    app.all('/mcp', async (req, res, next) => {
+    app.all('/mcp', async (req, res) => {
       try {
         ensureStreamableMcpAcceptHeader(req);
         await handleMcpHttpRequest(sessions, req, res);
