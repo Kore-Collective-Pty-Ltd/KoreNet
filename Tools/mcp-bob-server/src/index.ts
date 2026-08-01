@@ -1,8 +1,10 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import express from 'express';
+import type { Request, Response } from 'express';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { z } from 'zod';
@@ -15,7 +17,11 @@ type ToolDefinition = {
   suiteKey: string | null;
 };
 
+type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
+
 const SERVICE_NAME = 'mcp-bob-server';
+const TENANT_ID = 'c44685be-fd01-4433-a3b6-c46d3e11b82c';
+const CONFIGURED_TENANT_ID = process.env['KORENET_TENANT_ID'];
 const REPO_ROOT = path.resolve(process.env['BOB_REPO_ROOT'] ?? process.cwd());
 const SCRIPT_PATH = path.join(REPO_ROOT, 'scripts', 'Invoke-KoreNetVerificationSuite.ps1');
 const RECEIPT_DIR = path.join(REPO_ROOT, 'receipts');
@@ -193,17 +199,19 @@ function createServer(): McpServer {
   const server = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
   // SDK tool schemas are runtime-validated by Zod. Erase the deeply recursive
   // generic overload here to keep TypeScript from consuming gigabytes of heap.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const registerTool = server.tool.bind(server) as (...args: any[]) => unknown;
 
   registerTool(
     'bob_listVerificationTools',
     'List Bob The Builder verification capabilities, suite-backed availability, and required evidence. Read-only.',
-    { category: z.string().optional(), correlationId: z.string().uuid().optional() },
-    async ({ category, correlationId }: { category?: string; correlationId?: string }) => {
+    { tenantId: z.literal(TENANT_ID), category: z.string().optional(), correlationId: z.string().uuid().optional() },
+    async ({ tenantId, category, correlationId }: { tenantId: string; category?: string; correlationId?: string }) => {
       const corrId = correlationId ?? randomUUID();
       const selected = category ? tools.filter((definition) => definition.category === category) : tools;
-      log(corrId, 'LOW', 'bob_listVerificationTools', { category, count: selected.length });
+      log(corrId, 'LOW', 'bob_listVerificationTools', { tenantId, category, count: selected.length });
       return result({
+        tenantId,
         correlationId: corrId,
         readOnly: true,
         count: selected.length,
@@ -217,11 +225,12 @@ function createServer(): McpServer {
     'bob_runVerification',
     'Run selected suite-backed Bob verification checks. Unsupported checks are returned as UNAVAILABLE and never represented as passing.',
     {
+      tenantId: z.literal(TENANT_ID),
       toolKeys: z.array(z.string()).min(1).max(100),
       query: z.string().max(200).optional(),
       correlationId: z.string().uuid().optional(),
     },
-    async ({ toolKeys, query, correlationId }: { toolKeys: string[]; query?: string; correlationId?: string }) => {
+    async ({ tenantId, toolKeys, query, correlationId }: { tenantId: string; toolKeys: string[]; query?: string; correlationId?: string }) => {
       const corrId = correlationId ?? randomUUID();
       try {
         const unknown = toolKeys.filter((key) => !toolsByKey.has(key));
@@ -230,12 +239,12 @@ function createServer(): McpServer {
         const suiteBacked = selected.filter((definition) => definition.suiteKey !== null);
         const unavailable = selected.filter((definition) => definition.suiteKey === null).map((definition) => ({ key: definition.key, name: definition.name, status: 'UNAVAILABLE', reason: 'No authoritative read-only probe is registered' }));
         const receipt = suiteBacked.length ? await runSuite(suiteBacked.map((definition) => definition.suiteKey!), query) : null;
-        log(corrId, 'LOW', 'bob_runVerification', { requested: toolKeys.length, suiteBacked: suiteBacked.length, unavailable: unavailable.length });
-        return result({ correlationId: corrId, readOnly: true, receipt, unavailable });
+        log(corrId, 'LOW', 'bob_runVerification', { tenantId, requested: toolKeys.length, suiteBacked: suiteBacked.length, unavailable: unavailable.length });
+        return result({ tenantId, correlationId: corrId, readOnly: true, receipt, unavailable });
       } catch (error: unknown) {
         const message = error instanceof Error ? error.message : String(error);
         log(corrId, 'HIGH', 'bob_runVerification failed', { message, toolKeys });
-        return createToolFailureResult('bob_runVerification', corrId, { readOnly: true, toolKeys }, error);
+        return createToolFailureResult('bob_runVerification', corrId, { tenantId, readOnly: true, toolKeys }, error);
       }
     },
   );
@@ -244,16 +253,17 @@ function createServer(): McpServer {
     'bob_validateEvidence',
     'Validate presence of required verification evidence fields. This checks completeness only, not authenticity or financial truth.',
     {
+      tenantId: z.literal(TENANT_ID),
       evidence: z.record(z.unknown()),
       required: z.array(z.enum(requiredEvidence)).optional(),
       correlationId: z.string().uuid().optional(),
     },
-    async ({ evidence, required, correlationId }: { evidence: Record<string, unknown>; required?: Array<(typeof requiredEvidence)[number]>; correlationId?: string }) => {
+    async ({ tenantId, evidence, required, correlationId }: { tenantId: string; evidence: Record<string, unknown>; required?: Array<(typeof requiredEvidence)[number]>; correlationId?: string }) => {
       const corrId = correlationId ?? randomUUID();
       const expected = required ?? [...requiredEvidence];
       const missing = expected.filter((field) => evidence[field] === undefined || evidence[field] === null || evidence[field] === '');
-      log(corrId, 'LOW', 'bob_validateEvidence', { expected: expected.length, missing: missing.length });
-      return result({ correlationId: corrId, status: missing.length ? 'INCOMPLETE' : 'COMPLETE', authenticityVerified: false, expected, missing });
+      log(corrId, 'LOW', 'bob_validateEvidence', { tenantId, expected: expected.length, missing: missing.length });
+      return result({ tenantId, correlationId: corrId, status: missing.length ? 'INCOMPLETE' : 'COMPLETE', authenticityVerified: false, expected, missing });
     },
   );
 
@@ -261,6 +271,7 @@ function createServer(): McpServer {
     'bob_prepareRunbookRegistration',
     'Build a governed runbook registration package. This does not modify the approved registry or execute a runbook; writes remain gated through runbook-mcp.',
     {
+      tenantId: z.literal(TENANT_ID),
       runbookId: z.string().regex(/^RB-[A-Z0-9][A-Z0-9-]*$/),
       name: z.string().min(1).max(160),
       description: z.string().min(1).max(2000),
@@ -270,6 +281,7 @@ function createServer(): McpServer {
       correlationId: z.string().uuid().optional(),
     },
     async (args: {
+      tenantId: string;
       runbookId: string;
       name: string;
       description: string;
@@ -280,8 +292,9 @@ function createServer(): McpServer {
     }) => {
       const corrId = args.correlationId ?? randomUUID();
       const confirmationPhrase = `CONFIRM RUNBOOK EXECUTION: ${args.runbookId}`;
-      log(corrId, 'LOW', 'bob_prepareRunbookRegistration', { runbookId: args.runbookId, executed: false });
+      log(corrId, 'LOW', 'bob_prepareRunbookRegistration', { tenantId: args.tenantId, runbookId: args.runbookId, executed: false });
       return result({
+        tenantId: args.tenantId,
         correlationId: corrId,
         status: 'PROPOSED',
         registered: false,
@@ -311,11 +324,58 @@ function createServer(): McpServer {
   return server;
 }
 
+function isInitializeRequestBody(body: unknown): boolean {
+  if (Array.isArray(body)) return body.some(isInitializeRequestBody);
+  if (body === null || typeof body !== 'object') return false;
+  return (body as { method?: unknown }).method === 'initialize';
+}
+
+async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, req: Request, res: Response): Promise<void> {
+  const sessionId = req.header('mcp-session-id');
+  let session: StatefulMcpSession | undefined;
+  if (sessionId) {
+    session = sessions.get(sessionId);
+    if (!session) {
+      res.status(404).json({ jsonrpc: '2.0', error: { code: -32001, message: 'Session not found' }, id: null });
+      return;
+    }
+  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
+    const server = createServer();
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => randomUUID(),
+      onsessioninitialized: (id: string): void => { sessions.set(id, { server, transport }); },
+      onsessionclosed: (id: string): void => { sessions.delete(id); },
+    });
+    transport.onclose = () => { if (transport.sessionId) sessions.delete(transport.sessionId); };
+    session = { server, transport };
+    try {
+      await server.connect(transport);
+    } catch {
+      sessions.delete(transport.sessionId ?? '');
+      await transport.close().catch(() => undefined);
+      res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal error: transport connect failed' }, id: null });
+      return;
+    }
+  } else {
+    res.status(400).json({ jsonrpc: '2.0', error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' }, id: null });
+    return;
+  }
+  await session.transport.handleRequest(req, res, req.body);
+}
+
 async function main(): Promise<void> {
+  if (CONFIGURED_TENANT_ID !== undefined && CONFIGURED_TENANT_ID !== TENANT_ID) {
+    throw new Error(`KORENET_TENANT_ID does not match the canonical KoreNet tenant ${TENANT_ID}`);
+  }
   // Bind the health port ONLY in HTTP mode. The hub spawns this server over stdio,
   // where stdout is the JSON-RPC channel and a fixed port would be contended.
   if (process.env['MCP_HTTP_ENABLED'] === 'true') {
-    app.listen(PORT, () => log('startup', 'LOW', `Health server listening on :${PORT}`, { repoRoot: REPO_ROOT, scriptPath: SCRIPT_PATH }));
+    app.use(express.json());
+    const sessions = new Map<string, StatefulMcpSession>();
+    app.all('/mcp', async (req, res, next) => {
+      try { await handleMcpHttpRequest(sessions, req, res); } catch (error: unknown) { next(error); }
+    });
+    app.listen(PORT, () => log('startup', 'LOW', `Health server listening on :${PORT} (MCP HTTP at /mcp)`, { tenantId: TENANT_ID, repoRoot: REPO_ROOT, scriptPath: SCRIPT_PATH }));
   } else {
     const server = createServer();
     await server.connect(new StdioServerTransport());
