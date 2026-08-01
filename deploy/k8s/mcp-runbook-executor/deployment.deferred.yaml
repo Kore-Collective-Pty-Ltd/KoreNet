@@ -93,8 +93,9 @@ spec:
               value: "true"
             - name: RUNBOOK_DISABLE_BOFA_PROLOGIS_H2H_SUBMIT
               value: "true"
+            # Disabled 2026-08-01 pending security review of commit 587f16f201.
             - name: RUNBOOK_DISABLE_BOFA_PROLOGIS_EDGE_CONVERGE
-              value: "false"
+              value: "true"
             # Governed Phase-0 refs — OPTIONAL here so the pod schedules before
             # the secrets exist. Once Phase-0 creates them (via CSI sync in the
             # canonical manifest) they are injected and the lazy loaders succeed.
