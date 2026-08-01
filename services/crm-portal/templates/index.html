@@ -781,6 +781,7 @@ async function renderDashboard() {
           ${qbtn('New Beneficiary', 'beneficiaries', 'fa-users')}
           ${qbtn('New Instrument', 'instruments', 'fa-file-invoice-dollar')}
           ${qbtn('New ESSL', 'essl', 'fa-shield-halved')}
+          ${qbtn('New Crypto Tx', 'crypto', 'fa-bitcoin-sign')}
           ${qbtn('Quantum Audit', 'audit', 'fa-cubes-stacked')}
           ${qbtn('KoreNet Sync', 'orchestration', 'fa-sitemap')}
         </div>
@@ -849,6 +850,14 @@ function _ccPill(on, onLabel, offLabel) {
     ? `<span class="badge badge-green" style="font-size:10px">${onLabel||'ACTIVE'}</span>`
     : `<span class="badge" style="font-size:10px;background:rgba(148,163,184,.12);color:var(--muted)">${offLabel||'OFF'}</span>`;
 }
+function _ccStepPill(status) {
+  const styles = {
+    AVAILABLE: 'badge-green',
+    GATED: 'badge-yellow',
+    NOT_IMPLEMENTED: 'badge-red'
+  };
+  return `<span class="badge ${styles[status] || ''}" style="font-size:9px">${escAttr(status || 'UNKNOWN')}</span>`;
+}
 function _ccFields(obj) {
   return Object.entries(obj || {})
     .filter(([, v]) => ['string','number','boolean'].includes(typeof v))
@@ -861,13 +870,18 @@ function _ccFields(obj) {
     }).join('');
 }
 async function renderControlCenter() {
-  const d = await api('/apex-elite/master-dashboard');
+  const [d, processCatalogue] = await Promise.all([
+    api('/apex-elite/master-dashboard'),
+    api('/control-panel/processes')
+  ]);
   const channels = d.channels || {};
   const planes = d.control_planes || {};
   const chEntries = Object.entries(channels);
   const chOn = chEntries.filter(([, v]) => _ccIsActive(v)).length;
   const planeEntries = Object.entries(planes);
   const planeOn = planeEntries.filter(([, v]) => _ccIsActive(v)).length;
+  const processes = processCatalogue.processes || [];
+  const processTotals = processCatalogue.totals || {};
   const c = document.getElementById('content');
   c.innerHTML = `
   <div class="kpi-grid" style="margin-bottom:16px">
@@ -896,6 +910,24 @@ async function renderControlCenter() {
       <button class="topbar-btn" onclick="renderControlCenter()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
     </div>
     <div id="cc-toggles" style="padding:6px 4px"><div class="loading"><span class="spinner"></span> Loading toggles…</div></div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header">
+      <h3><i class="fa-solid fa-list-check text-accent"></i>&nbsp; Operational Processes (${processTotals.processes || processes.length})</h3>
+      <span class="text-muted text-sm">${processTotals.runnableEndToEnd || 0} end-to-end ready · ${processTotals.stepsNotImplemented || 0} gaps</span>
+    </div>
+    <div class="section-grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;padding:4px">
+      ${processes.map(proc => `<div style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--card2)">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:6px">
+          <div><b style="font-size:12.5px">${escAttr(proc.label)}</b><div class="text-muted" style="font-size:10px">${escAttr(proc.domain || '')}</div></div>
+          ${_ccPill(!!proc.runnableEndToEnd, 'READY', 'GAPS')}
+        </div>
+        <div class="text-muted" style="font-size:11px;line-height:1.4;margin-bottom:8px">${escAttr(proc.summary || '')}</div>
+        ${(proc.steps || []).map(step => `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--border)">
+          <span style="font-size:11px;color:var(--text)">${escAttr(step.label)}</span>${_ccStepPill(step.status)}
+        </div>`).join('')}
+      </div>`).join('')}
+    </div>
   </div>
   <div class="card">
     <div class="card-header"><h3><i class="fa-solid fa-diagram-project text-accent"></i>&nbsp; Ecosystem Control Planes (${planeEntries.length})</h3></div>
