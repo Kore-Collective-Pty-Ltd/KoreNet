@@ -85,6 +85,7 @@ $scriptFiles = @(
     "Scripts/rb_inotrah_trusted_beneficiary_onboard_001.py",
     "Scripts/rb_portal_aad_callbacks_001.py",
     "Scripts/rb_kcm_host_swap_001.py",
+    "Scripts/rb_bofa_prologis_edge_converge_001.py",
     "Scripts/issue_fleet_koreids.py"
 )
 foreach ($rel in $scriptFiles) {
@@ -113,6 +114,10 @@ Copy-RepoPath "ops/ingress/crm.korenet.cloud.yaml"
 Copy-RepoPath "deploy/k8s/ingress/korenet-kcm1.ingress.json"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/deployment.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml"
+Copy-RepoPath "deploy/k8s/bofa-prologis-edge.yaml"
+Copy-RepoPath "config/runbooks/rb-bofa-prologis-edge-converge-001.yaml"
+Copy-RepoPath "config/runbooks/rb-bofa-prologis-h2h-submit-001.yaml"
 Copy-RepoPath "config/vaults" -Recurse
 Copy-RepoPath "config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml"
 Copy-RepoPath "korenet_portal/visibility_settlements.json"

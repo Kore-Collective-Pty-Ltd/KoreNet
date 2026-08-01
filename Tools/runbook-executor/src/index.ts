@@ -51,6 +51,11 @@ import {
   executeCardSyncEvidenceVerification,
   type CardSyncEvidenceRunbookResult,
 } from './cardSyncEvidenceRunbook';
+import {
+  BOFA_PROLOGIS_H2H_RUNBOOK_ID,
+  executeBofAPrologisH2H,
+  type BofAPrologisH2HResult,
+} from './bofaPrologisH2HRunbook';
 import { buildSelfRolloutJob, selfRolloutJobName } from './selfRolloutJob';
 
 type StatefulMcpSession = {
@@ -109,6 +114,7 @@ const STANDARD_BANK_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
   'RB-STANDARD-BANK-OP-TREASURY-H2H-INTRACOMPANY-LIQUIDITY-6030000000-20260603';
 const INGRESS_WAVE1_PARALLEL30_RUNBOOK_ID = 'RB-INGRESS-WAVE1-PARALLEL30-2026-06-02';
 const KCM_HOST_SWAP_RUNBOOK_ID = 'RB-KCM-HOST-SWAP-001';
+const BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID = 'RB-BOFA-PROLOGIS-EDGE-CONVERGE-001';
 const API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID = 'RB-API-DEPLOYMENT-ROLLOUT-KORENET-API-2026-06-03';
 const CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID = 'RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612';
 const PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID = 'RB-PNR-GOLIVE-ROUTE-REPAIR-20260612';
@@ -1633,6 +1639,7 @@ type RunbookExecutionResult =
   | InstitutionalWalletAccessResult
   | VectorZuluProposalRunbookResult
   | CardSyncEvidenceRunbookResult
+  | BofAPrologisH2HResult
   | {
       status: string;
       message: string;
@@ -1665,6 +1672,12 @@ function isCardSyncEvidenceRunbookResult(
   );
 }
 
+function isBofAPrologisH2HResult(
+  result: RunbookExecutionResult
+): result is BofAPrologisH2HResult {
+  return result.runbookId === BOFA_PROLOGIS_H2H_RUNBOOK_ID && 'bankInstructionSent' in result;
+}
+
 const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
   {
     runbookId: VECTOR_ZULU_PROPOSAL_RUNBOOK_ID,
@@ -1692,6 +1705,55 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     directExecutionSupported: false,
     risk: 'HIGH',
     note: 'Legacy ID retained for adapter compatibility. This handler performs verification only and returns VERIFIED_PENDING_RAIL_ADAPTER. It cannot call payment, settlement, ledger, or bank execution APIs.',
+  },
+  {
+    runbookId: BOFA_PROLOGIS_H2H_RUNBOOK_ID,
+    title: 'Bank of America Prologis H2H Payment Submission',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BOFA_PROLOGIS_H2H_SUBMIT', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'in-process-mtls-oauth-h2h',
+    requiredParams: [
+      'tenant',
+      'uetr',
+      'messageId',
+      'amount',
+      'currency',
+      'sourceVaultId',
+      'pacs008Xml',
+      'pacs008Sha256',
+      'executionIntentObject',
+    ],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-bofa-prologis-h2h-submit-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Tier-2 mTLS + OAuth H2H submission. Disabled by default and fails closed unless bank-issued endpoint allowlist, OAuth credentials, API key, and PKCS#12 transport certificate are projected from Key Vault.',
+  },
+  {
+    runbookId: BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID,
+    title: 'BofA Prologis Edge Ingress and Egress Convergence',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BOFA_PROLOGIS_EDGE_CONVERGE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['manifestSha256', 'executionIntentObject'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-bofa-prologis-edge-converge-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Hash-bound convergence to one Prologis ingress owner, correct bank wildcard TLS, explicit BofA egress contract, HTTPS verification, and full snapshot rollback.',
   },
   {
     runbookId: KOREID_REGISTRY_MIGRATE_RUNBOOK_ID,
@@ -2323,6 +2385,22 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
     };
   }
 
+  if (isBofAPrologisH2HResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      movementExecuted: result.movementExecuted,
+      bankInstructionSent: result.bankInstructionSent,
+      paymentOrSettlementTriggered: result.paymentOrSettlementTriggered,
+      executionStatus: result.executionStatus,
+      bankPaymentId: result.bankPaymentId,
+      bankStatus: result.bankStatus,
+    };
+  }
+
   return {
     status: result.status,
     runbookId: result.runbookId,
@@ -2688,6 +2766,24 @@ function createMcpServer(): McpServer {
               autoRollbackOnFailure: true,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Applies only the reviewed crm-portal and korenet-kcm1 ingress manifests, verifies exact host ownership, and restores both prior snapshots on failure.',
+            },
+            {
+              runbookId: BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID,
+              title: 'BofA Prologis Edge Ingress and Egress Convergence',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_bofa_prologis_edge_converge_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-BOFA-PROLOGIS-EDGE-CONVERGE-001',
+              requiredParams: ['manifestSha256', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Removes the Prologis host from the generic ingresses, applies one dedicated bank-TLS ingress, verifies HTTPS and exact ownership, and restores every snapshot on failure.',
             },
             {
               runbookId: MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID,
@@ -4188,6 +4284,42 @@ function createMcpServer(): McpServer {
         parameters,
         correlationId: corrId,
       });
+    } else if (runbookId === BOFA_PROLOGIS_H2H_RUNBOOK_ID) {
+      // Tier-2 execution. All signed-approval, nonce, exact-confirmation, PNR,
+      // and kill-switch gates above have passed before mTLS/OAuth submission.
+      result = await executeBofAPrologisH2H({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_bofa_prologis_edge_converge_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review ingress ownership, TLS, HTTPS, and rollback evidence.`
+        );
+      }
     } else {
       throw new Error(
         `[RUNBOOK] No dispatcher for runbookId=${runbookId}. ` +

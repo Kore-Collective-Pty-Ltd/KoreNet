@@ -91,6 +91,10 @@ spec:
             # read/repair allow-list enforced by changeFreeze.ts.
             - name: KORENET_CHANGE_FREEZE
               value: "true"
+            - name: RUNBOOK_DISABLE_BOFA_PROLOGIS_H2H_SUBMIT
+              value: "true"
+            - name: RUNBOOK_DISABLE_BOFA_PROLOGIS_EDGE_CONVERGE
+              value: "false"
             # Governed Phase-0 refs — OPTIONAL here so the pod schedules before
             # the secrets exist. Once Phase-0 creates them (via CSI sync in the
             # canonical manifest) they are injected and the lazy loaders succeed.
