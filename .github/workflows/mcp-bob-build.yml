@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - 'Tools/mcp-bob-server/**'
-      - 'Scripts/Invoke-KoreNetVerificationSuite.ps1'
+      - 'scripts/Invoke-KoreNetVerificationSuite.ps1'
       - 'deploy/k8s/mcp-bob/**'
       - '.vscode/mcp.json'
       - 'infra/mcp-watchdog/mcp-servers.json'
@@ -13,7 +13,7 @@ on:
     branches: [main]
     paths:
       - 'Tools/mcp-bob-server/**'
-      - 'Scripts/Invoke-KoreNetVerificationSuite.ps1'
+      - 'scripts/Invoke-KoreNetVerificationSuite.ps1'
       - 'deploy/k8s/mcp-bob/**'
       - '.github/workflows/mcp-bob-build.yml'
   workflow_dispatch:
@@ -62,7 +62,7 @@ jobs:
           mkdir -p "$context/src"
           cp Tools/mcp-bob-server/{Dockerfile,package.json,package-lock.json,tsconfig.json,.dockerignore,.eslintrc.json} "$context/"
           cp Tools/mcp-bob-server/src/* "$context/src/"
-          cp Scripts/Invoke-KoreNetVerificationSuite.ps1 "$context/"
+          cp scripts/Invoke-KoreNetVerificationSuite.ps1 "$context/"
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
