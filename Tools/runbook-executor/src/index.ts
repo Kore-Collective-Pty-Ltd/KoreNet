@@ -119,6 +119,7 @@ const GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID = 'RB-GLOBALPIPELINES-ROLLOUT-001';
 const ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID = 'RB-ADO-MCP-FLEET-PIPELINE-SETUP-001';
 const COPILOT_PRIME_CATALOG_DEPLOY_RUNBOOK_ID = 'RB-COPILOT-PRIME-CATALOG-DEPLOY-001';
 const BOB_M365_HUB_PLUGIN_PUBLISH_RUNBOOK_ID = 'RB-BOB-M365-HUB-PLUGIN-PUBLISH-001';
+const BOB_TEAMS_TWOWAY_REPAIR_RUNBOOK_ID = 'RB-BOB-TEAMS-TWOWAY-REPAIR-001';
 const QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID =
   'RB-QUANTUM-SOVEREIGN-MESH-WIREUP-DEPLOY-V1';
 const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0';
@@ -1985,6 +1986,21 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Digest-locked to schema-valid bob-the-builder v90013.0.0 with 60 OpenAPI/plugin/runtime bindings, including governed registration requests. Registration requests remain PENDING_REVIEW and cannot register, enable, sign, arm, or execute. Uses executor Workload Identity and Key Vault catalog-publisher credentials; requires exact phrase, RS256 approval envelope, durable nonce, PNR Armed/kill-switch clear, and execution intent.',
   },
   {
+    runbookId: BOB_TEAMS_TWOWAY_REPAIR_RUNBOOK_ID,
+    title: 'Bob The Builder Teams Two-Way Conversation Repair',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BOB_TEAMS_TWOWAY_REPAIR_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['execute', 'executionIntentObject'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    risk: 'HIGH',
+    note: 'DRY-RUN unless execute=true. Repairs only Bob BotAgents__13__Name/AppId/AppPassword on default/korenet-korenet-msteams, verifies the existing Secret key without exposing its value, health-gates the rollout, and removes only the exact stale korenet ingress. Requires exact phrase, RS256 approval envelope, durable nonce, PNR Armed/kill-switch clear, and execution intent; rollback restores the prior deployment revision and any deleted ingress.',
+  },
+  {
     runbookId: QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID,
     title: 'Quantum Sovereign Mesh Wire-Up Deployment (manual kubeconfig)',
     registered: true,
@@ -2735,6 +2751,18 @@ function createMcpServer(): McpServer {
               setsCustomerVisible: true,
               risk: 'HIGH',
               note: 'Digest-locked to bob-the-builder v90013.0.0. Requires exact phrase, RS256 approval envelope, durable nonce, PNR Armed/kill-switch clear, and execution intent.',
+            },
+            {
+              runbookId: BOB_TEAMS_TWOWAY_REPAIR_RUNBOOK_ID,
+              title: 'Bob The Builder Teams Two-Way Conversation Repair',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_bob_teams_twoway_repair_001.py',
+              requiredParams: ['execute', 'executionIntentObject'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN unless execute=true. Exact-resource Kubernetes repair with Secret-presence validation, rollout and public-health gates, stale-ingress pruning, and rollback/restore recovery.',
             },
             {
               runbookId: VZ_MTLS_CERT_REISSUE_RUNBOOK_ID,
@@ -3940,6 +3968,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Bob M365 hub plugin publication diagnostics.`);
+      }
+    } else if (runbookId === BOB_TEAMS_TWOWAY_REPAIR_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_bob_teams_twoway_repair_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Bob Teams repair and rollback diagnostics.`);
       }
     } else if (runbookId === SWIFT_CONFIRMATION_ESCALATION_TX_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
