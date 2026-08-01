@@ -289,6 +289,15 @@ READ  : golive_getGoLiveReadiness       (PNR armed-state + kill-switch -> READY/
 READ  : golive_getDeploymentStatus      (image + replica status per service, with health gate)
 READ  : golive_getRolloutHealth         (updated/ready/available replica gate for one service)
 WRITE : golive_proposeRolloutRunbook    (PROPOSE only — LICK-signed runbook proposal + confirmation phrase; never executes)
+
+# Bob The Builder verification catalogue (mcp-bob-server, stdio). Read-only /
+# propose-only wrapper over scripts/Invoke-KoreNetVerificationSuite.ps1 — the same
+# single source of truth used by verification-mcp. Unsupported checks return
+# UNAVAILABLE and are NEVER represented as passing.
+READ  : bob_listVerificationTools        (catalogue of checks + required evidence)
+READ  : bob_runVerification              (runs suite-backed read-only checks; emits an RCPT receipt)
+READ  : bob_validateEvidence             (completeness only; reports authenticityVerified:false)
+READ  : bob_prepareRunbookRegistration   (PROPOSE only — returns registered:false, executed:false)
 ```
 
 ### Authorized Graph Subscription Managers
@@ -643,6 +652,34 @@ the fleet remain gated behind the confirmation phrase + PNR preflight.
 
 ---
 
+## Bob The Builder MCP (`bob-mcp`) — verification catalogue
+
+`Tools/mcp-bob-server` is a local **stdio** MCP server registered in `.vscode/mcp.json`.
+It is a thin wrapper over `scripts/Invoke-KoreNetVerificationSuite.ps1` (the same single
+source of truth behind `verification-mcp`) and exposes 79 checks across 13 categories —
+including `kcm1Payroll`, `treasuryAndSettlement`, `bankingVerification` and
+`securityCompliance`.
+
+Posture — read-only / propose-only, no execution surface:
+
+- Checks with no authoritative read-only probe are returned as `UNAVAILABLE` with a reason.
+  They are **never** represented as passing, and no evidence is fabricated.
+- `bob_validateEvidence` checks completeness **only** and always reports
+  `authenticityVerified: false`. It does not assert financial truth.
+- `bob_prepareRunbookRegistration` returns `status: PROPOSED`, `registered: false`,
+  `executed: false` plus the exact execution gate. It cannot register or execute anything;
+  execution stays on `runbooks_execute` (confirmation phrase + PNR preflight + RS256
+  approval envelope).
+
+Because every tool is read-only, `bob-mcp/*` is **mesh-visible fleet-wide** (all 45 agents),
+consistent with the read-only fan-out already applied to `koreid-mcp` and
+`koreorchestrator-mcp`. No write surface is added to any agent.
+
+Transport: the hub spawns it over **stdio**; the health port is bound only when
+`MCP_HTTP_ENABLED=true`, so stdio operation never contends for a port. `/readyz`
+fail-closes with 503 when the verification suite script is absent.
+
+---
 ## MCP Hub — Load Tools On Demand (All Agents)
 
 Every fleet agent connects to the single KoreNet **MCP hub** and can **load any
