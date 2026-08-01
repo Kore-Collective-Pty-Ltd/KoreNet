@@ -1,0 +1,74 @@
+apiVersion: runbooks.korenet.cloud/v1
+kind: Runbook
+metadata:
+  id: RB-BOB-TEAMS-TWOWAY-REPAIR-001
+  title: Bob The Builder Teams two-way conversation repair
+  risk: HIGH
+spec:
+  registered: true
+  disabledForExecutionByDefault: false
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  eligibleOnlyAfterArming: true
+  executionIntentRequired: true
+  approvalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  durableNonceRequired: true
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-BOB-TEAMS-TWOWAY-REPAIR-001"
+  movesMoney: false
+  setsCustomerVisible: true
+  dryRunDefault: true
+  idempotent: true
+  parameters:
+    execute:
+      type: boolean
+      default: false
+      description: false performs capture and validation only; true permits the governed repair.
+    executionIntentObject:
+      type: object
+      required:
+        runbookId: RB-BOB-TEAMS-TWOWAY-REPAIR-001
+        requestedAction: REPAIR_BOB_TEAMS_TWOWAY_CONVERSATION
+        movesMoney: false
+        setsCustomerVisible: true
+  resources:
+    deployment:
+      namespace: default
+      name: korenet-korenet-msteams
+      container: korenet-msteams
+    bobAgent:
+      index: 13
+      nameEnvironmentVariable: BotAgents__13__Name
+      name: BobTheBuilder
+      appIdEnvironmentVariable: BotAgents__13__AppId
+      appId: 8c8a3bd1-bb93-45a6-a495-380783e62b49
+      passwordEnvironmentVariable: BotAgents__13__AppPassword
+    secret:
+      namespace: default
+      name: korenet-secrets
+      key: bot-secret-bob-the-builder
+      valueMayBeOutput: false
+    staleIngress:
+      namespace: korenet
+      name: korenet-akskoreneet-korenet-msteams
+      duplicatedHost: msteams.korenet.cloud
+    readinessUrl: https://msteams.korenet.cloud/health/ready
+  controls:
+    captureDeploymentBeforeMutation: true
+    captureStaleIngressYamlBeforeMutation: true
+    verifySecretKeyPresenceWithoutValueOutput: true
+    strategicPatchOnlyBobAgentEnvironment: true
+    rolloutStatusRequired: true
+    verifyBobAppIdInDeployment: true
+    readinessHttpStatus: 200
+    readinessRequiredAfterStaleIngressDeletion: true
+    deleteStaleIngressOnlyAfterHealthy: true
+    deleteOnlyExactStaleIngress: true
+    rolloutUndoOnPostMutationFailure: true
+    restoreDeletedIngressFromCapturedYaml: true
+  dispatcher: Scripts/rb_bob_teams_twoway_repair_001.py
+  audit:
+    eventType: bob.teams.twoway.repair
+    structuredJsonRequired: true
+    correlationIdRequired: true
+    errorTopic: korenet-infrastructure-errors
