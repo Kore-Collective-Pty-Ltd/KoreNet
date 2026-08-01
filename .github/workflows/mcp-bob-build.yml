@@ -1,0 +1,106 @@
+name: mcp-bob-build
+
+on:
+  pull_request:
+    paths:
+      - 'Tools/mcp-bob-server/**'
+      - 'Scripts/Invoke-KoreNetVerificationSuite.ps1'
+      - 'deploy/k8s/mcp-bob/**'
+      - '.vscode/mcp.json'
+      - 'infra/mcp-watchdog/mcp-servers.json'
+      - '.github/workflows/mcp-bob-build.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'Tools/mcp-bob-server/**'
+      - 'Scripts/Invoke-KoreNetVerificationSuite.ps1'
+      - 'deploy/k8s/mcp-bob/**'
+      - '.github/workflows/mcp-bob-build.yml'
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Optional additional image tag; build only, never deploy'
+        required: false
+        default: ''
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  ACR_NAME: korenetsacr
+  MCP_IMAGE: mcp/bob
+
+jobs:
+  validate:
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: Tools/mcp-bob-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: Tools/mcp-bob-server/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run build
+
+  build-and-push:
+    needs: validate
+    if: github.event_name != 'pull_request'
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage verification suite in Docker build context
+        shell: pwsh
+        run: |
+          $context = Join-Path $env:RUNNER_TEMP 'mcp-bob-context'
+          Remove-Item $context -Recurse -Force -ErrorAction SilentlyContinue
+          New-Item $context -ItemType Directory | Out-Null
+          New-Item (Join-Path $context 'src') -ItemType Directory | Out-Null
+          Copy-Item Tools/mcp-bob-server/Dockerfile,Tools/mcp-bob-server/package.json,Tools/mcp-bob-server/package-lock.json,Tools/mcp-bob-server/tsconfig.json,Tools/mcp-bob-server/.dockerignore,Tools/mcp-bob-server/.eslintrc.json $context
+          Copy-Item Tools/mcp-bob-server/src/* (Join-Path $context 'src') -Force
+          Copy-Item Scripts/Invoke-KoreNetVerificationSuite.ps1 $context
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - name: Build and push Bob MCP image only
+        shell: pwsh
+        run: |
+          $immutableTag = "1.0.0-$($env:GITHUB_SHA.Substring(0, 12))"
+          $images = @('1.0.0', $immutableTag)
+          $requestedTag = '${{ github.event.inputs.image_tag }}'
+          if ($requestedTag) { $images += $requestedTag }
+          $imageArgs = @()
+          foreach ($tag in ($images | Select-Object -Unique)) {
+            $imageArgs += @('--image', "$($env:MCP_IMAGE):$tag")
+          }
+          $azArgs = @(
+            'acr', 'build',
+            '--registry', $env:ACR_NAME
+          ) + $imageArgs + @(
+            '--file', (Join-Path $env:RUNNER_TEMP 'mcp-bob-context/Dockerfile'),
+            (Join-Path $env:RUNNER_TEMP 'mcp-bob-context')
+          )
+          & az @azArgs
+          if ($LASTEXITCODE -ne 0) { throw "ACR build failed with exit code $LASTEXITCODE" }
+          "Built $($env:ACR_NAME).azurecr.io/$($env:MCP_IMAGE):$immutableTag"
+      - name: Remove staged build context
+        if: always()
+        shell: pwsh
+        run: Remove-Item (Join-Path $env:RUNNER_TEMP 'mcp-bob-context') -Recurse -Force -ErrorAction SilentlyContinue
+
+  deployment-gate:
+    needs: build-and-push
+    if: github.event_name != 'pull_request'
+    runs-on: self-hosted
+    steps:
+      - name: Record gated handoff
+        shell: pwsh
+        run: |
+          Write-Host 'Image build complete. AKS deployment was NOT executed.'
+          Write-Host 'Deployment requires a registered runbook, exact CONFIRM RUNBOOK EXECUTION phrase, RS256 approval envelope, and passing PNR preflight.'
