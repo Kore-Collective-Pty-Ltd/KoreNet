@@ -152,6 +152,12 @@
       "args": ["Tools/mcp-verification-server/dist/index.js"],
       "env": { "VERIFY_REPO_ROOT": "${workspaceFolder}" }
     },
+    "bob-mcp": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["Tools/mcp-bob-server/dist/index.js"],
+      "env": { "BOB_REPO_ROOT": "${workspaceFolder}" }
+    },
     "secure-filesystem": {
       "type": "stdio",
       "command": "C:\\Program Files\\nodejs\\npx.cmd",
