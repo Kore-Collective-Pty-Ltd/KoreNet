@@ -118,6 +118,23 @@ from crm_intelligence import register_crm_intelligence  # noqa: E402
 
 register_crm_intelligence(app)
 
+# ─────────────── Unified operator control panel ────────────────────────────
+# Step status is resolved from app.url_map at request time, so registration
+# order here does not affect what the panel reports.
+from control_panel import register_control_panel  # noqa: E402
+
+register_control_panel(app)
+
+# ─────────────── Ecosystem wiring + notify-only fan-out ─────────────────────
+# Read-only discovery/topology/health of every wired KoreNet surface, plus a
+# notify-only fan-out. State-changing surfaces stay gated behind their own path.
+from ecosystem_wiring import register_ecosystem_wiring  # noqa: E402
+
+register_ecosystem_wiring(app)
+
+# ─────────────── Instrument monetisation + treasury placement ──────────────
+from monetisation import register_monetisation  # noqa: E402
+
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Configuration â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def _crm_pg_dsn_from_env() -> Optional[str]:
@@ -408,6 +425,11 @@ def run_async(coro, timeout: float = 15.0):
     except concurrent.futures.TimeoutError:
         future.cancel()
         raise RuntimeError(f"Async operation timed out after {timeout}s")
+
+
+# Register only after both run_async and _pool exist. The acquire callback is
+# evaluated inside the coroutine, after run_async has initialized the pool.
+register_monetisation(app, run_async, lambda: _pool.acquire())
 
 
 def _parse_iso_date_field(body: Dict, field: str) -> Optional[date]:
