@@ -57,14 +57,15 @@ spec:
     captureDeploymentBeforeMutation: true
     captureStaleIngressYamlBeforeMutation: true
     verifySecretKeyPresenceWithoutValueOutput: true
-    strategicPatchOnlyBobAgentEnvironment: true
+    jsonPatchOnlyBobAgentEnvironment: true
+    preserveAllExistingEnvironmentEntries: true
     rolloutStatusRequired: true
     verifyBobAppIdInDeployment: true
     readinessHttpStatus: 200
     readinessRequiredAfterStaleIngressDeletion: true
     deleteStaleIngressOnlyAfterHealthy: true
     deleteOnlyExactStaleIngress: true
-    rolloutUndoOnPostMutationFailure: true
+    restoreExactCapturedDeploymentOnFailure: true
     restoreDeletedIngressFromCapturedYaml: true
   dispatcher: Scripts/rb_bob_teams_twoway_repair_001.py
   audit:
