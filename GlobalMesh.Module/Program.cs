@@ -57,6 +57,12 @@ builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddHealthChecks();
 
+// GlobalMeshService and GlobalMeshUetrSearchService both inject IHttpClientFactory.
+// Without this registration the container cannot construct them, so every request
+// fails at activation time with a 500 (in Production DI validation is lazy, so the
+// app still reports "Application started" while serving nothing).
+builder.Services.AddHttpClient();
+
 // Register GlobalMesh services
 builder.Services.AddSingleton<IGlobalMeshService, GlobalMeshService>();
 
