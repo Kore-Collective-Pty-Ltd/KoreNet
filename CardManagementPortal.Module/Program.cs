@@ -405,6 +405,7 @@ var rewriteOptions = new RewriteOptions()
     .AddRewrite("^(cryptohost)/?$", "cryptohost.html", skipRemainingRules: true)
     .AddRewrite("^(kesf)/?$", "kesf.html", skipRemainingRules: true)
     .AddRewrite("^(korenow)/?$", "korenow.html", skipRemainingRules: true);
+rewriteOptions.AddRewrite("^(control-center)/?$", "control-center.html", skipRemainingRules: true);
 app.UseRewriter(rewriteOptions);
 
 app.UseDefaultFiles();

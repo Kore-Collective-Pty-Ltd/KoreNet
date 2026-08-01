@@ -55,7 +55,7 @@ from reportlab.pdfgen import canvas as rl_canvas
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
-from korenet_auth import register_auth
+from korenet_auth import register_auth, require_role
 from identifier_registry import (  # noqa: E402
     IdentifierRegistry,
     generate_cins_default,
@@ -119,8 +119,14 @@ except Exception:
 
 # ─────────────── Apex Elite Master Control Plane ────────────────────────────
 from apex_elite_control_plane import register_apex_elite  # noqa: E402
+from ecosystem_control_center import register_flask_control_center  # noqa: E402
 
 _apex_cp = register_apex_elite(app, "ncd")
+register_flask_control_center(
+    app,
+    "ncd",
+    require_role("admin", "superadmin", "ncd_admin", "service"),
+)
 
 # --- NCD Platform modernisation layer ---
 from ncd_platform import register_ncd_platform  # noqa: E402
