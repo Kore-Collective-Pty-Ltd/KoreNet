@@ -25,7 +25,9 @@ describe('KCM1 frontend deployment runbook registration', () => {
     expect(source).toContain(`runbookId === KCM1_FRONTEND_DEPLOY_RUNBOOK_ID`);
     expect(source).toContain(`dispatchKcm1FrontendDeployRunbook(corrId, runbookId, parameters)`);
     expect(source).toContain(`event: 'RUNBOOK_EXECUTION_FAILED'`);
-    expect(source).toContain(`event: 'RUNBOOK_EXECUTION_COMPLETED'`);
+    // main emits the completion event via a ternary (RUNBOOK_EXECUTION_ACCEPTED/COMPLETED),
+    // so assert the constant rather than an exact `event:` literal.
+    expect(source).toContain(`'RUNBOOK_EXECUTION_COMPLETED'`);
     expect(source).toContain(`'korenet-infrastructure-errors'`);
   });
 
