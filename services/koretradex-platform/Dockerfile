@@ -10,6 +10,7 @@ COPY koretradex-platform/money.py koretradex-platform/finance.py \
      koretradex-platform/ucp.py koretradex-platform/risk.py \
      koretradex-platform/domain.py koretradex-platform/store.py \
      koretradex-platform/app.py /app/
+COPY shared/ecosystem_control_center.py /app/
 RUN useradd -m -u 1000 appuser
 USER appuser
 EXPOSE 8080
