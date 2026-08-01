@@ -698,8 +698,14 @@ env:
     value: /host-to-host/iso20022/pain001
   - name: StandardBankApi__Iso20022StatusPath
     value: /host-to-host/iso20022/status/{uetr}
+  # standardbank.edge.korenet.cloud has no ingress rule in this chart and none in the
+  # cluster, so the sovereign-stack branch of StandardBankApiCredentialResolver.ResolveBaseUrl
+  # dials a host that does not exist. False falls through to the real Standard Bank gateway,
+  # where the OAuth and transport-cert guards fail closed with an accurate 'not provisioned'
+  # error instead of a phantom-host failure. An explicit per-bank setting outranks
+  # FOURONE7_REQUIRE_SOVEREIGN_STACK below; keep that precedence in RequiresSovereignStackPath.
   - name: StandardBankApi__UseSovereignStack
-    value: 'true'
+    value: 'false'
   - name: STANDARD_BANK_OPERATIONAL_TREASURY_ACCOUNT
     value: '051001645723'
   - name: FOURONE7_DISPATCH_CHANNEL
@@ -710,9 +716,11 @@ env:
         name: korenet-secrets
         key: standard-bank-portal-credentials-upload-token
         optional: true
-  # fnb.edge.korenet.cloud resolves to our own ingress with no rule and no cert,
-  # so the sovereign-stack branch of FnbApiCredentialResolver.ResolveBaseUrl is a
-  # dead end. False falls through to the real FNB endpoint.
+  # fnb.edge.korenet.cloud has no ingress rule in this chart and none in the cluster,
+  # so the sovereign-stack branch of FnbApiCredentialResolver.ResolveBaseUrl is a dead
+  # end. False falls through to the real FNB endpoint, and only does so because an
+  # explicit per-bank setting outranks FOURONE7_REQUIRE_SOVEREIGN_STACK below; keep that
+  # precedence in RequiresSovereignStackPath or this value stops having any effect.
   - name: FnbApi__UseSovereignStack
     value: 'false'
   - name: FnbApi__EdgeBaseUrl
