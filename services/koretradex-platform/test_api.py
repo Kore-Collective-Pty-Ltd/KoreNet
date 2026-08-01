@@ -12,9 +12,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from fastapi.testclient import TestClient  # noqa: E402
-
 from app import app  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
 
 client = TestClient(app)
 
@@ -24,12 +23,62 @@ def test_health_ready():
     assert client.get("/readyz").json()["executionMode"] == "propose-only"
 
 
+def test_ecosystem_control_center_is_capability_grounded_and_propose_only():
+    page = client.get("/control-center")
+    assert page.status_code == 200
+    assert "KoreTradeX Control Center" in page.text
+
+    overview = client.get(
+        "/api/ecosystem-control/overview",
+        headers={"X-Correlation-Id": "trade-control-test"},
+    ).json()
+    assert overview["correlationId"] == "trade-control-test"
+    assert overview["executionMode"] == "observe-and-propose-only"
+    assert overview["governance"]["financialExecution"] == "PROHIBITED"
+    assert overview["governance"]["runbookRegistration"] == "MISSING"
+    assert all(
+        capability["status"] == "AVAILABLE"
+        for capability in overview["localCapabilities"]
+    )
+
+    gaps = client.get("/api/ecosystem-control/gaps").json()
+    assert gaps["gaps"] == []
+    assert len(gaps["peerGaps"]) == 3
+
+    invalid = client.post(
+        "/api/ecosystem-control/autoheal/proposals", json={"signals": []}
+    )
+    assert invalid.status_code == 400
+
+    proposal = client.post(
+        "/api/ecosystem-control/autoheal/proposals",
+        json={
+            "signals": [
+                {"component": "kcm2", "status": "DEGRADED", "detail": "probe failed"}
+            ]
+        },
+    ).json()
+    assert proposal["executionMode"] == "propose-only"
+    assert proposal["executed"] is False
+    assert proposal["status"] == "BLOCKED_RUNBOOK_NOT_REGISTERED"
+    assert proposal["runbookRegistered"] is False
+    assert proposal["confirmationPhrase"].startswith("CONFIRM RUNBOOK EXECUTION:")
+
+
 def test_letter_of_credit_flow_over_http():
-    r = client.post("/api/v1/letters-of-credit", json={
-        "applicant": "Importer Co", "beneficiary": "Exporter Ltd", "issuing_bank": "KoreBank",
-        "amount": {"amount": "100000.00", "currency": "USD"},
-        "expiry_date": "2026-12-31", "latest_shipment_date": "2026-12-10",
-        "required_documents": ["Commercial Invoice", "Bill of Lading"], "tolerance_pct": 5})
+    r = client.post(
+        "/api/v1/letters-of-credit",
+        json={
+            "applicant": "Importer Co",
+            "beneficiary": "Exporter Ltd",
+            "issuing_bank": "KoreBank",
+            "amount": {"amount": "100000.00", "currency": "USD"},
+            "expiry_date": "2026-12-31",
+            "latest_shipment_date": "2026-12-10",
+            "required_documents": ["Commercial Invoice", "Bill of Lading"],
+            "tolerance_pct": 5,
+        },
+    )
     assert r.status_code == 200, r.text
     lc_id = r.json()["letterOfCredit"]["aggregateId"]
 
