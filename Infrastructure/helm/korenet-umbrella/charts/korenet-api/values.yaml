@@ -209,10 +209,6 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
-  - host: prologis.bank.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
   - host: boa.korenet.cloud
     paths:
     - path: /
@@ -256,7 +252,6 @@ ingress:
     - openbanking.korenet.cloud
     - fnb.korenet.cloud
     - api.korecollective.co.za
-    - prologis.bank.korenet.cloud
     - boa.korenet.cloud
     - dstar.bank.korenet.cloud
     - nvc.bank.korenet.cloud
