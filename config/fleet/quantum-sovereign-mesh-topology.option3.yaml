@@ -462,6 +462,16 @@ fleet:
     identity:
       appliesTo: all-fleet-agents
       uniform: true
+      # Authoritative Entra tenant for the whole fleet. Single source of truth for
+      # the tenantId every agent must stamp on tool calls, and for the tenant the
+      # korenet.tools surface and the MCP hub operate in. A tenantId is a public
+      # directory identifier, not a credential - all secrets stay in Key Vault.
+      entraTenant:
+        tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+        defaultDomain: korenet.cloud
+        displayName: Kore Collective Pty Ltd
+        single: true                   # single-tenant fleet; cross-tenant calls fail closed
+        required: true                 # tenantId is mandatory on every tool call
       mutualTls:
         enabled: true
         required: true
@@ -625,6 +635,8 @@ liveIntegrations:
   # the declarative source of truth for "all agents can load needed tools on demand".
   mcpHub:
     appliesTo: all-fleet-agents
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c   # see fleet.posture.identity.entraTenant
+    crossTenant: false                                # hub serves one tenant; cross-tenant load fails closed
     hubInterface: .vscode/mcp.json                    # single hub registry (http/stdio server entries)
     keepAlive: infra/mcp-watchdog/mcp-servers.json    # watchdog keeps each hub endpoint alive
     discovery: tool_search                            # on-demand deferred-tool activation
@@ -667,6 +679,21 @@ liveIntegrations:
     role: identity + RBAC
     binding: k8s/rbac-entra-id.yaml
     credentialSource: workload-identity   # DefaultAzureCredential in-cluster
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c   # see fleet.posture.identity.entraTenant
+    defaultDomain: korenet.cloud
+  # korenet.tools - the shared agent tool surface (korenet-tools-plugin.json /
+  # korenet-tools-openapi.json in every fleet agent manifest), served by the
+  # KoreNet production API. Declared here so the tenant the surface authenticates
+  # against is explicit rather than implied by whatever context the caller holds.
+  korenetTools:
+    role: shared fleet agent tool surface (API plugin)
+    surface: korenet.tools
+    api: https://api.korenet.cloud
+    plugin: MSTeamsNotification.Module/TeamsAgentManifests/korenet-tools-plugin.json
+    openapi: MSTeamsNotification.Module/TeamsAgentManifests/korenet-tools-openapi.json
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c   # see fleet.posture.identity.entraTenant
+    credentialSource: workload-identity   # never inline; mTLS client cert from Key Vault
+    stateChangeGate: inherits
   graphConnector:
     # Microsoft Graph connector: ingests KoreNet content into the Microsoft 365
     # semantic index so Copilot + Agents 365 can ground on it. Read/ingest only;
