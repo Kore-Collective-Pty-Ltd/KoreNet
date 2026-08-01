@@ -110,8 +110,14 @@ except Exception:
 
 # ─────────────── Apex Elite Master Control Plane ────────────────────────────
 from apex_elite_control_plane import register_apex_elite  # noqa: E402
+from ecosystem_control_center import register_flask_control_center  # noqa: E402
 
 _apex_cp = register_apex_elite(app, "crm")
+register_flask_control_center(
+    app,
+    "kcm1",
+    require_role("admin", "superadmin", "crm_admin", "service"),
+)
 
 # ─────────────── CRM Modernisation intelligence layer ──────────────────────
 from crm_intelligence import register_crm_intelligence  # noqa: E402

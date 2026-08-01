@@ -1,0 +1,230 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace CardManagementPortal.Module.Controllers;
+
+[ApiController]
+[Authorize]
+[Route("api/ecosystem-control")]
+public sealed class EcosystemControlController : ControllerBase
+{
+    private const string AutohealRunbook = "RB-PORTAL-AUTOHEAL-001";
+    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IConfiguration _configuration;
+    private readonly ILogger<EcosystemControlController> _logger;
+
+    private static readonly PortalSurface[] Portals =
+    [
+        new("kcm1", "KCM1 / CRM", "crm-portal", "https://kcm1.korenet.cloud"),
+        new("kcm2", "KCM2 / Card Management", "cardportal", "https://kcm2.korenet.cloud"),
+        new("ncd", "NCD Portal", "ncd-portal", "https://ncd.korenet.cloud"),
+        new("trading", "KoreTradeX", "koretradex-platform", "https://trading.korenet.cloud")
+    ];
+
+    public EcosystemControlController(
+        IHttpClientFactory httpClientFactory,
+        IConfiguration configuration,
+        ILogger<EcosystemControlController> logger)
+    {
+        _httpClientFactory = httpClientFactory;
+        _configuration = configuration;
+        _logger = logger;
+    }
+
+    [HttpGet("overview")]
+    public async Task<IActionResult> GetOverview(
+        [FromQuery] bool probe = false,
+        CancellationToken cancellationToken = default)
+    {
+        var correlationId = CorrelationId();
+        var causationId = CausationId();
+        var portalRows = await BuildPortalRows(probe, correlationId, cancellationToken);
+
+        return Ok(new
+        {
+            correlationId,
+            causationId,
+            timestampUtc = DateTimeOffset.UtcNow,
+            eventType = "korenet.portal.control.overview.v1",
+            contractVersion = "1.0.0",
+            executionMode = "observe-and-propose-only",
+            portal = Portals.Single(portal => portal.Key == "kcm2"),
+            portals = portalRows,
+            capabilityGroups = CapabilityGroups(),
+            localCapabilities = LocalCapabilities(),
+            governance = Governance()
+        });
+    }
+
+    [HttpGet("gaps")]
+    public async Task<IActionResult> GetGaps(
+        [FromQuery] bool probe = false,
+        CancellationToken cancellationToken = default)
+    {
+        var correlationId = CorrelationId();
+        var portalRows = await BuildPortalRows(probe, correlationId, cancellationToken);
+        var peerGaps = portalRows
+            .Where(portal => portal.Status is "DEGRADED" or "UNKNOWN")
+            .ToArray();
+
+        return Ok(new
+        {
+            correlationId,
+            causationId = CausationId(),
+            timestampUtc = DateTimeOffset.UtcNow,
+            eventType = "korenet.portal.control.gaps.v1",
+            portal = Portals.Single(portal => portal.Key == "kcm2"),
+            gaps = Array.Empty<object>(),
+            peerGaps,
+            count = peerGaps.Length
+        });
+    }
+
+    [HttpPost("autoheal/proposals")]
+    public IActionResult ProposeAutoheal([FromBody] AutohealProposalRequest request)
+    {
+        if (request.Signals is null || request.Signals.Count == 0)
+        {
+            return BadRequest(new { error = "signals must be a non-empty array" });
+        }
+
+        var normalized = request.Signals.Select(signal => new
+        {
+            component = (signal.Component ?? "unknown")[..Math.Min((signal.Component ?? "unknown").Length, 120)],
+            status = (signal.Status ?? "unknown").ToUpperInvariant()[..Math.Min((signal.Status ?? "unknown").Length, 40)],
+            detail = (signal.Detail ?? string.Empty)[..Math.Min((signal.Detail ?? string.Empty).Length, 500)]
+        }).ToArray();
+        var canonical = JsonSerializer.Serialize(normalized);
+        var digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical))).ToLowerInvariant();
+        var runbookRegistered = AutohealRunbookRegistered();
+
+        return Ok(new
+        {
+            correlationId = CorrelationId(),
+            causationId = CausationId(),
+            timestampUtc = DateTimeOffset.UtcNow,
+            eventType = "korenet.portal.autoheal.proposed.v1",
+            proposalId = $"AH-{digest[..20]}",
+            portal = Portals.Single(portal => portal.Key == "kcm2"),
+            signals = normalized,
+            signalDigest = digest,
+            status = runbookRegistered ? "AWAITING_RUNBOOK_APPROVAL" : "BLOCKED_RUNBOOK_NOT_REGISTERED",
+            executionMode = "propose-only",
+            runbookId = AutohealRunbook,
+            runbookRegistered,
+            confirmationPhrase = $"CONFIRM RUNBOOK EXECUTION: {AutohealRunbook}",
+            pnrPreflightRequired = true,
+            executed = false
+        });
+    }
+
+    private async Task<IReadOnlyList<PortalStatus>> BuildPortalRows(
+        bool probe,
+        string correlationId,
+        CancellationToken cancellationToken)
+    {
+        var tasks = Portals.Select(async portal =>
+        {
+            if (portal.Key == "kcm2")
+            {
+                return new PortalStatus(portal.Key, portal.Label, portal.Service, portal.Url, "AVAILABLE", "local-route-catalogue", null, null);
+            }
+
+            if (!probe)
+            {
+                return new PortalStatus(portal.Key, portal.Label, portal.Service, portal.Url, "UNKNOWN", "peer-not-probed", null, null);
+            }
+
+            var healthUrl = $"{portal.Url}/health";
+            try
+            {
+                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                timeout.CancelAfter(TimeSpan.FromSeconds(1.5));
+                using var request = new HttpRequestMessage(HttpMethod.Get, healthUrl);
+                request.Headers.Accept.ParseAdd("application/json");
+                using var response = await _httpClientFactory.CreateClient().SendAsync(request, timeout.Token);
+                var available = (int)response.StatusCode is >= 200 and < 400;
+                return new PortalStatus(
+                    portal.Key,
+                    portal.Label,
+                    portal.Service,
+                    portal.Url,
+                    available ? "AVAILABLE" : "DEGRADED",
+                    "bounded-health-probe",
+                    (int)response.StatusCode,
+                    available ? null : response.ReasonPhrase);
+            }
+            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+            {
+                _logger.LogError(
+                    exception,
+                    "Portal peer probe failed. CorrelationId={CorrelationId} Source=kcm2 Target={Target} EventType={EventType}",
+                    correlationId,
+                    portal.Key,
+                    "korenet.portal.peer.probe.failed.v1");
+                return new PortalStatus(portal.Key, portal.Label, portal.Service, portal.Url, "DEGRADED", "bounded-health-probe", null, exception.Message[..Math.Min(exception.Message.Length, 200)]);
+            }
+        });
+
+        return await Task.WhenAll(tasks);
+    }
+
+    private static object CapabilityGroups() => new
+    {
+        controlPlanes = new[] { "apex-elite", "banking", "cards", "compliance", "ecosystem", "payments", "settlement", "trading", "treasury", "vault" },
+        channels = new[] { "eventbus", "event-grid", "event-hub", "fabric", "signalr", "teams-graph" },
+        operations = new[] { "audit", "autoheal-proposal", "fleet-heartbeats", "health", "readiness", "runbook-gate", "telemetry", "tool-catalogue" }
+    };
+
+    private static object[] LocalCapabilities() =>
+    [
+        Capability("health", "/health"),
+        Capability("readiness", "/health/ready"),
+        Capability("controlCenter", "/control-center"),
+        Capability("overview", "/api/ecosystem-control/overview"),
+        Capability("gaps", "/api/ecosystem-control/gaps"),
+        Capability("autohealProposal", "/api/ecosystem-control/autoheal/proposals")
+    ];
+
+    private static object Capability(string name, string route) => new
+    {
+        name,
+        status = "AVAILABLE",
+        evidence = new[] { route }
+    };
+
+    private object Governance() => new
+    {
+        stateChanges = "RUNBOOK_REQUIRED",
+        financialExecution = "PROHIBITED",
+        autoheal = "PROPOSE_ONLY",
+        runbookRegistration = AutohealRunbookRegistered() ? "REGISTERED" : "MISSING",
+        confirmationPhrase = $"CONFIRM RUNBOOK EXECUTION: {AutohealRunbook}",
+        pnrPreflightRequired = true
+    };
+
+    private bool AutohealRunbookRegistered() =>
+        _configuration.GetValue<bool>("PortalControl:AutohealRunbookRegistered");
+
+    private string CorrelationId() =>
+        Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
+
+    private string CausationId() =>
+        Request.Headers["X-Causation-Id"].FirstOrDefault() ?? "operator-request";
+}
+
+public sealed record PortalSurface(string Key, string Label, string Service, string Url);
+public sealed record PortalStatus(
+    string Key,
+    string Label,
+    string Service,
+    string Url,
+    string Status,
+    string Evidence,
+    int? StatusCode,
+    string? Error);
+public sealed record AutohealProposalRequest(IReadOnlyList<AutohealSignal>? Signals);
+public sealed record AutohealSignal(string? Component, string? Status, string? Detail);
