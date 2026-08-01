@@ -156,7 +156,14 @@
       "type": "stdio",
       "command": "node",
       "args": ["Tools/mcp-bob-server/dist/index.js"],
-      "env": { "BOB_REPO_ROOT": "${workspaceFolder}" }
+      "env": {
+        "BOB_REPO_ROOT": "${workspaceFolder}",
+        "KORENET_TENANT_ID": "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+      }
+    },
+    "korenet-bob-mcp": {
+      "type": "http",
+      "url": "https://mcp-bob.korenet.cloud/mcp"
     },
     "secure-filesystem": {
       "type": "stdio",
