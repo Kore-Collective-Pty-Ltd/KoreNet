@@ -49,6 +49,18 @@ spec:
             {{- if and .Values.env (kindIs "slice" .Values.env) }}
             {{- toYaml .Values.env | nindent 12 }}
             {{- end }}
+            # Bob's public Azure Bot targets this deployment directly. Keep
+            # these bindings authoritative even when an operator values file
+            # replaces the shared env list.
+            - name: BotAgents__13__Name
+              value: BobTheBuilder
+            - name: BotAgents__13__AppId
+              value: 8c8a3bd1-bb93-45a6-a495-380783e62b49
+            - name: BotAgents__13__AppPassword
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: bot-secret-bob-the-builder
             # Critical secret-backed env vars — always injected regardless of
             # whether .Values.env is set by the operator. This keeps the
             # fail-closed C# services from starting with missing credentials.
