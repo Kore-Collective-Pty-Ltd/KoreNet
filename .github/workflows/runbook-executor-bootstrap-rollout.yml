@@ -72,6 +72,7 @@ jobs:
         run: |
           set -euo pipefail
           kubectl apply -f deploy/k8s/mcp-runbook-executor/self-rollout-rbac.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml
           test "$(kubectl auth can-i create jobs.batch \
             --as=system:serviceaccount:${NAMESPACE}:mcp-eventbus-sa \
             -n "${NAMESPACE}")" = "yes"
@@ -114,7 +115,9 @@ jobs:
                 {"name": "AZURE_CONFIG_DIR", "value": "/tmp/.azure"},
                 {"name": "GITHUB_APP_ID", "valueFrom": {"configMapKeyRef": {"name": "mcp-github-config", "key": "GITHUB_APP_ID"}}},
                 {"name": "GITHUB_APP_INSTALLATION_ID", "valueFrom": {"configMapKeyRef": {"name": "mcp-github-config", "key": "GITHUB_APP_INSTALLATION_ID"}}},
-                {"name": "GITHUB_APP_PRIVATE_KEY", "valueFrom": {"secretKeyRef": {"name": "mcp-github-secrets", "key": "GITHUB_APP_PRIVATE_KEY"}}}
+                {"name": "GITHUB_APP_PRIVATE_KEY", "valueFrom": {"secretKeyRef": {"name": "mcp-github-secrets", "key": "GITHUB_APP_PRIVATE_KEY"}}},
+                {"name": "RUNBOOK_DISABLE_BOFA_PROLOGIS_H2H_SUBMIT", "value": "true"},
+                {"name": "RUNBOOK_DISABLE_BOFA_PROLOGIS_EDGE_CONVERGE", "value": "false"}
               ]
             }]}}}
           }
@@ -190,6 +193,20 @@ jobs:
               if (globalPipelines.movesMoney !== false) {
                 throw new Error('GlobalPipelines rollout runbook movesMoney contract is not false');
               }
+              const bofaEdge = body.runbooks?.find(
+                (entry) => entry.runbookId === 'RB-BOFA-PROLOGIS-EDGE-CONVERGE-001'
+              );
+              if (!bofaEdge) throw new Error('BofA Prologis edge convergence runbook is not registered');
+              if (bofaEdge.executable !== true || bofaEdge.movesMoney !== false) {
+                throw new Error('BofA edge runbook execution contract is invalid');
+              }
+              const bofaH2h = body.runbooks?.find(
+                (entry) => entry.runbookId === 'RB-BOFA-PROLOGIS-H2H-SUBMIT-001'
+              );
+              if (!bofaH2h) throw new Error('BofA Prologis H2H runbook is not registered');
+              if (bofaH2h.disabledForExecution !== true) {
+                throw new Error('BofA Prologis H2H runbook must remain disabled');
+              }
               process.stdout.write(JSON.stringify({
                 runbookId: registered.runbookId,
                 verificationOnly: registered.verificationOnly,
@@ -198,6 +215,10 @@ jobs:
                 globalPipelinesRunbookId: globalPipelines.runbookId,
                 globalPipelinesExecutable: globalPipelines.executable,
                 globalPipelinesMovesMoney: globalPipelines.movesMoney,
+                bofaEdgeRunbookId: bofaEdge.runbookId,
+                bofaEdgeExecutable: bofaEdge.executable,
+                bofaH2hRunbookId: bofaH2h.runbookId,
+                bofaH2hDisabled: bofaH2h.disabledForExecution,
               }) + '\n');
             } finally {
               await transport.close();
