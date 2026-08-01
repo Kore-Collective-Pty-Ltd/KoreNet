@@ -42,6 +42,13 @@ spec:
             - configMapRef:
                 name: mcp-common-config
 
+          env:
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-api-jwt
+                  key: jwt-secret
+
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
