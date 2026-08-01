@@ -2392,6 +2392,27 @@
       "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_VENDOR_INTELLIGENCE"
+    },
+    {
+      "name": "korenet-bob-mcp",
+      "description": "Bob The Builder MCP server (cluster-managed on AKS at mcp-bob.korenet.cloud) ΓÇö read-only verification, evidence completeness, and governed runbook-registration proposals",
+      "port": 443,
+      "healthUrl": "https://mcp-bob.korenet.cloud/healthz",
+      "mcpUrl": "https://mcp-bob.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "HIGH",
+      "restartStrategy": "cluster-managed",
+      "restartCommand": "kubectl",
+      "restartArgs": [
+        "rollout",
+        "restart",
+        "deployment/mcp-bob",
+        "-n",
+        "korenet-copilot"
+      ],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_BOB"
     }
   ]
 }
