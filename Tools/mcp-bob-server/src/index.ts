@@ -2,9 +2,11 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import express from 'express';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { z } from 'zod';
+import { createToolFailureResult } from './toolFailureResult';
 
 type ToolDefinition = {
   key: string;
@@ -19,6 +21,7 @@ const SCRIPT_PATH = path.join(REPO_ROOT, 'scripts', 'Invoke-KoreNetVerificationS
 const RECEIPT_DIR = path.join(REPO_ROOT, 'receipts');
 const PWSH = process.env['BOB_PWSH'] ?? 'pwsh';
 const RUN_TIMEOUT_MS = Number.parseInt(process.env['BOB_VERIFY_TIMEOUT_MS'] ?? '180000', 10);
+const PORT = Number.parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
 const categories: Record<string, ReadonlyArray<[string, string | null]>> = {
   authorizedRunbookWriteAccess: [
@@ -156,6 +159,18 @@ function result(payload: unknown) {
   return { content: [{ type: 'text' as const, text: JSON.stringify(payload) }] };
 }
 
+const app = express();
+app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, repoRoot: REPO_ROOT, scriptPath: SCRIPT_PATH, timestamp: new Date().toISOString() }));
+app.get('/readyz', async (_req, res) => {
+  const correlationId = randomUUID();
+  try {
+    await fs.access(SCRIPT_PATH);
+    return res.status(200).json({ status: 'ready', service: SERVICE_NAME, correlationId });
+  } catch (error: unknown) {
+    return res.status(503).json({ status: 'not ready', reason: `verification suite not found at ${SCRIPT_PATH}: ${error instanceof Error ? error.message : String(error)}`, correlationId });
+  }
+});
+
 function runPwsh(args: string[]): Promise<{ stdout: string; stderr: string; code: number }> {
   return new Promise((resolve) => {
     execFile(PWSH, args, { cwd: REPO_ROOT, timeout: RUN_TIMEOUT_MS, windowsHide: true, maxBuffer: 16 * 1024 * 1024 }, (error, stdout, stderr) => {
@@ -220,7 +235,7 @@ function createServer(): McpServer {
       } catch (error: unknown) {
         const message = error instanceof Error ? error.message : String(error);
         log(corrId, 'HIGH', 'bob_runVerification failed', { message, toolKeys });
-        return { isError: true, ...result({ success: false, status: 'ERROR', correlationId: corrId, message }) };
+        return createToolFailureResult('bob_runVerification', corrId, { readOnly: true, toolKeys }, error);
       }
     },
   );
@@ -297,8 +312,14 @@ function createServer(): McpServer {
 }
 
 async function main(): Promise<void> {
-  const server = createServer();
-  await server.connect(new StdioServerTransport());
+  // Bind the health port ONLY in HTTP mode. The hub spawns this server over stdio,
+  // where stdout is the JSON-RPC channel and a fixed port would be contended.
+  if (process.env['MCP_HTTP_ENABLED'] === 'true') {
+    app.listen(PORT, () => log('startup', 'LOW', `Health server listening on :${PORT}`, { repoRoot: REPO_ROOT, scriptPath: SCRIPT_PATH }));
+  } else {
+    const server = createServer();
+    await server.connect(new StdioServerTransport());
+  }
   log('startup', 'LOW', `${SERVICE_NAME} started`, { repoRoot: REPO_ROOT, scriptPath: SCRIPT_PATH });
 }
 
