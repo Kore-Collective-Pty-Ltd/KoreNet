@@ -11,6 +11,9 @@ REPO = Path(__file__).resolve().parents[1]
 RUNTIME_MANIFEST = REPO / "config" / "api" / "runtime-versions.json"
 APIM_ROOT = REPO / "Infrastructure" / "apim" / "korenet-api-gateway"
 DEPLOY_RUNBOOK = REPO / "config" / "runbooks" / "RB-DEPLOY-001.yaml"
+KORENET_API_CHART = (
+    REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "korenet-api"
+)
 
 
 def runtime_manifest() -> dict:
@@ -46,6 +49,22 @@ def test_apim_parameters_publish_the_pinned_runtime_versions() -> None:
     assert f"param apiVersion = '{manifest['apiManagement']['apiVersion']}'" in parameters
     assert "param unifiedBackendUrl = 'https://api-origin.korenet.cloud'" in parameters
     assert "param appInsightsName = 'korenetai'" in parameters
+
+
+def test_apim_origin_is_bound_to_the_unified_gateway_ingress() -> None:
+    values = yaml.safe_load((KORENET_API_CHART / "values.yaml").read_text("utf-8"))
+    ingress = values["ingress"]
+    hosts = {entry["host"]: entry["paths"] for entry in ingress["hosts"]}
+    tls_hosts = {host for entry in ingress["tls"] for host in entry.get("hosts", [])}
+    template = (KORENET_API_CHART / "templates" / "ingress.yaml").read_text("utf-8")
+
+    assert hosts["api-origin.korenet.cloud"] == [{"path": "/", "pathType": "Prefix"}]
+    assert "api-origin.korenet.cloud" in tls_hosts
+    assert 'name: {{ include "korenet-api.fullname" $ }}' in template
+    assert (
+        "number: {{ $.Values.ingress.backend.service.port.number | default 8080 }}"
+        in template
+    )
 
 
 def test_apim_template_is_versioned_identity_enabled_and_validation_only() -> None:
