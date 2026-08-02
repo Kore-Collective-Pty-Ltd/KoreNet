@@ -59,6 +59,10 @@ spec:
           env:
             - name: AZURE_CONFIG_DIR
               value: "/tmp/.azure"
+            - name: KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL
+              value: "https://mcp-eventbus.korenet.cloud/error-relay/readyz"
+            - name: KORENET_APIM_ERROR_RELAY_AUDIENCE
+              value: "api://korenet-fleet/.default"
             - name: GITHUB_APP_ID
               valueFrom:
                 configMapKeyRef:

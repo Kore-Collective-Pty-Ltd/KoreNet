@@ -47,6 +47,8 @@ spec:
                 name: teams-eventbus-channels
 
           env:
+            - name: ENTRA_JWT_AUDIENCE
+              value: "api://korenet-fleet"
             - name: TEAMS_TEAM_ID
               valueFrom:
                 configMapKeyRef:
