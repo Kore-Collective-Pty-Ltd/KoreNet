@@ -1,4 +1,4 @@
-﻿# KoreChain-DLT Mesh & Transport Architect â€” Case Scenarios
+﻿# KoreChain-DLT Mesh & Transport Architect — Case Scenarios
 
 **Credential:** `KN-X-DLT-MT`
 **Reference:** `KN-CM-DLT-MT-X-001`
@@ -8,7 +8,7 @@ These case scenarios are used for structured analysis exercises throughout the p
 
 ---
 
-## Case C-01 â€” Certificate Expiry During Peak Evidence Load
+## Case C-01 — Certificate Expiry During Peak Evidence Load
 
 **Background.** A production corridor with 38 active `KoreBridge` nodes is processing a high-volume evidence event (a large batch of regulated transactions). The LICK signing cluster is operating at 85% capacity. At 14:32 UTC, the `corridor-leaf-cert-07` certificate expires. This certificate is held by `KoreBridge` node `mesh-node-07`, which is one of three designated anchor relay nodes.
 
@@ -26,7 +26,7 @@ These case scenarios are used for structured analysis exercises throughout the p
 
 ---
 
-## Case C-02 â€” NAT Traversal Failure in Multi-Zone Deployment
+## Case C-02 — NAT Traversal Failure in Multi-Zone Deployment
 
 **Background.** A corridor spanning three geographic zones uses the `NATTraversalKit` for peer connectivity across zone boundaries. Following a cloud provider network maintenance event in Zone C, 7 of the 12 Zone C nodes are reporting STUN address discovery failures. The TURN relay server for Zone C is unreachable.
 
@@ -42,7 +42,7 @@ These case scenarios are used for structured analysis exercises throughout the p
 
 ---
 
-## Case C-03 â€” PeerScoreRubric Mass Degradation
+## Case C-03 — PeerScoreRubric Mass Degradation
 
 **Background.** A 50-node corridor experiences a sudden degradation in the gossip propagation metric. Within 6 minutes, 14 peers have dropped their honesty score below 0.45, 9 peers have dropped their reliability score below 0.55, and 3 peers have both scores below threshold. The `EvictionPolicy` eviction cycle interval is 5 minutes.
 
@@ -58,7 +58,7 @@ These case scenarios are used for structured analysis exercises throughout the p
 
 ---
 
-## Case C-04 â€” Trust Anchor Rotation Under Load
+## Case C-04 — Trust Anchor Rotation Under Load
 
 **Background.** The corridor Architect initiates a scheduled trust anchor rotation for the `kore-intermediate-ca` certificate, which is 45 days from expiry. The corridor is currently processing 620 evidence events per minute. The rotation ceremony requires a dual-anchor period of 30 minutes.
 
@@ -74,7 +74,7 @@ These case scenarios are used for structured analysis exercises throughout the p
 
 ---
 
-## Case C-05 â€” RouteTable Update Failure
+## Case C-05 — RouteTable Update Failure
 
 **Background.** Following a `CorridorSdn` controller upgrade, the `RouteTable` update distribution mechanism fails silently. Route tables on 18 of 40 corridor nodes are not receiving updates. The failure is not detected immediately because the monitoring alert for route table staleness is configured with a 30-minute threshold.
 
@@ -90,7 +90,7 @@ These case scenarios are used for structured analysis exercises throughout the p
 
 ---
 
-## Case C-06 â€” Gossip Anti-Amplification Filter Misconfiguration
+## Case C-06 — Gossip Anti-Amplification Filter Misconfiguration
 
 **Background.** During a routine corridor configuration update, the `GossipProtocol` anti-amplification filter parameter `max_relay_factor` is accidentally set to 0, disabling the filter entirely. The change is deployed to all 35 corridor nodes. The corridor does not have a configuration change evidence record requirement, so no LICK-signed evidence record is produced for the configuration change.
 
@@ -106,9 +106,9 @@ These case scenarios are used for structured analysis exercises throughout the p
 
 ---
 
-## Case C-07 â€” KorePulse Signal Failure
+## Case C-07 — KorePulse Signal Failure
 
-**Background.** The `KorePulse` heartbeat signal for `mesh-node-22` stops being received at 11:47 UTC. No alert fires. At 14:15 UTC, a routine peer health check reveals that `mesh-node-22` has not produced a `TransportAttestation` record since 11:43 UTC â€” a gap of 152 minutes.
+**Background.** The `KorePulse` heartbeat signal for `mesh-node-22` stops being received at 11:47 UTC. No alert fires. At 14:15 UTC, a routine peer health check reveals that `mesh-node-22` has not produced a `TransportAttestation` record since 11:43 UTC — a gap of 152 minutes.
 
 **Observed behaviour.** Investigation reveals that `mesh-node-22` is still connected to the corridor and processing some traffic, but its evidence pipeline is silently failing: the LICK signing worker on `mesh-node-22` is deadlocked. Evidence events are being received by the node but are not being signed or written to the evidence store. The node appears healthy to the gossip layer.
 
@@ -122,7 +122,7 @@ These case scenarios are used for structured analysis exercises throughout the p
 
 ---
 
-## Case C-08 â€” Evidence Bundle Integrity Failure
+## Case C-08 — Evidence Bundle Integrity Failure
 
 **Background.** A sovereign auditor has requested a complete evidence bundle for a 72-hour audit period. The Architect produces the bundle using `MeshForensicsKit` but, during verification, the bundle integrity check fails. The error message states: `anchor_tx_id mismatch on 3 records`. Investigation reveals that three evidence records were rewritten after their initial KoreChain anchor was recorded, producing a hash mismatch.
 
@@ -138,9 +138,9 @@ These case scenarios are used for structured analysis exercises throughout the p
 
 ---
 
-## Case C-09 â€” Auditor Evidence Demand with Partial Data Loss
+## Case C-09 — Auditor Evidence Demand with Partial Data Loss
 
-**Background.** A sovereign auditor issues a formal evidence demand for a 14-day period. During that period, the corridor's trace store experienced a storage failure that destroyed 36 hours of forensic trace data. The KoreChain anchor log for the affected period is intact. The `TransportAttestation` records for the affected period are intact. The peer join/leave event log for the affected period is incomplete: records for hours 17â€“26 of the 36-hour window are missing.
+**Background.** A sovereign auditor issues a formal evidence demand for a 14-day period. During that period, the corridor's trace store experienced a storage failure that destroyed 36 hours of forensic trace data. The KoreChain anchor log for the affected period is intact. The `TransportAttestation` records for the affected period are intact. The peer join/leave event log for the affected period is incomplete: records for hours 17–26 of the 36-hour window are missing.
 
 **Questions for analysis:**
 
@@ -152,7 +152,7 @@ These case scenarios are used for structured analysis exercises throughout the p
 
 ---
 
-## Case C-10 â€” CorridorSdn Controller Compromise
+## Case C-10 — CorridorSdn Controller Compromise
 
 **Background.** At 02:14 UTC, an attacker gains access to the `CorridorSdn` controller via a compromised administrative credential. The attacker modifies flow table entries for 8 corridor nodes, rerouting evidence records for those nodes to an external endpoint controlled by the attacker. The compromise is not detected for 94 minutes.
 
@@ -168,7 +168,7 @@ These case scenarios are used for structured analysis exercises throughout the p
 
 ---
 
-## Case C-11 â€” mTLS Handshake Failures Across Multiple Nodes
+## Case C-11 — mTLS Handshake Failures Across Multiple Nodes
 
 **Background.** Following a scheduled `SessionResumptionCache` flush, 14 corridor nodes begin reporting elevated mTLS handshake failure rates. The failure rate is 23% across these nodes, compared to a baseline of < 0.5%. The failures are concentrated on connections between nodes in Zone B and Zone C.
 
@@ -182,7 +182,7 @@ These case scenarios are used for structured analysis exercises throughout the p
 
 ---
 
-## Case C-12 â€” Capacity Planning Failure
+## Case C-12 — Capacity Planning Failure
 
 **Background.** A corridor Architect approved a capacity plan for a new corridor deployment with 30 nodes, projecting 400 evidence events per minute at peak load. Six months after deployment, the corridor is processing 790 evidence events per minute at peak. The evidence write SLO (90-second window) is being breached for 14 minutes per day during peak periods.
 
@@ -196,7 +196,7 @@ These case scenarios are used for structured analysis exercises throughout the p
 
 ---
 
-## Case C-13 â€” Peer Forensic Trace Replay Dispute
+## Case C-13 — Peer Forensic Trace Replay Dispute
 
 **Background.** A corridor participant disputes a peer eviction decision, claiming that the eviction was based on incorrect honesty score data. The `MeshForensicsKit` trace replay is invoked to reconstruct the peer's scoring history. The trace replay produces results that differ from the live scoring system's recorded eviction justification: the replay shows a composite score of 0.43 (above the 0.40 eviction threshold) at the time of eviction, whereas the eviction record cites a composite score of 0.37.
 

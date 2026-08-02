@@ -23,10 +23,10 @@ def get_auth_token():
     )
     if response.status_code == 200:
         result = response.json()
-        print(f"âœ… Authentication successful")
+        print(f"✅ Authentication successful")
         return result.get("token")
     else:
-        print(f"âŒ Authentication failed: {response.status_code}")
+        print(f"❌ Authentication failed: {response.status_code}")
         return None
 
 def generate_trust_account_mt103():
@@ -228,7 +228,7 @@ def execute_30m_zar_trust_payment(auth_token):
 
     if response.status_code == 200:
         result = response.json()
-        print(f"âœ… 30M ZAR trust account payment executed via PACS.008.001.08:")
+        print(f"✅ 30M ZAR trust account payment executed via PACS.008.001.08:")
         print(f"   Message ID: {result.get('messageId')}")
         print(f"   Transaction ID: {result.get('transactionId')}")
         print(f"   Approval ID: {result.get('approvalId')}")
@@ -236,11 +236,11 @@ def execute_30m_zar_trust_payment(auth_token):
         print(f"   Beneficiary: MARJORIE BINGHAM ATTORNEYS")
         print(f"   Account: 407 390 3162 (Trust Account-cheque)")
         print(f"   Bank: Absa Bank N1 City (ABSAZAJJ)")
-        print(f"   Trust Validation: âœ… VERIFIED")
+        print(f"   Trust Validation: ✅ VERIFIED")
         print(f"   Status: {result.get('status', 'pending_approval')}")
         return result.get("transactionId")
     else:
-        print(f"âŒ Trust account payment failed: {response.status_code}")
+        print(f"❌ Trust account payment failed: {response.status_code}")
         print(f"   Error: {response.text}")
         return None
 
@@ -259,7 +259,7 @@ def main():
     auth_token = get_auth_token()
 
     if not auth_token:
-        print("âŒ Cannot proceed without authentication")
+        print("❌ Cannot proceed without authentication")
         return
 
     print("\n2. Generating MT103 SWIFT message for trust account...")
@@ -274,7 +274,7 @@ def main():
     )
     with open(trace_filename, "w") as f:
         json.dump(ledger_trace, f, indent=2)
-    print(f"âœ… Ledger trace saved: {trace_filename}")
+    print(f"✅ Ledger trace saved: {trace_filename}")
 
     print("\n4. Executing 30M ZAR trust account payment...")
     payment_id = execute_30m_zar_trust_payment(auth_token)
@@ -285,18 +285,18 @@ def main():
     print(f"   Beneficiary: MARJORIE BINGHAM ATTORNEYS")
     print(f"   Account: 407 390 3162 (Trust Account-cheque)")
     print(f"   Bank: Absa Bank N1 City")
-    print(f"   Trust Validation: âœ… VERIFIED")
+    print(f"   Trust Validation: ✅ VERIFIED")
     print(f"   Ledger Trace: {trace_filename}")
 
     if payment_id:
         print("\nðŸŽ‰ Trust account payment executed successfully!")
-        print("   âœ… 30M ZAR transferred to Marjorie Bingham Attorneys trust account")
-        print("   âœ… Payment processed via domestic transfer system")
-        print("   âœ… T+0 settlement with proper MT103 SWIFT message")
-        print("   âœ… Trust account compliance verified")
-        print("   âœ… Deep ledger trace generated")
+        print("   ✅ 30M ZAR transferred to Marjorie Bingham Attorneys trust account")
+        print("   ✅ Payment processed via domestic transfer system")
+        print("   ✅ T+0 settlement with proper MT103 SWIFT message")
+        print("   ✅ Trust account compliance verified")
+        print("   ✅ Deep ledger trace generated")
     else:
-        print("\nâš ï¸  Trust account payment failed - escalation required")
+        print("\n⚠️  Trust account payment failed - escalation required")
 
 if __name__ == "__main__":
     main()

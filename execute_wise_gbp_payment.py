@@ -51,7 +51,7 @@ def execute_wise_gbp_payment():
 
         if response.status_code == 200:
             result = response.json()
-            logger.info("âœ… 1M GBP payment to Zaheer Sheikh executed successfully")
+            logger.info("✅ 1M GBP payment to Zaheer Sheikh executed successfully")
 
             payment_result = {
                 "status": "SUCCESS",
@@ -75,12 +75,12 @@ def execute_wise_gbp_payment():
 
         else:
             logger.error(
-                f"âŒ Wise GBP payment failed: {response.status_code} - {response.text}"
+                f"❌ Wise GBP payment failed: {response.status_code} - {response.text}"
             )
             return None
 
     except Exception as e:
-        logger.error(f"âŒ Error executing Wise GBP payment: {e}")
+        logger.error(f"❌ Error executing Wise GBP payment: {e}")
         return None
 
 

@@ -179,7 +179,7 @@ class ProductionForceCredit:
                 }
 
         except requests.exceptions.SSLError as e:
-            print(f"âš  SSL Error: {e}")
+            print(f"⚠ SSL Error: {e}")
             try:
                 print("ðŸ”„ Retrying without SSL verification...")
                 response = requests.post(
@@ -452,7 +452,7 @@ class ProductionForceCredit:
         results.append(boc_result)
 
         print("\n" + "=" * 70)
-        print("âœ… ALL PRODUCTION FORCE CREDIT OPERATIONS COMPLETE")
+        print("✅ ALL PRODUCTION FORCE CREDIT OPERATIONS COMPLETE")
         print("=" * 70)
 
         for result in results:

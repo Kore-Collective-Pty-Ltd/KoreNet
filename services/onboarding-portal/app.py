@@ -38,7 +38,7 @@ CORS(app)
 register_auth(app, service_name="Onboarding Portal · onboarding.korenet.cloud")
 register_ai_chat_popout(app, brand="Onboarding", service="onboarding-portal")
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ──────────── Sovereign Observability ────────────────────────────────────────
 try:
     from korenet_observability import KoreObservability
 

@@ -35,7 +35,7 @@ CORS(app)
 register_auth(app, service_name="Bank Dashboard · bank.korenet.cloud")
 register_ai_chat_popout(app, brand="Bank", service="bank-dashboard")
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ──────────── Sovereign Observability ────────────────────────────────────────
 try:
     from korenet_observability import KoreObservability
 

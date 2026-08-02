@@ -51,11 +51,11 @@ class ProductionCardLoader:
                     verify=True,  # Bypass SSL verification
                     timeout=10,
                 )
-                print(f"âœ… {endpoint}: {response.status_code}")
+                print(f"✅ {endpoint}: {response.status_code}")
                 if response.status_code == 200:
                     return True
             except Exception as e:
-                print(f"âŒ {endpoint}: {str(e)}")
+                print(f"❌ {endpoint}: {str(e)}")
 
         return False
 
@@ -98,16 +98,16 @@ class ProductionCardLoader:
                 if response.status_code in [200, 201, 202]:
                     result = response.json()
                     print(
-                        f"âœ… {currency} transfer successful: {result.get('transferId', 'N/A')}"
+                        f"✅ {currency} transfer successful: {result.get('transferId', 'N/A')}"
                     )
                     return True
                 else:
                     print(
-                        f"âŒ {endpoint}: {response.status_code} - {response.text[:200]}"
+                        f"❌ {endpoint}: {response.status_code} - {response.text[:200]}"
                     )
 
             except Exception as e:
-                print(f"âŒ Error with {endpoint}: {str(e)}")
+                print(f"❌ Error with {endpoint}: {str(e)}")
 
         return False
 
@@ -136,7 +136,7 @@ class ProductionCardLoader:
             if quote_response.status_code == 200:
                 quote_data = quote_response.json()
                 quote_id = quote_data["id"]
-                print(f"âœ… Quote created: {quote_id}")
+                print(f"✅ Quote created: {quote_id}")
 
                 recipient_payload = {
                     "currency": currency,
@@ -160,7 +160,7 @@ class ProductionCardLoader:
                 if recipient_response.status_code == 200:
                     recipient_data = recipient_response.json()
                     recipient_id = recipient_data["id"]
-                    print(f"âœ… Recipient created: {recipient_id}")
+                    print(f"✅ Recipient created: {recipient_id}")
 
                     transfer_payload = {
                         "targetAccount": recipient_id,
@@ -183,23 +183,23 @@ class ProductionCardLoader:
                     if transfer_response.status_code == 200:
                         transfer_data = transfer_response.json()
                         transfer_id = transfer_data["id"]
-                        print(f"âœ… {currency} transfer successful: {transfer_id}")
+                        print(f"✅ {currency} transfer successful: {transfer_id}")
                         return True
                     else:
                         print(
-                            f"âŒ Transfer failed: {transfer_response.status_code} - {transfer_response.text}"
+                            f"❌ Transfer failed: {transfer_response.status_code} - {transfer_response.text}"
                         )
                 else:
                     print(
-                        f"âŒ Recipient creation failed: {recipient_response.status_code} - {recipient_response.text}"
+                        f"❌ Recipient creation failed: {recipient_response.status_code} - {recipient_response.text}"
                     )
             else:
                 print(
-                    f"âŒ Quote creation failed: {quote_response.status_code} - {quote_response.text}"
+                    f"❌ Quote creation failed: {quote_response.status_code} - {quote_response.text}"
                 )
 
         except Exception as e:
-            print(f"âŒ Wise funding error: {str(e)}")
+            print(f"❌ Wise funding error: {str(e)}")
 
         return False
 
@@ -217,7 +217,7 @@ class ProductionCardLoader:
         wise_success = 0
 
         if self.test_korenet_connectivity():
-            print("âœ… KoreNet API accessible via direct IP")
+            print("✅ KoreNet API accessible via direct IP")
 
             for currency in currencies:
                 if self.execute_vault_to_card_transfer(
@@ -225,7 +225,7 @@ class ProductionCardLoader:
                 ):
                     korenet_success += 1
         else:
-            print("âŒ KoreNet API not accessible")
+            print("❌ KoreNet API not accessible")
 
         print("\nðŸ”„ Attempting Wise direct funding...")
         for currency in currencies:
@@ -242,10 +242,10 @@ class ProductionCardLoader:
         print(f"Total successful: {korenet_success + wise_success}/6")
 
         if korenet_success > 0 or wise_success > 0:
-            print("âœ… PARTIAL SUCCESS - Some funding operations completed")
+            print("✅ PARTIAL SUCCESS - Some funding operations completed")
             return True
         else:
-            print("âŒ ALL FUNDING OPERATIONS FAILED")
+            print("❌ ALL FUNDING OPERATIONS FAILED")
             return False
 
 

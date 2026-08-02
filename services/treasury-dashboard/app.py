@@ -187,7 +187,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
     <select style="background:#0a1628;border:1px solid #21262d;border-radius:6px;padding:8px 12px;color:#e6edf3;font-size:12px;outline:none">
       <option>All Currencies</option><option>Fiat</option><option>Crypto</option><option>Metals</option>
     </select>
-    <button style="background:#ffd700;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">â¬‡ Export CSV</button>
+    <button style="background:#ffd700;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">⬇ Export CSV</button>
   </div>
   <div class="grid">
     <div class="card" style="grid-column:1/-1">
@@ -719,7 +719,7 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #161b22}
 </html>"""
 
 
-# â”€â”€â”€â”€ Positions Page â”€â”€â”€â”€
+# ──── Positions Page ────
 @app.route("/positions")
 def positions_page():
     body = """
@@ -758,7 +758,7 @@ def positions_page():
     return _tpage("Positions", "/positions", body)
 
 
-# â”€â”€â”€â”€ Liquidity Page â”€â”€â”€â”€
+# ──── Liquidity Page ────
 @app.route("/liquidity")
 def liquidity_page():
     body = """
@@ -805,7 +805,7 @@ def liquidity_page():
     return _tpage("Liquidity", "/liquidity", body)
 
 
-# â”€â”€â”€â”€ Cash Flows Page â”€â”€â”€â”€
+# ──── Cash Flows Page ────
 @app.route("/flows")
 def flows_page():
     body = """
@@ -855,7 +855,7 @@ def flows_page():
     return _tpage("Cash Flows", "/flows", body)
 
 
-# â”€â”€â”€â”€ FX Management Page â”€â”€â”€â”€
+# ──── FX Management Page ────
 @app.route("/fx")
 def fx_page():
     body = """
@@ -904,7 +904,7 @@ def fx_page():
     return _tpage("FX Management", "/fx", body)
 
 
-# â”€â”€â”€â”€ Nostro/Vostro Page â”€â”€â”€â”€
+# ──── Nostro/Vostro Page ────
 @app.route("/nostro")
 def nostro_page():
     body = """
@@ -942,7 +942,7 @@ def nostro_page():
     return _tpage("Nostro/Vostro", "/nostro", body)
 
 
-# â”€â”€â”€â”€ Reserves Page â”€â”€â”€â”€
+# ──── Reserves Page ────
 @app.route("/reserves")
 def reserves_page():
     body = """
@@ -968,7 +968,7 @@ def reserves_page():
     return _tpage("Reserves", "/reserves", body)
 
 
-# â”€â”€â”€â”€ Risk Dashboard Page â”€â”€â”€â”€
+# ──── Risk Dashboard Page ────
 @app.route("/risk")
 def risk_page():
     body = """
@@ -996,7 +996,7 @@ def risk_page():
     return _tpage("Risk Dashboard", "/risk", body)
 
 
-# â”€â”€â”€â”€ Limits Page â”€â”€â”€â”€
+# ──── Limits Page ────
 @app.route("/limits")
 def limits_page():
     body = """
@@ -1017,7 +1017,7 @@ def limits_page():
     return _tpage("Limits", "/limits", body)
 
 
-# â”€â”€â”€â”€ Hedging Page â”€â”€â”€â”€
+# ──── Hedging Page ────
 @app.route("/hedging")
 def hedging_page():
     body = """
@@ -1044,7 +1044,7 @@ def hedging_page():
     return _tpage("Hedging", "/hedging", body)
 
 
-# â”€â”€â”€â”€ Bonds Page â”€â”€â”€â”€
+# ──── Bonds Page ────
 @app.route("/bonds")
 def bonds_page():
     body = """
@@ -1092,7 +1092,7 @@ def bonds_page():
     return _tpage("Bonds", "/bonds", body)
 
 
-# â”€â”€â”€â”€ Investments Page â”€â”€â”€â”€
+# ──── Investments Page ────
 @app.route("/investments")
 def investments_page():
     body = """
@@ -1120,7 +1120,7 @@ def investments_page():
     return _tpage("Investments", "/investments", body)
 
 
-# â”€â”€â”€â”€ Forecasting Page â”€â”€â”€â”€
+# ──── Forecasting Page ────
 @app.route("/forecasting")
 def forecasting_page():
     body = """
@@ -1155,7 +1155,7 @@ def forecasting_page():
     return _tpage("Forecasting", "/forecasting", body)
 
 
-# â”€â”€â”€â”€ Reporting Page â”€â”€â”€â”€
+# ──── Reporting Page ────
 @app.route("/reporting")
 def reporting_page():
     body = """
@@ -1179,7 +1179,7 @@ def reporting_page():
     return _tpage("Reporting", "/reporting", body)
 
 
-# â”€â”€â”€â”€ Audit Trail Page â”€â”€â”€â”€
+# ──── Audit Trail Page ────
 @app.route("/audit")
 def audit_page():
     body = """
@@ -1209,7 +1209,7 @@ def audit_page():
     return _tpage("Audit Trail", "/audit", body)
 
 
-# â”€â”€â”€â”€ Assert Checks Page â”€â”€â”€â”€
+# ──── Assert Checks Page ────
 @app.route("/assertions")
 def assertions_page():
     body = """
@@ -1233,7 +1233,7 @@ def assertions_page():
     return _tpage("Assert Checks", "/assertions", body)
 
 
-# â”€â”€â”€â”€ Compliance Page â”€â”€â”€â”€
+# ──── Compliance Page ────
 @app.route("/compliance")
 def compliance_page():
     body = """
@@ -1263,7 +1263,7 @@ def compliance_page():
     return _tpage("Compliance", "/compliance", body)
 
 
-# â”€â”€â”€â”€ Cash Management Page â”€â”€â”€â”€
+# ──── Cash Management Page ────
 @app.route("/cash-management")
 def cash_management_page():
     return _tpage(
@@ -1273,7 +1273,7 @@ def cash_management_page():
     )
 
 
-# â”€â”€â”€â”€ API Endpoints â”€â”€â”€â”€
+# ──── API Endpoints ────
 @app.route("/api/v1/treasury/liquidity", methods=["POST"])
 def api_liquidity():
     data = request.get_json() or {}

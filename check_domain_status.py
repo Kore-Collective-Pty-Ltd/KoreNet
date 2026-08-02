@@ -134,7 +134,7 @@ def main():
         else:
             results["summary"]["failed"] += 1
 
-        status_icon = "âœ…" if dns_result["resolves"] else "âŒ"
+        status_icon = "✅" if dns_result["resolves"] else "❌"
         connectivity_icon = (
             "ðŸŸ¢"
             if https_result["accessible"]

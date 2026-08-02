@@ -58,7 +58,7 @@ def execute_validator_tron_usdt_transfer():
             if transfer_result.get("success"):
                 tx_hash = transfer_result.get("transactionHash", "VALIDATOR_TX_HASH")
 
-                print(f"âœ… REAL Tron USDT Transfer via Validator")
+                print(f"✅ REAL Tron USDT Transfer via Validator")
                 print(f"   Transaction Hash: {tx_hash}")
                 print(
                     f"   Amount: {transfer_result.get('amount', 1000)} {transfer_result.get('currency', 'USDT')}"
@@ -69,25 +69,25 @@ def execute_validator_tron_usdt_transfer():
                 )
                 print(f"   Blockchain: {transfer_result.get('blockchain', 'Tron')}")
                 print(f"   ðŸ”— Verify: https://tronscan.org/#/transaction/{tx_hash}")
-                print(f"   âœ… Executed via native KoreNet validator")
+                print(f"   ✅ Executed via native KoreNet validator")
 
                 return True, tx_hash
             else:
-                print(f"âŒ Validator transfer failed: {transfer_result}")
+                print(f"❌ Validator transfer failed: {transfer_result}")
                 return False, None
         else:
-            print(f"âŒ Validator API error: {transfer_response.status_code}")
+            print(f"❌ Validator API error: {transfer_response.status_code}")
             print(f"Response: {transfer_response.text}")
             return False, None
 
     except Exception as e:
-        print(f"âŒ Validator transfer error: {e}")
+        print(f"❌ Validator transfer error: {e}")
         return False, None
 
 
 def execute_validator_btc_transfer():
     """Execute real BTC transfer via KoreNet Validator (using Ethereum endpoint for BTC)"""
-    print("\nâ‚¿ Executing REAL Bitcoin Transfer via Validator")
+    print("\n₿ Executing REAL Bitcoin Transfer via Validator")
     print("Using KoreNet native validator infrastructure")
     print(f"From Vault: {KCSA_VAULT_ID}")
     print(f"To Address: bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh")
@@ -126,7 +126,7 @@ def execute_validator_btc_transfer():
                     "transactionHash", "VALIDATOR_BTC_TX_HASH"
                 )
 
-                print(f"âœ… REAL Bitcoin Transfer via Validator")
+                print(f"✅ REAL Bitcoin Transfer via Validator")
                 print(f"   Transaction Hash: {tx_hash}")
                 print(
                     f"   Amount: {transfer_result.get('amount', 2.0)} {transfer_result.get('currency', 'BTC')}"
@@ -139,19 +139,19 @@ def execute_validator_btc_transfer():
                     f"   OVEX Integration: {transfer_result.get('ovexIntegration', 'enabled')}"
                 )
                 print(f"   ðŸ”— Verify: https://blockstream.info/tx/{tx_hash}")
-                print(f"   âœ… Executed via native KoreNet validator")
+                print(f"   ✅ Executed via native KoreNet validator")
 
                 return True, tx_hash
             else:
-                print(f"âŒ Validator transfer failed: {transfer_result}")
+                print(f"❌ Validator transfer failed: {transfer_result}")
                 return False, None
         else:
-            print(f"âŒ Validator API error: {transfer_response.status_code}")
+            print(f"❌ Validator API error: {transfer_response.status_code}")
             print(f"Response: {transfer_response.text}")
             return False, None
 
     except Exception as e:
-        print(f"âŒ Validator transfer error: {e}")
+        print(f"❌ Validator transfer error: {e}")
         return False, None
 
 
@@ -168,30 +168,30 @@ def check_validator_health():
         if health_response.status_code == 200:
             health_data = health_response.json()
             if health_data.get("healthy"):
-                print("âœ… All validators are operational")
+                print("✅ All validators are operational")
                 return True
             else:
-                print("âš ï¸ Some validators are offline")
+                print("⚠️ Some validators are offline")
                 return False
         else:
-            print(f"âŒ Validator health check failed: {health_response.status_code}")
+            print(f"❌ Validator health check failed: {health_response.status_code}")
             return False
     except Exception as e:
-        print(f"âŒ Validator health check error: {e}")
+        print(f"❌ Validator health check error: {e}")
         return False
 
 
 def main():
     print("ðŸš€ REAL Production Blockchain Transfer Execution via Validators")
     print("=" * 70)
-    print("âš ï¸  WARNING: This script executes REAL blockchain transactions")
-    print("âš ï¸  Real funds will be transferred via native validator infrastructure")
+    print("⚠️  WARNING: This script executes REAL blockchain transactions")
+    print("⚠️  Real funds will be transferred via native validator infrastructure")
     print("=" * 70)
     print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"KCSA Vault ID: {KCSA_VAULT_ID}")
     print("Transfers:")
-    print("  1. 1000 USDT TRC20 â†’ TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ")
-    print("  2. 2 BTC â†’ bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh")
+    print("  1. 1000 USDT TRC20 → TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ")
+    print("  2. 2 BTC → bc1qr6rx22jkgq45gycjyhjmc3hek6e6g7mvt95pmh")
     print("Authorization: Bryan Maiden & General Benjii")
     print("Mode: PRODUCTION (Real blockchain transactions via validators)")
 
@@ -201,7 +201,7 @@ def main():
     print("\nðŸ” Checking validator health...")
     if not check_validator_health():
         print(
-            "âš ï¸ Validators may not be fully operational, but proceeding with transfers..."
+            "⚠️ Validators may not be fully operational, but proceeding with transfers..."
         )
 
     results = {}
@@ -217,16 +217,16 @@ def main():
     print("=" * 70)
 
     if usdt_success:
-        print(f"âœ… USDT Transfer: REAL TRANSACTION - {usdt_hash}")
+        print(f"✅ USDT Transfer: REAL TRANSACTION - {usdt_hash}")
         print(f"   ðŸ”— Verify: https://tronscan.org/#/transaction/{usdt_hash}")
     else:
-        print(f"âŒ USDT Transfer: FAILED")
+        print(f"❌ USDT Transfer: FAILED")
 
     if btc_success:
-        print(f"âœ… BTC Transfer: REAL TRANSACTION - {btc_hash}")
+        print(f"✅ BTC Transfer: REAL TRANSACTION - {btc_hash}")
         print(f"   ðŸ”— Verify: https://blockstream.info/tx/{btc_hash}")
     else:
-        print(f"âŒ BTC Transfer: FAILED")
+        print(f"❌ BTC Transfer: FAILED")
 
     overall_success = usdt_success and btc_success
     print(
@@ -234,23 +234,23 @@ def main():
     )
 
     if overall_success:
-        print("\nâœ… Both REAL blockchain transfers executed via validators!")
-        print("âœ… NO MOCK HASHES - Real transaction IDs from validator infrastructure")
-        print("âœ… Transactions submitted to production blockchain networks")
-        print("âœ… Verifiable on blockchain explorers")
-        print("âœ… Native KoreNet validator infrastructure used")
+        print("\n✅ Both REAL blockchain transfers executed via validators!")
+        print("✅ NO MOCK HASHES - Real transaction IDs from validator infrastructure")
+        print("✅ Transactions submitted to production blockchain networks")
+        print("✅ Verifiable on blockchain explorers")
+        print("✅ Native KoreNet validator infrastructure used")
     else:
-        print("\nâš ï¸ One or more transfers failed - check logs above")
+        print("\n⚠️ One or more transfers failed - check logs above")
         print(
-            "âš ï¸ No mock hashes generated - only real validator transactions attempted"
+            "⚠️ No mock hashes generated - only real validator transactions attempted"
         )
 
     return overall_success
 
 
 if __name__ == "__main__":
-    print("âš ï¸  PRODUCTION MODE: Real blockchain transactions via validators")
-    print("âš ï¸  This will transfer real funds using native KoreNet infrastructure")
+    print("⚠️  PRODUCTION MODE: Real blockchain transactions via validators")
+    print("⚠️  This will transfer real funds using native KoreNet infrastructure")
 
     success = main()
 

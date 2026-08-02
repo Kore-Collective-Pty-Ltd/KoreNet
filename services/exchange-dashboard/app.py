@@ -35,7 +35,7 @@ CORS(app)
 register_auth(app, service_name="Exchange Dashboard · exchange.korenet.cloud")
 register_ai_chat_popout(app, brand="Exchange", service="exchange-dashboard")
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ──────────── Sovereign Observability ────────────────────────────────────────
 try:
     from korenet_observability import KoreObservability
 
@@ -204,7 +204,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
       <option value="">All Types</option>
       <option>Crypto</option><option>FX</option><option>Commodities</option><option>Indices</option>
     </select>
-    <button onclick="exportMarketCSV()" style="background:#ffd700;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">â¬‡ Export CSV</button>
+    <button onclick="exportMarketCSV()" style="background:#ffd700;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">⬇ Export CSV</button>
   </div>
 
   <div class="grid">
@@ -250,7 +250,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 
   <div class="grid" style="margin-top:20px">
 <div class="card">
-<h2>Order Book â€” BTC/USDT <span class="badge badge-active">DEPTH</span></h2>
+<h2>Order Book — BTC/USDT <span class="badge badge-active">DEPTH</span></h2>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
   <div>
     <div style="font-size:11px;color:#ff6b6b;font-weight:700;margin-bottom:6px">▼ ASKS</div>
@@ -292,11 +292,11 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <tbody>
 <tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88291</td><td>BTC/USDT</td><td style="color:#00ff88;font-weight:700">BUY</td><td>0.241 BTC</td><td>$97,421</td><td>$23,478</td><td>Just now</td></tr>
 <tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88290</td><td>ETH/USDT</td><td style="color:#ff6b6b;font-weight:700">SELL</td><td>2.841 ETH</td><td>$3,842</td><td>$10,912</td><td>2s ago</td></tr>
-<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88289</td><td>EUR/USD</td><td style="color:#00ff88;font-weight:700">BUY</td><td>â‚¬142,000</td><td>1.08470</td><td>$154,027</td><td>4s ago</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88289</td><td>EUR/USD</td><td style="color:#00ff88;font-weight:700">BUY</td><td>€142,000</td><td>1.08470</td><td>$154,027</td><td>4s ago</td></tr>
 <tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88288</td><td>KRC/USDT</td><td style="color:#00ff88;font-weight:700">BUY</td><td>4,820 KRC</td><td>$4.882</td><td>$23,531</td><td>6s ago</td></tr>
 <tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88287</td><td>SOL/USDT</td><td style="color:#ff6b6b;font-weight:700">SELL</td><td>84.2 SOL</td><td>$198.44</td><td>$16,708</td><td>8s ago</td></tr>
 <tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88286</td><td>XAU/USD</td><td style="color:#00ff88;font-weight:700">BUY</td><td>12.4 oz</td><td>$2,724.80</td><td>$33,788</td><td>11s ago</td></tr>
-<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88285</td><td>GBP/USD</td><td style="color:#ff6b6b;font-weight:700">SELL</td><td>Â£84,000</td><td>1.27140</td><td>$106,798</td><td>14s ago</td></tr>
+<tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88285</td><td>GBP/USD</td><td style="color:#ff6b6b;font-weight:700">SELL</td><td>£84,000</td><td>1.27140</td><td>$106,798</td><td>14s ago</td></tr>
 <tr><td style="font-family:monospace;color:#58a6ff;font-size:10px">TRD-88284</td><td>BNB/USDT</td><td style="color:#00ff88;font-weight:700">BUY</td><td>182 BNB</td><td>$634.80</td><td>$115,534</td><td>18s ago</td></tr>
 </tbody>
 </table>

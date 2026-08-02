@@ -158,10 +158,10 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <thead><tr><th>User</th><th>Role</th><th>Tenant</th><th>Action</th><th>Amount</th><th>Time</th><th>Status</th></tr></thead>
 <tbody>
 <tr><td><span class="user-avatar" style="background:#1a3a1a;color:#3fb950">JM</span>J. Molefe</td><td style="color:#ffd700">Bank Admin</td><td>FNB</td><td>Payment Approve</td><td style="color:#ffd700">R2.4M</td><td style="color:#8b949e;font-size:11px">__TIMESTAMP__</td><td><span class="dot dot-green"></span>Approved</td></tr>
-<tr><td><span class="user-avatar" style="background:#1a1a3a;color:#667eea">AK</span>A. KotzÃ©</td><td style="color:#00d4ff">Compliance</td><td>Nedbank</td><td>AML Review</td><td style="color:#ffd700">$84,000</td><td style="color:#8b949e;font-size:11px">__TIMESTAMP__</td><td><span class="dot dot-yellow"></span>Reviewing</td></tr>
-<tr><td><span class="user-avatar" style="background:#1a0a00;color:#ff6b35">TP</span>T. Pietersen</td><td style="color:#ff6b35">Super Admin</td><td>Standard Bank</td><td>Tenant Config</td><td style="color:#8b949e">â€”</td><td style="color:#8b949e;font-size:11px">__TIMESTAMP__</td><td><span class="dot dot-green"></span>Complete</td></tr>
-<tr><td><span class="user-avatar" style="background:#0a1a1a;color:#00d4ff">LN</span>L. Nkosi</td><td style="color:#ffd700">Bank Admin</td><td>ABSA</td><td>User Onboard</td><td style="color:#8b949e">â€”</td><td style="color:#8b949e;font-size:11px">__TIMESTAMP__</td><td><span class="dot dot-green"></span>Complete</td></tr>
-<tr><td><span class="user-avatar" style="background:#1a1a0a;color:#d29922">MB</span>M. Botha</td><td style="color:#a78bfa">Analyst</td><td>Investec</td><td>Report Export</td><td style="color:#8b949e">â€”</td><td style="color:#8b949e;font-size:11px">__TIMESTAMP__</td><td><span class="dot dot-green"></span>Complete</td></tr>
+<tr><td><span class="user-avatar" style="background:#1a1a3a;color:#667eea">AK</span>A. Kotzé</td><td style="color:#00d4ff">Compliance</td><td>Nedbank</td><td>AML Review</td><td style="color:#ffd700">$84,000</td><td style="color:#8b949e;font-size:11px">__TIMESTAMP__</td><td><span class="dot dot-yellow"></span>Reviewing</td></tr>
+<tr><td><span class="user-avatar" style="background:#1a0a00;color:#ff6b35">TP</span>T. Pietersen</td><td style="color:#ff6b35">Super Admin</td><td>Standard Bank</td><td>Tenant Config</td><td style="color:#8b949e">—</td><td style="color:#8b949e;font-size:11px">__TIMESTAMP__</td><td><span class="dot dot-green"></span>Complete</td></tr>
+<tr><td><span class="user-avatar" style="background:#0a1a1a;color:#00d4ff">LN</span>L. Nkosi</td><td style="color:#ffd700">Bank Admin</td><td>ABSA</td><td>User Onboard</td><td style="color:#8b949e">—</td><td style="color:#8b949e;font-size:11px">__TIMESTAMP__</td><td><span class="dot dot-green"></span>Complete</td></tr>
+<tr><td><span class="user-avatar" style="background:#1a1a0a;color:#d29922">MB</span>M. Botha</td><td style="color:#a78bfa">Analyst</td><td>Investec</td><td>Report Export</td><td style="color:#8b949e">—</td><td style="color:#8b949e;font-size:11px">__TIMESTAMP__</td><td><span class="dot dot-green"></span>Complete</td></tr>
 <tr><td><span class="user-avatar" style="background:#1a3a1a;color:#3fb950">RD</span>R. Dlamini</td><td style="color:#ffd700">Bank Admin</td><td>Capitec</td><td>Payment Approve</td><td style="color:#ffd700">R842K</td><td style="color:#8b949e;font-size:11px">__TIMESTAMP__</td><td><span class="dot dot-green"></span>Approved</td></tr>
 </tbody>
 </table>
@@ -173,8 +173,8 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <tbody>
 <tr><td style="font-family:monospace;font-size:10px;color:#ff6b35">PAY-84218</td><td>Wire Transfer</td><td style="color:#ffd700">$1.24M</td><td>FNB</td><td><span style="color:#f85149">HIGH</span></td><td><span class="action-btn btn-primary">Approve</span></td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#ff6b35">PAY-84217</td><td>SWIFT MT103</td><td style="color:#ffd700">$248K</td><td>Standard Bank</td><td><span style="color:#d29922">MED</span></td><td><span class="action-btn btn-primary">Approve</span></td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#ff6b35">USR-14821</td><td>User Role Change</td><td style="color:#8b949e">â€”</td><td>ABSA</td><td><span style="color:#3fb950">LOW</span></td><td><span class="action-btn btn-primary">Review</span></td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#ff6b35">TEN-00284</td><td>Tenant Config</td><td style="color:#8b949e">â€”</td><td>Capitec</td><td><span style="color:#d29922">MED</span></td><td><span class="action-btn btn-primary">Review</span></td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#ff6b35">USR-14821</td><td>User Role Change</td><td style="color:#8b949e">—</td><td>ABSA</td><td><span style="color:#3fb950">LOW</span></td><td><span class="action-btn btn-primary">Review</span></td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#ff6b35">TEN-00284</td><td>Tenant Config</td><td style="color:#8b949e">—</td><td>Capitec</td><td><span style="color:#d29922">MED</span></td><td><span class="action-btn btn-primary">Review</span></td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#ff6b35">AML-00042</td><td>AML Freeze Review</td><td style="color:#ffd700">$84K</td><td>Nedbank</td><td><span style="color:#f85149">HIGH</span></td><td><span class="action-btn btn-danger">Investigate</span></td></tr>
 </tbody>
 </table>
@@ -191,9 +191,9 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <tr><td style="font-weight:600;color:#3fb950">ABSA</td><td>&#127487;&#127462; ZA</td><td>7,284</td><td style="color:#ffd700">$18.4M</td><td>EDD</td><td><span class="dot dot-green"></span>Active</td></tr>
 <tr><td style="font-weight:600;color:#3fb950">Nedbank</td><td>&#127487;&#127462; ZA</td><td>5,147</td><td style="color:#ffd700">R12.4M</td><td>EDD</td><td><span class="dot dot-green"></span>Active</td></tr>
 <tr><td style="font-weight:600;color:#3fb950">Capitec</td><td>&#127487;&#127462; ZA</td><td>4,821</td><td style="color:#ffd700">R8.4M</td><td>CDD</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Investec</td><td>&#127468;&#127463; GB</td><td>1,247</td><td style="color:#ffd700">Â£4.8M</td><td>EDD</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Barclays</td><td>&#127468;&#127463; GB</td><td>2,847</td><td style="color:#ffd700">Â£28.4M</td><td>EDD</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Deutsche Bank</td><td>&#127465;&#127466; DE</td><td>1,842</td><td style="color:#ffd700">â‚¬18.4M</td><td>EDD</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Investec</td><td>&#127468;&#127463; GB</td><td>1,247</td><td style="color:#ffd700">£4.8M</td><td>EDD</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Barclays</td><td>&#127468;&#127463; GB</td><td>2,847</td><td style="color:#ffd700">£28.4M</td><td>EDD</td><td><span class="dot dot-green"></span>Active</td></tr>
+<tr><td style="font-weight:600;color:#e6edf3">Deutsche Bank</td><td>&#127465;&#127466; DE</td><td>1,842</td><td style="color:#ffd700">€18.4M</td><td>EDD</td><td><span class="dot dot-green"></span>Active</td></tr>
 </tbody>
 </table>
 </div>
@@ -206,7 +206,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <tr><td style="font-family:monospace;font-size:10px;color:#d29922">AML-00041</td><td>Velocity</td><td>Capitec</td><td style="color:#ffd700">R48K</td><td><span style="color:#d29922">MED</span></td><td><span class="dot dot-yellow"></span>Review</td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#3fb950">AML-00040</td><td>PEP Match</td><td>FNB</td><td style="color:#ffd700">$124K</td><td><span style="color:#d29922">MED</span></td><td><span class="dot dot-green"></span>Cleared</td></tr>
 <tr><td style="font-family:monospace;font-size:10px;color:#3fb950">AML-00039</td><td>OFAC Screen</td><td>ABSA</td><td style="color:#ffd700">$28K</td><td><span style="color:#3fb950">LOW</span></td><td><span class="dot dot-green"></span>Cleared</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#3fb950">AML-00038</td><td>Wire Pattern</td><td>Deutsche</td><td style="color:#ffd700">â‚¬142K</td><td><span style="color:#3fb950">LOW</span></td><td><span class="dot dot-green"></span>Cleared</td></tr>
+<tr><td style="font-family:monospace;font-size:10px;color:#3fb950">AML-00038</td><td>Wire Pattern</td><td>Deutsche</td><td style="color:#ffd700">€142K</td><td><span style="color:#3fb950">LOW</span></td><td><span class="dot dot-green"></span>Cleared</td></tr>
 </tbody>
 </table>
 </div>
@@ -270,7 +270,7 @@ __PAGE_CONTENT__
 </html>
 """
 
-# â”€â”€ Per-page content blocks â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Per-page content blocks ────────────────────────────────────────────────
 
 _USERS_CONTENT = """
 <script>
@@ -329,7 +329,7 @@ window.filterUsers=filterUsers;window.editUser=editUser;window.suspendUser=suspe
   <div class="card">
     <h2>User Management <span class="badge badge-active">Live</span></h2>
     <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
-      <input id="user-search" type="text" oninput="filterUsers()" placeholder="Search name, email, tenantâ€¦" style="background:#161b22;border:1px solid #30363d;color:#e6edf3;padding:7px 12px;border-radius:6px;font-size:12px;flex:1;min-width:180px"/>
+      <input id="user-search" type="text" oninput="filterUsers()" placeholder="Search name, email, tenant…" style="background:#161b22;border:1px solid #30363d;color:#e6edf3;padding:7px 12px;border-radius:6px;font-size:12px;flex:1;min-width:180px"/>
       <select id="role-filter" onchange="filterUsers()" style="background:#161b22;border:1px solid #30363d;color:#e6edf3;padding:7px 12px;border-radius:6px;font-size:12px">
         <option value="">All Roles</option>
         <option value="Super Admin">Super Admin</option>
@@ -338,7 +338,7 @@ window.filterUsers=filterUsers;window.editUser=editUser;window.suspendUser=suspe
         <option value="Analyst">Analyst</option>
         <option value="Treasury Officer">Treasury Officer</option>
       </select>
-      <span class="action-btn btn-primary" onclick="alert('Create user form â€” connect to FastAPI /api/admin/users/create')">+ New User</span>
+      <span class="action-btn btn-primary" onclick="alert('Create user form — connect to FastAPI /api/admin/users/create')">+ New User</span>
     </div>
     <div style="overflow-x:auto">
     <table>
@@ -371,12 +371,12 @@ _TENANTS_CONTENT = """
           <tr><td style="font-weight:600;color:#3fb950">ABSA</td><td>&#127487;&#127462; ZA</td><td><code style="font-size:10px">ABSAZAJJ</code></td><td>7,284</td><td style="color:#ffd700">$18.4M</td><td>USD/ZAR</td><td><span class="badge badge-expert">EDD</span></td><td>2024-02-01</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
           <tr><td style="font-weight:600;color:#3fb950">Nedbank</td><td>&#127487;&#127462; ZA</td><td><code style="font-size:10px">NEDZAJJJ</code></td><td>5,147</td><td style="color:#ffd700">R12.4M</td><td>ZAR</td><td><span class="badge badge-expert">EDD</span></td><td>2024-02-15</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
           <tr><td style="font-weight:600;color:#3fb950">Capitec</td><td>&#127487;&#127462; ZA</td><td><code style="font-size:10px">CABLZAJJ</code></td><td>4,821</td><td style="color:#ffd700">R8.4M</td><td>ZAR</td><td><span class="badge badge-active">CDD</span></td><td>2024-03-01</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
-          <tr><td style="font-weight:600">Investec</td><td>&#127468;&#127463; GB</td><td><code style="font-size:10px">INVESTJJ</code></td><td>1,247</td><td style="color:#ffd700">Â£4.8M</td><td>GBP/USD</td><td><span class="badge badge-expert">EDD</span></td><td>2024-03-15</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
-          <tr><td style="font-weight:600">Barclays</td><td>&#127468;&#127463; GB</td><td><code style="font-size:10px">BARCGB22</code></td><td>2,847</td><td style="color:#ffd700">Â£28.4M</td><td>GBP</td><td><span class="badge badge-expert">EDD</span></td><td>2024-04-01</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
-          <tr><td style="font-weight:600">Deutsche Bank</td><td>&#127465;&#127466; DE</td><td><code style="font-size:10px">DEUTDEDB</code></td><td>1,842</td><td style="color:#ffd700">â‚¬18.4M</td><td>EUR</td><td><span class="badge badge-expert">EDD</span></td><td>2024-04-15</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
+          <tr><td style="font-weight:600">Investec</td><td>&#127468;&#127463; GB</td><td><code style="font-size:10px">INVESTJJ</code></td><td>1,247</td><td style="color:#ffd700">£4.8M</td><td>GBP/USD</td><td><span class="badge badge-expert">EDD</span></td><td>2024-03-15</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
+          <tr><td style="font-weight:600">Barclays</td><td>&#127468;&#127463; GB</td><td><code style="font-size:10px">BARCGB22</code></td><td>2,847</td><td style="color:#ffd700">£28.4M</td><td>GBP</td><td><span class="badge badge-expert">EDD</span></td><td>2024-04-01</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
+          <tr><td style="font-weight:600">Deutsche Bank</td><td>&#127465;&#127466; DE</td><td><code style="font-size:10px">DEUTDEDB</code></td><td>1,842</td><td style="color:#ffd700">€18.4M</td><td>EUR</td><td><span class="badge badge-expert">EDD</span></td><td>2024-04-15</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
           <tr><td style="font-weight:600">Ecobank</td><td>&#127468;&#127469; GH</td><td><code style="font-size:10px">ECOCGHAC</code></td><td>3,214</td><td style="color:#ffd700">$8.1M</td><td>USD/GHS</td><td><span class="badge badge-expert">EDD</span></td><td>2024-05-01</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
-          <tr><td style="font-weight:600">MTN MoMo</td><td>&#127475;&#127468; NG</td><td><code style="font-size:10px">MTNNNGLA</code></td><td>9,421</td><td style="color:#ffd700">â‚¦1.2B</td><td>NGN/USD</td><td><span class="badge badge-active">CDD</span></td><td>2024-05-15</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
-          <tr><td style="font-weight:600;color:#d29922">KenyaBank Ltd</td><td>&#127472;&#127466; KE</td><td><code style="font-size:10px">KENBKENA</code></td><td>422</td><td style="color:#8b949e">â€”</td><td>KES</td><td><span class="badge badge-quantum">Pending EDD</span></td><td>2026-05-01</td><td><span class="dot dot-yellow"></span>KYC Pending</td><td><span class="action-btn btn-secondary">Review KYC</span></td></tr>
+          <tr><td style="font-weight:600">MTN MoMo</td><td>&#127475;&#127468; NG</td><td><code style="font-size:10px">MTNNNGLA</code></td><td>9,421</td><td style="color:#ffd700">₦1.2B</td><td>NGN/USD</td><td><span class="badge badge-active">CDD</span></td><td>2024-05-15</td><td><span class="dot dot-green"></span>Active</td><td><span class="action-btn btn-primary">View</span></td></tr>
+          <tr><td style="font-weight:600;color:#d29922">KenyaBank Ltd</td><td>&#127472;&#127466; KE</td><td><code style="font-size:10px">KENBKENA</code></td><td>422</td><td style="color:#8b949e">—</td><td>KES</td><td><span class="badge badge-quantum">Pending EDD</span></td><td>2026-05-01</td><td><span class="dot dot-yellow"></span>KYC Pending</td><td><span class="action-btn btn-secondary">Review KYC</span></td></tr>
         </tbody>
       </table>
       </div>
@@ -418,7 +418,7 @@ _PAYMENTS_CONTENT = """
           <tr><td><code style="font-size:10px;color:#3fb950">PAY-84193</code></td><td>SWIFT MT103</td><td style="color:#ffd700">$284K</td><td><span class="dot dot-green"></span>Settled</td><td>B. Maiden</td><td style="color:#8b949e;font-size:11px">06:42 UTC</td></tr>
           <tr><td><code style="font-size:10px;color:#3fb950">PAY-84190</code></td><td>EFT</td><td style="color:#ffd700">R1.4M</td><td><span class="dot dot-green"></span>Settled</td><td>Z. Sheikh</td><td style="color:#8b949e;font-size:11px">06:28 UTC</td></tr>
           <tr><td><code style="font-size:10px;color:#3fb950">PAY-84185</code></td><td>Wire</td><td style="color:#ffd700">$84K</td><td><span class="dot dot-green"></span>Settled</td><td>D. Ford</td><td style="color:#8b949e;font-size:11px">06:14 UTC</td></tr>
-          <tr><td><code style="font-size:10px;color:#f85149">PAY-84182</code></td><td>Correspondent</td><td style="color:#ffd700">Â£42K</td><td><span class="dot dot-red"></span>Rejected â€” AML Hold</td><td>System</td><td style="color:#8b949e;font-size:11px">05:55 UTC</td></tr>
+          <tr><td><code style="font-size:10px;color:#f85149">PAY-84182</code></td><td>Correspondent</td><td style="color:#ffd700">£42K</td><td><span class="dot dot-red"></span>Rejected — AML Hold</td><td>System</td><td style="color:#8b949e;font-size:11px">05:55 UTC</td></tr>
         </tbody>
       </table>
     </div>
@@ -596,7 +596,7 @@ _SETTINGS_CONTENT = """
     </div>
     <div class="quantum-card">
       <h3>&#9728; Cloud Infrastructure <span class="badge-apex">AZURE SOVEREIGN</span></h3>
-      <div class="q-metric"><span class="q-label">Platform</span><span class="q-val q-cyan">Azure AKS â€” akskoreneet</span></div>
+      <div class="q-metric"><span class="q-label">Platform</span><span class="q-val q-cyan">Azure AKS — akskoreneet</span></div>
       <div class="q-metric"><span class="q-label">Region</span><span class="q-val q-gold">South Africa North</span></div>
       <div class="q-metric"><span class="q-label">Container Registry</span><span class="q-val q-cyan">korenetsacr.azurecr.io</span></div>
       <div class="q-metric"><span class="q-label">Workload Identity</span><span class="q-val q-green">Enabled (OIDC)</span></div>
@@ -604,11 +604,11 @@ _SETTINGS_CONTENT = """
     </div>
     <div class="quantum-card">
       <h3>&#128203; Integration Status <span class="badge-quantum">POST-QUANTUM</span></h3>
-      <div class="q-metric"><span class="q-label">FastAPI Control Plane</span><span class="q-val q-green">v5 â€” Live</span></div>
+      <div class="q-metric"><span class="q-label">FastAPI Control Plane</span><span class="q-val q-green">v5 — Live</span></div>
       <div class="q-metric"><span class="q-label">KoreOrchestrator</span><span class="q-val q-green">Live</span></div>
       <div class="q-metric"><span class="q-label">Service Bus</span><span class="q-val q-green">Connected</span></div>
-      <div class="q-metric"><span class="q-label">PostgreSQL</span><span class="q-val q-green">korenetprog â€” Live</span></div>
-      <div class="q-metric"><span class="q-label">Key Vault</span><span class="q-val q-green">Sovereign â€” Connected</span></div>
+      <div class="q-metric"><span class="q-label">PostgreSQL</span><span class="q-val q-green">korenetprog — Live</span></div>
+      <div class="q-metric"><span class="q-label">Key Vault</span><span class="q-val q-green">Sovereign — Connected</span></div>
     </div>
   </div>
 </div>"""
@@ -696,7 +696,7 @@ def settings():
     return _render("settings", _SETTINGS_CONTENT)
 
 
-# â”€â”€ API endpoints â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── API endpoints ──────────────────────────────────────────────────────────
 
 
 @app.route("/api/admin/users", methods=["GET"])
