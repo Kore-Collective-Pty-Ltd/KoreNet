@@ -70,10 +70,32 @@ jobs:
       - name: Verify PNR armed and kill-switch clear
         shell: bash
         env:
-          PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
+          PNR_PREFLIGHT_URL: http://127.0.0.1:28080
           PNR_PREFLIGHT_DISABLED: 'false'
         run: |
           set -euo pipefail
+          PNR_PORT_FORWARD_LOG="${RUNNER_TEMP}/pnr-port-forward.log"
+          kubectl -n korenet port-forward service/koreops-pnr 28080:8080 \
+            >"${PNR_PORT_FORWARD_LOG}" 2>&1 &
+          PNR_PORT_FORWARD_PID=$!
+          cleanup_pnr_port_forward() {
+            kill "${PNR_PORT_FORWARD_PID}" 2>/dev/null || true
+          }
+          trap cleanup_pnr_port_forward EXIT
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if python -c 'import socket; s=socket.create_connection(("127.0.0.1", 28080), 1); s.close()' 2>/dev/null; then
+              break
+            fi
+            if ! kill -0 "${PNR_PORT_FORWARD_PID}" 2>/dev/null; then
+              cat "${PNR_PORT_FORWARD_LOG}"
+              exit 1
+            fi
+            if [ "${attempt}" = "10" ]; then
+              cat "${PNR_PORT_FORWARD_LOG}"
+              exit 1
+            fi
+            sleep 1
+          done
           PNR_PREFLIGHT_TOKEN="$(kubectl -n "${NAMESPACE}" get secret pnr-ops-auth \
             -o jsonpath='{.data.JWT_BEARER}' | base64 --decode)"
           test -n "${PNR_PREFLIGHT_TOKEN}"
