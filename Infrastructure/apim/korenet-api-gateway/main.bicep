@@ -138,6 +138,10 @@ var apiPolicyXml = '''
 resource apiManagement 'Microsoft.ApiManagement/service@2024-05-01' = {
   name: apiManagementName
   location: location
+  tags: {
+    'korenet.runbookId': 'RB-DEPLOY-001'
+    'korenet.deploymentName': 'rb-deploy-001-apim'
+  }
   sku: {
     name: skuName
     capacity: skuCapacity
