@@ -3,11 +3,18 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
+import hashlib
+import hmac
 import json
 import os
+import time
 import urllib.error
 import urllib.request
+import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 RUNBOOK_ID = "RB-PROLOGIS-TENANT-PROVISION-001"
@@ -18,6 +25,12 @@ BANK_SLUG = "prologis"
 OPERATOR_EMAIL = "shaun@korenet.cloud"
 PRIMARY_DOMAIN = "prologis.korenet.cloud"
 ADMIN_DOMAIN = "prologisadmin.korenet.cloud"
+JWT_ISSUER = "korenet.cloud"
+JWT_AUDIENCE = "api.korenet.cloud"
+JWT_TTL_SECONDS = 5 * 60
+DEFAULT_SIGNING_KEY_FILE = Path(
+    "/mnt/runbook-executor-kv/KORENET_TENANT_PROVISIONING_SIGNING_KEY"
+)
 DEFAULT_API_BASE_URL = "https://api.korenet.cloud/api"
 ALLOWED_API_BASE_URLS = {
     DEFAULT_API_BASE_URL,
@@ -28,6 +41,64 @@ ALLOWED_API_BASE_URLS = {
 
 class RunbookError(RuntimeError):
     """Fail-closed tenant provisioning error."""
+
+
+def b64url(value: bytes) -> str:
+    return base64.urlsafe_b64encode(value).rstrip(b"=").decode("ascii")
+
+
+def signing_key_bytes(secret: str) -> bytes:
+    if secret.startswith("base64:"):
+        try:
+            return base64.b64decode(secret[len("base64:") :], validate=True)
+        except (ValueError, binascii.Error) as error:
+            raise RunbookError("API signing key has invalid base64 encoding") from error
+    return secret.encode("utf-8")
+
+
+def load_signing_key() -> bytes:
+    path = Path(
+        os.getenv(
+            "KORENET_TENANT_PROVISIONING_SIGNING_KEY_FILE",
+            str(DEFAULT_SIGNING_KEY_FILE),
+        )
+    )
+    try:
+        secret = path.read_text(encoding="utf-8").strip()
+    except OSError as error:
+        raise RunbookError("API signing key file is unavailable") from error
+    if not secret:
+        raise RunbookError("API signing key file is empty")
+    return signing_key_bytes(secret)
+
+
+def mint_service_token(signing_key: bytes, now: int | None = None) -> str:
+    issued = int(time.time() if now is None else now)
+    header = {"alg": "HS256", "typ": "JWT"}
+    claims = {
+        "iss": JWT_ISSUER,
+        "aud": JWT_AUDIENCE,
+        "sub": "mcp-runbook-executor",
+        "email": "mcp-runbook-executor@korenet.cloud",
+        "role": "tenant_provisioner",
+        "roles": ["tenant_provisioner"],
+        "iat": issued,
+        "nbf": issued,
+        "exp": issued + JWT_TTL_SECONDS,
+        "jti": uuid.uuid4().hex,
+    }
+    signing_input = ".".join(
+        (
+            b64url(json.dumps(header, separators=(",", ":"), sort_keys=True).encode()),
+            b64url(json.dumps(claims, separators=(",", ":"), sort_keys=True).encode()),
+        )
+    )
+    signature = hmac.new(
+        signing_key,
+        signing_input.encode("ascii"),
+        hashlib.sha256,
+    ).digest()
+    return f"{signing_input}.{b64url(signature)}"
 
 
 def emit(severity: str, message: str, **data: Any) -> None:
@@ -122,9 +193,7 @@ def verify_tenant(tenant: dict[str, Any]) -> None:
         "primaryDomain": PRIMARY_DOMAIN,
         "adminDomain": ADMIN_DOMAIN,
     }
-    mismatches = [
-        name for name, value in expected.items() if tenant.get(name) != value
-    ]
+    mismatches = [name for name, value in expected.items() if tenant.get(name) != value]
     if mismatches:
         raise RunbookError(
             "Persisted tenant verification failed for: " + ", ".join(mismatches)
@@ -153,9 +222,7 @@ def main() -> int:
         )
         return 0
 
-    token = os.getenv("KORENET_TENANT_PROVISIONING_TOKEN", "").strip()
-    if not token:
-        raise RunbookError("KORENET_TENANT_PROVISIONING_TOKEN is required for live mode")
+    token = mint_service_token(load_signing_key())
     correlation_id = os.getenv("KORENET_CORRELATION_ID", "unknown")
     provisioned = api_json(
         "POST",
