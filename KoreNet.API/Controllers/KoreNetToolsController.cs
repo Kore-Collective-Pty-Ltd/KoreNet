@@ -268,12 +268,18 @@ namespace KoreNet.API.Controllers
             try
             {
                 await using var conn = BuildConnection();
+                // Shape follows the overdraft system-of-record (migration v006), not the
+                // legacy overdraft_amount/corridor/overdue_days columns, which never existed.
                 var sql = """
-                    SELECT account_id, corridor, currency, overdraft_amount, interest_rate,
-                           overdue_days, status, created_at
+                    SELECT id, facility_ref, account_id, client_name, bank_name, currency,
+                           limit_amount, drawn_amount,
+                           (limit_amount - drawn_amount) AS available_amount,
+                           interest_rate, risk_rating, status, expiry_date,
+                           GREATEST(0, (CURRENT_DATE - expiry_date))::int AS overdue_days,
+                           created_at
                     FROM overdraft_facilities
-                    WHERE status IN ('active','overdue')
-                    ORDER BY overdue_days DESC, overdraft_amount DESC
+                    WHERE lower(status) IN ('active','overdue')
+                    ORDER BY drawn_amount DESC, limit_amount DESC
                     LIMIT 200
                     """;
 
