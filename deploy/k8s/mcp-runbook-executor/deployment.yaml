@@ -153,6 +153,12 @@ spec:
                   name: korenet-api-jwt
                   key: jwt-secret
                   optional: true
+            - name: KORENET_TENANT_PROVISIONING_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-tenant-provisioning-auth
+                  key: bearer-token
+                  optional: true
             - name: KORE_LICK_HMAC_KEY
               value: null
               valueFrom:
