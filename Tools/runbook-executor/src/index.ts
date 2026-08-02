@@ -1817,12 +1817,14 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     runbookId: STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID,
     title: 'Standard Bank Credential Identity and Per-Secret RBAC Provisioning',
     registered: true,
-    // Hard-disabled, deliberately NOT env-overridable: the handler script and
-    // spec are absent from both the repository and the image.
-    disabledForExecution: true,
+    // Disabled by default: provisioning identity + Key Vault RBAC is Tier-2.
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION',
+      true
+    ),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
-    executable: false,
+    executable: true,
     executionPath: 'python-script',
     requiredParams: [
       'subscriptionId', 'tenantId', 'resourceGroup', 'identityName',
@@ -1831,12 +1833,12 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     ],
     movesMoney: false,
     setsCustomerVisible: false,
-    directExecutionSupported: false,
+    directExecutionSupported: true,
     risk: 'HIGH',
     specPath: 'config/runbooks/RB-STANDARDBANK-CREDENTIAL-IDENTITY-PROVISION-001.yaml',
-    registrationStatus: 'PENDING_IMPLEMENTATION',
-    implementationStatus: 'PENDING',
-    note: 'NOT EXECUTABLE. Registration-only: the handler Scripts/rb_standardbank_credential_identity_provision_001.py and the spec at specPath are absent from the repository and the image, so nothing can run. Until the handler is implemented and landed, provision the dedicated Standard Bank credential identity, AKS federation and per-secret Key Vault RBAC through an authorized out-of-band change.',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Creates or verifies one dedicated UAMI, one exact AKS federation, and one role assignment per named secret. roleDefinitionId is allow-listed to Key Vault Secrets User/Officer, secret names to STANDARD-BANK-*, and every scope must be per-secret, so it cannot grant vault-wide or privileged access. Never reads a credential value, arms a rail, or deploys the API.',
   },
   {
     runbookId: PROLOGIS_TENANT_PROVISION_RUNBOOK_ID,
@@ -2812,7 +2814,7 @@ function createMcpServer(): McpServer {
             {
               runbookId: STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID,
               title: 'Standard Bank Credential Identity and Per-Secret RBAC Provisioning',
-              executable: false,
+              executable: true,
               executionPath: 'python-script',
               scriptPath: 'Scripts/rb_standardbank_credential_identity_provision_001.py',
               confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-STANDARDBANK-CREDENTIAL-IDENTITY-PROVISION-001',
@@ -2828,7 +2830,7 @@ function createMcpServer(): McpServer {
               pnrPreflightRequired: true,
               approvalEnvelopeRequired: true,
               risk: 'HIGH',
-              note: 'NOT EXECUTABLE - scriptPath is absent from the repository and the image, so dispatch fails closed. Do not mint an approval envelope or arm PNR for this runbook. Retained so the intended identity and per-secret RBAC scope stays visible until the handler is implemented.',
+              note: 'Creates or verifies the dedicated Standard Bank credential identity, its AKS federation, and one role assignment per named secret. Allow-listed to Key Vault Secrets User/Officer at per-secret scopes only. Credential values, vault-wide access, rail arming and application rollout are all out of scope.',
             },
             {
               runbookId: PROLOGIS_TENANT_PROVISION_RUNBOOK_ID,
@@ -3715,21 +3717,34 @@ function createMcpServer(): McpServer {
         );
       }
     } else if (runbookId === STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID) {
-      // The handler was never landed. Reject with a diagnostic rather than
-      // spawning a missing script and surfacing a bare non-zero exit code.
-      await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-        event: 'RUNBOOK_EXECUTION_REJECTED', runbookId, severity,
-        reason: 'handler-not-implemented',
-        detail:
-          'Scripts/rb_standardbank_credential_identity_provision_001.py is absent ' +
-          'from the repository and the image.',
-      });
-      throw new Error(
-        `[RUNBOOK] ${STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID} is registered but ` +
-          'NOT implemented: Scripts/rb_standardbank_credential_identity_provision_001.py does ' +
-          'not exist. Provision the Standard Bank credential identity, AKS federation and ' +
-          'per-secret Key Vault RBAC through an authorized out-of-band change instead.'
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_standardbank_credential_identity_provision_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
       );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(
+          STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID,
+          dispatched
+        ),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review identity, federation, and per-secret RBAC evidence.`
+        );
+      }
     } else if (runbookId === PROLOGIS_TENANT_PROVISION_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
         path.join('Scripts', 'rb_prologis_tenant_provision_001.py'),

@@ -1,7 +1,9 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 import asyncio
 import json
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
 from .korenet_v13_global_bank_integration import KoreNetV13GlobalBankRegistry
 
 app = FastAPI(title="KoreNet v13.0 API", description="Global Bank Integration API")
@@ -28,7 +30,7 @@ async def health():
         "status": "healthy",
         "version": "13.0.0",
         "global_banks": len(bank_registry.banks),
-        "quantum_secured": True,
+        "settlement_authority": False,
     }
 
 
@@ -50,12 +52,11 @@ async def get_global_banks():
     return {
         "banks": banks_data,
         "total_banks": len(banks_data),
-        "global_coverage": "197 Nations",
-        "quantum_secured": True,
     }
 
 
 @app.post("/api/v13/route-transaction")
 async def route_transaction(transaction_data: dict):
+    """Route and screen a transaction. This endpoint never settles funds."""
     result = await bank_registry.route_global_transaction(transaction_data)
     return result
