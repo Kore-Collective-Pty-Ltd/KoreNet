@@ -41,6 +41,12 @@ import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 
 import { ReceiverRegistry, serializeMessage } from './receivers.js';
+import {
+  createEntraTokenVerifier,
+  evaluateRelayReadiness,
+  INFRASTRUCTURE_ERROR_TOPIC,
+  type RelayFailureKind,
+} from './relayReadiness.js';
 import { createToolFailureResult } from './toolFailureResult.js';
 
 
@@ -160,7 +166,70 @@ const VALID_TOPICS = new Set<string>(KORENET_EVENT_TOPICS);
 // ---------------------------------------------------------------------------
 
 const credential = new DefaultAzureCredential();
-const sbClient = new ServiceBusClient(SB_NAMESPACE_FQDN, credential);
+const sbClient = new ServiceBusClient(SB_NAMESPACE_FQDN, credential, {
+  retryOptions: { maxRetries: 1, timeoutInMs: 5000, maxRetryDelayInMs: 2000 },
+});
+
+const ENTRA_TENANT_ID = process.env['AZURE_TENANT_ID'] ?? '';
+const ENTRA_JWT_AUDIENCE = process.env['ENTRA_JWT_AUDIENCE'] ?? 'api://korenet-fleet';
+let relayTokenVerifier: ((token: string) => Promise<void>) | undefined;
+try {
+  relayTokenVerifier = createEntraTokenVerifier(ENTRA_TENANT_ID, ENTRA_JWT_AUDIENCE);
+} catch (error: unknown) {
+  log({
+    correlationId: 'startup',
+    severity: 'CRITICAL',
+    message: `APIM error-relay authentication is not configured: ${describeError(error)}`,
+  });
+}
+
+async function probeInfrastructureErrorTopic(correlationId: string): Promise<void> {
+  const sender = sbClient.createSender(INFRASTRUCTURE_ERROR_TOPIC);
+  try {
+    const timestamp = new Date().toISOString();
+    await sender.sendMessages({
+      body: {
+        eventType: 'apim.error-relay.preflight',
+        correlationId,
+        causationId: correlationId,
+        tenantId: ENTRA_TENANT_ID,
+        severity: 'LOW',
+        topic: INFRASTRUCTURE_ERROR_TOPIC,
+        source: 'mcp-eventbus-server',
+        timestamp,
+        diagnosticOnly: true,
+        movesMoney: false,
+      },
+      contentType: 'application/json',
+      correlationId,
+      messageId: correlationId,
+      subject: 'apim.error-relay.preflight',
+      applicationProperties: {
+        correlationId,
+        causationId: correlationId,
+        tenantId: ENTRA_TENANT_ID,
+        severity: 'LOW',
+        topic: INFRASTRUCTURE_ERROR_TOPIC,
+        source: 'mcp-eventbus-server',
+        diagnosticOnly: true,
+      },
+    });
+  } finally {
+    await sender.close();
+  }
+}
+
+function recordRelayFailure(
+  kind: RelayFailureKind,
+  correlationId: string,
+  error: unknown
+): void {
+  log({
+    correlationId,
+    severity: kind === 'authentication' ? 'HIGH' : 'CRITICAL',
+    message: `APIM error-relay readiness failed (${kind}): ${describeError(error)}`,
+  });
+}
 
 // ---------------------------------------------------------------------------
 // MCP Server
@@ -734,6 +803,25 @@ app.get('/readyz', (_req, res) => {
     return res.status(503).json({ status: 'not ready', reason: 'SERVICE_BUS_NAMESPACE_FQDN not set' });
   }
   return res.status(200).json({ status: 'ready', service: 'mcp-eventbus-server' });
+});
+
+app.get('/error-relay/readyz', async (req, res) => {
+  const inboundCorrelationId = req.header('x-correlation-id');
+  const correlationId = z.string().uuid().safeParse(inboundCorrelationId).success
+    ? inboundCorrelationId as string
+    : uuidv4();
+  const result = await evaluateRelayReadiness(
+    req.header('authorization'),
+    correlationId,
+    {
+      configured: relayTokenVerifier !== undefined,
+      verifyToken: relayTokenVerifier ?? (async () => { throw new Error('Relay token verifier unavailable'); }),
+      probeTopic: probeInfrastructureErrorTopic,
+      recordFailure: recordRelayFailure,
+    }
+  );
+  res.setHeader('x-correlation-id', correlationId);
+  return res.status(result.status).json(result.body);
 });
 
 // ---------------------------------------------------------------------------
