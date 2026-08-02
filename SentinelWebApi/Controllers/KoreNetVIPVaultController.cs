@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Authorization;
 using Sentinel.Core.Services;
 using Sentinel.Core.Models;
@@ -12,15 +13,23 @@ using System.Security.Cryptography;
 namespace SentinelWebApi.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
-public class KoreNetVIPVaultController : ControllerBase
+public class KoreNetVIPVaultController : ControllerBase, IActionFilter
 {
+    /// <summary>
+    /// Configuration key holding the authorised bank-rail endpoint. When this is
+    /// absent every action on this controller is refused.
+    /// </summary>
+    internal const string BankRailConfigKey = "KoreVault:BankRailEndpoint";
+
     private readonly ILogger<KoreNetVIPVaultController> _logger;
     private readonly ICallableVaultService _callableVaultService;
     private readonly IAuditLogService _auditLogService;
     private readonly IKoreIDValidationService _koreIDValidation;
     private readonly ISovereignTransferAuthorizationService _sovereignAuth;
     private readonly IFabricVaultClient _fabricVaultClient;
+    private readonly IConfiguration _configuration;
 
     public KoreNetVIPVaultController(
         ILogger<KoreNetVIPVaultController> logger,
@@ -28,7 +37,8 @@ public class KoreNetVIPVaultController : ControllerBase
         IAuditLogService auditLogService,
         IKoreIDValidationService koreIDValidation,
         ISovereignTransferAuthorizationService sovereignAuth,
-        IFabricVaultClient fabricVaultClient)
+        IFabricVaultClient fabricVaultClient,
+        IConfiguration configuration)
     {
         _logger = logger;
         _callableVaultService = callableVaultService;
@@ -36,6 +46,52 @@ public class KoreNetVIPVaultController : ControllerBase
         _koreIDValidation = koreIDValidation;
         _sovereignAuth = sovereignAuth;
         _fabricVaultClient = fabricVaultClient;
+        _configuration = configuration;
+    }
+
+    /// <summary>
+    /// Fail-closed gate for every action on this controller.
+    /// </summary>
+    /// <remarks>
+    /// The action bodies below compose SWIFT MT103 message text and transfer
+    /// confirmations locally. That output is representative only - it is not
+    /// bank-issued and does not evidence a real payment. Serving it would assert
+    /// settlement that never occurred, so unless an authorised bank rail is
+    /// configured every action is refused with 501 and nothing is returned.
+    /// Real money movement runs exclusively through the governed runbook path
+    /// (confirmation phrase + PNR preflight), never through this controller.
+    /// </remarks>
+    public void OnActionExecuting(ActionExecutingContext context)
+    {
+        var bankRail = _configuration[BankRailConfigKey];
+        if (!string.IsNullOrWhiteSpace(bankRail))
+        {
+            return;
+        }
+
+        _logger.LogWarning(
+            "KoreNetVIPVault action {Action} refused: no authorised bank rail configured ({ConfigKey} unset)",
+            context.ActionDescriptor.DisplayName,
+            BankRailConfigKey);
+
+        context.Result = new ObjectResult(new
+        {
+            error = "vault_bank_rail_not_configured",
+            message =
+                "This endpoint cannot produce payment evidence. No authorised bank rail is " +
+                "configured, so no transfer confirmation or MT103 is issued. Money movement " +
+                "runs only through the governed runbook path with operator confirmation and " +
+                "PNR preflight.",
+            movementExecuted = false,
+            configKey = BankRailConfigKey
+        })
+        {
+            StatusCode = StatusCodes.Status501NotImplemented
+        };
+    }
+
+    public void OnActionExecuted(ActionExecutedContext context)
+    {
     }
 
     /// <summary>
