@@ -113,6 +113,8 @@ jobs:
               "image": "${REQUESTED_IMAGE}",
               "env": [
                 {"name": "AZURE_CONFIG_DIR", "value": "/tmp/.azure"},
+                {"name": "KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL", "value": "https://mcp-eventbus.korenet.cloud/error-relay/readyz"},
+                {"name": "KORENET_APIM_ERROR_RELAY_AUDIENCE", "value": "api://korenet-fleet/.default"},
                 {"name": "GITHUB_APP_ID", "valueFrom": {"configMapKeyRef": {"name": "mcp-github-config", "key": "GITHUB_APP_ID"}}},
                 {"name": "GITHUB_APP_INSTALLATION_ID", "valueFrom": {"configMapKeyRef": {"name": "mcp-github-config", "key": "GITHUB_APP_INSTALLATION_ID"}}},
                 {"name": "GITHUB_APP_PRIVATE_KEY", "valueFrom": {"secretKeyRef": {"name": "mcp-github-secrets", "key": "GITHUB_APP_PRIVATE_KEY"}}},
@@ -132,6 +134,10 @@ jobs:
           test "${ACTUAL_IMAGE}" = "${REQUESTED_IMAGE}"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='AZURE_CONFIG_DIR')].value}")" = "/tmp/.azure"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL')].value}")" = "https://mcp-eventbus.korenet.cloud/error-relay/readyz"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='KORENET_APIM_ERROR_RELAY_AUDIENCE')].value}")" = "api://korenet-fleet/.default"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='GITHUB_APP_ID')].valueFrom.configMapKeyRef.name}")" = "mcp-github-config"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
