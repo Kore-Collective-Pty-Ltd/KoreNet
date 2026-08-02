@@ -89,10 +89,10 @@ spec:
             # - name: RUNBOOK_EXECUTOR_DEFER_PHASE0
             #   value: "true"
             #
-            # Change freeze is currently lifted. Every execution still requires
-            # registration, RS256 approval, PNR preflight, and exact confirmation.
+            # Phase 0 containment: all runbooks are blocked except the explicit
+            # read/repair allow-list enforced by changeFreeze.ts.
             - name: KORENET_CHANGE_FREEZE
-              value: "false"
+              value: "true"
             # Verification-only handler eligibility for RB-KRN-VAULT-FUND-001.
             # "false" ENABLES ELIGIBILITY ONLY. The handler is verification-only
             # (movesMoney:false; it cannot mint KoreID, create a vault, or call any
