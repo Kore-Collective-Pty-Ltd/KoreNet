@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using System.Threading.Tasks;
@@ -16,15 +17,17 @@ namespace KoreNet.API.Auth
     /// hub-router / discovery endpoints (api/v1/mcp, api/v1/mesh, api/v1/controlplane).
     ///
     /// Purpose: let the M365 Copilot declarative-agent API plugin (ApiKeyPluginVault)
-    /// authenticate its hub-router calls with a single tenant-registered agent API key,
+    /// authenticate its hub-router calls with a tenant-registered agent API key,
     /// WITHOUT weakening any other endpoint. This scheme is opt-in per-controller via
     /// [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")], so it can never
     /// authenticate payments / vault / settlement — those keep JWT-only.
     ///
     /// Security posture:
-    ///   - Key sourced from configuration ("AgentAuthKey" / env KORENET_AGENT_AUTH_KEY),
-    ///     which is populated from Key Vault (secret AGENT-AUTH-KEY) at deploy time.
-    ///     Never hardcoded.
+    ///   - Keys sourced from configuration ("AgentAuthKey" / env KORENET_AGENT_AUTH_KEY,
+    ///     comma-separated) and/or Key Vault secrets named by "AgentAuthKeySecretNames"
+    ///     (comma-separated; default AGENT-AUTH-KEY). Never hardcoded. Accepting more
+    ///     than one key lets the gateway and the M365 vault registration hold different
+    ///     secrets, and makes rotation non-breaking.
     ///   - Constant-time comparison (no early-exit timing oracle).
     ///   - Issues a minimal READ-ONLY principal (role agent-hub-readonly). It carries
     ///     no transfers/vault/settlement permissions.
@@ -48,12 +51,12 @@ namespace KoreNet.API.Auth
         };
 
         private static readonly SemaphoreSlim SecretRefreshLock = new(1, 1);
-        private static string? _cachedVaultKey;
+        private static string[]? _cachedVaultKeys;
         private static DateTimeOffset _vaultKeyExpiresAt;
 
-        private readonly string? _configuredKey;
+        private readonly string[] _inlineKeys;
         private readonly SecretClient? _secretClient;
-        private readonly string _secretName;
+        private readonly string[] _secretNames;
 
         public AgentApiKeyAuthenticationHandler(
             IOptionsMonitor<AuthenticationSchemeOptions> options,
@@ -62,18 +65,29 @@ namespace KoreNet.API.Auth
             IConfiguration configuration)
             : base(options, logger, encoder)
         {
-            _configuredKey =
+            _inlineKeys = SplitCsv(
                 configuration["AgentAuthKey"]
-                ?? Environment.GetEnvironmentVariable("KORENET_AGENT_AUTH_KEY");
+                ?? Environment.GetEnvironmentVariable("KORENET_AGENT_AUTH_KEY"));
 
-            _secretName = configuration["AgentAuthKeySecretName"] ?? "AGENT-AUTH-KEY";
-            if (string.IsNullOrWhiteSpace(_configuredKey))
+            // Several names are accepted so a key rotation, or a second registered key
+            // (the M365 vault registration and the gateway can hold different secrets),
+            // does not require a redeploy to authenticate.
+            var explicitSecretNames = configuration["AgentAuthKeySecretNames"];
+            _secretNames = SplitCsv(
+                explicitSecretNames
+                ?? configuration["AgentAuthKeySecretName"]
+                ?? "AGENT-AUTH-KEY");
+
+            // Vault is consulted when no inline key is configured, or when an operator
+            // explicitly lists secret names in order to accept more than one key.
+            var useVault = _inlineKeys.Length == 0 || !string.IsNullOrWhiteSpace(explicitSecretNames);
+            var vaultUri = configuration["AgentAuthKeyVaultUri"]
+                ?? Environment.GetEnvironmentVariable("AZURE_KEYVAULT_URI")
+                ?? "https://koreconfigsa.vault.azure.net/";
+            if (useVault && _secretNames.Length > 0 && Uri.TryCreate(vaultUri, UriKind.Absolute, out var parsedVaultUri))
             {
-                var vaultUri = configuration["AgentAuthKeyVaultUri"]
-                    ?? Environment.GetEnvironmentVariable("AZURE_KEYVAULT_URI")
-                    ?? "https://koreconfigsa.vault.azure.net/";
                 _secretClient = new SecretClient(
-                    new Uri(vaultUri),
+                    parsedVaultUri,
                     new DefaultAzureCredential(new DefaultAzureCredentialOptions
                     {
                         ExcludeEnvironmentCredential = true
@@ -87,11 +101,18 @@ namespace KoreNet.API.Auth
             if (string.IsNullOrEmpty(presented))
                 return AuthenticateResult.NoResult();
 
-            var configuredKey = _configuredKey ?? await GetVaultKeyAsync();
-            if (string.IsNullOrWhiteSpace(configuredKey))
-                return AuthenticateResult.NoResult();
+            // Non-short-circuiting so the comparison cost does not depend on which key matched.
+            var matched = false;
+            foreach (var candidate in _inlineKeys)
+                matched |= FixedTimeEquals(presented, candidate);
 
-            if (!FixedTimeEquals(presented, configuredKey))
+            if (!matched)
+            {
+                foreach (var candidate in await GetVaultKeysAsync())
+                    matched |= FixedTimeEquals(presented, candidate);
+            }
+
+            if (!matched)
                 return AuthenticateResult.NoResult();
 
             var identity = new ClaimsIdentity(SchemeName);
@@ -105,37 +126,53 @@ namespace KoreNet.API.Auth
             return AuthenticateResult.Success(ticket);
         }
 
-        private async Task<string?> GetVaultKeyAsync()
+        private async Task<string[]> GetVaultKeysAsync()
         {
             if (_secretClient is null)
-                return null;
+                return Array.Empty<string>();
 
             var now = DateTimeOffset.UtcNow;
-            if (!string.IsNullOrWhiteSpace(_cachedVaultKey) && now < _vaultKeyExpiresAt)
-                return _cachedVaultKey;
+            if (_cachedVaultKeys is not null && now < _vaultKeyExpiresAt)
+                return _cachedVaultKeys;
 
             await SecretRefreshLock.WaitAsync(Context.RequestAborted);
             try
             {
                 now = DateTimeOffset.UtcNow;
-                if (!string.IsNullOrWhiteSpace(_cachedVaultKey) && now < _vaultKeyExpiresAt)
-                    return _cachedVaultKey;
+                if (_cachedVaultKeys is not null && now < _vaultKeyExpiresAt)
+                    return _cachedVaultKeys;
 
-                var response = await _secretClient.GetSecretAsync(_secretName, cancellationToken: Context.RequestAborted);
-                _cachedVaultKey = response.Value.Value;
+                var keys = new List<string>();
+                foreach (var name in _secretNames)
+                {
+                    try
+                    {
+                        var response = await _secretClient.GetSecretAsync(name, cancellationToken: Context.RequestAborted);
+                        var value = response.Value.Value;
+                        if (!string.IsNullOrWhiteSpace(value))
+                            keys.Add(value.Trim());
+                    }
+                    catch (Exception ex)
+                    {
+                        // One unreadable secret must not disable the others.
+                        Logger.LogError(ex, "Agent API key secret {SecretName} could not be read; it will not be accepted", name);
+                    }
+                }
+
+                _cachedVaultKeys = keys.ToArray();
                 _vaultKeyExpiresAt = now.AddMinutes(5);
-                return _cachedVaultKey;
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError(ex, "Agent API key retrieval from Key Vault failed; authentication remains fail-closed");
-                return null;
+                return _cachedVaultKeys;
             }
             finally
             {
                 SecretRefreshLock.Release();
             }
         }
+
+        private static string[] SplitCsv(string? value) =>
+            string.IsNullOrWhiteSpace(value)
+                ? Array.Empty<string>()
+                : value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
         private string? ExtractPresentedKey()
         {
