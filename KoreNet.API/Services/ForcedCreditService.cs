@@ -116,13 +116,19 @@ namespace KoreNet.API.Services
 
             var result = new EmergencyOverrideResult
             {
+                // The quorum check and the LICK signature above are the authorisation.
+                // No settlement call is made here, so nothing has moved and no execution
+                // reference exists to report - inventing one would assert a payment that
+                // never happened.
                 Success = true,
+                MovementExecuted = false,
                 OverrideId = request.OverrideId,
-                ExecutedAmount = request.Amount,
+                ExecutedAmount = 0m,
                 Currency = request.Currency,
                 Reason = request.Reason,
                 RegulatoryAuthCode = request.RegulatoryAuthorizationCode,
-                ExecutionReference = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                AuthorizationReference = lickSignature,
+                ExecutionReference = string.Empty,
                 Timestamp = DateTime.UtcNow.ToString("O")
             };
 
@@ -291,10 +297,20 @@ namespace KoreNet.API.Services
                 }
 
                 // Record in settlement transaction repository
-                var settlementReference = !string.IsNullOrEmpty(settlementResult.TransactionHash) 
-                    ? settlementResult.TransactionHash 
-                    : $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
-                    
+                // The reference must come from the settlement service. If it returned
+                // neither a transaction hash nor a settlement id there is no evidence to
+                // record, so the settlement is not marked SETTLED.
+                var settlementReference = !string.IsNullOrEmpty(settlementResult.TransactionHash)
+                    ? settlementResult.TransactionHash
+                    : settlementResult.SettlementId;
+
+                if (string.IsNullOrEmpty(settlementReference))
+                {
+                    throw new InvalidOperationException(
+                        "Universal Settlement reported success but returned no transaction hash or settlement id; " +
+                        "the outcome cannot be evidenced and must be reconciled before it is recorded as settled.");
+                }
+
                 var settlementEntity = new SettlementTransactionEntity
                 {
                     PaymentId = request.RequestId,
