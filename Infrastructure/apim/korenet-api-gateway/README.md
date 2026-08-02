@@ -1,0 +1,66 @@
+# KoreNet Azure API Management Gateway
+
+Status: IMPLEMENTED AS IaC - NOT DEPLOYED
+
+This template creates an Azure API Management front door for the existing
+KoreNet unified API topology:
+
+```text
+Client -> APIM /korenet/v1/* -> KoreNet.API (.NET/YARP) unified gateway -> FastAPI fallback
+```
+
+APIM owns public API versions, JWT validation, caller throttling, correlation
+propagation, and API metadata. It does not install or upgrade language runtimes.
+Runtime versions are pinned in `config/api/runtime-versions.json`, `global.json`,
+and the two Dockerfiles.
+
+## Routing
+
+The API uses an APIM segment version set. Seven wildcard operations cover GET,
+POST, PUT, PATCH, DELETE, OPTIONS, and HEAD. Requests first reach KoreNet.API;
+its existing endpoint routing selects .NET controllers and sends unmatched
+routes through YARP to FastAPI.
+
+The policy allows unauthenticated GET requests only for paths ending in
+`/health`, `/healthz`, or `/readyz`. Every other request requires a signed,
+unexpired JWT from `https://auth.korenet.cloud` for audience `korenet-fleet`.
+
+## Runtime Governance
+
+- .NET SDK: `10.0.100`
+- .NET runtime: `10.0`
+- Python runtime: `3.11`
+
+APIM returns these as informational response headers. CI verifies that the
+headers and deployment parameters agree with the actual container bases and
+`global.json`. Runtime upgrades still require new immutable images, compatibility
+tests, shadow deployment, health-gated rollout, and a rollback digest.
+
+## Deployment Boundary
+
+This change does not deploy APIM, change DNS, issue certificates, or alter the
+live ingress. Those are state-changing production operations and require a
+registered runbook, fresh approval envelope, PNR preflight, kill-switch clear,
+and the exact runbook confirmation phrase.
+
+The managed-identity error relay design is approved, but live deployment remains
+blocked until APIM has an implemented and tested relay
+that publishes gateway failures to `korenet-infrastructure-errors`. The current
+`on-error` policy marks the response and preserves correlation, but headers are
+not a substitute for EventBus delivery. The existing authenticated
+`/api/v1/events/error` endpoint cannot be used for invalid-token failures until
+APIM's identity is explicitly accepted by that endpoint.
+
+The parameter file uses the approved `https://api-origin.korenet.cloud` backend.
+That DNS record and its TLS certificate do not exist yet and must be provisioned
+before deployment. APIM initially remains on its default `azure-api.net`
+hostname. Moving `api.korenet.cloud` onto APIM before the origin is healthy would
+either break routing or create a loop.
+
+## Remaining Production Inputs
+
+- Provision an origin-only DNS hostname and TLS certificate for the AKS ingress.
+- Bind the public APIM custom domain and certificate through Key Vault.
+- Implement and verify the approved managed-identity error relay.
+- Validate the OpenID metadata endpoint from APIM.
+- Run smoke tests for one .NET controller route and one FastAPI fallback route.
