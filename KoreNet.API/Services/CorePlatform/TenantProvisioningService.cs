@@ -50,6 +50,7 @@ namespace KoreNet.API.Services.CorePlatform
             var directoryListing = JsonSerializer.Serialize(new
             {
                 institutionName,
+                operatorEmail = provisionedBy,
                 slug,
                 primaryDomain,
                 adminDomain,

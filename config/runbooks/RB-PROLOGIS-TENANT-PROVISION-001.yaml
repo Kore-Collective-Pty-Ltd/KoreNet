@@ -1,0 +1,58 @@
+runbookId: RB-PROLOGIS-TENANT-PROVISION-001
+version: "1.0.0"
+status: ACTIVE
+title: Prologis Tenant Provisioning
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PROLOGIS-TENANT-PROVISION-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  failClosed: true
+
+target:
+  applicationId: TENANT-PROLOGIS
+  institutionName: Prologis
+  bankSlug: prologis
+  operatorEmail: shaun@korenet.cloud
+  primaryDomain: prologis.korenet.cloud
+  adminDomain: prologisadmin.korenet.cloud
+
+requiredParameters:
+  - applicationId
+  - institutionName
+  - bankSlug
+  - operatorEmail
+  - executionIntentObject
+
+optionalParameters:
+  - apiBaseUrl
+  - execute
+
+runtimePrerequisites:
+  - KORENET_TENANT_PROVISIONING_TOKEN
+
+verification:
+  - responseSuccessTrue
+  - tenantIdPresent
+  - persistedApplicationIdExact
+  - persistedInstitutionNameExact
+  - persistedBankSlugExact
+  - persistedOperatorEmailExact
+  - persistedDomainsExact
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_prologis_tenant_provision_001.py
+
+outOfScope:
+  - bankCredentialUpload
+  - keyVaultSecretMutation
+  - paymentExecution
+  - settlementExecution
+  - ledgerMutation

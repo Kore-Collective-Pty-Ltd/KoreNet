@@ -41,12 +41,29 @@ public sealed class TenantProvisioningServiceTests : IDisposable
         Assert.StartsWith("TNT-", tenant.TenantId);
         Assert.Equal("BANK-ONBOARD-MSNYUS33", tenant.ApplicationId);
         Assert.Equal("morgan-stanley", tenant.BankSlug);
+        Assert.Equal("test-operator", tenant.ProvisionedBy);
         Assert.Equal("morgan-stanley.korenet.cloud", tenant.PrimaryDomain);
         Assert.Equal("morgan-stanleyadmin.korenet.cloud", tenant.AdminDomain);
         Assert.Equal("provisioning", tenant.Status);
 
         var persisted = await _context.Set<TenantProvisionEntity>().FindAsync(tenant.TenantId);
         Assert.NotNull(persisted);
+    }
+
+    [Fact]
+    public async Task ProvisionTenantAsync_CreatesPrologisTenant_WithRequestedOperator()
+    {
+        var tenant = await _sut.ProvisionTenantAsync(
+            "TENANT-PROLOGIS",
+            "Prologis",
+            "prologis",
+            "shaun@korenet.cloud");
+
+        Assert.Equal("Prologis", tenant.InstitutionName);
+        Assert.Equal("prologis", tenant.BankSlug);
+        Assert.Equal("shaun@korenet.cloud", tenant.ProvisionedBy);
+        Assert.Equal("prologis.korenet.cloud", tenant.PrimaryDomain);
+        Assert.Contains("shaun@korenet.cloud", tenant.DirectoryListing);
     }
 
     [Fact]
