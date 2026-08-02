@@ -1404,8 +1404,15 @@ EventHub: EventHub is never used as an agent discovery mechanism; errors publish
         # ── 4. Copy shared OpenAPI file; write per-agent customised plugin ─────
         if (-not $DryRun) {
             $openApiPath = Join-Path $agentDir "korenet-tools-openapi.json"
+            # Bespoke AgentApiKey bindings are re-applied only while the committed spec
+            # still declares that scheme; otherwise the agent takes the shared fleet
+            # ApiKeyPluginVault path like the rest of the fleet.
             $existingOpenApi = if ($folder -eq 'benjii-prime' -and (Test-Path $openApiPath)) {
-                Get-SafeJson $openApiPath
+                $candidateOpenApi = Get-SafeJson $openApiPath
+                $componentsProp = $candidateOpenApi.PSObject.Properties['components']
+                $schemesProp = if ($null -ne $componentsProp) { $componentsProp.Value.PSObject.Properties['securitySchemes'] } else { $null }
+                $hasAgentApiKey = ($null -ne $schemesProp) -and ($null -ne $schemesProp.Value.PSObject.Properties['AgentApiKey'])
+                if ($hasAgentApiKey) { $candidateOpenApi } else { $null }
             } else { $null }
             Copy-Item $OpenApiSrc $openApiPath -Force
             $openApiRaw = Clear-RaiBlockedWording([System.IO.File]::ReadAllText($openApiPath, [System.Text.Encoding]::UTF8))

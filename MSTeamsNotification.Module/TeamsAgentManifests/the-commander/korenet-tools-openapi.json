@@ -1,9 +1,9 @@
-{
+﻿{
   "openapi": "3.0.1",
   "info": {
     "title": "KoreNet Orchestration Tools API",
-    "description": "Standard tool contracts for all KoreNet Foundry fleet agents. Provides fleet registry lookup, agent-to-agent routing, HTTP orchestration, Microsoft Graph API messaging, Azure Service Bus EventBus event publishing, EventHub callback endpoints, GitHub repository posture, AKS/cluster runtime posture, and Entra/Agents 365 posture. All errors MUST be published via publishError before returning.",
-    "version": "777.7.0",
+    "description": "Standard tool contracts for all KoreNet Foundry fleet agents. Provides fleet registry lookup, agent-to-agent routing, HTTP orchestration, Microsoft Graph API messaging, Azure Service Bus EventBus event publishing, EventHub callback endpoints, GitHub repository posture, AKS/cluster runtime posture, Entra/Agents 365 posture, Treasury positions/liquidity, Microsoft Fabric transaction reads, and read-only PostgreSQL schema discovery and queries. All errors MUST be published via publishError before returning.",
+    "version": "81.0.0",
     "contact": {
       "name": "KoreNet Teams Integration",
       "url": "https://korenet.cloud",
@@ -16,7 +16,11 @@
       "description": "KoreNet Production API \u2014 .NET 10, Managed Identity auth"
     }
   ],
-  "security": [],
+  "security": [
+    {
+      "ManagedIdentity": []
+    }
+  ],
   "paths": {
     "/api/v1/fleet/agents": {
       "get": {
@@ -638,6 +642,42 @@
         "responses": { "201": { "description": "Issue created.", "content": { "application/json": { "schema": { "type": "object" } } } } }
       }
     },
+    "/api/v1/github/runbook-registration-requests": {
+      "post": {
+        "operationId": "requestRunbookRegistration",
+        "summary": "Request governed runbook registration review",
+        "description": "Creates a validated, deduplicated GitHub registration-review issue with runbook metadata, implementation paths, tests, movement flags, and evidence. This does not register, enable, sign, arm, or execute a runbook.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["runbookId", "title", "risk", "movesMoney", "setsCustomerVisible", "defaultDryRun", "specPath", "handlerPath", "requiredParameters", "testPaths", "implementationEvidence"],
+                "properties": {
+                  "runbookId": { "type": "string", "pattern": "^RB-[A-Za-z0-9-]+$" },
+                  "title": { "type": "string", "maxLength": 200 },
+                  "risk": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+                  "movesMoney": { "type": "boolean" },
+                  "setsCustomerVisible": { "type": "boolean" },
+                  "defaultDryRun": { "type": "boolean" },
+                  "specPath": { "type": "string" },
+                  "handlerPath": { "type": "string" },
+                  "requiredParameters": { "type": "array", "items": { "type": "string" } },
+                  "testPaths": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+                  "implementationEvidence": { "type": "string", "maxLength": 4000 },
+                  "correlationId": { "type": "string", "format": "uuid" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Registration request created in PENDING_REVIEW state.", "content": { "application/json": { "schema": { "type": "object" } } } },
+          "409": { "description": "An open registration request already exists." }
+        }
+      }
+    },
     "/api/v1/events/fanout": {
       "post": {
         "operationId": "publishFanOut",
@@ -654,7 +694,7 @@
       "post": {
         "operationId": "subscribeToTopic",
         "summary": "Subscribe this agent to an EventBus topic",
-        "description": "Registers this agent as a consumer of a Service Bus topic. Use to declare runtime interest in domain events. Subscription is idempotent — calling again updates filter rules. Requires the agent's callback endpoint to be declared via handleEventCallback.",
+        "description": "Registers this agent as a consumer of a Service Bus topic. Use to declare runtime interest in domain events. Subscription is idempotent  -  calling again updates filter rules. Requires the agent's callback endpoint to be declared via handleEventCallback.",
         "requestBody": {
           "required": true,
           "content": { "application/json": { "schema": { "type": "object", "required": ["topic","agentId","callbackUrl"], "properties": { "topic": { "type": "string" }, "agentId": { "type": "string" }, "callbackUrl": { "type": "string", "format": "uri" }, "filterExpression": { "type": "string", "description": "Service Bus SQL filter expression for selective delivery" }, "correlationId": { "type": "string", "format": "uuid" } } } } }
@@ -679,7 +719,7 @@
       "post": {
         "operationId": "acknowledgeMessage",
         "summary": "Acknowledge (complete) a received EventBus message",
-        "description": "Completes a message received via receiveMessages using its lockToken. Must be called after processing to remove the message from the queue. On processing error, do NOT ack — call publishError instead and let the message dead-letter.",
+        "description": "Completes a message received via receiveMessages using its lockToken. Must be called after processing to remove the message from the queue. On processing error, do NOT ack  -  call publishError instead and let the message dead-letter.",
         "requestBody": {
           "required": true,
           "content": { "application/json": { "schema": { "type": "object", "required": ["lockToken","agentId","topic"], "properties": { "lockToken": { "type": "string" }, "agentId": { "type": "string" }, "topic": { "type": "string" }, "correlationId": { "type": "string", "format": "uuid" } } } } }
@@ -883,6 +923,42 @@
         "responses": { "200": { "description": "Control-plane status.", "content": { "application/json": { "schema": { "type": "object" } } } } }
       }
     },
+    "/api/v1/governance/pnr/status": {
+      "get": {
+        "operationId": "getPnrGoLiveStatus",
+        "summary": "Read the live PNR go-live gate",
+        "description": "Returns the live PNR arming state and safety stop control status through the Sovereign Gateway. Read-only: this function cannot arm or revoke PNR.",
+        "responses": { "200": { "description": "PNR gate status.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/governance/approval-envelope/prepare": {
+      "post": {
+        "operationId": "prepareApprovalEnvelopeSigningRequest",
+        "summary": "Prepare an unsigned runbook approval envelope",
+        "description": "Builds the canonical parameter hash, nonce, timestamps, and unsigned RS256 envelope for an enrolled human authority to sign externally. This function has no signing key and cannot approve or execute a runbook.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["runbookId", "authorityId", "authorityRole", "sourceChannel", "parameters"],
+                "properties": {
+                  "runbookId": { "type": "string" },
+                  "authorityId": { "type": "string" },
+                  "authorityRole": { "type": "string" },
+                  "sourceChannel": { "type": "string" },
+                  "parameters": { "type": "object" },
+                  "correlationId": { "type": "string", "format": "uuid" },
+                  "lifetimeSeconds": { "type": "integer", "minimum": 1, "maximum": 300, "default": 300 }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Unsigned envelope and signing payload.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
     "/api/v1/mesh/status": {
       "get": {
         "operationId": "getMeshStatus",
@@ -928,15 +1004,251 @@
         "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } },
         "responses": { "200": { "description": "MCP response.", "content": { "application/json": { "schema": { "type": "object" } } } } }
       }
+    },
+    "/api/v1/korenet/treasury/positions": {
+      "get": {
+        "operationId": "getTreasuryPositions",
+        "summary": "Get treasury positions",
+        "description": "Per-currency net treasury positions (native + base) from the treasury-os service. Read-only. Always include correlationId when tracing.",
+        "responses": { "200": { "description": "Per-currency net positions.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/korenet/treasury/liquidity": {
+      "get": {
+        "operationId": "getTreasuryLiquidity",
+        "summary": "Get treasury liquidity coverage",
+        "description": "Treasury liquidity-coverage snapshot (LCR / coverage ratios) from the treasury-os service. Read-only.",
+        "responses": { "200": { "description": "Liquidity coverage snapshot.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/fabric/query": {
+      "get": {
+        "operationId": "queryFabricTransaction",
+        "summary": "Query the Fabric transaction store by UETR",
+        "description": "Read a transaction from the Microsoft Fabric transaction store by UETR through the approval-required Fabric gateway. Read-only. Use ROUTE-{routeId} as the uetr to read fleet route delivery status.",
+        "parameters": [
+          { "name": "uetr", "in": "query", "required": true, "schema": { "type": "string", "minLength": 1 }, "description": "Unique end-to-end transaction reference, or ROUTE-{routeId} for a fleet route." },
+          { "name": "correlationId", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Correlation id for tracing." }
+        ],
+        "responses": { "200": { "description": "Fabric transaction record.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/postgres/schemas": {
+      "get": {
+        "operationId": "listPostgresSchemas",
+        "summary": "List PostgreSQL schemas",
+        "description": "List non-system PostgreSQL schemas via the read-only postgres gateway (Workload Identity). Read-only  -  no DDL/DML.",
+        "responses": { "200": { "description": "Schema list.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/postgres/tables": {
+      "get": {
+        "operationId": "listPostgresTables",
+        "summary": "List PostgreSQL tables in a schema",
+        "description": "List tables and views within a schema via the read-only postgres gateway. Read-only.",
+        "parameters": [
+          { "name": "schema", "in": "query", "required": false, "schema": { "type": "string", "default": "public", "minLength": 1 }, "description": "Schema name (default: public)." }
+        ],
+        "responses": { "200": { "description": "Table/view list.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/postgres/table": {
+      "get": {
+        "operationId": "describePostgresTable",
+        "summary": "Describe a PostgreSQL table",
+        "description": "Describe a table's column metadata and indexes via the read-only postgres gateway. Read-only.",
+        "parameters": [
+          { "name": "table", "in": "query", "required": true, "schema": { "type": "string", "minLength": 1 }, "description": "Table name." },
+          { "name": "schema", "in": "query", "required": false, "schema": { "type": "string", "default": "public", "minLength": 1 }, "description": "Schema name (default: public)." }
+        ],
+        "responses": { "200": { "description": "Column and index metadata.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/postgres/query": {
+      "post": {
+        "operationId": "runPostgresQuery",
+        "summary": "Run a read-only PostgreSQL SELECT",
+        "description": "Run a read-only parameterized SELECT/WITH query via the postgres gateway. No DDL/DML/stored-procedures  -  enforced server-side. Always include correlationId.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object",
+          "required": ["sql"],
+          "properties": {
+            "sql": { "type": "string", "minLength": 1, "description": "Parameterized SELECT/WITH statement. Use $1, $2 placeholders bound to params." },
+            "params": { "type": "array", "items": { "description": "A single positional parameter value (string, number, boolean, or null)." }, "description": "Positional parameter values for the placeholders." },
+            "maxRows": { "type": "integer", "default": 100, "minimum": 1, "maximum": 1000, "description": "Maximum rows to return (1-1000, default 100)." },
+            "correlationId": { "type": "string", "description": "Correlation id for tracing." }
+          },
+          "additionalProperties": false
+        } } } },
+        "responses": { "200": { "description": "Query rows.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
+    "/api/v1/power-automate/approvals": {
+      "post": {
+        "operationId": "requestTeamsApproval",
+        "summary": "Request a native Teams approval through Power Automate",
+        "description": "Calls the server-configured Power Automate flow, which uses Teams Approvals to render the responsive approval card and wait for a decision. The flow URL is never accepted from callers.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamsApprovalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Approval completed and returned a decision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamsApprovalResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid approval request."
+          },
+          "502": {
+            "description": "Power Automate flow unsuccessful; an infrastructure error event was emitted."
+          },
+          "503": {
+            "description": "Power Automate approval flow is not configured."
+          }
+        }
+      }
+    },
+    "/api/v1/power-automate/board-quorum-approvals": {
+      "post": {
+        "operationId": "requestBoardQuorumApproval",
+        "summary": "Request a three-of-seven Teams board decision",
+        "description": "Requests native Teams approvals for the fixed seven-member board roster. The API independently counts unique configured Entra identities and requires three approvals for quorum.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BoardQuorumApprovalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Board responses were independently evaluated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardQuorumApprovalResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid board decision request."
+          },
+          "502": {
+            "description": "Flow response unsuccessful roster, uniqueness, or envelope validation."
+          },
+          "503": {
+            "description": "Board roster or Power Automate flow is not configured."
+          }
+        }
+      }
+    },
+    "/api/v1/power-automate/sovereign-signatures": {
+      "post": {
+        "operationId": "requestSovereignSignature",
+        "summary": "Request Bryan's sovereign signature",
+        "description": "Routes a document-hash-bound signature request only to the configured Bryan identity. signatureType is HMAC for integrity/authentication or ES for the human electronic-signature path.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SovereignSignatureRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signature and audit envelope verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SovereignSignatureResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid signature request or signature type."
+          },
+          "502": {
+            "description": "Signing result unsuccessful signer, hash, signature type, or envelope validation."
+          },
+          "503": {
+            "description": "Sovereign signer or Power Automate flow is not configured."
+          }
+        }
+      }
+    },
+    "/api/v1/sharepoint/documents": {
+      "put": {
+        "operationId": "writeSharePointDocument",
+        "summary": "Create or update a docs.korenet.cloud document",
+        "description": "Writes a hash-verified document to the fixed KoreNet Docs SharePoint drive. Create fails if the file exists; update requires the expected eTag. Site and folder are resolved server-side.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharePointDocumentWriteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Document created or updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharePointDocumentWriteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid metadata, content, or hash."
+          },
+          "409": {
+            "description": "Create conflict or update eTag mismatch."
+          },
+          "502": {
+            "description": "SharePoint write unsuccessful and an infrastructure error was emitted."
+          }
+        }
+      }
     }
   },
   "components": {
     "securitySchemes": {
-      "KoreNetJwt": {
-        "type": "http",
-        "scheme": "bearer",
-        "bearerFormat": "JWT",
-        "description": "Per-agent KoreNet sovereign JWT (HS256, minted from the agent's Key Vault identity bundle). Presented as 'Authorization: Bearer <jwt>'. Registered in the Teams Admin Center secret vault and injected by the plugin runtime (ApiKeyPluginVault). The gateway validates it via KoreNetAuth; LICK-HMAC + mTLS are applied server-side on the downstream sovereign hop."
+      "ManagedIdentity": {
+        "type": "oauth2",
+        "description": "Azure Managed Identity / OBO token. Scope: api://api.korenet.cloud/.default",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://login.microsoftonline.com/korenet.cloud/oauth2/v2.0/token",
+            "scopes": {
+              "api://api.korenet.cloud/.default": "Full access to KoreNet APIs via Managed Identity"
+            }
+          }
+        }
       }
     },
     "schemas": {
@@ -1533,7 +1845,469 @@
             "type": "boolean"
           }
         }
+      },
+    "ApprovalEnvelope": {
+      "type": "object",
+      "required": [
+        "envelopeId",
+        "correlationId"
+      ],
+      "properties": {
+        "envelopeId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "decision": {
+          "type": "string"
+        },
+        "quorumSize": {
+          "type": "integer"
+        },
+        "documentSha256": {
+          "type": "string"
+        },
+        "signatureType": {
+          "type": "string",
+          "enum": [
+            "HMAC",
+            "ES"
+          ]
+        },
+        "signatureRef": {
+          "type": "string"
+        },
+        "auditCertificateId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "BoardQuorumApprovalRequest": {
+      "type": "object",
+      "required": [
+        "agentId",
+        "title",
+        "details",
+        "correlationId"
+      ],
+      "properties": {
+        "agentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "details": {
+          "type": "string",
+          "minLength": 1
+        },
+        "itemLink": {
+          "type": "string",
+          "format": "uri"
+        },
+        "itemLinkDescription": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "causationId": {
+          "type": "string"
+        }
       }
+    },
+    "BoardQuorumApprovalResponse": {
+      "type": "object",
+      "required": [
+        "status",
+        "correlationId",
+        "quorumSize",
+        "boardSize",
+        "approvedCount",
+        "quorumMet",
+        "approvalEnvelope"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed"
+          ]
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "flowRunId": {
+          "type": "string"
+        },
+        "decisionId": {
+          "type": "string"
+        },
+        "quorumSize": {
+          "type": "integer",
+          "enum": [
+            3
+          ]
+        },
+        "boardSize": {
+          "type": "integer",
+          "enum": [
+            7
+          ]
+        },
+        "approvedCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7
+        },
+        "responseCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7
+        },
+        "quorumMet": {
+          "type": "boolean"
+        },
+        "responses": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "approvalEnvelope": {
+          "$ref": "#/components/schemas/ApprovalEnvelope"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "SharePointDocumentWriteRequest": {
+      "type": "object",
+      "required": [
+        "agentId",
+        "filename",
+        "documentType",
+        "mode",
+        "contentBase64",
+        "contentSha256",
+        "correlationId"
+      ],
+      "properties": {
+        "agentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "filename": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "documentType": {
+          "type": "string",
+          "enum": [
+            "approval",
+            "audit",
+            "compliance",
+            "contract",
+            "deployment",
+            "incident",
+            "kip",
+            "ncd",
+            "runbook",
+            "settlement",
+            "statement",
+            "treasury"
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "create",
+            "update"
+          ]
+        },
+        "expectedETag": {
+          "type": "string",
+          "description": "Required for update and prohibited for create."
+        },
+        "contentBase64": {
+          "type": "string",
+          "format": "byte",
+          "description": "Base64 document content, maximum decoded size 4 MiB."
+        },
+        "contentSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "causationId": {
+          "type": "string"
+        }
+      }
+    },
+    "SharePointDocumentWriteResponse": {
+      "type": "object",
+      "required": [
+        "status",
+        "site",
+        "documentType",
+        "contentSha256",
+        "correlationId"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "created",
+            "updated"
+          ]
+        },
+        "site": {
+          "type": "string",
+          "enum": [
+            "https://docs.korenet.cloud"
+          ]
+        },
+        "documentType": {
+          "type": "string"
+        },
+        "contentSha256": {
+          "type": "string"
+        },
+        "spUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "spItemId": {
+          "type": "string"
+        },
+        "eTag": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        },
+        "filename": {
+          "type": "string"
+        },
+        "bytes": {
+          "type": "integer"
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "uploadedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "SovereignSignatureRequest": {
+      "type": "object",
+      "required": [
+        "agentId",
+        "title",
+        "details",
+        "documentName",
+        "documentSha256",
+        "signatureType",
+        "correlationId"
+      ],
+      "properties": {
+        "agentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "details": {
+          "type": "string",
+          "minLength": 1
+        },
+        "documentName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "documentSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "signatureType": {
+          "type": "string",
+          "enum": [
+            "HMAC",
+            "ES"
+          ]
+        },
+        "itemLink": {
+          "type": "string",
+          "format": "uri"
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "causationId": {
+          "type": "string"
+        }
+      }
+    },
+    "SovereignSignatureResponse": {
+      "type": "object",
+      "required": [
+        "status",
+        "correlationId",
+        "signerId",
+        "documentSha256",
+        "signatureType",
+        "signatureRef",
+        "auditCertificateId",
+        "approvalEnvelope"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "signed"
+          ]
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "flowRunId": {
+          "type": "string"
+        },
+        "signerId": {
+          "type": "string"
+        },
+        "documentSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "signatureType": {
+          "type": "string",
+          "enum": [
+            "HMAC",
+            "ES"
+          ]
+        },
+        "signatureRef": {
+          "type": "string"
+        },
+        "auditCertificateId": {
+          "type": "string"
+        },
+        "approvalEnvelope": {
+          "$ref": "#/components/schemas/ApprovalEnvelope"
+        },
+        "signedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "TeamsApprovalRequest": {
+      "type": "object",
+      "required": [
+        "agentId",
+        "recipient",
+        "title",
+        "details",
+        "correlationId"
+      ],
+      "properties": {
+        "agentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recipient": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Power Automate recipient identifier resolved by the configured flow."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "details": {
+          "type": "string",
+          "minLength": 1
+        },
+        "itemLink": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional Work IQ or SharePoint evidence URL."
+        },
+        "itemLinkDescription": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "causationId": {
+          "type": "string"
+        }
+      }
+    },
+    "TeamsApprovalResponse": {
+      "type": "object",
+      "required": [
+        "status",
+        "correlationId",
+        "completedAt"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed"
+          ]
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "flowRunId": {
+          "type": "string"
+        },
+        "approvalId": {
+          "type": "string"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "comments": {
+          "type": "string"
+        },
+        "responder": {
+          "type": "string"
+        },
+        "approvalEnvelope": {
+          "$ref": "#/components/schemas/ApprovalEnvelope"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
     }
   }
 }
