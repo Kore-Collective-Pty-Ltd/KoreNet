@@ -419,32 +419,32 @@ Invoice XI-KC2025-00120
             ["Check Type", "Status", "Details"],
             [
                 "AML Screening",
-                "âœ… PASSED",
+                "✅ PASSED",
                 "Beneficiary cleared against sanctions lists",
             ],
             [
                 "Institutional Account Validation",
-                "âœ… PASSED",
+                "✅ PASSED",
                 "Barclays institutional account verified",
             ],
             [
                 "Large Value Approval",
-                "âœ… PASSED",
+                "✅ PASSED",
                 "200M USD drawdown approved by authorized signatories",
             ],
             [
                 "UK FCA Compliance",
-                "âœ… PASSED",
+                "✅ PASSED",
                 "Financial Conduct Authority regulations compliance verified",
             ],
             [
                 "CHAPS Settlement Rules",
-                "âœ… PASSED",
+                "✅ PASSED",
                 "Bank of England CHAPS settlement rules compliance verified",
             ],
             [
                 "Invoice Verification",
-                "âœ… PASSED",
+                "✅ PASSED",
                 "Invoice XI-KC2025-00120 validated and approved",
             ],
         ]
@@ -486,32 +486,32 @@ Invoice XI-KC2025-00120
             ["Operation", "Status", "Details"],
             [
                 "Institutional Vault Creation",
-                "âœ… COMPLETED",
+                "✅ COMPLETED",
                 "Vault created with institutional compliance settings",
             ],
             [
                 "Barclays Account Pairing",
-                "âœ… COMPLETED",
+                "✅ COMPLETED",
                 "Trust account paired with vault for T+0 settlement",
             ],
             [
                 "Infinity Vault Drawdown",
-                "âœ… COMPLETED",
+                "✅ COMPLETED",
                 "200M USD drawn from master vault with multi-sig approval",
             ],
             [
                 "Payment Processing",
-                "âœ… COMPLETED",
+                "✅ COMPLETED",
                 "SWIFT MT103 payment processed via CHAPS",
             ],
             [
                 "Vault Pairing Dissolution",
-                "âœ… COMPLETED",
+                "✅ COMPLETED",
                 "Pairing dissolved after successful payment",
             ],
             [
                 "Master Vault Sync",
-                "âœ… COMPLETED",
+                "✅ COMPLETED",
                 "Transaction synced with master vault for reporting",
             ],
         ]
@@ -579,7 +579,7 @@ Invoice XI-KC2025-00120
             if response.status_code == 200:
                 result = response.json()
                 print(
-                    f"âœ… Barclays 200M USD Institutional Drawdown Successfully Processed"
+                    f"✅ Barclays 200M USD Institutional Drawdown Successfully Processed"
                 )
                 print(f"Transaction ID: {result.get('transactionId')}")
                 print(f"Amount: ${self.amount:,.2f} {self.currency}")
@@ -677,7 +677,7 @@ def main():
     if "error" not in result:
         pdf_file = processor.generate_consolidated_pdf()
 
-        print(f"âœ… Generated consolidated PDF: {pdf_file}")
+        print(f"✅ Generated consolidated PDF: {pdf_file}")
         print(
             f"ðŸ“„ Contains: MT103 + OTT + PACS.008 + Deep Ledger Trace + Compliance + Vault Operations"
         )
@@ -685,7 +685,7 @@ def main():
         print(f"ðŸ¦ Bank: {processor.beneficiary_bank}")
         print(f"ðŸ“‹ Invoice: {processor.invoice_ref}")
     else:
-        print(f"âŒ Drawdown processing failed: {result}")
+        print(f"❌ Drawdown processing failed: {result}")
 
     print("=" * 80)
 

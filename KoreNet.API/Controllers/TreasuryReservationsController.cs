@@ -35,9 +35,9 @@ namespace KoreNet.API.Controllers
             _logger             = logger;
         }
 
-        // â”€â”€ NEW TWO-PHASE API â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── NEW TWO-PHASE API ────────────────────────────────────────────────────
         /// <summary>
-        /// Phase 1 â€“ Prepare (lock funds).
+        /// Phase 1 – Prepare (lock funds).
         /// Idempotent: same IdempotencyKey + payload returns the existing reservation (200).
         /// </summary>
         /// <response code="200">Reservation prepared (or idempotent repeat).</response>
@@ -142,7 +142,7 @@ namespace KoreNet.API.Controllers
             }
         }
         /// <summary>
-        /// Phase 2 â€“ Commit (finalise the locked funds).
+        /// Phase 2 – Commit (finalise the locked funds).
         /// Idempotent: already-committed reservations return 200.
         /// </summary>
         /// <response code="200">Reservation committed.</response>
@@ -185,7 +185,7 @@ namespace KoreNet.API.Controllers
             }
         }
         /// <summary>
-        /// Release â€“ cancel a RESERVED reservation and restore funds.
+        /// Release – cancel a RESERVED reservation and restore funds.
         /// Idempotent: already-released/expired reservations return 200.
         /// </summary>
         /// <response code="200">Reservation released.</response>
@@ -223,7 +223,7 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        // â”€â”€ READ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── READ ─────────────────────────────────────────────────────────────────
         /// <summary>Get a reservation by ID.</summary>
         [HttpGet("{reservationId}")]
         public async Task<IActionResult> GetReservation(string reservationId, CancellationToken ct = default)
@@ -234,7 +234,7 @@ namespace KoreNet.API.Controllers
             return Ok(reservation);
         }
 
-        // â”€â”€ LEGACY ENDPOINTS (kept for backward compat) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── LEGACY ENDPOINTS (kept for backward compat) ──────────────────────────
         /// <summary>Legacy create endpoint. Use /prepare for new integrations.</summary>
         [HttpPost]
         public async Task<IActionResult> CreateReservation([FromBody] CreateReservationRequest request)
@@ -271,7 +271,7 @@ namespace KoreNet.API.Controllers
             }
         }
 
-        // â”€â”€ HEALTH / OPS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── HEALTH / OPS ──────────────────────────────────────────────────────────
         [HttpGet("health")]
         [AllowAnonymous]
         public IActionResult Health()
@@ -340,7 +340,7 @@ namespace KoreNet.API.Controllers
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
 
-        // â”€â”€ HELPERS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ── HELPERS ───────────────────────────────────────────────────────────────
 
         private static ReservationErrorResponse ErrorResponse(
             string reasonCode, string message, string? reservationId, string? correlationId)
@@ -354,7 +354,7 @@ namespace KoreNet.API.Controllers
             };
     }
 
-    // â”€â”€ Legacy request DTO â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Legacy request DTO ────────────────────────────────────────────────────────
 
     public class CreateReservationRequest
     {

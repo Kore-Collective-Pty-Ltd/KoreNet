@@ -138,7 +138,7 @@ guards against at this tier. Each failure mode has a named design remedy; each r
 obligations that the Architect must discharge.
 
 - **Quorum-insufficiency failure.** A validator network designed with insufficient quorum size -- below
-  the threshold of N validators with âŒˆ2N/3âŒ‰+1 required for finality -- cannot produce threshold
+  the threshold of N validators with ⌈2N/3⌉+1 required for finality -- cannot produce threshold
   signatures and will halt. The Architect must specify the minimum quorum size for the target corridor
   and provide fault-domain placement sufficient to survive a single-site failure without falling below
   threshold. Failure to do so is the primary compliance risk under BIS Principles.
@@ -224,7 +224,7 @@ At the Architect tier, candidates are responsible for designing the following su
    from the canonical sequence in an ADR.
 
 2. **Validator activation topology.** The Architect specifies how new validators enter the active set
-   without temporarily reducing the threshold below âŒˆ2N/3âŒ‰+1. The standard pattern is a two-phase
+   without temporarily reducing the threshold below ⌈2N/3⌉+1. The standard pattern is a two-phase
    activation: the new validator joins as an observer, accumulates `EpochRetroAttestation` records across
    at least one full epoch, and then graduates into the active signing set at the next epoch boundary.
    The graduation is gated through `GenesisPipeline` stage 5 (quorum-sponsor countersignature), which
@@ -328,13 +328,13 @@ document the chain-of-custody path from root to operational key in the `Validato
 
 #### 4.1.7 `BFTQuorum` capacity and sizing
 
-`BFTQuorum` represents: *âŒˆ2N/3âŒ‰+1 threshold signature rule enforced per epoch.*
+`BFTQuorum` represents: *⌈2N/3⌉+1 threshold signature rule enforced per epoch.*
 
 The Architect determines the value of N -- the total validator count -- and thereby the minimum quorum
-threshold âŒˆ2N/3âŒ‰+1. The following table illustrates the relationship between N, threshold, and fault
+threshold ⌈2N/3⌉+1. The following table illustrates the relationship between N, threshold, and fault
 tolerance:
 
-| Total validators (N) | Quorum threshold âŒˆ2N/3âŒ‰+1 | Max byzantine faults | Min honest validators |
+| Total validators (N) | Quorum threshold ⌈2N/3⌉+1 | Max byzantine faults | Min honest validators |
 |---:|---:|---:|---:|
 | 4 | 3 | 1 | 3 |
 | 7 | 5 | 2 | 5 |
@@ -446,7 +446,7 @@ for the current session.
 
 #### 4.2.6 `BFTQuorum` design implications for KoreChain
 
-The quorum threshold âŒˆ2N/3âŒ‰+1 determines the minimum signature count required before `KoreChain` will
+The quorum threshold ⌈2N/3⌉+1 determines the minimum signature count required before `KoreChain` will
 accept a block as final. The Architect must ensure that the `FinalityCertificate` production path --
 from threshold-signature aggregation in `KoreMesh` to record writing in `KoreChain` -- completes within
 the 90-second write SLO. Under peak load with N=31, the aggregation path must complete within 30 seconds
@@ -491,7 +491,7 @@ accumulate threshold-level support among honest validators.
    and resilience to node-churn, which must not drop the gossip fanout below the minimum threshold
    required for `BFTQuorum` to observe all attestations before the signing deadline. The canonical
    choice for a N=10 corridor is a structured gossip overlay with fanout=4 and a propagation time of
-   approximately 3 hops (t_gossip â‰ˆ 150 ms for inter-continental deployment).
+   approximately 3 hops (t_gossip ≈ 150 ms for inter-continental deployment).
 
 2. **DoubleSignGuard placement.** `DoubleSignGuard` runs as a detector on each validator node and on
    designated sentinel nodes. The Architect must specify: the detection window (the number of slots back
@@ -521,7 +521,7 @@ accumulate threshold-level support among honest validators.
 
 | Component | Description | Architectural concern |
 |---|---|---|
-| `BFTQuorum` | âŒˆ2N/3âŒ‰+1 threshold signature rule enforced per epoch | Aggregation latency, signature scheme |
+| `BFTQuorum` | ⌈2N/3⌉+1 threshold signature rule enforced per epoch | Aggregation latency, signature scheme |
 | `DoubleSignGuard` | Detector preventing double-signing across forks | Detection window, evidence format, escalation |
 | `AttestationGossip` | Peer gossip channel carrying attestations across mesh | Topology, fanout, propagation latency |
 | `BondSlashSchedule` | Economic penalty schedule tied to offence severity | Governance, versioning, KoreChain consistency |
@@ -577,13 +577,13 @@ their trade-offs are as follows.
 | Rolling-21 | 21 validators with epoch-by-epoch rotation | 21 | 14 | 2 domains simultaneously | High-churn corridors |
 
 The fault-tolerance column assumes that validators are placed to satisfy the domain-placement rule: no
-single fault domain contains more than âŒŠN/3âŒ‹ validators.
+single fault domain contains more than ⌊N/3⌋ validators.
 
 #### 5.1.1 Fault-domain placement rules
 
-1. No single fault domain may contain more than âŒŠN/3âŒ‹ validators, where N is the total active
+1. No single fault domain may contain more than ⌊N/3⌋ validators, where N is the total active
    validator count.
-2. No two validators that together constitute more than âŒŠ(N-1)/3âŒ‹ of the total set may share a
+2. No two validators that together constitute more than ⌊(N-1)/3⌋ of the total set may share a
    physical network segment.
 3. Each validator must have an independent power circuit, network uplink, and storage subsystem within
    its fault domain.
@@ -603,7 +603,7 @@ t_agg = t_gossip * ceil(log2(N)) + t_verify * (N - threshold + 1)
 
 Where `t_gossip` is the single-hop `AttestationGossip` propagation time and `t_verify` is the
 per-signature RSA-4096 verification time (approximately 0.5 ms on reference hardware). For N=10 and
-t_gossip=50 ms: t_agg â‰ˆ 50*ceil(log2(10)) + 0.5*(10-7+1) = 50*4 + 2 = 202 ms. This is well within
+t_gossip=50 ms: t_agg ≈ 50*ceil(log2(10)) + 0.5*(10-7+1) = 50*4 + 2 = 202 ms. This is well within
 the 90-second finality SLO but must be held in mind when setting the block interval for high-throughput
 scenarios.
 
@@ -613,7 +613,7 @@ For corridors governed by BIS Principles for Financial Market Infrastructures, t
 a single-site failure without SLO breach. This requires that the quorum threshold can be satisfied from
 the remaining sites after removing the largest single site. The Architect must demonstrate this property
 explicitly in the topology ADR, using a fault-domain table to show that the remaining validators exceed
-âŒˆ2N/3âŒ‰+1 after removing any single domain. For N=10 with a 2-2-2-2-2 placement, removal of any single
+⌈2N/3⌉+1 after removing any single domain. For N=10 with a 2-2-2-2-2 placement, removal of any single
 domain leaves 8 validators, which exceeds the threshold of 7. BIS single-site-loss tolerance is satisfied.
 
 ### 5.2 Key Management Architecture
@@ -703,7 +703,7 @@ signature aggregation. The Architect must make the following design decisions fo
    The canonical value is 4 x block_interval (24 seconds). Shorter timeouts improve liveness under
    transient failures but increase the overhead of view changes under degraded network conditions.
 
-4. **Finality rule.** A block is final when it has accumulated âŒˆ2N/3âŒ‰+1 threshold signatures on its
+4. **Finality rule.** A block is final when it has accumulated ⌈2N/3⌉+1 threshold signatures on its
    hash. The `FinalityCertificate` is produced immediately upon finalisation and written to `KoreChain`
    within the 90-second SLO. No block is treated as final by external consumers before the certificate
    is anchored.
@@ -715,9 +715,9 @@ properties in the presence of network partitions (as established by the FLP impo
 KoreChain design prioritises safety over liveness: the network halts rather than produces conflicting
 finalised blocks.
 
-- **Safety:** No two conflicting blocks are final. Safety holds as long as fewer than âŒŠ(N-1)/3âŒ‹
+- **Safety:** No two conflicting blocks are final. Safety holds as long as fewer than ⌊(N-1)/3⌋
   validators are byzantine, regardless of network conditions.
-- **Liveness:** The network produces blocks continuously. Liveness holds as long as more than âŒˆ2N/3âŒ‰
+- **Liveness:** The network produces blocks continuously. Liveness holds as long as more than ⌈2N/3⌉
   validators are honest and responsive. Liveness may be temporarily sacrificed during a network
   partition; it is restored as soon as the partition heals without violating safety.
 
@@ -741,7 +741,7 @@ korecli governance proposal create \
   --corridor <corridor_ref>
 
 # Step 3: Collect threshold-signature approval from current quorum
-# (minimum âŒˆ2N/3âŒ‰+1 signatures required)
+# (minimum ⌈2N/3⌉+1 signatures required)
 
 # Step 4: At epoch N boundary, GenesisPipeline stages the activation
 # Validators not at the new version are marked SUSPENDED before the boundary
@@ -757,8 +757,8 @@ korecli governance proposal create \
 | Scenario | Validators lost | Network state | Recovery path | Target RTO |
 |---|---|---|---|---|
 | Single-node failure | 1 | Running (quorum intact) | Hot-standby automatic failover | < 60 s |
-| Single-site failure | Up to âŒŠN/3âŒ‹ | Running (quorum intact) | Cold-standby activation via GenesisPipeline | < 15 min |
-| Split quorum | > âŒŠ(N-1)/3âŒ‹ | Halted | Sovereign reconstitution procedure | < 4 hours |
+| Single-site failure | Up to ⌊N/3⌋ | Running (quorum intact) | Cold-standby activation via GenesisPipeline | < 15 min |
+| Split quorum | > ⌊(N-1)/3⌋ | Halted | Sovereign reconstitution procedure | < 4 hours |
 | Total set loss | All nodes | Halted | Deterministic replay + sovereign re-genesis | < 24 hours |
 
 The Architect must document and test each recovery tier at least quarterly. Test evidence must be
@@ -846,7 +846,7 @@ segment and power domain. The corridor's settlement SLO requires block finality 
 #### Decision
 
 Select N=10 validators placed across five fault domains in a 2-2-2-2-2 distribution. The quorum
-threshold is âŒˆ2x10/3âŒ‰+1 = 7 of 10. After removing any single fault domain (2 validators), the remaining
+threshold is ⌈2x10/3⌉+1 = 7 of 10. After removing any single fault domain (2 validators), the remaining
 8 validators exceed the quorum threshold of 7. Single-site-loss tolerance is satisfied.
 
 Three cold-standby validators are provisioned in a sixth domain, on-call for activation via the
@@ -858,7 +858,7 @@ are simultaneously unavailable.
 
 1. Infrastructure cost is proportionally higher than a minimal N=7 design, but the additional three
    validators provide quantifiable risk reduction against the cost of a corridor halt.
-2. The gossip propagation time increases marginally for N=10; modelled t_agg â‰ˆ 180 ms at t_gossip=50 ms.
+2. The gossip propagation time increases marginally for N=10; modelled t_agg ≈ 180 ms at t_gossip=50 ms.
 3. `BondSlashSchedule` economic parameters must be calibrated for N=10 to maintain deterrence strength.
 4. `ValidatorDossier` programme must cover 10+3=13 legal entities.
 
@@ -1072,7 +1072,7 @@ reference during viva, written examination, or artefact-inspection sessions:
    `ConsensusReplay`, `CheckpointManifest`, `BondSlashSchedule`, `FinalityCertificate`,
    `ValidatorUptimeSLO`, and `EpochRetroAttestation`.
 
-2. Compute the BFT quorum threshold âŒˆ2N/3âŒ‰+1 for any given N and verify whether a stated fault-domain
+2. Compute the BFT quorum threshold ⌈2N/3⌉+1 for any given N and verify whether a stated fault-domain
    placement satisfies single-site-loss tolerance under BIS Principles.
 
 3. Describe the three-tier `ValidatorKeyHierarchy` and state the FIPS 140-2 level required at each tier,
@@ -1184,7 +1184,7 @@ item on this checklist without reference to any document.
 - [ ] I can state the evidence retention period (7 years).
 
 **Quorum mathematics**
-- [ ] I can compute the BFT threshold formula: âŒˆ2N/3âŒ‰+1.
+- [ ] I can compute the BFT threshold formula: ⌈2N/3⌉+1.
 - [ ] I can verify single-site-loss tolerance for any given placement.
 - [ ] I can compute t_agg given N and t_gossip.
 - [ ] I can state the minimum N for a sovereign production corridor (N=7).
@@ -1226,8 +1226,8 @@ item on this checklist without reference to any document.
 | KoreChain anchor cadence (minimum) | 15 minutes | Sovereign doctrine |
 | Evidence retention period | 7 years | Sovereign doctrine |
 | Minimum N for production corridor | 7 | Sovereign production policy |
-| BFT threshold formula | âŒˆ2N/3âŒ‰+1 | BFT mathematics |
-| Max domain size (single-site-loss) | âŒŠN/3âŒ‹ | Sovereign topology policy |
+| BFT threshold formula | ⌈2N/3⌉+1 | BFT mathematics |
+| Max domain size (single-site-loss) | ⌊N/3⌋ | Sovereign topology policy |
 | Max checkpoint interval | 24 epochs | Sovereign DR policy |
 | FIPS 140-2 root tier | Level 3 | MAS Notice PSN02 |
 | FIPS 140-2 epoch/operational tier | Level 2 minimum | MAS Notice PSN02 |
@@ -1396,5 +1396,5 @@ infraction is awarded the credential. The credential is held for life subject to
 The credential renewal review requires the credential holder to demonstrate ongoing familiarity
 with: any changes to the regulatory anchors since the previous review; any updates to the sovereign
 production policy or sovereign doctrine; and any changes to the KoreChain.Validators, KoreMesh, or
-KoreChain modules that affect the design obligations in Â§11 of this handbook. Renewal is unconditional
+KoreChain modules that affect the design obligations in §11 of this handbook. Renewal is unconditional
 upon completion of this review; there is no examination at renewal.

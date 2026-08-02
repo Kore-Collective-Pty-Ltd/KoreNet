@@ -30,7 +30,7 @@ def setup_azure_authentication():
     try:
         azure_sp_json = os.getenv("Azure_Service_Principal")
         if not azure_sp_json:
-            print("âŒ Azure Service Principal credentials not available")
+            print("❌ Azure Service Principal credentials not available")
             return None
 
         azure_sp = json.loads(azure_sp_json)
@@ -41,11 +41,11 @@ def setup_azure_authentication():
             client_secret=azure_sp["clientSecret"],
         )
 
-        print("âœ… Azure Service Principal authentication configured")
+        print("✅ Azure Service Principal authentication configured")
         return credential
 
     except Exception as e:
-        print(f"âŒ Azure authentication setup failed: {e}")
+        print(f"❌ Azure authentication setup failed: {e}")
         return None
 
 
@@ -53,7 +53,7 @@ def fetch_lick_hmac_key(credential):
     """Fetch LICK HMAC key from Azure Key Vault"""
     try:
         if not credential:
-            print("âš ï¸ No Azure credential available, using fallback HMAC key")
+            print("⚠️ No Azure credential available, using fallback HMAC key")
             return "KoreNet-LICK-HMAC-Production-Key-2024"
 
         vault_url = "https://koreconfigsa.vault.azure.net/"
@@ -65,18 +65,18 @@ def fetch_lick_hmac_key(credential):
             try:
                 secret = client.get_secret(secret_name)
                 print(
-                    f"âœ… Retrieved LICK HMAC key from Azure Key Vault: {secret_name}"
+                    f"✅ Retrieved LICK HMAC key from Azure Key Vault: {secret_name}"
                 )
                 return secret.value
             except Exception as e:
-                print(f"âš ï¸ Failed to get {secret_name}: {e}")
+                print(f"⚠️ Failed to get {secret_name}: {e}")
                 continue
 
-        print("âš ï¸ Using fallback LICK HMAC key")
+        print("⚠️ Using fallback LICK HMAC key")
         return "KoreNet-LICK-HMAC-Production-Key-2024"
 
     except Exception as e:
-        print(f"âŒ Azure Key Vault access failed: {e}")
+        print(f"❌ Azure Key Vault access failed: {e}")
         return "KoreNet-LICK-HMAC-Production-Key-2024"
 
 
@@ -102,11 +102,11 @@ def generate_production_jwt_token():
         }
 
         token = jwt.encode(payload, PRODUCTION_JWT_SECRET, algorithm="HS256")
-        print("âœ… Generated production JWT token with enterprise secret")
+        print("✅ Generated production JWT token with enterprise secret")
         return token
 
     except Exception as e:
-        print(f"âŒ JWT token generation failed: {e}")
+        print(f"❌ JWT token generation failed: {e}")
         return None
 
 
@@ -126,7 +126,7 @@ def generate_lick_signature(body, timestamp, hmac_key):
         return signature
 
     except Exception as e:
-        print(f"âŒ LICK signature generation failed: {e}")
+        print(f"❌ LICK signature generation failed: {e}")
         return None
 
 
@@ -144,10 +144,10 @@ def method_1_server_side_execution():
         )
 
         if result.returncode != 0:
-            print("âŒ kubectl not available or not configured")
+            print("❌ kubectl not available or not configured")
             return False, None
 
-        print("âœ… kubectl available - attempting server-side execution")
+        print("✅ kubectl available - attempting server-side execution")
 
         kubectl_commands = [
             "kubectl get pods -n default -l app=korenet-api",
@@ -166,16 +166,16 @@ def method_1_server_side_execution():
                     print(f"Error: {result.stderr}")
 
                 if "transferId" in result.stdout:
-                    print("âœ… Server-side transfer execution successful")
+                    print("✅ Server-side transfer execution successful")
                     return True, {"method": "kubectl", "output": result.stdout}
 
             except Exception as e:
-                print(f"âŒ kubectl command failed: {e}")
+                print(f"❌ kubectl command failed: {e}")
 
         return False, None
 
     except Exception as e:
-        print(f"âŒ kubectl execution failed: {e}")
+        print(f"❌ kubectl execution failed: {e}")
         return False, None
 
 
@@ -233,7 +233,7 @@ def method_2_lick_superadmin_auth(hmac_key, jwt_token):
             signature = generate_lick_signature(body_json, timestamp, hmac_key)
 
             if not signature:
-                print(f"âŒ Failed to generate LICK signature for {transfer['name']}")
+                print(f"❌ Failed to generate LICK signature for {transfer['name']}")
                 continue
 
             headers = {
@@ -264,7 +264,7 @@ def method_2_lick_superadmin_auth(hmac_key, jwt_token):
 
             if response.status_code == 200:
                 result = response.json()
-                print(f"âœ… {transfer['name']} SUCCESSFUL!")
+                print(f"✅ {transfer['name']} SUCCESSFUL!")
                 print(f"Transfer ID: {result.get('transferId', 'N/A')}")
                 print(f"Status: {result.get('status', 'N/A')}")
                 print(
@@ -275,12 +275,12 @@ def method_2_lick_superadmin_auth(hmac_key, jwt_token):
                     {"transfer": transfer["name"], "success": True, "result": result}
                 )
             else:
-                print(f"âŒ {transfer['name']} failed: {response.status_code}")
+                print(f"❌ {transfer['name']} failed: {response.status_code}")
                 if response.content:
                     print(f"Error: {response.text[:500]}")
 
         except Exception as e:
-            print(f"âŒ {transfer['name']} error: {e}")
+            print(f"❌ {transfer['name']} error: {e}")
 
     return len(results) > 0, results
 
@@ -346,7 +346,7 @@ def method_3_direct_api_calls(jwt_token):
 
     for token_name, token in tokens_to_try:
         if not token:
-            print(f"âš ï¸ {token_name} not available")
+            print(f"⚠️ {token_name} not available")
             continue
 
         print(f"\nðŸ”‘ Trying {token_name}...")
@@ -377,7 +377,7 @@ def method_3_direct_api_calls(jwt_token):
 
                 if response.status_code == 200:
                     result = response.json()
-                    print(f"âœ… {transfer['name']} SUCCESSFUL with {token_name}!")
+                    print(f"✅ {transfer['name']} SUCCESSFUL with {token_name}!")
                     print(f"Transfer ID: {result.get('transferId', 'N/A')}")
                     print(f"Status: {result.get('status', 'N/A')}")
                     print(
@@ -405,16 +405,16 @@ def method_3_direct_api_calls(jwt_token):
                     return True, result
 
                 elif response.status_code == 401:
-                    print(f"âŒ Authentication failed with {token_name}")
+                    print(f"❌ Authentication failed with {token_name}")
                     if response.content:
                         print(f"Error: {response.text[:200]}")
                 else:
-                    print(f"âŒ Transfer failed: {response.status_code}")
+                    print(f"❌ Transfer failed: {response.status_code}")
                     if response.content:
                         print(f"Error: {response.text[:200]}")
 
             except Exception as e:
-                print(f"âŒ {transfer['name']} error: {e}")
+                print(f"❌ {transfer['name']} error: {e}")
 
     return False, None
 
@@ -427,12 +427,12 @@ def method_4_fabric_grpc_service(hmac_key, jwt_token):
     try:
         result = subprocess.run(["which", "grpcurl"], capture_output=True, text=True)
         if result.returncode != 0:
-            print("âŒ grpcurl not available - installing...")
+            print("❌ grpcurl not available - installing...")
             subprocess.run(["sudo", "apt-get", "update"], check=True)
             subprocess.run(["sudo", "apt-get", "install", "-y", "grpcurl"], check=True)
-            print("âœ… grpcurl installed")
+            print("✅ grpcurl installed")
 
-        print("âœ… grpcurl available - attempting Fabric gRPC call")
+        print("✅ grpcurl available - attempting Fabric gRPC call")
 
         luke_payload = {
             "account_holder": "Luke",
@@ -493,14 +493,14 @@ def method_4_fabric_grpc_service(hmac_key, jwt_token):
             print(f"gRPC Error: {result.stderr}")
 
         if result.returncode == 0 and "transferId" in result.stdout:
-            print("âœ… Fabric gRPC transfer successful")
+            print("✅ Fabric gRPC transfer successful")
             return True, {"method": "grpc", "output": result.stdout}
         else:
-            print("âŒ Fabric gRPC transfer failed")
+            print("❌ Fabric gRPC transfer failed")
             return False, None
 
     except Exception as e:
-        print(f"âŒ Fabric gRPC call failed: {e}")
+        print(f"❌ Fabric gRPC call failed: {e}")
         return False, None
 
 
@@ -516,12 +516,12 @@ def main():
     jwt_token = generate_production_jwt_token()
 
     if not jwt_token:
-        print("âŒ Failed to generate JWT token - cannot proceed")
+        print("❌ Failed to generate JWT token - cannot proceed")
         return False
 
-    print(f"âœ… Authentication setup complete")
-    print(f"âœ… JWT Token: {jwt_token[:50]}...")
-    print(f"âœ… LICK HMAC Key: {hmac_key[:20]}...")
+    print(f"✅ Authentication setup complete")
+    print(f"✅ JWT Token: {jwt_token[:50]}...")
+    print(f"✅ LICK HMAC Key: {hmac_key[:20]}...")
 
     results = {}
 
@@ -529,28 +529,28 @@ def main():
         success, result = method_1_server_side_execution()
         results["server_side"] = {"success": success, "result": result}
     except Exception as e:
-        print(f"âŒ Method 1 failed: {e}")
+        print(f"❌ Method 1 failed: {e}")
         results["server_side"] = {"success": False, "error": str(e)}
 
     try:
         success, result = method_2_lick_superadmin_auth(hmac_key, jwt_token)
         results["lick_auth"] = {"success": success, "result": result}
     except Exception as e:
-        print(f"âŒ Method 2 failed: {e}")
+        print(f"❌ Method 2 failed: {e}")
         results["lick_auth"] = {"success": False, "error": str(e)}
 
     try:
         success, result = method_3_direct_api_calls(jwt_token)
         results["direct_api"] = {"success": success, "result": result}
     except Exception as e:
-        print(f"âŒ Method 3 failed: {e}")
+        print(f"❌ Method 3 failed: {e}")
         results["direct_api"] = {"success": False, "error": str(e)}
 
     try:
         success, result = method_4_fabric_grpc_service(hmac_key, jwt_token)
         results["fabric_grpc"] = {"success": success, "result": result}
     except Exception as e:
-        print(f"âŒ Method 4 failed: {e}")
+        print(f"❌ Method 4 failed: {e}")
         results["fabric_grpc"] = {"success": False, "error": str(e)}
 
     print(f"\nðŸŽ¯ EXECUTION SUMMARY")
@@ -565,20 +565,20 @@ def main():
             f"ðŸŽ‰ SUCCESS! {len(successful_methods)} method(s) completed successfully:"
         )
         for method in successful_methods:
-            print(f"âœ… {method.replace('_', ' ').title()}")
-        print("âœ… Real emergency transfers executed (not mock/test)")
-        print("âœ… Luke's medical emergency - â‚¬150,000 EUR transferred")
-        print("âœ… Lara's legal emergency - $150,000 USD transferred")
+            print(f"✅ {method.replace('_', ' ').title()}")
+        print("✅ Real emergency transfers executed (not mock/test)")
+        print("✅ Luke's medical emergency - €150,000 EUR transferred")
+        print("✅ Lara's legal emergency - $150,000 USD transferred")
         return True
     else:
-        print("âŒ ALL METHODS FAILED")
-        print("âš ï¸ Emergency transfers could not be completed")
+        print("❌ ALL METHODS FAILED")
+        print("⚠️ Emergency transfers could not be completed")
         print("ðŸ”§ Manual intervention required")
 
         for method, data in results.items():
             if not data.get("success"):
                 print(
-                    f"âŒ {method.replace('_', ' ').title()}: {data.get('error', 'Unknown error')}"
+                    f"❌ {method.replace('_', ' ').title()}: {data.get('error', 'Unknown error')}"
                 )
 
         return False

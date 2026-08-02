@@ -68,7 +68,7 @@ def execute_blackstone_transfer_rest():
 
     print("ðŸ¦ EXECUTING 250K GBP TRANSFER TO BLACKSTONE UK INVESTMENTS (REST API)")
     print("=" * 70)
-    print(f"ðŸ’° Amount: Â£{transfer_payload['amount']:,}")
+    print(f"ðŸ’° Amount: £{transfer_payload['amount']:,}")
     print(f"ðŸ¢ Beneficiary: {transfer_payload['recipientName']}")
     print(f"ðŸ¦ Bank: {transfer_payload['recipientBankName']}")
     print(f"ðŸ“§ IBAN: {transfer_payload['recipientIban']}")
@@ -91,7 +91,7 @@ def execute_blackstone_transfer_rest():
             print(f"ðŸ“¡ Response Status: {response.status_code}")
 
             if response.status_code == 200:
-                print("âœ… TRANSFER EXECUTED SUCCESSFULLY!")
+                print("✅ TRANSFER EXECUTED SUCCESSFULLY!")
                 print(f"ðŸ“‹ Response: {response.text}")
 
                 try:
@@ -116,18 +116,18 @@ def execute_blackstone_transfer_rest():
                 print("ðŸ” Endpoint not found - trying next endpoint")
 
             else:
-                print(f"âš ï¸  Request failed with status {response.status_code}")
+                print(f"⚠️  Request failed with status {response.status_code}")
                 print(f"ðŸ“‹ Response: {response.text}")
 
         except requests.exceptions.ConnectionError:
             print("ðŸŒ Connection error - API may be down")
         except requests.exceptions.Timeout:
-            print("â° Request timed out")
+            print("⏰ Request timed out")
         except Exception as e:
             print(f"ðŸ’¥ Unexpected error: {e}")
 
     if not success:
-        print("\nâŒ ALL ENDPOINTS FAILED - TRYING ALTERNATIVE APPROACH")
+        print("\n❌ ALL ENDPOINTS FAILED - TRYING ALTERNATIVE APPROACH")
 
         direct_ip_url = f"https://4.236.240.87/api/transfer/wise-business-transfer"
         headers["Host"] = "api.korenet.cloud"
@@ -148,7 +148,7 @@ def execute_blackstone_transfer_rest():
             print(f"ðŸ“‹ Response: {response.text}")
 
             if response.status_code == 200:
-                print("âœ… TRANSFER EXECUTED SUCCESSFULLY VIA DIRECT IP!")
+                print("✅ TRANSFER EXECUTED SUCCESSFULLY VIA DIRECT IP!")
                 success = True
 
                 try:
@@ -175,11 +175,11 @@ def main():
 
     print("\n" + "=" * 70)
     if success:
-        print("âœ… BLACKSTONE TRANSFER EXECUTION COMPLETED SUCCESSFULLY")
+        print("✅ BLACKSTONE TRANSFER EXECUTION COMPLETED SUCCESSFULLY")
         print("ðŸ“‹ Transfer initiated via KoreNet REST API")
         print("ðŸ” Monitor transaction status through KoreNet audit logs")
     else:
-        print("âŒ BLACKSTONE TRANSFER EXECUTION FAILED")
+        print("❌ BLACKSTONE TRANSFER EXECUTION FAILED")
         print("ðŸ”§ All REST API endpoints failed - infrastructure issues detected")
         print("ðŸ’¡ Consider direct server access or alternative execution methods")
 

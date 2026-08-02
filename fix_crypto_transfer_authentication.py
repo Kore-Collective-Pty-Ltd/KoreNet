@@ -21,22 +21,22 @@ def generate_production_jwt_token():
         decoded_secret = base64.b64decode(jwt_secret)
         secret_string = decoded_secret.decode("utf-8")
         key_bytes = base64.b64decode(secret_string)
-        print(f"âœ… Using double base64 decoded secret, length: {len(key_bytes)} bytes")
+        print(f"✅ Using double base64 decoded secret, length: {len(key_bytes)} bytes")
     except Exception:
         try:
             key_bytes = base64.b64decode(jwt_secret)
             print(
-                f"âœ… Using single base64 decoded secret, length: {len(key_bytes)} bytes"
+                f"✅ Using single base64 decoded secret, length: {len(key_bytes)} bytes"
             )
         except Exception:
             key_bytes = jwt_secret.encode("utf-8")
-            print(f"âœ… Using UTF8 encoded secret, length: {len(key_bytes)} bytes")
+            print(f"✅ Using UTF8 encoded secret, length: {len(key_bytes)} bytes")
 
     if len(key_bytes) not in [16, 24, 32]:
         import hashlib
 
         key_bytes = hashlib.sha256(key_bytes).digest()
-        print(f"âœ… Applied SHA256 hash, final length: {len(key_bytes)} bytes")
+        print(f"✅ Applied SHA256 hash, final length: {len(key_bytes)} bytes")
 
     payload = {
         "iss": "korenet.cloud",
@@ -172,23 +172,23 @@ def main():
     print(f"{'='*60}")
 
     if vault_status == 200:
-        print("âœ… crypto-transfer-legacy: VAULT LOOKUP FIXED")
+        print("✅ crypto-transfer-legacy: VAULT LOOKUP FIXED")
     elif vault_status == 400:
-        print("âš ï¸ crypto-transfer-legacy: Still has vault lookup issues")
+        print("⚠️ crypto-transfer-legacy: Still has vault lookup issues")
     else:
-        print("âŒ crypto-transfer-legacy: Connection error")
+        print("❌ crypto-transfer-legacy: Connection error")
 
     for result in auth_results:
         endpoint = result["endpoint"]
         status = result["status_code"]
 
         if status == 200:
-            print(f"âœ… {endpoint}: AUTHENTICATION FIXED")
+            print(f"✅ {endpoint}: AUTHENTICATION FIXED")
         elif status == 401:
-            print(f"âŒ {endpoint}: Still has JWT signature issues")
+            print(f"❌ {endpoint}: Still has JWT signature issues")
         elif status == 400:
             print(
-                f"âš ï¸ {endpoint}: Authentication works, but request validation issues"
+                f"⚠️ {endpoint}: Authentication works, but request validation issues"
             )
         else:
             print(f"ðŸ’¥ {endpoint}: Connection error")
@@ -201,7 +201,7 @@ def main():
         f.write(working_token)
 
     print(f"\nðŸ’¾ Token saved to: /home/ubuntu/korenet_production_jwt_token.txt")
-    print(f"\nâœ… Crypto-transfer authentication fix complete!")
+    print(f"\n✅ Crypto-transfer authentication fix complete!")
 
 
 if __name__ == "__main__":

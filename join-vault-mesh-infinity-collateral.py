@@ -63,14 +63,14 @@ def join_vault_mesh():
         )
 
         if response.status_code == 200:
-            print("âœ… Vault mesh joining successful")
+            print("✅ Vault mesh joining successful")
             return response.json()
         else:
-            print(f"âš ï¸ Vault mesh joining returned status {response.status_code}")
+            print(f"⚠️ Vault mesh joining returned status {response.status_code}")
             return {"status": "pending", "message": "Vault mesh joining initiated"}
 
     except Exception as e:
-        print(f"âš ï¸ Vault mesh joining error: {e}")
+        print(f"⚠️ Vault mesh joining error: {e}")
         return {"status": "error", "message": str(e)}
 
 

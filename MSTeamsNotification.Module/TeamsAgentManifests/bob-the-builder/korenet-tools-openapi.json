@@ -694,7 +694,7 @@
       "post": {
         "operationId": "subscribeToTopic",
         "summary": "Subscribe this agent to an EventBus topic",
-        "description": "Registers this agent as a consumer of a Service Bus topic. Use to declare runtime interest in domain events. Subscription is idempotent â€” calling again updates filter rules. Requires the agent's callback endpoint to be declared via handleEventCallback.",
+        "description": "Registers this agent as a consumer of a Service Bus topic. Use to declare runtime interest in domain events. Subscription is idempotent — calling again updates filter rules. Requires the agent's callback endpoint to be declared via handleEventCallback.",
         "requestBody": {
           "required": true,
           "content": { "application/json": { "schema": { "type": "object", "required": ["topic","agentId","callbackUrl"], "properties": { "topic": { "type": "string" }, "agentId": { "type": "string" }, "callbackUrl": { "type": "string", "format": "uri" }, "filterExpression": { "type": "string", "description": "Service Bus SQL filter expression for selective delivery" }, "correlationId": { "type": "string", "format": "uuid" } } } } }
@@ -719,7 +719,7 @@
       "post": {
         "operationId": "acknowledgeMessage",
         "summary": "Acknowledge (complete) a received EventBus message",
-        "description": "Completes a message received via receiveMessages using its lockToken. Must be called after processing to remove the message from the queue. On processing error, do NOT ack â€” call publishError instead and let the message dead-letter.",
+        "description": "Completes a message received via receiveMessages using its lockToken. Must be called after processing to remove the message from the queue. On processing error, do NOT ack — call publishError instead and let the message dead-letter.",
         "requestBody": {
           "required": true,
           "content": { "application/json": { "schema": { "type": "object", "required": ["lockToken","agentId","topic"], "properties": { "lockToken": { "type": "string" }, "agentId": { "type": "string" }, "topic": { "type": "string" }, "correlationId": { "type": "string", "format": "uuid" } } } } }
