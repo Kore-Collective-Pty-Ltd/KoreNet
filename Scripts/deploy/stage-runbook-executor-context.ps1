@@ -84,8 +84,11 @@ $scriptFiles = @(
     "Scripts/rb_swift_confirmation_escalation_tx_001.py",
     "Scripts/rb_inotrah_trusted_beneficiary_onboard_001.py",
     "Scripts/rb_portal_aad_callbacks_001.py",
+    "Scripts/rb_standardbank_credential_identity_provision_001.py",
     "Scripts/rb_kcm_host_swap_001.py",
     "Scripts/rb_bofa_prologis_edge_converge_001.py",
+    "Scripts/rb_prologis_tenant_provision_001.py",
+    "Scripts/rb_deploy_001.py",
     "Scripts/rb_bob_m365_hub_plugin_publish_001.py",
     "Scripts/rb_bob_teams_twoway_repair_001.py",
     "Scripts/issue_fleet_koreids.py"
@@ -125,5 +128,7 @@ Copy-RepoPath "config/runbooks/rb-bofa-prologis-h2h-submit-001.yaml"
 Copy-RepoPath "config/vaults" -Recurse
 Copy-RepoPath "config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml"
 Copy-RepoPath "korenet_portal/visibility_settlements.json"
+Copy-RepoPath "Infrastructure/apim/korenet-api-gateway/generated/main.json"
+Copy-RepoPath "Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json"
 
 Write-Output $StageRoot
