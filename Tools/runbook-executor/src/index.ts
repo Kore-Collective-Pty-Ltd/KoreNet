@@ -130,6 +130,7 @@ const ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID = 'RB-ADO-MCP-FLEET-PIPELINE-SETUP
 const COPILOT_PRIME_CATALOG_DEPLOY_RUNBOOK_ID = 'RB-COPILOT-PRIME-CATALOG-DEPLOY-001';
 const BOB_M365_HUB_PLUGIN_PUBLISH_RUNBOOK_ID = 'RB-BOB-M365-HUB-PLUGIN-PUBLISH-001';
 const BOB_TEAMS_TWOWAY_REPAIR_RUNBOOK_ID = 'RB-BOB-TEAMS-TWOWAY-REPAIR-001';
+const APIM_GATEWAY_DEPLOY_RUNBOOK_ID = 'RB-DEPLOY-001';
 const QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID =
   'RB-QUANTUM-SOVEREIGN-MESH-WIREUP-DEPLOY-V1';
 const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0';
@@ -2097,6 +2098,25 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN unless execute=true. Repairs only Bob BotAgents__13__Name/AppId/AppPassword on default/korenet-korenet-msteams, verifies the existing Secret key without exposing its value, health-gates the rollout, and removes only the exact stale korenet ingress. Requires exact phrase, RS256 approval envelope, durable nonce, PNR Armed/kill-switch clear, and execution intent; rollback restores the prior deployment revision and any deleted ingress.',
   },
   {
+    runbookId: APIM_GATEWAY_DEPLOY_RUNBOOK_ID,
+    title: 'KoreNet APIM Phase-1 Front Door Deployment',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_APIM_GATEWAY_DEPLOY_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['execute', 'executionIntentObject'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-DEPLOY-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN unless execute=true. Hash-bound APIM-only ARM deployment with origin TLS/health, authenticated error-relay, validate/what-if, APIM resource allowlist, idempotency, and bounded create rollback. Does not mutate DNS, Kubernetes, Power Platform, payments, settlements, or ledgers.',
+  },
+  {
     runbookId: QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID,
     title: 'Quantum Sovereign Mesh Wire-Up Deployment (manual kubeconfig)',
     registered: true,
@@ -2899,6 +2919,18 @@ function createMcpServer(): McpServer {
               setsCustomerVisible: true,
               risk: 'HIGH',
               note: 'DRY-RUN unless execute=true. Exact-resource Kubernetes repair with Secret-presence validation, rollout and public-health gates, stale-ingress pruning, and rollback/restore recovery.',
+            },
+            {
+              runbookId: APIM_GATEWAY_DEPLOY_RUNBOOK_ID,
+              title: 'KoreNet APIM Phase-1 Front Door Deployment',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_deploy_001.py',
+              requiredParams: ['execute', 'executionIntentObject'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN unless execute=true. Fixed-resource ARM validate/what-if and APIM deployment. Origin and authenticated error-relay preflights are mandatory; public DNS cutover and Power Automate flow creation are out of scope.',
             },
             {
               runbookId: VZ_MTLS_CERT_REISSUE_RUNBOOK_ID,
@@ -4138,6 +4170,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Bob Teams repair and rollback diagnostics.`);
+      }
+    } else if (runbookId === APIM_GATEWAY_DEPLOY_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_deploy_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review APIM validate, what-if, deployment, and rollback diagnostics.`);
       }
     } else if (runbookId === SWIFT_CONFIRMATION_ESCALATION_TX_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(

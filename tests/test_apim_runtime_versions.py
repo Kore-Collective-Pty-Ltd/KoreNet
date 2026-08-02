@@ -132,14 +132,14 @@ def test_power_automate_contract_remains_blocked_until_async_backend_exists() ->
     assert runbook["implementation"]["dispatcherBound"] is False
 
 
-def test_deployment_runbook_records_approvals_but_remains_inert() -> None:
+def test_deployment_runbook_records_approvals_and_is_source_registered() -> None:
     runbook = yaml.safe_load(DEPLOY_RUNBOOK.read_text(encoding="utf-8"))["spec"]
     decisions = runbook["operatorDecisions"]
 
-    assert runbook["registered"] is False
-    assert runbook["executable"] is False
-    assert runbook["dispatcherBound"] is False
-    assert runbook["confirmationPhraseStatus"] == "NOT_YET_VALID_UNREGISTERED"
+    assert runbook["registered"] is True
+    assert runbook["executable"] is True
+    assert runbook["dispatcherBound"] is True
+    assert runbook["confirmationPhraseStatus"] == "REQUIRED_AT_RUNTIME"
     assert decisions["backendOrigin"] == {
         "value": "https://api-origin.korenet.cloud",
         "approved": True,
