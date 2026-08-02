@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/korenet")]
-    [Authorize]
+    [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
     public class KoreNetToolsController : ControllerBase
     {
         private readonly IEventPublisher _eventPublisher;
