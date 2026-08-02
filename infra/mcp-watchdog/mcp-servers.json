@@ -2413,6 +2413,150 @@
       "workingDirectory": "C:\\Code\\korenetnew",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_BOB"
+    },
+    {
+      "name": "enterprise-operations-mcp",
+      "description": "KoreNet Enterprise Operations MCP - read-only aggregated enterprise operations observability across GBCC, KORS, PNR, KoreOps and Sentinel planes",
+      "port": 9158,
+      "healthUrl": "https://mcp-enterprise-operations.korenet.cloud/health",
+      "mcpUrl": "https://mcp-enterprise-operations.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "MEDIUM",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": [
+        "restart",
+        "enterprise-operations-mcp"
+      ],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": [
+        "@korenet/enterprise-operations-mcp@latest",
+        "--port",
+        "9158"
+      ],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_ENTERPRISE_OPERATIONS"
+    },
+    {
+      "name": "eventgrid-mcp",
+      "description": "KoreNet Event Grid MCP - read-only Azure Event Grid observability (topics, domains, system topics, event subscriptions, health)",
+      "port": 9159,
+      "healthUrl": "https://mcp-eventgrid.korenet.cloud/health",
+      "mcpUrl": "https://mcp-eventgrid.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "MEDIUM",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": [
+        "restart",
+        "eventgrid-mcp"
+      ],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": [
+        "@korenet/eventgrid-mcp@latest",
+        "--port",
+        "9159"
+      ],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_EVENTGRID"
+    },
+    {
+      "name": "koreid-mcp",
+      "description": "KoreNet KoreID MCP - read-only sovereign identity observability (KoreID issuance state, credential and passport gate status)",
+      "port": 9160,
+      "healthUrl": "https://mcp-koreid.korenet.cloud/health",
+      "mcpUrl": "https://mcp-koreid.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "MEDIUM",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": [
+        "restart",
+        "koreid-mcp"
+      ],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": [
+        "@korenet/koreid-mcp@latest",
+        "--port",
+        "9160"
+      ],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_KOREID"
+    },
+    {
+      "name": "koreorchestrator-mcp",
+      "description": "KoreNet KoreOrchestrator MCP - read-only orchestration observability (routing, recovery and orchestration run state)",
+      "port": 9161,
+      "healthUrl": "https://mcp-koreorchestrator.korenet.cloud/health",
+      "mcpUrl": "https://mcp-koreorchestrator.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "MEDIUM",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": [
+        "restart",
+        "koreorchestrator-mcp"
+      ],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": [
+        "@korenet/koreorchestrator-mcp@latest",
+        "--port",
+        "9161"
+      ],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_KOREORCHESTRATOR"
+    },
+    {
+      "name": "servicebus-mcp",
+      "description": "KoreNet Service Bus MCP - read-only Azure Service Bus observability (namespaces, queues, topics, subscriptions, dead-letter depth)",
+      "port": 9162,
+      "healthUrl": "https://mcp-servicebus.korenet.cloud/health",
+      "mcpUrl": "https://mcp-servicebus.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "MEDIUM",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": [
+        "restart",
+        "servicebus-mcp"
+      ],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": [
+        "@korenet/servicebus-mcp@latest",
+        "--port",
+        "9162"
+      ],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_SERVICEBUS"
+    },
+    {
+      "name": "suite-products-mcp",
+      "description": "KoreNet Suite Products MCP - read-only suite product observability (product catalogue, BPM workflows and account surfaces)",
+      "port": 9163,
+      "healthUrl": "https://mcp-suite-products.korenet.cloud/health",
+      "mcpUrl": "https://mcp-suite-products.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "MEDIUM",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": [
+        "restart",
+        "suite-products-mcp"
+      ],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": [
+        "@korenet/suite-products-mcp@latest",
+        "--port",
+        "9163"
+      ],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_SUITE_PRODUCTS"
     }
   ]
 }
