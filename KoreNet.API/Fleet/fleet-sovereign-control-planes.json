@@ -24,10 +24,10 @@
     { "id": "copilot-agents", "plane": "copilot", "url": "https://api.korenet.cloud/api/v1/fleet/health" },
     { "id": "cardportal", "plane": "cards", "url": "https://cardportal.korenet.cloud/health" },
     { "id": "blockchain-orchestration", "plane": "crypto", "url": "https://cryptohost.korenet.cloud/health" },
-    { "id": "bitcoin-service", "plane": "crypto", "url": "https://bitcoin-service.korenet.cloud/health" },
-    { "id": "governance-engine", "plane": "governance", "url": "https://api.korenet.cloud/api/v1/governance/health" },
+    { "id": "bitcoin-service", "plane": "crypto", "url": "https://btc.korenet.cloud/health" },
+    { "id": "governance-engine", "plane": "governance", "url": "https://governance.korenet.cloud/health" },
     { "id": "crm-portal", "plane": "crm", "url": "https://crm.korenet.cloud/health" },
-    { "id": "ncd-portal", "plane": "ncd", "url": "https://ncd-portal.korenet.cloud/health" }
+    { "id": "ncd-portal", "plane": "ncd", "url": "https://ncd.korenet.cloud/health" }
   ],
   "sovereignPersonas": [
     { "id": "PrimevalGrandmaster", "tier": "PRIMEVAL_GRANDMASTER" },
