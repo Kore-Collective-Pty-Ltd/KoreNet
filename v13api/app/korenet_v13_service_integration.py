@@ -6,8 +6,11 @@ Connects v13.0 features with existing v12.0 services
 
 import asyncio
 import json
+import os
+
 from flask import Flask, jsonify, request
 from flask_cors import CORS
+
 from korenet_v13_global_bank_integration import KoreNetV13GlobalBankRegistry
 
 app = Flask(__name__)
@@ -41,18 +44,13 @@ def get_global_banks():
         {
             "banks": banks_data,
             "total_banks": len(banks_data),
-            "global_coverage": "197 Nations",
-            "quantum_secured": True,
-            "total_value_locked": "$19.1T",
-            "settlement_time": "0ms",
-            "compliance_engines": 5,
         }
     )
 
 
 @app.route("/api/v13/route-transaction", methods=["POST"])
 def route_transaction():
-    """API endpoint for quantum transaction routing"""
+    """Route and screen a transaction. This endpoint never settles funds."""
     transaction_data = request.json
     result = asyncio.run(bank_registry.route_global_transaction(transaction_data))
     return jsonify(result)
@@ -60,21 +58,14 @@ def route_transaction():
 
 @app.route("/api/v13/quantum-metrics", methods=["GET"])
 def get_quantum_metrics():
-    """API endpoint for quantum system metrics"""
+    """System metrics. Values that are not measured are reported as null."""
     return jsonify(
         {
-            "quantum_channels": 4,
-            "quantum_encryption": "CRYSTALS-Kyber-2048",
-            "settlement_finality": "0ms",
-            "compliance_score": 0.9940,
-            "cross_border_transactions": 1247,
-            "quantum_secured": True,
-            "uptime": "100% (Since 2025-01-01)",
-            "patents": [
-                "LCX-QUANTBANK-2025",
-                "GBJ-ROUTINGAI-2025",
-                "KORE-ULTRAVAULT-2025",
-            ],
+            "settlement_finality": None,
+            "compliance_score": None,
+            "cross_border_transactions": None,
+            "metrics_source": "unavailable - no metrics backend configured",
+            "settlement_authority": False,
         }
     )
 
@@ -94,27 +85,22 @@ def get_compliance_status():
                 "Basel IV Capital Adequacy",
                 "Hague Convention on e-Commerce",
             ],
-            "compliance_score": 0.9940,
+            "compliance_score": None,
         }
     )
 
 
 @app.route("/api/v13/vault-status", methods=["GET"])
 def get_vault_status():
-    """API endpoint for KoreVault system status"""
+    """Vault status. Balances come from the vault service, which is not wired here."""
     return jsonify(
         {
-            "total_value_locked": "$19.1T",
-            "collateralization_ratio": "105%",
-            "quantum_encryption": "CRYSTALS-Kyber-2048",
-            "balance_sealing": True,
-            "temporal_sync": True,
-            "sync_frequency": "15ms",
-            "security_layers": [
-                "Quantum-ZK Balance Sealing",
-                "Temporal Hash Synchronization",
-                "Auto-Reconciliation (Every 15ms)",
-            ],
+            "vault_service_configured": bool(
+                os.environ.get("KORENET_V13_VAULT_ENDPOINT", "").strip()
+            ),
+            "total_value_locked": None,
+            "balances_source": "unavailable - no vault service configured",
+            "settlement_authority": False,
         }
     )
 
