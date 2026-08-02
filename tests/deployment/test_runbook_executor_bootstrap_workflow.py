@@ -25,3 +25,21 @@ def test_bootstrap_verifies_globalpipelines_registration_contract():
     assert "GlobalPipelines rollout runbook is not registered" in workflow
     assert "globalPipelines.executable !== true" in workflow
     assert "globalPipelines.movesMoney !== false" in workflow
+
+
+def test_bootstrap_applies_and_rolls_back_prologis_signing_key_csi():
+    workflow = WORKFLOW.read_text(encoding="utf-8")
+
+    assert "CSI_SNAPSHOT=/tmp/runbook-executor-governance-spc.json" in workflow
+    assert "-o jsonpath='{.spec}' >> \"${CSI_SNAPSHOT}\"" in workflow
+    assert '--type=merge --patch-file "${CSI_SNAPSHOT}"' in workflow
+    assert 'kubectl replace -f "${CSI_SNAPSHOT}"' not in workflow
+    assert (
+        "kubectl apply -f deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml"
+        in workflow
+    )
+    assert "objectAlias: KORENET_TENANT_PROVISIONING_SIGNING_KEY" in workflow
+    assert (
+        "test -s /mnt/runbook-executor-kv/KORENET_TENANT_PROVISIONING_SIGNING_KEY"
+        in workflow
+    )
