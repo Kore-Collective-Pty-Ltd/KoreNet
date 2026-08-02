@@ -40,7 +40,7 @@ def execute_7_7m_usd_flash_settlement_nostro():
     KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN")
 
     if not KORENET_PROD_TOKEN:
-        logging.error("âŒ KORENET_PROD_TOKEN environment variable not set")
+        logging.error("❌ KORENET_PROD_TOKEN environment variable not set")
         return False
 
     session = requests.Session()
@@ -54,7 +54,7 @@ def execute_7_7m_usd_flash_settlement_nostro():
     }
 
     logging.info("\nðŸ’° STEP 1: Executing 7.7M USD Nostro Transfer to Escrow...")
-    logging.info("âš¡ EXECUTING 7.7M USD NOSTRO TRANSFER TO ESCROW ACCOUNT")
+    logging.info("⚡ EXECUTING 7.7M USD NOSTRO TRANSFER TO ESCROW ACCOUNT")
 
     kore_id = f"KORE-TXN-{hex(int(time.time()))[2:].upper()}-{hex(hash(str(datetime.now())))[-8:].upper()}"
     escrow_id = "ESCROW-7.7M-USD-20250912"
@@ -97,7 +97,7 @@ def execute_7_7m_usd_flash_settlement_nostro():
         logging.info(f"ðŸ“ˆ Nostro Transfer Response Status: {response.status_code}")
 
         if response.status_code in [200, 201, 202]:
-            logging.info("âœ… 7.7M USD NOSTRO TRANSFER SUCCESSFUL!")
+            logging.info("✅ 7.7M USD NOSTRO TRANSFER SUCCESSFUL!")
 
             try:
                 result = response.json()
@@ -118,17 +118,17 @@ def execute_7_7m_usd_flash_settlement_nostro():
                 return True
 
             except json.JSONDecodeError:
-                logging.info("âœ… NOSTRO TRANSFER SUCCESSFUL (No JSON response)")
+                logging.info("✅ NOSTRO TRANSFER SUCCESSFUL (No JSON response)")
                 return True
 
         else:
             logging.error(
-                f"âŒ Nostro transfer failed: {response.status_code} - {response.text}"
+                f"❌ Nostro transfer failed: {response.status_code} - {response.text}"
             )
             return False
 
     except RequestException as e:
-        logging.error(f"âŒ Nostro transfer error: {str(e)}")
+        logging.error(f"❌ Nostro transfer error: {str(e)}")
         return False
 
 
@@ -154,12 +154,12 @@ def execute_mt199_nudge(session, headers, transaction_id, escrow_id):
         )
 
         if mt199_response.status_code in [200, 201, 202]:
-            logging.info("âœ… MT199 nudge sent successfully")
+            logging.info("✅ MT199 nudge sent successfully")
         else:
-            logging.warning(f"âš ï¸ MT199 nudge failed: {mt199_response.status_code}")
+            logging.warning(f"⚠️ MT199 nudge failed: {mt199_response.status_code}")
 
     except RequestException as e:
-        logging.warning(f"âš ï¸ MT199 nudge error: {str(e)}")
+        logging.warning(f"⚠️ MT199 nudge error: {str(e)}")
 
 
 def execute_vault_release_workflow(session, headers, vault_id, escrow_id):
@@ -183,14 +183,14 @@ def execute_vault_release_workflow(session, headers, vault_id, escrow_id):
         )
 
         if release_response.status_code in [200, 201, 202]:
-            logging.info("âœ… Vault release workflow completed successfully")
+            logging.info("✅ Vault release workflow completed successfully")
         else:
             logging.warning(
-                f"âš ï¸ Vault release failed: {release_response.status_code}"
+                f"⚠️ Vault release failed: {release_response.status_code}"
             )
 
     except RequestException as e:
-        logging.warning(f"âš ï¸ Vault release error: {str(e)}")
+        logging.warning(f"⚠️ Vault release error: {str(e)}")
 
 
 def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, kore_id):
@@ -233,13 +233,13 @@ def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, ko
         with open(summary_filename, "w") as f:
             json.dump(summary_data, f, indent=2)
 
-        logging.info(f"âœ… Summary documentation saved: {summary_filename}")
+        logging.info(f"✅ Summary documentation saved: {summary_filename}")
         logging.info("ðŸ“‹ Release Notes:")
         for note in summary_data["release_notes"]:
-            logging.info(f"   â€¢ {note}")
+            logging.info(f"   • {note}")
 
     except Exception as e:
-        logging.error(f"âŒ Documentation generation failed: {str(e)}")
+        logging.error(f"❌ Documentation generation failed: {str(e)}")
 
 
 def submit_to_production_rail(payload):

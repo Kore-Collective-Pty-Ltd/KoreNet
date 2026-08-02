@@ -134,7 +134,7 @@ class VaultToOvex1000USDTPurchase:
 
         # print(f"   Required: ${required_amount:,.2f} USDT")
 
-        # print(f"   Sufficient Funds: {'âœ… YES' if vault_balance >= required_amount else 'âŒ NO'}")
+        # print(f"   Sufficient Funds: {'✅ YES' if vault_balance >= required_amount else '❌ NO'}")
 
         # return {
 
@@ -324,7 +324,7 @@ class VaultToOvex1000USDTPurchase:
 # transfer_result = response.json()
 
 
-# print(f"âœ… VAULT-TO-OVEX USDT PURCHASE SUCCESSFUL!")
+# print(f"✅ VAULT-TO-OVEX USDT PURCHASE SUCCESSFUL!")
 
 # print(f"ðŸ†” Transfer ID: {transfer_result.get('transferId')}")
 
@@ -417,7 +417,7 @@ class VaultToOvex1000USDTPurchase:
 
 # print(f"   Available USDT: {available_balance:,.2f} USDT")
 
-# print(f"   Purchase Confirmed: {'âœ… YES' if usdt_balance >= 1000 else 'âš ï¸  PARTIAL'}")
+# print(f"   Purchase Confirmed: {'✅ YES' if usdt_balance >= 1000 else '⚠️  PARTIAL'}")
 
 
 # return {
@@ -529,7 +529,7 @@ class VaultToOvex1000USDTPurchase:
 
 # if report['status'] == 'SUCCESS':
 
-# print(f"âœ… 1000 USDT SUCCESSFULLY PURCHASED FROM OVEX USING VAULT FUNDS")
+# print(f"✅ 1000 USDT SUCCESSFULLY PURCHASED FROM OVEX USING VAULT FUNDS")
 
 # print(f"ðŸ’° USDT Location: OVEX Account")
 
@@ -537,7 +537,7 @@ class VaultToOvex1000USDTPurchase:
 
 # else:
 
-# print(f"âŒ VAULT-TO-OVEX 1000 USDT PURCHASE OPERATION FAILED")
+# print(f"❌ VAULT-TO-OVEX 1000 USDT PURCHASE OPERATION FAILED")
 
 # print(f"ðŸ” Check individual step results for failure details")
 
@@ -570,7 +570,7 @@ class VaultToOvex1000USDTPurchase:
 
 # if not vault_balance.get('success'):
 
-# print(f"âŒ Vault balance check failed: {vault_balance.get('error')}")
+# print(f"❌ Vault balance check failed: {vault_balance.get('error')}")
 
 # await purchase_operation.generate_operation_report(results)
 
@@ -586,7 +586,7 @@ class VaultToOvex1000USDTPurchase:
 
 # if not price_check.get('success'):
 
-# print(f"âŒ Price check failed: {price_check.get('error')}")
+# print(f"❌ Price check failed: {price_check.get('error')}")
 
 # await purchase_operation.generate_operation_report(results)
 
@@ -602,14 +602,14 @@ class VaultToOvex1000USDTPurchase:
 
 # if not transfer_result.get('success'):
 
-# print(f"âŒ Transfer failed: {transfer_result.get('error')}")
+# print(f"❌ Transfer failed: {transfer_result.get('error')}")
 
 # await purchase_operation.generate_operation_report(results)
 
 # return
 
 
-# print(f"\nâœ… STEP 4: Verifying OVEX USDT Balance...")
+# print(f"\n✅ STEP 4: Verifying OVEX USDT Balance...")
 
 # verification = await purchase_operation.verify_ovex_usdt_balance_increase()
 
@@ -621,7 +621,7 @@ class VaultToOvex1000USDTPurchase:
 
 # except Exception as e:
 
-# print(f"\nâŒ CRITICAL ERROR: {e}")
+# print(f"\n❌ CRITICAL ERROR: {e}")
 
 # logger.error(f"Critical error in vault-to-OVEX 1000 USDT purchase: {e}")
 
@@ -803,7 +803,7 @@ class VaultToOvex1000USDTPurchase:
 
 # print(f"   Required: ${required_amount:,.2f} USDT")
 
-# print(f"   Sufficient Funds: {'âœ… YES' if vault_balance >= required_amount else 'âŒ NO'}")
+# print(f"   Sufficient Funds: {'✅ YES' if vault_balance >= required_amount else '❌ NO'}")
 
 
 # return {
@@ -998,7 +998,7 @@ class VaultToOvex1000USDTPurchase:
 # transfer_result = response.json()
 
 
-# print(f"âœ… VAULT-TO-OVEX USDT PURCHASE SUCCESSFUL!")
+# print(f"✅ VAULT-TO-OVEX USDT PURCHASE SUCCESSFUL!")
 
 # print(f"ðŸ†” Transfer ID: {transfer_result.get('transferId')}")
 
@@ -1091,7 +1091,7 @@ class VaultToOvex1000USDTPurchase:
 
 # print(f"   Available USDT: {available_balance:,.2f} USDT")
 
-# print(f"   Purchase Confirmed: {'âœ… YES' if usdt_balance >= 1000 else 'âš ï¸  PARTIAL'}")
+# print(f"   Purchase Confirmed: {'✅ YES' if usdt_balance >= 1000 else '⚠️  PARTIAL'}")
 
 
 # return {
@@ -1203,7 +1203,7 @@ class VaultToOvex1000USDTPurchase:
 
 # if report['status'] == 'SUCCESS':
 
-# print(f"âœ… 1000 USDT SUCCESSFULLY PURCHASED FROM OVEX USING VAULT FUNDS")
+# print(f"✅ 1000 USDT SUCCESSFULLY PURCHASED FROM OVEX USING VAULT FUNDS")
 
 # print(f"ðŸ’° USDT Location: OVEX Account")
 
@@ -1211,7 +1211,7 @@ class VaultToOvex1000USDTPurchase:
 
 # else:
 
-# print(f"âŒ VAULT-TO-OVEX 1000 USDT PURCHASE OPERATION FAILED")
+# print(f"❌ VAULT-TO-OVEX 1000 USDT PURCHASE OPERATION FAILED")
 
 # print(f"ðŸ” Check individual step results for failure details")
 
@@ -1244,7 +1244,7 @@ class VaultToOvex1000USDTPurchase:
 
 # if not vault_balance.get('success'):
 
-# print(f"âŒ Vault balance check failed: {vault_balance.get('error')}")
+# print(f"❌ Vault balance check failed: {vault_balance.get('error')}")
 
 # await purchase_operation.generate_operation_report(results)
 
@@ -1260,7 +1260,7 @@ class VaultToOvex1000USDTPurchase:
 
 # if not price_check.get('success'):
 
-# print(f"âŒ Price check failed: {price_check.get('error')}")
+# print(f"❌ Price check failed: {price_check.get('error')}")
 
 # await purchase_operation.generate_operation_report(results)
 
@@ -1276,14 +1276,14 @@ class VaultToOvex1000USDTPurchase:
 
 # if not transfer_result.get('success'):
 
-# print(f"âŒ Transfer failed: {transfer_result.get('error')}")
+# print(f"❌ Transfer failed: {transfer_result.get('error')}")
 
 # await purchase_operation.generate_operation_report(results)
 
 # return
 
 
-# print(f"\nâœ… STEP 4: Verifying OVEX USDT Balance...")
+# print(f"\n✅ STEP 4: Verifying OVEX USDT Balance...")
 
 # verification = await purchase_operation.verify_ovex_usdt_balance_increase()
 
@@ -1295,7 +1295,7 @@ class VaultToOvex1000USDTPurchase:
 
 # except Exception as e:
 
-# print(f"\nâŒ CRITICAL ERROR: {e}")
+# print(f"\n❌ CRITICAL ERROR: {e}")
 
 # logger.error(f"Critical error in vault-to-OVEX 1000 USDT purchase: {e}")
 

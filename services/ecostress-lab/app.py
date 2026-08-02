@@ -119,7 +119,7 @@ tr:hover td{background:#0a0f1a}
 <body>
 <div class="topbar">
   <div class="topbar-left">
-    <div class="logo">KORE<span>NET</span> Â· ECO STRESS LAB</div>
+    <div class="logo">KORE<span>NET</span> · ECO STRESS LAB</div>
     <span class="badge badge-live">LIVE</span>
     <span class="badge badge-quantum">QUANTUM</span>
     <span class="badge badge-expert">WORLD EXPERT</span>
@@ -178,8 +178,8 @@ tr:hover td{background:#0a0f1a}
   <select id="framework-filter" onchange="filterScenarios()" style="background:#0a1628;border:1px solid #1a2a4a;border-radius:6px;padding:8px 12px;color:#e6edf3;font-size:12px;outline:none">
     <option value="">All Frameworks</option><option>Basel IV</option><option>DFAST</option><option>CCAR</option><option>ICAAP</option><option>TCFD</option>
   </select>
-  <button onclick="exportScenariosCSV()" style="background:#00d4aa;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">â¬‡ Export CSV</button>
-  <button onclick="runAllScenarios()" style="background:#a78bfa;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">â–¶ Run All</button>
+  <button onclick="exportScenariosCSV()" style="background:#00d4aa;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">⬇ Export CSV</button>
+  <button onclick="runAllScenarios()" style="background:#a78bfa;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">▶ Run All</button>
 </div>
 
 <div class="grid">
@@ -188,14 +188,14 @@ tr:hover td{background:#0a0f1a}
 <table id="scenario-table">
 <thead><tr><th>Scenario ID</th><th>Name</th><th>Framework</th><th>Severity</th><th>GDP Shock</th><th>Rate Shock</th><th>FX Shock</th><th>Credit Default</th><th>Capital Impact</th><th>Pass/Fail</th><th>Status</th></tr></thead>
 <tbody>
-<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2401</td><td style="font-weight:700;color:#e6edf3">Baseline 2025</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#58a6ff">Basel IV</span></td><td><span style="color:#3fb950;font-weight:600">LOW</span></td><td>-0.5%</td><td>+50bps</td><td>Â±5%</td><td>0.8%</td><td style="color:#3fb950">-$8.2M</td><td><span class="dot dot-green"></span>PASS</td><td><span class="dot dot-teal"></span>Running</td></tr>
-<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2402</td><td style="font-weight:700;color:#e6edf3">Moderate Downturn</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#58a6ff">DFAST</span></td><td><span style="color:#ffd700;font-weight:600">MODERATE</span></td><td>-2.5%</td><td>+200bps</td><td>Â±15%</td><td>2.4%</td><td style="color:#ffd700">-$24.8M</td><td><span class="dot dot-green"></span>PASS</td><td><span class="dot dot-teal"></span>Running</td></tr>
-<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2403</td><td style="font-weight:700;color:#e6edf3">Severe Recession</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#a78bfa">CCAR</span></td><td><span style="color:#ff6b35;font-weight:600">SEVERE</span></td><td>-4.2%</td><td>+350bps</td><td>Â±25%</td><td>5.8%</td><td style="color:#ff6b35">-$58.4M</td><td><span class="dot dot-green"></span>PASS</td><td><span class="dot dot-teal"></span>Running</td></tr>
-<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2404</td><td style="font-weight:700;color:#e6edf3">Global Financial Crisis</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#a78bfa">CCAR</span></td><td><span style="color:#f85149;font-weight:600">EXTREME</span></td><td>-8.4%</td><td>+500bps</td><td>Â±40%</td><td>12.4%</td><td style="color:#f85149">-$124M</td><td><span class="dot dot-yellow"></span>BORDERLINE</td><td><span class="dot dot-teal"></span>Running</td></tr>
-<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2405</td><td style="font-weight:700;color:#e6edf3">Climate Transition Risk</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4aa">TCFD</span></td><td><span style="color:#ffd700;font-weight:600">MODERATE</span></td><td>-1.8%</td><td>+100bps</td><td>Â±12%</td><td>3.2%</td><td style="color:#ffd700">-$32.8M</td><td><span class="dot dot-green"></span>PASS</td><td><span class="dot dot-teal"></span>Running</td></tr>
-<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2406</td><td style="font-weight:700;color:#e6edf3">Climate Physical Risk</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4aa">TCFD</span></td><td><span style="color:#ff6b35;font-weight:600">SEVERE</span></td><td>-3.1%</td><td>+150bps</td><td>Â±20%</td><td>4.8%</td><td style="color:#ff6b35">-$48.2M</td><td><span class="dot dot-green"></span>PASS</td><td><span class="dot dot-teal"></span>Running</td></tr>
-<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2407</td><td style="font-weight:700;color:#e6edf3">ICAAP Internal Capital</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">ICAAP</span></td><td><span style="color:#3fb950;font-weight:600">LOW</span></td><td>-1.0%</td><td>+75bps</td><td>Â±8%</td><td>1.5%</td><td style="color:#3fb950">-$14.2M</td><td><span class="dot dot-green"></span>PASS</td><td><span class="dot dot-teal"></span>Running</td></tr>
-<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2408</td><td style="font-weight:700;color:#e6edf3">Hyperinflation Shock</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#58a6ff">Basel IV</span></td><td><span style="color:#f85149;font-weight:600">EXTREME</span></td><td>-5.8%</td><td>+800bps</td><td>Â±55%</td><td>8.4%</td><td style="color:#f85149">-$84.2M</td><td><span class="dot dot-red"></span>FAIL</td><td><span class="dot dot-teal"></span>Running</td></tr>
+<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2401</td><td style="font-weight:700;color:#e6edf3">Baseline 2025</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#58a6ff">Basel IV</span></td><td><span style="color:#3fb950;font-weight:600">LOW</span></td><td>-0.5%</td><td>+50bps</td><td>±5%</td><td>0.8%</td><td style="color:#3fb950">-$8.2M</td><td><span class="dot dot-green"></span>PASS</td><td><span class="dot dot-teal"></span>Running</td></tr>
+<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2402</td><td style="font-weight:700;color:#e6edf3">Moderate Downturn</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#58a6ff">DFAST</span></td><td><span style="color:#ffd700;font-weight:600">MODERATE</span></td><td>-2.5%</td><td>+200bps</td><td>±15%</td><td>2.4%</td><td style="color:#ffd700">-$24.8M</td><td><span class="dot dot-green"></span>PASS</td><td><span class="dot dot-teal"></span>Running</td></tr>
+<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2403</td><td style="font-weight:700;color:#e6edf3">Severe Recession</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#a78bfa">CCAR</span></td><td><span style="color:#ff6b35;font-weight:600">SEVERE</span></td><td>-4.2%</td><td>+350bps</td><td>±25%</td><td>5.8%</td><td style="color:#ff6b35">-$58.4M</td><td><span class="dot dot-green"></span>PASS</td><td><span class="dot dot-teal"></span>Running</td></tr>
+<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2404</td><td style="font-weight:700;color:#e6edf3">Global Financial Crisis</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#a78bfa">CCAR</span></td><td><span style="color:#f85149;font-weight:600">EXTREME</span></td><td>-8.4%</td><td>+500bps</td><td>±40%</td><td>12.4%</td><td style="color:#f85149">-$124M</td><td><span class="dot dot-yellow"></span>BORDERLINE</td><td><span class="dot dot-teal"></span>Running</td></tr>
+<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2405</td><td style="font-weight:700;color:#e6edf3">Climate Transition Risk</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4aa">TCFD</span></td><td><span style="color:#ffd700;font-weight:600">MODERATE</span></td><td>-1.8%</td><td>+100bps</td><td>±12%</td><td>3.2%</td><td style="color:#ffd700">-$32.8M</td><td><span class="dot dot-green"></span>PASS</td><td><span class="dot dot-teal"></span>Running</td></tr>
+<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2406</td><td style="font-weight:700;color:#e6edf3">Climate Physical Risk</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4aa">TCFD</span></td><td><span style="color:#ff6b35;font-weight:600">SEVERE</span></td><td>-3.1%</td><td>+150bps</td><td>±20%</td><td>4.8%</td><td style="color:#ff6b35">-$48.2M</td><td><span class="dot dot-green"></span>PASS</td><td><span class="dot dot-teal"></span>Running</td></tr>
+<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2407</td><td style="font-weight:700;color:#e6edf3">ICAAP Internal Capital</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">ICAAP</span></td><td><span style="color:#3fb950;font-weight:600">LOW</span></td><td>-1.0%</td><td>+75bps</td><td>±8%</td><td>1.5%</td><td style="color:#3fb950">-$14.2M</td><td><span class="dot dot-green"></span>PASS</td><td><span class="dot dot-teal"></span>Running</td></tr>
+<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2408</td><td style="font-weight:700;color:#e6edf3">Hyperinflation Shock</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#58a6ff">Basel IV</span></td><td><span style="color:#f85149;font-weight:600">EXTREME</span></td><td>-5.8%</td><td>+800bps</td><td>±55%</td><td>8.4%</td><td style="color:#f85149">-$84.2M</td><td><span class="dot dot-red"></span>FAIL</td><td><span class="dot dot-teal"></span>Running</td></tr>
 </tbody>
 </table>
 </div>
@@ -258,22 +258,22 @@ tr:hover td{background:#0a0f1a}
 <div class="q-metric"><span class="q-label">Monte Carlo Engine</span><span class="q-val q-teal">248,912 sims/24h</span></div>
 <div class="q-metric"><span class="q-label">Model Accuracy</span><span class="q-val q-green">99.4% backtested</span></div>
 <div class="q-metric"><span class="q-label">Scenario Library</span><span class="q-val q-teal">47 active / 284 total</span></div>
-<div class="q-metric"><span class="q-label">Climate Models</span><span class="q-val q-teal">NGFS Phase IV â€” 6 pathways</span></div>
+<div class="q-metric"><span class="q-label">Climate Models</span><span class="q-val q-teal">NGFS Phase IV — 6 pathways</span></div>
 <div class="q-metric"><span class="q-label">Risk Frameworks</span><span class="q-val q-green">Basel IV + DFAST + CCAR + ICAAP + TCFD</span></div>
-<div class="q-metric"><span class="q-label">GPU Acceleration</span><span class="q-val q-cyan">NVIDIA A100 Ã— 4 â€” Active</span></div>
+<div class="q-metric"><span class="q-label">GPU Acceleration</span><span class="q-val q-cyan">NVIDIA A100 × 4 — Active</span></div>
 <div class="q-metric"><span class="q-label">Quantum Sampling</span><span class="q-val q-purple">QRNG 256-bit entropy</span></div>
-<div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">ALL MODELS RUNNING â€” __TIMESTAMP__</span></div>
+<div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">ALL MODELS RUNNING — __TIMESTAMP__</span></div>
 </div>
 <div class="quantum-card">
 <h3>CLIMATE RISK METRICS <span class="badge-apex">TCFD</span></h3>
-<div class="q-metric"><span class="q-label">TCFD Alignment</span><span class="q-val q-teal">Full disclosure â€” B+ rating</span></div>
+<div class="q-metric"><span class="q-label">TCFD Alignment</span><span class="q-val q-teal">Full disclosure — B+ rating</span></div>
 <div class="q-metric"><span class="q-label">Carbon Exposure</span><span class="q-val q-gold">$284M high-carbon assets</span></div>
 <div class="q-metric"><span class="q-label">Transition Risk</span><span class="q-val q-gold">$124M potential stranded</span></div>
 <div class="q-metric"><span class="q-label">Physical Risk</span><span class="q-val q-orange">$48.2M flood/drought exposure</span></div>
 <div class="q-metric"><span class="q-label">Green Portfolio %</span><span class="q-val q-green">38.4% ESG compliant</span></div>
-<div class="q-metric"><span class="q-label">Net Zero Target</span><span class="q-val q-teal">2040 commitment â€” on track</span></div>
+<div class="q-metric"><span class="q-label">Net Zero Target</span><span class="q-val q-teal">2040 commitment — on track</span></div>
 <div class="q-metric"><span class="q-label">Carbon Offset</span><span class="q-val q-green">12,847 tCO2e purchased (YTD)</span></div>
-<div class="q-metric"><span class="q-label">Climate Score</span><span class="q-val q-teal">B+ â€” IMPROVING</span></div>
+<div class="q-metric"><span class="q-label">Climate Score</span><span class="q-val q-teal">B+ — IMPROVING</span></div>
 </div>
 <div class="quantum-card">
 <h3>MILITARY-GRADE SECURITY <span class="badge-military">MIL-SPEC</span></h3>
@@ -290,14 +290,14 @@ tr:hover td{background:#0a0f1a}
 <div class="quantum-card" style="grid-column:1/-1">
 <h3>STRESS TEST ORCHESTRATION PIPELINE <span class="badge-quantum">SOVEREIGN</span></h3>
 <div class="orchestration-flow">
-<span class="flow-step">DEFINE SCENARIO</span><span class="flow-arrow">â†’</span>
-<span class="flow-step">LOAD DATA</span><span class="flow-arrow">â†’</span>
-<span class="flow-step">MONTE CARLO</span><span class="flow-arrow">â†’</span>
-<span class="flow-step">RISK MODELS</span><span class="flow-arrow">â†’</span>
-<span class="flow-step">CLIMATE LAYER</span><span class="flow-arrow">â†’</span>
-<span class="flow-step">CAPITAL CALC</span><span class="flow-arrow">â†’</span>
-<span class="flow-step">VALIDATE</span><span class="flow-arrow">â†’</span>
-<span class="flow-step">REPORT</span><span class="flow-arrow">â†’</span>
+<span class="flow-step">DEFINE SCENARIO</span><span class="flow-arrow">→</span>
+<span class="flow-step">LOAD DATA</span><span class="flow-arrow">→</span>
+<span class="flow-step">MONTE CARLO</span><span class="flow-arrow">→</span>
+<span class="flow-step">RISK MODELS</span><span class="flow-arrow">→</span>
+<span class="flow-step">CLIMATE LAYER</span><span class="flow-arrow">→</span>
+<span class="flow-step">CAPITAL CALC</span><span class="flow-arrow">→</span>
+<span class="flow-step">VALIDATE</span><span class="flow-arrow">→</span>
+<span class="flow-step">REPORT</span><span class="flow-arrow">→</span>
 <span class="flow-step" style="color:#3fb950;border-color:#1b4332">REGULATORY SUBMIT</span>
 </div>
 </div>
@@ -306,7 +306,7 @@ tr:hover td{background:#0a0f1a}
 </div>
 </div>
 <div class="page-footer">
-  <span>KoreNet ECO Stress Lab v7.7.8 â€” Sovereign Production</span>
+  <span>KoreNet ECO Stress Lab v7.7.8 — Sovereign Production</span>
   <div class="footer-badges">
     <span class="f-badge" style="background:#001a12;color:#00d4aa;border:1px solid #003a2a">WORLD EXPERT</span>
     <span class="f-badge" style="background:#120a00;color:#ffd700;border:1px solid #2a1a00">PRIMEVAL GRANDMASTER</span>
@@ -324,8 +324,8 @@ setInterval(updateClock,1000);updateClock();
 function toast(msg,type='ok'){const c=document.getElementById('toast-container');const t=document.createElement('div');t.className='toast t-'+type;t.textContent=msg;c.appendChild(t);setTimeout(()=>t.remove(),4000);}
 function filterScenarios(){const s=document.getElementById('scenario-search').value.toLowerCase();document.querySelectorAll('.scenario-row').forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(s)?'':'none';});}
 function exportScenariosCSV(){toast('Exporting stress scenarios CSV...','ok');}
-function runAllScenarios(){toast('Triggering full scenario run â€” Monte Carlo initialising...','warn');}
-window.addEventListener('load',()=>{setTimeout(()=>toast('ECO Stress Lab online â€” 47 scenarios active','ok'),800);setTimeout(()=>toast('SCN-2408 Hyperinflation: FAIL â€” review capital buffer','err'),2500);});
+function runAllScenarios(){toast('Triggering full scenario run — Monte Carlo initialising...','warn');}
+window.addEventListener('load',()=>{setTimeout(()=>toast('ECO Stress Lab online — 47 scenarios active','ok'),800);setTimeout(()=>toast('SCN-2408 Hyperinflation: FAIL — review capital buffer','err'),2500);});
 </script>
 </body>
 </html>"""

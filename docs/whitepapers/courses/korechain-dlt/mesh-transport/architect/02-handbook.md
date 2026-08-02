@@ -1,10 +1,10 @@
-﻿# KoreChain-DLT â€” Mesh & Transport â€” Architect (KN-X-DLT-MT) â€” Student Handbook
+﻿# KoreChain-DLT — Mesh & Transport — Architect (KN-X-DLT-MT) — Student Handbook
 
 ## 1. Abstract
 
 This student handbook is the sovereign institutional textbook for the KoreChain-DLT Mesh & Transport Architect credential (`KN-X-DLT-MT`, reference `KN-CM-DLT-MT-X-001`). It is authored from the production codebase and sovereign operating doctrine of the Kore Nation. The handbook carries candidates from prerequisite literacy to doctrinal and production-shaped competence at the Architect tier, with particular emphasis on designing, evaluating, and defending mesh transport topology, attestation architecture, corridor trust boundaries, latency service-level objectives, and sovereign evidence structures for transport events.
 
-The handbook covers the anchor modules â€” KoreMesh, KoreChain.Validators (transport), KoreBridge (mesh transport) â€” and the sovereign doctrine that binds them. Every concept is anchored to a named subsystem; every claim is referenced to production code or a sovereign standard. The handbook is the examiner's marking reference and the candidate's primary study text throughout the programme. It is also the baseline document against which faculty calibrate rubric and against which the Board of Examiners validates assessment instruments.
+The handbook covers the anchor modules — KoreMesh, KoreChain.Validators (transport), KoreBridge (mesh transport) — and the sovereign doctrine that binds them. Every concept is anchored to a named subsystem; every claim is referenced to production code or a sovereign standard. The handbook is the examiner's marking reference and the candidate's primary study text throughout the programme. It is also the baseline document against which faculty calibrate rubric and against which the Board of Examiners validates assessment instruments.
 
 The Architect tier adds design accountability to operational literacy. The Architect does not merely operate named subsystems; the Architect designs the topologies that those subsystems inhabit, specifies the redundancy postures that keep them resilient, produces Architecture Decision Records that explain why each design choice was made, and is answerable to the Board of Examiners and the Corridor Chamber for every decision. This handbook reflects that obligation throughout.
 
@@ -19,7 +19,7 @@ The handbook adopts sovereign institutional prose: third-person, formal present 
 The following pillars govern every module, every exercise, every design decision, and every examination question within the Mesh & Transport track. Candidates must be able to recite, explain, and apply all seven pillars without prompting.
 
 1. Libp2p / gRPC hybrid transport with mTLS.
-2. Gossip discipline â€” rate, TTL, anti-amplification.
+2. Gossip discipline — rate, TTL, anti-amplification.
 3. Peer scoring and eviction doctrine.
 4. NAT traversal and sovereign edge ingress.
 5. Transport observability and sovereign routing metrics.
@@ -34,19 +34,19 @@ The pillars are not guidelines. They are doctrinal obligations that bind every d
 
 ### 3.1 Why this handbook is authored
 
-The Kore Nation operates the Mesh & Transport corridor as a sovereign instrument â€” not a commercial offering, not an experiment, but a fiduciary instrument of sovereign settlement and value transfer. The sovereign posture requires that architects understand, doctrinally, what they design when they produce topology documents, routing graphs, and attestation specifications: not merely which components they include, but what sovereign obligations each design decision discharges and what obligations it leaves unfulfilled.
+The Kore Nation operates the Mesh & Transport corridor as a sovereign instrument — not a commercial offering, not an experiment, but a fiduciary instrument of sovereign settlement and value transfer. The sovereign posture requires that architects understand, doctrinally, what they design when they produce topology documents, routing graphs, and attestation specifications: not merely which components they include, but what sovereign obligations each design decision discharges and what obligations it leaves unfulfilled.
 
 The handbook exists to inculcate that doctrinal understanding at the design level. The Board of Examiners marks candidates against it; faculty calibrate rubric against it; the Corridor Chamber ratifies designs against it; regulators observe its fidelity to the production codebase. No deviation from the handbook's doctrine is acceptable in examination, in design artefacts, or in production.
 
 An architect who cannot defend a topology decision in terms of the seven sovereign pillars has not yet reached Architect-tier competence. The handbook provides the conceptual vocabulary, the named subsystems, the regulatory anchors, and the design pattern library that enable that defence.
 
-The evidence that the architect handles every day â€” `PeerGraph` records, `MTLSHandshake` evidence, `EvictionPolicy` anchors â€” is not administrative paperwork. It is the sovereign record of the corridor's history. The architect's design decisions determine whether that record is complete, attributable, and retainable for 7 years. Every shortcut in design, every capacity assumption that proves optimistic, and every trust boundary left ambiguous creates evidence gaps that will surface at a Board or regulator inspection.
+The evidence that the architect handles every day — `PeerGraph` records, `MTLSHandshake` evidence, `EvictionPolicy` anchors — is not administrative paperwork. It is the sovereign record of the corridor's history. The architect's design decisions determine whether that record is complete, attributable, and retainable for 7 years. Every shortcut in design, every capacity assumption that proves optimistic, and every trust boundary left ambiguous creates evidence gaps that will surface at a Board or regulator inspection.
 
 ### 3.2 The Mesh & Transport track in sovereign context
 
 The Mesh & Transport track encompasses KoreMesh peer-to-peer gossip, transport security, and sovereign routing. Its anchor modules are KoreMesh, KoreChain.Validators (transport), and KoreBridge (mesh transport). Its governing concepts include `PeerGraph`, `GossipProtocol`, `MTLSHandshake`, `PeerScoreRubric`, `EvictionPolicy`, `MeshTelemetry`, `RouteTable`, `IngressThrottle`, `DDoSShield`, `TransportAttestation`, `NATTraversalKit`, `QuicMultiplexer`, `SessionResumptionCache`, `MeshForensicsKit`, and `CorridorSdn`.
 
-The regulatory anchors that govern this track are: RFC 5246 / RFC 8446 (TLS 1.2 / 1.3); NIST SP 800-77 Rev 1 (IPsec VPNs); RFC 9000 (QUIC) â€” transport-layer multiplexing; ENISA guidelines on secure communications; and ISO/IEC 27033 (Network security). The Architect tier requires familiarity with all anchors and the ability to cite which anchor governs which design decision.
+The regulatory anchors that govern this track are: RFC 5246 / RFC 8446 (TLS 1.2 / 1.3); NIST SP 800-77 Rev 1 (IPsec VPNs); RFC 9000 (QUIC) — transport-layer multiplexing; ENISA guidelines on secure communications; and ISO/IEC 27033 (Network security). The Architect tier requires familiarity with all anchors and the ability to cite which anchor governs which design decision.
 
 Every production action on any anchor module is LICK-signed using HMAC-SHA256 for message authentication and RSA-4096 for key operations. Every signed record is timestamped and anchored on KoreChain. The sovereign evidence SLO requires that write operations are anchored within 90 seconds and that batch compaction operations are anchored within 300 seconds. KoreChain itself performs a sweep anchor every 15 minutes; any record whose `anchor_tx_id` remains null after 15 minutes triggers a compaction-lag alert and enters the `anchor_pending=true` state. Records are retained for a minimum of 7 years under sovereign doctrine.
 
@@ -78,7 +78,7 @@ The regulatory posture of the Mesh & Transport track is established by five anch
 
 2. **NIST SP 800-77 Rev 1 (IPsec VPNs).** Governs the secure channel design for inter-node communication and the key management architecture for `SessionResumptionCache`. Where IPsec tunnels are used, the architect must specify IKEv2, AES-256-GCM, and SHA-384. Key lifetimes must not exceed 86,400 seconds without re-keying. The key management design must be documented in the topology ADR.
 
-3. **RFC 9000 (QUIC) â€” transport-layer multiplexing.** Governs the design of `QuicMultiplexer` and the multiplexed transport streams used by validator duties. The architect must demonstrate that the QUIC configuration satisfies 0-RTT / 1-RTT handshake requirements and connection migration constraints. Anti-replay protections for 0-RTT evidence-write requests are mandatory.
+3. **RFC 9000 (QUIC) — transport-layer multiplexing.** Governs the design of `QuicMultiplexer` and the multiplexed transport streams used by validator duties. The architect must demonstrate that the QUIC configuration satisfies 0-RTT / 1-RTT handshake requirements and connection migration constraints. Anti-replay protections for 0-RTT evidence-write requests are mandatory.
 
 4. **ENISA guidelines on secure communications.** Governs the overall security architecture of the corridor, including the DDoS posture implemented by `DDoSShield` and the ingress throttle policy implemented by `IngressThrottle`. Architects must demonstrate alignment with ENISA recommendations on resilience and secure communications infrastructure, specifically the requirements for traffic scrubbing, rate limiting, and source validation.
 
@@ -86,7 +86,7 @@ The regulatory posture of the Mesh & Transport track is established by five anch
 
 ---
 
-## 4. Module Deep-Dives â€” Architect Perspective
+## 4. Module Deep-Dives — Architect Perspective
 
 ### 4.1 KoreMesh
 
@@ -94,7 +94,7 @@ The regulatory posture of the Mesh & Transport track is established by five anch
 
 `KoreMesh` is the sovereign peer graph and routing control surface for the Mesh & Transport track. Its design charter is to maintain a live, accurate, and sovereignty-preserving graph of all active corridor peers with their associated scores, liveness signals, and routing annotations. The `PeerGraph` it maintains is the authoritative routing table for all corridor traffic; the `RouteTable` it exposes is derived from the `PeerGraph` and is updated whenever the peer set changes materially.
 
-From an architect perspective, `KoreMesh` is the most structurally sensitive component in the corridor: every routing decision flows through it, every peer eviction originates from its score surfaces, and every transport attestation references its current state. A design fault in the `KoreMesh` topology â€” such as placing all nodes in a single availability zone without cross-zone replication â€” propagates as a single point of failure across the entire corridor, affecting every downstream component that depends on an accurate `PeerGraph`.
+From an architect perspective, `KoreMesh` is the most structurally sensitive component in the corridor: every routing decision flows through it, every peer eviction originates from its score surfaces, and every transport attestation references its current state. A design fault in the `KoreMesh` topology — such as placing all nodes in a single availability zone without cross-zone replication — propagates as a single point of failure across the entire corridor, affecting every downstream component that depends on an accurate `PeerGraph`.
 
 The architect must specify: the replication topology of the `PeerGraph`, the consistency model under partition, the `RouteTable` refresh cadence, the `PeerScoreRubric` weighting and threshold values, the `TransportAttestation` interval and evidence format, and the `SessionResumptionCache` invalidation triggers. Each of these decisions must be documented in an ADR and ratified by the Corridor Chamber before the module enters production.
 
@@ -110,7 +110,7 @@ The architect must select a topology for the `KoreMesh` node cluster from three 
 
 The selection of topology must be documented in an ADR with explicit reference to the latency SLO (90 seconds for write anchoring) and the disaster recovery time objective required by the corridor contract. No topology selection is valid unless the architect has demonstrated analytically that the topology can meet the stated SLOs under all failure scenarios within its design scope.
 
-For corridors requiring both high availability and low failover latency, the multi-region active-active topology is required. The architect must demonstrate in the capacity model that the cross-region replication latency â€” including the KoreChain anchor write from the secondary region â€” does not push the aggregate evidence pipeline latency above 75 seconds (leaving 15 seconds of margin before SLO breach).
+For corridors requiring both high availability and low failover latency, the multi-region active-active topology is required. The architect must demonstrate in the capacity model that the cross-region replication latency — including the KoreChain anchor write from the secondary region — does not push the aggregate evidence pipeline latency above 75 seconds (leaving 15 seconds of margin before SLO breach).
 
 #### 4.1.3 Capacity considerations
 
@@ -162,7 +162,7 @@ All endpoints require a valid LICK-signed `Authorization` header (HMAC-SHA256 ov
 
 The sovereign evidence SLO of 90 seconds for write operations sets an upper bound on how long a `PeerGraph` update may take from invocation to anchor confirmation. Architects who choose strong consistency must demonstrate that the consensus latency across their chosen topology does not consume more than 60 seconds of that budget, leaving at least 30 seconds for the anchor write path.
 
-The `PeerGraph` must also carry a cryptographic root hash â€” a Merkle root of all current peer records â€” that is included in every `TransportAttestation` evidence record. This hash is the anchor that allows a Sovereign Auditor to reconstruct the exact peer set at any point in the 7-year retention window.
+The `PeerGraph` must also carry a cryptographic root hash — a Merkle root of all current peer records — that is included in every `TransportAttestation` evidence record. This hash is the anchor that allows a Sovereign Auditor to reconstruct the exact peer set at any point in the 7-year retention window.
 
 #### 4.1.8 `RouteTable` design rationale
 
@@ -172,7 +172,7 @@ The `RouteTable` must carry versioning: every time the table is updated, the ver
 
 #### 4.1.9 `PeerScoreRubric` design rationale
 
-The `PeerScoreRubric` composes three dimensions â€” latency score, drop-rate score, and honesty score â€” into a normalised scalar value in the range [0, 1]. The architect must specify the dimension weights, the measurement windows, the smoothing algorithm, and the eviction threshold. The weighting decision must be documented in an ADR because different weighting profiles produce different eviction behaviours under different attack patterns.
+The `PeerScoreRubric` composes three dimensions — latency score, drop-rate score, and honesty score — into a normalised scalar value in the range [0, 1]. The architect must specify the dimension weights, the measurement windows, the smoothing algorithm, and the eviction threshold. The weighting decision must be documented in an ADR because different weighting profiles produce different eviction behaviours under different attack patterns.
 
 The honesty dimension is particularly sensitive. A weighting that is too low permits dishonest peers to maintain their position through good latency and drop metrics. The recommended minimum weight for the honesty dimension is 0.4 (40% of the composite score). This recommendation must be revisited in the capacity model if the corridor operates with a large proportion of edge peers whose latency is inherently higher.
 
@@ -276,7 +276,7 @@ The STUN servers must be co-located with `KoreMesh` nodes to minimise the traver
 
 The `IngressThrottle` binds to KorePulse signals to adjust the ingress throttle in real time. The architect must design the signal binding topology: which KorePulse signals trigger which throttle step changes, how quickly the throttle recovers after a signal clears, and how the throttle state is synchronised across all validator nodes in the cluster.
 
-An unsynchronised throttle â€” where different nodes have different throttle states â€” creates inconsistent evidence records and must be treated as an evidence gap. The synchronisation mechanism must be implemented using the same `GossipProtocol` that distributes other corridor state updates, with a dedicated topic for throttle-state messages carrying elevated priority.
+An unsynchronised throttle — where different nodes have different throttle states — creates inconsistent evidence records and must be treated as an evidence gap. The synchronisation mechanism must be implemented using the same `GossipProtocol` that distributes other corridor state updates, with a dedicated topic for throttle-state messages carrying elevated priority.
 
 #### 4.2.11 `MeshForensicsKit` design rationale
 
@@ -321,7 +321,7 @@ KoreBridge capacity planning must account for the TLS handshake rate, QUIC strea
 
 The `MTLSHandshake` enforces mutual authentication using certificates signed by sovereign trust anchors. The architect must design the trust anchor hierarchy: the root CA operated by the Kore Nation, intermediate CAs per corridor or per region, and leaf certificates per peer or per persona. The certificate chain must satisfy RFC 5246 / RFC 8446. The handshake evidence record must include the certificate fingerprint, the trust anchor chain, the negotiated cipher suite, and the LICK signature of the KoreBridge node.
 
-Trust anchor rotation â€” the process of replacing a sovereign CA certificate â€” is one of the highest-risk operations in the corridor. The architect must design the rotation ceremony including a dual-anchor acceptance period of at least 72 hours, during which both old and new trust anchors are accepted, and the evidence package that proves the rotation completed without creating an authentication gap.
+Trust anchor rotation — the process of replacing a sovereign CA certificate — is one of the highest-risk operations in the corridor. The architect must design the rotation ceremony including a dual-anchor acceptance period of at least 72 hours, during which both old and new trust anchors are accepted, and the evidence package that proves the rotation completed without creating an authentication gap.
 
 #### 4.3.6 `MeshTelemetry` design rationale
 
@@ -406,11 +406,11 @@ The architect must ensure that the evidence pipeline from event occurrence to Ko
 
 The corridor trust boundary defines the security perimeter within which sovereign evidence is generated and outside which all traffic is treated as untrusted. The architect must specify three boundary layers.
 
-**Layer 1 â€” Network boundary.** The outermost layer, enforced by `DDoSShield` and `CorridorSdn`. Traffic entering the corridor from external networks must pass through the `DDoSShield` challenge before any session is established. The `CorridorSdn` overlay enforces network-level segmentation between corridors, ensuring that traffic from one corridor cannot traverse the boundary of another.
+**Layer 1 — Network boundary.** The outermost layer, enforced by `DDoSShield` and `CorridorSdn`. Traffic entering the corridor from external networks must pass through the `DDoSShield` challenge before any session is established. The `CorridorSdn` overlay enforces network-level segmentation between corridors, ensuring that traffic from one corridor cannot traverse the boundary of another.
 
-**Layer 2 â€” Transport boundary.** The middle layer, enforced by `MTLSHandshake` and `NATTraversalKit`. All corridor peers must present a valid certificate signed by a sovereign trust anchor. Peers behind NAT devices use `NATTraversalKit` to establish traversal before attempting the mTLS handshake. Certificate validation failures are anchored as evidence events at this layer.
+**Layer 2 — Transport boundary.** The middle layer, enforced by `MTLSHandshake` and `NATTraversalKit`. All corridor peers must present a valid certificate signed by a sovereign trust anchor. Peers behind NAT devices use `NATTraversalKit` to establish traversal before attempting the mTLS handshake. Certificate validation failures are anchored as evidence events at this layer.
 
-**Layer 3 â€” Application boundary.** The innermost layer, enforced by LICK signing (HMAC-SHA256, RSA-4096) and the `PeerGraph` entitlement check. All API requests must carry a valid LICK-signed `Authorization` header. Requests from peers not present in the current `PeerGraph` are rejected with HTTP 401 regardless of their certificate validity.
+**Layer 3 — Application boundary.** The innermost layer, enforced by LICK signing (HMAC-SHA256, RSA-4096) and the `PeerGraph` entitlement check. All API requests must carry a valid LICK-signed `Authorization` header. Requests from peers not present in the current `PeerGraph` are rejected with HTTP 401 regardless of their certificate validity.
 
 The three-layer trust boundary means that a peer must satisfy all three layers to participate in the corridor. The architect must document in the trust boundary ADR the specific evidence record produced at each layer boundary for every successful and every failed boundary crossing.
 
@@ -468,7 +468,7 @@ The disaster recovery design must address three failure scenarios with defined R
 | KoreChain anchor endpoint failure | 30 s | 0 | Automatic failover to secondary anchor endpoint | Failover record anchored on secondary endpoint within 90 s |
 | `CorridorSdn` controller failure | 10 s (fail-closed) | 0 | Automatic fail-closed; no new connections until controller restored | Fail-closed event anchored within 90 s |
 
-The DR procedures must be tested in the sandbox corridor before production ratification. The test evidence bundle â€” comprising the test records, anchor confirmations, and a signed post-test declaration â€” must be submitted to the Corridor Chamber along with the production design.
+The DR procedures must be tested in the sandbox corridor before production ratification. The test evidence bundle — comprising the test records, anchor confirmations, and a signed post-test declaration — must be submitted to the Corridor Chamber along with the production design.
 
 ---
 
@@ -593,16 +593,16 @@ The network security architecture must demonstrate compliance with ISO/IEC 27033
 | `MTLSHandshake` trust anchor expiry | `KoreBridge (mesh transport)` | Automated certificate rotation ceremony; dual-anchor acceptance period of 72 h | RFC 5246 / RFC 8446 | Moderate during rotation window |
 | `SessionResumptionCache` stale session after eviction | `KoreMesh` | Cache invalidation on `EvictionPolicy` trigger; `anchor_tx_id` cross-check on session resume | RFC 5246 / RFC 8446 | High if evicted peer resumes session without re-auth |
 | `RouteTable` stale route after peer eviction | `KoreMesh` | Route table refresh triggered by every `EvictionPolicy` event; TTL bounded to gossip propagation window | ISO/IEC 27033 | Moderate if stale route persists beyond 90 s |
-| `EvictionPolicy` evidence not anchored | `KoreChain.Validators (transport)` | Synchronous anchor write on eviction decision; compaction backstop; escalation for `anchor_tx_id=null` records older than 48 h | NIST SP 800-77 | Critical â€” eviction without anchor is legally unrecognised |
+| `EvictionPolicy` evidence not anchored | `KoreChain.Validators (transport)` | Synchronous anchor write on eviction decision; compaction backstop; escalation for `anchor_tx_id=null` records older than 48 h | NIST SP 800-77 | Critical — eviction without anchor is legally unrecognised |
 | `QuicMultiplexer` in-flight loss on connection migration | `KoreBridge (mesh transport)` | In-flight evidence records buffered until migration confirmed; retransmit on migration failure | RFC 9000 | High if buffer is not designed to survive migration |
-| `IngressThrottle` desynchronisation across validator nodes | `KoreChain.Validators (transport)` | Distributed throttle state synchronised via dedicated `GossipProtocol` topic with elevated priority | ENISA | Moderate â€” inconsistent throttle produces inconsistent evidence |
+| `IngressThrottle` desynchronisation across validator nodes | `KoreChain.Validators (transport)` | Distributed throttle state synchronised via dedicated `GossipProtocol` topic with elevated priority | ENISA | Moderate — inconsistent throttle produces inconsistent evidence |
 | `CorridorSdn` controller failure | `KoreBridge (mesh transport)` | SDN controller replicated across zones; fail-closed behaviour on controller loss | ISO/IEC 27033 | High if fail-open behaviour allows unauthenticated connections |
 | `MeshForensicsKit` trace store failure | `KoreChain.Validators (transport)` | Trace store replicated with replication factor 3; anchored trace references survive store failure | NIST SP 800-77 | High if traces are the only evidence for a Board investigation |
 | `NATTraversalKit` relay overload | `KoreChain.Validators (transport)` | TURN relay capacity sized to P99 edge peer join rate with 50% headroom; auto-scaling for burst | ENISA | Low if peers can retry after transient overload |
-| `DDoSShield` false-positive blocking of legitimate peer | `KoreBridge (mesh transport)` | Challenge difficulty calibrated; whitelist for known trusted peers; challenge result anchored | ENISA | Moderate â€” blocked legitimate peer creates operational gap |
-| KoreChain anchor endpoint unreachable | All | Secondary anchor endpoint with automatic failover within 30 s | All | Critical â€” all new events have `anchor_pending=true` until failover completes |
-| `TransportAttestation` sweep missed | `KoreMesh` | Sweep scheduler with watchdog; missed sweep triggers `CASE_OPEN`; redundant scheduler in standby | RFC 5246 / RFC 8446 | High â€” missed sweep leaves peer set unattested for up to 15 min |
-| `PeerScoreRubric` weighting drift | `KoreMesh` | Weighting parameters version-controlled; change control record required; signed ADR for any threshold change | ISO/IEC 27033 | Moderate â€” scoring drift produces incorrect eviction decisions |
+| `DDoSShield` false-positive blocking of legitimate peer | `KoreBridge (mesh transport)` | Challenge difficulty calibrated; whitelist for known trusted peers; challenge result anchored | ENISA | Moderate — blocked legitimate peer creates operational gap |
+| KoreChain anchor endpoint unreachable | All | Secondary anchor endpoint with automatic failover within 30 s | All | Critical — all new events have `anchor_pending=true` until failover completes |
+| `TransportAttestation` sweep missed | `KoreMesh` | Sweep scheduler with watchdog; missed sweep triggers `CASE_OPEN`; redundant scheduler in standby | RFC 5246 / RFC 8446 | High — missed sweep leaves peer set unattested for up to 15 min |
+| `PeerScoreRubric` weighting drift | `KoreMesh` | Weighting parameters version-controlled; change control record required; signed ADR for any threshold change | ISO/IEC 27033 | Moderate — scoring drift produces incorrect eviction decisions |
 
 ---
 
@@ -622,7 +622,7 @@ The network security architecture must demonstrate compliance with ISO/IEC 27033
 
 **Definition.** Rate-limited gossip over libp2p/pubsub pattern.
 
-**Doctrinal anchor.** `GossipProtocol` satisfies pillar *Gossip discipline â€” rate, TTL, anti-amplification.* It resides in `KoreChain.Validators (transport)`. At the Architect tier the candidate designs the rate cap parameters, the TTL bounds, the anti-amplification filter, and the gossip topology, and defends these choices against the sovereign pillars and regulatory anchors.
+**Doctrinal anchor.** `GossipProtocol` satisfies pillar *Gossip discipline — rate, TTL, anti-amplification.* It resides in `KoreChain.Validators (transport)`. At the Architect tier the candidate designs the rate cap parameters, the TTL bounds, the anti-amplification filter, and the gossip topology, and defends these choices against the sovereign pillars and regulatory anchors.
 
 **Design implication.** The gossip rate cap and TTL interact. A short TTL with a low rate cap may cause state updates to expire before reaching all nodes. The architect must demonstrate analytically that the chosen parameters do not create either failure mode.
 
@@ -664,7 +664,7 @@ The network security architecture must demonstrate compliance with ISO/IEC 27033
 
 **Definition.** KorePulse-signal-driven throttle on sovereign ingress.
 
-**Doctrinal anchor.** `IngressThrottle` satisfies pillar *Gossip discipline â€” rate, TTL, anti-amplification.* It resides in `KoreChain.Validators (transport)`. At the Architect tier the candidate designs the KorePulse signal binding, the throttle step sizes, and the state synchronisation mechanism across all validator nodes.
+**Doctrinal anchor.** `IngressThrottle` satisfies pillar *Gossip discipline — rate, TTL, anti-amplification.* It resides in `KoreChain.Validators (transport)`. At the Architect tier the candidate designs the KorePulse signal binding, the throttle step sizes, and the state synchronisation mechanism across all validator nodes.
 
 ### 10.9 `DDoSShield`
 
@@ -694,13 +694,13 @@ The network security architecture must demonstrate compliance with ISO/IEC 27033
 
 **Definition.** Resumption cache reducing handshake cost.
 
-**Doctrinal anchor.** `SessionResumptionCache` satisfies pillar *Libp2p / gRPC hybrid transport with mTLS.* It resides in `KoreMesh`. At the Architect tier the candidate specifies the cache capacity, session TTL, and invalidation triggers â€” particularly the mandatory invalidation on `EvictionPolicy` trigger and on trust anchor rotation.
+**Doctrinal anchor.** `SessionResumptionCache` satisfies pillar *Libp2p / gRPC hybrid transport with mTLS.* It resides in `KoreMesh`. At the Architect tier the candidate specifies the cache capacity, session TTL, and invalidation triggers — particularly the mandatory invalidation on `EvictionPolicy` trigger and on trust anchor rotation.
 
 ### 10.14 `MeshForensicsKit`
 
 **Definition.** Forensic toolkit reconstructing mesh state from traces.
 
-**Doctrinal anchor.** `MeshForensicsKit` satisfies pillar *Gossip discipline â€” rate, TTL, anti-amplification.* It resides in `KoreChain.Validators (transport)`. At the Architect tier the candidate designs the trace storage topology with replication factor 3, the replay engine, and the integration with KoreChain evidence anchors. The kit is the primary evidence source for Board and regulator investigations.
+**Doctrinal anchor.** `MeshForensicsKit` satisfies pillar *Gossip discipline — rate, TTL, anti-amplification.* It resides in `KoreChain.Validators (transport)`. At the Architect tier the candidate designs the trace storage topology with replication factor 3, the replay engine, and the integration with KoreChain evidence anchors. The kit is the primary evidence source for Board and regulator investigations.
 
 ### 10.15 `CorridorSdn`
 
@@ -723,8 +723,8 @@ Candidate work within the sandbox corridor `corridor:sandbox:mesh-transport-x` p
 The sandbox corridor provides:
 
 - Three `KoreMesh` nodes distributed across two logical zones (`zone:sandbox:a` and `zone:sandbox:b`).
-- Four `KoreChain.Validators (transport)` nodes â€” two per zone.
-- Two `KoreBridge (mesh transport)` nodes â€” one per zone.
+- Four `KoreChain.Validators (transport)` nodes — two per zone.
+- Two `KoreBridge (mesh transport)` nodes — one per zone.
 - A sandbox `CorridorSdn` controller instance replicated across both zones.
 - A `NATTraversalKit` STUN/TURN relay in each zone.
 - A `MeshForensicsKit` trace store with a replication factor of 2 (reduced from production's 3 for cost efficiency).
@@ -988,11 +988,11 @@ The architect must specify the monitoring dashboard layout for the corridor. The
 
 The sovereign trust anchor hierarchy for the Mesh & Transport corridor consists of three tiers.
 
-**Tier 1 â€” Root CA.** Operated by the Kore Nation sovereign authority. The root CA certificate has a validity period of 10 years. The root CA signs only intermediate CA certificates. The root CA private key is held in a hardware security module (HSM) that never leaves sovereign custody. Rotation of the root CA requires a sovereign ceremony with Board of Examiners witness.
+**Tier 1 — Root CA.** Operated by the Kore Nation sovereign authority. The root CA certificate has a validity period of 10 years. The root CA signs only intermediate CA certificates. The root CA private key is held in a hardware security module (HSM) that never leaves sovereign custody. Rotation of the root CA requires a sovereign ceremony with Board of Examiners witness.
 
-**Tier 2 â€” Intermediate CAs.** One intermediate CA per corridor region or per corridor sensitivity classification. Intermediate CA certificates have a validity period of 3 years. The intermediate CA private key is held in an HSM. Intermediate CA certificates are signed by the Tier 1 root CA. Rotation of an intermediate CA requires the dual-anchor acceptance ceremony described in Section 4.3.5.
+**Tier 2 — Intermediate CAs.** One intermediate CA per corridor region or per corridor sensitivity classification. Intermediate CA certificates have a validity period of 3 years. The intermediate CA private key is held in an HSM. Intermediate CA certificates are signed by the Tier 1 root CA. Rotation of an intermediate CA requires the dual-anchor acceptance ceremony described in Section 4.3.5.
 
-**Tier 3 â€” Leaf certificates.** One leaf certificate per corridor peer or per persona. Leaf certificates have a validity period of 1 year with automated renewal at 30 days before expiry. The leaf certificate private key is held in the peer's secure enclave or HSM. Leaf certificates are signed by the Tier 2 intermediate CA for the peer's corridor region.
+**Tier 3 — Leaf certificates.** One leaf certificate per corridor peer or per persona. Leaf certificates have a validity period of 1 year with automated renewal at 30 days before expiry. The leaf certificate private key is held in the peer's secure enclave or HSM. Leaf certificates are signed by the Tier 2 intermediate CA for the peer's corridor region.
 
 ### 14.2 Certificate lifecycle management
 
@@ -1131,11 +1131,11 @@ Note: The total P99 budget of 97 seconds slightly exceeds the 90-second SLO at p
 
 | Severity | Condition | Response time | Evidence obligation |
 |---|---|---|---|
-| P1 â€” Corridor outage | All corridor ingress unavailable | 15 minutes to first response | `CASE_ELEVATED` opened immediately |
-| P2 â€” Partial degradation | >10% of peers unreachable; SLO at risk | 30 minutes to first response | `CASE_OPEN` opened within 30 min |
-| P3 â€” SLO warning | P99 anchor latency > 60 s; no breach yet | 2 hours to first response | Alert acknowledged; monitoring escalated |
-| P4 â€” Evidence anomaly | Any `anchor_pending=true` record > 4 hours | 4 hours to first response | `CASE_OPEN` with compaction task |
-| P5 â€” Operational | Non-SLO-affecting anomaly | Next business day | Log entry; no Sentinel case |
+| P1 — Corridor outage | All corridor ingress unavailable | 15 minutes to first response | `CASE_ELEVATED` opened immediately |
+| P2 — Partial degradation | >10% of peers unreachable; SLO at risk | 30 minutes to first response | `CASE_OPEN` opened within 30 min |
+| P3 — SLO warning | P99 anchor latency > 60 s; no breach yet | 2 hours to first response | Alert acknowledged; monitoring escalated |
+| P4 — Evidence anomaly | Any `anchor_pending=true` record > 4 hours | 4 hours to first response | `CASE_OPEN` with compaction task |
+| P5 — Operational | Non-SLO-affecting anomaly | Next business day | Log entry; no Sentinel case |
 
 ### 16.2 First-response procedure for P1 corridor outage
 
@@ -1231,7 +1231,7 @@ The post-incident review is submitted to the Corridor Chamber and is retained as
 
 ---
 
-*End of KoreChain-DLT Mesh & Transport Architect Handbook (`KN-CM-DLT-MT-X-001`) â€” Extended.*
+*End of KoreChain-DLT Mesh & Transport Architect Handbook (`KN-CM-DLT-MT-X-001`) — Extended.*
 
 ---
 
@@ -1244,8 +1244,8 @@ Candidate work within the sandbox corridor `corridor:sandbox:mesh-transport-x` p
 The sandbox corridor provides:
 
 - Three `KoreMesh` nodes distributed across two logical zones (`zone:sandbox:a` and `zone:sandbox:b`).
-- Four `KoreChain.Validators (transport)` nodes â€” two per zone.
-- Two `KoreBridge (mesh transport)` nodes â€” one per zone.
+- Four `KoreChain.Validators (transport)` nodes — two per zone.
+- Two `KoreBridge (mesh transport)` nodes — one per zone.
 - A sandbox `CorridorSdn` controller instance replicated across both zones.
 - A `NATTraversalKit` STUN/TURN relay in each zone.
 - A `MeshForensicsKit` trace store with a replication factor of 2 (reduced from production's 3 for cost efficiency).
@@ -1509,11 +1509,11 @@ The architect must specify the monitoring dashboard layout for the corridor. The
 
 The sovereign trust anchor hierarchy for the Mesh & Transport corridor consists of three tiers.
 
-**Tier 1 â€” Root CA.** Operated by the Kore Nation sovereign authority. The root CA certificate has a validity period of 10 years. The root CA signs only intermediate CA certificates. The root CA private key is held in a hardware security module (HSM) that never leaves sovereign custody. Rotation of the root CA requires a sovereign ceremony with Board of Examiners witness.
+**Tier 1 — Root CA.** Operated by the Kore Nation sovereign authority. The root CA certificate has a validity period of 10 years. The root CA signs only intermediate CA certificates. The root CA private key is held in a hardware security module (HSM) that never leaves sovereign custody. Rotation of the root CA requires a sovereign ceremony with Board of Examiners witness.
 
-**Tier 2 â€” Intermediate CAs.** One intermediate CA per corridor region or per corridor sensitivity classification. Intermediate CA certificates have a validity period of 3 years. The intermediate CA private key is held in an HSM. Intermediate CA certificates are signed by the Tier 1 root CA. Rotation of an intermediate CA requires the dual-anchor acceptance ceremony described in Section 4.3.5.
+**Tier 2 — Intermediate CAs.** One intermediate CA per corridor region or per corridor sensitivity classification. Intermediate CA certificates have a validity period of 3 years. The intermediate CA private key is held in an HSM. Intermediate CA certificates are signed by the Tier 1 root CA. Rotation of an intermediate CA requires the dual-anchor acceptance ceremony described in Section 4.3.5.
 
-**Tier 3 â€” Leaf certificates.** One leaf certificate per corridor peer or per persona. Leaf certificates have a validity period of 1 year with automated renewal at 30 days before expiry. The leaf certificate private key is held in the peer's secure enclave or HSM. Leaf certificates are signed by the Tier 2 intermediate CA for the peer's corridor region.
+**Tier 3 — Leaf certificates.** One leaf certificate per corridor peer or per persona. Leaf certificates have a validity period of 1 year with automated renewal at 30 days before expiry. The leaf certificate private key is held in the peer's secure enclave or HSM. Leaf certificates are signed by the Tier 2 intermediate CA for the peer's corridor region.
 
 ### 14.2 Certificate lifecycle management
 
@@ -1652,11 +1652,11 @@ Note: The total P99 budget of 97 seconds slightly exceeds the 90-second SLO at p
 
 | Severity | Condition | Response time | Evidence obligation |
 |---|---|---|---|
-| P1 â€” Corridor outage | All corridor ingress unavailable | 15 minutes to first response | `CASE_ELEVATED` opened immediately |
-| P2 â€” Partial degradation | >10% of peers unreachable; SLO at risk | 30 minutes to first response | `CASE_OPEN` opened within 30 min |
-| P3 â€” SLO warning | P99 anchor latency > 60 s; no breach yet | 2 hours to first response | Alert acknowledged; monitoring escalated |
-| P4 â€” Evidence anomaly | Any `anchor_pending=true` record > 4 hours | 4 hours to first response | `CASE_OPEN` with compaction task |
-| P5 â€” Operational | Non-SLO-affecting anomaly | Next business day | Log entry; no Sentinel case |
+| P1 — Corridor outage | All corridor ingress unavailable | 15 minutes to first response | `CASE_ELEVATED` opened immediately |
+| P2 — Partial degradation | >10% of peers unreachable; SLO at risk | 30 minutes to first response | `CASE_OPEN` opened within 30 min |
+| P3 — SLO warning | P99 anchor latency > 60 s; no breach yet | 2 hours to first response | Alert acknowledged; monitoring escalated |
+| P4 — Evidence anomaly | Any `anchor_pending=true` record > 4 hours | 4 hours to first response | `CASE_OPEN` with compaction task |
+| P5 — Operational | Non-SLO-affecting anomaly | Next business day | Log entry; no Sentinel case |
 
 ### 16.2 First-response procedure for P1 corridor outage
 
@@ -1752,4 +1752,4 @@ The post-incident review is submitted to the Corridor Chamber and is retained as
 
 ---
 
-*End of KoreChain-DLT Mesh & Transport Architect Handbook (`KN-CM-DLT-MT-X-001`) â€” Extended.*
+*End of KoreChain-DLT Mesh & Transport Architect Handbook (`KN-CM-DLT-MT-X-001`) — Extended.*

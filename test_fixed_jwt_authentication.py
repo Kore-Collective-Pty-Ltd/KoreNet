@@ -21,22 +21,22 @@ def generate_fixed_jwt_token():
         decoded_secret = base64.b64decode(jwt_secret)
         secret_string = decoded_secret.decode("utf-8")
         key_bytes = base64.b64decode(secret_string)
-        print(f"âœ… Using double base64 decoded secret, length: {len(key_bytes)} bytes")
+        print(f"✅ Using double base64 decoded secret, length: {len(key_bytes)} bytes")
     except Exception:
         try:
             key_bytes = base64.b64decode(jwt_secret)
             print(
-                f"âœ… Using single base64 decoded secret, length: {len(key_bytes)} bytes"
+                f"✅ Using single base64 decoded secret, length: {len(key_bytes)} bytes"
             )
         except Exception:
             key_bytes = jwt_secret.encode("utf-8")
-            print(f"âœ… Using UTF8 encoded secret, length: {len(key_bytes)} bytes")
+            print(f"✅ Using UTF8 encoded secret, length: {len(key_bytes)} bytes")
 
     if len(key_bytes) not in [16, 24, 32]:
         import hashlib
 
         key_bytes = hashlib.sha256(key_bytes).digest()
-        print(f"âœ… Applied SHA256 hash, final length: {len(key_bytes)} bytes")
+        print(f"✅ Applied SHA256 hash, final length: {len(key_bytes)} bytes")
 
     payload = {
         "iss": "korenet.cloud",
@@ -140,20 +140,20 @@ def test_crypto_transfer_endpoints():
             print(f"Response: {response.text[:300]}...")
 
             if response.status_code == 200:
-                print(f"âœ… SUCCESS - {endpoint['name']} working!")
+                print(f"✅ SUCCESS - {endpoint['name']} working!")
                 results.append(
                     {"endpoint": endpoint["name"], "status": "SUCCESS", "code": 200}
                 )
             elif response.status_code == 401:
                 print(
-                    f"âŒ AUTHENTICATION FAILED - {endpoint['name']} still has JWT issues"
+                    f"❌ AUTHENTICATION FAILED - {endpoint['name']} still has JWT issues"
                 )
                 results.append(
                     {"endpoint": endpoint["name"], "status": "AUTH_FAILED", "code": 401}
                 )
             elif response.status_code == 400:
                 print(
-                    f"âš ï¸ BAD REQUEST - {endpoint['name']} auth works but request validation failed"
+                    f"⚠️ BAD REQUEST - {endpoint['name']} auth works but request validation failed"
                 )
                 results.append(
                     {
@@ -164,7 +164,7 @@ def test_crypto_transfer_endpoints():
                 )
             else:
                 print(
-                    f"âš ï¸ UNEXPECTED STATUS - {endpoint['name']} returned {response.status_code}"
+                    f"⚠️ UNEXPECTED STATUS - {endpoint['name']} returned {response.status_code}"
                 )
                 results.append(
                     {
@@ -192,13 +192,13 @@ def test_crypto_transfer_endpoints():
     auth_fixed = [r for r in results if r["code"] not in [401, None]]
 
     if working_endpoints:
-        print(f"âœ… {len(working_endpoints)} endpoint(s) working completely:")
+        print(f"✅ {len(working_endpoints)} endpoint(s) working completely:")
         for result in working_endpoints:
             print(f"  - {result['endpoint']}")
 
     if auth_fixed:
         print(
-            f"âœ… {len(auth_fixed)} endpoint(s) have authentication fixed (no 401 errors):"
+            f"✅ {len(auth_fixed)} endpoint(s) have authentication fixed (no 401 errors):"
         )
         for result in auth_fixed:
             if result["status"] != "SUCCESS":
@@ -206,7 +206,7 @@ def test_crypto_transfer_endpoints():
 
     auth_failed = [r for r in results if r["code"] == 401]
     if auth_failed:
-        print(f"âŒ {len(auth_failed)} endpoint(s) still have authentication issues:")
+        print(f"❌ {len(auth_failed)} endpoint(s) still have authentication issues:")
         for result in auth_failed:
             print(f"  - {result['endpoint']}")
 

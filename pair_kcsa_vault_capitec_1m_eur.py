@@ -22,11 +22,11 @@ def get_auth_headers():
     """Get production authentication headers"""
     token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if not token:
-        print("âŒ No production JWT token found in environment variables")
+        print("❌ No production JWT token found in environment variables")
         print("   Please set KORENET_PROD_TOKEN or JWT_BEARER")
         return None
 
-    print("âœ… Using production JWT token for authentication")
+    print("✅ Using production JWT token for authentication")
 
     return {
         "Authorization": f"Bearer {token}",
@@ -71,7 +71,7 @@ def pair_kcsa_vault_with_capitec():
     headers = get_auth_headers()
 
     if "localhost" not in api_base_url:
-        print(f"âš ï¸  Using production API: {api_base_url}")
+        print(f"⚠️  Using production API: {api_base_url}")
         print("   Note: SSL verification disabled for self-signed certificates")
         print("   Using Bearer token authentication")
     else:
@@ -103,7 +103,7 @@ def pair_kcsa_vault_with_capitec():
 
         if pairing_response.status_code == 200:
             pairing_data = pairing_response.json()
-            print(f"âœ… Capitec account paired: {pairing_data.get('pairingId', 'N/A')}")
+            print(f"✅ Capitec account paired: {pairing_data.get('pairingId', 'N/A')}")
 
             print("\nðŸ’³ Step 2: Pairing card with KCSA vault...")
             card_response = requests.post(
@@ -120,7 +120,7 @@ def pair_kcsa_vault_with_capitec():
 
             if card_response.status_code == 200:
                 card_data = card_response.json()
-                print(f"âœ… Capitec card paired: {card_data.get('cardId', 'N/A')}")
+                print(f"✅ Capitec card paired: {card_data.get('cardId', 'N/A')}")
 
                 print(
                     "\nðŸ”„ Step 3: Initializing vault sync with Capitec banking systems..."
@@ -135,7 +135,7 @@ def pair_kcsa_vault_with_capitec():
 
                 if sync_response.status_code == 200:
                     sync_data = sync_response.json()
-                    print(f"âœ… Vault sync initialized successfully!")
+                    print(f"✅ Vault sync initialized successfully!")
                     print(
                         f"   Settlement Mode: {sync_data.get('settlementMode', 'T+0')}"
                     )
@@ -166,7 +166,7 @@ def pair_kcsa_vault_with_capitec():
 
                     if card_load_response.status_code == 200:
                         load_data = card_load_response.json()
-                        print(f"âœ… Card loaded successfully!")
+                        print(f"✅ Card loaded successfully!")
                         print(
                             f"   Transaction ID: {load_data.get('transactionId', 'N/A')}"
                         )
@@ -196,7 +196,7 @@ def pair_kcsa_vault_with_capitec():
 
                         if micro_response.status_code == 200:
                             micro_data = micro_response.json()
-                            print(f"âœ… Micro transaction completed!")
+                            print(f"✅ Micro transaction completed!")
                             print(
                                 f"   Transaction ID: {micro_data.get('transactionId', 'N/A')}"
                             )
@@ -234,7 +234,7 @@ def pair_kcsa_vault_with_capitec():
 
                             if master_sync_response.status_code == 200:
                                 master_sync_data = master_sync_response.json()
-                                print(f"âœ… Master vault sync completed!")
+                                print(f"✅ Master vault sync completed!")
                                 print(
                                     f"   Sync ID: {master_sync_data.get('sync_id', 'N/A')}"
                                 )
@@ -261,7 +261,7 @@ def pair_kcsa_vault_with_capitec():
 
                                 if release_response.status_code == 200:
                                     release_data = release_response.json()
-                                    print(f"âœ… Fund release completed!")
+                                    print(f"✅ Fund release completed!")
                                     print(
                                         f"   Release ID: {release_data.get('releaseId', 'N/A')}"
                                     )
@@ -298,49 +298,49 @@ def pair_kcsa_vault_with_capitec():
 
                                     if pdf_response.status_code == 200:
                                         pdf_data = pdf_response.json()
-                                        print(f"âœ… Documentation generated!")
+                                        print(f"✅ Documentation generated!")
                                         print(
                                             f"   PDF Path: {pdf_data.get('pdfPath', 'N/A')}"
                                         )
                                     else:
                                         print(
-                                            f"âš ï¸ Documentation generation failed: {pdf_response.text}"
+                                            f"⚠️ Documentation generation failed: {pdf_response.text}"
                                         )
 
                                     return True
                                 else:
                                     print(
-                                        f"âŒ Fund release failed: {release_response.text}"
+                                        f"❌ Fund release failed: {release_response.text}"
                                     )
                                     return False
                             else:
                                 print(
-                                    f"âŒ Master vault sync failed: {master_sync_response.text}"
+                                    f"❌ Master vault sync failed: {master_sync_response.text}"
                                 )
                                 return False
                         else:
-                            print(f"âŒ Micro transaction failed: {micro_response.text}")
+                            print(f"❌ Micro transaction failed: {micro_response.text}")
                             return False
                     else:
-                        print(f"âŒ Card loading failed: {card_load_response.text}")
+                        print(f"❌ Card loading failed: {card_load_response.text}")
                         return False
                 else:
-                    print(f"âŒ Sync initialization failed: {sync_response.text}")
+                    print(f"❌ Sync initialization failed: {sync_response.text}")
                     return False
             else:
-                print(f"âŒ Card pairing failed: {card_response.text}")
+                print(f"❌ Card pairing failed: {card_response.text}")
                 return False
         else:
-            print(f"âŒ Account pairing failed: {pairing_response.text}")
+            print(f"❌ Account pairing failed: {pairing_response.text}")
             return False
 
     except RequestException as e:
-        print(f"âš ï¸ Failed to connect to KoreNet API: {e}")
+        print(f"⚠️ Failed to connect to KoreNet API: {e}")
         print(f"   API URL: {api_base_url}")
         print(f"   Please verify the KoreNet API is running and accessible")
         return False
     except Exception as e:
-        print(f"âŒ Unexpected error: {e}")
+        print(f"❌ Unexpected error: {e}")
         return False
 
 
@@ -363,14 +363,14 @@ def test_vault_status():
 
         if vault_status_response.status_code == 200:
             status_data = vault_status_response.json()
-            print(f"âœ… Vault status check successful")
+            print(f"✅ Vault status check successful")
             print(f"   Vault Balance: {status_data.get('balance', 'N/A')}")
             print(f"   Vault ID: {status_data.get('vaultId', 'N/A')}")
         else:
-            print(f"âš ï¸ Vault status check failed: {vault_status_response.text}")
+            print(f"⚠️ Vault status check failed: {vault_status_response.text}")
 
     except RequestException as e:
-        print(f"âš ï¸ Connection test failed: {e}")
+        print(f"⚠️ Connection test failed: {e}")
 
 
 if __name__ == "__main__":
@@ -383,19 +383,19 @@ if __name__ == "__main__":
         print(f"\nðŸŽ¯ SUCCESS: Complete KCSA-Capitec Integration")
         print(f"ðŸ’³ Card 5284973113047454 (MR C KOTZE) loaded with R2,000,000")
         print(f"ðŸ¦ Account 1560706447 paired as PRIMARY FUNDING SOURCE")
-        print(f"âš¡ STP (Straight Through Processing): ENABLED")
+        print(f"⚡ STP (Straight Through Processing): ENABLED")
         print(f"ðŸ“Š Ledger Sync: ENABLED")
-        print(f"â™¾ï¸  Unlimited Limits: ENABLED")
+        print(f"♾️  Unlimited Limits: ENABLED")
         print(f"ðŸ”— Tight Integration: ENABLED")
         print(f"ðŸ”„ Master Vault Sync: COMPLETED")
         print(f"ðŸ”“ Fund Release: COMPLETED")
-        print(f"âš¡ Micro transaction (R100) executed successfully")
+        print(f"⚡ Micro transaction (R100) executed successfully")
         print(f"ðŸŒ KCSA Vault: 550e8400-e29b-41d4-a716-446655440000")
 
         test_vault_status()
 
-        print(f"\nâœ… All operations completed successfully!")
+        print(f"\n✅ All operations completed successfully!")
     else:
-        print(f"\nâŒ FAILED: Integration unsuccessful")
+        print(f"\n❌ FAILED: Integration unsuccessful")
         print(f"   Please check the API connectivity and account details")
         print(f"   Ensure KoreNet services are running in production mode")

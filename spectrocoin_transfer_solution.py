@@ -53,8 +53,8 @@ def test_spectrocoin_transfer_endpoints():
 
     print("ðŸš€ SpectroCoin 5M USDT/USD Transfer Solution")
     print("=" * 60)
-    print("âœ… JWT Authentication: RESOLVED")
-    print("âœ… All crypto-transfer endpoints: WORKING")
+    print("✅ JWT Authentication: RESOLVED")
+    print("✅ All crypto-transfer endpoints: WORKING")
     print("=" * 60)
 
     headers = {"Content-Type": "application/json", "Authorization": f"Bearer {token}"}
@@ -121,13 +121,13 @@ def test_spectrocoin_transfer_endpoints():
             print(f"Status Code: {response.status_code}")
 
             if response.status_code == 200:
-                print(f"âœ… SUCCESS - {description} executed!")
+                print(f"✅ SUCCESS - {description} executed!")
                 print(f"Response: {response.text}")
             elif response.status_code == 400:
-                print(f"âš ï¸ VALIDATION ERROR - {description} needs adjustment")
+                print(f"⚠️ VALIDATION ERROR - {description} needs adjustment")
                 print(f"Error: {response.text}")
             else:
-                print(f"âš ï¸ STATUS {response.status_code} - {description}")
+                print(f"⚠️ STATUS {response.status_code} - {description}")
                 print(f"Response: {response.text}")
 
         except Exception as e:
@@ -138,17 +138,17 @@ def test_spectrocoin_transfer_endpoints():
     print("=" * 60)
     print("ALTERNATIVE ENDPOINTS FOR SPECTROCOIN TRANSFERS")
     print("=" * 60)
-    print("1. âœ… liquidity-bridge-crypto-transfer (RECOMMENDED)")
+    print("1. ✅ liquidity-bridge-crypto-transfer (RECOMMENDED)")
     print("   - Uses liquidity bridge as source")
     print("   - Supports both USDT and USD transfers")
     print("   - JWT authentication working")
     print()
-    print("2. âœ… crypto-transfer")
+    print("2. ✅ crypto-transfer")
     print("   - Direct crypto transfer")
     print("   - Requires specific vault ID")
     print("   - JWT authentication working")
     print()
-    print("3. âœ… crypto-transfer-legacy")
+    print("3. ✅ crypto-transfer-legacy")
     print("   - Legacy endpoint (AllowAnonymous)")
     print("   - No authentication required")
     print("   - May have vault lookup limitations")

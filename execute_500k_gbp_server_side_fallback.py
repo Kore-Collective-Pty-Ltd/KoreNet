@@ -26,7 +26,7 @@ def execute_server_side_transfer():
     """Execute transfer against the configured production API."""
     print("ðŸ–¥ï¸ Server-side Vale-Wise Bridge Transfer")
     print("=" * 60)
-    print("Amount: Â£500,000.00 GBP")
+    print("Amount: £500,000.00 GBP")
     print("Method: Server-side execution")
     print("Settlement: T+0 (Real-time)")
     print("=" * 60)
@@ -75,11 +75,11 @@ def execute_server_side_transfer():
         )
 
     result = response.json()
-    print("âœ… SERVER-SIDE TRANSFER EXECUTED!")
+    print("✅ SERVER-SIDE TRANSFER EXECUTED!")
     print("=" * 60)
     print(f"Transfer ID: {result.get('transferId', 'N/A')}")
     print(f"Status: {result.get('status', 'EXECUTED')}")
-    print(f"Amount: Â£{result.get('amount', '500,000.00')}")
+    print(f"Amount: £{result.get('amount', '500,000.00')}")
     print(f"Method: Server-side execution")
     print(f"Endpoint: {API_BASE_URL}")
     print("=" * 60)
@@ -90,15 +90,15 @@ def main():
     """Main execution function"""
     print("ðŸš€ Vale-Wise Bridge Server-side Fallback")
     print("ðŸŽ¯ 500k GBP transfer via server-side execution")
-    print("âš¡ T+0 Settlement against configured production endpoint")
+    print("⚡ T+0 Settlement against configured production endpoint")
     print()
 
     success = execute_server_side_transfer()
 
     if success:
         print("\nðŸŽ‰ SERVER-SIDE TRANSFER COMPLETED!")
-        print("âœ… 500k GBP executed via server-side processing")
-        print("âœ… Vale-Wise bridge routing maintained")
+        print("✅ 500k GBP executed via server-side processing")
+        print("✅ Vale-Wise bridge routing maintained")
 
     return success
 

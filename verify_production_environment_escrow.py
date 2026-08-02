@@ -38,13 +38,13 @@ def test_api_connectivity():
         # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
         response = requests.get(f"{API_BASE_URL}/health", timeout=10, verify=True)
         if response.status_code == 200:
-            logger.info("âœ… API Health Check: PASSED")
+            logger.info("✅ API Health Check: PASSED")
             return True
         else:
-            logger.error(f"âŒ API Health Check: FAILED ({response.status_code})")
+            logger.error(f"❌ API Health Check: FAILED ({response.status_code})")
             return False
     except RequestException as e:
-        logger.error(f"âŒ API Connectivity: FAILED ({str(e)})")
+        logger.error(f"❌ API Connectivity: FAILED ({str(e)})")
         return False
 
 
@@ -54,7 +54,7 @@ def test_authentication():
 
     token = get_auth_token()
     if not token:
-        logger.error("âŒ Authentication: NO TOKEN")
+        logger.error("❌ Authentication: NO TOKEN")
         return False
 
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
@@ -66,16 +66,16 @@ def test_authentication():
         )
         if response.status_code == 200:
             result = response.json()
-            logger.info("âœ… Authentication: VERIFIED")
+            logger.info("✅ Authentication: VERIFIED")
             logger.info(f"   User: {result.get('username', 'N/A')}")
             logger.info(f"   Role: {result.get('role', 'N/A')}")
             logger.info(f"   Permissions: {', '.join(result.get('permissions', []))}")
             return True
         else:
-            logger.error(f"âŒ Authentication: FAILED ({response.status_code})")
+            logger.error(f"❌ Authentication: FAILED ({response.status_code})")
             return False
     except RequestException as e:
-        logger.error(f"âŒ Authentication Test: FAILED ({str(e)})")
+        logger.error(f"❌ Authentication Test: FAILED ({str(e)})")
         return False
 
 
@@ -97,14 +97,14 @@ def test_vault_access():
         if response.status_code == 200:
             result = response.json()
             vault_count = len(result.get("vaults", []))
-            logger.info("âœ… Vault Access: VERIFIED")
+            logger.info("✅ Vault Access: VERIFIED")
             logger.info(f"   Accessible Vaults: {vault_count}")
             return True
         else:
-            logger.error(f"âŒ Vault Access: FAILED ({response.status_code})")
+            logger.error(f"❌ Vault Access: FAILED ({response.status_code})")
             return False
     except RequestException as e:
-        logger.error(f"âŒ Vault Access Test: FAILED ({str(e)})")
+        logger.error(f"❌ Vault Access Test: FAILED ({str(e)})")
         return False
 
 
@@ -137,13 +137,13 @@ def test_transfer_permissions():
             verify=True,
         )
         if response.status_code in [200, 400]:  # 400 is OK for dry run with test vaults
-            logger.info("âœ… Transfer Permissions: VERIFIED")
+            logger.info("✅ Transfer Permissions: VERIFIED")
             return True
         else:
-            logger.error(f"âŒ Transfer Permissions: FAILED ({response.status_code})")
+            logger.error(f"❌ Transfer Permissions: FAILED ({response.status_code})")
             return False
     except RequestException as e:
-        logger.error(f"âŒ Transfer Permissions Test: FAILED ({str(e)})")
+        logger.error(f"❌ Transfer Permissions Test: FAILED ({str(e)})")
         return False
 
 
@@ -170,21 +170,21 @@ def check_master_vault_balance():
             balance = result.get("balance", 0)
             currency = result.get("currency", "USD")
 
-            logger.info(f"âœ… Master Vault Balance: {currency} {balance:,.2f}")
+            logger.info(f"✅ Master Vault Balance: {currency} {balance:,.2f}")
 
             if balance >= 40000000000.0:  # 40B USD required
-                logger.info("âœ… Sufficient Funds: Available for 40B USD transfer")
+                logger.info("✅ Sufficient Funds: Available for 40B USD transfer")
                 return True
             else:
                 logger.warning(
-                    f"âš ï¸ Insufficient Funds: Need 40B USD, have {balance:,.2f}"
+                    f"⚠️ Insufficient Funds: Need 40B USD, have {balance:,.2f}"
                 )
                 return False
         else:
-            logger.error(f"âŒ Balance Check: FAILED ({response.status_code})")
+            logger.error(f"❌ Balance Check: FAILED ({response.status_code})")
             return False
     except RequestException as e:
-        logger.error(f"âŒ Balance Check: FAILED ({str(e)})")
+        logger.error(f"❌ Balance Check: FAILED ({str(e)})")
         return False
 
 
@@ -214,7 +214,7 @@ def main():
             if not result:
                 all_passed = False
         except Exception as e:
-            logger.error(f"âŒ {test_name} test failed with exception: {str(e)}")
+            logger.error(f"❌ {test_name} test failed with exception: {str(e)}")
             results[test_name] = False
             all_passed = False
 
@@ -223,18 +223,18 @@ def main():
     logger.info("=" * 60)
 
     for test_name, result in results.items():
-        status = "âœ… PASSED" if result else "âŒ FAILED"
+        status = "✅ PASSED" if result else "❌ FAILED"
         logger.info(f"   {test_name}: {status}")
 
     logger.info("=" * 60)
 
     if all_passed:
         logger.info("ðŸŽ‰ ALL TESTS PASSED - READY FOR PRODUCTION TRANSFERS")
-        logger.info("âœ… Environment is ready for 20B USD escrow operations")
+        logger.info("✅ Environment is ready for 20B USD escrow operations")
         return True
     else:
-        logger.error("âŒ SOME TESTS FAILED - NOT READY FOR PRODUCTION")
-        logger.error("âš ï¸ Please resolve issues before executing transfers")
+        logger.error("❌ SOME TESTS FAILED - NOT READY FOR PRODUCTION")
+        logger.error("⚠️ Please resolve issues before executing transfers")
         return False
 
 

@@ -45,7 +45,7 @@ spec:
           {{- if and .Values.env (kindIs "slice" .Values.env) }}
           {{- toYaml .Values.env | nindent 10 }}
           {{- end }}
-          # Critical secret-backed env vars â€” always injected regardless
+          # Critical secret-backed env vars — always injected regardless
           # of whether .Values.env is set by the operator. Rendered AFTER
           # the operator block so they win the last-one-wins resolution
           # and cannot be shadowed by plaintext values from values.yaml.

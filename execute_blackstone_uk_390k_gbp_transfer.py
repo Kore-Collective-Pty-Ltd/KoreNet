@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Execute Â£390K GBP dual routing transfer to Blackstone UK
-Â£140K via SEPA + Â£250K via IBAN with T+0 immediate settlement
+Execute £390K GBP dual routing transfer to Blackstone UK
+£140K via SEPA + £250K via IBAN with T+0 immediate settlement
 """
 import datetime
 import json
@@ -17,7 +17,7 @@ def get_auth_token():
     """Get authentication token"""
     env_token = os.getenv("KORENET_PROD_TOKEN")
     if env_token:
-        print("âœ… Using production bearer token from environment")
+        print("✅ Using production bearer token from environment")
         return env_token
 
     login_data = {
@@ -39,18 +39,18 @@ def get_auth_token():
             result = response.json()
             return result.get("token")
         else:
-            print(f"âŒ Authentication failed: {response.status_code}")
+            print(f"❌ Authentication failed: {response.status_code}")
             return None
     except Exception as e:
-        print(f"âŒ Authentication error: {e}")
+        print(f"❌ Authentication error: {e}")
         return None
 
 
 def execute_blackstone_uk_transfer():
     """Execute dual routing transfer to Blackstone UK"""
-    print("ðŸš¨ EXECUTING Â£390K GBP DUAL ROUTING TRANSFER TO BLACKSTONE UK ðŸš¨")
+    print("ðŸš¨ EXECUTING £390K GBP DUAL ROUTING TRANSFER TO BLACKSTONE UK ðŸš¨")
     print("=" * 80)
-    print("SEPA: Â£140,000 + IBAN: Â£250,000 = Total: Â£390,000")
+    print("SEPA: £140,000 + IBAN: £250,000 = Total: £390,000")
     print("T+0 Immediate Settlement via Wise")
     print("Beneficiary: BLACKSTONE UK")
     print(
@@ -60,7 +60,7 @@ def execute_blackstone_uk_transfer():
 
     auth_token = get_auth_token()
     if not auth_token:
-        print("âŒ Authentication failed - cannot proceed")
+        print("❌ Authentication failed - cannot proceed")
         return None
 
     headers = {
@@ -89,29 +89,29 @@ def execute_blackstone_uk_transfer():
 
         if response.status_code == 200:
             result = response.json()
-            print("âœ… BLACKSTONE UK DUAL ROUTING TRANSFER EXECUTED SUCCESSFULLY")
+            print("✅ BLACKSTONE UK DUAL ROUTING TRANSFER EXECUTED SUCCESSFULLY")
             print(
-                f"   Total Amount: Â£{result.get('totalAmount'):,.2f} {result.get('currency')}"
+                f"   Total Amount: £{result.get('totalAmount'):,.2f} {result.get('currency')}"
             )
             print(f"   SEPA Transaction ID: {result.get('sepaTransactionId')}")
             print(f"   IBAN Transaction ID: {result.get('ibanTransactionId')}")
-            print(f"   SEPA Amount: Â£{result.get('sepaAmount'):,.2f}")
-            print(f"   IBAN Amount: Â£{result.get('ibanAmount'):,.2f}")
+            print(f"   SEPA Amount: £{result.get('sepaAmount'):,.2f}")
+            print(f"   IBAN Amount: £{result.get('ibanAmount'):,.2f}")
             print(f"   Beneficiary: {result.get('beneficiary')}")
             print(f"   Status: {result.get('status')}")
             print(f"   Processed At: {result.get('processedAt')}")
             print(f"   Message: {result.get('message')}")
 
             print("\nðŸ“Š TRANSFER SUMMARY:")
-            print(f"   âœ… SEPA Transfer: Â£140,000 to Blackstone UK")
-            print(f"   âœ… IBAN Transfer: Â£250,000 to Blackstone UK")
-            print(f"   âœ… Total Transferred: Â£390,000")
-            print(f"   âœ… Settlement Type: T+0 Immediate")
-            print(f"   âœ… Multi-signature Validation: Passed")
+            print(f"   ✅ SEPA Transfer: £140,000 to Blackstone UK")
+            print(f"   ✅ IBAN Transfer: £250,000 to Blackstone UK")
+            print(f"   ✅ Total Transferred: £390,000")
+            print(f"   ✅ Settlement Type: T+0 Immediate")
+            print(f"   ✅ Multi-signature Validation: Passed")
 
             return result
         else:
-            print(f"âŒ Transfer failed: {response.status_code}")
+            print(f"❌ Transfer failed: {response.status_code}")
             print(f"   Error: {response.text}")
 
             if response.status_code == 401:
@@ -124,13 +124,13 @@ def execute_blackstone_uk_transfer():
             return None
 
     except requests.exceptions.Timeout:
-        print("âŒ Transfer request timed out - transfer may still be processing")
+        print("❌ Transfer request timed out - transfer may still be processing")
         return None
     except requests.exceptions.ConnectionError:
-        print("âŒ Connection error - check if KoreNet API is running")
+        print("❌ Connection error - check if KoreNet API is running")
         return None
     except Exception as e:
-        print(f"âŒ Transfer execution failed: {e}")
+        print(f"❌ Transfer execution failed: {e}")
         return None
 
 
@@ -145,9 +145,9 @@ def generate_transfer_report(result):
     report_data = {
         "transfer_summary": {
             "beneficiary": "BLACKSTONE UK",
-            "total_amount": "Â£390,000.00",
-            "sepa_amount": "Â£140,000.00",
-            "iban_amount": "Â£250,000.00",
+            "total_amount": "£390,000.00",
+            "sepa_amount": "£140,000.00",
+            "iban_amount": "£250,000.00",
             "currency": "GBP",
             "settlement_type": "T+0 Immediate",
             "execution_timestamp": result.get("processedAt"),
@@ -183,7 +183,7 @@ def generate_transfer_report(result):
             json.dump(report_data, f, indent=2)
         print(f"\nðŸ“„ Transfer report generated: {report_filename}")
     except Exception as e:
-        print(f"âš ï¸ Could not generate report: {e}")
+        print(f"⚠️ Could not generate report: {e}")
 
 
 def main():
@@ -195,25 +195,25 @@ def main():
 
     if result and result.get("success"):
         print("\nðŸŽ‰ BLACKSTONE UK TRANSFER COMPLETED SUCCESSFULLY!")
-        print("   âœ… Â£140,000 routed via SEPA")
-        print("   âœ… Â£250,000 routed via IBAN")
-        print("   âœ… T+0 immediate settlement executed")
-        print("   âœ… Multi-signature validation passed")
-        print("   âœ… Audit trail logged")
-        print("   âœ… Wise GBP routing confirmed")
+        print("   ✅ £140,000 routed via SEPA")
+        print("   ✅ £250,000 routed via IBAN")
+        print("   ✅ T+0 immediate settlement executed")
+        print("   ✅ Multi-signature validation passed")
+        print("   ✅ Audit trail logged")
+        print("   ✅ Wise GBP routing confirmed")
 
         generate_transfer_report(result)
 
         print("\nðŸ’¼ BLACKSTONE UK TRANSFER EXECUTION COMPLETE")
-        print("   Total Amount: Â£390,000.00 GBP")
+        print("   Total Amount: £390,000.00 GBP")
         print("   Settlement: T+0 Immediate")
         print("   Status: SUCCESSFULLY EXECUTED")
 
     else:
         print("\nðŸ’¥ TRANSFER EXECUTION FAILED")
-        print("   âŒ Dual routing transfer could not be completed")
-        print("   âŒ Check KoreNet API connectivity and authentication")
-        print("   âŒ Verify multi-signature requirements")
+        print("   ❌ Dual routing transfer could not be completed")
+        print("   ❌ Check KoreNet API connectivity and authentication")
+        print("   ❌ Verify multi-signature requirements")
 
         print("\nðŸ”§ TROUBLESHOOTING:")
         print("   1. Verify KoreNet API is running on api.korenet.cloud")
