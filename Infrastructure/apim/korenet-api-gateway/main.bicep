@@ -1,0 +1,395 @@
+targetScope = 'resourceGroup'
+
+type ApimSku = 'Developer' | 'BasicV2' | 'StandardV2' | 'PremiumV2'
+
+@description('Azure region for API Management.')
+param location string = resourceGroup().location
+
+@description('Globally unique API Management service name.')
+param apiManagementName string
+
+@description('Publisher display name shown by API Management.')
+param publisherName string = 'KoreNet Operations'
+
+@description('Publisher email shown by API Management.')
+param publisherEmail string
+
+@description('API Management SKU. StandardV2 is the production default.')
+param skuName ApimSku = 'StandardV2'
+
+@minValue(1)
+@description('API Management capacity units.')
+param skuCapacity int = 1
+
+@description('HTTPS origin for the existing KoreNet.API .NET/YARP unified gateway. Do not set this to the APIM custom hostname after DNS cutover.')
+@minLength(9)
+param unifiedBackendUrl string
+
+@description('Public API base path before the version segment.')
+param apiPath string = 'korenet'
+
+@description('Published API version.')
+param apiVersion string = 'v1'
+
+@description('OpenID Connect metadata endpoint for KoreNet JWT validation.')
+param openIdConfigurationUrl string = 'https://auth.korenet.cloud/.well-known/openid-configuration'
+
+@description('Required JWT audience.')
+param jwtAudience string = 'korenet-fleet'
+
+@description('Required JWT issuer.')
+param jwtIssuer string = 'https://auth.korenet.cloud'
+
+@description('Requests allowed per caller during each renewal period.')
+param rateLimitCalls int = 300
+
+@description('Rate-limit renewal period in seconds.')
+param rateLimitRenewalPeriod int = 60
+
+@description('Pinned .NET runtime version exposed as gateway metadata.')
+param dotnetRuntimeVersion string = '10.0'
+
+@description('Pinned Python runtime version exposed as gateway metadata.')
+param pythonRuntimeVersion string = '3.11'
+
+@description('Subscription containing the existing Application Insights resource.')
+param appInsightsSubscriptionId string = subscription().subscriptionId
+
+@description('Resource group containing the existing Application Insights resource.')
+param appInsightsResourceGroupName string
+
+@description('Existing Application Insights resource used for APIM diagnostics.')
+param appInsightsName string
+
+@minValue(0)
+@maxValue(100)
+@description('Percentage of APIM requests sampled into Application Insights.')
+param diagnosticSamplingPercentage int = 25
+
+var normalizedBackendUrl = endsWith(unifiedBackendUrl, '/')
+  ? substring(unifiedBackendUrl, 0, length(unifiedBackendUrl) - 1)
+  : unifiedBackendUrl
+
+var operationMethods = [
+  'GET'
+  'POST'
+  'PUT'
+  'PATCH'
+  'DELETE'
+  'OPTIONS'
+  'HEAD'
+]
+
+var apiPolicyXml = '''
+<policies>
+  <inbound>
+    <base />
+    <set-header name="X-Correlation-Id" exists-action="skip">
+      <value>@(Guid.NewGuid().ToString())</value>
+    </set-header>
+    <choose>
+      <when condition="@(context.Request.Method == &quot;GET&quot; &amp;&amp; (context.Request.Url.Path.EndsWith(&quot;/health&quot;) || context.Request.Url.Path.EndsWith(&quot;/healthz&quot;) || context.Request.Url.Path.EndsWith(&quot;/readyz&quot;)))">
+        <rate-limit-by-key calls="{{korenet-rate-limit-calls}}" renewal-period="{{korenet-rate-limit-renewal-period}}" counter-key="@(context.Request.IpAddress)" />
+      </when>
+      <otherwise>
+        <validate-jwt header-name="Authorization" failed-validation-httpcode="401" failed-validation-error-message="Unauthorized" require-expiration-time="true" require-scheme="Bearer" require-signed-tokens="true" output-token-variable-name="jwt">
+          <openid-config url="{{korenet-openid-configuration-url}}" />
+          <audiences>
+            <audience>{{korenet-jwt-audience}}</audience>
+          </audiences>
+          <issuers>
+            <issuer>{{korenet-jwt-issuer}}</issuer>
+          </issuers>
+        </validate-jwt>
+        <rate-limit-by-key calls="{{korenet-rate-limit-calls}}" renewal-period="{{korenet-rate-limit-renewal-period}}" counter-key="@(((Jwt)context.Variables.GetValueOrDefault&lt;Jwt&gt;(&quot;jwt&quot;))?.Subject ?? context.Request.IpAddress)" />
+      </otherwise>
+    </choose>
+    <set-backend-service base-url="{{korenet-unified-backend-url}}" />
+    <set-header name="X-Forwarded-Proto" exists-action="override">
+      <value>https</value>
+    </set-header>
+  </inbound>
+  <backend>
+    <forward-request timeout="120" />
+  </backend>
+  <outbound>
+    <base />
+    <set-header name="X-KoreNet-API-Version" exists-action="override">
+      <value>v1</value>
+    </set-header>
+    <set-header name="X-KoreNet-DotNet-Runtime" exists-action="override">
+      <value>{{korenet-dotnet-runtime-version}}</value>
+    </set-header>
+    <set-header name="X-KoreNet-Python-Runtime" exists-action="override">
+      <value>{{korenet-python-runtime-version}}</value>
+    </set-header>
+  </outbound>
+  <on-error>
+    <set-header name="X-Correlation-Id" exists-action="skip">
+      <value>@(Guid.NewGuid().ToString())</value>
+    </set-header>
+    <set-header name="X-KoreNet-Gateway-Error" exists-action="override">
+      <value>true</value>
+    </set-header>
+  </on-error>
+</policies>
+'''
+
+resource apiManagement 'Microsoft.ApiManagement/service@2024-05-01' = {
+  name: apiManagementName
+  location: location
+  sku: {
+    name: skuName
+    capacity: skuCapacity
+  }
+  identity: {
+    type: 'SystemAssigned'
+  }
+  properties: {
+    publisherEmail: publisherEmail
+    publisherName: publisherName
+    publicNetworkAccess: 'Enabled'
+    virtualNetworkType: 'None'
+    disableGateway: false
+  }
+}
+
+resource appInsights 'Microsoft.Insights/components@2020-02-02' existing = {
+  scope: resourceGroup(appInsightsSubscriptionId, appInsightsResourceGroupName)
+  name: appInsightsName
+}
+
+resource appInsightsLogger 'Microsoft.ApiManagement/service/loggers@2024-05-01' = {
+  parent: apiManagement
+  name: 'korenet-application-insights'
+  properties: {
+    credentials: {
+      instrumentationKey: appInsights.properties.InstrumentationKey
+    }
+    description: 'KoreNet APIM diagnostics routed to the approved Application Insights resource.'
+    isBuffered: true
+    loggerType: 'applicationInsights'
+    resourceId: appInsights.id
+  }
+}
+
+resource backendUrl 'Microsoft.ApiManagement/service/namedValues@2024-05-01' = {
+  parent: apiManagement
+  name: 'korenet-unified-backend-url'
+  properties: {
+    displayName: 'korenet-unified-backend-url'
+    secret: false
+    tags: [
+      'routing'
+      'korenet'
+    ]
+    value: normalizedBackendUrl
+  }
+}
+
+resource dotnetVersion 'Microsoft.ApiManagement/service/namedValues@2024-05-01' = {
+  parent: apiManagement
+  name: 'korenet-dotnet-runtime-version'
+  properties: {
+    displayName: 'korenet-dotnet-runtime-version'
+    secret: false
+    tags: [
+      'runtime'
+      'dotnet'
+    ]
+    value: dotnetRuntimeVersion
+  }
+}
+
+resource pythonVersion 'Microsoft.ApiManagement/service/namedValues@2024-05-01' = {
+  parent: apiManagement
+  name: 'korenet-python-runtime-version'
+  properties: {
+    displayName: 'korenet-python-runtime-version'
+    secret: false
+    tags: [
+      'runtime'
+      'python'
+    ]
+    value: pythonRuntimeVersion
+  }
+}
+
+resource openIdConfiguration 'Microsoft.ApiManagement/service/namedValues@2024-05-01' = {
+  parent: apiManagement
+  name: 'korenet-openid-configuration-url'
+  properties: {
+    displayName: 'korenet-openid-configuration-url'
+    secret: false
+    tags: [
+      'authentication'
+    ]
+    value: openIdConfigurationUrl
+  }
+}
+
+resource audience 'Microsoft.ApiManagement/service/namedValues@2024-05-01' = {
+  parent: apiManagement
+  name: 'korenet-jwt-audience'
+  properties: {
+    displayName: 'korenet-jwt-audience'
+    secret: false
+    tags: [
+      'authentication'
+    ]
+    value: jwtAudience
+  }
+}
+
+resource issuer 'Microsoft.ApiManagement/service/namedValues@2024-05-01' = {
+  parent: apiManagement
+  name: 'korenet-jwt-issuer'
+  properties: {
+    displayName: 'korenet-jwt-issuer'
+    secret: false
+    tags: [
+      'authentication'
+    ]
+    value: jwtIssuer
+  }
+}
+
+resource rateLimitCallCount 'Microsoft.ApiManagement/service/namedValues@2024-05-01' = {
+  parent: apiManagement
+  name: 'korenet-rate-limit-calls'
+  properties: {
+    displayName: 'korenet-rate-limit-calls'
+    secret: false
+    tags: [
+      'rate-limit'
+    ]
+    value: string(rateLimitCalls)
+  }
+}
+
+resource rateLimitPeriod 'Microsoft.ApiManagement/service/namedValues@2024-05-01' = {
+  parent: apiManagement
+  name: 'korenet-rate-limit-renewal-period'
+  properties: {
+    displayName: 'korenet-rate-limit-renewal-period'
+    secret: false
+    tags: [
+      'rate-limit'
+    ]
+    value: string(rateLimitRenewalPeriod)
+  }
+}
+
+resource versionSet 'Microsoft.ApiManagement/service/apiVersionSets@2024-05-01' = {
+  parent: apiManagement
+  name: 'korenet-unified-api'
+  properties: {
+    displayName: 'KoreNet Unified API'
+    description: 'Version set for the .NET gateway and its FastAPI fallback routes.'
+    versioningScheme: 'Segment'
+  }
+}
+
+resource unifiedApi 'Microsoft.ApiManagement/service/apis@2024-05-01' = {
+  parent: apiManagement
+  name: 'korenet-unified-${apiVersion}'
+  properties: {
+    apiRevision: '1'
+    apiRevisionDescription: 'Initial APIM front door over the existing .NET/YARP unified gateway.'
+    apiType: 'http'
+    apiVersion: apiVersion
+    apiVersionDescription: 'KoreNet unified API ${apiVersion}'
+    apiVersionSetId: versionSet.id
+    description: 'Governed APIM front door. .NET controllers resolve first; unmatched routes fall through YARP to FastAPI.'
+    displayName: 'KoreNet Unified API ${apiVersion}'
+    path: apiPath
+    protocols: [
+      'https'
+    ]
+    serviceUrl: normalizedBackendUrl
+    subscriptionRequired: false
+  }
+}
+
+resource wildcardOperations 'Microsoft.ApiManagement/service/apis/operations@2024-05-01' = [for method in operationMethods: {
+  parent: unifiedApi
+  name: 'wildcard-${toLower(method)}'
+  properties: {
+    displayName: 'Wildcard ${method}'
+    description: 'Pass-through ${method} operation for the unified .NET/YARP and FastAPI route surface.'
+    method: method
+    urlTemplate: '/*'
+  }
+}]
+
+resource apiPolicy 'Microsoft.ApiManagement/service/apis/policies@2024-05-01' = {
+  parent: unifiedApi
+  name: 'policy'
+  properties: {
+    format: 'rawxml'
+    value: apiPolicyXml
+  }
+  dependsOn: [
+    backendUrl
+    dotnetVersion
+    pythonVersion
+    openIdConfiguration
+    audience
+    issuer
+    rateLimitCallCount
+    rateLimitPeriod
+    wildcardOperations
+  ]
+}
+
+resource apiDiagnostic 'Microsoft.ApiManagement/service/apis/diagnostics@2024-05-01' = {
+  parent: unifiedApi
+  name: 'applicationinsights'
+  properties: {
+    alwaysLog: 'allErrors'
+    backend: {
+      request: {
+        headers: [
+          'X-Correlation-Id'
+        ]
+      }
+      response: {
+        headers: [
+          'X-Correlation-Id'
+          'X-KoreNet-Gateway-Error'
+        ]
+      }
+    }
+    frontend: {
+      request: {
+        headers: [
+          'X-Correlation-Id'
+        ]
+      }
+      response: {
+        headers: [
+          'X-Correlation-Id'
+          'X-KoreNet-API-Version'
+          'X-KoreNet-DotNet-Runtime'
+          'X-KoreNet-Python-Runtime'
+        ]
+      }
+    }
+    httpCorrelationProtocol: 'W3C'
+    logClientIp: false
+    loggerId: appInsightsLogger.id
+    metrics: true
+    operationNameFormat: 'Name'
+    sampling: {
+      percentage: diagnosticSamplingPercentage
+      samplingType: 'fixed'
+    }
+    verbosity: 'information'
+  }
+}
+
+output apiManagementResourceId string = apiManagement.id
+output gatewayUrl string = apiManagement.properties.gatewayUrl
+output versionedApiPath string = '/${apiPath}/${apiVersion}'
+output principalId string = apiManagement.identity.principalId
+output diagnosticsResourceId string = appInsights.id
