@@ -357,6 +357,30 @@
       "errorCode": "MCP_SERVER_DOWN_POSTGRES"
     },
     {
+      "name": "postgres-crm-mcp",
+      "description": "KoreNet CRM PostgreSQL MCP - read-only schema discovery, query execution, and table inspection against the korenet_crm database",
+      "port": 9164,
+      "healthUrl": "https://mcp-postgres-crm.korenet.cloud/health",
+      "mcpUrl": "https://mcp-postgres-crm.korenet.cloud/mcp",
+      "transport": "http",
+      "severity": "HIGH",
+      "restartStrategy": "docker",
+      "restartCommand": "docker",
+      "restartArgs": [
+        "restart",
+        "postgres-crm-mcp"
+      ],
+      "fallbackRestartCommand": "npx",
+      "fallbackRestartArgs": [
+        "@korenet/postgres-mcp@latest",
+        "--port",
+        "9164"
+      ],
+      "workingDirectory": "C:\\Code\\korenetnew",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_POSTGRES_CRM"
+    },
+    {
       "name": "github-mcp",
       "description": "KoreNet GitHub MCP ΓÇö repo reads, PR/issue listing, workflow runs, webhook ingestion, and issue commenting via GitHub App installation token",
       "port": 9114,
