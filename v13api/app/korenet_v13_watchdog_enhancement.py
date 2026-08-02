@@ -7,7 +7,8 @@ Integrates global compliance monitoring with existing Watchdog service
 import asyncio
 import json
 import time
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
 from korenet_v13_global_bank_integration import GlobalComplianceEngine
 
 
@@ -49,11 +50,8 @@ class WatchdogComplianceEnhancement:
         while self.monitoring_active:
             screening_status = {
                 "timestamp": time.time(),
-                "ofac_screening": "ACTIVE",
-                "sanctions_database": "CURRENT",
-                "screening_latency": "< 1ms",
-                "blocked_transactions": 0,
-                "cleared_transactions": 1247,
+                "metrics_available": False,
+                "reason": "no sanctions-screening telemetry source configured",
             }
 
             await asyncio.sleep(30)  # Check every 30 seconds
@@ -63,11 +61,8 @@ class WatchdogComplianceEnhancement:
         while self.monitoring_active:
             fatf_status = {
                 "timestamp": time.time(),
-                "travel_rule_compliance": "ACTIVE",
-                "zk_proofs_generated": 1247,
-                "compliance_score": 0.9940,
-                "cross_border_transactions": 1247,
-                "failed_validations": 0,
+                "metrics_available": False,
+                "reason": "no FATF telemetry source configured",
             }
 
             await asyncio.sleep(60)  # Check every minute
@@ -77,11 +72,8 @@ class WatchdogComplianceEnhancement:
         while self.monitoring_active:
             ucc_status = {
                 "timestamp": time.time(),
-                "ucc_auto_filing": "ACTIVE",
-                "ucc1_filings": 89,
-                "ucc3_amendments": 12,
-                "blockchain_recorded": True,
-                "filing_failures": 0,
+                "metrics_available": False,
+                "reason": "no UCC filing telemetry source configured",
             }
 
             await asyncio.sleep(120)  # Check every 2 minutes
@@ -91,30 +83,24 @@ class WatchdogComplianceEnhancement:
         while self.monitoring_active:
             risk_status = {
                 "timestamp": time.time(),
-                "risk_assessment": "ACTIVE",
-                "high_risk_transactions": 0,
-                "medium_risk_transactions": 23,
-                "low_risk_transactions": 1224,
-                "risk_score_average": 0.23,
+                "metrics_available": False,
+                "reason": "no risk-scoring telemetry source configured",
             }
 
             await asyncio.sleep(180)  # Check every 3 minutes
 
     async def get_compliance_dashboard(self) -> Dict[str, Any]:
-        """Get comprehensive compliance dashboard data"""
+        """Compliance dashboard. Unmeasured values are reported as null."""
         return {
             "global_compliance_status": {
-                "overall_score": 0.9940,
-                "fatf_compliance": True,
-                "ofac_screening": "REAL_TIME",
-                "ucc_filing": "AUTO_PERFECTED",
-                "basel_iv_compliant": True,
+                "overall_score": None,
+                "metrics_available": False,
+                "reason": "no compliance telemetry source configured",
             },
             "monitoring_metrics": {
-                "transactions_monitored": 1247,
-                "compliance_violations": 0,
-                "risk_alerts": 0,
-                "screening_latency": "< 1ms",
+                "transactions_monitored": None,
+                "compliance_violations": None,
+                "risk_alerts": None,
             },
             "regulatory_coverage": {
                 "countries": 197,
