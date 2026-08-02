@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://korenet.cloud/schemas/power-automate/board-quorum.request.schema.json",
+  "title": "KoreNet three-of-seven board quorum request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "agentId",
+    "approvalType",
+    "quorumSize",
+    "approvers",
+    "title",
+    "details",
+    "correlationId"
+  ],
+  "properties": {
+    "agentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "approvalType": { "const": "boardQuorum" },
+    "quorumSize": { "const": 3 },
+    "approvers": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["displayName", "id"],
+        "properties": {
+          "displayName": {
+            "enum": ["Millicent", "Brett", "Bryan", "Guy", "Zaheer", "Buddy", "Francis"]
+          },
+          "id": { "type": "string", "format": "uuid" }
+        }
+      }
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "details": { "type": "string", "minLength": 1, "maxLength": 10000 },
+    "itemLink": { "type": ["string", "null"], "format": "uri", "maxLength": 2048 },
+    "itemLinkDescription": { "type": ["string", "null"], "maxLength": 256 },
+    "correlationId": { "type": "string", "format": "uuid" },
+    "causationId": { "type": ["string", "null"], "maxLength": 128 }
+  }
+}
