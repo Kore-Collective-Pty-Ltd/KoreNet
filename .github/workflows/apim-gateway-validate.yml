@@ -12,6 +12,11 @@ on:
       - 'config/runbooks/RB-DEPLOY-001.yaml'
       - 'config/runbooks/RB-TEAMS-APPROVALS-PREREQUISITES-001.yaml'
       - 'docs/runbooks/RB-DEPLOY-001.md'
+      - 'Scripts/rb_deploy_001.py'
+      - 'tests/scripts/test_rb_deploy_001.py'
+      - 'Tools/runbook-executor/Dockerfile'
+      - 'Tools/runbook-executor/src/index.ts'
+      - '.dockerignore'
       - 'tests/test_apim_runtime_versions.py'
       - '.github/workflows/apim-gateway-validate.yml'
   push:
@@ -27,6 +32,11 @@ on:
       - 'config/runbooks/RB-DEPLOY-001.yaml'
       - 'config/runbooks/RB-TEAMS-APPROVALS-PREREQUISITES-001.yaml'
       - 'docs/runbooks/RB-DEPLOY-001.md'
+      - 'Scripts/rb_deploy_001.py'
+      - 'tests/scripts/test_rb_deploy_001.py'
+      - 'Tools/runbook-executor/Dockerfile'
+      - 'Tools/runbook-executor/src/index.ts'
+      - '.dockerignore'
       - 'tests/test_apim_runtime_versions.py'
       - '.github/workflows/apim-gateway-validate.yml'
   workflow_dispatch:
@@ -47,10 +57,10 @@ jobs:
           cache: pip
 
       - name: Install validation dependencies
-        run: python -m pip install pytest pyyaml
+        run: python -m pip install pytest pyyaml requests azure-identity
 
       - name: Verify API gateway and runtime contracts
-        run: pytest tests/test_apim_runtime_versions.py -q
+        run: pytest tests/test_apim_runtime_versions.py tests/scripts/test_rb_deploy_001.py -q
 
       - name: Install Bicep CLI
         run: az bicep install
@@ -60,3 +70,14 @@ jobs:
 
       - name: Compile production parameters
         run: az bicep build-params --file Infrastructure/apim/korenet-api-gateway/main.prod.bicepparam --stdout > /dev/null
+
+      - name: Verify generated deployment artifacts are current
+        run: |
+          az bicep build \
+            --file Infrastructure/apim/korenet-api-gateway/main.bicep \
+            --outfile /tmp/main.json
+          az bicep build-params \
+            --file Infrastructure/apim/korenet-api-gateway/main.prod.bicepparam \
+            --outfile /tmp/main.prod.parameters.json
+          cmp Infrastructure/apim/korenet-api-gateway/generated/main.json /tmp/main.json
+          cmp Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json /tmp/main.prod.parameters.json

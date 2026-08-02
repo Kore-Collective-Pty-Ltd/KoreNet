@@ -1,11 +1,12 @@
 # RB-DEPLOY-001
 
-Status: GOVERNANCE REVIEW - INERT, UNREGISTERED, NON-EXECUTABLE
+Status: SOURCE-REGISTERED - EXECUTABLE AFTER RUNBOOK-EXECUTOR IMAGE ROLLOUT
 
-This runbook records the approved deployment design for Azure API Management,
-runtime-version governance, and the later asynchronous approval-tools rollout.
-It binds no dispatcher and performs no Azure, DNS, Kubernetes, Power Platform,
-or tenant mutation.
+This runbook provides the gated APIM phase-1 dispatcher and records the approved
+deployment design. It is dry-run by default and cannot deploy until the live
+runbook-executor image contains this registration and all runtime gates pass.
+Power Automate flow creation, public DNS cutover, Kubernetes mutation, payments,
+settlements, and ledger writes remain outside its execution scope.
 
 ## Recorded Decisions
 
@@ -15,7 +16,7 @@ or tenant mutation.
 | APIM | `apim-korenet-prod`, `StandardV2`, `eastus` | Approved |
 | Diagnostics | Existing `korenetai` Application Insights | Approved and Azure-verified |
 | Error relay | APIM managed identity to `korenet-infrastructure-errors` | Approved; implementation pending |
-| Pull request | Operator working on review/merge | In progress |
+| Pull request | #6217 | Merged |
 | Runbook ID | `RB-DEPLOY-001` | Approved identifier |
 
 The `korenetai` resource was verified at:
@@ -34,11 +35,13 @@ Deployment remains fail-closed until all of these are complete:
 1. The implementation PR is reviewed and merged.
 2. `api-origin.korenet.cloud` has DNS and a valid trusted TLS certificate.
 3. The APIM managed-identity error relay is implemented and tested.
-4. The approval API is converted to durable asynchronous callbacks.
-5. `RB-DEPLOY-001` receives a reviewed dispatcher, tests, and executor
-   registration.
-6. At runtime, a fresh RS256 approval envelope, durable nonce, PNR Armed state,
+4. The runbook-executor image containing this source registration is deployed.
+5. At runtime, a fresh RS256 approval envelope, durable nonce, PNR Armed state,
    clear kill-switch, exact confirmation phrase, and execution intent all pass.
+
+Durable asynchronous approval callbacks remain mandatory before the separate
+Power Automate flow-deployment phase. They do not block APIM phase 1 because
+this dispatcher cannot create or enable flows.
 
 ## Safe Rollout
 
@@ -53,8 +56,10 @@ public APIM hostname would create a routing loop.
 
 ## Authority Boundary
 
-The phrase `CONFIRM RUNBOOK EXECUTION: RB-DEPLOY-001` is not valid yet because
-this runbook is unregistered and non-executable. The operator's design approvals
-are not an RS256 execution approval and are not a confirmation phrase.
+The phrase `CONFIRM RUNBOOK EXECUTION: RB-DEPLOY-001` becomes valid only after
+the live runbook-executor reports this runbook registered and executable, a
+fresh parameters-bound RS256 approval envelope is available, and all runtime
+preflights pass. The operator's design approvals are not an RS256 execution
+approval and are not a confirmation phrase.
 
-No agent may register, approve, sign, arm, or execute this runbook.
+No agent may self-approve, self-sign, arm PNR, or bypass the executor gate.
