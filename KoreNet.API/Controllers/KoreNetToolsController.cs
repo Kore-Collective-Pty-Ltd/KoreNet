@@ -400,7 +400,12 @@ namespace KoreNet.API.Controllers
 
         private NpgsqlConnection BuildConnection()
         {
-            var cs = _config.GetConnectionString("Default")
+            // Every endpoint here reads CRM-domain tables (bank_accounts, cards,
+            // overdraft_facilities, ncd_instruments, crm_entities), which live in
+            // korenet_crm - not the korenet_fabric database the generic default resolves to.
+            var cs = _config["ConnectionStrings:Crm"]
+                ?? Environment.GetEnvironmentVariable("KORENET_CRM_PG_CONNECTION_STRING")
+                ?? _config.GetConnectionString("Default")
                 ?? _config["ConnectionStrings:Default"]
                 ?? Environment.GetEnvironmentVariable("DATABASE_URL");
 
