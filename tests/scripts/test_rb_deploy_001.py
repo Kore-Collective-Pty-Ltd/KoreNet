@@ -1,0 +1,296 @@
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+REPO = Path(__file__).resolve().parents[2]
+SCRIPT = REPO / "Scripts" / "rb_deploy_001.py"
+SPEC = importlib.util.spec_from_file_location("rb_deploy_001", SCRIPT)
+assert SPEC and SPEC.loader
+RUNBOOK = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(RUNBOOK)
+
+CORRELATION_ID = "5a716f2b-2bd8-4e4c-9e51-3d195c65d42f"
+
+
+def valid_parameters(execute: bool) -> dict[str, Any]:
+    return {
+        "execute": execute,
+        "executionIntentObject": {
+            "runbookId": RUNBOOK.RUNBOOK_ID,
+            "requestedAction": RUNBOOK.EXPECTED_ACTION,
+            "movesMoney": False,
+            "setsCustomerVisible": True,
+        },
+    }
+
+
+def configure_environment(monkeypatch: pytest.MonkeyPatch, execute: bool) -> None:
+    monkeypatch.setenv("REPO_ROOT", str(REPO))
+    monkeypatch.setenv("KORENET_CORRELATION_ID", CORRELATION_ID)
+    monkeypatch.setenv("KORENET_RUNBOOK_ID", RUNBOOK.RUNBOOK_ID)
+    monkeypatch.setenv("KORENET_CONFIRMATION_PHRASE", RUNBOOK.EXPECTED_PHRASE)
+    monkeypatch.setenv(
+        "KORENET_RUNBOOK_PARAMETERS", json.dumps(valid_parameters(execute))
+    )
+
+
+class FakeCredential:
+    pass
+
+
+class FakeArmClient:
+    def __init__(self, credential: object) -> None:
+        assert isinstance(credential, FakeCredential)
+
+
+class FakeResponse:
+    def __init__(self, status_code: int, body: dict[str, Any]) -> None:
+        self.status_code = status_code
+        self._body = body
+
+    def json(self) -> dict[str, Any]:
+        return self._body
+
+
+def configure_successful_preflight(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        RUNBOOK,
+        "artifact_bundle_sha256",
+        lambda: RUNBOOK.EXPECTED_ARTIFACT_SHA256,
+    )
+    monkeypatch.setattr(RUNBOOK, "load_deployment_payload", lambda: {"properties": {}})
+    monkeypatch.setattr(
+        RUNBOOK,
+        "verify_origin",
+        lambda: {"host": RUNBOOK.ORIGIN_HOST, "healthStatus": 200},
+    )
+    monkeypatch.setattr(
+        RUNBOOK, "DefaultAzureCredential", lambda **kwargs: FakeCredential()
+    )
+    monkeypatch.setattr(
+        RUNBOOK,
+        "verify_error_relay",
+        lambda credential: {"ready": True, "topic": RUNBOOK.ERROR_TOPIC},
+    )
+    monkeypatch.setattr(RUNBOOK, "ArmClient", FakeArmClient)
+    monkeypatch.setattr(RUNBOOK, "apim_exists", lambda client: False)
+    monkeypatch.setattr(
+        RUNBOOK,
+        "run_arm_preflight",
+        lambda client, payload: [
+            {
+                "resourceId": RUNBOOK.ALLOWED_RESOURCE_PREFIX,
+                "changeType": "Create",
+            }
+        ],
+    )
+
+
+def test_artifact_bundle_is_bound_to_reviewed_generated_files(monkeypatch) -> None:
+    monkeypatch.setenv("REPO_ROOT", str(REPO))
+
+    assert RUNBOOK.artifact_bundle_sha256() == RUNBOOK.EXPECTED_ARTIFACT_SHA256
+    payload = RUNBOOK.load_deployment_payload()
+    parameters = payload["properties"]["parameters"]
+    apim_resource = payload["properties"]["template"]["resources"]["apiManagement"]
+    assert parameters["apiManagementName"]["value"] == RUNBOOK.APIM_NAME
+    assert parameters["unifiedBackendUrl"]["value"] == (
+        f"https://{RUNBOOK.ORIGIN_HOST}"
+    )
+    assert apim_resource["tags"] == {
+        "korenet.runbookId": RUNBOOK.RUNBOOK_ID,
+        "korenet.deploymentName": RUNBOOK.DEPLOYMENT_NAME,
+    }
+
+
+def test_dry_run_performs_preflight_but_never_deploys(monkeypatch, capsys) -> None:
+    configure_environment(monkeypatch, execute=False)
+    configure_successful_preflight(monkeypatch)
+    monkeypatch.setattr(
+        RUNBOOK,
+        "deploy",
+        lambda *args, **kwargs: pytest.fail("dry-run called deploy"),
+    )
+
+    assert RUNBOOK.main() == 0
+
+    event = json.loads(capsys.readouterr().out)
+    assert event["status"] == "DRY_RUN"
+    assert event["whatIfChangeCount"] == 1
+    assert event["artifactSha256"] == RUNBOOK.EXPECTED_ARTIFACT_SHA256
+
+
+def test_execute_deploys_only_after_all_preflights(monkeypatch, capsys) -> None:
+    configure_environment(monkeypatch, execute=True)
+    configure_successful_preflight(monkeypatch)
+    calls: list[str] = []
+
+    monkeypatch.setattr(
+        RUNBOOK,
+        "deploy",
+        lambda client, payload: calls.append("deploy")
+        or {"properties": {"provisioningState": "Succeeded"}},
+    )
+    exists = iter([False, True])
+    monkeypatch.setattr(RUNBOOK, "apim_exists", lambda client: next(exists))
+
+    assert RUNBOOK.main() == 0
+    assert calls == ["deploy"]
+    event = json.loads(capsys.readouterr().out)
+    assert event["status"] == "COMPLETED"
+    assert event["idempotentNoOp"] is False
+
+
+def test_failed_new_deployment_attempts_bounded_rollback(monkeypatch, capsys) -> None:
+    configure_environment(monkeypatch, execute=True)
+    configure_successful_preflight(monkeypatch)
+    monkeypatch.setattr(
+        RUNBOOK,
+        "deploy",
+        lambda client, payload: (_ for _ in ()).throw(RuntimeError("deploy failed")),
+    )
+    rollback_calls: list[str] = []
+    monkeypatch.setattr(
+        RUNBOOK,
+        "rollback_created_apim",
+        lambda client: rollback_calls.append(RUNBOOK.APIM_NAME) or None,
+    )
+
+    assert RUNBOOK.main() == 10
+    assert rollback_calls == [RUNBOOK.APIM_NAME]
+    event = json.loads(capsys.readouterr().out)
+    assert event["status"] == "FAILED"
+    assert "deploy failed" not in json.dumps(event)
+
+
+def test_preflight_failure_blocks_before_deploy(monkeypatch, capsys) -> None:
+    configure_environment(monkeypatch, execute=True)
+    monkeypatch.setattr(
+        RUNBOOK,
+        "artifact_bundle_sha256",
+        lambda: RUNBOOK.EXPECTED_ARTIFACT_SHA256,
+    )
+    monkeypatch.setattr(RUNBOOK, "load_deployment_payload", lambda: {"properties": {}})
+    monkeypatch.setattr(
+        RUNBOOK,
+        "verify_origin",
+        lambda: (_ for _ in ()).throw(RuntimeError("origin unavailable")),
+    )
+    monkeypatch.setattr(
+        RUNBOOK,
+        "deploy",
+        lambda *args, **kwargs: pytest.fail("blocked preflight called deploy"),
+    )
+
+    assert RUNBOOK.main() == 9
+    event = json.loads(capsys.readouterr().out)
+    assert event["status"] == "BLOCKED"
+    assert "origin unavailable" not in json.dumps(event)
+
+
+def test_confirmation_and_parameter_contract_fail_closed(monkeypatch) -> None:
+    assert RUNBOOK.validate_parameters(valid_parameters(False)) is None
+    invalid = valid_parameters(False)
+    invalid["extra"] = True
+    assert "Only execute" in RUNBOOK.validate_parameters(invalid)
+
+    configure_environment(monkeypatch, execute=False)
+    monkeypatch.setenv("KORENET_CONFIRMATION_PHRASE", "CONFIRM SOMETHING ELSE")
+    assert RUNBOOK.main() == 4
+
+
+def test_what_if_rejects_deletes_and_resources_outside_apim_scope() -> None:
+    with pytest.raises(RuntimeError, match="outside APIM scope"):
+        RUNBOOK.validate_what_if_changes(
+            {
+                "properties": {
+                    "changes": [
+                        {
+                            "resourceId": "/subscriptions/x/resourceGroups/y/providers/Microsoft.Storage/storageAccounts/z",
+                            "changeType": "Create",
+                        }
+                    ]
+                }
+            }
+        )
+
+
+def test_existing_apim_requires_runbook_ownership_tags() -> None:
+    class Client:
+        def __init__(self, tags: dict[str, str]) -> None:
+            self.tags = tags
+
+        def request(self, *args, **kwargs):
+            return FakeResponse(
+                200,
+                {
+                    "location": RUNBOOK.APIM_LOCATION,
+                    "sku": {"name": RUNBOOK.APIM_SKU},
+                    "tags": self.tags,
+                },
+            )
+
+    with pytest.raises(RuntimeError, match="not owned"):
+        RUNBOOK.apim_exists(Client({}))
+    assert RUNBOOK.apim_exists(
+        Client(
+            {
+                "korenet.runbookId": RUNBOOK.RUNBOOK_ID,
+                "korenet.deploymentName": RUNBOOK.DEPLOYMENT_NAME,
+            }
+        )
+    )
+    with pytest.raises(RuntimeError, match="deletion"):
+        RUNBOOK.validate_what_if_changes(
+            {
+                "properties": {
+                    "changes": [
+                        {
+                            "resourceId": RUNBOOK.ALLOWED_RESOURCE_PREFIX,
+                            "changeType": "Delete",
+                        }
+                    ]
+                }
+            }
+        )
+
+
+def test_executor_registration_docker_staging_and_spec_are_bound() -> None:
+    index = (REPO / "Tools" / "runbook-executor" / "src" / "index.ts").read_text(
+        encoding="utf-8"
+    )
+    dockerfile = (REPO / "Tools" / "runbook-executor" / "Dockerfile").read_text(
+        encoding="utf-8"
+    )
+    dockerignore = (REPO / ".dockerignore").read_text(encoding="utf-8")
+    config = yaml.safe_load(
+        (REPO / "config" / "runbooks" / f"{RUNBOOK.RUNBOOK_ID}.yaml").read_text(
+            encoding="utf-8"
+        )
+    )["spec"]
+
+    assert RUNBOOK.RUNBOOK_ID in index
+    assert SCRIPT.name in index
+    assert SCRIPT.name in dockerfile
+    assert "generated/main.json" in dockerfile
+    assert "generated/main.prod.parameters.json" in dockerfile
+    assert (
+        "!Infrastructure/apim/korenet-api-gateway/generated/main.json" in dockerignore
+    )
+    assert (
+        "!Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json"
+        in dockerignore
+    )
+    assert config["registered"] is True
+    assert config["executable"] is True
+    assert config["dispatcherBound"] is True
+    assert config["immutableScope"]["artifactSha256"] == (
+        RUNBOOK.EXPECTED_ARTIFACT_SHA256
+    )
+    assert config["implementation"]["scriptPath"] == "Scripts/rb_deploy_001.py"

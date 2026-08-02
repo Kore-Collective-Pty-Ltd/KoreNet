@@ -125,6 +125,12 @@ evidence/
 !scripts/execute_korenet_go_live_prod_001.py
 !symbolic/core/
 !symbolic/core/koreid_display_service.py
+!Infrastructure/
+!Infrastructure/apim/
+!Infrastructure/apim/korenet-api-gateway/
+!Infrastructure/apim/korenet-api-gateway/generated/
+!Infrastructure/apim/korenet-api-gateway/generated/main.json
+!Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json
 
 # --- Large unrelated trees not COPYd by the runbook-executor Dockerfile ---
 # These dominate the build context (apps ~7.7 GiB of mobile build artifacts) and
