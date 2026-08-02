@@ -609,7 +609,7 @@ HTML_TEMPLATE = """
                 <!-- Blockchain Verification Card -->
                 <div class="verification-card">
                     <div class="card-header">
-                        <div class="card-icon">â›“ï¸</div>
+                        <div class="card-icon">⛓️</div>
                         <div class="card-title">Blockchain Verification</div>
                     </div>
                     <form id="blockchain-form">
@@ -705,24 +705,24 @@ HTML_TEMPLATE = """
                 </div>
                 <div class="quantum-card">
                     <h3>VERIFICATION INTELLIGENCE <span class="badge-apex">AI ACTIVE</span></h3>
-                    <div class="q-metric"><span class="q-label">Fraud Scoring Engine</span><span class="q-val q-green">Real-time â€” 0 Flags</span></div>
+                    <div class="q-metric"><span class="q-label">Fraud Scoring Engine</span><span class="q-val q-green">Real-time — 0 Flags</span></div>
                     <div class="q-metric"><span class="q-label">AML Screening</span><span class="q-val q-green">100% Cleared (24h)</span></div>
                     <div class="q-metric"><span class="q-label">KYC Validation</span><span class="q-val q-cyan">Neural Net v4.2</span></div>
                     <div class="q-metric"><span class="q-label">Sanctions Check</span><span class="q-val q-green">OFAC + UN + EU + UK</span></div>
                     <div class="q-metric"><span class="q-label">Risk Prediction</span><span class="q-val q-green">99.7% Accuracy</span></div>
                     <div class="q-metric"><span class="q-label">Behavioral Analysis</span><span class="q-val q-cyan">Pattern Recognition Active</span></div>
                     <div class="q-metric"><span class="q-label">AI Model</span><span class="q-val q-purple">KoreNet-LLM v7.7.7</span></div>
-                    <div class="q-metric"><span class="q-label">Training</span><span class="q-val q-green">Continuous â€” LOW RISK</span></div>
+                    <div class="q-metric"><span class="q-label">Training</span><span class="q-val q-green">Continuous — LOW RISK</span></div>
                 </div>
                 <div class="quantum-card">
                     <h3>SOVEREIGN INTEGRATION MATRIX <span class="badge-apex">GLOBAL</span></h3>
-                    <div class="q-metric"><span class="q-label">SWIFT Network</span><span class="q-val q-green">Connected â€” All Networks</span></div>
+                    <div class="q-metric"><span class="q-label">SWIFT Network</span><span class="q-val q-green">Connected — All Networks</span></div>
                     <div class="q-metric"><span class="q-label">LICK Seal Authority</span><span class="q-val q-green">KoreSovereign CA</span></div>
                     <div class="q-metric"><span class="q-label">Certificate Issuers</span><span class="q-val q-cyan">284 Active</span></div>
                     <div class="q-metric"><span class="q-label">Escrow Contracts</span><span class="q-val q-green">847 Smart Contracts</span></div>
                     <div class="q-metric"><span class="q-label">Regulatory</span><span class="q-val q-green">SARB + FCA + SEC + MAS</span></div>
                     <div class="q-metric"><span class="q-label">CBDC Integration</span><span class="q-val q-green">e-Rand + Digital Euro</span></div>
-                    <div class="q-metric"><span class="q-label">Basel IV</span><span class="q-val q-green">Compliant â€” Tier 1: 14.2%</span></div>
+                    <div class="q-metric"><span class="q-label">Basel IV</span><span class="q-val q-green">Compliant — Tier 1: 14.2%</span></div>
                     <div class="q-metric"><span class="q-label">KoreNation</span><span class="q-val q-gold">SOVEREIGN ACTIVE</span></div>
                 </div>
             </div>
@@ -737,7 +737,7 @@ HTML_TEMPLATE = """
     <div class="chat-sidebar" id="chatSidebar">
         <div class="chat-header">
             <h3>ðŸ¤– AI Assistants</h3>
-            <button class="chat-close" onclick="toggleChat()">Ã—</button>
+            <button class="chat-close" onclick="toggleChat()">×</button>
         </div>
 
         <div class="personas-section">
@@ -759,7 +759,7 @@ HTML_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
             <div class="persona-item" data-persona="blockchain-analyst">
-                <div class="persona-avatar" style="background: #6f42c1;">â›“ï¸</div>
+                <div class="persona-avatar" style="background: #6f42c1;">⛓️</div>
                 <div class="persona-info">
                     <div class="persona-name">Blockchain Analyst</div>
                     <div class="persona-role">DLT & Smart Contracts</div>
@@ -767,7 +767,7 @@ HTML_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
             <div class="persona-item" data-persona="risk-manager">
-                <div class="persona-avatar" style="background: #fd7e14;">âš ï¸</div>
+                <div class="persona-avatar" style="background: #fd7e14;">⚠️</div>
                 <div class="persona-info">
                     <div class="persona-name">Risk Manager</div>
                     <div class="persona-role">Risk Assessment & Mitigation</div>
@@ -935,7 +935,7 @@ HTML_TEMPLATE = """
                     // Add risk score if available
                     if (data.risk_score !== undefined) {
                         const riskLevel = data.risk_score < 0.3 ? 'LOW' : data.risk_score < 0.7 ? 'MEDIUM' : 'HIGH';
-                        const riskEmoji = data.risk_score < 0.3 ? 'âœ…' : data.risk_score < 0.7 ? 'âš ï¸' : 'ðŸš¨';
+                        const riskEmoji = data.risk_score < 0.3 ? '✅' : data.risk_score < 0.7 ? '⚠️' : 'ðŸš¨';
                         addMessage(`${riskEmoji} Risk Score: ${(data.risk_score * 100).toFixed(1)}% (${riskLevel})`, 'ai', personaName);
                     }
 
@@ -1000,7 +1000,7 @@ HTML_TEMPLATE = """
                 if (data.valid) {
                     result.className = 'result success';
                     result.innerHTML = `
-                        <div class="result-title">âœ… LICK Signature Valid</div>
+                        <div class="result-title">✅ LICK Signature Valid</div>
                         <div class="result-details">
 Verified: ${data.verified}
 Timestamp: ${data.timestamp}
@@ -1019,13 +1019,13 @@ Signature Match: ${data.signature_match}
                 } else {
                     result.className = 'result error';
                     result.innerHTML = `
-                        <div class="result-title">âŒ LICK Signature Invalid</div>
+                        <div class="result-title">❌ LICK Signature Invalid</div>
                         <div class="result-details">${data.error || 'Signature verification failed'}</div>
                     `;
                 }
             } catch (error) {
                 result.className = 'result error';
-                result.innerHTML = `<div class="result-title">âŒ Error</div><div class="result-details">${error.message}</div>`;
+                result.innerHTML = `<div class="result-title">❌ Error</div><div class="result-details">${error.message}</div>`;
             }
         });
 
@@ -1060,7 +1060,7 @@ Signature Match: ${data.signature_match}
                 if (data.valid) {
                     result.className = 'result success';
                     result.innerHTML = `
-                        <div class="result-title">âœ… Blockchain Transaction Verified</div>
+                        <div class="result-title">✅ Blockchain Transaction Verified</div>
                         <div class="result-details">
 Network: ${data.network}
 Transaction Hash: ${data.hash}
@@ -1081,13 +1081,13 @@ Status: ${data.status}
                 } else {
                     result.className = 'result error';
                     result.innerHTML = `
-                        <div class="result-title">âŒ Blockchain Verification Failed</div>
+                        <div class="result-title">❌ Blockchain Verification Failed</div>
                         <div class="result-details">${data.error || 'Transaction not found or invalid'}</div>
                     `;
                 }
             } catch (error) {
                 result.className = 'result error';
-                result.innerHTML = `<div class="result-title">âŒ Error</div><div class="result-details">${error.message}</div>`;
+                result.innerHTML = `<div class="result-title">❌ Error</div><div class="result-details">${error.message}</div>`;
             }
         });
 
@@ -1122,7 +1122,7 @@ Status: ${data.status}
                 if (data.valid) {
                     result.className = 'result success';
                     result.innerHTML = `
-                        <div class="result-title">âœ… Certificate Valid</div>
+                        <div class="result-title">✅ Certificate Valid</div>
                         <div class="result-details">
 Certificate ID: ${data.cert_id}
 Type: ${data.cert_type}
@@ -1143,13 +1143,13 @@ Status: ${data.status}
                 } else {
                     result.className = 'result error';
                     result.innerHTML = `
-                        <div class="result-title">âŒ Certificate Invalid</div>
+                        <div class="result-title">❌ Certificate Invalid</div>
                         <div class="result-details">${data.error || 'Certificate verification failed'}</div>
                     `;
                 }
             } catch (error) {
                 result.className = 'result error';
-                result.innerHTML = `<div class="result-title">âŒ Error</div><div class="result-details">${error.message}</div>`;
+                result.innerHTML = `<div class="result-title">❌ Error</div><div class="result-details">${error.message}</div>`;
             }
         });
 
@@ -1184,7 +1184,7 @@ Status: ${data.status}
                 if (data.valid) {
                     result.className = 'result success';
                     result.innerHTML = `
-                        <div class="result-title">âœ… Settlement Verified</div>
+                        <div class="result-title">✅ Settlement Verified</div>
                         <div class="result-details">
 Reference: ${data.reference}
 Confirmation: ${data.confirmation}
@@ -1207,13 +1207,13 @@ Escrow Contract: ${data.escrow_contract}
                 } else {
                     result.className = 'result error';
                     result.innerHTML = `
-                        <div class="result-title">âŒ Settlement Not Found</div>
+                        <div class="result-title">❌ Settlement Not Found</div>
                         <div class="result-details">${data.error || 'Settlement verification failed'}</div>
                     `;
                 }
             } catch (error) {
                 result.className = 'result error';
-                result.innerHTML = `<div class="result-title">âŒ Error</div><div class="result-details">${error.message}</div>`;
+                result.innerHTML = `<div class="result-title">❌ Error</div><div class="result-details">${error.message}</div>`;
             }
         });
     </script>
@@ -1629,7 +1629,7 @@ DETAILS_TEMPLATE = """
     <div class="main-content" id="mainContent">
         <div class="container">
             <div class="gradient-strip"></div>
-            <a href="/" class="back-link">â† Back to Portal</a>
+            <a href="/" class="back-link">← Back to Portal</a>
 
             <div class="header">
                 <button class="chat-toggle" onclick="toggleChat()">ðŸ’¬ AI Chat</button>
@@ -1669,7 +1669,7 @@ DETAILS_TEMPLATE = """
                 <h2>ðŸŽ¯ Common Actions</h2>
                 <div class="button-grid">
                     <button class="action-button btn-primary" onclick="refreshStatus()">ðŸ”„ Refresh Status</button>
-                    <button class="action-button btn-success" onclick="validateDeal()">âœ… Validate Deal</button>
+                    <button class="action-button btn-success" onclick="validateDeal()">✅ Validate Deal</button>
                     <button class="action-button btn-info" onclick="viewLogs()">ðŸ“‹ View Logs</button>
                     <button class="action-button btn-warning" onclick="overrideAuth()">ðŸ”“ Override Auth</button>
                     <button class="action-button btn-secondary" onclick="exportData()">ðŸ“¥ Export Data</button>
@@ -1681,7 +1681,7 @@ DETAILS_TEMPLATE = """
                 <h2>ðŸ› ï¸ Diagnostic Toolkit</h2>
                 <div class="button-grid">
                     <button class="action-button btn-info" onclick="diagnoseIssues()">ðŸ”¬ Diagnose Issues</button>
-                    <button class="action-button btn-warning" onclick="escalateDeal()">âš ï¸ Escalate</button>
+                    <button class="action-button btn-warning" onclick="escalateDeal()">⚠️ Escalate</button>
                     <button class="action-button btn-primary" onclick="runHealthCheck()">ðŸ’Š Health Check</button>
                     <button class="action-button btn-secondary" onclick="viewMetrics()">ðŸ“Š View Metrics</button>
                     <button class="action-button btn-info" onclick="testConnectivity()">ðŸŒ Test Connectivity</button>
@@ -1693,12 +1693,12 @@ DETAILS_TEMPLATE = """
                 <h2>ðŸ’° Deal Management (In Progress)</h2>
                 <div class="button-grid">
                     <button class="action-button btn-success" onclick="escrowNudge()">ðŸ‘‰ Escrow Nudge</button>
-                    <button class="action-button btn-danger" onclick="forceSettle()">âš¡ Force Settle</button>
+                    <button class="action-button btn-danger" onclick="forceSettle()">⚡ Force Settle</button>
                     <button class="action-button btn-warning" onclick="updateStatus()">ðŸ”„ Update Status</button>
                     <button class="action-button btn-info" onclick="releaseEscrow()">ðŸ”“ Release Escrow</button>
-                    <button class="action-button btn-warning" onclick="pauseDeal()">â¸ï¸ Pause Deal</button>
-                    <button class="action-button btn-success" onclick="resumeDeal()">â–¶ï¸ Resume Deal</button>
-                    <button class="action-button btn-danger" onclick="cancelDeal()">âŒ Cancel Deal</button>
+                    <button class="action-button btn-warning" onclick="pauseDeal()">⏸️ Pause Deal</button>
+                    <button class="action-button btn-success" onclick="resumeDeal()">▶️ Resume Deal</button>
+                    <button class="action-button btn-danger" onclick="cancelDeal()">❌ Cancel Deal</button>
                     <button class="action-button btn-primary" onclick="retrySettlement()">ðŸ” Retry Settlement</button>
                 </div>
             </div>
@@ -1755,7 +1755,7 @@ DETAILS_TEMPLATE = """
     <div class="chat-sidebar" id="chatSidebar">
         <div class="chat-header">
             <h3>ðŸ¤– AI Assistants</h3>
-            <button class="chat-close" onclick="toggleChat()">Ã—</button>
+            <button class="chat-close" onclick="toggleChat()">×</button>
         </div>
 
         <div class="personas-section">
@@ -1777,7 +1777,7 @@ DETAILS_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
             <div class="persona-item" data-persona="blockchain-analyst">
-                <div class="persona-avatar" style="background: #6f42c1;">â›“ï¸</div>
+                <div class="persona-avatar" style="background: #6f42c1;">⛓️</div>
                 <div class="persona-info">
                     <div class="persona-name">Blockchain Analyst</div>
                     <div class="persona-role">DLT & Smart Contracts</div>
@@ -1785,7 +1785,7 @@ DETAILS_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
             <div class="persona-item" data-persona="risk-manager">
-                <div class="persona-avatar" style="background: #fd7e14;">âš ï¸</div>
+                <div class="persona-avatar" style="background: #fd7e14;">⚠️</div>
                 <div class="persona-info">
                     <div class="persona-name">Risk Manager</div>
                     <div class="persona-role">Risk Assessment & Mitigation</div>
@@ -1958,7 +1958,7 @@ DETAILS_TEMPLATE = """
 
                     if (data.risk_score !== undefined) {
                         const riskLevel = data.risk_score < 0.3 ? 'LOW' : data.risk_score < 0.7 ? 'MEDIUM' : 'HIGH';
-                        const riskEmoji = data.risk_score < 0.3 ? 'âœ…' : data.risk_score < 0.7 ? 'âš ï¸' : 'ðŸš¨';
+                        const riskEmoji = data.risk_score < 0.3 ? '✅' : data.risk_score < 0.7 ? '⚠️' : 'ðŸš¨';
                         addMessage(`${riskEmoji} Risk Score: ${(data.risk_score * 100).toFixed(1)}% (${riskLevel})`, 'ai', personaName);
                     }
 
@@ -2043,13 +2043,13 @@ DETAILS_TEMPLATE = """
                 });
                 const result = await response.json();
                 if (result.success) {
-                    showResult(`âœ… ${result.message}`, 'success');
+                    showResult(`✅ ${result.message}`, 'success');
                 } else {
-                    showResult(`âŒ ${result.error}`, 'error');
+                    showResult(`❌ ${result.error}`, 'error');
                 }
                 return result;
             } catch (error) {
-                showResult(`âŒ Error: ${error.message}`, 'error');
+                showResult(`❌ Error: ${error.message}`, 'error');
             }
         }
 
@@ -2061,7 +2061,7 @@ DETAILS_TEMPLATE = """
         }
 
         async function validateDeal() {
-            showResult('âœ… Validating deal...', 'info');
+            showResult('✅ Validating deal...', 'info');
             await callAction('validate_deal');
         }
 
@@ -2071,7 +2071,7 @@ DETAILS_TEMPLATE = """
         }
 
         async function overrideAuth() {
-            if (confirm('âš ï¸ Override authentication? This requires admin privileges.')) {
+            if (confirm('⚠️ Override authentication? This requires admin privileges.')) {
                 await callAction('override_auth');
             }
         }
@@ -2092,7 +2092,7 @@ DETAILS_TEMPLATE = """
         }
 
         async function escalateDeal() {
-            if (confirm('âš ï¸ Escalate this deal to operations team?')) {
+            if (confirm('⚠️ Escalate this deal to operations team?')) {
                 await callAction('escalate_deal');
             }
         }
@@ -2123,7 +2123,7 @@ DETAILS_TEMPLATE = """
         }
 
         async function forceSettle() {
-            if (confirm('âš¡ Force settle this deal? This action cannot be undone.')) {
+            if (confirm('⚡ Force settle this deal? This action cannot be undone.')) {
                 await callAction('force_settle');
             }
         }
@@ -2142,19 +2142,19 @@ DETAILS_TEMPLATE = """
         }
 
         async function pauseDeal() {
-            if (confirm('â¸ï¸ Pause this deal?')) {
+            if (confirm('⏸️ Pause this deal?')) {
                 await callAction('pause_deal');
             }
         }
 
         async function resumeDeal() {
-            if (confirm('â–¶ï¸ Resume this deal?')) {
+            if (confirm('▶️ Resume this deal?')) {
                 await callAction('resume_deal');
             }
         }
 
         async function cancelDeal() {
-            if (confirm('âŒ Cancel this deal? This action cannot be undone.')) {
+            if (confirm('❌ Cancel this deal? This action cannot be undone.')) {
                 await callAction('cancel_deal');
             }
         }

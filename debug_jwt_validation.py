@@ -124,18 +124,18 @@ def test_crypto_transfer_with_debug_token():
             print(f"Response Body: {response.text}")
 
             if response.status_code == 200:
-                print(f"âœ… SUCCESS - {endpoint} authentication working!")
+                print(f"✅ SUCCESS - {endpoint} authentication working!")
                 results.append({"endpoint": endpoint, "status": "SUCCESS"})
             elif response.status_code == 401:
-                print(f"âŒ STILL 401 - {endpoint} JWT validation failing")
+                print(f"❌ STILL 401 - {endpoint} JWT validation failing")
                 results.append({"endpoint": endpoint, "status": "AUTH_FAILED"})
             elif response.status_code == 400:
                 print(
-                    f"âœ… AUTH FIXED - {endpoint} now has request validation issues (not auth)"
+                    f"✅ AUTH FIXED - {endpoint} now has request validation issues (not auth)"
                 )
                 results.append({"endpoint": endpoint, "status": "AUTH_FIXED"})
             else:
-                print(f"âš ï¸ UNEXPECTED - {endpoint} returned {response.status_code}")
+                print(f"⚠️ UNEXPECTED - {endpoint} returned {response.status_code}")
                 results.append(
                     {"endpoint": endpoint, "status": f"STATUS_{response.status_code}"}
                 )
@@ -150,11 +150,11 @@ def test_crypto_transfer_with_debug_token():
 
     auth_fixed = [r for r in results if r["status"] in ["SUCCESS", "AUTH_FIXED"]]
     if auth_fixed:
-        print(f"âœ… {len(auth_fixed)} endpoint(s) have authentication working:")
+        print(f"✅ {len(auth_fixed)} endpoint(s) have authentication working:")
         for result in auth_fixed:
             print(f"  - {result['endpoint']}")
     else:
-        print("âŒ No endpoints have working authentication")
+        print("❌ No endpoints have working authentication")
         print("Next steps:")
         print("  1. Check JWT secret configuration in Kubernetes")
         print("  2. Verify JWT validation middleware")

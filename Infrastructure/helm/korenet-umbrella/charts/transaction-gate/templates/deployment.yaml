@@ -37,7 +37,7 @@ spec:
             {{- if and .Values.env (kindIs "slice" .Values.env) }}
             {{- toYaml .Values.env | nindent 12 }}
             {{- end }}
-            # Critical secret-backed env vars â€” always injected regardless of
+            # Critical secret-backed env vars — always injected regardless of
             # whether .Values.env is set by the operator. This keeps the
             # fail-closed C# services from starting with missing credentials.
             - name: SERVICEBUS_CONNECTION_STRING

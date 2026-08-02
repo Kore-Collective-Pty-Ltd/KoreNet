@@ -58,16 +58,16 @@ def setup_standard_bank_escrow():
         )
 
         if response.status_code == 200:
-            print("âœ… Standard Bank escrow integration successful")
+            print("✅ Standard Bank escrow integration successful")
             return response.json()
         else:
             print(
-                f"âš ï¸ Standard Bank escrow setup returned status {response.status_code}"
+                f"⚠️ Standard Bank escrow setup returned status {response.status_code}"
             )
             return {"status": "pending", "message": "Escrow integration initiated"}
 
     except Exception as e:
-        print(f"âš ï¸ Standard Bank escrow setup error: {e}")
+        print(f"⚠️ Standard Bank escrow setup error: {e}")
         return {"status": "error", "message": str(e)}
 
 

@@ -195,7 +195,7 @@ async function loadAnalytics() {
     var rr = s.registry_registrations || {};
     var sc = s.status_breakdown || {};
 
-    /* â”€â”€ Issuer breakdown â”€â”€ */
+    /* ── Issuer breakdown ── */
     var issuerMap = {};
     instruments.forEach(function(m) {
       var k = m.bank_name || 'Unknown';
@@ -221,7 +221,7 @@ async function loadAnalytics() {
         + '</tr>';
     }).join('');
 
-    /* â”€â”€ Maturity analysis â”€â”€ */
+    /* ── Maturity analysis ── */
     var now_ms = Date.now();
     var within30 = 0, within60 = 0, within90 = 0, overdue = 0;
     instruments.forEach(function(m) {
@@ -234,7 +234,7 @@ async function loadAnalytics() {
       else if (diff <= 90) within90++;
     });
 
-    /* â”€â”€ Coupon/rate distribution â”€â”€ */
+    /* ── Coupon/rate distribution ── */
     var rates = instruments.map(function(m){return parseFloat(m.coupon_rate||m.interest_rate||0);}).filter(function(r){return r>0;});
     var avgRate = rates.length ? (rates.reduce(function(a,b){return a+b;},0)/rates.length).toFixed(2) : 'N/A';
     var maxRate = rates.length ? Math.max.apply(null,rates).toFixed(2) : 'N/A';
@@ -258,7 +258,7 @@ async function loadAnalytics() {
       + _aKpi('Total Instruments', s.total_instruments || 0, '#ffd700')
       + _aKpi('Sovereign Certified', s.sovereign_certified || 0, '#3fb950')
       + _aKpi('Certification Rate', s.certification_rate || 'N/A', '#58a6ff')
-      + _aKpi('Apex Grade', d.omega777_apex_grade || 'â€”', gradeColor)
+      + _aKpi('Apex Grade', d.omega777_apex_grade || '—', gradeColor)
       + _aKpi('Euroclear', rr.euroclear || 0, '#7eb8f7')
       + _aKpi('Clearstream', rr.clearstream || 0, '#7eda7e')
       + _aKpi('Bloomberg', rr.bloomberg || 0, '#f0a000')
@@ -267,11 +267,11 @@ async function loadAnalytics() {
       /* Maturity + coupon strip */
       + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px;padding:14px;background:#0a0f1a;border:1px solid #1a2a4a;border-radius:10px">'
       + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Maturing &lt;30d</div><div style="font-size:20px;font-weight:700;color:#f85149">' + within30 + '</div></div>'
-      + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Maturing 30â€“60d</div><div style="font-size:20px;font-weight:700;color:#d29922">' + within60 + '</div></div>'
-      + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Maturing 60â€“90d</div><div style="font-size:20px;font-weight:700;color:#ffd700">' + within90 + '</div></div>'
+      + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Maturing 30–60d</div><div style="font-size:20px;font-weight:700;color:#d29922">' + within60 + '</div></div>'
+      + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Maturing 60–90d</div><div style="font-size:20px;font-weight:700;color:#ffd700">' + within90 + '</div></div>'
       + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Overdue</div><div style="font-size:20px;font-weight:700;color:#f85149">' + overdue + '</div></div>'
       + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Avg Coupon</div><div style="font-size:20px;font-weight:700;color:#a78bfa">' + avgRate + '%</div></div>'
-      + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Range</div><div style="font-size:14px;font-weight:700;color:#8b949e">' + minRate + '% â€“ ' + maxRate + '%</div></div>'
+      + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Range</div><div style="font-size:14px;font-weight:700;color:#8b949e">' + minRate + '% – ' + maxRate + '%</div></div>'
       + '</div>'
       /* 3-column bottom grid */
       + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px">'
@@ -449,7 +449,7 @@ async function reprintNcd(encodedId) {
   if (packAge <= 86400 && downloadFile) {
     window.location.href = '/api/download/' + encodeURIComponent(downloadFile);
   } else {
-    // Pack expired â€” regenerate then download
+    // Pack expired — regenerate then download
     await regenerateNcd(encodedId);
   }
 }
@@ -897,7 +897,7 @@ async function deleteInstrument(encodedId) {
   }
 }
 
-// â”€â”€ M365 Integration Functions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── M365 Integration Functions ──────────────────────────────────────────────
 async function ncdSendEmail(encodedId) {
   var ncdId = decodeURIComponent(encodedId);
   var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
@@ -950,7 +950,7 @@ async function ncdShareDoc(encodedId) {
   var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
   if (!m) { alert('Instrument not found. Please refresh.'); return; }
   var shareFile = m.final_pack_pdf || m.zip_filename;
-  if (!shareFile) { alert('No pack available â€” generate the pack first.'); return; }
+  if (!shareFile) { alert('No pack available — generate the pack first.'); return; }
   if (!confirm('Upload "' + shareFile + '" to OneDrive/SharePoint and create a sharing link?')) return;
   try {
     var resp = await fetch('/api/instruments/' + encodeURIComponent(ncdId) + '/share-document', {
@@ -971,7 +971,7 @@ async function ncdCalendarEvent(encodedId) {
   var ncdId = decodeURIComponent(encodedId);
   var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
   if (!m) { alert('Instrument not found. Please refresh.'); return; }
-  if (!m.maturity_date) { alert('Instrument has no maturity_date â€” set it before creating a calendar event.'); return; }
+  if (!m.maturity_date) { alert('Instrument has no maturity_date — set it before creating a calendar event.'); return; }
   var organizer = prompt('Organizer email:', 'bryan@korenet.cloud');
   if (!organizer) return;
   var attendeesStr = prompt('Additional attendee emails (comma-separated, or leave blank):', m.beneficiary_email || '');
@@ -991,7 +991,7 @@ async function ncdCalendarEvent(encodedId) {
     }
   } catch(err) { alert('Calendar event error: ' + err.message); }
 }
-// â”€â”€ End M365 Integration Functions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── End M365 Integration Functions ─────────────────────────────────────────
 // ISIN checkbox mutual exclusion
 document.addEventListener('change', function(e) {
   if (e.target.name === 'retain_isin' && e.target.checked) {
@@ -1200,23 +1200,23 @@ async function updateKPIsOnly() {
         : total >= 1e6 ? _sym2 + (total/1e6).toFixed(1) + 'M'
         : _sym2 + total.toLocaleString();
     }
-  } catch(e) { /* silently ignore â€” KPIs stay at 0 */ }
+  } catch(e) { /* silently ignore — KPIs stay at 0 */ }
   // Load CRM nostro/vostro summary (best-effort)
   try {
     var crmResp = await fetch('/api/crm/summary');
     var crm = await crmResp.json();
     var kpiNostro = document.getElementById('kpi-nostro');
     var kpiVostro = document.getElementById('kpi-vostro');
-    if (kpiNostro) kpiNostro.textContent = crm.reachable ? crm.nostro_accounts : 'â€”';
-    if (kpiVostro) kpiVostro.textContent = crm.reachable ? crm.vostro_accounts : 'â€”';
-  } catch(e) { /* CRM unreachable â€” tiles stay as â€” */ }
+    if (kpiNostro) kpiNostro.textContent = crm.reachable ? crm.nostro_accounts : '—';
+    if (kpiVostro) kpiVostro.textContent = crm.reachable ? crm.vostro_accounts : '—';
+  } catch(e) { /* CRM unreachable — tiles stay as — */ }
 }
 window.addEventListener('DOMContentLoaded', function() {
   applyIdentifierLocks();
   updateKPIsOnly();
   showTab('registry');
 });
-function livePreviewUpdate() { /* real-time preview placeholder â€” no-op */ }
+function livePreviewUpdate() { /* real-time preview placeholder — no-op */ }
 function applyIdentifierLocks() {
   var pairs = [
     ['isinImmutableChk', 'isinInput'],

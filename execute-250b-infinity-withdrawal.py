@@ -34,10 +34,10 @@ def get_auth_token():
         if response.status_code == 200:
             return response.json().get("token")
         else:
-            print(f"âŒ Authentication failed: {response.status_code} - {response.text}")
+            print(f"❌ Authentication failed: {response.status_code} - {response.text}")
             return None
     except Exception as e:
-        print(f"âŒ Authentication error: {e}")
+        print(f"❌ Authentication error: {e}")
         return None
 
 
@@ -99,15 +99,15 @@ def create_standard_bank_bugan_jones_escrow(auth_token):
         if response.status_code in [200, 201]:
             result = response.json()
             print(
-                f"âœ… Standard Bank escrow pairing successful: {result.get('message', 'Success')}"
+                f"✅ Standard Bank escrow pairing successful: {result.get('message', 'Success')}"
             )
             return result
         else:
-            print(f"âš ï¸ Standard Bank escrow response: {response.text}")
+            print(f"⚠️ Standard Bank escrow response: {response.text}")
             return {"success": False, "error": response.text}
 
     except Exception as e:
-        print(f"âŒ Standard Bank escrow error: {e}")
+        print(f"❌ Standard Bank escrow error: {e}")
         return {"success": False, "error": str(e)}
 
 
@@ -168,14 +168,14 @@ def create_bank_of_america_iolta_pairing(auth_token):
         print(f"ðŸ¦ Bank of America IOLTA pairing response: {response.status_code}")
         if response.status_code in [200, 201]:
             result = response.json()
-            print(f"âœ… IOLTA pairing successful: {result.get('message', 'Success')}")
+            print(f"✅ IOLTA pairing successful: {result.get('message', 'Success')}")
             return result
         else:
-            print(f"âš ï¸ IOLTA pairing response: {response.text}")
+            print(f"⚠️ IOLTA pairing response: {response.text}")
             return {"success": False, "error": response.text}
 
     except Exception as e:
-        print(f"âŒ IOLTA pairing error: {e}")
+        print(f"❌ IOLTA pairing error: {e}")
         return {"success": False, "error": str(e)}
 
 
@@ -211,10 +211,10 @@ def execute_infinity_withdrawal(auth_token):
         if vault_response.status_code in [200, 201]:
             vault_result = vault_response.json()
             vault_id = vault_result.get("vaultId", "infinity-sovereign-vault")
-            print(f"âœ… Infinity vault created/verified: {vault_id}")
+            print(f"✅ Infinity vault created/verified: {vault_id}")
         else:
             vault_id = "infinity-sovereign-vault"
-            print(f"âš ï¸ Using default vault ID: {vault_id}")
+            print(f"⚠️ Using default vault ID: {vault_id}")
 
         withdrawal_data = {
             "vaultId": vault_id,
@@ -263,14 +263,14 @@ def execute_infinity_withdrawal(auth_token):
         print(f"ðŸ’° Withdrawal execution response: {response.status_code}")
         if response.status_code in [200, 201]:
             result = response.json()
-            print(f"âœ… 250B USD withdrawal executed successfully")
+            print(f"✅ 250B USD withdrawal executed successfully")
             return result
         else:
-            print(f"âš ï¸ Withdrawal response: {response.text}")
+            print(f"⚠️ Withdrawal response: {response.text}")
             return {"success": False, "error": response.text}
 
     except Exception as e:
-        print(f"âŒ Withdrawal execution error: {e}")
+        print(f"❌ Withdrawal execution error: {e}")
         return {"success": False, "error": str(e)}
 
 
@@ -285,14 +285,14 @@ def verify_treasury_module():
         )
 
         if response.status_code == 200:
-            print("âœ… Treasury module is operational")
+            print("✅ Treasury module is operational")
             return True
         else:
-            print(f"âš ï¸ Treasury module status: {response.status_code}")
+            print(f"⚠️ Treasury module status: {response.status_code}")
             return False
 
     except Exception as e:
-        print(f"âŒ Treasury module verification error: {e}")
+        print(f"❌ Treasury module verification error: {e}")
         return False
 
 
@@ -312,36 +312,36 @@ def main():
     print("=" * 80)
 
     if not verify_treasury_module():
-        print("âŒ Treasury module not operational - deployment required")
+        print("❌ Treasury module not operational - deployment required")
         return False
 
     auth_token = get_auth_token()
     if not auth_token:
-        print("âŒ Authentication failed - cannot proceed")
+        print("❌ Authentication failed - cannot proceed")
         return False
 
-    print("âœ… Authentication successful")
+    print("✅ Authentication successful")
 
     print("\nðŸ¦ Creating Bank of America IOLTA Media Law Group pairing...")
     iolta_result = create_bank_of_america_iolta_pairing(auth_token)
 
     if iolta_result.get("success", True):
-        print("âœ… Bank of America IOLTA pairing completed")
+        print("✅ Bank of America IOLTA pairing completed")
     else:
         print(
-            f"âš ï¸ IOLTA pairing issues: {iolta_result.get('error', 'Unknown error')}"
+            f"⚠️ IOLTA pairing issues: {iolta_result.get('error', 'Unknown error')}"
         )
 
     print("\nðŸ’° Executing 250B USD infinity account withdrawal...")
     withdrawal_result = execute_infinity_withdrawal(auth_token)
 
     if withdrawal_result.get("success", True):
-        print("âœ… 250B USD withdrawal executed successfully")
+        print("✅ 250B USD withdrawal executed successfully")
         print(f"Transfer details: {json.dumps(withdrawal_result, indent=2)}")
         return True
     else:
         print(
-            f"âŒ Withdrawal failed: {withdrawal_result.get('error', 'Unknown error')}"
+            f"❌ Withdrawal failed: {withdrawal_result.get('error', 'Unknown error')}"
         )
         return False
 
