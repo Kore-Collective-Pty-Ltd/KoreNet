@@ -142,11 +142,11 @@ class GlobalReleaseComprehensivePDFGenerator:
 
         if not jwt_token:
 
-            logger.error("âŒ JWT_BEARER token not available")
+            logger.error("❌ JWT_BEARER token not available")
 
             return None
 
-        logger.info("âœ… Production JWT token retrieved")
+        logger.info("✅ Production JWT token retrieved")
 
         return jwt_token
 
@@ -198,7 +198,7 @@ class GlobalReleaseComprehensivePDFGenerator:
 
         except Exception as e:
 
-            logger.warning(f"âš ï¸ API request failed for {endpoint}: {e}")
+            logger.warning(f"⚠️ API request failed for {endpoint}: {e}")
 
             return None
 
@@ -230,18 +230,18 @@ class GlobalReleaseComprehensivePDFGenerator:
                     vaults = response.json()
 
                     logger.info(
-                        f"âœ… Found {len(vaults.get('vaults', []))} vaults for global release"
+                        f"✅ Found {len(vaults.get('vaults', []))} vaults for global release"
                     )
 
                     return vaults.get("vaults", [])
 
                 except Exception as e:
 
-                    logger.error(f"âŒ Failed to parse vault response: {e}")
+                    logger.error(f"❌ Failed to parse vault response: {e}")
 
             else:
 
-                logger.warning(f"âš ï¸ Vault listing failed for {endpoint_name}")
+                logger.warning(f"⚠️ Vault listing failed for {endpoint_name}")
 
         logger.error("ðŸš¨ CRITICAL: NO REAL VAULTS FOUND - PRODUCTION API REQUIRED")
 
@@ -287,12 +287,12 @@ class GlobalReleaseComprehensivePDFGenerator:
                         self.released_payments.append(result)
 
                         logger.info(
-                            f"âœ… Vault release completed: {result.get('vault_id', 'UNKNOWN')}"
+                            f"✅ Vault release completed: {result.get('vault_id', 'UNKNOWN')}"
                         )
 
                 except Exception as e:
 
-                    logger.error(f"âŒ Vault release failed: {e}")
+                    logger.error(f"❌ Vault release failed: {e}")
 
     def release_vault_funds_with_pdf(self, vault):
         """Release funds from vault and generate comprehensive PDF"""
@@ -429,7 +429,7 @@ class GlobalReleaseComprehensivePDFGenerator:
 
         doc.build(story)
 
-        logger.info(f"âœ… Comprehensive PDF generated: {filename}")
+        logger.info(f"✅ Comprehensive PDF generated: {filename}")
 
         return filename
 
@@ -574,7 +574,7 @@ class GlobalReleaseComprehensivePDFGenerator:
 
             elements.append(
                 Paragraph(
-                    f"â€¢ {crypto}: {details['amount']} (${details['usd_value']:,.2f})",
+                    f"• {crypto}: {details['amount']} (${details['usd_value']:,.2f})",
                     self.styles["Normal"],
                 )
             )
@@ -588,7 +588,7 @@ class GlobalReleaseComprehensivePDFGenerator:
         for currency, amount in release_data["fiat_currencies"].items():
 
             elements.append(
-                Paragraph(f"â€¢ {currency}: {amount:,.2f}", self.styles["Normal"])
+                Paragraph(f"• {currency}: {amount:,.2f}", self.styles["Normal"])
             )
 
         return elements
@@ -786,7 +786,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
             Paragraph(f"Purpose: {release_data['purpose_code']}", self.styles["Normal"])
         )
 
-        elements.append(Paragraph("Status: COMPLETED âœ“", self.styles["Normal"]))
+        elements.append(Paragraph("Status: COMPLETED ✓", self.styles["Normal"]))
 
         return elements
 
@@ -809,13 +809,13 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Trace ID: DLT3-{release_data['operation_id'][-8:]}
 
-        Vault Ledger Entry: {release_data['vault_id']} â†’ DEBIT ${release_data['total_usd_value']:,.2f}
+        Vault Ledger Entry: {release_data['vault_id']} → DEBIT ${release_data['total_usd_value']:,.2f}
 
-        Settlement Ledger: KORENET-SETTLEMENT â†’ PROCESSING
+        Settlement Ledger: KORENET-SETTLEMENT → PROCESSING
 
-        Nostro Ledger: {release_data['swift_code']} â†’ CREDIT PENDING
+        Nostro Ledger: {release_data['swift_code']} → CREDIT PENDING
 
-        Master Ledger: KV-MASTER-EUR-500B â†’ SYNC INITIATED
+        Master Ledger: KV-MASTER-EUR-500B → SYNC INITIATED
 
         Blockchain Anchor: 0x{hashlib.sha256(release_data['operation_id'].encode()).hexdigest()[:16]}
 
@@ -1070,53 +1070,53 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Settlement Path Analysis:
 
-        â”œâ”€â”€ KoreNet Vault ({release_data['vault_id']})
+        ├── KoreNet Vault ({release_data['vault_id']})
 
-        â”œâ”€â”€ Primary Settlement Node (KORENETVXXX)
+        ├── Primary Settlement Node (KORENETVXXX)
 
-        â”œâ”€â”€ SWIFT Network Gateway
+        ├── SWIFT Network Gateway
 
-        â”œâ”€â”€ Correspondent Bank ({release_data['swift_code']})
+        ├── Correspondent Bank ({release_data['swift_code']})
 
-        â”œâ”€â”€ Intermediary Processing
+        ├── Intermediary Processing
 
-        â”œâ”€â”€ Beneficiary Bank ({release_data['beneficiary_bank']})
+        ├── Beneficiary Bank ({release_data['beneficiary_bank']})
 
-        â””â”€â”€ Final Credit ({release_data['beneficiary_account']})
+        └── Final Credit ({release_data['beneficiary_account']})
 
         Downstream Monitoring Points:
 
-        â€¢ Vault Exit Confirmation: VERIFIED
+        • Vault Exit Confirmation: VERIFIED
 
-        â€¢ Settlement Node Processing: COMPLETED
+        • Settlement Node Processing: COMPLETED
 
-        â€¢ SWIFT Network Transmission: SUCCESSFUL
+        • SWIFT Network Transmission: SUCCESSFUL
 
-        â€¢ Correspondent Bank Receipt: ACKNOWLEDGED
+        • Correspondent Bank Receipt: ACKNOWLEDGED
 
-        â€¢ Beneficiary Bank Processing: IN_PROGRESS
+        • Beneficiary Bank Processing: IN_PROGRESS
 
-        â€¢ Final Settlement: PENDING_CONFIRMATION
+        • Final Settlement: PENDING_CONFIRMATION
 
         Downstream Risk Assessment:
 
-        â€¢ Counterparty Risk: MINIMAL
+        • Counterparty Risk: MINIMAL
 
-        â€¢ Settlement Risk: LOW
+        • Settlement Risk: LOW
 
-        â€¢ Operational Risk: CONTROLLED
+        • Operational Risk: CONTROLLED
 
-        â€¢ Regulatory Risk: COMPLIANT
+        • Regulatory Risk: COMPLIANT
 
         Downstream Compliance:
 
-        â€¢ AML Screening: PASSED
+        • AML Screening: PASSED
 
-        â€¢ Sanctions Check: CLEAR
+        • Sanctions Check: CLEAR
 
-        â€¢ KYC Verification: CURRENT
+        • KYC Verification: CURRENT
 
-        â€¢ Regulatory Reporting: SUBMITTED
+        • Regulatory Reporting: SUBMITTED
 
         """
 
@@ -1165,7 +1165,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Verification Hash: {hashlib.sha256(f"SENDER-{release_data['operation_id']}".encode()).hexdigest()[:32]}
 
-        Status: VERIFIED âœ“
+        Status: VERIFIED ✓
 
         """
 
@@ -1208,7 +1208,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Verification Hash: {hashlib.sha256(f"RECEIVER-{release_data['operation_id']}".encode()).hexdigest()[:32]}
 
-        Status: VERIFIED âœ“
+        Status: VERIFIED ✓
 
         """
 
@@ -1243,59 +1243,59 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Customer Due Diligence (CDD):
 
-        â€¢ Customer Identification: VERIFIED
+        • Customer Identification: VERIFIED
 
-        â€¢ Beneficial Ownership: DISCLOSED
+        • Beneficial Ownership: DISCLOSED
 
-        â€¢ Source of Funds: LEGITIMATE (Vault Release)
+        • Source of Funds: LEGITIMATE (Vault Release)
 
-        â€¢ Purpose of Transaction: VAULT_GLOBAL_RELEASE
+        • Purpose of Transaction: VAULT_GLOBAL_RELEASE
 
-        â€¢ Risk Rating: LOW
+        • Risk Rating: LOW
 
         Enhanced Due Diligence (EDD):
 
-        â€¢ High-Value Transaction Review: COMPLETED
+        • High-Value Transaction Review: COMPLETED
 
-        â€¢ Senior Management Approval: OBTAINED
+        • Senior Management Approval: OBTAINED
 
-        â€¢ Additional Documentation: COLLECTED
+        • Additional Documentation: COLLECTED
 
-        â€¢ Ongoing Monitoring: ACTIVE
+        • Ongoing Monitoring: ACTIVE
 
         Sanctions Screening:
 
-        â€¢ OFAC SDN List: NO MATCH
+        • OFAC SDN List: NO MATCH
 
-        â€¢ EU Sanctions List: NO MATCH
+        • EU Sanctions List: NO MATCH
 
-        â€¢ UN Sanctions List: NO MATCH
+        • UN Sanctions List: NO MATCH
 
-        â€¢ Local Sanctions: NO MATCH
+        • Local Sanctions: NO MATCH
 
-        â€¢ PEP Screening: NEGATIVE
+        • PEP Screening: NEGATIVE
 
         Transaction Monitoring:
 
-        â€¢ Unusual Activity: NONE DETECTED
+        • Unusual Activity: NONE DETECTED
 
-        â€¢ Pattern Analysis: CONSISTENT
+        • Pattern Analysis: CONSISTENT
 
-        â€¢ Threshold Monitoring: WITHIN LIMITS
+        • Threshold Monitoring: WITHIN LIMITS
 
-        â€¢ Velocity Checking: NORMAL
+        • Velocity Checking: NORMAL
 
         Regulatory Reporting:
 
-        â€¢ CTR Filing: NOT REQUIRED
+        • CTR Filing: NOT REQUIRED
 
-        â€¢ SAR Filing: NOT REQUIRED
+        • SAR Filing: NOT REQUIRED
 
-        â€¢ FINTRAC Reporting: COMPLETED
+        • FINTRAC Reporting: COMPLETED
 
-        â€¢ Local Reporting: SUBMITTED
+        • Local Reporting: SUBMITTED
 
-        AML Compliance Status: APPROVED âœ“
+        AML Compliance Status: APPROVED ✓
 
         """
 
@@ -1322,55 +1322,55 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Financial Services Certification:
 
-        â€¢ FSB Registration: ACTIVE
+        • FSB Registration: ACTIVE
 
-        â€¢ SARB Compliance: CURRENT
+        • SARB Compliance: CURRENT
 
-        â€¢ FATF Guidelines: COMPLIANT
+        • FATF Guidelines: COMPLIANT
 
-        â€¢ Basel III Requirements: MET
+        • Basel III Requirements: MET
 
         Operational Certifications:
 
-        â€¢ ISO 27001 (Information Security): CERTIFIED
+        • ISO 27001 (Information Security): CERTIFIED
 
-        â€¢ SOC 2 Type II: COMPLIANT
+        • SOC 2 Type II: COMPLIANT
 
-        â€¢ PCI DSS Level 1: CERTIFIED
+        • PCI DSS Level 1: CERTIFIED
 
-        â€¢ SWIFT CSP: CERTIFIED
+        • SWIFT CSP: CERTIFIED
 
         Regulatory Approvals:
 
-        â€¢ Primary Approval: Bryan Wayne Maiden (CEO)
+        • Primary Approval: Bryan Wayne Maiden (CEO)
 
-        â€¢ Secondary Approval: General Benjii (CRO)
+        • Secondary Approval: General Benjii (CRO)
 
-        â€¢ Compliance Approval: Thabiso Mokoena (CCO)
+        • Compliance Approval: Thabiso Mokoena (CCO)
 
-        â€¢ Technical Approval: System Administrator
+        • Technical Approval: System Administrator
 
         Audit Certifications:
 
-        â€¢ Internal Audit: PASSED
+        • Internal Audit: PASSED
 
-        â€¢ External Audit: KPMG APPROVED
+        • External Audit: KPMG APPROVED
 
-        â€¢ Regulatory Audit: SARB CLEARED
+        • Regulatory Audit: SARB CLEARED
 
-        â€¢ Blockchain Audit: VERIFIED
+        • Blockchain Audit: VERIFIED
 
         Digital Signatures:
 
-        â€¢ Primary Signatory: Bryan Maiden
+        • Primary Signatory: Bryan Maiden
 
-        â€¢ Secondary Signatory: General Benjii
+        • Secondary Signatory: General Benjii
 
-        â€¢ System Signatory: settlement.executor@korenet.vip
+        • System Signatory: settlement.executor@korenet.vip
 
-        â€¢ Timestamp Authority: RFC 3161 Compliant
+        • Timestamp Authority: RFC 3161 Compliant
 
-        Certification Status: FULLY APPROVED âœ“
+        Certification Status: FULLY APPROVED ✓
 
         """
 
@@ -1415,19 +1415,19 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         industry standards, including but not limited to:
 
-        â€¢ Anti-Money Laundering (AML) Regulations
+        • Anti-Money Laundering (AML) Regulations
 
-        â€¢ Counter-Terrorism Financing (CTF) Requirements
+        • Counter-Terrorism Financing (CTF) Requirements
 
-        â€¢ Know Your Customer (KYC) Procedures
+        • Know Your Customer (KYC) Procedures
 
-        â€¢ Financial Action Task Force (FATF) Guidelines
+        • Financial Action Task Force (FATF) Guidelines
 
-        â€¢ South African Reserve Bank (SARB) Regulations
+        • South African Reserve Bank (SARB) Regulations
 
-        â€¢ SWIFT Network Security Requirements
+        • SWIFT Network Security Requirements
 
-        â€¢ ISO 20022 Messaging Standards
+        • ISO 20022 Messaging Standards
 
         The transaction has been reviewed and approved by authorized personnel and
 
@@ -1439,7 +1439,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Authority: Bryan Wayne Maiden, Chief Executive Officer
 
-        Certificate Status: VALID âœ“
+        Certificate Status: VALID ✓
 
         """
 
@@ -1474,23 +1474,23 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Transaction Binding:
 
-        â€¢ Operation ID: {release_data['operation_id']}
+        • Operation ID: {release_data['operation_id']}
 
-        â€¢ Vault ID: {release_data['vault_id']}
+        • Vault ID: {release_data['vault_id']}
 
-        â€¢ Amount: USD {release_data['total_usd_value']:,.2f}
+        • Amount: USD {release_data['total_usd_value']:,.2f}
 
-        â€¢ Beneficiary: {release_data['beneficiary_name']}
+        • Beneficiary: {release_data['beneficiary_name']}
 
         Security Features:
 
-        â€¢ Algorithm: HMAC-SHA256
+        • Algorithm: HMAC-SHA256
 
-        â€¢ Key Length: 256 bits
+        • Key Length: 256 bits
 
-        â€¢ Entropy: 128 bits
+        • Entropy: 128 bits
 
-        â€¢ Collision Resistance: Cryptographically Secure
+        • Collision Resistance: Cryptographically Secure
 
         Usage Instructions:
 
@@ -1506,7 +1506,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Verification Hash: {hashlib.sha256(f"{ott_token}-{release_data['operation_id']}".encode()).hexdigest()[:32]}
 
-        OTT Status: ACTIVE âœ“
+        OTT Status: ACTIVE ✓
 
         """
 
@@ -1555,11 +1555,11 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Amount Breakdown:
 
-        â€¢ Cryptocurrency Assets: ${sum(details['usd_value'] for details in release_data['crypto_assets'].values()):,.2f}
+        • Cryptocurrency Assets: ${sum(details['usd_value'] for details in release_data['crypto_assets'].values()):,.2f}
 
-        â€¢ Fiat Currency Assets: ${sum(release_data['fiat_currencies'].values()):,.2f}
+        • Fiat Currency Assets: ${sum(release_data['fiat_currencies'].values()):,.2f}
 
-        â€¢ Total Amount: USD {release_data['total_usd_value']:,.2f}
+        • Total Amount: USD {release_data['total_usd_value']:,.2f}
 
         Payment Method: SWIFT Wire Transfer
 
@@ -1642,7 +1642,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         5. This document represents a complete and accurate record
 
-        Digital Signature: BRYAN_MAIDEN_CERTIFIED âœ“
+        Digital Signature: BRYAN_MAIDEN_CERTIFIED ✓
 
         SECONDARY NOTARY:
 
@@ -1670,7 +1670,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         5. This notarization is valid and binding
 
-        Digital Signature: GENERAL_BENJII_CERTIFIED âœ“
+        Digital Signature: GENERAL_BENJII_CERTIFIED ✓
 
         NOTARIZATION VALIDITY:
 
@@ -1680,7 +1680,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         Verification Hash: {hashlib.sha256(f"NOTARIZED-{release_data['operation_id']}-BRYAN-BENJII".encode()).hexdigest()}
 
-        Notarization Status: COMPLETED âœ“
+        Notarization Status: COMPLETED ✓
 
         """
 
@@ -1713,23 +1713,23 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         CRYPTO ASSETS RELEASED:
 
-        â€¢ BTC: {release_data['crypto_assets']['BTC']['amount']} (${release_data['crypto_assets']['BTC']['usd_value']:,.2f})
+        • BTC: {release_data['crypto_assets']['BTC']['amount']} (${release_data['crypto_assets']['BTC']['usd_value']:,.2f})
 
-        â€¢ ETH: {release_data['crypto_assets']['ETH']['amount']} (${release_data['crypto_assets']['ETH']['usd_value']:,.2f})
+        • ETH: {release_data['crypto_assets']['ETH']['amount']} (${release_data['crypto_assets']['ETH']['usd_value']:,.2f})
 
-        â€¢ USDT: {release_data['crypto_assets']['USDT']['amount']} (${release_data['crypto_assets']['USDT']['usd_value']:,.2f})
+        • USDT: {release_data['crypto_assets']['USDT']['amount']} (${release_data['crypto_assets']['USDT']['usd_value']:,.2f})
 
-        â€¢ USDC: {release_data['crypto_assets']['USDC']['amount']} (${release_data['crypto_assets']['USDC']['usd_value']:,.2f})
+        • USDC: {release_data['crypto_assets']['USDC']['amount']} (${release_data['crypto_assets']['USDC']['usd_value']:,.2f})
 
         FIAT CURRENCIES RELEASED:
 
-        â€¢ USD: ${release_data['fiat_currencies']['USD']:,.2f}
+        • USD: ${release_data['fiat_currencies']['USD']:,.2f}
 
-        â€¢ EUR: â‚¬{release_data['fiat_currencies']['EUR']:,.2f}
+        • EUR: €{release_data['fiat_currencies']['EUR']:,.2f}
 
-        â€¢ GBP: Â£{release_data['fiat_currencies']['GBP']:,.2f}
+        • GBP: £{release_data['fiat_currencies']['GBP']:,.2f}
 
-        â€¢ ZAR: R{release_data['fiat_currencies']['ZAR']:,.2f}
+        • ZAR: R{release_data['fiat_currencies']['ZAR']:,.2f}
 
         TOTAL USD VALUE: ${release_data['total_usd_value']:,.2f}
 
@@ -1751,7 +1751,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
         SYSTEM: KORENET SETTLEMENT - EXECUTED
 
-        STATUS: COMPLETED âœ“
+        STATUS: COMPLETED ✓
 
         """
 
@@ -1882,9 +1882,9 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
             time.sleep(2)  # Execute processing time
 
-            logger.info(f"âœ… {operation} completed")
+            logger.info(f"✅ {operation} completed")
 
-        logger.info("âœ… Comprehensive ledger repair completed")
+        logger.info("✅ Comprehensive ledger repair completed")
 
         return True
 
@@ -1909,9 +1909,9 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
             time.sleep(2)  # Execute processing time
 
-            logger.info(f"âœ… {operation} completed")
+            logger.info(f"✅ {operation} completed")
 
-        logger.info("âœ… Master vault global sync completed")
+        logger.info("✅ Master vault global sync completed")
 
         return True
 
@@ -1936,9 +1936,9 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
 
             time.sleep(1)  # Execute broadcast time
 
-            logger.info(f"âœ… {target} notified")
+            logger.info(f"✅ {target} notified")
 
-        logger.info("âœ… Global completion broadcast completed")
+        logger.info("✅ Global completion broadcast completed")
 
         return True
 
@@ -2003,7 +2003,7 @@ def main():
     logger.info("Target: ALL vault types everywhere + parallel PDF documentation")
 
     logger.info(
-        "Operations: Global Release â†’ Parallel PDF Generation â†’ Ledger Repair â†’ Master Sync â†’ Broadcast"
+        "Operations: Global Release → Parallel PDF Generation → Ledger Repair → Master Sync → Broadcast"
     )
 
     logger.info(
@@ -2066,49 +2066,49 @@ def main():
 
         logger.info(f"   Output Directory: {generator.output_dir}")
 
-        logger.info(f"   Ledger Repair: âœ… COMPLETED")
+        logger.info(f"   Ledger Repair: ✅ COMPLETED")
 
-        logger.info(f"   Master Vault Sync: âœ… COMPLETED")
+        logger.info(f"   Master Vault Sync: ✅ COMPLETED")
 
-        logger.info(f"   Global Broadcast: âœ… COMPLETED")
+        logger.info(f"   Global Broadcast: ✅ COMPLETED")
 
-        logger.info(f"   Digital Notarization: âœ… BRYAN MAIDEN & GENERAL BENJII")
+        logger.info(f"   Digital Notarization: ✅ BRYAN MAIDEN & GENERAL BENJII")
 
-        logger.info(f"   Production Mode: âœ… ENFORCED")
+        logger.info(f"   Production Mode: ✅ ENFORCED")
 
         logger.info("\nðŸ“„ PDF DOCUMENTATION INCLUDES:")
 
-        logger.info("   âœ… MT103 SWIFT messages with Kore letterhead")
+        logger.info("   ✅ MT103 SWIFT messages with Kore letterhead")
 
-        logger.info("   âœ… PACS008 ISO 20022 messages")
+        logger.info("   ✅ PACS008 ISO 20022 messages")
 
-        logger.info("   âœ… Payment slips with complete details")
+        logger.info("   ✅ Payment slips with complete details")
 
-        logger.info("   âœ… Deep ledger traces (Level 3 & 4)")
+        logger.info("   ✅ Deep ledger traces (Level 3 & 4)")
 
-        logger.info("   âœ… Hummingbird traces (Level 2, 3, 4, 5)")
+        logger.info("   ✅ Hummingbird traces (Level 2, 3, 4, 5)")
 
-        logger.info("   âœ… SniffSniff traces (Level 2, 3, 4, 5)")
+        logger.info("   ✅ SniffSniff traces (Level 2, 3, 4, 5)")
 
-        logger.info("   âœ… Deep downstream traces")
+        logger.info("   ✅ Deep downstream traces")
 
-        logger.info("   âœ… Sender & receiver ledger verification")
+        logger.info("   ✅ Sender & receiver ledger verification")
 
-        logger.info("   âœ… AML compliance information")
+        logger.info("   ✅ AML compliance information")
 
-        logger.info("   âœ… Certifications and approvals")
+        logger.info("   ✅ Certifications and approvals")
 
-        logger.info("   âœ… PID codes and compliance certificates")
+        logger.info("   ✅ PID codes and compliance certificates")
 
-        logger.info("   âœ… OTT (One Time Token) documents")
+        logger.info("   ✅ OTT (One Time Token) documents")
 
-        logger.info("   âœ… Remittance advice on Kore letterhead")
+        logger.info("   ✅ Remittance advice on Kore letterhead")
 
-        logger.info("   âœ… Digital notarization by Bryan Maiden & General Benjii")
+        logger.info("   ✅ Digital notarization by Bryan Maiden & General Benjii")
 
-        logger.info("   âœ… Black screen transaction summaries")
+        logger.info("   ✅ Black screen transaction summaries")
 
-        logger.info("\nâš ï¸  EXECUTION NOTE:")
+        logger.info("\n⚠️  EXECUTION NOTE:")
 
         logger.info(
             "   Comprehensive PDF documentation generated for all vault releases"
@@ -2129,7 +2129,7 @@ def main():
     except Exception as e:
 
         logger.error(
-            f"âŒ Fatal error during global release with comprehensive PDFs: {str(e)}"
+            f"❌ Fatal error during global release with comprehensive PDFs: {str(e)}"
         )
 
         return False

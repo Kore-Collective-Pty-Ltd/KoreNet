@@ -122,7 +122,7 @@ def make_api_request(endpoint, path, method="GET", data=None):
         return response
 
     except RequestException as e:
-        logger.error(f"âš ï¸ Request to {ip} failed: {str(e)[:100]}...")
+        logger.error(f"⚠️ Request to {ip} failed: {str(e)[:100]}...")
         return None
 
 
@@ -158,7 +158,7 @@ def identify_all_vaults_global():
             try:
                 vault_list = response.json()
                 logger.info(
-                    f"âœ… Retrieved {len(vault_list)} total vaults from {endpoint[0]}"
+                    f"✅ Retrieved {len(vault_list)} total vaults from {endpoint[0]}"
                 )
 
                 for vault in vault_list:
@@ -192,11 +192,11 @@ def identify_all_vaults_global():
 
             except Exception as e:
                 logger.error(
-                    f"âŒ Failed to parse vault response from {endpoint[0]}: {e}"
+                    f"❌ Failed to parse vault response from {endpoint[0]}: {e}"
                 )
                 continue
         else:
-            logger.warning(f"âš ï¸ Vault listing failed for {endpoint[0]}")
+            logger.warning(f"⚠️ Vault listing failed for {endpoint[0]}")
             continue
 
     if not all_vaults:
@@ -248,7 +248,7 @@ def execute_global_fund_release(all_vaults, endpoint):
                 if result:
                     release_results.append(result)
 
-    logger.info(f"âœ… Completed {len(release_results)} global fund releases")
+    logger.info(f"✅ Completed {len(release_results)} global fund releases")
     return release_results
 
 
@@ -287,7 +287,7 @@ def release_vault_funds_global(vault, endpoint):
             result = response.json()
             release_id = result.get("releaseId", f"REL-{uuid.uuid4().hex[:8]}")
             logger.info(
-                f"âœ… Global fund release initiated for {vault_category} vault {vault_id}: {release_id}"
+                f"✅ Global fund release initiated for {vault_category} vault {vault_id}: {release_id}"
             )
             return {
                 "vault_id": vault_id,
@@ -297,10 +297,10 @@ def release_vault_funds_global(vault, endpoint):
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             }
         except Exception as e:
-            logger.error(f"âŒ Failed to parse release response for {vault_id}: {e}")
+            logger.error(f"❌ Failed to parse release response for {vault_id}: {e}")
     else:
         logger.error(
-            f"âŒ Global fund release failed for {vault_category} vault {vault_id}"
+            f"❌ Global fund release failed for {vault_category} vault {vault_id}"
         )
         raise Exception(
             f"Global fund release failed for vault {vault_id} - production API required"
@@ -357,7 +357,7 @@ def dissolve_all_pairings_global(endpoint):
             response_data = response.json()
             dissolved_pairings = response_data.get("dissolvedPairings", [])
             logger.info(
-                f"âœ… Successfully dissolved {len(dissolved_pairings)} pairings globally"
+                f"✅ Successfully dissolved {len(dissolved_pairings)} pairings globally"
             )
             return {
                 "status": "SUCCESS",
@@ -365,12 +365,12 @@ def dissolve_all_pairings_global(endpoint):
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             }
         except Exception as e:
-            logger.error(f"âŒ Failed to parse pairing dissolution response: {e}")
+            logger.error(f"❌ Failed to parse pairing dissolution response: {e}")
             raise Exception(
                 "Global pairing dissolution failed - production API required"
             )
     else:
-        logger.error("âŒ Global pairing dissolution failed")
+        logger.error("❌ Global pairing dissolution failed")
         raise Exception("Global pairing dissolution failed - production API required")
 
 
@@ -417,9 +417,9 @@ def repair_and_sync_ledgers(endpoint):
         try:
             result = response.json()
             repair_id = result.get("repairId", f"REPAIR-{uuid.uuid4().hex[:8]}")
-            logger.info(f"âœ… Comprehensive ledger repair initiated: {repair_id}")
+            logger.info(f"✅ Comprehensive ledger repair initiated: {repair_id}")
 
-            logger.info("â³ Waiting for ledger repair completion...")
+            logger.info("⏳ Waiting for ledger repair completion...")
             time.sleep(45)  # Allow time for comprehensive repair
 
             return {
@@ -428,10 +428,10 @@ def repair_and_sync_ledgers(endpoint):
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             }
         except Exception as e:
-            logger.error(f"âŒ Failed to parse ledger repair response: {e}")
+            logger.error(f"❌ Failed to parse ledger repair response: {e}")
             raise Exception("Ledger repair failed - production API required")
     else:
-        logger.error("âŒ Comprehensive ledger repair failed")
+        logger.error("❌ Comprehensive ledger repair failed")
         raise Exception("Ledger repair failed - production API required")
 
 
@@ -471,13 +471,13 @@ def sync_with_master_vault_global(endpoint):
         try:
             result = response.json()
             sync_id = result.get("syncId", f"SYNC-{uuid.uuid4().hex[:8]}")
-            logger.info(f"âœ… Master vault global sync initiated: {sync_id}")
+            logger.info(f"✅ Master vault global sync initiated: {sync_id}")
             return sync_id
         except Exception as e:
-            logger.error(f"âŒ Failed to parse sync response: {e}")
+            logger.error(f"❌ Failed to parse sync response: {e}")
             raise Exception("Master vault sync failed - production API required")
     else:
-        logger.error("âŒ Master vault global sync failed")
+        logger.error("❌ Master vault global sync failed")
         raise Exception("Master vault sync failed - production API required")
 
 
@@ -518,18 +518,18 @@ def re_add_all_pairings_global(dissolved_pairings, endpoint):
                     }
                 )
                 logger.info(
-                    f"âœ… Reinstated {pairing.get('type')} pairing: {reinstated_id}"
+                    f"✅ Reinstated {pairing.get('type')} pairing: {reinstated_id}"
                 )
             except Exception as e:
-                logger.error(f"âŒ Failed to parse pairing reinstatement: {e}")
+                logger.error(f"❌ Failed to parse pairing reinstatement: {e}")
                 raise Exception(
                     "Pairing reinstatement failed - production API required"
                 )
         else:
-            logger.error(f"âŒ Failed to reinstate pairing: {pairing.get('pairingId')}")
+            logger.error(f"❌ Failed to reinstate pairing: {pairing.get('pairingId')}")
             raise Exception("Pairing reinstatement failed - production API required")
 
-    logger.info(f"âœ… Re-added {len(reinstated_pairings)} vault pairings globally")
+    logger.info(f"✅ Re-added {len(reinstated_pairings)} vault pairings globally")
     return {
         "status": "SUCCESS",
         "reinstated_pairings": reinstated_pairings,
@@ -581,10 +581,10 @@ def broadcast_global_completion(endpoint):
     )
 
     if response and response.status_code in [200, 202]:
-        logger.info("âœ… Global release completion broadcasted to all systems")
+        logger.info("✅ Global release completion broadcasted to all systems")
         return True
     else:
-        logger.error("âŒ Failed to broadcast global completion")
+        logger.error("❌ Failed to broadcast global completion")
         raise Exception("Global broadcast failed - production API required")
 
 
@@ -710,7 +710,7 @@ def main():
 
     print("Target: ALL vault types everywhere + comprehensive ledger repair")
     print(
-        "Operations: Global Release â†’ Drop Pairings â†’ Ledger Repair â†’ Master Sync â†’ Re-add Pairings â†’ Broadcast"
+        "Operations: Global Release → Drop Pairings → Ledger Repair → Master Sync → Re-add Pairings → Broadcast"
     )
     print(
         "ðŸš¨ WARNING: GLOBAL PRODUCTION MODE - REAL VAULT RELEASES AND LEDGER REPAIR WILL OCCUR"
@@ -729,12 +729,12 @@ def main():
             if response and response.status_code == 200:
                 working_endpoint = endpoint
                 logger.info(
-                    f"âœ… Using working endpoint: {endpoint[0]} ({endpoint[1]})"
+                    f"✅ Using working endpoint: {endpoint[0]} ({endpoint[1]})"
                 )
                 break
 
         if not working_endpoint:
-            logger.error("âŒ No working production endpoints found")
+            logger.error("❌ No working production endpoints found")
             raise Exception("No production API endpoints available for global release")
 
         logger.info("\nðŸ”— STEP 2: Dissolving all vault pairings globally...")
@@ -749,7 +749,7 @@ def main():
         logger.info("\nðŸ”„ STEP 5: Syncing with master vault globally...")
         sync_id = sync_with_master_vault_global(working_endpoint)
 
-        logger.info("â³ Waiting for master vault global sync completion...")
+        logger.info("⏳ Waiting for master vault global sync completion...")
         time.sleep(30)
 
         logger.info("\nðŸ”— STEP 6: Re-adding vault pairings globally...")
@@ -777,20 +777,20 @@ def main():
 
         print("\nðŸŽ‰ GLOBAL RELEASE WITH LEDGER REPAIR COMPLETED!")
         print("=" * 100)
-        print(f"âœ… Total vaults processed: {len(all_vaults)}")
-        print(f"âœ… Global fund releases executed: {len(release_results)}")
+        print(f"✅ Total vaults processed: {len(all_vaults)}")
+        print(f"✅ Global fund releases executed: {len(release_results)}")
         print(
-            f"âœ… Pairings dissolved: {len(pairing_dissolution.get('dissolved_pairings', []))}"
+            f"✅ Pairings dissolved: {len(pairing_dissolution.get('dissolved_pairings', []))}"
         )
-        print(f"âœ… Ledger repair completed: {ledger_repair.get('repair_id', 'N/A')}")
+        print(f"✅ Ledger repair completed: {ledger_repair.get('repair_id', 'N/A')}")
         print(
-            f"âœ… Pairings reinstated: {len(pairing_reinstatement.get('reinstated_pairings', []))}"
+            f"✅ Pairings reinstated: {len(pairing_reinstatement.get('reinstated_pairings', []))}"
         )
-        print(f"âœ… Master vault sync: {'COMPLETED' if sync_id else 'FAILED'}")
+        print(f"✅ Master vault sync: {'COMPLETED' if sync_id else 'FAILED'}")
         print(
-            f"âœ… Global broadcasting: {'COMPLETED' if broadcast_success else 'FAILED'}"
+            f"✅ Global broadcasting: {'COMPLETED' if broadcast_success else 'FAILED'}"
         )
-        print(f"âœ… Documentation: {doc_filename}")
+        print(f"✅ Documentation: {doc_filename}")
         print("=" * 100)
         print("ðŸš¨ GLOBAL RELEASE AND LEDGER REPAIR OPERATIONS FINISHED!")
 
@@ -798,7 +798,7 @@ def main():
 
     except Exception as e:
         logger.error(
-            f"âŒ Fatal error during global release with ledger repair: {str(e)}"
+            f"❌ Fatal error during global release with ledger repair: {str(e)}"
         )
         return False
 

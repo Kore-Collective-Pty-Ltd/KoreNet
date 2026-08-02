@@ -42,7 +42,7 @@
           "commands": [
             {
               "title": "registry",
-              "description": "Query the sovereign model registry â€” versions, promotions, and LICK gates"
+              "description": "Query the sovereign model registry — versions, promotions, and LICK gates"
             },
             {
               "title": "fleet",

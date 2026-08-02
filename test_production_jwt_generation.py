@@ -28,7 +28,7 @@ def generate_production_jwt():
     }
 
     token = jwt.encode(payload, secret_key, algorithm="HS256")
-    print(f"âœ… Generated production JWT token")
+    print(f"✅ Generated production JWT token")
     print(f"ðŸ”‘ Token length: {len(token)} characters")
     print(f"ðŸ”‘ Token preview: {token[:50]}...")
     return token
@@ -85,23 +85,23 @@ def test_api_with_production_jwt():
                 print(f"ðŸ“„ Response Body (text): {response.text}")
 
         if response.status_code == 200:
-            print("âœ… API call successful - Production mode working!")
+            print("✅ API call successful - Production mode working!")
             return True
         elif response.status_code == 401:
-            print("âŒ Authentication failed (401) - JWT token invalid")
+            print("❌ Authentication failed (401) - JWT token invalid")
             return False
         elif response.status_code == 400:
-            print("âš ï¸ Bad request (400) - Payload validation failed")
+            print("⚠️ Bad request (400) - Payload validation failed")
             return False
         elif response.status_code == 404:
-            print("âš ï¸ Endpoint not found (404) - API may be down")
+            print("⚠️ Endpoint not found (404) - API may be down")
             return False
         else:
-            print(f"âš ï¸ Unexpected status code: {response.status_code}")
+            print(f"⚠️ Unexpected status code: {response.status_code}")
             return False
 
     except requests.exceptions.RequestException as e:
-        print(f"âŒ Request failed: {e}")
+        print(f"❌ Request failed: {e}")
         return False
 
 if __name__ == "__main__":
@@ -112,6 +112,6 @@ if __name__ == "__main__":
 
     print("\n" + "=" * 70)
     if success:
-        print("âœ… Production JWT authentication working - API accessible")
+        print("✅ Production JWT authentication working - API accessible")
     else:
-        print("âŒ Production JWT authentication failed - API not accessible")
+        print("❌ Production JWT authentication failed - API not accessible")

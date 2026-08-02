@@ -39,7 +39,7 @@ def get_auth_token():
     """Get production authentication token"""
     token = os.getenv("KORENET_PROD_TOKEN")
     if not token:
-        logger.error("âŒ KORENET_PROD_TOKEN environment variable not set")
+        logger.error("❌ KORENET_PROD_TOKEN environment variable not set")
         sys.exit(1)
     return token
 
@@ -99,7 +99,7 @@ def transfer_usdt_via_liquidity_bridge(amount, destination_address, reference):
 
         if response.status_code == 200:
             result = response.json()
-            logger.info("âœ… USDT TRC20 transfer executed successfully!")
+            logger.info("✅ USDT TRC20 transfer executed successfully!")
             logger.info(f"Transaction ID: {result.get('transactionId', 'N/A')}")
             logger.info(f"Transaction Hash: {result.get('transactionHash', 'N/A')}")
             logger.info(f"Status: {result.get('status', 'N/A')}")
@@ -108,12 +108,12 @@ def transfer_usdt_via_liquidity_bridge(amount, destination_address, reference):
             )
             return result
         else:
-            logger.error(f"âŒ Failed to transfer USDT: {response.status_code}")
+            logger.error(f"❌ Failed to transfer USDT: {response.status_code}")
             logger.error(f"Response: {response.text}")
             return None
 
     except RequestException as e:
-        logger.error(f"âŒ Request failed: {str(e)}")
+        logger.error(f"❌ Request failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response body: {e.response.text}")
         raise
@@ -147,18 +147,18 @@ def verify_transaction_on_blockchain(transaction_hash):
 
         if response.status_code == 200:
             result = response.json()
-            logger.info("âœ… Transaction verified on blockchain!")
+            logger.info("✅ Transaction verified on blockchain!")
             logger.info(f"Block Number: {result.get('blockNumber', 'N/A')}")
             logger.info(f"Confirmations: {result.get('confirmations', 'N/A')}")
             logger.info(f"Status: {result.get('status', 'N/A')}")
             return result
         else:
-            logger.error(f"âŒ Failed to verify transaction: {response.status_code}")
+            logger.error(f"❌ Failed to verify transaction: {response.status_code}")
             logger.error(f"Response: {response.text}")
             return None
 
     except RequestException as e:
-        logger.error(f"âŒ Verification request failed: {str(e)}")
+        logger.error(f"❌ Verification request failed: {str(e)}")
         return None
 
 
@@ -317,28 +317,28 @@ def main():
         logger.info("ðŸ“Š TRANSFER SUMMARY:")
         logger.info(f"   Destination: {BINANCE_WALLET_ADDRESS}")
         logger.info(
-            f"   Transfer 1: 1,000 USDT - {'âœ… SUCCESS' if transfers[0]['status'] == 'SUCCESS' else 'âŒ FAILED'}"
+            f"   Transfer 1: 1,000 USDT - {'✅ SUCCESS' if transfers[0]['status'] == 'SUCCESS' else '❌ FAILED'}"
         )
         logger.info(
-            f"   Transfer 2: 50,000 USDT - {'âœ… SUCCESS' if transfers[1]['status'] == 'SUCCESS' else 'âŒ FAILED'}"
+            f"   Transfer 2: 50,000 USDT - {'✅ SUCCESS' if transfers[1]['status'] == 'SUCCESS' else '❌ FAILED'}"
         )
         logger.info(f"   Total Amount: {sum(t['amount'] for t in transfers):,.0f} USDT")
         logger.info(f"   Network: TRON (TRC20)")
-        logger.info(f"   Production Mode: âœ… ENABLED")
-        logger.info(f"   Real Blockchain: âœ… CONFIRMED")
+        logger.info(f"   Production Mode: ✅ ENABLED")
+        logger.info(f"   Real Blockchain: ✅ CONFIRMED")
 
         successful_transfers = [t for t in transfers if t["status"] == "SUCCESS"]
         if len(successful_transfers) == 2:
             logger.info("\nðŸš€ All USDT transfers completed successfully!")
         elif len(successful_transfers) == 1:
-            logger.warning("\nâš ï¸  One transfer succeeded, one failed")
+            logger.warning("\n⚠️  One transfer succeeded, one failed")
         else:
-            logger.error("\nâŒ Both transfers failed")
+            logger.error("\n❌ Both transfers failed")
 
         return documentation
 
     except Exception as e:
-        logger.error(f"âŒ Fatal error during USDT transfers: {str(e)}")
+        logger.error(f"❌ Fatal error during USDT transfers: {str(e)}")
         sys.exit(1)
 
     # Submit to production rail
