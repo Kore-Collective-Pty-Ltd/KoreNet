@@ -72472,6 +72472,214 @@ async def mcp_invoke(server: str, payload: Dict[str, Any] = Body(default_factory
         ) from exc
 
 
+# ── korenet/treasury/* — treasury-os MCP (read-only) ────────────────
+#   positions  -> tos_getPositions        (per-currency net positions)
+#   liquidity  -> tos_getLiquidityCoverage (LCR / coverage snapshot)
+# These expose the Treasury capability as first-class Copilot/Teams tools
+# instead of only being reachable through the generic mcp/{server}/invoke.
+_TREASURY_MCP_DEFAULT = "https://mcp-treasury-os.korenet.cloud/mcp"
+
+
+def _treasury_mcp_url() -> str:
+    return os.environ.get("KORENET_TREASURY_MCP_URL", _TREASURY_MCP_DEFAULT)
+
+
+@app.get("/api/v1/korenet/treasury/positions")
+async def treasury_positions():
+    """Per-currency net treasury positions (native + base) via treasury-os MCP. READ-ONLY."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        result = _mcp_call(
+            _treasury_mcp_url(),
+            "tos_getPositions",
+            {"correlationId": correlation_id},
+            correlation_id,
+        )
+        return {"correlationId": correlation_id, "positions": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "treasury", "SETTLEMENT_TREASURY_POSITIONS_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502,
+            detail=f"Treasury positions failed. Error published: {exc}",
+        ) from exc
+
+
+@app.get("/api/v1/korenet/treasury/liquidity")
+async def treasury_liquidity():
+    """Treasury liquidity-coverage snapshot via treasury-os MCP. READ-ONLY."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        result = _mcp_call(
+            _treasury_mcp_url(),
+            "tos_getLiquidityCoverage",
+            {"correlationId": correlation_id},
+            correlation_id,
+        )
+        return {"correlationId": correlation_id, "liquidity": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "treasury", "SETTLEMENT_TREASURY_LIQUIDITY_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502,
+            detail=f"Treasury liquidity failed. Error published: {exc}",
+        ) from exc
+
+
+# ── fabric/query — fabric-proxy MCP (read-only transaction store) ────
+@app.get("/api/v1/fabric/query")
+async def fabric_query_route(
+    uetr: str = Query(..., min_length=1),
+    correlationId: Optional[str] = Query(default=None),
+):
+    """Read the Fabric transaction store by UETR via fabric-proxy MCP. READ-ONLY.
+
+    Use ROUTE-{routeId} as the uetr to read fleet route delivery status.
+    """
+    correlation_id = correlationId or str(uuid.uuid4())
+    try:
+        result = _mcp_call(
+            _mcp_url_for("fabric-proxy-mcp"),
+            "fabric_query",
+            {
+                "uetr": uetr,
+                "correlationId": correlation_id,
+                "source": "korenet-tools-gateway",
+            },
+            correlation_id,
+        )
+        return {"correlationId": correlation_id, "uetr": uetr, "transaction": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error("fabric", "INFRA_FABRIC_QUERY_FAILED", str(exc), correlation_id)
+        raise HTTPException(
+            status_code=502, detail=f"Fabric query failed. Error published: {exc}"
+        ) from exc
+
+
+# ── postgres/* — postgres MCP (read-only schema discovery + SELECT) ──
+@app.get("/api/v1/postgres/schemas")
+async def postgres_schemas():
+    """List non-system PostgreSQL schemas via postgres MCP. READ-ONLY."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        result = _mcp_call(
+            _mcp_url_for("postgres-mcp"),
+            "postgres_listSchemas",
+            {"correlationId": correlation_id},
+            correlation_id,
+        )
+        return {"correlationId": correlation_id, "schemas": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "postgres", "INFRA_POSTGRES_SCHEMAS_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502, detail=f"Postgres schemas failed. Error published: {exc}"
+        ) from exc
+
+
+@app.get("/api/v1/postgres/tables")
+async def postgres_tables(schema: str = Query(default="public", min_length=1)):
+    """List tables and views within a schema via postgres MCP. READ-ONLY."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        result = _mcp_call(
+            _mcp_url_for("postgres-mcp"),
+            "postgres_listTables",
+            {"schema": schema, "correlationId": correlation_id},
+            correlation_id,
+        )
+        return {"correlationId": correlation_id, "schema": schema, "tables": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "postgres", "INFRA_POSTGRES_TABLES_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502, detail=f"Postgres tables failed. Error published: {exc}"
+        ) from exc
+
+
+@app.get("/api/v1/postgres/table")
+async def postgres_describe(
+    table: str = Query(..., min_length=1),
+    schema: str = Query(default="public", min_length=1),
+):
+    """Describe a table (columns + indexes) via postgres MCP. READ-ONLY."""
+    correlation_id = str(uuid.uuid4())
+    try:
+        result = _mcp_call(
+            _mcp_url_for("postgres-mcp"),
+            "postgres_describeTable",
+            {"table": table, "schema": schema, "correlationId": correlation_id},
+            correlation_id,
+        )
+        return {
+            "correlationId": correlation_id,
+            "schema": schema,
+            "table": table,
+            "definition": result,
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "postgres", "INFRA_POSTGRES_DESCRIBE_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502, detail=f"Postgres describe failed. Error published: {exc}"
+        ) from exc
+
+
+@app.post("/api/v1/postgres/query")
+async def postgres_query_route(payload: Dict[str, Any] = Body(default_factory=dict)):
+    """Run a read-only parameterized SELECT/WITH query via postgres MCP. READ-ONLY.
+
+    No DDL/DML/stored-procedures — the postgres MCP enforces this server-side.
+    """
+    correlation_id = payload.get("correlationId") or str(uuid.uuid4())
+    sql = payload.get("sql") or payload.get("query")
+    if not sql:
+        raise HTTPException(status_code=400, detail="sql is required")
+    max_rows = int(payload.get("maxRows", 100))
+    max_rows = max(1, min(max_rows, 1000))
+    params = payload.get("params") or []
+    try:
+        result = _mcp_call(
+            _mcp_url_for("postgres-mcp"),
+            "postgres_query",
+            {
+                "sql": sql,
+                "params": params,
+                "maxRows": max_rows,
+                "correlationId": correlation_id,
+            },
+            correlation_id,
+            timeout=30,
+        )
+        return {"correlationId": correlation_id, "rows": result}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        _emit_tool_error(
+            "postgres", "INFRA_POSTGRES_QUERY_FAILED", str(exc), correlation_id
+        )
+        raise HTTPException(
+            status_code=502, detail=f"Postgres query failed. Error published: {exc}"
+        ) from exc
+
+
 # ═══════════════════════════════════════════════════════════════════
 # SA Bank Topology Deployer — Deploy, Hydrate, Sync Ledgers, ULL Broadcast
 # ═══════════════════════════════════════════════════════════════════
