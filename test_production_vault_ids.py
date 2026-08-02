@@ -28,7 +28,7 @@ def test_crypto_transfer_with_production_vault_ids():
             jwt_token = f.read().strip()
 
     if not jwt_token:
-        print("âŒ No JWT token found")
+        print("❌ No JWT token found")
         return
 
     print("ðŸ”§ Testing Crypto-Transfer Endpoints with Production Vault IDs")
@@ -63,7 +63,7 @@ def test_crypto_transfer_with_production_vault_ids():
             print(f"    Response: {response.text[:200]}...")
 
             if response.status_code == 200:
-                print(f"    âœ… SUCCESS with vault ID: {vault_id}")
+                print(f"    ✅ SUCCESS with vault ID: {vault_id}")
                 results.append(
                     {
                         "vault_id": vault_id,
@@ -73,7 +73,7 @@ def test_crypto_transfer_with_production_vault_ids():
                 )
                 break  # Found working vault ID
             elif response.status_code != 400:
-                print(f"    âš ï¸ Unexpected status: {response.status_code}")
+                print(f"    ⚠️ Unexpected status: {response.status_code}")
                 results.append(
                     {
                         "vault_id": vault_id,
@@ -82,7 +82,7 @@ def test_crypto_transfer_with_production_vault_ids():
                     }
                 )
             else:
-                print(f"    âŒ Vault lookup failed")
+                print(f"    ❌ Vault lookup failed")
                 results.append(
                     {
                         "vault_id": vault_id,
@@ -144,7 +144,7 @@ def test_crypto_transfer_with_production_vault_ids():
                 print(f"    Response: {response.text[:200]}...")
 
                 if response.status_code == 200:
-                    print(f"    âœ… SUCCESS")
+                    print(f"    ✅ SUCCESS")
                     results.append(
                         {
                             "vault_id": working_vault_id,
@@ -153,7 +153,7 @@ def test_crypto_transfer_with_production_vault_ids():
                         }
                     )
                 elif response.status_code == 401:
-                    print(f"    âŒ JWT Authentication failed")
+                    print(f"    ❌ JWT Authentication failed")
                     results.append(
                         {
                             "vault_id": working_vault_id,
@@ -162,7 +162,7 @@ def test_crypto_transfer_with_production_vault_ids():
                         }
                     )
                 else:
-                    print(f"    âš ï¸ Status: {response.status_code}")
+                    print(f"    ⚠️ Status: {response.status_code}")
                     results.append(
                         {
                             "vault_id": working_vault_id,
@@ -187,12 +187,12 @@ def test_crypto_transfer_with_production_vault_ids():
 
     success_count = len([r for r in results if r["status"] == "SUCCESS"])
     if success_count > 0:
-        print(f"âœ… Found {success_count} working endpoint(s)")
+        print(f"✅ Found {success_count} working endpoint(s)")
         for result in results:
             if result["status"] == "SUCCESS":
                 print(f"  - {result['endpoint']} with vault ID: {result['vault_id']}")
     else:
-        print("âŒ No working endpoints found")
+        print("❌ No working endpoints found")
         print("Issues identified:")
         vault_errors = len([r for r in results if r["status"] == "VAULT_ERROR"])
         auth_errors = len([r for r in results if r["status"] == "AUTH_ERROR"])

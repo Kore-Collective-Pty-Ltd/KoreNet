@@ -70,13 +70,13 @@ def create_2b_vault():
         if response.status_code in [200, 201]:
             result = response.json()
             vault_id = result.get("vaultId", str(uuid.uuid4()))
-            print(f"âœ… Vault created successfully")
+            print(f"✅ Vault created successfully")
             print(f"   Vault ID: {vault_id}")
-            print(f"   Balance: â‚¬2,000,000,000.00")
+            print(f"   Balance: €2,000,000,000.00")
             print(f"   Currency: EUR")
             print(f"   Owner: zaheer-sheikh-wise")
             print(f"   Multi-sig threshold: 2")
-            print(f"   Weekly limit: â‚¬500,000,000.00")
+            print(f"   Weekly limit: €500,000,000.00")
             return vault_id
         elif response.status_code == 401:
             raise RuntimeError(
@@ -84,12 +84,12 @@ def create_2b_vault():
                 f"Verify KORENET_PROD_TOKEN is valid and has institutional vault permissions."
             )
         else:
-            print(f"âŒ Failed to create vault: {response.status_code}")
+            print(f"❌ Failed to create vault: {response.status_code}")
             print(f"   Response: {response.text}")
             return None
 
     except Exception as e:
-        print(f"âŒ Error creating vault: {str(e)}")
+        print(f"❌ Error creating vault: {str(e)}")
         return None
 
 def pair_wise_card_with_vault(vault_id):
@@ -119,7 +119,7 @@ def pair_wise_card_with_vault(vault_id):
         if response.status_code in [200, 201]:
             result = response.json()
             card_id = result.get("cardId", "unknown")
-            print(f"âœ… Wise card paired successfully")
+            print(f"✅ Wise card paired successfully")
             print(f"   Card ID: {card_id}")
             print(f"   Cardholder: {CARD_DETAILS['cardholderName']}")
             print(f"   Card Number: ****{CARD_DETAILS['cardNumber'][-4:]}")
@@ -132,12 +132,12 @@ def pair_wise_card_with_vault(vault_id):
                 f"Verify KORENET_PROD_TOKEN is valid and has card pairing permissions."
             )
         else:
-            print(f"âŒ Failed to pair card: {response.status_code}")
+            print(f"❌ Failed to pair card: {response.status_code}")
             print(f"   Response: {response.text}")
             return None
 
     except Exception as e:
-        print(f"âŒ Error pairing card: {str(e)}")
+        print(f"❌ Error pairing card: {str(e)}")
         return None
 
 def fund_gbp_account(vault_id):
@@ -177,9 +177,9 @@ def fund_gbp_account(vault_id):
         if response.status_code in [200, 201]:
             result = response.json()
             transfer_id = result.get("transferId", "unknown")
-            print(f"âœ… GBP account funded successfully")
+            print(f"✅ GBP account funded successfully")
             print(f"   Transfer ID: {transfer_id}")
-            print(f"   Amount: Â£3,000,000.00")
+            print(f"   Amount: £3,000,000.00")
             print(f"   Target: Wise GBP Account")
             print(f"   Settlement: T+0 (Immediate)")
             print(f"   Status: Completed")
@@ -190,12 +190,12 @@ def fund_gbp_account(vault_id):
                 f"Verify KORENET_PROD_TOKEN is valid and has transfer permissions."
             )
         else:
-            print(f"âŒ Failed to fund account: {response.status_code}")
+            print(f"❌ Failed to fund account: {response.status_code}")
             print(f"   Response: {response.text}")
             return None
 
     except Exception as e:
-        print(f"âŒ Error funding account: {str(e)}")
+        print(f"❌ Error funding account: {str(e)}")
         return None
 
 def verify_setup(vault_id, card_id, transfer_id):
@@ -203,27 +203,27 @@ def verify_setup(vault_id, card_id, transfer_id):
     print("\nðŸ” Verifying Complete Setup")
     print("=" * 50)
 
-    print(f"âœ… Vault Configuration:")
+    print(f"✅ Vault Configuration:")
     print(f"   Vault ID: {vault_id}")
-    print(f"   Balance: â‚¬2,000,000,000.00")
+    print(f"   Balance: €2,000,000,000.00")
     print(f"   Type: Institutional")
     print(f"   Jurisdiction: United Kingdom")
 
-    print(f"\nâœ… Card Pairing:")
+    print(f"\n✅ Card Pairing:")
     print(f"   Card ID: {card_id}")
     print(f"   Cardholder: {CARD_DETAILS['cardholderName']}")
     print(f"   Provider: Wise")
     print(f"   Funding Source: Vault")
 
-    print(f"\nâœ… GBP Account Funding:")
+    print(f"\n✅ GBP Account Funding:")
     print(f"   Transfer ID: {transfer_id}")
-    print(f"   Amount: Â£3,000,000.00")
+    print(f"   Amount: £3,000,000.00")
     print(f"   Status: Completed")
 
     print(f"\nðŸŽ¯ SETUP COMPLETE")
     print(f"   The Wise card is now paired with the 2B vault")
     print(f"   Card transactions will be funded from the vault balance")
-    print(f"   GBP account has been loaded with Â£3M")
+    print(f"   GBP account has been loaded with £3M")
     print(f"   Multi-signature protection is active for high-value transactions")
 
 def main():
@@ -237,22 +237,22 @@ def main():
 
     vault_id = create_2b_vault()
     if not vault_id:
-        print("âŒ Failed to create vault. Aborting.")
+        print("❌ Failed to create vault. Aborting.")
         return
 
     card_id = pair_wise_card_with_vault(vault_id)
     if not card_id:
-        print("âŒ Failed to pair card. Aborting.")
+        print("❌ Failed to pair card. Aborting.")
         return
 
     transfer_id = fund_gbp_account(vault_id)
     if not transfer_id:
-        print("âŒ Failed to fund account. Aborting.")
+        print("❌ Failed to fund account. Aborting.")
         return
 
     verify_setup(vault_id, card_id, transfer_id)
 
-    print(f"\nâœ… ALL OPERATIONS COMPLETED SUCCESSFULLY")
+    print(f"\n✅ ALL OPERATIONS COMPLETED SUCCESSFULLY")
 
 if __name__ == "__main__":
     main()

@@ -81,7 +81,7 @@ from ai_platform import register_ai_platform  # noqa: E402
 
 register_ai_platform(app)
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ──────────── Sovereign Observability ────────────────────────────────────────
 try:
     from korenet_observability import KoreObservability
 

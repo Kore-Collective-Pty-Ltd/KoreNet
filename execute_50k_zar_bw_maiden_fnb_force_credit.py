@@ -570,7 +570,7 @@ def main():
 
         print("\nWorkflow Step Results:")
         for step, result in results["workflow_steps"].items():
-            status = "âœ“ SUCCESS" if result["success"] else "âœ— FAILED"
+            status = "✓ SUCCESS" if result["success"] else "✗ FAILED"
             print(f"  {step.replace('_', ' ').title()}: {status}")
             if not result["success"] and "error" in result:
                 print(f"    Error: {result['error']}")

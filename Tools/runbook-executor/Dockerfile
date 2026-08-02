@@ -12,7 +12,7 @@ RUN npm run build
 # Stage 2: Runtime
 FROM node:20-alpine AS runtime
 LABEL org.opencontainers.image.source="https://github.com/korenet/korenet"
-LABEL org.opencontainers.image.description="KoreNet Runbook Executor â€” Gated State-Change API"
+LABEL org.opencontainers.image.description="KoreNet Runbook Executor — Gated State-Change API"
 
 RUN apk add --no-cache python3 py3-requests py3-pip
 # Azure SDK for the corridor.scored publish path (RB-CORRIDOR-RESCORE-001).

@@ -35,7 +35,7 @@ CORS(app)
 register_auth(app, service_name="Overdraft Dashboard · overdraft.korenet.cloud")
 register_ai_chat_popout(app, brand="Overdraft", service="overdraft-dashboard")
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ──────────── Sovereign Observability ────────────────────────────────────────
 try:
     from korenet_observability import KoreObservability
 
@@ -129,7 +129,7 @@ tr:hover td{background:#0a0f1a}
 <body>
 <div class="topbar">
   <div class="topbar-left">
-    <div class="logo">KORE<span>NET</span> Â· OVERDRAFT HUB</div>
+    <div class="logo">KORE<span>NET</span> · OVERDRAFT HUB</div>
     <span class="badge badge-live">NO LIVE FEED</span>
     <span class="badge badge-quantum">QUANTUM</span>
     <span class="badge badge-expert">WORLD EXPERT</span>
@@ -237,7 +237,7 @@ window.OD=window.OD||(function(){
 })();
 </script>
 <div class="page-footer">
-  <span>KoreNet Overdraft Hub v7.7.8 â€” Sovereign Production</span>
+  <span>KoreNet Overdraft Hub v7.7.8 — Sovereign Production</span>
   <div class="footer-badges">
     <span class="f-badge" style="background:#1a0a00;color:#ff6b35;border:1px solid #2a1a00">WORLD EXPERT</span>
     <span class="f-badge" style="background:#120a00;color:#ffd700;border:1px solid #2a1a00">PRIMEVAL GRANDMASTER</span>
@@ -254,7 +254,7 @@ setInterval(updateClock,1000);updateClock();
 function toast(msg,type='ok'){const c=document.getElementById('toast-container');const t=document.createElement('div');t.className='toast t-'+type;t.textContent=msg;c.appendChild(t);setTimeout(()=>t.remove(),4000);}
 function filterOD(){const s=document.getElementById('od-search').value.toLowerCase();document.querySelectorAll('.od-row').forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(s)?'':'none';});}
 function exportODCSV(){toast('Exporting OD facilities CSV...','ok');}
-window.addEventListener('load',()=>{setTimeout(()=>toast('Overdraft Hub online â€” data source not connected','ok'),800);setTimeout(()=>toast('No live governor feed','warn'),2000);});
+window.addEventListener('load',()=>{setTimeout(()=>toast('Overdraft Hub online — data source not connected','ok'),800);setTimeout(()=>toast('No live governor feed','warn'),2000);});
 fetch('/health').then(r=>r.json()).then(d=>console.log('overdraft-dashboard',d)).catch(e=>console.log(e));
 </script>
 <link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
@@ -271,7 +271,7 @@ def dashboard():
 
 def _page(title, active, body_html):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    return f"""<!DOCTYPE html><html><head><meta charset="UTF-8"><title>{title} â€” KoreNet Overdraft</title>
+    return f"""<!DOCTYPE html><html><head><meta charset="UTF-8"><title>{title} — KoreNet Overdraft</title>
 <style>*{{margin:0;padding:0;box-sizing:border-box}}body{{background:#050810;color:#e6edf3;font-family:'Segoe UI',sans-serif}}
 .topbar{{background:#0d1117;border-bottom:1px solid #21262d;padding:0 20px;height:52px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}}
 .logo{{font-size:15px;font-weight:800;color:#ff6b35}}.logo span{{color:#ffd700}}
@@ -290,7 +290,7 @@ def _page(title, active, body_html):
 .dot{{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}}.dot-green{{background:#3fb950}}.dot-yellow{{background:#e3b341}}.dot-red{{background:#f85149}}
 table{{width:100%;border-collapse:collapse;font-size:12px}}th{{text-align:left;padding:8px 10px;color:#8b949e;font-weight:600;font-size:10px;border-bottom:1px solid #21262d}}td{{padding:8px 10px;border-bottom:1px solid #161b22;color:#c9d1d9}}
 </style></head><body>
-<div class="topbar"><div class="logo">KORE<span>NET</span></div><span style="color:#8b949e;font-size:13px">Overdraft Hub â€” {title}</span><span style="margin-left:auto;color:#8b949e;font-size:11px">{now}</span></div>
+<div class="topbar"><div class="logo">KORE<span>NET</span></div><span style="color:#8b949e;font-size:13px">Overdraft Hub — {title}</span><span style="margin-left:auto;color:#8b949e;font-size:11px">{now}</span></div>
 <div class="layout">
 <div class="sidebar">
   <div class="section">Dashboard</div><a href="/">Overdraft Hub</a>

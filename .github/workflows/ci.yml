@@ -101,7 +101,7 @@ jobs:
           BASE_REF="${{ github.base_ref }}"
           BASE_REF="${BASE_REF:-main}"
           if ! git fetch origin "${BASE_REF}"; then
-            echo "WARNING: git fetch origin ${BASE_REF} failed â€” lint steps may produce errors (continue-on-error will suppress)"
+            echo "WARNING: git fetch origin ${BASE_REF} failed — lint steps may produce errors (continue-on-error will suppress)"
           fi
           echo "BASE_REF=${BASE_REF}" >> "$GITHUB_ENV"
 
@@ -137,7 +137,7 @@ jobs:
           pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy || true
           timeout 20m pytest -q || true
 
-  # â”€â”€â”€ Security scan (Trivy) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  # ─── Security scan (Trivy) ────────────────────────────────────────────────
   security-scan:
     name: Security Scan (Trivy)
     runs-on: [self-hosted, linux]
@@ -165,7 +165,7 @@ jobs:
         with:
           sarif_file: trivy-results.sarif
 
-  # â”€â”€â”€ Build & push Docker images to ACR â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  # ─── Build & push Docker images to ACR ───────────────────────────────────
   build-push-images:
     name: Build & Push Images (${{ matrix.service }})
     runs-on: [self-hosted, linux]
@@ -1255,7 +1255,7 @@ jobs:
         if: always()
         run: az logout
 
-  # â”€â”€â”€ Deploy to AKS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  # ─── Deploy to AKS ────────────────────────────────────────────────────────
   deploy:
     name: Deploy to AKS
     runs-on: [self-hosted, linux]

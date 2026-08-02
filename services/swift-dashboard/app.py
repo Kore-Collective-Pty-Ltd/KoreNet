@@ -263,10 +263,10 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
     </div>
     <div class="card">
       <h2>SWIFT Message Flow <span class="badge badge-active">Live</span></h2>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[MT103]</span> USD 500K - BOFAUS3Nâ†’CITIUS33 via Fedwire - UETR:a8f2e4</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[pain.001]</span> EUR 2.1M batch - ABN AMROâ†’HSBC via TARGET2</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[pacs.008]</span> GBP 890K - Barclaysâ†’Lloyds via CHAPS cleared</div>
-      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[MT103]</span> ZAR 12M - ABSAZAJJâ†’FIRNZAJJ via SARB RTGS</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[MT103]</span> USD 500K - BOFAUS3N→CITIUS33 via Fedwire - UETR:a8f2e4</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[pain.001]</span> EUR 2.1M batch - ABN AMRO→HSBC via TARGET2</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[pacs.008]</span> GBP 890K - Barclays→Lloyds via CHAPS cleared</div>
+      <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[MT103]</span> ZAR 12M - ABSAZAJJ→FIRNZAJJ via SARB RTGS</div>
       <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-warn">[UETR]</span> Tracking update: txn a8f2e4 - intermediary processing</div>
       <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[IBAN]</span> Validated 142 IBANs in batch - all mod-97 pass</div>
       <div class="log-entry"><span class="time">{{ timestamp }}</span><span class="level-info">[HMAC]</span> Message signing: Block 3 UETR injected for 89 messages</div>

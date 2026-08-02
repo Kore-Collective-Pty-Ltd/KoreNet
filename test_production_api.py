@@ -47,7 +47,7 @@ def test_production_pairing():
             timeout=15,
         )
 
-        print(f"âœ… Response received!")
+        print(f"✅ Response received!")
         print(f"   Status Code: {response.status_code}")
         print(f"   Headers: {dict(response.headers)}")
         print(f"   Body: {response.text}")
@@ -55,12 +55,12 @@ def test_production_pairing():
         if response.status_code == 200:
             print("ðŸŽ‰ SUCCESS: Authentication working!")
         elif response.status_code == 401:
-            print("âŒ FAILED: Still getting authentication errors")
+            print("❌ FAILED: Still getting authentication errors")
         else:
-            print(f"âš ï¸ UNEXPECTED: Status {response.status_code}")
+            print(f"⚠️ UNEXPECTED: Status {response.status_code}")
 
     except Exception as e:
-        print(f"âŒ ERROR: Request failed - {e}")
+        print(f"❌ ERROR: Request failed - {e}")
 
 
 if __name__ == "__main__":

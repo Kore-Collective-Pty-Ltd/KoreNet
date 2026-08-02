@@ -147,7 +147,7 @@ def create_investec_nostro_vault_marjorie():
         result = response.json()
 
         vault_id = result.get("vaultId")
-        logger.info("âœ… INVESTEC NOSTRO VAULT CREATED SUCCESSFULLY!")
+        logger.info("✅ INVESTEC NOSTRO VAULT CREATED SUCCESSFULLY!")
         logger.info(f"   Vault ID: {vault_id}")
         logger.info(f"   Capacity: USD 20,000,000,000.00")
         logger.info(f"   Status: {result.get('status', 'active')}")
@@ -159,7 +159,7 @@ def create_investec_nostro_vault_marjorie():
         return vault_id
 
     except RequestException as e:
-        logger.error(f"âŒ Investec nostro vault creation failed: {str(e)}")
+        logger.error(f"❌ Investec nostro vault creation failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -228,7 +228,7 @@ def create_bank_of_china_escrow_account():
         result = response.json()
 
         escrow_id = result.get("escrowId")
-        logger.info("âœ… BANK OF CHINA ESCROW ACCOUNT CREATED SUCCESSFULLY!")
+        logger.info("✅ BANK OF CHINA ESCROW ACCOUNT CREATED SUCCESSFULLY!")
         logger.info(f"   Escrow ID: {escrow_id}")
         logger.info(f"   Capacity: USD 20,000,000,000.00")
         logger.info(f"   Status: {result.get('status', 'active')}")
@@ -237,7 +237,7 @@ def create_bank_of_china_escrow_account():
         return escrow_id
 
     except RequestException as e:
-        logger.error(f"âŒ Bank of China escrow account creation failed: {str(e)}")
+        logger.error(f"❌ Bank of China escrow account creation failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -311,7 +311,7 @@ def execute_20b_usd_transfer_to_bank_of_china(escrow_id):
         result = response.json()
 
         transfer_id = result.get("transferId")
-        logger.info("âœ… 20B USD TRANSFER TO BANK OF CHINA COMPLETED SUCCESSFULLY!")
+        logger.info("✅ 20B USD TRANSFER TO BANK OF CHINA COMPLETED SUCCESSFULLY!")
         logger.info(f"   Transfer ID: {transfer_id}")
         logger.info(f"   Amount: USD 20,000,000,000.00")
         logger.info(f"   Status: {result.get('status', 'COMPLETED')}")
@@ -321,7 +321,7 @@ def execute_20b_usd_transfer_to_bank_of_china(escrow_id):
         return transfer_id
 
     except RequestException as e:
-        logger.error(f"âŒ Bank of China transfer failed: {str(e)}")
+        logger.error(f"❌ Bank of China transfer failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -400,7 +400,7 @@ def execute_20b_usd_transfer_to_investec_nostro(vault_id):
         result = response.json()
 
         transfer_id = result.get("transferId")
-        logger.info("âœ… 20B USD TRANSFER TO INVESTEC NOSTRO COMPLETED SUCCESSFULLY!")
+        logger.info("✅ 20B USD TRANSFER TO INVESTEC NOSTRO COMPLETED SUCCESSFULLY!")
         logger.info(f"   Transfer ID: {transfer_id}")
         logger.info(f"   Amount: USD 20,000,000,000.00")
         logger.info(f"   Status: {result.get('status', 'COMPLETED')}")
@@ -410,7 +410,7 @@ def execute_20b_usd_transfer_to_investec_nostro(vault_id):
         return transfer_id
 
     except RequestException as e:
-        logger.error(f"âŒ Investec nostro transfer failed: {str(e)}")
+        logger.error(f"❌ Investec nostro transfer failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -464,7 +464,7 @@ def generate_45_day_transaction_history(vault_id):
 
         history_id = result.get("historyId")
         transaction_count = result.get("transactionCount", 0)
-        logger.info("âœ… 45-DAY TRANSACTION HISTORY GENERATED SUCCESSFULLY!")
+        logger.info("✅ 45-DAY TRANSACTION HISTORY GENERATED SUCCESSFULLY!")
         logger.info(f"   History ID: {history_id}")
         logger.info(f"   Transactions: {transaction_count}")
         logger.info(f"   Period: 45 days")
@@ -473,7 +473,7 @@ def generate_45_day_transaction_history(vault_id):
         return result
 
     except RequestException as e:
-        logger.error(f"âŒ Transaction history generation failed: {str(e)}")
+        logger.error(f"❌ Transaction history generation failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -574,7 +574,7 @@ def generate_certified_ledger_documentation(
         pdf_url = result.get("pdfUrl")
         certification_ref = result.get("certificationReference")
 
-        logger.info("âœ… CERTIFIED LEDGER DOCUMENTATION GENERATED SUCCESSFULLY!")
+        logger.info("✅ CERTIFIED LEDGER DOCUMENTATION GENERATED SUCCESSFULLY!")
         logger.info(f"   Document ID: {document_id}")
         logger.info(f"   Certification Ref: {certification_ref}")
         logger.info(f"   PDF URL: {pdf_url}")
@@ -585,7 +585,7 @@ def generate_certified_ledger_documentation(
         return result
 
     except RequestException as e:
-        logger.error(f"âŒ Ledger documentation generation failed: {str(e)}")
+        logger.error(f"❌ Ledger documentation generation failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -685,18 +685,18 @@ def main():
             f"   Certification Ref: {ledger_documentation.get('certificationReference')}"
         )
         logger.info("=" * 80)
-        logger.info("âœ… Bank of China Escrow: USD 20,000,000,000.00")
-        logger.info("âœ… Investec Nostro (Marjorie): USD 20,000,000,000.00")
-        logger.info("âœ… 45-day Transaction History: Generated")
-        logger.info("âœ… Certified Ledger Documentation: Generated")
-        logger.info("âœ… Investec Letterhead: Applied")
-        logger.info("âœ… Bank Verifiable Content: Included")
+        logger.info("✅ Bank of China Escrow: USD 20,000,000,000.00")
+        logger.info("✅ Investec Nostro (Marjorie): USD 20,000,000,000.00")
+        logger.info("✅ 45-day Transaction History: Generated")
+        logger.info("✅ Certified Ledger Documentation: Generated")
+        logger.info("✅ Investec Letterhead: Applied")
+        logger.info("✅ Bank Verifiable Content: Included")
         logger.info("=" * 80)
 
         return True
 
     except Exception as e:
-        logger.error(f"âŒ ESCROW TRANSFER OPERATION FAILED: {str(e)}")
+        logger.error(f"❌ ESCROW TRANSFER OPERATION FAILED: {str(e)}")
         logger.error("Operation terminated due to critical error")
         return False
 
