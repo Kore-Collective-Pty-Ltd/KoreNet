@@ -6,9 +6,11 @@ Integrates v13.0 features with existing KoreNet services
 
 import asyncio
 import json
-import requests
-from typing import Dict, Any
 from dataclasses import asdict
+from typing import Any, Dict
+
+import requests
+
 from korenet_v13_global_bank_integration import KoreNetV13GlobalBankRegistry
 
 
@@ -60,8 +62,8 @@ class KoreNetV13APIIntegration:
                 "Africa",
                 "Latin America",
             ],
-            "total_tvl": "$19.1T",
-            "quantum_secured": True,
+            "total_tvl": None,
+            "total_tvl_source": "unavailable - no vault service configured",
         }
 
         return {
@@ -144,14 +146,17 @@ class KoreNetV13APIIntegration:
         }
 
         result = await self.bank_registry.route_global_transaction(test_transaction)
+        vault = result.get("vault_processing", {})
+        compliance = result.get("compliance", {})
 
         return {
-            "test_status": "SUCCESS",
-            "transaction_processed": True,
-            "settlement_time": result["settlement_time"],
-            "quantum_secured": result["quantum_secured"],
-            "compliance_passed": result["compliance"]["overall_compliance"],
-            "global_routing": "USA → UAE via KoreNet Quantum Router",
+            "routing_returned": True,
+            "movementExecuted": result.get("movementExecuted", False),
+            "vault_status": vault.get("status"),
+            "elapsed_ms": result.get("elapsed_ms"),
+            "all_compliance_checks_performed": compliance.get("all_checks_performed"),
+            "compliance_cleared": compliance.get("overall_compliance"),
+            "corridor": "USA -> UAE",
         }
 
 
@@ -174,10 +179,10 @@ async def main():
     print("🧪 Testing v13.0 Integration...")
     test_result = await integration_service.test_v13_integration()
 
-    print("✅ Integration Test Complete!")
-    print(f"   Status: {test_result['test_status']}")
-    print(f"   Settlement Time: {test_result['settlement_time']}")
-    print(f"   Global Routing: {test_result['global_routing']}")
+    print("Integration smoke run complete:")
+    print(f"   Movement executed: {test_result['movementExecuted']}")
+    print(f"   Vault status     : {test_result['vault_status']}")
+    print(f"   Corridor         : {test_result['corridor']}")
     print()
 
     print("🚀 KoreNet Quantum Financial Operating System v13.0 is now LIVE!")
