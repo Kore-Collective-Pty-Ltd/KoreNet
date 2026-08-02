@@ -89,10 +89,10 @@ spec:
             # - name: RUNBOOK_EXECUTOR_DEFER_PHASE0
             #   value: "true"
             #
-            # Phase 0 containment: all runbooks are blocked except the explicit
-            # read/repair allow-list enforced by changeFreeze.ts.
+            # Change freeze is currently lifted. Every execution still requires
+            # registration, RS256 approval, PNR preflight, and exact confirmation.
             - name: KORENET_CHANGE_FREEZE
-              value: "true"
+              value: "false"
             # Verification-only handler eligibility for RB-KRN-VAULT-FUND-001.
             # "false" ENABLES ELIGIBILITY ONLY. The handler is verification-only
             # (movesMoney:false; it cannot mint KoreID, create a vault, or call any
@@ -152,6 +152,12 @@ spec:
                 secretKeyRef:
                   name: korenet-api-jwt
                   key: jwt-secret
+                  optional: true
+            - name: KORENET_TENANT_PROVISIONING_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-tenant-provisioning-auth
+                  key: bearer-token
                   optional: true
             - name: KORE_LICK_HMAC_KEY
               value: null
