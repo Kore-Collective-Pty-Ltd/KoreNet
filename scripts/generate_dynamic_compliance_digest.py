@@ -30,7 +30,7 @@ class KoreNetComplianceClient:
 
         if not self.jwt_token:
             print(
-                "âŒ JWT token required. Set KORENET_JWT_TOKEN environment variable or pass --token"
+                "❌ JWT token required. Set KORENET_JWT_TOKEN environment variable or pass --token"
             )
             sys.exit(1)
 
@@ -145,7 +145,7 @@ def print_digest_summary(digest: Dict):
     summary = digest["complianceSummary"]
     print(f"\nVault Summary:")
     print(f"  Total Vaults: {summary['totalVaults']}")
-    print(f"  âœ… Synced: {summary['syncedVaults']}")
+    print(f"  ✅ Synced: {summary['syncedVaults']}")
     print(f"  ðŸŸ¡ Pending Bank ID: {summary['pendingBankId']}")
     print(f"  ðŸ”´ Blocked Signatures: {summary['blockedSignatures']}")
     print(f"  Average Compliance Score: {summary['averageComplianceScore']:.2f}")
@@ -163,7 +163,7 @@ def print_digest_summary(digest: Dict):
     if next_actions:
         print(f"\nRecommended Actions:")
         for action in next_actions:
-            print(f"  â€¢ {action}")
+            print(f"  • {action}")
 
     print("=" * 60)
 

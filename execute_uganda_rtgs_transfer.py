@@ -90,13 +90,13 @@ def generate_jwt_token():
 # print("=" * 60)
 
 
-# print("\n1ï¸âƒ£ Checking KCSA vault balance...")
+# print("\n1ï¸⃣ Checking KCSA vault balance...")
 
 # balance_response = check_vault_balance()
 
 # if not balance_response:
 
-# print("âŒ Failed to check vault balance")
+# print("❌ Failed to check vault balance")
 
 # return False
 
@@ -122,7 +122,7 @@ def generate_jwt_token():
 # }
 
 
-# print("\n2ï¸âƒ£ Executing vault-to-bank RTGS transfer...")
+# print("\n2ï¸⃣ Executing vault-to-bank RTGS transfer...")
 
 # print(f"ðŸ“‹ Transfer Details:")
 
@@ -173,7 +173,7 @@ def generate_jwt_token():
 
 # result = response.json()
 
-# print("âœ… UGANDA RTGS TRANSFER INITIATED SUCCESSFULLY!")
+# print("✅ UGANDA RTGS TRANSFER INITIATED SUCCESSFULLY!")
 
 # print(f"ðŸ†” Transfer ID: {result.get('transferId', 'N/A')}")
 
@@ -192,7 +192,7 @@ def generate_jwt_token():
 
 # else:
 
-# print(f"âŒ Transfer failed with status {response.status_code}")
+# print(f"❌ Transfer failed with status {response.status_code}")
 
 # try:
 # error_data = response.json()
@@ -208,13 +208,13 @@ def generate_jwt_token():
 
 # except requests.exceptions.RequestException as e:
 
-# print(f"âŒ Network error: {e}")
+# print(f"❌ Network error: {e}")
 
 # return False
 
 # except Exception as e:
 
-# print(f"âŒ Unexpected error: {e}")
+# print(f"❌ Unexpected error: {e}")
 
 # return False
 
@@ -257,19 +257,19 @@ def generate_jwt_token():
 
 # if balance >= 500000:
 
-# print("âœ… Sufficient balance for 500K USD transfer")
+# print("✅ Sufficient balance for 500K USD transfer")
 
 # return True
 
 # else:
 
-# print("âŒ Insufficient balance for 500K USD transfer")
+# print("❌ Insufficient balance for 500K USD transfer")
 
 # return False
 
 # else:
 
-# print(f"âš ï¸  Could not verify balance (Status: {response.status_code})")
+# print(f"⚠️  Could not verify balance (Status: {response.status_code})")
 
 # print("Proceeding with transfer attempt...")
 
@@ -278,7 +278,7 @@ def generate_jwt_token():
 
 # except Exception as e:
 
-# print(f"âš ï¸  Balance check failed: {e}")
+# print(f"⚠️  Balance check failed: {e}")
 
 # print("Proceeding with transfer attempt...")
 
@@ -406,7 +406,7 @@ def generate_jwt_token():
 
 # if success:
 
-# print("\nâœ… UGANDA RTGS TRANSFER PROCESS COMPLETED")
+# print("\n✅ UGANDA RTGS TRANSFER PROCESS COMPLETED")
 
 # print("ðŸ“‹ Next Steps:")
 
@@ -422,7 +422,7 @@ def generate_jwt_token():
 
 # else:
 
-# print("\nâŒ UGANDA RTGS TRANSFER FAILED")
+# print("\n❌ UGANDA RTGS TRANSFER FAILED")
 
 # print("Please check vault balance and bank details")
 
@@ -535,13 +535,13 @@ def generate_jwt_token():
 # print("=" * 60)
 
 
-# print("\n1ï¸âƒ£ Checking KCSA vault balance...")
+# print("\n1ï¸⃣ Checking KCSA vault balance...")
 
 # balance_response = check_vault_balance()
 
 # if not balance_response:
 
-# print("âŒ Failed to check vault balance")
+# print("❌ Failed to check vault balance")
 
 # return False
 
@@ -567,7 +567,7 @@ def generate_jwt_token():
 # }
 
 
-# print("\n2ï¸âƒ£ Executing vault-to-bank RTGS transfer...")
+# print("\n2ï¸⃣ Executing vault-to-bank RTGS transfer...")
 
 # print(f"ðŸ“‹ Transfer Details:")
 
@@ -618,7 +618,7 @@ def generate_jwt_token():
 
 # result = response.json()
 
-# print("âœ… UGANDA RTGS TRANSFER INITIATED SUCCESSFULLY!")
+# print("✅ UGANDA RTGS TRANSFER INITIATED SUCCESSFULLY!")
 
 # print(f"ðŸ†” Transfer ID: {result.get('transferId', 'N/A')}")
 
@@ -637,7 +637,7 @@ def generate_jwt_token():
 
 # else:
 
-# print(f"âŒ Transfer failed with status {response.status_code}")
+# print(f"❌ Transfer failed with status {response.status_code}")
 
 # try:
 # error_data = response.json()
@@ -653,13 +653,13 @@ def generate_jwt_token():
 
 # except requests.exceptions.RequestException as e:
 
-# print(f"âŒ Network error: {e}")
+# print(f"❌ Network error: {e}")
 
 # return False
 
 # except Exception as e:
 
-# print(f"âŒ Unexpected error: {e}")
+# print(f"❌ Unexpected error: {e}")
 
 # return False
 
@@ -702,19 +702,19 @@ def generate_jwt_token():
 
 # if balance >= 500000:
 
-# print("âœ… Sufficient balance for 500K USD transfer")
+# print("✅ Sufficient balance for 500K USD transfer")
 
 # return True
 
 # else:
 
-# print("âŒ Insufficient balance for 500K USD transfer")
+# print("❌ Insufficient balance for 500K USD transfer")
 
 # return False
 
 # else:
 
-# print(f"âš ï¸  Could not verify balance (Status: {response.status_code})")
+# print(f"⚠️  Could not verify balance (Status: {response.status_code})")
 
 # print("Proceeding with transfer attempt...")
 
@@ -723,7 +723,7 @@ def generate_jwt_token():
 
 # except Exception as e:
 
-# print(f"âš ï¸  Balance check failed: {e}")
+# print(f"⚠️  Balance check failed: {e}")
 
 # print("Proceeding with transfer attempt...")
 
@@ -851,7 +851,7 @@ def generate_jwt_token():
 
 # if success:
 
-# print("\nâœ… UGANDA RTGS TRANSFER PROCESS COMPLETED")
+# print("\n✅ UGANDA RTGS TRANSFER PROCESS COMPLETED")
 
 # print("ðŸ“‹ Next Steps:")
 
@@ -867,7 +867,7 @@ def generate_jwt_token():
 
 # else:
 
-# print("\nâŒ UGANDA RTGS TRANSFER FAILED")
+# print("\n❌ UGANDA RTGS TRANSFER FAILED")
 
 # print("Please check vault balance and bank details")
 

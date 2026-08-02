@@ -70,10 +70,10 @@ def execute_luke_eur_transfer():
 
             if response.status_code == 200:
                 result = response.json()
-                print("âœ… LUKE EUR TRANSFER SUCCESSFUL!")
+                print("✅ LUKE EUR TRANSFER SUCCESSFUL!")
                 print(f"Transfer ID: {result.get('transferId', 'N/A')}")
                 print(f"Status: {result.get('status', 'N/A')}")
-                print(f"Amount: â‚¬{result.get('amount', 'N/A')} EUR")
+                print(f"Amount: €{result.get('amount', 'N/A')} EUR")
                 print(f"Message: {result.get('message', 'N/A')}")
                 print(f"PDF Path: {result.get('pdfPath', 'N/A')}")
                 print(f"MT103 Reference: {result.get('swiftMT103Reference', 'N/A')}")
@@ -109,22 +109,22 @@ def execute_luke_eur_transfer():
 
             elif response.status_code == 400:
                 error_response = response.json() if response.content else {}
-                print(f"âŒ TRANSFER FAILED - Bad Request")
+                print(f"❌ TRANSFER FAILED - Bad Request")
                 print(f"Error: {error_response.get('error', 'Unknown error')}")
             elif response.status_code == 401:
-                print(f"âŒ AUTHENTICATION FAILED - Unauthorized")
+                print(f"❌ AUTHENTICATION FAILED - Unauthorized")
                 print(
                     f"Response: {response.text[:500] if response.content else 'No response body'}"
                 )
             elif response.status_code == 404:
-                print(f"âŒ ENDPOINT NOT FOUND")
+                print(f"❌ ENDPOINT NOT FOUND")
             else:
-                print(f"âŒ UNEXPECTED STATUS: {response.status_code}")
+                print(f"❌ UNEXPECTED STATUS: {response.status_code}")
                 if response.content:
                     print(f"Response: {response.text[:500]}")
 
         except requests.exceptions.RequestException as e:
-            print(f"âŒ REQUEST ERROR: {str(e)}")
+            print(f"❌ REQUEST ERROR: {str(e)}")
 
     return False, None
 
@@ -181,7 +181,7 @@ def execute_lara_usd_transfer():
 
             if response.status_code == 200:
                 result = response.json()
-                print("âœ… LARA USD TRANSFER SUCCESSFUL!")
+                print("✅ LARA USD TRANSFER SUCCESSFUL!")
                 print(f"Transfer ID: {result.get('transferId', 'N/A')}")
                 print(f"Status: {result.get('status', 'N/A')}")
                 print(f"Amount: ${result.get('amount', 'N/A')} USD")
@@ -220,22 +220,22 @@ def execute_lara_usd_transfer():
 
             elif response.status_code == 400:
                 error_response = response.json() if response.content else {}
-                print(f"âŒ TRANSFER FAILED - Bad Request")
+                print(f"❌ TRANSFER FAILED - Bad Request")
                 print(f"Error: {error_response.get('error', 'Unknown error')}")
             elif response.status_code == 401:
-                print(f"âŒ AUTHENTICATION FAILED - Unauthorized")
+                print(f"❌ AUTHENTICATION FAILED - Unauthorized")
                 print(
                     f"Response: {response.text[:500] if response.content else 'No response body'}"
                 )
             elif response.status_code == 404:
-                print(f"âŒ ENDPOINT NOT FOUND")
+                print(f"❌ ENDPOINT NOT FOUND")
             else:
-                print(f"âŒ UNEXPECTED STATUS: {response.status_code}")
+                print(f"❌ UNEXPECTED STATUS: {response.status_code}")
                 if response.content:
                     print(f"Response: {response.text[:500]}")
 
         except requests.exceptions.RequestException as e:
-            print(f"âŒ REQUEST ERROR: {str(e)}")
+            print(f"❌ REQUEST ERROR: {str(e)}")
 
     return False, None
 
@@ -265,16 +265,16 @@ def test_api_connectivity():
             print(f"Status Code: {response.status_code}")
 
             if response.status_code == 200:
-                print("âœ… Endpoint accessible")
+                print("✅ Endpoint accessible")
             elif response.status_code == 401:
-                print("âŒ Authentication failed")
+                print("❌ Authentication failed")
             elif response.status_code == 404:
-                print("âš ï¸ Endpoint not found")
+                print("⚠️ Endpoint not found")
             else:
-                print(f"âš ï¸ Unexpected status: {response.status_code}")
+                print(f"⚠️ Unexpected status: {response.status_code}")
 
         except requests.exceptions.RequestException as e:
-            print(f"âŒ Connection error: {str(e)}")
+            print(f"❌ Connection error: {str(e)}")
 
 
 def main():
@@ -285,10 +285,10 @@ def main():
     print("=" * 80)
 
     if not JWT_BEARER_TOKEN:
-        print("âŒ JWT_BEARER token not available")
+        print("❌ JWT_BEARER token not available")
         return False
 
-    print(f"âœ… Using JWT Bearer Token: {JWT_BEARER_TOKEN[:50]}...")
+    print(f"✅ Using JWT Bearer Token: {JWT_BEARER_TOKEN[:50]}...")
 
     test_api_connectivity()
 
@@ -300,20 +300,20 @@ def main():
 
     if luke_success and lara_success:
         print("ðŸŽ‰ BOTH EMERGENCY TRANSFERS COMPLETED SUCCESSFULLY!")
-        print("âœ… Luke's medical emergency - â‚¬150,000 EUR transferred")
-        print("âœ… Lara's legal emergency - $150,000 USD transferred")
-        print("âœ… Real production transfers executed (not mock/test)")
+        print("✅ Luke's medical emergency - €150,000 EUR transferred")
+        print("✅ Lara's legal emergency - $150,000 USD transferred")
+        print("✅ Real production transfers executed (not mock/test)")
         return True
     elif luke_success or lara_success:
-        print("âš ï¸ PARTIAL SUCCESS - One transfer completed")
+        print("⚠️ PARTIAL SUCCESS - One transfer completed")
         if luke_success:
-            print("âœ… Luke EUR transfer successful")
+            print("✅ Luke EUR transfer successful")
         if lara_success:
-            print("âœ… Lara USD transfer successful")
+            print("✅ Lara USD transfer successful")
         return True
     else:
-        print("âŒ ALL TRANSFERS FAILED")
-        print("âš ï¸ Emergency transfers could not be completed")
+        print("❌ ALL TRANSFERS FAILED")
+        print("⚠️ Emergency transfers could not be completed")
         print("ðŸ”§ Manual intervention required")
         return False
 

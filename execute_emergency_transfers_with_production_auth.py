@@ -90,7 +90,7 @@ def execute_luke_emergency_transfer():
     print("=" * 60)
     print(f"EMERGENCY: Hospital Surgery Payment")
     print(f"Beneficiary: Luke")
-    print(f"Amount: â‚¬{transfer_payload['amount']:,.2f} EUR")
+    print(f"Amount: €{transfer_payload['amount']:,.2f} EUR")
     print(f"Destination: Wise Account {transfer_payload['iban']}")
     print(f"Reference: {transfer_payload['reference']}")
     print("=" * 60)
@@ -227,7 +227,7 @@ def execute_transfer_with_auth(payload, endpoint_type, description):
 
                 if response.status_code == 200:
                     result = response.json()
-                    print("âœ… EMERGENCY TRANSFER SUCCESSFUL!")
+                    print("✅ EMERGENCY TRANSFER SUCCESSFUL!")
                     print(f"Transfer ID: {result.get('transferId', 'N/A')}")
                     print(f"Status: {result.get('status', 'N/A')}")
                     print(
@@ -264,21 +264,21 @@ def execute_transfer_with_auth(payload, endpoint_type, description):
 
                 elif response.status_code == 400:
                     error_response = response.json() if response.content else {}
-                    print(f"âŒ TRANSFER FAILED - Bad Request")
+                    print(f"❌ TRANSFER FAILED - Bad Request")
                     print(f"Error: {error_response.get('error', 'Unknown error')}")
                 elif response.status_code == 401:
-                    print(f"âŒ AUTHENTICATION FAILED - Unauthorized")
+                    print(f"❌ AUTHENTICATION FAILED - Unauthorized")
                     if response.content:
                         print(f"Auth Error: {response.text[:200]}")
                 elif response.status_code == 404:
-                    print(f"âŒ ENDPOINT NOT FOUND")
+                    print(f"❌ ENDPOINT NOT FOUND")
                 else:
-                    print(f"âŒ UNEXPECTED STATUS: {response.status_code}")
+                    print(f"❌ UNEXPECTED STATUS: {response.status_code}")
                     if response.content:
                         print(f"Response: {response.text[:500]}")
 
             except requests.exceptions.RequestException as e:
-                print(f"âŒ REQUEST ERROR with {approach['name']}: {str(e)}")
+                print(f"❌ REQUEST ERROR with {approach['name']}: {str(e)}")
 
     return False, None
 
@@ -305,21 +305,21 @@ def main():
 
     for name, success, result in results:
         if success:
-            print(f"âœ… {name}: SUCCESSFUL")
+            print(f"✅ {name}: SUCCESSFUL")
             print(f"   Transfer ID: {result.get('transferId', 'N/A')}")
             print(f"   Status: {result.get('status', 'N/A')}")
         else:
-            print(f"âŒ {name}: FAILED")
+            print(f"❌ {name}: FAILED")
 
     all_successful = all(success for _, success, _ in results)
 
     if all_successful:
         print("\nðŸŽ‰ ALL EMERGENCY TRANSFERS COMPLETED SUCCESSFULLY!")
-        print("âœ… Luke's medical emergency resolved - â‚¬150,000 EUR transferred")
-        print("âœ… Lara's legal emergency resolved - $150,000 USD transferred")
+        print("✅ Luke's medical emergency resolved - €150,000 EUR transferred")
+        print("✅ Lara's legal emergency resolved - $150,000 USD transferred")
     else:
-        print("\nâš ï¸ SOME EMERGENCY TRANSFERS FAILED")
-        print("âŒ Please check authentication and try alternative methods")
+        print("\n⚠️ SOME EMERGENCY TRANSFERS FAILED")
+        print("❌ Please check authentication and try alternative methods")
 
     return all_successful
 

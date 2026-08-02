@@ -59,19 +59,19 @@ def test_vault_balance(vault_id, vault_name, expected_balance):
             balance = result.get("balance", 0)
 
             if balance >= expected_balance * 0.9:  # Allow 10% variance
-                logger.info(f"âœ… {vault_name} Balance Test PASSED: R{balance:,.2f}")
+                logger.info(f"✅ {vault_name} Balance Test PASSED: R{balance:,.2f}")
                 return True
             else:
                 logger.error(
-                    f"âŒ {vault_name} Balance Test FAILED: R{balance:,.2f} (Expected: R{expected_balance:,.2f})"
+                    f"❌ {vault_name} Balance Test FAILED: R{balance:,.2f} (Expected: R{expected_balance:,.2f})"
                 )
                 return False
         else:
-            logger.error(f"âŒ {vault_name} Balance API Error: {response.status_code}")
+            logger.error(f"❌ {vault_name} Balance API Error: {response.status_code}")
             return False
 
     except Exception as e:
-        logger.error(f"âŒ {vault_name} Balance Test Error: {str(e)}")
+        logger.error(f"❌ {vault_name} Balance Test Error: {str(e)}")
         return False
 
 
@@ -103,16 +103,16 @@ def test_card_transaction(vault_id, card_id):
         if response.status_code == 200:
             result = response.json()
             transaction_id = result.get("transactionId")
-            logger.info(f"âœ… Card Transaction Test PASSED: {transaction_id}")
+            logger.info(f"✅ Card Transaction Test PASSED: {transaction_id}")
             return True
         else:
             logger.warning(
-                f"âš ï¸ Card Transaction Test: {response.status_code} - {response.text}"
+                f"⚠️ Card Transaction Test: {response.status_code} - {response.text}"
             )
             return False
 
     except Exception as e:
-        logger.warning(f"âš ï¸ Card Transaction Test Error: {str(e)}")
+        logger.warning(f"⚠️ Card Transaction Test Error: {str(e)}")
         return False
 
 
@@ -144,16 +144,16 @@ def test_vault_transfer(from_vault_id, to_vault_id):
         if response.status_code == 200:
             result = response.json()
             transfer_id = result.get("transferId")
-            logger.info(f"âœ… Vault Transfer Test PASSED: {transfer_id}")
+            logger.info(f"✅ Vault Transfer Test PASSED: {transfer_id}")
             return True
         else:
             logger.warning(
-                f"âš ï¸ Vault Transfer Test: {response.status_code} - {response.text}"
+                f"⚠️ Vault Transfer Test: {response.status_code} - {response.text}"
             )
             return False
 
     except Exception as e:
-        logger.warning(f"âš ï¸ Vault Transfer Test Error: {str(e)}")
+        logger.warning(f"⚠️ Vault Transfer Test Error: {str(e)}")
         return False
 
 
@@ -186,16 +186,16 @@ def test_drawdown_functionality(vault_id):
         if response.status_code == 200:
             result = response.json()
             drawdown_id = result.get("transferId")
-            logger.info(f"âœ… Drawdown Test PASSED: {drawdown_id}")
+            logger.info(f"✅ Drawdown Test PASSED: {drawdown_id}")
             return True
         else:
             logger.warning(
-                f"âš ï¸ Drawdown Test: {response.status_code} - {response.text}"
+                f"⚠️ Drawdown Test: {response.status_code} - {response.text}"
             )
             return False
 
     except Exception as e:
-        logger.warning(f"âš ï¸ Drawdown Test Error: {str(e)}")
+        logger.warning(f"⚠️ Drawdown Test Error: {str(e)}")
         return False
 
 
@@ -251,7 +251,7 @@ def run_comprehensive_tests():
     total_tests = len(test_results)
 
     for test_name, result in test_results.items():
-        status = "âœ… PASSED" if result else "âŒ FAILED"
+        status = "✅ PASSED" if result else "❌ FAILED"
         logger.info(f"{test_name}: {status}")
 
     logger.info("=" * 60)
@@ -262,7 +262,7 @@ def run_comprehensive_tests():
         return True
     else:
         logger.warning(
-            f"âš ï¸ {total_tests - passed_tests} tests failed - Review implementation"
+            f"⚠️ {total_tests - passed_tests} tests failed - Review implementation"
         )
         return False
 

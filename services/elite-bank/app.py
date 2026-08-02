@@ -1,6 +1,6 @@
 ﻿#!/usr/bin/env python3
 """
-KoreNet Elite Bank Portal â€” Sovereign Stack
+KoreNet Elite Bank Portal — Sovereign Stack
 ============================================
 Serves elite.korenet.cloud, bank.korenet.cloud, fnb.korenet.cloud
 
@@ -15,7 +15,7 @@ Intent & Invariants:
   - AUTHORIZED_EMAILS and WHITELISTED_IPS come from env vars only.
   - All API-key CRUD is persisted via the KoreNet API backend.
   - All data reads (rails, currencies, settlements, liquidity, stats)
-    proxy to the KoreNet API â€” no local caching, no fallback returns.
+    proxy to the KoreNet API — no local caching, no fallback returns.
   - Every outbound request carries: X-LICK-Signature, X-LICK-Timestamp,
     X-Correlation-ID, X-Source.
   - Errors propagate as structured HTTP responses; no silent swallowing.
@@ -41,9 +41,9 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
 # Structured JSON Logger
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
 
 class _JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
@@ -78,9 +78,9 @@ def slog(level: str, msg: str, **ctx: object) -> None:
     logger.handle(record)
 
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-# Startup Config Validation â€” fail fast, never start with missing secrets
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
+# Startup Config Validation — fail fast, never start with missing secrets
+# ─────────────────────────────────────────────────────────────────────────────
 
 _REQUIRED_ENV = [
     "KORENET_API_URL",
@@ -104,9 +104,9 @@ def _validate_startup_config() -> None:
 _validate_startup_config()
 
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-# Config â€” from environment variables exclusively
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
+# Config — from environment variables exclusively
+# ─────────────────────────────────────────────────────────────────────────────
 
 API_BASE_URL       = os.environ["KORENET_API_URL"].rstrip("/")
 LICK_HMAC_KEY      = os.environ["LICK_HMAC_KEY"]
@@ -138,9 +138,9 @@ slog("info", "config_loaded",
      whitelisted_ip_count=len(WHITELISTED_IPS))
 
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
 # KoreNet Sovereign API Client
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
 
 class KoreNetAPIError(Exception):
     """Raised when the KoreNet backend returns an error or is unreachable."""
@@ -161,7 +161,7 @@ class KoreNetClient:
       - Tagged with a correlation ID (X-Correlation-ID).
       - Retried with exponential back-off on safe (idempotent) methods only.
 
-    Errors are never swallowed â€” KoreNetAPIError is raised on any failure.
+    Errors are never swallowed — KoreNetAPIError is raised on any failure.
     """
 
     _RETRY_STATUSES = frozenset([429, 500, 502, 503, 504])
@@ -273,9 +273,9 @@ class KoreNetClient:
 
 _api = KoreNetClient()
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
 # Flask Application
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
 
 app = Flask(__name__)
 import os as _os_ae
@@ -316,12 +316,12 @@ CORS(
 )
 
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
 # JWT Helpers
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
 
 def _decode_jwt_signing_key(raw: str) -> bytes:
-    """Decode the JWT signing key â€” supports double-base64, single-base64, or raw bytes."""
+    """Decode the JWT signing key — supports double-base64, single-base64, or raw bytes."""
     try:
         decoded  = base64.b64decode(raw)
         inner    = decoded.decode("utf-8")
@@ -376,9 +376,9 @@ def validate_token(token: str) -> dict | None:
         return None
 
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
 # Auth Helpers
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
 
 def _client_ip() -> str:
     xff = request.headers.get("X-Forwarded-For", "")
@@ -457,7 +457,7 @@ def require_auth(f):  # type: ignore[no-untyped-def]
                     return jsonify({"error": "Forbidden", "correlation_id": correlation_id}), 403
                 return redirect("/login?error=unauthorized")
 
-        # 4. X-API-Key â€” validated live against backend
+        # 4. X-API-Key — validated live against backend
         api_key = request.headers.get("X-API-Key", "")
         if api_key:
             try:
@@ -497,15 +497,15 @@ def _api_error(exc: KoreNetAPIError):  # type: ignore[no-untyped-def]
     }), exc.status_code
 
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
 # HTML Templates
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
 
 LOGIN_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Elite Bank â€” Login</title>
+<title>KoreNet Elite Bank — Login</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0a0e17;color:#e0e0e0;min-height:100vh;display:flex;align-items:center;justify-content:center}
@@ -781,7 +781,7 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Elite Bank â€” Dashboard</title>
+<title>KoreNet Elite Bank — Dashboard</title>
 <style>""" + _BASE_STYLE + """</style>
 </head>
 <body>
@@ -792,12 +792,12 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px">
     <div style="background:#141b2d;border:1px solid #1e3a5f;border-radius:10px;padding:20px;text-align:center"><div style="font-size:28px;font-weight:700;color:#ffd700">{{ rails|length }}</div><div style="font-size:11px;color:#7a8ba8;text-transform:uppercase;margin-top:6px">Payment Rails</div></div>
     <div style="background:#141b2d;border:1px solid #1e3a5f;border-radius:10px;padding:20px;text-align:center"><div style="font-size:28px;font-weight:700;color:#00ff88">{{ currencies|length }}</div><div style="font-size:11px;color:#7a8ba8;text-transform:uppercase;margin-top:6px">Currencies</div></div>
-    <div style="background:#141b2d;border:1px solid #1e3a5f;border-radius:10px;padding:20px;text-align:center"><div style="font-size:28px;font-weight:700;color:#00d4ff">{{ stats.api_key_count|default('â€”') }}</div><div style="font-size:11px;color:#7a8ba8;text-transform:uppercase;margin-top:6px">API Keys</div></div>
-    <div style="background:#141b2d;border:1px solid #1e3a5f;border-radius:10px;padding:20px;text-align:center"><div style="font-size:28px;font-weight:700;color:#00ff88">{{ stats.security_tier|default('â€”') }}</div><div style="font-size:11px;color:#7a8ba8;text-transform:uppercase;margin-top:6px">Security Tier</div></div>
-    <div style="background:#141b2d;border:1px solid #1e3a5f;border-radius:10px;padding:20px;text-align:center"><div style="font-size:28px;font-weight:700;color:#00ff88">{{ stats.uptime_pct|default('â€”') }}%</div><div style="font-size:11px;color:#7a8ba8;text-transform:uppercase;margin-top:6px">Uptime (30d)</div></div>
-    <div style="background:#141b2d;border:1px solid #1e3a5f;border-radius:10px;padding:20px;text-align:center"><div style="font-size:28px;font-weight:700;color:#ffd700">{{ stats.failed_txns_24h|default('â€”') }}</div><div style="font-size:11px;color:#7a8ba8;text-transform:uppercase;margin-top:6px">Failed Txns (24h)</div></div>
-    <div style="background:#141b2d;border:1px solid #1e3a5f;border-radius:10px;padding:20px;text-align:center"><div style="font-size:28px;font-weight:700;color:#a78bfa">{{ stats.auth_protocol|default('â€”') }}</div><div style="font-size:11px;color:#7a8ba8;text-transform:uppercase;margin-top:6px">Auth Protocol</div></div>
-    <div style="background:#141b2d;border:1px solid #1e3a5f;border-radius:10px;padding:20px;text-align:center"><div style="font-size:28px;font-weight:700;color:#00ff88">{{ stats.cet1_ratio|default('â€”') }}%</div><div style="font-size:11px;color:#7a8ba8;text-transform:uppercase;margin-top:6px">Basel IV CET1</div></div>
+    <div style="background:#141b2d;border:1px solid #1e3a5f;border-radius:10px;padding:20px;text-align:center"><div style="font-size:28px;font-weight:700;color:#00d4ff">{{ stats.api_key_count|default('—') }}</div><div style="font-size:11px;color:#7a8ba8;text-transform:uppercase;margin-top:6px">API Keys</div></div>
+    <div style="background:#141b2d;border:1px solid #1e3a5f;border-radius:10px;padding:20px;text-align:center"><div style="font-size:28px;font-weight:700;color:#00ff88">{{ stats.security_tier|default('—') }}</div><div style="font-size:11px;color:#7a8ba8;text-transform:uppercase;margin-top:6px">Security Tier</div></div>
+    <div style="background:#141b2d;border:1px solid #1e3a5f;border-radius:10px;padding:20px;text-align:center"><div style="font-size:28px;font-weight:700;color:#00ff88">{{ stats.uptime_pct|default('—') }}%</div><div style="font-size:11px;color:#7a8ba8;text-transform:uppercase;margin-top:6px">Uptime (30d)</div></div>
+    <div style="background:#141b2d;border:1px solid #1e3a5f;border-radius:10px;padding:20px;text-align:center"><div style="font-size:28px;font-weight:700;color:#ffd700">{{ stats.failed_txns_24h|default('—') }}</div><div style="font-size:11px;color:#7a8ba8;text-transform:uppercase;margin-top:6px">Failed Txns (24h)</div></div>
+    <div style="background:#141b2d;border:1px solid #1e3a5f;border-radius:10px;padding:20px;text-align:center"><div style="font-size:28px;font-weight:700;color:#a78bfa">{{ stats.auth_protocol|default('—') }}</div><div style="font-size:11px;color:#7a8ba8;text-transform:uppercase;margin-top:6px">Auth Protocol</div></div>
+    <div style="background:#141b2d;border:1px solid #1e3a5f;border-radius:10px;padding:20px;text-align:center"><div style="font-size:28px;font-weight:700;color:#00ff88">{{ stats.cet1_ratio|default('—') }}%</div><div style="font-size:11px;color:#7a8ba8;text-transform:uppercase;margin-top:6px">Basel IV CET1</div></div>
   </div>
   <div class="grid">
     <div class="card">
@@ -809,7 +809,7 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
           <tr>
             <td style="font-weight:600;color:#ffd700">{{ rail.name }}</td>
             <td>{{ rail.protocol }}</td>
-            <td>{{ rail.type|default('â€”') }}</td>
+            <td>{{ rail.type|default('—') }}</td>
             <td><span class="status-badge status-{{ rail.status|default('active') }}">{{ rail.status|default('active') }}</span></td>
           </tr>
           {% else %}
@@ -826,8 +826,8 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
           {% for pool in liquidity_pools %}
           <tr>
             <td style="font-weight:600;color:#ffd700">{{ pool.currency }}</td>
-            <td style="color:#00ff88">{{ pool.available|default('â€”') }}</td>
-            <td style="color:#7a8ba8">{{ pool.reserved|default('â€”') }}</td>
+            <td style="color:#00ff88">{{ pool.available|default('—') }}</td>
+            <td style="color:#7a8ba8">{{ pool.reserved|default('—') }}</td>
             <td><span class="status-badge status-{{ pool.status|default('active') }}">{{ pool.status|default('active') }}</span></td>
           </tr>
           {% else %}
@@ -838,7 +838,7 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
     </div>
     <div class="card">
       <h2>&#128273; API Key Management</h2>
-      <div class="stat"><span class="label">Active Keys</span><span class="value">{{ stats.api_key_count|default('â€”') }}</span></div>
+      <div class="stat"><span class="label">Active Keys</span><span class="value">{{ stats.api_key_count|default('—') }}</span></div>
       <div class="stat"><span class="label">HMAC Signing</span><span class="value active">LICK HMAC-SHA256</span></div>
       <div class="stat"><span class="label">Key Rotation</span><span class="value active">365-day policy</span></div>
       <div class="stat"><span class="label">Scope Enforcement</span><span class="value active">Per-Rail</span></div>
@@ -864,7 +864,7 @@ RAILS_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Elite Bank â€” Payment Rails</title>
+<title>KoreNet Elite Bank — Payment Rails</title>
 <style>""" + _BASE_STYLE + """
 .rail-card{background:#0a0e17;border:1px solid #1e3a5f;border-radius:8px;padding:20px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 .rail-info h3{font-size:16px;margin-bottom:4px;color:#e0e0e0}
@@ -883,7 +883,7 @@ RAILS_TEMPLATE = """<!DOCTYPE html>
     <div class="rail-card">
       <div class="rail-info">
         <h3>{{ rail.name }}</h3>
-        <div class="meta">Protocol: {{ rail.protocol }} &bull; Type: {{ rail.type|default('â€”') }} &bull; ID: {{ rail.id }}</div>
+        <div class="meta">Protocol: {{ rail.protocol }} &bull; Type: {{ rail.type|default('—') }} &bull; ID: {{ rail.id }}</div>
         {% if rail.description %}<div class="meta" style="margin-top:4px">{{ rail.description }}</div>{% endif %}
       </div>
       <div class="rail-actions">
@@ -917,7 +917,7 @@ API_KEYS_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Elite Bank â€” API Keys</title>
+<title>KoreNet Elite Bank — API Keys</title>
 <style>""" + _BASE_STYLE + """
 .key-card{background:#0a0e17;border:1px solid #1e3a5f;border-radius:8px;padding:16px;margin-bottom:12px}
 .key-value{font-family:monospace;font-size:12px;background:#141b2d;padding:8px;border-radius:4px;margin:8px 0;word-break:break-all;color:#ffd700}
@@ -942,8 +942,8 @@ API_KEYS_TEMPLATE = """<!DOCTYPE html>
         </div>
         <div class="key-value">{{ k.id }}</div>
         <div class="key-meta">
-          Created: {{ k.created_at|default(k.created, default='â€”') }}
-          &bull; Email: {{ k.email|default('â€”') }}
+          Created: {{ k.created_at|default(k.created, default='—') }}
+          &bull; Email: {{ k.email|default('—') }}
           &bull; Rails: {{ k.linked_rails|join(', ') if k.linked_rails else 'None' }}
           {% if k.expires_at %}&bull; Expires: {{ k.expires_at }}{% endif %}
         </div>
@@ -976,7 +976,7 @@ LIQUIDITY_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Elite Bank â€” Liquidity</title>
+<title>KoreNet Elite Bank — Liquidity</title>
 <style>""" + _BASE_STYLE + """
 .pool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:32px}
 .pool-card{background:#0a0e17;border:1px solid #1e3a5f;border-radius:8px;padding:20px;text-align:center}
@@ -997,8 +997,8 @@ LIQUIDITY_TEMPLATE = """<!DOCTYPE html>
     {% for pool in liquidity_pools %}
     <div class="pool-card">
       <div class="currency">{{ pool.currency }}</div>
-      <div class="amount">{{ pool.available|default('â€”') }}</div>
-      <div class="sub">Reserved: {{ pool.reserved|default('â€”') }}</div>
+      <div class="amount">{{ pool.available|default('—') }}</div>
+      <div class="sub">Reserved: {{ pool.reserved|default('—') }}</div>
       <div style="margin-top:6px"><span class="status-badge status-{{ pool.status|default('active') }}">{{ pool.status|default('active') }}</span></div>
     </div>
     {% else %}
@@ -1024,7 +1024,7 @@ SETTLEMENTS_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Elite Bank â€” Settlements</title>
+<title>KoreNet Elite Bank — Settlements</title>
 <style>""" + _BASE_STYLE + """
 .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px}
 .kpi-card{background:#141b2d;border:1px solid #1e3a5f;border-radius:12px;padding:24px;text-align:center}
@@ -1051,12 +1051,12 @@ SETTLEMENTS_TEMPLATE = """<!DOCTYPE html>
       <tbody>
         {% for s in settlements %}
         <tr>
-          <td style="font-family:monospace;font-size:12px;color:#a78bfa">{{ s.reference|default(s.id, default='â€”') }}</td>
-          <td><span class="rail-tag">{{ s.rail|default(s.payment_rail, default='â€”') }}</span></td>
+          <td style="font-family:monospace;font-size:12px;color:#a78bfa">{{ s.reference|default(s.id, default='—') }}</td>
+          <td><span class="rail-tag">{{ s.rail|default(s.payment_rail, default='—') }}</span></td>
           <td>{{ s.currency }}</td>
           <td style="font-weight:600;color:#ffd700">{{ s.amount }}</td>
           <td><span class="status-badge status-{{ s.status }}">{{ s.status }}</span></td>
-          <td style="color:#7a8ba8;font-size:12px">{{ s.settled_at|default(s.created_at, default=s.get('timestamp','â€”')) }}</td>
+          <td style="color:#7a8ba8;font-size:12px">{{ s.settled_at|default(s.created_at, default=s.get('timestamp','—')) }}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -1070,9 +1070,9 @@ SETTLEMENTS_TEMPLATE = """<!DOCTYPE html>
 </html>"""
 
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
 # Request / Response Lifecycle
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
 
 @app.before_request
 def _before_request() -> None:
@@ -1119,9 +1119,9 @@ def _after_request(response):  # type: ignore[no-untyped-def]
     return response
 
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
 # Auth Routes
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
 
 @app.route("/login", methods=["GET"])
 def login_page():
@@ -1165,9 +1165,9 @@ def logout():
     return response
 
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-# Page Routes â€” all data sourced live from KoreNet API
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
+# Page Routes — all data sourced live from KoreNet API
+# ─────────────────────────────────────────────────────────────────────────────
 
 @app.route("/")
 @require_auth
@@ -1264,9 +1264,9 @@ def settlements_page():
     )
 
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-# API Routes â€” all proxied to KoreNet backend with LICK signing
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
+# API Routes — all proxied to KoreNet backend with LICK signing
+# ─────────────────────────────────────────────────────────────────────────────
 
 @app.route("/api/rails", methods=["GET"])
 @require_auth
@@ -1451,9 +1451,9 @@ def api_get_whitelist():
     return jsonify({"success": True, "ips": WHITELISTED_IPS})
 
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
 # Health & Readiness
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
 
 @app.route("/omega-ultra")
 @require_auth
@@ -1717,7 +1717,7 @@ def health():
 
 @app.route("/ready")
 def ready():
-    """Deep readiness â€” verifies the KoreNet API backend is reachable."""
+    """Deep readiness — verifies the KoreNet API backend is reachable."""
     correlation_id = str(uuid.uuid4())
     try:
         _api.get("/health", correlation_id=correlation_id)
@@ -1729,9 +1729,9 @@ def ready():
                         "error": str(exc)}), 503
 
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
 # Entry Point
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─────────────────────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "8080"))

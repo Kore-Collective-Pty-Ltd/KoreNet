@@ -22,11 +22,11 @@ def fetch_jwt_token_from_azure():
         client = SecretClient(vault_url=kv_url, credential=DefaultAzureCredential())
         secret_value = client.get_secret(secret_name).value
         print(
-            f"âœ… Retrieved JWT token from Azure Key Vault ({len(secret_value)} chars)"
+            f"✅ Retrieved JWT token from Azure Key Vault ({len(secret_value)} chars)"
         )
         return secret_value
     except Exception as e:
-        print(f"âŒ Failed to fetch JWT token: {e}")
+        print(f"❌ Failed to fetch JWT token: {e}")
         return None
 
 
@@ -79,26 +79,26 @@ def execute_direct_api_call(endpoint, payload, description):
                         print(f"ðŸ“„ Response: {response.text}")
 
                 if response.status_code == 200:
-                    print(f"âœ… {description} - SUCCESS")
+                    print(f"✅ {description} - SUCCESS")
                     return True
                 elif response.status_code in [400, 401, 404]:
-                    print(f"âš ï¸ {description} - API Error: {response.status_code}")
+                    print(f"⚠️ {description} - API Error: {response.status_code}")
                     continue
                 else:
                     print(
-                        f"âš ï¸ {description} - Unexpected status: {response.status_code}"
+                        f"⚠️ {description} - Unexpected status: {response.status_code}"
                     )
                     continue
 
             except requests.exceptions.RequestException as e:
-                print(f"âŒ Connection failed to {api_url}: {e}")
+                print(f"❌ Connection failed to {api_url}: {e}")
                 continue
 
-        print(f"âŒ {description} - All endpoints failed")
+        print(f"❌ {description} - All endpoints failed")
         return False
 
     except Exception as e:
-        print(f"âŒ {description} - Exception: {e}")
+        print(f"❌ {description} - Exception: {e}")
         return False
 
 
@@ -186,7 +186,7 @@ def execute_comprehensive_card_resync():
 
     successful_operations = 0
     for description, success in results:
-        status = "âœ… SUCCESS" if success else "âŒ FAILED"
+        status = "✅ SUCCESS" if success else "❌ FAILED"
         print(f"{description}: {status}")
         if success:
             successful_operations += 1
@@ -196,10 +196,10 @@ def execute_comprehensive_card_resync():
     )
 
     if successful_operations > 0:
-        print("âœ… Some operations executed successfully in production mode")
+        print("✅ Some operations executed successfully in production mode")
         print("ðŸ”„ Card resync operations partially completed")
     else:
-        print("âŒ All operations failed - infrastructure may need attention")
+        print("❌ All operations failed - infrastructure may need attention")
         print("ðŸ’¡ Consider alternative execution methods or infrastructure fixes")
 
     return successful_operations > 0
