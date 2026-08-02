@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Net.Http.Json;
@@ -13,17 +13,20 @@ public class VaultManagementService : IVaultManagementService
     private readonly ILICKValidationService _lickValidationService;
     private readonly ILogger<VaultManagementService> _logger;
     private readonly IAuditLogService _auditLogService;
+    private readonly IBankRailClient _bankRail;
 
     public VaultManagementService(
         IKeyVaultService keyVaultService,
         ILICKValidationService lickValidationService,
         ILogger<VaultManagementService> logger,
-        IAuditLogService auditLogService)
+        IAuditLogService auditLogService,
+        IBankRailClient bankRail)
     {
         _keyVaultService = keyVaultService;
         _lickValidationService = lickValidationService;
         _logger = logger;
         _auditLogService = auditLogService;
+        _bankRail = bankRail;
     }
 
     public async Task<List<VaultSecret>> GetSecretsAsync()
@@ -589,26 +592,48 @@ public class VaultManagementService : IVaultManagementService
             _logger.LogInformation("Executing emergency payment of {Amount} to {Destination} with code: {EmergencyCode}",
                 amount, destination, emergencyCode);
 
+            // The payment identifier must be the one the bank issued; minting our own
+            // would record an executed payment that no bank ever received.
+            var result = await _bankRail.SubmitPaymentAsync(new BankPaymentInstruction(
+                VaultId: "emergency",
+                BeneficiaryAccount: destination,
+                Amount: amount,
+                Currency: "ZAR",
+                Reference: $"EMERGENCY-{emergencyCode}",
+                IdempotencyKey: $"emergency:{emergencyCode}:{destination}:{amount}"));
 
-            var paymentId = $"EMERGENCY-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+            if (!result.Accepted || string.IsNullOrWhiteSpace(result.BankReference))
+            {
+                await _auditLogService.LogVaultOperationAsync("EmergencyPayment", destination, "emergency-system", false,
+                    $"Emergency payment NOT executed ({result.Status}): {result.Error}");
+
+                throw new InvalidOperationException(
+                    $"Emergency payment not executed ({result.Status}): {result.Error ?? "no bank reference was issued"}");
+            }
+
+            var paymentId = result.BankReference!;
 
             await _auditLogService.LogActivityAsync(new ActivityLogEntry
             {
                 Action = "EmergencyPayment",
                 ResourceId = paymentId,
                 UserId = "emergency-system",
-                Success = true,
+                Success = result.MovementExecuted,
                 Type = "PaymentOperation",
-                Description = $"Emergency payment of {amount:C} to {destination} executed with code {emergencyCode}",
+                Description =
+                    $"Emergency payment of {amount:C} to {destination} with code {emergencyCode}; " +
+                    $"bank status {result.Status}, movementExecuted={result.MovementExecuted}",
                 Component = "VaultManagementService",
                 ComplianceLevel = "FIPS_140_3",
                 IsImmutable = true
             });
 
-            await _auditLogService.LogVaultOperationAsync("EmergencyPayment", destination, "emergency-system", true,
-                $"Emergency payment executed: {amount} with code {emergencyCode}");
+            await _auditLogService.LogVaultOperationAsync("EmergencyPayment", destination, "emergency-system", result.MovementExecuted,
+                $"Emergency payment submitted: {amount} with code {emergencyCode}; bank status {result.Status}");
 
-            _logger.LogInformation("Emergency payment completed: {PaymentId}", paymentId);
+            _logger.LogInformation(
+                "Emergency payment submitted: {PaymentId} status={Status} movementExecuted={MovementExecuted}",
+                paymentId, result.Status, result.MovementExecuted);
             return paymentId;
         }
         catch (Exception ex)
