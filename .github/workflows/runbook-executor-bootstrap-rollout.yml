@@ -97,7 +97,7 @@ jobs:
             sleep 1
           done
           PNR_PREFLIGHT_TOKEN="$(kubectl -n "${NAMESPACE}" get secret pnr-ops-auth \
-            -o jsonpath='{.data.JWT_BEARER}' | base64 --decode)"
+            -o jsonpath='{.data.SENTINEL_BEARER}' | base64 --decode)"
           test -n "${PNR_PREFLIGHT_TOKEN}"
           echo "::add-mask::${PNR_PREFLIGHT_TOKEN}"
           export PNR_PREFLIGHT_TOKEN
