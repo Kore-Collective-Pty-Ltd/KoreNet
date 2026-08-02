@@ -38,13 +38,13 @@ def test_with_user_token():
             print(f"Response: {response.text}")
 
             if response.status_code == 200:
-                print("âœ… SUCCESS: Vault balance check successful")
+                print("✅ SUCCESS: Vault balance check successful")
                 return True
             else:
-                print("âŒ FAILED: Vault balance check failed")
+                print("❌ FAILED: Vault balance check failed")
 
         except Exception as e:
-            print(f"âŒ ERROR: {str(e)}")
+            print(f"❌ ERROR: {str(e)}")
 
     print(f"\nðŸ” Testing get-vaults endpoint")
 
@@ -64,13 +64,13 @@ def test_with_user_token():
         print(f"Response: {response.text[:500]}...")  # Truncate long responses
 
         if response.status_code == 200:
-            print("âœ… SUCCESS: Get vaults successful")
+            print("✅ SUCCESS: Get vaults successful")
             return True
         else:
-            print("âŒ FAILED: Get vaults failed")
+            print("❌ FAILED: Get vaults failed")
 
     except Exception as e:
-        print(f"âŒ ERROR: {str(e)}")
+        print(f"❌ ERROR: {str(e)}")
 
     return False
 
@@ -83,6 +83,6 @@ if __name__ == "__main__":
     success = test_with_user_token()
 
     if success:
-        print("\nâœ… Authentication successful! Ready to run USDT purchase.")
+        print("\n✅ Authentication successful! Ready to run USDT purchase.")
     else:
-        print("\nâŒ Authentication failed. Need to investigate further.")
+        print("\n❌ Authentication failed. Need to investigate further.")

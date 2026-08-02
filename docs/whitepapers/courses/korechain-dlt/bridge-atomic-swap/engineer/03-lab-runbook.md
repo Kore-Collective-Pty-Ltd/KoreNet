@@ -645,13 +645,13 @@ The following table maps each exercise to its doctrinal pillar, minimum evidence
 |---|---|---|---|
 | L-01 | HTLC construction and sovereign time-bounds | `anchor_tx_id` + state log + HTLC record JSON | 60% |
 | L-02 | Bridge custody keys under threshold cryptography | `anchor_tx_id` + key-manifest excerpt + ceremony log line | 60% |
-| L-03 | Atomic swap lifecycle â€” propose, fund, claim, refund | Full state log covering all four transitions + two `anchor_tx_id` values | 60% |
-| L-04 | Bridge observability â€” flows, inventory, drift | Inventory snapshot before/after + `anchor_tx_id` for each | 60% |
+| L-03 | Atomic swap lifecycle — propose, fund, claim, refund | Full state log covering all four transitions + two `anchor_tx_id` values | 60% |
+| L-04 | Bridge observability — flows, inventory, drift | Inventory snapshot before/after + `anchor_tx_id` for each | 60% |
 | L-05 | Defence against re-entrancy and partial-swap exploits | Rejection log + `anchor_tx_id` of initial terminal state | 60% |
 | L-06 | Recovery via SovereignIntervention primitive | WitnessCommittee payload + `anchor_tx_id` of resolution | 60% |
 | L-07 | Evidence must survive Board scrutiny | `BridgeAuditBundle` JSON + `anchor_tx_id` | 60% |
 | L-08 | HTLC construction and sovereign time-bounds | Refund path log + `anchor_tx_id` of REFUNDED state | 60% |
-| L-09 | Bridge observability â€” flows, inventory, drift | `SwapTelemetry` dump + alert configuration export | 60% |
+| L-09 | Bridge observability — flows, inventory, drift | `SwapTelemetry` dump + alert configuration export | 60% |
 | L-10 | Defence against re-entrancy and partial-swap exploits | Void record + `BridgeAuditBundle` for voided fill | 60% |
 | AL-01 | All seven pillars (advanced integration) | `BridgeAuditBundle` + Sentinel case reference | 70% |
 | AL-02 | All seven pillars (advanced integration) | `BridgeAuditBundle` + Sentinel case reference | 70% |

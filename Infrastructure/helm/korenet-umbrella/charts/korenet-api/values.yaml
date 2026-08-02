@@ -400,11 +400,11 @@ env:
         name: korenet-secrets
         key: storage-connection-string
 
-  # Azure Cache for Redis connection â€” required by PaymentFinality / UV persistent store.
+  # Azure Cache for Redis connection — required by PaymentFinality / UV persistent store.
   # .NET IConfiguration.GetConnectionString("Redis") binds to ConnectionStrings__Redis;
   # Redis__ConnectionString is mirrored for call sites that read that specific key;
   # REDIS_CONNECTION_STRING is mirrored for raw env-var consumers.
-  # All three source the same value from koreconfigsa/REDIS_CONNECTION_STRING â€” the same
+  # All three source the same value from koreconfigsa/REDIS_CONNECTION_STRING — the same
   # secret key used by kores2siban (for its ConnectionStrings__Redis env) and
   # blockchain-monitor (for its REDIS_CONNECTION_STRING env).
   - name: JWT__Issuer

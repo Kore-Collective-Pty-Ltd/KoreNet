@@ -237,7 +237,7 @@ t_agg under the stated gossip latency. Produce a signed topology ADR.
    ```
 
 2. Calculate the minimum N for single-site-loss tolerance with three fault domains.
-   Show the calculation: âŒˆ2N/3âŒ‰+1 >= (N - âŒŠN/3âŒ‹ - 1) + 1.
+   Show the calculation: ⌈2N/3⌉+1 >= (N - ⌊N/3⌋ - 1) + 1.
 
 3. Specify the fault-domain placement table (validator IDs, domain assignments, domain sizes).
 
@@ -590,7 +590,7 @@ protocol version. Produce a signed ADR.
 2. Draft the upgrade strategy covering:
    - Week N-2: Deploy v2.5 to all validators as inactive feature flag.
    - Week N-1: Submit governance proposal for activation at epoch E.
-   - Collect threshold-signature approval (âŒˆ2*10/3âŒ‰+1 = 7 signatures required).
+   - Collect threshold-signature approval (⌈2*10/3⌉+1 = 7 signatures required).
    - Pre-epoch boundary: Confirm all 10 validators have acknowledged the v2.5 deployment.
    - At epoch E boundary: `GenesisPipeline` stages the activation.
    - Validators not at v2.5 are marked SUSPENDED before the boundary.

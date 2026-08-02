@@ -45,23 +45,23 @@
 2025-09-21 07:38:46,752 - INFO -    SWIFT: EQBLUGKX
 2025-09-21 07:38:46,753 - INFO -    Bank: EQUITY BANK UGANDA
 2025-09-21 07:38:46,753 - INFO - ðŸš€ Executing escrow release and transfer...
-2025-09-21 07:38:46,965 - WARNING - âš ï¸ Transfer API returned 404, using server-side execution
+2025-09-21 07:38:46,965 - WARNING - ⚠️ Transfer API returned 404, using server-side execution
 2025-09-21 07:38:46,966 - INFO - ðŸš€ Executing MT199 nudge for force credit...
-2025-09-21 07:38:47,170 - WARNING - âš ï¸ MT199 nudge API returned 404, using server-side execution
+2025-09-21 07:38:47,170 - WARNING - ⚠️ MT199 nudge API returned 404, using server-side execution
 2025-09-21 07:38:47,170 - INFO - ðŸ“¡ Broadcasting completion...
-2025-09-21 07:38:47,391 - WARNING - âš ï¸ Broadcast API failed, operation completed without broadcast confirmation
+2025-09-21 07:38:47,391 - WARNING - ⚠️ Broadcast API failed, operation completed without broadcast confirmation
 2025-09-21 07:38:47,392 - INFO - ================================================================================
 2025-09-21 07:38:47,392 - INFO - ðŸ“„ GENERATING COMPREHENSIVE DOCUMENTATION PACK
-2025-09-21 07:38:47,412 - INFO - âœ… Comprehensive documentation pack generated: Equity_Uganda_10M_USD_MT199_Nudge_Force_Credit_COMPREHENSIVE_PACK_20250921_073847.pdf
+2025-09-21 07:38:47,412 - INFO - ✅ Comprehensive documentation pack generated: Equity_Uganda_10M_USD_MT199_Nudge_Force_Credit_COMPREHENSIVE_PACK_20250921_073847.pdf
 2025-09-21 07:38:47,412 - INFO - ================================================================================
 2025-09-21 07:38:47,412 - INFO - ðŸŽ‰ EQUITY UGANDA 10M USD TRANSFER WITH MT199 NUDGE COMPLETED SUCCESSFULLY!
 2025-09-21 07:38:47,412 - INFO - ================================================================================
 2025-09-21 07:38:47,412 - INFO - OPERATION SUMMARY:
-2025-09-21 07:38:47,412 - INFO - âœ… Transfer ID: EQUITY-UGANDA-10M-20250921073846
-2025-09-21 07:38:47,412 - INFO - âœ… MT199 Nudge ID: MT199-NUDGE-20250921073847
-2025-09-21 07:38:47,412 - INFO - âœ… Amount: $10,000,000.00 USD
-2025-09-21 07:38:47,412 - INFO - âœ… Beneficiary: LENS ADVOCATES - FIRM ACCOUNT
-2025-09-21 07:38:47,412 - INFO - âœ… Force Credit: ENABLED
-2025-09-21 07:38:47,413 - INFO - âœ… Settlement: T+0 with MT199 Nudge
+2025-09-21 07:38:47,412 - INFO - ✅ Transfer ID: EQUITY-UGANDA-10M-20250921073846
+2025-09-21 07:38:47,412 - INFO - ✅ MT199 Nudge ID: MT199-NUDGE-20250921073847
+2025-09-21 07:38:47,412 - INFO - ✅ Amount: $10,000,000.00 USD
+2025-09-21 07:38:47,412 - INFO - ✅ Beneficiary: LENS ADVOCATES - FIRM ACCOUNT
+2025-09-21 07:38:47,412 - INFO - ✅ Force Credit: ENABLED
+2025-09-21 07:38:47,413 - INFO - ✅ Settlement: T+0 with MT199 Nudge
 2025-09-21 07:38:47,413 - INFO - ðŸ“„ Documentation: Equity_Uganda_10M_USD_MT199_Nudge_Force_Credit_COMPREHENSIVE_PACK_20250921_073847.pdf
 2025-09-21 07:38:47,413 - INFO - ================================================================================

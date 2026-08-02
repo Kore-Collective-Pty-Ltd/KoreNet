@@ -54,13 +54,13 @@ depending on regulatory jurisdiction, to the relevant financial regulator.
 
 **Model defence path.**
 
-1. Confirm the non-compliance: compute âŒˆ2*5/3âŒ‰+1=4; show that Domain 1 loss leaves 2<4.
+1. Confirm the non-compliance: compute ⌈2*5/3⌉+1=4; show that Domain 1 loss leaves 2<4.
 2. Quantify the risk: any event causing simultaneous unavailability of the three Domain 1 validators
    during the 18-month period would have halted the corridor.
 3. Design the remediation: expand to N=7, minimum, with three fault domains (3-2-2 fails; minimum
-   must satisfy âŒŠ7/3âŒ‹=2 per domain -- use 2-2-3 placement). For single-site-loss tolerance,
-   the largest single domain must hold no more than âŒŠN/3âŒ‹=2 validators. A 3-2-2 placement fails
-   because Domain 1 holds 3 > âŒŠ7/3âŒ‹=2. Use 2-3-2 and verify: loss of Domain 2 (3 validators) leaves
+   must satisfy ⌊7/3⌋=2 per domain -- use 2-2-3 placement). For single-site-loss tolerance,
+   the largest single domain must hold no more than ⌊N/3⌋=2 validators. A 3-2-2 placement fails
+   because Domain 1 holds 3 > ⌊7/3⌋=2. Use 2-3-2 and verify: loss of Domain 2 (3 validators) leaves
    4 < threshold of 5. Still fails. Correct solution: N=10 with five domains (2-2-2-2-2), threshold=7.
    Loss of any single domain leaves 8 >= 7. Satisfied.
 4. Specify the activation path: add cold-standby validators via `GenesisPipeline`; activate at the
@@ -273,7 +273,7 @@ response. BIS Principles Principle 17 (Operational Risk) governs the structural 
 
 1. Assess the network state: with validators on two incompatible protocol versions, threshold-signature
    aggregation may fail if the signature scheme is version-specific. Check whether blocks 441-current
-   have accumulated âŒˆ2*10/3âŒ‰+1=7 threshold signatures.
+   have accumulated ⌈2*10/3⌉+1=7 threshold signatures.
 2. Immediate risk: if the v2.5 validators refuse to counter-sign v2.4 block proposals (or vice versa),
    the effective quorum is reduced. This is effectively a quorum-insufficiency scenario.
 3. Recovery procedure:
@@ -777,7 +777,7 @@ protocol without deviation.
 The case scenarios in this module were designed according to the following principles, which are
 published here to assist future scenario authors in maintaining consistency.
 
-1. Every active case must be rooted in a failure mode from the Failure-Mode Matrix (Handbook, Â§10).
+1. Every active case must be rooted in a failure mode from the Failure-Mode Matrix (Handbook, §10).
 2. Every active case must engage at least one regulatory anchor. Cases C-01, C-08, and C-10 engage
    multiple anchors to reflect the cross-regulator nature of sovereign corridor governance.
 3. The model defence path for every active case must be expressible entirely in terms of the fifteen
@@ -793,7 +793,7 @@ published here to assist future scenario authors in maintaining consistency.
    is not a valid sovereign case scenario.
 
 These six principles are reviewed annually as part of the programme review described in the
-Instructor Guide (Â§11). Scenario authors must obtain Lead Faculty approval before adding new
+Instructor Guide (§11). Scenario authors must obtain Lead Faculty approval before adding new
 active cases to the rotation. Self-study cases may be added by any credential holder subject
 to peer review by one other credential holder, with the result anchored to KoreChain.
 
