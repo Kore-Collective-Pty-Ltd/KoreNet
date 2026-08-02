@@ -17,6 +17,19 @@ Sticky ingress settings are required for stable session continuity:
 - `nginx.ingress.kubernetes.io/session-cookie-name: mcp_eventbus_route`
 - `nginx.ingress.kubernetes.io/session-cookie-path: /mcp`
 
+## APIM error-relay readiness
+
+`GET /error-relay/readyz` is a machine-to-machine preflight for `RB-DEPLOY-001`.
+It requires an RS256 Microsoft Entra bearer token for `api://korenet-fleet` and
+fails closed if Workload Identity cannot publish to
+`korenet-infrastructure-errors`. A successful probe publishes one
+`apim.error-relay.preflight` event with `diagnosticOnly: true`; it performs no
+payment, settlement, or ledger action.
+
+The EventBus deployment receives `AZURE_TENANT_ID` from Workload Identity and
+sets `ENTRA_JWT_AUDIENCE=api://korenet-fleet`. The executor requests the scope
+`api://korenet-fleet/.default`.
+
 ## Quick verification
 
 - `kubectl get ingress -n korenet-copilot mcp-eventbus -o jsonpath='{.metadata.annotations.nginx\.ingress\.kubernetes\.io/affinity} {.metadata.annotations.nginx\.ingress\.kubernetes\.io/session-cookie-name} {.metadata.annotations.nginx\.ingress\.kubernetes\.io/session-cookie-path}'`

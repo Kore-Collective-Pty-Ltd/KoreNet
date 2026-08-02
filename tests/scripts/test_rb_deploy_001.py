@@ -76,7 +76,10 @@ def configure_successful_preflight(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         RUNBOOK,
         "verify_error_relay",
-        lambda credential: {"ready": True, "topic": RUNBOOK.ERROR_TOPIC},
+        lambda credential, correlation_id: {
+            "ready": True,
+            "topic": RUNBOOK.ERROR_TOPIC,
+        },
     )
     monkeypatch.setattr(RUNBOOK, "ArmClient", FakeArmClient)
     monkeypatch.setattr(RUNBOOK, "apim_exists", lambda client: False)
@@ -107,6 +110,42 @@ def test_artifact_bundle_is_bound_to_reviewed_generated_files(monkeypatch) -> No
         "korenet.runbookId": RUNBOOK.RUNBOOK_ID,
         "korenet.deploymentName": RUNBOOK.DEPLOYMENT_NAME,
     }
+
+
+def test_error_relay_preflight_preserves_correlation_id(monkeypatch) -> None:
+    class Token:
+        token = "test-token"
+
+    class Credential:
+        def get_token(self, audience: str) -> Token:
+            assert audience == "api://korenet-fleet/.default"
+            return Token()
+
+    class Response:
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict[str, Any]:
+            return {"ready": True, "topic": RUNBOOK.ERROR_TOPIC}
+
+    captured: dict[str, Any] = {}
+
+    def get(url: str, *, headers: dict[str, str], timeout: int) -> Response:
+        captured.update(url=url, headers=headers, timeout=timeout)
+        return Response()
+
+    monkeypatch.setenv(
+        "KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL",
+        "https://mcp-eventbus.korenet.cloud/error-relay/readyz",
+    )
+    monkeypatch.setattr(RUNBOOK.requests, "get", get)
+
+    result = RUNBOOK.verify_error_relay(Credential(), CORRELATION_ID)
+
+    assert result["ready"] is True
+    assert captured["headers"]["X-Correlation-Id"] == CORRELATION_ID
+    assert captured["headers"]["Authorization"] == "Bearer test-token"
+    assert captured["timeout"] == 20
 
 
 def test_dry_run_performs_preflight_but_never_deploys(monkeypatch, capsys) -> None:
@@ -269,6 +308,15 @@ def test_executor_registration_docker_staging_and_spec_are_bound() -> None:
         encoding="utf-8"
     )
     dockerignore = (REPO / ".dockerignore").read_text(encoding="utf-8")
+    eventbus_deployment = (
+        REPO / "deploy" / "k8s" / "mcp-eventbus" / "deployment.yaml"
+    ).read_text(encoding="utf-8")
+    executor_deployment = (
+        REPO / "deploy" / "k8s" / "mcp-runbook-executor" / "deployment.yaml"
+    ).read_text(encoding="utf-8")
+    bootstrap_workflow = (
+        REPO / ".github" / "workflows" / "runbook-executor-bootstrap-rollout.yml"
+    ).read_text(encoding="utf-8")
     config = yaml.safe_load(
         (REPO / "config" / "runbooks" / f"{RUNBOOK.RUNBOOK_ID}.yaml").read_text(
             encoding="utf-8"
@@ -294,3 +342,11 @@ def test_executor_registration_docker_staging_and_spec_are_bound() -> None:
         RUNBOOK.EXPECTED_ARTIFACT_SHA256
     )
     assert config["implementation"]["scriptPath"] == "Scripts/rb_deploy_001.py"
+    relay_url = "https://mcp-eventbus.korenet.cloud/error-relay/readyz"
+    assert "name: ENTRA_JWT_AUDIENCE" in eventbus_deployment
+    assert 'value: "api://korenet-fleet"' in eventbus_deployment
+    assert relay_url in executor_deployment
+    assert "name: KORENET_APIM_ERROR_RELAY_AUDIENCE" in executor_deployment
+    assert 'value: "api://korenet-fleet/.default"' in executor_deployment
+    assert relay_url in bootstrap_workflow
+    assert "api://korenet-fleet/.default" in bootstrap_workflow
