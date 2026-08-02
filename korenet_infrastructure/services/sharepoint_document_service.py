@@ -40,6 +40,10 @@ _DRIVE_ID = "b!B1K151hwgEqC3t9-nygmFrwAbwhQWIpGggNgta5O8S7_jxULDnAuTK8x1sA9QtDX"
 _GRAPH    = "https://graph.microsoft.com/v1.0"
 _SP_BASE  = f"{_GRAPH}/drives/{_DRIVE_ID}"
 
+
+class SharePointDocumentConflictError(RuntimeError):
+    """Raised when create-only or eTag-bound document writes conflict."""
+
 # ── Folder routing map ────────────────────────────────────────────────────────
 _FOLDER_MAP: dict[str, str] = {
     "pay_pack":       "01 - Payment Packs/Approved",
@@ -154,6 +158,8 @@ class SharePointDocumentService:
         *,
         sp_folder: str | None = None,
         correlation_id: str | None = None,
+        expected_etag: str | None = None,
+        create_only: bool = False,
     ) -> dict[str, Any]:
         """Upload bytes to SharePoint, returning the file URL and metadata."""
         folder   = sp_folder or self._sp_folder(doc_type)
@@ -164,10 +170,18 @@ class SharePointDocumentService:
         for attempt in range(2):
             try:
                 hdrs = self._headers()
+                if expected_etag:
+                    hdrs["If-Match"] = expected_etag
+                elif create_only:
+                    hdrs["If-None-Match"] = "*"
                 resp = requests.put(url, headers=hdrs, data=content, timeout=60)
                 if resp.status_code == 401 and attempt == 0:
                     self._refresh_token()
                     continue
+                if resp.status_code in {409, 412}:
+                    raise SharePointDocumentConflictError(
+                        "SharePoint document version conflict"
+                    )
                 resp.raise_for_status()
                 item = resp.json()
                 sp_url = item.get("webUrl", "")
@@ -189,12 +203,15 @@ class SharePointDocumentService:
                     "success": True,
                     "spUrl": sp_url,
                     "spItemId": item.get("id"),
+                    "eTag": item.get("eTag"),
                     "folder": folder,
                     "filename": filename,
                     "bytes": len(content),
                     "correlationId": cid,
                     "uploadedAt": datetime.now(timezone.utc).isoformat(),
                 }
+            except SharePointDocumentConflictError:
+                raise
             except Exception as exc:
                 logger.error(
                     "SharePoint upload failed: %s", exc,
