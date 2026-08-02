@@ -46,6 +46,15 @@ namespace KoreNet.API.Models
         public string RegulatoryAuthCode { get; set; } = string.Empty;
         public string ExecutionReference { get; set; } = string.Empty;
         public string Timestamp { get; set; } = string.Empty;
+
+        /// <summary>
+        /// True only when funds actually moved. Authorising an override is not the same
+        /// as executing it, and callers must not infer settlement from Success alone.
+        /// </summary>
+        public bool MovementExecuted { get; set; }
+
+        /// <summary>Reference for the authorisation itself, which is what this call produces.</summary>
+        public string AuthorizationReference { get; set; } = string.Empty;
     }
 
     public class ForcedCreditSystemStatus
