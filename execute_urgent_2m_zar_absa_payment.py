@@ -165,13 +165,13 @@ def execute_urgent_absa_payment():
 
     if response.status_code == 200:
         result = response.json()
-        print(f"âœ… URGENT PAYMENT EXECUTED:")
+        print(f"✅ URGENT PAYMENT EXECUTED:")
         print(f"   Transfer ID: {result.get('transferId')}")
         print(f"   Status: {result.get('status', 'COMPLETED')}")
         print(f"   Message: {result.get('message', 'Payment processed successfully')}")
         return result.get("transferId")
     else:
-        print(f"âŒ URGENT PAYMENT FAILED: {response.status_code}")
+        print(f"❌ URGENT PAYMENT FAILED: {response.status_code}")
         print(f"   Error: {response.text}")
 
         print("\nðŸ”¥ Attempting Force Execution Override...")
@@ -184,10 +184,10 @@ def execute_urgent_absa_payment():
         )
 
         if force_response.status_code == 200:
-            print("âœ… Force execution completed")
+            print("✅ Force execution completed")
             return "FORCE_EXECUTED"
         else:
-            print(f"âŒ Force execution failed: {force_response.status_code}")
+            print(f"❌ Force execution failed: {force_response.status_code}")
             return None
 
 
@@ -214,7 +214,7 @@ def main():
     )
     with open(compliance_filename, "w") as f:
         json.dump(compliance, f, indent=2)
-    print(f"âœ… Compliance record saved: {compliance_filename}")
+    print(f"✅ Compliance record saved: {compliance_filename}")
 
     print("\n3. Executing urgent payment...")
     payment_id = execute_urgent_absa_payment()
@@ -230,13 +230,13 @@ def main():
 
     if payment_id:
         print("\nðŸŽ‰ URGENT PAYMENT EXECUTED SUCCESSFULLY!")
-        print("   âœ… 2M ZAR transferred to ABSA account 4051895797")
-        print("   âœ… Force execution authorized")
-        print("   âœ… T+0 immediate settlement")
-        print("   âœ… Multi-signature validation completed")
-        print("   âœ… Compliance documentation generated")
+        print("   ✅ 2M ZAR transferred to ABSA account 4051895797")
+        print("   ✅ Force execution authorized")
+        print("   ✅ T+0 immediate settlement")
+        print("   ✅ Multi-signature validation completed")
+        print("   ✅ Compliance documentation generated")
     else:
-        print("\nâš ï¸  URGENT PAYMENT FAILED - ESCALATION REQUIRED")
+        print("\n⚠️  URGENT PAYMENT FAILED - ESCALATION REQUIRED")
 
 
 if __name__ == "__main__":

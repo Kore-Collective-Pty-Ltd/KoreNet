@@ -1,4 +1,4 @@
-﻿# KoreChain-DLT â€” External Anchors â€” Associate (KN-A-DLT-EA) â€” Mock Examination
+﻿# KoreChain-DLT — External Anchors — Associate (KN-A-DLT-EA) — Mock Examination
 
 ## 1. Abstract
 
@@ -11,7 +11,7 @@ All model answers reflect the sovereign constants in force at the date of issue.
 The following seven pillars govern all questions in this examination. Section D requires the candidate to state and defend each pillar in full.
 
 1. External chain adapter topology and custody.
-2. Anchor transaction lifecycle â€” submit, confirm, prove.
+2. Anchor transaction lifecycle — submit, confirm, prove.
 3. Fee market posture and sovereign budget envelope.
 4. Re-org tolerance and confirmation depth discipline.
 5. Chain-specific forensics and evidence retrieval.
@@ -34,10 +34,10 @@ The following seven pillars govern all questions in this examination. Section D 
 
 | Section | Weight | Marks |
 |---|---:|---:|
-| A â€” Short-answer | 30% | 60 |
-| B â€” Scenario | 35% | 70 |
-| C â€” Artefact inspection | 15% | 30 |
-| D â€” Doctrinal essay | 20% | 40 |
+| A — Short-answer | 30% | 60 |
+| B — Scenario | 35% | 70 |
+| C — Artefact inspection | 15% | 30 |
+| D — Doctrinal essay | 20% | 40 |
 | **Total** | **100%** | **200** |
 
 ### 3.3 Thresholds
@@ -51,10 +51,10 @@ The following seven pillars govern all questions in this examination. Section D 
 
 | Section | Recommended time |
 |---|---:|
-| A â€” Short-answer | 50 minutes |
-| B â€” Scenario | 70 minutes |
-| C â€” Artefact inspection | 30 minutes |
-| D â€” Doctrinal essay | 30 minutes |
+| A — Short-answer | 50 minutes |
+| B — Scenario | 70 minutes |
+| C — Artefact inspection | 30 minutes |
+| D — Doctrinal essay | 30 minutes |
 | Review | 10 minutes |
 | **Total** | **3 hours** |
 
@@ -62,199 +62,199 @@ The following seven pillars govern all questions in this examination. Section D 
 
 Model answers cite sovereign constants by name. Candidates must use canonical enum names and sovereign constant values. The fee oracle formula is `1.25 x base_fee + 2 gwei priority` with a ceiling of 200 gwei. Confirmation depths are: Bitcoin 6, Ethereum 12, TRON 19. The KoreChain cycle is 15 minutes. The write SLO is 90 seconds; the batch SLO is 300 seconds.
 
-## 4. Section A â€” Short-Answer Questions (60 marks)
+## 4. Section A — Short-Answer Questions (60 marks)
 
 Twenty questions; each carries 3 marks. Answers are 3-6 sentences. Model answers cite subsystems, enums, or regulatory anchors. Partial credit is awarded in increments of 1 mark per question at the examiner's discretion.
 
 ---
 
-### A.01 â€” Define `ExternalAnchorPayload` and state its sovereign custody duty.
+### A.01 — Define `ExternalAnchorPayload` and state its sovereign custody duty.
 
 **Model answer (3 marks).** `ExternalAnchorPayload` is the chain-specific payload embedding a KoreChain cycle root into an external blockchain transaction. Its sovereign custody duty is to ensure the root is immutably recorded on the external chain before the internal record advances to `state_code=3` (CONFIRMED). A missing or null `anchor_tx_id` at the SLO boundary (90 seconds write, 300 seconds batch) constitutes a sovereign evidence gap requiring immediate escalation. The record is retained for seven years under sovereign doctrine.
 
 ---
 
-### A.02 â€” What is the sovereign action sequence when a Bitcoin anchor fails to reach confirmation depth 6 within the `ReorgWindow`?
+### A.02 — What is the sovereign action sequence when a Bitcoin anchor fails to reach confirmation depth 6 within the `ReorgWindow`?
 
 **Model answer (3 marks).** When a Bitcoin anchor fails to reach confirmation depth 6 within the `ReorgWindow`, the adapter transitions the record to `state_code=5` (STUCK). The gateway emits a `CASE_OPEN` on the operator persona via Sentinel. The operator must halt downstream processing, open an incident dossier, and attempt re-confirmation within 15 minutes. If depth 6 is not reached after three re-attempts, the matter escalates to `CASE_ELEVATED` and a Sovereign Auditor is engaged. All re-attempt records are retained alongside the original STUCK record for seven years.
 
 ---
 
-### A.03 â€” Name the two regulatory anchors most directly governing `FeeMarketOracle` operations and state what each requires.
+### A.03 — Name the two regulatory anchors most directly governing `FeeMarketOracle` operations and state what each requires.
 
-**Model answer (3 marks).** The two primary regulatory anchors are: (1) FATF Recommendation 15 (New Technologies) â€” requires that all fee-related operational decisions are auditable and that fee computation records are retained; (2) EU MiCAR (Markets in Crypto-Assets Regulation) â€” requires transparent fee disclosure and cost documentation for crypto-asset operations. The `FeeMarketOracle` must log each fee computation event with its `base_fee`, the multiplier (1.25x), the priority tip (2 gwei), and the result, retaining these for seven years.
+**Model answer (3 marks).** The two primary regulatory anchors are: (1) FATF Recommendation 15 (New Technologies) — requires that all fee-related operational decisions are auditable and that fee computation records are retained; (2) EU MiCAR (Markets in Crypto-Assets Regulation) — requires transparent fee disclosure and cost documentation for crypto-asset operations. The `FeeMarketOracle` must log each fee computation event with its `base_fee`, the multiplier (1.25x), the priority tip (2 gwei), and the result, retaining these for seven years.
 
 ---
 
-### A.04 â€” State the confirmation depth constants for Bitcoin, Ethereum, and TRON and explain why each differs.
+### A.04 — State the confirmation depth constants for Bitcoin, Ethereum, and TRON and explain why each differs.
 
 **Model answer (3 marks).** The confirmation depths are: Bitcoin = 6, Ethereum = 12, TRON = 19. Bitcoin requires 6 because the 10-minute block time and longest-chain rule make 6 blocks sufficient to render a reorg economically prohibitive. Ethereum requires 12 because the shorter slot time (approximately 12 seconds under Proof-of-Stake) requires more slots for equivalent finality assurance. TRON requires 19 because its delegated Proof-of-Stake consensus model has a higher theoretical reorg surface per slot. All depths are sovereign constants and may not be reduced by operator discretion.
 
 ---
 
-### A.05 â€” Describe the complete evidence artefact produced by a successful `BitcoinOpReturn` anchor operation.
+### A.05 — Describe the complete evidence artefact produced by a successful `BitcoinOpReturn` anchor operation.
 
-**Model answer (3 marks).** A successful `BitcoinOpReturn` produces a signed record containing: (1) `bitcoinopreturn_id` (UUIDv4), (2) `corridor_ref` identifying the sovereign corridor, (3) `persona_ref` identifying the operator, (4) `state_code=4` (FINALIZED) after confirmation depth 6 is satisfied, (5) `anchor_tx_id` â€” the on-chain Bitcoin transaction identifier, (6) `op_return_data` â€” the hex-encoded KoreChain cycle root, (7) `confirmation_depth=6`, (8) `recorded_at` and `finalized_at` timestamps. The artefact is retained for seven years and is available for forensic retrieval via the `EvidenceRecoveryKit`.
-
----
-
-### A.06 â€” Explain how `EthereumAnchorContract` enforces the 3-of-5 `AnchorWallet` multisig requirement.
-
-**Model answer (3 marks).** The `EthereumAnchorContract` is a smart contract deployed to Ethereum that accepts anchor root submissions only when accompanied by valid signatures from at least 3 of the 5 `AnchorWallet` keyholders. The contract verifies ECDSA signatures on-chain before emitting the `RootAnchored` event. A submission with fewer than 3 valid signatures is rejected at the contract level â€” not at the adapter level â€” ensuring the multisig requirement is enforced by immutable code rather than administrator policy. The contract address and deployment transaction are part of the sovereign constants record.
+**Model answer (3 marks).** A successful `BitcoinOpReturn` produces a signed record containing: (1) `bitcoinopreturn_id` (UUIDv4), (2) `corridor_ref` identifying the sovereign corridor, (3) `persona_ref` identifying the operator, (4) `state_code=4` (FINALIZED) after confirmation depth 6 is satisfied, (5) `anchor_tx_id` — the on-chain Bitcoin transaction identifier, (6) `op_return_data` — the hex-encoded KoreChain cycle root, (7) `confirmation_depth=6`, (8) `recorded_at` and `finalized_at` timestamps. The artefact is retained for seven years and is available for forensic retrieval via the `EvidenceRecoveryKit`.
 
 ---
 
-### A.07 â€” What `state_code` sequence does a `TronAnchorTx` traverse from submission to sovereign finality, and what triggers each transition?
+### A.06 — Explain how `EthereumAnchorContract` enforces the 3-of-5 `AnchorWallet` multisig requirement.
+
+**Model answer (3 marks).** The `EthereumAnchorContract` is a smart contract deployed to Ethereum that accepts anchor root submissions only when accompanied by valid signatures from at least 3 of the 5 `AnchorWallet` keyholders. The contract verifies ECDSA signatures on-chain before emitting the `RootAnchored` event. A submission with fewer than 3 valid signatures is rejected at the contract level — not at the adapter level — ensuring the multisig requirement is enforced by immutable code rather than administrator policy. The contract address and deployment transaction are part of the sovereign constants record.
+
+---
+
+### A.07 — What `state_code` sequence does a `TronAnchorTx` traverse from submission to sovereign finality, and what triggers each transition?
 
 **Model answer (3 marks).** A `TronAnchorTx` traverses: `PENDING=1` (upon gateway acceptance and LICK signature verification), `ACCEPTED=2` (upon adapter queue acknowledgement), `CONFIRMED=3` (upon the first on-chain TRON confirmation), `FINALIZED=4` (upon reaching confirmation depth 19). A failure at any stage produces `REJECTED=0` or `STUCK=5`. `FROZEN=12` is applied if the persona is under active Sentinel sanction. Each transition is logged with a timestamp and anchor reference, retained for seven years.
 
 ---
 
-### A.08 â€” Which regulatory anchor governs `AnchorWallet` key custody and what does it require operationally?
+### A.08 — Which regulatory anchor governs `AnchorWallet` key custody and what does it require operationally?
 
 **Model answer (3 marks).** `AnchorWallet` key custody is governed by FATF Recommendation 15 (New Technologies), which requires that multi-signature wallet governance is documented, key rotation is auditable, and key compromise procedures are rehearsed and recorded. Operationally, the 3-of-5 custody arrangement must have a documented key-holder register, a rotation schedule, and a revocation procedure, all retained for seven years. Any change to the key-holder set must be witnessed by a Sovereign Auditor and anchored on KoreChain as a governance event.
 
 ---
 
-### A.09 â€” Describe the `EvidenceRecoveryKit` and the two conditions under which it must be activated.
+### A.09 — Describe the `EvidenceRecoveryKit` and the two conditions under which it must be activated.
 
 **Model answer (3 marks).** The `EvidenceRecoveryKit` is a sovereign runbook and software toolset for reconstructing anchor evidence from raw external chain data when the primary evidence store is unavailable or suspected corrupt. It must be activated under two conditions: (1) when the `ForensicLedger` reports a gap in the anchor record that cannot be resolved within the primary SLO; (2) when a Sovereign Auditor or regulator issues a formal evidence demand and the standard retrieval path returns incomplete records. Activation is itself an evidence event, logged in the `ForensicLedger` and retained for seven years.
 
 ---
 
-### A.10 â€” State the `AnchorRateLimit` sovereign purpose and explain what happens when the limit is breached.
+### A.10 — State the `AnchorRateLimit` sovereign purpose and explain what happens when the limit is breached.
 
 **Model answer (3 marks).** The `AnchorRateLimit` defines the maximum number of anchor submissions accepted per corridor per KoreChain cycle (15 minutes). When the rate limit is breached, the gateway returns `state_code=0` (REJECTED) with reason code `RATE_LIMIT_EXCEEDED` and does not forward the submission to the adapter. The operator is notified via Sentinel event. Repeated breaches within a 24-hour window trigger a `CASE_OPEN` on the operator persona. The rate limit exists to prevent fee exhaustion attacks against the sovereign budget envelope defined in the `SovereignBudgetBook`.
 
 ---
 
-### A.11 â€” Define `ExternalChainObserver` and explain its co-signing duty in the confirmation process.
+### A.11 — Define `ExternalChainObserver` and explain its co-signing duty in the confirmation process.
 
 **Model answer (3 marks).** The `ExternalChainObserver` is an independent sovereign node that monitors external chain state independently of the primary adapter. Its co-signing duty is to confirm that the anchor transaction has reached the required confirmation depth before the internal record advances to `CONFIRMED=3`. The observer's signature is recorded in the `ForensicLedger` alongside the adapter's confirmation signature. A discrepancy between the adapter's reported depth and the observer's reported depth triggers an automatic `CASE_OPEN` and halts the confirmation state transition until resolved by a Sovereign Auditor.
 
 ---
 
-### A.12 â€” What sovereign duty does the `ForensicLedger` carry, and what entries must it contain for a complete Bitcoin anchor lifecycle?
+### A.12 — What sovereign duty does the `ForensicLedger` carry, and what entries must it contain for a complete Bitcoin anchor lifecycle?
 
 **Model answer (3 marks).** The `ForensicLedger` is the immutable operational diary of all anchor events within a sovereign corridor. For a complete Bitcoin anchor lifecycle it must contain: (1) the submission event with `state_code=1` and LICK signature; (2) the adapter acceptance event with `state_code=2`; (3) the first confirmation event with block height; (4) each subsequent confirmation event up to depth 6; (5) the finality event with `state_code=4`, `finalized_at`, and the `ExternalChainObserver` co-signature; (6) the KoreChain cycle anchor confirming the ledger entry. Any missing entry constitutes a forensic gap requiring written remediation to the Board of Examiners.
 
 ---
 
-### A.13 â€” What criteria does the `ChainSelectionMatrix` use to select among Bitcoin, Ethereum, and TRON for a given anchor operation?
+### A.13 — What criteria does the `ChainSelectionMatrix` use to select among Bitcoin, Ethereum, and TRON for a given anchor operation?
 
-**Model answer (3 marks).** The `ChainSelectionMatrix` applies the following criteria in precedence order: (1) Regulatory jurisdiction â€” if the corridor is subject to a specific jurisdiction's chain preference, that preference governs; (2) Fee ceiling compliance â€” the expected fee must be below the 200 gwei sovereign ceiling or its Bitcoin/TRON equivalent; (3) Confirmation depth SLO â€” the selected chain must deliver confirmation to the required depth within the batch SLO of 300 seconds; (4) Observer availability â€” at least one `ExternalChainObserver` must be active for the selected chain. The matrix result is logged in the `ForensicLedger` with selection rationale retained for seven years.
+**Model answer (3 marks).** The `ChainSelectionMatrix` applies the following criteria in precedence order: (1) Regulatory jurisdiction — if the corridor is subject to a specific jurisdiction's chain preference, that preference governs; (2) Fee ceiling compliance — the expected fee must be below the 200 gwei sovereign ceiling or its Bitcoin/TRON equivalent; (3) Confirmation depth SLO — the selected chain must deliver confirmation to the required depth within the batch SLO of 300 seconds; (4) Observer availability — at least one `ExternalChainObserver` must be active for the selected chain. The matrix result is logged in the `ForensicLedger` with selection rationale retained for seven years.
 
 ---
 
-### A.14 â€” What does the `SovereignBudgetBook` record, and how does it interact with the `FeeMarketOracle`?
+### A.14 — What does the `SovereignBudgetBook` record, and how does it interact with the `FeeMarketOracle`?
 
 **Model answer (3 marks).** The `SovereignBudgetBook` is the sovereign treasury record tracking all anchor costs incurred against each corridor's budget envelope. It records: (1) the corridor identifier, (2) the chain selected, (3) the `FeeMarketOracle` quote at submission time (base_fee x 1.25 + 2 gwei), (4) the actual fee paid on-chain, (5) the variance, (6) cumulative spend against the corridor budget. The `FeeMarketOracle` must query the `SovereignBudgetBook` before committing a fee quote to ensure the proposed spend does not breach the corridor ceiling. If the ceiling would be breached, the operation is suspended and escalated to the Sovereign Treasurer.
 
 ---
 
-### A.15 â€” Describe the `CrossChainBridgePosture` and explain when it triggers a suspension of cross-chain operations.
+### A.15 — Describe the `CrossChainBridgePosture` and explain when it triggers a suspension of cross-chain operations.
 
 **Model answer (3 marks).** The `CrossChainBridgePosture` is the sovereign risk stance governing the use of cross-chain bridges when a direct anchor path is unavailable. It triggers a suspension under three conditions: (1) the bridge's smart contract has not been audited within the sovereign audit cycle; (2) the bridge's liquidity reserve falls below the sovereign minimum; (3) the bridge is under active regulatory investigation in any jurisdiction covered by the five regulatory anchors. A suspension is logged in the `ForensicLedger`, reported to the Board, and maintained until cleared by a Sovereign Auditor. Bridge use is never the default path and requires explicit Board authorisation.
 
 ---
 
-### A.16 â€” Under what conditions does an `ExternalChainObserver` reject a co-signature, and what is the immediate sovereign consequence?
+### A.16 — Under what conditions does an `ExternalChainObserver` reject a co-signature, and what is the immediate sovereign consequence?
 
 **Model answer (3 marks).** An `ExternalChainObserver` rejects a co-signature when: (1) its independently observed confirmation depth is less than the required sovereign constant (6 for Bitcoin, 12 for Ethereum, 19 for TRON); (2) the transaction hash reported by the adapter does not match the hash retrieved from the observer's own chain node; or (3) the observer's chain node is out of sync and cannot provide a verified state. The immediate sovereign consequence is that the `ForensicLedger` records the rejection with the observer's dissent signature, the internal record is held at `CONFIRMED=3` without advancing to `FINALIZED=4`, and a `CASE_OPEN` is raised on the adapter operator persona until the discrepancy is resolved.
 
 ---
 
-### A.17 â€” A `ForensicLedger` audit reveals a 47-minute gap between `state_code=2` (ACCEPTED) and `state_code=3` (CONFIRMED) for an Ethereum anchor. What does sovereign doctrine require?
+### A.17 — A `ForensicLedger` audit reveals a 47-minute gap between `state_code=2` (ACCEPTED) and `state_code=3` (CONFIRMED) for an Ethereum anchor. What does sovereign doctrine require?
 
 **Model answer (3 marks).** A 47-minute gap exceeds the batch SLO of 300 seconds (5 minutes) by a factor of approximately nine. Sovereign doctrine requires: (1) immediate escalation to `CASE_ELEVATED` and engagement of a Sovereign Auditor; (2) a forensic reconstruction using the `EvidenceRecoveryKit` to determine whether the anchor transaction was submitted to Ethereum and, if so, its on-chain status; (3) a written explanation to the Board of Examiners within 24 hours; (4) if the transaction is found on-chain at depth 12, a gap-fill entry in the `ForensicLedger` with a corrective action narrative; (5) if no on-chain evidence is found, the anchor is treated as failed and must be resubmitted. All records are retained for seven years.
 
 ---
 
-### A.18 â€” The `ChainSelectionMatrix` evaluates all three chains for a corridor anchor. Bitcoin's fee exceeds the ceiling, Ethereum's observer is offline, and TRON cannot meet the confirmation depth SLO. What does sovereign doctrine prescribe?
+### A.18 — The `ChainSelectionMatrix` evaluates all three chains for a corridor anchor. Bitcoin's fee exceeds the ceiling, Ethereum's observer is offline, and TRON cannot meet the confirmation depth SLO. What does sovereign doctrine prescribe?
 
 **Model answer (3 marks).** When no chain satisfies all criteria simultaneously, sovereign doctrine prescribes a hold-and-escalate posture: (1) the anchor submission is placed in `PENDING=1` without progressing; (2) the `SovereignBudgetBook` and the Board of Examiners are notified immediately; (3) the operator may not substitute a bridge path without explicit Board authorisation; (4) the hold is documented in the `ForensicLedger` with a rationale entry; (5) if the hold persists beyond 300 seconds, it escalates to `STUCK=5` and a `CASE_ELEVATED` is opened. The sovereign posture prioritises evidence integrity over operational throughput; no anchor may proceed on a degraded path without sovereign authorisation.
 
 ---
 
-### A.19 â€” Describe the `SovereignBudgetBook` escalation procedure when a corridor's cumulative anchor spend reaches 80% of its budget envelope.
+### A.19 — Describe the `SovereignBudgetBook` escalation procedure when a corridor's cumulative anchor spend reaches 80% of its budget envelope.
 
-**Model answer (3 marks).** When cumulative anchor spend reaches 80%, the `SovereignBudgetBook` emits a warning event to the Sovereign Treasurer and the corridor's designated operator. At 90%, it emits a critical event and the `FeeMarketOracle` begins applying a conservative multiplier (1.0x base_fee) to reduce discretionary spend. At 100%, the corridor is suspended automatically â€” no further anchor submissions are accepted until the Sovereign Treasurer authorises a budget replenishment, which is itself an evidence event logged in the `ForensicLedger`. All threshold events, Treasurer decisions, and replenishment records are retained for seven years.
+**Model answer (3 marks).** When cumulative anchor spend reaches 80%, the `SovereignBudgetBook` emits a warning event to the Sovereign Treasurer and the corridor's designated operator. At 90%, it emits a critical event and the `FeeMarketOracle` begins applying a conservative multiplier (1.0x base_fee) to reduce discretionary spend. At 100%, the corridor is suspended automatically — no further anchor submissions are accepted until the Sovereign Treasurer authorises a budget replenishment, which is itself an evidence event logged in the `ForensicLedger`. All threshold events, Treasurer decisions, and replenishment records are retained for seven years.
 
 ---
 
-### A.20 â€” Explain the `CrossChainBridgePosture` duty when a corridor's primary Bitcoin anchor path is unavailable for more than 24 hours.
+### A.20 — Explain the `CrossChainBridgePosture` duty when a corridor's primary Bitcoin anchor path is unavailable for more than 24 hours.
 
 **Model answer (3 marks).** When the primary Bitcoin anchor path is unavailable for more than 24 hours, the `CrossChainBridgePosture` doctrine applies as follows: (1) the operator must submit a formal unavailability report to the Board within the first 4 hours; (2) the Board may, at its sole discretion, authorise a time-limited bridge path to an Ethereum or TRON anchor as a substitute; (3) the authorisation is recorded as a governance event on KoreChain; (4) each bridge-path anchor carries additional `ForensicLedger` entries documenting the authorisation reference; (5) upon restoration of the Bitcoin path, the Board reviews all bridge-path anchors for equivalence and signs off each individually before they are treated as fully sovereign.
 
 ---
 
-## 5. Section B â€” Scenario Questions (70 marks)
+## 5. Section B — Scenario Questions (70 marks)
 
 Three scenarios with sub-questions. The candidate demonstrates sovereign analysis, not factual recall alone. Each answer must cite sovereign constants, regulatory anchors, and doctrinal pillars.
 
 ---
 
-### B.01 â€” Bitcoin Re-org and Evidence Conflict (24 marks)
+### B.01 — Bitcoin Re-org and Evidence Conflict (24 marks)
 
 **Scenario.** At 09:14:32 UTC a production operator submits a signed `ExternalAnchorPayload` for a Bitcoin OP_RETURN anchor. The LICK gateway accepts the submission (HMAC-SHA256 verified, RSA-4096 signature valid). The Bitcoin adapter records `state_code=2` (ACCEPTED). At 09:14:38 UTC the `BitcoinOpReturn` transaction is broadcast. At 09:20:11 UTC the transaction reaches confirmation depth 3. At 09:28:44 UTC the adapter reports depth 5 and writes a `ForensicLedger` entry. At 09:29:01 UTC the `ExternalChainObserver` reports a reorg that replaces the block at depth 5, resetting the transaction to depth 4. The `ForensicLedger` already contains the depth-5 entry.
 
-#### B.01.1 (8 marks) â€” Identify the sovereign conflict and state the immediate operator duty.
+#### B.01.1 (8 marks) — Identify the sovereign conflict and state the immediate operator duty.
 
 **Model answer.** The sovereign conflict is between the adapter's `ForensicLedger` entry (depth 5, written at 09:28:44) and the `ExternalChainObserver` dissent (depth 4, reported at 09:29:01). The `ForensicLedger` contains a state no longer consistent with external chain reality. Pillar 4 (Re-org tolerance and confirmation depth discipline) and Pillar 5 (Chain-specific forensics and evidence retrieval) are in tension. The immediate operator duty is: (1) halt any downstream processing that relied on the depth-5 entry; (2) record the observer dissent in the `ForensicLedger` as a corrective entry with timestamp; (3) revert the internal record to `CONFIRMED=3` with depth=4; (4) not advance to `FINALIZED=4` until depth 6 is independently confirmed by both adapter and observer with matching transaction hashes.
 
-#### B.01.2 (8 marks) â€” What evidence artefacts must the operator produce for the Board within 24 hours?
+#### B.01.2 (8 marks) — What evidence artefacts must the operator produce for the Board within 24 hours?
 
 **Model answer.** The operator must produce: (1) the original `ExternalAnchorPayload` record with LICK signature and `state_code=2` timestamp; (2) the `BitcoinOpReturn` broadcast record with transaction hash and broadcast timestamp; (3) the `ForensicLedger` entries from depth-1 through depth-5 including the erroneous depth-5 entry; (4) the `ExternalChainObserver` dissent record with the reorg block header and the observer's dissent signature; (5) the corrective `ForensicLedger` entry reverting to depth=4; (6) the subsequent depth-5 and depth-6 entries, once confirmed, with observer co-signatures on both; (7) the incident narrative signed by the operator and a Sovereign Auditor. All artefacts are retained for seven years.
 
-#### B.01.3 (8 marks) â€” Which three regulatory anchors apply and what does each require?
+#### B.01.3 (8 marks) — Which three regulatory anchors apply and what does each require?
 
-**Model answer.** The three applicable regulatory anchors are: (1) FATF Recommendation 15 (New Technologies) â€” requires that the re-org event and its resolution are documented with a complete audit trail, demonstrating that the virtual asset service provider maintained operational integrity throughout; (2) EU MiCAR (Markets in Crypto-Assets Regulation) â€” requires that operational resilience events are reported in the manner specified by the regulation, including evidence that the corrective action was proportionate and timely; (3) UK FCA Cryptoasset Financial Promotions Regime â€” requires that any representation of anchor status is accurate and that records corrected after a re-org are flagged as such with both the original and corrected versions retained. Retention period for all artefacts is seven years; matters entering Bond Court adjudication are retained indefinitely.
+**Model answer.** The three applicable regulatory anchors are: (1) FATF Recommendation 15 (New Technologies) — requires that the re-org event and its resolution are documented with a complete audit trail, demonstrating that the virtual asset service provider maintained operational integrity throughout; (2) EU MiCAR (Markets in Crypto-Assets Regulation) — requires that operational resilience events are reported in the manner specified by the regulation, including evidence that the corrective action was proportionate and timely; (3) UK FCA Cryptoasset Financial Promotions Regime — requires that any representation of anchor status is accurate and that records corrected after a re-org are flagged as such with both the original and corrected versions retained. Retention period for all artefacts is seven years; matters entering Bond Court adjudication are retained indefinitely.
 
 ---
 
-### B.02 â€” Ethereum Fee Ceiling Breach (24 marks)
+### B.02 — Ethereum Fee Ceiling Breach (24 marks)
 
 **Scenario.** At 14:45:00 UTC a batch anchor job for corridor `corridor:production:ea-003` submits 12 `EthereumAnchorContract` transactions. The `FeeMarketOracle` quotes 190 gwei for each. At 14:45:03 UTC the Ethereum base fee spikes due to a competing MEV event. The `FeeMarketOracle` recalculates: `base_fee x 1.25 + 2 gwei` now yields 218 gwei for transaction 7. The `SovereignBudgetBook` shows the corridor at 88% of its budget envelope. The adapter has submitted transactions 1-6 and is about to submit transaction 7.
 
-#### B.02.1 (8 marks) â€” State the sovereign posture and the adapter's required action when the 218 gwei quote is generated.
+#### B.02.1 (8 marks) — State the sovereign posture and the adapter's required action when the 218 gwei quote is generated.
 
 **Model answer.** The sovereign fee ceiling is 200 gwei. A quote of 218 gwei breaches the ceiling, so the adapter must not submit transaction 7. The required action is: (1) suspend the batch job and transition transactions 7-12 to `PENDING=1`; (2) log the fee-ceiling breach event in the `ForensicLedger` with the `FeeMarketOracle` computation record (base_fee value, multiplier, priority tip, and result); (3) notify the `SovereignBudgetBook` of the suspension; (4) alert the Sovereign Treasurer and the corridor operator via Sentinel; (5) await explicit Sovereign Treasurer authorisation before resuming. Transactions 1-6 that were already submitted at a valid fee are unaffected and continue through their confirmation lifecycle. The suspension itself is an evidence event retained for seven years.
 
-#### B.02.2 (8 marks) â€” The Sovereign Treasurer authorises a one-time fee ceiling waiver to 240 gwei for transactions 7-12. What governance record must exist?
+#### B.02.2 (8 marks) — The Sovereign Treasurer authorises a one-time fee ceiling waiver to 240 gwei for transactions 7-12. What governance record must exist?
 
 **Model answer.** The governance record must contain: (1) the Treasurer's authorisation statement referencing the corridor identifier, the transaction range (7-12), the approved ceiling (240 gwei), and the time window for which the waiver is valid; (2) the Treasurer's KoreID persona certificate signature over the authorisation; (3) a KoreChain cycle anchor of the authorisation record, immutably timestamping the waiver on KoreChain; (4) a `ForensicLedger` entry linking each of transactions 7-12 to the waiver reference; (5) a `SovereignBudgetBook` entry recording the waiver and the resulting exceedance of the standard 200 gwei ceiling. This governance record must exist before transaction 7 is submitted; it is the artefact the Board of Examiners and any regulator would inspect.
 
-#### B.02.3 (8 marks) â€” Which regulatory anchor specifically governs fee transparency and what must the operator disclose?
+#### B.02.3 (8 marks) — Which regulatory anchor specifically governs fee transparency and what must the operator disclose?
 
-**Model answer.** EU MiCAR (Markets in Crypto-Assets Regulation) specifically governs fee transparency for crypto-asset operations. Under MiCAR, the operator must disclose: (1) the fee computation methodology â€” the `FeeMarketOracle` formula (1.25 x base_fee + 2 gwei priority, ceiling 200 gwei standard); (2) any waiver granted and its full authorisation chain; (3) the actual fees paid versus the quoted fees with variance explained; (4) the impact on the corridor's sovereign budget envelope. Additionally, FATF Recommendation 15 requires that the fee waiver decision-making trail is fully auditable and independently verifiable. All disclosure records are retained for seven years and form part of the sovereign compliance package for the corridor.
+**Model answer.** EU MiCAR (Markets in Crypto-Assets Regulation) specifically governs fee transparency for crypto-asset operations. Under MiCAR, the operator must disclose: (1) the fee computation methodology — the `FeeMarketOracle` formula (1.25 x base_fee + 2 gwei priority, ceiling 200 gwei standard); (2) any waiver granted and its full authorisation chain; (3) the actual fees paid versus the quoted fees with variance explained; (4) the impact on the corridor's sovereign budget envelope. Additionally, FATF Recommendation 15 requires that the fee waiver decision-making trail is fully auditable and independently verifiable. All disclosure records are retained for seven years and form part of the sovereign compliance package for the corridor.
 
 ---
 
-### B.03 â€” TRON Observer Discrepancy Under Network Stress (22 marks)
+### B.03 — TRON Observer Discrepancy Under Network Stress (22 marks)
 
 **Scenario.** A `TronAnchorTx` for corridor `corridor:production:ea-007` is broadcast at 11:00:00 UTC. At 11:01:30 UTC the TRON adapter reports `state_code=3` (CONFIRMED) at depth 10. The `ExternalChainObserver` for TRON reports the transaction at depth 8. The discrepancy is 2 depths. The sovereign confirmation requirement for TRON is depth 19. The `ForensicLedger` contains the adapter's depth-10 entry. The `AnchorRateLimit` for the corridor permits 4 anchors per 15-minute cycle; this is anchor 4 of 4 for the current cycle.
 
-#### B.03.1 (8 marks) â€” Diagnose the discrepancy and state the sovereign resolution path.
+#### B.03.1 (8 marks) — Diagnose the discrepancy and state the sovereign resolution path.
 
-**Model answer.** A 2-depth discrepancy at TRON (adapter depth 10 versus observer depth 8) is not immediately critical â€” both are below the required depth of 19 â€” but it indicates that the adapter and the observer are not synchronised to the same chain state. The sovereign resolution path is: (1) the `ForensicLedger` records both reported depths with respective node identifiers and timestamps; (2) the internal state is held at `CONFIRMED=3` using the lower depth (8) as the conservative figure; (3) a reconciliation query is sent to both nodes to determine which is behind; (4) the lagging node is flagged for resync; (5) progression to `FINALIZED=4` requires both adapter and observer to independently confirm depth 19 with matching transaction hashes. If the discrepancy is not resolved within 300 seconds, a `CASE_OPEN` is raised on the adapter operator persona.
+**Model answer.** A 2-depth discrepancy at TRON (adapter depth 10 versus observer depth 8) is not immediately critical — both are below the required depth of 19 — but it indicates that the adapter and the observer are not synchronised to the same chain state. The sovereign resolution path is: (1) the `ForensicLedger` records both reported depths with respective node identifiers and timestamps; (2) the internal state is held at `CONFIRMED=3` using the lower depth (8) as the conservative figure; (3) a reconciliation query is sent to both nodes to determine which is behind; (4) the lagging node is flagged for resync; (5) progression to `FINALIZED=4` requires both adapter and observer to independently confirm depth 19 with matching transaction hashes. If the discrepancy is not resolved within 300 seconds, a `CASE_OPEN` is raised on the adapter operator persona.
 
-#### B.03.2 (8 marks) â€” This is anchor 4 of 4 for the current cycle. The next KoreChain cycle opens in 6 minutes. What are the rate-limit implications?
+#### B.03.2 (8 marks) — This is anchor 4 of 4 for the current cycle. The next KoreChain cycle opens in 6 minutes. What are the rate-limit implications?
 
-**Model answer.** The corridor has consumed its full `AnchorRateLimit` allocation (4 of 4) for the current 15-minute KoreChain cycle. No further anchor submissions are permitted until the next cycle opens. The implications are: (1) if the TRON discrepancy is not resolved before the cycle boundary, the resolution evidence â€” the depth-19 co-signatures â€” will be recorded in the next cycle's `ForensicLedger` block; this is permissible provided the resolution entry cross-references the originating submission timestamp; (2) any operator attempt to submit a fifth anchor in the current cycle receives `state_code=0` (REJECTED, reason `RATE_LIMIT_EXCEEDED`); (3) the `SovereignBudgetBook` records the cycle's anchor count for audit; (4) the cross-cycle resolution must document that the originating submission and the finality event belong to the same operational sequence, maintaining audit continuity across the cycle boundary.
+**Model answer.** The corridor has consumed its full `AnchorRateLimit` allocation (4 of 4) for the current 15-minute KoreChain cycle. No further anchor submissions are permitted until the next cycle opens. The implications are: (1) if the TRON discrepancy is not resolved before the cycle boundary, the resolution evidence — the depth-19 co-signatures — will be recorded in the next cycle's `ForensicLedger` block; this is permissible provided the resolution entry cross-references the originating submission timestamp; (2) any operator attempt to submit a fifth anchor in the current cycle receives `state_code=0` (REJECTED, reason `RATE_LIMIT_EXCEEDED`); (3) the `SovereignBudgetBook` records the cycle's anchor count for audit; (4) the cross-cycle resolution must document that the originating submission and the finality event belong to the same operational sequence, maintaining audit continuity across the cycle boundary.
 
-#### B.03.3 (6 marks) â€” State the regulatory anchor governing observer independence and explain its requirement.
+#### B.03.3 (6 marks) — State the regulatory anchor governing observer independence and explain its requirement.
 
 **Model answer.** FATF Recommendation 15 (New Technologies) governs observer independence. It requires that the confirmation process for virtual asset transactions is not solely dependent on the transacting party's own systems. The `ExternalChainObserver` satisfies this requirement by providing independent node verification. The FATF requirement mandates that the independence of the observer is documented: the observer must be operated by a separate sovereign entity (not the adapter operator), its node configuration must be auditable, and its co-signatures must be cryptographically verifiable against a published key. The observer's operational record, including all discrepancies and their resolution, is retained for seven years as evidence of ongoing FATF compliance.
 
 ---
 
-## 6. Section C â€” Artefact Inspection (30 marks)
+## 6. Section C — Artefact Inspection (30 marks)
 
 Three artefacts for inspection. Each requires identification of compliance concerns and a corrective action statement. Artefacts are synthetic and provided for examination purposes only.
 
 ---
 
-### C.01 â€” `ExternalAnchorPayload` artefact inspection (10 marks)
+### C.01 — `ExternalAnchorPayload` artefact inspection (10 marks)
 
 **Artefact extract.**
 
@@ -277,7 +277,7 @@ Three artefacts for inspection. Each requires identification of compliance conce
 
 **C.01.1 (4 marks).** Identify two compliance concerns. Cite the doctrinal basis for each.
 
-**Model answer.** (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` at 14:26:00, which is 3 minutes and 55 seconds after `recorded_at` (14:22:05) â€” this exceeds the 90-second write SLO by approximately 145 seconds and the `slo_deadline` (14:23:35) has passed. This violates Pillar 2 (Anchor transaction lifecycle â€” submit, confirm, prove) and constitutes a sovereign evidence gap. (2) `state_code=2` (ACCEPTED) has been held for nearly 4 minutes without progressing â€” indicating the anchor transaction has either not been broadcast or has not received its first confirmation; either outcome requires immediate investigation and the `ExternalChainObserver` should have flagged this within the SLO window.
+**Model answer.** (1) `anchor_tx_id` is `null` and `anchor_pending` is `true` at 14:26:00, which is 3 minutes and 55 seconds after `recorded_at` (14:22:05) — this exceeds the 90-second write SLO by approximately 145 seconds and the `slo_deadline` (14:23:35) has passed. This violates Pillar 2 (Anchor transaction lifecycle — submit, confirm, prove) and constitutes a sovereign evidence gap. (2) `state_code=2` (ACCEPTED) has been held for nearly 4 minutes without progressing — indicating the anchor transaction has either not been broadcast or has not received its first confirmation; either outcome requires immediate investigation and the `ExternalChainObserver` should have flagged this within the SLO window.
 
 **C.01.2 (6 marks).** Draft the corrective action the Board of Examiners would require.
 
@@ -285,7 +285,7 @@ Three artefacts for inspection. Each requires identification of compliance conce
 
 ---
 
-### C.02 â€” `TronAnchorTx` artefact inspection (10 marks)
+### C.02 — `TronAnchorTx` artefact inspection (10 marks)
 
 **Artefact extract.**
 
@@ -308,15 +308,15 @@ Three artefacts for inspection. Each requires identification of compliance conce
 
 **C.02.1 (4 marks).** Identify two compliance concerns. Cite the doctrinal basis for each.
 
-**Model answer.** (1) `state_code=4` (FINALIZED) with `confirmation_depth=14` when `required_depth=19` â€” the record has been marked FINALIZED before reaching the sovereign confirmation depth for TRON. This directly violates Pillar 4 (Re-org tolerance and confirmation depth discipline); a record may not advance to FINALIZED until the sovereign constant (19 for TRON) is satisfied. (2) `observer_cosigned=false` â€” the `ExternalChainObserver` has not co-signed this confirmation. Sovereign doctrine requires the observer's independent co-signature before `FINALIZED=4` is set. A finality record without the observer co-signature is inadmissible as evidence before the Board of Examiners and fails the scrutiny test of Pillar 7.
+**Model answer.** (1) `state_code=4` (FINALIZED) with `confirmation_depth=14` when `required_depth=19` — the record has been marked FINALIZED before reaching the sovereign confirmation depth for TRON. This directly violates Pillar 4 (Re-org tolerance and confirmation depth discipline); a record may not advance to FINALIZED until the sovereign constant (19 for TRON) is satisfied. (2) `observer_cosigned=false` — the `ExternalChainObserver` has not co-signed this confirmation. Sovereign doctrine requires the observer's independent co-signature before `FINALIZED=4` is set. A finality record without the observer co-signature is inadmissible as evidence before the Board of Examiners and fails the scrutiny test of Pillar 7.
 
 **C.02.2 (6 marks).** Draft the corrective action the Board of Examiners would require.
 
-**Model answer.** The corrective action is: (1) immediately revert `state_code` to `CONFIRMED=3` â€” a FINALIZED record that does not satisfy sovereign depth and observer requirements must be corrected; (2) log the premature finality entry as an error record in the `ForensicLedger` with the timestamp of detection; (3) instruct the `ExternalChainObserver` to confirm the current depth for the transaction; (4) once both adapter and observer independently confirm depth 19 with matching transaction hashes, issue a corrected `FINALIZED=4` entry with the observer co-signature; (5) submit a written explanation to the Board within 24 hours identifying why the finality trigger fired at depth 14; (6) audit the adapter's finality logic to identify whether this is a systemic defect; (7) retain all records â€” original error, corrective entries, and the explanation â€” for seven years.
+**Model answer.** The corrective action is: (1) immediately revert `state_code` to `CONFIRMED=3` — a FINALIZED record that does not satisfy sovereign depth and observer requirements must be corrected; (2) log the premature finality entry as an error record in the `ForensicLedger` with the timestamp of detection; (3) instruct the `ExternalChainObserver` to confirm the current depth for the transaction; (4) once both adapter and observer independently confirm depth 19 with matching transaction hashes, issue a corrected `FINALIZED=4` entry with the observer co-signature; (5) submit a written explanation to the Board within 24 hours identifying why the finality trigger fired at depth 14; (6) audit the adapter's finality logic to identify whether this is a systemic defect; (7) retain all records — original error, corrective entries, and the explanation — for seven years.
 
 ---
 
-### C.03 â€” `SovereignBudgetBook` corridor entry inspection (10 marks)
+### C.03 — `SovereignBudgetBook` corridor entry inspection (10 marks)
 
 **Artefact extract.**
 
@@ -338,17 +338,17 @@ Three artefacts for inspection. Each requires identification of compliance conce
 
 **C.03.1 (4 marks).** Identify two compliance concerns. Cite the doctrinal basis for each.
 
-**Model answer.** (1) `anchor_count=7` against `rate_limit=4` â€” the corridor has submitted 7 anchors in a single 15-minute KoreChain cycle when the rate limit is 4. Each of the 3 excess submissions should have been rejected with `state_code=0` (REJECTED, reason `RATE_LIMIT_EXCEEDED`). If processed, the `AnchorRateLimit` sovereign control has failed, violating Pillar 3 (Fee market posture and sovereign budget envelope). (2) `budget_utilisation_pct=265` â€” cumulative spend is 265% of the budget envelope. The `SovereignBudgetBook` should have suspended operations at 100% utilisation and required Sovereign Treasurer authorisation. Processing anchors to 265% without documented authorisation constitutes a material governance breach affecting Pillars 3 and 7.
+**Model answer.** (1) `anchor_count=7` against `rate_limit=4` — the corridor has submitted 7 anchors in a single 15-minute KoreChain cycle when the rate limit is 4. Each of the 3 excess submissions should have been rejected with `state_code=0` (REJECTED, reason `RATE_LIMIT_EXCEEDED`). If processed, the `AnchorRateLimit` sovereign control has failed, violating Pillar 3 (Fee market posture and sovereign budget envelope). (2) `budget_utilisation_pct=265` — cumulative spend is 265% of the budget envelope. The `SovereignBudgetBook` should have suspended operations at 100% utilisation and required Sovereign Treasurer authorisation. Processing anchors to 265% without documented authorisation constitutes a material governance breach affecting Pillars 3 and 7.
 
 **C.03.2 (6 marks).** Draft the corrective action the Board of Examiners would require.
 
-**Model answer.** The corrective action is: (1) immediately suspend all further anchor submissions for corridor `corridor:production:ea-012` pending a full audit; (2) retrieve the `ForensicLedger` entries for all 7 anchors in the cycle to determine whether the 3 excess anchors were processed or whether rejection records exist; (3) if processed without rejection, open a `CASE_ELEVATED` on the adapter operator and on the `AnchorRateLimit` subsystem owner; (4) determine whether a Sovereign Treasurer authorisation exists for the budget overrun â€” if it does, verify it is properly anchored on KoreChain; (5) if no authorisation exists, report the budget overrun to the Board and to the applicable regulatory authority under MAS PS-N02 or EU MiCAR depending on jurisdiction; (6) implement a corrective configuration patch for the `AnchorRateLimit` enforcement logic; (7) retain all records for seven years with the corrective action narrative.
+**Model answer.** The corrective action is: (1) immediately suspend all further anchor submissions for corridor `corridor:production:ea-012` pending a full audit; (2) retrieve the `ForensicLedger` entries for all 7 anchors in the cycle to determine whether the 3 excess anchors were processed or whether rejection records exist; (3) if processed without rejection, open a `CASE_ELEVATED` on the adapter operator and on the `AnchorRateLimit` subsystem owner; (4) determine whether a Sovereign Treasurer authorisation exists for the budget overrun — if it does, verify it is properly anchored on KoreChain; (5) if no authorisation exists, report the budget overrun to the Board and to the applicable regulatory authority under MAS PS-N02 or EU MiCAR depending on jurisdiction; (6) implement a corrective configuration patch for the `AnchorRateLimit` enforcement logic; (7) retain all records for seven years with the corrective action narrative.
 
 ---
 
-## 7. Section D â€” Doctrinal Essay (40 marks)
+## 7. Section D — Doctrinal Essay (40 marks)
 
-### D.01 â€” The Sovereign Posture of External Anchors (40 marks)
+### D.01 — The Sovereign Posture of External Anchors (40 marks)
 
 **Essay question.** Compose a structured analytical essay addressing all five of the following components:
 
@@ -364,14 +364,14 @@ Three artefacts for inspection. Each requires identification of compliance conce
 
 | Component | Maximum marks | Pass standard | Distinction standard |
 |---|---:|---|---|
-| Seven pillars â€” stated and defended with necessity argument | 10 | States all 7; brief defence each | States all 7; argues necessity with operational examples |
-| `ExternalAnchorPayload` / `ConfirmationDepth` interaction â€” sovereign constants cited | 8 | Explains interaction; cites at least 2 constants | Cites all relevant constants; links to forensic evidence chain |
-| Regulatory anchors â€” all five applied to Bitcoin, Ethereum, TRON | 8 | Names 4 of 5; applies 3 to chains | Names all 5; applies each to at least one chain with specific requirement |
-| Failure scenario â€” two or more governing concepts; detect, contain, document | 8 | Plausible scenario; two concepts; describes detection | Complex scenario; 3+ concepts; full detect, contain, document cycle |
-| Bond of Honour â€” credential holder duty in daily operations | 6 | States duty; links to evidence | Links to specific operational moments; explains why bond duty is not optional |
+| Seven pillars — stated and defended with necessity argument | 10 | States all 7; brief defence each | States all 7; argues necessity with operational examples |
+| `ExternalAnchorPayload` / `ConfirmationDepth` interaction — sovereign constants cited | 8 | Explains interaction; cites at least 2 constants | Cites all relevant constants; links to forensic evidence chain |
+| Regulatory anchors — all five applied to Bitcoin, Ethereum, TRON | 8 | Names 4 of 5; applies 3 to chains | Names all 5; applies each to at least one chain with specific requirement |
+| Failure scenario — two or more governing concepts; detect, contain, document | 8 | Plausible scenario; two concepts; describes detection | Complex scenario; 3+ concepts; full detect, contain, document cycle |
+| Bond of Honour — credential holder duty in daily operations | 6 | States duty; links to evidence | Links to specific operational moments; explains why bond duty is not optional |
 | **Total** | **40** | **24** | **32** |
 
-**Distinction signal.** A distinction essay makes a self-consistent argument about why the sovereign posture is necessary â€” not merely good practice â€” cites production-faithful values (depths 6/12/19, fee formula, SLOs 90s/300s), and treats the Bond of Honour as a substantive legal instrument rather than a procedural formality.
+**Distinction signal.** A distinction essay makes a self-consistent argument about why the sovereign posture is necessary — not merely good practice — cites production-faithful values (depths 6/12/19, fee formula, SLOs 90s/300s), and treats the Bond of Honour as a substantive legal instrument rather than a procedural formality.
 
 **Pass signal.** A pass essay states correct facts, identifies regulatory anchors by name, and demonstrates that the candidate can apply doctrine to a failure scenario rather than merely describing it.
 
@@ -426,10 +426,10 @@ Before computing the aggregate total, verify that the candidate's Section B aggr
 
 Candidates receive written feedback within five working days of the mock sitting. Feedback addresses four dimensions:
 
-1. **Conceptual accuracy** â€” whether the candidate's factual statements about sovereign constants, enums, and regulatory anchors are correct.
-2. **Evidence discipline** â€” whether the candidate demonstrates that evidence must be specific, retained, and linked to the anchor lifecycle at each stage.
-3. **Regulatory anchoring** â€” whether the candidate correctly identifies which regulatory anchor applies in each scenario and what it specifically requires.
-4. **Examination prose standard** â€” whether the candidate writes with the clarity and precision expected of a sovereign institutional examination; whether answers are structured and claims are supported.
+1. **Conceptual accuracy** — whether the candidate's factual statements about sovereign constants, enums, and regulatory anchors are correct.
+2. **Evidence discipline** — whether the candidate demonstrates that evidence must be specific, retained, and linked to the anchor lifecycle at each stage.
+3. **Regulatory anchoring** — whether the candidate correctly identifies which regulatory anchor applies in each scenario and what it specifically requires.
+4. **Examination prose standard** — whether the candidate writes with the clarity and precision expected of a sovereign institutional examination; whether answers are structured and claims are supported.
 
 Candidates who pass the mock with distinction are considered on track for distinction in the live sitting and receive a commendation note. Candidates who pass but do not reach distinction receive targeted guidance on the dimension where marks were lost. Candidates who do not pass are directed to specific sections of the 02-handbook for remediation and must complete an additional supervised lab exercise before the live sitting.
 
@@ -443,7 +443,7 @@ By sitting this mock examination, the candidate acknowledges that all answers ar
 
 ---
 
-## 11. Appendix A â€” Sovereign Constants Quick Reference
+## 11. Appendix A — Sovereign Constants Quick Reference
 
 The following constants are in force at the date of this examination. These values are not distributed to candidates during the sitting; they are reproduced here for examiner calibration and post-sitting feedback.
 
@@ -474,7 +474,7 @@ The following constants are in force at the date of this examination. These valu
 
 ---
 
-## 12. Appendix B â€” Regulatory Anchor Summary
+## 12. Appendix B — Regulatory Anchor Summary
 
 | Anchor | Jurisdiction | Key requirement in External Anchors context |
 |---|---|---|
@@ -486,7 +486,7 @@ The following constants are in force at the date of this examination. These valu
 
 ---
 
-## 13. Appendix C â€” Fifteen Governing Concepts Reference
+## 13. Appendix C — Fifteen Governing Concepts Reference
 
 | Concept | Definition |
 |---|---|
@@ -508,7 +508,7 @@ The following constants are in force at the date of this examination. These valu
 
 ---
 
-## 14. Appendix D â€” TransactionState Reference
+## 14. Appendix D — TransactionState Reference
 
 The following state machine governs all anchor transaction records across all three external chains.
 
@@ -529,7 +529,7 @@ Examiners should award no credit to a candidate who states that FINALIZED is rea
 *End of mock examination and marking guidance.*
 
 *Document reference: KN-CM-DLT-EA-A-001 / 04-mock-exam.md*
-*Credential: KN-A-DLT-EA â€” External Anchors â€” Associate*
+*Credential: KN-A-DLT-EA — External Anchors — Associate*
 *Issued under Bond of Honour. Reproduction without authorisation is a Bond of Honour breach.*
 
 ---
@@ -538,7 +538,7 @@ Examiners should award no credit to a candidate who states that FINALIZED is rea
 
 This appendix provides calibration examples for Section A marking. Examiners use these to ensure consistent application of the 3/2/1/0 scale across the examination cohort.
 
-### E.1 â€” Calibration example for A.02 (ConfirmationDepth failure)
+### E.1 — Calibration example for A.02 (ConfirmationDepth failure)
 
 **Candidate response (3 marks awarded).** When a Bitcoin anchor fails to reach depth 6 within the ReorgWindow, the system transitions the record to STUCK (state_code=5). A Sentinel CASE_OPEN is opened on the operator persona. The operator halts downstream work, attempts re-confirmation, and if depth 6 is not reached after three attempts escalates to CASE_ELEVATED with Sovereign Auditor engagement. All re-attempt records are retained for seven years.
 
@@ -552,7 +552,7 @@ This appendix provides calibration examples for Section A marking. Examiners use
 
 **Examiner note.** One mark: identifies the concept; no enum, no Sentinel detail, no retention, no escalation path.
 
-### E.2 â€” Calibration example for A.16 (ExternalChainObserver rejection)
+### E.2 — Calibration example for A.16 (ExternalChainObserver rejection)
 
 **Candidate response (3 marks awarded).** The ExternalChainObserver rejects a co-signature when its independently observed depth is below the sovereign constant (6 Bitcoin, 12 Ethereum, 19 TRON), when the transaction hash does not match, or when its node is out of sync. The immediate consequence is a ForensicLedger rejection entry, the record is held at CONFIRMED=3 without advancing to FINALIZED=4, and a CASE_OPEN is raised on the adapter operator persona.
 
@@ -566,7 +566,7 @@ This appendix provides calibration examples for Section A marking. Examiners use
 
 **Examiner note.** One mark: identifies the concept; no specifics on depth constants, no sovereign consequence described.
 
-### E.3 â€” Common full-mark patterns for Section A
+### E.3 — Common full-mark patterns for Section A
 
 The following patterns, when present, reliably indicate a 3-mark answer:
 
@@ -584,7 +584,7 @@ Examiners who are uncertain about a borderline 2/3 mark should ask: does the can
 
 This appendix lists misconceptions that recur across cohorts. Examiners should not penalise candidates for absence of these patterns, but should award reduced marks where these errors are present.
 
-### F.1 â€” Confirmation depth misconceptions
+### F.1 — Confirmation depth misconceptions
 
 **Misconception.** "The confirmation depth for all chains is the same and can be set by the operator."
 
@@ -594,7 +594,7 @@ This appendix lists misconceptions that recur across cohorts. Examiners should n
 
 **Correction.** FINALIZED (state_code=4) requires both the sovereign confirmation depth AND the ExternalChainObserver co-signature. A record advanced to FINALIZED without both requirements is inadmissible before the Board of Examiners.
 
-### F.2 â€” Fee oracle misconceptions
+### F.2 — Fee oracle misconceptions
 
 **Misconception.** "The fee oracle sets the fee to whatever the market charges."
 

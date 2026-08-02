@@ -23,10 +23,10 @@ def get_auth_token():
     )
     if response.status_code == 200:
         result = response.json()
-        print(f"âœ… Authentication successful")
+        print(f"✅ Authentication successful")
         return result.get("token")
     else:
-        print(f"âŒ Authentication failed: {response.status_code}")
+        print(f"❌ Authentication failed: {response.status_code}")
         return None
 
 
@@ -59,7 +59,7 @@ def create_absa_sovereign_vault(auth_token):
 
     if response.status_code == 200:
         result = response.json()
-        print(f"âœ… ABSA sovereign vault created successfully:")
+        print(f"✅ ABSA sovereign vault created successfully:")
         print(f"   Vault ID: {result.get('vaultId')}")
         print(f"   Bank: {result.get('bankName')}")
         print(f"   SWIFT: {result.get('swiftCode')}")
@@ -73,7 +73,7 @@ def create_absa_sovereign_vault(auth_token):
         print(f"   KCSA Reference: KCSA Vault (500B EUR Kore Collective SA)")
         return result.get("vaultId")
     else:
-        print(f"âŒ ABSA sovereign vault creation failed: {response.status_code}")
+        print(f"❌ ABSA sovereign vault creation failed: {response.status_code}")
         print(f"   Error: {response.text}")
         return None
 
@@ -91,7 +91,7 @@ def main():
 
     auth_token = get_auth_token()
     if not auth_token:
-        print("âŒ Cannot proceed without authentication")
+        print("❌ Cannot proceed without authentication")
         return
 
     vault_id = create_absa_sovereign_vault(auth_token)
@@ -107,14 +107,14 @@ def main():
 
     if vault_id:
         print("\nðŸŽ‰ ABSA sovereign vault configuration completed!")
-        print("   âœ… KCSA vault configured as sovereign in ABSA")
-        print("   âœ… Perpetual sovereign vault type established")
-        print("   âœ… Notarised sovereign surety bonds issued")
-        print("   âœ… Multi-signature authorization configured")
-        print("   âœ… ABSA bank integration established")
+        print("   ✅ KCSA vault configured as sovereign in ABSA")
+        print("   ✅ Perpetual sovereign vault type established")
+        print("   ✅ Notarised sovereign surety bonds issued")
+        print("   ✅ Multi-signature authorization configured")
+        print("   ✅ ABSA bank integration established")
         return vault_id
     else:
-        print("\nâš ï¸  ABSA sovereign vault configuration failed")
+        print("\n⚠️  ABSA sovereign vault configuration failed")
         return None
 
 

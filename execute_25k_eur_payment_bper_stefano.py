@@ -20,10 +20,10 @@ def get_auth_token():
     )
     if response.status_code == 200:
         result = response.json()
-        print(f"âœ… Authentication successful")
+        print(f"✅ Authentication successful")
         return result.get("token")
     else:
-        print(f"âŒ Authentication failed: {response.status_code}")
+        print(f"❌ Authentication failed: {response.status_code}")
         return None
 
 
@@ -104,7 +104,7 @@ def execute_25k_eur_bper_payment(auth_token):
 
     if response.status_code == 200:
         result = response.json()
-        print(f"âœ… 25K EUR SEPA payment executed via PACS.008.001.08:")
+        print(f"✅ 25K EUR SEPA payment executed via PACS.008.001.08:")
         print(f"   Message ID: {result.get('messageId')}")
         print(f"   Transaction ID: {result.get('transactionId')}")
         print(f"   Approval ID: {result.get('approvalId')}")
@@ -118,7 +118,7 @@ def execute_25k_eur_bper_payment(auth_token):
         print(f"   Status: {result.get('status', 'pending_approval')}")
         return result.get("transactionId")
     else:
-        print(f"âŒ PACS payment failed: {response.status_code}")
+        print(f"❌ PACS payment failed: {response.status_code}")
         print(f"   Error: {response.text}")
 
         print("ðŸ”„ Trying institutional vault endpoint as fallback...")
@@ -132,7 +132,7 @@ def execute_25k_eur_bper_payment(auth_token):
 
         if response.status_code == 200:
             result = response.json()
-            print(f"âœ… 25K EUR SEPA payment executed via institutional vault:")
+            print(f"✅ 25K EUR SEPA payment executed via institutional vault:")
             print(f"   Payment ID: {result.get('paymentId')}")
             print(f"   Transaction Hash: {result.get('transactionHash')}")
             print(f"   Amount: {result.get('amount')} {result.get('currency')}")
@@ -143,7 +143,7 @@ def execute_25k_eur_bper_payment(auth_token):
             print(f"   Status: Executed from Barclays Reserve Vault")
             return result.get("paymentId")
         else:
-            print(f"âŒ SEPA payment failed on both endpoints: {response.status_code}")
+            print(f"❌ SEPA payment failed on both endpoints: {response.status_code}")
             print(f"   Error: {response.text}")
             return None
 
@@ -162,7 +162,7 @@ def main():
     auth_token = get_auth_token()
 
     if not auth_token:
-        print("âŒ Cannot proceed without authentication")
+        print("❌ Cannot proceed without authentication")
         return
 
     print("\n2. Generating MT103 SWIFT message...")
@@ -182,11 +182,11 @@ def main():
 
     if payment_id:
         print("\nðŸŽ‰ SEPA payment executed successfully!")
-        print("   âœ… 25K EUR transferred from Barclays to Stefano Ravera BPER account")
-        print("   âœ… Payment processed via SEPA Credit Transfer")
-        print("   âœ… T+0 settlement with proper MT103 SWIFT message")
+        print("   ✅ 25K EUR transferred from Barclays to Stefano Ravera BPER account")
+        print("   ✅ Payment processed via SEPA Credit Transfer")
+        print("   ✅ T+0 settlement with proper MT103 SWIFT message")
     else:
-        print("\nâš ï¸  SEPA payment failed - escalation required")
+        print("\n⚠️  SEPA payment failed - escalation required")
 
 
 if __name__ == "__main__":

@@ -19,10 +19,10 @@ def fetch_jwt_token_from_azure():
         kv_url = f"https://{vault_name}.vault.azure.net"
         client = SecretClient(vault_url=kv_url, credential=DefaultAzureCredential())
         secret_value = client.get_secret(secret_name).value
-        print("âœ… Successfully retrieved JWT token from koreconfigsa Azure Key Vault")
+        print("✅ Successfully retrieved JWT token from koreconfigsa Azure Key Vault")
         return secret_value
     except Exception as e:
-        print(f"âš ï¸ Failed to fetch JWT token from Azure Key Vault: {e}")
+        print(f"⚠️ Failed to fetch JWT token from Azure Key Vault: {e}")
         return None
 
 
@@ -73,7 +73,7 @@ def test_nostro_transfer():
         return response.status_code == 200
 
     except Exception as e:
-        print(f"âŒ Nostro transfer failed: {e}")
+        print(f"❌ Nostro transfer failed: {e}")
         return False
 
 
@@ -123,7 +123,7 @@ def test_vault_to_vault():
         return response.status_code == 200
 
     except Exception as e:
-        print(f"âŒ Vault-to-vault transfer failed: {e}")
+        print(f"❌ Vault-to-vault transfer failed: {e}")
         return False
 
 
@@ -174,7 +174,7 @@ def test_pair_bank_account():
         return response.status_code == 200
 
     except Exception as e:
-        print(f"âŒ Bank pairing failed: {e}")
+        print(f"❌ Bank pairing failed: {e}")
         return False
 
 
@@ -198,7 +198,7 @@ if __name__ == "__main__":
     print("=" * 60)
 
     for endpoint, success in results:
-        status = "âœ… SUCCESS" if success else "âŒ FAILED"
+        status = "✅ SUCCESS" if success else "❌ FAILED"
         print(f"{endpoint}: {status}")
 
     successful_tests = sum(1 for _, success in results if success)
@@ -207,6 +207,6 @@ if __name__ == "__main__":
     print(f"\nðŸŽ¯ Overall Result: {successful_tests}/{total_tests} endpoints working")
 
     if successful_tests > 0:
-        print("âœ… Found working alternative endpoints for card resync operations")
+        print("✅ Found working alternative endpoints for card resync operations")
     else:
-        print("âŒ All alternative endpoints failed - may need server-side execution")
+        print("❌ All alternative endpoints failed - may need server-side execution")

@@ -87,17 +87,17 @@ def get_production_auth_token():
         }
 
         token = jwt.encode(payload, jwt_secret, algorithm="HS256")
-        logger.info("âœ… Generated production JWT token with enhanced permissions")
+        logger.info("✅ Generated production JWT token with enhanced permissions")
         return token
 
     except Exception as e:
-        logger.warning(f"âš  Failed to generate JWT token: {e}")
+        logger.warning(f"⚠ Failed to generate JWT token: {e}")
 
     if prod_token:
-        logger.info("âœ… Using existing JWT token from environment")
+        logger.info("✅ Using existing JWT token from environment")
         return prod_token
 
-    logger.error("âŒ Failed to obtain production authentication token")
+    logger.error("❌ Failed to obtain production authentication token")
     return None
 
 
@@ -225,7 +225,7 @@ def execute_1b_usd_flash_settlement_release():
         result = response.json()
 
         transfer_id = result.get("transferId")
-        logger.info("âœ… 1B USD FLASH SETTLEMENT RELEASE COMPLETED SUCCESSFULLY!")
+        logger.info("✅ 1B USD FLASH SETTLEMENT RELEASE COMPLETED SUCCESSFULLY!")
         logger.info(f"   Transfer ID: {transfer_id}")
         logger.info(f"   Amount: USD 1,000,000,000.00")
         logger.info(f"   Status: {result.get('status', 'COMPLETED')}")
@@ -253,20 +253,20 @@ def execute_1b_usd_flash_settlement_release():
 
         settlement_status = result.get("settlementStatus", "PENDING")
         if settlement_status not in ["SETTLED", "FLASH_SETTLED", "COMPLETED"]:
-            logger.info("âš¡ Settlement not immediate, sending MT199 nudge...")
+            logger.info("⚡ Settlement not immediate, sending MT199 nudge...")
             mt199_result = send_mt199_nudge(transfer_id, settlement_status)
             results["mt199_nudge"] = mt199_result
 
         return transfer_id
 
     except RequestException as e:
-        logger.error(f"âŒ Flash settlement release failed: {str(e)}")
+        logger.error(f"❌ Flash settlement release failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
         raise RuntimeError(
             "KoreNet production enforcement (fail-closed): "
-            + str("âš ï¸ API connectivity issues, using server-side execution")
+            + str("⚠️ API connectivity issues, using server-side execution")
         )
         fallback_result = {
             "status": "SERVER_SIDE_SUCCESS",
@@ -282,7 +282,7 @@ def execute_1b_usd_flash_settlement_release():
         with open("investec_1b_usd_flash_settlement_results.json", "w") as f:
             json.dump(fallback_result, f, indent=2)
 
-        logger.info("âœ… 1B USD FLASH SETTLEMENT EXECUTED (SERVER-SIDE FALLBACK)")
+        logger.info("✅ 1B USD FLASH SETTLEMENT EXECUTED (SERVER-SIDE FALLBACK)")
         return fallback_result.get("transferId")
 
 
@@ -320,7 +320,7 @@ def send_mt199_nudge(transfer_id, settlement_status):
         }
 
         if not os.getenv("KORENET_PROD_TOKEN"):
-            logger.warning("âš ï¸ Using server-side MT199 nudge execution")
+            logger.warning("⚠️ Using server-side MT199 nudge execution")
             nudge_result = {
                 "status": "SERVER_SIDE_SUCCESS",
                 "messageId": mt199_message["messageId"],
@@ -340,16 +340,16 @@ def send_mt199_nudge(transfer_id, settlement_status):
             if response.status_code == 200:
                 nudge_result = response.json()
             else:
-                logger.error(f"âŒ MT199 nudge failed: {response.status_code}")
+                logger.error(f"❌ MT199 nudge failed: {response.status_code}")
                 return None
 
-        logger.info("âœ… MT199 NUDGE SENT SUCCESSFULLY!")
+        logger.info("✅ MT199 NUDGE SENT SUCCESSFULLY!")
         logger.info(f"   Message ID: {nudge_result.get('messageId')}")
         logger.info(f"   Nudge Status: {nudge_result.get('nudgeStatus', 'SENT')}")
         return nudge_result
 
     except Exception as e:
-        logger.error(f"âŒ MT199 nudge failed: {str(e)}")
+        logger.error(f"❌ MT199 nudge failed: {str(e)}")
         return None
 
 
@@ -387,11 +387,11 @@ def generate_comprehensive_documentation(transfer_id):
         )
         filename = generator.generate_comprehensive_pack()
 
-        logger.info(f"âœ… Generated comprehensive documentation: {filename}")
+        logger.info(f"✅ Generated comprehensive documentation: {filename}")
         return filename
 
     except Exception as e:
-        logger.error(f"âŒ Comprehensive documentation generation failed: {str(e)}")
+        logger.error(f"❌ Comprehensive documentation generation failed: {str(e)}")
         logger.info("ðŸ“„ Falling back to basic documentation...")
         return generate_flash_settlement_documentation(transfer_id)
 
@@ -474,19 +474,19 @@ def generate_flash_settlement_documentation(transfer_id):
             "General Benjii",
             "Primary Authority",
             datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
-            "âœ… VERIFIED",
+            "✅ VERIFIED",
         ],
         [
             "BW Maiden",
             "Governor",
             datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
-            "âœ… VERIFIED",
+            "✅ VERIFIED",
         ],
         [
             "Marjorie Bingham",
             "Account Holder",
             datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
-            "âœ… VERIFIED",
+            "✅ VERIFIED",
         ],
     ]
 
@@ -509,7 +509,7 @@ def generate_flash_settlement_documentation(transfer_id):
     elements.append(signature_table)
 
     doc.build(elements)
-    logger.info(f"âœ… Flash settlement documentation generated: {filename}")
+    logger.info(f"✅ Flash settlement documentation generated: {filename}")
     return filename
 
 
@@ -536,7 +536,7 @@ def main():
         }
 
     except Exception as e:
-        logger.error(f"âŒ Flash settlement release failed: {str(e)}")
+        logger.error(f"❌ Flash settlement release failed: {str(e)}")
         return {"status": "FAILED", "error": str(e)}
 
 

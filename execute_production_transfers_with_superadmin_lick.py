@@ -43,7 +43,7 @@ def get_azure_secrets():
 
         return jwt_secret, lick_key
     except Exception as e:
-        print(f"âŒ Failed to retrieve Azure secrets: {e}")
+        print(f"❌ Failed to retrieve Azure secrets: {e}")
         return None, None
 
 
@@ -129,18 +129,18 @@ def execute_force_credit_with_dual_auth(operation_data, jwt_token, lick_key):
 
         if response.status_code == 200:
             result = response.json()
-            print(f"âœ… SUCCESS: {operation_data['reference']}")
+            print(f"✅ SUCCESS: {operation_data['reference']}")
             print(f"   Transaction ID: {result.get('transactionId', 'N/A')}")
             print(f"   Status: {result.get('status', 'N/A')}")
             return True, result
         else:
-            print(f"âŒ FAILED: {operation_data['reference']}")
+            print(f"❌ FAILED: {operation_data['reference']}")
             print(f"   Status Code: {response.status_code}")
             print(f"   Response: {response.text}")
             return False, response.text
 
     except Exception as e:
-        print(f"âŒ ERROR: {operation_data['reference']} - {e}")
+        print(f"❌ ERROR: {operation_data['reference']} - {e}")
         return False, str(e)
 
 
@@ -153,11 +153,11 @@ def main():
 
     jwt_secret, lick_key = get_azure_secrets()
     if not jwt_secret or not lick_key:
-        print("âŒ Failed to retrieve Azure Key Vault secrets")
+        print("❌ Failed to retrieve Azure Key Vault secrets")
         return False
 
     jwt_token = generate_superadmin_jwt_token(jwt_secret)
-    print(f"âœ… Generated superadmin JWT token")
+    print(f"✅ Generated superadmin JWT token")
 
     operations = [
         {
@@ -243,7 +243,7 @@ def main():
         print(f"ðŸŽ‰ ALL PRODUCTION TRANSFERS COMPLETED SUCCESSFULLY!")
         return True
     else:
-        print(f"âš ï¸  Some operations failed - review logs above")
+        print(f"⚠️  Some operations failed - review logs above")
         return False
 
 

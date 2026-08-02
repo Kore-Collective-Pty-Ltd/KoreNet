@@ -82,14 +82,14 @@ def check_validator_health():
         response = requests.get(endpoint, headers=headers, timeout=30, verify=True)
 
         if response.status_code == 200:
-            print("âœ… ValidatorController accessible")
+            print("✅ ValidatorController accessible")
             return True
         else:
-            print(f"âš ï¸ ValidatorController status: {response.status_code}")
+            print(f"⚠️ ValidatorController status: {response.status_code}")
             return True
 
     except Exception as e:
-        print(f"âš ï¸ Health check error: {e}")
+        print(f"⚠️ Health check error: {e}")
         return True
 
 
@@ -102,13 +102,13 @@ def execute_eth_transfer_via_validator_controller():
     print()
 
     if not check_validator_health():
-        print("âŒ ValidatorController health check failed")
+        print("❌ ValidatorController health check failed")
         return False, None
 
     print(
         "ðŸš€ Executing 10 ETH transfer via ValidatorController.ExecuteEthereumTransfer..."
     )
-    print(f"â° Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
+    print(f"⏰ Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"ðŸŽ¯ Target Address: {TARGET_ADDRESS}")
     print(f"ðŸ’° Amount: {AMOUNT} {CURRENCY}")
     print(f"ðŸŒ Network: Ethereum Mainnet")
@@ -146,7 +146,7 @@ def execute_eth_transfer_via_validator_controller():
 
         if response.status_code == 200:
             result = response.json()
-            print("âœ… ETH Transfer via ValidatorController Successful!")
+            print("✅ ETH Transfer via ValidatorController Successful!")
             print("ðŸ“‹ Transaction Details:")
             print(f"   Full Response: {json.dumps(result, indent=2)}")
 
@@ -182,16 +182,16 @@ def execute_eth_transfer_via_validator_controller():
                 print(f"ðŸ“ Transaction Hash: {tx_hash}")
                 print(f"ðŸ­ Production Mode: True")
                 print(f"ðŸŒ Ethereum Mainnet: True")
-                print(f"âš™ï¸ Service: ValidatorController.ExecuteEthereumTransfer")
+                print(f"⚙️ Service: ValidatorController.ExecuteEthereumTransfer")
                 print("=" * 80)
 
                 return True, result
             else:
-                print(f"âŒ Transfer failed or no transaction hash")
+                print(f"❌ Transfer failed or no transaction hash")
                 return False, result
 
         elif response.status_code == 401:
-            print("âŒ Authentication failed - JWT token invalid")
+            print("❌ Authentication failed - JWT token invalid")
             try:
                 error_data = response.json()
                 print(f"Auth error details: {json.dumps(error_data, indent=2)}")
@@ -200,7 +200,7 @@ def execute_eth_transfer_via_validator_controller():
             return False, None
 
         else:
-            print(f"âŒ Transfer failed with status {response.status_code}")
+            print(f"❌ Transfer failed with status {response.status_code}")
             try:
                 error_data = response.json()
                 print(f"Error details: {json.dumps(error_data, indent=2)}")
@@ -209,7 +209,7 @@ def execute_eth_transfer_via_validator_controller():
             return False, None
 
     except RequestException as e:
-        print(f"âŒ Failed to connect to {endpoint}: {e}")
+        print(f"❌ Failed to connect to {endpoint}: {e}")
         return False, None
 
 
@@ -238,7 +238,7 @@ def verify_transaction_on_blockchain(tx_hash):
 
                 if response.status_code == 200:
                     verification = response.json()
-                    print("âœ… Transaction verified via KoreNet")
+                    print("✅ Transaction verified via KoreNet")
                     print(f"   Status: {verification.get('status', 'Unknown')}")
                     print(
                         f"   Confirmations: {verification.get('confirmations', 'Unknown')}"
@@ -250,12 +250,12 @@ def verify_transaction_on_blockchain(tx_hash):
             except:
                 continue
 
-        print("â³ Transaction submitted to blockchain - verification pending")
+        print("⏳ Transaction submitted to blockchain - verification pending")
         print("ðŸ”— Check status at: https://etherscan.io/tx/" + tx_hash)
         return True
 
     except Exception as e:
-        print(f"âš ï¸ Verification check failed: {e}")
+        print(f"⚠️ Verification check failed: {e}")
         print("ðŸ”— Manual verification: https://etherscan.io/tx/" + tx_hash)
         return True
 
@@ -296,11 +296,11 @@ def main():
         print("\n" + "=" * 80)
         print("ðŸŽ¯ TRANSACTION SUMMARY")
         print("=" * 80)
-        print(f"âœ… Status: SUCCESS")
+        print(f"✅ Status: SUCCESS")
         print(f"ðŸ’° Amount: {AMOUNT} ETH")
         print(f"ðŸŽ¯ Recipient: {TARGET_ADDRESS}")
         print(f"ðŸ“ Transaction Hash: {tx_hash}")
-        print(f"âš™ï¸ Service: ValidatorController.ExecuteEthereumTransfer")
+        print(f"⚙️ Service: ValidatorController.ExecuteEthereumTransfer")
         print(f"ðŸŒ Network: Ethereum Mainnet")
         print(f"ðŸ”— Etherscan: https://etherscan.io/tx/{tx_hash}")
         print("=" * 80)

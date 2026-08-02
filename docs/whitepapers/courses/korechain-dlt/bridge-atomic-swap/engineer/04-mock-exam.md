@@ -351,10 +351,10 @@ Common failures in Section A:
 Section B carries 70 marks across three scenarios at approximately 24 marks each. Sub-questions are marked 8 marks each. The examiner awards marks on the following basis for 8-mark sub-questions:
 
 - **8 marks:** Full identification of both pillars in tension, correct escalation path, correct evidence list (all 5 required artefacts), correct regulatory anchor identification and retention period.
-- **6â€“7 marks:** One minor omission or imprecision â€” e.g., one evidence artefact missing, retention period stated as "five years" rather than seven.
-- **4â€“5 marks:** Significant partial answer â€” correct identification of one pillar but not the second; or correct evidence list but wrong regulatory anchor.
-- **2â€“3 marks:** Demonstrates awareness of the scenario but makes material errors across multiple dimensions.
-- **0â€“1 mark:** Essentially incorrect or only superficially addresses the question.
+- **6–7 marks:** One minor omission or imprecision — e.g., one evidence artefact missing, retention period stated as "five years" rather than seven.
+- **4–5 marks:** Significant partial answer — correct identification of one pillar but not the second; or correct evidence list but wrong regulatory anchor.
+- **2–3 marks:** Demonstrates awareness of the scenario but makes material errors across multiple dimensions.
+- **0–1 mark:** Essentially incorrect or only superficially addresses the question.
 
 Common failures in Section B:
 
@@ -369,14 +369,14 @@ Section C carries 30 marks across three artefact inspections at 10 marks each (4
 
 **For C.x.1 (4 marks):**
 - **4 marks:** Two distinct compliance concerns correctly identified; each concern's doctrinal basis correctly cited.
-- **2â€“3 marks:** One concern correctly identified with correct basis; second concern missing, incorrect, or unsupported.
-- **0â€“1 mark:** No compliance concern correctly identified with adequate doctrinal support.
+- **2–3 marks:** One concern correctly identified with correct basis; second concern missing, incorrect, or unsupported.
+- **0–1 mark:** No compliance concern correctly identified with adequate doctrinal support.
 
 **For C.x.2 (6 marks):**
 - **6 marks:** All five corrective action steps present; artefact retention obligation stated; timeline for escalation correct.
-- **4â€“5 marks:** Four of five steps present, or minor timeline error (e.g., "within 48 hours" rather than 24 for narrative submission).
-- **2â€“3 marks:** Three of five steps, or significant gaps in corrective action.
-- **0â€“1 mark:** Corrective action is superficial or incorrect.
+- **4–5 marks:** Four of five steps present, or minor timeline error (e.g., "within 48 hours" rather than 24 for narrative submission).
+- **2–3 marks:** Three of five steps, or significant gaps in corrective action.
+- **0–1 mark:** Corrective action is superficial or incorrect.
 
 Common failures in Section C:
 
@@ -390,7 +390,7 @@ Section D carries 40 marks for the doctrinal essay. The mark scheme allocates:
 
 | Component | Max marks | Distinction signal |
 |---|---|---|
-| Sovereign pillars â€” stated and defended | 10 | Candidate provides a worked example for each pillar |
+| Sovereign pillars — stated and defended | 10 | Candidate provides a worked example for each pillar |
 | `HTLC`/`SwapProposal` interaction | 8 | Candidate traces the interaction through all four SwapState values |
 | Regulatory anchors applied correctly | 8 | Candidate explains jurisdiction-specific differences (e.g., MiCAR vs MAS PS-N02) |
 | Failure scenario analysis | 8 | Candidate names the defending discipline, the named subsystem, and the regulatory anchor for the failure mode |
@@ -407,7 +407,7 @@ Common failures in Section D:
 
 ---
 
-## 10. Practice Questions â€” Section E
+## 10. Practice Questions — Section E
 
 The following additional practice questions are provided for self-study. They are not part of the mock examination; they supplement the marked sections for candidates who wish to drill further.
 
@@ -415,7 +415,7 @@ The following additional practice questions are provided for self-study. They ar
 
 **Question.** A `PartialFillBuffer` record in `KoreBridge` has `state_code=3` (CANCELLED) and `anchor_pending=true`. What sovereign obligation applies?
 
-*Model answer.* A cancelled record with an outstanding anchor obligation must still be anchored. The sovereign evidence doctrine requires that every terminal-state record â€” including cancelled records â€” is anchored on KoreChain within the 90-second write SLO. The `anchor_tx_id` for the cancelled record is the evidence of its terminal state. A cancelled record without an `anchor_tx_id` is an unanchored evidence gap; it must be escalated.
+*Model answer.* A cancelled record with an outstanding anchor obligation must still be anchored. The sovereign evidence doctrine requires that every terminal-state record — including cancelled records — is anchored on KoreChain within the 90-second write SLO. The `anchor_tx_id` for the cancelled record is the evidence of its terminal state. A cancelled record without an `anchor_tx_id` is an unanchored evidence gap; it must be escalated.
 
 ### E.02 (3 marks)
 
@@ -472,15 +472,15 @@ The following additional practice questions are provided for self-study. They ar
 
 | Section | Total marks | Pass marks | Distinction marks |
 |---|---|---|---|
-| A â€” Short Answer (20 Ã— 3) | 60 | 36 | 51 |
-| B â€” Scenario Questions (3 Ã— 24) | 72 | 43 | 61 |
-| C â€” Artefact Inspection (3 Ã— 10) | 30 | 18 | 25 |
-| D â€” Doctrinal Essay | 40 | 24 | 34 |
+| A — Short Answer (20 × 3) | 60 | 36 | 51 |
+| B — Scenario Questions (3 × 24) | 72 | 43 | 61 |
+| C — Artefact Inspection (3 × 10) | 30 | 18 | 25 |
+| D — Doctrinal Essay | 40 | 24 | 34 |
 | **Total** | **200** | **120 (60%)** | **170 (85%)** |
 
-Note: The original Section B allocation in the examination instructions states 70 marks; the sub-question breakdown yields 72 marks (three scenarios Ã— three sub-questions Ã— 8 marks). The 2-mark difference is absorbed into the overall scaling. Examiners use the percentage score, not the raw mark, as the pass/distinction threshold.
+Note: The original Section B allocation in the examination instructions states 70 marks; the sub-question breakdown yields 72 marks (three scenarios × three sub-questions × 8 marks). The 2-mark difference is absorbed into the overall scaling. Examiners use the percentage score, not the raw mark, as the pass/distinction threshold.
 
-*End of mock examination â€” including extended sections.*
+*End of mock examination — including extended sections.*
 
 
 
@@ -492,21 +492,21 @@ The following deep-dives provide extended worked answers for the examination sce
 
 ### Deep-dive D1: Why sovereign pillars are not independent
 
-Candidates who treat the seven sovereign pillars as independent checklist items consistently underperform. The examiners mark for *integration* â€” the ability to demonstrate how one pillar's failure creates obligations across the others.
+Candidates who treat the seven sovereign pillars as independent checklist items consistently underperform. The examiners mark for *integration* — the ability to demonstrate how one pillar's failure creates obligations across the others.
 
 Consider the scenario in B.01: a `ClaimProofWindow` operation is accepted by `KoreBridge`, and moments later `KoreVault` emits a contradicting `ReentrancyGuard` event. A shallow answer names two pillars and states "escalate to Sovereign Auditor." A distinction answer does the following:
 
 1. Names the exact two pillars in tension: *'HTLC construction and sovereign time-bounds'* (pillar 1) is the basis for the accepted `ClaimProofWindow`; *'Bridge custody keys under threshold cryptography'* (pillar 2) is the basis for the `ReentrancyGuard` event from `KoreVault`.
 2. Explains *why* they are in tension: the claim was accepted at the bridge layer, but the custody subsystem has detected a re-entrant state. The two systems now hold divergent views of the swap state.
 3. Explains the resolution priority: under the sovereign posture, the custody subsystem (`KoreVault`) takes precedence over the bridge gateway acceptance when a re-entrancy event is raised. The bridge acceptance does not bind the custody layer.
-4. Traces the evidence obligation: every record â€” the accepted `ClaimProofWindow`, the `ReentrancyGuard` event, the Sentinel case, the resolution narrative, the KoreChain anchor â€” forms a coherent dossier that must be complete and unbroken for seven years.
+4. Traces the evidence obligation: every record — the accepted `ClaimProofWindow`, the `ReentrancyGuard` event, the Sentinel case, the resolution narrative, the KoreChain anchor — forms a coherent dossier that must be complete and unbroken for seven years.
 5. Names the regulatory anchors: ISO 20022 governs the messaging format of both the original request and the resolution; FATF Rec 16 governs the Travel Rule data block that accompanied the original `SwapProposal`.
 
 This five-step structure is what the examiners reward at distinction.
 
 ### Deep-dive D2: The evidence artefact is not the operation
 
-One of the most common conceptual errors at the Engineer examination is conflating the operation with its evidence artefact. The operation (e.g., claiming a swap) and the evidence artefact (the `korebridge_htlc` record with `anchor_tx_id` populated) are distinct things. The evidence artefact is the sovereign proof that the operation occurred. Without the artefact, the operation did not happen in the sovereign sense â€” regardless of what the counterparty system records.
+One of the most common conceptual errors at the Engineer examination is conflating the operation with its evidence artefact. The operation (e.g., claiming a swap) and the evidence artefact (the `korebridge_htlc` record with `anchor_tx_id` populated) are distinct things. The evidence artefact is the sovereign proof that the operation occurred. Without the artefact, the operation did not happen in the sovereign sense — regardless of what the counterparty system records.
 
 This distinction has practical implications in B-type questions:
 
@@ -541,7 +541,7 @@ The following extended model answers apply to ten of the twenty Section A questi
 
 **A.03 (extended).** `BridgeCustodyKey` operations are primarily governed by MiCAR (Regulation (EU) 2023/1114 on Markets in Crypto-Assets), specifically the CASP requirements for custody of crypto-assets. MiCAR requires that custody arrangements meet threshold standards and that client assets are segregated from sovereign inventory. The Kore Nation satisfies the MiCAR custody threshold requirement through the 3-of-5 threshold signing policy on the `BridgeCustodyKey`. Secondary regulatory anchors include FATF Rec 16 where the custody operation accompanies a cross-border swap above threshold.
 
-**A.06 (extended).** `SovereignIntervention` is a quorum-gated primitive in `KoreVault` that permits the Corridor Chamber, acting through the `WitnessCommittee`, to rescue a swap that is permanently stuck â€” typically because the counterparty has failed, the watcher process missed the refund window, or the `BridgeCustodyKey` fell below threshold during the swap lifecycle. The intervention requires 3-of-5 `WitnessCommittee` co-signatures and produces a KoreChain anchor record that documents the intervention, the grounds, the signatories, and the resolution. `SovereignIntervention` is a last resort; premature invocation â€” before the `htlc_timelock_expiry` has passed â€” is a doctrinal breach.
+**A.06 (extended).** `SovereignIntervention` is a quorum-gated primitive in `KoreVault` that permits the Corridor Chamber, acting through the `WitnessCommittee`, to rescue a swap that is permanently stuck — typically because the counterparty has failed, the watcher process missed the refund window, or the `BridgeCustodyKey` fell below threshold during the swap lifecycle. The intervention requires 3-of-5 `WitnessCommittee` co-signatures and produces a KoreChain anchor record that documents the intervention, the grounds, the signatories, and the resolution. `SovereignIntervention` is a last resort; premature invocation — before the `htlc_timelock_expiry` has passed — is a doctrinal breach.
 
 **A.08 (extended).** `SwapTelemetry` operations are governed principally by MiCAR (CASP observability requirements) and secondarily by FATF Rec 16 in so far as telemetry supports the detection of suspicious VASP-to-VASP transfer patterns. Telemetry emissions occur every 60 seconds from the corridor plane. An absence of telemetry beyond 180 seconds triggers a Sentinel `CASE_OPEN`; the inventory state derived from telemetry is no longer certifiable as current. Engineers who own the telemetry pipeline are personally responsible for its availability within the 180-second alert threshold.
 
@@ -559,7 +559,7 @@ The following extended model answers apply to ten of the twenty Section A questi
 
 The following additional scenarios are provided for practice. They are not part of the marked mock examination.
 
-### PB.01 â€” Practice Scenario: ReentrancyGuard deployment failure
+### PB.01 — Practice Scenario: ReentrancyGuard deployment failure
 
 **Scenario.** A production engineer is reviewing a post-deployment smoke test report for a new version of `KoreBridge`. The smoke test log shows that a claim attempt succeeded twice for the same swap: once via the primary connector and once via a failover connector that received a duplicate event. The swap is now in `COMPLETED` state in the primary connector and the secondary connector has an outstanding claim anchored in `TIMELOCKED` state.
 
@@ -575,7 +575,7 @@ The following additional scenarios are provided for practice. They are not part 
 
 *Model answer.* MiCAR (Regulation (EU) 2023/1114) requires CASPs to report operational incidents that could affect the integrity of the crypto-asset service. A re-entrancy bypass that resulted in duplicate settlement evidence on a production corridor is such an incident. The report must be submitted to the relevant national competent authority within the period specified by MiCAR (typically within 24 hours of detection for major incidents). Additionally, FATF Rec 16 requires that Travel Rule records associated with the affected swaps are reviewed and re-submitted if the original records are in doubt.
 
-### PB.02 â€” Practice Scenario: BridgeCustodyKey rotation during active swap
+### PB.02 — Practice Scenario: BridgeCustodyKey rotation during active swap
 
 **Scenario.** A `BridgeCustodyKey` rotation ceremony is scheduled. At the time the ceremony begins, 7 swaps are in `TIMELOCKED` state on the corridor bound to that key. The ceremony lead proposes proceeding with the rotation and re-signing the in-flight swap records after rotation.
 

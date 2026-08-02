@@ -86,19 +86,19 @@ def attempt_basic_auth_transfer():
                 )
 
                 if tx_hash:
-                    print(f"   âœ… SUCCESS! Transaction Hash: {tx_hash}")
+                    print(f"   ✅ SUCCESS! Transaction Hash: {tx_hash}")
                     return True, result, tx_hash
                 else:
-                    print(f"   âš ï¸ Response received but no transaction hash")
+                    print(f"   ⚠️ Response received but no transaction hash")
             else:
                 try:
                     error_data = response.json()
-                    print(f"   âŒ Error: {error_data.get('error', 'Unknown')}")
+                    print(f"   ❌ Error: {error_data.get('error', 'Unknown')}")
                 except:
-                    print(f"   âŒ Error: {response.text}")
+                    print(f"   ❌ Error: {response.text}")
 
         except Exception as e:
-            print(f"   âŒ Connection failed: {e}")
+            print(f"   ❌ Connection failed: {e}")
 
     return False, None, None
 
@@ -123,49 +123,49 @@ def generate_final_report():
         {
             "service": "ValidatorController.ExecuteEthereumTransfer",
             "endpoint": "/api/validator/ethereum/transfer",
-            "status": "âŒ FAILED",
+            "status": "❌ FAILED",
             "reason": "KoreChain validator integration pending",
             "implementation": "Returns mock transaction hashes via Guid.NewGuid()",
         },
         {
             "service": "BunkerVaultController.ExecuteBunkerCommand",
             "endpoint": "/api/bunkervault/command",
-            "status": "âŒ FAILED",
+            "status": "❌ FAILED",
             "reason": "JWT authentication failed (401)",
             "implementation": "Requires bryan@korenet.cloud or general.benjii@korenet.cloud authorization",
         },
         {
             "service": "TransferHandler.ExecuteEthereumTransferAsync",
             "endpoint": "Internal service (no direct API)",
-            "status": "âŒ FAILED",
+            "status": "❌ FAILED",
             "reason": "Calls ProductionBlockchainService which throws NotImplementedException",
             "implementation": "Only supports BUNKER_ETHEREUM_RESERVE vault",
         },
         {
             "service": "EthereumValidatorService.CreateEthereumTransactionAsync",
             "endpoint": "No direct API endpoint found",
-            "status": "âŒ FAILED",
+            "status": "❌ FAILED",
             "reason": "Production implementation - generates fake transaction hashes",
             "implementation": "Returns cached data instead of real blockchain transactions",
         },
         {
             "service": "ProductionBlockchainService.CreateEthereumTransferAsync",
             "endpoint": "No direct API endpoint found",
-            "status": "âŒ FAILED",
+            "status": "❌ FAILED",
             "reason": "Throws NotImplementedException for real transfers",
             "implementation": "",
         },
         {
             "service": "ArbitrumValidatorService",
             "endpoint": "/api/validator/arbitrum/ethereum-transfer",
-            "status": "âŒ FAILED",
+            "status": "❌ FAILED",
             "reason": "Endpoint not found (404)",
             "implementation": "Limited ETH support on Arbitrum network",
         },
     ]
 
     for service in services_investigated:
-        print(f"â€¢ {service['service']}")
+        print(f"• {service['service']}")
         print(f"  Endpoint: {service['endpoint']}")
         print(f"  Status: {service['status']}")
         print(f"  Reason: {service['reason']}")
@@ -174,38 +174,38 @@ def generate_final_report():
 
     print("ðŸ” AUTHENTICATION METHODS TESTED:")
     print("-" * 40)
-    print("â€¢ JWT Token Authentication - FAILED")
+    print("• JWT Token Authentication - FAILED")
     print("  - Used KoreNet production secret key")
     print("  - Proper payload with bryan@korenet.cloud identity")
     print("  - Still received 401 authentication errors")
     print()
-    print("â€¢ Basic Authentication - TESTING...")
+    print("• Basic Authentication - TESTING...")
 
     success, result, tx_hash = attempt_basic_auth_transfer()
 
     if success:
-        print("  - âœ… SUCCESS with basic authentication!")
+        print("  - ✅ SUCCESS with basic authentication!")
         print(f"  - Transaction Hash: {tx_hash}")
     else:
-        print("  - âŒ FAILED with basic authentication")
+        print("  - ❌ FAILED with basic authentication")
 
     print()
     print("ðŸ“Š INVESTIGATION SUMMARY:")
     print("-" * 30)
-    print("âŒ No working real blockchain ETH transfer services found")
-    print("âŒ All services return mock transactions or integration pending")
-    print("âŒ KoreNet ETH infrastructure not yet production-ready")
-    print("âŒ Real blockchain connectivity requires additional development")
+    print("❌ No working real blockchain ETH transfer services found")
+    print("❌ All services return mock transactions or integration pending")
+    print("❌ KoreNet ETH infrastructure not yet production-ready")
+    print("❌ Real blockchain connectivity requires additional development")
     print()
 
     print("ðŸ”§ TECHNICAL FINDINGS:")
     print("-" * 25)
-    print("â€¢ ValidatorController generates mock hashes using Guid.NewGuid()")
-    print("â€¢ ProductionBlockchainService throws NotImplementedException")
-    print("â€¢ TransferHandler only supports specific vault configurations")
+    print("• ValidatorController generates mock hashes using Guid.NewGuid()")
+    print("• ProductionBlockchainService throws NotImplementedException")
+    print("• TransferHandler only supports specific vault configurations")
     # Real operation
-    print("â€¢ BunkerVaultController requires specific user authorization")
-    print("â€¢ No direct API endpoints for core blockchain services")
+    print("• BunkerVaultController requires specific user authorization")
+    print("• No direct API endpoints for core blockchain services")
     print()
 
     print("ðŸ’¡ RECOMMENDATIONS:")
@@ -248,17 +248,17 @@ def generate_final_report():
         print("=" * 80)
         print("ðŸŽ‰ ETH TRANSFER SUCCESSFUL!")
         print("=" * 80)
-        print(f"âœ… Amount: {AMOUNT} ETH")
-        print(f"âœ… Recipient: {TARGET_ADDRESS}")
-        print(f"âœ… Transaction Hash: {tx_hash}")
-        print(f"âœ… Authentication: Basic Auth (bryan@korenet.cloud)")
+        print(f"✅ Amount: {AMOUNT} ETH")
+        print(f"✅ Recipient: {TARGET_ADDRESS}")
+        print(f"✅ Transaction Hash: {tx_hash}")
+        print(f"✅ Authentication: Basic Auth (bryan@korenet.cloud)")
         print(f"ðŸ”— Etherscan: https://etherscan.io/tx/{tx_hash}")
         print("=" * 80)
         return True
     else:
         print()
         print("=" * 80)
-        print("âŒ ETH TRANSFER INVESTIGATION COMPLETE - NO WORKING SERVICES")
+        print("❌ ETH TRANSFER INVESTIGATION COMPLETE - NO WORKING SERVICES")
         print("=" * 80)
         print("ðŸ” Current KoreNet ETH infrastructure status:")
         print("   - All services return mock transactions")
