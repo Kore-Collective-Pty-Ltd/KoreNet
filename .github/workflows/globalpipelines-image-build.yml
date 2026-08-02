@@ -20,6 +20,8 @@ env:
   ACR_NAME: korenetsacr
   REGISTRY: korenetsacr.azurecr.io
   EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-GLOBALPIPELINES-IMAGE-BUILD-001'
+  # How far behind main a dispatched sourceSha may be before it is treated as stale.
+  MAX_COMMITS_BEHIND_MAIN: '25'
 
 jobs:
   build-only:
@@ -42,8 +44,18 @@ jobs:
           [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
           git fetch origin main
           git cat-file -e "${SOURCE_SHA}^{commit}"
+          # Ancestry is the security property: the commit is merged into main and so
+          # has been reviewed. Requiring it to equal HEAD as well is an unwinnable race
+          # on a busy repo - main can advance between dispatch and the runner starting,
+          # which failed runs 30760370811 and 30761815157 with nothing actually wrong.
           git merge-base --is-ancestor "${SOURCE_SHA}" origin/main
-          test "$(git rev-parse origin/main)" = "${SOURCE_SHA}"
+          # Bound the staleness instead, so an old tree still cannot be built.
+          behind="$(git rev-list --count "${SOURCE_SHA}..origin/main")"
+          if [ "${behind}" -gt "${MAX_COMMITS_BEHIND_MAIN}" ]; then
+            echo "::error::sourceSha is ${behind} commits behind origin/main (max ${MAX_COMMITS_BEHIND_MAIN}). Re-dispatch with a current SHA."
+            exit 1
+          fi
+          echo "sourceSha is ${behind} commit(s) behind origin/main - within the allowed window."
           git checkout --detach "${SOURCE_SHA}"
           echo "SOURCE_SHA=${SOURCE_SHA}" >> "${GITHUB_ENV}"
 
