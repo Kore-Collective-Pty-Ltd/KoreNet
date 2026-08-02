@@ -343,6 +343,9 @@
     "postgres-mcp": {
       "type": "http",
       "url": "https://mcp-postgres.korenet.cloud/mcp"
+    },    "postgres-crm-mcp": {
+      "type": "http",
+      "url": "https://mcp-postgres-crm.korenet.cloud/mcp"
     },
     "vectormesh-mcp": {
       "type": "http",
