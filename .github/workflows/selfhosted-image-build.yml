@@ -86,6 +86,20 @@ jobs:
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
+      - name: Stage exact runbook-executor build context
+        if: env.DOCKERFILE == 'Tools/runbook-executor/Dockerfile'
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGED_CONTEXT="${RUNNER_TEMP}/runbook-executor-context"
+          python Scripts/deploy/stage_runbook_executor_context.py \
+            --repo-root . \
+            --stage-root "${STAGED_CONTEXT}"
+          python Scripts/deploy/validate_acr_build_context.py \
+            "${STAGED_CONTEXT}" \
+            Tools/runbook-executor/Dockerfile
+          echo "BUILD_CONTEXT=${STAGED_CONTEXT}" >> "${GITHUB_ENV}"
+
       - name: Build image in ACR (server-side, build-only)
         shell: bash
         run: |
