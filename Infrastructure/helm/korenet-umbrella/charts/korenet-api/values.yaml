@@ -197,6 +197,10 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
+  - host: api-origin.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   - host: openbanking.korenet.cloud
     paths:
     - path: /
@@ -249,6 +253,7 @@ ingress:
   - secretName: wildcardcloudcert-fullchain
     hosts:
     - api.korenet.cloud
+    - api-origin.korenet.cloud
     - openbanking.korenet.cloud
     - fnb.korenet.cloud
     - api.korecollective.co.za
