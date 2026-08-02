@@ -70426,6 +70426,528 @@ async def fleet_graph_adaptive_card(
     }
 
 
+@app.put("/api/v1/sharepoint/documents")
+async def fleet_sharepoint_write_document(
+    payload: Dict[str, Any] = Body(default_factory=dict),
+):
+    """Create or eTag-update a document in the pinned docs.korenet.cloud site."""
+    import base64
+    import binascii
+    import hashlib
+    import re
+
+    from korenet_infrastructure.services.sharepoint_document_service import (
+        SharePointDocumentConflictError,
+        get_sharepoint_service,
+    )
+
+    correlation_id = str(payload.get("correlationId") or "").strip()
+    try:
+        uuid.UUID(correlation_id)
+    except (ValueError, AttributeError):
+        raise HTTPException(
+            status_code=400, detail="correlationId must be a UUID"
+        ) from None
+
+    agent_id = str(payload.get("agentId") or "").strip()
+    filename = str(payload.get("filename") or "").strip()
+    doc_type = str(payload.get("documentType") or "").strip().lower()
+    mode = str(payload.get("mode") or "").strip().lower()
+    expected_etag = str(payload.get("expectedETag") or "").strip()
+    expected_sha256 = str(payload.get("contentSha256") or "").strip().lower()
+    content_base64 = str(payload.get("contentBase64") or "").strip()
+    allowed_doc_types = {
+        "approval",
+        "audit",
+        "compliance",
+        "contract",
+        "deployment",
+        "incident",
+        "kip",
+        "ncd",
+        "runbook",
+        "settlement",
+        "statement",
+        "treasury",
+    }
+    if not agent_id:
+        raise HTTPException(status_code=400, detail="agentId is required")
+    if not filename or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._() -]{0,199}", filename):
+        raise HTTPException(status_code=400, detail="filename is invalid")
+    if doc_type not in allowed_doc_types:
+        raise HTTPException(status_code=400, detail="documentType is not allowed")
+    if mode not in {"create", "update"}:
+        raise HTTPException(status_code=400, detail="mode must be create or update")
+    if mode == "update" and not expected_etag:
+        raise HTTPException(status_code=400, detail="expectedETag is required for update")
+    if mode == "create" and expected_etag:
+        raise HTTPException(status_code=400, detail="expectedETag is not allowed for create")
+    if not re.fullmatch(r"[a-f0-9]{64}", expected_sha256):
+        raise HTTPException(
+            status_code=400, detail="contentSha256 must be 64 lowercase hex characters"
+        )
+    try:
+        content = base64.b64decode(content_base64, validate=True)
+    except (binascii.Error, ValueError):
+        raise HTTPException(status_code=400, detail="contentBase64 is invalid") from None
+    if not content or len(content) > 4 * 1024 * 1024:
+        raise HTTPException(
+            status_code=400, detail="document content must be between 1 byte and 4 MiB"
+        )
+    actual_sha256 = hashlib.sha256(content).hexdigest()
+    if actual_sha256 != expected_sha256:
+        raise HTTPException(status_code=400, detail="contentSha256 mismatch")
+
+    try:
+        result = get_sharepoint_service().upload_bytes(
+            content,
+            doc_type,
+            filename,
+            correlation_id=correlation_id,
+            expected_etag=expected_etag or None,
+            create_only=mode == "create",
+        )
+    except SharePointDocumentConflictError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        event = {
+            "id": f"err-{uuid.uuid4().hex}",
+            "type": "agent.error",
+            "ts": datetime.now(timezone.utc).isoformat(),
+            "correlationId": correlation_id,
+            "agentId": agent_id,
+            "schemaVersion": 1,
+            "topic": "korenet-infrastructure-errors",
+            "errorCode": "SHAREPOINT_DOCUMENT_WRITE_FAILED",
+            "component": "sharepoint-document-service",
+            "message": f"SharePoint write failed ({type(exc).__name__})",
+            "severity": "error",
+        }
+        _service_bus_publish("korenet-infrastructure-errors", event)
+        raise HTTPException(status_code=502, detail="SharePoint document write failed") from exc
+
+    return {
+        "status": "created" if mode == "create" else "updated",
+        "site": "https://docs.korenet.cloud",
+        "documentType": doc_type,
+        "contentSha256": actual_sha256,
+        **result,
+    }
+
+
+@app.post("/api/v1/power-automate/approvals")
+async def fleet_power_automate_approval(
+    payload: Dict[str, Any] = Body(default_factory=dict),
+):
+    """Request a native Teams approval through the configured Power Automate flow."""
+    from urllib.parse import urlparse
+
+    import requests
+
+    correlation_id = str(payload.get("correlationId") or "").strip()
+    try:
+        uuid.UUID(correlation_id)
+    except (ValueError, AttributeError):
+        raise HTTPException(
+            status_code=400, detail="correlationId must be a UUID"
+        ) from None
+
+    agent_id = str(payload.get("agentId") or "").strip()
+    recipient = str(payload.get("recipient") or "").strip()
+    title = str(payload.get("title") or "").strip()
+    details = str(payload.get("details") or "").strip()
+    if not agent_id:
+        raise HTTPException(status_code=400, detail="agentId is required")
+    if not recipient:
+        raise HTTPException(status_code=400, detail="recipient is required")
+    if not title:
+        raise HTTPException(status_code=400, detail="title is required")
+    if not details:
+        raise HTTPException(status_code=400, detail="details are required")
+
+    flow_url = os.environ.get("KORENET_POWER_AUTOMATE_APPROVAL_FLOW_URL", "").strip()
+    flow_host = (urlparse(flow_url).hostname or "").lower()
+    allowed_hosts = tuple(
+        host.strip().lower()
+        for host in os.environ.get(
+            "KORENET_POWER_AUTOMATE_ALLOWED_HOSTS",
+            ".logic.azure.com,.environment.api.powerplatform.com",
+        ).split(",")
+        if host.strip()
+    )
+    host_allowed = any(
+        flow_host == allowed.lstrip(".") or flow_host.endswith(allowed)
+        for allowed in allowed_hosts
+    )
+    if urlparse(flow_url).scheme != "https" or not host_allowed:
+        raise HTTPException(
+            status_code=503,
+            detail="Power Automate approval flow is not configured",
+        )
+
+    flow_payload = {
+        "agentId": agent_id,
+        "recipient": recipient,
+        "title": title,
+        "details": details,
+        "itemLink": payload.get("itemLink"),
+        "itemLinkDescription": payload.get("itemLinkDescription"),
+        "correlationId": correlation_id,
+        "causationId": payload.get("causationId"),
+    }
+    try:
+        response = requests.post(
+            flow_url,
+            json=flow_payload,
+            headers={"X-Correlation-Id": correlation_id},
+            timeout=30,
+        )
+        response.raise_for_status()
+        result = response.json() if response.content else {}
+        approval_envelope = result.get("approvalEnvelope")
+        if not isinstance(approval_envelope, dict):
+            raise ValueError("approval envelope missing")
+        if approval_envelope.get("correlationId") != correlation_id:
+            raise ValueError("approval envelope correlation mismatch")
+        if not str(approval_envelope.get("envelopeId") or "").strip():
+            raise ValueError("approval envelope ID missing")
+    except (requests.RequestException, ValueError) as exc:
+        event = {
+            "id": f"err-{uuid.uuid4().hex}",
+            "type": "agent.error",
+            "ts": datetime.now(timezone.utc).isoformat(),
+            "correlationId": correlation_id,
+            "agentId": payload.get("agentId", "agent-fleet"),
+            "schemaVersion": 1,
+            "topic": "korenet-infrastructure-errors",
+            "errorCode": "POWER_AUTOMATE_APPROVAL_FAILED",
+            "component": "power-automate-approval",
+            "message": f"Power Automate request failed ({type(exc).__name__})",
+            "severity": "error",
+        }
+        _service_bus_publish("korenet-infrastructure-errors", event)
+        raise HTTPException(
+            status_code=502, detail="Power Automate approval flow failed"
+        ) from exc
+
+    return {
+        "status": "completed",
+        "correlationId": correlation_id,
+        "flowRunId": result.get("flowRunId") or result.get("runId"),
+        "approvalId": result.get("approvalId"),
+        "outcome": result.get("outcome"),
+        "comments": result.get("comments"),
+        "responder": result.get("responder"),
+        "approvalEnvelope": approval_envelope,
+        "completedAt": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+@app.post("/api/v1/power-automate/board-quorum-approvals")
+async def fleet_power_automate_board_quorum_approval(
+    payload: Dict[str, Any] = Body(default_factory=dict),
+):
+    """Request and independently verify a three-of-seven Teams board decision."""
+    import json
+    from urllib.parse import urlparse
+
+    import requests
+
+    board_names = (
+        "Millicent",
+        "Brett",
+        "Bryan",
+        "Guy",
+        "Zaheer",
+        "Buddy",
+        "Francis",
+    )
+    quorum_size = 3
+    correlation_id = str(payload.get("correlationId") or "").strip()
+    try:
+        uuid.UUID(correlation_id)
+    except (ValueError, AttributeError):
+        raise HTTPException(
+            status_code=400, detail="correlationId must be a UUID"
+        ) from None
+
+    agent_id = str(payload.get("agentId") or "").strip()
+    title = str(payload.get("title") or "").strip()
+    details = str(payload.get("details") or "").strip()
+    if not agent_id:
+        raise HTTPException(status_code=400, detail="agentId is required")
+    if not title:
+        raise HTTPException(status_code=400, detail="title is required")
+    if not details:
+        raise HTTPException(status_code=400, detail="details are required")
+
+    try:
+        board_config = json.loads(os.environ.get("KORENET_BOARD_APPROVERS_JSON", ""))
+    except json.JSONDecodeError:
+        board_config = None
+    if not isinstance(board_config, dict) or set(board_config) != set(board_names):
+        raise HTTPException(
+            status_code=503,
+            detail="Board approver roster is not configured",
+        )
+    if any(not str(board_config[name]).strip() for name in board_names):
+        raise HTTPException(
+            status_code=503,
+            detail="Board approver roster is not configured",
+        )
+
+    flow_url = os.environ.get(
+        "KORENET_POWER_AUTOMATE_BOARD_QUORUM_FLOW_URL", ""
+    ).strip()
+    parsed_flow_url = urlparse(flow_url)
+    flow_host = (parsed_flow_url.hostname or "").lower()
+    allowed_hosts = tuple(
+        host.strip().lower()
+        for host in os.environ.get(
+            "KORENET_POWER_AUTOMATE_ALLOWED_HOSTS",
+            ".logic.azure.com,.environment.api.powerplatform.com",
+        ).split(",")
+        if host.strip()
+    )
+    host_allowed = any(
+        flow_host == allowed.lstrip(".") or flow_host.endswith(allowed)
+        for allowed in allowed_hosts
+    )
+    if parsed_flow_url.scheme != "https" or not host_allowed:
+        raise HTTPException(
+            status_code=503,
+            detail="Power Automate board quorum flow is not configured",
+        )
+
+    approvers = [
+        {"displayName": name, "id": str(board_config[name]).strip()}
+        for name in board_names
+    ]
+    flow_payload = {
+        "agentId": agent_id,
+        "approvalType": "boardQuorum",
+        "quorumSize": quorum_size,
+        "approvers": approvers,
+        "title": title,
+        "details": details,
+        "itemLink": payload.get("itemLink"),
+        "itemLinkDescription": payload.get("itemLinkDescription"),
+        "correlationId": correlation_id,
+        "causationId": payload.get("causationId"),
+    }
+    try:
+        response = requests.post(
+            flow_url,
+            json=flow_payload,
+            headers={"X-Correlation-Id": correlation_id},
+            timeout=120,
+        )
+        response.raise_for_status()
+        result = response.json() if response.content else {}
+        responses = result.get("responses")
+        if not isinstance(responses, list):
+            raise ValueError("responses missing")
+        allowed_ids = {str(value).strip().lower() for value in board_config.values()}
+        unique_responses: Dict[str, Dict[str, Any]] = {}
+        for board_response in responses:
+            if not isinstance(board_response, dict):
+                raise ValueError("invalid response")
+            approver_id = str(board_response.get("approverId") or "").strip().lower()
+            if approver_id not in allowed_ids or approver_id in unique_responses:
+                raise ValueError("invalid or duplicate approver")
+            unique_responses[approver_id] = board_response
+        approved_count = sum(
+            1
+            for board_response in unique_responses.values()
+            if str(board_response.get("outcome") or "").strip().lower() == "approve"
+        )
+        approval_envelope = result.get("approvalEnvelope")
+        if not isinstance(approval_envelope, dict):
+            raise ValueError("approval envelope missing")
+        if approval_envelope.get("correlationId") != correlation_id:
+            raise ValueError("approval envelope correlation mismatch")
+        if approval_envelope.get("quorumSize") != quorum_size:
+            raise ValueError("approval envelope quorum mismatch")
+    except (requests.RequestException, ValueError) as exc:
+        event = {
+            "id": f"err-{uuid.uuid4().hex}",
+            "type": "agent.error",
+            "ts": datetime.now(timezone.utc).isoformat(),
+            "correlationId": correlation_id,
+            "agentId": agent_id,
+            "schemaVersion": 1,
+            "topic": "korenet-infrastructure-errors",
+            "errorCode": "POWER_AUTOMATE_BOARD_QUORUM_FAILED",
+            "component": "power-automate-board-quorum",
+            "message": f"Board approval request failed ({type(exc).__name__})",
+            "severity": "error",
+        }
+        _service_bus_publish("korenet-infrastructure-errors", event)
+        raise HTTPException(
+            status_code=502, detail="Power Automate board quorum flow failed"
+        ) from exc
+
+    return {
+        "status": "completed",
+        "correlationId": correlation_id,
+        "flowRunId": result.get("flowRunId") or result.get("runId"),
+        "decisionId": result.get("decisionId"),
+        "quorumSize": quorum_size,
+        "boardSize": len(board_names),
+        "approvedCount": approved_count,
+        "responseCount": len(unique_responses),
+        "quorumMet": approved_count >= quorum_size,
+        "responses": list(unique_responses.values()),
+        "approvalEnvelope": approval_envelope,
+        "completedAt": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+@app.post("/api/v1/power-automate/sovereign-signatures")
+async def fleet_power_automate_sovereign_signature(
+    payload: Dict[str, Any] = Body(default_factory=dict),
+):
+    """Request Bryan's signature through the configured sovereign signing flow."""
+    import re
+    from urllib.parse import urlparse
+
+    import requests
+
+    correlation_id = str(payload.get("correlationId") or "").strip()
+    try:
+        uuid.UUID(correlation_id)
+    except (ValueError, AttributeError):
+        raise HTTPException(
+            status_code=400, detail="correlationId must be a UUID"
+        ) from None
+
+    agent_id = str(payload.get("agentId") or "").strip()
+    title = str(payload.get("title") or "").strip()
+    details = str(payload.get("details") or "").strip()
+    document_name = str(payload.get("documentName") or "").strip()
+    document_sha256 = str(payload.get("documentSha256") or "").strip().lower()
+    signature_type = str(payload.get("signatureType") or "").strip().upper()
+    if not agent_id:
+        raise HTTPException(status_code=400, detail="agentId is required")
+    if not title:
+        raise HTTPException(status_code=400, detail="title is required")
+    if not details:
+        raise HTTPException(status_code=400, detail="details are required")
+    if not document_name:
+        raise HTTPException(status_code=400, detail="documentName is required")
+    if not re.fullmatch(r"[a-f0-9]{64}", document_sha256):
+        raise HTTPException(
+            status_code=400, detail="documentSha256 must be 64 lowercase hex characters"
+        )
+    if signature_type not in {"HMAC", "ES"}:
+        raise HTTPException(
+            status_code=400, detail="signatureType must be HMAC or ES"
+        )
+
+    signer_id = os.environ.get("KORENET_SOVEREIGN_SIGNER_ID", "").strip()
+    if not signer_id:
+        raise HTTPException(
+            status_code=503, detail="Sovereign signer identity is not configured"
+        )
+
+    flow_url = os.environ.get(
+        "KORENET_POWER_AUTOMATE_SOVEREIGN_SIGNATURE_FLOW_URL", ""
+    ).strip()
+    parsed_flow_url = urlparse(flow_url)
+    flow_host = (parsed_flow_url.hostname or "").lower()
+    allowed_hosts = tuple(
+        host.strip().lower()
+        for host in os.environ.get(
+            "KORENET_POWER_AUTOMATE_ALLOWED_HOSTS",
+            ".logic.azure.com,.environment.api.powerplatform.com",
+        ).split(",")
+        if host.strip()
+    )
+    host_allowed = any(
+        flow_host == allowed.lstrip(".") or flow_host.endswith(allowed)
+        for allowed in allowed_hosts
+    )
+    if parsed_flow_url.scheme != "https" or not host_allowed:
+        raise HTTPException(
+            status_code=503,
+            detail="Power Automate sovereign signature flow is not configured",
+        )
+
+    flow_payload = {
+        "agentId": agent_id,
+        "signer": {"displayName": "Bryan", "id": signer_id},
+        "title": title,
+        "details": details,
+        "documentName": document_name,
+        "documentSha256": document_sha256,
+        "signatureType": signature_type,
+        "itemLink": payload.get("itemLink"),
+        "correlationId": correlation_id,
+        "causationId": payload.get("causationId"),
+    }
+    try:
+        response = requests.post(
+            flow_url,
+            json=flow_payload,
+            headers={"X-Correlation-Id": correlation_id},
+            timeout=120,
+        )
+        response.raise_for_status()
+        result = response.json() if response.content else {}
+        if str(result.get("status") or "").strip().lower() != "signed":
+            raise ValueError("document was not signed")
+        if str(result.get("signerId") or "").strip().lower() != signer_id.lower():
+            raise ValueError("unexpected signer")
+        if str(result.get("documentSha256") or "").strip().lower() != document_sha256:
+            raise ValueError("document hash mismatch")
+        if str(result.get("signatureType") or "").strip().upper() != signature_type:
+            raise ValueError("signature type mismatch")
+        if not str(result.get("signatureRef") or "").strip():
+            raise ValueError("signature reference missing")
+        if not str(result.get("auditCertificateId") or "").strip():
+            raise ValueError("audit certificate missing")
+        approval_envelope = result.get("approvalEnvelope")
+        if not isinstance(approval_envelope, dict):
+            raise ValueError("approval envelope missing")
+        if approval_envelope.get("correlationId") != correlation_id:
+            raise ValueError("approval envelope correlation mismatch")
+        if str(approval_envelope.get("documentSha256") or "").lower() != document_sha256:
+            raise ValueError("approval envelope document mismatch")
+        if str(approval_envelope.get("signatureType") or "").upper() != signature_type:
+            raise ValueError("approval envelope signature type mismatch")
+    except (requests.RequestException, ValueError) as exc:
+        event = {
+            "id": f"err-{uuid.uuid4().hex}",
+            "type": "agent.error",
+            "ts": datetime.now(timezone.utc).isoformat(),
+            "correlationId": correlation_id,
+            "agentId": agent_id,
+            "schemaVersion": 1,
+            "topic": "korenet-vault-errors",
+            "errorCode": "POWER_AUTOMATE_SOVEREIGN_SIGNATURE_FAILED",
+            "component": "power-automate-sovereign-signature",
+            "message": f"Sovereign signature request failed ({type(exc).__name__})",
+            "severity": "error",
+        }
+        _service_bus_publish("korenet-vault-errors", event)
+        raise HTTPException(
+            status_code=502, detail="Power Automate sovereign signature flow failed"
+        ) from exc
+
+    return {
+        "status": "signed",
+        "correlationId": correlation_id,
+        "flowRunId": result.get("flowRunId") or result.get("runId"),
+        "signerId": signer_id,
+        "documentSha256": document_sha256,
+        "signatureType": signature_type,
+        "signatureRef": result["signatureRef"],
+        "auditCertificateId": result["auditCertificateId"],
+        "approvalEnvelope": approval_envelope,
+        "signedAt": result.get("signedAt"),
+    }
+
+
 @app.get("/api/v1/graph/channel-context")
 async def fleet_graph_context(teamId: str = "", channelId: str = "", chatId: str = ""):
     """Return the Teams context shape used by agent manifests and Graph permissions."""
