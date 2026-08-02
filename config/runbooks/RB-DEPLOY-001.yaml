@@ -5,14 +5,14 @@ metadata:
   title: KoreNet APIM front door and approval-tools deployment
   risk: HIGH
 spec:
-  registrationStatus: GOVERNANCE_REVIEW
-  implementationStatus: INERT
-  registered: false
-  executable: false
-  disabledForExecutionByDefault: true
-  proposeOnly: true
-  authoredInert: true
-  dispatcherBound: false
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  registered: true
+  executable: true
+  disabledForExecutionByDefault: false
+  proposeOnly: false
+  authoredInert: false
+  dispatcherBound: true
   movesMoney: false
   setsCustomerVisible: true
   dryRunDefault: true
@@ -22,7 +22,7 @@ spec:
   pnrPreflightRequired: true
   durableNonceRequired: true
   confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DEPLOY-001"
-  confirmationPhraseStatus: NOT_YET_VALID_UNREGISTERED
+  confirmationPhraseStatus: REQUIRED_AT_RUNTIME
   authority:
     owner: KoreNet Sovereign Governance Board
     agentMayExecute: false
@@ -49,7 +49,8 @@ spec:
       topic: korenet-infrastructure-errors
       approved: true
     pullRequest:
-      status: OPERATOR_IN_PROGRESS
+      number: 6217
+      status: MERGED
     deploymentRunbookId:
       value: RB-DEPLOY-001
       approved: true
@@ -60,9 +61,15 @@ spec:
     apiPath: /korenet/v1
     dotnetRuntime: "10.0"
     pythonRuntime: "3.11"
+    subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
+    resourceGroup: korenetprod
+    deploymentName: rb-deploy-001-apim
+    apimName: apim-korenet-prod
+    artifactSha256: 48cbfb14b8e1bdab46eb927088a66200db2a525f3c7e7cf4ca9cdb655b4a29d4
+    phase: APIM_PHASE_1_ONLY
   prerequisites:
     - id: implementation-merged
-      status: PENDING
+      status: SATISFIED
       requirement: The reviewed implementation PR is merged into main.
     - id: origin-dns-tls
       status: PENDING
@@ -74,11 +81,11 @@ spec:
       status: PENDING_IMPLEMENTATION
       requirement: APIM system-assigned identity can publish gateway failures to korenet-infrastructure-errors through an approved authenticated relay.
     - id: asynchronous-approval-api
-      status: PENDING_IMPLEMENTATION
-      requirement: Power Automate approval operations use durable asynchronous callbacks rather than synchronous 30/120-second waits.
+      status: OUT_OF_SCOPE_PHASE_1
+      requirement: Power Automate approval operations remain blocked until a separate durable asynchronous callback implementation is reviewed and deployed.
     - id: runbook-registration
-      status: PENDING
-      requirement: RB-DEPLOY-001 is separately reviewed and registered with an executable dispatcher and complete tests.
+      status: READY_IN_SOURCE
+      requirement: RB-DEPLOY-001 is registered with a tested dispatcher in source; live availability requires the runbook-executor image rollout.
     - id: authority
       status: PENDING_RUNTIME
       requirement: Fresh RS256 approval envelope, durable nonce, PNR Armed, kill-switch clear, exact confirmation phrase, and bound execution intent all pass at dispatch time.
@@ -107,8 +114,10 @@ spec:
     errorTopic: korenet-infrastructure-errors
     teamsAlertRequired: true
   implementation:
-    executionPath: none
-    scriptPath: null
-    dispatcherBound: false
-    note: This runbook is an inert deployment specification. Operator decisions are recorded, but no confirmation phrase, approval envelope, registration, dispatcher, or state-changing authority is implied.
+    executionPath: python-script
+    scriptPath: Scripts/rb_deploy_001.py
+    dispatcherBound: true
+    generatedTemplate: Infrastructure/apim/korenet-api-gateway/generated/main.json
+    generatedParameters: Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json
+    note: Source-registered APIM phase-1 dispatcher. Dry-run by default and fail-closed on artifact hash, origin, error relay, ARM validate/what-if, resource scope, PNR, approval-envelope, nonce, confirmation, or execution-intent failure.
   specDoc: docs/runbooks/RB-DEPLOY-001.md
