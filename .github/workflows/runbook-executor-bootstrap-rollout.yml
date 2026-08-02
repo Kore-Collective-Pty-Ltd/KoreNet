@@ -95,8 +95,19 @@ jobs:
           PREVIOUS_REVISION="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}')"
           test -n "${PREVIOUS_REVISION}"
+          CSI_SNAPSHOT=/tmp/runbook-executor-governance-spc.json
+          printf '{"spec":' > "${CSI_SNAPSHOT}"
+          kubectl -n "${NAMESPACE}" get secretproviderclass runbook-executor-governance \
+            -o jsonpath='{.spec}' >> "${CSI_SNAPSHOT}"
+          printf '}' >> "${CSI_SNAPSHOT}"
+          CSI_UPDATED=false
           ROLLOUT_STARTED=false
           rollback() {
+            if [ "${CSI_UPDATED}" = "true" ]; then
+              kubectl -n "${NAMESPACE}" patch \
+                secretproviderclass runbook-executor-governance \
+                --type=merge --patch-file "${CSI_SNAPSHOT}"
+            fi
             if [ "${ROLLOUT_STARTED}" = "true" ]; then
               kubectl -n "${NAMESPACE}" rollout undo \
                 "deployment/${DEPLOYMENT}" --to-revision="${PREVIOUS_REVISION}"
@@ -105,6 +116,14 @@ jobs:
             fi
           }
           trap rollback ERR
+
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml
+          CSI_UPDATED=true
+          test "$(kubectl -n "${NAMESPACE}" get secretproviderclass runbook-executor-governance \
+            -o jsonpath='{.spec.parameters.objects}')" != ""
+          kubectl -n "${NAMESPACE}" get secretproviderclass runbook-executor-governance \
+            -o jsonpath='{.spec.parameters.objects}' \
+            | grep -F 'objectAlias: KORENET_TENANT_PROVISIONING_SIGNING_KEY'
 
           kubectl -n "${NAMESPACE}" patch "deployment/${DEPLOYMENT}" --type=strategic -p "$(cat <<JSON
           {
@@ -150,6 +169,12 @@ jobs:
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='GITHUB_APP_PRIVATE_KEY')].valueFrom.secretKeyRef.name}")" = "mcp-github-secrets"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='GITHUB_APP_PRIVATE_KEY')].valueFrom.secretKeyRef.key}")" = "GITHUB_APP_PRIVATE_KEY"
+          EXECUTOR_POD="$(kubectl -n "${NAMESPACE}" get pod \
+            -l app=mcp-runbook-executor \
+            -o jsonpath='{.items[0].metadata.name}')"
+          test -n "${EXECUTOR_POD}"
+          kubectl -n "${NAMESPACE}" exec "${EXECUTOR_POD}" -- \
+            test -s /mnt/runbook-executor-kv/KORENET_TENANT_PROVISIONING_SIGNING_KEY
 
           kubectl -n "${NAMESPACE}" port-forward \
             "service/${DEPLOYMENT}" 19094:8080 >/tmp/runbook-executor-port-forward.log 2>&1 &
