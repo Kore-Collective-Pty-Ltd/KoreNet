@@ -35,7 +35,14 @@ optionalParameters:
   - execute
 
 runtimePrerequisites:
-  - KORENET_TENANT_PROVISIONING_TOKEN
+  - /mnt/runbook-executor-kv/KORENET_TENANT_PROVISIONING_SIGNING_KEY
+
+authentication:
+  source: koreconfigsa/jwt-secret-key
+  transport: workload-identity-csi-file
+  tokenLifetimeSeconds: 300
+  tokenPersistence: none
+  tokenLogging: forbidden
 
 verification:
   - responseSuccessTrue
@@ -53,6 +60,7 @@ implementation:
 outOfScope:
   - bankCredentialUpload
   - keyVaultSecretMutation
+  - longLivedBearerToken
   - paymentExecution
   - settlementExecution
   - ledgerMutation

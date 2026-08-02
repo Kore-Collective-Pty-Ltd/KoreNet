@@ -153,12 +153,6 @@ spec:
                   name: korenet-api-jwt
                   key: jwt-secret
                   optional: true
-            - name: KORENET_TENANT_PROVISIONING_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: runbook-tenant-provisioning-auth
-                  key: bearer-token
-                  optional: true
             - name: KORE_LICK_HMAC_KEY
               value: null
               valueFrom:
@@ -232,11 +226,9 @@ spec:
             - name: runbook-executor-kv
               mountPath: /mnt/runbook-executor-kv
               readOnly: true
-              # This single mount uses the korenet-life-ladder SecretProviderClass,
-              # which triggers the sync for every executor secret — including the
-              # STD_BANK_LEDGER_BALANCE_ZAR L-rung. No separate life-ladder mount is
-              # needed. A CSI mount crashes the pod if any referenced KV object is
-              # missing, so apply ONLY after all KV objects are provisioned.
+              # The governance SecretProviderClass mounts approval, Teams, and API
+              # signing material directly from Key Vault. The Prologis runbook uses
+              # the signing file only to mint a short-lived JWT in memory.
 
       volumes:
         - name: tmp
@@ -250,8 +242,8 @@ spec:
             volumeAttributes:
               # Lean Phase-0 governance sync: runbook-executor-governance
               # materialises only the CURRENTLY-PROVISIONED KV objects
-              # (korenet-trusted-authorities + runbook-executor-teams). kore-lick-hmac
-              # already exists as a standalone k8s secret. The L-rung balance
+              # (trusted authorities, Teams webhook, and API JWT signing key).
+              # kore-lick-hmac already exists as a standalone k8s secret. The L-rung balance
               # (STD_BANK_LEDGER_BALANCE_ZAR) is intentionally NOT synced here and
               # its env is optional, so the L rung stays RED (fail-closed) — never a
               # fabricated balance. Once the bank-attested KV secret
