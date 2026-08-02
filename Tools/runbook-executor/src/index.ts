@@ -193,6 +193,7 @@ const FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID = 'RB-FORCE-SETTLEMENT-M365-DEPLOY
 const PORTAL_AAD_CALLBACKS_RUNBOOK_ID = 'RB-PORTAL-AAD-CALLBACKS-001';
 const STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID =
   'RB-STANDARDBANK-CREDENTIAL-IDENTITY-PROVISION-001';
+const PROLOGIS_TENANT_PROVISION_RUNBOOK_ID = 'RB-PROLOGIS-TENANT-PROVISION-001';
 // Onboarding backfill/seed row purge (bank + entity applications). DATA
 // MAINTENANCE only; DRY-RUN by default; internal-submitter-ONLY eligibility with
 // a fail-closed external-domain abort guard. Transactional with in-transaction
@@ -1839,6 +1840,27 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Creates or verifies one dedicated UAMI, one exact AKS federation, and Key Vault Secrets Officer assignments at the 12 Standard Bank secret scopes only. Never grants vault-wide access, arms a rail, or deploys the API.',
   },
   {
+    runbookId: PROLOGIS_TENANT_PROVISION_RUNBOOK_ID,
+    title: 'Prologis Tenant Provisioning',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PROLOGIS_TENANT_PROVISION', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: [
+      'applicationId', 'institutionName', 'bankSlug', 'operatorEmail', 'executionIntentObject',
+    ],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-PROLOGIS-TENANT-PROVISION-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Idempotently provisions only the fixed Prologis tenant and verifies the persisted institution, slug, operator, and domains. Does not accept or handle bank credentials.',
+  },
+  {
     runbookId: KCM_HOST_SWAP_RUNBOOK_ID,
     title: 'KCM Host Swap — KCM1 to CRM and KCM2 to CardPortal',
     registered: true,
@@ -2810,6 +2832,25 @@ function createMcpServer(): McpServer {
               note: 'Creates or verifies the dedicated Standard Bank credential identity and per-secret RBAC. Vault-wide access, rail arming, credential values, and application rollout are out of scope.',
             },
             {
+              runbookId: PROLOGIS_TENANT_PROVISION_RUNBOOK_ID,
+              title: 'Prologis Tenant Provisioning',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_prologis_tenant_provision_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-PROLOGIS-TENANT-PROVISION-001',
+              requiredParams: [
+                'applicationId', 'institutionName', 'bankSlug', 'operatorEmail', 'executionIntentObject',
+              ],
+              optionalParams: ['apiBaseUrl', 'execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Provisions only TENANT-PROLOGIS / Prologis / prologis / shaun@korenet.cloud through the tenant API and verifies the persisted tenant before completion. Bank credentials remain a separate Key Vault upload.',
+            },
+            {
               runbookId: KCM_HOST_SWAP_RUNBOOK_ID,
               title: 'KCM Host Swap — KCM1 to CRM and KCM2 to CardPortal',
               executable: true,
@@ -3701,6 +3742,32 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review identity, federation, and per-secret RBAC evidence.`
+        );
+      }
+    } else if (runbookId === PROLOGIS_TENANT_PROVISION_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_prologis_tenant_provision_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(PROLOGIS_TENANT_PROVISION_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${PROLOGIS_TENANT_PROVISION_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review tenant API and persistence verification evidence.`
         );
       }
     } else if (runbookId === KCM_HOST_SWAP_RUNBOOK_ID) {

@@ -13,6 +13,7 @@ using global::Common.Fabric.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/tenants")]
     public class TenantProvisioningController : ControllerBase
     {
@@ -46,9 +47,9 @@ namespace KoreNet.API.Controllers
 
             var tenant = await _tenantService.ProvisionTenantAsync(
                 request.ApplicationId,
+                request.InstitutionName,
                 request.BankSlug,
-                request.BankSlug,
-                "system"
+                request.OperatorEmail
             );
 
             return Ok(new TenantProvisionResponse
@@ -57,6 +58,7 @@ namespace KoreNet.API.Controllers
                 TenantId = tenant.TenantId,
                 PrimaryDomain = tenant.PrimaryDomain,
                 AdminDomain = tenant.AdminDomain,
+                OperatorEmail = tenant.ProvisionedBy,
                 Status = tenant.Status,
                 Message = $"Tenant provisioned: {tenant.PrimaryDomain}"
             });
@@ -84,6 +86,7 @@ namespace KoreNet.API.Controllers
                 BankSlug = tenant.BankSlug,
                 PrimaryDomain = tenant.PrimaryDomain,
                 AdminDomain = tenant.AdminDomain,
+                OperatorEmail = tenant.ProvisionedBy,
                 Status = tenant.Status,
                 DirectoryListing = tenant.DirectoryListing,
                 OnboardingPortals = tenant.OnboardingPortals,
