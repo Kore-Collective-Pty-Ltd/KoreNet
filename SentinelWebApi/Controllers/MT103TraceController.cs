@@ -100,40 +100,11 @@ public class MT103TraceController : ControllerBase
         }
     }
     
-    private async Task<string> GenerateProductionTraceAsync(MockTraceRequest request)
+    private Task<string> GenerateProductionTraceAsync(MockTraceRequest request)
     {
-        var amount = request.Amount ?? 1000000.00m;
-        var currency = request.Currency ?? "USD";
-        var fromAccount = request.FromAccount ?? throw new ArgumentException("FromAccount is required for production trace generation");
-        var toAccount = request.ToAccount ?? throw new ArgumentException("ToAccount is required for production trace generation");
-        
-        var koreId = await _koreIDValidation.GenerateKoreIDAsync();
-        var mandatoryFooter = _koreIDValidation?.GetMandatoryFooterTags() ?? "/DIVISIBLE\n/ACK/REQUEST ACKNOWLEDGEMENT\n/REF/KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING";
-        
-        // PRODUCTION: Generate cryptographically secure transaction reference
-        var refBytes = new byte[6];
-        System.Security.Cryptography.RandomNumberGenerator.Fill(refBytes);
-        var transactionRef = $"FT{DateTime.UtcNow:yyMMddHHmmss}{Convert.ToHexString(refBytes).ToUpperInvariant()}";
-        
-        return $@"
-:20:{transactionRef}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}{currency}{amount:F2}
-:50K:/{fromAccount}
-KORE COLLECTIVE PTY LTD
-TREASURY OPERATIONS
-JOHANNESBURG ZA
-:59:/{toAccount}
-BENEFICIARY ACCOUNT
-SETTLEMENT OPERATIONS
-:70:KORENET VAULT TRANSFER
-:71A:BEN
-:72:/ACC/PRODUCTION SECURED TRANSFER
-/INS/VALIDATED PAYMENT
-/KOREID/{koreId}
-{mandatoryFooter}
-        ".Trim();
+        return BankIssuedDocument.RequiredAsync(nameof(GenerateProductionTraceAsync));
     }
+
 
     private string FormatMT103Trace(string rawTrace, string transactionId)
     {
@@ -151,75 +122,15 @@ Status: COMPLETED
 
     private string GenerateTraceFromRequest(MockTraceRequest request)
     {
-        var amount = request.Amount ?? throw new ArgumentException("Amount is required for trace generation");
-        var currency = request.Currency ?? "USD";
-        var fromAccount = request.FromAccount ?? throw new ArgumentException("FromAccount is required for trace generation");
-        var toAccount = request.ToAccount ?? throw new ArgumentException("ToAccount is required for trace generation");
-        
-        if (currency == "EUR" && (request.FromAccount?.Contains("8033128801") == true || request.ToAccount?.Contains("8033128801") == true))
-        {
-            return GenerateHamiltonEURTrace(amount, fromAccount, toAccount);
-        }
-        
-        var mandatoryFooter = _koreIDValidation?.GetMandatoryFooterTags() ?? "/DIVISIBLE\n/ACK/REQUEST ACKNOWLEDGEMENT\n/REF/KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING";
-        
-        // PRODUCTION: Generate cryptographically secure transaction reference
-        var refBytes = new byte[6];
-        System.Security.Cryptography.RandomNumberGenerator.Fill(refBytes);
-        var transactionRef = $"FT{DateTime.UtcNow:yyMMddHHmmss}{Convert.ToHexString(refBytes).ToUpperInvariant()}";
-        
-        return $@"
-:20:{transactionRef}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}{currency}{amount:F2}
-:50K:/{fromAccount}
-KORE COLLECTIVE PTY LTD
-TREASURY OPERATIONS
-JOHANNESBURG ZA
-:59:/{toAccount}
-BENEFICIARY ACCOUNT
-SETTLEMENT OPERATIONS
-:70:KORENET VAULT TRANSFER
-:71A:BEN
-:72:/ACC/PRODUCTION SECURED TRANSFER
-/INS/VALIDATED PAYMENT
-{mandatoryFooter}
-        ".Trim();
+        throw BankIssuedDocument.Required(nameof(GenerateTraceFromRequest));
     }
+
     
     private string GenerateHamiltonEURTrace(decimal amount, string fromAccount, string toAccount)
     {
-        // PRODUCTION: Generate Hamilton EUR trace with real transaction reference
-        _logger.LogInformation("PRODUCTION: Generating Hamilton EUR trace for amount {Amount}", amount);
-        
-        var koreId = _koreIDValidation?.GenerateKoreIDAsync().GetAwaiter().GetResult() ?? $"KORE-{DateTime.UtcNow:yyyyMMddHHmmss}";
-        var mandatoryFooter = _koreIDValidation?.GetMandatoryFooterTags() ?? "/DIVISIBLE\n/ACK/REQUEST ACKNOWLEDGEMENT\n/REF/KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING";
-        
-        return $@"
-:20:FT{DateTime.UtcNow:yyMMddHHmmss}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}EUR{amount:F2}
-:50K:/{fromAccount}
-HAMILTON RESERVE BANK
-TREASURY OPERATIONS
-NEVIS KN
-:52A:HAMLOMNX
-:53A:DEUTDEFF
-:56A:BABOROBB
-:57A:BABOROBB
-:59:/{toAccount}
-BARCLAYS BANK PLC
-QUANTUM SETTLEMENT ACCOUNT
-LONDON GB
-:70:/RFB/HAMILTON EUR TRANSFER
-/INV/{koreId}
-:71A:SHA
-:72:/ACC/QUANTUM SECURED TRANSFER
-/INS/VALIDATED PAYMENT
-/KOREID/{koreId}
-{mandatoryFooter}
-        ".Trim();
+        throw BankIssuedDocument.Required(nameof(GenerateHamiltonEURTrace));
     }
+
 
     /// <summary>
     /// Get Uganda48M Trace.
