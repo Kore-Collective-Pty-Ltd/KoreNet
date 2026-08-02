@@ -22,15 +22,44 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
     private readonly ILogger<VaultBankWithdrawalService> _logger;
     private readonly LICKValidationService _lickValidation;
     private readonly IOvexApiService _ovexApi;
+    private readonly IBankRailClient _bankRail;
 
     public VaultBankWithdrawalService(
         ILogger<VaultBankWithdrawalService> logger,
         LICKValidationService lickValidation,
-        IOvexApiService ovexApi)
+        IOvexApiService ovexApi,
+        IBankRailClient bankRail)
     {
         _logger = logger;
         _lickValidation = lickValidation;
         _ovexApi = ovexApi;
+        _bankRail = bankRail;
+    }
+
+    /// <summary>
+    /// Submits an instruction to the authorised bank rail and returns the reference the
+    /// bank issued. Throws when the rail is unconfigured or the bank did not accept, so
+    /// no caller can mistake a refusal for a completed payment.
+    /// </summary>
+    private async Task<string> SubmitToBankRailAsync(BankPaymentInstruction instruction)
+    {
+        var result = await _bankRail.SubmitPaymentAsync(instruction);
+
+        if (!result.Accepted || string.IsNullOrWhiteSpace(result.BankReference))
+        {
+            throw new InvalidOperationException(
+                $"Bank payment not executed ({result.Status}): {result.Error ?? "no bank reference was issued"}");
+        }
+
+        _logger.LogInformation(
+            "Bank rail accepted {Amount} {Currency} for vault {VaultId}; bank reference {BankReference}, movementExecuted={MovementExecuted}",
+            instruction.Amount,
+            instruction.Currency,
+            instruction.VaultId,
+            result.BankReference,
+            result.MovementExecuted);
+
+        return result.BankReference!;
     }
 
     public async Task<string> ExecuteForcedWithdrawal(VaultToBankWithdrawalRequest request)
@@ -112,9 +141,14 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
 
     private async Task<string> ProcessCapitecWithdrawal(string vaultId, string bankAccountId, decimal amount)
     {
-        var withdrawalId = $"CAPITEC-WITHDRAWAL-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
-        _logger.LogInformation("Capitec EFT processed: {Amount} ZAR to account {BankAccountId}", amount, bankAccountId);
-        return withdrawalId;
+        return await SubmitToBankRailAsync(new BankPaymentInstruction(
+            VaultId: vaultId,
+            BeneficiaryAccount: bankAccountId,
+            Amount: amount,
+            Currency: "ZAR",
+            Reference: $"VAULT-{vaultId}",
+            IdempotencyKey: $"capitec:{vaultId}:{bankAccountId}:{amount}",
+            BankName: "Capitec Bank"));
     }
 
     public async Task<string> ExecuteSouthAfricanTransfer(SouthAfricanBankTransferRequest request)
@@ -151,18 +185,26 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
 
     private async Task<string> ProcessPhilippineTransfer(PhilippineBankTransferRequest request, decimal usdAmount)
     {
-        var transferId = $"PH-TRANSFER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
-        _logger.LogInformation("Philippine SWIFT transfer processed: {Amount} USD to {BankName} account {AccountNumber}", 
-            usdAmount, request.BankName, request.AccountNumber);
-        return transferId;
+        return await SubmitToBankRailAsync(new BankPaymentInstruction(
+            VaultId: request.VaultId,
+            BeneficiaryAccount: request.AccountNumber,
+            Amount: usdAmount,
+            Currency: "USD",
+            Reference: $"PH-{request.VaultId}",
+            IdempotencyKey: $"ph:{request.VaultId}:{request.AccountNumber}:{usdAmount}",
+            BankName: request.BankName));
     }
 
     private async Task<string> ProcessSouthAfricanTransfer(SouthAfricanBankTransferRequest request, decimal zarAmount)
     {
-        var transferId = $"SA-TRANSFER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
-        _logger.LogInformation("South African EFT processed: {Amount} ZAR to {BankName} account {AccountNumber} with reference {Reference}", 
-            zarAmount, request.BankName, request.AccountNumber, request.Reference);
-        return transferId;
+        return await SubmitToBankRailAsync(new BankPaymentInstruction(
+            VaultId: request.VaultId,
+            BeneficiaryAccount: request.AccountNumber,
+            Amount: zarAmount,
+            Currency: "ZAR",
+            Reference: request.Reference,
+            IdempotencyKey: $"sa:{request.VaultId}:{request.AccountNumber}:{zarAmount}:{request.Reference}",
+            BankName: request.BankName));
     }
 
     public async Task<string> ExecuteABNAMROTransfer(ABNAMROTransferRequest request)
@@ -199,10 +241,15 @@ public class VaultBankWithdrawalService : IVaultBankWithdrawalService
 
     private async Task<string> ProcessABNAMROTransfer(ABNAMROTransferRequest request, decimal eurAmount)
     {
-        var transferId = $"ABNAMRO-TRANSFER-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
-        _logger.LogInformation("ABN AMRO SEPA transfer processed: {Amount} EUR to {AccountHolder} for {Purpose}", 
-            eurAmount, request.AccountHolder, request.Purpose);
-        return transferId;
+        return await SubmitToBankRailAsync(new BankPaymentInstruction(
+            VaultId: request.VaultId,
+            BeneficiaryAccount: request.AccountHolder,
+            Amount: eurAmount,
+            Currency: "EUR",
+            Reference: request.Purpose,
+            IdempotencyKey: $"abnamro:{request.VaultId}:{request.AccountHolder}:{eurAmount}:{request.Purpose}",
+            BankName: "ABN AMRO",
+            BeneficiaryName: request.AccountHolder));
     }
 
     public async Task<List<string>> ExecuteSovereignBondDrawdowns()
