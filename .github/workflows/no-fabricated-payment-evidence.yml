@@ -1,0 +1,39 @@
+name: No Fabricated Payment Evidence
+
+# Payment evidence - MT103s, settlement references, bank confirmations - is produced
+# by a bank. Composing one in our own code asserts a payment the bank never saw. This
+# guard fails the build when that pattern reappears.
+#
+# Scope is the payment surfaces that are verified clean today. KoreNet.API still has
+# ~40 findings and is a follow-up; adding it before those are triaged would make the
+# check red on arrival and it would simply be switched off.
+
+on:
+  pull_request:
+    paths:
+      - 'SentinelWebApi/**'
+      - 'Sentinel.Core/**'
+      - 'v13api/**'
+      - 'Scripts/check_no_fabricated_payment_evidence.py'
+      - '.github/workflows/no-fabricated-payment-evidence.yml'
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan payment surfaces for locally-authored evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          for dir in SentinelWebApi Sentinel.Core v13api; do
+            echo "--- ${dir}"
+            python3 Scripts/check_no_fabricated_payment_evidence.py "${dir}"
+          done
