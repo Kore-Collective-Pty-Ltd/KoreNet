@@ -1082,6 +1082,158 @@
         } } } },
         "responses": { "200": { "description": "Query rows.", "content": { "application/json": { "schema": { "type": "object" } } } } }
       }
+    },
+    "/api/v1/power-automate/approvals": {
+      "post": {
+        "operationId": "requestTeamsApproval",
+        "summary": "Request a native Teams approval through Power Automate",
+        "description": "Calls the server-configured Power Automate flow, which uses Teams Approvals to render the responsive approval card and wait for a decision. The flow URL is never accepted from callers.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamsApprovalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Approval completed and returned a decision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamsApprovalResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid approval request."
+          },
+          "502": {
+            "description": "Power Automate flow failed; an infrastructure error event was emitted."
+          },
+          "503": {
+            "description": "Power Automate approval flow is not configured."
+          }
+        }
+      }
+    },
+    "/api/v1/power-automate/board-quorum-approvals": {
+      "post": {
+        "operationId": "requestBoardQuorumApproval",
+        "summary": "Request a three-of-seven Teams board decision",
+        "description": "Requests native Teams approvals for the fixed seven-member board roster. The API independently counts unique configured Entra identities and requires three approvals for quorum.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BoardQuorumApprovalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Board responses were independently evaluated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardQuorumApprovalResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid board decision request."
+          },
+          "502": {
+            "description": "Flow response failed roster, uniqueness, or envelope validation."
+          },
+          "503": {
+            "description": "Board roster or Power Automate flow is not configured."
+          }
+        }
+      }
+    },
+    "/api/v1/power-automate/sovereign-signatures": {
+      "post": {
+        "operationId": "requestSovereignSignature",
+        "summary": "Request Bryan's sovereign signature",
+        "description": "Routes a document-hash-bound signature request only to the configured Bryan identity. signatureType is HMAC for integrity/authentication or ES for the human electronic-signature path.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SovereignSignatureRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signature and audit envelope verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SovereignSignatureResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid signature request or signature type."
+          },
+          "502": {
+            "description": "Signing result failed signer, hash, signature type, or envelope validation."
+          },
+          "503": {
+            "description": "Sovereign signer or Power Automate flow is not configured."
+          }
+        }
+      }
+    },
+    "/api/v1/sharepoint/documents": {
+      "put": {
+        "operationId": "writeSharePointDocument",
+        "summary": "Create or update a docs.korenet.cloud document",
+        "description": "Writes a hash-verified document to the fixed KoreNet Docs SharePoint drive. Create fails if the file exists; update requires the expected eTag. Site and folder are resolved server-side.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharePointDocumentWriteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Document created or updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharePointDocumentWriteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid metadata, content, or hash."
+          },
+          "409": {
+            "description": "Create conflict or update eTag mismatch."
+          },
+          "502": {
+            "description": "SharePoint write failed and an infrastructure error was emitted."
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1693,7 +1845,469 @@
             "type": "boolean"
           }
         }
+      },
+    "ApprovalEnvelope": {
+      "type": "object",
+      "required": [
+        "envelopeId",
+        "correlationId"
+      ],
+      "properties": {
+        "envelopeId": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "decision": {
+          "type": "string"
+        },
+        "quorumSize": {
+          "type": "integer"
+        },
+        "documentSha256": {
+          "type": "string"
+        },
+        "signatureType": {
+          "type": "string",
+          "enum": [
+            "HMAC",
+            "ES"
+          ]
+        },
+        "signatureRef": {
+          "type": "string"
+        },
+        "auditCertificateId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "BoardQuorumApprovalRequest": {
+      "type": "object",
+      "required": [
+        "agentId",
+        "title",
+        "details",
+        "correlationId"
+      ],
+      "properties": {
+        "agentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "details": {
+          "type": "string",
+          "minLength": 1
+        },
+        "itemLink": {
+          "type": "string",
+          "format": "uri"
+        },
+        "itemLinkDescription": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "causationId": {
+          "type": "string"
+        }
       }
+    },
+    "BoardQuorumApprovalResponse": {
+      "type": "object",
+      "required": [
+        "status",
+        "correlationId",
+        "quorumSize",
+        "boardSize",
+        "approvedCount",
+        "quorumMet",
+        "approvalEnvelope"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed"
+          ]
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "flowRunId": {
+          "type": "string"
+        },
+        "decisionId": {
+          "type": "string"
+        },
+        "quorumSize": {
+          "type": "integer",
+          "enum": [
+            3
+          ]
+        },
+        "boardSize": {
+          "type": "integer",
+          "enum": [
+            7
+          ]
+        },
+        "approvedCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7
+        },
+        "responseCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7
+        },
+        "quorumMet": {
+          "type": "boolean"
+        },
+        "responses": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "approvalEnvelope": {
+          "$ref": "#/components/schemas/ApprovalEnvelope"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "SharePointDocumentWriteRequest": {
+      "type": "object",
+      "required": [
+        "agentId",
+        "filename",
+        "documentType",
+        "mode",
+        "contentBase64",
+        "contentSha256",
+        "correlationId"
+      ],
+      "properties": {
+        "agentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "filename": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "documentType": {
+          "type": "string",
+          "enum": [
+            "approval",
+            "audit",
+            "compliance",
+            "contract",
+            "deployment",
+            "incident",
+            "kip",
+            "ncd",
+            "runbook",
+            "settlement",
+            "statement",
+            "treasury"
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "create",
+            "update"
+          ]
+        },
+        "expectedETag": {
+          "type": "string",
+          "description": "Required for update and prohibited for create."
+        },
+        "contentBase64": {
+          "type": "string",
+          "format": "byte",
+          "description": "Base64 document content, maximum decoded size 4 MiB."
+        },
+        "contentSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "causationId": {
+          "type": "string"
+        }
+      }
+    },
+    "SharePointDocumentWriteResponse": {
+      "type": "object",
+      "required": [
+        "status",
+        "site",
+        "documentType",
+        "contentSha256",
+        "correlationId"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "created",
+            "updated"
+          ]
+        },
+        "site": {
+          "type": "string",
+          "enum": [
+            "https://docs.korenet.cloud"
+          ]
+        },
+        "documentType": {
+          "type": "string"
+        },
+        "contentSha256": {
+          "type": "string"
+        },
+        "spUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "spItemId": {
+          "type": "string"
+        },
+        "eTag": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        },
+        "filename": {
+          "type": "string"
+        },
+        "bytes": {
+          "type": "integer"
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "uploadedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "SovereignSignatureRequest": {
+      "type": "object",
+      "required": [
+        "agentId",
+        "title",
+        "details",
+        "documentName",
+        "documentSha256",
+        "signatureType",
+        "correlationId"
+      ],
+      "properties": {
+        "agentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "details": {
+          "type": "string",
+          "minLength": 1
+        },
+        "documentName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "documentSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "signatureType": {
+          "type": "string",
+          "enum": [
+            "HMAC",
+            "ES"
+          ]
+        },
+        "itemLink": {
+          "type": "string",
+          "format": "uri"
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "causationId": {
+          "type": "string"
+        }
+      }
+    },
+    "SovereignSignatureResponse": {
+      "type": "object",
+      "required": [
+        "status",
+        "correlationId",
+        "signerId",
+        "documentSha256",
+        "signatureType",
+        "signatureRef",
+        "auditCertificateId",
+        "approvalEnvelope"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "signed"
+          ]
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "flowRunId": {
+          "type": "string"
+        },
+        "signerId": {
+          "type": "string"
+        },
+        "documentSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "signatureType": {
+          "type": "string",
+          "enum": [
+            "HMAC",
+            "ES"
+          ]
+        },
+        "signatureRef": {
+          "type": "string"
+        },
+        "auditCertificateId": {
+          "type": "string"
+        },
+        "approvalEnvelope": {
+          "$ref": "#/components/schemas/ApprovalEnvelope"
+        },
+        "signedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "TeamsApprovalRequest": {
+      "type": "object",
+      "required": [
+        "agentId",
+        "recipient",
+        "title",
+        "details",
+        "correlationId"
+      ],
+      "properties": {
+        "agentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recipient": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Power Automate recipient identifier resolved by the configured flow."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "details": {
+          "type": "string",
+          "minLength": 1
+        },
+        "itemLink": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional Work IQ or SharePoint evidence URL."
+        },
+        "itemLinkDescription": {
+          "type": "string"
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "causationId": {
+          "type": "string"
+        }
+      }
+    },
+    "TeamsApprovalResponse": {
+      "type": "object",
+      "required": [
+        "status",
+        "correlationId",
+        "completedAt"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed"
+          ]
+        },
+        "correlationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "flowRunId": {
+          "type": "string"
+        },
+        "approvalId": {
+          "type": "string"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "comments": {
+          "type": "string"
+        },
+        "responder": {
+          "type": "string"
+        },
+        "approvalEnvelope": {
+          "$ref": "#/components/schemas/ApprovalEnvelope"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
     }
   }
 }
