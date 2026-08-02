@@ -201,7 +201,9 @@ def verify_origin() -> dict[str, Any]:
     return {"host": ORIGIN_HOST, "addresses": addresses, "healthStatus": 200}
 
 
-def verify_error_relay(credential: DefaultAzureCredential) -> dict[str, Any]:
+def verify_error_relay(
+    credential: DefaultAzureCredential, correlation_id: str
+) -> dict[str, Any]:
     relay_url = os.environ.get("KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL", "").strip()
     parsed = urllib.parse.urlparse(relay_url)
     if (
@@ -216,7 +218,11 @@ def verify_error_relay(credential: DefaultAzureCredential) -> dict[str, Any]:
     token = credential.get_token(audience).token
     response = requests.get(
         relay_url,
-        headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/json",
+            "X-Correlation-Id": correlation_id,
+        },
         timeout=20,
     )
     response.raise_for_status()
@@ -391,7 +397,7 @@ def execute_phase(correlation_id: str, execute: bool) -> int:
     payload = load_deployment_payload()
     origin = verify_origin()
     credential = DefaultAzureCredential(exclude_interactive_browser_credential=True)
-    relay = verify_error_relay(credential)
+    relay = verify_error_relay(credential, correlation_id)
     client = ArmClient(credential)
     existed_before = apim_exists(client)
     changes = run_arm_preflight(client, payload)
