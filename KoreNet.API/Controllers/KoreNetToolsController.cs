@@ -66,14 +66,14 @@ namespace KoreNet.API.Controllers
         /// Get pending settlement queue with aging buckets.
         /// </summary>
         [HttpGet("settlement/pending")]
-        public async Task<IActionResult> GetPendingSettlements(CancellationToken ct = default)
+        public async Task<IActionResult> GetPendingSettlements([FromQuery] string? window = null, CancellationToken ct = default)
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             _logger.LogInformation("{CorrelationId} getPendingSettlements", correlationId);
 
             try
             {
-                var data = await _settlement.GetPendingAsync(null, ct);
+                var data = await _settlement.GetPendingAsync(window, ct);
                 return Ok(new { correlationId, data, timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
@@ -87,14 +87,14 @@ namespace KoreNet.API.Controllers
         /// Get reconciliation summary.
         /// </summary>
         [HttpGet("settlement/reconciliation")]
-        public async Task<IActionResult> GetReconciliationSummary(CancellationToken ct = default)
+        public async Task<IActionResult> GetReconciliationSummary([FromQuery] string? window = null, CancellationToken ct = default)
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             _logger.LogInformation("{CorrelationId} getReconciliationSummary", correlationId);
 
             try
             {
-                var data = await _settlement.GetReconciliationAsync(null, ct);
+                var data = await _settlement.GetReconciliationAsync(window, ct);
                 return Ok(new { correlationId, data, timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
@@ -108,14 +108,14 @@ namespace KoreNet.API.Controllers
         /// Get settlement exception summary.
         /// </summary>
         [HttpGet("settlement/exceptions")]
-        public async Task<IActionResult> GetExceptionSummary(CancellationToken ct = default)
+        public async Task<IActionResult> GetExceptionSummary([FromQuery] string? window = null, CancellationToken ct = default)
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             _logger.LogInformation("{CorrelationId} getExceptionSummary", correlationId);
 
             try
             {
-                var data = await _settlement.GetExceptionsAsync(null, ct);
+                var data = await _settlement.GetExceptionsAsync(window, ct);
                 return Ok(new { correlationId, data, timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
@@ -129,14 +129,14 @@ namespace KoreNet.API.Controllers
         /// Get SLA compliance status.
         /// </summary>
         [HttpGet("settlement/sla")]
-        public async Task<IActionResult> GetSlaStatus(CancellationToken ct = default)
+        public async Task<IActionResult> GetSlaStatus([FromQuery] string? window = null, CancellationToken ct = default)
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             _logger.LogInformation("{CorrelationId} getSlaStatus", correlationId);
 
             try
             {
-                var data = await _settlement.GetSlaAsync(null, ct);
+                var data = await _settlement.GetSlaAsync(window, ct);
                 return Ok(new { correlationId, slaTarget = "T+0", data, timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
