@@ -10,8 +10,18 @@ namespace KoreNet.API.Models.CorePlatform
         public string ApplicationId { get; set; } = string.Empty;
 
         [Required]
+        [MaxLength(256)]
+        public string InstitutionName { get; set; } = string.Empty;
+
+        [Required]
         [MaxLength(128)]
+        [RegularExpression("^[a-z0-9]+(?:-[a-z0-9]+)*$")]
         public string BankSlug { get; set; } = string.Empty;
+
+        [Required]
+        [EmailAddress]
+        [MaxLength(64)]
+        public string OperatorEmail { get; set; } = string.Empty;
 
         [MaxLength(256)]
         public string CustomDomain { get; set; } = string.Empty;
@@ -23,6 +33,7 @@ namespace KoreNet.API.Models.CorePlatform
         public string TenantId { get; set; } = string.Empty;
         public string PrimaryDomain { get; set; } = string.Empty;
         public string AdminDomain { get; set; } = string.Empty;
+        public string OperatorEmail { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
     }
@@ -35,6 +46,7 @@ namespace KoreNet.API.Models.CorePlatform
         public string BankSlug { get; set; } = string.Empty;
         public string PrimaryDomain { get; set; } = string.Empty;
         public string AdminDomain { get; set; } = string.Empty;
+        public string OperatorEmail { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
         public string DirectoryListing { get; set; } = string.Empty;
         public string OnboardingPortals { get; set; } = string.Empty;
