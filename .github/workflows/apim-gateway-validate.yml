@@ -47,7 +47,7 @@ permissions:
 jobs:
   validate:
     name: Compile IaC and verify runtime pins
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
     steps:
       - uses: actions/checkout@v4
 
@@ -63,7 +63,7 @@ jobs:
         run: pytest tests/test_apim_runtime_versions.py tests/scripts/test_rb_deploy_001.py -q
 
       - name: Install Bicep CLI
-        run: az bicep install
+        run: az bicep install --version v0.43.8
 
       - name: Compile APIM template
         run: az bicep build --file Infrastructure/apim/korenet-api-gateway/main.bicep --stdout > /dev/null
