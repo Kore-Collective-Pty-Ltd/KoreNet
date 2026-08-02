@@ -7,7 +7,7 @@
   "conversation_starters": [
     {
       "title": "Model Registry Status",
-      "text": "Show the sovereign model registry state — all registered models, current versions, and LICK promotion gates"
+      "text": "Show the sovereign model registry state  -  all registered models, current versions, and LICK promotion gates"
     },
     {
       "title": "Inference Fleet Health",
