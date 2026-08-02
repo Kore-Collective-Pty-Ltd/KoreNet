@@ -48,15 +48,37 @@ jobs:
       - name: Restore registry verification dependencies
         run: npm ci --prefix Tools/runbook-executor
 
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials \
+            --resource-group "${RESOURCE_GROUP}" \
+            --name "${AKS_CLUSTER}" \
+            --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+
       - name: Verify PNR armed and kill-switch clear
         shell: bash
         env:
           PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
-          PNR_PREFLIGHT_TOKEN: ${{ secrets.JWT_BEARER }}
           PNR_PREFLIGHT_DISABLED: 'false'
         run: |
           set -euo pipefail
+          PNR_PREFLIGHT_TOKEN="$(kubectl -n "${NAMESPACE}" get secret pnr-ops-auth \
+            -o jsonpath='{.data.JWT_BEARER}' | base64 --decode)"
           test -n "${PNR_PREFLIGHT_TOKEN}"
+          echo "::add-mask::${PNR_PREFLIGHT_TOKEN}"
+          export PNR_PREFLIGHT_TOKEN
           python - <<'PY'
           import json
 
@@ -82,25 +104,6 @@ jobs:
           )
           raise SystemExit(0 if result.get("allowed") is True else 1)
           PY
-
-      - name: Azure login (OIDC)
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-      - uses: azure/use-kubelogin@v1
-        with:
-          kubelogin-version: v0.0.30
-
-      - name: Get AKS credentials
-        run: |
-          az aks get-credentials \
-            --resource-group "${RESOURCE_GROUP}" \
-            --name "${AKS_CLUSTER}" \
-            --overwrite-existing
-          kubelogin convert-kubeconfig -l azurecli
 
       - name: Apply and verify detached self-rollout RBAC
         shell: bash
