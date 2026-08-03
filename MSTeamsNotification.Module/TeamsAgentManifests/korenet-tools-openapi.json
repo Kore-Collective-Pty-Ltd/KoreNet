@@ -18,7 +18,7 @@
   ],
   "security": [
     {
-      "ManagedIdentity": []
+      "AgentApiKey": []
     }
   ],
   "paths": {
@@ -1238,6 +1238,11 @@
   },
   "components": {
     "securitySchemes": {
+      "AgentApiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Agent API key issued from the Teams secure vault (plugin auth ApiKeyPluginVault). M365 Copilot transmits it as Authorization: Bearer <key>; the gateway also accepts X-Api-Key."
+      },
       "ManagedIdentity": {
         "type": "oauth2",
         "description": "Azure Managed Identity / OBO token. Scope: api://api.korenet.cloud/.default",
