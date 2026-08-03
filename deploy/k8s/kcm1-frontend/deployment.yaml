@@ -1,0 +1,109 @@
+# KCM1 standalone frontend — its own site.
+#
+# WHY: kcm1.korenet.cloud was NOT its own site. The `korenet-kcm1` ingress
+# (ns default) pointed at the `kcm1-controlcenter-bridge` ExternalName, which
+# resolved to `controlcenter-frontend.korenet` — a SINGLE deployment shared with
+# nine other hosts (control, command, ops, controlcenter, koreops, partners,
+# assets, entities, entitires). Its image tag was literally
+# `controlcenter-frontend:20260725-kcm1payroll`, i.e. KCM1's payroll dashboard
+# had been baked into the shared Control Center image, so any KCM1 change forced
+# a rebuild of the image those nine hosts serve.
+#
+# This gives KCM1 its own image, Deployment and Service so its release lifecycle
+# is independent. It lives in `default` (not `korenet`) because Ingress backends
+# are namespace-local and `korenet-kcm1` is in `default` — pointing the ingress
+# here lets the ExternalName bridge be retired entirely.
+#
+# Image is pinned by immutable digest, not a mutable tag.
+#   korenetsacr.azurecr.io/korenet/kcm1-frontend:kcm1-own-202608030143
+#   -> sha256:d050853f9c05b0776b41999d3935188855a4c52dd37f3af14bf4b5f3ea6bda37
+#
+# APPLYING THIS IS SAFE ON ITS OWN: it only adds a new Deployment + Service and
+# changes no routing. kcm1.korenet.cloud keeps serving via the existing bridge
+# until the ingress backend is switched — that cutover is customer-visible and
+# is governed by RB-KCM1-FRONTEND-DEPLOY-001 (confirmation phrase + PNR preflight
+# + RS256 approval envelope), NOT by this file.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kcm1-frontend
+  namespace: default
+  labels:
+    app: kcm1-frontend
+    app.kubernetes.io/name: kcm1-frontend
+    app.kubernetes.io/part-of: kcm1
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: kcm1-frontend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: kcm1-frontend
+        app.kubernetes.io/name: kcm1-frontend
+        app.kubernetes.io/part-of: kcm1
+    spec:
+      securityContext:
+        runAsNonRoot: false # nginx:alpine master binds :80 as root, workers drop to nginx
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: kcm1-frontend
+          image: korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:d050853f9c05b0776b41999d3935188855a4c52dd37f3af14bf4b5f3ea6bda37
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+              add: ["NET_BIND_SERVICE", "CHOWN", "SETUID", "SETGID"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kcm1-frontend
+  namespace: default
+  labels:
+    app: kcm1-frontend
+    app.kubernetes.io/name: kcm1-frontend
+    app.kubernetes.io/part-of: kcm1
+spec:
+  type: ClusterIP
+  selector:
+    app: kcm1-frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
