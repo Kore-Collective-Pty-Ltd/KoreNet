@@ -1,0 +1,130 @@
+name: Deploy Lloyds Tenant
+
+# Manual dispatch only. This workflow will not run on push - a customer-visible
+# routing change must never be triggered by a merge.
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Full 40-character commit SHA to deploy (must equal current main)
+        required: true
+      confirmationPhrase:
+        description: "Exactly: CONFIRM RUNBOOK EXECUTION: RB-LLOYDS-TENANT-DEPLOY-001"
+        required: true
+      dryRun:
+        description: Render and server-dry-run only, apply nothing
+        required: true
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-lloyds-tenant
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify confirmation phrase
+        env:
+          SUPPLIED: ${{ inputs.confirmationPhrase }}
+        run: |
+          EXPECTED='CONFIRM RUNBOOK EXECUTION: RB-LLOYDS-TENANT-DEPLOY-001'
+          if [ "$SUPPLIED" != "$EXPECTED" ]; then
+            echo "::error::Confirmation phrase mismatch. Refusing."
+            exit 1
+          fi
+          echo "Confirmation phrase accepted."
+
+      - name: Verify sourceSha shape
+        env:
+          SHA: ${{ inputs.sourceSha }}
+        run: |
+          echo "$SHA" | grep -Eq '^[0-9a-f]{40}$' || { echo "::error::sourceSha must be a full 40-char SHA"; exit 1; }
+
+  deploy:
+    needs: gate
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sourceSha }}
+
+      - name: Fail if sourceSha is not current main
+        run: |
+          git fetch origin main --depth=1
+          [ "$(git rev-parse origin/main)" = "${{ inputs.sourceSha }}" ] || {
+            echo "::error::sourceSha is not current origin/main"; exit 1; }
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Get AKS credentials
+        run: az aks get-credentials -g korenetprod -n akskoreneet --overwrite-existing
+
+      # PF-1 / PF-2 from RB-LLOYDS-TENANT-DEPLOY-001. Guards against the
+      # fnb.korenet.cloud collision, where 7 rules across 2 namespaces claim one
+      # host and nginx splits paths across unrelated backends.
+      - name: Preflight - no existing claim on either host
+        run: |
+          for HOST in lloyds.korenet.cloud lloyds-sandbox.korenet.cloud; do
+            N=$(kubectl get ingress -A -o json \
+                | jq --arg h "$HOST" '[.items[].spec.rules[]? | select(.host==$h)] | length')
+            echo "$HOST claimed by $N ingress rule(s)"
+            [ "$N" -eq 0 ] || { echo "::error::$HOST already claimed ($N). Aborting."; exit 1; }
+          done
+
+      - name: Preflight - backend and TLS exist
+        run: |
+          kubectl get svc korenet-api -n default -o jsonpath='{.spec.ports[*].port}' | grep -q 8080 \
+            || { echo "::error::korenet-api:8080 not found"; exit 1; }
+          [ "$(kubectl get secret wildcardcloudcert-fullchain -n default -o jsonpath='{.type}')" = "kubernetes.io/tls" ] \
+            || { echo "::error::TLS secret missing or wrong type"; exit 1; }
+
+      - name: Preflight - reject placeholder credentials
+        run: |
+          # FNB shipped REPLACE_ME as a live credential value. Never for this tenant.
+          NAMES=$(az keyvault secret list --vault-name koreconfigsa --query "[].name" -o tsv | grep -i lloyd || true)
+          for N in $NAMES; do
+            V=$(az keyvault secret show --vault-name koreconfigsa --name "$N" --query value -o tsv)
+            case "$V" in
+              REPLACE_ME|CHANGEME|TODO|PLACEHOLDER|"")
+                echo "::error::$N holds a placeholder value. Aborting."; exit 1 ;;
+            esac
+          done
+          echo "No placeholder Lloyds credentials present."
+
+      - name: Dry run (client + server)
+        run: |
+          kubectl apply -f deploy/k8s/lloyds-tenant.yaml --dry-run=client
+          kubectl apply -f deploy/k8s/lloyds-tenant.yaml --dry-run=server
+
+      - name: Apply
+        if: ${{ inputs.dryRun == 'false' }}
+        run: kubectl apply -f deploy/k8s/lloyds-tenant.yaml
+
+      - name: Post-deploy verification
+        if: ${{ inputs.dryRun == 'false' }}
+        run: |
+          sleep 20
+          for HOST in lloyds.korenet.cloud lloyds-sandbox.korenet.cloud; do
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "https://$HOST/health")
+            echo "$HOST /health -> $CODE"
+            [ "$CODE" = "200" ] || { echo "::error::$HOST unhealthy"; exit 1; }
+          done
+          curl -sI --max-time 30 https://lloyds-sandbox.korenet.cloud/health \
+            | grep -qi 'X-KoreNet-Settlement-Authority: NONE' \
+            || { echo "::error::sandbox missing settlement-authority header"; exit 1; }
+
+      - name: Rollback on failure
+        if: ${{ failure() && inputs.dryRun == 'false' }}
+        run: kubectl delete -f deploy/k8s/lloyds-tenant.yaml --ignore-not-found
