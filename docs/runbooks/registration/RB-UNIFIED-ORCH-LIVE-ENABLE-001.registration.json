@@ -1,0 +1,43 @@
+{
+  "schema": "korenet.runbook.registration/v1",
+  "runbookId": "RB-UNIFIED-ORCH-LIVE-ENABLE-001",
+  "name": "Unified Orchestrator — Live Enablement (Armable)",
+  "version": "1.0.0",
+  "canonical": false,
+  "derivesFrom": "RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE",
+  "correlationId": "RB-UOLE-001-00000000-0000-4000-8000-000000000000",
+  "causationId": "REGISTRATION-REQUEST-00000000-0000-4000-8000-000000000000",
+  "mode": "shadowMode",
+  "executeMode": false,
+  "armed": false,
+  "armable": true,
+  "phase23": "ABSENT",
+  "target": {
+    "component": "SovereignStackUnifiedOrchestrator",
+    "module": "korenet_infrastructure.orchestration.sovereign_stack_unified_orchestrator"
+  },
+  "doctrine": {
+    "failClosed": true,
+    "fabricFirst": true,
+    "eventBusRequired": true,
+    "correlationIdRequired": true,
+    "irreversibleActions": true
+  },
+  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-UNIFIED-ORCH-LIVE-ENABLE-001",
+  "preflight": {
+    "pnrGate": "${PNR_PREFLIGHT_URL}/api/v1/pnr/go-live/status",
+    "requireState": "Armed",
+    "requireKillSwitchArmed": false,
+    "evaluatedReadOnlyInShadow": true
+  },
+  "shadowEvidence": {
+    "path": "docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-UNIFIED-ORCH-SHADOW-001_20260726T045729Z.json",
+    "evidenceHash": "58f6c5d028e61522374a712308ceba86ba07e5ef32a8fc2f5438fb81c7e69c97",
+    "rehearsalResult": "PASS",
+    "liveEffect": false,
+    "totalWritesPerformed": 0
+  },
+  "quorumRef": "signer/QUORUM_REQUEST_RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.json",
+  "registeredAt": "TEMPLATE-ISO8601-UTC",
+  "status": "REGISTERED_READY_FOR_SHADOW"
+}
