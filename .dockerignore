@@ -117,6 +117,10 @@ evidence/
 !services/korepipeline/
 !services/korepipeline/k8s.yaml
 !services/korepipeline/ingress.yaml
+!deploy/k8s/
+!deploy/k8s/globalpipelines/
+!deploy/k8s/globalpipelines/deployment.yaml
+!deploy/k8s/bofa-prologis-edge.yaml
 !MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90011.0.0.zip
 !infra/agent-registry/
 !infra/agent-registry/agents.yaml

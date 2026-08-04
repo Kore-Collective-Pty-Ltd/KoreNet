@@ -96,7 +96,10 @@ class UpstreamClient:
                 "TOS_TREASURY_API_BASE_URL is not configured.",
                 http_status=503,
             )
-        url = f"{self._settings.treasury_api_base_url}/api/v1/korenet/treasury/snapshot"
+        url = (
+            f"{self._settings.treasury_api_base_url.rstrip('/')}"
+            f"/{self._settings.treasury_snapshot_path.lstrip('/')}"
+        )
         try:
             bearer = await self._bearer()
             headers = {"x-correlation-id": correlation_id, "Accept": "application/json"}

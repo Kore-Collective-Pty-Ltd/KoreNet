@@ -8,7 +8,9 @@ spec:
   registered: true
   disabledForExecutionByDefault: false
   registrationStatus: ACTIVE
-  implementationStatus: READY
+  # Was READY. Verified 2026-08-04 against the live cluster: the bobAgent target
+  # does not exist, so the repair half of this runbook cannot execute as written.
+  implementationStatus: BLOCKED_TARGET_MISMATCH
   eligibleOnlyAfterArming: true
   executionIntentRequired: true
   approvalEnvelopeRequired: true
@@ -37,21 +39,38 @@ spec:
       name: korenet-korenet-msteams
       container: korenet-msteams
     bobAgent:
-      index: 13
-      nameEnvironmentVariable: BotAgents__13__Name
+      # VERIFIED 2026-08-04 against default/korenet-korenet-msteams (ready 2/2,
+      # image korenet-msteams:90009.0.0):
+      #   - BotAgents__13__Name / __AppId / __AppPassword are ABSENT.
+      #   - appId 8c8a3bd1-bb93-45a6-a495-380783e62b49 appears in NO slot.
+      #   - live slots are 80-87 and 90-99 (18 agents); BobTheBuilder is not among them.
+      #   - secret korenet-secrets[bot-secret-bob-the-builder] IS present.
+      # Bob therefore has a credential but was never registered on the deployment.
+      # This is an ADDITION, not a repair, and the destination index is an owner
+      # decision - index 13 is outside the observed convention and is not assumed here.
+      indexVerifiedPresent: false
+      observedSlots: "80-87,90-99"
+      registrationIsAddition: true
+      index: null
+      nameEnvironmentVariable: null
       name: BobTheBuilder
-      appIdEnvironmentVariable: BotAgents__13__AppId
+      appIdEnvironmentVariable: null
       appId: 8c8a3bd1-bb93-45a6-a495-380783e62b49
-      passwordEnvironmentVariable: BotAgents__13__AppPassword
+      passwordEnvironmentVariable: null
     secret:
       namespace: default
       name: korenet-secrets
       key: bot-secret-bob-the-builder
       valueMayBeOutput: false
     staleIngress:
+      # VERIFIED 2026-08-04: still present, and the duplication is real - host
+      # msteams.korenet.cloud is served by BOTH default/korenet-korenet-msteams and
+      # korenet/korenet-akskoreneet-korenet-msteams, so which backend answers depends
+      # on ingress-controller ordering. This half of the runbook remains valid.
       namespace: korenet
       name: korenet-akskoreneet-korenet-msteams
       duplicatedHost: msteams.korenet.cloud
+      verifiedPresent: true
     readinessUrl: https://msteams.korenet.cloud/health/ready
   controls:
     captureDeploymentBeforeMutation: true
