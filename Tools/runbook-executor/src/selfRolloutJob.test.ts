@@ -33,7 +33,7 @@ describe('executor self-rollout Job', () => {
     });
     expect(spec).toMatchObject({
       restartPolicy: 'Never',
-      serviceAccountName: 'mcp-eventbus-sa',
+      serviceAccountName: 'mcp-runbook-executor-sa',
       automountServiceAccountToken: true,
       securityContext: {
         runAsNonRoot: true,
