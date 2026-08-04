@@ -39,7 +39,8 @@ _sys.path.insert(
     0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "shared")
 )
 from custody_registration_guard import (  # noqa: E402
-    require_verified_custody_registration,
+    CustodyRegistrationUnverifiedError,
+    is_custody_registration_verified,
 )
 
 import barcode
@@ -1666,10 +1667,30 @@ def generate_ncd_pack(params):
     # Refuse to emit them unless a verifiable external confirmation is supplied
     # (KORE_CUSTODY_CONFIRMATIONS); internal state is never a confirmation.
     _custody_instrument_id = isin or ncd_id
-    if include_clearstream:
-        require_verified_custody_registration("CLEARSTREAM", _custody_instrument_id)
-    if include_euroclear:
-        require_verified_custody_registration("EUROCLEAR", _custody_instrument_id)
+    _clearstream_verified = is_custody_registration_verified(
+        "CLEARSTREAM", _custody_instrument_id
+    )
+    _euroclear_verified = is_custody_registration_verified(
+        "EUROCLEAR", _custody_instrument_id
+    )
+    manifest["custody_certificates_omitted"] = [
+        label
+        for label, wanted, verified in (
+            (
+                "Clearstream Registration Certificate",
+                include_clearstream,
+                _clearstream_verified,
+            ),
+            (
+                "Euroclear Registration Certificate",
+                include_euroclear,
+                _euroclear_verified,
+            ),
+        )
+        if wanted and not verified
+    ]
+    include_clearstream = include_clearstream and _clearstream_verified
+    include_euroclear = include_euroclear and _euroclear_verified
 
     # 8. Clearstream Registration
     if include_clearstream:
@@ -5819,6 +5840,17 @@ def api_generate():
         if result.get("success"):
             _append_instrument(result.get("manifest", {}))
         return jsonify(result)
+    except CustodyRegistrationUnverifiedError as e:
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "error": str(e),
+                    "code": "CUSTODY_REGISTRATION_UNVERIFIED",
+                }
+            ),
+            400,
+        )
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
