@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
     defaults:
       run:
         working-directory: Tools/runbook-executor
