@@ -138,6 +138,9 @@ def treasury_snapshot_compatibility(
     return _treasury_mirror_snapshot(x_correlation_id)
 
 
+# ================================================================= models
+
+
 class MoneyReq(BaseModel):
     amount: str
     currency: str
@@ -189,6 +192,9 @@ class SettledReq(BaseModel):
     settlement_reference: str
 
 
+# ================================================================= cash accounts
+
+
 def _account_or_404(account_id: str) -> CashAccount:
     a = _accounts.load(account_id)
     if a is None:
@@ -225,7 +231,13 @@ def credit_account(
     account_id: str, req: MovementReq, x_correlation_id: Optional[str] = Header(None)
 ) -> Dict[str, Any]:
     amount = _money(req.amount.amount, req.amount.currency)
-    return _mutate_account(account_id, "credit", _cid(x_correlation_id), amount=amount, reference=req.reference)
+    return _mutate_account(
+        account_id,
+        "credit",
+        _cid(x_correlation_id),
+        amount=amount,
+        reference=req.reference,
+    )
 
 
 @app.post("/api/v1/accounts/{account_id}/debit")
@@ -233,22 +245,38 @@ def debit_account(
     account_id: str, req: MovementReq, x_correlation_id: Optional[str] = Header(None)
 ) -> Dict[str, Any]:
     amount = _money(req.amount.amount, req.amount.currency)
-    return _mutate_account(account_id, "debit", _cid(x_correlation_id), amount=amount, reference=req.reference)
+    return _mutate_account(
+        account_id,
+        "debit",
+        _cid(x_correlation_id),
+        amount=amount,
+        reference=req.reference,
+    )
 
 
 @app.post("/api/v1/accounts/{account_id}/freeze")
-def freeze_account(account_id: str, req: ReasonReq, x_correlation_id: Optional[str] = Header(None)) -> Dict[str, Any]:
-    return _mutate_account(account_id, "freeze", _cid(x_correlation_id), reason=req.reason)
+def freeze_account(
+    account_id: str, req: ReasonReq, x_correlation_id: Optional[str] = Header(None)
+) -> Dict[str, Any]:
+    return _mutate_account(
+        account_id, "freeze", _cid(x_correlation_id), reason=req.reason
+    )
 
 
 @app.post("/api/v1/accounts/{account_id}/unfreeze")
-def unfreeze_account(account_id: str, x_correlation_id: Optional[str] = Header(None)) -> Dict[str, Any]:
+def unfreeze_account(
+    account_id: str, x_correlation_id: Optional[str] = Header(None)
+) -> Dict[str, Any]:
     return _mutate_account(account_id, "unfreeze", _cid(x_correlation_id))
 
 
 @app.post("/api/v1/accounts/{account_id}/close")
-def close_account(account_id: str, req: ReasonReq, x_correlation_id: Optional[str] = Header(None)) -> Dict[str, Any]:
-    return _mutate_account(account_id, "close", _cid(x_correlation_id), reason=req.reason)
+def close_account(
+    account_id: str, req: ReasonReq, x_correlation_id: Optional[str] = Header(None)
+) -> Dict[str, Any]:
+    return _mutate_account(
+        account_id, "close", _cid(x_correlation_id), reason=req.reason
+    )
 
 
 @app.get("/api/v1/accounts/{account_id}")
@@ -262,7 +290,9 @@ def account_audit(account_id: str) -> Dict[str, Any]:
     return {"accountId": account_id, "events": _accounts.audit_trail(account_id)}
 
 
-def _mutate_account(account_id: str, command: str, cid: str, **kwargs: Any) -> Dict[str, Any]:
+def _mutate_account(
+    account_id: str, command: str, cid: str, **kwargs: Any
+) -> Dict[str, Any]:
     acct = _account_or_404(account_id)
     version = acct.version
     try:
@@ -273,6 +303,9 @@ def _mutate_account(account_id: str, command: str, cid: str, **kwargs: Any) -> D
     return acct.snapshot()
 
 
+# ================================================================= liquidity profiles
+
+
 def _profile_or_404(profile_id: str) -> LiquidityProfile:
     p = _profiles.load(profile_id)
     if p is None:
@@ -281,12 +314,19 @@ def _profile_or_404(profile_id: str) -> LiquidityProfile:
 
 
 @app.post("/api/v1/profiles")
-def configure_profile(req: ConfigureProfileReq, x_correlation_id: Optional[str] = Header(None)) -> Dict[str, Any]:
+def configure_profile(
+    req: ConfigureProfileReq, x_correlation_id: Optional[str] = Header(None)
+) -> Dict[str, Any]:
     cid = _cid(x_correlation_id)
     target = _money(req.target_buffer.amount, req.target_buffer.currency)
     minimum = _money(req.minimum.amount, req.minimum.currency)
     try:
-        prof, evt = LiquidityProfile.configure(currency=req.currency, target_buffer=target, minimum=minimum, correlation_id=cid)
+        prof, evt = LiquidityProfile.configure(
+            currency=req.currency,
+            target_buffer=target,
+            minimum=minimum,
+            correlation_id=cid,
+        )
     except TreasuryError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     _profiles.save_new(prof.aggregate_id, [evt])
@@ -294,10 +334,18 @@ def configure_profile(req: ConfigureProfileReq, x_correlation_id: Optional[str] 
 
 
 @app.post("/api/v1/profiles/{profile_id}/buffers")
-def update_buffers(profile_id: str, req: BuffersReq, x_correlation_id: Optional[str] = Header(None)) -> Dict[str, Any]:
+def update_buffers(
+    profile_id: str, req: BuffersReq, x_correlation_id: Optional[str] = Header(None)
+) -> Dict[str, Any]:
     target = _money(req.target_buffer.amount, req.target_buffer.currency)
     minimum = _money(req.minimum.amount, req.minimum.currency)
-    return _mutate_profile(profile_id, "update_buffers", _cid(x_correlation_id), target_buffer=target, minimum=minimum)
+    return _mutate_profile(
+        profile_id,
+        "update_buffers",
+        _cid(x_correlation_id),
+        target_buffer=target,
+        minimum=minimum,
+    )
 
 
 @app.post("/api/v1/profiles/{profile_id}/assess")
@@ -311,18 +359,25 @@ def assess_profile(profile_id: str, req: AvailableReq) -> Dict[str, Any]:
 
 
 @app.post("/api/v1/profiles/{profile_id}/propose-rebalance")
-def propose_rebalance(profile_id: str, req: AvailableReq, x_correlation_id: Optional[str] = Header(None)) -> Dict[str, Any]:
+def propose_rebalance(
+    profile_id: str, req: AvailableReq, x_correlation_id: Optional[str] = Header(None)
+) -> Dict[str, Any]:
     cid = _cid(x_correlation_id)
     available = _money(req.available.amount, req.available.currency)
     prof = _profile_or_404(profile_id)
     version = prof.version
     try:
-        evt = prof.propose_rebalance(available, runbook_id=REBALANCE_RUNBOOK, correlation_id=cid)
+        evt = prof.propose_rebalance(
+            available, runbook_id=REBALANCE_RUNBOOK, correlation_id=cid
+        )
         _profiles.append(profile_id, [evt], version)
     except (TreasuryError, ConcurrencyError) as exc:
         raise HTTPException(status_code=409, detail=str(exc))
     snap = prof.snapshot()
-    snap["gatedExecution"] = _gate(REBALANCE_RUNBOOK, "Liquidity rebalance is not executed here — confirm the runbook to move cash.")
+    snap["gatedExecution"] = _gate(
+        REBALANCE_RUNBOOK,
+        "Liquidity rebalance is not executed here — confirm the runbook to move cash.",
+    )
     return snap
 
 
@@ -337,7 +392,9 @@ def profile_audit(profile_id: str) -> Dict[str, Any]:
     return {"profileId": profile_id, "events": _profiles.audit_trail(profile_id)}
 
 
-def _mutate_profile(profile_id: str, command: str, cid: str, **kwargs: Any) -> Dict[str, Any]:
+def _mutate_profile(
+    profile_id: str, command: str, cid: str, **kwargs: Any
+) -> Dict[str, Any]:
     prof = _profile_or_404(profile_id)
     version = prof.version
     try:
@@ -348,6 +405,9 @@ def _mutate_profile(profile_id: str, command: str, cid: str, **kwargs: Any) -> D
     return prof.snapshot()
 
 
+# ================================================================= sweeps
+
+
 def _sweep_or_404(sweep_id: str) -> SweepInstruction:
     s = _sweeps.load(sweep_id)
     if s is None:
@@ -356,11 +416,19 @@ def _sweep_or_404(sweep_id: str) -> SweepInstruction:
 
 
 @app.post("/api/v1/sweeps")
-def create_sweep(req: CreateSweepReq, x_correlation_id: Optional[str] = Header(None)) -> Dict[str, Any]:
+def create_sweep(
+    req: CreateSweepReq, x_correlation_id: Optional[str] = Header(None)
+) -> Dict[str, Any]:
     cid = _cid(x_correlation_id)
     amount = _money(req.amount.amount, req.amount.currency)
     try:
-        sweep, evt = SweepInstruction.create(from_account=req.from_account, to_account=req.to_account, amount=amount, purpose=req.purpose, correlation_id=cid)
+        sweep, evt = SweepInstruction.create(
+            from_account=req.from_account,
+            to_account=req.to_account,
+            amount=amount,
+            purpose=req.purpose,
+            correlation_id=cid,
+        )
     except TreasuryError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     _sweeps.save_new(sweep.aggregate_id, [evt])
@@ -368,25 +436,43 @@ def create_sweep(req: CreateSweepReq, x_correlation_id: Optional[str] = Header(N
 
 
 @app.post("/api/v1/sweeps/{sweep_id}/approve")
-def approve_sweep(sweep_id: str, req: ApproveSweepReq, x_correlation_id: Optional[str] = Header(None)) -> Dict[str, Any]:
-    return _mutate_sweep(sweep_id, "approve", _cid(x_correlation_id), approver=req.approver)
+def approve_sweep(
+    sweep_id: str, req: ApproveSweepReq, x_correlation_id: Optional[str] = Header(None)
+) -> Dict[str, Any]:
+    return _mutate_sweep(
+        sweep_id, "approve", _cid(x_correlation_id), approver=req.approver
+    )
 
 
 @app.post("/api/v1/sweeps/{sweep_id}/propose-settlement")
-def propose_settlement(sweep_id: str, x_correlation_id: Optional[str] = Header(None)) -> Dict[str, Any]:
+def propose_settlement(
+    sweep_id: str, x_correlation_id: Optional[str] = Header(None)
+) -> Dict[str, Any]:
     cid = _cid(x_correlation_id)
     snap = _mutate_sweep(sweep_id, "propose_settlement", cid, runbook_id=SWEEP_RUNBOOK)
-    snap["gatedExecution"] = _gate(SWEEP_RUNBOOK, "Sweep settlement is not executed here — confirm the runbook to move cash.")
+    snap["gatedExecution"] = _gate(
+        SWEEP_RUNBOOK,
+        "Sweep settlement is not executed here — confirm the runbook to move cash.",
+    )
     return snap
 
 
 @app.post("/api/v1/sweeps/{sweep_id}/settled")
-def mark_settled(sweep_id: str, req: SettledReq, x_correlation_id: Optional[str] = Header(None)) -> Dict[str, Any]:
-    return _mutate_sweep(sweep_id, "mark_settled", _cid(x_correlation_id), settlement_reference=req.settlement_reference)
+def mark_settled(
+    sweep_id: str, req: SettledReq, x_correlation_id: Optional[str] = Header(None)
+) -> Dict[str, Any]:
+    return _mutate_sweep(
+        sweep_id,
+        "mark_settled",
+        _cid(x_correlation_id),
+        settlement_reference=req.settlement_reference,
+    )
 
 
 @app.post("/api/v1/sweeps/{sweep_id}/cancel")
-def cancel_sweep(sweep_id: str, req: ReasonReq, x_correlation_id: Optional[str] = Header(None)) -> Dict[str, Any]:
+def cancel_sweep(
+    sweep_id: str, req: ReasonReq, x_correlation_id: Optional[str] = Header(None)
+) -> Dict[str, Any]:
     return _mutate_sweep(sweep_id, "cancel", _cid(x_correlation_id), reason=req.reason)
 
 
@@ -401,7 +487,9 @@ def sweep_audit(sweep_id: str) -> Dict[str, Any]:
     return {"sweepId": sweep_id, "events": _sweeps.audit_trail(sweep_id)}
 
 
-def _mutate_sweep(sweep_id: str, command: str, cid: str, **kwargs: Any) -> Dict[str, Any]:
+def _mutate_sweep(
+    sweep_id: str, command: str, cid: str, **kwargs: Any
+) -> Dict[str, Any]:
     sweep = _sweep_or_404(sweep_id)
     version = sweep.version
     try:
