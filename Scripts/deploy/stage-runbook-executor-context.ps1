@@ -76,6 +76,7 @@ $scriptFiles = @(
     "Scripts/rb_onboarding_backfill_purge_001.py",
     "Scripts/rb_mcp_fleet_digest_rollout_001.py",
     "Scripts/rb_globalpipelines_rollout_001.py",
+    "Scripts/rb_benjii_dashboard_rollout_001.py",
     "Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py",
     "Scripts/rb_platform_rollout_001.py",
     "Scripts/rb_one_kore_blueprint_validate_001.py",
