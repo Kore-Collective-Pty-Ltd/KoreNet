@@ -37,6 +37,7 @@ import { evaluateChangeFreeze } from './changeFreeze';
 import { createRunbookFailureResult, serializeRunbookErrorChain } from './runbookFailureResult';
 import { runbookExecuteInputSchema } from './runbookExecuteSchema';
 import { postTeamsAlert, requiresTeamsAlert } from './teamsAlert';
+import { handleStatelessMcpHttpRequest } from './statelessMcpHttp';
 import {
   INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID,
   executeInstitutionalWalletAccessRunbook,
@@ -61,6 +62,10 @@ import {
   dispatchKcm1FrontendDeployRunbook,
   KCM1_FRONTEND_DEPLOY_RUNBOOK_ID,
 } from './kcm1FrontendDeployRunbook';
+import {
+  dispatchNcdPortalRolloutRunbook,
+  NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
+} from './ncdPortalRolloutRunbook';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -123,6 +128,8 @@ const API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID = 'RB-API-DEPLOYMENT-ROLLOUT-KORENET-API
 const CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID = 'RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612';
 const PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID = 'RB-PNR-GOLIVE-ROUTE-REPAIR-20260612';
 const PNR_GOLIVE_ARM_RUNBOOK_ID = 'RB-PNR-GOLIVE-ARM-20260612';
+const MCP_GOLIVE_PREFLIGHT_CONFIG_REPAIR_RUNBOOK_ID =
+  'RB-MCP-GOLIVE-PREFLIGHT-CONFIG-REPAIR-001';
 const RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID = 'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03';
 const MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID = 'RB-MCP-FLEET-DIGEST-ROLLOUT-001';
 const GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID = 'RB-GLOBALPIPELINES-ROLLOUT-001';
@@ -1634,6 +1641,11 @@ type RunbookRegistration = {
   optionalParams?: string[];
   movesMoney?: boolean;
   setsCustomerVisible?: boolean;
+  idempotent?: boolean;
+  pnrPreflightRequired?: boolean;
+  approvalEnvelopeRequired?: boolean;
+  confirmationPhrase?: string;
+  autoRollbackOnFailure?: boolean;
   directExecutionSupported?: boolean;
   risk?: Severity;
   note?: string;
@@ -1999,6 +2011,39 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Bound to src/kcm1FrontendDeployRunbook.ts. Restricts mutation to default/korenet-kcm1 and the reviewed crm-portal:8080 -> kcm1-controlcenter-bridge:80 transition. Uses JSON Patch test operations, verifies the exact host/root route, retries the public health and payroll bundle checks through the nginx reload window, and restores the prior backend on any verification failure. PNR Armed, exact confirmation, RS256 authority approval, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
   },
   {
+    runbookId: NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
+    title: 'NCD Portal StatefulSet Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_NCD_PORTAL_STATEFULSET_ROLLOUT_001',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-kubernetes-statefulset-rollout',
+    requiredParams: [
+      'namespace',
+      'statefulSet',
+      'container',
+      'image',
+      'sourceCommit',
+      'rollbackImage',
+      'rollbackOnFailure',
+      'verificationUrls',
+      'executionIntentObject',
+    ],
+    optionalParams: ['dryRun', 'dry_run'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-ncd-portal-statefulset-rollout-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to src/ncdPortalRolloutRunbook.ts. Restricts mutation to default/ncd-portal and one exact container, accepts only commit-addressed NCD Portal images, verifies rollout plus public health/readiness, and automatically restores the verified live image after any post-mutation failure. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
+  },
+  {
     runbookId: API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID,
     title: 'API Deployment Rollout - kore-net-api',
     registered: true,
@@ -2029,6 +2074,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PNR_GOLIVE_ARM_20260612', false),
     eligibleOnlyAfterArming: false,
     executionIntentRequired: true,
+  },
+  {
+    runbookId: MCP_GOLIVE_PREFLIGHT_CONFIG_REPAIR_RUNBOOK_ID,
+    title: 'MCP Go-Live PNR Preflight Configuration Repair',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MCP_GOLIVE_PREFLIGHT_CONFIG_REPAIR', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['execute', 'executionFlag', 'executionIntentObject'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    idempotent: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-MCP-GOLIVE-PREFLIGHT-CONFIG-REPAIR-001',
+    autoRollbackOnFailure: true,
+    risk: 'HIGH',
+    note: 'Repairs only korenet-copilot/mcp-golive-config PNR settings and restarts deployment/mcp-golive. Dry-run unless execute=true. Restores prior ConfigMap values and rolls back pods if readiness fails.',
   },
   {
     runbookId: RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID,
@@ -4003,6 +4068,30 @@ function createMcpServer(): McpServer {
             `Review ingress patch, public payroll bundle verification, and rollback diagnostics.`
         );
       }
+    } else if (runbookId === NCD_PORTAL_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchNcdPortalRolloutRunbook(corrId, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(NCD_PORTAL_ROLLOUT_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${NCD_PORTAL_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review StatefulSet rollout, public health/readiness verification, and rollback diagnostics.`
+        );
+      }
     } else if (runbookId === QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID) {
       const dispatched = dispatchQuantumSovereignMeshWireupRunbook(
         corrId,
@@ -4151,6 +4240,32 @@ function createMcpServer(): McpServer {
               `stdoutTail=${dispatched.stdoutTail.slice(-3000)} stderrTail=${dispatched.stderrTail.slice(-1000)}`
           );
         }
+    } else if (runbookId === MCP_GOLIVE_PREFLIGHT_CONFIG_REPAIR_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_mcp_golive_preflight_config_repair_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review mcp-golive repair and rollback diagnostics.`);
+      }
     } else if (runbookId === RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchRunbookExecutorRolloutRunbook(
         corrId,
@@ -4679,6 +4794,7 @@ app.get('/readyz', async (_req, res) => {
 
 async function main(): Promise<void> {
   const MCP_HTTP_ENABLED = process.env['MCP_HTTP_ENABLED'] === 'true';
+  const MCP_HTTP_STATELESS = process.env['MCP_HTTP_STATELESS'] !== 'false';
 
   if (MCP_HTTP_ENABLED) {
     app.use(express.json());
@@ -4686,7 +4802,11 @@ async function main(): Promise<void> {
     app.all('/mcp', async (req, res) => {
       try {
         ensureStreamableMcpAcceptHeader(req);
-        await handleMcpHttpRequest(sessions, req, res);
+        if (MCP_HTTP_STATELESS) {
+          await handleStatelessMcpHttpRequest(createMcpServer, req, res);
+        } else {
+          await handleMcpHttpRequest(sessions, req, res);
+        }
       } catch (err: unknown) {
         const correlationId = req.header('mcp-session-id') ?? 'mcp-http';
         const message = errorMessage(err);
@@ -4712,7 +4832,11 @@ async function main(): Promise<void> {
   }
 
   const healthServer = app.listen(PORT, () => {
-    log('startup', 'LOW', `Health server listening on :${PORT}${MCP_HTTP_ENABLED ? ' (MCP HTTP at /mcp)' : ''}`);
+    log(
+      'startup',
+      'LOW',
+      `Health server listening on :${PORT}${MCP_HTTP_ENABLED ? ` (MCP HTTP at /mcp, ${MCP_HTTP_STATELESS ? 'stateless' : 'stateful'})` : ''}`,
+    );
   });
 
   // Guard the health/HTTP listener against a fatal, un-catchable process crash.
