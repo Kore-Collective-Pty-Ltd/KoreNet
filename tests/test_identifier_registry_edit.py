@@ -10,9 +10,15 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "services" / "ncd-portal"))
 
-from identifier_registry import IdentifierRegistry  # noqa: E402
+from identifier_registry import (  # noqa: E402
+    IdentifierRegistry,
+    generate_cins_default,
+    validate_cins_format as validate_portal_cins_format,
+    validate_cusip_format as validate_portal_cusip_format,
+)
 from korenet_infrastructure.persistence.identifier_schema import (  # noqa: E402
     normalize_uetr,
+    validate_cins_format as validate_persistence_cins_format,
     validate_cusip_format,
     validate_isin_format,
     validate_uetr_canonical,
@@ -25,13 +31,13 @@ def registry(tmp_path, monkeypatch):
     reg_file = tmp_path / "ncd_registry.json"
     reg_file.write_text(
         '[{"ncd_id":"NCD-EDIT-1","isin":"US0378331005","cusip":"037833100",'
-        '"cins":"A12345678","instrument_kore_id":"KID-INST-1","status":"ACTIVE"}]',
+        '"cins":"A12345673","instrument_kore_id":"KID-INST-1","status":"ACTIVE"}]',
         encoding="utf-8",
     )
     global_file = tmp_path / "global.json"
     global_file.write_text(
         '{"isins":{"US0378331005":{"ncd_id":"NCD-EDIT-1","cusip":"037833100",'
-        '"searchable_identifiers":{"cins":"A12345678"}}}}',
+        '"searchable_identifiers":{"cins":"A12345673"}}}}',
         encoding="utf-8",
     )
     return IdentifierRegistry(
@@ -79,6 +85,22 @@ def test_uetr_uuidv4_canonical():
 def test_isin_cusip_cins_format():
     assert validate_isin_format("US0378331005")
     assert validate_cusip_format("037833100")
-    from korenet_infrastructure.persistence.identifier_schema import validate_cins_format
+    assert validate_portal_cusip_format("037833100")
+    assert not validate_cusip_format("037833101")
+    assert not validate_portal_cusip_format("037833101")
 
-    assert validate_cins_format("A12345678")
+    assert validate_persistence_cins_format("A12345673")
+    assert validate_portal_cins_format("A12345673")
+    assert not validate_persistence_cins_format("A12345678")
+    assert not validate_portal_cins_format("A12345678")
+
+
+def test_generated_cins_has_alpha_prefix_hex_body_and_valid_checksum():
+    cins = generate_cins_default("BARCGB22")
+
+    assert cins[0] == "B"
+    assert len(cins) == 9
+    assert all(char in "0123456789ABCDEF" for char in cins[1:8])
+    assert cins[8].isdigit()
+    assert validate_portal_cins_format(cins)
+    assert validate_persistence_cins_format(cins)
