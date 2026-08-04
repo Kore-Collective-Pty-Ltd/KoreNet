@@ -20,7 +20,8 @@ metadata:
   labels:
     app: omega10-treasury-os
 data:
-  TOS_TREASURY_API_BASE_URL: "https://api.korenet.cloud"
+  TOS_TREASURY_API_BASE_URL: "http://koretreasury.default.svc.cluster.local"
+  TOS_TREASURY_SNAPSHOT_PATH: "/api/v1/treasury-mirror/snapshot"
   KORENET_JWT_ISSUER: "korenet.cloud"
   KORENET_JWT_AUDIENCE: "api.korenet.cloud"
   KORENET_JWT_SUBJECT: "omega10-treasury-os"
