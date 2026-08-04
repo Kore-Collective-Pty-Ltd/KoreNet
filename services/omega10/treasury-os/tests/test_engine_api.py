@@ -39,6 +39,16 @@ def test_engine_signed_report_and_proposals(snapshot):
         assert p.runbook_id in APPROVED_RUNBOOKS
         assert p.confirmation_phrase == f"CONFIRM RUNBOOK EXECUTION: {p.runbook_id}"
         assert p.execution_tool == "runbooks_execute"
+    usd_funding = next(
+        p
+        for p in report.proposals
+        if p.runbook_id == "RB-TREASURY-FUND-001" and p.currency == "USD"
+    )
+    assert usd_funding.amount == 10000000
+    assert usd_funding.confirmation_phrase == (
+        "CONFIRM RUNBOOK EXECUTION: RB-TREASURY-FUND-001"
+    )
+    assert usd_funding.execution_tool == "runbooks_execute"
     assert signer.enabled
     assert report.lick_signature["signature"]
 

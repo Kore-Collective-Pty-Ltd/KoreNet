@@ -24,13 +24,17 @@ from typing import Any, Dict, Optional
 sys.path.insert(0, os.path.dirname(__file__))
 
 from domain import (  # noqa: E402
+    AccountOpened,
     CashAccount,
     LiquidityProfile,
+    ProfileConfigured,
+    SweepCreated,
     SweepInstruction,
     TreasuryError,
 )
 from fastapi import FastAPI, Header, HTTPException, Request  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
+from mirror import build_treasury_snapshot  # noqa: E402
 from money import Money, MoneyError  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 from store import (  # noqa: E402
@@ -50,9 +54,11 @@ app = FastAPI(title="KoreTreasury", version=VERSION)
 
 _store = EventStore()
 _publisher = EventPublisher()
-_accounts = Repository(_store, _publisher, CashAccount.rehydrate)
-_profiles = Repository(_store, _publisher, LiquidityProfile.rehydrate)
-_sweeps = Repository(_store, _publisher, SweepInstruction.rehydrate)
+_accounts = Repository(_store, _publisher, CashAccount.rehydrate, AccountOpened)
+_profiles = Repository(
+    _store, _publisher, LiquidityProfile.rehydrate, ProfileConfigured
+)
+_sweeps = Repository(_store, _publisher, SweepInstruction.rehydrate, SweepCreated)
 
 
 def _cid(x: Optional[str]) -> str:
@@ -109,6 +115,27 @@ def readyz() -> Dict[str, Any]:
         "executionMode": "propose-only",
         "runbooks": [SWEEP_RUNBOOK, REBALANCE_RUNBOOK],
     }
+
+
+def _treasury_mirror_snapshot(correlation_id: Optional[str]) -> Dict[str, Any]:
+    cid = _cid(correlation_id)
+    return build_treasury_snapshot(
+        _accounts.list_all(), _profiles.list_all(), _sweeps.list_all(), cid
+    )
+
+
+@app.get("/api/v1/treasury-mirror/snapshot")
+def treasury_mirror_snapshot(
+    x_correlation_id: Optional[str] = Header(None),
+) -> Dict[str, Any]:
+    return _treasury_mirror_snapshot(x_correlation_id)
+
+
+@app.get("/api/v1/korenet/treasury/snapshot")
+def treasury_snapshot_compatibility(
+    x_correlation_id: Optional[str] = Header(None),
+) -> Dict[str, Any]:
+    return _treasury_mirror_snapshot(x_correlation_id)
 
 
 # ================================================================= models

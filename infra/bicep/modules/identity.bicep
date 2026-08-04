@@ -13,6 +13,9 @@ param location string
 @description('Service Bus namespace name for RBAC assignment.')
 param serviceBusNamespaceName string
 
+@description('OIDC issuer URL of the AKS cluster hosting MCP workloads.')
+param aksOidcIssuerUrl string
+
 @description('Resource tags.')
 param tags object
 
@@ -57,6 +60,18 @@ resource uamiAuditor 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-3
     'korenet-role': 'auditor-readonly'
     'korenet-access': 'read-only'
   })
+}
+
+resource runbookExecutorFederatedCredential 'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2023-01-31' = {
+  parent: uamiEventbus
+  name: 'aks-runbook-executor'
+  properties: {
+    issuer: aksOidcIssuerUrl
+    subject: 'system:serviceaccount:korenet-copilot:mcp-runbook-executor-sa'
+    audiences: [
+      'api://AzureADTokenExchange'
+    ]
+  }
 }
 
 resource serviceBusNamespace 'Microsoft.ServiceBus/namespaces@2022-10-01-preview' existing = {
