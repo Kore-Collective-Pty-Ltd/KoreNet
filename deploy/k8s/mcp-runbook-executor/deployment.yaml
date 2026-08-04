@@ -174,7 +174,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-life-ladder
-                  key: STD_BANK_LEDGER_BALANCE-ZAR
+                  key: STD_BANK_LEDGER_BALANCE_ZAR
                   optional: true
             # Sovereign evidence root. The container rootfs is read-only, so the
             # default relative path (/app/deployments/sovereign_evidence) is not
