@@ -25,7 +25,7 @@ metadata:
     app.kubernetes.io/part-of: korenet-mcp
 subjects:
   - kind: ServiceAccount
-    name: mcp-eventbus-sa
+    name: mcp-runbook-executor-sa
     namespace: korenet-copilot
 roleRef:
   apiGroup: rbac.authorization.k8s.io

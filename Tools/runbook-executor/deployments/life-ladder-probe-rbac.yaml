@@ -1,4 +1,4 @@
-# Least-privilege RBAC so the runbook-executor SA (mcp-eventbus-sa) can run the
+# Least-privilege RBAC so the runbook-executor SA (mcp-runbook-executor-sa) can run the
 # LIFE ladder probe's Identity rung, which verifies real cluster state via the
 # Kubernetes API: the Service Bus bond secret key, the 4 fleet workload-identity
 # service accounts, and the ZeroTrust deployment env. Scoped to exact resource
@@ -35,7 +35,7 @@ roleRef:
   name: life-ladder-probe-read
 subjects:
   - kind: ServiceAccount
-    name: mcp-eventbus-sa
+    name: mcp-runbook-executor-sa
     namespace: korenet-copilot
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -69,5 +69,5 @@ roleRef:
   name: life-ladder-probe-read
 subjects:
   - kind: ServiceAccount
-    name: mcp-eventbus-sa
+    name: mcp-runbook-executor-sa
     namespace: korenet-copilot
