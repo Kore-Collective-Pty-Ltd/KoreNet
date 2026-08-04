@@ -1,0 +1,89 @@
+# NCD Portal StatefulSet rollout runbook. Fail-closed and infrastructure-only.
+# It cannot move money, mutate instruments, or write payment/settlement state.
+
+runbookId: RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001
+title: NCD Portal StatefulSet Rollout
+version: "1.0.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001"
+
+safetyBoundary:
+  scope: INFRASTRUCTURE_ONLY
+  movesMoney: false
+  setsCustomerVisible: true
+  forbidden:
+    - payment, settlement, ledger, GL, nostro, treasury, or balance mutation
+    - instrument issuance, identifier mutation, or registry data mutation
+    - secret reads, writes, logging, or inline credentials
+
+gates:
+  pnrPreflight: required
+  rs256ApprovalEnvelope: required
+  singleUseNonce: required
+  executionIntent: required
+  exactConfirmationPhrase: required
+  changeFreezeEvaluation: required
+  dryRunFirst: required
+
+parameters:
+  namespace:
+    required: true
+    exact: default
+  statefulSet:
+    required: true
+    exact: ncd-portal
+  container:
+    required: true
+    exact: ncd-portal
+  image:
+    required: true
+    pattern: "^korenetsacr\\.azurecr\\.io/korenet/ncd-portal:[0-9a-f]{40}$"
+  sourceCommit:
+    required: true
+    rule: exact 40-character lowercase hex image tag
+  rollbackImage:
+    required: true
+    exact: "korenetsacr.azurecr.io/korenet/ncd-portal:8fbd02785255c02ecf681b2f2b6c9f56f7c902c2"
+  rollbackOnFailure:
+    required: true
+    exact: true
+  verificationUrls:
+    required: true
+    exact:
+      - https://ncd.korenet.cloud/health
+      - https://ncd.korenet.cloud/ready
+  executionIntentObject:
+    required: true
+    type: object
+    nullable: false
+    approvalBinding: included in approval parameter hash
+  dryRun:
+    required: false
+    default: true
+
+execution:
+  dryRunBehavior: read current StatefulSet image only; no mutation or public HTTP calls
+  apply:
+    - set the exact ncd-portal container image
+    - wait up to 600 seconds for StatefulSet rollout completion
+    - re-read and verify the exact target image
+  verification:
+    health: status=healthy and string serviceName/service contains ncd-portal
+    readiness: status=ready, migration_ok=true, registry_instruments>0
+  rollback:
+    automatic: true
+    trigger: any rollout, image, health, or readiness failure after target set-image succeeds
+    action: restore the exact rollbackImage and wait for rollback rollout completion
+
+audit:
+  topic: korenet-infrastructure-errors
+  correlationId: required
+  teamsAlertOnFailure: required
+  events:
+    - RUNBOOK_EXECUTION_AUTHORIZED
+    - RUNBOOK_EXECUTION_COMPLETED
+    - RUNBOOK_EXECUTION_FAILED
+
+secrets:
+  inline: forbidden
+  required: []
