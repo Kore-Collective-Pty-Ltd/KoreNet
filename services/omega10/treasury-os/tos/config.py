@@ -49,6 +49,12 @@ class Settings:
         default_factory=lambda: (os.getenv("TOS_TREASURY_API_BASE_URL") or "").strip()
         or None
     )
+    treasury_snapshot_path: str = field(
+        default_factory=lambda: os.getenv(
+            "TOS_TREASURY_SNAPSHOT_PATH", "/api/v1/treasury-mirror/snapshot"
+        ).strip()
+        or "/api/v1/treasury-mirror/snapshot"
+    )
     treasury_api_bearer: Optional[str] = field(
         default_factory=lambda: (os.getenv("TOS_TREASURY_API_BEARER") or "").strip()
         or None
