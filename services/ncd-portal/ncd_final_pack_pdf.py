@@ -16,7 +16,7 @@ sys.path.insert(
     0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "shared")
 )
 from custody_registration_guard import (  # noqa: E402
-    require_verified_custody_registration,
+    is_custody_registration_verified,
 )
 import re
 import uuid
@@ -441,8 +441,13 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
     coupon = ctx["coupon_rate"]
     period = ctx["period_years"]
     ncd_id = ctx["ncd_id"]
-    require_verified_custody_registration("DEPOSITORY", ncd_id)
     isin = ctx["isin"]
+    # External-CSD certificates are emitted only against a verified confirmation
+    # (anti-fabrication policy #3). Unverified ones are omitted, never asserted.
+    _custody_id = isin or ncd_id
+    _clearstream_ok = is_custody_registration_verified("CLEARSTREAM", _custody_id)
+    _euroclear_ok = is_custody_registration_verified("EUROCLEAR", _custody_id)
+    _custody_omitted: list[str] = []
     cusip = ctx["cusip"]
     uetr = ctx["uetr"]
     kore_id = ctx["kore_id_ref"]
@@ -589,6 +594,29 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
     add_pdf(fn, "Ownership Certificate", els)
 
     # Depository
+    _dep_undertakings = (
+        "1. Original instrument received and held in safekeeping.<br/>"
+        "2. Delivery upon proper instruction from beneficial owner.<br/>"
+        "3. 24/7 verification via Instrument KoreID and custody reference."
+    )
+    if _clearstream_ok and _euroclear_ok:
+        _dep_undertakings += (
+            "<br/>4. Registered across Clearstream and Euroclear networks."
+        )
+    _dep_rows = [
+        ["Depository:", bank],
+        ["Custody Reference:", custody_ref],
+    ]
+    if _clearstream_ok:
+        _dep_rows.append(["Clearstream BIC:", "CEDELULLXXX"])
+    if _euroclear_ok:
+        _dep_rows.append(["Euroclear BIC:", "MGTCBEBEECL"])
+    _dep_rows.extend(
+        [
+            ["Safekeeping:", "Physical + Digital + Blockchain Anchor"],
+            ["Status:", "ACTIVE — IN PRODUCTION"],
+        ]
+    )
     fn = f"{instr_short}_Depository_Certificate_{ts}.pdf"
     els = _cert_elements(
         "Depository Certificate",
@@ -601,22 +629,9 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
             ),
             Spacer(1, 4 * mm),
             Paragraph("<b>DEPOSITORY UNDERTAKINGS:</b>", st["heading"]),
-            Paragraph(
-                "1. Original instrument received and held in safekeeping.<br/>"
-                "2. Delivery upon proper instruction from beneficial owner.<br/>"
-                "3. 24/7 verification via Instrument KoreID and custody reference.<br/>"
-                "4. Registered across Clearstream and Euroclear networks.",
-                st["normal"],
-            ),
+            Paragraph(_dep_undertakings, st["normal"]),
         ],
-        [
-            ["Depository:", bank],
-            ["Custody Reference:", custody_ref],
-            ["Clearstream BIC:", "CEDELULLXXX"],
-            ["Euroclear BIC:", "MGTCBEBEECL"],
-            ["Safekeeping:", "Physical + Digital + Blockchain Anchor"],
-            ["Status:", "ACTIVE — IN PRODUCTION"],
-        ],
+        _dep_rows,
     )
     add_pdf(fn, "Depository Certificate", els)
 
@@ -909,7 +924,7 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
         )
         add_pdf(fn, "ISIN & CUSIP Registration Certificate", els)
 
-    if ctx.get("include_clearstream", True):
+    if ctx.get("include_clearstream", True) and _clearstream_ok:
         fn = f"Clearstream_Registration_{ts}.pdf"
         els = _cert_elements(
             "Clearstream Registration Certificate",
@@ -919,7 +934,13 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
         )
         add_pdf(fn, "Clearstream Registration Certificate", els)
 
-    if ctx.get("include_euroclear", True):
+    if ctx.get("include_clearstream", True) and not _clearstream_ok:
+        _custody_omitted.append("Clearstream Registration Certificate")
+    if ctx.get("include_euroclear", True) and not _euroclear_ok:
+        _custody_omitted.append("Euroclear Registration Certificate")
+    ctx["custody_certificates_omitted"] = _custody_omitted
+
+    if ctx.get("include_euroclear", True) and _euroclear_ok:
         fn = f"Euroclear_Registration_{ts}.pdf"
         els = _cert_elements(
             "Euroclear Registration Certificate",
