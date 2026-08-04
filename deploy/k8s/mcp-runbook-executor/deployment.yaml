@@ -102,6 +102,13 @@ spec:
             # (4) exact phrase "CONFIRM RUNBOOK EXECUTION: RB-KRN-VAULT-FUND-001".
             - name: RUNBOOK_DISABLE_KRN_VAULT_FUND
               value: "false"
+            # Standard Bank credential identity + per-secret RBAC provisioning
+            # (movesMoney:false; creates one dedicated UAMI, one AKS federation and
+            # Secrets Officer at the 12 Standard Bank secret scopes only). Dry-run by
+            # default. Signed RS256 approval, exact confirmation phrase, PNR preflight
+            # and kill-switch gates all still apply.
+            - name: RUNBOOK_DISABLE_STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION
+              value: "false"
             # BofA bank submission stays closed until bank-issued OAuth/mTLS
             # credentials and token endpoint metadata are provisioned.
             - name: RUNBOOK_DISABLE_BOFA_PROLOGIS_H2H_SUBMIT
