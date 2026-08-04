@@ -29,11 +29,23 @@ STALE_INGRESS_NAME = "korenet-akskoreneet-korenet-msteams"
 EXPECTED_HOST = "msteams.korenet.cloud"
 HEALTH_URL = "https://msteams.korenet.cloud/health/ready"
 
-BOB_NAME_ENV = "BotAgents__13__Name"
-BOB_APP_ID_ENV = "BotAgents__13__AppId"
-BOB_PASSWORD_ENV = "BotAgents__13__AppPassword"
 BOB_NAME = "BobTheBuilder"
 BOB_APP_ID = "8c8a3bd1-bb93-45a6-a495-380783e62b49"
+
+# The slot is supplied per execution and signed into the approval envelope.
+# There is deliberately no default: the previous hardcoded 13 targeted a slot
+# that does not exist on the deployment, so the patch would have created a new
+# registration while reporting a repair.
+MIN_BOT_SLOT_INDEX = 0
+MAX_BOT_SLOT_INDEX = 999
+
+
+def bob_env_names(slot: int) -> tuple[str, str, str]:
+    return (
+        f"BotAgents__{slot}__Name",
+        f"BotAgents__{slot}__AppId",
+        f"BotAgents__{slot}__AppPassword",
+    )
 
 
 def emit(status: str, correlation_id: str, reason: str, **extra: object) -> None:
@@ -72,10 +84,21 @@ def parse_parameters() -> dict[str, Any]:
 
 
 def validate_parameters(parameters: dict[str, Any]) -> str | None:
-    if set(parameters) != {"execute", "executionIntentObject"}:
-        return "Only execute and executionIntentObject parameters are allowed"
+    if set(parameters) != {"execute", "executionIntentObject", "botSlotIndex"}:
+        return (
+            "Only execute, executionIntentObject and botSlotIndex parameters "
+            "are allowed"
+        )
     if type(parameters.get("execute")) is not bool:
         return "execute must be a boolean"
+    slot = parameters.get("botSlotIndex")
+    if isinstance(slot, bool) or type(slot) is not int:
+        return "botSlotIndex must be an integer"
+    if not MIN_BOT_SLOT_INDEX <= slot <= MAX_BOT_SLOT_INDEX:
+        return (
+            f"botSlotIndex must be between {MIN_BOT_SLOT_INDEX} "
+            f"and {MAX_BOT_SLOT_INDEX}"
+        )
 
     intent = parameters.get("executionIntentObject")
     if not isinstance(intent, dict):
@@ -229,11 +252,12 @@ def container_environment(deployment: dict[str, Any]) -> dict[str, dict[str, Any
     }
 
 
-def bob_configuration_is_repaired(deployment: dict[str, Any]) -> bool:
+def bob_configuration_is_repaired(deployment: dict[str, Any], slot: int) -> bool:
+    name_env, app_id_env, password_env = bob_env_names(slot)
     environment = container_environment(deployment)
-    name = environment.get(BOB_NAME_ENV, {})
-    app_id = environment.get(BOB_APP_ID_ENV, {})
-    password = environment.get(BOB_PASSWORD_ENV, {})
+    name = environment.get(name_env, {})
+    app_id = environment.get(app_id_env, {})
+    password = environment.get(password_env, {})
     secret_ref = password.get("valueFrom", {}).get("secretKeyRef", {})
     return (
         name.get("value") == BOB_NAME
@@ -246,7 +270,8 @@ def bob_configuration_is_repaired(deployment: dict[str, Any]) -> bool:
     )
 
 
-def json_patch(deployment: dict[str, Any]) -> list[dict[str, Any]]:
+def json_patch(deployment: dict[str, Any], slot: int) -> list[dict[str, Any]]:
+    name_env, app_id_env, password_env = bob_env_names(slot)
     containers = deployment["spec"]["template"]["spec"]["containers"]
     container_index = next(
         (index for index, item in enumerate(containers) if item.get("name") == CONTAINER_NAME),
@@ -259,10 +284,10 @@ def json_patch(deployment: dict[str, Any]) -> list[dict[str, Any]]:
         raise RuntimeError("Target Teams container environment is malformed")
 
     desired = {
-        BOB_NAME_ENV: {"name": BOB_NAME_ENV, "value": BOB_NAME},
-        BOB_APP_ID_ENV: {"name": BOB_APP_ID_ENV, "value": BOB_APP_ID},
-        BOB_PASSWORD_ENV: {
-            "name": BOB_PASSWORD_ENV,
+        name_env: {"name": name_env, "value": BOB_NAME},
+        app_id_env: {"name": app_id_env, "value": BOB_APP_ID},
+        password_env: {
+            "name": password_env,
             "valueFrom": {
                 "secretKeyRef": {"name": SECRET_NAME, "key": SECRET_KEY}
             },
@@ -285,7 +310,7 @@ def json_patch(deployment: dict[str, Any]) -> list[dict[str, Any]]:
     return operations
 
 
-def apply_bob_patch(deployment: dict[str, Any]) -> None:
+def apply_bob_patch(deployment: dict[str, Any], slot: int) -> None:
     run_kubectl(
         [
             "patch",
@@ -296,7 +321,7 @@ def apply_bob_patch(deployment: dict[str, Any]) -> None:
             "--type",
             "json",
             "--patch",
-            json.dumps(json_patch(deployment), separators=(",", ":")),
+            json.dumps(json_patch(deployment, slot), separators=(",", ":")),
         ]
     )
 
@@ -404,11 +429,11 @@ def sha256_text(value: str | None) -> str | None:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
-def execute_repair(correlation_id: str, execute: bool) -> int:
+def execute_repair(correlation_id: str, execute: bool, slot: int) -> int:
     verify_secret_key_exists()
     deployment_payload, deployment = capture_deployment()
     ingress_yaml = capture_stale_ingress()
-    already_repaired = bob_configuration_is_repaired(deployment)
+    already_repaired = bob_configuration_is_repaired(deployment, slot)
     ingress_present = ingress_yaml is not None
     evidence = {
         "deployment": f"{DEPLOYMENT_NAMESPACE}/{DEPLOYMENT_NAME}",
@@ -419,6 +444,7 @@ def execute_repair(correlation_id: str, execute: bool) -> int:
         "staleIngressSnapshotSha256": sha256_text(ingress_yaml),
         "alreadyRepaired": already_repaired,
         "staleIngressPresent": ingress_present,
+        "botSlotIndex": slot,
     }
 
     if not execute:
@@ -435,10 +461,10 @@ def execute_repair(correlation_id: str, execute: bool) -> int:
     try:
         if not already_repaired:
             deployment_mutated = True
-            apply_bob_patch(deployment)
+            apply_bob_patch(deployment, slot)
             wait_for_rollout()
             _, deployment = capture_deployment()
-            if not bob_configuration_is_repaired(deployment):
+            if not bob_configuration_is_repaired(deployment, slot):
                 raise RuntimeError("Bob app configuration verification failed after rollout")
 
         if not health_ready():
@@ -500,7 +526,9 @@ def main() -> int:
         return fail(correlation_id, parameter_error, 6)
 
     try:
-        return execute_repair(correlation_id, parameters["execute"])
+        return execute_repair(
+            correlation_id, parameters["execute"], parameters["botSlotIndex"]
+        )
     except Exception as exc:
         emit("FAILED", correlation_id, "Pre-mutation validation failed", error=str(exc))
         return 7
