@@ -61,6 +61,10 @@ import {
   dispatchKcm1FrontendDeployRunbook,
   KCM1_FRONTEND_DEPLOY_RUNBOOK_ID,
 } from './kcm1FrontendDeployRunbook';
+import {
+  dispatchNcdPortalRolloutRunbook,
+  NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
+} from './ncdPortalRolloutRunbook';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -1997,6 +2001,39 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Bound to src/kcm1FrontendDeployRunbook.ts. Restricts mutation to default/korenet-kcm1 and the reviewed crm-portal:8080 -> kcm1-controlcenter-bridge:80 transition. Uses JSON Patch test operations, verifies the exact host/root route, retries the public health and payroll bundle checks through the nginx reload window, and restores the prior backend on any verification failure. PNR Armed, exact confirmation, RS256 authority approval, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
+  },
+  {
+    runbookId: NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
+    title: 'NCD Portal StatefulSet Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_NCD_PORTAL_STATEFULSET_ROLLOUT_001',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-kubernetes-statefulset-rollout',
+    requiredParams: [
+      'namespace',
+      'statefulSet',
+      'container',
+      'image',
+      'sourceCommit',
+      'rollbackImage',
+      'rollbackOnFailure',
+      'verificationUrls',
+      'executionIntentObject',
+    ],
+    optionalParams: ['dryRun', 'dry_run'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-ncd-portal-statefulset-rollout-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to src/ncdPortalRolloutRunbook.ts. Restricts mutation to default/ncd-portal and one exact container, accepts only commit-addressed NCD Portal images, verifies rollout plus public health/readiness, and automatically restores the verified live image after any post-mutation failure. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
   },
   {
     runbookId: API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID,
@@ -4001,6 +4038,30 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${KCM1_FRONTEND_DEPLOY_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review ingress patch, public payroll bundle verification, and rollback diagnostics.`
+        );
+      }
+    } else if (runbookId === NCD_PORTAL_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchNcdPortalRolloutRunbook(corrId, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(NCD_PORTAL_ROLLOUT_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${NCD_PORTAL_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review StatefulSet rollout, public health/readiness verification, and rollback diagnostics.`
         );
       }
     } else if (runbookId === QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID) {

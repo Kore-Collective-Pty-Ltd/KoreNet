@@ -34,6 +34,18 @@ def test_readyz_propose_only():
     assert "RB-TREASURY-SWEEP-001" in body["runbooks"]
 
 
+def test_read_only_mirror_and_compatibility_routes():
+    headers = {"X-Correlation-Id": "mirror-route-test"}
+    mirror = client.get("/api/v1/treasury-mirror/snapshot", headers=headers)
+    compatibility = client.get("/api/v1/korenet/treasury/snapshot", headers=headers)
+
+    assert mirror.status_code == 200
+    assert compatibility.status_code == 200
+    assert mirror.json()["executionMode"] == "read-only"
+    assert mirror.json()["correlationId"] == "mirror-route-test"
+    assert compatibility.json()["source"] == "koretreasury-event-store"
+
+
 # --------------------------------------------------------------------- accounts
 
 
