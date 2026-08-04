@@ -135,7 +135,7 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/benjii-dashboard-rollout-rbac.yaml
           test "$(kubectl auth can-i create jobs.batch \
-            --as=system:serviceaccount:${NAMESPACE}:mcp-eventbus-sa \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n "${NAMESPACE}")" = "yes"
           test "$(kubectl auth can-i patch deployment/mcp-runbook-executor \
             --as=system:serviceaccount:${NAMESPACE}:mcp-eventbus-sa \

@@ -4,6 +4,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/runbook-executor-bootstrap-rollout.yml"
+SELF_ROLLOUT_RBAC = ROOT / "deploy/k8s/mcp-runbook-executor/self-rollout-rbac.yaml"
+
+
+def test_bootstrap_checks_job_create_for_bound_executor_service_account():
+    workflow = WORKFLOW.read_text(encoding="utf-8")
+    rbac = SELF_ROLLOUT_RBAC.read_text(encoding="utf-8")
+    check_start = workflow.index("kubectl auth can-i create jobs.batch")
+    check_end = workflow.index(
+        "kubectl auth can-i patch deployment/mcp-runbook-executor", check_start
+    )
+    job_create_check = workflow[check_start:check_end]
+
+    assert "name: mcp-runbook-executor-sa" in rbac
+    assert "mcp-runbook-executor-sa" in job_create_check
+    assert "mcp-eventbus-sa" not in job_create_check
 
 
 def test_bootstrap_is_idempotent_and_restores_exact_prior_revision():
