@@ -34,7 +34,7 @@ public class StandardBankH2HController : ControllerBase
         bic = "SBZAZAJJ",
         branch = "051001",
         channel = "HOST_TO_HOST",
-        portal = "https://standardbank.edge.korenet.cloud",
+        portal = "https://standardbank.korenet.cloud",
         api = new
         {
             initiate = "/api/v1/standardbank/iso20022/initiate",
@@ -61,7 +61,7 @@ public class StandardBankH2HController : ControllerBase
             status,
             uploadEndpoint = "/api/v1/standardbank/h2h/credentials",
             confirmationPhrase = StandardBankPortalCredentialsService.ConfirmationPhraseRequired,
-            portalUi = "https://standardbank.edge.korenet.cloud/h2h-credentials",
+            portalUi = "https://standardbank.korenet.cloud/h2h-credentials",
             timestamp = DateTime.UtcNow.ToString("O"),
         });
     }

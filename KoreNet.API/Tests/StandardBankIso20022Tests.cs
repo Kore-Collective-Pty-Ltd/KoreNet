@@ -1,10 +1,14 @@
 using KoreNet.API.Models;
 using KoreNet.API.Services;
+using KoreNet.API.Controllers;
+using KoreNet.API.Services.StandardBank;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using Xunit;
 
 namespace KoreNet.API.Tests;
@@ -51,6 +55,51 @@ public class StandardBankIso20022AckStoreTests
         Assert.True(store.TryGet("22222222-2222-4222-8222-222222222222", out var state));
         Assert.NotNull(state);
         Assert.True(state!.IsRejected);
+    }
+}
+
+public class StandardBankH2HControllerPortalTests
+{
+    private const string CanonicalPortal = "https://standardbank.korenet.cloud";
+
+    [Fact]
+    public void Integration_pack_advertises_working_canonical_portal()
+    {
+        var controller = CreateController();
+
+        var result = Assert.IsType<OkObjectResult>(controller.GetIntegrationPack());
+        using var document = JsonDocument.Parse(JsonSerializer.Serialize(result.Value));
+
+        Assert.Equal(CanonicalPortal, document.RootElement.GetProperty("portal").GetString());
+    }
+
+    [Fact]
+    public async Task Credential_status_advertises_working_same_origin_upload_page()
+    {
+        var controller = CreateController();
+
+        var result = Assert.IsType<OkObjectResult>(await controller.CredentialsStatus(CancellationToken.None));
+        using var document = JsonDocument.Parse(JsonSerializer.Serialize(result.Value));
+
+        Assert.Equal(
+            $"{CanonicalPortal}/h2h-credentials",
+            document.RootElement.GetProperty("portalUi").GetString());
+        Assert.Equal(
+            "/api/v1/standardbank/h2h/credentials",
+            document.RootElement.GetProperty("uploadEndpoint").GetString());
+    }
+
+    private static StandardBankH2HController CreateController()
+    {
+        var credentials = new Mock<IStandardBankPortalCredentialsService>();
+        credentials
+            .Setup(service => service.GetStatusAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new StandardBankPortalCredentialStatus());
+
+        return new StandardBankH2HController(
+            new ConfigurationBuilder().Build(),
+            Mock.Of<IStandardBankH2HOmegaUltraOrchestrator>(),
+            credentials.Object);
     }
 }
 
