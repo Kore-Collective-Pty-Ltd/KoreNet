@@ -75,7 +75,6 @@ namespace Common.Fabric
             services.AddScoped<ICISVerificationService, CISVerificationService>();
             services.AddScoped<IUccFilingVerificationService, UccFilingVerificationService>();
             services.AddScoped<IRegulatoryComplianceService, RegulatoryComplianceService>();
-            services.AddScoped<IULLComplianceBroadcastService, ULLComplianceBroadcastService>();
 
             services.AddSingleton<IWatchlistService, WatchlistService>();
             services.AddScoped<IRwaCalculator, RwaCalculator>();
@@ -90,7 +89,6 @@ namespace Common.Fabric
             services.AddScoped<IEnhancedDueDiligenceService, EnhancedDueDiligenceService>();
             services.AddScoped<IAdverseEventDueDiligenceService, AdverseEventDueDiligenceService>();
             services.AddScoped<ISarbReportingTriggerService, SarbReportingTriggerService>();
-            services.AddScoped<IUnusualActivityMonitorService, UnusualActivityMonitorService>();
             services.AddScoped<ISourceOfFundsVerificationService, SourceOfFundsVerificationService>();
             services.AddScoped<IRegulatoryComplianceEngine, RegulatoryComplianceEngine>();
             services.AddScoped<IComplianceGatewayService, ComplianceGatewayService>();
@@ -148,8 +146,6 @@ namespace Common.Fabric
             services.AddScoped<IVaultBroadcastService, VaultBroadcastService>();
 
             // Unified Account Balance Service — aggregates SLT + Nostro + Treasury into one view
-            services.AddScoped<Common.Fabric.Services.UnifiedAccount.IUnifiedAccountBalanceService,
-                Common.Fabric.Services.UnifiedAccount.UnifiedAccountBalanceService>();
 
             services.AddScoped<IPolicyEngineService, PolicyEngineService>();
             services.AddSingleton<TrustTransparencyService>();
@@ -162,25 +158,17 @@ namespace Common.Fabric
             services.AddScoped<ITransactionDisplayService, TransactionDisplayService>();
 
             services.AddScoped<IUniversalLickService, UniversalLickService>();
-            services.AddScoped<IUniversalSettlementService, UniversalSettlementService>();
             services.AddScoped<IUniversalVisibilityService, UniversalVisibilityService>();
-            services.AddScoped<IUniversalPaymentGatewayService, UniversalPaymentGatewayService>();
-            services.AddScoped<IUniversalPaymentReconcilerService, UniversalPaymentReconcilerService>();
-            services.AddScoped<IEscrowSmartContractService, EscrowSmartContractService>();
-            services.AddScoped<IGlobalPaymentEscrowOrchestrator, GlobalPaymentEscrowOrchestrator>();
-            services.AddScoped<IComprehensiveSettlementOrchestrator, ComprehensiveSettlementOrchestrator>();
             services.AddScoped<IKIPReportPackPDFService, KIPReportPackPDFService>();
 
             // Ledger Sync Orchestrator - Comprehensive ledger synchronization, merging, and broadcasting
             // Syncs KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain with OmniVision GodMode and gBCC launch
-            services.AddScoped<ILedgerSyncOrchestrator, LedgerSyncOrchestrator>();
 
             // Global Release Orchestrator - Comprehensive global release and account orchestration
             // Version 7.7.7 - All 17 LICK variants, 777 GFO operations, ledger sync merge, ULL broadcast override
             // Features: Global force release, global force final release, auth/ack override, beneficiary ledger release,
             // force escrow release with condition bypass, four-signatory notarization (BW Maiden, Governor, Kore Society, General Benjii),
             // ULL broadcast to all 6 hubs with verification, blockchain anchoring
-            services.AddScoped<IGlobalReleaseOrchestrator, GlobalReleaseOrchestrator>();
 
             // Kore Nation Master Prompt Service - REV 7.7.7
             // EFFECTIVE DATE: 2026-01-17
@@ -197,7 +185,6 @@ namespace Common.Fabric
             // 3. NOTIFICATIONS & PREADVICE - Distribute bank-specific organograms, issue Go-Live notices
             // 4. SENTINEL ENFORCEMENT - Trigger on divergence, escalate to GBCC/Executives/Regulator
             // TERMINATION CONDITION: Ledger state = SPENDABLE, Confirmation logged, Case closed
-            services.AddScoped<IKoreNationMasterPromptService, KoreNationMasterPromptService>();
 
             // Sovereign Production Services - SWIFT, Four-Signatory, Comprehensive Traces
             // SwiftTemplateLibrary - Centralized SWIFT message templates with KoreID, ULL, BALKC, compliance, and notarization
@@ -214,7 +201,6 @@ namespace Common.Fabric
             services.AddScoped<IDualLayerValidatorService, DualLayerValidatorService>();
             // services.AddScoped<IUnifiedAuditTrailService, UnifiedAuditTrailService>(); // excluded: Services/UnifiedAuditTrailService.cs
 
-            services.AddScoped<UniversalAIOrchestrationService>();
 
             services.AddScoped<ISentinelPersonaService, SentinelPersonaService>();
             services.AddScoped<ISniffSniffService, SniffSniffService>();
@@ -226,14 +212,11 @@ namespace Common.Fabric
             services.AddScoped<ISignalRService, SignalRService>();
             services.AddScoped<INvidiaAIFoundryService, NvidiaAIFoundryService>();
 
-            services.AddScoped<IOmniversalIntegrationService, OmniversalIntegrationService>();
 
             // Omega KESF OneKore Quest KoreNation Escrow Smart Contract Services
-            services.AddScoped<IOmegaEscrowOrchestrator, OmegaEscrowOrchestrator>();
             services.AddScoped<IQuestOrchestrationBridge, QuestOrchestrationBridge>();
 
             // Omega Prime Infinity++ Service - Military-grade transaction processing
-            services.AddScoped<IOmegaPrimeInfinityService, OmegaPrimeInfinityService>();
 
             // Omega Ultra Sovereign Edition Services - Military Sovereign Omniversal Universal Passport Symbolic KoreOrchestrator
             // Version 7.7.7 - GLOBALLY ACTIVATED
@@ -246,7 +229,6 @@ namespace Common.Fabric
             services.AddScoped<IOmniviewVisibilityService, OmniviewVisibilityService>();
 
             // Omega-Ultra-Prime-Infinity Service - Global orchestration with full visibility and reconciliation
-            services.AddScoped<IOmegaUltraPrimeInfinityService, OmegaUltraPrimeInfinityService>();
 
             // Omega-Omega-Prime-Infinity+++ Service - Final Cinematic Theatrical Omnivision Edition
             // Version 7.7.7 - CELESTIAL_SOVEREIGN | QUANTUM_PRIMEVAL | GRANDMASTER | WORLD_EXPERT | MILITARY_OMEGA_ULTRA_PRIME_INFINITY+++
@@ -254,17 +236,14 @@ namespace Common.Fabric
             // across the entire KoreNet ecosystem including all modules, services, workloads, interfaces,
             // portals, dashboards, hubs, websites, and cronjobs.
             // Supports execution patterns: 2x serial + 100x parallel (10 concurrency)
-            services.AddScoped<IOmegaOmegaPrimeInfinityService, OmegaOmegaPrimeInfinityService>();
 
             // Celestial Layer Service - Military-Sovereign Omniversal Universal Alignment System
             // Implements CELESTIAL.INIT, CELESTIAL.PRIME, and CELESTIAL.TOTALITY modes
             // Aligns KoreLedger, KoreID, VaultRegistry, and NostroMap with LICK signatures
-            services.AddScoped<ICelestialLayerService, CelestialLayerService>();
 
             // Universal Module Integration Services
             // Note: UniversalModuleBase is an abstract base class and should not be registered directly
             // Concrete module implementations should inherit from it but register themselves
-            services.AddScoped<UniversalCronJobHarness>();
 
             // Omniversal Integration Services
             services.AddScoped<IGlobalContextService, GlobalContextService>();
@@ -291,7 +270,6 @@ namespace Common.Fabric
 
                         // Universal Abstraction Layer (UAL) - Unified facade to all KoreNet Universal services
                         // Version 7.7.7 - Military-Sovereign Omniversal Universal Integration
-                        services.AddScoped<IUniversalAbstractionLayer, UniversalAbstractionLayerService>();
 
                         // South African Bank DLT Services - Distributed Ledger Technology for all SA banks
                         // Supports: ABSA, FNB, Capitec, Standard Bank, Nedbank, Investec, African Bank, Sasfin,
@@ -369,7 +347,6 @@ namespace Common.Fabric
             // Version 7.7.7 - Resolves posted-but-not-credited funds by forcing downstream clearing acknowledgement
             // Features: Stuck transaction identification, delay cause classification, ops resolution instructions,
             // escalation logic, credit confirmation, and comprehensive resolution reporting with audit trail
-            services.AddScoped<IClearingResolutionService, ClearingResolutionService>();
 
             // APO Visibility Pipeline Service - Transaction visibility state management
             // Manages transaction visibility states: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
@@ -379,14 +356,12 @@ namespace Common.Fabric
             // Version 7.7.7 - Coordinates clearing resolution across all jurisdictions with multi-ledger sync
             // Features: GFO protocol (25 LICK operations), ULL broadcast to all targets, global visibility metrics,
             // jurisdiction-level processing, ledger sync (KoreLedger, CoreLedger, ULL, UAL, UBL, KoreChain)
-            services.AddScoped<IGlobalClearingResolutionOrchestrator, GlobalClearingResolutionOrchestrator>();
 
             // Last Mile Closing Service - End-of-day/end-of-period closing operations
             // Version 7.7.7 - Finalizes all pending transactions, reconciles ledgers, and closes out the trading day
             // Features: Transaction finalization, ledger reconciliation, nostro/vostro reconciliation,
             // escrow closing (with preservation of critical accounts like BOC 20B, Investec 20B),
             // GFO closing protocol (25 LICK operations), EOD position reporting, ULL broadcast
-            services.AddScoped<ILastMileClosingService, LastMileClosingService>();
 
             // Global Last Mile Closing Orchestrator - System-wide end-of-day/end-of-period closing operations
             // Version 7.7.7 - Coordinates closing operations across all 10 jurisdictions with comprehensive documentation
@@ -395,7 +370,6 @@ namespace Common.Fabric
             // escrow conclusion with smart contract finalization, individual vault release documentation (PDF),
             // comprehensive global closing report pack, escrow preservation (BOC 20B, Investec 20B = 40B USD),
             // tamper lock anchoring, KIP report pack generation
-            services.AddScoped<IGlobalLastMileClosingOrchestrator, GlobalLastMileClosingOrchestrator>();
 
             // GBCC Handover Service - Global Banking Command Centre Operational Control
             // Version 7.7.7 - Formal handover of KoreNet operational control to GBCC
@@ -430,7 +404,6 @@ namespace Common.Fabric
                         // Features: Bypass preservation rules, bypass gate authorization, bypass human ACK,
                         // bypass LICK validation, bypass idempotency, comprehensive audit trail,
                         // ULL broadcast, master vault sync, pairing reinstatement, documentation generation.
-                        services.AddScoped<Services.IGlobalForceReleaseService, Services.GlobalForceReleaseService>();
 
             // Treasury Booking Post Query Service - Dynamics Integration for Beneficiary Ledger Posting
             // Version 7.7.7 - Triggers treasury booking post queries in Dynamics to encourage posting
@@ -463,7 +436,6 @@ namespace Common.Fabric
             // LICK authentication for all UMA operations, Genesis/Celestial/Quantum state management
             // Integrates with: ComprehensiveSettlementOrchestrator, TreasuryBookingPostQueryService,
             // EscrowSmartContractService, and all 40+ KoreNet modules
-            services.AddScoped<IUMAEcosystemOrchestrator, UMAEcosystemOrchestrator>();
 
             // Celestial Quantum Orchestrator - Genesis State Integration Spine
             // Version 7.7.7 - Final Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
@@ -478,7 +450,6 @@ namespace Common.Fabric
             {
                 client.Timeout = TimeSpan.FromSeconds(5);
             });
-            services.AddScoped<ICelestialQuantumOrchestrator, CelestialQuantumOrchestrator>();
 
             // Genesis Celestial Portal Integration Service - Phase 2
             // Version 7.7.7 - Final Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
@@ -491,7 +462,6 @@ namespace Common.Fabric
             // - Module integration with parallel 20 concurrency
             // - Website integration with parallel 20 concurrency
             // Concurrency: Parallel 20 for all operations
-            services.AddScoped<IGenesisCelestialPortalIntegrationService, GenesisCelestialPortalIntegrationService>();
 
             // Priority Service Orchestrator - Phase 4
             // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
@@ -505,7 +475,6 @@ namespace Common.Fabric
             // - Unified status reporting across priority services, ecosystem, and portals
             // - Genesis Phase 4 execution with 6-step orchestration workflow
             // Concurrency: Parallel 20 for all operations
-            services.AddScoped<IPriorityServiceOrchestrator, PriorityServiceOrchestrator>();
 
             // Military-Sovereign Orchestrator - Phase 5
             // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
@@ -518,7 +487,6 @@ namespace Common.Fabric
             // - Military command execution (sovereign-lockdown, quantum-shield, bridge-isolation, compliance-sweep, audit-cascade, health-pulse, sync-all, status-report)
             // - Genesis Phase 5 execution with 7-step orchestration workflow
             // Concurrency: Parallel 20 for all operations
-            services.AddScoped<IMilitarySovereignOrchestrator, MilitarySovereignOrchestrator>();
 
             // Omniversal Settlement Orchestrator - Phase 6
             // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
@@ -531,7 +499,6 @@ namespace Common.Fabric
             // - ULL broadcast confirmation to all 6 hubs
             // - Genesis Phase 6 execution with 8-step orchestration workflow
             // Concurrency: Parallel 20 for all operations
-            services.AddScoped<IOmniversalSettlementOrchestrator, OmniversalSettlementOrchestrator>();
 
             // Quantum Infinite Orchestrator - Phase 7
             // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
@@ -570,7 +537,6 @@ namespace Common.Fabric
             // - 12 quantum encryption algorithms (CRYSTALS-Kyber, CRYSTALS-Dilithium, SPHINCS+, FALCON, BIKE, Classic McEliece, HQC, SIKE, FrodoKEM, NTRU, SABER, Rainbow)
             // - Genesis Phase 9 execution with 13-step orchestration workflow
             // Concurrency: Parallel 50 for all operations
-            services.AddScoped<IOmegaCelestialOrchestrator, OmegaCelestialOrchestrator>();
 
             // Apex Sovereign Orchestrator - Phase 10
             // Version 10.0.0 - Genesis Celestial Quantum State with Apex Sovereign Capabilities
@@ -584,7 +550,6 @@ namespace Common.Fabric
             // - 8 Sovereign Security Layers (Zero Trust, HSM Cluster, MPC Signing, Quantum-Safe, Biometric Auth, Hardware Keys, Secure Enclave, Confidential Computing)
             // - Genesis Phase 10 execution with 15-step orchestration workflow
             // Concurrency: Parallel 50 for all operations
-            services.AddScoped<IApexSovereignOrchestrator, ApexSovereignOrchestrator>();
 
             // Settlement Authority services are registered in Fabric.Data.DependencyInjection.AddFabricData()
             // See Fabric.Data/Services/SettlementAuthority/ for implementations
@@ -611,7 +576,6 @@ namespace Common.Fabric
             // No ledger entry without ownership, Acknowledged value cannot be suppressed,
             // Outcomes converge deterministically
             services.AddScoped<IFoundationalInvariantsLayerService, FoundationalInvariantsLayerService>();
-            services.AddScoped<ICoherenceActivationService, CoherenceActivationService>();
 
             // Sentinel Live-Fire Service - Deterministic Controls (NOT alerts)
             // Version 7.7.7 - Implements Triggers A-D from Omega Prompt
@@ -620,7 +584,6 @@ namespace Common.Fabric
             // TRIGGER C: Spendability block without legal hold
             // TRIGGER D: Time-domain violation (retroactive mutation or post-ACK reclassification)
             // NO HUMAN APPROVAL ALLOWED for automatic escalation
-            services.AddScoped<ISentinelLiveFireService, SentinelLiveFireService>();
 
             // Supporting Services for Sentinel Live-Fire and FIL
             services.AddScoped<IEvidencePackService, EvidencePackService>();
@@ -641,7 +604,6 @@ namespace Common.Fabric
             // Responsibilities: Lock schemas, Lock invariants, Enable production monitoring,
             // Generate execution checksum
             // CRITICAL: Nothing is considered live without the checksum
-            services.AddScoped<IPhase4SealService, Phase4SealService>();
 
             // Treasury Forced Convergence System - Version 7.7.7
             // Eliminates settled-but-unposted behavior and guarantees every transaction becomes:
@@ -1016,7 +978,6 @@ namespace Common.Fabric
             // Version 8.8.8 - ALL LICK variants, ALL UV variants, GFO protocol (25 operations), PASA rail crossing
             // Integrates: UV, OmniVision, Celestial, Sovereign, Quantum, Audit, Global, Omega, Ultra, Infinity,
             // Prime, Genesis, Transcendental, Passport, Symbolic, World Expert, Military variants
-            services.AddScoped<IUniversalVariantOrchestrationService, UniversalVariantOrchestrationService>();
 
             // Omniversal Final State Orchestrator - Production-grade orchestration service
             // Version 9.0.0 - Enhances, orchestrates, integrates, cross-integrates, validates, and monitors
@@ -1024,7 +985,6 @@ namespace Common.Fabric
             // Execution: Parallel 80 concurrency, 5 execution rounds, NO simulations/placeholders
             // Components: 35 Dashboards, 8 Portals, 8 Hubs, 8 Interfaces, 15 Cronjobs, 85 Modules, 95 Services
             // Variants: 85 LICK variants, 31 UV variants - ALL integrated to FINAL STATE
-            services.AddScoped<IOmniversalFinalStateOrchestrator, OmniversalFinalStateOrchestrator>();
 
             // ============================================================================
             // SURVIVABLE FINANCIAL OPERATING SYSTEM - Version 7.7.7
@@ -1033,12 +993,6 @@ namespace Common.Fabric
             // ============================================================================
 
             // Phase 1: Survivability Core - Financial, Operational, Legal, Regulatory, Economic
-            services.AddScoped<IFinancialSurvivabilityService, FinancialSurvivabilityService>();
-            services.AddScoped<IOperationalSurvivabilityService, OperationalSurvivabilityService>();
-            services.AddScoped<ILegalSurvivabilityService, LegalSurvivabilityService>();
-            services.AddScoped<IRegulatorySurvivabilityService, RegulatorySurvivabilityService>();
-            services.AddScoped<IEconomicSurvivabilityService, EconomicSurvivabilityService>();
-            services.AddScoped<ISurvivabilityCoreService, SurvivabilityCoreService>();
 
             // Azure Redis Cache for Financial Truth services (DoubleCreditGuard, APOStateService)
             if (services.All(s => s.ServiceType != typeof(IConnectionMultiplexer)))
@@ -1067,81 +1021,32 @@ namespace Common.Fabric
             services.AddScoped<IFinancialTruthEnforcementService, FinancialTruthEnforcementService>();
 
             // Phase 3: Balance Sheet Intelligence - Solvency, Liquidity, Encumbrance, Stress Testing
-            services.AddScoped<ISolvencySurfaceService, SolvencySurfaceService>();
-            services.AddScoped<ILiquidityGraphService, LiquidityGraphService>();
-            services.AddScoped<IEncumbranceMapService, EncumbranceMapService>();
-            services.AddScoped<ICapitalBufferService, CapitalBufferService>();
-            services.AddScoped<IStressScenarioEngine, StressScenarioEngine>();
-            services.AddScoped<IBalanceSheetIntelligenceService, BalanceSheetIntelligenceService>();
 
             // Phase 4: Capital & Liquidity Governance - LCR/NSFR, Intraday, Rationing, Kill-Switches
-            services.AddScoped<ILCREnforcementService, LCREnforcementService>();
-            services.AddScoped<INSFREnforcementService, NSFREnforcementService>();
-            services.AddScoped<IIntradayLiquidityService, IntradayLiquidityService>();
-            services.AddScoped<ICapitalRationingService, CapitalRationingService>();
             services.AddScoped<IKillSwitchService, KillSwitchService>();
-            services.AddScoped<ILimitManagementService, LimitManagementService>();
-            services.AddScoped<ICapitalLiquidityGovernanceService, CapitalLiquidityGovernanceService>();
 
             // Phase 5: Legal Structure Encoding - Ownership, Insolvency, Netting, Trust Boundaries
-            services.AddScoped<ILegalOwnershipService, LegalOwnershipService>();
             services.AddScoped<IInsolvencyWaterfallService, InsolvencyWaterfallService>();
             services.AddScoped<INettingService, NettingService>();
             services.AddScoped<ITrustBoundaryService, TrustBoundaryService>();
-            services.AddScoped<ILegalStructureEncodingService, LegalStructureEncodingService>();
 
             // Phase 6: Financial Control Plane - Revenue, Fees, Interest, Transfer Pricing
-            services.AddScoped<IRevenueRecognitionService, RevenueRecognitionService>();
-            services.AddScoped<IFeeAccrualService, FeeAccrualService>();
-            services.AddScoped<IInterestEngineService, InterestEngineService>();
-            services.AddScoped<ITransferPricingService, TransferPricingService>();
-            services.AddScoped<IIntercompanySettlementService, IntercompanySettlementService>();
-            services.AddScoped<IFinancialControlPlaneService, FinancialControlPlaneService>();
 
             // Phase 7: Market Intelligence & Foresight - Exposure, Stress, Cliffs, Early Warning
-            services.AddScoped<IExposureAnalysisService, ExposureAnalysisService>();
-            services.AddScoped<IPredictiveStressService, PredictiveStressService>();
-            services.AddScoped<ICapitalCliffService, CapitalCliffService>();
-            services.AddScoped<IEarlyWarningService, EarlyWarningService>();
-            services.AddScoped<IMarketIntelligenceService, MarketIntelligenceService>();
 
             // Phase 8: Programmable Balance Sheet - Capital Markets, Credit, Collateral, Netting, Liquidity
-            services.AddScoped<IInternalCapitalMarketService, InternalCapitalMarketService>();
-            services.AddScoped<IDynamicCreditService, DynamicCreditService>();
-            services.AddScoped<ICollateralOptimizationService, CollateralOptimizationService>();
-            services.AddScoped<INettingEngineService, NettingEngineService>();
-            services.AddScoped<ISyntheticLiquidityService, SyntheticLiquidityService>();
-            services.AddScoped<IProgrammableBalanceSheetService, ProgrammableBalanceSheetService>();
 
             // Phase 9: Institutional API Layer - Ledger/Treasury/Compliance/Capital as a Service
-            services.AddScoped<ITenantSandboxService, TenantSandboxService>();
-            services.AddScoped<ILedgerAsAService, LedgerAsAService>();
-            services.AddScoped<ITreasuryAsAService, TreasuryAsAService>();
-            services.AddScoped<IComplianceAsAService, ComplianceAsAService>();
-            services.AddScoped<ICapitalAsAService, CapitalAsAService>();
-            services.AddScoped<IInstitutionalAPILayerService, InstitutionalAPILayerService>();
 
             // Phase 10: Monetary Control Layer - Rates, Liquidity Pricing, Velocity, Capital Flows
-            services.AddScoped<IInternalRateService, InternalRateService>();
-            services.AddScoped<ILiquidityPricingService, LiquidityPricingService>();
-            services.AddScoped<IMoneyVelocityService, MoneyVelocityService>();
-            services.AddScoped<ICapitalFlowService, CapitalFlowService>();
-            services.AddScoped<IMonetaryControlLayerService, MonetaryControlLayerService>();
 
             // Phase 11: Systemic Risk & Adversarial Mode - Contagion, Reflexivity, Panic, Degradation
-            services.AddScoped<IContagionGraphService, ContagionGraphService>();
-            services.AddScoped<IReflexivityService, ReflexivityService>();
-            services.AddScoped<IPanicDynamicsService, PanicDynamicsService>();
-            services.AddScoped<IAdversarialScenarioService, AdversarialScenarioService>();
-            services.AddScoped<IControlledDegradationService, ControlledDegradationService>();
-            services.AddScoped<ISystemicRiskAdversarialService, SystemicRiskAdversarialService>();
 
             // Master Orchestrator: Survivable Financial Operating System
             // Coordinates all 11 phases, evaluates final success criteria
             // System is complete when it can lose counterparties, infrastructure, regulatory goodwill,
             // market liquidity, executive leadership and still preserve client assets, financial truth,
             // legal truth, and systemic coherence
-            services.AddScoped<ISurvivableFinancialOSService, SurvivableFinancialOSService>();
 
             // ============================================================================
             // SA BANK RAILS & JP MORGAN LEDGER SYNC SERVICES - Version 7.7.7
@@ -1260,7 +1165,6 @@ namespace Common.Fabric
                                                 // Preserved Accounts: Investec Nostro 50023258486, BOC_VALE_LIQUIDITY_BRIDGE
                                                 // ULL Broadcast: KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, MasterVault, CoreLedger, KoreLedger, BALKC, NostroLedger, EscrowLedger, SettlementLedger
                                                 // All 21 LICK variants, all 16 UV variants, OmniVision enabled
-                                                services.AddScoped<SettlementTruth.IGlobalForceReleaseService, SettlementTruth.GlobalForceReleaseService>();
                                                 services.AddHttpClient<SettlementTruth.IGlobalForceReleaseService, SettlementTruth.GlobalForceReleaseService>();
                                                 services.Configure<SettlementTruth.GlobalForceReleaseConfig>(config.GetSection("GlobalForceRelease"));
 
@@ -1290,7 +1194,6 @@ namespace Common.Fabric
                         // ULL Broadcast: 15 targets including KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, MasterVault, BALKC, KoreChain.Validators
                         // GFO Protocol: 16 forced operations for complete recall finalization
                         // All 11 LICK variants, OmniVision enabled
-                        services.AddScoped<IInvestecFundRecallService, InvestecFundRecallService>();
 
                         // Simulation Guard Service - PRODUCTION ENFORCEMENT AT STARTUP
                         // Validates that NO simulation, mock, stub, dry-run, or fake configurations are enabled
@@ -1351,16 +1254,12 @@ namespace Common.Fabric
             // Blockchain, KoreChain, and KoreBridge orchestration
             services.AddScoped<IBlockchainOrchestrator, BlockchainOrchestrator>();
             services.AddScoped<IKoreChainOrchestrator, KoreChainOrchestrator>();
-            services.AddScoped<IKoreBridgeOrchestrator, KoreBridgeOrchestrator>();
 
             // Payments processing orchestration
-            services.AddScoped<IPaymentsOrchestrator, PaymentsOrchestrator>();
 
             // Core KoreNet system coordination
-            services.AddScoped<IKoreOrchestrator, KoreOrchestrator>();
 
             // Master cross-orchestrator sequencing and phase coordination
-            services.AddScoped<IMasterOrchestrator, MasterOrchestrator>();
 
             // GodMode autonomous guardian and self-healing
             services.AddScoped<IGodModeAutonomousOrchestrator, GodModeAutonomousOrchestrator>();
@@ -1392,7 +1291,6 @@ namespace Common.Fabric
             services.AddScoped<IWorldExpertOrchestrator, WorldExpertOrchestrator>();
 
             // Omega Celestial Sovereign Quantum orchestrator — supreme 20-tier eternal seal
-            services.AddScoped<IOmegaCelestialSovereignQuantumOrchestrator, OmegaCelestialSovereignQuantumOrchestrator>();
 
             // KoreNation GoLive orchestrator — 24-phase full production go-live
             services.AddScoped<IKoreNationGoLiveOrchestrator, KoreNationGoLiveOrchestrator>();
@@ -1450,6 +1348,120 @@ namespace Common.Fabric
             services.AddScoped<IComprehensiveGenesisRerunOrchestrator, ComprehensiveGenesisRerunOrchestrator>();
 
                                     return services;
+        }
+
+        /// <summary>
+        /// Financial services whose dependencies (ISurvivableDataAccess, IRailsService,
+        /// IUniversalLiquidityLedgerService, ...) are implemented by the host, not by
+        /// Common.Fabric. Call this only from a host that registers those dependencies -
+        /// currently KoreNet.API. Registering them unconditionally in AddCommonFabric put
+        /// 66 unconstructible descriptors into every module that composes it.
+        /// </summary>
+        public static IServiceCollection AddSurvivableFinancialOS(this IServiceCollection services)
+        {
+            services.AddScoped<IULLComplianceBroadcastService, ULLComplianceBroadcastService>();
+            services.AddScoped<IUnusualActivityMonitorService, UnusualActivityMonitorService>();
+            services.AddScoped<Common.Fabric.Services.UnifiedAccount.IUnifiedAccountBalanceService,
+            Common.Fabric.Services.UnifiedAccount.UnifiedAccountBalanceService>();
+            services.AddScoped<IUniversalSettlementService, UniversalSettlementService>();
+            services.AddScoped<IUniversalPaymentGatewayService, UniversalPaymentGatewayService>();
+            services.AddScoped<IUniversalPaymentReconcilerService, UniversalPaymentReconcilerService>();
+            services.AddScoped<IEscrowSmartContractService, EscrowSmartContractService>();
+            services.AddScoped<IGlobalPaymentEscrowOrchestrator, GlobalPaymentEscrowOrchestrator>();
+            services.AddScoped<IComprehensiveSettlementOrchestrator, ComprehensiveSettlementOrchestrator>();
+            services.AddScoped<ILedgerSyncOrchestrator, LedgerSyncOrchestrator>();
+            services.AddScoped<IGlobalReleaseOrchestrator, GlobalReleaseOrchestrator>();
+            services.AddScoped<IKoreNationMasterPromptService, KoreNationMasterPromptService>();
+            services.AddScoped<UniversalAIOrchestrationService>();
+            services.AddScoped<IOmniversalIntegrationService, OmniversalIntegrationService>();
+            services.AddScoped<IOmegaEscrowOrchestrator, OmegaEscrowOrchestrator>();
+            services.AddScoped<IOmegaPrimeInfinityService, OmegaPrimeInfinityService>();
+            services.AddScoped<IOmegaUltraPrimeInfinityService, OmegaUltraPrimeInfinityService>();
+            services.AddScoped<IOmegaOmegaPrimeInfinityService, OmegaOmegaPrimeInfinityService>();
+            services.AddScoped<ICelestialLayerService, CelestialLayerService>();
+            services.AddScoped<UniversalCronJobHarness>();
+            services.AddScoped<IUniversalAbstractionLayer, UniversalAbstractionLayerService>();
+            services.AddScoped<IClearingResolutionService, ClearingResolutionService>();
+            services.AddScoped<IGlobalClearingResolutionOrchestrator, GlobalClearingResolutionOrchestrator>();
+            services.AddScoped<ILastMileClosingService, LastMileClosingService>();
+            services.AddScoped<IGlobalLastMileClosingOrchestrator, GlobalLastMileClosingOrchestrator>();
+            services.AddScoped<Services.IGlobalForceReleaseService, Services.GlobalForceReleaseService>();
+            services.AddScoped<IUMAEcosystemOrchestrator, UMAEcosystemOrchestrator>();
+            services.AddScoped<ICelestialQuantumOrchestrator, CelestialQuantumOrchestrator>();
+            services.AddScoped<IGenesisCelestialPortalIntegrationService, GenesisCelestialPortalIntegrationService>();
+            services.AddScoped<IPriorityServiceOrchestrator, PriorityServiceOrchestrator>();
+            services.AddScoped<IMilitarySovereignOrchestrator, MilitarySovereignOrchestrator>();
+            services.AddScoped<IOmniversalSettlementOrchestrator, OmniversalSettlementOrchestrator>();
+            services.AddScoped<IOmegaCelestialOrchestrator, OmegaCelestialOrchestrator>();
+            services.AddScoped<IApexSovereignOrchestrator, ApexSovereignOrchestrator>();
+            services.AddScoped<ICoherenceActivationService, CoherenceActivationService>();
+            services.AddScoped<ISentinelLiveFireService, SentinelLiveFireService>();
+            services.AddScoped<IPhase4SealService, Phase4SealService>();
+            services.AddScoped<IUniversalVariantOrchestrationService, UniversalVariantOrchestrationService>();
+            services.AddScoped<IOmniversalFinalStateOrchestrator, OmniversalFinalStateOrchestrator>();
+            services.AddScoped<IFinancialSurvivabilityService, FinancialSurvivabilityService>();
+            services.AddScoped<IOperationalSurvivabilityService, OperationalSurvivabilityService>();
+            services.AddScoped<ILegalSurvivabilityService, LegalSurvivabilityService>();
+            services.AddScoped<IRegulatorySurvivabilityService, RegulatorySurvivabilityService>();
+            services.AddScoped<IEconomicSurvivabilityService, EconomicSurvivabilityService>();
+            services.AddScoped<ISurvivabilityCoreService, SurvivabilityCoreService>();
+            services.AddScoped<ISolvencySurfaceService, SolvencySurfaceService>();
+            services.AddScoped<ILiquidityGraphService, LiquidityGraphService>();
+            services.AddScoped<IEncumbranceMapService, EncumbranceMapService>();
+            services.AddScoped<ICapitalBufferService, CapitalBufferService>();
+            services.AddScoped<IStressScenarioEngine, StressScenarioEngine>();
+            services.AddScoped<IBalanceSheetIntelligenceService, BalanceSheetIntelligenceService>();
+            services.AddScoped<ILCREnforcementService, LCREnforcementService>();
+            services.AddScoped<INSFREnforcementService, NSFREnforcementService>();
+            services.AddScoped<IIntradayLiquidityService, IntradayLiquidityService>();
+            services.AddScoped<ICapitalRationingService, CapitalRationingService>();
+            services.AddScoped<ILimitManagementService, LimitManagementService>();
+            services.AddScoped<ICapitalLiquidityGovernanceService, CapitalLiquidityGovernanceService>();
+            services.AddScoped<ILegalOwnershipService, LegalOwnershipService>();
+            services.AddScoped<ILegalStructureEncodingService, LegalStructureEncodingService>();
+            services.AddScoped<IRevenueRecognitionService, RevenueRecognitionService>();
+            services.AddScoped<IFeeAccrualService, FeeAccrualService>();
+            services.AddScoped<IInterestEngineService, InterestEngineService>();
+            services.AddScoped<ITransferPricingService, TransferPricingService>();
+            services.AddScoped<IIntercompanySettlementService, IntercompanySettlementService>();
+            services.AddScoped<IFinancialControlPlaneService, FinancialControlPlaneService>();
+            services.AddScoped<IExposureAnalysisService, ExposureAnalysisService>();
+            services.AddScoped<IPredictiveStressService, PredictiveStressService>();
+            services.AddScoped<ICapitalCliffService, CapitalCliffService>();
+            services.AddScoped<IEarlyWarningService, EarlyWarningService>();
+            services.AddScoped<IMarketIntelligenceService, MarketIntelligenceService>();
+            services.AddScoped<IInternalCapitalMarketService, InternalCapitalMarketService>();
+            services.AddScoped<IDynamicCreditService, DynamicCreditService>();
+            services.AddScoped<ICollateralOptimizationService, CollateralOptimizationService>();
+            services.AddScoped<INettingEngineService, NettingEngineService>();
+            services.AddScoped<ISyntheticLiquidityService, SyntheticLiquidityService>();
+            services.AddScoped<IProgrammableBalanceSheetService, ProgrammableBalanceSheetService>();
+            services.AddScoped<ITenantSandboxService, TenantSandboxService>();
+            services.AddScoped<ILedgerAsAService, LedgerAsAService>();
+            services.AddScoped<ITreasuryAsAService, TreasuryAsAService>();
+            services.AddScoped<IComplianceAsAService, ComplianceAsAService>();
+            services.AddScoped<ICapitalAsAService, CapitalAsAService>();
+            services.AddScoped<IInstitutionalAPILayerService, InstitutionalAPILayerService>();
+            services.AddScoped<IInternalRateService, InternalRateService>();
+            services.AddScoped<ILiquidityPricingService, LiquidityPricingService>();
+            services.AddScoped<IMoneyVelocityService, MoneyVelocityService>();
+            services.AddScoped<ICapitalFlowService, CapitalFlowService>();
+            services.AddScoped<IMonetaryControlLayerService, MonetaryControlLayerService>();
+            services.AddScoped<IContagionGraphService, ContagionGraphService>();
+            services.AddScoped<IReflexivityService, ReflexivityService>();
+            services.AddScoped<IPanicDynamicsService, PanicDynamicsService>();
+            services.AddScoped<IAdversarialScenarioService, AdversarialScenarioService>();
+            services.AddScoped<IControlledDegradationService, ControlledDegradationService>();
+            services.AddScoped<ISystemicRiskAdversarialService, SystemicRiskAdversarialService>();
+            services.AddScoped<ISurvivableFinancialOSService, SurvivableFinancialOSService>();
+            services.AddScoped<SettlementTruth.IGlobalForceReleaseService, SettlementTruth.GlobalForceReleaseService>();
+            services.AddScoped<IInvestecFundRecallService, InvestecFundRecallService>();
+            services.AddScoped<IKoreBridgeOrchestrator, KoreBridgeOrchestrator>();
+            services.AddScoped<IPaymentsOrchestrator, PaymentsOrchestrator>();
+            services.AddScoped<IKoreOrchestrator, KoreOrchestrator>();
+            services.AddScoped<IMasterOrchestrator, MasterOrchestrator>();
+            services.AddScoped<IOmegaCelestialSovereignQuantumOrchestrator, OmegaCelestialSovereignQuantumOrchestrator>();
+            return services;
         }
 
         /// <summary>
