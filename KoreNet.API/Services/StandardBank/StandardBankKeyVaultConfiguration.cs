@@ -79,6 +79,11 @@ internal sealed class StandardBankKeyVaultConfigurationProvider : ConfigurationP
         "STANDARD-BANK-H2H-CLIENT-SECRET",
         "STANDARD-BANK-H2H-API-KEY",
         "STANDARD-BANK-H2H-API-BASE-URL",
+        "STANDARD-BANK-H2H-AUTH-URL",
+        "STANDARD-BANK-H2H-ARMED",
+        "STANDARD-BANK-TRUSTED-TOPOLOGY",
+        "STANDARD-BANK-TRUSTED-TOPOLOGY-REFERENCE",
+        "KORENET-AP-NUMBER",
     ];
     private readonly SecretClient _client;
     private readonly TimeSpan _reloadInterval;
