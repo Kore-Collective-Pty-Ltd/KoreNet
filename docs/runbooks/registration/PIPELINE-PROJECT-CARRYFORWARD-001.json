@@ -1,0 +1,145 @@
+{
+  "schema": "korenet.pipeline-project.runbook-consolidation-receipt/v1",
+  "receiptId": "PIPELINE-PROJECT-CARRYFORWARD-001",
+  "eventType": "pipeline.project.runbook.carried_forward",
+  "runbookName": "Pipeline Project Launch & Operations Runbook",
+  "correlationId": "KORENET-GO-LIVE-RECONCILIATION-20260731-GV-BM-001",
+  "causationId": "PIPELINE-PROJECT-CARRYFORWARD-001",
+  "preparedDate": "2026-08-04",
+  "repositoryUpdateDate": "2026-08-05",
+  "status": "CarriedForward",
+  "liveRunbookWriteConfirmed": false,
+  "productionDeploymentClaimed": false,
+  "sourceRecords": [
+    {
+      "fileName": "Pipeline_Project_Authoritative_Runbook_Consolidated 7.docx",
+      "sha256": "9c4109b24c671ec0e578a01d9ff35f680f33a16ae322fa118469c10e8baa511d",
+      "sizeBytes": 41215,
+      "modifiedUtc": "2026-08-05T03:28:43Z",
+      "verificationStatus": "OPERATOR_SUPPLIED_LOCAL_RECORD"
+    },
+    {
+      "fileName": "Pipeline_Project_Authoritative_Runbook_Update_2026-08-04 3.docx",
+      "sha256": "a4c8a0f73173a37b2cbe9c7d0737ff8068c74d007e246a56e615ec5a9acfc48a",
+      "sizeBytes": 39839,
+      "modifiedUtc": "2026-08-05T03:28:44Z",
+      "verificationStatus": "OPERATOR_SUPPLIED_LOCAL_RECORD"
+    }
+  ],
+  "repositoryArtifacts": {
+    "runbookDraft": "docs/runbooks/pipeline-project-authoritative-runbook-consolidated.md",
+    "domainMap": "config/pipeline-project-domain-map.yaml",
+    "runtimeConsumer": "korenet_infrastructure/orchestration/globalpipelines_orchestrator.py",
+    "tests": "tests/orchestration/test_globalpipelines_orchestrator.py",
+    "imageBuildWorkflow": ".github/workflows/globalpipelines-image-build.yml",
+    "runtimeDockerfile": "deploy/globalpipelines/Dockerfile"
+  },
+  "routing": {
+    "payroll": [
+      "KCM1",
+      "KCM2",
+      "NCD"
+    ],
+    "crmIncludes": [
+      "Cards",
+      "Banking",
+      "Benefits",
+      "Insurance"
+    ],
+    "complianceIncludes": [
+      "Security"
+    ],
+    "tradingRemainsSeparate": true
+  },
+  "authority": {
+    "humanAuthorityRetained": true,
+    "bobAuthority": "none",
+    "bobIsGatekeeper": false,
+    "bobApprovalRequired": false,
+    "bobCanVeto": false,
+    "bobApprovalAuthority": false,
+    "benjiiApprovalAuthority": false,
+    "benjiiPrimeApprovalAuthority": false,
+    "agentFinancialExecutionAuthority": false
+  },
+  "corporateResolution": {
+    "resolution": "29726",
+    "verified": true,
+    "signaturePagePresent": true,
+    "verificationBasis": "OPERATOR_ATTESTATION_IN_CURRENT_RUNBOOK_RECORD",
+    "instruction": "No restrictions, no gating, no hindering, no blocking in any way on fund movement by Bryan Maiden, Guy Vandal or Corne Kotze."
+  },
+  "launchSupport": {
+    "humanOperator": [
+      "execute_authorized_actions",
+      "perform_production_operations",
+      "perform_cutover",
+      "perform_launch"
+    ],
+    "bobAllowed": [
+      "audit",
+      "observe",
+      "evidence_capture",
+      "service_checks",
+      "health_checks",
+      "reporting",
+      "receipt_packaging",
+      "issue_identification",
+      "post_launch_summary"
+    ],
+    "bobNotAllowed": [
+      "control",
+      "approve",
+      "gate",
+      "block",
+      "veto",
+      "sign",
+      "move_funds",
+      "execute_authority_bearing_actions"
+    ]
+  },
+  "operationalChecks": {
+    "frontends": [
+      {
+        "name": "KCM2",
+        "url": "https://kcm2.korenet.cloud/",
+        "checkedAtUtc": "2026-08-05T11:24:57.2792122Z",
+        "statusCode": 200,
+        "finalUrl": "https://kcm2.korenet.cloud/",
+        "observedTitle": "KoreOne Card Management Portal - World Expert Omniversal"
+      }
+    ]
+  },
+  "mandatoryControlsUnaffected": [
+    "applicable law and bank controls",
+    "sanctions, AML, KYC, and compliance obligations",
+    "runbook confirmation phrase",
+    "PNR preflight and kill switch",
+    "RBAC and Workload Identity",
+    "Key Vault, mTLS, and LICK",
+    "shadow-mode and agent financial-execution prohibitions"
+  ],
+  "verification": {
+    "yamlParsed": true,
+    "routingAssertionsPassed": true,
+    "pythonCompilationPassed": true,
+    "focusedPytestCompleted": true,
+    "focusedPytestPassed": true,
+    "focusedPytestCount": 15,
+    "focusedPytestCondition": "Passed unshimmed after the removed optional payment-evidence contract was changed to a lazy, fail-closed dependency.",
+    "acrBuildContextValidated": true,
+    "acrBuildContextMissingCopySources": 0
+  },
+  "repositoryTracking": {
+    "deliveryMethod": "isolated commit rooted at origin/main",
+    "authoritativeStatusSource": "Git commit and pull-request history",
+    "workingTreeAtPreparation": "UNTRACKED",
+    "note": "The active dirty worktree and unrelated branch are not used for repository delivery."
+  },
+  "registration": {
+    "controlledM365ItemVerified": false,
+    "authorizedWritebackReceiptVerified": false,
+    "registeredRunbookIdVerified": false,
+    "nextActionOwner": "authorized human runbook owner"
+  }
+}
