@@ -1,4 +1,4 @@
-# Emergency payroll � real settlement operator checklist
+# Emergency payroll - real settlement operator checklist
 
 Fail-closed sovereign orchestration requires a **corridor bank channel ACK** and **live API bearer** before beneficiary dispatch. Synthetic `ACK-AUTO-*` references are rejected for production settlement.
 
@@ -6,13 +6,13 @@ Fail-closed sovereign orchestration requires a **corridor bank channel ACK** and
 
 | Variable | Source | Notes |
 |----------|--------|-------|
-| `PAYROLL_CORRIDOR_BANK_ACK` | Standard Bank ops / MT199 | e.g. `MT199-ACK-<bank-ref>` � not `ACK-AUTO-*` |
+| `PAYROLL_CORRIDOR_BANK_ACK` | Standard Bank ops / MT199 | e.g. `MT199-ACK-<bank-ref>` - not `ACK-AUTO-*` |
 | `PAYROLL_CORRIDOR_BANK_ACK_BY` | Operator | e.g. `The Operator Ops` |
 | `SENTINEL_BEARER` | Key Vault `korenet-secrets` | Production `https://api.korenet.cloud` rails auth |
 | `LICK_HMAC_KEY` | Key Vault / Azure shim | Evidence sealing |
-| `KORENET_API_BASE` | � | `https://api.korenet.cloud` |
+| `KORENET_API_BASE` | - | `https://api.korenet.cloud` |
 | `PAYROLL_VAULT_BALANCE_ZAR` | Treasury | Prefund / balance gate |
-| `PAYROLL_REQUIRE_PAYMENT_BANK_ACK` | � | `1` (default) |
+| `PAYROLL_REQUIRE_PAYMENT_BANK_ACK` | - | `1` (default) |
 
 Optional: `PAYROLL_CORRIDOR_BANK_ACK_CHANNEL=standard-bank-zar`, `KORENET_SOVEREIGN_EVIDENCE_DIR`, `CRM_API_KEY`.
 

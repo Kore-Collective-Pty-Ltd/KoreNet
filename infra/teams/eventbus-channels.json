@@ -138,7 +138,7 @@
       "slug": "payment-errors",
       "category": "eventbus",
       "membershipType": "standard",
-      "description": "EventBus payment failure queue � all payment errors route here.",
+      "description": "EventBus payment failure queue - all payment errors route here.",
       "eventbusTopics": ["korenet-payment-errors"]
     },
     {
