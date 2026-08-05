@@ -1,6 +1,7 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.2/schema.json",
   "schema_version": "v2.2",
+  "namespace": "KoreNetTools",
   "name_for_human": "KoreNet Tools",
   "description_for_human": "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster/runtime, Entra, and Agents 365 posture tools.",
   "description_for_model": "Use these tools to: (A) call the KoreNet Orchestrator API and emit domain events, (B) read/write Teams messages and post Adaptive Cards via Microsoft Graph, (C) publish domain events or ErrorEvents to Azure Service Bus topics, (D) receive event-driven callbacks from EventHub, (E) query the KoreNet agent fleet registry to discover and collaborate with other agents, (F) route tasks or messages to specific fleet agents by agentId, (G) check live fleet status, (H) verify GitHub repository posture, (I) verify AKS/cluster runtime posture, (J) verify Entra/Agents 365 posture, (K) list and read the live status of every KoreNet control plane, (L) read the mesh/fleet topology status, (M) retrieve from and write LICK-sealed records to VectorMesh unified memory, and (N) list and invoke the KoreNet MCP fleet (JSON-RPC) through the fail-closed Sovereign Gateway. Always include correlationId and causationId. Always call publishError on any tool error before returning.",
@@ -8,7 +9,8 @@
     {
       "type": "OpenApi",
       "auth": {
-        "type": "None"
+        "type": "ApiKeyPluginVault",
+        "reference_id": "5b2601d7-1ef0-48c9-963c-c8d2a69d21ee"
       },
       "spec": {
         "url": "korenet-tools-openapi.json"
@@ -22,6 +24,10 @@
         "publishError",
         "sendTeamsMessage",
         "postAdaptiveCard",
+        "writeSharePointDocument",
+        "requestTeamsApproval",
+        "requestBoardQuorumApproval",
+        "requestSovereignSignature",
         "getChannelContext",
         "handleEventCallback",
         "receiveMessages",
@@ -43,7 +49,14 @@
         "retrieveMemory",
         "writeMemory",
         "listMcpServers",
-        "invokeMcp"
+        "invokeMcp",
+        "getTreasuryPositions",
+        "getTreasuryLiquidity",
+        "queryFabricTransaction",
+        "listPostgresSchemas",
+        "listPostgresTables",
+        "describePostgresTable",
+        "runPostgresQuery"
       ]
     }
   ],
@@ -75,6 +88,34 @@
     {
       "name": "invokeMcp",
       "description": "Forward a JSON-RPC 2.0 request to a named MCP server via the Sovereign Gateway (deny-by-default allow-list, fail-closed). Use the server key from listMcpServers. Body: { jsonrpc, id, method, params }. Always include correlationId. On any error call publishError before returning."
+    },
+    {
+      "name": "getTreasuryPositions",
+      "description": "Read per-currency net treasury positions (native + base) from the treasury-os service. Read-only. Use to see the live treasury position by currency."
+    },
+    {
+      "name": "getTreasuryLiquidity",
+      "description": "Read the treasury liquidity-coverage snapshot (LCR / coverage ratios) from the treasury-os service. Read-only."
+    },
+    {
+      "name": "queryFabricTransaction",
+      "description": "Read a transaction from the Microsoft Fabric transaction store by UETR through the fail-closed Fabric gateway. Read-only. Use ROUTE-{routeId} as the uetr to read fleet route delivery status."
+    },
+    {
+      "name": "listPostgresSchemas",
+      "description": "List non-system PostgreSQL schemas via the read-only postgres gateway (Workload Identity). Read-only \u2014 no DDL/DML."
+    },
+    {
+      "name": "listPostgresTables",
+      "description": "List tables and views within a PostgreSQL schema via the read-only postgres gateway. Read-only. Query param: schema (default public)."
+    },
+    {
+      "name": "describePostgresTable",
+      "description": "Describe a PostgreSQL table's column metadata and indexes via the read-only postgres gateway. Read-only. Query params: table (required), schema (default public)."
+    },
+    {
+      "name": "runPostgresQuery",
+      "description": "Run a read-only parameterized SELECT/WITH query via the postgres gateway. No DDL/DML/stored-procedures (enforced server-side). Body: { sql, params, maxRows, correlationId }. Always include correlationId."
     },
     {
       "name": "queryFleet",
@@ -137,6 +178,22 @@
       }
     },
     {
+      "name": "writeSharePointDocument",
+      "description": "Create or eTag-update a document in the fixed docs.korenet.cloud SharePoint site. Requires base64 content, SHA-256, documentType, filename, agentId, and correlationId. Create is fail-if-exists; update requires expectedETag. Callers cannot select another site or arbitrary folder. This writes documents only and grants no approval, signature, payment, or runbook authority."
+    },
+    {
+      "name": "requestTeamsApproval",
+      "description": "Request a native Teams Approvals decision through the configured Power Automate flow and wait for the outcome. Requires title, details, recipient, agentId, and a UUID correlationId; itemLink may reference Work IQ/SharePoint evidence. The Flow endpoint is server-configured and never supplied by the agent. This tool records approval evidence but does not bypass KoreNet runbook, PNR, or financial authority gates."
+    },
+    {
+      "name": "requestBoardQuorumApproval",
+      "description": "Request a native Teams board decision through Power Automate for the fixed seven-member board roster: Millicent, Brett, Bryan, Guy, Zaheer, Buddy, and Francis. Quorum is fixed at 3-of-7 and is recomputed from unique configured Entra identities. This records a board decision but never bypasses KoreNet runbook, PNR, or financial authority gates."
+    },
+    {
+      "name": "requestSovereignSignature",
+      "description": "Request Bryan's sovereign signature through the server-configured Power Automate signing flow. Requires signatureType HMAC or ES plus a document name and SHA-256 hash. Returns a bound signed approvalEnvelope, signature reference, and audit certificate. The signer identity is server-configured and cannot be chosen by an agent. HMAC is integrity/authentication; ES is the human electronic-signature path. This does not bypass KoreNet runbook, PNR, or financial authority gates."
+    },
+    {
       "name": "getChannelContext",
       "description": "Read the current Teams channel context via Graph API: channel ID, team ID, members, and recent messages. Use to understand the operational context before sending responses."
     },
@@ -195,6 +252,20 @@
     {
       "name": "getEntraAgents365Access",
       "description": "Verify Microsoft Entra app roles, Microsoft Graph consent, M365 Copilot integration, and Agents 365 assignment posture. Global Administrator or Privileged Role Administrator approval is required for privileged tenant access; agents must not auto-assign privileged access."
+    },
+    {
+      "name": "requestRunbookRegistration",
+      "description": "Submit a complete runbook registration request for human engineering and governance review. Requires canonical metadata, implementation paths, tests, parameters, and evidence. Returns PENDING_REVIEW only; never registered, enabled, signed, armed, or executed.",
+      "capabilities": {
+        "confirmation": {
+          "type": "AdaptiveCard",
+          "title": "Submit runbook registration request?",
+          "body": "This creates a GitHub governance-review issue. It does not register, enable, sign, arm, or execute the runbook."
+        },
+        "security_info": {
+          "data_handling": ["ResourceStateUpdate"]
+        }
+      }
     }
   ]
 }
