@@ -51,6 +51,12 @@ import {
   executeCardSyncEvidenceVerification,
   type CardSyncEvidenceRunbookResult,
 } from './cardSyncEvidenceRunbook';
+import {
+  BOFA_PROLOGIS_H2H_RUNBOOK_ID,
+  executeBofAPrologisH2H,
+  type BofAPrologisH2HResult,
+} from './bofaPrologisH2HRunbook';
+import { buildSelfRolloutJob, selfRolloutJobName } from './selfRolloutJob';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -108,6 +114,7 @@ const STANDARD_BANK_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
   'RB-STANDARD-BANK-OP-TREASURY-H2H-INTRACOMPANY-LIQUIDITY-6030000000-20260603';
 const INGRESS_WAVE1_PARALLEL30_RUNBOOK_ID = 'RB-INGRESS-WAVE1-PARALLEL30-2026-06-02';
 const KCM_HOST_SWAP_RUNBOOK_ID = 'RB-KCM-HOST-SWAP-001';
+const BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID = 'RB-BOFA-PROLOGIS-EDGE-CONVERGE-001';
 const API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID = 'RB-API-DEPLOYMENT-ROLLOUT-KORENET-API-2026-06-03';
 const CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID = 'RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612';
 const PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID = 'RB-PNR-GOLIVE-ROUTE-REPAIR-20260612';
@@ -117,6 +124,8 @@ const MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID = 'RB-MCP-FLEET-DIGEST-ROLLOUT-001';
 const GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID = 'RB-GLOBALPIPELINES-ROLLOUT-001';
 const ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID = 'RB-ADO-MCP-FLEET-PIPELINE-SETUP-001';
 const COPILOT_PRIME_CATALOG_DEPLOY_RUNBOOK_ID = 'RB-COPILOT-PRIME-CATALOG-DEPLOY-001';
+const BOB_M365_HUB_PLUGIN_PUBLISH_RUNBOOK_ID = 'RB-BOB-M365-HUB-PLUGIN-PUBLISH-001';
+const BOB_TEAMS_TWOWAY_REPAIR_RUNBOOK_ID = 'RB-BOB-TEAMS-TWOWAY-REPAIR-001';
 const QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID =
   'RB-QUANTUM-SOVEREIGN-MESH-WIREUP-DEPLOY-V1';
 const EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID = 'RB-EMERGENCY-PAYROLL-NEW-RUN-T0';
@@ -1389,102 +1398,47 @@ function dispatchRunbookExecutorRolloutRunbook(
       stderrTail: `Unable to resolve previous executor image; refusing rollout. ${(previousImageProc.stderr ?? '').slice(-2000)}`,
     };
   }
-
-  const rollback = (): { stdout: string; stderr: string; status: number | null } => {
-    const restoreProc = spawnSync(
-      'kubectl',
-      ['-n', namespace, 'set', 'image', `deployment/${deployment}`, `${container}=${previousImage}`],
-      { cwd: REPO_ROOT, encoding: 'utf8', timeout: 300_000, env: { ...process.env, REPO_ROOT } }
-    );
-    const restoreRolloutProc = restoreProc.status === 0
-      ? spawnSync(
-          'kubectl',
-          ['-n', namespace, 'rollout', 'status', `deployment/${deployment}`, '--timeout=300s'],
-          { cwd: REPO_ROOT, encoding: 'utf8', timeout: 360_000, env: { ...process.env, REPO_ROOT } }
-        )
-      : null;
-    return {
-      stdout: `${restoreProc.stdout ?? ''}\n${restoreRolloutProc?.stdout ?? ''}`.slice(-5000),
-      stderr: `${restoreProc.stderr ?? ''}\n${restoreRolloutProc?.stderr ?? ''}`.slice(-3000),
-      status: restoreRolloutProc?.status ?? restoreProc.status,
-    };
-  };
-
-  const setImageProc = spawnSync(
-    'kubectl',
-    ['-n', namespace, 'set', 'image', `deployment/${deployment}`, `${container}=${image}`],
-    {
-      cwd: REPO_ROOT,
-      encoding: 'utf8',
-      timeout: 300_000,
-      env: {
-        ...process.env,
-        REPO_ROOT,
-        KORENET_RUNBOOK_ID: runbookId,
-        KORENET_CORRELATION_ID: correlationId,
-        KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
-        KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
-      },
-    }
-  );
-
-  if (setImageProc.status !== 0) {
+  let job: Record<string, unknown>;
+  try {
+    job = buildSelfRolloutJob({
+      correlationId,
+      namespace,
+      deployment,
+      container,
+      previousImage,
+      targetImage: image,
+    });
+  } catch (error: unknown) {
     return {
       status: 'FAILED',
-      exitCode: setImageProc.status,
-      stdoutTail: (setImageProc.stdout ?? '').slice(-8000),
-      stderrTail: (setImageProc.stderr ?? '').slice(-3000),
+      exitCode: 2,
+      stdoutTail: '',
+      stderrTail: error instanceof Error ? error.message : String(error),
     };
   }
 
-  const rolloutProc = spawnSync(
-    'kubectl',
-    ['-n', namespace, 'rollout', 'status', `deployment/${deployment}`, '--timeout=300s'],
-    {
-      cwd: REPO_ROOT,
-      encoding: 'utf8',
-      timeout: 360_000,
-      env: {
-        ...process.env,
-        REPO_ROOT,
-      },
-    }
-  );
-
-  if (rolloutProc.status !== 0) {
-    const restored = rollback();
+  const jobName = selfRolloutJobName(job);
+  const createJobProc = spawnSync('kubectl', ['create', '-f', '-'], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    input: JSON.stringify(job),
+    timeout: 60_000,
+    env: { ...process.env, REPO_ROOT },
+  });
+  if (createJobProc.status !== 0) {
     return {
       status: 'FAILED',
-      exitCode: rolloutProc.status,
-      stdoutTail: `${(setImageProc.stdout ?? '').slice(-2000)}\n${(rolloutProc.stdout ?? '').slice(-3000)}\nrollback=${restored.stdout}`,
-      stderrTail: `${(rolloutProc.stderr ?? '').slice(-1500)}\nrollbackStatus=${restored.status}\n${restored.stderr}`,
-    };
-  }
-
-  const imageVerifyProc = spawnSync(
-    'kubectl',
-    [
-      '-n', namespace, 'get', 'deployment', deployment, '-o',
-      `jsonpath={.spec.template.spec.containers[?(@.name=="${container}")].image}`,
-    ],
-    { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000, env: { ...process.env, REPO_ROOT } }
-  );
-  const liveImage = (imageVerifyProc.stdout ?? '').trim();
-  if (imageVerifyProc.status !== 0 || liveImage !== image) {
-    const restored = rollback();
-    return {
-      status: 'FAILED',
-      exitCode: imageVerifyProc.status ?? 1,
-      stdoutTail: `${(rolloutProc.stdout ?? '').slice(-3000)}\nliveImage=${liveImage}\nrollback=${restored.stdout}`,
-      stderrTail: `Expected final image ${image} but found ${liveImage || '<empty>'}; rollbackStatus=${restored.status}\n${restored.stderr}`,
+      exitCode: createJobProc.status,
+      stdoutTail: (createJobProc.stdout ?? '').slice(-3000),
+      stderrTail: (createJobProc.stderr ?? '').slice(-3000),
     };
   }
 
   return {
-    status: 'COMPLETED',
+    status: 'ACCEPTED',
     exitCode: 0,
-    stdoutTail: `${(setImageProc.stdout ?? '').slice(-3000)}\n${(rolloutProc.stdout ?? '').slice(-5000)}\npreviousImage=${previousImage}\nliveImage=${liveImage}`,
-    stderrTail: `${(setImageProc.stderr ?? '').slice(-1500)}\n${(rolloutProc.stderr ?? '').slice(-1500)}`,
+    stdoutTail: `${(createJobProc.stdout ?? '').slice(-3000)}\njob=${jobName}\npreviousImage=${previousImage}\ntargetImage=${image}`,
+    stderrTail: (createJobProc.stderr ?? '').slice(-1500),
   };
 }
 
@@ -1685,6 +1639,7 @@ type RunbookExecutionResult =
   | InstitutionalWalletAccessResult
   | VectorZuluProposalRunbookResult
   | CardSyncEvidenceRunbookResult
+  | BofAPrologisH2HResult
   | {
       status: string;
       message: string;
@@ -1717,6 +1672,12 @@ function isCardSyncEvidenceRunbookResult(
   );
 }
 
+function isBofAPrologisH2HResult(
+  result: RunbookExecutionResult
+): result is BofAPrologisH2HResult {
+  return result.runbookId === BOFA_PROLOGIS_H2H_RUNBOOK_ID && 'bankInstructionSent' in result;
+}
+
 const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
   {
     runbookId: VECTOR_ZULU_PROPOSAL_RUNBOOK_ID,
@@ -1744,6 +1705,55 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     directExecutionSupported: false,
     risk: 'HIGH',
     note: 'Legacy ID retained for adapter compatibility. This handler performs verification only and returns VERIFIED_PENDING_RAIL_ADAPTER. It cannot call payment, settlement, ledger, or bank execution APIs.',
+  },
+  {
+    runbookId: BOFA_PROLOGIS_H2H_RUNBOOK_ID,
+    title: 'Bank of America Prologis H2H Payment Submission',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BOFA_PROLOGIS_H2H_SUBMIT', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'in-process-mtls-oauth-h2h',
+    requiredParams: [
+      'tenant',
+      'uetr',
+      'messageId',
+      'amount',
+      'currency',
+      'sourceVaultId',
+      'pacs008Xml',
+      'pacs008Sha256',
+      'executionIntentObject',
+    ],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-bofa-prologis-h2h-submit-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Tier-2 mTLS + OAuth H2H submission. Disabled by default and fails closed unless bank-issued endpoint allowlist, OAuth credentials, API key, and PKCS#12 transport certificate are projected from Key Vault.',
+  },
+  {
+    runbookId: BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID,
+    title: 'BofA Prologis Edge Ingress and Egress Convergence',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BOFA_PROLOGIS_EDGE_CONVERGE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['manifestSha256', 'executionIntentObject'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-bofa-prologis-edge-converge-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Hash-bound convergence to one Prologis ingress owner, correct bank wildcard TLS, explicit BofA egress contract, HTTPS verification, and full snapshot rollback.',
   },
   {
     runbookId: KOREID_REGISTRY_MIGRATE_RUNBOOK_ID,
@@ -2020,6 +2030,39 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Digest-locked to copilot-prime v111.1.3 and the existing tenant app. Requires delegated Graph cache on the operator workstation; cannot publish any other slug/version/package.',
   },
   {
+    runbookId: BOB_M365_HUB_PLUGIN_PUBLISH_RUNBOOK_ID,
+    title: 'Bob The Builder 90013.0.0 M365 Hub Plugin Publish',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BOB_M365_HUB_PLUGIN_PUBLISH_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'workload-identity-app-only-graph-publish',
+    requiredParams: [
+      'slug', 'version', 'externalId', 'teamsAppId', 'zipSha256', 'teamName',
+      'install', 'execute', 'executionFlag', 'executionIntentObject',
+    ],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    risk: 'HIGH',
+    note: 'Digest-locked to schema-valid bob-the-builder v90013.0.0 with 60 OpenAPI/plugin/runtime bindings, including governed registration requests. Registration requests remain PENDING_REVIEW and cannot register, enable, sign, arm, or execute. Uses executor Workload Identity and Key Vault catalog-publisher credentials; requires exact phrase, RS256 approval envelope, durable nonce, PNR Armed/kill-switch clear, and execution intent.',
+  },
+  {
+    runbookId: BOB_TEAMS_TWOWAY_REPAIR_RUNBOOK_ID,
+    title: 'Bob The Builder Teams Two-Way Conversation Repair',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BOB_TEAMS_TWOWAY_REPAIR_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['execute', 'executionIntentObject'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    risk: 'HIGH',
+    note: 'DRY-RUN unless execute=true. Repairs only Bob BotAgents__13__Name/AppId/AppPassword on default/korenet-korenet-msteams, verifies the existing Secret key without exposing its value, health-gates the rollout, and removes only the exact stale korenet ingress. Requires exact phrase, RS256 approval envelope, durable nonce, PNR Armed/kill-switch clear, and execution intent; rollback restores the prior deployment revision and any deleted ingress.',
+  },
+  {
     runbookId: QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID,
     title: 'Quantum Sovereign Mesh Wire-Up Deployment (manual kubeconfig)',
     registered: true,
@@ -2135,6 +2178,7 @@ const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = [
   ['RB-SENTINEL-ARM-001', 'Sentinel Security Control Plane Arming', 'CRITICAL', 'docs/runbooks/RB-SENTINEL-ARM-001.yaml'],
   ['rb-autonomous-operator-access-v1', 'Autonomous Operator Access', 'HIGH', 'config/runbooks/rb-autonomous-operator-access-v1.yaml'],
   ['rb-autonomous-operator-activate-v1', 'Autonomous Operator Activation', 'HIGH', 'config/runbooks/rb-autonomous-operator-activate-v1.yaml'],
+  ['RB-APPROVAL-SIGNOFF-001', 'Approval and Sign-off Governance Spine', 'HIGH', 'config/runbooks/RB-APPROVAL-SIGNOFF-001.yaml'],
   ['RB-CAPITEC-ABSA-1B-SAMOS-T0-001', 'Capitec to ABSA 1B SAMOS T0', 'CRITICAL', 'config/runbooks/rb-capitec-absa-1b-samos-t0-001.yaml'],
   ['RB-CLUSTER-WORKLOAD-REPAIR-RESYNC-V1', 'Cluster Workload Repair and Resync', 'MEDIUM', 'config/runbooks/rb-cluster-workload-repair-resync-v1.yaml'],
   ['RB-CONSOLIDATED-CRYPTO-SWIFT-LIQUIDITY-TODAY-V1', 'Consolidated Crypto SWIFT Liquidity', 'CRITICAL', 'config/runbooks/rb-consolidated-crypto-swift-liquidity-today-v1.yaml'],
@@ -2296,7 +2340,7 @@ function buildRunbookExecutionMessage(
   runbookId: string,
   dispatched: { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string }
 ): string {
-  if (dispatched.status === 'COMPLETED') {
+  if (dispatched.status === 'COMPLETED' || dispatched.status === 'ACCEPTED') {
     return `${runbookId} execution ${dispatched.status} (exitCode=${dispatched.exitCode ?? 'null'}).`;
   }
 
@@ -2339,6 +2383,22 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
       synchronizationVerified: result.synchronizationVerified,
       overallReady: result.overallReady,
       executionStatus: result.executionStatus,
+    };
+  }
+
+  if (isBofAPrologisH2HResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      movementExecuted: result.movementExecuted,
+      bankInstructionSent: result.bankInstructionSent,
+      paymentOrSettlementTriggered: result.paymentOrSettlementTriggered,
+      executionStatus: result.executionStatus,
+      bankPaymentId: result.bankPaymentId,
+      bankStatus: result.bankStatus,
     };
   }
 
@@ -2644,10 +2704,15 @@ function createMcpServer(): McpServer {
               executable: true,
               executionPath: 'python-script',
               scriptPath: 'Scripts/rb_force_settlement_m365_deploy_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-FORCE-SETTLEMENT-M365-DEPLOY-001',
               requiredParams: ['imageTag', 'entraAppId', 'callbackUri', 'namespace', 'deployment', 'container'],
               optionalParams: ['execute'],
               movesMoney: false,
               setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
               risk: 'HIGH',
               note: 'Idempotently appends the Force Settlement callback to the shared M365 app, builds an immutable ACR image, and performs a health-gated AKS rollout with image rollback on failure.',
             },
@@ -2709,6 +2774,24 @@ function createMcpServer(): McpServer {
               note: 'DRY-RUN by default. Applies only the reviewed crm-portal and korenet-kcm1 ingress manifests, verifies exact host ownership, and restores both prior snapshots on failure.',
             },
             {
+              runbookId: BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID,
+              title: 'BofA Prologis Edge Ingress and Egress Convergence',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_bofa_prologis_edge_converge_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-BOFA-PROLOGIS-EDGE-CONVERGE-001',
+              requiredParams: ['manifestSha256', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Removes the Prologis host from the generic ingresses, applies one dedicated bank-TLS ingress, verifies HTTPS and exact ownership, and restores every snapshot on failure.',
+            },
+            {
               runbookId: MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID,
               title: 'MCP Fleet Immutable Digest Rollout — preflight all 17 deployments, roll sequentially, restore prior images on failure',
               executable: true,
@@ -2758,6 +2841,30 @@ function createMcpServer(): McpServer {
               setsCustomerVisible: true,
               risk: 'HIGH',
               note: 'Digest-locked to copilot-prime v111.1.3. Requires exact phrase, RS256 approval envelope, durable nonce, PNR Armed/kill-switch clear, execution intent, and workstation delegated Graph cache.',
+            },
+            {
+              runbookId: BOB_M365_HUB_PLUGIN_PUBLISH_RUNBOOK_ID,
+              title: 'Bob The Builder 90013.0.0 M365 Hub Plugin Publish',
+              executable: true,
+              executionPath: 'workload-identity-app-only-graph-publish',
+              scriptPath: 'Scripts/rb_bob_m365_hub_plugin_publish_001.py',
+              requiredParams: ['slug', 'version', 'externalId', 'teamsAppId', 'zipSha256', 'teamName', 'install', 'execute', 'executionFlag', 'executionIntentObject'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              risk: 'HIGH',
+              note: 'Digest-locked to bob-the-builder v90013.0.0. Requires exact phrase, RS256 approval envelope, durable nonce, PNR Armed/kill-switch clear, and execution intent.',
+            },
+            {
+              runbookId: BOB_TEAMS_TWOWAY_REPAIR_RUNBOOK_ID,
+              title: 'Bob The Builder Teams Two-Way Conversation Repair',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_bob_teams_twoway_repair_001.py',
+              requiredParams: ['execute', 'executionIntentObject'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN unless execute=true. Exact-resource Kubernetes repair with Secret-presence validation, rollout and public-health gates, stale-ingress pruning, and rollback/restore recovery.',
             },
             {
               runbookId: VZ_MTLS_CERT_REISSUE_RUNBOOK_ID,
@@ -3175,7 +3282,7 @@ function createMcpServer(): McpServer {
         executedAt: new Date().toISOString(),
         script: dispatched,
       };
-      if (dispatched.status !== 'COMPLETED') {
+      if (dispatched.status !== 'COMPLETED' && dispatched.status !== 'ACCEPTED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
           event: 'RUNBOOK_EXECUTION_FAILED',
           runbookId,
@@ -3954,6 +4061,26 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Teams catalog deployment diagnostics.`);
       }
+    } else if (runbookId === BOB_M365_HUB_PLUGIN_PUBLISH_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_bob_m365_hub_plugin_publish_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Bob M365 hub plugin publication diagnostics.`);
+      }
+    } else if (runbookId === BOB_TEAMS_TWOWAY_REPAIR_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_bob_teams_twoway_repair_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Bob Teams repair and rollback diagnostics.`);
+      }
     } else if (runbookId === SWIFT_CONFIRMATION_ESCALATION_TX_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
         path.join('Scripts', 'rb_swift_confirmation_escalation_tx_001.py'), corrId,
@@ -4163,6 +4290,42 @@ function createMcpServer(): McpServer {
         parameters,
         correlationId: corrId,
       });
+    } else if (runbookId === BOFA_PROLOGIS_H2H_RUNBOOK_ID) {
+      // Tier-2 execution. All signed-approval, nonce, exact-confirmation, PNR,
+      // and kill-switch gates above have passed before mTLS/OAuth submission.
+      result = await executeBofAPrologisH2H({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_bofa_prologis_edge_converge_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review ingress ownership, TLS, HTTPS, and rollback evidence.`
+        );
+      }
     } else {
       throw new Error(
         `[RUNBOOK] No dispatcher for runbookId=${runbookId}. ` +
@@ -4170,15 +4333,20 @@ function createMcpServer(): McpServer {
       );
     }
 
+      const resultStatus = 'status' in result && result.status === 'ACCEPTED'
+        ? 'ACCEPTED'
+        : 'COMPLETED';
       await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-        event: 'RUNBOOK_EXECUTION_COMPLETED',
+        event: resultStatus === 'ACCEPTED'
+          ? 'RUNBOOK_EXECUTION_ACCEPTED'
+          : 'RUNBOOK_EXECUTION_COMPLETED',
         runbookId,
         severity,
-        status: 'COMPLETED',
+        status: resultStatus,
         result,
       });
 
-      log(corrId, severity, `Runbook execution completed: ${runbookId}`, runbookResultLogSummary(result));
+      log(corrId, severity, `Runbook execution ${resultStatus.toLowerCase()}: ${runbookId}`, runbookResultLogSummary(result));
 
       return {
         content: [
@@ -4346,7 +4514,7 @@ async function main(): Promise<void> {
   if (MCP_HTTP_ENABLED) {
     app.use(express.json());
     const sessions = new Map<string, StatefulMcpSession>();
-    app.all('/mcp', async (req, res, next) => {
+    app.all('/mcp', async (req, res) => {
       try {
         ensureStreamableMcpAcceptHeader(req);
         await handleMcpHttpRequest(sessions, req, res);
