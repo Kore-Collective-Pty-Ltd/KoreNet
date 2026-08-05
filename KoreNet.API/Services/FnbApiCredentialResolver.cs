@@ -65,6 +65,27 @@ public static class FnbApiCredentialResolver
         "bank-fnb-transport-cert-password",
     ];
 
+    private static readonly string[] TrustedTopologyKeys =
+    [
+        "FnbApi:TrustedTopology",
+        "FnbApi__TrustedTopology",
+        "FNB_TRUSTED_TOPOLOGY",
+    ];
+
+    private static readonly string[] TrustedTopologyReferenceKeys =
+    [
+        "FnbApi:TrustedTopologyReference",
+        "FnbApi__TrustedTopologyReference",
+        "FNB_TRUSTED_TOPOLOGY_REFERENCE",
+    ];
+
+    private static readonly string[] ApNumberKeys =
+    [
+        "KoreNet:ApNumber",
+        "KORENET_AP_NUMBER",
+        "KORENET_ASN",
+    ];
+
     public static string? ResolveClientId(IConfiguration configuration) =>
         FirstNonEmpty(ResolveFromConfiguration(configuration, ClientIdKeys));
 
@@ -125,21 +146,34 @@ public static class FnbApiCredentialResolver
         !string.IsNullOrWhiteSpace(
             FirstNonEmpty(ResolveFromConfiguration(configuration, TransportCertificateKeys)));
 
+    public static string? ResolveApNumber(IConfiguration configuration) =>
+        FirstNonEmpty(ResolveFromConfiguration(configuration, ApNumberKeys));
+
+    public static string? ResolveTrustedTopologyReference(IConfiguration configuration) =>
+        FirstNonEmpty(ResolveFromConfiguration(configuration, TrustedTopologyReferenceKeys));
+
+    public static bool IsTrustedTopologyConfigured(IConfiguration configuration) =>
+        Truthy(FirstNonEmpty(ResolveFromConfiguration(configuration, TrustedTopologyKeys)))
+        && !string.IsNullOrWhiteSpace(ResolveApNumber(configuration));
+
     /// <summary>
     /// Fail-closed guard for mutual TLS. The sovereign-edge path terminates inside KoreNet and is
     /// exempt; the real FNB gateway is not.
     /// </summary>
     public static void EnsureTransportSecurityConfigured(IConfiguration configuration)
     {
-        if (RequiresSovereignStackPath(configuration) || IsTransportCertificateConfigured(configuration))
+        if (RequiresSovereignStackPath(configuration)
+            || IsTransportCertificateConfigured(configuration)
+            || IsTrustedTopologyConfigured(configuration))
         {
             return;
         }
 
         throw new InvalidOperationException(
-            "FNB mutual-TLS transport certificate is not provisioned. Supply the FNB-issued "
+            "FNB transport authentication is not provisioned. Supply the FNB-issued "
             + "client certificate as base64 PKCS#12 in Key Vault alias FNB-TRANSPORT-CERT-PFX "
-            + "(with FNB-TRANSPORT-CERT-PASSWORD).");
+            + "(with FNB-TRANSPORT-CERT-PASSWORD), or set FnbApi:TrustedTopology=true together "
+            + "with the KORENET_AP_NUMBER that FNB allowlisted. OAuth remains mandatory.");
     }
 
     /// <summary>

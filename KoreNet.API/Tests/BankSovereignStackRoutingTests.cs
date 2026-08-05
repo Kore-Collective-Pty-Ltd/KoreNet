@@ -81,7 +81,7 @@ public class BankSovereignStackRoutingTests
     /// attempt an unauthenticated call to the real gateway.
     /// </summary>
     [Fact]
-    public void Fnb_direct_path_without_certificate_fails_closed()
+    public void Fnb_direct_path_without_certificate_or_trusted_topology_fails_closed()
     {
         var config = Config(
             ("FnbApi:UseSovereignStack", "false"),
@@ -91,5 +91,83 @@ public class BankSovereignStackRoutingTests
             () => FnbApiCredentialResolver.EnsureTransportSecurityConfigured(config));
 
         Assert.Contains("FNB-TRANSPORT-CERT-PFX", ex.Message);
+    }
+
+    [Fact]
+    public void Fnb_trusted_topology_without_ap_number_fails_closed()
+    {
+        var config = Config(
+            ("FnbApi:UseSovereignStack", "false"),
+            ("FnbApi:TrustedTopology", "true"));
+
+        Assert.False(FnbApiCredentialResolver.IsTrustedTopologyConfigured(config));
+        Assert.Throws<InvalidOperationException>(
+            () => FnbApiCredentialResolver.EnsureTransportSecurityConfigured(config));
+    }
+
+    [Fact]
+    public void Fnb_trusted_topology_with_ap_number_admits_certificateless_path()
+    {
+        var config = Config(
+            ("FnbApi:UseSovereignStack", "false"),
+            ("FnbApi:TrustedTopology", "true"),
+            ("KORENET_AP_NUMBER", "TEST-ASN-FNB"));
+
+        Assert.True(FnbApiCredentialResolver.IsTrustedTopologyConfigured(config));
+        FnbApiCredentialResolver.EnsureTransportSecurityConfigured(config);
+    }
+
+    [Fact]
+    public void Fnb_trusted_topology_does_not_lift_oauth_requirement()
+    {
+        var config = Config(
+            ("FnbApi:UseSovereignStack", "false"),
+            ("FnbApi:TrustedTopology", "true"),
+            ("KORENET_AP_NUMBER", "TEST-ASN-FNB"));
+
+        Assert.Throws<InvalidOperationException>(
+            () => FnbApiCredentialResolver.EnsureOAuthConfigured(config));
+    }
+
+    private static (string Key, string Value)[] StandardBankDirectPath =>
+    [
+        ("StandardBankApi:UseSovereignStack", "false"),
+        ("FOURONE7_REQUIRE_SOVEREIGN_STACK", "0"),
+    ];
+
+    [Fact]
+    public void StandardBank_direct_path_without_certificate_or_trusted_topology_fails_closed()
+    {
+        var ex = Assert.Throws<InvalidOperationException>(
+            () => StandardBankApiCredentialResolver.EnsureTransportSecurityConfigured(
+                Config(StandardBankDirectPath)));
+
+        Assert.Contains("STANDARDBANK-TRANSPORT-CERT-PFX", ex.Message);
+    }
+
+    [Fact]
+    public void StandardBank_trusted_topology_without_ap_number_fails_closed()
+    {
+        var config = Config([
+            .. StandardBankDirectPath,
+            ("StandardBankApi:TrustedTopology", "true"),
+        ]);
+
+        Assert.False(StandardBankApiCredentialResolver.IsTrustedTopologyConfigured(config));
+        Assert.Throws<InvalidOperationException>(
+            () => StandardBankApiCredentialResolver.EnsureTransportSecurityConfigured(config));
+    }
+
+    [Fact]
+    public void StandardBank_trusted_topology_with_ap_number_admits_certificateless_path()
+    {
+        var config = Config([
+            .. StandardBankDirectPath,
+            ("StandardBankApi:TrustedTopology", "true"),
+            ("KORENET_AP_NUMBER", "TEST-ASN-SB"),
+        ]);
+
+        Assert.True(StandardBankApiCredentialResolver.IsTrustedTopologyConfigured(config));
+        StandardBankApiCredentialResolver.EnsureTransportSecurityConfigured(config);
     }
 }
