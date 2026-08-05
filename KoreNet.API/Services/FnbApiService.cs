@@ -119,6 +119,21 @@ namespace KoreNet.API.Services
 
                     var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
 
+                    var transferId = result.TryGetProperty("transferId", out var prop)
+                        ? prop.GetString()
+                        : null;
+                    if (string.IsNullOrWhiteSpace(transferId))
+                    {
+                        _logger.LogError(
+                            "FNB vault-to-account transfer returned 2xx without transferId; outcome UNKNOWN for idempotency key {IdempotencyKey}",
+                            idempotencyKey);
+                        return new FnbTransferResult
+                        {
+                            Success = false,
+                            Error = "FNB response missing transferId; transfer outcome is UNKNOWN"
+                        };
+                    }
+
 
 
                     return new FnbTransferResult
@@ -127,9 +142,9 @@ namespace KoreNet.API.Services
 
                         Success = true,
 
-                        TransferId = result.TryGetProperty("transferId", out var prop) ? prop.GetString() ?? $"TX-{idempotencyKey}" : $"TX-{idempotencyKey}",
+                        TransferId = transferId,
 
-                        Message = "FNB vault to account transfer completed successfully"
+                        Message = "FNB vault to account transfer submitted"
 
                     };
 
@@ -250,6 +265,21 @@ namespace KoreNet.API.Services
 
                     var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
 
+                    var transferId = result.TryGetProperty("transferId", out var prop)
+                        ? prop.GetString()
+                        : null;
+                    if (string.IsNullOrWhiteSpace(transferId))
+                    {
+                        _logger.LogError(
+                            "FNB account-to-account transfer returned 2xx without transferId; outcome UNKNOWN for idempotency key {IdempotencyKey}",
+                            idempotencyKey);
+                        return new FnbTransferResult
+                        {
+                            Success = false,
+                            Error = "FNB response missing transferId; transfer outcome is UNKNOWN"
+                        };
+                    }
+
 
 
                     return new FnbTransferResult
@@ -258,9 +288,9 @@ namespace KoreNet.API.Services
 
                         Success = true,
 
-                        TransferId = result.TryGetProperty("transferId", out var prop) ? prop.GetString() ?? $"TX-{idempotencyKey}" : $"TX-{idempotencyKey}",
+                        TransferId = transferId,
 
-                        Message = "FNB account to account transfer completed successfully"
+                        Message = "FNB account to account transfer submitted"
 
                     };
 
@@ -584,6 +614,7 @@ namespace KoreNet.API.Services
             request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", accessToken);
             request.Headers.TryAddWithoutValidation("X-Request-ID", requestId);
             request.Headers.TryAddWithoutValidation("X-Idempotency-Key", requestId);
+            AddTopologyIdentity(request);
 
             if (payload is not null)
             {
@@ -681,7 +712,12 @@ namespace KoreNet.API.Services
             {
                 BaseAddress = new Uri(FnbApiCredentialResolver.ResolveBaseUrl(_configuration))
             };
-            var response = await tokenClient.PostAsync("/auth/oauth2/token", tokenRequest);
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/auth/oauth2/token")
+            {
+                Content = tokenRequest
+            };
+            AddTopologyIdentity(request);
+            var response = await tokenClient.SendAsync(request);
             if (!response.IsSuccessStatusCode)
             {
                 var errorBody = await response.Content.ReadAsStringAsync();
@@ -697,6 +733,24 @@ namespace KoreNet.API.Services
             var tokenResponse = JsonSerializer.Deserialize<JsonElement>(content);
             return tokenResponse.GetProperty("access_token").GetString()
                 ?? throw new InvalidOperationException("Failed to get access token");
+        }
+
+        private void AddTopologyIdentity(HttpRequestMessage request)
+        {
+            var apNumber = FnbApiCredentialResolver.ResolveApNumber(_configuration);
+            if (string.IsNullOrWhiteSpace(apNumber))
+            {
+                return;
+            }
+
+            request.Headers.TryAddWithoutValidation("X-KoreNet-AP-Number", apNumber);
+            request.Headers.TryAddWithoutValidation("X-KoreNet-ASN", apNumber);
+
+            var trustReference = FnbApiCredentialResolver.ResolveTrustedTopologyReference(_configuration);
+            if (!string.IsNullOrWhiteSpace(trustReference))
+            {
+                request.Headers.TryAddWithoutValidation("X-KoreNet-Topology-Trust-Ref", trustReference);
+            }
         }
 
     }

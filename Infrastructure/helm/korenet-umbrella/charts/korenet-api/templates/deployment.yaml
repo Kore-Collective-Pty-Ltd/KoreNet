@@ -273,6 +273,14 @@ spec:
                   key: FnbApi__BaseUrl
                   optional: true
             {{- end }}
+            {{- if .Values.fnbBankCredentials.trustedTopology.enabled }}
+            - name: FnbApi__TrustedTopology
+              value: "true"
+            {{- if .Values.fnbBankCredentials.trustedTopology.reference }}
+            - name: FnbApi__TrustedTopologyReference
+              value: {{ .Values.fnbBankCredentials.trustedTopology.reference | quote }}
+            {{- end }}
+            {{- end }}
             {{- end }}
             {{- if .Values.standardBankCredentials.enabled }}
             - name: Azure__KeyVault__Url
@@ -334,6 +342,48 @@ spec:
                   name: {{ .Values.standardBankCredentials.secretName }}
                   key: StandardBankApi__BaseUrl
                   optional: true
+            {{- end }}
+            {{- if .Values.standardBankCredentials.useKeyVaultCsi }}
+            - name: StandardBankApi__H2H__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.standardBankCredentials.secretName }}
+                  key: StandardBankApi__H2H__ClientId
+                  optional: {{ .Values.standardBankCredentials.optional }}
+            - name: StandardBankApi__H2H__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.standardBankCredentials.secretName }}
+                  key: StandardBankApi__H2H__ClientSecret
+                  optional: {{ .Values.standardBankCredentials.optional }}
+            - name: StandardBankApi__H2H__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.standardBankCredentials.secretName }}
+                  key: StandardBankApi__H2H__ApiKey
+                  optional: {{ .Values.standardBankCredentials.optional }}
+            - name: StandardBankApi__H2H__BaseUrl
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.standardBankCredentials.secretName }}
+                  key: StandardBankApi__H2H__BaseUrl
+                  optional: {{ .Values.standardBankCredentials.optional }}
+            {{- end }}
+            {{- if .Values.standardBankCredentials.h2hAuthUrl }}
+            - name: StandardBankApi__H2H__AuthUrl
+              value: {{ .Values.standardBankCredentials.h2hAuthUrl | quote }}
+            {{- end }}
+            {{- if .Values.standardBankCredentials.trustedTopology.enabled }}
+            - name: StandardBankApi__TrustedTopology
+              value: "true"
+            {{- if .Values.standardBankCredentials.trustedTopology.reference }}
+            - name: StandardBankApi__TrustedTopologyReference
+              value: {{ .Values.standardBankCredentials.trustedTopology.reference | quote }}
+            {{- end }}
+            {{- end }}
+            {{- if .Values.bankTopology.apNumber }}
+            - name: KORENET_AP_NUMBER
+              value: {{ .Values.bankTopology.apNumber | quote }}
             {{- end }}
             {{- end }}
             {{- if .Values.citibankBankCredentials.enabled }}
