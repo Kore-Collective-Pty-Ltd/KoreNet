@@ -2286,6 +2286,10 @@ builder.Services.AddHttpClient<global::Common.Fabric.Services.CardZoneService>()
 // Common Fabric Services (includes IOmniviewVisibilityService and other dependencies)
 builder.Services.AddCommonFabric(builder.Configuration);
 
+// Host-owned financial layer. KoreNet.API supplies ISurvivableDataAccess, IRailsService and
+// the other root dependencies these services need, so it is the host that opts in.
+builder.Services.AddSurvivableFinancialOS();
+
 // Sovereign-tier profile resolver (quantum-master-sovereign / quantum-sovereign /
 // apex-elite / eternal / supreme / omega777) — reads live config, no stubs.
 builder.Services.AddSingleton<KoreNet.API.Services.ISovereignTierService, KoreNet.API.Services.SovereignTierService>();
