@@ -30,7 +30,7 @@ vectorZuluCredentials:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: broker-20260709d
+  tag: 20260804-8275b4021a7b
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
