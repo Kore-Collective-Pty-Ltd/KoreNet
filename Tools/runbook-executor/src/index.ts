@@ -193,6 +193,7 @@ const GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID = 'RB-GOLIVE-REMEDIATION-VALIDATE-0
 // verdict. Fail-closed: any missing/unverified component => NO_GO.
 const ONE_KORE_BLUEPRINT_VALIDATE_RUNBOOK_ID = 'RB-ONE-KORE-BLUEPRINT-VALIDATE-001';
 const STB_PAIN001_INNOVATORS_RUNBOOK_ID = 'RB-STB-PAIN001-INNOVATORS-2720M-ZAR-001';
+const CAPITEC_H2H_PAIN001_TEST_RUNBOOK_ID = 'RB-CAPITEC-H2H-PAIN001-TEST-001';
 // KoreID lookup registry apply (base kore_* tables + Tier-2 registry). Idempotent,
 // DRY-RUN by default; REFERENCE-DATA only — never moves money, never customer-visible.
 const KOREID_REGISTRY_MIGRATE_RUNBOOK_ID = 'RB-KOREID-REGISTRY-MIGRATE-001';
@@ -1810,6 +1811,37 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'PENDING_IMPLEMENTATION',
     implementationStatus: 'PENDING',
     note: 'REGISTRATION-ONLY. BLOCKED_BANK_ENDPOINT_METADATA_TRANSPORT_AND_ARMING. H2H credentials exist, but the configured API host is NXDOMAIN, the H2H OAuth URL is absent, trusted-topology/AP-number admission is unset with no QWAC/OBWAC alternative, and the H2H rail is disarmed. No execution handler is registered.',
+  },
+  {
+    runbookId: CAPITEC_H2H_PAIN001_TEST_RUNBOOK_ID,
+    title: 'Capitec H2H pain.001 Test Credit Transfer (ZAR 1,000)',
+    registered: true,
+    disabledForExecution: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: false,
+    requiredParams: [
+      'tenant',
+      'uetr',
+      'endToEndId',
+      'messageId',
+      'amount',
+      'currency',
+      'requestedExecutionDate',
+      'debtorAccount',
+      'creditorAccount',
+      'pain001Xml',
+      'pain001Sha256',
+      'executionIntentObject',
+    ],
+    movesMoney: true,
+    setsCustomerVisible: true,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-capitec-h2h-pain001-test-001.yaml',
+    registrationStatus: 'PENDING_IMPLEMENTATION',
+    implementationStatus: 'PENDING',
+    note: 'REGISTRATION-ONLY. BLOCKED_PLACEHOLDER_CREDENTIALS_AND_NO_ENDPOINT. CapitecApiCredentialResolver rejects an id==secret pair, and the H2H endpoint is deliberately not defaulted. The submit service is unwritten until Capitec supplies the endpoint contract. A ZAR 1,000 test payment carries the full Tier-2 gate.',
   },
   {
     runbookId: KOREID_REGISTRY_MIGRATE_RUNBOOK_ID,
