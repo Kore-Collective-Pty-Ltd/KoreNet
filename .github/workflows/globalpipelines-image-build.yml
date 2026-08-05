@@ -1,4 +1,5 @@
 name: GlobalPipelines Images - Build Only
+run-name: GlobalPipelines build ${{ inputs.sourceSha }} (${{ inputs.correlationId }})
 
 on:
   workflow_dispatch:
@@ -11,6 +12,10 @@ on:
         description: Exact image-build confirmation phrase
         required: true
         type: string
+      correlationId:
+        description: UUID linking approval, executor audit, workflow, and receipt
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -20,6 +25,7 @@ env:
   ACR_NAME: korenetsacr
   REGISTRY: korenetsacr.azurecr.io
   EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-GLOBALPIPELINES-IMAGE-BUILD-001'
+  CORRELATION_ID: ${{ inputs.correlationId }}
   # How far behind main a dispatched sourceSha may be before it is treated as stale.
   MAX_COMMITS_BEHIND_MAIN: '25'
 
@@ -42,6 +48,7 @@ jobs:
           git config --global --add safe.directory "${GITHUB_WORKSPACE}"
           test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
           [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
           git fetch origin main
           git cat-file -e "${SOURCE_SHA}^{commit}"
           # Ancestry is the security property: the commit is merged into main and so
@@ -69,6 +76,7 @@ jobs:
             Tools/runbook-executor/Dockerfile
             Scripts/deploy/stage_runbook_executor_context.py
             Scripts/deploy/validate_acr_build_context.py
+            Scripts/rb_globalpipelines_image_build_001.py
             Scripts/rb_globalpipelines_rollout_001.py
           )
           for path in "${required_inputs[@]}"; do
@@ -80,7 +88,9 @@ jobs:
           test -f Tools/runbook-executor/Dockerfile
           test -f Scripts/deploy/stage_runbook_executor_context.py
           test -f Scripts/deploy/validate_acr_build_context.py
+          test -f Scripts/rb_globalpipelines_image_build_001.py
           test -f Scripts/rb_globalpipelines_rollout_001.py
+          grep -Fq 'COPY Scripts/rb_globalpipelines_image_build_001.py' Tools/runbook-executor/Dockerfile
           grep -Fq 'COPY Scripts/rb_globalpipelines_rollout_001.py' Tools/runbook-executor/Dockerfile
 
       - name: Stage minimal build contexts
@@ -168,6 +178,39 @@ jobs:
             --query digest -o tsv)"
           [[ "${GLOBALPIPELINES_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
           [[ "${EXECUTOR_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          RECEIPT_PATH="${RUNNER_TEMP}/globalpipelines-image-build-receipt.json"
+          export GLOBALPIPELINES_DIGEST EXECUTOR_DIGEST RECEIPT_PATH
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          receipt = {
+              "eventType": "globalpipelines.images.built",
+              "runbookId": "RB-GLOBALPIPELINES-IMAGE-BUILD-001",
+              "correlationId": os.environ["CORRELATION_ID"],
+              "causationId": os.environ["CORRELATION_ID"],
+              "timestampUtc": datetime.now(timezone.utc).isoformat(),
+              "sourceSha": os.environ["SOURCE_SHA"],
+              "movesMoney": False,
+              "deploymentPerformed": False,
+              "images": {
+                "globalpipelines": (
+                  f"{os.environ['REGISTRY']}/korenet/globalpipelines@"
+                  f"{os.environ['GLOBALPIPELINES_DIGEST']}"
+                ),
+                "runbookExecutor": (
+                  f"{os.environ['REGISTRY']}/mcp/runbook-executor@"
+                  f"{os.environ['EXECUTOR_DIGEST']}"
+                ),
+              },
+          }
+          Path(os.environ["RECEIPT_PATH"]).write_text(
+              json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+          echo "RECEIPT_PATH=${RECEIPT_PATH}" >> "${GITHUB_ENV}"
           {
             echo "### Build-only outputs"
             echo "- source: \`${SOURCE_SHA}\`"
@@ -176,11 +219,19 @@ jobs:
             echo "- deployment performed: **no**"
           } >> "${GITHUB_STEP_SUMMARY}"
 
+      - name: Upload immutable build receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: globalpipelines-image-build-receipt-${{ inputs.correlationId }}
+          path: ${{ env.RECEIPT_PATH }}
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Emit build receipt
         shell: bash
         run: |
           set -euo pipefail
-          printf '%s\n' "{\"eventType\":\"globalpipelines.images.built\",\"sourceSha\":\"${SOURCE_SHA}\",\"movesMoney\":false,\"deploymentPerformed\":false}"
+          cat "${RECEIPT_PATH}"
 
       - name: Remove staged build contexts
         if: always()
