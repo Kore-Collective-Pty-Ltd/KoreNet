@@ -140,12 +140,10 @@ jobs:
           test "$(kubectl auth can-i patch deployment/mcp-runbook-executor \
             --as=system:serviceaccount:${NAMESPACE}:mcp-eventbus-sa \
             -n "${NAMESPACE}")" = "yes"
-          test "$(kubectl auth can-i patch applications.argoproj.io \
-            --resource-name=korenet-akskoreneet \
+          test "$(kubectl auth can-i patch applications.argoproj.io/korenet-akskoreneet \
             --as=system:serviceaccount:${NAMESPACE}:mcp-eventbus-sa \
             -n argocd)" = "yes"
-          test "$(kubectl auth can-i patch deployments.apps \
-            --resource-name=benjii-dashboard \
+          test "$(kubectl auth can-i patch deployments.apps/benjii-dashboard \
             --as=system:serviceaccount:${NAMESPACE}:mcp-eventbus-sa \
             -n korenet)" = "yes"
 
