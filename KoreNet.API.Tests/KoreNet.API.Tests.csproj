@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <Compile Include="..\KoreNet.API\Tests\BitcoinOnchainRailProviderTests.cs" Link="Tests\BitcoinOnchainRailProviderTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\CapitecApiCredentialResolverTests.cs" Link="Tests\CapitecApiCredentialResolverTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\LazyUniversalVisibilityServiceTests.cs" Link="Tests\LazyUniversalVisibilityServiceTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\GbccTeamsBridgeServiceTests.cs" Link="Tests\GbccTeamsBridgeServiceTests.cs" />
     <Compile Include="..\KoreNet.API\Tests\GbccTeamsCommandsControllerTests.cs" Link="Tests\GbccTeamsCommandsControllerTests.cs" />
