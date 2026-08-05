@@ -25,7 +25,6 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: [self-hosted, linux]
     runs-on: [self-hosted, korenet, benjii-prime, production, fabric-approved]
     defaults:
       run:
