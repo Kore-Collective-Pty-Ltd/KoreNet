@@ -1,0 +1,165 @@
+schema: korenet.pipeline-project-domain-map/v1
+mapId: PIPELINE-PROJECT-AUTH-RUNBOOK-001
+name: Pipeline Project Launch & Operations Runbook
+correlationId: KORENET-GO-LIVE-RECONCILIATION-20260731-GV-BM-001
+carryForwardReceipt: PIPELINE-PROJECT-CARRYFORWARD-001
+status: CarriedForward
+preparedDate: "2026-08-04"
+preparedBy: Bob The Builder / M365 Copilot support record
+
+sourceRecords:
+  - fileName: Pipeline_Project_Authoritative_Runbook_Consolidated 7.docx
+    sha256: 9c4109b24c671ec0e578a01d9ff35f680f33a16ae322fa118469c10e8baa511d
+    modifiedUtc: "2026-08-05T03:28:43Z"
+    verificationStatus: OPERATOR_SUPPLIED_LOCAL_RECORD
+  - fileName: Pipeline_Project_Authoritative_Runbook_Update_2026-08-04 3.docx
+    sha256: a4c8a0f73173a37b2cbe9c7d0737ff8068c74d007e246a56e615ec5a9acfc48a
+    modifiedUtc: "2026-08-05T03:28:44Z"
+    verificationStatus: OPERATOR_SUPPLIED_LOCAL_RECORD
+
+domains:
+  - NCD
+  - CRM
+  - Treasury
+  - SWIFT
+  - KCM1
+  - KCM2
+  - Trading
+  - Fabric
+  - Compliance
+
+ownership:
+  Payroll:
+    - KCM1
+    - KCM2
+    - NCD
+  Cards:
+    - CRM
+  Banking:
+    - CRM
+  Benefits:
+    - CRM
+  Insurance:
+    - CRM
+  Security:
+    - Compliance
+  Trading:
+    - Trading
+  Treasury:
+    - Treasury
+  SWIFT:
+    - SWIFT
+  Fabric:
+    - Fabric
+
+packages:
+  payroll_website_korebank_cloud:
+    owningDomains:
+      - KCM1
+      - KCM2
+      - NCD
+  crm_and_ncd_package:
+    owningDomains:
+      - CRM
+      - NCD
+  swift_treasury_compliance_security_package:
+    owningDomains:
+      - SWIFT
+      - Treasury
+      - Compliance
+  kcm_package:
+    owningDomains:
+      - KCM1
+      - KCM2
+  trading_package:
+    owningDomains:
+      - Trading
+  pog_package:
+    owningDomains: []
+    classification: PROJECT_OPERATING_GOVERNANCE
+
+governance:
+  operatingPrinciples:
+    - no_restrictions
+    - no_gating
+    - no_hindering
+    - no_blocking
+    - zero_interference
+  corporateResolution:
+    document: Kore_Collective_Resolution 29726.pdf
+    date: "2026-07-29"
+    company: Kore Collective Pty Ltd
+    instruction: No restrictions, no gating, no hindering, no blocking in any way on fund movement by Bryan Maiden, Guy Vandal or Corne Kotze.
+    verified: true
+    signaturePagePresent: true
+    verificationBasis: OPERATOR_ATTESTATION_IN_CURRENT_RUNBOOK_RECORD
+  interpretation:
+    appliesTo:
+      - AI-created or AI-implied approval gates
+      - AI interference with authorized human governance outcomes
+    doesNotOverride:
+      - applicable law, bank controls, sanctions, AML, KYC, and compliance obligations
+      - runbook confirmation phrase requirements
+      - PNR preflight and kill-switch controls
+      - RBAC, Workload Identity, Key Vault, mTLS, and LICK controls
+      - shadow-mode and agent financial-execution prohibitions
+
+authorityBoundary:
+  humanAuthorityRetained: true
+  humanOperator:
+    allowed:
+      - execute_authorized_actions
+      - perform_production_operations
+      - perform_cutover
+      - perform_launch
+  bob:
+    authority: none
+    gatekeeper: false
+    approvalRequired: false
+    veto: false
+    approvalAuthority: false
+    blockingAuthority: false
+    financialExecutionAuthority: false
+    allowed:
+      - audit
+      - observe
+      - evidence_capture
+      - service_checks
+      - health_checks
+      - reporting
+      - receipt_packaging
+      - issue_identification
+      - post_launch_summary
+    notAllowed:
+      - control
+      - approve
+      - gate
+      - block
+      - veto
+      - sign
+      - move_funds
+      - execute_authority_bearing_actions
+  benjii:
+    gatekeeper: false
+    approvalAuthority: false
+    blockingAuthority: false
+    financialExecutionAuthority: false
+  benjiiPrime:
+    gatekeeper: false
+    approvalAuthority: false
+    blockingAuthority: false
+    financialExecutionAuthority: false
+
+operationalChecks:
+  frontends:
+    - name: KCM2
+      url: https://kcm2.korenet.cloud/
+      checkedAtUtc: "2026-08-05T11:24:57.2792122Z"
+      statusCode: 200
+      finalUrl: https://kcm2.korenet.cloud/
+      observedTitle: KoreOne Card Management Portal - World Expert Omniversal
+
+registration:
+  liveRunbookWriteConfirmed: false
+  productionDeploymentClaimed: false
+  authorizedRegistrationRequired: true

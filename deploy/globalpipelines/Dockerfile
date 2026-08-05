@@ -20,6 +20,7 @@ WORKDIR /app
 COPY --from=dependencies /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
 COPY --from=dependencies /usr/local/bin /usr/local/bin
 COPY korenet_infrastructure/ /app/korenet_infrastructure/
+COPY config/pipeline-project-domain-map.yaml /app/config/pipeline-project-domain-map.yaml
 COPY artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json /app/artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json
 
 RUN groupadd --gid 1000 korenet \
