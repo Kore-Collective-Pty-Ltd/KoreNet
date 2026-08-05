@@ -27,8 +27,7 @@ spec:
     spec:
       restartPolicy: Always
 
-      # Shares eventbus service account — has Service Bus Data Sender role
-      serviceAccountName: mcp-eventbus-sa
+      serviceAccountName: mcp-runbook-executor-sa
 
       securityContext:
         runAsNonRoot: true
