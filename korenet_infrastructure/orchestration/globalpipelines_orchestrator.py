@@ -57,14 +57,13 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Protocol
 
+import yaml
+
 from korenet_infrastructure.orchestration.sovereign_stack_unified_orchestrator import (
     CycleResult,
     SovereignStackUnifiedOrchestrator,
     _correlation_id,
     _now_iso,
-)
-from korenet_infrastructure.reconciliation.payments_population import (
-    build_repository_evidence_manifest,
 )
 from korenet_infrastructure.services.virtual_card_readiness_verification import (
     EmployeeHashBinding,
@@ -91,6 +90,76 @@ GATED_TREASURY_RUNBOOKS: dict[str, str] = {
     "emergency_payroll": "RB-EMERGENCY-PAYROLL-NEW-RUN-T0",
 }
 
+PIPELINE_PROJECT_DOMAIN_MAP_PATH = (
+    Path(__file__).resolve().parents[2] / "config" / "pipeline-project-domain-map.yaml"
+)
+
+_REQUIRED_PIPELINE_PROJECT_OWNERSHIP: dict[str, list[str]] = {
+    "Payroll": ["KCM1", "KCM2", "NCD"],
+    "Cards": ["CRM"],
+    "Banking": ["CRM"],
+    "Benefits": ["CRM"],
+    "Insurance": ["CRM"],
+    "Security": ["Compliance"],
+    "Trading": ["Trading"],
+}
+
+_REQUIRED_PIPELINE_PROJECT_PACKAGES: dict[str, list[str]] = {
+    "payroll_website_korebank_cloud": ["KCM1", "KCM2", "NCD"],
+    "crm_and_ncd_package": ["CRM", "NCD"],
+    "swift_treasury_compliance_security_package": [
+        "SWIFT",
+        "Treasury",
+        "Compliance",
+    ],
+    "kcm_package": ["KCM1", "KCM2"],
+    "trading_package": ["Trading"],
+    "pog_package": [],
+}
+
+
+def _load_pipeline_project_domain_map(path: Path) -> dict[str, Any]:
+    try:
+        payload = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        raise RuntimeError(f"Pipeline Project domain map unavailable: {exc}") from exc
+
+    if not isinstance(payload, dict):
+        raise RuntimeError("Pipeline Project domain map must be a YAML object")
+    if payload.get("schema") != "korenet.pipeline-project-domain-map/v1":
+        raise RuntimeError("Pipeline Project domain map schema is unsupported")
+
+    domains = payload.get("domains")
+    if not isinstance(domains, list) or "Security" in domains:
+        raise RuntimeError(
+            "Pipeline Project domains must group Security under Compliance"
+        )
+
+    ownership = payload.get("ownership")
+    if not isinstance(ownership, dict):
+        raise RuntimeError("Pipeline Project ownership map is missing")
+    for subject, expected_domains in _REQUIRED_PIPELINE_PROJECT_OWNERSHIP.items():
+        if ownership.get(subject) != expected_domains:
+            raise RuntimeError(
+                f"Pipeline Project ownership drift for {subject}: "
+                f"expected {expected_domains}"
+            )
+
+    packages = payload.get("packages")
+    if not isinstance(packages, dict):
+        raise RuntimeError("Pipeline Project package map is missing")
+    for package, expected_domains in _REQUIRED_PIPELINE_PROJECT_PACKAGES.items():
+        package_config = packages.get(package)
+        if not isinstance(package_config, dict) or package_config.get(
+            "owningDomains"
+        ) != expected_domains:
+            raise RuntimeError(
+                f"Pipeline Project package drift for {package}: "
+                f"expected {expected_domains}"
+            )
+
+    return payload
+
 
 class GlobalPipelinesOrchestrator:
     """Unified, transparent, shadow-first sovereign control surface.
@@ -106,6 +175,7 @@ class GlobalPipelinesOrchestrator:
         card_attestation_path: Path | None = None,
         payment_evidence_paths: dict[str, Path] | None = None,
         state_store: PipelineStateStore | None = None,
+        pipeline_project_map_path: Path | None = None,
     ) -> None:
         self._core = core or SovereignStackUnifiedOrchestrator()
         # Shadow by default. Even when true, money domains stay propose-only.
@@ -150,6 +220,29 @@ class GlobalPipelinesOrchestrator:
             "GLOBALPIPELINES_PAYMENT_EVIDENCE_ENABLED", ""
         ).lower() == "true" or bool(self._payment_evidence_paths)
         self._teams_webhook_url = os.environ.get("TEAMS_WEBHOOK_URL", "").strip()
+        self._pipeline_project_map_path = (
+            pipeline_project_map_path or PIPELINE_PROJECT_DOMAIN_MAP_PATH
+        )
+        self._pipeline_project_map = _load_pipeline_project_domain_map(
+            self._pipeline_project_map_path
+        )
+
+    def route_pipeline_subject(self, subject: str) -> tuple[str, ...]:
+        """Resolve a Pipeline Project subject to its authoritative domains."""
+        normalized = subject.strip().casefold()
+        for configured_subject, domains in self._pipeline_project_map[
+            "ownership"
+        ].items():
+            if configured_subject.casefold() == normalized:
+                return tuple(domains)
+        raise KeyError(f"unknown Pipeline Project subject: {subject}")
+
+    def route_pipeline_package(self, package: str) -> tuple[str, ...]:
+        """Resolve a carry-forward package to its authoritative domains."""
+        package_config = self._pipeline_project_map["packages"].get(package)
+        if not isinstance(package_config, dict):
+            raise KeyError(f"unknown Pipeline Project package: {package}")
+        return tuple(package_config["owningDomains"])
 
     # ------------------------------------------------------------------ #
     #  Availability-probe helper (shadow-safe: import only, no side effects)
@@ -252,6 +345,10 @@ class GlobalPipelinesOrchestrator:
             result.seal(self._lick_key)
             return result
         try:
+            from korenet_infrastructure.reconciliation.payments_population import (
+                build_repository_evidence_manifest,
+            )
+
             manifest = build_repository_evidence_manifest(
                 self._repo_root,
                 "KORE-STB-C0DA407176EA",
@@ -263,7 +360,7 @@ class GlobalPipelinesOrchestrator:
             )
             result.errors.append(f"evidence files verified: {len(manifest.files)}")
             result.errors.extend(manifest.blockers)
-        except (OSError, ValueError, TypeError) as exc:
+        except (ImportError, OSError, ValueError, TypeError) as exc:
             result.status = "ERROR"
             result.errors.append(f"payment evidence ingestion failed: {exc}")
             logger.error("[payment_evidence_ingestion] %s", exc)
@@ -608,6 +705,16 @@ class GlobalPipelinesOrchestrator:
             "extended_domains": {
                 d: {"status": r.status, "items_processed": r.items_processed}
                 for d, r in self._last_results.items()
+            },
+            "pipeline_project": {
+                "map_id": self._pipeline_project_map["mapId"],
+                "name": self._pipeline_project_map["name"],
+                "correlation_id": self._pipeline_project_map["correlationId"],
+                "status": self._pipeline_project_map["status"],
+                "domains": self._pipeline_project_map["domains"],
+                "carry_forward_receipt": self._pipeline_project_map[
+                    "carryForwardReceipt"
+                ],
             },
             "core": self._core.status(),
         }

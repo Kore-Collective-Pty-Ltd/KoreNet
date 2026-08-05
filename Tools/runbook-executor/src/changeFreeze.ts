@@ -12,6 +12,9 @@ const PHASE_ZERO_ALLOWED_RUNBOOKS = new Set([
   // Infrastructure-only self-update. Still requires a fresh RS256 envelope,
   // exact phrase, PNR Armed/kill-switch clear, and execution intent.
   'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03',
+  // Build-only: creates two reviewed, SHA-tagged ACR images and an immutable
+  // receipt. It exposes no deployment path and remains PNR/RS256/intent gated.
+  'RB-GLOBALPIPELINES-IMAGE-BUILD-001',
   // Non-value-bearing MT199/pacs.028 status inquiries only. The dispatcher
   // forces SWIFT_LIVE_OUTBOUND=false and still requires PNR, RS256 approval,
   // exact confirmation, digest-pinned images, and a Key Vault-backed endpoint.

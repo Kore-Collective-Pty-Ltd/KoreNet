@@ -15,10 +15,13 @@ import asyncio
 import json
 from pathlib import Path
 
+import pytest
+import yaml
 from fastapi.testclient import TestClient
 
 from korenet_infrastructure.orchestration.globalpipelines_orchestrator import (
     GATED_TREASURY_RUNBOOKS,
+    PIPELINE_PROJECT_DOMAIN_MAP_PATH,
     GlobalPipelinesOrchestrator,
 )
 from korenet_infrastructure.orchestration.globalpipelines_service import app
@@ -72,6 +75,43 @@ def test_ships_unarmed_and_shadow():
     assert st["armed"] is False
     assert st["live_effect"] is False
     assert st["money_domains"] == "PROPOSE_ONLY"
+    assert st["pipeline_project"]["name"] == (
+        "Pipeline Project Launch & Operations Runbook"
+    )
+    assert st["pipeline_project"]["correlation_id"] == (
+        "KORENET-GO-LIVE-RECONCILIATION-20260731-GV-BM-001"
+    )
+    assert st["pipeline_project"]["status"] == "CarriedForward"
+
+
+def test_pipeline_project_routes_subjects_and_carry_forward_packages():
+    orch = GlobalPipelinesOrchestrator()
+
+    assert orch.route_pipeline_subject("payroll") == ("KCM1", "KCM2", "NCD")
+    assert orch.route_pipeline_subject("Cards") == ("CRM",)
+    assert orch.route_pipeline_subject("Security") == ("Compliance",)
+    assert orch.route_pipeline_subject("Trading") == ("Trading",)
+    assert orch.route_pipeline_package("payroll_website_korebank_cloud") == (
+        "KCM1",
+        "KCM2",
+        "NCD",
+    )
+    assert orch.route_pipeline_package(
+        "swift_treasury_compliance_security_package"
+    ) == ("SWIFT", "Treasury", "Compliance")
+    assert orch.route_pipeline_package("pog_package") == ()
+
+
+def test_pipeline_project_map_fails_closed_on_top_level_security(tmp_path: Path):
+    payload = yaml.safe_load(
+        PIPELINE_PROJECT_DOMAIN_MAP_PATH.read_text(encoding="utf-8")
+    )
+    payload["domains"].append("Security")
+    invalid_map = tmp_path / "pipeline-project-domain-map.yaml"
+    invalid_map.write_text(yaml.safe_dump(payload), encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="Security under Compliance"):
+        GlobalPipelinesOrchestrator(pipeline_project_map_path=invalid_map)
 
 
 def test_ml_feedback_is_honest_about_the_gap():
