@@ -65,6 +65,7 @@ jobs:
           set -euo pipefail
           required_inputs=(
             deploy/globalpipelines/Dockerfile
+            config/pipeline-project-domain-map.yaml
             Tools/runbook-executor/Dockerfile
             Scripts/deploy/stage_runbook_executor_context.py
             Scripts/deploy/validate_acr_build_context.py
@@ -75,6 +76,7 @@ jobs:
             git show "${SOURCE_SHA}:${path}" > "${path}"
           done
           test -f deploy/globalpipelines/Dockerfile
+          test -f config/pipeline-project-domain-map.yaml
           test -f Tools/runbook-executor/Dockerfile
           test -f Scripts/deploy/stage_runbook_executor_context.py
           test -f Scripts/deploy/validate_acr_build_context.py
@@ -91,9 +93,12 @@ jobs:
 
           mkdir -p \
             "${GLOBALPIPELINES_CONTEXT}/deploy/globalpipelines" \
+            "${GLOBALPIPELINES_CONTEXT}/config" \
             "${GLOBALPIPELINES_CONTEXT}/artifacts/virtual_card_readiness/2026-05"
           cp requirements.txt "${GLOBALPIPELINES_CONTEXT}/requirements.txt"
           cp -R korenet_infrastructure "${GLOBALPIPELINES_CONTEXT}/korenet_infrastructure"
+          cp config/pipeline-project-domain-map.yaml \
+            "${GLOBALPIPELINES_CONTEXT}/config/pipeline-project-domain-map.yaml"
           cp deploy/globalpipelines/Dockerfile \
             "${GLOBALPIPELINES_CONTEXT}/deploy/globalpipelines/Dockerfile"
           cp artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json \
