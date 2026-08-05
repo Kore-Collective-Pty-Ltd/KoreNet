@@ -48,6 +48,17 @@ describe('evaluateChangeFreeze', () => {
     });
   });
 
+  it('allows only the governed GlobalPipelines image build without allowing rollout', () => {
+    expect(evaluateChangeFreeze('RB-GLOBALPIPELINES-IMAGE-BUILD-001', 'true')).toEqual({
+      allowed: true,
+      freezeActive: true,
+    });
+    expect(evaluateChangeFreeze('RB-GLOBALPIPELINES-ROLLOUT-001', 'true')).toMatchObject({
+      allowed: false,
+      reason: 'CHANGE_FREEZE_ACTIVE',
+    });
+  });
+
   it('allows only the governed non-value SWIFT status-request path during Phase 0', () => {
     expect(evaluateChangeFreeze('RB-SWIFT-CONFIRMATION-ESCALATION-TX-001', 'true')).toEqual({
       allowed: true,
