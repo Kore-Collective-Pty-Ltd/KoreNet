@@ -1752,7 +1752,7 @@ builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
 builder.Services.AddScoped<Stablecoin.Module.Services.IStablecoinService, Stablecoin.Module.Services.StablecoinModuleService>();
 builder.Services.AddScoped<global::Common.Fabric.Security.IEncryptionService, global::Common.Fabric.Security.EncryptionService>();
 builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditTrail, global::Common.Fabric.Audit.AuditTrail>();
-// builder.Services.AddScoped<KoreNet.API.Services.IComplianceDigestService, KoreNet.API.Services.ComplianceDigestService>(); // Service not implemented
+builder.Services.AddScoped<KoreNet.API.Services.IComplianceDigestService, KoreNet.API.Services.ComplianceDigestService>();
 
 builder.Services.AddHttpClient("TrueLayer");
 builder.Services.AddScoped<KoreNet.API.Services.IOpenBankingProvider, KoreNet.API.Services.TrueLayerOpenBankingProvider>();
@@ -2285,6 +2285,10 @@ builder.Services.AddHttpClient<global::Common.Fabric.Services.CardZoneService>()
 
 // Common Fabric Services (includes IOmniviewVisibilityService and other dependencies)
 builder.Services.AddCommonFabric(builder.Configuration);
+
+// Host-owned financial layer. KoreNet.API supplies ISurvivableDataAccess, IRailsService and
+// the other root dependencies these services need, so it is the host that opts in.
+builder.Services.AddSurvivableFinancialOS();
 
 // Sovereign-tier profile resolver (quantum-master-sovereign / quantum-sovereign /
 // apex-elite / eternal / supreme / omega777) — reads live config, no stubs.
