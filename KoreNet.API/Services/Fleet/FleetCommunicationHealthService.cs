@@ -91,8 +91,8 @@ namespace KoreNet.API.Services.Fleet
             probes.Add(new FleetHealthProbeResult
             {
                 Name = "fleet-registry",
-                Healthy = registeredAgents == expectedAgents,
-                Detail = $"Registry has {registeredAgents}/{expectedAgents} fleet agents"
+                Healthy = registeredAgents >= expectedAgents,
+                Detail = $"Registry has {registeredAgents} fleet agents (minimum expected {expectedAgents})"
             });
 
             var unhealthy = probes.FindAll(p => !p.Healthy);
