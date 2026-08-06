@@ -21,7 +21,9 @@ from fastapi.testclient import TestClient
 
 from korenet_infrastructure.orchestration.globalpipelines_orchestrator import (
     GATED_TREASURY_RUNBOOKS,
+    MASTER_TREASURY_REGISTRY_PATH,
     PIPELINE_PROJECT_DOMAIN_MAP_PATH,
+    PIPELINE_PROJECT_TREASURY_PROPOSAL_PATH,
     GlobalPipelinesOrchestrator,
 )
 from korenet_infrastructure.orchestration.globalpipelines_service import app
@@ -100,6 +102,71 @@ def test_pipeline_project_routes_subjects_and_carry_forward_packages():
         "swift_treasury_compliance_security_package"
     ) == ("SWIFT", "Treasury", "Compliance")
     assert orch.route_pipeline_package("pog_package") == ()
+
+
+def test_pipeline_treasury_mirrors_master_controls_without_execution():
+    orch = GlobalPipelinesOrchestrator()
+    treasury = orch.status()["pipeline_project"]["treasury"]
+
+    assert treasury == {
+        "kore_id": "KORE-PIPELINE-TREASURY-20260805-001",
+        "vault_id": "VAULT-PIPELINE-TREASURY-20260805-001",
+        "vault_name": "Pipeline Project Treasury Vault",
+        "treasury_type": "PERPETUAL_SOVEREIGN_TREASURY",
+        "status": "PROPOSED",
+        "registration_state": "DECLARED_NOT_INDEPENDENTLY_VERIFIED",
+        "master_vault_id": "KORENET-MASTER-VAULT-001",
+        "master_vault_sync_status": "PROPOSED_NOT_EXECUTED",
+        "execution_enabled": False,
+        "movement_executed": False,
+    }
+
+
+@pytest.mark.parametrize(
+    ("path", "value", "message"),
+    [
+        (("status",), "ACTIVE", "must remain PROPOSED"),
+        (("registrationState",), "VERIFIED", "registrationState"),
+        (("masterVaultSync", "status"), "COMPLETED", "must remain unexecuted"),
+        (("lifecycle", "initializationStatus"), "INITIALIZED", "must remain unexecuted"),
+        (("execution", "enabled"), True, "cannot execute or register"),
+        (("balanceEvidence", "amount"), "1.00", "cannot assert a balance"),
+    ],
+)
+def test_pipeline_treasury_proposal_fails_closed_on_unverified_state_claims(
+    tmp_path: Path,
+    path: tuple[str, ...],
+    value,
+    message: str,
+):
+    payload = yaml.safe_load(
+        PIPELINE_PROJECT_TREASURY_PROPOSAL_PATH.read_text(encoding="utf-8")
+    )
+    target = payload
+    for key in path[:-1]:
+        target = target[key]
+    target[path[-1]] = value
+    invalid_proposal = tmp_path / "pipeline-project-treasury.proposal.yaml"
+    invalid_proposal.write_text(yaml.safe_dump(payload), encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match=message):
+        GlobalPipelinesOrchestrator(
+            pipeline_treasury_proposal_path=invalid_proposal
+        )
+
+
+def test_pipeline_treasury_proposal_fails_closed_on_master_control_drift(
+    tmp_path: Path,
+):
+    master = yaml.safe_load(
+        MASTER_TREASURY_REGISTRY_PATH.read_text(encoding="utf-8")
+    )
+    master["masterTreasury"]["multiSigThreshold"] = 4
+    changed_master = tmp_path / "treasury-accounts-global.yaml"
+    changed_master.write_text(yaml.safe_dump(master), encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="multiSigThreshold"):
+        GlobalPipelinesOrchestrator(master_treasury_registry_path=changed_master)
 
 
 def test_pipeline_project_map_fails_closed_on_top_level_security(tmp_path: Path):
