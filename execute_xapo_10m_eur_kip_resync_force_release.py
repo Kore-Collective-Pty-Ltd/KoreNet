@@ -29,6 +29,13 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from bank_acknowledgement_guard import (  # noqa: E402
+    require_verified_bank_acknowledgement,
+)
+
 import requests
 
 # PDF Generation
@@ -610,7 +617,7 @@ class XapoKIPResyncForceReleaseExecutor:
             ("FORCE_RELEASE_INIT", "Initialize force release operation"),
             ("ESCROW_UNLOCK", "Unlock escrow smart contract"),
             ("VAULT_FUND_RELEASE", "Release funds from vault"),
-            ("FORCED_ACK_GENERATION", "Generate forced acknowledgment"),
+            ("COUNTERPARTY_ACK_RECORD", "Record counterparty acknowledgment"),
             ("PAIRING_DISSOLUTION", "Dissolve vault pairings (excluding preserved)"),
             ("MASTER_VAULT_SYNC", "Sync with master vault"),
             ("FORCED_FINAL_RELEASE", "Execute forced final release"),
@@ -634,15 +641,20 @@ class XapoKIPResyncForceReleaseExecutor:
             )
             time.sleep(0.05)
 
-        # Forced ACK details
-        release_result["forced_ack"] = {
+        # Release acknowledgement must come from the holding institution. Previously this
+        # asserted ack_status POSITIVE with no I/O, which told downstream readers the funds
+        # were released when nothing had confirmed it.
+        release_ack = require_verified_bank_acknowledgement(
+            "XAPO", identifiers["uetr"]
+        )
+        release_result["counterparty_ack"] = {
             "ack_id": f"ACK-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
-            "ack_type": "FORCED",
-            "ack_status": "POSITIVE",
+            "ack_type": "COUNTERPARTY_CONFIRMED",
+            "ack_status": "ACKNOWLEDGED",
             "ack_timestamp": datetime.now(timezone.utc).isoformat(),
-            "uetr_status": "ALIVE",
-            "common_ledger_commit": True,
-            "vault_release_ack": True,
+            "ack_reference": release_ack["reference"],
+            "ack_source": release_ack["source"],
+            "ack_channel": release_ack["channel"],
         }
 
         # ULL Broadcast targets
@@ -675,13 +687,13 @@ class XapoKIPResyncForceReleaseExecutor:
             "system",
             {
                 "release_hash": release_result["release_hash"],
-                "forced_ack_id": release_result["forced_ack"]["ack_id"],
+                "counterparty_ack_id": release_result["counterparty_ack"]["ack_id"],
             },
         )
 
         print(f"\n  Force Release completed:")
         print(f"    Release ID: {release_result['release_id']}")
-        print(f"    Forced ACK ID: {release_result['forced_ack']['ack_id']}")
+        print(f"    Counterparty ACK ID: {release_result['counterparty_ack']['ack_id']}")
         print(f"    ULL Targets: {len(ull_targets)}")
 
         return release_result
@@ -1230,7 +1242,7 @@ GIBRALTAR
         )
         elements.append(
             Paragraph(
-                f"Forced ACK ID: {release_result['forced_ack']['ack_id']}", small_style
+                f"Counterparty ACK ID: {release_result['counterparty_ack']['ack_id']}", small_style
             )
         )
         release_steps = [

@@ -14,11 +14,19 @@ import hashlib
 import hmac
 import json
 import os
+import sys
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 
 import requests
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from bank_acknowledgement_guard import (  # noqa: E402
+    require_verified_bank_acknowledgement,
+)
 
 # Transfer Configuration
 TRANSFER_CONFIG = {
@@ -86,8 +94,8 @@ TRANSFER_CONFIG = {
     },
     # Operations
     "operations": {
-        "forced_ack": True,
-        "forced_release": True,
+        "counterparty_acknowledgement": True,
+        "counterparty_release": True,
         "ledger_sync": True,
         "ledger_merge": True,
         "ledger_integrate": True,
@@ -301,40 +309,61 @@ def execute_lick_authentication() -> dict:
     }
 
 
-def execute_forced_ack() -> dict:
-    """Execute forced acknowledgment"""
+def record_counterparty_acknowledgement() -> dict:
+    """Record the counterparty's acknowledgement, or fail closed.
+
+    Previously returned hardcoded POSITIVE values with no I/O, which produced a
+    bank confirmation Standard Bank never issued.
+    """
+    payment_reference = TRANSFER_CONFIG["uetr"]
+    bank_ack = require_verified_bank_acknowledgement("STANDARD_BANK", payment_reference)
+    swift_ack = require_verified_bank_acknowledgement("SWIFT", payment_reference)
+
     return {
         "ack_id": f"ACK-{uuid.uuid4().hex[:12].upper()}",
-        "ack_type": "FORCED_POSITIVE",
+        "ack_type": "COUNTERPARTY_CONFIRMED",
         "ack_status": "ACKNOWLEDGED",
         "ack_timestamp": datetime.now(timezone.utc).isoformat(),
-        "ack_source": "KORENET_SENTINEL",
+        "ack_source": bank_ack["source"],
         "ack_details": {
-            "swift_ack": "POSITIVE",
-            "bank_ack": "POSITIVE",
-            "settlement_ack": "POSITIVE",
-            "ledger_ack": "POSITIVE",
+            "swift_ack": {
+                "reference": swift_ack["reference"],
+                "source": swift_ack["source"],
+                "channel": swift_ack["channel"],
+            },
+            "bank_ack": {
+                "reference": bank_ack["reference"],
+                "source": bank_ack["source"],
+                "channel": bank_ack["channel"],
+            },
         },
     }
 
 
-def execute_forced_release() -> dict:
-    """Execute forced release to customer"""
+def record_counterparty_release() -> dict:
+    """Record release to the customer, or fail closed.
+
+    Funds are only spendable once the holding bank says so; asserting
+    AVAILABLE/SPENDABLE locally tells the customer money is there when it is not.
+    """
+    settlement = require_verified_bank_acknowledgement(
+        "STANDARD_BANK_SETTLEMENT", TRANSFER_CONFIG["uetr"]
+    )
+
     return {
         "release_id": f"REL-{uuid.uuid4().hex[:12].upper()}",
-        "release_type": "FORCED_CUSTOMER_RELEASE",
+        "release_type": "COUNTERPARTY_CONFIRMED_RELEASE",
         "release_status": "RELEASED",
         "release_timestamp": datetime.now(timezone.utc).isoformat(),
         "release_authorization": {
-            "authorized_by": "BW Maiden Governor",
-            "authorization_level": "SOVEREIGN",
+            "authorized_by": settlement["source"],
+            "authorization_reference": settlement["reference"],
+            "authorization_channel": settlement["channel"],
             "authorization_timestamp": datetime.now(timezone.utc).isoformat(),
         },
         "funds_status": {
-            "visibility": "VISIBLE",
-            "dependability": "DEPENDABLE",
-            "availability": "AVAILABLE",
-            "spendability": "SPENDABLE",
+            "confirmed_by": settlement["source"],
+            "confirmation_reference": settlement["reference"],
         },
     }
 
@@ -617,17 +646,17 @@ def execute_treasury_transfer():
 
     # Step 6: Execute Forced ACK
     print("\n[6/10] Executing Forced Acknowledgment...")
-    results["forced_ack"] = execute_forced_ack()
-    print(f"  ACK ID: {results['forced_ack']['ack_id']}")
-    print(f"  Status: {results['forced_ack']['ack_status']}")
+    results["counterparty_acknowledgement"] = record_counterparty_acknowledgement()
+    print(f"  ACK ID: {results['counterparty_acknowledgement']['ack_id']}")
+    print(f"  Status: {results['counterparty_acknowledgement']['ack_status']}")
 
     # Step 7: Execute Forced Release
     print("\n[7/10] Executing Forced Release to Customer...")
-    results["forced_release"] = execute_forced_release()
-    print(f"  Release ID: {results['forced_release']['release_id']}")
-    print(f"  Status: {results['forced_release']['release_status']}")
+    results["counterparty_release"] = record_counterparty_release()
+    print(f"  Release ID: {results['counterparty_release']['release_id']}")
+    print(f"  Status: {results['counterparty_release']['release_status']}")
     print(
-        f"  Funds Status: {results['forced_release']['funds_status']['spendability']}"
+        f"  Confirmed by: {results['counterparty_release']['funds_status']['confirmed_by']}"
     )
 
     # Step 8: Execute Ledger Operations
