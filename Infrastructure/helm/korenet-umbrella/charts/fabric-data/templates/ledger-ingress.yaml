@@ -1,4 +1,4 @@
-{{- if and .Values.ledgerApi.enabled .Values.ledgerIngress.enabled -}}
+{{- if and (.Values.ledgerApi).enabled (.Values.ledgerIngress).enabled -}}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
