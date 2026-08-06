@@ -44,50 +44,137 @@ public class KoreLedgerService : IKoreLedgerService
 
     public async Task<ServiceResult> ProcessAsync(ServiceRequest request, CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("PRODUCTION: Processing ledger request {Operation}", request.Operation);
+        _logger.LogInformation("Processing shadow ledger request {Operation}", request.Operation);
 
-        // Forward the operation to the real Fabric.Data ledger backend. Fail-closed on backend error
-        // (EnsureSuccessStatusCode) - never fabricate success.
-        var client = GetFabricClient();
+        var metadata = request.Parameters.ToDictionary(pair => pair.Key, pair => (object?)pair.Value);
+        var expectedCorrelationId = RequiredMetadata(metadata, "correlationId");
         var payload = new { operation = request.Operation, parameters = request.Parameters };
-        var response = await client.PostAsJsonAsync($"{_fabricDataEndpoint}/ledger/process", payload, cancellationToken);
+        var response = await SendShadowWriteAsync(
+            "/ledger/process",
+            payload,
+            metadata,
+            cancellationToken);
         response.EnsureSuccessStatusCode();
-        var body = await response.Content.ReadAsStringAsync(cancellationToken);
-
-        await _auditTrail.LogAsync("KoreLedger.Process", new { request.Operation, timestamp = DateTime.UtcNow });
-        return new ServiceResult(true, "Processed successfully", new Dictionary<string, object>
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
+        var root = document.RootElement;
+        RequireShadowMode(root);
+        var operation = RequireString(root, "operation");
+        if (!operation.Equals(request.Operation, StringComparison.Ordinal))
         {
-            ["operation"] = request.Operation,
-            ["response"] = body,
-            ["timestamp"] = DateTime.UtcNow
+            throw new InvalidDataException("Fabric ledger process response operation does not match the request.");
+        }
+
+        var status = RequireString(root, "status");
+        if (!status.Equals("SHADOW_RECORDED", StringComparison.Ordinal))
+        {
+            throw new InvalidDataException($"Unexpected Fabric ledger process status '{status}'.");
+        }
+
+        var correlationId = RequireString(root, "correlationId");
+        if (!correlationId.Equals(expectedCorrelationId, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidDataException("Fabric ledger process response correlationId does not match the request.");
+        }
+
+        var timestamp = RequireDateTime(root, "timestampUtc");
+        var replayed = RequireBoolean(root, "replayed");
+
+        await _auditTrail.LogAsync("KoreLedger.Process", new { request.Operation, correlationId, timestamp, replayed });
+        return new ServiceResult(true, "Shadow operation recorded", new Dictionary<string, object>
+        {
+            ["operation"] = operation,
+            ["status"] = status,
+            ["executionMode"] = "SHADOW",
+            ["correlationId"] = correlationId,
+            ["timestampUtc"] = timestamp,
+            ["replayed"] = replayed,
         });
     }
 
-    public Task<HealthCheckResult> GetHealthAsync()
+    public async Task<HealthCheckResult> GetHealthAsync()
     {
-        return Task.FromResult(new HealthCheckResult(true, "7.7.7", DateTime.UtcNow));
+        try
+        {
+            using var response = await GetFabricClient().GetAsync(
+                $"{_fabricDataEndpoint}/ledger/health");
+            if (!response.IsSuccessStatusCode)
+            {
+                return new HealthCheckResult(false, "unavailable", DateTime.UtcNow);
+            }
+
+            using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            var root = document.RootElement;
+            var status = RequireString(root, "status");
+            var executionMode = RequireString(root, "executionMode");
+            var version = RequireString(root, "version");
+            var timestamp = RequireDateTime(root, "timestamp");
+            var isHealthy = status.Equals("healthy", StringComparison.OrdinalIgnoreCase)
+                && executionMode.Equals("SHADOW", StringComparison.OrdinalIgnoreCase);
+            return new HealthCheckResult(isHealthy, version, timestamp);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Fabric ledger health check failed");
+            return new HealthCheckResult(false, "unavailable", DateTime.UtcNow);
+        }
     }
 
     public async Task<CreateLedgerEntryResult> CreateLedgerEntryAsync(CreateLedgerEntryRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Creating ledger entry for account {AccountId}", request.AccountId);
-        
-        var entryId = GenerateId("LE");
-        var ledgerHash = ComputeSha256Hash(entryId + request.AccountId + request.Amount + request.Currency);
-        
-        var client = GetFabricClient();
-        var payload = new { entryId, request.EntryType, request.AccountId, request.Amount, request.Currency, request.DebitAccount, request.CreditAccount, request.Reference, request.Description, ledgerHash, createdAt = DateTime.UtcNow };
-        var response = await client.PostAsJsonAsync($"{_fabricDataEndpoint}/ledger/entries", payload, ct);
+        _logger.LogInformation("Recording shadow ledger entry for account {AccountId}", request.AccountId);
+
+        var metadata = request.Metadata.ToDictionary(pair => pair.Key, pair => (object?)pair.Value);
+        var entryId = GenerateId("LE", RequiredMetadata(metadata, "idempotencyKey"));
+        var ledgerHash = ComputeSha256Hash(JsonSerializer.Serialize(new
+        {
+            entryId,
+            request.EntryType,
+            request.AccountId,
+            request.Amount,
+            request.Currency,
+            request.DebitAccount,
+            request.CreditAccount,
+            request.Reference,
+            request.Description,
+        }));
+        var payload = new
+        {
+            entryId,
+            request.EntryType,
+            request.AccountId,
+            request.Amount,
+            request.Currency,
+            request.DebitAccount,
+            request.CreditAccount,
+            request.Reference,
+            request.Description,
+            ledgerHash,
+            request.Metadata,
+        };
+        var response = await SendShadowWriteAsync(
+            "/ledger/entries",
+            payload,
+            metadata,
+            ct);
         response.EnsureSuccessStatusCode();
-        
-        await _auditTrail.LogAsync("KoreLedger.CreateEntry", new { entryId, request.AccountId, request.EntryType, request.Amount, request.Currency, timestamp = DateTime.UtcNow });
-        
-        return new CreateLedgerEntryResult(true, entryId, ledgerHash, DateTime.UtcNow, null);
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+        var root = document.RootElement;
+        RequireShadowMode(root);
+        var confirmedEntryId = RequireString(root, "entryId");
+        var confirmedLedgerHash = RequireString(root, "ledgerHash");
+        var createdAt = RequireDateTime(root, "createdAt");
+        _ = RequireBoolean(root, "replayed");
+        EnsureMatches(entryId, confirmedEntryId, "entryId");
+        EnsureMatches(ledgerHash, confirmedLedgerHash, "ledgerHash");
+
+        await _auditTrail.LogAsync("KoreLedger.CreateEntry", new { entryId, request.AccountId, request.EntryType, request.Amount, request.Currency, timestamp = createdAt });
+
+        return new CreateLedgerEntryResult(true, confirmedEntryId, confirmedLedgerHash, createdAt, null);
     }
 
     public async Task<GetLedgerEntryResult> GetLedgerEntryAsync(string entryId, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Getting ledger entry {EntryId}", entryId);
+        _logger.LogInformation("Getting shadow ledger entry {EntryId}", entryId);
         
         var client = GetFabricClient();
         var response = await client.GetAsync($"{_fabricDataEndpoint}/ledger/entries/{entryId}", ct);
@@ -97,23 +184,26 @@ public class KoreLedgerService : IKoreLedgerService
         var json = await response.Content.ReadAsStringAsync(ct);
         using var doc = JsonDocument.Parse(json);
         var r = doc.RootElement;
-        return new GetLedgerEntryResult(true, entryId,
-            r.TryGetProperty("entryType", out var et) ? et.GetString() ?? "" : "",
-            r.TryGetProperty("accountId", out var ai) ? ai.GetString() ?? "" : "",
-            r.TryGetProperty("amount", out var am) ? am.GetDecimal() : 0m,
-            r.TryGetProperty("currency", out var cu) ? cu.GetString() ?? "" : "",
-            r.TryGetProperty("debitAccount", out var da) ? da.GetString() ?? "" : "",
-            r.TryGetProperty("creditAccount", out var ca) ? ca.GetString() ?? "" : "",
-            r.TryGetProperty("reference", out var rf) ? rf.GetString() ?? "" : "",
-            r.TryGetProperty("description", out var ds) ? ds.GetString() ?? "" : "",
-            r.TryGetProperty("ledgerHash", out var lh) ? lh.GetString() ?? "" : "",
-            r.TryGetProperty("createdAt", out var cr) ? cr.GetDateTime() : DateTime.MinValue,
+        RequireShadowMode(r);
+        var confirmedEntryId = RequireString(r, "entryId");
+        EnsureMatches(entryId, confirmedEntryId, "entryId");
+        return new GetLedgerEntryResult(true, confirmedEntryId,
+            RequireString(r, "entryType"),
+            RequireString(r, "accountId"),
+            RequireDecimal(r, "amount"),
+            RequireString(r, "currency"),
+            RequireString(r, "debitAccount"),
+            RequireString(r, "creditAccount"),
+            RequireString(r, "reference"),
+            RequireNullableString(r, "description") ?? string.Empty,
+            RequireString(r, "ledgerHash"),
+            RequireDateTime(r, "createdAt"),
             null);
     }
 
     public async Task<QueryLedgerEntriesResult> QueryLedgerEntriesAsync(QueryLedgerEntriesRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Querying ledger entries for account {AccountId}", request.AccountId);
+        _logger.LogInformation("Querying shadow ledger entries for account {AccountId}", request.AccountId);
         
         var client = GetFabricClient();
         var queryParams = new List<string>();
@@ -129,49 +219,84 @@ public class KoreLedgerService : IKoreLedgerService
         
         var json = await response.Content.ReadAsStringAsync(ct);
         using var doc = JsonDocument.Parse(json);
+        var root = doc.RootElement;
         var entries = new List<LedgerEntryDto>();
-        if (doc.RootElement.TryGetProperty("entries", out var arr))
+        foreach (var entry in RequireArray(root, "entries").EnumerateArray())
         {
-            foreach (var e in arr.EnumerateArray())
-            {
-                entries.Add(new LedgerEntryDto(
-                    e.TryGetProperty("entryId", out var eid) ? eid.GetString() ?? "" : "",
-                    e.TryGetProperty("entryType", out var ety) ? ety.GetString() ?? "" : "",
-                    e.TryGetProperty("accountId", out var aid) ? aid.GetString() ?? "" : "",
-                    e.TryGetProperty("amount", out var amt) ? amt.GetDecimal() : 0m,
-                    e.TryGetProperty("currency", out var cur) ? cur.GetString() ?? "" : "",
-                    e.TryGetProperty("debitAccount", out var dac) ? dac.GetString() ?? "" : "",
-                    e.TryGetProperty("creditAccount", out var cac) ? cac.GetString() ?? "" : "",
-                    e.TryGetProperty("reference", out var rfe) ? rfe.GetString() ?? "" : "",
-                    e.TryGetProperty("description", out var dsc) ? dsc.GetString() ?? "" : "",
-                    e.TryGetProperty("ledgerHash", out var lhs) ? lhs.GetString() ?? "" : "",
-                    e.TryGetProperty("createdAt", out var cra) ? cra.GetDateTime() : DateTime.MinValue));
-            }
+            RequireShadowMode(entry);
+            entries.Add(new LedgerEntryDto(
+                RequireString(entry, "entryId"),
+                RequireString(entry, "entryType"),
+                RequireString(entry, "accountId"),
+                RequireDecimal(entry, "amount"),
+                RequireString(entry, "currency"),
+                RequireString(entry, "debitAccount"),
+                RequireString(entry, "creditAccount"),
+                RequireString(entry, "reference"),
+                RequireNullableString(entry, "description") ?? string.Empty,
+                RequireString(entry, "ledgerHash"),
+                RequireDateTime(entry, "createdAt")));
         }
-        
-        return new QueryLedgerEntriesResult(true, entries, null, entries.Count, null);
+
+        var totalCount = RequireInt32(root, "totalCount");
+        var nextPageToken = RequireNullableString(root, "nextPageToken");
+        return new QueryLedgerEntriesResult(true, entries, nextPageToken, totalCount, null);
     }
 
     public async Task<LogTransactionResult> LogTransactionAsync(LogTransactionRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Logging transaction {TransactionId}", request.TransactionId);
-        
-        var logId = GenerateId("TL");
-        var txHash = ComputeSha256Hash(logId + request.TransactionId + request.Amount);
-        
-        var client = GetFabricClient();
-        var payload = new { logId, request.TransactionId, request.TransactionType, request.SourceAccount, request.DestinationAccount, request.Amount, request.Currency, request.Status, txHash, createdAt = DateTime.UtcNow };
-        var response = await client.PostAsJsonAsync($"{_fabricDataEndpoint}/ledger/transactions", payload, ct);
+        _logger.LogInformation("Recording shadow transaction {TransactionId}", request.TransactionId);
+
+        var metadata = request.Metadata.ToDictionary(pair => pair.Key, pair => (object?)pair.Value);
+        var logId = GenerateId("TL", RequiredMetadata(metadata, "idempotencyKey"));
+        var txHash = ComputeSha256Hash(JsonSerializer.Serialize(new
+        {
+            logId,
+            request.TransactionId,
+            request.TransactionType,
+            request.SourceAccount,
+            request.DestinationAccount,
+            request.Amount,
+            request.Currency,
+            request.Status,
+        }));
+        var payload = new
+        {
+            logId,
+            request.TransactionId,
+            request.TransactionType,
+            request.SourceAccount,
+            request.DestinationAccount,
+            request.Amount,
+            request.Currency,
+            request.Status,
+            txHash,
+            request.Metadata,
+        };
+        var response = await SendShadowWriteAsync(
+            "/ledger/transactions",
+            payload,
+            metadata,
+            ct);
         response.EnsureSuccessStatusCode();
-        
-        await _auditTrail.LogAsync("KoreLedger.LogTransaction", new { logId, request.TransactionId, request.TransactionType, request.Amount, request.Currency, timestamp = DateTime.UtcNow });
-        
-        return new LogTransactionResult(true, logId, txHash, DateTime.UtcNow, null);
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+        var root = document.RootElement;
+        RequireShadowMode(root);
+        var confirmedLogId = RequireString(root, "logId");
+        var confirmedHash = RequireString(root, "txHash");
+        var createdAt = RequireDateTime(root, "createdAt");
+        _ = RequireBoolean(root, "replayed");
+        EnsureMatches(logId, confirmedLogId, "logId");
+        EnsureMatches(txHash, confirmedHash, "txHash");
+
+        await _auditTrail.LogAsync("KoreLedger.LogTransaction", new { logId, request.TransactionId, request.TransactionType, request.Amount, request.Currency, timestamp = createdAt });
+
+        return new LogTransactionResult(true, confirmedLogId, confirmedHash, createdAt, null);
     }
 
     public async Task<GetTransactionLogResult> GetTransactionLogAsync(string transactionId, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Getting transaction log {TransactionId}", transactionId);
+        _logger.LogInformation("Getting shadow transaction log {TransactionId}", transactionId);
         
         var client = GetFabricClient();
         var response = await client.GetAsync($"{_fabricDataEndpoint}/ledger/transactions/{transactionId}", ct);
@@ -181,46 +306,54 @@ public class KoreLedgerService : IKoreLedgerService
         var json = await response.Content.ReadAsStringAsync(ct);
         using var doc = JsonDocument.Parse(json);
         var dtos = new List<TransactionLogEntryDto>();
-        if (doc.RootElement.TryGetProperty("logs", out var arr))
+        foreach (var log in RequireArray(doc.RootElement, "logs").EnumerateArray())
         {
-            foreach (var l in arr.EnumerateArray())
-            {
-                dtos.Add(new TransactionLogEntryDto(
-                    l.TryGetProperty("logId", out var lid) ? lid.GetString() ?? "" : "",
-                    l.TryGetProperty("transactionId", out var tid) ? tid.GetString() ?? "" : "",
-                    l.TryGetProperty("transactionType", out var tty) ? tty.GetString() ?? "" : "",
-                    l.TryGetProperty("status", out var sts) ? sts.GetString() ?? "" : "",
-                    l.TryGetProperty("txHash", out var txh) ? txh.GetString() ?? "" : "",
-                    l.TryGetProperty("createdAt", out var cra) ? cra.GetDateTime() : DateTime.MinValue));
-            }
+            RequireShadowMode(log);
+            var confirmedTransactionId = RequireString(log, "transactionId");
+            EnsureMatches(transactionId, confirmedTransactionId, "transactionId");
+            dtos.Add(new TransactionLogEntryDto(
+                RequireString(log, "logId"),
+                confirmedTransactionId,
+                RequireString(log, "transactionType"),
+                RequireString(log, "status"),
+                RequireString(log, "txHash"),
+                RequireDateTime(log, "createdAt")));
         }
-        
+
+        if (dtos.Count == 0)
+            return new GetTransactionLogResult(false, dtos, "Transaction not found");
+
         return new GetTransactionLogResult(true, dtos, null);
     }
 
     public async Task<SyncLedgerResult> SyncLedgerAsync(SyncLedgerRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Syncing ledger with target {TargetSystem}", request.TargetSystem);
-        
-        var client = GetFabricClient();
-        var payload = new { request.TargetSystem, request.BatchSize, timestamp = DateTime.UtcNow };
-        var response = await client.PostAsJsonAsync($"{_fabricDataEndpoint}/ledger/sync", payload, ct);
+        _logger.LogInformation("Creating shadow ledger sync snapshot for target {TargetSystem}", request.TargetSystem);
+
+        var metadata = (request.Metadata ?? []).ToDictionary(pair => pair.Key, pair => (object?)pair.Value);
+        var payload = new { request.TargetSystem, request.LastSyncHash, request.BatchSize };
+        var response = await SendShadowWriteAsync("/ledger/sync", payload, metadata, ct);
         response.EnsureSuccessStatusCode();
         var json = await response.Content.ReadAsStringAsync(ct);
         using var doc = JsonDocument.Parse(json);
         var r = doc.RootElement;
-        var entriesSynced = r.TryGetProperty("entriesSynced", out var es) ? es.GetInt32() : 0;
-        var syncHash = r.TryGetProperty("syncHash", out var sh) ? sh.GetString() ?? "" : ComputeSha256Hash(DateTime.UtcNow.ToString("O") + request.TargetSystem);
-        var hasMore = r.TryGetProperty("hasMore", out var hm) && hm.GetBoolean();
-        
-        await _auditTrail.LogAsync("KoreLedger.Sync", new { request.TargetSystem, entriesSynced, syncHash, timestamp = DateTime.UtcNow });
-        
-        return new SyncLedgerResult(true, entriesSynced, syncHash, DateTime.UtcNow, hasMore, null);
+        RequireShadowMode(r);
+        var entriesSynced = RequireInt32(r, "entriesSynced");
+        var syncHash = RequireString(r, "syncHash");
+        var hasMore = RequireBoolean(r, "hasMore");
+        var targetSystem = RequireString(r, "targetSystem");
+        var syncedAt = RequireDateTime(r, "syncedAt");
+        _ = RequireBoolean(r, "replayed");
+        EnsureMatches(request.TargetSystem, targetSystem, "targetSystem");
+
+        await _auditTrail.LogAsync("KoreLedger.Sync", new { request.TargetSystem, entriesSynced, syncHash, timestamp = syncedAt });
+
+        return new SyncLedgerResult(true, entriesSynced, syncHash, syncedAt, hasMore, null);
     }
 
     public async Task<GetLedgerStateResult> GetLedgerStateAsync(string ledgerId, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Getting ledger state {LedgerId}", ledgerId);
+        _logger.LogInformation("Getting shadow ledger state {LedgerId}", ledgerId);
         
         var client = GetFabricClient();
         var response = await client.GetAsync($"{_fabricDataEndpoint}/ledger/state/{ledgerId}", ct);
@@ -230,35 +363,70 @@ public class KoreLedgerService : IKoreLedgerService
         var json = await response.Content.ReadAsStringAsync(ct);
         using var doc = JsonDocument.Parse(json);
         var r = doc.RootElement;
-        
-        return new GetLedgerStateResult(true, ledgerId,
-            r.TryGetProperty("currentHash", out var ch) ? ch.GetString() ?? "" : "",
-            r.TryGetProperty("entryCount", out var ec) ? ec.GetInt32() : 0,
-            r.TryGetProperty("lastEntryAt", out var le) ? le.GetDateTime() : (DateTime?)null,
-            r.TryGetProperty("status", out var st) ? st.GetString() ?? "ACTIVE" : "ACTIVE",
+
+        var confirmedLedgerId = RequireString(r, "ledgerId");
+        EnsureMatches(ledgerId, confirmedLedgerId, "ledgerId");
+        var status = RequireString(r, "status");
+        if (!status.Equals("SHADOW", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException($"Unexpected Fabric ledger state '{status}'.");
+        return new GetLedgerStateResult(true, confirmedLedgerId,
+            RequireString(r, "currentHash", allowEmpty: true),
+            RequireInt64(r, "entryCount"),
+            RequireNullableDateTime(r, "lastEntryAt"),
+            status,
             null);
     }
 
     public async Task<CreateAuditEntryResult> CreateAuditEntryAsync(CreateAuditEntryRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Creating audit entry for {ResourceType} {ResourceId}", request.ResourceType, request.ResourceId);
-        
-        var auditId = GenerateId("AUD");
-        var auditHash = ComputeSha256Hash(auditId + request.Action + request.ActorId + request.ResourceId);
-        
-        var client = GetFabricClient();
-        var payload = new { auditId, request.Action, request.ActorId, request.ResourceType, request.ResourceId, request.OldValue, request.NewValue, request.IpAddress, auditHash, createdAt = DateTime.UtcNow };
-        var response = await client.PostAsJsonAsync($"{_fabricDataEndpoint}/audit/entries", payload, ct);
+        _logger.LogInformation("Recording shadow audit entry for {ResourceType} {ResourceId}", request.ResourceType, request.ResourceId);
+
+        var metadata = request.Context.ToDictionary(pair => pair.Key, pair => (object?)pair.Value);
+        var auditId = GenerateId("AUD", RequiredMetadata(metadata, "idempotencyKey"));
+        var auditHash = ComputeSha256Hash(JsonSerializer.Serialize(new
+        {
+            auditId,
+            request.Action,
+            request.ActorId,
+            request.ResourceType,
+            request.ResourceId,
+            request.OldValue,
+            request.NewValue,
+            request.IpAddress,
+        }));
+        var payload = new
+        {
+            auditId,
+            request.Action,
+            request.ActorId,
+            request.ResourceType,
+            request.ResourceId,
+            request.OldValue,
+            request.NewValue,
+            request.IpAddress,
+            auditHash,
+            context = request.Context,
+        };
+        var response = await SendShadowWriteAsync("/audit/entries", payload, metadata, ct);
         response.EnsureSuccessStatusCode();
-        
-        await _auditTrail.LogAsync("KoreLedger.CreateAudit", new { auditId, request.ResourceType, request.ResourceId, request.Action, request.ActorId, timestamp = DateTime.UtcNow });
-        
-        return new CreateAuditEntryResult(true, auditId, auditHash, DateTime.UtcNow, null);
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+        var root = document.RootElement;
+        RequireShadowMode(root);
+        var confirmedAuditId = RequireString(root, "auditId");
+        var confirmedAuditHash = RequireString(root, "auditHash");
+        var createdAt = RequireDateTime(root, "createdAt");
+        _ = RequireBoolean(root, "replayed");
+        EnsureMatches(auditId, confirmedAuditId, "auditId");
+        EnsureMatches(auditHash, confirmedAuditHash, "auditHash");
+
+        await _auditTrail.LogAsync("KoreLedger.CreateAudit", new { auditId, request.ResourceType, request.ResourceId, request.Action, request.ActorId, timestamp = createdAt });
+
+        return new CreateAuditEntryResult(true, confirmedAuditId, confirmedAuditHash, createdAt, null);
     }
 
     public async Task<QueryAuditTrailResult> QueryAuditTrailAsync(QueryAuditTrailRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Querying audit trail for {ResourceType} {ResourceId}", request.ResourceType, request.ResourceId);
+        _logger.LogInformation("Querying shadow audit trail for {ResourceType} {ResourceId}", request.ResourceType, request.ResourceId);
         
         var client = GetFabricClient();
         var queryParams = new List<string>();
@@ -275,51 +443,63 @@ public class KoreLedgerService : IKoreLedgerService
         
         var json = await response.Content.ReadAsStringAsync(ct);
         using var doc = JsonDocument.Parse(json);
+        var root = doc.RootElement;
         var entries = new List<AuditEntryDto>();
-        if (doc.RootElement.TryGetProperty("entries", out var arr))
+        foreach (var entry in RequireArray(root, "entries").EnumerateArray())
         {
-            foreach (var e in arr.EnumerateArray())
-            {
-                entries.Add(new AuditEntryDto(
-                    e.TryGetProperty("auditId", out var aid) ? aid.GetString() ?? "" : "",
-                    e.TryGetProperty("action", out var act) ? act.GetString() ?? "" : "",
-                    e.TryGetProperty("actorId", out var aci) ? aci.GetString() ?? "" : "",
-                    e.TryGetProperty("resourceType", out var rty) ? rty.GetString() ?? "" : "",
-                    e.TryGetProperty("resourceId", out var rid) ? rid.GetString() ?? "" : "",
-                    e.TryGetProperty("oldValue", out var ov) ? ov.GetString() : null,
-                    e.TryGetProperty("newValue", out var nv) ? nv.GetString() : null,
-                    e.TryGetProperty("ipAddress", out var ip) ? ip.GetString() : null,
-                    e.TryGetProperty("auditHash", out var ah) ? ah.GetString() ?? "" : "",
-                    e.TryGetProperty("createdAt", out var cra) ? cra.GetDateTime() : DateTime.MinValue));
-            }
+            RequireShadowMode(entry);
+            entries.Add(new AuditEntryDto(
+                RequireString(entry, "auditId"),
+                RequireString(entry, "action"),
+                RequireString(entry, "actorId"),
+                RequireString(entry, "resourceType"),
+                RequireString(entry, "resourceId"),
+                RequireNullableString(entry, "oldValue"),
+                RequireNullableString(entry, "newValue"),
+                RequireNullableString(entry, "ipAddress"),
+                RequireString(entry, "auditHash"),
+                RequireDateTime(entry, "createdAt")));
         }
-        
-        return new QueryAuditTrailResult(true, entries, null, entries.Count, null);
+
+        var totalCount = RequireInt32(root, "totalCount");
+        var nextPageToken = RequireNullableString(root, "nextPageToken");
+        return new QueryAuditTrailResult(true, entries, nextPageToken, totalCount, null);
     }
 
     public async Task<AnchorToBlockchainResult> AnchorToBlockchainAsync(AnchorToBlockchainRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Anchoring data to blockchain {Chain}", request.Chain);
-        
-        var anchorId = GenerateId("ANC");
-        
-        var client = GetFabricClient();
-        var payload = new { anchorId, request.Chain, request.DataHash, timestamp = DateTime.UtcNow };
-        var response = await client.PostAsJsonAsync($"{_fabricDataEndpoint}/blockchain/anchor", payload, ct);
-        response.EnsureSuccessStatusCode();
+        _logger.LogInformation("Requesting verified blockchain anchor for chain {Chain}", request.Chain);
+
+        var metadata = request.Metadata.ToDictionary(pair => pair.Key, pair => (object?)pair.Value);
+        var anchorId = GenerateId("ANC", RequiredMetadata(metadata, "idempotencyKey"));
+        var payload = new { anchorId, request.Chain, request.DataHash };
+        var response = await SendShadowWriteAsync("/blockchain/anchor", payload, metadata, ct);
         var json = await response.Content.ReadAsStringAsync(ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            using var failureDocument = JsonDocument.Parse(json);
+            var error = RequireString(failureDocument.RootElement, "error");
+            var message = RequireString(failureDocument.RootElement, "message");
+            return new AnchorToBlockchainResult(
+                false, anchorId, string.Empty, string.Empty, DateTime.MinValue, $"{error}: {message}");
+        }
+
         using var doc = JsonDocument.Parse(json);
-        var txHash = doc.RootElement.TryGetProperty("txHash", out var th) ? th.GetString() ?? "" : "";
-        var blockNumber = doc.RootElement.TryGetProperty("blockNumber", out var bn) ? bn.GetString() ?? "" : "";
-        
-        await _auditTrail.LogAsync("KoreLedger.Anchor", new { anchorId, request.Chain, request.DataHash, txHash, blockNumber, timestamp = DateTime.UtcNow });
-        
-        return new AnchorToBlockchainResult(true, anchorId, txHash, blockNumber, DateTime.UtcNow, null);
+        var root = doc.RootElement;
+        var confirmedAnchorId = RequireString(root, "anchorId");
+        var txHash = RequireString(root, "txHash");
+        var blockNumber = RequireString(root, "blockNumber");
+        var anchoredAt = RequireDateTime(root, "anchoredAt");
+        EnsureMatches(anchorId, confirmedAnchorId, "anchorId");
+
+        await _auditTrail.LogAsync("KoreLedger.Anchor", new { anchorId, request.Chain, request.DataHash, txHash, blockNumber, timestamp = anchoredAt });
+
+        return new AnchorToBlockchainResult(true, confirmedAnchorId, txHash, blockNumber, anchoredAt, null);
     }
 
     public async Task<VerifyAnchorResult> VerifyAnchorAsync(string anchorId, string dataHash, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Verifying anchor {AnchorId}", anchorId);
+        _logger.LogInformation("Verifying external blockchain anchor {AnchorId}", anchorId);
         
         var client = GetFabricClient();
         var response = await client.GetAsync($"{_fabricDataEndpoint}/blockchain/anchor/{anchorId}", ct);
@@ -329,42 +509,62 @@ public class KoreLedgerService : IKoreLedgerService
         var json = await response.Content.ReadAsStringAsync(ct);
         using var doc = JsonDocument.Parse(json);
         var r = doc.RootElement;
-        var storedHash = r.TryGetProperty("dataHash", out var dh) ? dh.GetString() ?? "" : "";
-        var isValid = storedHash == dataHash;
-        var txHash = r.TryGetProperty("txHash", out var th) ? th.GetString() ?? "" : "";
-        var blockNumber = r.TryGetProperty("blockNumber", out var bn) ? bn.GetString() ?? "" : "";
-        
-        return new VerifyAnchorResult(true, isValid, anchorId, txHash, blockNumber, DateTime.UtcNow, null);
+        var confirmedAnchorId = RequireString(r, "anchorId");
+        EnsureMatches(anchorId, confirmedAnchorId, "anchorId");
+        var storedHash = RequireString(r, "dataHash");
+        var txHash = RequireString(r, "txHash");
+        var blockNumber = RequireString(r, "blockNumber");
+        var verifiedAt = RequireDateTime(r, "verifiedAt");
+        var isValid = CryptographicOperations.FixedTimeEquals(
+            Encoding.UTF8.GetBytes(storedHash),
+            Encoding.UTF8.GetBytes(dataHash));
+
+        return new VerifyAnchorResult(true, isValid, confirmedAnchorId, txHash, blockNumber, verifiedAt, null);
     }
 
     public async Task<ReconcileLedgerResult> ReconcileLedgerAsync(ReconcileLedgerRequest request, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Reconciling ledger {SourceLedger} with {TargetLedger}", request.SourceLedger, request.TargetLedger);
-        
-        var reconciliationId = GenerateId("REC");
-        
-        var client = GetFabricClient();
-        var payload = new { reconciliationId, request.SourceLedger, request.TargetLedger, request.StartDate, request.EndDate, timestamp = DateTime.UtcNow };
-        var response = await client.PostAsJsonAsync($"{_fabricDataEndpoint}/ledger/reconcile", payload, ct);
+        _logger.LogInformation("Reconciling shadow ledger {SourceLedger} with {TargetLedger}", request.SourceLedger, request.TargetLedger);
+
+        var metadata = (request.Metadata ?? []).ToDictionary(pair => pair.Key, pair => (object?)pair.Value);
+        var reconciliationId = GenerateId("REC", RequiredMetadata(metadata, "idempotencyKey"));
+        var payload = new { reconciliationId, request.SourceLedger, request.TargetLedger, request.StartDate, request.EndDate };
+        var response = await SendShadowWriteAsync("/ledger/reconcile", payload, metadata, ct);
         response.EnsureSuccessStatusCode();
         var json = await response.Content.ReadAsStringAsync(ct);
         using var doc = JsonDocument.Parse(json);
         var r = doc.RootElement;
-        var matchedEntries = r.TryGetProperty("matchedEntries", out var me) ? me.GetInt32() : 0;
-        var unmatchedEntries = r.TryGetProperty("unmatchedEntries", out var ue) ? ue.GetInt32() : 0;
+        RequireShadowMode(r);
+        var confirmedReconciliationId = RequireString(r, "reconciliationId");
+        var status = RequireString(r, "status");
+        var progressPercent = RequireInt32(r, "progressPercent");
+        var matchedEntries = RequireInt32(r, "matchedEntries");
+        var unmatchedEntries = RequireInt32(r, "unmatchedEntries");
         var discrepancies = new List<string>();
-        if (r.TryGetProperty("discrepancies", out var disc))
-            foreach (var d in disc.EnumerateArray())
-                discrepancies.Add(d.GetString() ?? "");
-        
-        await _auditTrail.LogAsync("KoreLedger.Reconcile", new { reconciliationId, request.SourceLedger, request.TargetLedger, matchedEntries, unmatchedEntries, timestamp = DateTime.UtcNow });
-        
-        return new ReconcileLedgerResult(true, reconciliationId, matchedEntries, unmatchedEntries, discrepancies, DateTime.UtcNow, null);
+        foreach (var discrepancy in RequireArray(r, "discrepancies").EnumerateArray())
+        {
+            if (discrepancy.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(discrepancy.GetString()))
+                throw new InvalidDataException("Fabric ledger reconciliation contains an invalid discrepancy.");
+            discrepancies.Add(discrepancy.GetString()!);
+        }
+
+        var startedAt = RequireDateTime(r, "startedAt");
+        var completedAt = RequireDateTime(r, "completedAt");
+        _ = RequireBoolean(r, "replayed");
+        EnsureMatches(reconciliationId, confirmedReconciliationId, "reconciliationId");
+        if (!status.Equals("COMPLETED", StringComparison.Ordinal) || progressPercent != 100)
+            throw new InvalidDataException("Fabric ledger reconciliation did not return a completed result.");
+        if (completedAt < startedAt)
+            throw new InvalidDataException("Fabric ledger reconciliation completion precedes its start time.");
+
+        await _auditTrail.LogAsync("KoreLedger.Reconcile", new { reconciliationId, request.SourceLedger, request.TargetLedger, matchedEntries, unmatchedEntries, timestamp = completedAt });
+
+        return new ReconcileLedgerResult(true, confirmedReconciliationId, matchedEntries, unmatchedEntries, discrepancies, completedAt, null);
     }
 
     public async Task<GetReconciliationStatusResult> GetReconciliationStatusAsync(string reconciliationId, CancellationToken ct = default)
     {
-        _logger.LogInformation("PRODUCTION: Getting reconciliation status {ReconciliationId}", reconciliationId);
+        _logger.LogInformation("Getting shadow reconciliation status {ReconciliationId}", reconciliationId);
         
         var client = GetFabricClient();
         var response = await client.GetAsync($"{_fabricDataEndpoint}/ledger/reconcile/{reconciliationId}", ct);
@@ -374,32 +574,206 @@ public class KoreLedgerService : IKoreLedgerService
         var json = await response.Content.ReadAsStringAsync(ct);
         using var doc = JsonDocument.Parse(json);
         var r = doc.RootElement;
-        var status = r.TryGetProperty("status", out var st) ? st.GetString() ?? "UNKNOWN" : "UNKNOWN";
-        var progressPercent = status == "COMPLETED" ? 100 : r.TryGetProperty("progressPercent", out var pp) ? pp.GetInt32() : 50;
-        
-        return new GetReconciliationStatusResult(true, reconciliationId, status, progressPercent,
-            r.TryGetProperty("matchedEntries", out var me) ? me.GetInt32() : 0,
-            r.TryGetProperty("unmatchedEntries", out var ue) ? ue.GetInt32() : 0,
-            r.TryGetProperty("startedAt", out var sa) ? sa.GetDateTime() : DateTime.MinValue,
-            r.TryGetProperty("completedAt", out var ca) ? ca.GetDateTime() : (DateTime?)null,
+        RequireShadowMode(r);
+        var confirmedReconciliationId = RequireString(r, "reconciliationId");
+        EnsureMatches(reconciliationId, confirmedReconciliationId, "reconciliationId");
+        var status = RequireString(r, "status");
+        var progressPercent = RequireInt32(r, "progressPercent");
+        var completedAt = RequireNullableDateTime(r, "completedAt");
+        if (status.Equals("COMPLETED", StringComparison.Ordinal)
+            && (progressPercent != 100 || completedAt is null))
+        {
+            throw new InvalidDataException("Completed Fabric ledger reconciliation lacks completion evidence.");
+        }
+
+        return new GetReconciliationStatusResult(true, confirmedReconciliationId, status, progressPercent,
+            RequireInt32(r, "matchedEntries"),
+            RequireInt32(r, "unmatchedEntries"),
+            RequireDateTime(r, "startedAt"),
+            completedAt,
             null);
     }
 
-    private static string GenerateId(string prefix)
+    private static string GenerateId(string prefix, string idempotencyKey)
     {
-        return $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{GenerateSecureId(8)}";
-    }
-
-    private static string GenerateSecureId(int length)
-    {
-        var bytes = new byte[length / 2];
-        RandomNumberGenerator.Fill(bytes);
-        return Convert.ToHexString(bytes).ToUpperInvariant();
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes($"{prefix}:{idempotencyKey}"));
+        return $"{prefix}-{Convert.ToHexString(bytes.AsSpan(0, 12))}";
     }
 
     private static string ComputeSha256Hash(string data)
     {
         var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(data));
         return Convert.ToHexString(bytes).ToLowerInvariant();
+    }
+
+    private static string RequireString(JsonElement element, string propertyName, bool allowEmpty = false)
+    {
+        if (!element.TryGetProperty(propertyName, out var property)
+            || property.ValueKind != JsonValueKind.String
+            || (!allowEmpty && string.IsNullOrWhiteSpace(property.GetString())))
+        {
+            throw new InvalidDataException($"Fabric ledger response is missing required string '{propertyName}'.");
+        }
+
+        return property.GetString()!;
+    }
+
+    private static DateTime RequireDateTime(JsonElement element, string propertyName)
+    {
+        if (!element.TryGetProperty(propertyName, out var property)
+            || property.ValueKind != JsonValueKind.String
+            || !property.TryGetDateTime(out var value))
+        {
+            throw new InvalidDataException($"Fabric ledger response is missing required timestamp '{propertyName}'.");
+        }
+
+        return value;
+    }
+
+    private static DateTime? RequireNullableDateTime(JsonElement element, string propertyName)
+    {
+        if (!element.TryGetProperty(propertyName, out var property))
+            throw new InvalidDataException($"Fabric ledger response is missing required timestamp '{propertyName}'.");
+        if (property.ValueKind == JsonValueKind.Null)
+            return null;
+        if (property.ValueKind == JsonValueKind.String && property.TryGetDateTime(out var value))
+            return value;
+        throw new InvalidDataException($"Fabric ledger response contains invalid timestamp '{propertyName}'.");
+    }
+
+    private static string? RequireNullableString(JsonElement element, string propertyName)
+    {
+        if (!element.TryGetProperty(propertyName, out var property))
+            throw new InvalidDataException($"Fabric ledger response is missing required property '{propertyName}'.");
+        if (property.ValueKind == JsonValueKind.Null)
+            return null;
+        if (property.ValueKind == JsonValueKind.String)
+            return property.GetString();
+        throw new InvalidDataException($"Fabric ledger response contains invalid string '{propertyName}'.");
+    }
+
+    private static decimal RequireDecimal(JsonElement element, string propertyName)
+    {
+        if (!element.TryGetProperty(propertyName, out var property)
+            || property.ValueKind != JsonValueKind.Number
+            || !property.TryGetDecimal(out var value))
+        {
+            throw new InvalidDataException($"Fabric ledger response is missing required decimal '{propertyName}'.");
+        }
+
+        return value;
+    }
+
+    private static long RequireInt64(JsonElement element, string propertyName)
+    {
+        if (!element.TryGetProperty(propertyName, out var property)
+            || property.ValueKind != JsonValueKind.Number
+            || !property.TryGetInt64(out var value))
+        {
+            throw new InvalidDataException($"Fabric ledger response is missing required integer '{propertyName}'.");
+        }
+
+        return value;
+    }
+
+    private static int RequireInt32(JsonElement element, string propertyName)
+    {
+        if (!element.TryGetProperty(propertyName, out var property)
+            || property.ValueKind != JsonValueKind.Number
+            || !property.TryGetInt32(out var value))
+        {
+            throw new InvalidDataException($"Fabric ledger response is missing required integer '{propertyName}'.");
+        }
+
+        return value;
+    }
+
+    private static bool RequireBoolean(JsonElement element, string propertyName)
+    {
+        if (!element.TryGetProperty(propertyName, out var property)
+            || property.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+        {
+            throw new InvalidDataException($"Fabric ledger response is missing required boolean '{propertyName}'.");
+        }
+
+        return property.GetBoolean();
+    }
+
+    private static JsonElement RequireArray(JsonElement element, string propertyName)
+    {
+        if (!element.TryGetProperty(propertyName, out var property)
+            || property.ValueKind != JsonValueKind.Array)
+        {
+            throw new InvalidDataException($"Fabric ledger response is missing required array '{propertyName}'.");
+        }
+
+        return property;
+    }
+
+    private static void RequireShadowMode(JsonElement element)
+    {
+        var executionMode = RequireString(element, "executionMode");
+        if (!executionMode.Equals("SHADOW", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidDataException($"Unexpected Fabric ledger execution mode '{executionMode}'.");
+        }
+    }
+
+    private static void EnsureMatches(string expected, string actual, string propertyName)
+    {
+        if (!actual.Equals(expected, StringComparison.Ordinal))
+        {
+            throw new InvalidDataException($"Fabric ledger response {propertyName} does not match the request.");
+        }
+    }
+
+    private async Task<HttpResponseMessage> SendShadowWriteAsync(
+        string path,
+        object payload,
+        IReadOnlyDictionary<string, object?> metadata,
+        CancellationToken ct)
+    {
+        var correlationId = RequiredMetadata(metadata, "correlationId");
+        if (!Guid.TryParse(correlationId, out _))
+        {
+            throw new InvalidOperationException("Ledger metadata correlationId must be a UUID.");
+        }
+
+        var idempotencyKey = RequiredMetadata(metadata, "idempotencyKey");
+        var executionMode = RequiredMetadata(metadata, "executionMode");
+        if (!executionMode.Equals("SHADOW", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                "Fabric ledger writes are shadow-only; metadata executionMode must be SHADOW.");
+        }
+
+        using var message = new HttpRequestMessage(HttpMethod.Post, $"{_fabricDataEndpoint}{path}")
+        {
+            Content = JsonContent.Create(payload),
+        };
+        message.Headers.Add("X-Correlation-ID", correlationId);
+        message.Headers.Add("X-Idempotency-Key", idempotencyKey);
+        message.Headers.Add("X-KoreNet-Ledger-Mode", "SHADOW");
+        return await GetFabricClient().SendAsync(message, ct);
+    }
+
+    private static string RequiredMetadata(
+        IReadOnlyDictionary<string, object?> metadata,
+        string key)
+    {
+        var match = metadata.FirstOrDefault(pair => pair.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
+        var value = match.Value switch
+        {
+            JsonElement element when element.ValueKind == JsonValueKind.String => element.GetString(),
+            JsonElement element => element.ToString(),
+            null => null,
+            _ => match.Value.ToString(),
+        };
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            throw new InvalidOperationException($"Ledger metadata {key} is required.");
+        }
+
+        return value.Trim();
     }
 }
