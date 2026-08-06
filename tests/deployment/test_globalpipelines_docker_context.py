@@ -36,6 +36,20 @@ def test_globalpipelines_dockerfile_copies_only_the_attestation_artifact():
     assert "COPY artifacts/ /app/artifacts/" not in dockerfile
 
 
+def test_globalpipelines_dockerfile_copies_pipeline_treasury_sources():
+    dockerfile = (ROOT / "deploy/globalpipelines/Dockerfile").read_text(
+        encoding="utf-8"
+    )
+    required = [
+        "config/treasury/pipeline-project-treasury.proposal.yaml",
+        "config/treasury/treasury-accounts-global.yaml",
+    ]
+
+    for source in required:
+        assert (ROOT / source).is_file()
+        assert f"COPY {source} /app/{source}" in dockerfile
+
+
 def test_runbook_executor_dockerfile_copy_sources_exist():
     dockerfile = (ROOT / "Tools/runbook-executor/Dockerfile").read_text(
         encoding="utf-8"

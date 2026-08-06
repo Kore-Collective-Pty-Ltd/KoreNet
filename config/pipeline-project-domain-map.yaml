@@ -52,6 +52,14 @@ ownership:
   Fabric:
     - Fabric
 
+treasuryRegistration:
+  configRef: config/treasury/pipeline-project-treasury.proposal.yaml
+  project: Pipeline Project
+  domain: Treasury
+  koreId: KORE-PIPELINE-TREASURY-20260805-001
+  vaultId: VAULT-PIPELINE-TREASURY-20260805-001
+  registrationState: DECLARED_NOT_INDEPENDENTLY_VERIFIED
+
 packages:
   payroll_website_korebank_cloud:
     owningDomains:
