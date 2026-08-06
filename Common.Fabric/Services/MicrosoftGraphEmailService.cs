@@ -43,10 +43,16 @@ namespace Common.Fabric.Services
             {
                 var tenantId = _configuration["MicrosoftGraph:TenantId"]
                     ?? Environment.GetEnvironmentVariable("AZURE_TENANT_ID");
+
+                // Graph app-only requires an App Registration. Under AKS Workload Identity
+                // AZURE_CLIENT_ID is a managed identity, which Entra rejects on the
+                // client-secret flow (AADSTS7000232), so never fall back to it there.
+                var underWorkloadIdentity = !string.IsNullOrEmpty(
+                    Environment.GetEnvironmentVariable("AZURE_FEDERATED_TOKEN_FILE"));
                 var clientId = _configuration["MicrosoftGraph:ClientId"]
-                    ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_ID");
+                    ?? (underWorkloadIdentity ? null : Environment.GetEnvironmentVariable("AZURE_CLIENT_ID"));
                 var clientSecret = _configuration["MicrosoftGraph:ClientSecret"]
-                    ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_SECRET");
+                    ?? (underWorkloadIdentity ? null : Environment.GetEnvironmentVariable("AZURE_CLIENT_SECRET"));
 
                 if (!string.IsNullOrEmpty(tenantId) &&
                     !string.IsNullOrEmpty(clientId) &&
@@ -60,7 +66,7 @@ namespace Common.Fabric.Services
                 }
                 else
                 {
-                    _logger.LogError("MICROSOFT_GRAPH_EMAIL: CRITICAL - Credentials not configured - email sending DISABLED. Set AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET environment variables.");
+                    _logger.LogError("MICROSOFT_GRAPH_EMAIL: CRITICAL - Credentials not configured - email sending DISABLED. Set MicrosoftGraph:TenantId, MicrosoftGraph:ClientId and MicrosoftGraph:ClientSecret to an App Registration.");
                 }
             }
             catch (Exception ex)
