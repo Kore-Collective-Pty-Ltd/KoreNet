@@ -3,6 +3,11 @@ using KoreNet.PreGenesisReadiness.Host;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddPreGenesisReadiness(builder.Configuration);
+
+// The only deployment that schedules assessments. Consuming services take the
+// types above without also becoming a scheduler.
+builder.Services.AddPreGenesisReadinessScheduler();
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
