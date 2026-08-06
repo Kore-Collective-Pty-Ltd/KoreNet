@@ -64,7 +64,7 @@ spec:
       serviceAccountName: korenet-infrastructure-fastapi
       containers:
       - name: korenet-infrastructure-fastapi
-        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7.7.7-wave1
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:2e61f8da2ed2
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
@@ -83,31 +83,6 @@ spec:
           value: "gpt-4.1-mini"
         - name: AZURE_OPENAI_API_VERSION
           value: "2024-06-01"
-        - name: KORENET_POWER_AUTOMATE_APPROVAL_FLOW_URL
-          valueFrom:
-            secretKeyRef:
-              name: korenet-power-automate-tools
-              key: KORENET_POWER_AUTOMATE_APPROVAL_FLOW_URL
-        - name: KORENET_POWER_AUTOMATE_BOARD_QUORUM_FLOW_URL
-          valueFrom:
-            secretKeyRef:
-              name: korenet-power-automate-tools
-              key: KORENET_POWER_AUTOMATE_BOARD_QUORUM_FLOW_URL
-        - name: KORENET_POWER_AUTOMATE_SOVEREIGN_SIGNATURE_FLOW_URL
-          valueFrom:
-            secretKeyRef:
-              name: korenet-power-automate-tools
-              key: KORENET_POWER_AUTOMATE_SOVEREIGN_SIGNATURE_FLOW_URL
-        - name: KORENET_BOARD_APPROVERS_JSON
-          valueFrom:
-            secretKeyRef:
-              name: korenet-power-automate-tools
-              key: KORENET_BOARD_APPROVERS_JSON
-        - name: KORENET_SOVEREIGN_SIGNER_ID
-          valueFrom:
-            secretKeyRef:
-              name: korenet-power-automate-tools
-              key: KORENET_SOVEREIGN_SIGNER_ID
         - name: KORENET_ADMIN_PASSWORD
           valueFrom:
             secretKeyRef:
@@ -201,10 +176,6 @@ spec:
           value: "1"
         - name: KORENET_SOVEREIGN_EVIDENCE_DIR
           value: /tmp/sovereign-evidence
-        volumeMounts:
-        - name: power-automate-kv
-          mountPath: /mnt/secrets-store/power-automate-tools
-          readOnly: true
         resources:
           requests:
             memory: "512Mi"
@@ -245,13 +216,6 @@ spec:
           capabilities:
             drop:
             - ALL
-      volumes:
-      - name: power-automate-kv
-        csi:
-          driver: secrets-store.csi.k8s.io
-          readOnly: true
-          volumeAttributes:
-            secretProviderClass: korenet-infrastructure-fastapi-power-automate
 ---
 # PodDisruptionBudget — failgate: at least 1 replica must remain available
 # during voluntary disruptions (node drains, rolling updates, etc.) so the
