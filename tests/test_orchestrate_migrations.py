@@ -184,3 +184,65 @@ def test_sql_files_exist_and_align_with_python_migrations():
     actual = {p.name for p in sql_dir.glob("20260523*.sql")}
     missing = expected - actual
     assert not missing, f"missing SQL migration files: {missing}"
+
+
+def _registry():
+    pkg_dir = REPO_ROOT / "korenet_infrastructure" / "persistence" / "migrations"
+    pkg_spec = importlib.util.spec_from_file_location(
+        "korenet_migrations_test_registry",
+        pkg_dir / "__init__.py",
+        submodule_search_locations=[str(pkg_dir)],
+    )
+    pkg = importlib.util.module_from_spec(pkg_spec)
+    sys.modules["korenet_migrations_test_registry"] = pkg
+    pkg_spec.loader.exec_module(pkg)
+    return pkg
+
+
+def test_every_migration_module_is_registered():
+    """v006-v009 each shipped as a file the registry never imported, so they could
+    never run. Catch the next orphan at test time rather than in production."""
+    pkg_dir = REPO_ROOT / "korenet_infrastructure" / "persistence" / "migrations"
+    on_disk = {p.stem for p in pkg_dir.glob("v[0-9][0-9][0-9]_*.py")}
+    registered = {m["module"].__name__.rsplit(".", 1)[-1] for m in _registry().list_migrations()}
+    orphans = sorted(on_disk - registered)
+    assert not orphans, f"migration modules present but not registered: {orphans}"
+
+
+def test_every_target_database_has_a_connection_string_mapping():
+    """A TARGET_DATABASE with no CONN_STRING_ENV_VARS entry aborts at run time with
+    ABORTED_NO_CONN_STRING - it is a wiring bug, not a deployment condition."""
+    orchestrator = _load_module(
+        "orchestrate_migrations_targets", REPO_ROOT / "Scripts" / "orchestrate_migrations.py"
+    )
+    targets = {m["target_database"] for m in _registry().list_migrations()}
+    unmapped = sorted(targets - set(orchestrator.CONN_STRING_ENV_VARS))
+    assert not unmapped, f"migration targets with no connection-string mapping: {unmapped}"
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "could not translate host name \"'h' port=5432 user='u' password='S3cr3t!' sslmode=require\"",
+        "Host=h;Database=d;Username=u;Password=S3cr3t!;Ssl Mode=Require",
+        "pwd=S3cr3t!;sslmode=require",
+    ],
+)
+def test_error_text_never_carries_the_password(raw):
+    """psycopg2 embeds the whole connection string in some errors, and the recorded
+    error is written to the --summary-out evidence file."""
+    orchestrator = _load_module(
+        "orchestrate_migrations_redact", REPO_ROOT / "Scripts" / "orchestrate_migrations.py"
+    )
+    redacted = orchestrator.redact_secrets(raw)
+    assert "S3cr3t!" not in redacted
+    assert "REDACTED" in redacted
+
+
+def test_redaction_leaves_non_secret_text_intact():
+    orchestrator = _load_module(
+        "orchestrate_migrations_redact2", REPO_ROOT / "Scripts" / "orchestrate_migrations.py"
+    )
+    msg = "connection failed: FATAL: password authentication failed for user"
+    assert orchestrator.redact_secrets(msg) == msg
+
