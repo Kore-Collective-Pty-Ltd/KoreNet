@@ -52,6 +52,32 @@ public sealed class TreatyRegistryService : ITreatyRegistryService
     {
         var correlationId = Guid.NewGuid();
 
+        // The participant pair is symmetric, so (A,B) and (B,A) denote the same treaty.
+        var existing = await _db.Treaties
+            .Where(t =>
+                t.Status == "ACTIVE" &&
+                t.TreatyName == treatyName &&
+                ((t.ParticipantASovereignId == partAId && t.ParticipantBSovereignId == partBId) ||
+                 (t.ParticipantASovereignId == partBId && t.ParticipantBSovereignId == partAId)))
+            .ToListAsync(ct);
+
+        if (existing.Count > 0)
+        {
+            var match = existing.FirstOrDefault(t => ScopesEquivalent(t.PermittedScopes, permittedScopes));
+            if (match is null)
+            {
+                throw new InvalidOperationException(
+                    $"An ACTIVE treaty '{treatyName}' already exists between {partAId} and {partBId} " +
+                    "with different permitted scopes. Suspend or withdraw it before registering different terms.");
+            }
+
+            _logger.LogInformation(
+                "Treaty registration is idempotent; returning existing treaty. TreatyId={TreatyId} ParticipantA={A} ParticipantB={B} CorrelationId={CorrelationId}",
+                match.TreatyId, partAId, partBId, correlationId);
+
+            return match;
+        }
+
         var treaty = new SovereignTreaty
         {
             TreatyName = treatyName,
@@ -75,6 +101,14 @@ public sealed class TreatyRegistryService : ITreatyRegistryService
 
         _ = PublishEventAsync(treaty, "TREATY_REGISTERED", correlationId);
         return treaty;
+    }
+
+    private static bool ScopesEquivalent(string left, string right)
+    {
+        var l = left.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var r = right.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return new HashSet<string>(l, StringComparer.OrdinalIgnoreCase)
+            .SetEquals(new HashSet<string>(r, StringComparer.OrdinalIgnoreCase));
     }
 
     public Task<SovereignTreaty?> GetAsync(Guid treatyId, CancellationToken ct) =>
