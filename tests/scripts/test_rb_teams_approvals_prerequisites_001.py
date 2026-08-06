@@ -110,7 +110,7 @@ def test_human_connections_and_three_flow_secret_names_are_explicit() -> None:
     assert spec["confirmationPhraseStatus"] == "NOT_YET_VALID_UNREGISTERED"
 
 
-def test_key_vault_csi_and_deployments_bind_all_runtime_settings() -> None:
+def test_key_vault_csi_is_complete_but_deployments_defer_binding() -> None:
     provider_documents = list(
         yaml.safe_load_all(SECRET_PROVIDER.read_text(encoding="utf-8"))
     )
@@ -143,18 +143,13 @@ def test_key_vault_csi_and_deployments_bind_all_runtime_settings() -> None:
         pod = deployment["spec"]["template"]["spec"]
         container = pod["containers"][0]
         environment = {item["name"]: item for item in container["env"]}
-        assert expected_environment_names <= environment.keys()
-        for name in expected_environment_names:
-            reference = environment[name]["valueFrom"]["secretKeyRef"]
-            assert reference == {"name": "korenet-power-automate-tools", "key": name}
-        assert {
-            "name": "power-automate-kv",
-            "mountPath": "/mnt/secrets-store/power-automate-tools",
-            "readOnly": True,
-        } in container["volumeMounts"]
-        volume = next(item for item in pod["volumes"] if item["name"] == "power-automate-kv")
-        assert volume["csi"]["volumeAttributes"]["secretProviderClass"] == (
-            "korenet-infrastructure-fastapi-power-automate"
+        assert expected_environment_names.isdisjoint(environment)
+        assert not any(
+            item["name"] == "power-automate-kv"
+            for item in container.get("volumeMounts", [])
+        )
+        assert not any(
+            item["name"] == "power-automate-kv" for item in pod.get("volumes", [])
         )
 
 
