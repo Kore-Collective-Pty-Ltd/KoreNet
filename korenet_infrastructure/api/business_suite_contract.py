@@ -13,35 +13,35 @@ from __future__ import annotations
 #    project_events). One namespace per entity type so projected state dicts
 #    keyed by entity_id never collide across types. ???????????????????????????
 
-# HR � employees & org
+# HR - employees & org
 HR_EMPLOYEE_NS = "hr_employee"
 HR_DEPARTMENT_NS = "hr_department"
 HR_POSITION_NS = "hr_position"
-# HR � leave & attendance
+# HR - leave & attendance
 HR_LEAVE_TYPE_NS = "hr_leave_type"
 HR_LEAVE_REQUEST_NS = "hr_leave_request"
 HR_ATTENDANCE_NS = "hr_attendance"
-# HR � payroll & performance
+# HR - payroll & performance
 HR_PAYROLL_RUN_NS = "hr_payroll_run"
 HR_PERFORMANCE_NS = "hr_performance"
 
-# Workflow � engine
+# Workflow - engine
 WORKFLOW_DEFINITION_NS = "workflow_definition"
 WORKFLOW_INSTANCE_NS = "workflow_instance"
-# Workflow � tasks & approvals
+# Workflow - tasks & approvals
 WORKFLOW_TASK_NS = "workflow_task"
 WORKFLOW_APPROVAL_NS = "workflow_approval"
 
-# Transit � network
+# Transit - network
 TRANSIT_STOP_NS = "transit_stop"
 TRANSIT_ROUTE_NS = "transit_route"
 TRANSIT_VEHICLE_NS = "transit_vehicle"
 TRANSIT_SCHEDULE_NS = "transit_schedule"
-# Transit � fares & ticketing
+# Transit - fares & ticketing
 TRANSIT_FARE_NS = "transit_fare"
 TRANSIT_PRODUCT_NS = "transit_product"
 TRANSIT_TICKET_NS = "transit_ticket"
-# Transit � passengers, wallet & trips
+# Transit - passengers, wallet & trips
 TRANSIT_PASSENGER_NS = "transit_passenger"
 TRANSIT_WALLET_NS = "transit_wallet"
 TRANSIT_TRIP_NS = "transit_trip"

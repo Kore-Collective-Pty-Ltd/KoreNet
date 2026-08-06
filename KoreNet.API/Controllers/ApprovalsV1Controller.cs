@@ -165,11 +165,11 @@ public sealed class ApprovalsV1Controller : ControllerBase
 
         var auditTrail = new List<string>
         {
-            $"{request.CreatedAt:u} � Request submitted by {request.InitiatedBy}"
+            $"{request.CreatedAt:u} - Request submitted by {request.InitiatedBy}"
         };
         foreach (var vote in request.Votes)
         {
-            auditTrail.Add($"{vote.VotedAt:u} � {vote.VoterUsername} voted {vote.Decision}");
+            auditTrail.Add($"{vote.VotedAt:u} - {vote.VoterUsername} voted {vote.Decision}");
         }
 
         return new
