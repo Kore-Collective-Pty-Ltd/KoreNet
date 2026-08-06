@@ -44,6 +44,13 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from bank_acknowledgement_guard import (  # noqa: E402
+    require_verified_bank_acknowledgement,
+)
+
 try:
     import jwt as pyjwt
 
@@ -1770,7 +1777,10 @@ class NedbankTreasuryFNB950mExecutor:
             "pacs008": pacs008,
             "status": "TRANSFER_COMPLETE",
             "apo_state": "SPENDABLE",
-            "funds_credited": True,
+            # Only the crediting bank can state this; was hardcoded True.
+            "funds_credited": require_verified_bank_acknowledgement(
+                BENEFICIARY["bank_name"], uetr
+            )["reference"],
             "node_desk_crossed": True,
             "timestamp": self.timestamp.isoformat(),
             "gbcc_config": GBCC_CONFIG,
