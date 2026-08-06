@@ -93,6 +93,18 @@ GATED_TREASURY_RUNBOOKS: dict[str, str] = {
 PIPELINE_PROJECT_DOMAIN_MAP_PATH = (
     Path(__file__).resolve().parents[2] / "config" / "pipeline-project-domain-map.yaml"
 )
+PIPELINE_PROJECT_TREASURY_PROPOSAL_PATH = (
+    Path(__file__).resolve().parents[2]
+    / "config"
+    / "treasury"
+    / "pipeline-project-treasury.proposal.yaml"
+)
+MASTER_TREASURY_REGISTRY_PATH = (
+    Path(__file__).resolve().parents[2]
+    / "config"
+    / "treasury"
+    / "treasury-accounts-global.yaml"
+)
 
 _REQUIRED_PIPELINE_PROJECT_OWNERSHIP: dict[str, list[str]] = {
     "Payroll": ["KCM1", "KCM2", "NCD"],
@@ -161,6 +173,122 @@ def _load_pipeline_project_domain_map(path: Path) -> dict[str, Any]:
     return payload
 
 
+def _read_yaml_object(path: Path, label: str) -> dict[str, Any]:
+    try:
+        payload = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        raise RuntimeError(f"{label} unavailable: {exc}") from exc
+    if not isinstance(payload, dict):
+        raise RuntimeError(f"{label} must be a YAML object")
+    return payload
+
+
+def _load_pipeline_treasury_proposal(
+    path: Path,
+    master_treasury_registry_path: Path,
+    domain_map: dict[str, Any],
+) -> dict[str, Any]:
+    proposal = _read_yaml_object(path, "Pipeline Project treasury proposal")
+    if (
+        proposal.get("schema")
+        != "korenet.pipeline-project.treasury-registration-proposal/v1"
+    ):
+        raise RuntimeError("Pipeline Project treasury proposal schema is unsupported")
+
+    registration = domain_map.get("treasuryRegistration")
+    if not isinstance(registration, dict):
+        raise RuntimeError("Pipeline Project treasury registration is missing")
+    expected_identity = {
+        "project": "Pipeline Project",
+        "domain": "Treasury",
+        "koreId": "KORE-PIPELINE-TREASURY-20260805-001",
+        "vaultId": "VAULT-PIPELINE-TREASURY-20260805-001",
+        "registrationState": "DECLARED_NOT_INDEPENDENTLY_VERIFIED",
+    }
+    for field, expected in expected_identity.items():
+        if registration.get(field) != expected or proposal.get(field) != expected:
+            raise RuntimeError(
+                f"Pipeline Project treasury {field} must be {expected!r}"
+            )
+    if (
+        registration.get("configRef")
+        != "config/treasury/pipeline-project-treasury.proposal.yaml"
+    ):
+        raise RuntimeError("Pipeline Project treasury configRef is unsupported")
+    if proposal.get("status") != "PROPOSED":
+        raise RuntimeError("Pipeline Project treasury must remain PROPOSED")
+    if proposal.get("treasuryType") != "PERPETUAL_SOVEREIGN_TREASURY":
+        raise RuntimeError(
+            "Pipeline Project treasury must declare PERPETUAL_SOVEREIGN_TREASURY"
+        )
+
+    master_registry = _read_yaml_object(
+        master_treasury_registry_path, "Master Treasury registry"
+    )
+    master_treasury = master_registry.get("masterTreasury")
+    if not isinstance(master_treasury, dict):
+        raise RuntimeError("Master Treasury registry is missing masterTreasury")
+    mirror = proposal.get("mirror")
+    if not isinstance(mirror, dict) or mirror.get("mode") != "CONTROL_POSTURE_ONLY":
+        raise RuntimeError("Pipeline Project treasury mirror must be CONTROL_POSTURE_ONLY")
+    mirrored_fields = {
+        "sourceVaultId": master_treasury.get("vaultId"),
+        "baseCurrency": master_treasury.get("baseCurrency"),
+        "multiSigRequired": master_treasury.get("multiSigRequired"),
+        "multiSigThreshold": master_treasury.get("multiSigThreshold"),
+    }
+    for field, expected in mirrored_fields.items():
+        if mirror.get(field) != expected:
+            raise RuntimeError(
+                f"Pipeline Project treasury mirror {field} must match Master Treasury"
+            )
+    if mirror.get("signerAuthorityCopied") is not False:
+        raise RuntimeError("Pipeline Project treasury cannot copy signer authority")
+    if mirror.get("balanceCopied") is not False:
+        raise RuntimeError("Pipeline Project treasury cannot copy a balance")
+
+    sync = proposal.get("masterVaultSync")
+    if not isinstance(sync, dict):
+        raise RuntimeError("Pipeline Project Master Vault sync proposal is missing")
+    if sync.get("requested") is not True:
+        raise RuntimeError("Pipeline Project Master Vault sync must be explicitly requested")
+    if sync.get("masterVaultId") != master_treasury.get("vaultId"):
+        raise RuntimeError("Pipeline Project Master Vault ID must match Master Treasury")
+    if sync.get("status") != "PROPOSED_NOT_EXECUTED":
+        raise RuntimeError("Pipeline Project Master Vault sync must remain unexecuted")
+    if sync.get("synchronizedAt") is not None:
+        raise RuntimeError("Pipeline Project Master Vault sync cannot claim a timestamp")
+
+    lifecycle = proposal.get("lifecycle")
+    if not isinstance(lifecycle, dict) or lifecycle.get("perpetual") is not True:
+        raise RuntimeError("Pipeline Project treasury must be perpetual")
+    if lifecycle.get("initializationStatus") != "NOT_EXECUTED":
+        raise RuntimeError("Pipeline Project treasury initialization must remain unexecuted")
+
+    execution = proposal.get("execution")
+    if not isinstance(execution, dict):
+        raise RuntimeError("Pipeline Project treasury execution posture is missing")
+    forbidden_true_fields = (
+        "enabled",
+        "movementExecuted",
+        "fundingExecuted",
+        "vaultCreatedByThisProposal",
+        "registrationWrittenByThisProposal",
+    )
+    if any(execution.get(field) is not False for field in forbidden_true_fields):
+        raise RuntimeError("Pipeline Project treasury proposal cannot execute or register")
+
+    balance_evidence = proposal.get("balanceEvidence")
+    if not isinstance(balance_evidence, dict) or balance_evidence.get(
+        "status"
+    ) != "UNAVAILABLE":
+        raise RuntimeError("Pipeline Project treasury balance must remain unavailable")
+    if balance_evidence.get("amount") is not None:
+        raise RuntimeError("Pipeline Project treasury proposal cannot assert a balance")
+
+    return proposal
+
+
 class GlobalPipelinesOrchestrator:
     """Unified, transparent, shadow-first sovereign control surface.
 
@@ -176,6 +304,8 @@ class GlobalPipelinesOrchestrator:
         payment_evidence_paths: dict[str, Path] | None = None,
         state_store: PipelineStateStore | None = None,
         pipeline_project_map_path: Path | None = None,
+        pipeline_treasury_proposal_path: Path | None = None,
+        master_treasury_registry_path: Path | None = None,
     ) -> None:
         self._core = core or SovereignStackUnifiedOrchestrator()
         # Shadow by default. Even when true, money domains stay propose-only.
@@ -225,6 +355,12 @@ class GlobalPipelinesOrchestrator:
         )
         self._pipeline_project_map = _load_pipeline_project_domain_map(
             self._pipeline_project_map_path
+        )
+        self._pipeline_treasury_proposal = _load_pipeline_treasury_proposal(
+            pipeline_treasury_proposal_path
+            or PIPELINE_PROJECT_TREASURY_PROPOSAL_PATH,
+            master_treasury_registry_path or MASTER_TREASURY_REGISTRY_PATH,
+            self._pipeline_project_map,
         )
 
     def route_pipeline_subject(self, subject: str) -> tuple[str, ...]:
@@ -715,6 +851,26 @@ class GlobalPipelinesOrchestrator:
                 "carry_forward_receipt": self._pipeline_project_map[
                     "carryForwardReceipt"
                 ],
+                "treasury": {
+                    "kore_id": self._pipeline_treasury_proposal["koreId"],
+                    "vault_id": self._pipeline_treasury_proposal["vaultId"],
+                    "vault_name": self._pipeline_treasury_proposal["vaultName"],
+                    "treasury_type": self._pipeline_treasury_proposal[
+                        "treasuryType"
+                    ],
+                    "status": self._pipeline_treasury_proposal["status"],
+                    "registration_state": self._pipeline_treasury_proposal[
+                        "registrationState"
+                    ],
+                    "master_vault_id": self._pipeline_treasury_proposal[
+                        "masterVaultSync"
+                    ]["masterVaultId"],
+                    "master_vault_sync_status": self._pipeline_treasury_proposal[
+                        "masterVaultSync"
+                    ]["status"],
+                    "execution_enabled": False,
+                    "movement_executed": False,
+                },
             },
             "core": self._core.status(),
         }
