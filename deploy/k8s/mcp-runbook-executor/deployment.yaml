@@ -117,6 +117,21 @@ spec:
             # Disabled 2026-08-01 pending security review of commit 587f16f201.
             - name: RUNBOOK_DISABLE_BOFA_PROLOGIS_EDGE_CONVERGE
               value: "true"
+            # Present on the live deployment but previously undeclared here, so a
+            # kubectl apply would have removed them. Values copied verbatim from the
+            # running pod; this codifies existing state rather than changing it.
+            #
+            # PNR preflight wiring. If this is unset and PNR_PREFLIGHT_DISABLED is not
+            # the literal "true", runbooks_execute fails CLOSED (AGENTS.md, Slice E) -
+            # so losing it takes the executor offline rather than opening a gate.
+            - name: PNR_PREFLIGHT_URL
+              value: "http://koreops-pnr.korenet.svc.cluster.local:8080"
+            # Emergency payroll is money movement; keep it closed unless deliberately
+            # re-enabled in a reviewed commit rather than by an apply side effect.
+            - name: RUNBOOK_DISABLE_EMERGENCY_PAYROLL
+              value: "true"
+            - name: RUNBOOK_DISABLE_ONBOARDING_BACKFILL_PURGE_001
+              value: "true"
             # Trusted approval authorities are provisioned through the governed
             # Key Vault sync process. Missing registry data prevents pod startup.
             - name: KORENET_TRUSTED_AUTHORITY_REGISTRY_JSON
