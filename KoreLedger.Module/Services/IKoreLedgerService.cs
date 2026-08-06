@@ -70,7 +70,11 @@ public record TransactionLogEntryDto(
     string TransactionHash, DateTime LoggedAt);
 
 // Ledger synchronization records
-public record SyncLedgerRequest(string TargetSystem, string? LastSyncHash, int BatchSize);
+public record SyncLedgerRequest(
+    string TargetSystem,
+    string? LastSyncHash,
+    int BatchSize,
+    Dictionary<string, string>? Metadata = null);
 public record SyncLedgerResult(bool Success, int EntriesSynced, string NewSyncHash, DateTime SyncedAt, bool HasMore, string? ErrorMessage);
 
 public record GetLedgerStateResult(
@@ -103,7 +107,12 @@ public record VerifyAnchorResult(
     string BlockNumber, DateTime VerifiedAt, string? ErrorMessage);
 
 // Reconciliation records
-public record ReconcileLedgerRequest(string SourceLedger, string TargetLedger, DateTime StartDate, DateTime EndDate);
+public record ReconcileLedgerRequest(
+    string SourceLedger,
+    string TargetLedger,
+    DateTime StartDate,
+    DateTime EndDate,
+    Dictionary<string, string>? Metadata = null);
 public record ReconcileLedgerResult(
     bool Success, string ReconciliationId, int MatchedEntries, int UnmatchedEntries,
     List<string> Discrepancies, DateTime ReconciledAt, string? ErrorMessage);
