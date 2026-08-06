@@ -1,4 +1,4 @@
-# Phase A � Sign-Off Index
+# Phase A - Sign-Off Index
 
 **Phase:** Pre-deployment approval  
 **Minimum quorum:** Commander + Operator  

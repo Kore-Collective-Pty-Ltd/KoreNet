@@ -226,7 +226,7 @@ namespace KoreNet.API.Controllers
                 var tronVaultAddress = _configuration["KoreChain:Validators:Tron:VaultAddress"];
                 if (string.IsNullOrWhiteSpace(tronVaultAddress))
                 {
-                    _logger.LogError("[TRON_VAULT_MISCONFIGURED] KoreChain:Validators:Tron:VaultAddress is not configured � aborting TRON USDT transfer");
+                    _logger.LogError("[TRON_VAULT_MISCONFIGURED] KoreChain:Validators:Tron:VaultAddress is not configured - aborting TRON USDT transfer");
                     return (false, null, null, "TRON vault address is not configured. Set KoreChain:Validators:Tron:VaultAddress.");
                 }
 
@@ -319,7 +319,7 @@ namespace KoreNet.API.Controllers
                 var vaultAddress = _configuration["KoreChain:Validators:Ethereum:VaultAddress"];
                 if (string.IsNullOrWhiteSpace(vaultAddress))
                 {
-                    _logger.LogError("[ETH_VAULT_MISCONFIGURED] KoreChain:Validators:Ethereum:VaultAddress is not configured � aborting ETH transfer");
+                    _logger.LogError("[ETH_VAULT_MISCONFIGURED] KoreChain:Validators:Ethereum:VaultAddress is not configured - aborting ETH transfer");
                     return (false, null, null, "Ethereum vault address is not configured. Set KoreChain:Validators:Ethereum:VaultAddress.");
                 }
                 var usdtContractAddress = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
