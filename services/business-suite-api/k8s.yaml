@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: business-suite-api
-          image: korenetsacr.azurecr.io/business-suite-api:1.0.0
+          image: korenetsacr.azurecr.io/business-suite-api:20260806-2110e7dd9694
           ports:
             - containerPort: 8080
           env:
