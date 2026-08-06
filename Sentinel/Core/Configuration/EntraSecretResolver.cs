@@ -29,7 +29,7 @@ public static class EntraSecretResolver
             Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_ID"),
             Environment.GetEnvironmentVariable("M365_CLIENT_ID"),
             Environment.GetEnvironmentVariable("GRAPH_CLIENT_ID"),
-            Environment.GetEnvironmentVariable("AZURE_CLIENT_ID"));
+            InjectedIdentityEnv("AZURE_CLIENT_ID"));
 
     public static string? ResolveClientSecret(IConfiguration configuration) =>
         FirstNonEmpty(
@@ -39,7 +39,7 @@ public static class EntraSecretResolver
             Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_SECRET"),
             Environment.GetEnvironmentVariable("M365_CLIENT_SECRET"),
             Environment.GetEnvironmentVariable("GRAPH_CLIENT_SECRET"),
-            Environment.GetEnvironmentVariable("AZURE_CLIENT_SECRET"));
+            InjectedIdentityEnv("AZURE_CLIENT_SECRET"));
 
     public static string? ResolveCrmApiKey(IConfiguration configuration) =>
         FirstNonEmpty(
@@ -49,6 +49,14 @@ public static class EntraSecretResolver
             Environment.GetEnvironmentVariable("CRM_API_KEY"),
             Environment.GetEnvironmentVariable("SENTINEL_BEARER"),
             Environment.GetEnvironmentVariable("SENTINEL-BEARER"));
+
+    // Under AKS Workload Identity AZURE_CLIENT_ID/SECRET are a managed identity, which Entra
+    // rejects on the Graph client-secret flow (AADSTS7000232). Explicit AZURE_AD_*, M365_* and
+    // GRAPH_* values stay usable because those name a real App Registration.
+    private static string? InjectedIdentityEnv(string name) =>
+        string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AZURE_FEDERATED_TOKEN_FILE"))
+            ? Environment.GetEnvironmentVariable(name)
+            : null;
 
     private static string? FirstNonEmpty(params string?[] values)
     {

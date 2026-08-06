@@ -167,7 +167,8 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: pnr-ops-auth
-                  key: JWT_BEARER
+                  # PNR rejects JWT_BEARER with 401; SENTINEL_BEARER is the accepted ops token.
+                  key: SENTINEL_BEARER
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:
