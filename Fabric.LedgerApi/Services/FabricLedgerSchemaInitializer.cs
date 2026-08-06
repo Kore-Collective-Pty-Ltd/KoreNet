@@ -1,3 +1,4 @@
+using System.Data;
 using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,7 +13,7 @@ public static class FabricLedgerSchemaInitializer
             return;
         }
 
-        await db.Database.ExecuteSqlRawAsync(
+        const string sql =
             """
             CREATE TABLE IF NOT EXISTS fabric_ledger_entries (
                 id uuid PRIMARY KEY,
@@ -137,7 +138,29 @@ public static class FabricLedgerSchemaInitializer
                 ON fabric_institution_topologies(institution_key);
             CREATE INDEX IF NOT EXISTS ix_fabric_institution_topologies_trust_ledger
                 ON fabric_institution_topologies(external_trust_status, fabric_ledger_status);
-            """,
-            ct);
+            """;
+
+        // ExecuteSqlRaw parses the SQL as a composite format string, which rejects the jsonb '{}' defaults.
+        var connection = db.Database.GetDbConnection();
+        var wasClosed = connection.State != ConnectionState.Open;
+
+        if (wasClosed)
+        {
+            await connection.OpenAsync(ct);
+        }
+
+        try
+        {
+            await using var command = connection.CreateCommand();
+            command.CommandText = sql;
+            await command.ExecuteNonQueryAsync(ct);
+        }
+        finally
+        {
+            if (wasClosed)
+            {
+                await connection.CloseAsync();
+            }
+        }
     }
 }
