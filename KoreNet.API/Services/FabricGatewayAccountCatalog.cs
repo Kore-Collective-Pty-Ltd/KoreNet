@@ -47,7 +47,7 @@ public sealed class FabricGatewayAccountCatalog
         }
 
         if (accounts.Count == 0)
-            _logger.LogDebug("FabricGateway account catalog empty � configure CoreLedger:Accounts");
+            _logger.LogDebug("FabricGateway account catalog empty - configure CoreLedger:Accounts");
 
         return accounts;
     }
@@ -91,9 +91,9 @@ public sealed class FabricGatewayAccountCatalog
     private static readonly Dictionary<string, (string Swift, string Bank, string Branch, string Holder)> KnownNostroAccounts =
         new(StringComparer.OrdinalIgnoreCase)
         {
-            ["4110296083"] = ("ABSAZAJJ", "Absa Bank", "632005", "ABSA Bank Limited � Nostro"),
-            ["62890547123"] = ("FIRNZAJJ", "First National Bank", "250655", "First National Bank � Nostro"),
-            ["421058796"] = ("SBZAZAJJ", "Standard Bank of South Africa", "051001", "Kore Collective (Pty) Ltd � Sovereign Global"),
+            ["4110296083"] = ("ABSAZAJJ", "Absa Bank", "632005", "ABSA Bank Limited - Nostro"),
+            ["62890547123"] = ("FIRNZAJJ", "First National Bank", "250655", "First National Bank - Nostro"),
+            ["421058796"] = ("SBZAZAJJ", "Standard Bank of South Africa", "051001", "Kore Collective (Pty) Ltd - Sovereign Global"),
         };
 
     public static string DefaultProbeSwift(string accountNumber)
@@ -163,9 +163,9 @@ public sealed class FabricGatewayAccountCatalog
             LocalBankId = branch,
             AccountHolder = swift switch
             {
-                "ABSAZAJJ" => "ABSA Bank Limited � Corridor",
-                "FIRNZAJJ" => "First National Bank � Corridor",
-                _ => "Kore Collective (Pty) Ltd � Sovereign Global"
+                "ABSAZAJJ" => "ABSA Bank Limited - Corridor",
+                "FIRNZAJJ" => "First National Bank - Corridor",
+                _ => "Kore Collective (Pty) Ltd - Sovereign Global"
             },
             AccountType = "VOSTRO",
             AccountTier = "SOVEREIGN_CORRIDOR",

@@ -17,5 +17,5 @@ data:
       "globalBanks": ["Morgan Stanley Bank, N.A.", "MSNYUS33"],
       "paymentSystems": ["SWIFT", "MT103", "MT202", "FedWire", "FedACH", "RTGS"],
       "compliance": "Fully Enforced - US OCC Tier-1",
-      "notes": "MSNYUS33 corridor � see config/vaults/morgan-stanley-treasury-vault-pairing.yaml"
+      "notes": "MSNYUS33 corridor - see config/vaults/morgan-stanley-treasury-vault-pairing.yaml"
     }

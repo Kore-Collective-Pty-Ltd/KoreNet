@@ -1,9 +1,9 @@
 #!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-  Ops driver for Emergency Payroll Release (PNR) � fail-closed API workflow.
+  Ops driver for Emergency Payroll Release (PNR) - fail-closed API workflow.
 .DESCRIPTION
-  1. Post Teams visibility (manual) � script prints message template
+  1. Post Teams visibility (manual) - script prints message template
   2. Initiate ticket with encrypted roster path
   3. Guide through approval ? MT199 ? ACK ? execute ? verify
 .PARAMETER Action
@@ -89,7 +89,7 @@ $manifestPath = Join-Path $repoRoot "config\sovereign\payroll-employee-treaty-ma
 switch ($Action) {
     "halt-template" {
         @"
-? HALT � EMERGENCY PAYROLL (PNR)
+? HALT - EMERGENCY PAYROLL (PNR)
 Reason: [describe]
 TicketID: [EPR-...]
 CorrelationId: [guid]
@@ -101,13 +101,13 @@ Do NOT execute EFT or pacs.008 until resolved.
         Write-Host @"
 Post to Ops Teams Channel (REQUIRED before initiate):
 
-?? EMERGENCY PAYROLL RELEASE (PNR) � INITIATED
+?? EMERGENCY PAYROLL RELEASE (PNR) - INITIATED
 Batch: EMERGENCY PAYROLL | Value date: $(Get-Date -Format 'yyyy-MM-dd') T+0
 Source: Standard Bank Operational Account (SSI: KORE-STD-SETTLEMENT-ZAR-001)
 Rails: ZA=PASA_199 | INTL=SWIFT MX pacs.008
 Authorisers: Zaheer Sheikh CFO AND Bryan Maiden CEO
 Process ACK: Guy Vandal Ops
-STATUS: Ticket pending � awaiting roster + CRM
+STATUS: Ticket pending - awaiting roster + CRM
 
 Cross-post to Liquidity channel if international payments present.
 "@ -ForegroundColor Cyan
@@ -147,7 +147,7 @@ Cross-post to Liquidity channel if international payments present.
         }
         $body = @{
             approvedBy         = $ApprovedBy
-            approvalStatement  = "APPROVED FOR EMERGENCY PAYROLL RELEASE � Scope: $($release.batchName) + $totals + Count $employeeCount + ValueDate $($release.payrollRunDate)"
+            approvalStatement  = "APPROVED FOR EMERGENCY PAYROLL RELEASE - Scope: $($release.batchName) + $totals + Count $employeeCount + ValueDate $($release.payrollRunDate)"
         }
         $r = Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$TicketId/approve" -Body $body
         Write-Host ($r | ConvertTo-Json -Depth 6)
@@ -172,7 +172,7 @@ Cross-post to Liquidity channel if international payments present.
     }
     "execute" {
         if (-not $TicketId) { throw "-TicketId required" }
-        Write-Host "EXECUTING EFT + pacs.008 � confirm gates satisfied" -ForegroundColor Yellow
+        Write-Host "EXECUTING EFT + pacs.008 - confirm gates satisfied" -ForegroundColor Yellow
         $r = Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$TicketId/execute"
         Write-Host ($r | ConvertTo-Json -Depth 6)
         break
@@ -238,7 +238,7 @@ Cross-post to Liquidity channel if international payments present.
         foreach ($approvalRef in $approvalRefs) {
             Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$tid/approve" -Body @{
                 approvedBy        = $approvalRef
-                approvalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE � Scope: $($rel.batchName) + $totals + Count $employeeCount + ValueDate $($rel.payrollRunDate)"
+                approvalStatement = "APPROVED FOR EMERGENCY PAYROLL RELEASE - Scope: $($rel.batchName) + $totals + Count $employeeCount + ValueDate $($rel.payrollRunDate)"
             } | Out-Null
         }
         Invoke-PnrApi -Method Post -Path "/api/v1/pnr/emergency-payroll/$tid/payslips/delivery" -Body @{
@@ -255,7 +255,7 @@ Cross-post to Liquidity channel if international payments present.
         $outDir = Join-Path $repoRoot "artifacts\emergency_payroll\$tid"
         New-Item -ItemType Directory -Force -Path $outDir | Out-Null
         $pack | ConvertTo-Json -Depth 10 | Set-Content (Join-Path $outDir "EmergencyPayrollPack.json") -Encoding UTF8
-        Write-Host "DONE � Phase: $($ver.phase) | Pack: $outDir\EmergencyPayrollPack.json" -ForegroundColor Green
+        Write-Host "DONE - Phase: $($ver.phase) | Pack: $outDir\EmergencyPayrollPack.json" -ForegroundColor Green
         if ($exec.release.teamsMessage) { Write-Host $exec.release.teamsMessage }
         break
     }

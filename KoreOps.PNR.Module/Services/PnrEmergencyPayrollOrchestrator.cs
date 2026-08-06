@@ -81,7 +81,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
             return Halt(null, gate.Reason, EmergencyPayrollPhase.Halted);
 
         if (!request.ConfirmTeamsVisibilityPosted)
-            return Halt(null, "Teams visibility not confirmed � post Ops channel message first (A2)", EmergencyPayrollPhase.Halted);
+            return Halt(null, "Teams visibility not confirmed - post Ops channel message first (A2)", EmergencyPayrollPhase.Halted);
 
         EmergencyPayrollRosterFile roster;
         string rosterHash;
@@ -143,7 +143,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
             release = release with
             {
                 Phase = EmergencyPayrollPhase.TicketCreated,
-                HaltReason = "CRM not configured � local ticket only; anchor in CRM before execution"
+                HaltReason = "CRM not configured - local ticket only; anchor in CRM before execution"
             };
         }
 
@@ -405,7 +405,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
 
         var sent = release.Payments.Count(p => p.Status == EmergencyPayrollPaymentStatus.Sent);
         if (sent + release.Payments.Count(p => p.Status == EmergencyPayrollPaymentStatus.Hold) != release.EmployeeCount)
-            return Halt(release, "Count mismatch � STOP and escalate (A7)", release.Phase);
+            return Halt(release, "Count mismatch - STOP and escalate (A7)", release.Phase);
 
         var verifyGate = _gates.Evaluate(PnrDomain.Release, hasExplicitApproval: true, hasVerification: true);
         if (!verifyGate.Allowed)
@@ -464,47 +464,47 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
     public string BuildTeamsMessage(EmergencyPayrollRelease release, string cadence) => cadence switch
     {
         "ticket-created" =>
-            $"?? EMERGENCY PAYROLL (PNR) � Ticket {release.TicketId} created + awaiting approval\n" +
+            $"?? EMERGENCY PAYROLL (PNR) - Ticket {release.TicketId} created + awaiting approval\n" +
             $"Batch: {release.BatchName} | Run: {release.PayrollRunDate:yyyy-MM-dd} | Employees: {release.EmployeeCount}\n" +
             $"Totals: {FormatTotals(release.TotalAmountByCurrency)} | RosterHash: {release.PayrollRosterHash[..16]}�\n" +
             $"Source: {release.SourceAccountLabel} (SSI: {release.SourceSsiRef}) | CRM: {release.CrmCaseId ?? "pending"}\n" +
             "Required approvals: Zaheer Sheikh CFO + Bryan Maiden CEO; process ACK: Guy Vandal Ops",
         "approval-recorded" =>
-            $"? APPROVAL RECORDED � {release.TicketId}\n" +
+            $"? APPROVAL RECORDED - {release.TicketId}\n" +
             $"Recorded: {string.Join(" + ", release.ApprovalAuthorityRefs.Select(a => a.AuthorityRef))}\n" +
             $"Outstanding: {string.Join(", ", MissingApprovalAuthorityRefs(release.ApprovalAuthorityRefs))}",
         "approved" =>
-            $"? APPROVED � {release.TicketId} by {release.ApprovedBy} @ {release.ApprovedAtUtc:O}\n" +
+            $"? APPROVED - {release.TicketId} by {release.ApprovedBy} @ {release.ApprovedAtUtc:O}\n" +
             "Next: MT199 pre-advice to Standard Bank; record Guy Vandal Ops process ACK before execution",
         "mt199-sent" =>
-            $"?? MT199 SENT � {release.TicketId} | Ref: {release.Mt199Reference}\n" +
+            $"?? MT199 SENT - {release.TicketId} | Ref: {release.Mt199Reference}\n" +
             "Awaiting Guy Vandal Ops process ACK; bank ACK/NACK is captured after rail submission",
         "ack-received" =>
-            $"? ACK RECEIVED � {release.TicketId} | ACK: {release.Mt199AckReference}\n" +
+            $"? ACK RECEIVED - {release.TicketId} | ACK: {release.Mt199AckReference}\n" +
             $"Process ACK: {release.ProcessAcknowledgedBy} @ {release.ProcessAcknowledgedAtUtc:O}\n" +
             "Executing EFT (ZA) + pacs.008 (INTL) T+0",
         "process-ack-recorded" =>
-            $"? PROCESS ACK RECORDED � {release.TicketId}\n" +
+            $"? PROCESS ACK RECORDED - {release.TicketId}\n" +
             $"Process ACK: {release.ProcessAcknowledgedBy} @ {release.ProcessAcknowledgedAtUtc:O}\n" +
             "Bank ACK/NACK captured after rail submission; POST .../execute to transmit EFT and pacs.008",
         "executed" =>
-            $"? EXECUTION COMPLETE � {release.TicketId} | EFT batch: {release.EftBatchReference}\n" +
+            $"? EXECUTION COMPLETE - {release.TicketId} | EFT batch: {release.EftBatchReference}\n" +
             $"Sent: {release.Payments.Count(p => p.Status == EmergencyPayrollPaymentStatus.Sent)} | " +
             $"HOLD: {release.Payments.Count(p => p.Status == EmergencyPayrollPaymentStatus.Hold)} | Reconciliation pending",
         "verified" =>
-            $"? VERIFIED � {release.TicketId}\n" +
+            $"? VERIFIED - {release.TicketId}\n" +
             $"Processed: {release.Payments.Count(p => p.Status == EmergencyPayrollPaymentStatus.Sent)} | " +
             $"Holds: {release.Payments.Count(p => p.Status == EmergencyPayrollPaymentStatus.Hold)} | " +
             $"Approvers: {release.ApprovedBy} | Process ACK: {release.ProcessAcknowledgedBy}",
         "halt" =>
-            $"? HALT � {release.TicketId}\nReason: {release.HaltReason}",
-        _ => $"EPR {release.TicketId} � Phase: {release.Phase}"
+            $"? HALT - {release.TicketId}\nReason: {release.HaltReason}",
+        _ => $"EPR {release.TicketId} - Phase: {release.Phase}"
     };
 
     private static string BuildMt199Text(EmergencyPayrollRelease release, string mt199Ref)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("NON-VALUE PAYROLL PRE-ADVICE � REQUEST ACKNOWLEDGEMENT");
+        sb.AppendLine("NON-VALUE PAYROLL PRE-ADVICE - REQUEST ACKNOWLEDGEMENT");
         sb.AppendLine($"Batch: {release.BatchName} | CRM/Ticket: {release.TicketId}");
         sb.AppendLine($"Payments: {release.EmployeeCount} | Value date: T+0 ({release.PayrollRunDate:yyyy-MM-dd})");
         sb.AppendLine($"Totals: {FormatTotals(release.TotalAmountByCurrency)}");
@@ -621,7 +621,7 @@ public sealed class PnrEmergencyPayrollOrchestrator : IPnrEmergencyPayrollOrches
         CorrelationId = release?.CorrelationId,
         Phase = phase,
         TeamsMessage = release is not null
-            ? $"? HALT � {release.TicketId}\nReason: {reason}"
+            ? $"? HALT - {release.TicketId}\nReason: {reason}"
             : $"? HALT\nReason: {reason}",
         Release = release
     };
