@@ -31,6 +31,11 @@ builder.Services.AddSwaggerGen(c =>
 
 // Add module services
 builder.Services.AddScoped<IKoreLedgerService, KoreLedgerService>();
+builder.Services.AddTransient<FabricLedgerServiceJwtHandler>();
+builder.Services.AddHttpClient("FabricData", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+}).AddHttpMessageHandler<FabricLedgerServiceJwtHandler>();
 
 
 builder.WebHost.ConfigureKestrel(options =>
