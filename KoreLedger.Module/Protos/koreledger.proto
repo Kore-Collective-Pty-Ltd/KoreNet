@@ -161,6 +161,7 @@ message SyncLedgerRequest {
   string target_system = 1;
   string last_sync_hash = 2;
   int32 batch_size = 3;
+  map<string, string> metadata = 4;
 }
 
 message SyncLedgerResponse {
@@ -275,6 +276,7 @@ message ReconcileLedgerRequest {
   string target_ledger = 2;
   string start_date = 3;
   string end_date = 4;
+  map<string, string> metadata = 5;
 }
 
 message ReconcileLedgerResponse {
