@@ -237,7 +237,7 @@ export default function EmiratesIslamicIntegrationSignoffs() {
         ]}
       />
 
-      <Callout tone="success" title={`${SWIFT} canonical BIC � not ${NBD_SWIFT} / EABORAZJ`}>
+      <Callout tone="success" title={`${SWIFT} canonical BIC - not ${NBD_SWIFT} / EABORAZJ`}>
         KoreNet API aliases: EMIRIBAD, EMIRATES_ISLAMIC. Legacy registration scripts use MEBLAEADXXX; open-banking
         institution probe uses EMIRIBAD. Emirates NBD remains EABORAED.
       </Callout>

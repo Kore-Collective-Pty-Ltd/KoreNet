@@ -17,7 +17,7 @@ using Microsoft.Extensions.Logging;
 namespace KoreNet.API.Controllers;
 
 /// <summary>
-/// Sovereign bank integration certificates � consolidates 8/8 signoff evidence into an attestable artifact.
+/// Sovereign bank integration certificates - consolidates 8/8 signoff evidence into an attestable artifact.
 /// Operational only; does not execute payments.
 /// </summary>
 [ApiController]

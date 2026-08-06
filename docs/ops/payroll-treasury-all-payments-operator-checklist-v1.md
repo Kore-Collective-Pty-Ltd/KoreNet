@@ -1,4 +1,4 @@
-# Payroll + Treasury � All Payments Operator Checklist (v1)
+# Payroll + Treasury - All Payments Operator Checklist (v1)
 
 Single ordered runbook covering **234-employee salary settlement**, **statutory remittance**, and **multi-bank treasury rails** (Standard Bank, Morgan Stanley, Barclays, international).
 
@@ -11,7 +11,7 @@ EMP201 PRN (TAC): `PRN-202606-D68A003E3BAC`
 
 | Bank | KoreNet ledger / vault | Bank-issued API creds in `koreconfigsa` | Outbound rail ready |
 |------|------------------------|----------------------------------------|---------------------|
-| **Morgan Stanley** `MSNYUS33` / `9401238847` | ACTIVE in `config/accounts/_bank_accounts_morgan_stanley.yaml` | **MISSING** (all `MORGAN-STANLEY-*` / `SOVEREIGN-SOV-MSNYUS33-*`) | **NO** � `AUTH_CREDENTIALS_MISSING` |
+| **Morgan Stanley** `MSNYUS33` / `9401238847` | ACTIVE in `config/accounts/_bank_accounts_morgan_stanley.yaml` | **MISSING** (all `MORGAN-STANLEY-*` / `SOVEREIGN-SOV-MSNYUS33-*`) | **NO** - `AUTH_CREDENTIALS_MISSING` |
 | **Barclays** `BARCGB22` / `90212744887707` | ACTIVE in `config/accounts/_bank_accounts_barclays.yaml` | **MISSING** (`BARCLAYS-CLIENT-ID`, `api-key-barclays-korenet-vip`, etc.) | **NO** |
 | **Standard Bank** (ZAR payroll corridor) | Configured `STANDBANK_ZAR_CORRIDOR` | Operator must confirm corridor ACK secrets | **Pending bank ACK** |
 | **Citibank** (USD hub) | Partial KV (`CITI-FEDWIRE-API-KEY`) | OAuth client id/secret **MISSING** | **NO** |
@@ -22,12 +22,12 @@ EMP201 PRN (TAC): `PRN-202606-D68A003E3BAC`
 
 ---
 
-## Phase 0 � Compliance packs (done)
+## Phase 0 - Compliance packs (done)
 
 - [x] Global employment contracts (234)
-- [x] SA Labour zip � 150 ZA (`sa-labour-za-2026-06-18.zip`)
-- [x] SARS TAC zip � 150 ZA + statutory summary (`sa-tax-tac-2026-06-18.zip`)
-- [x] Global INTL zip � 84 (`global-intl-2026-06-18.zip`)
+- [x] SA Labour zip - 150 ZA (`sa-labour-za-2026-06-18.zip`)
+- [x] SARS TAC zip - 150 ZA + statutory summary (`sa-tax-tac-2026-06-18.zip`)
+- [x] Global INTL zip - 84 (`global-intl-2026-06-18.zip`)
 - [x] EMP201 PRN assigned
 
 ### Phase 0 actions (operator)
@@ -38,7 +38,7 @@ EMP201 PRN (TAC): `PRN-202606-D68A003E3BAC`
 
 ---
 
-## Phase 1 � Bank credential onboarding (blocker for USD/GBP/EUR legs)
+## Phase 1 - Bank credential onboarding (blocker for USD/GBP/EUR legs)
 
 ### 1A Morgan Stanley (`MSNYUS33`)
 
@@ -50,7 +50,7 @@ EMP201 PRN (TAC): `PRN-202606-D68A003E3BAC`
 |------|------|-------|
 | Relationship Manager | Alexandra Sterling | alexandra.sterling@morganstanley.com |
 | Bank Officer | Abbas Baqueri | abbas.baqueri@morganstanley.com |
-| RM mailbox | � | wealth.management@morganstanley.com |
+| RM mailbox | - | wealth.management@morganstanley.com |
 
 **MS must issue:**
 
@@ -77,7 +77,7 @@ EMP201 PRN (TAC): `PRN-202606-D68A003E3BAC`
 python tools/load_bank_credentials.py --bank morgan_stanley --self-test
 ```
 
-**Internal KoreNet request (already run):** `SOV-MS-CRED-REQUEST-20260618` � evidence in `deployments/sovereign_evidence/morgan_stanley_welcome_request_20260618/`. Credential issue API endpoints returned not-ok; **bank-side issuance still required**.
+**Internal KoreNet request (already run):** `SOV-MS-CRED-REQUEST-20260618` - evidence in `deployments/sovereign_evidence/morgan_stanley_welcome_request_20260618/`. Credential issue API endpoints returned not-ok; **bank-side issuance still required**.
 
 ### 1B Barclays (`BARCGB22`)
 
@@ -102,7 +102,7 @@ python tools/load_bank_credentials.py --bank morgan_stanley --self-test
 | `BARCLAYS-API-KEY` |
 | `api-key-barclays-korenet-vip` (KoreNet integration token) |
 
-### 1C Standard Bank (ZAR payroll � 150 employees)
+### 1C Standard Bank (ZAR payroll - 150 employees)
 
 - [ ] Confirm `STANDBANK_ZAR_CORRIDOR` funding account activated and balance confirmed by bank
 - [ ] Obtain real corridor ACK: `MT199-ACK-<ref>` (not `ACK-AUTO-*`)
@@ -115,7 +115,7 @@ python tools/load_bank_credentials.py --bank morgan_stanley --self-test
 
 ---
 
-## Phase 2 � Sovereign control gates (all payroll)
+## Phase 2 - Sovereign control gates (all payroll)
 
 Per `docs/runbooks/emergency-payroll-sovereign-execution-handoff.md` and `docs/emergency-payroll-real-settlement.md`.
 
@@ -139,7 +139,7 @@ CONFIRM RUNBOOK EXECUTION: RB-EMERGENCY-PAYROLL-SOV-001
 
 ---
 
-## Phase 3 � Payment routing by employee bucket
+## Phase 3 - Payment routing by employee bucket
 
 | Bucket | Count | Currency | Paying rail / bank | Connector |
 |--------|-------|----------|-------------------|-----------|
@@ -153,7 +153,7 @@ CONFIRM RUNBOOK EXECUTION: RB-EMERGENCY-PAYROLL-SOV-001
 
 ---
 
-## Phase 4 � Preflight and execution
+## Phase 4 - Preflight and execution
 
 ### Readiness (no dispatch)
 
@@ -183,7 +183,7 @@ python Scripts/execute_emergency_payroll_sovereign_orchestration.py --ceo-approv
 
 ---
 
-## Phase 5 � Statutory remittance (ZA)
+## Phase 5 - Statutory remittance (ZA)
 
 After salary wires, fund SARS remittance from TAC totals:
 
@@ -198,7 +198,7 @@ Source: `tac-statutory-summary-2026-06.json`
 
 ---
 
-## Phase 6 � Post-settlement evidence
+## Phase 6 - Post-settlement evidence
 
 - [ ] `RUNBOOK_EXECUTION_COMPLETED` audit events
 - [ ] Per-payment real `bankAck` (not transport-only success)
