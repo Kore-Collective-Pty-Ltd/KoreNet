@@ -45,6 +45,13 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from bank_acknowledgement_guard import (  # noqa: E402
+    require_verified_bank_acknowledgement,
+)
+
 try:
     import jwt as pyjwt
 
@@ -998,18 +1005,20 @@ class AccessBankTreasury10MInfinitePhoenixT0:
             "sovereign",
         )
 
-        # Generate ACK for each target
+        # These ACKs were generated here, not received. The loop minted a POSITIVE
+        # acknowledgement per target and logged "ACK POSITIVE" as though each had
+        # replied, so the pack reported network-wide confirmation that no target had
+        # ever sent. An acknowledgement can only come from the target itself.
         ack_results = []
         for target in ULL_BROADCAST_TARGETS:
             ack_results.append(
                 {
                     "target": target,
-                    "ack_id": f"ACK-{target}-{uuid.uuid4().hex[:8].upper()}",
-                    "ack_status": "POSITIVE",
-                    "ack_timestamp": self.timestamp.isoformat(),
+                    "ack": require_verified_bank_acknowledgement(
+                        target, broadcast_payload["broadcastId"]
+                    ),
                 }
             )
-            logger.info(f"  {target}: ACK POSITIVE")
 
         result = {
             "broadcast_id": broadcast_payload["broadcastId"],
