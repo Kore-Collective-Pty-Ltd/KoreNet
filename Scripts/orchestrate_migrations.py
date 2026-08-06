@@ -43,6 +43,7 @@ import argparse
 import importlib.util
 import json
 import os
+import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -154,6 +155,14 @@ _SSLMODE_VALUES = {
     "verifyca": "verify-ca",
     "verifyfull": "verify-full",
 }
+
+# psycopg2 embeds the whole connection string in some errors (e.g. DNS failure),
+# so raw exception text can carry the database password into logs and evidence.
+_SECRET_RE = re.compile(r"(?i)\b(password|pwd)\s*=\s*('[^']*'|\"[^\"]*\"|[^\s;'\"]+)")
+
+
+def redact_secrets(text: str) -> str:
+    return _SECRET_RE.sub(r"\1=***REDACTED***", text)
 
 
 def normalize_conn_string(raw: str):
@@ -415,7 +424,7 @@ class MigrationOrchestrator:
             info["status"] = "ROLLED_BACK" if self.rollback_revision else "COMPLETE"
         except Exception as exc:  # noqa: BLE001
             info["status"] = "FAILED"
-            info["error"] = str(exc)
+            info["error"] = redact_secrets(str(exc))
         finally:
             info["completed_at"] = datetime.now(timezone.utc).isoformat()
             info["duration_seconds"] = round(time.time() - start, 3)
@@ -429,6 +438,13 @@ class MigrationOrchestrator:
                 applied_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW()
             )
             """)
+        # Databases whose history table predates the VARCHAR(64) widening still
+        # have a 32-char column, which is narrower than PRODUCT_VERSION and makes
+        # every insert fail with 22001. CREATE TABLE IF NOT EXISTS cannot fix that.
+        cur.execute(
+            f"ALTER TABLE {self.HISTORY_TABLE} "
+            f"ALTER COLUMN product_version TYPE VARCHAR(64)"
+        )
 
     def _is_applied(self, cur, revision: str) -> bool:
         cur.execute(
@@ -456,14 +472,23 @@ class MigrationOrchestrator:
                 and len(revisions) > 1
                 and not self.dry_run
             ):
+                # Parallelise across targets, never within one. Two revisions for
+                # the same database both run CREATE TABLE IF NOT EXISTS on the
+                # history table, which is not race-safe in PostgreSQL, and
+                # intra-target order must be preserved anyway.
+                by_target: Dict[str, List[Dict[str, Any]]] = {}
+                for m in revisions:
+                    by_target.setdefault(m["target_database"], []).append(m)
+
+                def run_group(group: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+                    return [self.apply_revision(m) for m in group]
+
                 with ThreadPoolExecutor(
-                    max_workers=max(1, min(self.max_parallel_targets, len(revisions)))
+                    max_workers=max(1, min(self.max_parallel_targets, len(by_target)))
                 ) as pool:
-                    futures = {
-                        pool.submit(self.apply_revision, m): m for m in revisions
-                    }
+                    futures = {pool.submit(run_group, g): t for t, g in by_target.items()}
                     for fut in as_completed(futures):
-                        phase_results.append(fut.result())
+                        phase_results.extend(fut.result())
             else:
                 for m in revisions:
                     phase_results.append(self.apply_revision(m))
