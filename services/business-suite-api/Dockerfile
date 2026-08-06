@@ -10,14 +10,14 @@ WORKDIR /app
 # Non-root runtime user (KoreNet doctrine).
 RUN groupadd --system app && useradd --system --gid app --no-create-home app
 
-COPY requirements.txt ./
+COPY services/business-suite-api/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Minimal slice of the korenet_infrastructure package needed by the business
 # suite routers (business_suite/*, business_module_base, project_office_router,
 # persistence). The heavy core app module is intentionally NOT copied.
 COPY korenet_infrastructure ./korenet_infrastructure
-COPY app.py ./
+COPY services/business-suite-api/app.py ./
 
 USER app
 
