@@ -231,6 +231,8 @@ spec:
             - name: HEALTH_PORT
               value: "8080"
           envFrom:
+            - configMapRef:
+                name: omega10-tos-config
             - secretRef:
                 name: omega10-tos-secrets
           securityContext:
