@@ -68,6 +68,13 @@ from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4, LETTER
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch, mm
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from bank_acknowledgement_guard import (  # noqa: E402
+    require_verified_bank_acknowledgement,
+)
 from reportlab.platypus import (
     Image,
     PageBreak,
@@ -1252,7 +1259,10 @@ def generate_sniffsniff_trace(
             "ledger_status": "POSTED",
             "fund_location": "JPM_CLIENT_LEDGER",
             "visibility_status": "VISIBLE",
-            "spendable_status": "SPENDABLE",
+            # Spendability is the account-holding bank's statement; was a literal.
+            "spendable_confirmation": require_verified_bank_acknowledgement(
+                BENEFICIARY["bank_name"], transfer_result.uetr
+            ),
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
