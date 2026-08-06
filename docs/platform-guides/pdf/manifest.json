@@ -1,0 +1,33 @@
+{
+  "status": "CONTROLLED_REFERENCE",
+  "generatedFrom": [
+    {
+      "source": "docs/platform-guides/PLATFORM_EXECUTIVE_OVERVIEW.md",
+      "sourceSha256": "3b24032c24a94f425a9aa02da3423fd53752b33d01d9367fddb26baa90d7d3f5",
+      "pdf": "docs/platform-guides/pdf/PLATFORM_EXECUTIVE_OVERVIEW.pdf",
+      "pdfSha256": "54928e97778000b5d883ace723db4681115dd63f6017545bc6eeda4424e928ee",
+      "sizeBytes": 5150
+    },
+    {
+      "source": "docs/platform-guides/PLATFORM_OPERATIONS_GUIDE.md",
+      "sourceSha256": "d007478d696f7da3ba14e00bb36e0bec2050f8c4c202551f0dd9958bc4d18fd7",
+      "pdf": "docs/platform-guides/pdf/PLATFORM_OPERATIONS_GUIDE.pdf",
+      "pdfSha256": "f49ed87135dd38443bd8163ca9a50368a6a08d446fc6214ab1d0f18bc63c8019",
+      "sizeBytes": 5890
+    },
+    {
+      "source": "docs/platform-guides/PLATFORM_TECHNICAL_GUIDE.md",
+      "sourceSha256": "99bb125cba1f1d75aaced42c4e19f2b6fa9d20a066784891380a33232b2ac024",
+      "pdf": "docs/platform-guides/pdf/PLATFORM_TECHNICAL_GUIDE.pdf",
+      "pdfSha256": "33922e59f27930bbbbb19bb686f98034e8cf4439a5e2543294d619cfb43a78a2",
+      "sizeBytes": 5809
+    },
+    {
+      "source": "docs/platform-guides/INSTITUTIONAL_INTEGRATION_GUIDE.md",
+      "sourceSha256": "74ff82b7eaa4674c20c9cb91ceed70d7661e50f9225521d619a7446b67cb7e19",
+      "pdf": "docs/platform-guides/pdf/INSTITUTIONAL_INTEGRATION_GUIDE.pdf",
+      "pdfSha256": "7ab0b1d5ea1e5dc07a342f56691ba9da0cae8c53d308e6105301152f59187a90",
+      "sizeBytes": 5512
+    }
+  ]
+}
