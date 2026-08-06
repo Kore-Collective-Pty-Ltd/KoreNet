@@ -67,31 +67,16 @@ UNREMEDIATED = frozenset(
         "execute_2m_zar_capitec_e2e_comprehensive.py",
         "execute_5000_credit_restore_sovereign_stack.py",
         "execute_absa_1m_zar_jj_pereira_omnifinal_mx_t0.py",
-        "execute_absa_treasury_100k_zar_nedbank_nelmaimela_omnifinal_mx_t0.py",
-        "execute_absa_treasury_20m_zar_kgori_core_holdings_fnb_omnifinal_mx_t0.py",
-        "execute_absa_treasury_48m_zar_sagadevan_chetty_fnb_omnifinal_mx_t0.py",
-        "execute_absa_treasury_500k_zar_zizhou_fnb_omnifinal_mx_t0.py",
-        "execute_absa_treasury_8m_zar_wimalia_fnb_omnifinal_mx_t0.py",
-        "execute_absa_treasury_nelmaimela_holdings_omnifinal_mx_t0.py",
         "execute_blackstone_dual_50m_eur_sepa_hmk_atreides.py",
         "execute_blackstone_dual_sepa_transfers_atreides_hmk.py",
         "execute_blackstone_hmk_49m_eur_sepa.py",
         "execute_capitec_50k_zar_j_van_der_byl.py",
-        "execute_capitec_business_1b_zar_absa_treasury_samos_t0.py",
         "execute_chris_visser_250k_zar_capitec_omnifinal_mx_t0.py",
         "execute_chris_visser_300k_zar_sarb_rtgs_capitec_rtgs_t0.py",
-        "execute_fnb_60k_zar_global_investment_partners_sovereign_t0.py",
-        "execute_fnb_treasury_200m_zar_fine_uniform_clothing_omnifinal_mx_t0.py",
         "execute_fnb_treasury_20k_zar_bw_maiden_t0_eft_omnivision.py",
-        "execute_fnb_treasury_2m_zar_63029307914_omnifinal_mx_t0.py",
         "execute_jpm_treasury_1b_kairos_solutions_bofa_t0_force_release.py",
         "execute_jpm_treasury_200m_consummate_investments_t0_force_release.py",
-        "execute_jpm_treasury_book_transfer_500m_usd_galligan.py",
-        "execute_jpm_treasury_ledger_to_ledger_100m_usd_allegiance.py",
-        "execute_nedbank_treasury_950m_zar_fnb_farouk_mowzer_omnifinal_mx_t0.py",
-        "execute_sarb_treasury_114k_castello_di_monte_fnb_nostro_omnifinal_mx_t0.py",
         "execute_t0_universal_settlement_shees_rayfx_20260125.py",
-        "execute_ubs_treasury_2x250m_eur_quantum_capital_group_gfo_t0.py",
         "generate_r500m_zar_marjorie_bingham_deep_trace.py",
         "post_settlement_monitoring_nostro_reconciliation.py",
         "reexecute_all_global_payments.py",
@@ -131,7 +116,7 @@ UNREMEDIATED = frozenset(
 )
 
 # Count after the detection widening; must never increase.
-BASELINE_UNREMEDIATED_COUNT = 66
+BASELINE_UNREMEDIATED_COUNT = 52
 
 
 # Vendored or generated trees: not ours to fix, and scanning them buries real hits.
