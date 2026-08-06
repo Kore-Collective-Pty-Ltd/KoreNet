@@ -60,6 +60,7 @@ UNREMEDIATED = frozenset(
     {
         # compiles + performs I/O — the live risk
         "Scripts/create_koreone_black_series_citibank_ny.py",
+        "_survey.py",
         "execute_100k_zar_fnb_nombulelo.py",
         "execute_10m_usd_emirates_t0_settlement.py",
         "execute_250k_gbp_barclays_treasury_fps_fitzgerald_rea.py",
