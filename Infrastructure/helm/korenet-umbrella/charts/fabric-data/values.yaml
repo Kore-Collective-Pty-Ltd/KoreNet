@@ -6,6 +6,20 @@ image:
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
+ledgerApi:
+  enabled: false
+  image:
+    repository: korenetsacr.azurecr.io/korenet/fabric-ledger-api
+    tag: ''
+    digest: ''
+    pullPolicy: IfNotPresent
+  resources:
+    limits:
+      cpu: 250m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
 serviceAccount:
   create: true
   annotations: {}
@@ -64,6 +78,13 @@ ingress:
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
+    - fabric.korenet.cloud
+    - fabric-data.korenet.cloud
+ledgerIngress:
+  enabled: false
+  className: nginx
+  tlsSecretName: wildcardcloudcert-fullchain
+  hosts:
     - fabric.korenet.cloud
     - fabric-data.korenet.cloud
 env:
