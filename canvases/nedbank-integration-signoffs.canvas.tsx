@@ -28,7 +28,7 @@ const NOSTRO_ACCT = '19870727451';
 const BRANCH_CODE = '198765';
 const CAPTION = `${SWIFT} | ${CORRIDOR} | ${DEPLOY_TAG}`;
 const BOARD_NA_NOTE =
-  'No board-resolution gate in welcome pack or vault config � N/A by design, not pending or blocked.';
+  'No board-resolution gate in welcome pack or vault config - N/A by design, not pending or blocked.';
 const BIC_NOTE = 'NEDZAZAJJ is not in the BIC correspondent DB; canonical SWIFT is NEDSZAJJ (africa_south corridor).';
 
 const COLUMNS = [
@@ -207,8 +207,8 @@ export default function NedbankIntegrationSignoffs() {
     <Stack gap={20}>
       <Stack gap={6}>
         <H1>{BANK_NAME} integration signoff heatmap</H1>
-        <Text tone="secondary">{CAPTION} � refreshed {REFRESHED}</Text>
-        <Text tone="secondary">Branch {BRANCH_CODE} � {BIC_NOTE}</Text>
+        <Text tone="secondary">{CAPTION} - refreshed {REFRESHED}</Text>
+        <Text tone="secondary">Branch {BRANCH_CODE} - {BIC_NOTE}</Text>
       </Stack>
 
       <Grid columns={4} gap={12}>
@@ -228,7 +228,7 @@ export default function NedbankIntegrationSignoffs() {
         ]}
       />
 
-      <Callout tone="success" title={`${SWIFT}: 8/8 signoff gates � SARB regulatory + treasury ack`}>
+      <Callout tone="success" title={`${SWIFT}: 8/8 signoff gates - SARB regulatory + treasury ack`}>
         Evidence under deployments/sovereign_evidence/signoff_overrides/NEDSZAJJ/. Corridor vault: {CORRIDOR}.
         Aliases: NEDSZAJJ, NEDBANK.
       </Callout>
@@ -237,7 +237,7 @@ export default function NedbankIntegrationSignoffs() {
         {BIC_NOTE}
       </Callout>
 
-      <Callout tone="success" title="Board is not a column � N/A by design">
+      <Callout tone="success" title="Board is not a column - N/A by design">
         {BOARD_NA_NOTE}
       </Callout>
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Repair FastAPI Container App 504 � sync secrets/env and optional AKS ExternalName bridge.
+# Repair FastAPI Container App 504 - sync secrets/env and optional AKS ExternalName bridge.
 # Manual-only path (GHA deploy disabled). Uses service principal from env or AKS korenet-secrets.
 set -euo pipefail
 

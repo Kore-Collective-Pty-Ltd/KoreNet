@@ -2,7 +2,7 @@
 
   * `new_correlation_id()` — RFC 4122 v4 correlation id.
   * `LickSigner` — per-service HMAC-SHA256 LICK signatures (NO_SIGNATURE_NO_TRUST).
-  * `JwtVerifier` — inbound RS256 JWT verification, fail-closed when enforced.
+    * `JwtVerifier` — inbound RS256/HS256 JWT verification with isolated keys.
 
 No secret is ever hardcoded; keys are read from `Settings` (Key Vault in prod).
 """
@@ -135,19 +135,39 @@ class JwtVerifier:
             raise SecurityError(
                 "JWT_MISSING", "Authorization bearer token required.", http_status=401
             )
-        if not self._settings.jwt_public_key:
-            raise SecurityError(
-                "JWT_KEY_NOT_PROVISIONED",
-                "Inbound JWT verification key is not provisioned; failing closed.",
-                http_status=503,
-            )
         try:
             import jwt  # PyJWT
 
+            algorithm = jwt.get_unverified_header(token).get("alg")
+            if algorithm not in {"RS256", "HS256"}:
+                raise SecurityError(
+                    "JWT_ALGORITHM_NOT_ALLOWED",
+                    "Inbound JWT algorithm is not allowed.",
+                    http_status=401,
+                )
+            if algorithm == "RS256":
+                key = self._settings.jwt_public_key
+                if not key:
+                    raise SecurityError(
+                        "JWT_KEY_NOT_PROVISIONED",
+                        "Inbound RS256 verification key is not provisioned; "
+                        "failing closed.",
+                        http_status=503,
+                    )
+            else:
+                key = self._settings.korenet_jwt_secret
+                if not key:
+                    raise SecurityError(
+                        "JWT_HMAC_KEY_NOT_PROVISIONED",
+                        "Inbound HS256 verification key is not provisioned; "
+                        "failing closed.",
+                        http_status=503,
+                    )
+
             claims = jwt.decode(
                 token,
-                self._settings.jwt_public_key,
-                algorithms=["RS256"],
+                key,
+                algorithms=[algorithm],
                 audience=self._settings.auth_audience,
                 issuer=self._settings.auth_issuer,
                 options={"require": ["exp", "iat", "iss", "aud"]},
