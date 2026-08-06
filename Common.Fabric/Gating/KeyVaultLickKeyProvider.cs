@@ -145,16 +145,30 @@ public class KeyVaultLickKeyProvider : IKeyVaultLickKeyProvider
     {
         try
         {
-            // Try service principal credentials first
             var clientId = Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_ID") 
                 ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_ID");
             var clientSecret = Environment.GetEnvironmentVariable("AZURE_AD_CLIENT_SECRET") 
                 ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_SECRET");
             var tenantId = Environment.GetEnvironmentVariable("AZURE_AD_TENANT_ID") 
                 ?? Environment.GetEnvironmentVariable("AZURE_TENANT_ID");
-            
+            var federatedTokenFile = Environment.GetEnvironmentVariable("AZURE_FEDERATED_TOKEN_FILE");
+
             Azure.Core.TokenCredential credential;
-            if (!string.IsNullOrEmpty(clientId) && !string.IsNullOrEmpty(clientSecret) && !string.IsNullOrEmpty(tenantId))
+            if (!string.IsNullOrEmpty(federatedTokenFile)
+                && !string.IsNullOrEmpty(clientId)
+                && !string.IsNullOrEmpty(tenantId))
+            {
+                // Under AKS Workload Identity AZURE_CLIENT_ID is a managed identity, which Entra
+                // rejects on the client-secret flow (AADSTS7000232) even if a secret is also present.
+                credential = new WorkloadIdentityCredential(new WorkloadIdentityCredentialOptions
+                {
+                    TenantId = tenantId,
+                    ClientId = clientId,
+                    TokenFilePath = federatedTokenFile,
+                });
+                _logger.LogInformation("Using WorkloadIdentityCredential for Key Vault");
+            }
+            else if (!string.IsNullOrEmpty(clientId) && !string.IsNullOrEmpty(clientSecret) && !string.IsNullOrEmpty(tenantId))
             {
                 credential = new ClientSecretCredential(tenantId, clientId, clientSecret);
                 _logger.LogInformation("Using service principal credentials for Key Vault");
