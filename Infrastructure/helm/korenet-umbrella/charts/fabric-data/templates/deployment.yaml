@@ -159,14 +159,15 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
-        {{- if .Values.ledgerApi.enabled }}
+        {{- if (.Values.ledgerApi).enabled }}
+        {{- $ledgerImg := (.Values.ledgerApi).image | default dict }}
         - name: fabric-ledger-api
-          image: {{- if .Values.ledgerApi.image.digest }}
-            "{{ .Values.ledgerApi.image.repository }}@{{ .Values.ledgerApi.image.digest }}"
+          image: {{- if $ledgerImg.digest }}
+            "{{ required "ledgerApi.image.repository is required when ledgerApi is enabled" $ledgerImg.repository }}@{{ $ledgerImg.digest }}"
             {{- else }}
-            "{{ .Values.ledgerApi.image.repository }}:{{ required "ledgerApi.image.tag is required when ledgerApi is enabled without a digest" .Values.ledgerApi.image.tag }}"
+            "{{ required "ledgerApi.image.repository is required when ledgerApi is enabled" $ledgerImg.repository }}:{{ required "ledgerApi.image.tag is required when ledgerApi is enabled without a digest" $ledgerImg.tag }}"
             {{- end }}
-          imagePullPolicy: {{ .Values.ledgerApi.image.pullPolicy }}
+          imagePullPolicy: {{ $ledgerImg.pullPolicy | default "IfNotPresent" }}
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -227,7 +228,7 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           resources:
-            {{- toYaml .Values.ledgerApi.resources | nindent 12 }}
+            {{- toYaml ((.Values.ledgerApi).resources | default dict) | nindent 12 }}
           volumeMounts:
             - name: tmp
               mountPath: /tmp
