@@ -2,7 +2,7 @@
 CREATE TABLE IF NOT EXISTS "CardRecords" (
     "Id" VARCHAR(34) PRIMARY KEY,
     "CardNumberHash" VARCHAR(255) NOT NULL UNIQUE,
-    "CardLast4" VARCHAR(4) NOT NULL,
+    "LastFourDigits" VARCHAR(4) NOT NULL,
     "CardNetwork" VARCHAR(50) NOT NULL,
     "VaultId" VARCHAR(34),
     "IsPrimaryFunding" BOOLEAN NOT NULL DEFAULT FALSE,
@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS "CardRecords" (
 );
 
 CREATE INDEX IF NOT EXISTS "IX_CardRecords_CardNumberHash" ON "CardRecords" ("CardNumberHash");
-CREATE INDEX IF NOT EXISTS "IX_CardRecords_CardLast4" ON "CardRecords" ("CardLast4");
+CREATE INDEX IF NOT EXISTS "IX_CardRecords_LastFourDigits" ON "CardRecords" ("LastFourDigits");
 CREATE INDEX IF NOT EXISTS "IX_CardRecords_VaultId" ON "CardRecords" ("VaultId");
 
 CREATE TABLE IF NOT EXISTS "CardVaultPairings" (
@@ -77,6 +77,3 @@ CREATE INDEX IF NOT EXISTS "IX_CardTransactions_VaultId" ON "CardTransactions" (
 CREATE INDEX IF NOT EXISTS "IX_CardTransactions_SettlementId" ON "CardTransactions" ("SettlementId");
 CREATE INDEX IF NOT EXISTS "IX_CardTransactions_TransactionStatus" ON "CardTransactions" ("TransactionStatus");
 CREATE INDEX IF NOT EXISTS "IX_CardTransactions_CreatedAt" ON "CardTransactions" ("CreatedAt");
-
-
-COMMIT;
