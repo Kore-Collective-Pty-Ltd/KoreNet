@@ -76,6 +76,11 @@ namespace Fabric.Data.Data
         public DbSet<CreditLineTransactionEntity> CreditLineTransactions { get; set; }
 
         public DbSet<AuditEventEntity> AuditEvents { get; set; }
+        public DbSet<FabricLedgerEntryEntity> FabricLedgerEntries { get; set; }
+        public DbSet<FabricLedgerTransactionEntity> FabricLedgerTransactions { get; set; }
+        public DbSet<FabricLedgerAuditEntryEntity> FabricLedgerAuditEntries { get; set; }
+        public DbSet<FabricLedgerReconciliationEntity> FabricLedgerReconciliations { get; set; }
+        public DbSet<FabricInstitutionTopologyEntity> FabricInstitutionTopologies { get; set; }
 
         public DbSet<KoreIdAnchorEntity> KoreIdAnchors { get; set; }
         public DbSet<BeneficiaryEntity> Beneficiaries { get; set; }

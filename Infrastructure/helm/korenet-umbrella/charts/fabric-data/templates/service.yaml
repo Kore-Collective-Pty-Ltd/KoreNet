@@ -12,4 +12,10 @@ spec:
       protocol: {{ .protocol }}
       name: {{ .name }}
     {{- end }}
+    {{- if .Values.ledgerApi.enabled }}
+    - port: 8081
+      targetPort: ledger-api
+      protocol: TCP
+      name: ledger
+    {{- end }}
   selector: {{ include "fabric-data.selectorLabels" . | nindent 4 }}
