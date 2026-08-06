@@ -1,0 +1,63 @@
+name: Migrations CI
+
+# CI-only workflow. Deploy is intentionally absent: per AGENTS.md, GitHub Actions
+# deploy is disabled (deploy workflows are archived under
+# .github/workflows/_archived-deploy/).
+#
+# The migration layer previously had no CI of its own. Its tests only ran when a
+# change happened to touch tests/**, which triggers koreacademy-ci.yml - and that
+# workflow runs tests/test_koreacademy_modules.py, not these. So a change to the
+# orchestrator, the registry or a migration script could land with the migration
+# tests never having executed.
+#
+# These tests are hermetic: they never open a database connection, so no secrets
+# or network access are required.
+
+on:
+  push:
+    # Scope push CI to main only; feature branches are covered by pull_request.
+    branches: [main]
+    paths:
+      - 'Scripts/orchestrate_migrations.py'
+      - 'Scripts/run_migration_orchestration.py'
+      - '_apply_pending_migrations.py'
+      - 'korenet_infrastructure/persistence/migrations/**'
+      - 'Fabric.Data/Migrations/**'
+      - 'tests/test_orchestrate_migrations.py'
+      - 'tests/test_database_bootstrap_migration.py'
+      - '.github/workflows/migrations-ci.yml'
+  pull_request:
+    paths:
+      - 'Scripts/orchestrate_migrations.py'
+      - 'Scripts/run_migration_orchestration.py'
+      - '_apply_pending_migrations.py'
+      - 'korenet_infrastructure/persistence/migrations/**'
+      - 'Fabric.Data/Migrations/**'
+      - 'tests/test_orchestrate_migrations.py'
+      - 'tests/test_database_bootstrap_migration.py'
+      - '.github/workflows/migrations-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  migration-tests:
+    name: Migration tests
+    runs-on: [self-hosted, linux]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest psycopg2-binary
+
+      - name: Run migration tests
+        run: pytest tests/test_orchestrate_migrations.py tests/test_database_bootstrap_migration.py -q
