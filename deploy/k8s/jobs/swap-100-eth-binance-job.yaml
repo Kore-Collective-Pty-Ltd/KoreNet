@@ -1,4 +1,4 @@
-# Swap leg only � run after prep-bridge and fund-treasury-eth-gas jobs succeed.
+# Swap leg only - run after prep-bridge and fund-treasury-eth-gas jobs succeed.
 apiVersion: batch/v1
 kind: Job
 metadata:

@@ -72,7 +72,7 @@ $env:SENTINEL_BEARER = az keyvault secret show --vault-name koreconfigsa --name 
 $env:PNR_BEARER_TOKEN = $env:SENTINEL_BEARER
 ```
 
-## Phase 9 � platform wiring environment
+## Phase 9 - platform wiring environment
 
 Phase 9 runs `docs/treasury/sovereign-liquidity/scripts/platform_wiring.py`, which reads these **exact** environment variable names:
 
@@ -98,7 +98,7 @@ Azure resources (from fleet wiring): Service Bus namespace `korenet-servicebus` 
 
 ### Operator setup (Windows PowerShell)
 
-**Option A � helper script (recommended):**
+**Option A - helper script (recommended):**
 
 ```powershell
 cd C:\Code\KoreNetFinal\KoreNet
@@ -109,7 +109,7 @@ Copy-Item docs\treasury\sovereign-liquidity\scripts\.env.phase9.example docs\tre
 . .\docs\treasury\sovereign-liquidity\scripts\load_phase9_env.ps1
 ```
 
-**Option B � manual `az` fetch (current session only):**
+**Option B - manual `az` fetch (current session only):**
 
 ```powershell
 $vault = "koreconfigsa"
@@ -132,5 +132,5 @@ Example files: `config/sovereign-liquidity/phase9-platform.env.example`, `docs/t
 
 ## Related runbooks
 
-- [RB-PNR-GOLIVE-ARM-20260612](../../../Scripts/execute_pnr_golive_arm_20260612.py) � cluster PNR arming
-- `sovereign-liquidity-quorum-finalize-v1` � quorum seal via `finalize_quorum.py`
+- [RB-PNR-GOLIVE-ARM-20260612](../../../Scripts/execute_pnr_golive_arm_20260612.py) - cluster PNR arming
+- `sovereign-liquidity-quorum-finalize-v1` - quorum seal via `finalize_quorum.py`

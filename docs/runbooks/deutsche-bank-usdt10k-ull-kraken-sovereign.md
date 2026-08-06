@@ -1,4 +1,4 @@
-# Deutsche Bank USDT 10K � ULL Bridge to Kraken (Sovereign Stack)
+# Deutsche Bank USDT 10K - ULL Bridge to Kraken (Sovereign Stack)
 
 Operator runbook for moving **10,000 USDT** from the **Deutsche Bank institutional vault** through the **Universal Ledger (ULL) blockchain bridge** into the **Kraken institutional wallet**, using the full KoreNet sovereign stack (LICK, UV, GFO, orchestrator, evidence packs).
 
@@ -11,7 +11,7 @@ Operator runbook for moving **10,000 USDT** from the **Deutsche Bank institution
 | Field | Value |
 | --- | --- |
 | **runbookId** | `RB-DEUTSCHE-USDT10K-ULL-KRAKEN-001` |
-| **Name** | Deutsche Bank USDT 10K � ULL ? Kraken Institutional |
+| **Name** | Deutsche Bank USDT 10K - ULL ? Kraken Institutional |
 | **Risk** | CRITICAL |
 | **Requires confirmation** | true |
 | **Error routing topic** | `korenet-payment-errors` (payment/crypto transfer class) |
@@ -53,7 +53,7 @@ MCP / fleet execution surface: `runbooks_execute` with `runbookId`, `confirmatio
 | `krakenWithdrawalKey` | yes | policy name only | Kraken pre-approved withdrawal key label (not the secret value) |
 | `approvedExecution` | yes | `true` | Fail-gate: must be true for production transfer |
 | `signers` | yes | `["bryan-maiden","general-benjii"]` | Match liquidity-bridge and sovereign payment conventions |
-| `koreId` | generated | � | Issued at execution via `IKoreIdService`; bind to all phases |
+| `koreId` | generated | - | Issued at execution via `IKoreIdService`; bind to all phases |
 | `uetr` | optional | UUIDv4 lowercase | Use when cross-rail evidence requires UETR |
 | `dryRun` | optional | `true` for first pass | Read-only preflight only; no draw, bridge, or Kraken withdraw |
 
@@ -99,11 +99,11 @@ Board signoff must show `bankSlug: deutsche-bank`, `swiftBic: DEUTDEFF`, and `so
 | Resource | Identifier | Config reference |
 | --- | --- | --- |
 | Deutsche USDT vault | `KORE-USDT-VAULT-20B-DEUTSCHE` | `config/vaults/kraken-vault-pairing.yaml` (pairing `KORE-PAIR-KRAKEN-DEUTSCHE-001`) |
-| Kraken institutional wallet | `KRAKEN-INST-WALLET` | Same file � `wallet.walletId` |
-| Kraken exchange vault | `VAULT-EXCH-20260202014758-9942DF5B` | Same file � `vaultPairings[0]` |
+| Kraken institutional wallet | `KRAKEN-INST-WALLET` | Same file - `wallet.walletId` |
+| Kraken exchange vault | `VAULT-EXCH-20260202014758-9942DF5B` | Same file - `vaultPairings[0]` |
 | Vale bridge (internal) | `http://vale.korenet.svc:80` | `bridgeConnections.vale.internalEndpoint` |
 
-### Secrets and Key Vault (names only � never log values)
+### Secrets and Key Vault (names only - never log values)
 
 | Secret name | Vault | Consumed as |
 | --- | --- | --- |
@@ -115,7 +115,7 @@ Board signoff must show `bankSlug: deutsche-bank`, `swiftBic: DEUTDEFF`, and `so
 | `bank-deutsche-base-url` | Key Vault (umbrella) | `Infrastructure/helm/umbrella-controlplane/values.yaml` |
 | Production JWT | `korenet-secrets` / `jwt-secret-key` | Bearer for gated API calls |
 
-Documented in `KoreNet.API/DEPLOYMENT-KV-SECRETS.md` (Kraken section). Verify secrets exist with Azure CLI or workload identity � do not paste secret material into tickets or chat.
+Documented in `KoreNet.API/DEPLOYMENT-KV-SECRETS.md` (Kraken section). Verify secrets exist with Azure CLI or workload identity - do not paste secret material into tickets or chat.
 
 ### ULL deployment health
 
@@ -135,13 +135,13 @@ Helm chart: `Infrastructure/helm/korenet-umbrella/charts/ull` (`fullnameOverride
 - `NO_MOCKS`, `NO_STUBS`, `NO_SIMULATION`, `PRODUCTION_MODE` enabled on ULL/API (see ULL chart env).
 - `BLOCKCHAIN_MODE=PRODUCTION` on ULL deployment.
 - No placeholder Kraken or JWT values in the execution shell.
-- `.agents/skills/testing-payment-execution` � use for script smoke only; payment dispatch still requires this runbook confirmation.
+- `.agents/skills/testing-payment-execution` - use for script smoke only; payment dispatch still requires this runbook confirmation.
 
 ### correlationId guidance
 
 1. Generate once at runbook start: `correlationId = <uuidv4>` (lowercase hyphenated).
 2. Include in: ULL bridge request body (`UniversalLedgerBridgeRequest.CorrelationId`), vault transfer audit, Kraken order/withdraw audit, Service Bus payment error events, Teams ops alert, evidence JSON under `deployments/sovereign_evidence/` or timestamped execution folder.
-3. Never reuse a `correlationId` from a failed attempt for a retry � issue a new id and link via `priorCorrelationId` in notes only.
+3. Never reuse a `correlationId` from a failed attempt for a retry - issue a new id and link via `priorCorrelationId` in notes only.
 4. Structured logs must be JSON: `{ "correlationId", "runbookId", "koreId", "phase", "outcome" }`.
 
 ---
@@ -167,31 +167,31 @@ Do not continue if any gate is red:
 
 All steps assume an authorized operator. **Steps 8�11 are state-changing** and require the confirmation phrase.
 
-### Step 1 � Evidence and corridor lock (read-only)
+### Step 1 - Evidence and corridor lock (read-only)
 
 1. Verify `deutsche-bank-SOV-RESUME-ALL-20260521.json` board signoff and global activation entries for `DEUTSCHE` and `KRAKEN`.
 2. Record `correlationId`, `runbookId`, vault ids, and amount in the operator bridge channel.
 3. Stop on any mismatch between parameters and pairing config.
 
-### Step 2 � ULL and API preflight (read-only)
+### Step 2 - ULL and API preflight (read-only)
 
 1. Run `Scripts/ops/ensure-ull-deployment.ps1` if readiness was failing (see `docs/ops/ull-deployment-2026-05-21.md`).
 2. Confirm bridge health and readiness URLs (table above).
-3. Optional: `GET /api/v1/exchange/kraken/ticker/USDTUSD` (anonymous) for market sanity � not authorization to transfer.
+3. Optional: `GET /api/v1/exchange/kraken/ticker/USDTUSD` (anonymous) for market sanity - not authorization to transfer.
 
-### Step 3 � Vault balance and pairing (read-only)
+### Step 3 - Vault balance and pairing (read-only)
 
-1. `GET /api/vault/{sourceVaultId}/aggregated-balance` � confirm ? 10,000 USDT available.
-2. `GET /api/vault/{sourceVaultId}/paired-wallet-balances` � reconcile with Kraken pairing addresses in `kraken-vault-pairing.yaml` (names/ids only in logs).
+1. `GET /api/vault/{sourceVaultId}/aggregated-balance` - confirm ? 10,000 USDT available.
+2. `GET /api/vault/{sourceVaultId}/paired-wallet-balances` - reconcile with Kraken pairing addresses in `kraken-vault-pairing.yaml` (names/ids only in logs).
 3. Document baseline balances in evidence folder keyed by `correlationId`.
 
-### Step 4 � Kraken connectivity (read-only)
+### Step 4 - Kraken connectivity (read-only)
 
-1. With production Bearer JWT, `GET /api/v1/exchange/kraken/balance` � confirms API key resolution from Key Vault.
+1. With production Bearer JWT, `GET /api/v1/exchange/kraken/balance` - confirms API key resolution from Key Vault.
 2. Verify institutional wallet mapping `KRAKEN-INST-WALLET` ? `VAULT-EXCH-20260202014758-9942DF5B`.
 3. Fail closed on 401/403 from Kraken.
 
-### Step 5 � Shadow ledger seed (optional, gated)
+### Step 5 - Shadow ledger seed (optional, gated)
 
 If corridor policy requires shadow entry before draw:
 
@@ -208,7 +208,7 @@ If corridor policy requires shadow entry before draw:
 
 Expect `success: true`, `failGated: true`, `created: true`.
 
-### Step 6 � Operator confirmation (mandatory)
+### Step 6 - Operator confirmation (mandatory)
 
 Agent proposes runbook with parameters and expected outcome. Operator must reply with:
 
@@ -216,11 +216,11 @@ Agent proposes runbook with parameters and expected outcome. Operator must reply
 
 Without this exact string, abort and publish audit to `korenet-infrastructure-errors`.
 
-### Step 7 � Vault USDT draw (state-changing)
+### Step 7 - Vault USDT draw (state-changing)
 
 Route: `POST /api/vault/KORE-USDT-VAULT-20B-DEUTSCHE/transfer-usdt`
 
-Body (illustrative � align with `USDTTransferRequest` and internal routing to ULL/Vale):
+Body (illustrative - align with `USDTTransferRequest` and internal routing to ULL/Vale):
 
 ```json
 {
@@ -236,7 +236,7 @@ Capture `transferId`, `koreId`, audit events. On failure ? `korenet-vault-errors
 
 Alternative sovereign script reference (operator CLI, not agent-autonomous): repo root `execute_deutsche_bank_kore_usdt_vault_166b_usdt_20k_eth.py` or `scripts/deutsche_bank_universal_ledger_clearance_funds_release.py` only when explicitly approved and wired to this `correlationId`.
 
-### Step 8 � ULL bridge phases (state-changing)
+### Step 8 - ULL bridge phases (state-changing)
 
 Execute in order; stop on any `failGated` error:
 
@@ -265,26 +265,26 @@ Or consolidated: `POST .../run-all` with the same body when policy allows atomic
 
 Service Bus topic on broadcast: per `UniversalLedgerBridgeBroadcastResult.ServiceBusTopic` (audit trail).
 
-### Step 9 � Vale / exchange bridge to Kraken (state-changing)
+### Step 9 - Vale / exchange bridge to Kraken (state-changing)
 
 1. `UniversalValeBridgeService.BridgeCryptoExchangeAsync("kraken", "USDT", 10000, <destAddress>, "KORE-USDT-VAULT-20B-DEUTSCHE")` via production API surface (`api/bridge/vale/crypto-transfer` or orchestrated equivalent).
 2. Confirm Vale internal endpoint `http://vale.korenet.svc:80` healthy.
 3. Audit: `ValeBridgeCryptoTransferInitiated` / `ValeBridgeCryptoTransferCompleted`.
 
-### Step 10 � Kraken institutional credit (state-changing)
+### Step 10 - Kraken institutional credit (state-changing)
 
 Confirm funds landed in Kraken custody:
 
-1. `GET /api/v1/exchange/kraken/balance` � USDT increase ? 10,000 (net of fees).
+1. `GET /api/v1/exchange/kraken/balance` - USDT increase ? 10,000 (net of fees).
 2. If policy uses internal ledger credit instead of on-chain deposit, follow treasury ops playbook for exchange vault `VAULT-EXCH-20260202014758-9942DF5B`.
 
 Optional withdraw to external address only if runbook scope extends (not default for this runbook).
 
-### Step 11 � Postflight evidence and GFO (read-only + audit)
+### Step 11 - Postflight evidence and GFO (read-only + audit)
 
 1. Generate pay pack / execution summary PDF per `.agents/skills/testing-payment-packs` conventions.
 2. Write execution summary JSON under a timestamped folder; include `runbookId`, `correlationId`, `koreId`, phase outcomes, LICK/UV counts.
-3. Run GFO spot-check (16 ops on ULL chart or 36/777 per org policy) � record `operations_completed` without marking complete unless all required ops executed.
+3. Run GFO spot-check (16 ops on ULL chart or 36/777 per org policy) - record `operations_completed` without marking complete unless all required ops executed.
 4. Post Teams structured alert with `correlationId` (no secrets, no full wallet addresses in public channels).
 
 ---
@@ -313,8 +313,8 @@ Response shapes (illustrative): `{ "success": true, "koreId", "transferId", "cor
 | Pre-confirmation | Abort freely; no state change. Document reason with `correlationId`. |
 | Post vault draw, ULL fails | **Stop.** Do not retry Kraken credit. Open incident; publish `korenet-payment-errors`. Preserve vault `transferId`; run reconcile on ULL. |
 | ULL succeeded, Kraken not credited | Hold corridor; `POST .../reconcile` with same `koreId`; escalate to Lord Vader / treasury ops. |
-| Duplicate execution detected | Fail-closed; duplicate detection in universal pipeline � do not re-confirm same amount without new `correlationId`. |
-| ULL deployment broken | Run `Scripts/ops/ensure-ull-deployment.ps1`; roll back Helm image tag only via separate infra runbook � not in payment path. |
+| Duplicate execution detected | Fail-closed; duplicate detection in universal pipeline - do not re-confirm same amount without new `correlationId`. |
+| ULL deployment broken | Run `Scripts/ops/ensure-ull-deployment.ps1`; roll back Helm image tag only via separate infra runbook - not in payment path. |
 | Kraken API key compromise suspected | Rotate `KRAKEN_API_KEY` / `KRAKEN_API_SECRET` in `koreconfigsa` via Key Vault rotation runbook; revoke active keys at Kraken. |
 
 **No automatic reversal of on-chain or exchange movements.** Any compensating transfer requires a new runbook and confirmation phrase.
@@ -329,7 +329,7 @@ Response shapes (illustrative): `{ "success": true, "koreId", "transferId", "cor
 | ULL deployment recovery | `docs/ops/ull-deployment-2026-05-21.md` |
 | Liquidity bridge USDT (different corridor) | `docs/runbooks/liquidity-bridge-erc20-usdt.md` |
 | Kraken ? Deutsche pairing | `config/vaults/kraken-vault-pairing.yaml` |
-| Kraken API | `KoreNet.API/Controllers/KrakenController.cs` � `/api/v1/exchange/kraken` |
+| Kraken API | `KoreNet.API/Controllers/KrakenController.cs` - `/api/v1/exchange/kraken` |
 | ULL bridge API | `KoreNet.API/Controllers/UniversalBlockchainLedgerBridgeController.cs` |
 | Payment execution testing | `.agents/skills/testing-payment-execution/SKILL.md` |
 | OpenAPI runbook execute | `docs/integration/runbooks-openapi.yaml` |

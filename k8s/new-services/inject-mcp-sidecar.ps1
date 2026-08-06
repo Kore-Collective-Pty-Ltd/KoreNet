@@ -4,7 +4,7 @@
     Inject MCP bundle sidecar env/config into KoreNet agent deployments.
 
 .DESCRIPTION
-    Mirrors inject-african-ai-sidecar.ps1 � patches target deployments with
+    Mirrors inject-african-ai-sidecar.ps1 - patches target deployments with
     envFrom mcp-bundle-config and localhost MCP URL env vars.
 
 .PARAMETER DryRun

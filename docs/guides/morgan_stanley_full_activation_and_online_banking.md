@@ -1,6 +1,6 @@
-# Morgan Stanley (MSNYUS33) � Full Bank Activation, Sovereign Activation & Online Banking
+# Morgan Stanley (MSNYUS33) - Full Bank Activation, Sovereign Activation & Online Banking
 
-Operator guide for **Morgan Stanley Bank, N.A.** (`MSNYUS33`). This document contains **secret names and environment variable names only** � never paste secret values into tickets, guides, or chat.
+Operator guide for **Morgan Stanley Bank, N.A.** (`MSNYUS33`). This document contains **secret names and environment variable names only** - never paste secret values into tickets, guides, or chat.
 
 | Field | Value |
 |-------|-------|
@@ -59,7 +59,7 @@ Sealed run evidence: `deployments/sovereign_evidence/morgan_stanley_full_activat
 | `KORE_TREASURY_BANKING_ID` | Treasury internet banking user id (from credential bundle) |
 | `KORE_PERSONAL_TREASURY_BANKING_ID` | Personal treasury banking user id |
 
-### Key Vault (`https://koreconfigsa.vault.azure.net/`) � secret **names** only
+### Key Vault (`https://koreconfigsa.vault.azure.net/`) - secret **names** only
 
 | Secret name | Use |
 |-------------|-----|
@@ -77,14 +77,14 @@ Retrieve LICK key (exports env var name only):
 
 ```powershell
 cd c:\Code\KoreNetFinal\KoreNet
-# Requires Azure_Service_Principal JSON in environment � values from KV, not documented here
+# Requires Azure_Service_Principal JSON in environment - values from KV, not documented here
 python fetch_lick_key_from_azure_kv.py
 # Output line: export KORE_LICK_HMAC_KEY='...'  ? set in session without logging value
 ```
 
 ---
 
-## Step 1 � Azure login and cluster context
+## Step 1 - Azure login and cluster context
 
 ```powershell
 az login
@@ -105,26 +105,26 @@ Expected names include `KORENET_SOVEREIGN_STACK_OVERRIDE_ENABLED`, `KORENET_QUAN
 
 ---
 
-## Step 2 � Load JWT and LICK (no secrets in logs)
+## Step 2 - Load JWT and LICK (no secrets in logs)
 
 ```powershell
 cd c:\Code\KoreNetFinal\KoreNet
 $env:KORENET_API_BASE = "https://api.korenet.cloud"
 $env:CorrelationId = "SOV-MS-FULL-ACTIVATION-20260521"   # use your run id
 
-# LICK � from KV fetch or pre-set KORE_LICK_HMAC_KEY
+# LICK - from KV fetch or pre-set KORE_LICK_HMAC_KEY
 python fetch_lick_key_from_azure_kv.py | ForEach-Object {
   if ($_ -match '^export KORE_LICK_HMAC_KEY=') { Invoke-Expression $_ }
 }
 
-# JWT � writes token to stdout; redirect carefully, do not paste in tickets
+# JWT - writes token to stdout; redirect carefully, do not paste in tickets
 $token = python -c "from generate_superadmin_jwt_token import generate_superadmin_jwt_token; print(generate_superadmin_jwt_token())"
 $env:KORENET_JWT_TOKEN = $token
 ```
 
 ---
 
-## Step 3 � Verify sovereign override (API)
+## Step 3 - Verify sovereign override (API)
 
 Headers required on all sovereign activation calls:
 
@@ -171,7 +171,7 @@ Expect `"active": true` when override is armed.
 
 ---
 
-## Step 4 � Register deployment config `sov-morgan-stanley`
+## Step 4 - Register deployment config `sov-morgan-stanley`
 
 Apply K8s ConfigMap (idempotent):
 
@@ -190,9 +190,9 @@ $config = Get-Content deployments/sovereign_configs/sov-morgan-stanley.json -Raw
 
 ---
 
-## Step 5 � Full onboarding script (skip AKS deploy first)
+## Step 5 - Full onboarding script (skip AKS deploy first)
 
-Safe operator sequence � **no cluster rollout**:
+Safe operator sequence - **no cluster rollout**:
 
 ```powershell
 cd c:\Code\KoreNetFinal\KoreNet
@@ -218,15 +218,15 @@ Success criteria:
 
 ---
 
-## Step 6 � Worker pipelines (optional refresh)
+## Step 6 - Worker pipelines (optional refresh)
 
 ```powershell
-# Worker 5 � Wise / Revolut / Morgan Stanley corridor seed
+# Worker 5 - Wise / Revolut / Morgan Stanley corridor seed
 python Scripts/run_worker5_wise_revolut_morgan_stanley.py `
   --correlation-prefix "SOV-MS-FULL-ACTIVATION-20260521" `
   --swift MSNYUS33 --skip-deploy
 
-# Worker 2 � Global BIC USD batch (MSNYUS33 first)
+# Worker 2 - Global BIC USD batch (MSNYUS33 first)
 python Scripts/run_global_bic_worker2_activation.py `
   --correlation-prefix "SOV-MS-FULL-ACTIVATION-20260521" `
   --swift MSNYUS33 --skip-deploy
@@ -239,7 +239,7 @@ Evidence directories:
 
 ---
 
-## Step 7 � Full sovereign orchestrator (all phases, skip deploy)
+## Step 7 - Full sovereign orchestrator (all phases, skip deploy)
 
 ```powershell
 python Scripts/run_morgan_stanley_full_sovereign.py `
@@ -252,7 +252,7 @@ Evidence: `deployments/sovereign_evidence/morgan_stanley_full_sovereign_<correla
 
 ---
 
-## Step 8 � Production AKS deploy (operator-only)
+## Step 8 - Production AKS deploy (operator-only)
 
 When API routes return **200** (not nginx 403), roll out sovereign stack image:
 
@@ -265,7 +265,7 @@ This builds/pushes `korenetsacr.azurecr.io/korenet-api:<Tag>` and sets sovereign
 
 ---
 
-## Step 9 � Vault deploy and pairing
+## Step 9 - Vault deploy and pairing
 
 1. Ensure `sov-morgan-stanley` deployment config is stored (Step 4).
 2. Pair vaults per `config/vaults/morgan-stanley-treasury-vault-pairing.yaml`:
@@ -287,7 +287,7 @@ GET  /api/accounts/entity/MSNYUS33_CORRIDOR/positions
 
 ---
 
-## Step 10 � Open banking sync
+## Step 10 - Open banking sync
 
 LICK-signed body POST:
 
@@ -305,7 +305,7 @@ Expect `totalAccounts` > 0 and treasury account `SOV-MSNYUS33-9401238847` presen
 
 ---
 
-## Step 11 � Profile and tenant activation (online banking backend)
+## Step 11 - Profile and tenant activation (online banking backend)
 
 1. `POST /api/tenants/provision`  
    Body: `{ "applicationId": "BANK-ONBOARD-MSNYUS33", "bankSlug": "morgan-stanley", "customDomain": "morgan-stanley.korenet.cloud" }`
@@ -317,7 +317,7 @@ Expect `totalAccounts` > 0 and treasury account `SOV-MSNYUS33-9401238847` presen
 
 ---
 
-## Step 12 � Online banking portal (operator walkthrough)
+## Step 12 - Online banking portal (operator walkthrough)
 
 | Step | Action |
 |------|--------|
@@ -326,13 +326,13 @@ Expect `totalAccounts` > 0 and treasury account `SOV-MSNYUS33-9401238847` presen
 | 3 | Load portal login bundle from Key Vault secret `MSNYUS33-PORTAL-LOGIN-SOV-MSNYUS33-9401238847` (inject at runtime only) |
 | 4 | Map `KORE_TREASURY_BANKING_ID` / `KORE_PERSONAL_TREASURY_BANKING_ID` on API pods if account properties require env binding |
 | 5 | Verify account list shows MS corridor accounts (15 accounts in local evidence) |
-| 6 | Optional: request RM/BO welcome � `python Scripts/request_morgan_stanley_rm_bo_welcome.py --correlation-id <ID>` |
+| 6 | Optional: request RM/BO welcome - `python Scripts/request_morgan_stanley_rm_bo_welcome.py --correlation-id <ID>` |
 
 Bank profile reference: `config/banks/morgan-stanley.yaml` (`sovereignPortal.internetBankingUrl`).
 
 ---
 
-## Step 13 � Verify signoff 8/8
+## Step 13 - Verify signoff 8/8
 
 ```powershell
 # GET signoff status
@@ -349,7 +349,7 @@ Integration certificate: `deployments/sovereign_evidence/integration_certificate
 
 ---
 
-## Step 14 � Payments and treasury runbooks (gated)
+## Step 14 - Payments and treasury runbooks (gated)
 
 Instrument seeding and treasury execution require the **exact** AGENTS.md phrase:
 

@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace KoreNet.API.Controllers;
 
 /// <summary>
-/// FNB rails portal at https://fnb.korenet.cloud � integration metadata and Omega Ultra orchestration.
+/// FNB rails portal at https://fnb.korenet.cloud - integration metadata and Omega Ultra orchestration.
 /// </summary>
 [ApiController]
 [Route("api/v1/fnb/portal")]
@@ -175,7 +175,7 @@ public class FnbRailsPortalController : ControllerBase
         return new
         {
             portal = portalBase,
-            purpose = "FNB sovereign payment rails � operator portal, Omega Ultra orchestration, and bank integration reference",
+            purpose = "FNB sovereign payment rails - operator portal, Omega Ultra orchestration, and bank integration reference",
             bank = new
             {
                 bic = "FIRNZAJJ",

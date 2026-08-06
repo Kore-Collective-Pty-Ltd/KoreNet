@@ -98,7 +98,7 @@ foreach ($ing in $items.items) {
         }
 
         if ($current -notin $LegacySecrets -and $current -ne $target) {
-            Write-Host "WARN $ns/$name tls[$i] uses non-legacy secret '$current' � leaving unchanged" -ForegroundColor Yellow
+            Write-Host "WARN $ns/$name tls[$i] uses non-legacy secret '$current' - leaving unchanged" -ForegroundColor Yellow
             continue
         }
 
@@ -129,4 +129,4 @@ foreach ($ing in $items.items) {
     }
 }
 
-Write-Host "`nDone � patched: $patched | skipped: $skipped | errors: $errors" -ForegroundColor Cyan
+Write-Host "`nDone - patched: $patched | skipped: $skipped | errors: $errors" -ForegroundColor Cyan
