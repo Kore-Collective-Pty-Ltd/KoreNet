@@ -19,6 +19,8 @@ on:
       - 'Fabric.LedgerApi/**'
       - 'Fabric.LedgerApi.Tests/**'
       - 'KoreLedger.Module/**'
+      - 'EternalGateway.Module/**'
+      - 'EternalGateway.Module.Tests/**'
       - '.github/workflows/fail-closed-tests.yml'
   workflow_dispatch:
 
@@ -55,4 +57,9 @@ jobs:
       - name: Fabric ledger routes fail-closed (auth required, no fabricated board)
         run: >-
           dotnet test Fabric.LedgerApi.Tests/Fabric.LedgerApi.Tests.csproj
+          --configuration Release
+
+      - name: Eternal Gateway treaty registration is idempotent (no duplicate treaties)
+        run: >-
+          dotnet test EternalGateway.Module.Tests/EternalGateway.Module.Tests.csproj
           --configuration Release
