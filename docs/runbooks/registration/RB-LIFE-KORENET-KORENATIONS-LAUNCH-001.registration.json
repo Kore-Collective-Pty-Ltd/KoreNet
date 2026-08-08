@@ -1,0 +1,67 @@
+{
+  "schema": "korenet.runbook.source-registration/v1",
+  "runbookId": "RB-LIFE-KORENET-KORENATIONS-LAUNCH-001",
+  "title": "LIFE KoreNet KoreNations Launch Runbook",
+  "identifierAssignedBy": "REPOSITORY_REGISTRATION",
+  "registrationStatus": "SOURCE_REGISTERED_NOT_LIVE_DEPLOYED",
+  "registeredAtUtc": "2026-08-08T16:23:45.9700664Z",
+  "correlationId": "47530154-6e68-40aa-841b-6d5975e4ffb0",
+  "causationId": "life-korenet-korenations-green-light-20260807-1723",
+  "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "sourceDocument": {
+    "fileName": "LIFE KoreNet KoreNations Launch Runbook - Green Light.docx",
+    "sha256": "db50b320064f3bad7937f9a43b47c932d71fa95ae8bc286d8aaba13b755564e7",
+    "sizeBytes": 40724,
+    "lastModifiedUtc": "2026-08-08T00:23:59.0000000Z",
+    "documentCorrelationId": "life-korenet-korenations-green-light-20260807-1723",
+    "sourceLocation": "operator-supplied OneDrive file outside the repository",
+    "driveItemId": null,
+    "eTag": null
+  },
+  "sourceRelationship": {
+    "declaredAuthoritativeSourceFileName": "bryan final launch runbook complete.docx",
+    "relatedRegisteredRunbookId": "RB-BRYAN-FINAL-LAUNCH-COMPLETE-001",
+    "authoritativeSourceRegistrationVerified": false
+  },
+  "implementation": {
+    "controller": "Tools/runbook-executor/src/lifeKorenetKorenationsLaunchRunbookController.ts",
+    "handler": "Tools/runbook-executor/src/lifeKorenetKorenationsLaunchRunbookHandler.ts",
+    "sharedEvidenceValidator": "Tools/runbook-executor/src/sourceDocumentVerificationRunbook.ts",
+    "registry": "Tools/runbook-executor/src/index.ts",
+    "spec": "config/runbooks/rb-life-korenet-korenations-launch-001.yaml",
+    "verificationOnly": true,
+    "executionPath": "in-process-complete-runbook-controller",
+    "requestedAction": "EXECUTE_COMPLETE_LIFE_LAUNCH_CONTROL_REGISTER",
+    "sectionCount": 8,
+    "completeRunbookRegistered": true
+  },
+  "documentRecordedClaims": {
+    "overallStatus": "completed_and_verified",
+    "runtimeStatus": "green",
+    "deploymentConfirmed": true,
+    "evidenceAvailable": true,
+    "verificationPending": false,
+    "classification": "SOURCE_DOCUMENT_CLAIM",
+    "independentlyVerifiedByRegistration": false
+  },
+  "governanceBoundary": {
+    "launchExecutionSupported": false,
+    "movesMoney": false,
+    "settlesPayments": false,
+    "signsOrApproves": false,
+    "grantsAuthority": false,
+    "humanAuthorityPreserved": true,
+    "approvalModel": "SIGNED_ENVELOPE",
+    "trustedAuthorityRequired": true,
+    "nonceReplayProtectionRequired": true,
+    "confirmationPhraseStillRequired": true,
+    "pnrPreflightStillRequired": true,
+    "killSwitchClearRequired": true,
+    "auditEventRequired": true,
+    "approvalEnvelopeStillRequired": true
+  },
+  "liveDeploymentVerified": false,
+  "liveRegistryQueryVerified": false,
+  "immutableAuditEventVerified": false,
+  "nextGovernedStep": "Build and roll out the executor through the approved workflow, then query runbooks_listRegistered and retain rollout and audit receipts."
+}
