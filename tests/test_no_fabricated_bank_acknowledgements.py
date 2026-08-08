@@ -60,28 +60,16 @@ UNREMEDIATED = frozenset(
     {
         # compiles + performs I/O — the live risk
         "Scripts/create_koreone_black_series_citibank_ny.py",
-        "_survey.py",
-        "execute_100k_zar_fnb_nombulelo.py",
-        "execute_10m_usd_emirates_t0_settlement.py",
         "execute_250k_gbp_barclays_treasury_fps_fitzgerald_rea.py",
         "execute_2m_zar_capitec_e2e_comprehensive.py",
         "execute_5000_credit_restore_sovereign_stack.py",
-        "execute_absa_1m_zar_jj_pereira_omnifinal_mx_t0.py",
         "execute_blackstone_dual_50m_eur_sepa_hmk_atreides.py",
         "execute_blackstone_dual_sepa_transfers_atreides_hmk.py",
         "execute_blackstone_hmk_49m_eur_sepa.py",
-        "execute_capitec_50k_zar_j_van_der_byl.py",
-        "execute_chris_visser_250k_zar_capitec_omnifinal_mx_t0.py",
-        "execute_chris_visser_300k_zar_sarb_rtgs_capitec_rtgs_t0.py",
         "execute_fnb_treasury_20k_zar_bw_maiden_t0_eft_omnivision.py",
-        "execute_jpm_treasury_1b_kairos_solutions_bofa_t0_force_release.py",
-        "execute_jpm_treasury_200m_consummate_investments_t0_force_release.py",
         "execute_t0_universal_settlement_shees_rayfx_20260125.py",
         "generate_r500m_zar_marjorie_bingham_deep_trace.py",
         "post_settlement_monitoring_nostro_reconciliation.py",
-        "reexecute_all_global_payments.py",
-        "reexecute_all_sa_payments.py",
-        "reexecute_sa_payments_non_fnb.py",
         # does not compile (SyntaxError / IndentationError) — has never run
         "execute_10_banks_forced_ops.py",
         "execute_14_banks_forced_ops.py",
@@ -116,7 +104,7 @@ UNREMEDIATED = frozenset(
 )
 
 # Count after the detection widening; must never increase.
-BASELINE_UNREMEDIATED_COUNT = 52
+BASELINE_UNREMEDIATED_COUNT = 40
 
 
 # Vendored or generated trees: not ours to fix, and scanning them buries real hits.
