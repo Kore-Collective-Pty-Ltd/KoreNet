@@ -9,6 +9,9 @@ const PHASE_ZERO_ALLOWED_RUNBOOKS = new Set([
   // Verification-only: validates durable proposal and instruction completeness.
   // It cannot call payment, settlement, ledger, or bank execution APIs.
   'RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1',
+  // Complete governance/evidence control register. It cannot deploy services,
+  // move money, settle, sign, approve, or grant authority.
+  'RB-BRYAN-FINAL-LAUNCH-COMPLETE-001',
   // Infrastructure-only self-update. Still requires a fresh RS256 envelope,
   // exact phrase, PNR Armed/kill-switch clear, and execution intent.
   'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03',
