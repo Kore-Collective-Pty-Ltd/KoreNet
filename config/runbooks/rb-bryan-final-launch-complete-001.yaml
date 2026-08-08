@@ -1,0 +1,367 @@
+runbookId: RB-BRYAN-FINAL-LAUNCH-COMPLETE-001
+title: Bryan Final Launch Runbook Complete
+version: "1.0.0"
+status: ACTIVE_SOURCE_REGISTRATION
+risk: LOW
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-BRYAN-FINAL-LAUNCH-COMPLETE-001"
+verificationOnly: true
+executable: true
+launchExecutionSupported: false
+movesMoney: false
+setsCustomerVisible: false
+directExecutionSupported: false
+
+sourceDocument:
+  fileName: bryan final launch runbook complete.docx
+  sha256: 2f1895e593ce9be1c049ac99caf4711ef0fb1cd493e9b8d5d97b57f245a2006f
+  sizeBytes: 46699
+  lastModifiedUtc: "2026-08-07T22:50:36.0000000Z"
+  documentCorrelationId: bryan-final-launch-runbook-complete-20260807-1723
+  storedInRepository: false
+
+requiredParameters:
+  - executionIntentObject
+  - documentEvidence
+
+executionIntent:
+  requestedAction: EXECUTE_COMPLETE_LAUNCH_CONTROL_REGISTER
+  verificationOnly: true
+
+approval:
+  model: SIGNED_ENVELOPE
+  signedEnvelopeRequired: true
+
+governanceGates:
+  trustedAuthorityRequired: true
+  nonceReplayProtectionRequired: true
+  exactConfirmationPhraseRequired: true
+  pnrArmedRequired: true
+  killSwitchClearRequired: true
+  auditEventRequired: true
+
+sectionCount: 18
+sections:
+  - id: 0
+    title: Final closeout and launch status
+    recordedValues:
+      projectStatus: closed
+      closeoutStatus: complete
+      runtimeStatus: green
+      deploymentConfirmed: true
+      evidenceAvailable: true
+      verificationPending: false
+      overallStatus: completed_and_verified
+    classification: SOURCE_DOCUMENT_CLAIM
+  - id: 1
+    title: Runbook authorization note
+    recordedValues:
+      corporateResolutionPackageReviewed: true
+      signaturesShownProvidedToDate: true
+      authorizationPackageStatus: complete_for_documented_resolution_record
+      authorizationPackageOrderStatus: in_order_to_date
+      activityLevelReceiptsRequired: true
+      timestampsRequired: true
+      correlationIdsRequired: true
+      auditRecordsRequired: true
+  - id: 2
+    title: Authorization evidence and corporate resolution record
+    source: Kore_Collective_Resolution 29726.pdf
+    resolutionDate: "2026-07-29"
+    company: Kore Collective Pty Ltd
+    authorityRecordedFor: Bryan Wayne Maiden as stated in the resolution record
+    signatoryCountRecorded: 6
+    boundary: Activity-level execution receipts remain required.
+  - id: 3
+    title: Fiber rules and honest work standard
+    rules:
+      - Truth in all work.
+      - Evidence before representation.
+      - Preserve original records, receipts, audit trails and chain continuity.
+      - Respect Bryan formatting and link any format migration.
+      - Request missing tools, access, endpoints, logs or evidence instead of guessing.
+      - Do not hide failures or overstate verification.
+      - More tools mean more responsibility, not more authority.
+  - id: 4
+    title: Kore ID records control and source chain
+    masterKoreId: KORE-STB-C0DA407176EA
+    controls:
+      - One original record receives one authoritative receipt.
+      - Copies are logged against the original receipt.
+      - Core IDs remain functional identities under the Kore ID.
+      - New Kore ID issuance remains controlled by an authorized human governance process.
+  - id: 5
+    title: Site demo and production boundaries
+    defaultMode: DEMO_OR_VALIDATION
+    controls:
+      demoFunds: simulation_and_test_receipts_only
+      realMoneyMovement: approved_workflow_and_authorized_human_operator_only
+      livePayroll: kcm1_readiness_and_payroll_tax_evidence_required
+      liveSettlementTrading: approved_gates_evidence_and_authorized_execution_path_required
+      koreIdIssuance: authorized_human_governance_process_only
+      sensitiveFinancialCardData: excluded_from_general_artifacts
+  - id: 6
+    title: Operational status and live integration treatment
+    recordedAreas:
+      workflowCloseout: COMPLETE
+      auditCloseout: COMPLETE
+      governanceCloseout: COMPLETE
+      overallCloseoutRollup: COMPLETE
+      fabricFrontendBackend: LIVE_INTEGRATION_CONTINUING_UPDATE
+      treasury: ACTIVE_HISTORIC_AND_LIVE_INTEGRATION
+      ncd: VALIDATION_CONTINUES
+      searchBar: PARTIAL_VERIFY
+      kcm1: VERIFY
+      bankingSite: VERIFY
+      euroclearBloomberg: RESEARCH_ONLY
+      abnAmro: VERIFY_EVIDENCE
+  - id: 7
+    title: Payroll KCM1 and tax boundary
+    payrollFrequency: monthly
+    payrollSchedule: last_business_day_at_00_00
+    controls:
+      - Taxes are calculated or pending before payroll execution, not marked paid.
+      - Taxes are marked paid only after real payroll execution, remittance and supporting evidence.
+      - KCM1 readiness evidence is required before payroll execution.
+      - AI, search, launch wording, registration, readiness checks and Kore ID lookup do not authorize payroll.
+  - id: 8
+    title: Banking cards wallets and welcome packs
+    controls:
+      - Bryan welcome pack format controls.
+      - Real names remain on physical and customer-facing cards.
+      - Kore ID and Core IDs remain internal governance references.
+      - Welcome packs may include only approved masked and support information.
+      - Full card credentials remain inside the secure Banking site or approved card-management portal.
+    prohibitedGeneralArtifactData:
+      - full_card_number
+      - cvv_cvc_ccv
+      - pin
+      - magnetic_stripe_data
+      - chip_data
+      - sensitive_authentication_data
+  - id: 9
+    title: Transaction tracking standards
+    identifiers:
+      bankingIso20022: UETR_36_CHARACTER_UUID_WITH_DASHES
+      cardPurchases: TRANSACTION_AUTHORIZATION_RRN_NETWORK_AND_SETTLEMENT_REFERENCES
+      demoTransactions: SIMULATION_RECEIPTS_AUDIT_SEARCH_AND_DASHBOARD_ONLY
+    requiredAuditFields:
+      - timestamp
+      - actor
+      - status
+      - relevantIdentifiers
+      - receiptId
+      - auditId
+      - correlationId
+  - id: 10
+    title: Build metadata registry
+    requiredMetadata:
+      - buildName
+      - version
+      - dateTime
+      - environment
+      - authorOrAgent
+      - toolsUsed
+      - dependencies
+      - changes
+      - verificationResult
+      - failures
+      - repairs
+      - receiptId
+      - auditId
+      - correlationId
+      - status
+  - id: 11
+    title: KoreNet fleet architecture and MCP tool governance
+    controls:
+      fleet: DEPLOYED_INSTALLED_SURFACED_RECORDED
+      mcpHub: PRIMARY_TOOL_INTERFACE
+      readTools: NON_GATED_VERIFICATION_DIAGNOSIS_SEARCH_REPORTING
+      writeServers: GATED_WITH_RECEIPT_AUDIT_CORRELATION_ACTOR_REASON_TIMESTAMP_VERIFICATION
+      failClosedGate: REQUIRED
+      financialCore: PROTECTED
+      majorChanges: APPLICABLE_HUMAN_APPROVAL_AND_RATIFICATION_REQUIRED
+  - id: 12
+    title: Tool and agent registry
+    categories:
+      coreVerification:
+        [system, dnsSsl, siteHealth, apiHealth, diagnostic503, routing]
+      search:
+        [
+          globalSearch,
+          searchVisibility,
+          searchIndex,
+          resultValidator,
+          queryAudit,
+          correlationTracker,
+        ]
+      kcm1Payroll:
+        [
+          kcm1Health,
+          dependencies,
+          readiness,
+          employee,
+          benefits,
+          mailer,
+          receiptAudit,
+        ]
+      treasuryNcd:
+        [
+          fileCount,
+          migration,
+          instrument,
+          bryanFormat,
+          chainContinuity,
+          orphanRecords,
+        ]
+      fabric:
+        [
+          workspace,
+          pipeline,
+          lakehouseWarehouse,
+          semanticModel,
+          dashboard,
+          frontendBackend,
+        ]
+      securityCompliance:
+        [
+          role,
+          superAdmin,
+          mfaSession,
+          accessLogs,
+          dnsHijack,
+          kycAml,
+          privacy,
+          cardData,
+        ]
+      research:
+        [euroclear, bloomberg, abnAmro, statementViewer, signalConnectivity]
+      agentOperations:
+        [
+          assignment,
+          status,
+          evidence,
+          repairLog,
+          verificationReporter,
+          missingToolRequester,
+        ]
+  - id: 13
+    title: Missing tool requester standard
+    requiredFields:
+      [
+        task,
+        currentStatus,
+        missingTool,
+        requiredAccess,
+        purpose,
+        evidenceNeeded,
+        reason,
+        priority,
+      ]
+    rule: Generate a missing-tool request instead of guessing or stopping silently.
+  - id: 14
+    title: Immediate priority mapping
+    priorities:
+      - {
+          priority: 1,
+          issue: status_source_mismatch,
+          boundary: reconcile_without_unsupported_closeout_reopen,
+        }
+      - {
+          priority: 2,
+          issue: live_fabric_treasury_updates,
+          boundary: operational_monitoring_only,
+        }
+      - {
+          priority: 3,
+          issue: remaining_evidence_gaps,
+          boundary: verify_only_no_money_movement_or_gate_bypass,
+        }
+  - id: 15
+    title: Master verification commands
+    toolSearchSequence:
+      - Run System Verification
+      - Fabric Health
+      - Treasury Status
+      - Pipeline Health
+      - NCD Verification
+      - Search Bar Visibility
+      - KCM1 Health
+      - ABN AMRO Verification
+    fallback: Run Missing Tool Request Report when evidence is unavailable.
+  - id: 16
+    title: Payment authority settlement evidence and escalation boundary
+    humanAuthority: authorized_humans_banks_and_operators
+    agentRole: assist_organize_preserve_analyze_identify_blockers_request_missing_items
+    agentProhibitions:
+      - move_money
+      - release_or_approve_payment
+      - force_settlement
+      - alter_bank_records
+      - act_as_signer_or_required_signature
+      - bypass_gates
+      - substitute_for_human_judgment
+    settlementEvidenceStates:
+      [
+        REPORTED,
+        EVIDENCE_RECEIVED,
+        BANK_CONFIRMED,
+        SETTLEMENT_CONFIRMED,
+        EXCEPTION,
+        CLOSED,
+      ]
+    evidenceTypes:
+      [
+        bankStatement,
+        settlementReceipt,
+        uetrTracking,
+        swiftIsoConfirmation,
+        treasuryLedgerExport,
+        bankPortalRecord,
+        bankConfirmation,
+        operatorSettlementRecord,
+        reconciliationRecord,
+      ]
+  - id: 17
+    title: Signature and acknowledgment
+    accountableAuthority: Bryan Maiden
+    reviewer: Guy Vandal
+    preparedBy: Bob The Builder for Guy Vandal
+    documentName: bryan final launch runbook complete.docx
+    signature: null
+    date: null
+    receiptId: null
+
+appendices:
+  machineReadableStatus:
+    humanDirectionRecorded: true
+    launchPosture: GO_LIVE_NOW
+    overallStatus: completed_and_verified
+    projectStatus: closed
+    closeoutStatus: complete
+    runtimeStatus: green
+    deploymentConfirmed: true
+    evidenceAvailable: true
+    verificationPending: false
+  sourceRegister:
+    - BRYAN_Launch_Runbook_Update_Register_Fleet_Architecture_3_Closeout_Updated.docx
+    - BRYAN_Launch_Runbook_Update_Register_Fleet_Architecture 3.docx
+    - Kore_Collective_Resolution 29726.pdf
+    - BRYAN_Launch_Runbook_Authorization_Note_Amendment.docx
+    - Conversation status record
+
+safetyBoundary:
+  documentClaimsAreOperationalProof: false
+  readsExternalOneDriveFile: false
+  launchesServices: false
+  deploysServices: false
+  movesMoney: false
+  settlesPayments: false
+  signsOrApproves: false
+  grantsAuthority: false
+  bypassesApprovalEnvelope: false
+
+implementation:
+  controller: Tools/runbook-executor/src/bryanFinalLaunchRunbookController.ts
+  handler: Tools/runbook-executor/src/bryanFinalLaunchRunbookHandler.ts
+  executionPath: in-process-complete-runbook-controller
+  liveDeploymentVerified: false
