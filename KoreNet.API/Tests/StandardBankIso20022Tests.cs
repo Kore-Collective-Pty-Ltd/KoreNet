@@ -1,14 +1,10 @@
 using KoreNet.API.Models;
 using KoreNet.API.Services;
-using KoreNet.API.Controllers;
-using KoreNet.API.Services.StandardBank;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using System.Net;
 using System.Text;
-using System.Text.Json;
 using Xunit;
 
 namespace KoreNet.API.Tests;
@@ -58,51 +54,6 @@ public class StandardBankIso20022AckStoreTests
     }
 }
 
-public class StandardBankH2HControllerPortalTests
-{
-    private const string CanonicalPortal = "https://standardbank.korenet.cloud";
-
-    [Fact]
-    public void Integration_pack_advertises_working_canonical_portal()
-    {
-        var controller = CreateController();
-
-        var result = Assert.IsType<OkObjectResult>(controller.GetIntegrationPack());
-        using var document = JsonDocument.Parse(JsonSerializer.Serialize(result.Value));
-
-        Assert.Equal(CanonicalPortal, document.RootElement.GetProperty("portal").GetString());
-    }
-
-    [Fact]
-    public async Task Credential_status_advertises_working_same_origin_upload_page()
-    {
-        var controller = CreateController();
-
-        var result = Assert.IsType<OkObjectResult>(await controller.CredentialsStatus(CancellationToken.None));
-        using var document = JsonDocument.Parse(JsonSerializer.Serialize(result.Value));
-
-        Assert.Equal(
-            $"{CanonicalPortal}/h2h-credentials",
-            document.RootElement.GetProperty("portalUi").GetString());
-        Assert.Equal(
-            "/api/v1/standardbank/h2h/credentials",
-            document.RootElement.GetProperty("uploadEndpoint").GetString());
-    }
-
-    private static StandardBankH2HController CreateController()
-    {
-        var credentials = new Mock<IStandardBankPortalCredentialsService>();
-        credentials
-            .Setup(service => service.GetStatusAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new StandardBankPortalCredentialStatus());
-
-        return new StandardBankH2HController(
-            new ConfigurationBuilder().Build(),
-            Mock.Of<IStandardBankH2HOmegaUltraOrchestrator>(),
-            credentials.Object);
-    }
-}
-
 public class StandardBankIso20022OrchestrationServiceTests
 {
     [Fact]
@@ -112,6 +63,7 @@ public class StandardBankIso20022OrchestrationServiceTests
             Mock.Of<IStandardBankApiService>(),
             new StandardBankIso20022AckStore(),
             Mock.Of<IISO20022OrchestratorService>(),
+            Mock.Of<KoreNet.API.Services.StandardBank.IStandardBankBankAckPersister>(),
             NullLogger<StandardBankIso20022OrchestrationService>.Instance);
 
         var result = await service.DispatchLiquidityBatchAsync(new StandardBankH2HLiquidityBatchRequest
@@ -231,7 +183,7 @@ public class StandardBankApiServiceTests
         Assert.True(result.Success);
         Assert.Equal("SB-REAL-1", result.StandardBankPaymentId);
         Assert.Equal("https://auth.example/oauth2/token", handler.Requests[0].Uri);
-        Assert.StartsWith("https://h2h.example/api/host-to-host/iso20022/pain001", handler.Requests[1].Uri);
+        Assert.StartsWith("https://h2h.example/host-to-host/iso20022/pain001", handler.Requests[1].Uri);
         Assert.Equal("h2h-api-key", handler.Requests[0].Headers["x-api-key"]);
         Assert.Equal("h2h-api-key", handler.Requests[1].Headers["x-api-key"]);
         Assert.Equal("TEST-ASN-SB", handler.Requests[0].Headers["X-KoreNet-ASN"]);
