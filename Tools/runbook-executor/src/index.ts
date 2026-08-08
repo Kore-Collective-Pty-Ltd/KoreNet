@@ -57,6 +57,16 @@ import {
   BRYAN_FINAL_LAUNCH_RUNBOOK_ID,
   type BryanFinalLaunchRunbookResult,
 } from './bryanFinalLaunchRunbookHandler';
+import { dispatchArksMicrosoftLedgerRunbook } from './arksMicrosoftLedgerRunbookController';
+import {
+  ARKS_MICROSOFT_LEDGER_ADDENDUM_RUNBOOK_ID,
+  type ArksMicrosoftLedgerRunbookResult,
+} from './arksMicrosoftLedgerRunbookHandler';
+import { dispatchLifeKorenetKorenationsLaunchRunbook } from './lifeKorenetKorenationsLaunchRunbookController';
+import {
+  LIFE_KORENET_KORENATIONS_LAUNCH_RUNBOOK_ID,
+  type LifeKorenetKorenationsLaunchRunbookResult,
+} from './lifeKorenetKorenationsLaunchRunbookHandler';
 import {
   BOFA_PROLOGIS_H2H_RUNBOOK_ID,
   executeBofAPrologisH2H,
@@ -1675,6 +1685,8 @@ type RunbookExecutionResult =
   | VectorZuluProposalRunbookResult
   | CardSyncEvidenceRunbookResult
   | BryanFinalLaunchRunbookResult
+  | ArksMicrosoftLedgerRunbookResult
+  | LifeKorenetKorenationsLaunchRunbookResult
   | BofAPrologisH2HResult
   | {
       status: string;
@@ -1713,6 +1725,16 @@ function isBryanFinalLaunchRunbookResult(
 ): result is BryanFinalLaunchRunbookResult {
   return (
     result.runbookId === BRYAN_FINAL_LAUNCH_RUNBOOK_ID &&
+    'registeredDocumentMatched' in result
+  );
+}
+
+function isCompleteSourceDocumentRunbookResult(
+  result: RunbookExecutionResult
+): result is ArksMicrosoftLedgerRunbookResult | LifeKorenetKorenationsLaunchRunbookResult {
+  return (
+    (result.runbookId === ARKS_MICROSOFT_LEDGER_ADDENDUM_RUNBOOK_ID ||
+      result.runbookId === LIFE_KORENET_KORENATIONS_LAUNCH_RUNBOOK_ID) &&
     'registeredDocumentMatched' in result
   );
 }
@@ -1770,6 +1792,46 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Executes the complete 18-section Bryan launch control register, digest-bound to the source DOCX, under the SIGNED_ENVELOPE approval model. It registers authorization evidence, honest-work rules, Kore ID and record controls, demo/production boundaries, operational integration status, payroll/tax boundaries, banking/card-data controls, transaction tracking, build metadata, fleet/MCP governance, tool registry, missing-tool requests, priorities, verification commands, payment-evidence boundaries, and acknowledgment. Operational values remain source-document claims until independently verified. It cannot launch, deploy, pay, settle, sign, approve, or grant authority.',
+  },
+  {
+    runbookId: ARKS_MICROSOFT_LEDGER_ADDENDUM_RUNBOOK_ID,
+    title: 'ARKS Microsoft Ledger Runbook Update Addendum',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ARKS_MICROSOFT_LEDGER_ADDENDUM', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: true,
+    executionPath: 'in-process-complete-runbook-controller',
+    requiredParams: ['executionIntentObject', 'documentEvidence'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'LOW',
+    specPath: 'config/runbooks/rb-arks-microsoft-ledger-addendum-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Executes the complete seven-section ARKS Microsoft Ledger control register through its dedicated controller and handler, digest-bound to the source DOCX. It cannot update the authoritative source, write Azure Confidential Ledger, launch, deploy, pay, settle, sign, approve, grant authority, or bypass any governance gate.',
+  },
+  {
+    runbookId: LIFE_KORENET_KORENATIONS_LAUNCH_RUNBOOK_ID,
+    title: 'LIFE KoreNet KoreNations Launch Runbook',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_LIFE_KORENET_KORENATIONS_LAUNCH', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: true,
+    executionPath: 'in-process-complete-runbook-controller',
+    requiredParams: ['executionIntentObject', 'documentEvidence'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'LOW',
+    specPath: 'config/runbooks/rb-life-korenet-korenations-launch-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Executes the complete eight-section LIFE launch control register through its dedicated controller and handler, digest-bound to the source DOCX. LIFE is linked to RB-BRYAN-FINAL-LAUNCH-COMPLETE-001, but all green-light and deployment statements remain source-document claims. It cannot launch, deploy, pay, settle, sign, approve, grant authority, or bypass any governance gate.',
   },
   {
     runbookId: BOFA_PROLOGIS_H2H_RUNBOOK_ID,
@@ -2773,6 +2835,26 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
       documentClaimsIndependentlyVerified: result.documentClaims.independentlyVerifiedByHandler,
       launchExecuted: result.launchExecuted,
       deploymentChanged: result.deploymentChanged,
+      financialActionTaken: result.financialActionTaken,
+      authorityGranted: result.authorityGranted,
+      executionStatus: result.executionStatus,
+    };
+  }
+
+  if (isCompleteSourceDocumentRunbookResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      sectionCount: result.sectionCount,
+      registeredDocumentMatched: result.registeredDocumentMatched,
+      sourceDocumentClaimsIndependentlyVerified:
+        result.sourceDocumentClaimsIndependentlyVerified,
+      launchExecuted: result.launchExecuted,
+      deploymentChanged: result.deploymentChanged,
+      ledgerWritePerformed: result.ledgerWritePerformed,
       financialActionTaken: result.financialActionTaken,
       authorityGranted: result.authorityGranted,
       executionStatus: result.executionStatus,
@@ -4945,6 +5027,16 @@ function createMcpServer(): McpServer {
       });
     } else if (runbookId === BRYAN_FINAL_LAUNCH_RUNBOOK_ID) {
       result = dispatchBryanFinalLaunchRunbook({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === ARKS_MICROSOFT_LEDGER_ADDENDUM_RUNBOOK_ID) {
+      result = dispatchArksMicrosoftLedgerRunbook({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === LIFE_KORENET_KORENATIONS_LAUNCH_RUNBOOK_ID) {
+      result = dispatchLifeKorenetKorenationsLaunchRunbook({
         parameters,
         correlationId: corrId,
       });
