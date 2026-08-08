@@ -25,7 +25,7 @@ import json
 import logging
 import os
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 from .base import (
@@ -113,7 +113,9 @@ class StandardBankConnector(SARailConnector):
         - lick_variants: LICK authentication variants (sovereign)
         - uv_variants: UV authentication variants (sovereign)
         """
-        self._channel = credentials.get("channel", os.environ.get("STANDARD_BANK_H2H_CHANNEL", "API_GATEWAY"))
+        self._channel = credentials.get(
+            "channel", os.environ.get("STANDARD_BANK_H2H_CHANNEL", "API_GATEWAY")
+        )
         self._lick_variants = credentials.get("lick_variants", [])
         self._uv_variants = credentials.get("uv_variants", [])
         self._api_key = credentials.get("api_key", "") or os.environ.get(
@@ -726,20 +728,68 @@ class StandardBankConnector(SARailConnector):
         Get account balance from Standard Bank API.
 
         Endpoint: GET /accounts/{accountId}/balance
+
+        Makes the real authenticated call and surfaces the raw response; balance
+        fields stay ``None`` only when the API omits them (fail-closed, never
+        fabricated).
         """
         self._ensure_token_valid()
         now = datetime.now(timezone.utc)
+        url = f"{self._api_base_url}/accounts/{account_id}/balance"
+        result = self._http_get(url, token=self._oauth_token or "", timeout=15)
+        body = result.get("body") if isinstance(result, dict) else None
+        raw = body if isinstance(body, dict) else {}
 
         return {
             "account_id": account_id,
             "bank": "Standard Bank of South Africa",
             "bic": SB_BIC,
-            "currency": "ZAR",
-            "available_balance": None,  # Requires real API call
-            "booked_balance": None,
+            "currency": raw.get("currency") or raw.get("currencyCode") or "ZAR",
+            "available_balance": raw.get(
+                "availableBalance", raw.get("available_balance")
+            ),
+            "booked_balance": raw.get("bookedBalance", raw.get("booked_balance")),
             "as_of": now.isoformat(),
-            "api_endpoint": f"{self._api_base_url}/accounts/{account_id}/balance",
+            "http_status": result.get("status_code") if isinstance(result, dict) else 0,
+            "ok": bool(result.get("ok")) if isinstance(result, dict) else False,
+            "api_endpoint": url,
             "status": self._connectivity_status,
+            "raw_response": raw,
+        }
+
+    def get_account_transactions(
+        self, account_id: str, *, since: Optional[date] = None, currency: str = "ZAR"
+    ) -> Dict[str, Any]:
+        """
+        Fetch account transactions (statement) from Standard Bank API.
+
+        Endpoint: GET /accounts/{accountId}/transactions
+        Returns the raw entry list; the treasury adapter maps entries to
+        canonical camt.05x form. Fail-closed: no synthetic entries.
+        """
+        self._ensure_token_valid()
+        url = f"{self._api_base_url}/accounts/{account_id}/transactions"
+        if since is not None:
+            url = f"{url}?fromDate={since.isoformat()}"
+        result = self._http_get(url, token=self._oauth_token or "", timeout=20)
+        body = result.get("body") if isinstance(result, dict) else None
+        entries: List[Any] = []
+        if isinstance(body, dict):
+            for key in ("transactions", "entries", "data", "items"):
+                if isinstance(body.get(key), list):
+                    entries = body[key]
+                    break
+        elif isinstance(body, list):
+            entries = body
+
+        return {
+            "account_id": account_id,
+            "currency": currency,
+            "http_status": result.get("status_code") if isinstance(result, dict) else 0,
+            "ok": bool(result.get("ok")) if isinstance(result, dict) else False,
+            "transactions": entries if isinstance(entries, list) else [],
+            "api_endpoint": url,
+            "raw_response": body if isinstance(body, dict) else {},
         }
 
     def health_check(self) -> Dict[str, Any]:
