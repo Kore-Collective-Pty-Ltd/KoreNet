@@ -68,6 +68,16 @@ import {
   type LifeKorenetKorenationsLaunchRunbookResult,
 } from './lifeKorenetKorenationsLaunchRunbookHandler';
 import {
+  executeGlobalVaultPairMirrorRunbook,
+  GLOBAL_VAULT_PAIR_MIRROR_RUNBOOK_ID,
+  type GlobalVaultPairMirrorRunbookResult,
+} from './globalVaultPairMirrorRunbook';
+import {
+  evaluateUniversalSovereignCascade,
+  UNIVERSAL_SOVEREIGN_CASCADE_RUNBOOK_ID,
+  type UniversalSovereignCascadeResult,
+} from './universalSovereignCascadeRunbook';
+import {
   BOFA_PROLOGIS_H2H_RUNBOOK_ID,
   executeBofAPrologisH2H,
   type BofAPrologisH2HResult,
@@ -1687,6 +1697,8 @@ type RunbookExecutionResult =
   | BryanFinalLaunchRunbookResult
   | ArksMicrosoftLedgerRunbookResult
   | LifeKorenetKorenationsLaunchRunbookResult
+  | GlobalVaultPairMirrorRunbookResult
+  | UniversalSovereignCascadeResult
   | BofAPrologisH2HResult
   | {
       status: string;
@@ -1737,6 +1749,18 @@ function isCompleteSourceDocumentRunbookResult(
       result.runbookId === LIFE_KORENET_KORENATIONS_LAUNCH_RUNBOOK_ID) &&
     'registeredDocumentMatched' in result
   );
+}
+
+function isGlobalVaultPairMirrorRunbookResult(
+  result: RunbookExecutionResult
+): result is GlobalVaultPairMirrorRunbookResult {
+  return result.runbookId === GLOBAL_VAULT_PAIR_MIRROR_RUNBOOK_ID && 'planSha256' in result;
+}
+
+function isUniversalSovereignCascadeResult(
+  result: RunbookExecutionResult
+): result is UniversalSovereignCascadeResult {
+  return result.runbookId === UNIVERSAL_SOVEREIGN_CASCADE_RUNBOOK_ID && 'cascadeStatus' in result;
 }
 
 function isBofAPrologisH2HResult(
@@ -1832,6 +1856,57 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Executes the complete eight-section LIFE launch control register through its dedicated controller and handler, digest-bound to the source DOCX. LIFE is linked to RB-BRYAN-FINAL-LAUNCH-COMPLETE-001, but all green-light and deployment statements remain source-document claims. It cannot launch, deploy, pay, settle, sign, approve, grant authority, or bypass any governance gate.',
+  },
+  {
+    runbookId: GLOBAL_VAULT_PAIR_MIRROR_RUNBOOK_ID,
+    title: 'Global Vault Pair and Mirror Only - governed plan validation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_GLOBAL_VAULT_PAIR_MIRROR', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: true,
+    executionPath: 'in-process-plan-validator',
+    requiredParams: [
+      'inventoryPath',
+      'inventorySha256',
+      'targets',
+      'pairAdapter',
+      'mirrorAdapter',
+      'executionIntentObject',
+    ],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-global-vault-pair-mirror-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Validates a digest-pinned pair/mirror-only plan and rejects release, dissolve, reinstate, payment, settlement, or master-vault-sync parameters. Pairing and mirroring remain unwritten until a credentialed internal pair adapter and mTLS BankVaultMirror gRPC adapter are available.',
+  },
+  {
+    runbookId: UNIVERSAL_SOVEREIGN_CASCADE_RUNBOOK_ID,
+    title: 'Universal Sovereign Receipt-Gated Cascade',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_UNIVERSAL_SOVEREIGN_CASCADE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: true,
+    executionPath: 'in-process-receipt-gated-coordinator',
+    requiredParams: [
+      'vectorZuluRailAdapterRunbookId',
+      'stageReceipts',
+      'executionIntentObject',
+    ],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-universal-sovereign-cascade-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Contains every previously requested stage and exposes only the next stage after ordered immutable receipts. It executes no child runbook, shares no approval, and blocks known non-executable rail adapters and missing vault adapters.',
   },
   {
     runbookId: BOFA_PROLOGIS_H2H_RUNBOOK_ID,
@@ -2858,6 +2933,39 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
       financialActionTaken: result.financialActionTaken,
       authorityGranted: result.authorityGranted,
       executionStatus: result.executionStatus,
+    };
+  }
+
+  if (isGlobalVaultPairMirrorRunbookResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      executionStatus: result.executionStatus,
+      targetCount: result.inventory.targetCount,
+      planSha256: result.planSha256,
+      pairingsWritten: result.pairingsWritten,
+      mirrorsWritten: result.mirrorsWritten,
+      fundsReleased: result.fundsReleased,
+      pairingsDissolved: result.pairingsDissolved,
+      paymentOrSettlementTriggered: result.paymentOrSettlementTriggered,
+      blockerCount: result.blockers.length,
+    };
+  }
+
+  if (isUniversalSovereignCascadeResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      evaluatedAt: result.evaluatedAt,
+      cascadeStatus: result.cascadeStatus,
+      stageCount: result.stages.length,
+      completedStageCount: result.completedStageCount,
+      nextStageRunbookId: result.nextStage?.runbookId ?? null,
+      childExecutionPerformed: result.childExecutionPerformed,
+      blockerCount: result.blockers.length,
     };
   }
 
@@ -5037,6 +5145,16 @@ function createMcpServer(): McpServer {
       });
     } else if (runbookId === LIFE_KORENET_KORENATIONS_LAUNCH_RUNBOOK_ID) {
       result = dispatchLifeKorenetKorenationsLaunchRunbook({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === GLOBAL_VAULT_PAIR_MIRROR_RUNBOOK_ID) {
+      result = executeGlobalVaultPairMirrorRunbook({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === UNIVERSAL_SOVEREIGN_CASCADE_RUNBOOK_ID) {
+      result = evaluateUniversalSovereignCascade({
         parameters,
         correlationId: corrId,
       });
