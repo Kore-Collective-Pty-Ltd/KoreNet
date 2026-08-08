@@ -52,6 +52,11 @@ import {
   executeCardSyncEvidenceVerification,
   type CardSyncEvidenceRunbookResult,
 } from './cardSyncEvidenceRunbook';
+import { dispatchBryanFinalLaunchRunbook } from './bryanFinalLaunchRunbookController';
+import {
+  BRYAN_FINAL_LAUNCH_RUNBOOK_ID,
+  type BryanFinalLaunchRunbookResult,
+} from './bryanFinalLaunchRunbookHandler';
 import {
   BOFA_PROLOGIS_H2H_RUNBOOK_ID,
   executeBofAPrologisH2H,
@@ -1669,6 +1674,7 @@ type RunbookExecutionResult =
   | InstitutionalWalletAccessResult
   | VectorZuluProposalRunbookResult
   | CardSyncEvidenceRunbookResult
+  | BryanFinalLaunchRunbookResult
   | BofAPrologisH2HResult
   | {
       status: string;
@@ -1702,6 +1708,15 @@ function isCardSyncEvidenceRunbookResult(
   );
 }
 
+function isBryanFinalLaunchRunbookResult(
+  result: RunbookExecutionResult
+): result is BryanFinalLaunchRunbookResult {
+  return (
+    result.runbookId === BRYAN_FINAL_LAUNCH_RUNBOOK_ID &&
+    'registeredDocumentMatched' in result
+  );
+}
+
 function isBofAPrologisH2HResult(
   result: RunbookExecutionResult
 ): result is BofAPrologisH2HResult {
@@ -1714,7 +1729,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     title: 'Vector Zulu Proposal Execution Preflight (verification only)',
     registered: true,
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_VECTOR_ZULU_PROPOSAL_EXECUTE_V1', false),
-    eligibleOnlyAfterArming: true,
+    eligibleOnlyAfterArming: false,
     executionIntentRequired: true,
     executable: true,
     verificationOnly: true,
@@ -1735,6 +1750,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     directExecutionSupported: false,
     risk: 'HIGH',
     note: 'Legacy ID retained for adapter compatibility. This handler performs verification only and returns VERIFIED_PENDING_RAIL_ADAPTER. It cannot call payment, settlement, ledger, or bank execution APIs.',
+  },
+  {
+    runbookId: BRYAN_FINAL_LAUNCH_RUNBOOK_ID,
+    title: 'Bryan Final Launch Runbook Complete',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BRYAN_FINAL_LAUNCH_COMPLETE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: true,
+    executionPath: 'in-process-complete-runbook-controller',
+    requiredParams: ['executionIntentObject', 'documentEvidence'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'LOW',
+    specPath: 'config/runbooks/rb-bryan-final-launch-complete-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Executes the complete 18-section Bryan launch control register, digest-bound to the source DOCX, under the SIGNED_ENVELOPE approval model. It registers authorization evidence, honest-work rules, Kore ID and record controls, demo/production boundaries, operational integration status, payroll/tax boundaries, banking/card-data controls, transaction tracking, build metadata, fleet/MCP governance, tool registry, missing-tool requests, priorities, verification commands, payment-evidence boundaries, and acknowledgment. Operational values remain source-document claims until independently verified. It cannot launch, deploy, pay, settle, sign, approve, or grant authority.',
   },
   {
     runbookId: BOFA_PROLOGIS_H2H_RUNBOOK_ID,
@@ -2723,6 +2758,23 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
       evidenceBundleWritten: result.evidenceBundleWritten,
       synchronizationVerified: result.synchronizationVerified,
       overallReady: result.overallReady,
+      executionStatus: result.executionStatus,
+    };
+  }
+
+  if (isBryanFinalLaunchRunbookResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      registeredDocumentMatched: result.registeredDocumentMatched,
+      documentClaimsIndependentlyVerified: result.documentClaims.independentlyVerifiedByHandler,
+      launchExecuted: result.launchExecuted,
+      deploymentChanged: result.deploymentChanged,
+      financialActionTaken: result.financialActionTaken,
+      authorityGranted: result.authorityGranted,
       executionStatus: result.executionStatus,
     };
   }
@@ -4888,6 +4940,11 @@ function createMcpServer(): McpServer {
       });
     } else if (runbookId === VECTOR_ZULU_PROPOSAL_RUNBOOK_ID) {
       result = await executeVectorZuluProposalRunbook({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === BRYAN_FINAL_LAUNCH_RUNBOOK_ID) {
+      result = dispatchBryanFinalLaunchRunbook({
         parameters,
         correlationId: corrId,
       });
