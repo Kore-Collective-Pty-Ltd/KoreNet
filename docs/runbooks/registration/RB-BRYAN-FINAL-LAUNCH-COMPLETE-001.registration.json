@@ -1,0 +1,48 @@
+{
+  "schema": "korenet.runbook.source-registration/v1",
+  "runbookId": "RB-BRYAN-FINAL-LAUNCH-COMPLETE-001",
+  "title": "Bryan Final Launch Runbook Complete",
+  "registrationStatus": "SOURCE_REGISTERED_NOT_LIVE_DEPLOYED",
+  "registeredAtUtc": "2026-08-08T16:00:35.0865145Z",
+  "sourceDocument": {
+    "fileName": "bryan final launch runbook complete.docx",
+    "sha256": "2f1895e593ce9be1c049ac99caf4711ef0fb1cd493e9b8d5d97b57f245a2006f",
+    "sizeBytes": 46699,
+    "lastModifiedUtc": "2026-08-07T22:50:36.0000000Z",
+    "documentCorrelationId": "bryan-final-launch-runbook-complete-20260807-1723",
+    "sourceLocation": "operator-supplied OneDrive file outside the repository"
+  },
+  "implementation": {
+    "controller": "Tools/runbook-executor/src/bryanFinalLaunchRunbookController.ts",
+    "handler": "Tools/runbook-executor/src/bryanFinalLaunchRunbookHandler.ts",
+    "registry": "Tools/runbook-executor/src/index.ts",
+    "spec": "config/runbooks/rb-bryan-final-launch-complete-001.yaml",
+    "verificationOnly": true,
+    "executionPath": "in-process-complete-runbook-controller",
+    "sectionCount": 18,
+    "completeRunbookRegistered": true
+  },
+  "documentRecordedClaims": {
+    "overallStatus": "completed_and_verified",
+    "runtimeStatus": "green",
+    "deploymentConfirmed": true,
+    "evidenceAvailable": true,
+    "verificationPending": false,
+    "classification": "SOURCE_DOCUMENT_CLAIM",
+    "independentlyVerifiedByRegistration": false
+  },
+  "governanceBoundary": {
+    "launchExecutionSupported": false,
+    "movesMoney": false,
+    "settlesPayments": false,
+    "signsOrApproves": false,
+    "grantsAuthority": false,
+    "humanAuthorityPreserved": true,
+    "approvalModel": "SIGNED_ENVELOPE",
+    "approvalEnvelopeStillRequired": true
+  },
+  "liveDeploymentVerified": false,
+  "liveRegistryQueryVerified": false,
+  "immutableAuditEventVerified": false,
+  "nextGovernedStep": "Build and roll out the executor through the approved workflow, then query runbooks_listRegistered and retain the rollout and audit receipts."
+}
