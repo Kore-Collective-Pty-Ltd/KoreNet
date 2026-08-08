@@ -91,13 +91,32 @@ public class StandardBankIso20022Controller : ControllerBase
     }
 
     [HttpGet("acks/{uetr}")]
-    public IActionResult GetAcks(string uetr)
+    public async Task<IActionResult> GetAcks(string uetr, CancellationToken ct)
     {
-        if (!_ackStore.TryGet(uetr, out var state) || state == null)
+        if (_ackStore.TryGet(uetr, out var state) && state != null)
+        {
+            return Ok(state);
+        }
+
+        // Cache miss (restart / different replica / earlier payment): pull the authoritative
+        // status from Standard Bank by UETR, which also persists it. Never in-memory-only.
+        var polled = await _orchestration.PollAckStateAsync(uetr, ct);
+        if (polled == null)
         {
             return NotFound(new { uetr, status = "not_found" });
         }
-        return Ok(state);
+        return Ok(polled);
+    }
+
+    [HttpGet("acks/by-koreid/{koreId}")]
+    public async Task<IActionResult> GetAcksByKoreId(string koreId, CancellationToken ct)
+    {
+        var states = await _orchestration.PollAckStatesByKoreIdAsync(koreId, ct);
+        if (states.Count == 0)
+        {
+            return NotFound(new { koreId, status = "no_payments_for_koreid" });
+        }
+        return Ok(new { koreId, uetrs = states });
     }
 
     [HttpPost("inbound/pain002")]
