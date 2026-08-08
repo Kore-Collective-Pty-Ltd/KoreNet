@@ -26,6 +26,13 @@ from datetime import datetime, timezone
 from typing import Dict, List, Any, Optional
 from decimal import Decimal
 
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from bank_acknowledgement_guard import (  # noqa: E402
+    require_verified_bank_acknowledgement,
+)
+
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -399,7 +406,10 @@ class PostSettlementMonitor:
             "monitoring_timestamp": datetime.now(timezone.utc).isoformat(),
             "release_codes": record.get("release_codes", {}),
             "visibility_status": "VISIBLE",
-            "spendable_status": "SPENDABLE",
+            # Spendability is the account-holding bank's statement; was a literal.
+            "spendable_confirmation": require_verified_bank_acknowledgement(
+                record.get("bank"), record.get("uetr")
+            ),
             "ledger_status": "POSTED",
         }
 
