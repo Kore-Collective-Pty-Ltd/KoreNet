@@ -200,6 +200,10 @@ jobs:
               "image": "${REQUESTED_IMAGE}",
               "env": [
                 {"name": "AZURE_CONFIG_DIR", "value": "/tmp/.azure"},
+                {"name": "AZURE_SUBSCRIPTION_ID", "value": "5ebb02ce-71f3-409b-91d3-e33bd7352b03"},
+                {"name": "SA_BANK_AKS_SUBSCRIPTION_ID", "value": "5ebb02ce-71f3-409b-91d3-e33bd7352b03"},
+                {"name": "SA_BANK_AKS_RESOURCE_GROUP", "value": "rg-korenet-banks-southafricanorth"},
+                {"name": "SA_BANK_AKS_CLUSTER_NAME", "value": "aks-korenet-banks-southafricanorth"},
                 {"name": "KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL", "value": "https://mcp-eventbus.korenet.cloud/error-relay/readyz"},
                 {"name": "KORENET_APIM_ERROR_RELAY_AUDIENCE", "value": "api://korenet-fleet/.default"},
                 {"name": "GITHUB_APP_ID", "valueFrom": {"configMapKeyRef": {"name": "mcp-github-config", "key": "GITHUB_APP_ID"}}},
@@ -221,6 +225,14 @@ jobs:
           test "${ACTUAL_IMAGE}" = "${REQUESTED_IMAGE}"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='AZURE_CONFIG_DIR')].value}")" = "/tmp/.azure"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='AZURE_SUBSCRIPTION_ID')].value}")" = "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='SA_BANK_AKS_SUBSCRIPTION_ID')].value}")" = "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='SA_BANK_AKS_RESOURCE_GROUP')].value}")" = "rg-korenet-banks-southafricanorth"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='SA_BANK_AKS_CLUSTER_NAME')].value}")" = "aks-korenet-banks-southafricanorth"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL')].value}")" = "https://mcp-eventbus.korenet.cloud/error-relay/readyz"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
