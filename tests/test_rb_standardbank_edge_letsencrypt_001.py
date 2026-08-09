@@ -1,0 +1,212 @@
+import hashlib
+import importlib.util
+import io
+import json
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).parents[1]
+SCRIPT = ROOT / "Scripts" / "rb_standardbank_edge_letsencrypt_001.py"
+SPEC = importlib.util.spec_from_file_location("rb_standardbank_edge_letsencrypt_001", SCRIPT)
+assert SPEC and SPEC.loader
+runbook = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(runbook)
+
+PNR_SCRIPT = ROOT / "Scripts" / "execute_pnr_golive_route_repair_20260612.py"
+PNR_SPEC = importlib.util.spec_from_file_location(
+    "execute_pnr_golive_route_repair_20260612", PNR_SCRIPT
+)
+assert PNR_SPEC and PNR_SPEC.loader
+pnr = importlib.util.module_from_spec(PNR_SPEC)
+PNR_SPEC.loader.exec_module(pnr)
+
+
+def test_manifest_hash_is_bound(tmp_path):
+    path = tmp_path / "manifest.yaml"
+    path.write_text("kind: Certificate\n", encoding="utf-8")
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+
+    assert runbook.require_manifest_hash({"manifestSha256": digest}, path) == digest
+    with pytest.raises(runbook.RunbookError, match="mismatch"):
+        runbook.require_manifest_hash({"manifestSha256": "0" * 64}, path)
+
+
+def test_exact_confirmation_and_intent_are_required(monkeypatch):
+    monkeypatch.setenv("KORENET_RUNBOOK_ID", runbook.RUNBOOK_ID)
+    monkeypatch.setenv("KORENET_CONFIRMATION_PHRASE", "wrong")
+    with pytest.raises(runbook.RunbookError, match="Exact confirmation"):
+        runbook.require_gates({"executionIntentObject": {"runbookId": runbook.RUNBOOK_ID}})
+
+    monkeypatch.setenv("KORENET_CONFIRMATION_PHRASE", runbook.CONFIRMATION)
+    with pytest.raises(runbook.RunbookError, match="executionIntentObject"):
+        runbook.require_gates({})
+
+
+def test_main_defaults_to_server_dry_run(monkeypatch, tmp_path):
+    manifest = tmp_path / "standardbank-edge.yaml"
+    manifest.write_text("kind: Certificate\n", encoding="utf-8")
+    digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
+    calls = []
+
+    monkeypatch.setenv("REPO_ROOT", str(tmp_path))
+    monkeypatch.setenv("KORENET_RUNBOOK_ID", runbook.RUNBOOK_ID)
+    monkeypatch.setenv("KORENET_CONFIRMATION_PHRASE", runbook.CONFIRMATION)
+    monkeypatch.setenv(
+        "KORENET_RUNBOOK_PARAMETERS",
+        json.dumps(
+            {
+                "manifestSha256": digest,
+                "executionIntentObject": {"runbookId": runbook.RUNBOOK_ID},
+            }
+        ),
+    )
+    monkeypatch.setattr(runbook, "MANIFEST", Path("standardbank-edge.yaml"))
+    monkeypatch.setattr(runbook, "verify_prerequisites", lambda: calls.append("prerequisites"))
+    monkeypatch.setattr(
+        runbook,
+        "apply_manifest",
+        lambda path, dry_run=False: calls.append((path.name, dry_run)),
+    )
+    monkeypatch.setattr(
+        runbook,
+        "get_resource",
+        lambda *args: pytest.fail("dry-run must not snapshot or mutate resources"),
+    )
+
+    assert runbook.main() == 0
+    assert calls == ["prerequisites", ("standardbank-edge.yaml", True)]
+
+
+def test_ingress_contract_is_exact(monkeypatch):
+    ingress = {
+        "spec": {
+            "tls": [{"hosts": [runbook.HOST], "secretName": runbook.TLS_SECRET_NAME}],
+            "rules": [
+                {
+                    "host": runbook.HOST,
+                    "http": {
+                        "paths": [
+                            {
+                                "path": path,
+                                "backend": {
+                                    "service": {
+                                        "name": runbook.BACKEND_SERVICE_NAME,
+                                        "port": {"number": 8080},
+                                    }
+                                },
+                            }
+                            for path in ("/api/v1/standardbank", "/health")
+                        ]
+                    },
+                }
+            ],
+        }
+    }
+    monkeypatch.setattr(runbook, "get_resource", lambda kind, name: ingress)
+    runbook.verify_ingress_contract()
+
+
+def test_executor_registration_and_image_are_complete():
+    source = (ROOT / "Tools" / "runbook-executor" / "src" / "index.ts").read_text(
+        encoding="utf-8"
+    )
+    dockerfile = (ROOT / "Tools" / "runbook-executor" / "Dockerfile").read_text(
+        encoding="utf-8"
+    )
+    deployment = (
+        ROOT / "deploy" / "k8s" / "mcp-runbook-executor" / "deployment.yaml"
+    ).read_text(encoding="utf-8")
+    staging = (ROOT / "Scripts" / "deploy" / "stage-runbook-executor-context.ps1").read_text(
+        encoding="utf-8"
+    )
+
+    assert (
+        "const STANDARDBANK_EDGE_LETSENCRYPT_RUNBOOK_ID = "
+        "'RB-STANDARDBANK-EDGE-LETSENCRYPT-001'"
+    ) in source
+    assert "parseBooleanEnv('RUNBOOK_DISABLE_STANDARDBANK_EDGE_LETSENCRYPT', false)" in source
+    assert "pnrPreflightRequired: true" in source
+    assert "approvalEnvelopeRequired: true" in source
+    assert "Scripts/rb_standardbank_edge_letsencrypt_001.py" in source
+    assert "COPY Scripts/rb_standardbank_edge_letsencrypt_001.py" in dockerfile
+    assert "COPY Scripts/execute_pnr_golive_route_repair_20260612.py" in dockerfile
+    assert "COPY deploy/k8s/standardbank-edge.yaml" in dockerfile
+    assert "RUNBOOK_DISABLE_STANDARDBANK_EDGE_LETSENCRYPT" in deployment
+    assert 'value: "false"' in deployment
+    assert '"Scripts/rb_standardbank_edge_letsencrypt_001.py"' in staging
+    assert '"Scripts/execute_pnr_golive_route_repair_20260612.py"' in staging
+
+
+def test_standardbank_rbac_is_resource_scoped():
+    rbac = (
+        ROOT / "deploy" / "k8s" / "mcp-runbook-executor" / "rbac-standardbank-edge.yaml"
+    ).read_text(encoding="utf-8")
+
+    assert 'resourceNames: ["standardbank-edge"]' in rbac
+    assert 'resourceNames: ["standardbank-edge-korenet-cloud-tls"]' in rbac
+    assert 'resourceNames: ["azure-sp-issuer"]' in rbac
+    assert 'resources: ["clusterissuers"]' in rbac
+    assert "wildcardcloudcert-fullchain" not in rbac
+
+
+def test_pnr_repair_targets_real_pnr_service():
+    documents = [json.loads(part) for part in pnr.pnr_manifest().split("\n---\n")]
+    service, ingress = documents
+
+    assert service["kind"] == "Service"
+    assert service["metadata"]["name"] == "koreops-pnr-xref"
+    assert service["spec"]["type"] == "ExternalName"
+    assert service["spec"]["externalName"] == "koreops-pnr.korenet.svc.cluster.local"
+    assert ingress["spec"]["rules"][0]["http"]["paths"][0]["backend"]["service"][
+        "name"
+    ] == "koreops-pnr-xref"
+    assert ingress["metadata"]["annotations"][
+        "nginx.ingress.kubernetes.io/service-upstream"
+    ] == "true"
+    assert ingress["metadata"]["annotations"][
+        "nginx.ingress.kubernetes.io/upstream-vhost"
+    ] == "koreops-pnr.korenet.svc.cluster.local"
+
+
+def test_pnr_status_requires_token_and_gate_fields(monkeypatch):
+    monkeypatch.delenv("PNR_PREFLIGHT_TOKEN", raising=False)
+    with pytest.raises(SystemExit):
+        pnr.pnr_status("https://pnr.example/status")
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+        def read(self):
+            return b'{"state":"Armed","killSwitchArmed":false}'
+
+    observed = {}
+
+    def urlopen(request, timeout):
+        observed["authorization"] = request.headers["Authorization"]
+        observed["timeout"] = timeout
+        return Response()
+
+    monkeypatch.setenv("PNR_PREFLIGHT_TOKEN", "test-token")
+    monkeypatch.setattr(pnr.urllib.request, "urlopen", urlopen)
+
+    assert pnr.pnr_status("https://pnr.example/status") == {
+        "state": "Armed",
+        "killSwitchArmed": False,
+    }
+    assert observed == {"authorization": "Bearer test-token", "timeout": 20}
+
+
+def test_pnr_bootstrap_exception_does_not_remove_human_gates():
+    source = (ROOT / "Tools" / "runbook-executor" / "src" / "index.ts").read_text(
+        encoding="utf-8"
+    )
+
+    assert "runbookId === PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID" in source
+    assert "Signed approval envelope accepted" in source
+    assert "confirmation phrase mismatch" in source
+    assert "bootstrapExemption: true" in source

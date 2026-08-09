@@ -95,6 +95,8 @@ spec:
             # Disabled 2026-08-01 pending security review of commit 587f16f201.
             - name: RUNBOOK_DISABLE_BOFA_PROLOGIS_EDGE_CONVERGE
               value: "true"
+            - name: RUNBOOK_DISABLE_STANDARDBANK_EDGE_LETSENCRYPT
+              value: "false"
             # Present on the live deployment but previously undeclared here, so a
             # kubectl apply would have removed them. Values copied verbatim from the
             # running pod; this codifies existing state rather than changing it.

@@ -133,6 +133,7 @@ jobs:
           set -euo pipefail
           kubectl apply -f deploy/k8s/mcp-runbook-executor/self-rollout-rbac.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-standardbank-edge.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/benjii-dashboard-rollout-rbac.yaml
           test "$(kubectl auth can-i create jobs.batch \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
