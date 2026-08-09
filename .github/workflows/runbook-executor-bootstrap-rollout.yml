@@ -134,6 +134,7 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/self-rollout-rbac.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-standardbank-edge.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-globalpipelines.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/benjii-dashboard-rollout-rbac.yaml
           test "$(kubectl auth can-i create jobs.batch \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
@@ -147,6 +148,15 @@ jobs:
           test "$(kubectl auth can-i patch deployments.apps/benjii-dashboard \
             --as=system:serviceaccount:${NAMESPACE}:mcp-eventbus-sa \
             -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch deployments.apps/globalpipelines \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n "${NAMESPACE}")" = "yes"
+          test "$(kubectl auth can-i patch services/globalpipelines \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n "${NAMESPACE}")" = "yes"
+          test "$(kubectl auth can-i patch secretproviderclasses.secrets-store.csi.x-k8s.io/globalpipelines-keyvault \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n "${NAMESPACE}")" = "yes"
 
       - name: Roll out and verify registered Vector Zulu preflight
         shell: bash
