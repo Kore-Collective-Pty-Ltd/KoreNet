@@ -75,6 +75,9 @@ COPY Scripts/rb_koreid_registry_migrate_001.py ./Scripts/rb_koreid_registry_migr
 COPY Scripts/rb_koreid_workforce_issue_001.py ./Scripts/rb_koreid_workforce_issue_001.py
 COPY Scripts/rb_onboarding_backfill_purge_001.py ./Scripts/rb_onboarding_backfill_purge_001.py
 COPY Scripts/rb_mcp_fleet_digest_rollout_001.py ./Scripts/rb_mcp_fleet_digest_rollout_001.py
+COPY Scripts/governed_workflow_dispatch.py ./Scripts/governed_workflow_dispatch.py
+COPY Scripts/rb_mcp_bob_first_deploy_001.py ./Scripts/rb_mcp_bob_first_deploy_001.py
+COPY Scripts/rb_unified_memory_brain_convergence_001.py ./Scripts/rb_unified_memory_brain_convergence_001.py
 COPY Scripts/rb_mcp_golive_preflight_config_repair_001.py ./Scripts/rb_mcp_golive_preflight_config_repair_001.py
 COPY Scripts/rb_sa_bank_edge_images_build_001.py ./Scripts/rb_sa_bank_edge_images_build_001.py
 COPY Scripts/rb_sa_bank_edge_observers_rollout_001.py ./Scripts/rb_sa_bank_edge_observers_rollout_001.py

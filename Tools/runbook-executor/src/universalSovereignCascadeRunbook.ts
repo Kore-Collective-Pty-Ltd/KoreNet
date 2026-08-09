@@ -153,13 +153,6 @@ function requiredObject(value: unknown, name: string): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
-function requiredString(value: unknown, name: string): string {
-  if (typeof value !== 'string' || value.trim().length === 0) {
-    throw new Error(`Missing required parameter: ${name}`);
-  }
-  return value.trim();
-}
-
 function buildStages(): UniversalCascadeStage[] {
   const railAdapterStage: UniversalCascadeStage = {
     order: 7,
