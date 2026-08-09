@@ -18,10 +18,16 @@ def test_bootstrap_checks_job_create_for_bound_executor_service_account():
         "kubectl auth can-i patch deployment/mcp-runbook-executor", check_start
     )
     job_create_check = workflow[check_start:check_end]
+    patch_check_end = workflow.index(
+        "kubectl auth can-i patch applications.argoproj.io", check_end
+    )
+    patch_check = workflow[check_end:patch_check_end]
 
     assert "name: mcp-runbook-executor-sa" in rbac
     assert "mcp-runbook-executor-sa" in job_create_check
     assert "mcp-eventbus-sa" not in job_create_check
+    assert "mcp-runbook-executor-sa" in patch_check
+    assert "mcp-eventbus-sa" not in patch_check
 
 
 def test_bootstrap_is_idempotent_and_restores_exact_prior_revision():
