@@ -133,6 +133,8 @@ jobs:
           set -euo pipefail
           kubectl apply -f deploy/k8s/mcp-runbook-executor/self-rollout-rbac.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-standardbank-edge.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-globalpipelines.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/benjii-dashboard-rollout-rbac.yaml
           test "$(kubectl auth can-i create jobs.batch \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
@@ -146,6 +148,15 @@ jobs:
           test "$(kubectl auth can-i patch deployments.apps/benjii-dashboard \
             --as=system:serviceaccount:${NAMESPACE}:mcp-eventbus-sa \
             -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch deployments.apps/globalpipelines \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n "${NAMESPACE}")" = "yes"
+          test "$(kubectl auth can-i patch services/globalpipelines \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n "${NAMESPACE}")" = "yes"
+          test "$(kubectl auth can-i patch secretproviderclasses.secrets-store.csi.x-k8s.io/globalpipelines-keyvault \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n "${NAMESPACE}")" = "yes"
 
       - name: Roll out and verify registered Vector Zulu preflight
         shell: bash
@@ -199,6 +210,10 @@ jobs:
               "image": "${REQUESTED_IMAGE}",
               "env": [
                 {"name": "AZURE_CONFIG_DIR", "value": "/tmp/.azure"},
+                {"name": "AZURE_SUBSCRIPTION_ID", "value": "5ebb02ce-71f3-409b-91d3-e33bd7352b03"},
+                {"name": "SA_BANK_AKS_SUBSCRIPTION_ID", "value": "5ebb02ce-71f3-409b-91d3-e33bd7352b03"},
+                {"name": "SA_BANK_AKS_RESOURCE_GROUP", "value": "rg-korenet-banks-southafricanorth"},
+                {"name": "SA_BANK_AKS_CLUSTER_NAME", "value": "aks-korenet-banks-southafricanorth"},
                 {"name": "KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL", "value": "https://mcp-eventbus.korenet.cloud/error-relay/readyz"},
                 {"name": "KORENET_APIM_ERROR_RELAY_AUDIENCE", "value": "api://korenet-fleet/.default"},
                 {"name": "GITHUB_APP_ID", "valueFrom": {"configMapKeyRef": {"name": "mcp-github-config", "key": "GITHUB_APP_ID"}}},
@@ -220,6 +235,14 @@ jobs:
           test "${ACTUAL_IMAGE}" = "${REQUESTED_IMAGE}"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='AZURE_CONFIG_DIR')].value}")" = "/tmp/.azure"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='AZURE_SUBSCRIPTION_ID')].value}")" = "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='SA_BANK_AKS_SUBSCRIPTION_ID')].value}")" = "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='SA_BANK_AKS_RESOURCE_GROUP')].value}")" = "rg-korenet-banks-southafricanorth"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='SA_BANK_AKS_CLUSTER_NAME')].value}")" = "aks-korenet-banks-southafricanorth"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL')].value}")" = "https://mcp-eventbus.korenet.cloud/error-relay/readyz"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
@@ -305,6 +328,34 @@ jobs:
               if (bofaH2h.disabledForExecution !== true) {
                 throw new Error('BofA Prologis H2H runbook must remain disabled');
               }
+              const requiredSaBankRunbooks = [
+                'RB-SA-BANK-EDGE-IMAGES-BUILD-001',
+                'RB-SA-BANK-EDGE-POSTGRES-INFRA-001',
+                'RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001',
+                'RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001',
+              ];
+              for (const runbookId of requiredSaBankRunbooks) {
+                const runbook = body.runbooks?.find((entry) => entry.runbookId === runbookId);
+                if (!runbook) throw new Error(`${runbookId} is not registered`);
+                if (runbook.registered !== true || runbook.executable !== true) {
+                  throw new Error(`${runbookId} must be registered and executable`);
+                }
+                if (runbook.disabledForExecution !== false) {
+                  throw new Error(`${runbookId} must be enabled for governed execution`);
+                }
+                if (runbook.movesMoney !== false || runbook.setsCustomerVisible !== false) {
+                  throw new Error(`${runbookId} violates the shadow-only execution contract`);
+                }
+                if (runbook.directExecutionSupported !== true) {
+                  throw new Error(`${runbookId} is missing its governed execution adapter`);
+                }
+                if (
+                  runbook.registrationStatus !== 'ACTIVE' ||
+                  runbook.implementationStatus !== 'READY'
+                ) {
+                  throw new Error(`${runbookId} is not ACTIVE and READY`);
+                }
+              }
               process.stdout.write(JSON.stringify({
                 runbookId: registered.runbookId,
                 verificationOnly: registered.verificationOnly,
@@ -317,6 +368,7 @@ jobs:
                 bofaEdgeExecutable: bofaEdge.executable,
                 bofaH2hRunbookId: bofaH2h.runbookId,
                 bofaH2hDisabled: bofaH2h.disabledForExecution,
+                requiredSaBankRunbooks,
               }) + '\n');
             } finally {
               await transport.close();

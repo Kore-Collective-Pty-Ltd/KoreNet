@@ -6,11 +6,10 @@ RB-PNR-GOLIVE-ROUTE-REPAIR-20260612
 Narrow bootstrap runbook for repairing the public PNR GO-LIVE preflight route.
 
 Scope:
-- Mutates only default/service/korenet-comms-pnr,
-    default/endpoints/korenet-comms-pnr, and
-  default/ingress/pnr-korenet-cloud.
-- Routes pnr.korenet.cloud to the KoreNet API control plane where the
-  KoreOps.PNR.Module is hosted.
+- Mutates only default/service/koreops-pnr-xref and
+    default/ingress/pnr-korenet-cloud.
+- Routes pnr.korenet.cloud to the real KoreOps.PNR.Module service through a
+    namespace-safe ExternalName alias.
 - Preserves the live zero-trust ingress guard annotations.
 - Does NOT arm PNR GO-LIVE, disable PNR preflight, modify payments, modify
   settlement state, or touch ledger data.
@@ -25,20 +24,27 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
 from typing import Any
 
 RUNBOOK_ID = "RB-PNR-GOLIVE-ROUTE-REPAIR-20260612"
 EXPECTED_CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 NAMESPACE = "default"
-SERVICE_NAME = "korenet-comms-pnr"
+SERVICE_NAME = "koreops-pnr-xref"
 INGRESS_NAME = "pnr-korenet-cloud"
 PNR_HOST = "pnr.korenet.cloud"
-API_NAMESPACE = "korenet"
-API_SERVICE_NAME = "korenet-akskoreneet-korenet-api"
-API_EXTERNAL_NAME = "korenet-akskoreneet-korenet-api.korenet.svc.cluster.local"
+PNR_NAMESPACE = "korenet"
+PNR_SERVICE_NAME = "koreops-pnr"
+PNR_EXTERNAL_NAME = "koreops-pnr.korenet.svc.cluster.local"
 API_PORT = 8080
 TLS_SECRET = "wildcardcloudcert-fullchain"
+INTERNAL_STATUS_URL = (
+    f"http://{PNR_SERVICE_NAME}.{PNR_NAMESPACE}.svc.cluster.local:{API_PORT}"
+    "/api/v1/pnr/go-live/status"
+)
+PUBLIC_STATUS_URL = f"https://{PNR_HOST}/api/v1/pnr/go-live/status"
 
 
 def emit(severity: str, message: str, **data: Any) -> None:
@@ -85,14 +91,10 @@ def require_confirmation(params: dict[str, Any]) -> None:
         fail("executionIntentObject.runbookId mismatch", 2, observed=intent.get("runbookId"))
 
 
-def render_endpoint_addresses(api_endpoint_ips: list[str]) -> str:
-    return "\n".join(f"    - ip: {ip}" for ip in api_endpoint_ips)
-
-
-def pnr_manifest(api_endpoint_ips: list[str]) -> str:
+def pnr_manifest() -> str:
     labels = {"app.kubernetes.io/name": SERVICE_NAME, "app.kubernetes.io/part-of": "korenet"}
     bridge_annotations = {
-        "korenet.cloud/endpoints-source": f"{API_NAMESPACE}/{API_SERVICE_NAME}",
+        "korenet.cloud/external-name-source": f"{PNR_NAMESPACE}/{PNR_SERVICE_NAME}",
         "korenet.cloud/route-repair-runbook": RUNBOOK_ID,
     }
     service = {
@@ -100,20 +102,10 @@ def pnr_manifest(api_endpoint_ips: list[str]) -> str:
         "kind": "Service",
         "metadata": {"name": SERVICE_NAME, "namespace": NAMESPACE, "labels": labels, "annotations": bridge_annotations},
         "spec": {
-            "type": "ClusterIP",
+            "type": "ExternalName",
+            "externalName": PNR_EXTERNAL_NAME,
             "ports": [{"name": "http", "protocol": "TCP", "port": API_PORT, "targetPort": API_PORT}],
         },
-    }
-    endpoints = {
-        "apiVersion": "v1",
-        "kind": "Endpoints",
-        "metadata": {"name": SERVICE_NAME, "namespace": NAMESPACE, "labels": labels, "annotations": bridge_annotations},
-        "subsets": [
-            {
-                "addresses": [{"ip": ip} for ip in api_endpoint_ips],
-                "ports": [{"name": "http", "port": API_PORT, "protocol": "TCP"}],
-            }
-        ],
     }
     ingress = {
         "apiVersion": "networking.k8s.io/v1",
@@ -132,7 +124,9 @@ def pnr_manifest(api_endpoint_ips: list[str]) -> str:
                 "nginx.ingress.kubernetes.io/force-ssl-redirect": "true",
                 "nginx.ingress.kubernetes.io/limit-connections": "20",
                 "nginx.ingress.kubernetes.io/limit-rps": "50",
+                "nginx.ingress.kubernetes.io/service-upstream": "true",
                 "nginx.ingress.kubernetes.io/ssl-redirect": "true",
+                "nginx.ingress.kubernetes.io/upstream-vhost": PNR_EXTERNAL_NAME,
             },
         },
         "spec": {
@@ -154,7 +148,7 @@ def pnr_manifest(api_endpoint_ips: list[str]) -> str:
             ],
         },
     }
-    return "\n---\n".join(json.dumps(resource, sort_keys=True) for resource in (service, endpoints, ingress))
+    return "\n---\n".join(json.dumps(resource, sort_keys=True) for resource in (service, ingress))
 
 
 def run_kubectl(args: list[str], *, stdin: str | None = None, timeout: int = 120) -> subprocess.CompletedProcess[str]:
@@ -190,19 +184,31 @@ def get_json(args: list[str]) -> dict[str, Any]:
     return parsed
 
 
-def load_api_endpoint_ips() -> list[str]:
-    endpoints = get_json(["-n", API_NAMESPACE, "get", "endpoints", API_SERVICE_NAME, "-o", "json"])
-    ips: list[str] = []
-    for subset in endpoints.get("subsets") or []:
-        for address in subset.get("addresses") or []:
-            ip = address.get("ip")
-            if isinstance(ip, str) and ip:
-                ips.append(ip)
-    unique_ips = sorted(set(ips))
-    if not unique_ips:
-        fail("Source API service has no ready endpoints", 1, source=f"{API_NAMESPACE}/{API_SERVICE_NAME}")
-    emit("LOW", "Resolved source API endpoints", source=f"{API_NAMESPACE}/{API_SERVICE_NAME}", endpointIps=unique_ips)
-    return unique_ips
+def pnr_status(url: str) -> dict[str, Any]:
+    token = os.environ.get("PNR_PREFLIGHT_TOKEN", "").strip()
+    if not token:
+        fail("PNR_PREFLIGHT_TOKEN is required to verify the protected PNR status route", 2)
+    request = urllib.request.Request(
+        url,
+        method="GET",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            body = response.read().decode("utf-8")
+    except urllib.error.HTTPError as error:
+        fail("PNR status verification returned an HTTP error", 1, url=url, httpStatus=error.code)
+    except Exception as error:
+        fail("PNR status verification failed", 1, url=url, error=str(error))
+    try:
+        status = json.loads(body)
+    except json.JSONDecodeError as error:
+        fail("PNR status verification returned malformed JSON", 1, url=url, error=str(error))
+    state = status.get("state", status.get("State"))
+    kill_switch = status.get("killSwitchArmed", status.get("KillSwitchArmed"))
+    if state is None or not isinstance(kill_switch, bool):
+        fail("PNR status response is missing gate fields", 1, url=url)
+    return {"state": state, "killSwitchArmed": kill_switch}
 
 
 def apply_route_manifest(manifest: str, *, dry_run: bool) -> subprocess.CompletedProcess[str]:
@@ -228,18 +234,9 @@ def apply_route_manifest(manifest: str, *, dry_run: bool) -> subprocess.Complete
 
 def verify_route() -> dict[str, Any]:
     service = get_json(["-n", NAMESPACE, "get", "svc", SERVICE_NAME, "-o", "json"])
-    endpoints = get_json(["-n", NAMESPACE, "get", "endpoints", SERVICE_NAME, "-o", "json"])
     ingress = get_json(["-n", NAMESPACE, "get", "ingress", INGRESS_NAME, "-o", "json"])
 
     service_spec = service.get("spec", {})
-    endpoint_ips = sorted(
-        {
-            address.get("ip")
-            for subset in endpoints.get("subsets") or []
-            for address in subset.get("addresses") or []
-            if isinstance(address.get("ip"), str)
-        }
-    )
     ingress_spec = ingress.get("spec", {})
     service_ports = service_spec.get("ports") or []
     rules = ingress_spec.get("rules") or []
@@ -251,17 +248,18 @@ def verify_route() -> dict[str, Any]:
         "serviceExternalName": service_spec.get("externalName"),
         "servicePort": (service_ports[0] if service_ports else {}).get("port"),
         "serviceTargetPort": (service_ports[0] if service_ports else {}).get("targetPort"),
-        "endpointIps": endpoint_ips,
         "ingressHost": (rules[0] if rules else {}).get("host"),
         "ingressBackendService": backend_service.get("name"),
         "ingressBackendPort": (backend_service.get("port") or {}).get("number"),
         "tlsSecret": ((ingress_spec.get("tls") or [{}])[0]).get("secretName"),
         "authUrl": (ingress.get("metadata", {}).get("annotations") or {}).get("nginx.ingress.kubernetes.io/auth-url"),
+        "serviceUpstream": (ingress.get("metadata", {}).get("annotations") or {}).get("nginx.ingress.kubernetes.io/service-upstream"),
+        "upstreamVhost": (ingress.get("metadata", {}).get("annotations") or {}).get("nginx.ingress.kubernetes.io/upstream-vhost"),
     }
 
     expected = {
-        "serviceType": "ClusterIP",
-        "serviceExternalName": None,
+        "serviceType": "ExternalName",
+        "serviceExternalName": PNR_EXTERNAL_NAME,
         "servicePort": API_PORT,
         "serviceTargetPort": API_PORT,
         "ingressHost": PNR_HOST,
@@ -269,10 +267,9 @@ def verify_route() -> dict[str, Any]:
         "ingressBackendPort": API_PORT,
         "tlsSecret": TLS_SECRET,
         "authUrl": "http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate",
+        "serviceUpstream": "true",
+        "upstreamVhost": PNR_EXTERNAL_NAME,
     }
-
-    if not endpoint_ips:
-        fail("PNR bridge endpoint verification failed", 1, observed=observed)
 
     mismatches = {
         key: {"expected": value, "observed": observed.get(key)}
@@ -282,6 +279,16 @@ def verify_route() -> dict[str, Any]:
     if mismatches:
         fail("PNR route verification failed", 1, mismatches=mismatches, observed=observed)
 
+    internal_status = pnr_status(INTERNAL_STATUS_URL)
+    public_status = pnr_status(PUBLIC_STATUS_URL)
+    if public_status != internal_status:
+        fail(
+            "Public PNR status does not match the authoritative internal status",
+            1,
+            internalStatus=internal_status,
+            publicStatus=public_status,
+        )
+    observed["pnrStatus"] = public_status
     emit("LOW", "PNR route verification succeeded", observed=observed)
     return observed
 
@@ -291,8 +298,8 @@ def main() -> int:
     require_confirmation(params)
 
     dry_run = params.get("dryRun") is True or params.get("dry_run") is True
-    api_endpoint_ips = load_api_endpoint_ips()
-    manifest = pnr_manifest(api_endpoint_ips)
+    internal_status = pnr_status(INTERNAL_STATUS_URL)
+    manifest = pnr_manifest()
 
     emit(
         "HIGH",
@@ -300,10 +307,10 @@ def main() -> int:
         dryRun=dry_run,
         scope=[
             f"{NAMESPACE}/service/{SERVICE_NAME}",
-            f"{NAMESPACE}/endpoints/{SERVICE_NAME}",
             f"{NAMESPACE}/ingress/{INGRESS_NAME}",
         ],
-        target=f"{API_EXTERNAL_NAME}:{API_PORT}",
+        target=f"{PNR_EXTERNAL_NAME}:{API_PORT}",
+        authoritativeStatus=internal_status,
     )
 
     proc = apply_route_manifest(manifest, dry_run=dry_run)
