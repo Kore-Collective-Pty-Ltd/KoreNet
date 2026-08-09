@@ -64,7 +64,7 @@ variable "container_registry_name" {
 variable "container_registry_resource_group_name" {
   description = "Existing resource group containing the governed ACR."
   type        = string
-  default     = "korenetprod"
+  default     = "KoreNet"
 }
 
 variable "aks_vnet_id" {
