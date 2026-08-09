@@ -125,6 +125,7 @@ def _connect(host: str, database: str, username: str, token: str):
         user=username,
         password=token,
         sslmode="verify-full",
+        sslrootcert="system",
         connect_timeout=10,
         application_name="korenet-sa-bank-edge-postgres-bootstrap",
     )
