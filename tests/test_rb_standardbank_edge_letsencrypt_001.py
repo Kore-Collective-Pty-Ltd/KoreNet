@@ -210,3 +210,26 @@ def test_pnr_bootstrap_exception_does_not_remove_human_gates():
     assert "Signed approval envelope accepted" in source
     assert "confirmation phrase mismatch" in source
     assert "bootstrapExemption: true" in source
+
+
+def test_rbac_binds_the_in_pod_service_account():
+    """The handler runs in-process in the executor pod, so the RBAC subjects must
+    include the ServiceAccount that in-pod kubectl authenticates as.
+
+    Regression guard: the binding was originally copied from the BOFA edge RBAC,
+    which targets mcp-eventbus-sa only. The live Deployment runs as
+    mcp-runbook-executor-sa, so every kubectl call the runbook makes was denied.
+    """
+    rbac = (
+        ROOT / "deploy" / "k8s" / "mcp-runbook-executor" / "rbac-standardbank-edge.yaml"
+    ).read_text(encoding="utf-8")
+
+    # Both the RoleBinding and the ClusterRoleBinding must carry the pod SA.
+    assert rbac.count("name: mcp-runbook-executor-sa") == 2, (
+        "RoleBinding and ClusterRoleBinding must both bind mcp-runbook-executor-sa"
+    )
+    assert rbac.count("kind: ServiceAccount") == 4, (
+        "each binding should list both the pod SA and the rollout Job SA"
+    )
+    # The grant must stay scoped -- no wildcard verbs or resources.
+    assert '"*"' not in rbac and "- '*'" not in rbac
