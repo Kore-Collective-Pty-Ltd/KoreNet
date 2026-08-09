@@ -44,6 +44,7 @@ public sealed class EdgeNodeController : ControllerBase
             "SOVEREIGNTY_BLOCKED" => StatusCode(451, response),
             "JURISDICTION_ROUTING_FAILED" => StatusCode(451, response),
             "RATE_LIMITED" => StatusCode(429, response),
+            "POLICY_BLOCKED" => StatusCode(StatusCodes.Status403Forbidden, response),
             _ => StatusCode(502, response)
         };
     }

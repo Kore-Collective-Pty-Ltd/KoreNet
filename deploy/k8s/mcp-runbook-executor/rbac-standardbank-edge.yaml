@@ -1,0 +1,89 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: mcp-runbook-executor-standardbank-edge
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/component: standardbank-edge
+rules:
+  - apiGroups: [""]
+    resources: ["services"]
+    resourceNames: ["korenet-api"]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["standardbank-edge-korenet-cloud-tls"]
+    verbs: ["get", "update", "patch", "delete"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["create"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    resourceNames: ["standardbank-edge"]
+    verbs: ["get", "update", "patch", "delete"]
+  - apiGroups: ["cert-manager.io"]
+    resources: ["certificates"]
+    verbs: ["create"]
+  - apiGroups: ["cert-manager.io"]
+    resources: ["certificates"]
+    resourceNames: ["standardbank-edge-korenet-cloud-tls"]
+    verbs: ["get", "list", "watch", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: mcp-runbook-executor-standardbank-edge
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/component: standardbank-edge
+# The handler runs in-process inside the executor pod, so the subject must be the
+# pod ServiceAccount -- NOT the detached rollout Job identity.
+# deployment.yaml declares mcp-eventbus-sa but the live Deployment runs
+# mcp-runbook-executor-sa (verified via `kubectl auth whoami` in-pod). Both are
+# bound so the grant holds under either, and the Role above stays scoped by
+# resourceNames so this does not widen the blast radius.
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+  - kind: ServiceAccount
+    name: mcp-eventbus-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: mcp-runbook-executor-standardbank-edge
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: mcp-runbook-executor-standardbank-edge-issuer-read
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/component: standardbank-edge
+rules:
+  - apiGroups: ["cert-manager.io"]
+    resources: ["clusterissuers"]
+    resourceNames: ["azure-sp-issuer"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: mcp-runbook-executor-standardbank-edge-issuer-read
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/component: standardbank-edge
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+  - kind: ServiceAccount
+    name: mcp-eventbus-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: mcp-runbook-executor-standardbank-edge-issuer-read
