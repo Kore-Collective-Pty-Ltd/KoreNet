@@ -20,6 +20,13 @@ from requests.adapters import HTTPAdapter
 from requests.exceptions import RequestException
 from urllib3.util.retry import Retry
 
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from bank_acknowledgement_guard import (  # noqa: E402
+    require_verified_bank_acknowledgement,
+)
+
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
@@ -276,7 +283,10 @@ def generate_emirates_kip_documentation(transfer_result):
         "ledger_notifications": {
             "ledger_entry": f"LEDGER-{transfer_result.get('operation_id')}",
             "notification_sent": True,
-            "confirmation_received": True,
+            # A confirmation is the bank's to send; this was hardcoded True.
+            "confirmation_received": require_verified_bank_acknowledgement(
+                EMIRATES_BENEFICIARY["bank_name"], transfer_result.get("operation_id")
+            ),
             "settlement_confirmation": "T+0_CONFIRMED",
         },
         "traces": {
