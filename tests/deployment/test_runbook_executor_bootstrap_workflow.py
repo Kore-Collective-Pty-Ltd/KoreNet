@@ -33,6 +33,20 @@ def test_bootstrap_is_idempotent_and_restores_exact_prior_revision():
     assert '"name": "AZURE_CONFIG_DIR", "value": "/tmp/.azure"' in workflow
 
 
+def test_bootstrap_preserves_sa_bank_executor_target_environment():
+    workflow = WORKFLOW.read_text(encoding="utf-8")
+
+    expected = {
+        "AZURE_SUBSCRIPTION_ID": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
+        "SA_BANK_AKS_SUBSCRIPTION_ID": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
+        "SA_BANK_AKS_RESOURCE_GROUP": "rg-korenet-banks-southafricanorth",
+        "SA_BANK_AKS_CLUSTER_NAME": "aks-korenet-banks-southafricanorth",
+    }
+    for name, value in expected.items():
+        assert f'{{"name": "{name}", "value": "{value}"}}' in workflow
+        assert f"env[?(@.name=='{name}')].value" in workflow
+
+
 def test_bootstrap_verifies_globalpipelines_registration_contract():
     workflow = WORKFLOW.read_text(encoding="utf-8")
 
