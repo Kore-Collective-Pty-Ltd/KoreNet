@@ -140,7 +140,7 @@ jobs:
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n "${NAMESPACE}")" = "yes"
           test "$(kubectl auth can-i patch deployment/mcp-runbook-executor \
-            --as=system:serviceaccount:${NAMESPACE}:mcp-eventbus-sa \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n "${NAMESPACE}")" = "yes"
           test "$(kubectl auth can-i patch applications.argoproj.io/korenet-akskoreneet \
             --as=system:serviceaccount:${NAMESPACE}:mcp-eventbus-sa \
