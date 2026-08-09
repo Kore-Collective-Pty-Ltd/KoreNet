@@ -12,6 +12,9 @@ const PHASE_ZERO_ALLOWED_RUNBOOKS = new Set([
   // Verification-only Standard Bank H2H instruction validator. It validates
   // rail identity and pain.001 integrity but cannot transmit bank instructions.
   'RB-VECTOR-ZULU-STANDARD-BANK-H2H-001',
+  // Read-only attestation of the fixed, already-deployed executor digest.
+  // It cannot create rollout Jobs or mutate Kubernetes resources.
+  'RB-PHASE0-EXECUTOR-BRINGUP-001',
   // Complete governance/evidence control register. It cannot deploy services,
   // move money, settle, sign, approve, or grant authority.
   'RB-BRYAN-FINAL-LAUNCH-COMPLETE-001',

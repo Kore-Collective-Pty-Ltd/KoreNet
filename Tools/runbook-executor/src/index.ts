@@ -53,6 +53,11 @@ import {
   type VectorZuluProposalRunbookResult,
 } from './vectorZuluProposalRunbook';
 import {
+  attestPhaseZeroExecutorBringup,
+  PHASE_ZERO_EXECUTOR_BRINGUP_RUNBOOK_ID,
+  type PhaseZeroExecutorBringupResult,
+} from './phaseZeroExecutorBringupRunbook';
+import {
   validateVectorZuluStandardBankH2HInstruction,
   VECTOR_ZULU_STANDARD_BANK_H2H_RUNBOOK_ID,
   type VectorZuluStandardBankH2HResult,
@@ -1702,6 +1707,7 @@ type RunbookRegistration = {
 type RunbookExecutionResult =
   | InstitutionalWalletAccessResult
   | VectorZuluProposalRunbookResult
+  | PhaseZeroExecutorBringupResult
   | VectorZuluStandardBankH2HResult
   | CardSyncEvidenceRunbookResult
   | BryanFinalLaunchRunbookResult
@@ -1732,6 +1738,15 @@ function isVectorZuluProposalRunbookResult(
   result: RunbookExecutionResult
 ): result is VectorZuluProposalRunbookResult {
   return result.runbookId === VECTOR_ZULU_PROPOSAL_RUNBOOK_ID && 'verificationOnly' in result;
+}
+
+function isPhaseZeroExecutorBringupResult(
+  result: RunbookExecutionResult
+): result is PhaseZeroExecutorBringupResult {
+  return (
+    result.runbookId === PHASE_ZERO_EXECUTOR_BRINGUP_RUNBOOK_ID &&
+    'deploymentChanged' in result
+  );
 }
 
 function isVectorZuluStandardBankH2HResult(
@@ -2468,6 +2483,33 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executionIntentRequired: true,
   },
   {
+    runbookId: PHASE_ZERO_EXECUTOR_BRINGUP_RUNBOOK_ID,
+    title: 'Phase-0 Existing Runbook Executor Deployment Attestation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PHASE0_EXECUTOR_BRINGUP', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: true,
+    executionPath: 'in-process-existing-deployment-attestor',
+    requiredParams: [
+      'image',
+      'sourceSha',
+      'buildWorkflowRunId',
+      'rolloutWorkflowRunId',
+      'attestExistingDeployment',
+      'executionIntentObject',
+    ],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-phase0-executor-bringup-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Read-only attestation of the fixed existing executor deployment. It emits a signed completion receipt but cannot create rollout Jobs or mutate Kubernetes.',
+  },
+  {
     runbookId: MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID,
     title: 'MCP Fleet Immutable Digest Rollout',
     registered: true,
@@ -2937,6 +2979,23 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
       verificationOnly: result.verificationOnly,
       movementExecuted: result.movementExecuted,
       executionStatus: result.executionStatus,
+    };
+  }
+
+  if (isPhaseZeroExecutorBringupResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      timestampUtc: result.timestampUtc,
+      eventType: result.eventType,
+      executionStatus: result.executionStatus,
+      image: result.deployment.image,
+      desiredReplicas: result.deployment.desiredReplicas,
+      readyReplicas: result.deployment.readyReplicas,
+      deploymentChanged: result.deploymentChanged,
+      paymentOrSettlementTriggered: result.paymentOrSettlementTriggered,
+      movementExecuted: result.movementExecuted,
     };
   }
 
@@ -4898,6 +4957,28 @@ function createMcpServer(): McpServer {
             `Review kubectl output in stdout/stderr tails.`
         );
       }
+    } else if (runbookId === PHASE_ZERO_EXECUTOR_BRINGUP_RUNBOOK_ID) {
+      const snapshotProc = spawnSync(
+        'kubectl',
+        ['-n', 'korenet-copilot', 'get', 'deployment', 'mcp-runbook-executor', '-o', 'json'],
+        { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000, env: { ...process.env, REPO_ROOT } }
+      );
+      if (snapshotProc.status !== 0) {
+        throw new Error(
+          `Phase-0 executor attestation could not read the fixed deployment: ${(snapshotProc.stderr ?? '').slice(-2000)}`
+        );
+      }
+      let deploymentSnapshot: unknown;
+      try {
+        deploymentSnapshot = JSON.parse(snapshotProc.stdout ?? '');
+      } catch {
+        throw new Error('Phase-0 executor attestation received malformed deployment JSON');
+      }
+      result = attestPhaseZeroExecutorBringup({
+        parameters,
+        correlationId: corrId,
+        deploymentSnapshot,
+      });
     } else if (runbookId === MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
         path.join('Scripts', 'rb_mcp_fleet_digest_rollout_001.py'), corrId,
