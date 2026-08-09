@@ -49,6 +49,11 @@ import {
   type VectorZuluProposalRunbookResult,
 } from './vectorZuluProposalRunbook';
 import {
+  validateVectorZuluStandardBankH2HInstruction,
+  VECTOR_ZULU_STANDARD_BANK_H2H_RUNBOOK_ID,
+  type VectorZuluStandardBankH2HResult,
+} from './vectorZuluStandardBankH2HRunbook';
+import {
   executeCardSyncEvidenceVerification,
   type CardSyncEvidenceRunbookResult,
 } from './cardSyncEvidenceRunbook';
@@ -57,6 +62,26 @@ import {
   BRYAN_FINAL_LAUNCH_RUNBOOK_ID,
   type BryanFinalLaunchRunbookResult,
 } from './bryanFinalLaunchRunbookHandler';
+import { dispatchArksMicrosoftLedgerRunbook } from './arksMicrosoftLedgerRunbookController';
+import {
+  ARKS_MICROSOFT_LEDGER_ADDENDUM_RUNBOOK_ID,
+  type ArksMicrosoftLedgerRunbookResult,
+} from './arksMicrosoftLedgerRunbookHandler';
+import { dispatchLifeKorenetKorenationsLaunchRunbook } from './lifeKorenetKorenationsLaunchRunbookController';
+import {
+  LIFE_KORENET_KORENATIONS_LAUNCH_RUNBOOK_ID,
+  type LifeKorenetKorenationsLaunchRunbookResult,
+} from './lifeKorenetKorenationsLaunchRunbookHandler';
+import {
+  executeGlobalVaultPairMirrorRunbook,
+  GLOBAL_VAULT_PAIR_MIRROR_RUNBOOK_ID,
+  type GlobalVaultPairMirrorRunbookResult,
+} from './globalVaultPairMirrorRunbook';
+import {
+  evaluateUniversalSovereignCascade,
+  UNIVERSAL_SOVEREIGN_CASCADE_RUNBOOK_ID,
+  type UniversalSovereignCascadeResult,
+} from './universalSovereignCascadeRunbook';
 import {
   BOFA_PROLOGIS_H2H_RUNBOOK_ID,
   executeBofAPrologisH2H,
@@ -1673,8 +1698,13 @@ type RunbookRegistration = {
 type RunbookExecutionResult =
   | InstitutionalWalletAccessResult
   | VectorZuluProposalRunbookResult
+  | VectorZuluStandardBankH2HResult
   | CardSyncEvidenceRunbookResult
   | BryanFinalLaunchRunbookResult
+  | ArksMicrosoftLedgerRunbookResult
+  | LifeKorenetKorenationsLaunchRunbookResult
+  | GlobalVaultPairMirrorRunbookResult
+  | UniversalSovereignCascadeResult
   | BofAPrologisH2HResult
   | {
       status: string;
@@ -1700,6 +1730,15 @@ function isVectorZuluProposalRunbookResult(
   return result.runbookId === VECTOR_ZULU_PROPOSAL_RUNBOOK_ID && 'verificationOnly' in result;
 }
 
+function isVectorZuluStandardBankH2HResult(
+  result: RunbookExecutionResult
+): result is VectorZuluStandardBankH2HResult {
+  return (
+    result.runbookId === VECTOR_ZULU_STANDARD_BANK_H2H_RUNBOOK_ID &&
+    'bankInstructionSent' in result
+  );
+}
+
 function isCardSyncEvidenceRunbookResult(
   result: RunbookExecutionResult
 ): result is CardSyncEvidenceRunbookResult {
@@ -1715,6 +1754,28 @@ function isBryanFinalLaunchRunbookResult(
     result.runbookId === BRYAN_FINAL_LAUNCH_RUNBOOK_ID &&
     'registeredDocumentMatched' in result
   );
+}
+
+function isCompleteSourceDocumentRunbookResult(
+  result: RunbookExecutionResult
+): result is ArksMicrosoftLedgerRunbookResult | LifeKorenetKorenationsLaunchRunbookResult {
+  return (
+    (result.runbookId === ARKS_MICROSOFT_LEDGER_ADDENDUM_RUNBOOK_ID ||
+      result.runbookId === LIFE_KORENET_KORENATIONS_LAUNCH_RUNBOOK_ID) &&
+    'registeredDocumentMatched' in result
+  );
+}
+
+function isGlobalVaultPairMirrorRunbookResult(
+  result: RunbookExecutionResult
+): result is GlobalVaultPairMirrorRunbookResult {
+  return result.runbookId === GLOBAL_VAULT_PAIR_MIRROR_RUNBOOK_ID && 'planSha256' in result;
+}
+
+function isUniversalSovereignCascadeResult(
+  result: RunbookExecutionResult
+): result is UniversalSovereignCascadeResult {
+  return result.runbookId === UNIVERSAL_SOVEREIGN_CASCADE_RUNBOOK_ID && 'cascadeStatus' in result;
 }
 
 function isBofAPrologisH2HResult(
@@ -1747,9 +1808,47 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     ],
     movesMoney: false,
     setsCustomerVisible: false,
+    idempotent: true,
     directExecutionSupported: false,
     risk: 'HIGH',
     note: 'Legacy ID retained for adapter compatibility. This handler performs verification only and returns VERIFIED_PENDING_RAIL_ADAPTER. It cannot call payment, settlement, ledger, or bank execution APIs.',
+  },
+  {
+    runbookId: VECTOR_ZULU_STANDARD_BANK_H2H_RUNBOOK_ID,
+    title: 'Vector Zulu Standard Bank H2H pain.001 Instruction Validation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_VECTOR_ZULU_STANDARD_BANK_H2H',
+      false
+    ),
+    eligibleOnlyAfterArming: false,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: true,
+    executionPath: 'in-process-shadow-validator',
+    requiredParams: [
+      'causationId',
+      'tenantId',
+      'transferId',
+      'uetr',
+      'messageId',
+      'amount',
+      'currency',
+      'orderingAccountId',
+      'beneficiaryInstruction',
+      'railInstruction',
+      'pain001Xml',
+      'pain001Sha256',
+      'executionIntentObject',
+    ],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-vector-zulu-standard-bank-h2h-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Selected Vector Zulu rail validator. It verifies Standard Bank H2H pain.001 identity, integrity, tenant, correlation, and verification-only intent; it never calls bank APIs or transmits an instruction.',
   },
   {
     runbookId: BRYAN_FINAL_LAUNCH_RUNBOOK_ID,
@@ -1770,6 +1869,96 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Executes the complete 18-section Bryan launch control register, digest-bound to the source DOCX, under the SIGNED_ENVELOPE approval model. It registers authorization evidence, honest-work rules, Kore ID and record controls, demo/production boundaries, operational integration status, payroll/tax boundaries, banking/card-data controls, transaction tracking, build metadata, fleet/MCP governance, tool registry, missing-tool requests, priorities, verification commands, payment-evidence boundaries, and acknowledgment. Operational values remain source-document claims until independently verified. It cannot launch, deploy, pay, settle, sign, approve, or grant authority.',
+  },
+  {
+    runbookId: ARKS_MICROSOFT_LEDGER_ADDENDUM_RUNBOOK_ID,
+    title: 'ARKS Microsoft Ledger Runbook Update Addendum',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ARKS_MICROSOFT_LEDGER_ADDENDUM', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: true,
+    executionPath: 'in-process-complete-runbook-controller',
+    requiredParams: ['executionIntentObject', 'documentEvidence'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'LOW',
+    specPath: 'config/runbooks/rb-arks-microsoft-ledger-addendum-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Executes the complete seven-section ARKS Microsoft Ledger control register through its dedicated controller and handler, digest-bound to the source DOCX. It cannot update the authoritative source, write Azure Confidential Ledger, launch, deploy, pay, settle, sign, approve, grant authority, or bypass any governance gate.',
+  },
+  {
+    runbookId: LIFE_KORENET_KORENATIONS_LAUNCH_RUNBOOK_ID,
+    title: 'LIFE KoreNet KoreNations Launch Runbook',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_LIFE_KORENET_KORENATIONS_LAUNCH', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: true,
+    executionPath: 'in-process-complete-runbook-controller',
+    requiredParams: ['executionIntentObject', 'documentEvidence'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'LOW',
+    specPath: 'config/runbooks/rb-life-korenet-korenations-launch-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Executes the complete eight-section LIFE launch control register through its dedicated controller and handler, digest-bound to the source DOCX. LIFE is linked to RB-BRYAN-FINAL-LAUNCH-COMPLETE-001, but all green-light and deployment statements remain source-document claims. It cannot launch, deploy, pay, settle, sign, approve, grant authority, or bypass any governance gate.',
+  },
+  {
+    runbookId: GLOBAL_VAULT_PAIR_MIRROR_RUNBOOK_ID,
+    title: 'Global Vault Pair and Mirror Only - governed plan validation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_GLOBAL_VAULT_PAIR_MIRROR', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: true,
+    executionPath: 'in-process-plan-validator',
+    requiredParams: [
+      'inventoryPath',
+      'inventorySha256',
+      'targets',
+      'pairAdapter',
+      'mirrorAdapter',
+      'executionIntentObject',
+    ],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-global-vault-pair-mirror-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Validates a digest-pinned pair/mirror-only plan and rejects release, dissolve, reinstate, payment, settlement, or master-vault-sync parameters. Pairing and mirroring remain unwritten until a credentialed internal pair adapter and mTLS BankVaultMirror gRPC adapter are available.',
+  },
+  {
+    runbookId: UNIVERSAL_SOVEREIGN_CASCADE_RUNBOOK_ID,
+    title: 'Universal Sovereign Receipt-Gated Cascade',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_UNIVERSAL_SOVEREIGN_CASCADE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: true,
+    executionPath: 'in-process-receipt-gated-coordinator',
+    requiredParams: [
+      'stageReceipts',
+      'executionIntentObject',
+    ],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-universal-sovereign-cascade-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Contains every previously requested stage and fixes Vector Zulu to the Standard Bank H2H validator. It executes no child runbook, shares no approval, and cannot advance to Godmode until a trusted bank-acknowledgment verifier is registered.',
   },
   {
     runbookId: BOFA_PROLOGIS_H2H_RUNBOOK_ID,
@@ -2747,6 +2936,26 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
     };
   }
 
+  if (isVectorZuluStandardBankH2HResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      causationId: result.causationId,
+      tenantId: result.tenantId,
+      timestampUtc: result.timestampUtc,
+      eventType: result.eventType,
+      verificationOnly: result.verificationOnly,
+      executionStatus: result.executionStatus,
+      rail: result.rail,
+      messageType: result.messageType,
+      transmitted: result.transmitted,
+      bankInstructionSent: result.bankInstructionSent,
+      paymentOrSettlementTriggered: result.paymentOrSettlementTriggered,
+      movementExecuted: result.movementExecuted,
+    };
+  }
+
   if (isCardSyncEvidenceRunbookResult(result)) {
     return {
       status: result.status,
@@ -2776,6 +2985,59 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
       financialActionTaken: result.financialActionTaken,
       authorityGranted: result.authorityGranted,
       executionStatus: result.executionStatus,
+    };
+  }
+
+  if (isCompleteSourceDocumentRunbookResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      sectionCount: result.sectionCount,
+      registeredDocumentMatched: result.registeredDocumentMatched,
+      sourceDocumentClaimsIndependentlyVerified:
+        result.sourceDocumentClaimsIndependentlyVerified,
+      launchExecuted: result.launchExecuted,
+      deploymentChanged: result.deploymentChanged,
+      ledgerWritePerformed: result.ledgerWritePerformed,
+      financialActionTaken: result.financialActionTaken,
+      authorityGranted: result.authorityGranted,
+      executionStatus: result.executionStatus,
+    };
+  }
+
+  if (isGlobalVaultPairMirrorRunbookResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      executionStatus: result.executionStatus,
+      targetCount: result.inventory.targetCount,
+      planSha256: result.planSha256,
+      pairingsWritten: result.pairingsWritten,
+      mirrorsWritten: result.mirrorsWritten,
+      fundsReleased: result.fundsReleased,
+      pairingsDissolved: result.pairingsDissolved,
+      paymentOrSettlementTriggered: result.paymentOrSettlementTriggered,
+      blockerCount: result.blockers.length,
+    };
+  }
+
+  if (isUniversalSovereignCascadeResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      evaluatedAt: result.evaluatedAt,
+      cascadeStatus: result.cascadeStatus,
+      stageCount: result.stages.length,
+      completedStageCount: result.completedStageCount,
+      nextStageRunbookId: result.nextStage?.runbookId ?? null,
+      childExecutionPerformed: result.childExecutionPerformed,
+      blockerCount: result.blockers.length,
     };
   }
 
@@ -4943,8 +5205,33 @@ function createMcpServer(): McpServer {
         parameters,
         correlationId: corrId,
       });
+    } else if (runbookId === VECTOR_ZULU_STANDARD_BANK_H2H_RUNBOOK_ID) {
+      result = validateVectorZuluStandardBankH2HInstruction({
+        parameters,
+        correlationId: corrId,
+      });
     } else if (runbookId === BRYAN_FINAL_LAUNCH_RUNBOOK_ID) {
       result = dispatchBryanFinalLaunchRunbook({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === ARKS_MICROSOFT_LEDGER_ADDENDUM_RUNBOOK_ID) {
+      result = dispatchArksMicrosoftLedgerRunbook({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === LIFE_KORENET_KORENATIONS_LAUNCH_RUNBOOK_ID) {
+      result = dispatchLifeKorenetKorenationsLaunchRunbook({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === GLOBAL_VAULT_PAIR_MIRROR_RUNBOOK_ID) {
+      result = executeGlobalVaultPairMirrorRunbook({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === UNIVERSAL_SOVEREIGN_CASCADE_RUNBOOK_ID) {
+      result = evaluateUniversalSovereignCascade({
         parameters,
         correlationId: corrId,
       });
