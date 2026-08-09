@@ -26,6 +26,7 @@ permissions:
   id-token: write
 
 env:
+  AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
   RESOURCE_GROUP: korenetprod
   AKS_CLUSTER: akskoreneet
   NAMESPACE: korenet-copilot
