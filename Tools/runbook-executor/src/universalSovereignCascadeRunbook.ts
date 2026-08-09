@@ -1,4 +1,10 @@
-import { constants, createPublicKey, verify as verifySignature } from 'node:crypto';
+import {
+  type CascadeCompletionReceipt,
+  type CascadeReceiptVerifier,
+  loadCascadeReceiptVerifierFromEnv,
+  parseCascadeCompletionReceipt,
+  verifyCascadeCompletionReceipt,
+} from './cascadeCompletionReceipt';
 import { VECTOR_ZULU_STANDARD_BANK_H2H_RUNBOOK_ID } from './vectorZuluStandardBankH2HRunbook';
 
 export const UNIVERSAL_SOVEREIGN_CASCADE_RUNBOOK_ID = 'RB-UNIVERSAL-SOVEREIGN-CASCADE-001';
@@ -119,24 +125,7 @@ const FIXED_SUFFIX_STAGES: Omit<UniversalCascadeStage, 'order'>[] = [
   },
 ];
 
-export type CascadeStageReceipt = {
-  version: 1;
-  algorithm: 'RS256';
-  signerKeyId: string;
-  runbookId: string;
-  correlationId: string;
-  status: 'COMPLETED';
-  receiptSha256: string;
-  completedAt: string;
-  signature: string;
-};
-
-export type TrustedCascadeReceiptAuthority = {
-  signerKeyId: string;
-  enabled: boolean;
-  allowedRunbookIds: string[];
-  publicKeyPem: string;
-};
+export type CascadeStageReceipt = CascadeCompletionReceipt;
 
 export type UniversalSovereignCascadeResult = {
   status: 'COMPLETED';
@@ -154,42 +143,8 @@ export type UniversalSovereignCascadeResult = {
 type EvaluateOptions = {
   parameters: Record<string, unknown>;
   correlationId: string;
-  trustedReceiptAuthorities?: readonly TrustedCascadeReceiptAuthority[];
+  receiptVerifier?: CascadeReceiptVerifier;
 };
-
-const VERSIONED_KEY_ID =
-  /^https:\/\/[a-z0-9-]+\.vault\.azure\.net\/keys\/[A-Za-z0-9-]+\/[A-Za-z0-9]+$/i;
-
-export function loadTrustedCascadeReceiptAuthoritiesFromEnv(
-  value = process.env['KORENET_CASCADE_RECEIPT_TRUSTED_KEYS_JSON']
-): TrustedCascadeReceiptAuthority[] {
-  if (!value) throw new Error('KORENET_CASCADE_RECEIPT_TRUSTED_KEYS_JSON is required');
-  const parsed: unknown = JSON.parse(value);
-  if (!Array.isArray(parsed) || parsed.length === 0) {
-    throw new Error('Cascade receipt trusted-key registry must be a non-empty JSON array');
-  }
-  return parsed.map((candidate: unknown, index: number) => {
-    if (typeof candidate !== 'object' || candidate === null || Array.isArray(candidate)) {
-      throw new Error(`Cascade receipt trusted-key entry ${index} is invalid`);
-    }
-    const record = candidate as Record<string, unknown>;
-    if (
-      typeof record['signerKeyId'] !== 'string' ||
-      !VERSIONED_KEY_ID.test(record['signerKeyId']) ||
-      typeof record['enabled'] !== 'boolean' ||
-      !Array.isArray(record['allowedRunbookIds']) ||
-      record['allowedRunbookIds'].length === 0 ||
-      !record['allowedRunbookIds'].every(
-        (runbookId) => typeof runbookId === 'string' && runbookId.trim() !== ''
-      ) ||
-      typeof record['publicKeyPem'] !== 'string' ||
-      record['publicKeyPem'].trim() === ''
-    ) {
-      throw new Error(`Cascade receipt trusted-key entry ${index} is invalid`);
-    }
-    return record as TrustedCascadeReceiptAuthority;
-  });
-}
 
 function requiredObject(value: unknown, name: string): Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
@@ -203,15 +158,6 @@ function requiredString(value: unknown, name: string): string {
     throw new Error(`Missing required parameter: ${name}`);
   }
   return value.trim();
-}
-
-function receiptSigningPayload(
-  receipt: Omit<CascadeStageReceipt, 'signature'>
-): Buffer {
-  const sorted = Object.fromEntries(
-    Object.entries(receipt).sort(([left], [right]) => left.localeCompare(right))
-  );
-  return Buffer.from(JSON.stringify(sorted), 'utf8');
 }
 
 function buildStages(): UniversalCascadeStage[] {
@@ -230,80 +176,26 @@ function buildStages(): UniversalCascadeStage[] {
   ];
 }
 
-function validateReceipt(
+async function validateReceipt(
   value: unknown,
   index: number,
-  authorities: readonly TrustedCascadeReceiptAuthority[]
-): CascadeStageReceipt {
-  const receipt = requiredObject(value, `stageReceipts[${index}]`);
-  if (receipt['version'] !== 1) {
-    throw new Error(`stageReceipts[${index}].version must be 1`);
-  }
-  if (receipt['algorithm'] !== 'RS256') {
-    throw new Error(`stageReceipts[${index}].algorithm must be RS256`);
-  }
-  const signerKeyId = requiredString(receipt['signerKeyId'], `stageReceipts[${index}].signerKeyId`);
-  if (!VERSIONED_KEY_ID.test(signerKeyId)) {
-    throw new Error(`stageReceipts[${index}].signerKeyId must be a versioned Key Vault key URL`);
-  }
-  const runbookId = requiredString(receipt['runbookId'], `stageReceipts[${index}].runbookId`);
-  const correlationId = requiredString(receipt['correlationId'], `stageReceipts[${index}].correlationId`);
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(correlationId)) {
-    throw new Error(`stageReceipts[${index}].correlationId must be a UUID`);
-  }
-  const receiptSha256 = requiredString(
-    receipt['receiptSha256'],
-    `stageReceipts[${index}].receiptSha256`
-  );
-  if (!/^[a-f0-9]{64}$/.test(receiptSha256)) {
-    throw new Error(`stageReceipts[${index}].receiptSha256 must be a lowercase SHA-256 digest`);
-  }
-  const completedAt = requiredString(receipt['completedAt'], `stageReceipts[${index}].completedAt`);
-  if (Number.isNaN(Date.parse(completedAt))) {
-    throw new Error(`stageReceipts[${index}].completedAt must be an ISO-8601 timestamp`);
-  }
-  if (receipt['status'] !== 'COMPLETED') {
-    throw new Error(`stageReceipts[${index}].status must be COMPLETED`);
-  }
-  const signature = requiredString(receipt['signature'], `stageReceipts[${index}].signature`);
-  const validated: CascadeStageReceipt = {
-    version: 1,
-    algorithm: 'RS256',
-    signerKeyId,
-    runbookId,
-    correlationId,
-    status: 'COMPLETED',
-    receiptSha256,
-    completedAt,
-    signature,
-  };
-  const authority = authorities.find((candidate) => candidate.signerKeyId === signerKeyId);
-  if (!authority?.enabled || !authority.allowedRunbookIds.includes(runbookId)) {
-    throw new Error(`stageReceipts[${index}] signer is not trusted for ${runbookId}`);
-  }
+  verifier: CascadeReceiptVerifier
+): Promise<CascadeStageReceipt> {
+  let receipt: CascadeCompletionReceipt;
   try {
-    const { signature: _signature, ...unsigned } = validated;
-    const publicKey = createPublicKey(authority.publicKeyPem);
-    if (
-      publicKey.asymmetricKeyType !== 'rsa' ||
-      !verifySignature(
-        'sha256',
-        receiptSigningPayload(unsigned),
-        { key: publicKey, padding: constants.RSA_PKCS1_PADDING },
-        Buffer.from(signature, 'base64')
-      )
-    ) {
-      throw new Error('signature verification failed');
-    }
+    receipt = parseCascadeCompletionReceipt(value);
   } catch {
+    throw new Error(`stageReceipts[${index}] is invalid`);
+  }
+  if (!await verifyCascadeCompletionReceipt(receipt, verifier)) {
     throw new Error(`stageReceipts[${index}] signature is invalid`);
   }
-  return validated;
+  return receipt;
 }
 
-export function evaluateUniversalSovereignCascade(
+export async function evaluateUniversalSovereignCascade(
   options: EvaluateOptions
-): UniversalSovereignCascadeResult {
+): Promise<UniversalSovereignCascadeResult> {
   const { parameters, correlationId } = options;
   const intent = requiredObject(parameters['executionIntentObject'], 'executionIntentObject');
   if (intent['runbookId'] !== UNIVERSAL_SOVEREIGN_CASCADE_RUNBOOK_ID) {
@@ -330,12 +222,14 @@ export function evaluateUniversalSovereignCascade(
   if (!Array.isArray(rawReceipts)) {
     throw new Error('stageReceipts must be an array');
   }
-  const trustedReceiptAuthorities = rawReceipts.length === 0
-    ? []
-    : options.trustedReceiptAuthorities ?? loadTrustedCascadeReceiptAuthoritiesFromEnv();
-  const receipts = rawReceipts.map((receipt, index) =>
-    validateReceipt(receipt, index, trustedReceiptAuthorities)
-  );
+  const receiptVerifier = rawReceipts.length === 0
+    ? undefined
+    : options.receiptVerifier ?? loadCascadeReceiptVerifierFromEnv();
+  const receipts = receiptVerifier
+    ? await Promise.all(
+      rawReceipts.map((receipt, index) => validateReceipt(receipt, index, receiptVerifier))
+    )
+    : [];
   const blockers: string[] = [];
 
   const seen = new Set<string>();
