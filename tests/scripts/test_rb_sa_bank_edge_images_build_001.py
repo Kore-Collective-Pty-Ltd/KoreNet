@@ -22,6 +22,15 @@ def test_accepts_only_release_commit_build_version():
     ) == ("7.7.8-abcdef123456", False)
 
 
+def test_builder_targets_live_governed_registry_resource_group():
+    assert RUNBOOK.REGISTRY_NAME == "korenetsacr"
+    assert RUNBOOK.REGISTRY_RESOURCE_GROUP == "KoreNet"
+    assert "/resourceGroups/KoreNet/" in RUNBOOK._registry_url(
+        "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
+        "listBuildSourceUploadUrl",
+    )
+
+
 @pytest.mark.parametrize(
     "value",
     ["latest", "7.7.8-main", "7.7.8-ABCDEF123456", "7.7.7-abcdef123456"],
