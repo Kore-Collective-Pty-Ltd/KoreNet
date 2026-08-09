@@ -139,9 +139,9 @@ def _ensure_principal(
     with connection.cursor() as cursor:
         cursor.execute(
             """
-            SELECT rolename, objectid
+            SELECT rolname, objectid
             FROM pg_catalog.pgaadauth_list_principals(false)
-            WHERE rolename = %s
+            WHERE rolname = %s
             """,
             (role_name,),
         )
