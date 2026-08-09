@@ -28,6 +28,10 @@ def test_bootstrap_is_manual_oidc_confirmed_and_pnr_gated():
 def test_bootstrap_applies_only_the_reviewed_validated_plan():
     text = WORKFLOW.read_text(encoding="utf-8")
 
+    assert text.index("actions/setup-node@v4") < text.index(
+        "hashicorp/setup-terraform@v3"
+    )
+    assert "node-version: '20'" in text
     assert "validate_parameters" in text
     assert "terraform -chdir=\"${TF_WORKING_DIR}\" fmt -check" in text
     assert "terraform -chdir=\"${TF_WORKING_DIR}\" validate" in text

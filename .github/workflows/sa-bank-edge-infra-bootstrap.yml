@@ -113,6 +113,10 @@ jobs:
           raise SystemExit(0 if result.get("allowed") is True else 1)
           PY
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: ${{ env.TERRAFORM_VERSION }}
