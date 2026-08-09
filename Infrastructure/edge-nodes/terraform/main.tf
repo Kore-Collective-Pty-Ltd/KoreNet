@@ -372,6 +372,13 @@ resource "azurerm_postgresql_flexible_server" "observer" {
     start_minute = 0
   }
 
+  lifecycle {
+    ignore_changes = [
+      zone,
+      high_availability[0].standby_availability_zone,
+    ]
+  }
+
   tags = local.tags
 
   depends_on = [
