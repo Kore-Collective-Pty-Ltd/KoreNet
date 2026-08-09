@@ -29,6 +29,7 @@ optionalParameters:
 implementation:
   executionPath: python-script
   scriptPath: Scripts/rb_sa_bank_edge_postgres_infra_001.py
+  firstApplyWorkflow: .github/workflows/sa-bank-edge-infra-bootstrap.yml
   terraformModule: Infrastructure/edge-nodes/terraform
   terraformVersion: 1.13.3
   provider: hashicorp/azurerm@5.0.1
