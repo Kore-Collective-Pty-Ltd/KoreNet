@@ -177,6 +177,9 @@ const MCP_GOLIVE_PREFLIGHT_CONFIG_REPAIR_RUNBOOK_ID =
   'RB-MCP-GOLIVE-PREFLIGHT-CONFIG-REPAIR-001';
 const RUNBOOK_EXECUTOR_ROLLOUT_RUNBOOK_ID = 'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03';
 const MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID = 'RB-MCP-FLEET-DIGEST-ROLLOUT-001';
+const MCP_BOB_FIRST_DEPLOY_RUNBOOK_ID = 'RB-MCP-BOB-FIRST-DEPLOY-001';
+const UNIFIED_MEMORY_BRAIN_CONVERGENCE_RUNBOOK_ID =
+  'RB-UNIFIED-MEMORY-BRAIN-CONVERGENCE-001';
 const SA_BANK_EDGE_OBSERVERS_ROLLOUT_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001';
 const SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID =
@@ -2546,6 +2549,46 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executionIntentRequired: true,
   },
   {
+    runbookId: MCP_BOB_FIRST_DEPLOY_RUNBOOK_ID,
+    title: 'Bob MCP Fixed First Deployment',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MCP_BOB_FIRST_DEPLOY', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'governed-github-workflow',
+    requiredParams: ['sourceSha', 'manifestSha256', 'executionIntentObject'],
+    optionalParams: ['execute', 'timeoutSeconds'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-mcp-bob-first-deploy-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Dispatches one fixed OIDC workflow for the reviewed, digest-pinned Bob MCP package and removes only newly created Bob resources on failure.',
+  },
+  {
+    runbookId: UNIFIED_MEMORY_BRAIN_CONVERGENCE_RUNBOOK_ID,
+    title: 'Unified Memory and Brain Layer Immutable Convergence',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_UNIFIED_MEMORY_BRAIN_CONVERGENCE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'governed-github-workflow',
+    requiredParams: ['sourceSha', 'manifestSha256', 'images', 'executionIntentObject'],
+    optionalParams: ['execute', 'timeoutSeconds'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-unified-memory-brain-convergence-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Requires exactly eleven digest-pinned brain and VectorMesh images, preflights shared memory dependencies, verifies every readyz endpoint, and restores prior images on failure.',
+  },
+  {
     runbookId: SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID,
     title: 'Build Immutable SA Bank Observer, MCP, and mTLS Gateway Images',
     registered: true,
@@ -3691,6 +3734,42 @@ function createMcpServer(): McpServer {
               setsCustomerVisible: false,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Requires exactly 17 korenetsacr.azurecr.io/mcp/*@sha256 digests. Live execution requires execute=true, signed approval envelope, exact phrase, PNR preflight, and execution intent.',
+            },
+            {
+              runbookId: MCP_BOB_FIRST_DEPLOY_RUNBOOK_ID,
+              title: 'Bob MCP fixed first deployment through a governed OIDC workflow',
+              executable: true,
+              executionPath: 'governed-github-workflow',
+              scriptPath: 'Scripts/rb_mcp_bob_first_deploy_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-MCP-BOB-FIRST-DEPLOY-001',
+              requiredParams: ['sourceSha', 'manifestSha256', 'executionIntentObject'],
+              optionalParams: ['execute', 'timeoutSeconds'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Applies only deploy/k8s/mcp-bob at the approved immutable digest and verifies Bob tools/list before completion.',
+            },
+            {
+              runbookId: UNIFIED_MEMORY_BRAIN_CONVERGENCE_RUNBOOK_ID,
+              title: 'Unified memory and brain layer immutable convergence',
+              executable: true,
+              executionPath: 'governed-github-workflow',
+              scriptPath: 'Scripts/rb_unified_memory_brain_convergence_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-UNIFIED-MEMORY-BRAIN-CONVERGENCE-001',
+              requiredParams: ['sourceSha', 'manifestSha256', 'images', 'executionIntentObject'],
+              optionalParams: ['execute', 'timeoutSeconds'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Requires all eleven fixed digest-pinned images, checks shared DB/signing dependencies and every readyz endpoint, and reverses all prior image changes on failure.',
             },
             {
               runbookId: SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID,
@@ -5225,6 +5304,26 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review digest rollout diagnostics.`);
+      }
+    } else if (runbookId === MCP_BOB_FIRST_DEPLOY_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_mcp_bob_first_deploy_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Bob MCP deployment workflow diagnostics.`);
+      }
+    } else if (runbookId === UNIFIED_MEMORY_BRAIN_CONVERGENCE_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_unified_memory_brain_convergence_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review unified-memory convergence workflow diagnostics.`);
       }
     } else if (runbookId === SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
