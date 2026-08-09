@@ -39,6 +39,12 @@
     "grantsAuthority": false,
     "humanAuthorityPreserved": true,
     "approvalModel": "SIGNED_ENVELOPE",
+    "trustedAuthorityRequired": true,
+    "nonceReplayProtectionRequired": true,
+    "confirmationPhraseStillRequired": true,
+    "pnrPreflightStillRequired": true,
+    "killSwitchClearRequired": true,
+    "auditEventRequired": true,
     "approvalEnvelopeStillRequired": true
   },
   "liveDeploymentVerified": false,

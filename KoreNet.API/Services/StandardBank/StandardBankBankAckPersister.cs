@@ -30,6 +30,11 @@ public interface IStandardBankBankAckPersister
     Task<BankAckPersistOutcome> PersistAsync(
         StandardBankIso20022InboundAckRequest ack,
         CancellationToken ct = default);
+
+    /// <summary>Resolve the UETR(s) recorded against a KoreID so an audit can poll bank status by KoreID.</summary>
+    Task<IReadOnlyList<Guid>> ResolveUetrsByKoreIdAsync(
+        string koreId,
+        CancellationToken ct = default);
 }
 
 /// <summary>
@@ -110,6 +115,53 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
                 "HIGH bank-ack persistence failed uetr={Uetr} messageType={MessageType} errorTopic={ErrorTopic}",
                 uetr, ack.MessageType, "korenet-settlement-errors");
             return BankAckPersistOutcome.Failed;
+        }
+    }
+
+    public async Task<IReadOnlyList<Guid>> ResolveUetrsByKoreIdAsync(
+        string koreId,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(_connectionString))
+        {
+            _logger.LogError(
+                "HIGH KoreID->UETR resolution unavailable (no connection string) koreId={KoreId} errorTopic={ErrorTopic}",
+                koreId, "korenet-settlement-errors");
+            return Array.Empty<Guid>();
+        }
+
+        if (!Guid.TryParse(koreId?.Trim(), out var koreGuid))
+        {
+            _logger.LogWarning(
+                "KoreID->UETR resolution skipped: KoreID is not a valid UUID koreId={KoreId}", koreId);
+            return Array.Empty<Guid>();
+        }
+
+        try
+        {
+            await using var conn = new NpgsqlConnection(_connectionString);
+            await conn.OpenAsync(ct);
+            const string sql = "SELECT uetr FROM settlement.payment WHERE kore_id = @koreId AND uetr IS NOT NULL";
+            await using var cmd = new NpgsqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("koreId", koreGuid);
+            var uetrs = new List<Guid>();
+            await using var reader = await cmd.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                if (!reader.IsDBNull(0))
+                {
+                    uetrs.Add(reader.GetGuid(0));
+                }
+            }
+            return uetrs;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "HIGH KoreID->UETR resolution failed koreId={KoreId} errorTopic={ErrorTopic}",
+                koreId, "korenet-settlement-errors");
+            return Array.Empty<Guid>();
         }
     }
 

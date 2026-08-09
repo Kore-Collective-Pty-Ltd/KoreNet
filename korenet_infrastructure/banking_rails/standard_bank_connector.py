@@ -792,6 +792,38 @@ class StandardBankConnector(SARailConnector):
             "raw_response": body if isinstance(body, dict) else {},
         }
 
+    def fetch_statement(self, account, *, since=None, until=None):
+        """Retrieve a normalised bank statement from the Standard Bank account API.
+
+        Delegates to the account transactions API (``/accounts/{id}/transactions``),
+        NOT the H2H payment rail, so Standard Bank participates in the per-bank
+        ledger pull like every other connector. FAIL CLOSED: requires Standard Bank
+        API credentials (Key Vault-sourced); without them the account is skipped
+        explicitly, and a non-OK HTTP response raises so the puller records it.
+        """
+        if not getattr(self, "_client_id", "") or not getattr(self, "_client_secret", ""):
+            raise NotImplementedError(
+                "Standard Bank statement retrieval requires "
+                "STANDARD_BANK_CLIENT_ID/STANDARD_BANK_CLIENT_SECRET"
+            )
+        from .bank_ledger_ingestion import statement_from_api
+
+        since_date: Optional[date] = None
+        if since:
+            try:
+                since_date = date.fromisoformat(str(since)[:10])
+            except ValueError:
+                since_date = None
+        sb = self.get_account_transactions(account, since=since_date, currency="ZAR")
+        if not sb.get("ok"):
+            raise ConnectionError(
+                f"Standard Bank statement fetch failed for {account}: "
+                f"HTTP {sb.get('http_status')}"
+            )
+        return statement_from_api(
+            account, {"transactions": sb.get("transactions", [])}, default_currency="ZAR"
+        )
+
     def health_check(self) -> Dict[str, Any]:
         base = super().health_check()
         base.update(

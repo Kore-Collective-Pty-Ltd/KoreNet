@@ -60,14 +60,14 @@ public sealed class EdgeNodeHealthMonitor : IEdgeNodeHealthMonitor
             BankCode = _bank.Code,
             BankName = _bank.Name,
             Region = "southafricanorth",
-            Status = "OPERATIONAL",
-            LastHeartbeat = DateTimeOffset.UtcNow,
+            Status = "OBSERVATION_ONLY",
+            LastHeartbeat = DateTimeOffset.UnixEpoch,
             Tunnel = new TunnelStatus
             {
-                Type = "wireguard",
-                Connected = true,
+                Type = "none",
+                Connected = false,
                 LatencyMs = 0,
-                LastHandshake = DateTimeOffset.UtcNow,
+                LastHandshake = DateTimeOffset.UnixEpoch,
                 BytesSent = 0,
                 BytesReceived = 0
             },
@@ -87,8 +87,8 @@ public sealed class EdgeNodeHealthCheck : IHealthCheck
         HealthCheckContext context, CancellationToken cancellationToken = default)
     {
         var status = _monitor.GetFullStatus();
-        return Task.FromResult(status.Status == "OPERATIONAL"
-            ? HealthCheckResult.Healthy($"Edge node {status.NodeId} operational")
+        return Task.FromResult(status.Status == "OBSERVATION_ONLY"
+            ? HealthCheckResult.Healthy($"Edge observer {status.NodeId} is observation-only")
             : HealthCheckResult.Unhealthy($"Edge node {status.NodeId}: {status.Status}"));
     }
 }
@@ -105,16 +105,37 @@ public sealed class CentralClusterHealthCheck : IHealthCheck
         var connected = await _client.CheckConnectivityAsync();
         return connected
             ? HealthCheckResult.Healthy("Central cluster reachable")
-            : HealthCheckResult.Degraded("Central cluster unreachable - operating in offline mode");
+            : HealthCheckResult.Unhealthy("Central cluster unreachable");
     }
 }
 
 public sealed class DatabaseHealthCheck : IHealthCheck
 {
-    public Task<HealthCheckResult> CheckHealthAsync(
+    private readonly IPostgresConnectionFactory _connectionFactory;
+
+    public DatabaseHealthCheck(IPostgresConnectionFactory connectionFactory) =>
+        _connectionFactory = connectionFactory;
+
+    public async Task<HealthCheckResult> CheckHealthAsync(
         HealthCheckContext context, CancellationToken cancellationToken = default)
     {
-        // In production, check SQL connection
-        return Task.FromResult(HealthCheckResult.Healthy("Database connected"));
+        try
+        {
+            await using var connection = await _connectionFactory.OpenAsync(cancellationToken);
+            await using var command = connection.CreateCommand();
+            command.CommandText = "SELECT 1";
+            await command.ExecuteScalarAsync(cancellationToken);
+            return HealthCheckResult.Healthy(
+                "Azure PostgreSQL Entra authentication and connectivity verified");
+        }
+        catch (PostgresConfigurationException ex)
+        {
+            return HealthCheckResult.Unhealthy(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            return HealthCheckResult.Unhealthy(
+                "Azure PostgreSQL connectivity failed", ex);
+        }
     }
 }

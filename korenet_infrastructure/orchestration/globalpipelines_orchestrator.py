@@ -797,15 +797,57 @@ class GlobalPipelinesOrchestrator:
             logger.error("[globalpipelines.publish] %s", exc)
             await self._notify_teams_error(str(exc), results)
 
-    async def _notify_teams_error(self, error: str, results: list[CycleResult]) -> None:
+    async def report_runtime_error(self, error: str, correlation_id: str) -> None:
+        """Publish a fail-closed runtime error and notify the operator channel."""
+        payload = {
+            "eventType": "globalpipelines.runtime.failed",
+            "correlationId": correlation_id,
+            "causationId": correlation_id,
+            "timestampUtc": _now_iso(),
+            "source": "globalpipelines-orchestrator",
+            "severity": "HIGH",
+            "shadowMode": True,
+            "armed": False,
+            "error": error[:1000],
+        }
+        try:
+            from azure.identity.aio import DefaultAzureCredential
+            from azure.servicebus import ServiceBusMessage
+            from azure.servicebus.aio import ServiceBusClient
+
+            if not self._core._sb_fqdn:
+                raise RuntimeError("SERVICE_BUS_NAMESPACE_FQDN is not configured")
+            credential = DefaultAzureCredential()
+            async with ServiceBusClient(self._core._sb_fqdn, credential) as client:
+                sender = client.get_topic_sender("korenet-infrastructure-errors")
+                async with sender:
+                    await sender.send_messages(
+                        ServiceBusMessage(
+                            json.dumps(payload),
+                            message_id=f"globalpipelines:runtime:{correlation_id}",
+                            correlation_id=correlation_id,
+                            subject="globalpipelines.runtime.failed",
+                        )
+                    )
+        except Exception as publish_error:
+            logger.error("[globalpipelines.runtime.publish] %s", publish_error)
+        await self._notify_teams_error(error, [], correlation_id=correlation_id)
+
+    async def _notify_teams_error(
+        self,
+        error: str,
+        results: list[CycleResult],
+        *,
+        correlation_id: str | None = None,
+    ) -> None:
         if not self._teams_webhook_url:
             logger.error("[globalpipelines.teams] TEAMS_WEBHOOK_URL is not configured")
             return
-        correlation_id = results[0].correlation_id
+        resolved_correlation_id = correlation_id or results[0].correlation_id
         payload = {
             "text": (
                 "GlobalPipelines shadow publication failed\n"
-                f"CorrelationId: {correlation_id}\n"
+                f"CorrelationId: {resolved_correlation_id}\n"
                 f"Error: {error[:500]}"
             )
         }
