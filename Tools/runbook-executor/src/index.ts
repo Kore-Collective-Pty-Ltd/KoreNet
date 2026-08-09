@@ -5260,7 +5260,7 @@ function createMcpServer(): McpServer {
         script: dispatched,
       };
 
-      if (dispatched.status !== 'COMPLETED') {
+      if (!['ACCEPTED', 'COMPLETED'].includes(dispatched.status)) {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
           event: 'RUNBOOK_EXECUTION_FAILED',
           runbookId,
