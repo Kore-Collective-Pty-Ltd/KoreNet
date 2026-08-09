@@ -85,6 +85,71 @@ else
   fail "mcp-ingresses.yaml MISSING"
 fi
 
+# Security gate: every mcp-* ingress must enforce mTLS.
+echo ""
+echo ">> 1b. MCP Ingress mTLS Enforcement"
+
+MCP_INGRESS_MANIFESTS=(
+  "deploy/k8s/mcp-ingresses.yaml"
+  "deploy/k8s/mcp-readonly-fleet.yaml"
+  "deploy/k8s/mcp-intelligence-ingresses.yaml"
+  "deploy/k8s/mcp-brain-layer.yaml"
+  "deploy/k8s/mcp-workiq.yaml"
+  "deploy/k8s/mcp-koreaudit.yaml"
+  "deploy/k8s/mcp-life-os.yaml"
+  "deploy/k8s/mcp-skills-testing.yaml"
+  "deploy/k8s/mcp-golive-ingress.yaml"
+  "deploy/k8s/mcp-postgres-crm/ingress.yaml"
+  "deploy/k8s/mcp-eventbus/ingress.yaml"
+)
+
+for REL in "${MCP_INGRESS_MANIFESTS[@]}"; do
+  FILE="${REPO_ROOT}/${REL}"
+  if [ ! -f "${FILE}" ]; then
+    fail "${REL} MISSING"
+    continue
+  fi
+
+  if python3 - "${FILE}" <<'PY'
+import sys
+import yaml
+
+path = sys.argv[1]
+with open(path, "r", encoding="utf-8") as fh:
+    docs = list(yaml.safe_load_all(fh))
+
+bad = []
+for doc in docs:
+    if not isinstance(doc, dict) or doc.get("kind") != "Ingress":
+        continue
+    md = doc.get("metadata") or {}
+    name = md.get("name", "")
+    ns = md.get("namespace", "default")
+    rules = (doc.get("spec") or {}).get("rules") or []
+    hosts = [r.get("host", "") for r in rules if isinstance(r, dict)]
+    is_mcp = name.startswith("mcp-") or any("mcp-" in h for h in hosts)
+    if not is_mcp:
+        continue
+    ann = md.get("annotations") or {}
+    if ann.get("nginx.ingress.kubernetes.io/auth-tls-verify-client") != "on":
+        bad.append(f"{ns}/{name}: missing auth-tls-verify-client=on")
+        continue
+    secret = ann.get("nginx.ingress.kubernetes.io/auth-tls-secret")
+    expected = "default/korenet-client-mtls" if ns == "default" else f"{ns}/korenet-client-mtls"
+    if secret != expected:
+        bad.append(f"{ns}/{name}: auth-tls-secret={secret!r}, expected {expected!r}")
+
+if bad:
+    print("\n".join(bad))
+    raise SystemExit(1)
+PY
+  then
+    pass "${REL} enforces mTLS on all mcp-* ingresses"
+  else
+    fail "${REL} has mcp ingresses without required mTLS policy"
+  fi
+done
+
 # ---------------------------------------------------------------
 # 2. Elite/Apex/Mesh Apps
 # ---------------------------------------------------------------
