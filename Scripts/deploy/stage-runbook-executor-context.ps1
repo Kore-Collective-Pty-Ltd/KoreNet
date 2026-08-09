@@ -75,6 +75,10 @@ $scriptFiles = @(
     "Scripts/rb_force_settlement_m365_deploy_001.py",
     "Scripts/rb_onboarding_backfill_purge_001.py",
     "Scripts/rb_mcp_fleet_digest_rollout_001.py",
+    "Scripts/rb_sa_bank_edge_images_build_001.py",
+    "Scripts/rb_sa_bank_edge_observers_rollout_001.py",
+    "Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py",
+    "Scripts/rb_sa_bank_edge_postgres_infra_001.py",
     "Scripts/rb_globalpipelines_rollout_001.py",
     "Scripts/rb_benjii_dashboard_rollout_001.py",
     "Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py",
@@ -98,6 +102,36 @@ $scriptFiles = @(
 )
 foreach ($rel in $scriptFiles) {
     Copy-RepoPath $rel
+}
+
+Copy-RepoPath "Infrastructure/edge-nodes/helm/korenet-edge" -Recurse
+Copy-RepoPath "Infrastructure/edge-nodes/terraform" -Recurse
+Copy-RepoPath "Infrastructure/edge-nodes/gateway" -Recurse
+Copy-RepoPath "EdgeNode.Service/appsettings.json"
+Copy-RepoPath "EdgeNode.Service/Configuration" -Recurse
+Copy-RepoPath "EdgeNode.Service/Controllers" -Recurse
+Copy-RepoPath "EdgeNode.Service/Dockerfile"
+Copy-RepoPath "EdgeNode.Service/EdgeNode.Service.csproj"
+Copy-RepoPath "EdgeNode.Service/Models" -Recurse
+Copy-RepoPath "EdgeNode.Service/packages.lock.json"
+Copy-RepoPath "EdgeNode.Service/Program.cs"
+Copy-RepoPath "EdgeNode.Service/Services" -Recurse
+Copy-RepoPath "Tools/mcp-bank-server/Dockerfile"
+Copy-RepoPath "Tools/mcp-bank-server/package.json"
+Copy-RepoPath "Tools/mcp-bank-server/package-lock.json"
+Copy-RepoPath "Tools/mcp-bank-server/tsconfig.json"
+Copy-RepoPath "Tools/mcp-bank-server/src" -Recurse
+$bankConfigFiles = @(
+    "absa.yaml",
+    "standard_bank.yaml",
+    "fnb.yaml",
+    "capitec.yaml",
+    "investec.yaml",
+    "nedbank.yaml",
+    "bidvest.yaml"
+)
+foreach ($configFile in $bankConfigFiles) {
+    Copy-RepoPath "Infrastructure/edge-nodes/configs/$configFile"
 }
 
 Copy-RepoPath "execute_global_vault_sync_and_pairing_release.py"
@@ -131,6 +165,10 @@ Copy-RepoPath "deploy/k8s/standardbank-edge.yaml"
 Copy-RepoPath "config/runbooks/rb-bofa-prologis-edge-converge-001.yaml"
 Copy-RepoPath "config/runbooks/rb-standardbank-edge-letsencrypt-001.yaml"
 Copy-RepoPath "config/runbooks/rb-bofa-prologis-h2h-submit-001.yaml"
+Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-IMAGES-BUILD-001.yaml"
+Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml"
+Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-POSTGRES-INFRA-001.yaml"
 Copy-RepoPath "config/vaults" -Recurse
 Copy-RepoPath "config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml"
 Copy-RepoPath "korenet_portal/visibility_settlements.json"
