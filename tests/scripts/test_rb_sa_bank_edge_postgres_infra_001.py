@@ -6,6 +6,13 @@ import pytest
 MODULE_PATH = (
     Path(__file__).parents[2] / "Scripts" / "rb_sa_bank_edge_postgres_infra_001.py"
 )
+VARIABLES_PATH = (
+    Path(__file__).parents[2]
+    / "Infrastructure"
+    / "edge-nodes"
+    / "terraform"
+    / "variables.tf"
+)
 SPEC = importlib.util.spec_from_file_location("sa_bank_postgres_infra", MODULE_PATH)
 RUNBOOK = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
@@ -37,6 +44,14 @@ def test_accepts_complete_passwordless_infrastructure_parameters():
 
     assert validated == variables
     assert execute is False
+
+
+def test_terraform_targets_live_governed_registry_resource_group():
+    variables = VARIABLES_PATH.read_text(encoding="utf-8")
+    start = variables.index('variable "container_registry_resource_group_name"')
+    block = variables[start : variables.index("}", start) + 1]
+
+    assert 'default     = "KoreNet"' in block
 
 
 @pytest.mark.parametrize(
