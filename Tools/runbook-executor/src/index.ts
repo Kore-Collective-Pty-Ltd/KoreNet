@@ -33,6 +33,10 @@ import {
 } from './approvalEnvelope';
 import { loadApprovalNonceStoreFromEnv } from './approvalNonceStore';
 import { loadApprovalReceiptSignerFromEnv } from './approvalAcceptanceReceipt';
+import {
+  createCascadeCompletionReceipt,
+  hashRunbookExecutionResult,
+} from './cascadeCompletionReceipt';
 import { evaluateChangeFreeze } from './changeFreeze';
 import { createRunbookFailureResult, serializeRunbookErrorChain } from './runbookFailureResult';
 import { runbookExecuteInputSchema } from './runbookExecuteSchema';
@@ -5231,7 +5235,7 @@ function createMcpServer(): McpServer {
         correlationId: corrId,
       });
     } else if (runbookId === UNIVERSAL_SOVEREIGN_CASCADE_RUNBOOK_ID) {
-      result = evaluateUniversalSovereignCascade({
+      result = await evaluateUniversalSovereignCascade({
         parameters,
         correlationId: corrId,
       });
@@ -5289,6 +5293,31 @@ function createMcpServer(): McpServer {
       const resultStatus = 'status' in result && result.status === 'ACCEPTED'
         ? 'ACCEPTED'
         : 'COMPLETED';
+      let cascadeCompletionReceipt = null;
+      if (resultStatus === 'COMPLETED') {
+        try {
+          cascadeCompletionReceipt = await createCascadeCompletionReceipt({
+            runbookId,
+            correlationId: corrId,
+            receiptSha256: hashRunbookExecutionResult(
+              result as unknown as Record<string, unknown>
+            ),
+            completedAt: new Date().toISOString(),
+          }, getApprovalReceiptSigner());
+        } catch (receiptError: unknown) {
+          const receiptErrorMessage = errorMessage(receiptError);
+          await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+            event: 'RUNBOOK_COMPLETION_RECEIPT_SIGNING_FAILED',
+            runbookId,
+            severity: 'CRITICAL',
+            errorCode: 'COMPLETION_RECEIPT_SIGNING_FAILED',
+            message: receiptErrorMessage,
+          });
+          throw new Error(
+            `[RECEIPT] Runbook completed but its signed completion receipt could not be created: ${receiptErrorMessage}`
+          );
+        }
+      }
       await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
         event: resultStatus === 'ACCEPTED'
           ? 'RUNBOOK_EXECUTION_ACCEPTED'
@@ -5297,6 +5326,7 @@ function createMcpServer(): McpServer {
         severity,
         status: resultStatus,
         result,
+        cascadeCompletionReceipt,
       });
 
       log(corrId, severity, `Runbook execution ${resultStatus.toLowerCase()}: ${runbookId}`, runbookResultLogSummary(result));
@@ -5308,6 +5338,7 @@ function createMcpServer(): McpServer {
             text: JSON.stringify({
               ...result,
               approvalAcceptanceReceipt: approvalDecision.acceptanceReceipt,
+              cascadeCompletionReceipt,
             }),
           },
         ],
