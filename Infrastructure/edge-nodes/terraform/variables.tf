@@ -81,6 +81,20 @@ variable "aks_vnet_id" {
   }
 }
 
+variable "executor_vnet_id" {
+  description = "Resource ID of the existing VNet used by the primary runbook-executor AKS cluster."
+  type        = string
+  nullable    = false
+
+  validation {
+    condition = can(regex(
+      "^/subscriptions/[0-9a-fA-F-]{36}/resourceGroups/[^/]+/providers/Microsoft.Network/virtualNetworks/[^/]+$",
+      var.executor_vnet_id
+    ))
+    error_message = "executor_vnet_id must be a complete Azure virtual network resource ID."
+  }
+}
+
 variable "postgres_server_name" {
   description = "Globally unique Azure PostgreSQL Flexible Server name."
   type        = string

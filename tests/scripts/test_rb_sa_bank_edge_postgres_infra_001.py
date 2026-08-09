@@ -13,6 +13,13 @@ VARIABLES_PATH = (
     / "terraform"
     / "variables.tf"
 )
+MAIN_PATH = (
+    Path(__file__).parents[2]
+    / "Infrastructure"
+    / "edge-nodes"
+    / "terraform"
+    / "main.tf"
+)
 SPEC = importlib.util.spec_from_file_location("sa_bank_postgres_infra", MODULE_PATH)
 RUNBOOK = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
@@ -26,6 +33,10 @@ def valid_variables():
         "aks_vnet_id": (
             "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/"
             "resourceGroups/rg-aks/providers/Microsoft.Network/virtualNetworks/vnet-aks"
+        ),
+        "executor_vnet_id": (
+            "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/"
+            "resourceGroups/rg-executor/providers/Microsoft.Network/virtualNetworks/vnet-executor"
         ),
         "postgres_server_name": "korenet-edge-sa",
         "postgres_admin_object_id": "11111111-1111-4111-8111-111111111111",
@@ -54,6 +65,19 @@ def test_terraform_targets_live_governed_registry_resource_group():
     assert 'default     = "KoreNet"' in block
 
 
+def test_terraform_connects_executor_to_private_postgres():
+    main = MAIN_PATH.read_text(encoding="utf-8")
+
+    assert 'resource "azurerm_virtual_network_peering" "postgres_to_executor"' in main
+    assert 'resource "azurerm_virtual_network_peering" "executor_to_postgres"' in main
+    assert (
+        'resource "azurerm_private_dns_zone_virtual_network_link" "executor"'
+        in main
+    )
+    assert "remote_virtual_network_id    = local.executor_vnet_id" in main
+    assert "virtual_network_id    = local.executor_vnet_id" in main
+
+
 @pytest.mark.parametrize(
     "field,value,match",
     [
@@ -63,6 +87,7 @@ def test_terraform_targets_live_governed_registry_resource_group():
         ("postgres_admin_principal_type", "Password", "invalid"),
         ("runbook_executor_principal_id", "not-a-guid", "GUID"),
         ("aks_vnet_id", "/not/a/vnet", "VNet"),
+        ("executor_vnet_id", "/not/a/vnet", "VNet"),
     ],
 )
 def test_rejects_invalid_infrastructure_bindings(field, value, match):
