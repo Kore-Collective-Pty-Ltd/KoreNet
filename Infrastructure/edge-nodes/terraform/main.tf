@@ -103,10 +103,13 @@ locals {
     }
   }
 
-  aks_vnet_id              = var.aks_vnet_id
-  aks_vnet_name            = element(split("/", local.aks_vnet_id), 8)
-  aks_vnet_resource_group  = element(split("/", local.aks_vnet_id), 4)
-  workload_identity_issuer = trimsuffix(data.azurerm_kubernetes_cluster.sa_banks.oidc_issuer_url, "/")
+  aks_vnet_id                  = var.aks_vnet_id
+  aks_vnet_name                = element(split("/", local.aks_vnet_id), 8)
+  aks_vnet_resource_group      = element(split("/", local.aks_vnet_id), 4)
+  executor_vnet_id             = var.executor_vnet_id
+  executor_vnet_name           = element(split("/", local.executor_vnet_id), 8)
+  executor_vnet_resource_group = element(split("/", local.executor_vnet_id), 4)
+  workload_identity_issuer     = trimsuffix(data.azurerm_kubernetes_cluster.sa_banks.oidc_issuer_url, "/")
 
   tags = merge(var.tags, {
     Component  = "SA-Bank-Edge-Observers"
@@ -289,6 +292,22 @@ resource "azurerm_virtual_network_peering" "aks_to_postgres" {
   allow_virtual_network_access = true
 }
 
+resource "azurerm_virtual_network_peering" "postgres_to_executor" {
+  name                         = "peer-postgres-to-runbook-executor"
+  resource_group_name          = azurerm_virtual_network.postgres.resource_group_name
+  virtual_network_name         = azurerm_virtual_network.postgres.name
+  remote_virtual_network_id    = local.executor_vnet_id
+  allow_virtual_network_access = true
+}
+
+resource "azurerm_virtual_network_peering" "executor_to_postgres" {
+  name                         = "peer-runbook-executor-to-postgres"
+  resource_group_name          = local.executor_vnet_resource_group
+  virtual_network_name         = local.executor_vnet_name
+  remote_virtual_network_id    = azurerm_virtual_network.postgres.id
+  allow_virtual_network_access = true
+}
+
 resource "azurerm_private_dns_zone" "postgres" {
   name                = var.postgres_private_dns_zone_name
   resource_group_name = data.azurerm_resource_group.sa_banks.name
@@ -307,6 +326,14 @@ resource "azurerm_private_dns_zone_virtual_network_link" "aks" {
   name                 = "postgres-zone-to-sa-bank-aks-vnet"
   private_dns_zone_id  = azurerm_private_dns_zone.postgres.id
   virtual_network_id   = local.aks_vnet_id
+  registration_enabled = false
+  tags                 = local.tags
+}
+
+resource "azurerm_private_dns_zone_virtual_network_link" "executor" {
+  name                 = "postgres-zone-to-runbook-executor-vnet"
+  private_dns_zone_id  = azurerm_private_dns_zone.postgres.id
+  virtual_network_id   = local.executor_vnet_id
   registration_enabled = false
   tags                 = local.tags
 }
@@ -350,8 +377,11 @@ resource "azurerm_postgresql_flexible_server" "observer" {
   depends_on = [
     azurerm_private_dns_zone_virtual_network_link.postgres,
     azurerm_private_dns_zone_virtual_network_link.aks,
+    azurerm_private_dns_zone_virtual_network_link.executor,
     azurerm_virtual_network_peering.postgres_to_aks,
     azurerm_virtual_network_peering.aks_to_postgres,
+    azurerm_virtual_network_peering.postgres_to_executor,
+    azurerm_virtual_network_peering.executor_to_postgres,
   ]
 }
 
