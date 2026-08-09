@@ -58,6 +58,14 @@ spec:
           env:
             - name: AZURE_CONFIG_DIR
               value: "/tmp/.azure"
+            - name: AZURE_SUBSCRIPTION_ID
+              value: "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
+            - name: SA_BANK_AKS_SUBSCRIPTION_ID
+              value: "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
+            - name: SA_BANK_AKS_RESOURCE_GROUP
+              value: "rg-korenet-banks-southafricanorth"
+            - name: SA_BANK_AKS_CLUSTER_NAME
+              value: "aks-korenet-banks-southafricanorth"
             - name: KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL
               value: "https://mcp-eventbus.korenet.cloud/error-relay/readyz"
             - name: KORENET_APIM_ERROR_RELAY_AUDIENCE

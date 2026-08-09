@@ -7,9 +7,7 @@ metadata:
     korenet.io/component: edge-node
     korenet.cloud/bank: {{ .Values.bank.code | quote }}
 spec:
-  {{- if not .Values.autoscaling.enabled }}
-  replicas: {{ .Values.replicaCount }}
-  {{- end }}
+  replicas: {{ ternary .Values.autoscaling.minReplicas .Values.replicaCount .Values.autoscaling.enabled }}
   selector:
     matchLabels:
       {{- include "korenet-edge.selectorLabels" . | nindent 6 }}
@@ -29,6 +27,15 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       serviceAccountName: {{ include "korenet-edge.serviceAccountName" . }}
+      topologySpreadConstraints:
+        {{- range .Values.topologySpreadConstraints }}
+        - maxSkew: {{ .maxSkew }}
+          topologyKey: {{ .topologyKey }}
+          whenUnsatisfiable: {{ .whenUnsatisfiable }}
+          labelSelector:
+            matchLabels:
+              {{- include "korenet-edge.selectorLabels" $ | nindent 14 }}
+        {{- end }}
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -37,7 +44,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: edge-node
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           securityContext:
             allowPrivilegeEscalation: false
@@ -46,8 +53,8 @@ spec:
               drop:
                 - ALL
           ports:
-            - name: https
-              containerPort: 8443
+            - name: http
+              containerPort: 8080
               protocol: TCP
             - name: grpc
               containerPort: 50051
@@ -59,61 +66,70 @@ spec:
             - name: ASPNETCORE_ENVIRONMENT
               value: "Production"
             - name: ASPNETCORE_URLS
-              value: "https://+:8443"
-            - name: BANK_CODE
+              value: "http://+:8080"
+            - name: KORENET_SHADOW_MODE
+              value: "true"
+            - name: Auth__Authority
+              value: {{ .Values.auth.authority | quote }}
+            - name: Auth__Audience
+              value: {{ .Values.auth.audience | quote }}
+            - name: Bank__Code
               value: {{ .Values.bank.code | quote }}
-            - name: BANK_NAME
+            - name: Bank__Name
               value: {{ .Values.bank.name | quote }}
-            - name: BANK_SWIFT_BIC
+            - name: Bank__SwiftBic
               value: {{ .Values.bank.swiftBic | quote }}
-            - name: BANK_SARB_LICENSE
+            - name: Bank__SarbLicense
               value: {{ .Values.bank.sarbLicense | quote }}
-            - name: CENTRAL_CLUSTER_ENDPOINT
+            - name: Bank__Tier
+              value: {{ .Values.bank.tier | quote }}
+            - name: EdgeNode__CentralCluster__Endpoint
               value: {{ .Values.edgeNode.centralCluster.endpoint | quote }}
-            - name: CENTRAL_CLUSTER_GRPC
+            - name: EdgeNode__CentralCluster__GrpcEndpoint
               value: {{ .Values.edgeNode.centralCluster.grpcEndpoint | quote }}
-            - name: COMPLIANCE_SARB_ENABLED
+            - name: EdgeNode__CentralCluster__TunnelType
+              value: {{ .Values.edgeNode.centralCluster.tunnelType | quote }}
+            - name: Compliance__SarbEnabled
               value: {{ .Values.edgeNode.compliance.sarbEnabled | quote }}
-            - name: COMPLIANCE_POPIA_ENABLED
+            - name: Compliance__PopiaEnabled
               value: {{ .Values.edgeNode.compliance.popiaEnabled | quote }}
-            - name: DATA_RESIDENCY
+            - name: Compliance__DataResidency
               value: {{ .Values.edgeNode.compliance.dataResidency | quote }}
-            - name: DATA_SOVEREIGNTY_CROSS_BORDER_BLOCKED
+            - name: EdgeNode__DataSovereignty__CrossBorderBlocked
               value: {{ .Values.edgeNode.dataSovereignty.crossBorderBlocked | quote }}
-            - name: ISO20022_ENABLED
+            - name: EdgeNode__TransactionRelay__Iso20022Enabled
               value: {{ .Values.edgeNode.transactionRelay.iso20022Enabled | quote }}
             - name: DB_HOST
               value: {{ .Values.database.host | quote }}
+            - name: DB_PORT
+              value: {{ .Values.database.port | quote }}
             - name: DB_NAME
               value: {{ .Values.database.name | quote }}
-            - name: DB_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.database.secretName }}
-                  key: password
+            - name: DB_USERNAME
+              value: {{ .Values.database.username | quote }}
           envFrom:
             - configMapRef:
                 name: {{ include "korenet-edge.fullname" . }}-config
           livenessProbe:
             httpGet:
               path: {{ .Values.edgeNode.health.livenessPath }}
-              port: https
-              scheme: HTTPS
+              port: http
+              scheme: HTTP
             initialDelaySeconds: 15
             periodSeconds: {{ .Values.edgeNode.health.periodSeconds }}
             failureThreshold: {{ .Values.edgeNode.health.failureThreshold }}
           readinessProbe:
             httpGet:
               path: {{ .Values.edgeNode.health.readinessPath }}
-              port: https
-              scheme: HTTPS
+              port: http
+              scheme: HTTP
             initialDelaySeconds: 5
             periodSeconds: {{ .Values.edgeNode.health.periodSeconds }}
           startupProbe:
             httpGet:
               path: {{ .Values.edgeNode.health.startupPath }}
-              port: https
-              scheme: HTTPS
+              port: http
+              scheme: HTTP
             initialDelaySeconds: 10
             periodSeconds: 5
             failureThreshold: 30
@@ -122,31 +138,9 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
-            - name: tls-certs
-              mountPath: /etc/ssl/edge
-              readOnly: true
-            - name: wireguard-config
-              mountPath: /etc/wireguard
-              readOnly: true
-        - name: wireguard-tunnel
-          image: linuxserver/wireguard:latest
-          securityContext:
-            capabilities:
-              add:
-                - NET_ADMIN
-          volumeMounts:
-            - name: wireguard-config
-              mountPath: /config
-              readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
-        - name: tls-certs
-          secret:
-            secretName: {{ include "korenet-edge.fullname" . }}-tls
-        - name: wireguard-config
-          secret:
-            secretName: {{ include "korenet-edge.fullname" . }}-wg
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
