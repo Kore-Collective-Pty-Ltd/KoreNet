@@ -72,3 +72,4 @@ def test_workflow_has_shared_memory_preflight_and_reverse_rollback():
         "tac /tmp/brain-rolled", "rollout status", "/proxy/readyz", "Verify PNR",
     ]:
         assert required in workflow
+    assert "AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}" in workflow
