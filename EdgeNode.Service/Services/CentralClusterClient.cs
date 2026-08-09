@@ -35,17 +35,9 @@ public sealed class CentralClusterClient : ICentralClusterClient
 
     public async Task<string> RelayTransactionAsync(TransactionRelayRequest request)
     {
-        _logger.LogDebug(
-            "Relaying transaction {TransactionId} to central cluster via {TunnelType}",
-            request.TransactionId, _config.TunnelType);
-
-        var response = await _httpClient.PostAsJsonAsync(
-            "/api/v1/edge/transactions/relay", request);
-
-        response.EnsureSuccessStatusCode();
-
-        var result = await response.Content.ReadFromJsonAsync<RelayAckResponse>();
-        return result?.AckId ?? throw new InvalidOperationException("No ACK received from central cluster");
+        await Task.CompletedTask;
+        throw new InvalidOperationException(
+            "Bank instruction relay is prohibited on the regional observer; use a governed bank adapter runbook.");
     }
 
     public async Task SendHeartbeatAsync(HeartbeatMessage heartbeat)
@@ -77,5 +69,4 @@ public sealed class CentralClusterClient : ICentralClusterClient
         }
     }
 
-    private sealed record RelayAckResponse(string AckId, DateTimeOffset Timestamp);
 }
