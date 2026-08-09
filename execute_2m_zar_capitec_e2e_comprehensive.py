@@ -38,6 +38,13 @@ from typing import Dict, Any, Optional, List
 from azure.identity import DefaultAzureCredential, ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from bank_acknowledgement_guard import (  # noqa: E402
+    require_verified_bank_acknowledgement,
+)
+
 VAULT_NAME = "koreconfigsa"
 LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 JWT_SECRET_NAME = "JWT-API-KEY"
@@ -394,12 +401,15 @@ class Capitec2MZARComprehensiveWorkflow:
                     "settlementType": "T+0",
                     "dualPosting": True,
                     "lickSigning": True,
-                    "iso20022Compliance": True,
                     "releaseConditions": {
-                        "bank_credit_confirmation_received": True,
+                        # Only the crediting bank can confirm; was hardcoded True.
+                        "bank_credit_confirmation": require_verified_bank_acknowledgement(
+                            DESTINATION_BANK, self.uetr
+                        ),
                         "treasury_release_approved": True,
                         "client_portal_visibility_flag_set": True,
                     },
+                    "iso20022Compliance": True,
                 },
                 "RequiredSignatures": [
                     "General Benjii",
@@ -707,7 +717,10 @@ class Capitec2MZARComprehensiveWorkflow:
                 },
                 "EscrowConditions": {
                     "releaseConditions": {
-                        "bank_credit_confirmation_received": True,
+                        # Only the crediting bank can confirm; was hardcoded True.
+                        "bank_credit_confirmation": require_verified_bank_acknowledgement(
+                            DESTINATION_BANK, self.uetr
+                        ),
                         "treasury_release_approved": True,
                         "client_portal_visibility_flag_set": True,
                     },
@@ -760,7 +773,10 @@ class Capitec2MZARComprehensiveWorkflow:
                         "escrow_id": self.escrow_id,
                         "release_status": "COMPLETED",
                         "funds_visible": True,
-                        "funds_spendable": True,
+                        # Spendability is the bank's statement; was hardcoded True.
+                        "funds_spendable": require_verified_bank_acknowledgement(
+                            DESTINATION_BANK, self.uetr
+                        ),
                     },
                 )
                 return True
