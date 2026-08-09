@@ -5359,7 +5359,7 @@ function createMcpServer(): McpServer {
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review governed ACR build diagnostics.`);
       }
     } else if (runbookId === SA_BANK_EDGE_OBSERVERS_ROLLOUT_RUNBOOK_ID) {
-      const dispatched = dispatchSimplePythonRunbook(
+      const dispatched = await dispatchSimplePythonRunbookAsync(
         path.join('Scripts', 'rb_sa_bank_edge_observers_rollout_001.py'), corrId,
         confirmationPhrase, runbookId, parameters
       );
@@ -5369,7 +5369,7 @@ function createMcpServer(): McpServer {
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review seven-bank edge/bank-server rollout and rollback diagnostics.`);
       }
     } else if (runbookId === SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID) {
-      const dispatched = dispatchSimplePythonRunbook(
+      const dispatched = await dispatchSimplePythonRunbookAsync(
         path.join('Scripts', 'rb_sa_bank_edge_postgres_bootstrap_001.py'), corrId,
         confirmationPhrase, runbookId, parameters
       );
