@@ -25,7 +25,13 @@ metadata:
   labels:
     app.kubernetes.io/name: mcp-runbook-executor
     app.kubernetes.io/component: bofa-prologis-edge
+# The handler runs in-process in the executor pod, so the subject must be the pod
+# ServiceAccount. mcp-eventbus-sa is the detached rollout Job identity and is kept
+# only because deployment.yaml still declares it (repo/cluster drift).
 subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
   - kind: ServiceAccount
     name: mcp-runbook-executor-sa
     namespace: korenet-copilot
@@ -56,8 +62,9 @@ metadata:
     app.kubernetes.io/name: mcp-runbook-executor
     app.kubernetes.io/component: bofa-prologis-edge
 subjects:
-  - kind: ServiceAccount
-    name: mcp-runbook-executor-sa
+  - kind: ServiceAccount    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+  - kind: ServiceAccount    name: mcp-runbook-executor-sa
     namespace: korenet-copilot
 roleRef:
   apiGroup: rbac.authorization.k8s.io
