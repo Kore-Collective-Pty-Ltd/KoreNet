@@ -1,0 +1,130 @@
+name: Unified Memory Brain Convergence
+run-name: Unified memory convergence ${{ inputs.sourceSha }} (${{ inputs.correlationId }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha: { description: Exact current main commit, required: true, type: string }
+      manifestSha256: { description: SHA-256 of canonical brain manifest, required: true, type: string }
+      imagesJson: { description: Exact 11-server immutable image map, required: true, type: string }
+      confirmationPhrase: { description: Exact governed runbook confirmation, required: true, type: string }
+      correlationId: { description: Runbook correlation ID, required: true, type: string }
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  NAMESPACE: korenet-copilot
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-UNIFIED-MEMORY-BRAIN-CONVERGENCE-001'
+
+jobs:
+  converge:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Validate source, manifest and immutable image map
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          MANIFEST_SHA256: ${{ inputs.manifestSha256 }}
+          IMAGES_JSON: ${{ inputs.imagesJson }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+        run: |
+          set -euo pipefail
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${MANIFEST_SHA256}" =~ ^[a-f0-9]{64}$ ]]
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "${SOURCE_SHA}"
+          git checkout --detach "${SOURCE_SHA}"
+          test "$(sha256sum deploy/k8s/mcp-brain-layer.yaml | cut -d' ' -f1)" = "${MANIFEST_SHA256}"
+          python - <<'PY'
+          import json, os, re
+          servers = {'memory','genesis','economic-brain','dream','coordinator','knowledge-graph','presence','intent','sovereign-signing','simulation','vectormesh'}
+          images = json.loads(os.environ['IMAGES_JSON'])
+          assert set(images) == servers
+          for server, image in images.items():
+              assert re.fullmatch(rf'korenetsacr\.azurecr\.io/mcp/{re.escape(server)}@sha256:[a-f0-9]{{64}}', image)
+          PY
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/use-kubelogin@v1
+        with: { kubelogin-version: v0.0.30 }
+      - name: Connect to AKS
+        run: |
+          az aks get-credentials --resource-group "${RESOURCE_GROUP}" --name "${AKS_CLUSTER}" --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+      - name: Verify PNR and converge unified-memory deployments
+        shell: bash
+        env:
+          IMAGES_JSON: ${{ inputs.imagesJson }}
+          PNR_PREFLIGHT_URL: http://127.0.0.1:28080
+          PNR_PREFLIGHT_DISABLED: 'false'
+        run: |
+          set -euo pipefail
+          kubectl -n korenet port-forward service/koreops-pnr 28080:8080 >/tmp/pnr.log 2>&1 &
+          PNR_PID=$!
+          cleanup_pnr() { kill "${PNR_PID}" 2>/dev/null || true; }
+          trap cleanup_pnr EXIT
+          for attempt in {1..10}; do
+            if python -c 'import socket; s=socket.create_connection(("127.0.0.1",28080),1); s.close()' 2>/dev/null; then break; fi
+            test "${attempt}" != 10
+            sleep 1
+          done
+          PNR_PREFLIGHT_TOKEN="$(kubectl -n "${NAMESPACE}" get secret pnr-ops-auth -o jsonpath='{.data.SENTINEL_BEARER}' | base64 --decode)"
+          test -n "${PNR_PREFLIGHT_TOKEN}"
+          export PNR_PREFLIGHT_TOKEN
+          python -c 'from Scripts.pnr_preflight_check import check_pnr_preflight; raise SystemExit(0 if check_pnr_preflight().get("allowed") is True else 1)'
+          cleanup_pnr
+          trap - EXIT
+
+          test -n "$(kubectl -n "${NAMESPACE}" get secret mcp-brain-db -o jsonpath='{.data.POSTGRES_CONNECTION_STRING}')"
+          test -n "$(kubectl -n "${NAMESPACE}" get secret mcp-vectormesh-db -o jsonpath='{.data.POSTGRES_CONNECTION_STRING}')"
+          test -n "$(kubectl -n "${NAMESPACE}" get secret mcp-signing-ed25519 -o jsonpath='{.data.private\.pem}')"
+          kubectl -n "${NAMESPACE}" get configmap mcp-brain-config >/dev/null
+
+          SERVERS=(memory genesis economic-brain dream coordinator knowledge-graph presence intent sovereign-signing simulation vectormesh)
+          python -c 'import json,os; [print(f"{k}={v}") for k,v in sorted(json.loads(os.environ["IMAGES_JSON"]).items())]' >/tmp/brain-images
+          : >/tmp/brain-previous-images
+          for server in "${SERVERS[@]}"; do
+            deployment="mcp-${server}"
+            kubectl -n "${NAMESPACE}" get deployment "${deployment}" >/dev/null
+            container="$(kubectl -n "${NAMESPACE}" get deployment "${deployment}" -o jsonpath='{.spec.template.spec.containers[0].name}')"
+            previous="$(kubectl -n "${NAMESPACE}" get deployment "${deployment}" -o jsonpath='{.spec.template.spec.containers[0].image}')"
+            printf '%s=%s|%s\n' "${server}" "${container}" "${previous}" >>/tmp/brain-previous-images
+          done
+
+          : >/tmp/brain-rolled
+          rollback() {
+            tac /tmp/brain-rolled | while read -r server; do
+              record="$(grep "^${server}=" /tmp/brain-previous-images)"
+              container="${record#*=}"; container="${container%%|*}"
+              previous="${record#*|}"
+              kubectl -n "${NAMESPACE}" set image "deployment/mcp-${server}" "${container}=${previous}" || true
+              kubectl -n "${NAMESPACE}" rollout status "deployment/mcp-${server}" --timeout=10m || true
+            done
+          }
+          trap rollback ERR
+          for server in "${SERVERS[@]}"; do
+            image="$(grep "^${server}=" /tmp/brain-images | cut -d= -f2-)"
+            record="$(grep "^${server}=" /tmp/brain-previous-images)"
+            container="${record#*=}"; container="${container%%|*}"
+            kubectl -n "${NAMESPACE}" set image "deployment/mcp-${server}" "${container}=${image}"
+            echo "${server}" >>/tmp/brain-rolled
+            kubectl -n "${NAMESPACE}" rollout status "deployment/mcp-${server}" --timeout=10m
+            actual="$(kubectl -n "${NAMESPACE}" get deployment "mcp-${server}" -o jsonpath='{.spec.template.spec.containers[0].image}')"
+            test "${actual}" = "${image}"
+            kubectl get --raw "/api/v1/namespaces/${NAMESPACE}/services/http:mcp-${server}:8080/proxy/readyz" >/tmp/"${server}"-ready.json
+            grep -Eiq 'ready|ok' /tmp/"${server}"-ready.json
+          done
+          trap - ERR
+          echo "Unified-memory brain convergence verified correlationId=${{ inputs.correlationId }}"
