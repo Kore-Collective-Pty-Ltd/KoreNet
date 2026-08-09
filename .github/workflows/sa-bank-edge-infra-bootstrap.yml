@@ -1,0 +1,206 @@
+name: SA Bank Edge Infrastructure Bootstrap
+
+on:
+  workflow_dispatch:
+    inputs:
+      terraformVariablesJson:
+        description: Reviewed RB-SA-BANK-EDGE-POSTGRES-INFRA-001 Terraform variables JSON
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact SA bank infrastructure confirmation phrase
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-POSTGRES-INFRA-001'
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  NAMESPACE: korenet-copilot
+  TERRAFORM_VERSION: 1.13.3
+  TF_WORKING_DIR: Infrastructure/edge-nodes/terraform
+
+jobs:
+  bootstrap:
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate confirmation and reviewed variables
+        shell: bash
+        env:
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+          TERRAFORM_VARIABLES_JSON: ${{ inputs.terraformVariablesJson }}
+        run: |
+          set -euo pipefail
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          from Scripts.rb_sa_bank_edge_postgres_infra_001 import validate_parameters
+
+          variables = json.loads(os.environ["TERRAFORM_VARIABLES_JSON"])
+          validated, execute = validate_parameters(
+              {"terraformVariables": variables, "execute": True}
+          )
+          if not execute or validated != variables:
+              raise SystemExit("Terraform variable validation did not round-trip")
+          target = Path(os.environ["RUNNER_TEMP"]) / "sa-bank-edge.auto.tfvars.json"
+          target.write_text(json.dumps(validated, sort_keys=True), encoding="utf-8")
+          target.chmod(0o600)
+          PY
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
+      - name: Get PNR cluster credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          az aks get-credentials \
+            --resource-group "${RESOURCE_GROUP}" \
+            --name "${AKS_CLUSTER}" \
+            --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+
+      - name: Verify PNR armed and kill-switch clear
+        shell: bash
+        env:
+          PNR_PREFLIGHT_URL: http://127.0.0.1:28080
+          PNR_PREFLIGHT_DISABLED: 'false'
+        run: |
+          set -euo pipefail
+          PNR_PORT_FORWARD_LOG="${RUNNER_TEMP}/pnr-port-forward.log"
+          kubectl -n korenet port-forward service/koreops-pnr 28080:8080 \
+            >"${PNR_PORT_FORWARD_LOG}" 2>&1 &
+          PNR_PORT_FORWARD_PID=$!
+          cleanup() { kill "${PNR_PORT_FORWARD_PID}" 2>/dev/null || true; }
+          trap cleanup EXIT
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if python -c 'import socket; s=socket.create_connection(("127.0.0.1", 28080), 1); s.close()' 2>/dev/null; then
+              break
+            fi
+            if ! kill -0 "${PNR_PORT_FORWARD_PID}" 2>/dev/null || [ "${attempt}" = "10" ]; then
+              cat "${PNR_PORT_FORWARD_LOG}"
+              exit 1
+            fi
+            sleep 1
+          done
+          PNR_PREFLIGHT_TOKEN="$(kubectl -n "${NAMESPACE}" get secret pnr-ops-auth \
+            -o jsonpath='{.data.SENTINEL_BEARER}' | base64 --decode)"
+          test -n "${PNR_PREFLIGHT_TOKEN}"
+          echo "::add-mask::${PNR_PREFLIGHT_TOKEN}"
+          export PNR_PREFLIGHT_TOKEN
+          python - <<'PY'
+          from Scripts.pnr_preflight_check import check_pnr_preflight
+
+          result = check_pnr_preflight()
+          raise SystemExit(0 if result.get("allowed") is True else 1)
+          PY
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+
+      - name: Validate and create reviewed Terraform plan
+        shell: bash
+        env:
+          ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          ARM_USE_OIDC: 'true'
+          TF_IN_AUTOMATION: 'true'
+          TF_INPUT: 'false'
+        run: |
+          set -euo pipefail
+          cp "${RUNNER_TEMP}/sa-bank-edge.auto.tfvars.json" \
+            "${TF_WORKING_DIR}/runbook.auto.tfvars.json"
+          terraform -chdir="${TF_WORKING_DIR}" fmt -check -no-color
+          terraform -chdir="${TF_WORKING_DIR}" init -input=false -no-color
+          terraform -chdir="${TF_WORKING_DIR}" validate -no-color
+          terraform -chdir="${TF_WORKING_DIR}" plan \
+            -input=false -lock-timeout=60s -out=reviewed.tfplan -no-color
+          terraform -chdir="${TF_WORKING_DIR}" show -json reviewed.tfplan \
+            > "${RUNNER_TEMP}/reviewed-plan.json"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          from Scripts.rb_sa_bank_edge_postgres_infra_001 import validate_plan
+
+          plan = json.loads(
+              (Path(os.environ["RUNNER_TEMP"]) / "reviewed-plan.json").read_text(
+                  encoding="utf-8"
+              )
+          )
+          print(json.dumps(validate_plan(plan), sort_keys=True))
+          PY
+
+      - name: Apply reviewed binary plan
+        shell: bash
+        env:
+          ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          ARM_USE_OIDC: 'true'
+          TF_IN_AUTOMATION: 'true'
+          TF_INPUT: 'false'
+        run: |
+          set -euo pipefail
+          terraform -chdir="${TF_WORKING_DIR}" apply \
+            -input=false -auto-approve reviewed.tfplan
+          terraform -chdir="${TF_WORKING_DIR}" output -json \
+            > "${RUNNER_TEMP}/sa-bank-edge-outputs.json"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          outputs = json.loads(
+              (Path(os.environ["RUNNER_TEMP"]) / "sa-bank-edge-outputs.json").read_text(
+                  encoding="utf-8"
+              )
+          )
+          required = {
+              "postgres_server",
+              "observer_bindings",
+              "postgres_bootstrap_parameters",
+              "executor_aks_authorization",
+          }
+          missing = sorted(required - set(outputs))
+          if missing:
+              raise SystemExit(f"Terraform outputs missing: {missing}")
+          print(json.dumps({"verifiedOutputs": sorted(required)}))
+          PY
+
+      - name: Upload non-secret bootstrap evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: sa-bank-edge-infra-bootstrap-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/reviewed-plan.json
+            ${{ runner.temp }}/sa-bank-edge-outputs.json
+          retention-days: 90
+
+      - name: Clean transient parameter files
+        if: always()
+        shell: bash
+        run: |
+          rm -f "${RUNNER_TEMP}/sa-bank-edge.auto.tfvars.json"
+          rm -f "${TF_WORKING_DIR}/runbook.auto.tfvars.json"
