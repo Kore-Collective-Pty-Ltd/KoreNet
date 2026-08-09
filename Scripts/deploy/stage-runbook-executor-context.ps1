@@ -88,6 +88,8 @@ $scriptFiles = @(
     "Scripts/rb_standardbank_credential_identity_provision_001.py",
     "Scripts/rb_kcm_host_swap_001.py",
     "Scripts/rb_bofa_prologis_edge_converge_001.py",
+    "Scripts/rb_standardbank_edge_letsencrypt_001.py",
+    "Scripts/execute_pnr_golive_route_repair_20260612.py",
     "Scripts/rb_prologis_tenant_provision_001.py",
     "Scripts/rb_deploy_001.py",
     "Scripts/rb_bob_m365_hub_plugin_publish_001.py",
@@ -123,8 +125,11 @@ Copy-RepoPath "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bo
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/deployment.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-standardbank-edge.yaml"
 Copy-RepoPath "deploy/k8s/bofa-prologis-edge.yaml"
+Copy-RepoPath "deploy/k8s/standardbank-edge.yaml"
 Copy-RepoPath "config/runbooks/rb-bofa-prologis-edge-converge-001.yaml"
+Copy-RepoPath "config/runbooks/rb-standardbank-edge-letsencrypt-001.yaml"
 Copy-RepoPath "config/runbooks/rb-bofa-prologis-h2h-submit-001.yaml"
 Copy-RepoPath "config/vaults" -Recurse
 Copy-RepoPath "config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml"
