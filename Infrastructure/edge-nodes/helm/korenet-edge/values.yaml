@@ -5,7 +5,7 @@ replicaCount: 2
 
 image:
   repository: korenetsacr.azurecr.io/korenet-edge
-  tag: "latest"
+  digest: ""
   pullPolicy: IfNotPresent
 
 imagePullSecrets:
@@ -16,11 +16,54 @@ fullnameOverride: ""
 
 # Bank-specific configuration (override per deployment)
 bank:
+  slug: ""
   code: ""
   name: ""
   swiftBic: ""
   sarbLicense: ""
   tier: "standard"  # standard | premium
+
+shadowMode:
+  enabled: true
+
+bankServer:
+  enabled: true
+  replicas: 2
+  workloadIdentityClientId: ""
+  image:
+    repository: korenetsacr.azurecr.io/mcp/bank
+    digest: ""
+    pullPolicy: IfNotPresent
+  backendUrl: "https://api.korenet.cloud"
+  apiTokenSecret: ""
+  apiTokenSecretKey: "api-token"
+  serviceBusNamespaceFqdn: ""
+  resources:
+    limits:
+      cpu: 300m
+      memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 96Mi
+
+gateway:
+  enabled: true
+  replicas: 2
+  image:
+    repository: korenetsacr.azurecr.io/korenet-edge-gateway
+    digest: ""
+    pullPolicy: IfNotPresent
+  resources:
+    limits:
+      cpu: 500m
+      memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+
+auth:
+  authority: ""
+  audience: "api://korenet-edge"
 
 # Edge node service configuration
 edgeNode:
@@ -85,12 +128,14 @@ service:
   metricsPort: 9090
 
 ingress:
-  enabled: true
+  enabled: false
   className: "nginx"
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  mtls:
+    clientCaSecret: ""
   hosts:
     - host: edge.korenet.cloud
       paths:
@@ -142,10 +187,21 @@ metrics:
     interval: 15s
     path: /metrics
 
-# Database connection (local compliance ledger)
+# Azure Database for PostgreSQL connection (KoreNet-owned observer ledger)
 database:
   host: ""
-  port: 1433
-  name: "edge-ledger"
-  sslMode: "require"
-  secretName: "edge-db-credentials"
+  port: 5432
+  name: ""
+  username: ""
+  sslMode: "verify-full"
+
+podDisruptionBudget:
+  minAvailable: 1
+
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: DoNotSchedule
+  - maxSkew: 1
+    topologyKey: topology.kubernetes.io/zone
+    whenUnsatisfiable: ScheduleAnyway

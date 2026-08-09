@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import asyncio
 import os
+import uuid
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 
 from korenet_infrastructure.orchestration.globalpipelines_orchestrator import (
     GlobalPipelinesOrchestrator,
@@ -17,6 +19,42 @@ from korenet_infrastructure.orchestration.globalpipelines_state_store import (
 
 orchestrator = GlobalPipelinesOrchestrator()
 state_store: AzureManagedPipelineStateStore | None = None
+startup_error: str | None = None
+
+
+async def _initialize_and_run() -> None:
+    global state_store, startup_error
+    candidate_store: AzureManagedPipelineStateStore | None = None
+    try:
+        postgres_dsn = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+        redis_url = os.environ.get("KORENET_REDIS_URL", "").strip()
+        if postgres_dsn and redis_url:
+            candidate_store = AzureManagedPipelineStateStore(
+                postgres_dsn,
+                redis_url,
+                cache_ttl_seconds=int(
+                    os.environ.get("GLOBALPIPELINES_CACHE_TTL_SECONDS", "300")
+                ),
+            )
+            timeout_seconds = float(
+                os.environ.get("GLOBALPIPELINES_STARTUP_TIMEOUT_SECONDS", "30")
+            )
+            await asyncio.wait_for(
+                candidate_store.initialize(), timeout=timeout_seconds
+            )
+            state_store = candidate_store
+            orchestrator.set_state_store(candidate_store)
+        if _core_cycles_enabled():
+            await orchestrator.run()
+        else:
+            await orchestrator.run_shadow()
+    except asyncio.CancelledError:
+        raise
+    except Exception as exc:
+        startup_error = f"{type(exc).__name__}: {exc}"
+        await orchestrator.report_runtime_error(startup_error, str(uuid.uuid4()))
+        if candidate_store is not None and state_store is not candidate_store:
+            await candidate_store.close()
 
 
 def _validate_runtime_config() -> None:
@@ -46,29 +84,10 @@ def _core_cycles_enabled() -> bool:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    global state_store
+    global state_store, startup_error
     _validate_runtime_config()
-    postgres_dsn = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
-    redis_url = os.environ.get("KORENET_REDIS_URL", "").strip()
-    if postgres_dsn and redis_url:
-        state_store = AzureManagedPipelineStateStore(
-            postgres_dsn,
-            redis_url,
-            cache_ttl_seconds=int(
-                os.environ.get("GLOBALPIPELINES_CACHE_TTL_SECONDS", "300")
-            ),
-        )
-        await state_store.initialize()
-        orchestrator.set_state_store(state_store)
-    # run() additionally drives the 13 core cycles. They are individually
-    # fail-closed on SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT, so with that unset they
-    # measure what they would change and write nothing -- that measurement is
-    # the whole point of enabling this. Off by default; flipping the env and
-    # restarting is enough, no rebuild.
-    if _core_cycles_enabled():
-        task = asyncio.create_task(orchestrator.run())
-    else:
-        task = asyncio.create_task(orchestrator.run_shadow())
+    startup_error = None
+    task = asyncio.create_task(_initialize_and_run())
     try:
         yield
     finally:
@@ -93,37 +112,46 @@ app = FastAPI(
 @app.get("/health")
 async def health() -> dict[str, object]:
     return {
-        "status": "healthy",
+        "status": "degraded" if startup_error else "healthy",
         "service": "globalpipelines",
         "shadowMode": True,
         "armed": False,
+        "initializing": not orchestrator.status()["running"],
+        "startupError": startup_error is not None,
     }
 
 
 @app.get("/readyz")
-async def readiness() -> dict[str, object]:
+async def readiness() -> JSONResponse:
     status = orchestrator.status()
     extended = status["extended_domains"]
-    storage_ready = True
+    storage_ready = state_store is not None or not (
+        os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+        and os.environ.get("KORENET_REDIS_URL", "").strip()
+    )
     if state_store is not None:
         storage_ready = (await state_store.health()).ready
     ready = (
-        status["running"]
+        startup_error is None
+        and status["running"]
         and status["cycle_count"] > 0
         and status["publication_healthy"]
         and status["persistence_healthy"]
         and storage_ready
         and all(item["status"] != "ERROR" for item in extended.values())
     )
-    return {
+    payload = {
         "ready": ready,
         "service": "globalpipelines",
         "shadowMode": True,
+        "initializing": not status["running"] and startup_error is None,
+        "startupError": startup_error is not None,
         "cycleCount": status["cycle_count"],
         "publicationHealthy": status["publication_healthy"],
         "persistenceHealthy": status["persistence_healthy"],
         "storageReady": storage_ready,
     }
+    return JSONResponse(payload, status_code=200 if ready else 503)
 
 
 @app.get("/api/v1/globalpipelines/status")
