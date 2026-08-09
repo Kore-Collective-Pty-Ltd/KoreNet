@@ -30,6 +30,7 @@ def _database_override() -> str | None:
         raise ValueError(f"{_PG_DATABASE_ENV} is not a valid PostgreSQL database name")
     return value
 
+
 _SCHEMA_SQL = """
 CREATE SCHEMA IF NOT EXISTS globalpipelines;
 CREATE TABLE IF NOT EXISTS globalpipelines.cycle_state (
@@ -93,6 +94,8 @@ class AzureManagedPipelineStateStore:
         raw = (dsn or "").strip()
         if not raw:
             raise ValueError("KORENET_PG_CONNECTION_STRING is required")
+        if ".postgres.database.azure.com" not in raw.lower():
+            raise ValueError("PostgreSQL must use Azure Database for PostgreSQL")
         # The shared Key Vault secret is ADO.NET keyword form (Server=...;User Id=...);
         # asyncpg only accepts a postgresql:// URI DSN.
         value = normalize_pg_dsn(raw, database=_database_override())

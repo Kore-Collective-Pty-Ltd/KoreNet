@@ -19,6 +19,7 @@ import pytest
 import yaml
 from fastapi.testclient import TestClient
 
+from korenet_infrastructure.orchestration import globalpipelines_service
 from korenet_infrastructure.orchestration.globalpipelines_orchestrator import (
     GATED_TREASURY_RUNBOOKS,
     MASTER_TREASURY_REGISTRY_PATH,
@@ -26,9 +27,9 @@ from korenet_infrastructure.orchestration.globalpipelines_orchestrator import (
     PIPELINE_PROJECT_TREASURY_PROPOSAL_PATH,
     GlobalPipelinesOrchestrator,
 )
-from korenet_infrastructure.orchestration.globalpipelines_service import app
 from korenet_infrastructure.orchestration.globalpipelines_service import (
     _validate_runtime_config,
+    app,
 )
 
 
@@ -260,6 +261,66 @@ def test_shadow_service_health_and_status_never_arm():
     assert status.status_code == 200
     assert status.json()["armed"] is False
     assert status.json()["money_domains"] == "PROPOSE_ONLY"
+
+
+def test_liveness_responds_while_runtime_initializes(monkeypatch):
+    async def blocked_runtime() -> None:
+        await asyncio.Event().wait()
+
+    monkeypatch.setattr(globalpipelines_service, "_initialize_and_run", blocked_runtime)
+
+    with TestClient(app) as client:
+        health = client.get("/health")
+        readiness = client.get("/readyz")
+
+    assert health.status_code == 200
+    assert health.json()["initializing"] is True
+    assert readiness.status_code == 503
+    assert readiness.json()["ready"] is False
+    assert readiness.json()["initializing"] is True
+
+
+def test_runtime_initialization_failure_is_reported(monkeypatch):
+    reported: list[tuple[str, str]] = []
+
+    class FailingStateStore:
+        def __init__(self, *_args, **_kwargs) -> None:
+            pass
+
+        async def initialize(self) -> None:
+            raise TimeoutError("managed storage unavailable")
+
+        async def close(self) -> None:
+            pass
+
+    async def record_error(error: str, correlation_id: str) -> None:
+        reported.append((error, correlation_id))
+
+    monkeypatch.setenv(
+        "KORENET_PG_CONNECTION_STRING",
+        "postgresql://user:pass@server.postgres.database.azure.com/db?sslmode=require",
+    )
+    monkeypatch.setenv(
+        "KORENET_REDIS_URL",
+        "rediss://:pass@cache.redis.cache.windows.net:6380/0",
+    )
+    monkeypatch.setattr(
+        globalpipelines_service,
+        "AzureManagedPipelineStateStore",
+        FailingStateStore,
+    )
+    monkeypatch.setattr(
+        globalpipelines_service.orchestrator,
+        "report_runtime_error",
+        record_error,
+    )
+
+    _run(globalpipelines_service._initialize_and_run())
+
+    assert globalpipelines_service.state_store is None
+    assert "managed storage unavailable" in globalpipelines_service.startup_error
+    assert len(reported) == 1
+    assert reported[0][0] == globalpipelines_service.startup_error
 
 
 def test_production_service_fails_closed_without_signing_and_eventbus(monkeypatch):
