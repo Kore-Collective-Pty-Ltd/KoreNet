@@ -78,6 +78,14 @@ def test_terraform_connects_executor_to_private_postgres():
     assert "virtual_network_id    = local.executor_vnet_id" in main
 
 
+def test_terraform_does_not_mutate_provider_selected_postgres_zones():
+    main = MAIN_PATH.read_text(encoding="utf-8")
+
+    assert "lifecycle {" in main
+    assert "zone," in main
+    assert "high_availability[0].standby_availability_zone," in main
+
+
 @pytest.mark.parametrize(
     "field,value,match",
     [
