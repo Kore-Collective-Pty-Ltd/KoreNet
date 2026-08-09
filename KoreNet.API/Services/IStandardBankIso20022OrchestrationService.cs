@@ -18,4 +18,9 @@ public interface IStandardBankIso20022OrchestrationService
         CancellationToken ct = default);
 
     Task<StandardBankIso20022AckState?> PollAckStateAsync(string uetr, CancellationToken ct = default);
+
+    /// <summary>Audit poll: resolve a KoreID to its UETR(s) and pull the authoritative bank status for each.</summary>
+    Task<IReadOnlyDictionary<string, StandardBankIso20022AckState?>> PollAckStatesByKoreIdAsync(
+        string koreId,
+        CancellationToken ct = default);
 }

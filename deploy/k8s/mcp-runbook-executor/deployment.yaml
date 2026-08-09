@@ -58,6 +58,14 @@ spec:
           env:
             - name: AZURE_CONFIG_DIR
               value: "/tmp/.azure"
+            - name: AZURE_SUBSCRIPTION_ID
+              value: "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
+            - name: SA_BANK_AKS_SUBSCRIPTION_ID
+              value: "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
+            - name: SA_BANK_AKS_RESOURCE_GROUP
+              value: "rg-korenet-banks-southafricanorth"
+            - name: SA_BANK_AKS_CLUSTER_NAME
+              value: "aks-korenet-banks-southafricanorth"
             - name: KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL
               value: "https://mcp-eventbus.korenet.cloud/error-relay/readyz"
             - name: KORENET_APIM_ERROR_RELAY_AUDIENCE
@@ -88,10 +96,10 @@ spec:
             # - name: RUNBOOK_EXECUTOR_DEFER_PHASE0
             #   value: "true"
             #
-            # Phase 0 containment: all runbooks are blocked except the explicit
-            # read/repair allow-list enforced by changeFreeze.ts.
+            # Phase 0 containment was lifted by operator instruction. Keep this
+            # explicit so a full manifest apply cannot re-enable it.
             - name: KORENET_CHANGE_FREEZE
-              value: "true"
+              value: "false"
             # Verification-only handler eligibility for RB-KRN-VAULT-FUND-001.
             # "false" ENABLES ELIGIBILITY ONLY. The handler is verification-only
             # (movesMoney:false; it cannot mint KoreID, create a vault, or call any
@@ -117,6 +125,10 @@ spec:
             # Disabled 2026-08-01 pending security review of commit 587f16f201.
             - name: RUNBOOK_DISABLE_BOFA_PROLOGIS_EDGE_CONVERGE
               value: "true"
+            # Non-financial TLS deployment. Signed approval, exact confirmation,
+            # PNR Armed and kill-switch-clear gates remain mandatory.
+            - name: RUNBOOK_DISABLE_STANDARDBANK_EDGE_LETSENCRYPT
+              value: "false"
             # Present on the live deployment but previously undeclared here, so a
             # kubectl apply would have removed them. Values copied verbatim from the
             # running pod; this codifies existing state rather than changing it.

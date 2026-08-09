@@ -1,4 +1,6 @@
 import { buildSelfRolloutJob, selfRolloutJobName } from './selfRolloutJob';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const DIGEST_A = `korenetsacr.azurecr.io/mcp/runbook-executor@sha256:${'a'.repeat(64)}`;
 const DIGEST_B = `korenetsacr.azurecr.io/mcp/runbook-executor@sha256:${'b'.repeat(64)}`;
@@ -15,6 +17,11 @@ function build() {
 }
 
 describe('executor self-rollout Job', () => {
+  it('treats a created detached rollout Job as an accepted handoff', () => {
+    const source = fs.readFileSync(path.join(__dirname, 'index.ts'), 'utf8');
+    expect(source).toContain("if (!['ACCEPTED', 'COMPLETED'].includes(dispatched.status))");
+  });
+
   it('delegates verification and rollback to a hardened, expiring Job', () => {
     const job = build() as any;
     const spec = job.spec.template.spec;

@@ -396,3 +396,81 @@ class InvestecConnector(BankingRailConnector):
             "account_type": account_type,
             "message": body.get("message", "Investec beneficiary validation"),
         }
+
+    def fetch_statement(self, account, *, since=None, until=None):
+        """Retrieve a normalised statement from the Investec Programmable Banking API.
+
+        Composes the account transactions (``/accounts/{id}/transactions``) with the
+        account balance (``/accounts/{id}/balance``) into a ``BankStatement`` so
+        Investec joins the per-bank ledger pull. Investec returns no opening balance,
+        so it is derived exactly as ``closing - net(entries)``. FAIL CLOSED: requires
+        Investec OAuth credentials, and a non-OK/malformed response raises so the
+        puller records a pull error rather than emitting empty events.
+        """
+        if not self._client_id or not self._client_secret:
+            raise NotImplementedError(
+                "Investec statement retrieval requires "
+                "INVESTEC_CLIENT_ID/INVESTEC_CLIENT_SECRET"
+            )
+        from decimal import Decimal
+        from urllib.parse import urlencode
+
+        from .bank_ledger_ingestion import statement_from_api
+
+        self._authenticate()
+        token = self._oauth_token or ""
+
+        params = {}
+        if since:
+            params["fromDate"] = str(since)[:10]
+        if until:
+            params["toDate"] = str(until)[:10]
+        query = f"?{urlencode(params)}" if params else ""
+        tx = self._http_get(
+            f"{INVESTEC_API_BASE}/accounts/{account}/transactions{query}", token=token
+        )
+        if not tx.get("ok"):
+            raise ConnectionError(
+                f"Investec statement fetch failed for {account}: "
+                f"HTTP {tx.get('status_code')} — {tx.get('body')}"
+            )
+        tx_data = (tx.get("body") or {}).get("data") or {}
+        entries = tx_data.get("transactions") if isinstance(tx_data, dict) else None
+        if not isinstance(entries, list):
+            raise ConnectionError(
+                f"Investec transactions payload malformed for {account}"
+            )
+
+        bal = self._http_get(
+            f"{INVESTEC_API_BASE}/accounts/{account}/balance", token=token
+        )
+        if not bal.get("ok"):
+            raise ConnectionError(
+                f"Investec balance fetch failed for {account}: HTTP {bal.get('status_code')}"
+            )
+        bal_data = (bal.get("body") or {}).get("data") or {}
+        closing = bal_data.get("currentBalance")
+        currency = str(bal_data.get("currency") or "ZAR").upper()
+        if closing is None:
+            raise ConnectionError(
+                f"Investec balance missing currentBalance for {account}"
+            )
+
+        # Investec exposes no opening balance; derive it exactly as closing - net(entries).
+        net = Decimal("0")
+        for t in entries:
+            if not isinstance(t, dict) or t.get("amount") is None:
+                continue
+            indicator = str(t.get("type") or t.get("transactionType") or "").upper()
+            signed = Decimal(str(t["amount"]))
+            net += signed if indicator in ("CREDIT", "CRDT", "C", "CR") else -signed
+        opening = Decimal(str(closing)) - net
+
+        composed = {
+            "currency": currency,
+            "openingBalance": str(opening),
+            "closingBalance": str(closing),
+            "transactions": entries,
+        }
+        return statement_from_api(account, composed, default_currency="ZAR")
+

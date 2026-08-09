@@ -1,0 +1,165 @@
+name: Bob MCP First Deploy
+run-name: Bob MCP first deploy ${{ inputs.sourceSha }} (${{ inputs.correlationId }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact current main commit
+        required: true
+        type: string
+      manifestSha256:
+        description: Canonical digest of deploy/k8s/mcp-bob
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact governed runbook confirmation
+        required: true
+        type: string
+      correlationId:
+        description: Runbook correlation ID
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  NAMESPACE: korenet-copilot
+  DEPLOYMENT: mcp-bob
+  EXPECTED_IMAGE: korenetsacr.azurecr.io/mcp/bob@sha256:58442e76c5ad7a9760dfd394a4589192a0cc0c03a3a28710b91176c7638d2c38
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-MCP-BOB-FIRST-DEPLOY-001'
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate immutable source and fixed manifest
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          MANIFEST_SHA256: ${{ inputs.manifestSha256 }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+          CORRELATION_ID: ${{ inputs.correlationId }}
+        run: |
+          set -euo pipefail
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${MANIFEST_SHA256}" =~ ^[a-f0-9]{64}$ ]]
+          [[ "${CORRELATION_ID}" =~ ^[0-9a-f-]{36}$ ]]
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "${SOURCE_SHA}"
+          git checkout --detach "${SOURCE_SHA}"
+          ACTUAL_MANIFEST_SHA256="$(python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          root = Path('deploy/k8s/mcp-bob')
+          digest = hashlib.sha256()
+          for path in sorted(item for item in root.rglob('*') if item.is_file()):
+              digest.update(path.relative_to(root).as_posix().encode())
+              digest.update(b'\0')
+              digest.update(path.read_bytes())
+              digest.update(b'\0')
+          print(digest.hexdigest())
+          PY
+          )"
+          test "${ACTUAL_MANIFEST_SHA256}" = "${MANIFEST_SHA256}"
+          grep -F "image: ${EXPECTED_IMAGE}" deploy/k8s/mcp-bob/deployment.yaml
+          kubectl kustomize deploy/k8s/mcp-bob >/tmp/mcp-bob-rendered.yaml
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
+      - name: Connect to AKS
+        shell: bash
+        run: |
+          set -euo pipefail
+          az aks get-credentials --resource-group "${RESOURCE_GROUP}" --name "${AKS_CLUSTER}" --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+
+      - name: Verify PNR and deploy fixed Bob resources
+        shell: bash
+        env:
+          PNR_PREFLIGHT_URL: http://127.0.0.1:28080
+          PNR_PREFLIGHT_DISABLED: 'false'
+        run: |
+          set -euo pipefail
+          kubectl -n korenet port-forward service/koreops-pnr 28080:8080 >/tmp/pnr.log 2>&1 &
+          PNR_PID=$!
+          cleanup_pnr() { kill "${PNR_PID}" 2>/dev/null || true; }
+          trap cleanup_pnr EXIT
+          for attempt in {1..10}; do
+            if python -c 'import socket; s=socket.create_connection(("127.0.0.1",28080),1); s.close()' 2>/dev/null; then break; fi
+            test "${attempt}" != 10
+            sleep 1
+          done
+          PNR_PREFLIGHT_TOKEN="$(kubectl -n "${NAMESPACE}" get secret pnr-ops-auth -o jsonpath='{.data.SENTINEL_BEARER}' | base64 --decode)"
+          test -n "${PNR_PREFLIGHT_TOKEN}"
+          export PNR_PREFLIGHT_TOKEN
+          python -c 'from Scripts.pnr_preflight_check import check_pnr_preflight; raise SystemExit(0 if check_pnr_preflight().get("allowed") is True else 1)'
+          cleanup_pnr
+          trap - EXIT
+
+          if kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" >/dev/null 2>&1; then
+            CURRENT_IMAGE="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.spec.template.spec.containers[0].image}')"
+            test "${CURRENT_IMAGE}" = "${EXPECTED_IMAGE}"
+            MODE=IDEMPOTENT
+          else
+            for object in configmap/mcp-bob-config service/mcp-bob ingress/mcp-bob; do
+              ! kubectl -n "${NAMESPACE}" get "${object}" >/dev/null 2>&1
+            done
+            ! kubectl get clusterrole/mcp-bob-verification-reader >/dev/null 2>&1
+            ! kubectl get clusterrolebinding/mcp-bob-verification-reader >/dev/null 2>&1
+            MODE=CREATED
+            rollback() { kubectl delete -f /tmp/mcp-bob-rendered.yaml --ignore-not-found=true || true; }
+            trap rollback ERR
+            kubectl apply -f /tmp/mcp-bob-rendered.yaml
+          fi
+
+          kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=10m
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" -o jsonpath='{.status.readyReplicas}')" = "2"
+          test "$(kubectl -n "${NAMESPACE}" get ingress mcp-bob -o jsonpath='{.spec.rules[0].host}')" = "mcp-bob.korenet.cloud"
+          test "$(kubectl -n "${NAMESPACE}" get ingress mcp-bob -o jsonpath='{.spec.tls[0].secretName}')" = "wildcardcloudcert-fullchain"
+
+          kubectl -n "${NAMESPACE}" port-forward service/mcp-bob 19096:8080 >/tmp/mcp-bob-port-forward.log 2>&1 &
+          PORT_FORWARD_PID=$!
+          cleanup() { kill "${PORT_FORWARD_PID}" 2>/dev/null || true; }
+          trap 'cleanup; if [ "${MODE}" = CREATED ]; then rollback; fi' ERR
+          trap cleanup EXIT
+          for attempt in {1..12}; do
+            if curl -fsS --max-time 5 http://127.0.0.1:19096/readyz >/tmp/mcp-bob-ready.json; then break; fi
+            test "${attempt}" != 12
+            sleep 2
+          done
+          RESPONSE_HEADERS=/tmp/mcp-bob-init.headers
+          curl -fsS -D "${RESPONSE_HEADERS}" -c /tmp/mcp-bob.cookies \
+            -H 'Accept: application/json, text/event-stream' -H 'Content-Type: application/json' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"bob-deploy-verifier","version":"1.0.0"}}}' \
+            http://127.0.0.1:19096/mcp >/tmp/mcp-bob-init.json
+          SESSION_ID="$(awk 'BEGIN{IGNORECASE=1} /^mcp-session-id:/ {gsub("\r",""); print $2}' "${RESPONSE_HEADERS}")"
+          test -n "${SESSION_ID}"
+          curl -fsS -b /tmp/mcp-bob.cookies -H "Mcp-Session-Id: ${SESSION_ID}" \
+            -H 'Accept: application/json, text/event-stream' -H 'Content-Type: application/json' \
+            -d '{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}' http://127.0.0.1:19096/mcp >/dev/null
+          curl -fsS -b /tmp/mcp-bob.cookies -H "Mcp-Session-Id: ${SESSION_ID}" \
+            -H 'Accept: application/json, text/event-stream' -H 'Content-Type: application/json' \
+            -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' http://127.0.0.1:19096/mcp \
+            | grep -F 'bob_listVerificationTools'
+          trap - ERR
+          echo "Bob MCP deployment verified mode=${MODE} correlationId=${{ inputs.correlationId }}"

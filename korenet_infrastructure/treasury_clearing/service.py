@@ -13,6 +13,7 @@ and background workers share one consistent view of clearing + liquidity.
 
 from __future__ import annotations
 
+import os
 import threading
 from typing import Dict, List, Optional
 
@@ -109,6 +110,20 @@ class TreasuryClearingService:
         # production registers live adapters via Key Vault creds into this registry).
         self.bank_adapters = BankAdapterRegistry()
         self.bank_adapters.register(LedgerReferenceAdapter(self))
+        # #5 (live) — opt-in: register real bank connectors that authenticate with
+        # env-injected Key Vault creds. Off by default; each bank goes live only
+        # when its credentials are provisioned (unconfigured banks are skipped).
+        if os.environ.get("KORENET_TREASURY_LIVE_BANK_ADAPTERS", "").strip() in (
+            "1",
+            "true",
+            "TRUE",
+        ):
+            try:
+                from .live_bank_adapters import wire_live_bank_adapters
+
+                wire_live_bank_adapters(self.bank_adapters, strict=False)
+            except Exception:  # never let bank wiring break service construction
+                pass
         # Tier 7 — securities overlay (#67-#71): bonds / NCDs / T-bills surfaced as
         # treasury liquidity, collateral and forecast inputs. Read/decision-support
         # only — never moves cash or posts to the ledger.
