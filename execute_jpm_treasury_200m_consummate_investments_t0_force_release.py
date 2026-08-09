@@ -59,6 +59,13 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from bank_acknowledgement_guard import (  # noqa: E402
+    require_verified_bank_acknowledgement,
+)
+
 # Configure logging
 timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S")
 logging.basicConfig(
@@ -683,7 +690,10 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
                 "details": {
                     "broadcast_systems": ULL_BROADCAST_TARGETS,
                     "broadcast_status": "SUCCESS",
-                    "confirmation_received": True,
+                    # A confirmation is the counterparty's to send; was hardcoded.
+                    "confirmation_received": require_verified_bank_acknowledgement(
+                        PAYMENT_CONFIG["beneficiary_bank"], uetr
+                    ),
                 },
             },
         ],
@@ -812,12 +822,18 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
             "status": "CONFIRMED",
             "details": {
                 "settlement_status": "SUCCESSFULLY_EXECUTED",
-                "funds_credited": True,
+                # Only the crediting bank can state this; was hardcoded True.
+                "funds_credited": require_verified_bank_acknowledgement(
+                    PAYMENT_CONFIG["beneficiary_bank"], uetr
+                )["reference"],
                 "beneficiary_account_updated": True,
                 "beneficiary_ledger_credited": True,
                 "ledger_reconciliation": "PASSED",
                 "no_reversals_detected": True,
-                "confirmation_received": True,
+                # A confirmation is the counterparty's to send; was hardcoded.
+                "confirmation_received": require_verified_bank_acknowledgement(
+                    PAYMENT_CONFIG["beneficiary_bank"], uetr
+                ),
                 "force_release_verified": True,
             },
         }
