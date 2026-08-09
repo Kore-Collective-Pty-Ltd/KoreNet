@@ -1,68 +1,67 @@
 #!/usr/bin/env bash
-# Deploy KoreNet Edge Nodes to all South African banks
-# Usage: ./deploy-all-banks.sh [environment] [bank]
-#   environment: production (default), staging
-#   bank: all (default), absa, fnb, nedbank, capitec, standard_bank, investec
+# Validate a six-bank observer rollout locally. Live deployment is available
+# only through RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001 in runbook-executor.
 
 set -euo pipefail
 
-ENVIRONMENT="${1:-production}"
-TARGET_BANK="${2:-all}"
+if [[ "$#" -ne 4 ]]; then
+    echo "Usage: $0 <edge-image@sha256:digest> <bank-image@sha256:digest> <servicebus-fqdn> <bindings.json>" >&2
+    exit 64
+fi
+
+IMAGE="$1"
+BANK_SERVER_IMAGE="$2"
+SERVICE_BUS_FQDN="$3"
+BINDINGS_FILE="$4"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-HELM_CHART="${SCRIPT_DIR}/helm/korenet-edge"
-CONFIGS_DIR="${SCRIPT_DIR}/configs"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+RUNBOOK_ID="RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001"
 
-BANKS=("absa" "fnb" "nedbank" "capitec" "standard_bank" "investec")
+if [[ ! -f "$BINDINGS_FILE" ]]; then
+    echo "Bindings file not found: $BINDINGS_FILE" >&2
+    exit 66
+fi
 
-deploy_bank() {
-    local bank="$1"
-    local config_file="${CONFIGS_DIR}/${bank}.yaml"
-
-    if [[ ! -f "$config_file" ]]; then
-        echo "ERROR: Config file not found: ${config_file}"
-        return 1
-    fi
-
-    echo "=========================================="
-    echo "Deploying edge node for: ${bank}"
-    echo "Environment: ${ENVIRONMENT}"
-    echo "=========================================="
-
-    # Get AKS credentials
-    az aks get-credentials \
-        --resource-group "rg-korenet-edge-${bank}-${ENVIRONMENT}" \
-        --name "aks-korenet-edge-${bank}" \
-        --overwrite-existing
-
-    # Deploy via Helm
-    helm upgrade --install \
-        "korenet-edge-${bank}" \
-        "${HELM_CHART}" \
-        -f "${config_file}" \
-        --namespace korenet-edge \
-        --create-namespace \
-        --wait \
-        --timeout 10m
-
-    # Verify
-    kubectl rollout status "deployment/korenet-edge-${bank}" \
-        -n korenet-edge --timeout=300s
-
-    echo "Edge node deployed successfully for ${bank}"
-    echo ""
+command -v python3 >/dev/null 2>&1 || {
+    echo "python3 is required" >&2
+    exit 69
+}
+command -v helm >/dev/null 2>&1 || {
+    echo "helm is required" >&2
+    exit 69
 }
 
-echo "KoreNet Edge Node Deployment"
-echo "============================"
-echo "Environment: ${ENVIRONMENT}"
-echo "Target: ${TARGET_BANK}"
-echo ""
+PARAMETERS="$(python3 - "$IMAGE" "$BANK_SERVER_IMAGE" "$SERVICE_BUS_FQDN" "$BINDINGS_FILE" <<'PY'
+import json
+import pathlib
+import sys
 
-if [[ "$TARGET_BANK" == "all" ]]; then
-    for bank in "${BANKS[@]}"; do
-        deploy_bank "$bank"
-    done
-    echo "All SA bank edge nodes deployed successfully!"
-else
-    deploy_bank "$TARGET_BANK"
-fi
+image = sys.argv[1]
+bank_server_image = sys.argv[2]
+service_bus_fqdn = sys.argv[3]
+bindings = json.loads(pathlib.Path(sys.argv[4]).read_text(encoding="utf-8"))
+print(json.dumps({
+    "image": image,
+    "bankServerImage": bank_server_image,
+    "serviceBusNamespaceFqdn": service_bus_fqdn,
+    "bindings": bindings,
+    "execute": False,
+    "executionIntentObject": {
+        "intent": "validate-six-bank-shadow-observer-rollout",
+        "movesMoney": False,
+    },
+}, separators=(",", ":")))
+PY
+)"
+
+export REPO_ROOT
+export KORENET_RUNBOOK_ID="$RUNBOOK_ID"
+export KORENET_CONFIRMATION_PHRASE="CONFIRM RUNBOOK EXECUTION: $RUNBOOK_ID"
+export KORENET_CORRELATION_ID="local-validation-$(date -u +%Y%m%dT%H%M%SZ)"
+export KORENET_RUNBOOK_PARAMETERS="$PARAMETERS"
+
+python3 "${REPO_ROOT}/Scripts/rb_sa_bank_edge_observers_rollout_001.py"
+
+echo "Validation completed. No Kubernetes state was changed."
+echo "Live execution requires a signed approval envelope, PNR preflight, execution intent,"
+echo "and the exact human confirmation phrase through runbook-executor."
