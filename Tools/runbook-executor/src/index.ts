@@ -49,6 +49,11 @@ import {
   type VectorZuluProposalRunbookResult,
 } from './vectorZuluProposalRunbook';
 import {
+  validateVectorZuluStandardBankH2HInstruction,
+  VECTOR_ZULU_STANDARD_BANK_H2H_RUNBOOK_ID,
+  type VectorZuluStandardBankH2HResult,
+} from './vectorZuluStandardBankH2HRunbook';
+import {
   executeCardSyncEvidenceVerification,
   type CardSyncEvidenceRunbookResult,
 } from './cardSyncEvidenceRunbook';
@@ -1693,6 +1698,7 @@ type RunbookRegistration = {
 type RunbookExecutionResult =
   | InstitutionalWalletAccessResult
   | VectorZuluProposalRunbookResult
+  | VectorZuluStandardBankH2HResult
   | CardSyncEvidenceRunbookResult
   | BryanFinalLaunchRunbookResult
   | ArksMicrosoftLedgerRunbookResult
@@ -1722,6 +1728,15 @@ function isVectorZuluProposalRunbookResult(
   result: RunbookExecutionResult
 ): result is VectorZuluProposalRunbookResult {
   return result.runbookId === VECTOR_ZULU_PROPOSAL_RUNBOOK_ID && 'verificationOnly' in result;
+}
+
+function isVectorZuluStandardBankH2HResult(
+  result: RunbookExecutionResult
+): result is VectorZuluStandardBankH2HResult {
+  return (
+    result.runbookId === VECTOR_ZULU_STANDARD_BANK_H2H_RUNBOOK_ID &&
+    'bankInstructionSent' in result
+  );
 }
 
 function isCardSyncEvidenceRunbookResult(
@@ -1793,9 +1808,47 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     ],
     movesMoney: false,
     setsCustomerVisible: false,
+    idempotent: true,
     directExecutionSupported: false,
     risk: 'HIGH',
     note: 'Legacy ID retained for adapter compatibility. This handler performs verification only and returns VERIFIED_PENDING_RAIL_ADAPTER. It cannot call payment, settlement, ledger, or bank execution APIs.',
+  },
+  {
+    runbookId: VECTOR_ZULU_STANDARD_BANK_H2H_RUNBOOK_ID,
+    title: 'Vector Zulu Standard Bank H2H pain.001 Instruction Validation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_VECTOR_ZULU_STANDARD_BANK_H2H',
+      false
+    ),
+    eligibleOnlyAfterArming: false,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: true,
+    executionPath: 'in-process-shadow-validator',
+    requiredParams: [
+      'causationId',
+      'tenantId',
+      'transferId',
+      'uetr',
+      'messageId',
+      'amount',
+      'currency',
+      'orderingAccountId',
+      'beneficiaryInstruction',
+      'railInstruction',
+      'pain001Xml',
+      'pain001Sha256',
+      'executionIntentObject',
+    ],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-vector-zulu-standard-bank-h2h-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Selected Vector Zulu rail validator. It verifies Standard Bank H2H pain.001 identity, integrity, tenant, correlation, and verification-only intent; it never calls bank APIs or transmits an instruction.',
   },
   {
     runbookId: BRYAN_FINAL_LAUNCH_RUNBOOK_ID,
@@ -1895,7 +1948,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     verificationOnly: true,
     executionPath: 'in-process-receipt-gated-coordinator',
     requiredParams: [
-      'vectorZuluRailAdapterRunbookId',
       'stageReceipts',
       'executionIntentObject',
     ],
@@ -1906,7 +1958,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/rb-universal-sovereign-cascade-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'Contains every previously requested stage and exposes only the next stage after ordered immutable receipts. It executes no child runbook, shares no approval, and blocks known non-executable rail adapters and missing vault adapters.',
+    note: 'Contains every previously requested stage and fixes Vector Zulu to the Standard Bank H2H validator. It executes no child runbook, shares no approval, and cannot advance to Godmode until a trusted bank-acknowledgment verifier is registered.',
   },
   {
     runbookId: BOFA_PROLOGIS_H2H_RUNBOOK_ID,
@@ -2881,6 +2933,26 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
       verificationOnly: result.verificationOnly,
       movementExecuted: result.movementExecuted,
       executionStatus: result.executionStatus,
+    };
+  }
+
+  if (isVectorZuluStandardBankH2HResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      causationId: result.causationId,
+      tenantId: result.tenantId,
+      timestampUtc: result.timestampUtc,
+      eventType: result.eventType,
+      verificationOnly: result.verificationOnly,
+      executionStatus: result.executionStatus,
+      rail: result.rail,
+      messageType: result.messageType,
+      transmitted: result.transmitted,
+      bankInstructionSent: result.bankInstructionSent,
+      paymentOrSettlementTriggered: result.paymentOrSettlementTriggered,
+      movementExecuted: result.movementExecuted,
     };
   }
 
@@ -5130,6 +5202,11 @@ function createMcpServer(): McpServer {
       });
     } else if (runbookId === VECTOR_ZULU_PROPOSAL_RUNBOOK_ID) {
       result = await executeVectorZuluProposalRunbook({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === VECTOR_ZULU_STANDARD_BANK_H2H_RUNBOOK_ID) {
+      result = validateVectorZuluStandardBankH2HInstruction({
         parameters,
         correlationId: corrId,
       });
