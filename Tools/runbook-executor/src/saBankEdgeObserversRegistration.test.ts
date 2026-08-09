@@ -59,6 +59,11 @@ describe('seven-bank shadow observer rollout registration', () => {
     expect(dockerfile).toContain(
       'COPY config/runbooks/RB-SA-BANK-EDGE-IMAGES-BUILD-001.yaml'
     );
+    const dispatchStart = source.indexOf(
+      '} else if (runbookId === SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID)'
+    );
+    const dispatch = source.slice(dispatchStart, dispatchStart + 600);
+    expect(dispatch).toContain('await dispatchSimplePythonRunbookAsync(');
   });
 
   it('binds dispatch to the reviewed script and preserves failure routing', () => {
