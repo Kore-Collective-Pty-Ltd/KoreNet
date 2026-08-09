@@ -1,5 +1,7 @@
 import importlib.util
 import json
+import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -38,6 +40,21 @@ def test_accepts_exact_seven_bank_passwordless_plan():
     assert admin == "approved-postgres-admin"
     assert set(identities) == set(RUNBOOK.BANKS)
     assert execute is False
+
+
+def test_connect_uses_system_ca_with_hostname_verification(monkeypatch):
+    captured = {}
+
+    def connect(**kwargs):
+        captured.update(kwargs)
+        return object()
+
+    monkeypatch.setitem(sys.modules, "psycopg2", types.SimpleNamespace(connect=connect))
+
+    RUNBOOK._connect("server.postgres.database.azure.com", "postgres", "admin", "token")
+
+    assert captured["sslmode"] == "verify-full"
+    assert captured["sslrootcert"] == "system"
 
 
 def test_rejects_missing_bank_identity():
