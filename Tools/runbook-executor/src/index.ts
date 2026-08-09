@@ -168,6 +168,7 @@ const STANDARD_BANK_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
 const INGRESS_WAVE1_PARALLEL30_RUNBOOK_ID = 'RB-INGRESS-WAVE1-PARALLEL30-2026-06-02';
 const KCM_HOST_SWAP_RUNBOOK_ID = 'RB-KCM-HOST-SWAP-001';
 const BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID = 'RB-BOFA-PROLOGIS-EDGE-CONVERGE-001';
+const STANDARDBANK_EDGE_LETSENCRYPT_RUNBOOK_ID = 'RB-STANDARDBANK-EDGE-LETSENCRYPT-001';
 const API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID = 'RB-API-DEPLOYMENT-ROLLOUT-KORENET-API-2026-06-03';
 const CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID = 'RB-CRYPTOHOST-SERVICE-IMAGE-REPAIR-20260612';
 const PNR_GOLIVE_ROUTE_REPAIR_RUNBOOK_ID = 'RB-PNR-GOLIVE-ROUTE-REPAIR-20260612';
@@ -2029,6 +2030,25 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Hash-bound convergence to one Prologis ingress owner, correct bank wildcard TLS, explicit BofA egress contract, HTTPS verification, and full snapshot rollback.',
   },
   {
+    runbookId: STANDARDBANK_EDGE_LETSENCRYPT_RUNBOOK_ID,
+    title: 'Standard Bank Edge Let\'s Encrypt DNS-01 Certificate',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_STANDARDBANK_EDGE_LETSENCRYPT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['manifestSha256', 'executionIntentObject'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-standardbank-edge-letsencrypt-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Hash-bound DNS-01 Certificate and exact-host Ingress deployment with Ready issuer/backend checks, scoped rollback, TLS Secret verification, public SNI verification, signed approval, exact confirmation, PNR Armed and kill-switch-clear gates.',
+  },
+  {
     runbookId: STB_PAIN001_INNOVATORS_RUNBOOK_ID,
     title: 'Standard Bank ZAR 2,720,007,000 pain.001 Initiation to Innovators & Trail Blazers Holdings',
     registered: true,
@@ -3527,6 +3547,24 @@ function createMcpServer(): McpServer {
               autoRollbackOnFailure: true,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Removes the Prologis host from the generic ingresses, applies one dedicated bank-TLS ingress, verifies HTTPS and exact ownership, and restores every snapshot on failure.',
+            },
+            {
+              runbookId: STANDARDBANK_EDGE_LETSENCRYPT_RUNBOOK_ID,
+              title: 'Standard Bank Edge Let\'s Encrypt DNS-01 Certificate',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_standardbank_edge_letsencrypt_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-STANDARDBANK-EDGE-LETSENCRYPT-001',
+              requiredParams: ['manifestSha256', 'executionIntentObject'],
+              optionalParams: ['execute', 'certificateTimeoutSeconds'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Applies only the dedicated Standard Bank Certificate and Ingress, waits for cert-manager Ready, verifies the generated TLS Secret and public HTTPS, and restores only those dedicated resources on failure.',
             },
             {
               runbookId: MCP_FLEET_DIGEST_ROLLOUT_RUNBOOK_ID,
@@ -5362,6 +5400,35 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review ingress ownership, TLS, HTTPS, and rollback evidence.`
+        );
+      }
+    } else if (runbookId === STANDARDBANK_EDGE_LETSENCRYPT_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_standardbank_edge_letsencrypt_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(STANDARDBANK_EDGE_LETSENCRYPT_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${STANDARDBANK_EDGE_LETSENCRYPT_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review issuer, certificate, ingress, HTTPS, and rollback evidence.`
         );
       }
     } else {

@@ -55,6 +55,8 @@ COPY deploy/k8s/globalpipelines/deployment.yaml ./deploy/k8s/globalpipelines/dep
 COPY services/koretreasury/k8s.yaml ./services/koretreasury/k8s.yaml
 COPY deploy/omega10/treasury-os/k8s.yaml ./deploy/omega10/treasury-os/k8s.yaml
 COPY deploy/k8s/bofa-prologis-edge.yaml ./deploy/k8s/bofa-prologis-edge.yaml
+COPY deploy/k8s/standardbank-edge.yaml ./deploy/k8s/standardbank-edge.yaml
+COPY config/runbooks/rb-standardbank-edge-letsencrypt-001.yaml ./config/runbooks/rb-standardbank-edge-letsencrypt-001.yaml
 COPY Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py ./Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py
 COPY Scripts/rb_copilot_prime_catalog_deploy_001.py ./Scripts/rb_copilot_prime_catalog_deploy_001.py
 COPY Scripts/rb_bob_m365_hub_plugin_publish_001.py ./Scripts/rb_bob_m365_hub_plugin_publish_001.py
@@ -66,6 +68,8 @@ COPY MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-buil
 COPY Scripts/rb_vz_mtls_cert_reissue_001.py ./Scripts/rb_vz_mtls_cert_reissue_001.py
 COPY Scripts/rb_swift_confirmation_escalation_tx_001.py ./Scripts/rb_swift_confirmation_escalation_tx_001.py
 COPY Scripts/rb_bofa_prologis_edge_converge_001.py ./Scripts/rb_bofa_prologis_edge_converge_001.py
+COPY Scripts/rb_standardbank_edge_letsencrypt_001.py ./Scripts/rb_standardbank_edge_letsencrypt_001.py
+COPY Scripts/execute_pnr_golive_route_repair_20260612.py ./Scripts/execute_pnr_golive_route_repair_20260612.py
 COPY Scripts/rb_prologis_tenant_provision_001.py ./Scripts/rb_prologis_tenant_provision_001.py
 COPY Scripts/rb_standardbank_credential_identity_provision_001.py ./Scripts/rb_standardbank_credential_identity_provision_001.py
 COPY Scripts/issue_fleet_koreids.py ./Scripts/issue_fleet_koreids.py
