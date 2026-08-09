@@ -3,6 +3,7 @@ title: Bryan Final Launch Runbook Complete
 version: "1.0.0"
 status: ACTIVE_SOURCE_REGISTRATION
 risk: LOW
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-BRYAN-FINAL-LAUNCH-COMPLETE-001"
 verificationOnly: true
 executable: true
 launchExecutionSupported: false
@@ -29,6 +30,14 @@ executionIntent:
 approval:
   model: SIGNED_ENVELOPE
   signedEnvelopeRequired: true
+
+governanceGates:
+  trustedAuthorityRequired: true
+  nonceReplayProtectionRequired: true
+  exactConfirmationPhraseRequired: true
+  pnrArmedRequired: true
+  killSwitchClearRequired: true
+  auditEventRequired: true
 
 sectionCount: 18
 sections:
