@@ -180,6 +180,53 @@ def test_helm_uses_configmap_release_state_without_secret_access(monkeypatch):
     assert captured["env"]["HELM_DRIVER"] == "configmap"
 
 
+def test_secret_preflight_verifies_required_keys_without_values(monkeypatch, tmp_path):
+    parameters = valid_parameters()
+    requested = []
+
+    def fake_run(args, **_):
+        secret_name = args[args.index("secret") + 1]
+        requested.append(secret_name)
+        if secret_name.endswith("bank-api-token"):
+            keys = {"api-token": "redacted"}
+        elif secret_name.endswith("edge-tls"):
+            keys = {"tls.crt": "redacted", "tls.key": "redacted"}
+        else:
+            keys = {"ca.crt": "redacted"}
+        return type(
+            "Result",
+            (),
+            {"returncode": 0, "stdout": json.dumps({"data": keys}), "stderr": ""},
+        )()
+
+    monkeypatch.setattr(RUNBOOK, "run", fake_run)
+
+    evidence = RUNBOOK.verify_secret_prerequisites(
+        tmp_path / "kubeconfig", parameters["bindings"]
+    )
+
+    assert len(requested) == 21
+    assert len(evidence) == 21
+    assert "redacted" not in json.dumps(evidence)
+
+
+def test_secret_preflight_rejects_missing_key(monkeypatch, tmp_path):
+    parameters = valid_parameters()
+
+    monkeypatch.setattr(
+        RUNBOOK,
+        "run",
+        lambda *_args, **_kwargs: type(
+            "Result", (), {"returncode": 0, "stdout": '{"data": {}}', "stderr": ""}
+        )(),
+    )
+
+    with pytest.raises(RuntimeError, match="missing keys"):
+        RUNBOOK.verify_secret_prerequisites(
+            tmp_path / "kubeconfig", parameters["bindings"]
+        )
+
+
 def test_acquires_user_kubeconfig_and_converts_to_workload_identity(
     monkeypatch, tmp_path
 ):
