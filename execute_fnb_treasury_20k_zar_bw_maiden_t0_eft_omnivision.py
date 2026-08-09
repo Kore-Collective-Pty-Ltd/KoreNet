@@ -39,6 +39,13 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from bank_acknowledgement_guard import (  # noqa: E402
+    require_verified_bank_acknowledgement,
+)
+
 try:
     import jwt as pyjwt
 
@@ -1305,8 +1312,13 @@ REG: {SOURCE_TREASURY['entity_registration']}
         verification = {
             "phase": "FINAL_VERIFICATION",
             "apo_state": self.apo_state.value,
-            "funds_credited": True,
-            "funds_spendable": True,
+            # Only the crediting bank can state these; both were hardcoded True.
+            "funds_credited": require_verified_bank_acknowledgement(
+                BENEFICIARY["bank_name"], uetr
+            )["reference"],
+            "funds_spendable": require_verified_bank_acknowledgement(
+                BENEFICIARY["bank_name"], uetr
+            )["reference"],
             "beneficiary_account": BENEFICIARY["account_number"],
             "status": "VERIFIED",
         }
@@ -1928,8 +1940,13 @@ REG: {SOURCE_TREASURY['entity_registration']}
             "status": "TRANSFER_COMPLETE",
             "apo_state": self.apo_state.value,
             "ledger_state": self.ledger_state,
-            "funds_credited": True,
-            "funds_spendable": True,
+            # Only the crediting bank can state these; both were hardcoded True.
+            "funds_credited": require_verified_bank_acknowledgement(
+                BENEFICIARY["bank_name"], uetr
+            )["reference"],
+            "funds_spendable": require_verified_bank_acknowledgement(
+                BENEFICIARY["bank_name"], uetr
+            )["reference"],
             "pdf_path": pdf_path,
             "output_directory": str(self.output_dir),
             "timestamp": self.timestamp.isoformat(),
