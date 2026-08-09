@@ -254,6 +254,59 @@ def get_azure_management_token() -> str:
         credential.close()
 
 
+def verify_secret_prerequisites(
+    kubeconfig: Path,
+    bindings: dict[str, dict[str, str]],
+) -> list[dict[str, object]]:
+    evidence: list[dict[str, object]] = []
+    for bank, (namespace, _) in BANKS.items():
+        binding = bindings[bank]
+        requirements = {
+            binding["bankApiTokenSecret"]: {"api-token"},
+            binding["tlsSecret"]: {"tls.crt", "tls.key"},
+            binding["mtlsClientCaSecret"]: {"ca.crt"},
+        }
+        for secret_name, required_keys in requirements.items():
+            result = run(
+                kubectl_arguments(
+                    kubeconfig,
+                    "get",
+                    "secret",
+                    secret_name,
+                    "-n",
+                    namespace,
+                    "-o",
+                    "json",
+                ),
+                timeout=30,
+            )
+            if result.returncode != 0:
+                raise RuntimeError(
+                    f"{namespace}/{secret_name} is missing or unreadable"
+                )
+            try:
+                secret = json.loads(result.stdout)
+            except json.JSONDecodeError as exc:
+                raise RuntimeError(
+                    f"{namespace}/{secret_name} returned invalid JSON"
+                ) from exc
+            present_keys = set((secret.get("data") or {}).keys())
+            missing_keys = sorted(required_keys - present_keys)
+            if missing_keys:
+                raise RuntimeError(
+                    f"{namespace}/{secret_name} is missing keys {missing_keys}"
+                )
+            evidence.append(
+                {
+                    "bank": bank,
+                    "namespace": namespace,
+                    "secretName": secret_name,
+                    "verifiedKeys": sorted(required_keys),
+                }
+            )
+    return evidence
+
+
 def _dns_record_url(dns_zone_resource_id: str, host: str) -> str:
     suffix = ".korenet.cloud"
     if not host.endswith(suffix):
@@ -820,6 +873,12 @@ def main() -> int:
             emit("REJECTED", correlation_id, str(exc))
             return 9
 
+        try:
+            secret_evidence = verify_secret_prerequisites(kubeconfig, bindings)
+        except RuntimeError as exc:
+            emit("REJECTED", correlation_id, str(exc))
+            return 11
+
         for bank in BANKS:
             dry_run = run(
                 kubectl_arguments(
@@ -922,6 +981,7 @@ def main() -> int:
         correlation_id,
         "Seven edge observers and seven bank servers are nonzero and Ready",
         mode="EXECUTE",
+        secretPrerequisites=secret_evidence,
         evidence=evidence,
     )
     return 0
