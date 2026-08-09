@@ -12,11 +12,11 @@ invariants:
   - cascade stops on missing, failed, duplicate, or out-of-order receipts
   - no wildcard action, shared approval, inferred success, or autonomous live enablement
 receiptTrust:
-  registryEnv: KORENET_CASCADE_RECEIPT_TRUSTED_KEYS_JSON
+  keyIdEnv: KORENET_APPROVAL_RECEIPT_KEY_ID
   algorithm: RS256
   signerKeyId: versioned Azure Key Vault key URL
-  authorization: each trusted key explicitly lists allowedRunbookIds
-  failClosedOn: [missingRegistry, disabledKey, unlistedRunbook, alteredPayload, invalidSignature]
+  verification: Azure Key Vault CryptographyClient using the same non-exportable key that signs receipts
+  failClosedOn: [missingKeyId, signerKeyMismatch, alteredPayload, invalidSignature, keyVaultUnavailable]
 stages:
   - { order: 1, runbookId: RB-PHASE0-EXECUTOR-BRINGUP-001 }
   - { order: 2, runbookId: RB-BRYAN-FINAL-LAUNCH-COMPLETE-001 }
