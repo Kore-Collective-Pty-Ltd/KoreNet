@@ -57,6 +57,14 @@ def test_connect_uses_system_ca_with_hostname_verification(monkeypatch):
     assert captured["sslrootcert"] == "system"
 
 
+def test_principal_lookup_uses_azure_postgres_rolname_column():
+    source = MODULE_PATH.read_text(encoding="utf-8")
+
+    assert "SELECT rolname, objectid" in source
+    assert "WHERE rolname = %s" in source
+    assert "rolename" not in source
+
+
 def test_rejects_missing_bank_identity():
     parameters = valid_parameters()
     parameters["identities"].pop("absa")
