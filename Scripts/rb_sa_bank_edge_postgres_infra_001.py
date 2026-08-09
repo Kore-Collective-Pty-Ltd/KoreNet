@@ -34,6 +34,7 @@ REQUIRED_VARIABLES = {
     "subscription_id",
     "tenant_id",
     "aks_vnet_id",
+    "executor_vnet_id",
     "postgres_server_name",
     "postgres_admin_object_id",
     "postgres_admin_principal_name",
@@ -127,6 +128,12 @@ def validate_parameters(params: object) -> tuple[dict[str, Any], bool]:
         variables["aks_vnet_id"]
     ):
         raise ValidationError("aks_vnet_id must be a complete Azure VNet resource ID")
+    if not isinstance(
+        variables.get("executor_vnet_id"), str
+    ) or not VNET_ID_RE.fullmatch(variables["executor_vnet_id"]):
+        raise ValidationError(
+            "executor_vnet_id must be a complete Azure VNet resource ID"
+        )
     if not isinstance(
         variables.get("postgres_server_name"), str
     ) or not SERVER_RE.fullmatch(variables["postgres_server_name"]):
