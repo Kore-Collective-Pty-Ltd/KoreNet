@@ -37,6 +37,13 @@ describe('evaluateChangeFreeze', () => {
     });
   });
 
+  it('allows the non-transmitting Standard Bank H2H validator without lifting the freeze', () => {
+    expect(evaluateChangeFreeze('RB-VECTOR-ZULU-STANDARD-BANK-H2H-001', 'true')).toEqual({
+      allowed: true,
+      freezeActive: true,
+    });
+  });
+
   it('allows the complete Bryan control register without enabling mutations', () => {
     expect(evaluateChangeFreeze('RB-BRYAN-FINAL-LAUNCH-COMPLETE-001', 'true')).toEqual({
       allowed: true,
