@@ -121,6 +121,9 @@ evidence/
 !deploy/k8s/globalpipelines/
 !deploy/k8s/globalpipelines/deployment.yaml
 !deploy/k8s/bofa-prologis-edge.yaml
+!deploy/omega10/
+!deploy/omega10/treasury-os/
+!deploy/omega10/treasury-os/k8s.yaml
 !MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90011.0.0.zip
 !infra/agent-registry/
 !infra/agent-registry/agents.yaml
@@ -135,6 +138,27 @@ evidence/
 !Infrastructure/apim/korenet-api-gateway/generated/
 !Infrastructure/apim/korenet-api-gateway/generated/main.json
 !Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json
+!Infrastructure/edge-nodes/
+!Infrastructure/edge-nodes/helm/
+!Infrastructure/edge-nodes/helm/korenet-edge/
+!Infrastructure/edge-nodes/helm/korenet-edge/**
+!Infrastructure/edge-nodes/terraform/
+!Infrastructure/edge-nodes/terraform/**
+!Infrastructure/edge-nodes/gateway/
+!Infrastructure/edge-nodes/gateway/**
+!Infrastructure/edge-nodes/configs/
+Infrastructure/edge-nodes/configs/*
+!Infrastructure/edge-nodes/configs/absa.yaml
+!Infrastructure/edge-nodes/configs/standard_bank.yaml
+!Infrastructure/edge-nodes/configs/fnb.yaml
+!Infrastructure/edge-nodes/configs/capitec.yaml
+!Infrastructure/edge-nodes/configs/investec.yaml
+!Infrastructure/edge-nodes/configs/nedbank.yaml
+!Infrastructure/edge-nodes/configs/bidvest.yaml
+!Tools/mcp-bank-server/
+!Tools/mcp-bank-server/**
+Tools/mcp-bank-server/node_modules/
+Tools/mcp-bank-server/dist/
 
 # --- Large unrelated trees not COPYd by the runbook-executor Dockerfile ---
 # These dominate the build context (apps ~7.7 GiB of mobile build artifacts) and

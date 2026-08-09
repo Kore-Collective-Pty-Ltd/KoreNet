@@ -306,6 +306,34 @@ jobs:
               if (bofaH2h.disabledForExecution !== true) {
                 throw new Error('BofA Prologis H2H runbook must remain disabled');
               }
+              const requiredSaBankRunbooks = [
+                'RB-SA-BANK-EDGE-IMAGES-BUILD-001',
+                'RB-SA-BANK-EDGE-POSTGRES-INFRA-001',
+                'RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001',
+                'RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001',
+              ];
+              for (const runbookId of requiredSaBankRunbooks) {
+                const runbook = body.runbooks?.find((entry) => entry.runbookId === runbookId);
+                if (!runbook) throw new Error(`${runbookId} is not registered`);
+                if (runbook.registered !== true || runbook.executable !== true) {
+                  throw new Error(`${runbookId} must be registered and executable`);
+                }
+                if (runbook.disabledForExecution !== false) {
+                  throw new Error(`${runbookId} must be enabled for governed execution`);
+                }
+                if (runbook.movesMoney !== false || runbook.setsCustomerVisible !== false) {
+                  throw new Error(`${runbookId} violates the shadow-only execution contract`);
+                }
+                if (runbook.directExecutionSupported !== true) {
+                  throw new Error(`${runbookId} is missing its governed execution adapter`);
+                }
+                if (
+                  runbook.registrationStatus !== 'ACTIVE' ||
+                  runbook.implementationStatus !== 'READY'
+                ) {
+                  throw new Error(`${runbookId} is not ACTIVE and READY`);
+                }
+              }
               process.stdout.write(JSON.stringify({
                 runbookId: registered.runbookId,
                 verificationOnly: registered.verificationOnly,
@@ -318,6 +346,7 @@ jobs:
                 bofaEdgeExecutable: bofaEdge.executable,
                 bofaH2hRunbookId: bofaH2h.runbookId,
                 bofaH2hDisabled: bofaH2h.disabledForExecution,
+                requiredSaBankRunbooks,
               }) + '\n');
             } finally {
               await transport.close();
