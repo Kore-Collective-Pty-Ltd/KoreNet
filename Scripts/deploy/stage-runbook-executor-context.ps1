@@ -75,11 +75,18 @@ $scriptFiles = @(
     "Scripts/rb_force_settlement_m365_deploy_001.py",
     "Scripts/rb_onboarding_backfill_purge_001.py",
     "Scripts/rb_mcp_fleet_digest_rollout_001.py",
+    "Scripts/governed_workflow_dispatch.py",
+    "Scripts/rb_mcp_bob_first_deploy_001.py",
+    "Scripts/rb_unified_memory_brain_convergence_001.py",
+    "Scripts/rb_mcp_golive_preflight_config_repair_001.py",
     "Scripts/rb_sa_bank_edge_images_build_001.py",
     "Scripts/rb_sa_bank_edge_observers_rollout_001.py",
     "Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py",
     "Scripts/rb_sa_bank_edge_postgres_infra_001.py",
+    "Scripts/rb_globalpipelines_image_build_001.py",
     "Scripts/rb_globalpipelines_rollout_001.py",
+    "Scripts/rb_treasury_mirror_image_build_001.py",
+    "Scripts/rb_treasury_mirror_rollout_001.py",
     "Scripts/rb_benjii_dashboard_rollout_001.py",
     "Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py",
     "Scripts/rb_platform_rollout_001.py",
@@ -107,6 +114,8 @@ foreach ($rel in $scriptFiles) {
 Copy-RepoPath "Infrastructure/edge-nodes/helm/korenet-edge" -Recurse
 Copy-RepoPath "Infrastructure/edge-nodes/terraform" -Recurse
 Copy-RepoPath "Infrastructure/edge-nodes/gateway" -Recurse
+Copy-RepoPath "Infrastructure/edge-nodes/configs" -Recurse
+Copy-RepoPath "EdgeNode.Service" -Recurse
 Copy-RepoPath "EdgeNode.Service/appsettings.json"
 Copy-RepoPath "EdgeNode.Service/Configuration" -Recurse
 Copy-RepoPath "EdgeNode.Service/Controllers" -Recurse
@@ -121,6 +130,7 @@ Copy-RepoPath "Tools/mcp-bank-server/package.json"
 Copy-RepoPath "Tools/mcp-bank-server/package-lock.json"
 Copy-RepoPath "Tools/mcp-bank-server/tsconfig.json"
 Copy-RepoPath "Tools/mcp-bank-server/src" -Recurse
+Copy-RepoPath "Tools/mcp-bank-server" -Recurse
 $bankConfigFiles = @(
     "absa.yaml",
     "standard_bank.yaml",
@@ -155,6 +165,8 @@ Copy-RepoPath "infra/agent-registry/agents.yaml"
 Copy-RepoPath "ops/ingress/crm.korenet.cloud.yaml"
 Copy-RepoPath "deploy/k8s/ingress/korenet-kcm1.ingress.json"
 Copy-RepoPath "deploy/k8s/globalpipelines/deployment.yaml"
+Copy-RepoPath "services/koretreasury/k8s.yaml"
+Copy-RepoPath "deploy/omega10/treasury-os/k8s.yaml"
 Copy-RepoPath "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90013.0.0.zip"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/deployment.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml"
