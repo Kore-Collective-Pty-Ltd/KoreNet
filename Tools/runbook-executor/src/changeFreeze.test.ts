@@ -37,6 +37,24 @@ describe('evaluateChangeFreeze', () => {
     });
   });
 
+  it('allows the non-transmitting Standard Bank H2H validator without lifting the freeze', () => {
+    expect(evaluateChangeFreeze('RB-VECTOR-ZULU-STANDARD-BANK-H2H-001', 'true')).toEqual({
+      allowed: true,
+      freezeActive: true,
+    });
+  });
+
+  it('allows the complete Bryan control register without enabling mutations', () => {
+    expect(evaluateChangeFreeze('RB-BRYAN-FINAL-LAUNCH-COMPLETE-001', 'true')).toEqual({
+      allowed: true,
+      freezeActive: true,
+    });
+    expect(evaluateChangeFreeze('RB-BRYAN-FINAL-LAUNCH-COMPLETE-002', 'true')).toMatchObject({
+      allowed: false,
+      reason: 'CHANGE_FREEZE_ACTIVE',
+    });
+  });
+
   it('allows governed executor self-rollout while ordinary settlement remains frozen', () => {
     expect(evaluateChangeFreeze('RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03', 'true')).toEqual({
       allowed: true,

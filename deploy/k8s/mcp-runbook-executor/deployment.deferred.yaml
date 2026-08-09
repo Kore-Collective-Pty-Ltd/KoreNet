@@ -14,7 +14,7 @@
 #   * runbooks_execute still calls verifyApprovalEnvelope(...); a missing artifact
 #     throws -> caught -> APPROVAL_REGISTRY_INVALID -> REJECTED (audited).
 #   * /readyz returns 503 until the nonce store is ready.
-#   * KORENET_CHANGE_FREEZE=true keeps the read/repair allow-list containment.
+#   * Signed approval artifacts remain mandatory for every execution attempt.
 #
 # IMAGE: MUST be a current-source build that INCLUDES the deferral change
 # (RUNBOOK_EXECUTOR_DEFER_PHASE0 handling in src/index.ts). The pre-built
@@ -86,15 +86,17 @@ spec:
             # Boots read-only; execution stays fail-closed until artifacts exist.
             - name: RUNBOOK_EXECUTOR_DEFER_PHASE0
               value: "true"
-            # Phase 0 containment: all runbooks blocked except the explicit
-            # read/repair allow-list enforced by changeFreeze.ts.
+            # Keep source aligned with the operator-approved disabled posture.
+            # A previous true value was reintroduced by full manifest applies.
             - name: KORENET_CHANGE_FREEZE
-              value: "true"
+              value: "false"
             - name: RUNBOOK_DISABLE_BOFA_PROLOGIS_H2H_SUBMIT
               value: "true"
             # Disabled 2026-08-01 pending security review of commit 587f16f201.
             - name: RUNBOOK_DISABLE_BOFA_PROLOGIS_EDGE_CONVERGE
               value: "true"
+            - name: RUNBOOK_DISABLE_STANDARDBANK_EDGE_LETSENCRYPT
+              value: "false"
             # Present on the live deployment but previously undeclared here, so a
             # kubectl apply would have removed them. Values copied verbatim from the
             # running pod; this codifies existing state rather than changing it.

@@ -17,6 +17,7 @@ using global::Common.Fabric.Services;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/global-bank-ledger-sync")]
     public partial class GlobalBankLedgerSyncController : ControllerBase
     {
@@ -52,7 +53,6 @@ namespace KoreNet.API.Controllers
         [HttpPost("sync-all")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [AllowAnonymous]
         public async Task<ActionResult<GlobalBankSyncResult>> SyncWithAllBanks(
             [FromBody] GlobalBankLedgerSyncApiRequest request,
             CancellationToken ct)
@@ -90,7 +90,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("sync-all-auto")]
-        [AllowAnonymous]
         public async Task<IActionResult> SyncWithAllBanksAuto(CancellationToken ct = default)
         {
             try
@@ -130,7 +129,6 @@ namespace KoreNet.API.Controllers
         [HttpPost("sync/{bankCode}")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [AllowAnonymous]
         public async Task<ActionResult<GlobalBankSyncResult>> SyncWithBank(
             string bankCode,
             [FromBody] BankSyncApiRequest request,

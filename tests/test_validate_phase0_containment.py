@@ -10,7 +10,7 @@ from Scripts.validate_phase0_containment import validate_phase0
 def _write_contract(
     tmp_path: Path,
     *,
-    freeze: str = "true",
+    freeze: str = "false",
     registry_optional: bool = False,
     sensitive_literal: bool = False,
 ) -> tuple[Path, Path]:
@@ -47,10 +47,13 @@ def test_accepts_complete_phase0_contract(tmp_path: Path) -> None:
     assert all(item.status == "PASS" for item in validate_phase0(deployment, hpa))
 
 
-def test_rejects_disabled_freeze(tmp_path: Path) -> None:
-    deployment, hpa = _write_contract(tmp_path, freeze="false")
+def test_rejects_reactivated_freeze(tmp_path: Path) -> None:
+    deployment, hpa = _write_contract(tmp_path, freeze="true")
     findings = validate_phase0(deployment, hpa)
-    assert any(item.control == "phase0.change-freeze" and item.status == "FAIL" for item in findings)
+    assert any(
+        item.control == "phase0.change-freeze-disabled" and item.status == "FAIL"
+        for item in findings
+    )
 
 
 def test_rejects_optional_authority_registry(tmp_path: Path) -> None:

@@ -66,14 +66,13 @@ public sealed class SarbComplianceEngine : IComplianceEngine
         if (!_config.RealTimeReporting)
             return true;
 
-        _logger.LogInformation(
-            "Submitting {ReportType} report to SARB for bank {BankCode}",
+        _logger.LogError(
+            "SARB report submission blocked because no bank-issued reporting transport is configured " +
+            "ReportType={ReportType} BankCode={BankCode}",
             reportType, _bank.Code);
 
-        // In production, this submits to SARB reporting API
         await Task.CompletedTask;
-        _lastAuditAt = DateTimeOffset.UtcNow;
-        return true;
+        return false;
     }
 
     public ComplianceStatus GetCurrentStatus()
