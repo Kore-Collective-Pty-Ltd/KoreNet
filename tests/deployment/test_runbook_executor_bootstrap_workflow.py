@@ -5,6 +5,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/runbook-executor-bootstrap-rollout.yml"
 SELF_ROLLOUT_RBAC = ROOT / "deploy/k8s/mcp-runbook-executor/self-rollout-rbac.yaml"
+GLOBALPIPELINES_RBAC = (
+    ROOT / "deploy/k8s/mcp-runbook-executor/rbac-globalpipelines.yaml"
+)
 
 
 def test_bootstrap_checks_job_create_for_bound_executor_service_account():
@@ -54,6 +57,28 @@ def test_bootstrap_verifies_globalpipelines_registration_contract():
     assert "GlobalPipelines rollout runbook is not registered" in workflow
     assert "globalPipelines.executable !== true" in workflow
     assert "globalPipelines.movesMoney !== false" in workflow
+
+
+def test_bootstrap_binds_globalpipelines_rollout_to_actual_executor_identity():
+    workflow = WORKFLOW.read_text(encoding="utf-8")
+    rbac = GLOBALPIPELINES_RBAC.read_text(encoding="utf-8")
+
+    assert "name: globalpipelines-rollout-executor" in rbac
+    assert "name: mcp-runbook-executor-sa" in rbac
+    assert "name: mcp-eventbus-sa" not in rbac
+    assert "rbac-globalpipelines.yaml" in workflow
+    for resource in (
+        "deployments.apps/globalpipelines",
+        "services/globalpipelines",
+        "secretproviderclasses.secrets-store.csi.x-k8s.io/globalpipelines-keyvault",
+    ):
+        assert f"kubectl auth can-i patch {resource}" in workflow
+    assert (
+        workflow.count(
+            "--as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa"
+        )
+        >= 4
+    )
 
 
 def test_bootstrap_applies_and_rolls_back_prologis_signing_key_csi():
