@@ -72,6 +72,7 @@ describe('seven-bank shadow observer rollout registration', () => {
     );
     expect(dispatchStart).toBeGreaterThan(0);
     const dispatch = source.slice(dispatchStart, dispatchStart + 1800);
+    expect(dispatch).toContain('await dispatchSimplePythonRunbookAsync(');
     expect(dispatch).toContain("path.join('Scripts', 'rb_sa_bank_edge_observers_rollout_001.py')");
     expect(dispatch).toContain("publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors'");
     expect(dispatch).toContain("event: 'RUNBOOK_EXECUTION_FAILED'");
@@ -122,6 +123,7 @@ describe('seven-bank shadow observer rollout registration', () => {
     );
     expect(dispatchStart).toBeGreaterThan(0);
     const dispatch = source.slice(dispatchStart, dispatchStart + 1800);
+    expect(dispatch).toContain('await dispatchSimplePythonRunbookAsync(');
     expect(dispatch).toContain(
       "path.join('Scripts', 'rb_sa_bank_edge_postgres_bootstrap_001.py')"
     );
