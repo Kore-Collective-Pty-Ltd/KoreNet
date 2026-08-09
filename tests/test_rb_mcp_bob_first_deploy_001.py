@@ -59,3 +59,4 @@ def test_manifest_and_workflow_are_fixed_and_fail_closed():
     assert "auth-tls-verify-client: \"on\"" in (ROOT / "deploy/k8s/mcp-bob/ingress.yaml").read_text(encoding="utf-8")
     for required in ["Verify PNR", "rollback", "rollout status", "bob_listVerificationTools", "azure/login@v2"]:
         assert required in workflow
+    assert "AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}" in workflow
