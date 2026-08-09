@@ -42,6 +42,7 @@ import { createRunbookFailureResult, serializeRunbookErrorChain } from './runboo
 import { runbookExecuteInputSchema } from './runbookExecuteSchema';
 import { postTeamsAlert, requiresTeamsAlert } from './teamsAlert';
 import { handleStatelessMcpHttpRequest } from './statelessMcpHttp';
+import { runAsyncProcess } from './asyncProcess';
 import {
   INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID,
   executeInstitutionalWalletAccessRunbook,
@@ -934,6 +935,28 @@ function dispatchSimplePythonRunbook(
     stdoutTail: (proc.stdout ?? '').slice(-8000),
     stderrTail: (proc.stderr ?? '').slice(-3000),
   };
+}
+
+async function dispatchSimplePythonRunbookAsync(
+  scriptRelPath: string,
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): Promise<{ status: string; exitCode: number | null; stdoutTail: string; stderrTail: string }> {
+  const scriptPath = path.join(REPO_ROOT, scriptRelPath);
+  return runAsyncProcess('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    timeoutMs: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
 }
 
 function dispatchIngressWave1Parallel30Runbook(
@@ -5326,7 +5349,7 @@ function createMcpServer(): McpServer {
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review unified-memory convergence workflow diagnostics.`);
       }
     } else if (runbookId === SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID) {
-      const dispatched = dispatchSimplePythonRunbook(
+      const dispatched = await dispatchSimplePythonRunbookAsync(
         path.join('Scripts', 'rb_sa_bank_edge_images_build_001.py'), corrId,
         confirmationPhrase, runbookId, parameters
       );
