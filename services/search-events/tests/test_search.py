@@ -78,8 +78,57 @@ def test_status_and_health():
     st = c.get("/status").json()
     assert st["service"] == "search-events"
     assert st["busConfigured"] is False
+    assert st["catalogConfigured"] is True
+    assert st["catalogEntryCount"] == 10
     assert c.get("/healthz").json()["status"] == "ok"
-    assert c.get("/readyz").json()["status"] == "ready"
+    readiness = c.get("/readyz").json()
+    assert readiness["status"] == "ready"
+    assert readiness["catalogEntryCount"] == 10
+
+
+def test_catalog_export_has_all_pipeline_domains():
+    c = _client()
+    response = c.get(
+        "/api/v1/search/catalog",
+        params={"correlationId": "33333333-3333-3333-3333-333333333333"},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["recordCount"] == 10
+    assert body["correlationId"] == "33333333-3333-3333-3333-333333333333"
+    assert {record["domain"] for record in body["records"]} == {
+        "kcm1.korenet.cloud",
+        "kcm2.korenet.cloud",
+        "treasury.korenet.cloud",
+        "swift.korenet.cloud",
+        "crm.korenet.cloud",
+        "ncd.korenet.cloud",
+        "pog.korenet.cloud",
+        "trading.korenet.cloud",
+        "trading1.korenet.cloud",
+        "korebank.cloud",
+    }
+
+
+def test_catalog_query_validates_real_result():
+    c = _client()
+    body = c.get(
+        "/api/v1/search/catalog/query",
+        params={"query": "korebank.cloud"},
+    ).json()
+    assert body["resultCount"] == 1
+    assert body["searchResultValidatorStatus"] == "PASS"
+    assert body["results"][0]["sourceRecordId"] == "PIPELINE-PROJECT-DOMAIN-KOREBANK"
+
+
+def test_catalog_query_fails_when_result_is_missing():
+    c = _client()
+    body = c.get(
+        "/api/v1/search/catalog/query",
+        params={"query": "not-in-catalog.example"},
+    ).json()
+    assert body["resultCount"] == 0
+    assert body["searchResultValidatorStatus"] == "FAIL"
 
 
 def test_build_envelope_deterministic_shape():

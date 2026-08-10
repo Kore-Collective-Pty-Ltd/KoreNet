@@ -171,3 +171,13 @@ registration:
   liveRunbookWriteConfirmed: false
   productionDeploymentClaimed: false
   authorizedRegistrationRequired: true
+
+discoveryCatalog:
+  catalogId: PIPELINE-PROJECT-DISCOVERY-CATALOG-001
+  sourceFile: services/search-events/searchevents/pipeline-project-discovery-catalog.json
+  expectedDomainCount: 10
+  searchService: search-events
+  exportPath: /api/v1/search/catalog
+  healthPath: /api/v1/search/catalog/health
+  queryPath: /api/v1/search/catalog/query
+  repairRequiresGovernedRunbook: true
