@@ -77,7 +77,9 @@ def graph_token() -> str:
         from azure.identity import DefaultAzureCredential
     except ImportError as error:
         raise RunbookError("azure-identity is required") from error
-    token = DefaultAzureCredential().get_token("https://graph.microsoft.com/.default").token
+    token = (
+        DefaultAzureCredential().get_token("https://graph.microsoft.com/.default").token
+    )
     if not token:
         raise RunbookError("Microsoft Graph token acquisition returned an empty token")
     return token
@@ -98,14 +100,18 @@ def graph_json(
             return {} if not payload else json.loads(payload.decode("utf-8"))
     except urllib.error.HTTPError as error:
         detail = error.read().decode("utf-8", errors="replace")[:1000]
-        raise RunbookError(f"Microsoft Graph returned HTTP {error.code}: {detail}") from error
+        raise RunbookError(
+            f"Microsoft Graph returned HTTP {error.code}: {detail}"
+        ) from error
     except (urllib.error.URLError, json.JSONDecodeError) as error:
         raise RunbookError("Microsoft Graph request failed") from error
 
 
 def get_application(token: str) -> dict[str, Any]:
     query = urllib.parse.quote(f"appId eq '{APP_ID}'", safe="'")
-    result = graph_json("GET", f"/applications?$filter={query}&$select=id,appId,web", token)
+    result = graph_json(
+        "GET", f"/applications?$filter={query}&$select=id,appId,web", token
+    )
     applications = result.get("value")
     if not isinstance(applications, list) or len(applications) != 1:
         raise RunbookError("Expected exactly one Entra application for the fixed appId")
@@ -131,9 +137,15 @@ def patch_web(object_id: str, web: dict[str, Any], token: str) -> None:
 
 def ingress_backend(document: dict[str, Any]) -> tuple[str, int, int, int]:
     rules = document.get("spec", {}).get("rules", [])
-    rule_index = next((i for i, rule in enumerate(rules) if rule.get("host") == HOST), -1)
-    paths = rules[rule_index].get("http", {}).get("paths", []) if rule_index >= 0 else []
-    path_index = next((i for i, path in enumerate(paths) if path.get("path") == "/"), -1)
+    rule_index = next(
+        (i for i, rule in enumerate(rules) if rule.get("host") == HOST), -1
+    )
+    paths = (
+        rules[rule_index].get("http", {}).get("paths", []) if rule_index >= 0 else []
+    )
+    path_index = next(
+        (i for i, path in enumerate(paths) if path.get("path") == "/"), -1
+    )
     if rule_index < 0 or path_index < 0:
         raise RunbookError("Approvals host root path is missing from the fixed ingress")
     service = paths[path_index].get("backend", {}).get("service", {})
@@ -148,11 +160,62 @@ def ingress_backend(document: dict[str, Any]) -> tuple[str, int, int, int]:
 def get_ingress() -> dict[str, Any]:
     result = run(["kubectl", "-n", NAMESPACE, "get", "ingress", INGRESS, "-o", "json"])
     if result.returncode != 0:
-        raise RunbookError(f"Failed to read fixed ingress: {(result.stderr or result.stdout)[-1000:]}")
+        raise RunbookError(
+            f"Failed to read fixed ingress: {(result.stderr or result.stdout)[-1000:]}"
+        )
     try:
         return json.loads(result.stdout)
     except json.JSONDecodeError as error:
         raise RunbookError("Fixed ingress returned malformed JSON") from error
+
+
+def verify_target_endpoints() -> dict[str, Any]:
+    result = run(
+        [
+            "kubectl",
+            "-n",
+            NAMESPACE,
+            "get",
+            "endpointslices.discovery.k8s.io",
+            "-l",
+            f"kubernetes.io/service-name={TARGET_BACKEND[0]}",
+            "-o",
+            "json",
+        ]
+    )
+    if result.returncode != 0:
+        raise RunbookError(
+            f"Failed to read target EndpointSlices: {(result.stderr or result.stdout)[-1000:]}"
+        )
+    try:
+        document = json.loads(result.stdout)
+    except json.JSONDecodeError as error:
+        raise RunbookError("Target EndpointSlices returned malformed JSON") from error
+    ready_ports = sorted(
+        int(port["port"])
+        for item in document.get("items", [])
+        for port in item.get("ports", [])
+        if isinstance(port.get("port"), int)
+    )
+    if TARGET_BACKEND[1] not in ready_ports:
+        raise RunbookError(
+            f"Target admin-portal EndpointSlice does not expose port {TARGET_BACKEND[1]}"
+        )
+    ready_addresses = sorted(
+        address
+        for item in document.get("items", [])
+        for endpoint in item.get("endpoints", [])
+        if endpoint.get("conditions", {}).get("ready") is True
+        for address in endpoint.get("addresses", [])
+        if isinstance(address, str) and address
+    )
+    if not ready_addresses:
+        raise RunbookError("Target admin-portal has no ready EndpointSlice addresses")
+    return {
+        "service": TARGET_BACKEND[0],
+        "port": TARGET_BACKEND[1],
+        "readyAddressCount": len(ready_addresses),
+    }
 
 
 def patch_ingress(current: tuple[str, int, int, int], target: tuple[str, int]) -> None:
@@ -166,9 +229,23 @@ def patch_ingress(current: tuple[str, int, int, int], target: tuple[str, int]) -
             {"op": "replace", "path": f"{base}/port/number", "value": target[1]},
         ]
     )
-    result = run(["kubectl", "-n", NAMESPACE, "patch", "ingress", INGRESS, "--type=json", "-p", patch])
+    result = run(
+        [
+            "kubectl",
+            "-n",
+            NAMESPACE,
+            "patch",
+            "ingress",
+            INGRESS,
+            "--type=json",
+            "-p",
+            patch,
+        ]
+    )
     if result.returncode != 0:
-        raise RunbookError(f"Ingress patch failed: {(result.stderr or result.stdout)[-1000:]}")
+        raise RunbookError(
+            f"Ingress patch failed: {(result.stderr or result.stdout)[-1000:]}"
+        )
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -198,12 +275,7 @@ def verify_public() -> dict[str, Any]:
     return {"status": status, "authority": parsed.hostname, "redirectUri": redirect_uri}
 
 
-def main() -> int:
-    if os.getenv("KORENET_RUNBOOK_ID") != RUNBOOK_ID:
-        raise RunbookError("KORENET_RUNBOOK_ID does not match this handler")
-    if os.getenv("KORENET_CONFIRMATION_PHRASE") != CONFIRMATION:
-        raise RunbookError("Exact confirmation phrase is required")
-    parameters = load_parameters()
+def repair(parameters: dict[str, Any]) -> int:
     validate_parameters(parameters)
 
     token = graph_token()
@@ -212,12 +284,22 @@ def main() -> int:
     desired_web = updated_web(application)
     current = ingress_backend(get_ingress())
     if current[:2] not in {PREVIOUS_BACKEND, TARGET_BACKEND}:
-        raise RunbookError(f"Refusing unexpected approvals backend {current[0]}:{current[1]}")
+        raise RunbookError(
+            f"Refusing unexpected approvals backend {current[0]}:{current[1]}"
+        )
+    endpoint_evidence = verify_target_endpoints()
     callback_missing = CALLBACK not in original_web.get("redirectUris", [])
     backend_change = current[:2] == PREVIOUS_BACKEND
 
     if parameters.get("execute") is not True:
-        emit("LOW", "Approvals auth repair dry-run completed", mode="DRY_RUN", callbackMissing=callback_missing, backend=f"{current[0]}:{current[1]}")
+        emit(
+            "LOW",
+            "Approvals auth repair dry-run completed",
+            mode="DRY_RUN",
+            callbackMissing=callback_missing,
+            backend=f"{current[0]}:{current[1]}",
+            endpointEvidence=endpoint_evidence,
+        )
         return 0
 
     graph_changed = False
@@ -236,7 +318,14 @@ def main() -> int:
         after_application = get_application(token)
         if after_backend[:2] != TARGET_BACKEND:
             raise RunbookError("Post-write ingress verification failed")
-        if CALLBACK not in updated_web(after_application)["redirectUris"]:
+        after_web = after_application.get("web")
+        after_redirect_uris = (
+            after_web.get("redirectUris") if isinstance(after_web, dict) else None
+        )
+        if (
+            not isinstance(after_redirect_uris, list)
+            or CALLBACK not in after_redirect_uris
+        ):
             raise RunbookError("Post-write callback verification failed")
         public = verify_public()
     except Exception as error:
@@ -251,10 +340,28 @@ def main() -> int:
                 patch_web(object_id, original_web, token)
             except Exception as rollback_error:
                 rollback_errors.append(str(rollback_error))
-        raise RunbookError(f"Approvals auth repair failed; rollback errors={rollback_errors}") from error
+        raise RunbookError(
+            f"Approvals auth repair failed; rollback errors={rollback_errors}"
+        ) from error
 
-    emit("LOW", "Approvals auth repair completed", mode="EXECUTE", callbackAdded=graph_changed, ingressChanged=ingress_changed, verification=public)
+    emit(
+        "LOW",
+        "Approvals auth repair completed",
+        mode="EXECUTE",
+        callbackAdded=graph_changed,
+        ingressChanged=ingress_changed,
+        endpointEvidence=endpoint_evidence,
+        verification=public,
+    )
     return 0
+
+
+def main() -> int:
+    if os.getenv("KORENET_RUNBOOK_ID") != RUNBOOK_ID:
+        raise RunbookError("KORENET_RUNBOOK_ID does not match this handler")
+    if os.getenv("KORENET_CONFIRMATION_PHRASE") != CONFIRMATION:
+        raise RunbookError("Exact confirmation phrase is required")
+    return repair(load_parameters())
 
 
 if __name__ == "__main__":
