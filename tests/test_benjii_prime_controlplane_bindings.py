@@ -9,7 +9,8 @@ import pytest
 
 _REPO = Path(__file__).resolve().parents[1]
 _SHARED = _REPO / "services" / "shared"
-_APP = _REPO / "services" / "benjii-prime" / "app.py"
+_SERVICE = _REPO / "services" / "benjii-prime"
+_APP = _SERVICE / "app.py"
 
 
 def _load_app():
@@ -19,6 +20,8 @@ def _load_app():
     keeps the service self-contained (gate/quest disabled, no external deps)."""
     if str(_SHARED) not in sys.path:
         sys.path.insert(0, str(_SHARED))
+    if str(_SERVICE) not in sys.path:
+        sys.path.insert(0, str(_SERVICE))
     os.environ.setdefault("QUEST_ENFORCE", "false")
     os.environ.setdefault("BENJII_GATE_ENFORCE", "false")
     spec = importlib.util.spec_from_file_location("benjii_prime_app", _APP)
@@ -74,6 +77,43 @@ def test_bindings_endpoint_is_read_only_open_path(client_and_app) -> None:
     # Must be an observability-open path so it stays diagnosable under the gate.
     assert "/api/v1/controlplane/bindings" in bpa._QUEST_OPEN_PATHS
     assert "/api/v1/koreid/verify-lineage" in bpa._QUEST_OPEN_PATHS
+
+
+def test_service_index_is_honest_and_read_only(client_and_app) -> None:
+    client, _bpa = client_and_app
+    response = client.get("/")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert "<h1>Benjii Prime</h1>" in response.text
+    assert "benjii-prime.korenet.cloud" in response.text
+    assert "benjiiprime.korenet.cloud" in response.text
+    assert "https://benjii.korenet.cloud" in response.text
+    assert "Public mutations</dt><dd>Disabled" in response.text
+    assert "/api/v1/controlplane/bindings" in response.text
+
+
+def test_public_ingress_contains_only_real_safe_routes() -> None:
+    import yaml
+
+    root = Path(__file__).resolve().parents[1]
+    manifest = yaml.safe_load(
+        (root / "services" / "benjii-prime" / "ingress.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    rules = manifest["spec"]["rules"]
+    assert [rule["host"] for rule in rules] == [
+        "benjii-prime.korenet.cloud",
+        "benjiiprime.korenet.cloud",
+    ]
+    paths = {path["path"]: path["pathType"] for path in rules[0]["http"]["paths"]}
+    assert paths["/"] == "Exact"
+    assert paths["/healthz"] == "Exact"
+    assert paths["/api/v1/controlplane/bindings"] == "Exact"
+    assert "/api/v1/prime/desks" not in paths
+    assert "/api/v1/prime/desk-brief" not in paths
+    assert "/api/v1/docs/sync" not in paths
+    assert "/api/v1/crm" not in paths
 
 
 def test_verify_lineage_accepts_direct_genesis_anchor(client_and_app) -> None:
