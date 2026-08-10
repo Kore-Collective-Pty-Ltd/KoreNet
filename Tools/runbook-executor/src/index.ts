@@ -193,6 +193,8 @@ const GLOBALPIPELINES_IMAGE_BUILD_RUNBOOK_ID = 'RB-GLOBALPIPELINES-IMAGE-BUILD-0
 const GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID = 'RB-GLOBALPIPELINES-ROLLOUT-001';
 const SEARCH_DISCOVERY_CATALOG_ROLLOUT_RUNBOOK_ID =
   'RB-SEARCH-DISCOVERY-CATALOG-ROLLOUT-001';
+const OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID =
+  'RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001';
 const TREASURY_MIRROR_IMAGE_BUILD_RUNBOOK_ID = 'RB-TREASURY-MIRROR-IMAGE-BUILD-001';
 const TREASURY_MIRROR_ROLLOUT_RUNBOOK_ID = 'RB-TREASURY-MIRROR-ROLLOUT-001';
 const BENJII_DASHBOARD_ROLLOUT_RUNBOOK_ID = 'RB-BENJII-DASHBOARD-ROLLOUT-001';
@@ -2794,6 +2796,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Requires an immutable Search image and exact catalog hash, verifies all ten domains through catalog export and read-only result queries, and restores the exact prior Deployment revision on failure.',
   },
   {
+    runbookId: OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID,
+    title: 'OmegaFinal Portal and Search Bulk Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['benjiiImage', 'searchImage', 'benjiiIngressSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. One health-gated, rollback-capable rollout for Benjii Prime, Search catalog, and Approvals M365 authentication.',
+  },
+  {
     runbookId: TREASURY_MIRROR_IMAGE_BUILD_RUNBOOK_ID,
     title: 'Treasury Mirror Images Build Only',
     registered: true,
@@ -3991,6 +4016,24 @@ function createMcpServer(): McpServer {
               approvalEnvelopeRequired: true,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Digest-pinned, catalog-hash-bound Search rollout with all-ten-domain validation and exact-revision rollback.',
+            },
+            {
+              runbookId: OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID,
+              title: 'OmegaFinal Portal and Search Bulk Rollout',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001',
+              requiredParams: ['benjiiImage', 'searchImage', 'benjiiIngressSha256', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Single immutable-digest rollout with dual-host Benjii HTML, ten-domain Search, approvals OAuth, latest-pod, and rollback gates.',
             },
             {
               runbookId: TREASURY_MIRROR_IMAGE_BUILD_RUNBOOK_ID,
@@ -5525,6 +5568,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Search catalog rollout and rollback diagnostics.`);
+      }
+    } else if (runbookId === OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_omegafinal_portal_search_bulk_rollout_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review bulk portal/Search rollout and rollback diagnostics.`);
       }
     } else if (runbookId === TREASURY_MIRROR_IMAGE_BUILD_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
