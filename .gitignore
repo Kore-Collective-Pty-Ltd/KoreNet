@@ -65,6 +65,13 @@ k8s/secrets.yaml
 # Generated per-entity banking deliverables (PII: account numbers/statements) - never track
 Complete_Deliverables_*/
 
+# Generated documents belong in SharePoint (docs.korenet.cloud), never GitHub.
+# Existing tracked legacy artifacts require a verified migration + index-removal runbook.
+artifacts/**
+evidence/**
+receipts/document-publications/**
+*_VALIDATION_ONLY_NOEXEC_*.fin
+
 # BTC key material / generated compliance reports embedding key snippets
 _korebtc_miner_key.json
 compliance_audit_report_*.json
