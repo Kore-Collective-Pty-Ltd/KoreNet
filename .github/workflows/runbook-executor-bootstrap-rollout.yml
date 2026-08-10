@@ -135,6 +135,7 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-standardbank-edge.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-globalpipelines.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-search-events.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/benjii-dashboard-rollout-rbac.yaml
           test "$(kubectl auth can-i create jobs.batch \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
@@ -157,6 +158,12 @@ jobs:
           test "$(kubectl auth can-i patch secretproviderclasses.secrets-store.csi.x-k8s.io/globalpipelines-keyvault \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n "${NAMESPACE}")" = "yes"
+          test "$(kubectl auth can-i patch deployments.apps/search-events \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i create pods/portforward \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
 
       - name: Roll out and verify registered Vector Zulu preflight
         shell: bash
@@ -313,6 +320,16 @@ jobs:
               }
               if (globalPipelines.movesMoney !== false) {
                 throw new Error('GlobalPipelines rollout runbook movesMoney contract is not false');
+              }
+              const searchCatalog = body.runbooks?.find(
+                (entry) => entry.runbookId === 'RB-SEARCH-DISCOVERY-CATALOG-ROLLOUT-001'
+              );
+              if (!searchCatalog) throw new Error('Search discovery catalog rollout runbook is not registered');
+              if (searchCatalog.executable !== true) {
+                throw new Error('Search discovery catalog rollout runbook is not executable');
+              }
+              if (searchCatalog.movesMoney !== false || searchCatalog.setsCustomerVisible !== true) {
+                throw new Error('Search discovery catalog rollout contract is invalid');
               }
               const bofaEdge = body.runbooks?.find(
                 (entry) => entry.runbookId === 'RB-BOFA-PROLOGIS-EDGE-CONVERGE-001'
