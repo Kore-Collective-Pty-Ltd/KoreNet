@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Optional
 
 
@@ -26,6 +27,12 @@ def _get_int(name: str, default: int) -> int:
 
 @dataclass
 class Settings:
+    catalog_path: str = field(
+        default_factory=lambda: os.getenv(
+            "SEARCHEVENTS_CATALOG_PATH",
+            str(Path(__file__).with_name("pipeline-project-discovery-catalog.json")),
+        )
+    )
     service_bus_fqdn: str = field(
         default_factory=lambda: (os.getenv("SERVICE_BUS_NAMESPACE_FQDN") or "").strip()
     )
