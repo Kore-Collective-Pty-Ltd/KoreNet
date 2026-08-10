@@ -261,6 +261,8 @@ const INOTRAH_TRUSTED_BENEFICIARY_ONBOARD_RUNBOOK_ID =
   'RB-INOTRAH-TRUSTED-BENEFICIARY-ONBOARD-001';
 const FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID = 'RB-FORCE-SETTLEMENT-M365-DEPLOY-001';
 const PORTAL_AAD_CALLBACKS_RUNBOOK_ID = 'RB-PORTAL-AAD-CALLBACKS-001';
+const APPROVALS_PORTAL_AUTH_REPAIR_RUNBOOK_ID =
+  'RB-APPROVALS-PORTAL-AUTH-REPAIR-001';
 const STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID =
   'RB-STANDARDBANK-CREDENTIAL-IDENTITY-PROVISION-001';
 const PROLOGIS_TENANT_PROVISION_RUNBOOK_ID = 'RB-PROLOGIS-TENANT-PROVISION-001';
@@ -2199,6 +2201,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Additive-only, exact allow-list for KCM1 and Unify callbacks; preserves the full existing Entra web configuration and restores it on verification failure.',
   },
   {
+    runbookId: APPROVALS_PORTAL_AUTH_REPAIR_RUNBOOK_ID,
+    title: 'Approvals Portal M365 Authentication Repair',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_APPROVALS_PORTAL_AUTH_REPAIR', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-APPROVALS-PORTAL-AUTH-REPAIR-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Atomically appends the exact approvals callback and repoints only the fixed approvals host from the Vite-only backend to the existing authenticated admin portal. Verifies the M365 first leg and restores both Graph and ingress state on failure.',
+  },
+  {
     runbookId: STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID,
     title: 'Standard Bank Credential Identity and Per-Secret RBAC Provisioning',
     registered: true,
@@ -3652,6 +3674,24 @@ function createMcpServer(): McpServer {
               note: 'DRY-RUN by default. Appends only the exact KCM1 and Unify callbacks to the fixed Entra app, preserves all existing web settings, and restores the original web object on verification failure.',
             },
             {
+              runbookId: APPROVALS_PORTAL_AUTH_REPAIR_RUNBOOK_ID,
+              title: 'Approvals Portal M365 Authentication Repair',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_approvals_portal_auth_repair_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-APPROVALS-PORTAL-AUTH-REPAIR-001',
+              requiredParams: ['executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Fixed-scope, additive callback plus drift-safe approvals ingress repair with first-leg OAuth verification and atomic rollback.',
+            },
+            {
               runbookId: STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID,
               title: 'Standard Bank Credential Identity and Per-Secret RBAC Provisioning',
               executable: true,
@@ -4754,6 +4794,32 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${PORTAL_AAD_CALLBACKS_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review Graph update and rollback evidence.`
+        );
+      }
+    } else if (runbookId === APPROVALS_PORTAL_AUTH_REPAIR_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_approvals_portal_auth_repair_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(APPROVALS_PORTAL_AUTH_REPAIR_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${APPROVALS_PORTAL_AUTH_REPAIR_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review Graph, ingress, OAuth verification, and rollback evidence.`
         );
       }
     } else if (runbookId === STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID) {

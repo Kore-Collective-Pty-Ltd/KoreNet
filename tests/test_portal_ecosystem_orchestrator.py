@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+import urllib.error
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,8 @@ from portal_ecosystem_orchestrator import (  # noqa: E402
     orchestrate_triple_validate_monitor_deploy,
     validate,
 )
+import portal_ecosystem_orchestrator as orchestrator  # noqa: E402
+import portal_integration_mesh as integration_mesh  # noqa: E402
 from portal_integration_mesh import build_integration_status, probe_portal  # noqa: E402
 from portal_sovereign_profile import (  # noqa: E402
     CANONICAL_PASSPORT_TIER,
@@ -61,6 +64,9 @@ def test_cross_integrate_targets():
     assert result["operation"] == "CROSS_INTEGRATE"
     assert result["targetsTotal"] == 2
     assert len(result["results"]) == 2
+    passport = next(item for item in result["results"] if item["target"] == "Passport")
+    assert passport["synced"] is False
+    assert passport["healthStatus"] == "DECLARED_NOT_PROBED"
 
 
 def test_deploy_manifest_inventory():
@@ -96,3 +102,43 @@ def test_probe_portal_unreachable_host(monkeypatch):
     probe = probe_portal("admin", path="/health", use_https=False, timeout=0.5)
     assert probe["key"] == "admin"
     assert probe["reachable"] is False
+    assert probe["healthy"] is False
+
+
+def test_probe_portal_http_error_is_reachable_but_unhealthy(monkeypatch):
+    def raise_http_error(*_args, **_kwargs):
+        raise urllib.error.HTTPError(
+            "https://admin.korenet.cloud/health",
+            503,
+            "Service Unavailable",
+            {},
+            None,
+        )
+
+    monkeypatch.setattr(integration_mesh.urllib.request, "urlopen", raise_http_error)
+    probe = probe_portal("admin", path="/health", timeout=0.5)
+    assert probe["reachable"] is True
+    assert probe["healthy"] is False
+    assert probe["httpStatus"] == 503
+
+
+def test_validate_fail_closed_rejects_one_unhealthy_portal(monkeypatch):
+    healthy = {"key": "one", "reachable": True, "healthy": True}
+    unhealthy = {"key": "crm", "reachable": True, "healthy": False}
+    calls = iter([[healthy, unhealthy], [healthy, unhealthy]])
+    monkeypatch.setattr(orchestrator, "probe_all_portals", lambda **_kwargs: next(calls))
+    monkeypatch.setattr(
+        orchestrator,
+        "build_integration_status",
+        lambda *_args, **_kwargs: {
+            "mesh_status": "DEGRADED",
+            "peer_reachable": 1,
+            "peer_total": 2,
+            "federation_grade": "TEST",
+        },
+    )
+    result = validate(correlation_id="test-strict", fail_closed=True)
+    assert result["valid"] is False
+    assert result["success"] is False
+    assert result["healthRatio"] == 0.5
+    assert result["integrationRatio"] == 0.5
