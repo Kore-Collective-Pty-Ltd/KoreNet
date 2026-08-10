@@ -87,8 +87,11 @@ COPY Scripts/rb_globalpipelines_image_build_001.py ./Scripts/rb_globalpipelines_
 COPY Scripts/rb_globalpipelines_rollout_001.py ./Scripts/rb_globalpipelines_rollout_001.py
 COPY Scripts/rb_portal_aad_callbacks_001.py ./Scripts/rb_portal_aad_callbacks_001.py
 COPY Scripts/rb_approvals_portal_auth_repair_001.py ./Scripts/rb_approvals_portal_auth_repair_001.py
+COPY Scripts/rb_search_discovery_catalog_image_build_001.py ./Scripts/rb_search_discovery_catalog_image_build_001.py
 COPY Scripts/rb_search_discovery_catalog_rollout_001.py ./Scripts/rb_search_discovery_catalog_rollout_001.py
 COPY services/search-events/searchevents/pipeline-project-discovery-catalog.json ./services/search-events/searchevents/pipeline-project-discovery-catalog.json
+COPY Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py ./Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py
+COPY services/benjii-prime/ingress.yaml ./services/benjii-prime/ingress.yaml
 COPY Scripts/rb_treasury_mirror_image_build_001.py ./Scripts/rb_treasury_mirror_image_build_001.py
 COPY Scripts/rb_treasury_mirror_rollout_001.py ./Scripts/rb_treasury_mirror_rollout_001.py
 COPY Scripts/rb_benjii_dashboard_rollout_001.py ./Scripts/rb_benjii_dashboard_rollout_001.py

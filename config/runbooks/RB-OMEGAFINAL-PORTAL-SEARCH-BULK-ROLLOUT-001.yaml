@@ -1,0 +1,46 @@
+runbookId: RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001
+version: "1.0.0"
+status: ACTIVE
+title: OmegaFinal Portal and Search Bulk Rollout
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  immutableImagesRequired: true
+  rollbackOnFailure: true
+
+targets:
+  - default/benjii-prime
+  - default/search-events
+  - default/korenet-admin-portal ingress approvals host
+  - Entra app 806affba-91cf-427b-b5bd-2442e24b4961 approvals callback
+
+requiredParameters:
+  - benjiiImage
+  - searchImage
+  - benjiiIngressSha256
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+verification:
+  - immutableImageDigest
+  - serverSideIngressDryRun
+  - dualBenjiiHtmlRoots
+  - tenDomainSearchCatalog
+  - approvalsM365FirstLeg
+  - updatedReadyAvailableEqualsDesired
+  - activePodsUseOnlyTargetImage
+  - activePodRestartCountZero
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py
