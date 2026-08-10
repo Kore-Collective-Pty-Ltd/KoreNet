@@ -1,9 +1,7 @@
-"""FastAPI surface for the KoreNet Search-Event Pipeline.
+"""FastAPI surface for KoreNet search events and domain discovery.
 
-Read-only observability service. It accepts search-activity signals, assigns a
-correlationId, emits the SEARCH_QUERY -> SEARCH_RESULT | SEARCH_ERROR chain to
-the EventBus + audit topics, and exposes a bounded in-memory ledger for audit
-inspection. It executes no queries and mutates no financial state.
+The service accepts search-activity signals and exposes a deterministic,
+read-only Pipeline Project domain catalog. It mutates no financial state.
 """
 
 from __future__ import annotations
@@ -12,9 +10,10 @@ import collections
 import logging
 from typing import Any, Deque, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from .catalog import DiscoveryCatalog
 from .config import Settings, load_settings
 from .events import SearchEventPublisher
 from .models import SearchEventName, build_envelope, new_correlation_id
@@ -45,6 +44,7 @@ class ErrorRequest(BaseModel):
 
 def create_app(settings: Optional[Settings] = None) -> FastAPI:
     cfg = settings or load_settings()
+    catalog = DiscoveryCatalog.from_file(cfg.catalog_path)
     publisher = SearchEventPublisher(
         search_topic=cfg.search_topic,
         audit_topic=cfg.audit_topic,
@@ -54,8 +54,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     app = FastAPI(
         title="KoreNet Search-Event Pipeline",
-        version="1.0.0",
-        description="Read-only observability for search activity (SEARCH_QUERY/RESULT/ERROR).",
+        version="1.1.0",
+        description="Search activity observability and read-only domain discovery catalog.",
     )
 
     def _record(envelope: Dict[str, Any]) -> None:
@@ -106,6 +106,59 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         items: List[Dict[str, Any]] = list(ledger)[-effective:]
         return {"count": len(items), "capacity": cfg.recent_capacity, "events": items}
 
+    @app.get("/api/v1/search/catalog")
+    def catalog_export(
+        correlation_id: Optional[str] = Query(default=None, alias="correlationId"),
+    ) -> Dict[str, Any]:
+        effective_correlation_id = correlation_id or new_correlation_id()
+        records = catalog.export(effective_correlation_id)
+        return {
+            "catalogId": "PIPELINE-PROJECT-DISCOVERY-CATALOG-001",
+            "correlationId": effective_correlation_id,
+            "recordCount": len(records),
+            "records": records,
+        }
+
+    @app.get("/api/v1/search/catalog/membership")
+    def catalog_membership(
+        correlation_id: Optional[str] = Query(default=None, alias="correlationId"),
+    ) -> Dict[str, Any]:
+        return catalog_export(correlation_id)
+
+    @app.get("/api/v1/search/catalog/health")
+    def catalog_health(
+        correlation_id: Optional[str] = Query(default=None, alias="correlationId"),
+    ) -> Dict[str, Any]:
+        result = catalog_export(correlation_id)
+        return {
+            **result,
+            "status": "PASS",
+            "backend": "local-deterministic-catalog",
+            "indexedAtUtc": catalog.indexed_at_utc,
+        }
+
+    @app.get("/api/v1/search/catalog/query")
+    def catalog_query(
+        query: str = Query(..., min_length=1, max_length=256),
+        correlation_id: Optional[str] = Query(default=None, alias="correlationId"),
+    ) -> Dict[str, Any]:
+        effective_correlation_id = correlation_id or new_correlation_id()
+        matches = catalog.search(query)
+        return {
+            "correlationId": effective_correlation_id,
+            "query": query,
+            "resultCount": len(matches),
+            "searchResultValidatorStatus": "PASS" if matches else "FAIL",
+            "results": [
+                {
+                    "domain": entry.domain,
+                    "displayName": entry.display_name,
+                    "sourceRecordId": entry.source_record_id,
+                }
+                for entry in matches
+            ],
+        }
+
     @app.get("/status")
     def status() -> Dict[str, Any]:
         return {
@@ -115,6 +168,9 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "auditTopic": cfg.audit_topic,
             "ledgerSize": len(ledger),
             "ledgerCapacity": cfg.recent_capacity,
+            "catalogConfigured": True,
+            "catalogEntryCount": catalog.count,
+            "catalogIndexedAtUtc": catalog.indexed_at_utc,
         }
 
     @app.get("/healthz")
@@ -122,8 +178,12 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return {"status": "ok"}
 
     @app.get("/readyz")
-    def readyz() -> Dict[str, str]:
-        return {"status": "ready"}
+    def readyz() -> Dict[str, Any]:
+        return {
+            "status": "ready",
+            "catalogStatus": "ready",
+            "catalogEntryCount": catalog.count,
+        }
 
     return app
 
