@@ -82,14 +82,24 @@ def _http_get(url: str, *, timeout: float = 4.0) -> dict[str, Any] | None:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             body = resp.read(8192).decode("utf-8", errors="replace")
             if "application/json" in (resp.headers.get("Content-Type") or ""):
-                return json.loads(body)
-            return {"status": "ok", "bodyPreview": body[:200]}
+                payload = json.loads(body)
+                if not isinstance(payload, dict):
+                    payload = {"value": payload}
+            else:
+                payload = {"status": "ok", "bodyPreview": body[:200]}
+            payload["_httpStatus"] = resp.status
+            return payload
     except urllib.error.HTTPError as exc:
         try:
             body = exc.read(4096).decode("utf-8", errors="replace")
-            return json.loads(body)
+            payload = json.loads(body)
+            if not isinstance(payload, dict):
+                payload = {"value": payload}
         except Exception:
-            return {"status": "error", "httpStatus": exc.code, "error": str(exc.reason)}
+            payload = {"status": "error", "error": str(exc.reason)}
+        payload["_httpStatus"] = exc.code
+        payload["_httpError"] = True
+        return payload
     except Exception:
         return None
 
@@ -105,12 +115,21 @@ def probe_portal(
     scheme = "https" if use_https else "http"
     url = f"{scheme}://{host}{path}"
     payload = _http_get(url, timeout=timeout)
+    http_status = int(payload.get("_httpStatus", 0)) if payload is not None else 0
+    reported_status = str((payload or {}).get("status", "")).strip().lower()
+    healthy = (
+        payload is not None
+        and 200 <= http_status < 300
+        and reported_status not in {"degraded", "error", "failed", "unhealthy"}
+    )
     return {
         "key": key,
         "host": host,
         "url": url,
         "reachable": payload is not None,
-        "healthy": bool(payload),
+        "healthy": healthy,
+        "httpStatus": http_status,
+        "error": None if healthy else (payload or {}).get("error") or reported_status or "unreachable",
         "payload": payload or {},
     }
 
@@ -172,6 +191,7 @@ def build_integration_status(
         peers.update(extra_peers)
 
     reachable = sum(1 for p in peers.values() if p.get("reachable"))
+    healthy = sum(1 for p in peers.values() if p.get("healthy"))
     return {
         "portal": portal_key,
         "service": service_name or portal_key,
@@ -181,9 +201,10 @@ def build_integration_status(
         "activation": sovereign_activation_flags(),
         "peers": peers,
         "peer_reachable": reachable,
+        "peer_healthy": healthy,
         "peer_total": len(peers),
         "federation_grade": profile["apex_grade"],
-        "mesh_status": "OPERATIONAL" if reachable >= len(peers) // 2 else "DEGRADED",
+        "mesh_status": "OPERATIONAL" if healthy == len(peers) else "DEGRADED",
     }
 
 
