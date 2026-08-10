@@ -63,6 +63,18 @@ $script:CorrelationId = [guid]::NewGuid().ToString()
 $script:Results       = [System.Collections.Generic.List[object]]::new()
 $script:MissingTools  = [System.Collections.Generic.List[object]]::new()
 $script:StartUtc      = [datetime]::UtcNow
+$script:ExpectedSearchDomains = @(
+    'kcm1.korenet.cloud',
+    'kcm2.korenet.cloud',
+    'treasury.korenet.cloud',
+    'swift.korenet.cloud',
+    'crm.korenet.cloud',
+    'ncd.korenet.cloud',
+    'pog.korenet.cloud',
+    'trading.korenet.cloud',
+    'trading1.korenet.cloud',
+    'korebank.cloud'
+)
 
 function Write-Head([string]$t) { Write-Host "`n=== $t ===" -ForegroundColor Cyan }
 
@@ -140,6 +152,25 @@ function Invoke-Probe {
     return [pscustomobject]@{ url=$url; code=$code; ms=$ms }
 }
 
+function Invoke-JsonProbe {
+    param([string]$Fqdn,[string]$Path)
+    $url = "https://$Fqdn$Path"
+    $raw = (& curl.exe -s -k -m $TimeoutSec --resolve "${Fqdn}:443:$IngressIP" -w "`n%{http_code} %{time_total}" $url 2>$null) -join "`n"
+    $code = 0; $ms = 0; $body = $null; $errorOutput = $null
+    if ($raw -match '(?s)^(.*)\r?\n(\d+)\s+([\d.]+)\s*$') {
+        $bodyText = $Matches[1]
+        $code = [int]$Matches[2]
+        $ms = [math]::Round([double]$Matches[3] * 1000)
+        if ($bodyText) {
+            try { $body = $bodyText | ConvertFrom-Json -Depth 20 }
+            catch { $errorOutput = "invalid JSON response: $($_.Exception.Message)" }
+        }
+    } else {
+        $errorOutput = 'HTTP response could not be parsed'
+    }
+    return [pscustomobject]@{ url=$url; code=$code; ms=$ms; body=$body; errorOutput=$errorOutput }
+}
+
 function Get-StatusFromCode([int]$code,[int[]]$expect) {
     if ($code -in $expect)                 { return 'PASS' }
     if ($code -in 401,403)                 { return 'PROTECTED' }  # alive, auth-gated
@@ -204,9 +235,9 @@ $Tools = @(
 
   # -- Priority 2: Search Visibility --
   @{ Key='search-bar-visibility';  Tool='Search Bar Visibility';       Domain='Search';   Priority=2; Strategy='http'; Hosts=@('search','benjii','one'); Paths=@('/health','/','/search') ; Note='search bar UI surface (entry of the flow)' }
-  @{ Key='global-search-verify';   Tool='Global Search Verification';  Domain='Search';   Priority=2; Strategy='http'; Hosts=@('search','benjii'); Paths=@('/api/search/health','/health','/api/search') ; Note='global search API reachability' }
-  @{ Key='search-index-health';    Tool='Search Index Health';         Domain='Search';   Priority=2; Strategy='http'; Hosts=@('search','mcp-search'); Paths=@('/health','/index/health','/_health') ; Note='search index backend' }
-  @{ Key='search-result-validator';Tool='Search Result Validator';     Domain='Search';   Priority=2; Strategy='search'; Hosts=@('search','benjii'); Note='routes -Query through search; validates a response is returned' }
+    @{ Key='global-search-verify';   Tool='Global Search Verification';  Domain='Search';   Priority=2; Strategy='catalog'; Hosts=@('search'); Path='/api/v1/search/catalog'; Note='validates all required Pipeline Project catalog memberships' }
+    @{ Key='search-index-health';    Tool='Search Index Health';         Domain='Search';   Priority=2; Strategy='catalog'; Hosts=@('search'); Path='/api/v1/search/catalog/health'; Note='validates per-domain index and visibility state' }
+    @{ Key='search-result-validator';Tool='Search Result Validator';     Domain='Search';   Priority=2; Strategy='search'; Hosts=@('search'); Note='submits read-only catalog GET queries and validates returned source records' }
   @{ Key='query-audit-logger';     Tool='Query Audit Logger';          Domain='Search';   Priority=2; Strategy='http'; Hosts=@('koreaudit','mcp-koreaudit','audit'); Paths=@('/health','/healthz') ; Note='audit sink reachability (queries should be receipted here)' }
   @{ Key='correlation-id-tracker'; Tool='Correlation ID Tracker';      Domain='Search';   Priority=2; Strategy='corr'; Note='verifies a correlationId is minted + propagated across this run' }
 
@@ -266,24 +297,43 @@ $ClusterImpl = @{
 
 function Invoke-SearchFlow {
     param([hashtable]$T)
-    # Search Bar -> Benjii Knowledge Layer -> Department Knowledge -> Response -> Receipt
     $fqdn = Resolve-Capability $T.Hosts
     if (-not $fqdn) { Request-MissingTool -Key $T.Key -Tool $T.Tool -Domain $T.Domain -Priority $T.Priority -Reason 'no search host discovered' -Candidates $T.Hosts; return }
-    if (-not $Query) {
-        Add-Result -Key $T.Key -Tool $T.Tool -Domain $T.Domain -Priority $T.Priority -Status 'UNKNOWN' `
-            -Evidence @{ host=$fqdn; note='no -Query supplied; provide -Query to validate a live search result' }
-        return
+    $queries = if ($Query) { @($Query) } else { $script:ExpectedSearchDomains }
+    $checks = [System.Collections.Generic.List[object]]::new()
+    foreach ($searchQuery in $queries) {
+        $encoded = [uri]::EscapeDataString($searchQuery)
+        $r = Invoke-JsonProbe -Fqdn $fqdn -Path "/api/v1/search/catalog/query?query=$encoded&correlationId=$($script:CorrelationId)"
+        $resultCount = if ($r.body -and $null -ne $r.body.resultCount) { [int]$r.body.resultCount } else { 0 }
+        $validatorStatus = if ($r.body) { [string]$r.body.searchResultValidatorStatus } else { 'FAIL' }
+        $sourceRecordId = if ($resultCount -gt 0) { [string]$r.body.results[0].sourceRecordId } else { $null }
+        $status = if ($r.code -eq 200 -and $resultCount -gt 0 -and $validatorStatus -eq 'PASS' -and $sourceRecordId) { 'PASS' } else { 'FAIL' }
+        $checks.Add([pscustomobject]@{ query=$searchQuery; httpCode=$r.code; timeMs=$r.ms; resultCount=$resultCount; sourceRecordId=$sourceRecordId; validatorStatus=$validatorStatus; status=$status; errorOutput=$r.errorOutput })
     }
-    $enc = [uri]::EscapeDataString($Query)
-    $best=$null
-    foreach ($p in @("/api/search?q=$enc","/search?q=$enc")) {
-        $r = Invoke-Probe -Fqdn $fqdn -Path $p
-        $s = Get-StatusFromCode $r.code @(200)
-        if (-not $best -or $s -eq 'PASS') { $best=[pscustomobject]@{path=$p;code=$r.code;ms=$r.ms;status=$s} }
-        if ($s -eq 'PASS') { break }
+    $status = if (@($checks | Where-Object { $_.status -ne 'PASS' }).Count -eq 0) { 'PASS' } else { 'FAIL' }
+    Add-Result -Key $T.Key -Tool $T.Tool -Domain $T.Domain -Priority $T.Priority -Status $status `
+        -Evidence @{ host=$fqdn; query=$Query; queriesSubmitted=$checks.Count; method='GET'; readOnly=$true; checks=$checks; note='read-only catalog result validation' }
+}
+
+function Invoke-CatalogFlow {
+    param([hashtable]$T)
+    $fqdn = Resolve-Capability $T.Hosts
+    if (-not $fqdn) { Request-MissingTool -Key $T.Key -Tool $T.Tool -Domain $T.Domain -Priority $T.Priority -Reason 'no search catalog host discovered' -Candidates $T.Hosts; return }
+    $r = Invoke-JsonProbe -Fqdn $fqdn -Path $T.Path
+    $records = if ($r.body -and $r.body.records) { @($r.body.records) } else { @() }
+    $domainChecks = [System.Collections.Generic.List[object]]::new()
+    foreach ($expectedDomain in $script:ExpectedSearchDomains) {
+        $record = $records | Where-Object { $_.domain -eq $expectedDomain } | Select-Object -First 1
+        $valid = $record -and $record.indexed -eq $true -and $record.catalogEntryPresent -eq $true -and $record.searchVisible -eq $true -and $record.searchResultValidatorStatus -eq 'PASS' -and $record.lastIndexedTimestamp -and $record.sourceRecordId
+        $domainChecks.Add([pscustomobject]@{
+            domain=$expectedDomain; indexed=if($record){$record.indexed}else{$false}; catalogEntryPresent=if($record){$record.catalogEntryPresent}else{$false}; searchVisible=if($record){$record.searchVisible}else{$false}
+            lastIndexedTimestamp=if($record){$record.lastIndexedTimestamp}else{$null}; sourceRecordId=if($record){$record.sourceRecordId}else{$null}; correlationId=if($record){$record.correlationId}else{$script:CorrelationId}
+            searchResultValidatorStatus=if($record){$record.searchResultValidatorStatus}else{'FAIL'}; errorOutput=if($record){$record.errorOutput}else{'catalog record missing'}; status=if($valid){'PASS'}else{'FAIL'}
+        })
     }
-    Add-Result -Key $T.Key -Tool $T.Tool -Domain $T.Domain -Priority $T.Priority -Status $best.status `
-        -Evidence @{ host=$fqdn; query=$Query; path=$best.path; httpCode=$best.code; timeMs=$best.ms }
+    $status = if ($r.code -eq 200 -and $records.Count -eq $script:ExpectedSearchDomains.Count -and @($domainChecks | Where-Object { $_.status -ne 'PASS' }).Count -eq 0) { 'PASS' } else { 'FAIL' }
+    Add-Result -Key $T.Key -Tool $T.Tool -Domain $T.Domain -Priority $T.Priority -Status $status `
+        -Evidence @{ host=$fqdn; path=$T.Path; httpCode=$r.code; timeMs=$r.ms; expectedRecords=$script:ExpectedSearchDomains.Count; actualRecords=$records.Count; domains=$domainChecks; errorOutput=$r.errorOutput; note=$T.Note }
 }
 
 # ----------------------------------------------------------------------------------------------------
@@ -301,6 +351,7 @@ Write-Head 'Verification (priority order)'
 foreach ($t in $run) {
     switch ($t.Strategy) {
         'http'    { Test-HttpCapability $t }
+        'catalog' { Invoke-CatalogFlow $t }
         'cluster' { if ($ClusterImpl.ContainsKey($t.Key)) { $t2=$t.Clone(); $t2.Cluster=$ClusterImpl[$t.Key]; Test-ClusterCapability $t2 } else { Add-Result -Key $t.Key -Tool $t.Tool -Domain $t.Domain -Priority $t.Priority -Status 'UNKNOWN' -Evidence @{ note='no cluster impl' } } }
         'search'  { Invoke-SearchFlow $t }
         'corr'    { Add-Result -Key $t.Key -Tool $t.Tool -Domain $t.Domain -Priority $t.Priority -Status 'PASS' -Evidence @{ correlationId=$script:CorrelationId; minted=$true; propagatedToResults=$true } }

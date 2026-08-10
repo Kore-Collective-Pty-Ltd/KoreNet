@@ -1,9 +1,9 @@
 # KoreNet Search-Event Pipeline
 
-Read-only observability service for search activity across the KoreNet fleet.
-It records the **SEARCH_QUERY → SEARCH_RESULT | SEARCH_ERROR** event chain and
-fans each event out to the EventBus `search-events` topic and the `audit-events`
-audit stream. It executes **no** queries and mutates **no** financial state.
+Search activity observability and deterministic discovery catalog for Pipeline
+Project domains. It records the **SEARCH_QUERY → SEARCH_RESULT | SEARCH_ERROR**
+event chain, exposes real read-only catalog queries, and mutates no financial
+state.
 
 ## Event chain
 
@@ -26,6 +26,10 @@ the structured log is itself an auditable record).
 | POST | `/api/v1/search/result` | Emit `SEARCH_RESULT` with `resultCount` |
 | POST | `/api/v1/search/error` | Emit `SEARCH_ERROR` with `error` |
 | GET | `/recent?limit=N` | Bounded in-memory audit ledger |
+| GET | `/api/v1/search/catalog` | Search catalog export with per-domain evidence |
+| GET | `/api/v1/search/catalog/membership` | Discovery catalog membership export |
+| GET | `/api/v1/search/catalog/health` | Per-domain index and visibility health |
+| GET | `/api/v1/search/catalog/query?query=...` | Read-only result validation |
 | GET | `/status` | Service + bus configuration snapshot |
 | GET | `/healthz` | Liveness |
 | GET | `/readyz` | Readiness |
@@ -34,6 +38,7 @@ the structured log is itself an auditable record).
 
 | Variable | Default | Notes |
 |---|---|---|
+| `SEARCHEVENTS_CATALOG_PATH` | packaged Pipeline catalog | Validated JSON catalog path |
 | `SERVICE_BUS_NAMESPACE_FQDN` | *(empty)* | Empty ⇒ fail-open log-only mode |
 | `SEARCHEVENTS_TOPIC` | `search-events` | Primary stream topic |
 | `SEARCHEVENTS_AUDIT_TOPIC` | `audit-events` | Audit stream topic |
