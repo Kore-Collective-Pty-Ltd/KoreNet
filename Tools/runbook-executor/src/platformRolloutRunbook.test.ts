@@ -37,7 +37,23 @@ describe('Platform control-plane rollout runbook', () => {
   test('packages manifests, Helm owner, runbook spec, and rollout script', () => {
     expect(dockerfile).toContain('COPY Scripts/rb_control_planes_rollout_001.py');
     expect(dockerfile).toContain('COPY deploy/k8s/korenet-platform.yaml');
-    expect(dockerfile).toContain('COPY Infrastructure/helm/korenet-umbrella/charts/watchdog');
+    const chartFiles = [
+      'Chart.yaml',
+      'values.yaml',
+      'templates/_helpers.tpl',
+      'templates/deployment.yaml',
+      'templates/ingress.yaml',
+      'templates/service.yaml',
+      'templates/serviceaccount.yaml',
+    ];
+    for (const chartFile of chartFiles) {
+      expect(dockerfile).toContain(
+        `COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/${chartFile}`,
+      );
+    }
+    expect(dockerfile).not.toMatch(
+      /^COPY Infrastructure\/helm\/korenet-umbrella\/charts\/watchdog \.\/Infrastructure/m,
+    );
     expect(dockerfile).toContain('COPY docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml');
   });
 });
