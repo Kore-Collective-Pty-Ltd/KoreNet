@@ -1,4 +1,5 @@
 {{- if .Values.ingress.enabled -}}
+{{- $allowApprovalsHost := and (eq .Release.Name "korenet") (eq .Release.Namespace "default") -}}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -25,13 +26,16 @@ spec:
     {{- range .Values.ingress.tls }}
     - hosts:
         {{- range .hosts }}
+        {{- if or (ne . "approvals.korenet.cloud") $allowApprovalsHost }}
         - {{ . | quote }}
+        {{- end }}
         {{- end }}
       secretName: {{ .secretName | default "wildcardcloudcert-fullchain" | quote }}
     {{- end }}
   {{- end }}
   rules:
     {{- range .Values.ingress.hosts }}
+    {{- if or (ne .host "approvals.korenet.cloud") $allowApprovalsHost }}
     - host: {{ .host | quote }}
       http:
         paths:
@@ -44,5 +48,6 @@ spec:
                 port:
                   number: {{ $.Values.service.port }}
           {{- end }}
+        {{- end }}
     {{- end }}
 {{- end }}

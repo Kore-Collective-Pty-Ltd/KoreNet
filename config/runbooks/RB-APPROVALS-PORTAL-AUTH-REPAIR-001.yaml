@@ -20,22 +20,33 @@ fixedScope:
   appId: 806affba-91cf-427b-b5bd-2442e24b4961
   callback: https://approvals.korenet.cloud/auth/callback
   namespace: default
+  deployment: admin-portal
+  container: admin-portal
   ingress: korenet-admin-portal
   host: approvals.korenet.cloud
   previousBackend: korenet-admin-portal:80
   targetBackend: admin-portal:8080
+  duplicateIngresses:
+    - korenet/admin-portal
+    - korenet/korenet-akskoreneet-admin-portal
 
 requiredParameters:
+  - adminPortalImage
   - executionIntentObject
 
 optionalParameters:
   - execute
 
 verification:
+  - immutableAdminPortalImage
+  - gatewayRolloutReady
   - preserveCompleteEntraWebObject
   - preserveAllExistingRedirectUris
   - exactIngressBackend
+  - exclusiveIngressOwnership
   - readyTargetEndpoint
+  - unauthenticatedSessionReturns401Json
+  - m365StatusReturnsJson
   - m365FirstLegExactCallback
 
 implementation:
