@@ -168,10 +168,10 @@ spec:
   ingressClassName: nginx
   tls:
   - hosts:
-    - banking.korenet.cloud
+    - korebank.korenet.cloud
     secretName: wildcardcloudcert-fullchain  # GoDaddy *.korenet.cloud
   rules:
-  - host: banking.korenet.cloud
+  - host: korebank.korenet.cloud
     http:
       paths:
       - path: /
