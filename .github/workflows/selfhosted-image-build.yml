@@ -40,6 +40,7 @@ permissions:
 env:
   ACR_NAME: korenetsacr
   REGISTRY: korenetsacr.azurecr.io
+  AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
   EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-SELFHOSTED-IMAGE-BUILD-001'
 
 jobs:
@@ -87,7 +88,7 @@ jobs:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
       - name: Stage exact runbook-executor build context
-        if: env.DOCKERFILE == 'Tools/runbook-executor/Dockerfile'
+        if: inputs.dockerfile == 'Tools/runbook-executor/Dockerfile'
         shell: bash
         run: |
           set -euo pipefail
