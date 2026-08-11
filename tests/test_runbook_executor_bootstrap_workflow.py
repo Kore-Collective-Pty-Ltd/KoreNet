@@ -34,3 +34,10 @@ def test_rollout_uses_live_masked_token_and_requires_pnr_before_mutation() -> No
     assert "check_pnr_preflight" in pnr["run"]
     assert 'result.get("allowed") is True' in pnr["run"]
     assert "killSwitchArmed" in pnr["run"]
+
+
+def test_portforward_rbac_uses_kubectl_subresource_syntax() -> None:
+    workflow = WORKFLOW.read_text(encoding="utf-8")
+
+    assert "auth can-i create pods --subresource=portforward" in workflow
+    assert "auth can-i create pods/portforward" not in workflow
