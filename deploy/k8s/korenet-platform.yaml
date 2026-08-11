@@ -5,17 +5,14 @@
 #
 # Prerequisites before apply:
 #   - ACR image built + pushed: korenetsacr.azurecr.io/platform/korenet-platform:<tag>
-#   - Workload Identity: set the UAMI client-id in the ServiceAccount annotation below.
 #   - Ingress host DNS: platform.korenet.cloud -> ingress controller.
-#   - Secrets (JWT authority, Service Bus namespace, etc.) via Key Vault CSI / env — never inline.
+#   - Authentication authority/audience supplied as non-secret configuration.
 ---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: korenet-platform-sa
   namespace: korenet-copilot
-  annotations:
-    # azure.workload.identity/client-id: "<UAMI-CLIENT-ID>"   # set at rollout time
   labels:
     app: korenet-platform
 ---
@@ -42,10 +39,9 @@ spec:
     metadata:
       labels:
         app: korenet-platform
-        azure.workload.identity/use: "true"
     spec:
       serviceAccountName: korenet-platform-sa
-      automountServiceAccountToken: true
+      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
         seccompProfile:
@@ -62,6 +58,8 @@ spec:
               value: Production
             - name: ASPNETCORE_URLS
               value: http://+:8080
+            - name: HOME
+              value: /tmp
           readinessProbe:
             httpGet:
               path: /readyz
@@ -120,6 +118,7 @@ metadata:
   labels:
     app: korenet-platform
 spec:
+  ingressClassName: nginx
   tls:
     - hosts:
         - platform.korenet.cloud
