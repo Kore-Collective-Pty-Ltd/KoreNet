@@ -41,6 +41,7 @@ namespace KoreNet.API.Services.Fleet
             new("5b8ec159-1e06-438a-92e2-66209e22f83e", "emperor-satoshi", "Emperor Satoshi", new[]{"korenet-settlement-errors","korenet-vault-errors"}, new[]{"settlement.state.changed","bitcoin.block.confirmed"}),
             new("15d501a1-c147-40b5-b071-a9b8fb22d198", "eternal-dragon-kingdom", "Eternal Dragon Kingdom", new[]{"korenet-settlement-errors","korenet-vault-errors"}, new[]{"settlement.state.changed","royal.treasury.settled"}),
             new("1a5f94df-60e2-4bff-83b5-0da9afba2dc7", "frontliners", "Frontliners", new[]{"korenet-payment-errors","korenet-settlement-errors"}, new[]{"korenet-infrastructure-events"}),
+            new("ec240c51-f030-4c33-8691-55d7a9dffb0b", "graph-agent", "Graph Agent", new[]{"korenet-infrastructure-errors","korenet-vault-errors"}, new[]{"korenet-graph-events"}),
             new("d1a90a20-592f-4c7b-887c-48c8b7cc8ebc", "hachiko", "Hachiko", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),
             new("84e5a88f-f0a9-418a-91a9-0a989221f761", "hardkore-team", "HardKore Team", new[]{"korenet-payment-errors","korenet-settlement-errors"}, new[]{"korenet-infrastructure-events"}),
             new("4f057869-1c5c-4186-b116-658c6576bf17", "hummingbird", "Hummingbird", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),
