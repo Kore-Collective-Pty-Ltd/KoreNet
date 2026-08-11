@@ -136,6 +136,7 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-standardbank-edge.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-globalpipelines.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-search-events.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-cryptohost-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/benjii-dashboard-rollout-rbac.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/abnamro-route-repair-rbac.yaml
           test "$(kubectl auth can-i create jobs.batch \
@@ -163,6 +164,15 @@ jobs:
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
           test "$(kubectl auth can-i create pods --subresource=portforward \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i get deployments.apps/korenet-cryptohost \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch deployments.apps/korenet-cryptohost \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i watch deployments.apps/korenet-cryptohost \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
           test "$(kubectl auth can-i list ingresses.networking.k8s.io \
