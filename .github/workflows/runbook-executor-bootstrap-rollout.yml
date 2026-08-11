@@ -417,6 +417,20 @@ jobs:
               if (bofaH2h.disabledForExecution !== true) {
                 throw new Error('BofA Prologis H2H runbook must remain disabled');
               }
+              const wildcardTls = body.runbooks?.find(
+                (entry) => entry.runbookId === 'RB-WILDCARD-TLS-REFRESH-001'
+              );
+              if (!wildcardTls) throw new Error('Wildcard TLS refresh runbook is not registered');
+              if (
+                wildcardTls.executable !== true ||
+                wildcardTls.disabledForExecution !== false ||
+                wildcardTls.movesMoney !== false ||
+                wildcardTls.directExecutionSupported !== true ||
+                wildcardTls.registrationStatus !== 'ACTIVE' ||
+                wildcardTls.implementationStatus !== 'READY'
+              ) {
+                throw new Error('Wildcard TLS refresh runbook contract is invalid');
+              }
               const requiredSaBankRunbooks = [
                 'RB-SA-BANK-EDGE-IMAGES-BUILD-001',
                 'RB-SA-BANK-EDGE-POSTGRES-INFRA-001',
@@ -457,6 +471,7 @@ jobs:
                 bofaEdgeExecutable: bofaEdge.executable,
                 bofaH2hRunbookId: bofaH2h.runbookId,
                 bofaH2hDisabled: bofaH2h.disabledForExecution,
+                wildcardTlsRunbookId: wildcardTls.runbookId,
                 requiredSaBankRunbooks,
               }) + '\n');
             } finally {
