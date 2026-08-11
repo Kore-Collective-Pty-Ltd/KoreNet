@@ -33,14 +33,6 @@ import InvestecCov202Screen from './components/InvestecCov202Screen';
 import PayrollReadinessDashboard from './components/PayrollReadinessDashboard';
 import './App.css';
 
-interface User {
-  email: string;
-  username: string;
-  token: string;
-  isVIP: boolean;
-  permissions: string[];
-}
-
 function AppContent() {
   const { user, login, logout, isSuperAdmin } = useAuth();
   const [loading, setLoading] = useState(true);
@@ -158,11 +150,11 @@ function AppContent() {
           />
           <Route
             path="/proof-of-reserves"
-            element={<ProofOfReserves />}
+            element={user ? <ProofOfReserves /> : <Navigate to="/login" />}
           />
           <Route
             path="/payroll-readiness"
-            element={<PayrollReadinessDashboard />}
+            element={user ? <PayrollReadinessDashboard /> : <Navigate to="/login" />}
           />
           <Route
             path="/profile"

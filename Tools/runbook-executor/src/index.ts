@@ -107,6 +107,10 @@ import {
   PLATFORM_ROLLOUT_RUNBOOK_ID,
 } from './platformRolloutRunbook';
 import {
+  dispatchKoreNetCloudM365Runbook,
+  KORENET_CLOUD_M365_RUNBOOK_ID,
+} from './korenetCloudM365Runbook';
+import {
   dispatchNcdPortalRolloutRunbook,
   NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
 } from './ncdPortalRolloutRunbook';
@@ -2641,6 +2645,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Creates the unified Platform+Agent plane and converges the existing public Watchdog owner using immutable images, server dry-run, health gates, and rollback. No financial execution surface.',
+  },
+  {
+    runbookId: KORENET_CLOUD_M365_RUNBOOK_ID,
+    title: 'VIP Universal Portal Apex-Only M365 Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KORENET_CLOUD_M365', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['vipImage', 'ingressManifestSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KORENET-CLOUD-M365-SIGNIN-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Moves the VIP universal portal exclusively to korenet.cloud, removes www/vip aliases and tenant-ingress claims, requires M365 Business login, preserves Entra callbacks, and rolls back all mutations on failure.',
   },
   {
     runbookId: NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
@@ -5525,6 +5549,27 @@ function createMcpServer(): McpServer {
           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched,
         });
         throw new Error(`[RUNBOOK] ${PLATFORM_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). Review health and rollback diagnostics.`);
+      }
+    } else if (runbookId === KORENET_CLOUD_M365_RUNBOOK_ID) {
+      const dispatched = dispatchKoreNetCloudM365Runbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters,
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(KORENET_CLOUD_M365_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${KORENET_CLOUD_M365_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). Review M365, ingress ownership, and rollback diagnostics.`);
       }
     } else if (runbookId === NCD_PORTAL_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchNcdPortalRolloutRunbook(corrId, runbookId, parameters);
