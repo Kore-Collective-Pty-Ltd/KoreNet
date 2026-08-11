@@ -57,6 +57,9 @@ resource bankingCertificate 'Microsoft.Web/certificates@2022-03-01' = {
   properties: {
     serverFarmId: bankingPlan.id
     canonicalName: domainName
+    hostNames: [
+      domainName
+    ]
   }
   dependsOn: [
     bankingCustomDomain
