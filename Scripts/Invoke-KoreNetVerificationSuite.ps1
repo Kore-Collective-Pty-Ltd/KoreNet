@@ -223,10 +223,58 @@ function Test-ClusterCapability {
     }
 }
 
+function Test-ArtifactCapability {
+    param([hashtable]$T)
+    $files = if (Test-Path $ReceiptDir) { @(Get-ChildItem -Path $ReceiptDir -Filter '*.json' -File -ErrorAction SilentlyContinue) } else { @() }
+    $receiptRecords = [System.Collections.Generic.List[object]]::new()
+    foreach ($file in $files) {
+        try {
+            $raw = [System.IO.File]::ReadAllText($file.FullName)
+            if ($raw -notmatch $T.Match) { continue }
+            $record = $raw | ConvertFrom-Json
+            $receiptRecords.Add([pscustomobject]@{
+                file          = $file.Name
+                receiptId     = $record.PSObject.Properties['receiptId']?.Value
+                kind          = $record.PSObject.Properties['kind']?.Value
+                correlationId = $record.PSObject.Properties['correlationId']?.Value
+                modifiedUtc   = $file.LastWriteTimeUtc.ToString('o')
+            })
+        } catch {
+            # Malformed artifacts are excluded and never represented as evidence.
+        }
+    }
+    $status = if ($receiptRecords.Count -gt 0) { 'PASS' } else { 'MISSING' }
+    Add-Result -Key $T.Key -Tool $T.Tool -Domain $T.Domain -Priority $T.Priority -Status $status `
+        -Evidence @{ receiptDir=$ReceiptDir; matchingCount=$receiptRecords.Count; receipts=@($receiptRecords | Sort-Object modifiedUtc -Descending | Select-Object -First 50); match=$T.Match }
+}
+
 # ----------------------------------------------------------------------------------------------------
 # Tool registry — priority-ordered per GO-TIME. Each entry is discovery-first + evidence-based.
 # ----------------------------------------------------------------------------------------------------
 $Tools = @(
+    # -- Priority 1: Deployment + Publication --
+    @{ Key='deployment-verification'; Tool='Deployment Verification'; Domain='Deployment'; Priority=1; Strategy='cluster'; Note='desired/available deployment readiness across namespaces' }
+    @{ Key='deployment-history'; Tool='Deployment History'; Domain='Deployment'; Priority=1; Strategy='cluster'; Note='ReplicaSet rollout history across namespaces' }
+    @{ Key='release-history'; Tool='Release History'; Domain='Deployment'; Priority=1; Strategy='cluster'; Note='deployed workload image inventory' }
+    @{ Key='deployment-receipts'; Tool='Deployment Receipts'; Domain='Deployment'; Priority=1; Strategy='artifact'; Match='(?i)deployment|rollout|release'; Note='locally persisted deployment/release receipts' }
+    @{ Key='environment-status'; Tool='Environment Status'; Domain='Deployment'; Priority=1; Strategy='cluster'; Note='node readiness and namespace inventory' }
+    @{ Key='version-verification'; Tool='Version Verification'; Domain='Deployment'; Priority=1; Strategy='cluster'; Note='deployed image versions and mutable-tag detection' }
+    @{ Key='rollback-status'; Tool='Rollback Status'; Domain='Deployment'; Priority=1; Strategy='cluster'; Note='deployment progress conditions and rollback candidates' }
+    @{ Key='publication-verification'; Tool='Publication Verification'; Domain='Publication'; Priority=1; Strategy='cluster'; Note='published ingress hosts with assigned addresses and routes' }
+    @{ Key='domain-publication-status'; Tool='Domain Publication Status'; Domain='Publication'; Priority=1; Strategy='cluster'; Note='live domain inventory from ingress rules' }
+    @{ Key='site-registry-lookup'; Tool='Site Registry Lookup'; Domain='Publication'; Priority=1; Strategy='cluster'; Note='host to namespace/ingress registry' }
+    @{ Key='publication-receipts'; Tool='Publication Receipts'; Domain='Publication'; Priority=1; Strategy='artifact'; Match='(?i)publication|catalog|manifest'; Note='locally persisted publication/catalog receipts' }
+    @{ Key='website-health-monitoring'; Tool='Website Health Monitoring'; Domain='Publication'; Priority=1; Strategy='http'; Hosts=@('one','portal','bank','elite'); Paths=@('/health','/healthz','/') ; Note='published website availability' }
+    @{ Key='route-validation'; Tool='Route Validation'; Domain='Publication'; Priority=1; Strategy='http'; Hosts=@('one','portal','bank'); Paths=@('/health','/') ; Note='published root-route response' }
+    @{ Key='navigation-validation'; Tool='Navigation Validation'; Domain='Publication'; Priority=1; Strategy='http'; Hosts=@('one','portal','bank'); Paths=@('/','/portal.html') ; Note='navigation entry-point response' }
+    @{ Key='functional-validation'; Tool='Functional Validation'; Domain='Publication'; Priority=1; Strategy='http'; Hosts=@('one','api'); Paths=@('/health','/api/v1/health','/') ; Note='primary application function reachability' }
+    @{ Key='https-ssl-validation'; Tool='HTTPS / SSL Validation'; Domain='Publication'; Priority=1; Strategy='cluster'; Note='public HTTPS handshake without certificate bypass' }
+    @{ Key='dns-validation'; Tool='DNS Validation'; Domain='Publication'; Priority=1; Strategy='cluster'; Note='public DNS resolution for published ingress hosts' }
+    @{ Key='dns-ssl-verification'; Tool='DNS / SSL Verification'; Domain='Publication'; Priority=1; Strategy='cluster'; Note='combined public DNS and certificate-validating HTTPS posture' }
+    @{ Key='site-health'; Tool='Site Health'; Domain='Publication'; Priority=1; Strategy='http'; Hosts=@('one','portal','bank'); Paths=@('/health','/healthz','/') ; Note='site health endpoint' }
+    @{ Key='api-health'; Tool='API Health'; Domain='Publication'; Priority=1; Strategy='http'; Hosts=@('api','korenet-api','mcp-fabric-proxy'); Paths=@('/health','/healthz','/readyz') ; Note='API health endpoint' }
+    @{ Key='service-availability-monitoring'; Tool='Service Availability Monitoring'; Domain='Publication'; Priority=1; Strategy='cluster'; Note='ready deployment availability across namespaces' }
+
   # -- Priority 1: KCM1 / Payroll (HIGHEST) --
   @{ Key='kcm1-health';            Tool='KCM1 Health';                 Domain='KCM1';     Priority=1; Strategy='http'; Hosts=@('kcm1','kcm1-launch','kcm1-portal'); Paths=@('/health','/healthz','/') ; Note='KCM1 launch/financial platform' }
   @{ Key='payroll-readiness';      Tool='Payroll Readiness';           Domain='Payroll';  Priority=1; Strategy='http'; Hosts=@('payroll','kcm1-payroll','hr','crm'); Paths=@('/health','/readyz','/') ; Note='payroll readiness surface' }
@@ -235,14 +283,52 @@ $Tools = @(
 
   # -- Priority 2: Search Visibility --
   @{ Key='search-bar-visibility';  Tool='Search Bar Visibility';       Domain='Search';   Priority=2; Strategy='http'; Hosts=@('search','benjii','one'); Paths=@('/health','/','/search') ; Note='search bar UI surface (entry of the flow)' }
-    @{ Key='global-search-verify';   Tool='Global Search Verification';  Domain='Search';   Priority=2; Strategy='catalog'; Hosts=@('search'); Path='/api/v1/search/catalog'; Note='validates all required Pipeline Project catalog memberships' }
+    @{ Key='global-search-verify';   Tool='Global Search Verification';  Domain='Search';   Priority=2; Strategy='catalog'; Hosts=@('search'); Path='/api/v1/search/catalog'; Note='validates all required catalog memberships' }
+    @{ Key='search-catalog-export';  Tool='Search Catalog Export';       Domain='Search';   Priority=2; Strategy='catalog'; Hosts=@('search'); Path='/api/v1/search/catalog'; Note='exports and validates the authoritative Search catalog' }
     @{ Key='search-index-health';    Tool='Search Index Health';         Domain='Search';   Priority=2; Strategy='catalog'; Hosts=@('search'); Path='/api/v1/search/catalog/health'; Note='validates per-domain index and visibility state' }
-    @{ Key='search-result-validator';Tool='Search Result Validator';     Domain='Search';   Priority=2; Strategy='search'; Hosts=@('search'); Note='submits read-only catalog GET queries and validates returned source records' }
+  @{ Key='search-result-validator';Tool='Search Result Validator';     Domain='Search';   Priority=2; Strategy='search'; Hosts=@('search','benjii'); Note='routes -Query through search; validates a response is returned' }
+    @{ Key='discovery-catalog-membership'; Tool='Discovery Catalog Membership Verification'; Domain='Search'; Priority=2; Strategy='cluster'; Note='search/discovery workload membership' }
+    @{ Key='search-visibility-verification'; Tool='Search Visibility Verification'; Domain='Search'; Priority=2; Strategy='http'; Hosts=@('search','benjii','one'); Paths=@('/search','/api/search','/') ; Note='search surface visibility' }
   @{ Key='query-audit-logger';     Tool='Query Audit Logger';          Domain='Search';   Priority=2; Strategy='http'; Hosts=@('koreaudit','mcp-koreaudit','audit'); Paths=@('/health','/healthz') ; Note='audit sink reachability (queries should be receipted here)' }
   @{ Key='correlation-id-tracker'; Tool='Correlation ID Tracker';      Domain='Search';   Priority=2; Strategy='corr'; Note='verifies a correlationId is minted + propagated across this run' }
+    @{ Key='search-validation-receipts'; Tool='Search Validation Receipts'; Domain='Search'; Priority=2; Strategy='artifact'; Match='(?i)search'; Note='locally persisted search verification receipts' }
+
+    # -- Priority 3: Observability --
+    @{ Key='audit-logs'; Tool='Audit Logs'; Domain='Observability'; Priority=3; Strategy='http'; Hosts=@('koreaudit','mcp-koreaudit','audit'); Paths=@('/health','/healthz') ; Note='audit log service reachability' }
+    @{ Key='application-logs'; Tool='Application Logs'; Domain='Observability'; Priority=3; Strategy='http'; Hosts=@('monitor','grafana','command-dashboard'); Paths=@('/health','/healthz','/') ; Note='application log surface reachability' }
+    @{ Key='event-logs'; Tool='Event Logs'; Domain='Observability'; Priority=3; Strategy='http'; Hosts=@('mcp-eventbus','eventbus','monitor'); Paths=@('/health','/healthz') ; Note='event log/EventBus surface reachability' }
+    @{ Key='error-logs'; Tool='Error Logs'; Domain='Observability'; Priority=3; Strategy='http'; Hosts=@('mcp-eventbus','monitor','sentinel'); Paths=@('/health','/healthz') ; Note='error event surface reachability' }
+    @{ Key='service-health-dashboards'; Tool='Service Health Dashboards'; Domain='Observability'; Priority=3; Strategy='http'; Hosts=@('command-dashboard','grafana','monitor'); Paths=@('/health','/healthz','/') ; Note='service health dashboard reachability' }
 
   # -- Priority 3: Banking Validation --
   @{ Key='banking-site-validator'; Tool='Banking Site Validator';      Domain='Banking';  Priority=3; Strategy='http'; Hosts=@('bank','elite','portal','banking'); Paths=@('/health','/') ; Note='banking site availability' }
+    @{ Key='banking-function-validation'; Tool='Banking Function Validation'; Domain='Banking'; Priority=3; Strategy='http'; Hosts=@('bank','elite','banking'); Paths=@('/health','/api/v1/banking/health','/') ; Note='banking function surface' }
+    @{ Key='personal-banking'; Tool='Personal Banking'; Domain='Banking'; Priority=3; Strategy='http'; Hosts=@('bank','elite'); Paths=@('/personal-banking','/accounts','/') ; Note='personal banking surface' }
+    @{ Key='payroll-dashboard'; Tool='Payroll Dashboard'; Domain='Banking'; Priority=3; Strategy='http'; Hosts=@('payroll','kcm1-payroll','crm'); Paths=@('/health','/payroll','/') ; Note='payroll dashboard surface' }
+    @{ Key='ongoing-payments'; Tool='Ongoing Payments'; Domain='Banking'; Priority=3; Strategy='http'; Hosts=@('payments','bank','elite'); Paths=@('/api/v1/payments/health','/payments','/health') ; Note='ongoing payments surface' }
+    @{ Key='benefits-validation'; Tool='Benefits'; Domain='Banking'; Priority=3; Strategy='http'; Hosts=@('benefits','crm','bank'); Paths=@('/benefits','/health','/') ; Note='benefits surface' }
+    @{ Key='insurance-validation'; Tool='Insurance'; Domain='Banking'; Priority=3; Strategy='http'; Hosts=@('insurance','bank','elite'); Paths=@('/insurance','/health','/') ; Note='insurance surface' }
+    @{ Key='statements-validation'; Tool='Statements'; Domain='Banking'; Priority=3; Strategy='http'; Hosts=@('bank','elite'); Paths=@('/statements','/api/v1/statements/health','/') ; Note='statement surface' }
+    @{ Key='support-centre-validation'; Tool='Support Centre'; Domain='Banking'; Priority=3; Strategy='http'; Hosts=@('support','bank','portal'); Paths=@('/support','/help','/') ; Note='support centre surface' }
+
+    # -- Priority 3: Payment rail validation --
+    @{ Key='payment-function-validation'; Tool='Payment Function Validation'; Domain='Payments'; Priority=3; Strategy='http'; Hosts=@('payments','api'); Paths=@('/api/v1/payment/health','/api/Payments/health','/health') ; Note='payment API health' }
+    @{ Key='domestic-wire-transfers'; Tool='Domestic Wire Transfers'; Domain='Payments'; Priority=3; Strategy='http'; Hosts=@('payments','api'); Paths=@('/api/v1/payments/domestic/health','/api/v1/payment/health','/health') ; Note='domestic wire rail surface' }
+    @{ Key='international-wire-transfers'; Tool='International Wire Transfers'; Domain='Payments'; Priority=3; Strategy='http'; Hosts=@('payments','api'); Paths=@('/api/v1/payments/international/health','/api/v1/payment/health','/health') ; Note='international wire rail surface' }
+    @{ Key='swift-transfers'; Tool='SWIFT Transfers'; Domain='Payments'; Priority=3; Strategy='http'; Hosts=@('swift','payments','api'); Paths=@('/health','/api/v1/swift/health','/api/v1/payment/health') ; Note='SWIFT rail surface' }
+    @{ Key='uetr-tracking'; Tool='UETR Tracking'; Domain='Payments'; Priority=3; Strategy='http'; Hosts=@('track','swift','api'); Paths=@('/health','/api/v1/uetr/health','/api/v1/payment/health') ; Note='UETR tracking surface' }
+    @{ Key='interac-e-transfer'; Tool='Interac e-Transfer'; Domain='Payments'; Priority=3; Strategy='http'; Hosts=@('payments','api'); Paths=@('/api/v1/payments/interac/health','/api/v1/payment/health','/health') ; Note='Interac rail surface' }
+    @{ Key='ach-validation'; Tool='ACH'; Domain='Payments'; Priority=3; Strategy='http'; Hosts=@('payments','api'); Paths=@('/api/v1/payments/ach/health','/api/v1/payment/health','/health') ; Note='ACH rail surface' }
+    @{ Key='rtp-validation'; Tool='RTP'; Domain='Payments'; Priority=3; Strategy='http'; Hosts=@('payments','api'); Paths=@('/api/v1/payments/rtp/health','/api/v1/payment/health','/health') ; Note='RTP rail surface' }
+    @{ Key='fednow-validation'; Tool='FedNow'; Domain='Payments'; Priority=3; Strategy='http'; Hosts=@('payments','api'); Paths=@('/api/v1/payments/fednow/health','/api/v1/payment/health','/health') ; Note='FedNow rail surface' }
+
+    # -- Priority 3: Digital wallet validation --
+    @{ Key='digital-wallet-validation'; Tool='Digital Wallet Validation'; Domain='Wallets'; Priority=3; Strategy='http'; Hosts=@('wallet','cards','api'); Paths=@('/health','/api/v1/wallet/health','/api/v1/cards/health') ; Note='digital wallet surface' }
+    @{ Key='apple-pay-validation'; Tool='Apple Pay'; Domain='Wallets'; Priority=3; Strategy='http'; Hosts=@('wallet','cards','api'); Paths=@('/api/v1/wallet/apple-pay/health','/api/v1/wallet/health','/health') ; Note='Apple Pay surface' }
+    @{ Key='google-pay-validation'; Tool='Google Pay'; Domain='Wallets'; Priority=3; Strategy='http'; Hosts=@('wallet','cards','api'); Paths=@('/api/v1/wallet/google-pay/health','/api/v1/wallet/health','/health') ; Note='Google Pay surface' }
+    @{ Key='amazon-pay-validation'; Tool='Amazon Pay'; Domain='Wallets'; Priority=3; Strategy='http'; Hosts=@('wallet','cards','api'); Paths=@('/api/v1/wallet/amazon-pay/health','/api/v1/wallet/health','/health') ; Note='Amazon Pay surface' }
+    @{ Key='wallet-device-management'; Tool='Wallet Device Management'; Domain='Wallets'; Priority=3; Strategy='http'; Hosts=@('wallet','cards','api'); Paths=@('/api/v1/wallet/devices/health','/api/v1/wallet/health','/health') ; Note='wallet device-management surface' }
+    @{ Key='token-management'; Tool='Token Management'; Domain='Wallets'; Priority=3; Strategy='http'; Hosts=@('wallet','cards','api'); Paths=@('/api/v1/wallet/tokens/health','/api/v1/wallet/health','/health') ; Note='wallet token-management surface' }
 
   # -- Priority 4: Fabric Validation --
   @{ Key='fabric-workspace-health';Tool='Fabric Workspace Health';     Domain='Fabric';   Priority=4; Strategy='http'; Hosts=@('mcp-fabric-proxy','fabric'); Paths=@('/health','/healthz') ; Note='Fabric proxy/workspace health' }
@@ -253,10 +339,29 @@ $Tools = @(
   # -- Priority 5: Treasury Validation --
   @{ Key='treasury-file-count';    Tool='Treasury File Count';         Domain='Treasury'; Priority=5; Strategy='http'; Hosts=@('treasury','koretreasury','treasury-dashboard'); Paths=@('/health','/') ; Note='treasury surface reachable (authoritative file count requires auth API)' }
   @{ Key='treasury-migration';     Tool='Treasury Migration Tracker';  Domain='Treasury'; Priority=5; Strategy='cluster'; Note='migration-runner deployment state (read-only)' }
+    @{ Key='treasury-status';        Tool='Treasury Status Tool';        Domain='Treasury'; Priority=5; Strategy='http'; Hosts=@('treasury','koretreasury','treasury-os'); Paths=@('/health','/api/v1/treasury/health','/readyz') ; Note='treasury read-plane health' }
+    @{ Key='settlement-validation';  Tool='Settlement Validation';       Domain='Settlement'; Priority=5; Strategy='http'; Hosts=@('settlement','mcp-settlement','api'); Paths=@('/health','/api/universal/health','/api/v1/settlement/health') ; Note='settlement read-plane health' }
+    @{ Key='escrow-validation';      Tool='Escrow Validation';           Domain='Escrow'; Priority=5; Strategy='http'; Hosts=@('escrow','mcp-escrow-smart-contracts','api'); Paths=@('/health','/api/Escrow/health','/api/escrow-db/health') ; Note='escrow read-plane health' }
 
   # -- Priority 6: NCD Validation --
   @{ Key='ncd-instrument-validator';Tool='NCD Instrument Validator';   Domain='NCD';      Priority=6; Strategy='http'; Hosts=@('ncd','ncd-portal'); Paths=@('/health','/') ; Note='NCD issuance surface' }
   @{ Key='chain-continuity';       Tool='Chain Continuity Tool';       Domain='NCD';      Priority=6; Strategy='http'; Hosts=@('genesisblock07','ledger','ledger-truth'); Paths=@('/health','/') ; Note='ledger/genesis chain continuity surface' }
+
+    # -- Priority 6: Platform replacement + evidence + change control --
+    @{ Key='platform-replacement-validation'; Tool='Platform Replacement Validation'; Domain='Replacement'; Priority=6; Strategy='replacement'; Note='requires explicit source and target URLs through verify.platformReplacementValidationReport' }
+    @{ Key='feature-parity-validation'; Tool='Feature Parity Validation'; Domain='Replacement'; Priority=6; Strategy='replacement'; Note='requires explicit expected routes/content through verify.platformReplacementValidationReport' }
+    @{ Key='functional-replacement-validation'; Tool='Functional Replacement Validation'; Domain='Replacement'; Priority=6; Strategy='replacement'; Note='requires explicit source and target URLs through verify.platformReplacementValidationReport' }
+    @{ Key='redirect-validation'; Tool='Redirect Validation'; Domain='Replacement'; Priority=6; Strategy='replacement'; Note='requires explicit source and target URLs through verify.platformReplacementValidationReport' }
+    @{ Key='content-validation'; Tool='Content Validation'; Domain='Replacement'; Priority=6; Strategy='replacement'; Note='requires explicit expected content through verify.platformReplacementValidationReport' }
+    @{ Key='layout-validation'; Tool='Layout Validation'; Domain='Replacement'; Priority=6; Strategy='replacement'; Note='structural HTML comparison; pixel parity requires browser evidence' }
+    @{ Key='migration-replacement-reporting'; Tool='Migration / Replacement Reporting'; Domain='Replacement'; Priority=6; Strategy='replacement'; Note='requires explicit source and target URLs through verify.platformReplacementValidationReport' }
+    @{ Key='validation-reports'; Tool='Validation Reports'; Domain='Evidence'; Priority=6; Strategy='artifact'; Match='(?i)verification|validation'; Note='locally persisted validation receipts/reports' }
+    @{ Key='audit-records'; Tool='Audit Records'; Domain='Evidence'; Priority=6; Strategy='http'; Hosts=@('koreaudit','mcp-koreaudit','audit'); Paths=@('/health','/healthz') ; Note='audit record service reachability' }
+    @{ Key='change-management'; Tool='Change Management'; Domain='ChangeControl'; Priority=6; Strategy='http'; Hosts=@('controlcenter','control-plane','koreaudit'); Paths=@('/health','/healthz','/') ; Note='change-management service reachability' }
+    @{ Key='release-records'; Tool='Release Records'; Domain='ChangeControl'; Priority=6; Strategy='artifact'; Match='(?i)release'; Note='locally persisted release records' }
+    @{ Key='change-records'; Tool='Change Records'; Domain='ChangeControl'; Priority=6; Strategy='artifact'; Match='(?i)change'; Note='locally persisted change records' }
+    @{ Key='approval-records'; Tool='Approval Records'; Domain='ChangeControl'; Priority=6; Strategy='artifact'; Match='(?i)approval'; Note='locally persisted approval records' }
+    @{ Key='production-deployment-records'; Tool='Production Deployment Records'; Domain='ChangeControl'; Priority=6; Strategy='artifact'; Match='(?i)production.*deployment|deployment.*production'; Note='locally persisted production deployment records' }
 
   # -- Priority 7: Compliance Validation --
   @{ Key='role-verification';      Tool='Role Verification';           Domain='Compliance';Priority=7; Strategy='http'; Hosts=@('auth','auth-dashboard'); Paths=@('/health','/') ; Note='identity/role surface' }
@@ -271,6 +376,109 @@ $Tools = @(
 
 # ---- cluster / special strategy implementations (read-only) ----
 $ClusterImpl = @{
+  'deployment-verification' = {
+      $deployments = @((kubectl get deployments -A -o json 2>$null | ConvertFrom-Json).items)
+      $notReady = @($deployments | Where-Object {
+          [int]($_.status.PSObject.Properties['availableReplicas']?.Value) -lt [int]($_.spec.PSObject.Properties['replicas']?.Value)
+      } | ForEach-Object {
+          [pscustomobject]@{ workload="$($_.metadata.namespace)/$($_.metadata.name)"; desired=[int]($_.spec.PSObject.Properties['replicas']?.Value); available=[int]($_.status.PSObject.Properties['availableReplicas']?.Value) }
+      })
+      @{ status=($(if($deployments.Count -eq 0){'UNKNOWN'}elseif($notReady.Count -eq 0){'PASS'}else{'FAIL'})); deployments=$deployments.Count; notReadyCount=$notReady.Count; notReady=@($notReady | Select-Object -First 100) }
+  }
+  'deployment-history' = {
+      $sets = @((kubectl get replicasets -A -o json 2>$null | ConvertFrom-Json).items)
+      $history = @($sets | Sort-Object { $_.metadata.creationTimestamp } -Descending | Select-Object -First 100 | ForEach-Object {
+          [pscustomobject]@{ replicaSet="$($_.metadata.namespace)/$($_.metadata.name)"; revision=$_.metadata.annotations.'deployment.kubernetes.io/revision'; createdUtc=$_.metadata.creationTimestamp; replicas=[int]($_.status.PSObject.Properties['replicas']?.Value); ready=[int]($_.status.PSObject.Properties['readyReplicas']?.Value) }
+      })
+      @{ status=($(if($sets.Count -gt 0){'PASS'}else{'UNKNOWN'})); replicaSets=$sets.Count; history=$history }
+  }
+  'release-history' = {
+      $deployments = @((kubectl get deployments -A -o json 2>$null | ConvertFrom-Json).items)
+      $releases = @($deployments | ForEach-Object {
+          $workload = "$($_.metadata.namespace)/$($_.metadata.name)"
+          foreach ($container in @($_.spec.template.spec.containers)) {
+              [pscustomobject]@{ workload=$workload; container=$container.name; image=$container.image; revision=$_.metadata.annotations.'deployment.kubernetes.io/revision'; observedGeneration=$_.status.observedGeneration }
+          }
+      })
+      @{ status=($(if($releases.Count -gt 0){'PASS'}else{'UNKNOWN'})); releaseCount=$releases.Count; releases=@($releases | Select-Object -First 250) }
+  }
+  'environment-status' = {
+      $nodes = @((kubectl get nodes -o json 2>$null | ConvertFrom-Json).items)
+      $notReady = @($nodes | Where-Object { -not (@($_.status.conditions | Where-Object { $_.type -eq 'Ready' -and $_.status -eq 'True' }).Count) } | ForEach-Object { $_.metadata.name })
+      $namespaces = @((kubectl get namespaces -o json 2>$null | ConvertFrom-Json).items)
+      @{ status=($(if($nodes.Count -eq 0){'UNKNOWN'}elseif($notReady.Count -eq 0){'PASS'}else{'FAIL'})); nodes=$nodes.Count; readyNodes=$nodes.Count-$notReady.Count; notReadyNodes=$notReady; namespaces=$namespaces.Count; context=(kubectl config current-context 2>$null) }
+  }
+  'version-verification' = {
+      $deployments = @((kubectl get deployments -A -o json 2>$null | ConvertFrom-Json).items)
+      $images = @($deployments | ForEach-Object { $w="$($_.metadata.namespace)/$($_.metadata.name)"; foreach($c in @($_.spec.template.spec.containers)){ [pscustomobject]@{ workload=$w; container=$c.name; image=$c.image; immutable=($c.image -match '@sha256:') } } })
+      $mutable = @($images | Where-Object { -not $_.immutable })
+      @{ status=($(if($images.Count -eq 0){'UNKNOWN'}elseif($mutable.Count -eq 0){'PASS'}else{'UNKNOWN'})); images=$images.Count; immutableImages=$images.Count-$mutable.Count; mutableImages=$mutable.Count; mutable=@($mutable | Select-Object -First 100); note='Mutable tags are reported for review, not silently treated as verified versions.' }
+  }
+  'rollback-status' = {
+      $deployments = @((kubectl get deployments -A -o json 2>$null | ConvertFrom-Json).items)
+      $blocked = @($deployments | Where-Object { @($_.status.conditions | Where-Object { $_.type -eq 'Progressing' -and $_.status -eq 'False' }).Count -gt 0 } | ForEach-Object { "$($_.metadata.namespace)/$($_.metadata.name)" })
+      @{ status=($(if($deployments.Count -eq 0){'UNKNOWN'}elseif($blocked.Count -eq 0){'PASS'}else{'FAIL'})); deployments=$deployments.Count; rollbackOrProgressBlocked=$blocked; note='No rollback is executed; this is read-only deployment progress evidence.' }
+  }
+  'publication-verification' = {
+      $ingresses = @((kubectl get ingress -A -o json 2>$null | ConvertFrom-Json).items)
+      $published = @($ingresses | Where-Object { @($_.spec.rules).Count -gt 0 })
+      $withoutAddress = @($published | Where-Object { @($_.status.loadBalancer.ingress).Count -eq 0 } | ForEach-Object { "$($_.metadata.namespace)/$($_.metadata.name)" })
+      @{ status=($(if($published.Count -eq 0){'UNKNOWN'}elseif($withoutAddress.Count -eq 0){'PASS'}else{'FAIL'})); ingresses=$ingresses.Count; published=$published.Count; withoutAddress=$withoutAddress }
+  }
+  'domain-publication-status' = {
+      $hosts = @($script:KnownHosts.Keys | Sort-Object)
+      @{ status=($(if($hosts.Count -gt 0){'PASS'}else{'UNKNOWN'})); publishedDomains=$hosts.Count; domains=@($hosts | Select-Object -First 250) }
+  }
+  'site-registry-lookup' = {
+      $records = @($script:KnownHosts.GetEnumerator() | Sort-Object Name | ForEach-Object { [pscustomobject]@{ host=$_.Key; ingress=$_.Value } })
+      @{ status=($(if($records.Count -gt 0){'PASS'}else{'UNKNOWN'})); registryCount=$records.Count; registry=@($records | Select-Object -First 250) }
+  }
+  'dns-validation' = {
+      $hosts = @($script:KnownHosts.Keys | Where-Object { $_ -match '^[a-z0-9.-]+$' } | Sort-Object)
+      $failed = [System.Collections.Generic.List[string]]::new()
+      $resolved = [System.Collections.Generic.List[object]]::new()
+      foreach ($hostName in $hosts) {
+          try { $addresses = @([System.Net.Dns]::GetHostAddresses($hostName) | ForEach-Object { $_.IPAddressToString }); if ($addresses.Count -eq 0) { throw 'no addresses' }; $resolved.Add([pscustomobject]@{ host=$hostName; addresses=$addresses }) } catch { $failed.Add($hostName) }
+      }
+      @{ status=($(if($hosts.Count -eq 0){'UNKNOWN'}elseif($failed.Count -eq 0){'PASS'}else{'FAIL'})); checked=$hosts.Count; resolved=$resolved.Count; failures=@($failed | Select-Object -First 100); evidence=@($resolved | Select-Object -First 100) }
+  }
+  'https-ssl-validation' = {
+      $hosts = @($script:KnownHosts.Keys | Where-Object { $_ -match '^[a-z0-9.-]+$' } | Sort-Object)
+      $failures = [System.Collections.Generic.List[object]]::new()
+      $valid = 0
+      foreach ($hostName in $hosts) {
+          $probe = & curl.exe -sS -o NUL -m $TimeoutSec -w '%{http_code}' "https://$hostName/" 2>&1
+          $exitCode = $LASTEXITCODE
+          if ($exitCode -eq 0) { $valid++ } else { $failures.Add([pscustomobject]@{ host=$hostName; exitCode=$exitCode; error=([string]$probe).Substring(0,[math]::Min(240,([string]$probe).Length)) }) }
+      }
+      @{ status=($(if($hosts.Count -eq 0){'UNKNOWN'}elseif($failures.Count -eq 0){'PASS'}else{'FAIL'})); checked=$hosts.Count; certificateValidated=$valid; failures=@($failures | Select-Object -First 100); certificateBypassUsed=$false }
+  }
+  'dns-ssl-verification' = {
+      $hosts = @($script:KnownHosts.Keys | Where-Object { $_ -match '^[a-z0-9.-]+$' } | Sort-Object)
+      $failures = [System.Collections.Generic.List[object]]::new()
+      foreach ($hostName in $hosts) {
+          try { if (@([System.Net.Dns]::GetHostAddresses($hostName)).Count -eq 0) { throw 'DNS returned no addresses' } } catch { $failures.Add([pscustomobject]@{ host=$hostName; stage='dns'; error=$_.Exception.Message }); continue }
+          $probe = & curl.exe -sS -o NUL -m $TimeoutSec -w '%{http_code}' "https://$hostName/" 2>&1
+          if ($LASTEXITCODE -ne 0) { $failures.Add([pscustomobject]@{ host=$hostName; stage='tls'; exitCode=$LASTEXITCODE; error=([string]$probe).Substring(0,[math]::Min(240,([string]$probe).Length)) }) }
+      }
+      @{ status=($(if($hosts.Count -eq 0){'UNKNOWN'}elseif($failures.Count -eq 0){'PASS'}else{'FAIL'})); checked=$hosts.Count; passed=$hosts.Count-$failures.Count; failures=@($failures | Select-Object -First 100); certificateBypassUsed=$false }
+  }
+  'service-availability-monitoring' = {
+      $deployments = @((kubectl get deployments -A -o json 2>$null | ConvertFrom-Json).items)
+      $unavailable = @($deployments | Where-Object { [int]($_.status.PSObject.Properties['availableReplicas']?.Value) -lt [int]($_.spec.PSObject.Properties['replicas']?.Value) } | ForEach-Object { "$($_.metadata.namespace)/$($_.metadata.name)" })
+      @{ status=($(if($deployments.Count -eq 0){'UNKNOWN'}elseif($unavailable.Count -eq 0){'PASS'}else{'FAIL'})); services=$deployments.Count; unavailableCount=$unavailable.Count; unavailable=@($unavailable | Select-Object -First 100) }
+  }
+  'search-catalog-export' = {
+      $services = @((kubectl get services -A -o json 2>$null | ConvertFrom-Json).items | Where-Object { $_.metadata.name -match 'search|catalog|discover|benjii' } | ForEach-Object { [pscustomobject]@{ kind='Service'; namespace=$_.metadata.namespace; name=$_.metadata.name } })
+      $ingresses = @($script:KnownHosts.GetEnumerator() | Where-Object { $_.Key -match 'search|catalog|discover|benjii' } | ForEach-Object { [pscustomobject]@{ kind='Ingress'; host=$_.Key; owner=$_.Value } })
+      $catalog = @($services) + @($ingresses)
+      @{ status=($(if($catalog.Count -gt 0){'PASS'}else{'MISSING'})); membershipCount=$catalog.Count; catalog=$catalog }
+  }
+  'discovery-catalog-membership' = {
+      $services = @((kubectl get services -A -o json 2>$null | ConvertFrom-Json).items | Where-Object { $_.metadata.name -match 'search|catalog|discover|benjii' } | ForEach-Object { "$($_.metadata.namespace)/$($_.metadata.name)" })
+      $hosts = @($script:KnownHosts.Keys | Where-Object { $_ -match 'search|catalog|discover|benjii' })
+      @{ status=($(if(($services.Count + $hosts.Count) -gt 0){'PASS'}else{'MISSING'})); serviceMembers=$services; ingressMembers=$hosts }
+  }
   'treasury-migration' = {
       $d = kubectl get deploy -n default migration-runner -o json 2>$null | ConvertFrom-Json
       if (-not $d) { return @{ status='MISSING'; note='migration-runner deployment not found' } }
@@ -297,6 +505,7 @@ $ClusterImpl = @{
 
 function Invoke-SearchFlow {
     param([hashtable]$T)
+    # Search Bar -> Benjii Knowledge Layer -> Department Knowledge -> Response -> Receipt
     $fqdn = Resolve-Capability $T.Hosts
     if (-not $fqdn) { Request-MissingTool -Key $T.Key -Tool $T.Tool -Domain $T.Domain -Priority $T.Priority -Reason 'no search host discovered' -Candidates $T.Hosts; return }
     $queries = if ($Query) { @($Query) } else { $script:ExpectedSearchDomains }
@@ -353,8 +562,10 @@ foreach ($t in $run) {
         'http'    { Test-HttpCapability $t }
         'catalog' { Invoke-CatalogFlow $t }
         'cluster' { if ($ClusterImpl.ContainsKey($t.Key)) { $t2=$t.Clone(); $t2.Cluster=$ClusterImpl[$t.Key]; Test-ClusterCapability $t2 } else { Add-Result -Key $t.Key -Tool $t.Tool -Domain $t.Domain -Priority $t.Priority -Status 'UNKNOWN' -Evidence @{ note='no cluster impl' } } }
+        'artifact' { Test-ArtifactCapability $t }
         'search'  { Invoke-SearchFlow $t }
         'corr'    { Add-Result -Key $t.Key -Tool $t.Tool -Domain $t.Domain -Priority $t.Priority -Status 'PASS' -Evidence @{ correlationId=$script:CorrelationId; minted=$true; propagatedToResults=$true } }
+        'replacement' { Add-Result -Key $t.Key -Tool $t.Tool -Domain $t.Domain -Priority $t.Priority -Status 'UNKNOWN' -Evidence @{ note=$t.Note; requiredTool='verify.platformReplacementValidationReport'; evidenceRequired=@('sourceUrl','targetUrl','expectedPaths') } }
         'report'  {
             $agentRows = $script:Results | Where-Object { $_.domain -eq 'Agents' -and $_.key -ne 'agent-verification-reporter' }
             $anyFail = @($agentRows | Where-Object { $_.status -eq 'FAIL' }).Count
