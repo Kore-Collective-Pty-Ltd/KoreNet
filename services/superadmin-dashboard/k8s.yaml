@@ -76,8 +76,13 @@ spec:
                 secretKeyRef:
                   name: korenet-portal-auth
                   key: KORENET_JWT_SECRET
+            - name: KORENET_SERVICE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_SERVICE_SECRET
             - name: AUTH_BYPASS_PATHS
-              value: "/health,/health/ready,/api/apex/integration-status"
+              value: "/health,/healthz,/health/ready,/readyz,/metrics,/api/apex/integration-status"
           resources:
             requests:
               memory: "128Mi"
@@ -87,7 +92,7 @@ spec:
               cpu: "250m"
           livenessProbe:
             httpGet:
-              path: /health
+              path: /healthz
               port: 8080
             initialDelaySeconds: 20
             periodSeconds: 30
@@ -95,7 +100,7 @@ spec:
             timeoutSeconds: 5
           readinessProbe:
             httpGet:
-              path: /health
+              path: /readyz
               port: 8080
             initialDelaySeconds: 10
             periodSeconds: 15
@@ -103,7 +108,7 @@ spec:
             timeoutSeconds: 5
           startupProbe:
             httpGet:
-              path: /health
+              path: /healthz
               port: 8080
             initialDelaySeconds: 5
             periodSeconds: 5
