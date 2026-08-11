@@ -165,6 +165,11 @@ COPY symbolic/core/koreid_display_service.py ./symbolic/core/koreid_display_serv
 COPY execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py ./execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py
 COPY kore_lick_key_shim.py ./kore_lick_key_shim.py
 COPY generate_superadmin_jwt_token.py ./generate_superadmin_jwt_token.py
+COPY Scripts/rb_control_planes_rollout_001.py ./Scripts/rb_control_planes_rollout_001.py
+COPY deploy/k8s/korenet-platform.yaml ./deploy/k8s/korenet-platform.yaml
+COPY Infrastructure/helm/releases/watchdog.yaml ./Infrastructure/helm/releases/watchdog.yaml
+COPY Infrastructure/helm/korenet-umbrella/charts/watchdog ./Infrastructure/helm/korenet-umbrella/charts/watchdog
+COPY docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml ./docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml
 
 USER mcpuser
 
