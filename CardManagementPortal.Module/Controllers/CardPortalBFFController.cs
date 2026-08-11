@@ -302,6 +302,86 @@ public class CardPortalBFFController : ControllerBase
         });
     }
 
+    [HttpPost("v1/agent/chat")]
+    [Authorize]
+    public async Task<IActionResult> AgentChat(
+        [FromBody] JsonElement body,
+        CancellationToken cancellationToken)
+    {
+        var correlationId = Request.Headers["X-Correlation-ID"].FirstOrDefault();
+        if (string.IsNullOrWhiteSpace(correlationId)
+            && body.ValueKind == JsonValueKind.Object
+            && body.TryGetProperty("correlationId", out var bodyCorrelationId)
+            && bodyCorrelationId.ValueKind == JsonValueKind.String)
+        {
+            correlationId = bodyCorrelationId.GetString();
+        }
+        correlationId = string.IsNullOrWhiteSpace(correlationId)
+            ? Guid.NewGuid().ToString()
+            : correlationId;
+        Response.Headers["X-Correlation-ID"] = correlationId;
+
+        if (body.ValueKind != JsonValueKind.Object
+            || !body.TryGetProperty("message", out var message)
+            || message.ValueKind != JsonValueKind.String
+            || string.IsNullOrWhiteSpace(message.GetString()))
+        {
+            return BadRequest(new { error = "message_required", correlationId });
+        }
+
+        try
+        {
+            var apiClient = _httpClientFactory.CreateClient("KoreNetAPI");
+            var upstreamUri = BuildAgentChatUri(apiClient);
+            using var upstreamRequest = new HttpRequestMessage(HttpMethod.Post, upstreamUri)
+            {
+                Content = new StringContent(body.GetRawText(), Encoding.UTF8, "application/json")
+            };
+            upstreamRequest.Headers.TryAddWithoutValidation("X-Correlation-ID", correlationId);
+
+            using var upstreamResponse = await apiClient.SendAsync(upstreamRequest, cancellationToken);
+            var content = await upstreamResponse.Content.ReadAsStringAsync(cancellationToken);
+            var contentType = upstreamResponse.Content.Headers.ContentType?.ToString()
+                ?? "application/json";
+
+            return new ContentResult
+            {
+                StatusCode = (int)upstreamResponse.StatusCode,
+                Content = content,
+                ContentType = contentType
+            };
+        }
+        catch (Exception ex) when (ex is HttpRequestException
+                                   or TaskCanceledException
+                                   or InvalidOperationException)
+        {
+            _logger.LogError(
+                ex,
+                "Card portal AI chat upstream failed for correlation {CorrelationId}",
+                correlationId);
+            return StatusCode(
+                StatusCodes.Status503ServiceUnavailable,
+                new { error = "upstream_unavailable", correlationId });
+        }
+    }
+
+    private static Uri BuildAgentChatUri(HttpClient apiClient)
+    {
+        var baseAddress = apiClient.BaseAddress
+            ?? throw new InvalidOperationException("KoreNetAPI BaseAddress is not configured");
+        var baseUrl = baseAddress.ToString().TrimEnd('/');
+
+        if (baseUrl.EndsWith("/api/v1", StringComparison.OrdinalIgnoreCase))
+        {
+            return new Uri($"{baseUrl}/agent/chat");
+        }
+        if (baseUrl.EndsWith("/api", StringComparison.OrdinalIgnoreCase))
+        {
+            return new Uri($"{baseUrl}/v1/agent/chat");
+        }
+        return new Uri($"{baseUrl}/api/v1/agent/chat");
+    }
+
     /// <summary>
     /// Anonymous access endpoint for bryan@korenet.cloud managed cards
     /// No token required - cards are displayed based on owner email
