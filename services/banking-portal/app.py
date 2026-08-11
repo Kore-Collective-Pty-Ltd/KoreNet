@@ -2122,6 +2122,43 @@ def health():
     return jsonify(body), 200
 
 
+@app.route("/health/site-capabilities")
+def site_capabilities():
+    """Public, non-sensitive contract for post-deploy site validation."""
+    return (
+        jsonify(
+            {
+                "service": "banking-portal",
+                "canonicalHost": "korebank.korenet.cloud",
+                "pipelineProject": {"domain": "CRM", "capability": "Banking"},
+                "navigation": [
+                    "dashboard",
+                    "cards",
+                    "vaults",
+                    "wallets",
+                    "transactions",
+                    "transfer",
+                ],
+                "presentation": [
+                    "Cards & Vault",
+                    "Vaults & Wallets",
+                    "Payment Rails",
+                ],
+                "criticalRoutes": [
+                    "/",
+                    "/cards",
+                    "/vaults",
+                    "/wallets",
+                    "/transactions",
+                    "/transfer",
+                ],
+                "financialExecution": False,
+            }
+        ),
+        200,
+    )
+
+
 @app.route("/ready")
 @app.route("/health/ready")
 def ready():
