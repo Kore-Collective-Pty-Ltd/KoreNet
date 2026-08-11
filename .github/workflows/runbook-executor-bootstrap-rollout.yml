@@ -161,7 +161,7 @@ jobs:
           test "$(kubectl auth can-i patch deployments.apps/search-events \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
-          test "$(kubectl auth can-i create pods/portforward \
+          test "$(kubectl auth can-i create pods --subresource=portforward \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
 
