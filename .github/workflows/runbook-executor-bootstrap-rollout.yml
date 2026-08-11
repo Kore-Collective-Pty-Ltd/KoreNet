@@ -137,6 +137,16 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-globalpipelines.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-search-events.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-cryptohost-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-platform-rollout.yaml
+          test "$(kubectl auth can-i create deployments.apps \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet-copilot)" = "yes"
+          test "$(kubectl auth can-i patch deployments.apps/korenet-platform \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet-copilot)" = "yes"
+          test "$(kubectl auth can-i patch deployments.apps/korenet-akskoreneet-watchdog \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
           kubectl apply -f deploy/k8s/mcp-runbook-executor/benjii-dashboard-rollout-rbac.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/abnamro-route-repair-rbac.yaml
           test "$(kubectl auth can-i create jobs.batch \
