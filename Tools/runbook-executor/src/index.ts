@@ -1554,21 +1554,208 @@ function dispatchCryptoHostServiceImageRepairRunbook(
   runbookId: string,
   parameters: Record<string, unknown>
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
-  return dispatchApiDeploymentRolloutRunbook(correlationId, confirmationPhrase, runbookId, {
-    ...parameters,
-    namespace:
-      typeof parameters['namespace'] === 'string' && parameters['namespace'].trim().length > 0
-        ? parameters['namespace']
-        : 'default',
-    deployment:
-      typeof parameters['deployment'] === 'string' && parameters['deployment'].trim().length > 0
-        ? parameters['deployment']
-        : 'cryptohost-cryptohost-service',
-    container:
-      typeof parameters['container'] === 'string' && parameters['container'].trim().length > 0
-        ? parameters['container']
-        : 'cryptohost-service',
+  const namespace =
+    typeof parameters['namespace'] === 'string' && parameters['namespace'].trim().length > 0
+      ? parameters['namespace'].trim()
+      : 'default';
+  const deployment =
+    typeof parameters['deployment'] === 'string' && parameters['deployment'].trim().length > 0
+      ? parameters['deployment'].trim()
+      : 'korenet-cryptohost';
+  const container =
+    typeof parameters['container'] === 'string' && parameters['container'].trim().length > 0
+      ? parameters['container'].trim()
+      : 'cryptohost';
+  const image =
+    typeof parameters['image'] === 'string' && parameters['image'].trim().length > 0
+      ? parameters['image'].trim()
+      : '';
+  const probeUrl =
+    typeof parameters['probeUrl'] === 'string' && parameters['probeUrl'].trim().length > 0
+      ? parameters['probeUrl'].trim()
+      : 'https://cryptohost.korenet.cloud/health';
+  const healthTimeoutSeconds =
+    typeof parameters['healthTimeoutSeconds'] === 'number'
+      ? parameters['healthTimeoutSeconds']
+      : 300;
+  const dryRun = parameters['dryRun'] === true || parameters['dry_run'] === true;
+
+  if (!/^korenetsacr\.azurecr\.io\/cryptohost@sha256:[a-f0-9]{64}$/.test(image)) {
+    return {
+      status: 'FAILED',
+      exitCode: 2,
+      stdoutTail: '',
+      stderrTail: 'image must be the immutable korenetsacr.azurecr.io/cryptohost@sha256:<digest> reference',
+    };
+  }
+  if (namespace !== 'default' || deployment !== 'korenet-cryptohost' || container !== 'cryptohost') {
+    return {
+      status: 'FAILED',
+      exitCode: 2,
+      stdoutTail: '',
+      stderrTail: 'This runbook is restricted to default/korenet-cryptohost container cryptohost',
+    };
+  }
+  if (probeUrl !== 'https://cryptohost.korenet.cloud/health') {
+    return {
+      status: 'FAILED',
+      exitCode: 2,
+      stdoutTail: '',
+      stderrTail: 'probeUrl must be https://cryptohost.korenet.cloud/health',
+    };
+  }
+  if (!Number.isInteger(healthTimeoutSeconds) || healthTimeoutSeconds < 30 || healthTimeoutSeconds > 600) {
+    return {
+      status: 'FAILED',
+      exitCode: 2,
+      stdoutTail: '',
+      stderrTail: 'healthTimeoutSeconds must be an integer from 30 through 600',
+    };
+  }
+
+  if (dryRun) {
+    return {
+      status: 'COMPLETED',
+      exitCode: 0,
+      stdoutTail: JSON.stringify({
+        runbookId,
+        correlationId,
+        mode: 'DRY_RUN',
+        namespace,
+        deployment,
+        container,
+        image,
+        probeUrl,
+        healthTimeoutSeconds,
+        autoRollbackOnFailure: true,
+      }),
+      stderrTail: '',
+    };
+  }
+
+  const childEnv = {
+    ...process.env,
+    REPO_ROOT,
+    KORENET_RUNBOOK_ID: runbookId,
+    KORENET_CORRELATION_ID: correlationId,
+    KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+    KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+  };
+  const imageJsonPath = `jsonpath={.spec.template.spec.containers[?(@.name=="${container}")].image}`;
+  const previousImageProc = spawnSync(
+    'kubectl',
+    ['-n', namespace, 'get', 'deployment', deployment, '-o', imageJsonPath],
+    { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000, env: childEnv }
+  );
+  const previousImage = (previousImageProc.stdout ?? '').trim();
+  if (previousImageProc.status !== 0 || !previousImage) {
+    return {
+      status: 'FAILED',
+      exitCode: previousImageProc.status ?? 2,
+      stdoutTail: (previousImageProc.stdout ?? '').slice(-2000),
+      stderrTail: `Could not capture prior CryptoHost image: ${(previousImageProc.stderr ?? '').slice(-2000)}`,
+    };
+  }
+
+  const waitForRollout = () => spawnSync(
+    'kubectl',
+    [
+      '-n', namespace, 'rollout', 'status', `deployment/${deployment}`,
+      `--timeout=${healthTimeoutSeconds}s`,
+    ],
+    {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+      timeout: (healthTimeoutSeconds + 60) * 1000,
+      env: childEnv,
+    }
+  );
+  const rollback = (): string => {
+    const restoreProc = spawnSync(
+      'kubectl',
+      ['-n', namespace, 'set', 'image', `deployment/${deployment}`, `${container}=${previousImage}`],
+      { cwd: REPO_ROOT, encoding: 'utf8', timeout: 120_000, env: childEnv }
+    );
+    const waitProc = waitForRollout();
+    return `rollbackImage=${previousImage} restoreExit=${restoreProc.status} waitExit=${waitProc.status} ` +
+      `restore=${(restoreProc.stderr ?? restoreProc.stdout ?? '').slice(-1000)} ` +
+      `wait=${(waitProc.stderr ?? waitProc.stdout ?? '').slice(-1000)}`;
+  };
+
+  const setImageProc = spawnSync(
+    'kubectl',
+    ['-n', namespace, 'set', 'image', `deployment/${deployment}`, `${container}=${image}`],
+    { cwd: REPO_ROOT, encoding: 'utf8', timeout: 120_000, env: childEnv }
+  );
+  if (setImageProc.status !== 0) {
+    return {
+      status: 'FAILED',
+      exitCode: setImageProc.status,
+      stdoutTail: (setImageProc.stdout ?? '').slice(-3000),
+      stderrTail: (setImageProc.stderr ?? '').slice(-3000),
+    };
+  }
+
+  const rolloutProc = waitForRollout();
+  if (rolloutProc.status !== 0) {
+    const rollbackDetail = rollback();
+    return {
+      status: 'FAILED',
+      exitCode: rolloutProc.status,
+      stdoutTail: `${(setImageProc.stdout ?? '').slice(-2000)}\n${(rolloutProc.stdout ?? '').slice(-3000)}`,
+      stderrTail: `${(setImageProc.stderr ?? '').slice(-1000)}\n${(rolloutProc.stderr ?? '').slice(-1500)}\n${rollbackDetail}`,
+    };
+  }
+
+  const imageVerifyProc = spawnSync(
+    'kubectl',
+    ['-n', namespace, 'get', 'deployment', deployment, '-o', imageJsonPath],
+    { cwd: REPO_ROOT, encoding: 'utf8', timeout: 60_000, env: childEnv }
+  );
+  const liveImage = (imageVerifyProc.stdout ?? '').trim();
+  if (imageVerifyProc.status !== 0 || liveImage !== image) {
+    const rollbackDetail = rollback();
+    return {
+      status: 'FAILED',
+      exitCode: imageVerifyProc.status ?? 1,
+      stdoutTail: `liveImage=${liveImage || '<empty>'}`,
+      stderrTail: `Expected final image ${image}; ${rollbackDetail}`,
+    };
+  }
+
+  const probeScript = `
+    const response = await fetch(process.env.CRYPTOHOST_PROBE_URL, {
+      signal: AbortSignal.timeout(15000),
+    });
+    const body = await response.json();
+    if (response.status !== 200 || body.status !== 'healthy' || body.service !== 'cryptohost-service') {
+      throw new Error('CryptoHost health contract failed: HTTP ' + response.status);
+    }
+    process.stdout.write(JSON.stringify({ status: response.status, service: body.service, health: body.status }));
+  `;
+  const probeProc = spawnSync('node', ['--input-type=module', '--eval', probeScript], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 30_000,
+    env: { ...childEnv, CRYPTOHOST_PROBE_URL: probeUrl },
   });
+  if (probeProc.status !== 0) {
+    const rollbackDetail = rollback();
+    return {
+      status: 'FAILED',
+      exitCode: probeProc.status,
+      stdoutTail: `liveImage=${liveImage}\nprobe=${(probeProc.stdout ?? '').slice(-2000)}`,
+      stderrTail: `CryptoHost health probe failed: ${(probeProc.stderr ?? '').slice(-1500)}\n${rollbackDetail}`,
+    };
+  }
+
+  return {
+    status: 'COMPLETED',
+    exitCode: 0,
+    stdoutTail: `${(setImageProc.stdout ?? '').slice(-2000)}\n${(rolloutProc.stdout ?? '').slice(-3000)}\n` +
+      `liveImage=${liveImage}\nprobe=${(probeProc.stdout ?? '').slice(-2000)}`,
+    stderrTail: `${(setImageProc.stderr ?? '').slice(-1000)}\n${(rolloutProc.stderr ?? '').slice(-1000)}`,
+  };
 }
 
 function dispatchPnrGoLiveRouteRepairRunbook(
