@@ -1,9 +1,9 @@
 ﻿# Benjii Prime  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90014.0.0
+**Version**: 90.0.0
 **Bot ID / App ID**: `0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35`
 **Folder**: `benjii-prime`
-**Generated**: 20260802_203820
+**Generated from**: `infra/agent-registry/agents.yaml`
 
 ## Endpoints
 
