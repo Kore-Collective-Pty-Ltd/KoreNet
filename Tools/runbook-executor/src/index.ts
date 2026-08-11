@@ -103,6 +103,10 @@ import {
   KCM1_FRONTEND_DEPLOY_RUNBOOK_ID,
 } from './kcm1FrontendDeployRunbook';
 import {
+  dispatchPlatformRolloutRunbook,
+  PLATFORM_ROLLOUT_RUNBOOK_ID,
+} from './platformRolloutRunbook';
+import {
   dispatchNcdPortalRolloutRunbook,
   NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
 } from './ncdPortalRolloutRunbook';
@@ -2618,6 +2622,25 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Bound to src/kcm1FrontendDeployRunbook.ts. Restricts mutation to default/korenet-kcm1 and the reviewed crm-portal:8080 -> kcm1-controlcenter-bridge:80 transition. Uses JSON Patch test operations, verifies the exact host/root route, retries the public health and payroll bundle checks through the nginx reload window, and restores the prior backend on any verification failure. PNR Armed, exact confirmation, RS256 authority approval, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
+  },
+  {
+    runbookId: PLATFORM_ROLLOUT_RUNBOOK_ID,
+    title: 'Unified Platform, Agent, and Watchdog Control-Plane Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PLATFORM_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['platformImage', 'watchdogImage', 'executionIntentObject'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Creates the unified Platform+Agent plane and converges the existing public Watchdog owner using immutable images, server dry-run, health gates, and rollback. No financial execution surface.',
   },
   {
     runbookId: NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
@@ -5486,6 +5509,22 @@ function createMcpServer(): McpServer {
           `[RUNBOOK] ${KCM1_FRONTEND_DEPLOY_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review ingress patch, public payroll bundle verification, and rollback diagnostics.`
         );
+      }
+    } else if (runbookId === PLATFORM_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchPlatformRolloutRunbook(corrId, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(PLATFORM_ROLLOUT_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${PLATFORM_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). Review health and rollback diagnostics.`);
       }
     } else if (runbookId === NCD_PORTAL_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchNcdPortalRolloutRunbook(corrId, runbookId, parameters);
