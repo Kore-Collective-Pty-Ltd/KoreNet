@@ -12,7 +12,7 @@
 ## 0. Scope & honesty statement
 
 This program spans **five systems** (KoreChain, KoreID, KoreTradeX, Card Issuing,
-`banking.korenet.cloud`), **150 enhancements**, **20 moonshots**, and 20 cross-cutting
+`korebank.korenet.cloud`), **150 enhancements**, **20 moonshots**, and 20 cross-cutting
 implementation artifacts, targeting **100M users / 10B txns per year / 99.999%
 availability**. That is a multi-quarter, multi-team delivery — not a single commit.
 
@@ -74,7 +74,7 @@ flowchart TB
   subgraph Clients
     WEB[Web / React] ; MOB[iOS · Android · MAUI] ; SDK[Embedded Banking SDK] ; PART[Partner / Open Banking]
   end
-  subgraph Edge["Zero-Trust Edge · banking.korenet.cloud"]
+  subgraph Edge["Zero-Trust Edge · korebank.korenet.cloud"]
     AGW[App Gateway v2 + WAF OWASP 3.2] ; FD[Front Door Premium]
     APIM[API Gateway · OAuth2/OIDC · mTLS]
   end
@@ -151,7 +151,7 @@ flowchart LR
 | **KoreChain** | Tokenization, Settlement (L2), Smart-Contract Registry, Custody, Bridge, Liquidity | `TokenizedAsset`, `SettlementInstruction`, `EscrowContract`, `CustodyVault`, `LiquidityPool` |
 | **KoreTradeX** | Trade Finance, Documentary Credit, Receivables, Supply-Chain Finance, Marketplace, Risk Scoring | `TradeDeal`, `LetterOfCredit`, `Invoice`, `BankGuarantee`, `CounterpartyProfile` |
 | **Card Issuing** | Card Lifecycle, Authorization, Controls, Disputes, Rewards, Scheme Connectivity | `Card`, `Authorization`, `SpendingControl`, `Dispute`, `RewardsAccount` |
-| **banking.korenet.cloud** | Core Ledger, Payments Hub, Treasury, FX, Lending, Deposits, Regulatory, Customer 360 | `Account`, `LedgerEntry`, `PaymentOrder`, `TreasuryPosition`, `Loan`, `FxDeal` |
+| **korebank.korenet.cloud** | Core Ledger, Payments Hub, Treasury, FX, Lending, Deposits, Regulatory, Customer 360 | `Account`, `LedgerEntry`, `PaymentOrder`, `TreasuryPosition`, `Loan`, `FxDeal` |
 
 **Ubiquitous invariants (all contexts):** every aggregate carries a canonical
 `KoreID` lineage anchor (`ENFORCE_KOREID`); state is the fold of an immutable event
