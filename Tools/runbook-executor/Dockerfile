@@ -43,6 +43,10 @@ COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/ingress.yaml
 COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/service.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/service.yaml
 COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/serviceaccount.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/serviceaccount.yaml
 COPY docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml ./docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml
+COPY Scripts/rb_korebank_site_rollout_001.py ./Scripts/rb_korebank_site_rollout_001.py
+COPY config/runbooks/RB-KOREBANK-SITE-ROLLOUT-001.yaml ./config/runbooks/RB-KOREBANK-SITE-ROLLOUT-001.yaml
+COPY config/pipeline-project-domain-map.yaml ./config/pipeline-project-domain-map.yaml
+COPY config/fleet/service-inventory.option3.yaml ./config/fleet/service-inventory.option3.yaml
 
 # Stage 2: Runtime
 FROM node:20-alpine AS runtime
