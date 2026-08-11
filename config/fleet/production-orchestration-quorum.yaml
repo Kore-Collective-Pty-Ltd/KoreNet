@@ -1,11 +1,11 @@
-# Fleet production orchestration quorum - all 42 production agents (Option 3 baseline).
+# Fleet production orchestration quorum - all 53 production agents (Option 3 baseline).
 # Used by bank-integration and sovereign go-live orchestrators for BPM routing + evidence.
 # Benjii Prime is the sovereign quorum authority (supersedes benjii + general-benjii).
 version: "1.0.0"
 mode: FAIL_CLOSED
 updatedAt: 2026-06-18T00:00:00Z
 registryRef: infra/agent-registry/agents.yaml
-expectedAgentCount: 42
+expectedAgentCount: 53
 
 commandTriad:
   quorumAuthority: benjii-prime
@@ -52,7 +52,17 @@ phases:
   - id: MESH_CONTINUITY
     title: Mesh discovery and disaster continuity relay
     primary: koremesh
-    support: [quantum-satellite-mesh, korehq, sovereign-cloud]
+    support: [quantum-satellite-mesh, korehq, sovereign-cloud, topology-agent]
+
+  - id: COMMUNICATION_FABRIC
+    title: Two-way Teams, Graph, Adaptive Card, and EventBus communication fabric
+    primary: graph-agent
+    support: [orchestrator, hydration-agent, hachiko, koremesh]
+
+  - id: DOMAIN_ORCHESTRATION_WORKERS
+    title: Liquidity, corridor, chain, and settlement evidence workers
+    primary: orchestrator
+    support: [liquidity-oracle-agent, liquidity-agent, corridor-agent, chain-index-agent, settlement-reconciliation-agent]
 
   - id: MCP_DATA_PLANE
     title: MCP fleet readiness and Fabric-gated write surface (17/17)
@@ -69,7 +79,7 @@ phases:
   - id: COMPLIANCE_AUDIT
     title: Compliance evidence and immutable audit trail
     primary: the-scribe
-    support: [inspector-gadget, lex, the-jurist, the-dominatrix]
+    support: [inspector-gadget, lex, the-jurist, the-dominatrix, kore-ops-01]
 
   - id: INTELLIGENCE
     title: Predictive analytics and ML pipeline context
@@ -136,7 +146,7 @@ phases:
   - id: UNIFIED_ECOSYSTEM
     title: Full ecosystem enhance validate cross-integrate monitor deploy
     primary: benjii-prime
-    support: [sovereign-cloud, copilot-prime, mass, hachiko, eternal-dragon-kingdom]
+    support: [sovereign-cloud, copilot-prime, mass, hachiko, eternal-dragon-kingdom, autonomous-operator]
 
 bankIntegrationPhases:
   - id: PROBE_OUTSTANDING

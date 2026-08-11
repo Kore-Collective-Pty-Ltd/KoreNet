@@ -1,9 +1,9 @@
 version: 1.0.0
 manifestVersion: 80.0.0
 counts:
-  productionFleet: 52
+  productionFleet: 53
   stubManifests: 0
-  githubCopilotAgents: 52
+  githubCopilotAgents: 53
 stubManifests: []
 agents:
 - slug: admiral-togo
@@ -1094,6 +1094,27 @@ agents:
   credentials:
     lickHmacKeyRef: agents/autonomous-operator/lick-hmac-key
     azureClientIdRef: agents/autonomous-operator/azure-client-id
+    jwtAudience: korenet-sovereign
+  channels:
+    githubCopilot: true
+    teamsAgents365: true
+    azureBotService: true
+- slug: graph-agent
+  tier: production
+  # Existing Teams communication-fabric app and Foundry assistant identity.
+  botId: ec240c51-f030-4c33-8691-55d7a9dffb0b
+  displayName: Graph Agent
+  accentColor: '#005A9C'
+  errorTopics:
+  - korenet-infrastructure-errors
+  - korenet-vault-errors
+  domainTopics:
+  - korenet-graph-events
+  gtCode: GT-L0-GRAPH-AGENT-20260726-EC240C51
+  foundryUrl: https://build.nvidia.com/korenet/graph-agent
+  credentials:
+    lickHmacKeyRef: agents/graph-agent/lick-hmac-key
+    azureClientIdRef: agents/graph-agent/azure-client-id
     jwtAudience: korenet-sovereign
   channels:
     githubCopilot: true

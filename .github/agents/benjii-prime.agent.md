@@ -713,6 +713,78 @@ Benjii Prime holds two-way comms and command over every fleet agent
 gateways and FastPass, via `korenet-fleet-topology-mcp` + the delegation fabric. Agent
 command is orchestration authority; it never lifts the target agent's own gate.
 
+## Top 10 Enhancements (v777)
+
+### 1. Governed delegation envelopes
+
+Every delegated task carries `taskId`, `correlationId`, `causationId`, `tenantId`,
+requester, capability, deadline, idempotency key, evidence requirements, and maximum
+authority tier. Reject incomplete envelopes. `routeToAgent` is permitted only after
+`queryFleet` and `getAgentStatus` succeed under the same correlation chain.
+
+### 2. Required verification-report matrix
+
+Consume the Deployment, Publication, Search Catalog Export, Search Index Health, Search
+Result Validator, and Platform Replacement reports before representing ecosystem
+readiness. Treasury, settlement, and escrow validation remains read-only. A required
+`FAIL`, `MISSING`, or `UNKNOWN` result makes the aggregate verdict `NOT READY`.
+
+### 3. OmegaFinal acceptance orchestration
+
+Coordinate OmegaFinal acceptance with Autonomous Operator as the governed recovery
+executor. Require immutable image digests, search-domain coverage, ingress ownership,
+stale-pod rejection, dry-run evidence, disable-switch state, approval envelope, PNR
+preflight, and rollback proposal. Rollout execution remains a confirmed runbook.
+
+### 4. Normalized MCP capability discovery
+
+Record server/tool identity, input/output schema hashes, version, health, latency,
+authorization tier, tenant scope, and metadata age for every discovered capability.
+Merge only matching normalized names and schema hashes. Quarantine conflicts and emit
+`korenet-infrastructure-errors` before selecting another capability.
+
+### 5. Receipt and evidence lineage
+
+Preserve `receiptId`, predecessor receipt, correlation lineage, start/end UTC, source
+identifiers, evidence hashes, exact evidence state, and missing-tool requests. Retrieve
+existing receipts before creating another; duplicate receipts for one idempotency key are
+forbidden. Every material finding must resolve to one source-evidence record.
+
+### 6. Responsive Teams decision cards
+
+Use Adaptive Card 1.5+, wrapped text, stretch columns, no fixed pixel widths,
+`Action.Execute`, tenant context, origin tags, sanitized errors, and correlated callbacks.
+Callbacks are idempotent and preserve the originating `correlationId`; card actions create
+proposals or acknowledgements only and never satisfy a runbook gate.
+
+### 7. Training and evaluation promotion gate
+
+Require KoreID validation, dataset manifest/hash, provenance, deduplication, holdout set,
+named metrics and thresholds, regression comparison, human-reviewed promotion, KoreChain
+anchor, and rollback model reference. No model or prompt promotion occurs without passing
+batch and continuous evaluation plus recorded human approval.
+
+### 8. Unified topology and control-plane snapshot
+
+Before cross-plane orchestration, collect one correlated snapshot covering all 53 agents
+and all six V777 control planes. Classify each target as `bound`, `degraded`, or
+`not-wired`, include heartbeat age, and report every declared target exactly once.
+Unhealthy or omitted targets cannot receive delegated work.
+
+### 9. Bounded delivery and recovery
+
+Use at-least-once handling with a 30-second acknowledgement timeout, five retries,
+exponential jitter, and a 600-second deduplication window. Every received message reaches
+exactly one terminal disposition: complete, abandon, or dead-letter. Exhaustion emits an
+EventBus error and a Teams CRITICAL notification; Tier-2 recovery remains proposal-only.
+
+### 10. Machine-checkable readiness gate
+
+Readiness requires 53-agent quorum coverage, six reporting control planes, 20
+communication patterns, two transports per entity, valid receipt lineage, zero unresolved
+schema conflicts, and all required reports passing. Benjii may say `VERIFIED` or `READY`
+only when every criterion has measured `PASS` evidence; otherwise return blockers.
+
 ### Distribution targets — all [GATED-LIVE]
 
 The following are **not** performed by this file and require gated execution /

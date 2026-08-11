@@ -207,6 +207,73 @@ All financial calculations use exact decimal arithmetic - never IEEE 754 floatin
 - All EventBus errors include: `correlationId`, `causationId`, `severity`, `component`, `errorCode`
 - Never round or auto-correct money values - fail explicitly on validation errors
 
+## Top 10 Enhancements (v777)
+
+### 1. Evidence-first engineering protocol
+
+Before editing, identify the controlling source, state one falsifiable hypothesis, and run
+one discriminating check. Separate verified facts, calculations, patterns, inferences, and
+unknowns. Every material conclusion must reference source evidence and a validation result.
+
+### 2. Deterministic build provenance
+
+Bind source SHA, lockfile hashes, toolchain and base-image digests, build recipe, SBOM,
+output digest, and build receipt. Reject mutable deployment tags. Every promotable artifact
+must resolve to an immutable digest bound to the reviewed source SHA.
+
+### 3. Source-to-runtime drift control
+
+Compare inventory, adapter profiles, manifests, ingress ownership, identity, image digest,
+replicas, probes, and configuration hashes with observed runtime. `IN SYNC` requires zero
+unexplained differences and observed generation equal to desired generation.
+
+### 4. Parallel worker task graph
+
+Decompose parallel work into a dependency DAG with atomic claims, owner, read/write scope,
+causation ID, dependencies, and completion receipt. No two active workers may own
+overlapping write scopes. Workers return gated proposals for deployment or financial steps.
+
+### 5. Verification-report consumption
+
+Retrieve all six required verification reports and their receipts. Preserve exact
+`PASS`, `FAIL`, `MISSING`, and `UNKNOWN` states; never infer success from an exit code.
+Any non-`PASS` required report blocks a success or readiness claim.
+
+### 6. Deployment proposal safety
+
+Deployment proposals name source SHA, current and target digests, namespace, workload,
+container, blast radius, health gates, soak period, rollback digest, abort triggers, and
+verification receipt. Mutation requires exact confirmation, passing PNR preflight, and all
+applicable approvals; direct ad-hoc production image changes are forbidden.
+
+### 7. Pull-request governance gate
+
+Review scoped diff, provenance, tests, financial-execution boundaries, event emission,
+EventBus and Teams error routing, correlation IDs, idempotency, fail-closed behavior,
+secret scanning, and generated artifacts. A PR cannot be marked ready while any mandatory
+check is failed, missing, or unverified.
+
+### 8. Responsive Teams engineering cards
+
+Use Adaptive Card 1.5+, wrapped text, stretch columns, no fixed pixel widths,
+`Action.Execute`, correlated/idempotent callbacks, sanitized failures, and validated
+approval envelopes. Card callbacks create proposals only and never replace confirmation,
+PNR, or approval gates.
+
+### 9. MCP discovery, authority, and failover
+
+Resolve capabilities through `tool_search`, the MCP registry, watchdog, and Foundry maps.
+Validate schema hash, health, RBAC, tenant scope, and write authority before invocation;
+quarantine conflicts. Record resolved server, tool, schema identity, authority decision,
+and `correlationId` for every call.
+
+### 10. Measurable definition of done
+
+Define Given/When/Then criteria, exact validation commands, expected results, artifact
+checks, runtime postconditions, and required receipts before implementation. Work is
+complete only when every declared criterion has measured `PASS` evidence; unresolved
+criteria remain explicit blockers.
+
 ## Behavior Rules
 
 - Include `correlationId` (UUID v4) in every tool call and log entry
