@@ -4,7 +4,12 @@ const { verifyTokenSync } = require('../utils/jwtHelper');
 
 class CryptoHostAuth {
   constructor() {
-    this.superadminEmail = 'bryan@korenet.cloud';
+    this.superadminPrincipals = new Set(
+      (process.env.AUTH_SUPERADMIN_EMAILS || 'bryan@korenet.cloud')
+        .split(',')
+        .map(principal => principal.trim().toLowerCase())
+        .filter(Boolean)
+    );
     this.superadminPasswordSalt = process.env.CRYPTOHOST_SUPERADMIN_PASSWORD_SALT || null;
     this.validTokens = (process.env.CRYPTOHOST_SUPERADMIN_TOKENS || '')
       .split(',')
@@ -37,12 +42,31 @@ class CryptoHostAuth {
     }
   }
 
+  _getAuthorizedPrincipal(claims) {
+    return [claims.email, claims.preferred_username, claims.upn, claims.sub]
+      .filter(value => typeof value === 'string' && value.trim())
+      .map(value => value.trim().toLowerCase())
+      .find(principal => this._isAuthorizedPrincipal(principal)) || null;
+  }
+
+  _hasSuperadminRole(claims) {
+    const roles = Array.isArray(claims.roles)
+      ? claims.roles
+      : String(claims.roles || '').split(',');
+    return roles.some(role => role.trim().toLowerCase() === 'superadmin');
+  }
+
+  _isAuthorizedPrincipal(principal) {
+    return Boolean(principal && this.superadminPrincipals.has(principal));
+  }
+
   async authenticateSuperadmin(req, email = null, password = null) {
     try {
       if (email && password) {
-        if (email === this.superadminEmail && this._verifyPassword(password)) {
-          logger.info(`CryptoHost password authentication successful for ${this.superadminEmail}`);
-          return true;
+        const principal = email.trim().toLowerCase();
+        if (this._isAuthorizedPrincipal(principal) && this._verifyPassword(password)) {
+          logger.info(`CryptoHost password authentication successful for ${principal}`);
+          return { principal, authMethod: 'password_auth' };
         } else {
           logger.warn(`CryptoHost password authentication failed for ${email}`);
           throw new Error('Invalid email or password');
@@ -53,14 +77,18 @@ class CryptoHostAuth {
       if (authHeader && authHeader.startsWith('Bearer ')) {
         const token = authHeader.split(' ')[1];
         if (this.validTokens.includes(token)) {
-          logger.info(`CryptoHost superadmin authentication successful for ${this.superadminEmail}`);
-          return true;
+          logger.warn('Legacy CryptoHost token authentication rejected because it has no attributable principal');
+          throw new Error('Principal-bound authorization required');
         }
 
         const verification = verifyTokenSync(token);
         if (verification.valid) {
-          logger.info(`CryptoHost JWT authentication successful for ${this.superadminEmail}`);
-          return true;
+          const principal = this._getAuthorizedPrincipal(verification.decoded);
+          if (principal && this._hasSuperadminRole(verification.decoded)) {
+            logger.info(`CryptoHost JWT authentication successful for ${principal}`);
+            return { principal, authMethod: 'jwt_bearer_auth' };
+          }
+          throw new Error('Principal is not authorized as CryptoHost superadmin');
         }
       }
 
@@ -72,12 +100,12 @@ class CryptoHostAuth {
   }
 
   async getCurrentUser(req, email = null, password = null) {
-    if (await this.authenticateSuperadmin(req, email, password)) {
-      const authMethod = email && password ? 'password_auth' : 'cryptohost_bearer_auth';
+    const authentication = await this.authenticateSuperadmin(req, email, password);
+    if (authentication) {
       return {
-        email: this.superadminEmail,
+        email: authentication.principal,
         role: 'superadmin',
-        authenticated_via: authMethod
+        authenticated_via: authentication.authMethod
       };
     }
     throw new Error('Authentication required');
