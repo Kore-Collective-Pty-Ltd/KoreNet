@@ -1,0 +1,64 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: abnamro-route-repair-ingress-reader
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+rules:
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: abnamro-route-repair-ingress-reader
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: abnamro-route-repair-ingress-reader
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: abnamro-route-repair-executor
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+rules:
+  - apiGroups: ["discovery.k8s.io"]
+    resources: ["endpointslices"]
+    verbs: ["get", "list"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["create"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    resourceNames: ["abnamro-tenant"]
+    verbs: ["get", "update", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: abnamro-route-repair-executor
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: abnamro-route-repair-executor
