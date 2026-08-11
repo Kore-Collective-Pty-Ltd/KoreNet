@@ -420,7 +420,7 @@ orchestrationGovernance:
 # ---------------------------------------------------------------------------
 fleet:
   root: .github/agents
-  count: 43
+  count: 53
   inheritance:
     primaryPolicyFile: AGENTS.md
     repoDoctrineFile: .github/copilot-instructions.md
@@ -535,7 +535,7 @@ fleet:
         compulsory: true
         uniform: true
         entityClasses:
-          - fleet-agents               # all 42 agents (FLEET_AGENT)
+          - fleet-agents               # all 53 agents (FLEET_AGENT)
           - platform-apps              # copilot, korenet, teams (PLATFORM_APP)
           - control-planes             # control-plane-mcp, KoreOps.PNR, GBCC, KORS
           - master-control-planes      # benjii-prime single-authority control plane

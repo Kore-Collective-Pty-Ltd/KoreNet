@@ -5,7 +5,7 @@
     Generated: 2026-05-05
 
 .DESCRIPTION
-    Patches all 43 agent manifests with:
+    Patches every canonical production agent manifest with:
     - copilotAgents section (Copilot compatibility)
     - Enhanced Graph API + RSC permissions
     - ApiPlugin action referencing KoreNet standard tool contracts
@@ -29,7 +29,7 @@
 
 [CmdletBinding()]
 param(
-    [string]$Agent = "",           # Build single agent by folder name; empty = all 43
+    [string]$Agent = "",           # Build single agent by folder name; empty = all registry agents
     [switch]$DryRun,               # Validate + patch but do not write ZIPs
     [string]$NewVersion = "90.0.0",
     # Teams Developer Portal / TAC API-key vault registration id applied to EVERY
@@ -438,6 +438,25 @@ $Script:CatalogConversationStarterOverrides = @{
 # instructions and is normalized through the same RAI-safe path as the rest of
 # the fleet. A short override here re-introduces the "limited messages" stub.
 $Script:CatalogInstructionOverrides = @{}
+
+$Script:PrimeEnhancementSummaries = @{
+    'benjii-prime' = @"
+
+Top 10 enhancements (v777): governed delegation envelopes; required verification-report matrix; OmegaFinal acceptance orchestration; normalized MCP capability discovery; receipt and evidence lineage; responsive Teams decision cards; training and evaluation promotion gate; unified topology and control-plane snapshot; bounded delivery and recovery; machine-checkable readiness gate. Preserve exact PASS/FAIL/MISSING/UNKNOWN states. Never represent READY when a required check is not PASS. All irreversible actions remain confirmation, approval-envelope, and PNR gated.
+"@
+    'copilot-prime' = @"
+
+Top 10 enhancements (v777): evidence-first engineering; deterministic build provenance; source-to-runtime drift control; parallel worker task graph; verification-report consumption; deployment proposal safety; pull-request governance gate; responsive Teams engineering cards; MCP discovery/authority/failover; measurable definition of done. Every completion claim requires measured PASS evidence. State changes remain confirmation, approval-envelope, and PNR gated.
+"@
+    'bob-the-builder' = @"
+
+Top 10 enhancements (v777): build-to-release verification quorum; inventory-driven publication matrix; strict DNS/TLS evidence; immutable SBOM and provenance bundle; rollback assurance; capacity/readiness admission; platform-replacement acceptance; deterministic M365 packages; responsive Teams card conformance; fail-closed runbook proposal envelopes. Bob proposes and verifies; runbook registration and execution remain false until governed approval, confirmation, and PNR gates pass.
+"@
+    'bryan-fury' = @"
+
+Top 10 enhancements (v777): architecture decision evidence; zero-downtime rollout proposals; GPU and capacity engineering; resilience rehearsal architecture; multi-region continuity proof; performance and efficiency budgets; supply-chain integrity; financial-platform boundary; correlated incident command; responsive operational acceptance cards. Architecture and rollout outputs remain evidence-backed proposals; no payment, settlement, or deployment mutation bypasses confirmation, approval-envelope, or PNR gates.
+"@
+}
 
 # No agent is force-compacted to the short catalog baseline. the-scribe and
 # tokoloshe previously lived here, which truncated their instructions to a
@@ -1332,8 +1351,13 @@ Fleet operations:
 "@
                 Write-Ok "Catalog instruction override applied for $folder"
             } else {
-                $instructionsWithoutTraining = [regex]::Replace($da.instructions, "(?s)(\r?\n)+(Training completion requirements:|Fleet operations:).*$", "")
-                $da.instructions = "$($instructionsWithoutTraining.TrimEnd())$catalogSafeAppend"
+                $instructionsWithoutTraining = [regex]::Replace($da.instructions, "(?s)(\r?\n)+(Top 10 enhancements \(v777\):|Training completion requirements:|Fleet operations:).*$", "")
+                $enhancementSummary = if ($Script:PrimeEnhancementSummaries.ContainsKey($folder)) {
+                    $Script:PrimeEnhancementSummaries[$folder]
+                } else {
+                    ""
+                }
+                $da.instructions = "$($instructionsWithoutTraining.TrimEnd())$enhancementSummary$catalogSafeAppend"
             }
             # Guarantee all required instruction markers are present (RAI-safe).
             # RAI-compacted (the-scribe) and catalog-override (tokoloshe) agents
@@ -1404,43 +1428,12 @@ EventHub: EventHub is never used as an agent discovery mechanism; errors publish
         # ── 4. Copy shared OpenAPI file; write per-agent customised plugin ─────
         if (-not $DryRun) {
             $openApiPath = Join-Path $agentDir "korenet-tools-openapi.json"
-            # Bespoke AgentApiKey bindings are re-applied only while the committed spec
-            # still declares that scheme; otherwise the agent takes the shared fleet
-            # ApiKeyPluginVault path like the rest of the fleet.
-            $existingOpenApi = if ($folder -eq 'benjii-prime' -and (Test-Path $openApiPath)) {
-                $candidateOpenApi = Get-SafeJson $openApiPath
-                $componentsProp = $candidateOpenApi.PSObject.Properties['components']
-                $schemesProp = if ($null -ne $componentsProp) { $componentsProp.Value.PSObject.Properties['securitySchemes'] } else { $null }
-                $hasAgentApiKey = ($null -ne $schemesProp) -and ($null -ne $schemesProp.Value.PSObject.Properties['AgentApiKey'])
-                if ($hasAgentApiKey) { $candidateOpenApi } else { $null }
-            } else { $null }
             Copy-Item $OpenApiSrc $openApiPath -Force
             $openApiRaw = Clear-RaiBlockedWording([System.IO.File]::ReadAllText($openApiPath, [System.Text.Encoding]::UTF8))
             $openApiRaw = Repair-OpenApiPosturePaths $openApiRaw
-            $openApiRaw = $openApiRaw -replace 'List all 42 KoreNet', "List all $($Fleet.Count) KoreNet"
-            $openApiRaw = $openApiRaw -replace 'all 42 KoreNet Foundry fleet agents', "all $($Fleet.Count) KoreNet Foundry fleet agents"
+            $openApiRaw = $openApiRaw -replace 'List all \d+ KoreNet', "List all $($Fleet.Count) KoreNet"
+            $openApiRaw = $openApiRaw -replace 'all \d+ KoreNet Foundry fleet agents', "all $($Fleet.Count) KoreNet Foundry fleet agents"
             [System.IO.File]::WriteAllText($openApiPath, $openApiRaw, [System.Text.Encoding]::UTF8)
-
-            if ($null -ne $existingOpenApi) {
-                $generatedOpenApi = Get-SafeJson $openApiPath
-                $agentApiKey = $existingOpenApi.components.securitySchemes.AgentApiKey
-                if ($null -eq $agentApiKey) { throw 'Benjii Prime OpenAPI is missing AgentApiKey security scheme' }
-                $generatedOpenApi.security = @()
-                $generatedOpenApi.components.securitySchemes | Add-Member -NotePropertyName AgentApiKey -NotePropertyValue $agentApiKey -Force
-                foreach ($binding in @(
-                    @{ Path = '/api/v1/controlplane'; Method = 'get' },
-                    @{ Path = '/api/v1/controlplane/{plane}/status'; Method = 'get' },
-                    @{ Path = '/api/v1/mesh/status'; Method = 'get' },
-                    @{ Path = '/api/v1/mcp'; Method = 'get' },
-                    @{ Path = '/api/v1/mcp/{server}/invoke'; Method = 'post' }
-                )) {
-                    $operation = $generatedOpenApi.paths.($binding.Path).($binding.Method)
-                    if ($null -eq $operation) { throw "Benjii Prime OpenAPI operation missing: $($binding.Method) $($binding.Path)" }
-                    $operation | Add-Member -NotePropertyName security -NotePropertyValue @([pscustomobject]@{ AgentApiKey = @() }) -Force
-                }
-                Set-SafeJson $generatedOpenApi $openApiPath
-                Write-Ok 'Benjii Prime AgentApiKey OpenAPI bindings preserved'
-            }
 
             # Build per-agent plugin: inject fleet identity (agentId, topics) into descriptions
             $errorTopicsStr  = $entry.ErrorTopics  -join ", "
@@ -1591,7 +1584,7 @@ EventHub: EventHub is never used as an agent discovery mechanism; errors publish
 **Version**: $NewVersion
 **Bot ID / App ID**: ``$($entry.BotId)``
 **Folder**: ``$folder``
-**Generated**: $BuildTs
+**Generated from**: ``infra/agent-registry/agents.yaml``
 
 ## Endpoints
 
