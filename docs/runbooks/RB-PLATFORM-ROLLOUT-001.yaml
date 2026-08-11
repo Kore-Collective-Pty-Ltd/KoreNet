@@ -1,7 +1,7 @@
 runbookId: RB-PLATFORM-ROLLOUT-001
 version: v1
-status: GOVERNANCE_REVIEW
-title: KoreNet unified agent platform control-plane rollout (korenet-copilot)
+status: ACTIVE
+title: KoreNet Platform, Agent, and Watchdog control-plane rollout
 
 # Gated Tier-2 rollout of the KoreNet.Platform control plane (Tool Hub / MCP / governance /
 # orchestration). This runbook DEFINES the gate; it does not self-execute. Execution is only
@@ -31,22 +31,20 @@ governance:
   moneyMovement: false
   authorityRecord: docs/runbooks/registration/QUORUM_REQUEST_RB-PLATFORM-ROLLOUT-001.json
 
-# Non-secret rollout inputs. imageDigest MUST be a pinned digest (never :latest) produced by
-# the ACR build. clientId is a UAMI client-id (an identifier, not a secret).
+# Non-secret rollout inputs. Both images MUST be immutable ACR digests.
 inputs:
-  namespace: korenet-copilot
-  imageRepository: korenetsacr.azurecr.io/platform/korenet-platform
-  imageDigest: "" # e.g. sha256:... — set at proposal time from the ACR build
-  uamiClientId: "" # azure.workload.identity/client-id for korenet-platform-sa
-  ingressHost: platform.korenet.cloud
-  manifest: deploy/k8s/korenet-platform.yaml
-  secretProviderClass: deploy/k8s/korenet-platform/secretproviderclass.yaml
+  platformImage: ""
+  watchdogImage: ""
+  executionIntentObject:
+    runbookId: RB-PLATFORM-ROLLOUT-001
+    requestedAction: COMPLETE_CONTROL_PLANES
+    verificationOnly: false
 
 armingGateSequence:
   - id: policy-parse
     requirement: armed contract toggles match runbook
-  - id: image-digest-pinned
-    requirement: "inputs.imageDigest starts with 'sha256:' (no floating tags)"
+  - id: image-digests-pinned
+    requirement: "platformImage and watchdogImage are allow-listed korenetsacr @sha256 references"
     failClosedOnUnset: true
   - id: pnr-preflight
     requirement: "state == Armed AND killSwitchArmed == false AND reachable"
@@ -60,25 +58,25 @@ armingGateSequence:
 
 # Ordered, idempotent, health-gated steps the executor performs once the gate opens.
 executionPlan:
-  - id: apply-secretproviderclass
-    action: kubectl-apply
-    file: deploy/k8s/korenet-platform/secretproviderclass.yaml
-    note: "no-op if the platform needs no secrets (Workload Identity for Service Bus, OIDC authority for JWT)"
   - id: apply-workload
     action: kubectl-apply
     file: deploy/k8s/korenet-platform.yaml
     mutations:
-      - "set image to {inputs.imageRepository}@{inputs.imageDigest}"
-      - "set serviceAccount annotation azure.workload.identity/client-id = {inputs.uamiClientId}"
+      - "set Platform image to {inputs.platformImage}"
+      - "render existing Watchdog Helm owner with {inputs.watchdogImage}"
   - id: rollout-status
     action: kubectl-rollout-status
     target: deployment/korenet-platform
     namespace: korenet-copilot
     timeoutSeconds: 180
   - id: health-gate
-    action: http-get
-    url: https://platform.korenet.cloud/readyz
-    expect: "200"
+    action: http-get-json
+    urls:
+      - https://platform.korenet.cloud/health
+      - https://platform.korenet.cloud/mcp
+      - https://watchdog.korenet.cloud/health
+      - https://watchdog.korenet.cloud/api/v1/watchdog/status
+    expect: "200 and contract-valid JSON"
   - id: rollback-on-failure
     action: kubectl-rollout-undo
     target: deployment/korenet-platform
@@ -99,3 +97,4 @@ currentStatus:
   pnrState: unknown
   imageDigestPinned: false
   gateDecision: REFUSED
+  implementationStatus: READY
