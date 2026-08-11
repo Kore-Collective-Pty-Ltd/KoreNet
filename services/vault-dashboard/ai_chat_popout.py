@@ -24,7 +24,7 @@ Backend behaviour:
   - GET  /ai-chat/widget.css       — widget styling
   - GET  /ai-chat/api/personas     — list of personas + fleet agents
   - GET  /ai-chat/api/health       — connectivity probe
-  - POST /ai-chat/api/chat         — chat turn (forwards to korenet-api)
+  - POST /ai-chat/api/chat         — chat turn (proxies to /api/v1/agent/chat)
 
 The widget falls back gracefully when the upstream is unavailable — it
 renders the menu and an informative error inline; it never breaks the
@@ -96,8 +96,8 @@ PERSONAS: List[Dict[str, str]] = [
         "scope": "resilience",
     },
     {
-        "id": "benjii",
-        "name": "Benjii",
+        "id": "benjii-prime",
+        "name": "Benjii Prime",
         "role": "Strategic AI orchestrator · QUEST command + quantum architecture",
         "scope": "strategy",
     },
@@ -136,12 +136,6 @@ PERSONAS: List[Dict[str, str]] = [
         "name": "Frontliners",
         "role": "First-response squad · support triage + bank escalations",
         "scope": "support",
-    },
-    {
-        "id": "general-benjii",
-        "name": "General Benjii",
-        "role": "QUEST operator quorum commander · Kore Nation authority",
-        "scope": "command",
     },
     {
         "id": "hachiko",
@@ -252,14 +246,10 @@ PERSONAS: List[Dict[str, str]] = [
 # Configuration (env-driven, no defaults that would mask config errors)
 # ────────────────────────────────────────────────────────────────────────────
 
-# Primary upstream — african-ai-engine (sidecar / cluster service)
-AFRICAN_AI_URL = os.getenv(
-    "AFRICAN_AI_URL", "http://african-ai-engine.default.svc.cluster.local"
+# Canonical KoreNet API. This endpoint owns Foundry/Azure OpenAI fallback logic.
+KORENET_API_URL = os.getenv(
+    "KORENET_API_URL", "http://korenet-api.default.svc.cluster.local:8080"
 )
-# Secondary — kore-ai (governance / compliance answers)
-KORE_AI_URL = os.getenv("KORE_AI_URL", "http://kore-ai.default.svc.cluster.local")
-# Tertiary — Azure AI Foundry / OpenAI-compatible
-AZURE_AI_FOUNDRY_URL = os.getenv("AZURE_AI_FOUNDRY_URL", "")
 # Brand for the floating button
 PORTAL_BRAND = os.getenv("PORTAL_BRAND", "KoreNet")
 # Service identifier so backend can attribute the chat turn
@@ -273,17 +263,45 @@ def _correlation_id() -> str:
     return request.headers.get("X-Correlation-ID") or str(uuid.uuid4())
 
 
+def _agent_chat_url() -> str:
+    base = KORENET_API_URL.rstrip("/")
+    if base.endswith("/api/v1"):
+        return f"{base}/agent/chat"
+    return f"{base}/api/v1/agent/chat"
+
+
+def _service_headers(corr: str) -> Dict[str, str]:
+    headers = {
+        "X-Correlation-ID": corr,
+        "X-Source": PORTAL_SERVICE,
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    }
+    incoming_bearer = request.headers.get("Authorization", "").strip()
+    cookie_bearer = request.cookies.get("korenet_auth", "").strip()
+    configured_bearer = os.getenv("KORENET_BEARER_TOKEN", "").strip()
+    if incoming_bearer.startswith("Bearer "):
+        headers["Authorization"] = incoming_bearer
+    elif cookie_bearer:
+        headers["Authorization"] = f"Bearer {cookie_bearer}"
+    elif configured_bearer:
+        headers["Authorization"] = f"Bearer {configured_bearer}"
+    service_key = (
+        os.getenv("KORENET_SERVICE_SECRET", "").strip()
+        or os.getenv("KORENET_SERVICE_KEY", "").strip()
+    )
+    if service_key:
+        headers["X-KoreNet-Service-Key"] = service_key
+    return headers
+
+
 def _post(url: str, body: Dict[str, Any], corr: str) -> Dict[str, Any]:
     """Single outbound POST. Returns structured `{ok, ...}` envelope."""
     try:
         r = requests.post(
             url,
             json=body,
-            headers={
-                "X-Correlation-ID": corr,
-                "X-Source": PORTAL_SERVICE,
-                "Content-Type": "application/json",
-            },
+            headers=_service_headers(corr),
             timeout=CHAT_TIMEOUT,
         )
         if r.status_code >= 500:
@@ -320,11 +338,7 @@ def health():
         "ok": True,
         "service": PORTAL_SERVICE,
         "personas_loaded": len(PERSONAS),
-        "upstreams": {
-            "african_ai": AFRICAN_AI_URL,
-            "kore_ai": KORE_AI_URL,
-            "azure_ai_foundry": bool(AZURE_AI_FOUNDRY_URL),
-        },
+        "upstreams": {"korenet_agent_chat": _agent_chat_url()},
         "correlation_id": corr,
     }
     return jsonify(res)
@@ -352,27 +366,26 @@ def chat():
         )
 
     persona_id = body.get("persona") or "sovereign-cloud"
+    if persona_id in {"benjii", "general-benjii"}:
+        persona_id = "benjii-prime"
     persona = next((p for p in PERSONAS if p["id"] == persona_id), PERSONAS[0])
 
     forward = {
-        "prompt": prompt,
-        "persona": persona,
+        "message": prompt,
+        "agentId": persona["id"],
+        "agentName": persona["name"],
+        "model": body.get("model") or "",
         "history": body.get("history", []),
-        "kore_id": body.get("kore_id", ""),
-        "scope": body.get("scope") or PORTAL_SERVICE,
-        "correlation_id": corr,
+        "correlationId": corr,
     }
 
-    primary = _post(f"{AFRICAN_AI_URL}/chat", forward, corr)
-    secondary: Optional[Dict[str, Any]] = None
-    if not primary.get("ok"):
-        secondary = _post(f"{KORE_AI_URL}/chat", forward, corr)
+    primary = _post(_agent_chat_url(), forward, corr)
 
     return jsonify(
         {
-            "ok": primary.get("ok") or bool(secondary and secondary.get("ok")),
+            "ok": bool(primary.get("ok")),
             "primary": primary,
-            "secondary": secondary,
+            "secondary": None,
             "persona": persona,
             "correlation_id": corr,
         }
@@ -516,14 +529,17 @@ def _widget_js() -> str:
 
     fetch('/ai-chat/api/chat', {{
       method: 'POST',
-      headers: {{ 'Content-Type': 'application/json' }},
+      headers: {{ 'Content-Type': 'application/json', 'Accept': 'application/json' }},
       body: JSON.stringify({{
         prompt: txt,
         persona: current.id,
         history: history.slice(-20),
         scope: SERVICE
       }})
-    }}).then(function(r){{ return r.json(); }})
+    }}).then(function(r){{
+        if(r.status === 401) throw new Error('session-expired');
+        return r.json();
+      }})
       .then(function(j){{
         setTyping(false);
         btn.disabled = false;
@@ -542,7 +558,11 @@ def _widget_js() -> str:
       .catch(function(err){{
         setTyping(false);
         btn.disabled = false;
-        addMsg('error', 'AI offline (' + (err && err.message || 'network') + '). Menu still works.');
+        if(err && err.message === 'session-expired'){{
+          addMsg('error', 'Your session expired. Sign in again, then retry your message.');
+        }} else {{
+          addMsg('error', 'AI offline (' + (err && err.message || 'network') + '). Menu still works.');
+        }}
       }});
   }}
 
