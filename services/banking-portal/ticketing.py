@@ -165,7 +165,7 @@ def handoff(ticket_id: str):
         f"<h3>Ticket #{ticket_id} — {ticket.get('subject','(no subject)')}</h3>"
         f"<p><b>Status:</b> {ticket.get('status','?')} &nbsp; <b>KoreId:</b> {ticket.get('kore_id','?')}</p>"
         f"<p>{ticket.get('description','(no description)')}</p>"
-        f"<p><a href=\"https://banking.korenet.cloud/customer/{ticket.get('kore_id','')}\">Open 360</a></p>"
+        f"<p><a href=\"https://korebank.korenet.cloud/customer/{ticket.get('kore_id','')}\">Open 360</a></p>"
     )
     graph_result = _graph(
         "POST",
