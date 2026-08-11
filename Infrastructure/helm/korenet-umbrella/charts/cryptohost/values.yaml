@@ -70,6 +70,8 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
+  - name: AUTH_SUPERADMIN_EMAILS
+    value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,shaun-johannes
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
