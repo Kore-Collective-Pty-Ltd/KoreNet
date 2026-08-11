@@ -36,15 +36,19 @@ const categories: Record<string, ReadonlyArray<[string, string | null]>> = {
   ],
   coreVerification: [
     ['Run System Verification', null],
-    ['DNS / SSL Verification', null],
-    ['Site Health', 'banking-site-validator'],
-    ['API Health', 'fabric-integration'],
+    ['Deployment Verification', 'deployment-verification'],
+    ['Publication Verification', 'publication-verification'],
+    ['DNS / SSL Verification', 'dns-ssl-verification'],
+    ['Site Health', 'site-health'],
+    ['API Health', 'api-health'],
+    ['Platform Replacement Validation', null],
     ['503 Diagnostic', null],
     ['Routing Verification', null],
   ],
   searchAndAudit: [
     ['Global Search Verification', 'global-search-verify'],
     ['Search Bar Visibility', 'search-bar-visibility'],
+    ['Search Catalog Export', 'search-catalog-export'],
     ['Search Index Health', 'search-index-health'],
     ['Search Result Validator', 'search-result-validator'],
     ['Query Audit Logger', 'query-audit-logger'],
@@ -52,8 +56,12 @@ const categories: Record<string, ReadonlyArray<[string, string | null]>> = {
   ],
   pipeline: [
     ['queryFleet', null],
+    ['getAgentStatus', null],
     ['routeToAgent', null],
-    ['EventBus Publication', null],
+    ['fabric-proxy-mcp', null],
+    ['runbook-executor', null],
+    ['EventBus', null],
+    ['Receipt / Audit / Correlation tracking tools', null],
     ['Agent Evidence Collector', 'agent-evidence-collector'],
     ['Agent Verification Reporter', 'agent-verification-reporter'],
   ],
@@ -67,6 +75,9 @@ const categories: Record<string, ReadonlyArray<[string, string | null]>> = {
     ['Payroll Receipt/Audit', 'query-audit-logger'],
   ],
   treasuryAndSettlement: [
+    ['Treasury Status Tool', 'treasury-status'],
+    ['Settlement Validation', 'settlement-validation'],
+    ['Escrow Validation', 'escrow-validation'],
     ['Treasury File Count', 'treasury-file-count'],
     ['Treasury Migration Tracker', 'treasury-migration'],
     ['Chain Continuity Tool', 'chain-continuity'],
@@ -157,6 +168,17 @@ const tools: ToolDefinition[] = Object.entries(categories).flatMap(([category, e
 );
 const toolsByKey = new Map(tools.map((definition) => [definition.key, definition]));
 
+const hubBackings: Record<string, { type: 'MCP_HUB' | 'OPENAPI'; server: string; tools: string[]; access: 'READ' | 'GATED_WRITE' | 'MIXED' }> = {
+  'coreVerification.platform-replacement-validation': { type: 'MCP_HUB', server: 'verification-mcp', tools: ['verify_platformReplacementValidationReport'], access: 'READ' },
+  'pipeline.queryfleet': { type: 'OPENAPI', server: 'api.korenet.cloud', tools: ['queryFleet'], access: 'READ' },
+  'pipeline.getagentstatus': { type: 'OPENAPI', server: 'api.korenet.cloud', tools: ['getAgentStatus'], access: 'READ' },
+  'pipeline.routetoagent': { type: 'OPENAPI', server: 'api.korenet.cloud', tools: ['routeToAgent'], access: 'GATED_WRITE' },
+  'pipeline.fabric-proxy-mcp': { type: 'MCP_HUB', server: 'fabric-proxy-mcp', tools: ['fabric_query', 'fabric_execute', 'fabric_confirmRoute', 'fabric_postgresExecute'], access: 'MIXED' },
+  'pipeline.runbook-executor': { type: 'MCP_HUB', server: 'runbook-mcp', tools: ['runbooks_listRegistered', 'runbooks_execute'], access: 'MIXED' },
+  'pipeline.eventbus': { type: 'MCP_HUB', server: 'eventbus-mcp', tools: ['eventbus_peek', 'eventbus_receive', 'eventbus_complete', 'eventbus_abandon', 'eventbus_deadletter', 'eventbus_publish'], access: 'MIXED' },
+  'pipeline.receipt-audit-correlation-tracking-tools': { type: 'MCP_HUB', server: 'verification-mcp', tools: ['verify_getReceipt', 'verify_run'], access: 'READ' },
+};
+
 function log(correlationId: string, severity: 'LOW' | 'HIGH' | 'CRITICAL', message: string, data?: unknown): void {
   process.stderr.write(`${JSON.stringify({ timestamp: new Date().toISOString(), source: SERVICE_NAME, correlationId, severity, message, data })}\n`);
 }
@@ -215,7 +237,14 @@ function createServer(): McpServer {
         correlationId: corrId,
         readOnly: true,
         count: selected.length,
-        tools: selected.map((definition) => ({ ...definition, availability: definition.suiteKey ? 'SUITE_BACKED' : 'DISCOVERY_REQUIRED' })),
+        tools: selected.map((definition) => {
+          const backing = hubBackings[definition.key];
+          return {
+            ...definition,
+            availability: definition.suiteKey ? 'SUITE_BACKED' : backing ? 'HUB_BACKED' : 'DISCOVERY_REQUIRED',
+            backing: backing ?? null,
+          };
+        }),
         requiredEvidence,
       });
     },
@@ -237,10 +266,11 @@ function createServer(): McpServer {
         if (unknown.length) throw new Error(`unknown Bob verification tool key(s): ${unknown.join(', ')}`);
         const selected = toolKeys.map((key) => toolsByKey.get(key)!);
         const suiteBacked = selected.filter((definition) => definition.suiteKey !== null);
-        const unavailable = selected.filter((definition) => definition.suiteKey === null).map((definition) => ({ key: definition.key, name: definition.name, status: 'UNAVAILABLE', reason: 'No authoritative read-only probe is registered' }));
+        const hubBacked = selected.filter((definition) => definition.suiteKey === null && hubBackings[definition.key]).map((definition) => ({ key: definition.key, name: definition.name, status: 'AVAILABLE_VIA_HUB', backing: hubBackings[definition.key] }));
+        const unavailable = selected.filter((definition) => definition.suiteKey === null && !hubBackings[definition.key]).map((definition) => ({ key: definition.key, name: definition.name, status: 'UNAVAILABLE', reason: 'No authoritative read-only probe or hub binding is registered' }));
         const receipt = suiteBacked.length ? await runSuite(suiteBacked.map((definition) => definition.suiteKey!), query) : null;
-        log(corrId, 'LOW', 'bob_runVerification', { tenantId, requested: toolKeys.length, suiteBacked: suiteBacked.length, unavailable: unavailable.length });
-        return result({ tenantId, correlationId: corrId, readOnly: true, receipt, unavailable });
+        log(corrId, 'LOW', 'bob_runVerification', { tenantId, requested: toolKeys.length, suiteBacked: suiteBacked.length, hubBacked: hubBacked.length, unavailable: unavailable.length });
+        return result({ tenantId, correlationId: corrId, readOnly: true, receipt, hubBacked, unavailable });
       } catch (error: unknown) {
         const message = error instanceof Error ? error.message : String(error);
         log(corrId, 'HIGH', 'bob_runVerification failed', { message, toolKeys });

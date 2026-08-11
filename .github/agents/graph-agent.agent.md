@@ -7,7 +7,7 @@ description: >
   Adaptive Card rendering to Teams channels. Reads settlement/fleet/EventBus signals; routes
   writes through Fabric; posts to Teams via Graph. Never executes payments or settlements.
 model: claude-opus-5
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'bob-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/*', 'korenet-treasury-ops-mcp/*', 'koreorchestrator-mcp/*', 'kubernetes/*', 'memory/*', 'postgres-mcp/*', 'sequential-thinking/*', 'verification-mcp/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'bob-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/*', 'korenet-treasury-ops-mcp/*', 'koreorchestrator-mcp/*', 'kubernetes/*', 'memory/*', 'postgres-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'verification-mcp/*']
 ---
 > **Sovereignty tier:** master-sovereign (minimum) → quantum-sovereign (target). Inherited from config/fleet/quantum-sovereign-mesh-topology.option3.yaml.
 
