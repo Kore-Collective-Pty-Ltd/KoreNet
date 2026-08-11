@@ -269,6 +269,7 @@ const FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID = 'RB-FORCE-SETTLEMENT-M365-DEPLOY
 const PORTAL_AAD_CALLBACKS_RUNBOOK_ID = 'RB-PORTAL-AAD-CALLBACKS-001';
 const APPROVALS_PORTAL_AUTH_REPAIR_RUNBOOK_ID =
   'RB-APPROVALS-PORTAL-AUTH-REPAIR-001';
+const ABNAMRO_ROUTE_REPAIR_RUNBOOK_ID = 'RB-ABNAMRO-ROUTE-REPAIR-001';
 const STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID =
   'RB-STANDARDBANK-CREDENTIAL-IDENTITY-PROVISION-001';
 const PROLOGIS_TENANT_PROVISION_RUNBOOK_ID = 'RB-PROLOGIS-TENANT-PROVISION-001';
@@ -2414,6 +2415,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Atomically appends the exact approvals callback and repoints only the fixed approvals host from the Vite-only backend to the existing authenticated admin portal. Verifies the M365 first leg and restores both Graph and ingress state on failure.',
   },
   {
+    runbookId: ABNAMRO_ROUTE_REPAIR_RUNBOOK_ID,
+    title: 'ABN AMRO Public Route Repair',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ABNAMRO_ROUTE_REPAIR', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['ingressManifestSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ABNAMRO-ROUTE-REPAIR-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Hash-bound, fixed-scope ingress repair for canonical and legacy ABN AMRO hosts. Verifies ready API/UI endpoints and all public read-only contracts; restores the exact prior ingress on failure. Never submits a sandbox payment.',
+  },
+  {
     runbookId: STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID,
     title: 'Standard Bank Credential Identity and Per-Secret RBAC Provisioning',
     registered: true,
@@ -3954,6 +3975,24 @@ function createMcpServer(): McpServer {
               note: 'Fixed-scope, additive callback plus drift-safe approvals ingress repair with first-leg OAuth verification and atomic rollback.',
             },
             {
+              runbookId: ABNAMRO_ROUTE_REPAIR_RUNBOOK_ID,
+              title: 'ABN AMRO Public Route Repair',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_abnamro_route_repair_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-ABNAMRO-ROUTE-REPAIR-001',
+              requiredParams: ['ingressManifestSha256', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Hash-bound fixed-scope ABN AMRO ingress repair for both host spellings, with endpoint readiness, public contract verification, and exact rollback. Never submits a sandbox payment.',
+            },
+            {
               runbookId: STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID,
               title: 'Standard Bank Credential Identity and Per-Secret RBAC Provisioning',
               executable: true,
@@ -5134,6 +5173,32 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${APPROVALS_PORTAL_AUTH_REPAIR_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review Graph, ingress, OAuth verification, and rollback evidence.`
+        );
+      }
+    } else if (runbookId === ABNAMRO_ROUTE_REPAIR_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_abnamro_route_repair_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(ABNAMRO_ROUTE_REPAIR_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${ABNAMRO_ROUTE_REPAIR_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review ingress ownership, public verification, and rollback evidence.`
         );
       }
     } else if (runbookId === STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID) {
