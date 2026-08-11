@@ -1,6 +1,6 @@
 ﻿#!/usr/bin/env python3
 """
-KoreNet Banking Portal — banking.korenet.cloud
+KoreNet Banking Portal — korebank.korenet.cloud
 ===============================================
 Employee-facing personal banking dashboard.
 
@@ -397,7 +397,7 @@ CORS(
     resources={
         r"/*": {
             "origins": [
-                "https://banking.korenet.cloud",
+                "https://korebank.korenet.cloud",
                 "https://bank-api.korenet.cloud",
                 "https://api.korenet.cloud",
                 "https://portal.korenet.cloud",
@@ -407,7 +407,7 @@ CORS(
     },
 )
 
-register_auth(app, service_name="KoreNet Banking Portal · banking.korenet.cloud")
+register_auth(app, service_name="KoreNet Banking Portal · korebank.korenet.cloud")
 
 
 # ─────────────────────────────────────────────────────────────────────────────
