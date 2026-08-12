@@ -155,6 +155,11 @@ Infrastructure/edge-nodes/configs/*
 !Infrastructure/edge-nodes/configs/investec.yaml
 !Infrastructure/edge-nodes/configs/nedbank.yaml
 !Infrastructure/edge-nodes/configs/bidvest.yaml
+
+# ABN AMRO Account Information governed rollout artifacts.
+!Infrastructure/k8s/
+Infrastructure/k8s/*
+!Infrastructure/k8s/abnamro-credentials-page.yaml
 !Tools/mcp-bank-server/
 !Tools/mcp-bank-server/**
 Tools/mcp-bank-server/node_modules/
