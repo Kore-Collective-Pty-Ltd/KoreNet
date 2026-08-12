@@ -96,3 +96,16 @@ def test_manifest_targets_live_gateway_and_dependency_readiness():
         "http://korenet-api-sovgw.default.svc.cluster.local:8080"
     )
     assert container["readinessProbe"]["httpGet"]["path"] == "/health/ready"
+
+
+def test_pipeline_project_binds_bank_to_crm_and_kcm():
+    pipeline = yaml.safe_load(
+        (REPO_ROOT / "config" / "pipeline-project-domain-map.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert pipeline["ownership"]["Banking"] == ["CRM", "KCM1", "KCM2"]
+    assert pipeline["ownership"]["Cards"] == ["CRM"]
+    assert pipeline["packages"]["payroll_website_korebank_cloud"][
+        "owningDomains"
+    ] == ["CRM", "KCM1", "KCM2", "NCD"]

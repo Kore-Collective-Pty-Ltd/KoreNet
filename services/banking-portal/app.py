@@ -2137,7 +2137,11 @@ def site_capabilities():
                 "service": "banking-portal",
                 "status": "ok",
                 "canonicalHost": CANONICAL_HOST,
-                "pipelineProject": {"domain": "CRM", "capability": "Banking"},
+                "pipelineProject": {
+                  "owner": "CRM",
+                  "integrations": ["KCM1", "KCM2"],
+                  "capability": "Banking",
+                },
                 "navigation": [
                     "dashboard",
                     "cards",
