@@ -2522,7 +2522,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'docs/runbooks/RB-KCM1-FRONTEND-DEPLOY-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'Bound to src/kcm1FrontendDeployRunbook.ts. Restricts mutation to default/korenet-kcm1 and the reviewed crm-portal:8080 -> kcm1-controlcenter-bridge:80 transition. Uses JSON Patch test operations, verifies the exact host/root route, retries the public health and payroll bundle checks through the nginx reload window, and restores the prior backend on any verification failure. PNR Armed, exact confirmation, RS256 authority approval, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
+    note: 'Bound to src/kcm1FrontendDeployRunbook.ts. Restricts mutation to default/korenet-kcm1 and the reviewed kcm1-controlcenter-bridge:80 -> kcm1-frontend:80 transition. Uses JSON Patch test operations, verifies the exact host/root route, retries the public health and payroll bundle checks through the nginx reload window, and restores the bridge backend on any verification failure. PNR Armed, exact confirmation, RS256 authority approval, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
   },
   {
     runbookId: PLATFORM_ROLLOUT_RUNBOOK_ID,
