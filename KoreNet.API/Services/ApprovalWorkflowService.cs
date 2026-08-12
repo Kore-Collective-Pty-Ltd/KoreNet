@@ -168,6 +168,60 @@ namespace KoreNet.API.Services
             return request ?? throw new KeyNotFoundException($"Approval request not found: {requestId}");
         }
 
+        public async Task<ApprovalRequest> CreateKoreBankTransferReviewAsync(
+            KoreBankTransferReviewRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            if (request.Amount <= 0 || string.IsNullOrWhiteSpace(request.Currency) ||
+                string.IsNullOrWhiteSpace(request.BeneficiaryAccount) ||
+                string.IsNullOrWhiteSpace(request.BeneficiaryName) ||
+                string.IsNullOrWhiteSpace(request.Originator) ||
+                string.IsNullOrWhiteSpace(request.Rail))
+                throw new ArgumentException(
+                    "Amount, currency, beneficiary account, beneficiary name, originator, and rail are required.");
+
+            var rule = DefaultRules["fiat-transfer"];
+            var approvalRequest = new ApprovalRequest
+            {
+                RequestId = Guid.NewGuid().ToString(),
+                PaymentId = $"KBR-{Guid.NewGuid():N}",
+                PaymentType = "bank_transfer_review",
+                Amount = request.Amount,
+                Currency = request.Currency.Trim().ToUpperInvariant(),
+                FromVaultId = request.Originator.Trim().ToLowerInvariant(),
+                ToAddress = request.BeneficiaryAccount.Trim(),
+                InitiatedBy = request.Originator.Trim().ToLowerInvariant(),
+                Status = ApprovalStatus.Pending,
+                RequiredApprovers = rule.RequiredApprovers,
+                RequiredApprovalCount = rule.RequiredApprovalCount,
+                ExpiresAt = DateTime.UtcNow.AddHours(rule.ExpirationHours),
+                Metadata = JsonSerializer.Serialize(new
+                {
+                    beneficiary = request.BeneficiaryName.Trim(),
+                    beneficiaryAccount = request.BeneficiaryAccount.Trim(),
+                    rail = request.Rail.Trim(),
+                    reference = request.Reference.Trim(),
+                    destinationBic = request.SwiftBic?.Trim()
+                })
+            };
+
+            await SetRequestAsync(approvalRequest);
+            await _auditTrail.LogAsync("KoreBankTransferReviewRequested", new
+            {
+                requestId = approvalRequest.RequestId,
+                paymentId = approvalRequest.PaymentId,
+                amount = request.Amount,
+                currency = approvalRequest.Currency,
+                rail = request.Rail,
+                initiatedBy = approvalRequest.InitiatedBy,
+                requiredApprovers = rule.RequiredApprovers,
+                requiredCount = rule.RequiredApprovalCount
+            });
+            await NotifyApproversAsync(approvalRequest);
+            await _messageBus.PublishAsync("approval.requested", approvalRequest);
+            return approvalRequest;
+        }
+
         public async Task<ApprovalRequest> CreatePaymentApprovalAsync(
             PaymentApprovalCreateRequest request, string initiatedBy, CancellationToken cancellationToken = default)
         {
