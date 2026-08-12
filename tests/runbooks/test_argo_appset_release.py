@@ -1,0 +1,146 @@
+import importlib.util
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / "Scripts" / "rb_argo_appset_multicluster_release_001.py"
+RBAC = (
+    ROOT / "deploy" / "k8s" / "mcp-runbook-executor" / "rbac-argo-appset-release.yaml"
+)
+APPSET = ROOT / "deploy" / "korenet-prod" / "gitops" / "argocd-appset-multicluster.yaml"
+EXECUTOR = ROOT / "Tools" / "runbook-executor" / "src" / "index.ts"
+DOCKERFILE = ROOT / "Tools" / "runbook-executor" / "Dockerfile"
+BOOTSTRAP = ROOT / ".github" / "workflows" / "runbook-executor-bootstrap-rollout.yml"
+
+SPEC = importlib.util.spec_from_file_location("argo_release", SCRIPT)
+assert SPEC and SPEC.loader
+runbook = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(runbook)
+
+
+def parameters(execute=False):
+    return {
+        "targetRevision": runbook.TARGET_REVISION,
+        "rollbackRevision": runbook.ROLLBACK_REVISION,
+        "execute": execute,
+        "executionIntentObject": {
+            "runbookId": runbook.RUNBOOK_ID,
+            "requestedAction": runbook.REQUESTED_ACTION,
+        },
+    }
+
+
+def test_release_parameters_are_immutable_and_prune_is_disabled():
+    runbook.validate_parameters(parameters())
+    patch = yaml.safe_load(runbook.appset_patch(runbook.TARGET_REVISION))
+    spec = patch["spec"]["template"]["spec"]
+    assert spec["source"]["targetRevision"] == runbook.TARGET_REVISION
+    assert spec["syncPolicy"]["automated"]["prune"] is False
+    assert spec["ignoreDifferences"][0]["jsonPointers"] == ["/data"]
+
+
+def test_source_appset_targets_validated_sha_without_prune():
+    appset = yaml.safe_load(APPSET.read_text(encoding="utf-8"))
+    spec = appset["spec"]["template"]["spec"]
+    assert spec["source"]["targetRevision"] == runbook.TARGET_REVISION
+    assert spec["source"]["targetRevision"] != "main"
+    assert spec["syncPolicy"]["automated"]["prune"] is False
+
+
+def test_release_rbac_is_namespaced_and_service_account_scoped():
+    argo_role, argo_binding, health_role, health_binding = list(
+        yaml.safe_load_all(RBAC.read_text(encoding="utf-8"))
+    )
+    assert argo_role["metadata"]["namespace"] == "argocd"
+    assert argo_role["rules"][0]["resourceNames"] == ["korenet-umbrella-multicluster"]
+    assert argo_role["rules"][1]["resourceNames"] == ["korenet-akskoreneet"]
+    assert health_role["metadata"]["namespace"] == "korenet"
+    assert {rule["resources"][0] for rule in health_role["rules"]} == {
+        "deployments",
+        "pods",
+    }
+    for binding in (argo_binding, health_binding):
+        assert binding["subjects"][0]["name"] == "mcp-runbook-executor-sa"
+        assert binding["subjects"][0]["namespace"] == "korenet-copilot"
+
+
+def test_executor_packages_registers_and_bootstraps_release_runbook():
+    executor = EXECUTOR.read_text(encoding="utf-8")
+    dockerfile = DOCKERFILE.read_text(encoding="utf-8")
+    bootstrap = BOOTSTRAP.read_text(encoding="utf-8")
+
+    assert runbook.RUNBOOK_ID in executor
+    assert "rb_argo_appset_multicluster_release_001.py" in executor
+    assert "rb_argo_appset_multicluster_release_001.py" in dockerfile
+    assert "RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml" in dockerfile
+    assert "rbac-argo-appset-release.yaml" in bootstrap
+    assert (
+        "patch applicationsets.argoproj.io/korenet-umbrella-multicluster" in bootstrap
+    )
+    assert "patch applications.argoproj.io/korenet-akskoreneet" in bootstrap
+
+
+def test_unhealthy_baseline_blocks_release_before_mutation(monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        runbook,
+        "patch_revision",
+        lambda revision, dry_run=False: calls.append((revision, dry_run)),
+    )
+    monkeypatch.setattr(
+        runbook,
+        "namespace_health",
+        lambda: {
+            "deployments": 522,
+            "pods": 949,
+            "unavailableDeployments": 1,
+            "nonRunningPods": 0,
+        },
+    )
+
+    with pytest.raises(RuntimeError, match="Pre-release namespace is not healthy"):
+        runbook.execute(parameters(execute=True), "corr-unhealthy")
+
+    assert calls == [(runbook.TARGET_REVISION, True)]
+
+
+def test_failed_release_restores_recovery_pin(monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        runbook,
+        "patch_revision",
+        lambda revision, dry_run=False: calls.append((revision, dry_run)),
+    )
+    monkeypatch.setattr(
+        runbook, "refresh_application", lambda: calls.append(("refresh", False))
+    )
+    monkeypatch.setattr(
+        runbook,
+        "namespace_health",
+        lambda: {
+            "deployments": 522,
+            "pods": 949,
+            "unavailableDeployments": 0,
+            "nonRunningPods": 0,
+        },
+    )
+
+    def wait(revision, _timeout):
+        if revision == runbook.TARGET_REVISION:
+            raise RuntimeError("health gate failed")
+        return {"revision": revision, "health": "Healthy"}
+
+    monkeypatch.setattr(runbook, "wait_for_release", wait)
+
+    with pytest.raises(RuntimeError, match="rollback="):
+        runbook.execute(parameters(execute=True), "corr-rollback")
+
+    assert calls == [
+        (runbook.TARGET_REVISION, True),
+        (runbook.TARGET_REVISION, False),
+        ("refresh", False),
+        (runbook.ROLLBACK_REVISION, False),
+        ("refresh", False),
+    ]
