@@ -216,6 +216,8 @@ const PORTAL_PACK_AUTH_ROLLOUT_RUNBOOK_ID =
   'RB-PORTAL-PACK-AUTH-ROLLOUT-001';
 const CRM_BENJII_SEARCH_ROLLOUT_RUNBOOK_ID =
   'RB-CRM-BENJII-SEARCH-ROLLOUT-001';
+const ARGO_APPSET_MULTICLUSTER_RELEASE_RUNBOOK_ID =
+  'RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001';
 const OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID =
   'RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001';
 const TREASURY_MIRROR_IMAGE_BUILD_RUNBOOK_ID = 'RB-TREASURY-MIRROR-IMAGE-BUILD-001';
@@ -1303,149 +1305,6 @@ function dispatchQuantumSovereignMeshWireupRunbook(
     exitCode: rolloutProc.status,
     stdoutTail: `${(helmProc.stdout ?? '').slice(-3000)}\n${(applyProc.stdout ?? '').slice(-2000)}\n${(rolloutProc.stdout ?? '').slice(-3000)}`,
     stderrTail: `${(applyProc.stderr ?? '').slice(-1500)}\n${(rolloutProc.stderr ?? '').slice(-1500)}`,
-  };
-}
-
-function dispatchLegacyApiDeploymentRolloutRunbook(
-  correlationId: string,
-  confirmationPhrase: string,
-  runbookId: string,
-  parameters: Record<string, unknown>
-): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
-  const namespace =
-    typeof parameters['namespace'] === 'string' && parameters['namespace'].trim().length > 0
-      ? parameters['namespace'].trim()
-      : 'default';
-  const deployment =
-    typeof parameters['deployment'] === 'string' && parameters['deployment'].trim().length > 0
-      ? parameters['deployment'].trim()
-      : 'korenet-api';
-  const container =
-    typeof parameters['container'] === 'string' && parameters['container'].trim().length > 0
-      ? parameters['container'].trim()
-      : 'korenet-api';
-  const image =
-    typeof parameters['image'] === 'string' && parameters['image'].trim().length > 0
-      ? parameters['image'].trim()
-      : '';
-  const dryRun = parameters['dryRun'] === true || parameters['dry_run'] === true;
-
-  if (!image) {
-    return {
-      status: 'FAILED',
-      exitCode: 2,
-      stdoutTail: '',
-      stderrTail: 'Missing required parameter: image',
-    };
-  }
-
-  if (dryRun) {
-    const summary = {
-      runbookId,
-      correlationId,
-      mode: 'DRY_RUN',
-      namespace,
-      deployment,
-      container,
-      image,
-      note: 'API deployment rollout runbook registered and validated. Execute with dryRun=false to apply.',
-    };
-
-    return {
-      status: 'COMPLETED',
-      exitCode: 0,
-      stdoutTail: JSON.stringify(summary),
-      stderrTail: '',
-    };
-  }
-
-  const setImageProc = spawnSync(
-    'kubectl',
-    ['-n', namespace, 'set', 'image', `deployment/${deployment}`, `${container}=${image}`],
-    {
-      cwd: REPO_ROOT,
-      encoding: 'utf8',
-      timeout: 300_000,
-      env: {
-        ...process.env,
-        REPO_ROOT,
-        KORENET_RUNBOOK_ID: runbookId,
-        KORENET_CORRELATION_ID: correlationId,
-        KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
-        KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
-      },
-    }
-  );
-
-  if (setImageProc.status !== 0) {
-    return {
-      status: 'FAILED',
-      exitCode: setImageProc.status,
-      stdoutTail: (setImageProc.stdout ?? '').slice(-8000),
-      stderrTail: (setImageProc.stderr ?? '').slice(-3000),
-    };
-  }
-
-  const rolloutProc = spawnSync(
-    'kubectl',
-    ['-n', namespace, 'rollout', 'status', `deployment/${deployment}`, '--timeout=300s'],
-    {
-      cwd: REPO_ROOT,
-      encoding: 'utf8',
-      timeout: 360_000,
-      env: {
-        ...process.env,
-        REPO_ROOT,
-      },
-    }
-  );
-
-  if (rolloutProc.status !== 0) {
-    return {
-      status: 'FAILED',
-      exitCode: rolloutProc.status,
-      stdoutTail: `${(setImageProc.stdout ?? '').slice(-3000)}\n${(rolloutProc.stdout ?? '').slice(-5000)}`,
-      stderrTail: `${(setImageProc.stderr ?? '').slice(-1500)}\n${(rolloutProc.stderr ?? '').slice(-1500)}`,
-    };
-  }
-
-  const imageVerifyProc = spawnSync(
-    'kubectl',
-    [
-      '-n',
-      namespace,
-      'get',
-      'deployment',
-      deployment,
-      '-o',
-      `jsonpath={.spec.template.spec.containers[?(@.name=="${container}")].image}`,
-    ],
-    {
-      cwd: REPO_ROOT,
-      encoding: 'utf8',
-      timeout: 60_000,
-      env: {
-        ...process.env,
-        REPO_ROOT,
-      },
-    }
-  );
-
-  const liveImage = (imageVerifyProc.stdout ?? '').trim();
-  if (imageVerifyProc.status !== 0 || liveImage !== image) {
-    return {
-      status: 'FAILED',
-      exitCode: imageVerifyProc.status ?? 1,
-      stdoutTail: `${(setImageProc.stdout ?? '').slice(-3000)}\n${(rolloutProc.stdout ?? '').slice(-3000)}\nliveImage=${liveImage}`,
-      stderrTail: `${(setImageProc.stderr ?? '').slice(-1000)}\n${(rolloutProc.stderr ?? '').slice(-1000)}\n${(imageVerifyProc.stderr ?? '').slice(-1000)}\nExpected final image ${image} but found ${liveImage || '<empty>'}`,
-    };
-  }
-
-  return {
-    status: 'COMPLETED',
-    exitCode: 0,
-    stdoutTail: `${(setImageProc.stdout ?? '').slice(-3000)}\n${(rolloutProc.stdout ?? '').slice(-5000)}\nliveImage=${liveImage}`,
-    stderrTail: `${(setImageProc.stderr ?? '').slice(-1500)}\n${(rolloutProc.stderr ?? '').slice(-1500)}`,
   };
 }
 
@@ -3217,6 +3076,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Rolls out only default/crm-portal at the reviewed immutable digest, verifies health plus anonymous Benjii Search CSS/JS, keeps the query API authenticated, and restores the exact prior Deployment revision on failure.',
   },
   {
+    runbookId: ARGO_APPSET_MULTICLUSTER_RELEASE_RUNBOOK_ID,
+    title: 'KoreNet Umbrella Immutable Argo Release',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_ARGO_APPSET_MULTICLUSTER_RELEASE',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['targetRevision', 'rollbackRevision', 'executionIntentObject'],
+    optionalParams: ['execute', 'timeoutSeconds'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Releases only the reviewed immutable umbrella SHA with prune disabled, preserves korenet-secrets data, requires whole-namespace health, and restores the recovery pin on any failure.',
+  },
+  {
     runbookId: OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID,
     title: 'OmegaFinal Portal and Search Bulk Rollout',
     registered: true,
@@ -4531,6 +4413,23 @@ function createMcpServer(): McpServer {
               autoRollbackOnFailure: true,
               risk: 'HIGH',
               note: 'Digest-pinned CRM rollout with direct health and static-asset checks, protected query verification, and exact-revision rollback.',
+            },
+            {
+              runbookId: ARGO_APPSET_MULTICLUSTER_RELEASE_RUNBOOK_ID,
+              title: 'KoreNet Umbrella Immutable Argo Release',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_argo_appset_multicluster_release_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001',
+              requiredParams: ['targetRevision', 'rollbackRevision', 'executionIntentObject'],
+              optionalParams: ['execute', 'timeoutSeconds'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Immutable, prune-disabled umbrella release with Secret data preservation, namespace-wide health gates, and automatic recovery repin.',
             },
             {
               runbookId: OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID,
@@ -6233,6 +6132,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review CRM health, Benjii Search asset protection, and rollback diagnostics.`);
+      }
+    } else if (runbookId === ARGO_APPSET_MULTICLUSTER_RELEASE_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_argo_appset_multicluster_release_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Argo sync, namespace health, and recovery-repin diagnostics.`);
       }
     } else if (runbookId === SEARCH_DISCOVERY_CATALOG_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
