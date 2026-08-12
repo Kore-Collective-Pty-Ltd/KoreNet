@@ -2844,9 +2844,21 @@ builder.Services.AddSingleton<
 builder.Services.AddScoped<
     KoreNet.API.Services.AbnAmro.IAbnAmroPortalCredentialsService,
     KoreNet.API.Services.AbnAmro.AbnAmroPortalCredentialsService>();
-builder.Services.AddHttpClient<
+builder.Services.AddSingleton<
+    KoreNet.API.Services.AbnAmro.IAbnAmroMtlsTransport,
+    KoreNet.API.Services.AbnAmro.AbnAmroMtlsTransport>();
+builder.Services.AddScoped<
     KoreNet.API.Services.AbnAmro.IAbnAmroApiService,
     KoreNet.API.Services.AbnAmro.AbnAmroApiService>();
+builder.Services.AddSingleton<
+    KoreNet.API.Services.AbnAmro.IAbnAmroAccountInformationCredentialProvider,
+    KoreNet.API.Services.AbnAmro.AbnAmroAccountInformationCredentialProvider>();
+builder.Services.AddScoped<
+    KoreNet.API.Services.AbnAmro.IAbnAmroAccountInformationCredentialsService,
+    KoreNet.API.Services.AbnAmro.AbnAmroAccountInformationCredentialsService>();
+builder.Services.AddScoped<
+    KoreNet.API.Services.AbnAmro.IAbnAmroAccountInformationService,
+    KoreNet.API.Services.AbnAmro.AbnAmroAccountInformationService>();
 builder.Services.AddSingleton<
     KoreNet.API.Services.Ecb.IEcbCredentialProvider,
     KoreNet.API.Services.Ecb.EcbCredentialProvider>();
