@@ -1,0 +1,55 @@
+runbookId: RB-CRM-BENJII-SEARCH-ROLLOUT-001
+version: "1.0.0"
+status: ACTIVE
+title: CRM Benjii Search Static Asset Rollout
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CRM-BENJII-SEARCH-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  immutableImageRequired: true
+  rollbackOnFailure: true
+
+target:
+  namespace: default
+  deployment: crm-portal
+  service: crm-portal
+  container: crm-portal
+
+approvedImage:
+  sourceCommit: 8895a31fabe9c0601568fe8719606cad71aceb61
+  image: korenetsacr.azurecr.io/crm-portal@sha256:eed799187e867cdc08dbc002e31a97e58e20cdabbe2d0ebcae260821df61eba0
+  buildRun: https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/runs/31582073665
+
+requiredParameters:
+  - image
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+executionIntent:
+  runbookId: RB-CRM-BENJII-SEARCH-ROLLOUT-001
+  requestedAction: ROLL_OUT_CRM_BENJII_SEARCH_ASSETS
+
+verification:
+  - serverSideDryRun
+  - rolloutStatus
+  - directServiceHealthReturns200
+  - benjiiSearchCssReturns200
+  - benjiiSearchJsReturns200
+  - benjiiSearchQueryRemainsAuthenticated
+
+rollback:
+  strategy: kubectl-rollout-undo-to-previous-revision
+  trigger: any rollout or verification failure
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_crm_benjii_search_rollout_001.py
