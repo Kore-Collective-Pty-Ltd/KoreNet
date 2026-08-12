@@ -1,0 +1,68 @@
+runbookId: RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001
+version: "1.0.0"
+status: ACTIVE
+title: ABN AMRO Business Account Insight API and Route Rollout
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  immutableImageRequired: true
+  sourceCommitRequired: true
+  rollbackOnFailure: true
+
+target:
+  namespace: korenet
+  apiDeployment: korenet-api-abnamro
+  apiContainer: korenet-api
+  credentialPageDeployment: abnamro-iso20022-credentials-page
+  canonicalIngress: abnamro-tenant
+  host: abn-amro.korenet.cloud
+
+requiredParameters:
+  - image
+  - sourceCommit
+  - manifestSha256
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+executionIntent:
+  runbookId: RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001
+  requestedAction: ROLL_OUT_ABNAMRO_ACCOUNT_INFORMATION
+
+allowedMutation:
+  - deployment/korenet-api-abnamro image only
+  - configmap/abnamro-iso20022-credentials-page
+  - deployment/abnamro-iso20022-credentials-page
+  - service/abnamro-iso20022-credentials-page
+  - ingress/abnamro-tenant
+
+verification:
+  - manifestSha256MatchesReviewedFile
+  - immutableKorenetApiDigest
+  - kubernetesServerSideDryRun
+  - apiRolloutHealthy
+  - credentialPageRolloutHealthy
+  - directAccountInformationHealth200
+  - existingIso20022Health200
+  - namesOnlyCredentialStatus200
+  - canonicalIngressContainsThreeABNPaths
+  - publicAccountInformationHealth200
+  - credentialPageContainsBusinessAccountInsightSelector
+  - anonymousAccountDetailsReturns401Or403
+
+rollback:
+  strategy: restore-exact-prechange-resource-specifications
+  trigger: any rollout, route, health, credential-status, content or auth-gate failure
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_abnamro_account_information_rollout_001.py
