@@ -107,6 +107,8 @@ jobs:
           TARGETS="${WORK}/targets.txt"
           touch "${CREATED}"
           rollback() {
+            exit_code=$?
+            trap - ERR
             set +e
             for snapshot in "${SNAPSHOTS}"/*.json; do
               [ -f "${snapshot}" ] && kubectl apply -f "${snapshot}" >/dev/null
@@ -114,7 +116,7 @@ jobs:
             while read -r namespace secret; do
               [ -n "${namespace:-}" ] && kubectl -n "${namespace}" delete secret "${secret}" --ignore-not-found >/dev/null
             done < "${CREATED}"
-            rm -rf "${WORK}"
+            exit "${exit_code}"
           }
           cleanup() { rm -rf "${WORK}"; }
           trap rollback ERR
@@ -124,9 +126,12 @@ jobs:
           test -n "${value}"
           printf '%s' "${value}" | base64 -d > "${WORK}/cert.pfx"
           unset value
-          openssl pkcs12 -in "${WORK}/cert.pfx" -clcerts -nokeys -out "${WORK}/leaf.crt" -passin pass:"${CERT_PFX_PASSWORD:-}"
-          openssl pkcs12 -in "${WORK}/cert.pfx" -nokeys -nodes -passin pass:"${CERT_PFX_PASSWORD:-}" \
-            | awk '/-----BEGIN CERTIFICATE-----/{copy=1} copy{print} /-----END CERTIFICATE-----/{copy=0}' > "${WORK}/tls.crt"
+          openssl pkcs12 -in "${WORK}/cert.pfx" -clcerts -nokeys -out "${WORK}/leaf.bundle" -passin pass:"${CERT_PFX_PASSWORD:-}"
+          openssl x509 -in "${WORK}/leaf.bundle" -out "${WORK}/leaf.crt"
+          openssl pkcs12 -in "${WORK}/cert.pfx" -cacerts -nokeys -out "${WORK}/ca.bundle" -passin pass:"${CERT_PFX_PASSWORD:-}"
+          awk '/-----BEGIN CERTIFICATE-----/{copy=1} copy{print} /-----END CERTIFICATE-----/{copy=0}' \
+            "${WORK}/ca.bundle" > "${WORK}/chain.crt"
+          cat "${WORK}/leaf.crt" "${WORK}/chain.crt" > "${WORK}/tls.crt"
           openssl pkcs12 -in "${WORK}/cert.pfx" -nocerts -nodes -out "${WORK}/raw.key" -passin pass:"${CERT_PFX_PASSWORD:-}"
           openssl pkey -in "${WORK}/raw.key" -out "${WORK}/tls.key"
 
@@ -139,6 +144,8 @@ jobs:
           leaf_key="$(openssl x509 -in "${WORK}/leaf.crt" -pubkey -noout | openssl pkey -pubin -outform DER | sha256sum | awk '{print $1}')"
           private_key="$(openssl pkey -in "${WORK}/tls.key" -pubout -outform DER | sha256sum | awk '{print $1}')"
           test "${leaf_key}" = "${private_key}"
+          kubectl create secret tls wildcard-tls-preflight \
+            --cert="${WORK}/tls.crt" --key="${WORK}/tls.key" --dry-run=client -o yaml >/dev/null
 
           kubectl get ingress -A -o json | jq -r '
             .items[] as $ingress |
