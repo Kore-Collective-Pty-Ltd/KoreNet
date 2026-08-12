@@ -217,6 +217,9 @@ _DEFAULT_BYPASS = {
     "/ai-chat/widget.js",
     "/ai-chat/api/personas",
     "/ai-chat/api/health",
+    # Static assets only — /benjii-search/api/query stays authenticated.
+    "/benjii-search/widget.css",
+    "/benjii-search/widget.js",
 }
 
 # ──────────────────────────── Login Page HTML ────────────────────────────────
