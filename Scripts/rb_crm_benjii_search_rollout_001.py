@@ -17,7 +17,7 @@ EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 REQUESTED_ACTION = "ROLL_OUT_CRM_BENJII_SEARCH_ASSETS"
 APPROVED_IMAGE = (
     "korenetsacr.azurecr.io/crm-portal@sha256:"
-    "eed799187e867cdc08dbc002e31a97e58e20cdabbe2d0ebcae260821df61eba0"
+    "ea66673bb4809ced79c24b9a9a2828d7affeaebf2f773b9d861b5cb8bdcb9569"
 )
 NAMESPACE = "default"
 DEPLOYMENT = "crm-portal"
