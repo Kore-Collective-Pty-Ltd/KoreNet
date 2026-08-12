@@ -57,6 +57,7 @@ executionIntent:
 verification:
   - serverSideDryRun
   - rolloutStatus
+  - publicHttpsEdgeVerification
   - portalHomeStillReturns200        # customer-visible invariant, gated before success
   - anonymousPackDownloadReturns404  # proves the fix is live
   - anonymousPacksIndexReturns404
@@ -69,3 +70,4 @@ rollback:
 implementation:
   executionPath: python-script
   scriptPath: Scripts/rb_portal_pack_auth_rollout_001.py
+  rbac: named deployment only; no pod listing, exec, or port-forward authority
