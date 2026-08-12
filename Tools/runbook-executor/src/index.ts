@@ -114,6 +114,7 @@ import {
   dispatchKoreBankSiteRolloutRunbook,
   KOREBANK_SITE_ROLLOUT_RUNBOOK_ID,
 } from './korebankSiteRolloutRunbook';
+import { dispatchApiDeploymentRolloutRunbook } from './apiDeploymentRolloutRunbook';
 import {
   dispatchWildcardTlsRefreshRunbook,
   WILDCARD_TLS_REFRESH_RUNBOOK_ID,
@@ -1303,7 +1304,7 @@ function dispatchQuantumSovereignMeshWireupRunbook(
   };
 }
 
-function dispatchApiDeploymentRolloutRunbook(
+function dispatchLegacyApiDeploymentRolloutRunbook(
   correlationId: string,
   confirmationPhrase: string,
   runbookId: string,
@@ -2824,6 +2825,17 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_API_DEPLOYMENT_ROLLOUT_KORENET_API', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
+    executable: true,
+    executionPath: 'inline-kubectl',
+    requiredParams: ['image', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Restricts mutation to korenet/korenet-akskoreneet-korenet-api and container korenet-api, requires an immutable korenet-api digest, verifies rollout plus public /api/health, and restores the exact prior image on any failure.',
   },
   {
     runbookId: CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID,

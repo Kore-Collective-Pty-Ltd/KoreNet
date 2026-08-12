@@ -37,6 +37,8 @@ ownership:
     - CRM
   Banking:
     - CRM
+    - KCM1
+    - KCM2
   Benefits:
     - CRM
   Insurance:
@@ -63,6 +65,7 @@ treasuryRegistration:
 packages:
   payroll_website_korebank_cloud:
     owningDomains:
+      - CRM
       - KCM1
       - KCM2
       - NCD
