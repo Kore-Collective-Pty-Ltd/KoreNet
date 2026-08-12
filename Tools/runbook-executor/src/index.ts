@@ -291,6 +291,8 @@ const PORTAL_AAD_CALLBACKS_RUNBOOK_ID = 'RB-PORTAL-AAD-CALLBACKS-001';
 const APPROVALS_PORTAL_AUTH_REPAIR_RUNBOOK_ID =
   'RB-APPROVALS-PORTAL-AUTH-REPAIR-001';
 const ABNAMRO_ROUTE_REPAIR_RUNBOOK_ID = 'RB-ABNAMRO-ROUTE-REPAIR-001';
+const ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID =
+  'RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001';
 const STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID =
   'RB-STANDARDBANK-CREDENTIAL-IDENTITY-PROVISION-001';
 const PROLOGIS_TENANT_PROVISION_RUNBOOK_ID = 'RB-PROLOGIS-TENANT-PROVISION-001';
@@ -2456,6 +2458,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Hash-bound, fixed-scope ingress repair for canonical and legacy ABN AMRO hosts. Verifies ready API/UI endpoints and all public read-only contracts; restores the exact prior ingress on failure. Never submits a sandbox payment.',
   },
   {
+    runbookId: ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID,
+    title: 'ABN AMRO Business Account Insight API and Route Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['image', 'sourceCommit', 'manifestSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Restricts mutation to korenet/korenet-api-abnamro plus the canonical ABN credential-page ConfigMap, Deployment, Service and abnamro-tenant Ingress. Requires an immutable korenet-api digest, source commit and exact manifest SHA-256; verifies direct and public Account Information health, credential-value non-disclosure, legacy ISO health, credential-page content and anonymous read denial; restores every prior resource on failure.',
+  },
+  {
     runbookId: STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID,
     title: 'Standard Bank Credential Identity and Per-Secret RBAC Provisioning',
     registered: true,
@@ -4156,6 +4181,30 @@ function createMcpServer(): McpServer {
               note: 'Hash-bound fixed-scope ABN AMRO ingress repair for both host spellings, with endpoint readiness, public contract verification, and exact rollback. Never submits a sandbox payment.',
             },
             {
+              runbookId: ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID,
+              title: 'ABN AMRO Business Account Insight API and Route Rollout',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_abnamro_account_information_rollout_001.py',
+              confirmationPhrase:
+                'CONFIRM RUNBOOK EXECUTION: RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001',
+              requiredParams: [
+                'image',
+                'sourceCommit',
+                'manifestSha256',
+                'executionIntentObject',
+              ],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Hash-bound fixed-scope ABN AMRO Business Account Insight rollout with immutable image enforcement, bounded health/route verification and exact rollback. It exposes read-only bank evidence and never proves settlement finality.',
+            },
+            {
               runbookId: STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID,
               title: 'Standard Bank Credential Identity and Per-Secret RBAC Provisioning',
               executable: true,
@@ -5397,6 +5446,35 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${ABNAMRO_ROUTE_REPAIR_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review ingress ownership, public verification, and rollback evidence.`
+        );
+      }
+    } else if (runbookId === ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_abnamro_account_information_rollout_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(
+          ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID,
+          dispatched
+        ),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review rollout verification and rollback diagnostics.`
         );
       }
     } else if (runbookId === STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID) {
