@@ -20,3 +20,18 @@ def test_executor_image_packages_pack_auth_runbook():
 
     assert "Scripts/rb_portal_pack_auth_rollout_001.py" in dockerfile
     assert "config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml" in dockerfile
+
+
+def test_portal_overlay_is_pinned_and_replaces_only_pack_auth_files():
+    overlay = (ROOT / "korenet_portal/Dockerfile.pack-auth-overlay").read_text()
+    instructions = [
+        line.strip()
+        for line in overlay.splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+
+    assert instructions == [
+        "FROM korenetsacr.azurecr.io/korenet-portal@sha256:f1ce35a20350d15a624fa2d6d9d0f3d0b04dd9df99b0d223416a4e6481ec3201",
+        "COPY korenet_portal/app/main.py /app/app/main.py",
+        "COPY korenet_portal/app/templates/packs.html /app/app/templates/packs.html",
+    ]
