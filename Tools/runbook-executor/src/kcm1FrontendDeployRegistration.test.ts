@@ -19,6 +19,8 @@ describe('KCM1 frontend deployment runbook registration', () => {
     expect(source).toContain(`setsCustomerVisible: true`);
     expect(source).toContain(`risk: 'HIGH'`);
     expect(source).toContain(`implementationStatus: 'READY'`);
+    expect(source).toContain(`kcm1-controlcenter-bridge:80 -> kcm1-frontend:80 transition`);
+    expect(source).not.toContain(`crm-portal:8080 -> kcm1-controlcenter-bridge:80 transition`);
   });
 
   test('binds the real dispatcher into the audited execution chain', () => {
