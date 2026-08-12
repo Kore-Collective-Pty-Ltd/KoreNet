@@ -116,14 +116,14 @@ def verify_pack_auth() -> dict[str, Any]:
                         )
 
                 packs_page = _status(f"{base}/packs")
-                if packs_page != 200:
+                if packs_page != 404:
                     raise RuntimeError(
-                        f"/packs returned HTTP {packs_page}, expected 200"
+                        f"anonymous /packs returned HTTP {packs_page}, expected 404"
                     )
 
                 return {
                     "homeStatus": home,
-                    "packsIndexStatus": packs_page,
+                    "anonymousPacksIndexStatus": packs_page,
                     "anonymousPackDownloadStatuses": refused,
                 }
             except Exception as exc:  # noqa: BLE001 - retried until timeout
