@@ -141,6 +141,8 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-approvals-portal-auth.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korenet-cloud-m365.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korebank-site-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-portal-pack-auth-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-crm-benjii-search-rollout.yaml
           test "$(kubectl auth can-i create deployments.apps \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet-copilot)" = "yes"
@@ -183,6 +185,30 @@ jobs:
           test "$(kubectl auth can-i patch ingress/korenet-akskoreneet-banking \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "yes"
+          test "$(kubectl auth can-i get deployment/korenet-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch deployment/korenet-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i watch deployment/korenet-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i get deployment/crm-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch deployment/crm-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i watch deployment/crm-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i get service/crm-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i create pods --subresource=portforward \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
           kubectl apply -f deploy/k8s/mcp-runbook-executor/benjii-dashboard-rollout-rbac.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/abnamro-route-repair-rbac.yaml
           test "$(kubectl auth can-i create jobs.batch \
@@ -340,7 +366,9 @@ jobs:
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='GITHUB_APP_PRIVATE_KEY')].valueFrom.secretKeyRef.key}")" = "GITHUB_APP_PRIVATE_KEY"
           EXECUTOR_POD="$(kubectl -n "${NAMESPACE}" get pod \
             -l app=mcp-runbook-executor \
-            -o jsonpath='{.items[0].metadata.name}')"
+            -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.containers[?(@.name=="mcp-runbook-executor")].image}{"\t"}{.status.containerStatuses[?(@.name=="mcp-runbook-executor")].ready}{"\t"}{.status.phase}{"\n"}{end}' \
+            | awk -v image="${REQUESTED_IMAGE}" \
+                '$2 == image && $3 == "true" && $4 == "Running" { print $1; exit }')"
           test -n "${EXECUTOR_POD}"
           kubectl -n "${NAMESPACE}" exec "${EXECUTOR_POD}" -- \
             test -s /mnt/runbook-executor-kv/KORENET_TENANT_PROVISIONING_SIGNING_KEY

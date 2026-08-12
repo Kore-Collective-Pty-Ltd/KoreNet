@@ -16,7 +16,6 @@ import json
 import os
 import re
 import subprocess
-import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -78,42 +77,24 @@ def _status(url: str) -> int:
 def verify_pack_auth() -> dict[str, Any]:
     """Assert the site still serves AND anonymous pack download is refused.
 
-    Port-forwards the service so the gate tests the newly rolled-out pods
-    directly rather than whatever the public edge happens to be caching.
+    Kubernetes rollout status first proves all replicas use the new image;
+    this check then verifies the customer-visible HTTPS edge without granting
+    the executor namespace-wide pod discovery or port-forward authority.
     """
-    process = subprocess.Popen(
-        [
-            "kubectl",
-            "port-forward",
-            f"service/{SERVICE}",
-            f"{LOCAL_PORT}:80",
-            "-n",
-            NAMESPACE,
-        ],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
-    base = f"http://127.0.0.1:{LOCAL_PORT}"
-    try:
-        last_error = "port-forward did not become ready"
-        for _ in range(30):
-            try:
-                home = _status(f"{base}/")
-                if home != 200:
-                    raise RuntimeError(
-                        f"portal home returned HTTP {home}, expected 200"
-                    )
+    base = "https://korenet.cloud"
+    home = _status(f"{base}/")
+    if home != 200:
+        raise RuntimeError(f"portal home returned HTTP {home}, expected 200")
 
-                refused: dict[str, int] = {}
-                for tenant in PROBE_TENANTS:
-                    code = _status(f"{base}/packs/{tenant}/download")
-                    refused[tenant] = code
-                    if code != 404:
-                        raise RuntimeError(
-                            f"anonymous pack download for {tenant} returned HTTP {code}, "
-                            "expected 404 — the fix is NOT live"
-                        )
+    refused: dict[str, int] = {}
+    for tenant in PROBE_TENANTS:
+        code = _status(f"{base}/packs/{tenant}/download")
+        refused[tenant] = code
+        if code != 404:
+            raise RuntimeError(
+                f"anonymous pack download for {tenant} returned HTTP {code}, "
+                "expected 404 — the fix is NOT live"
+            )
 
                 packs_page = _status(f"{base}/packs")
                 if packs_page != 404:

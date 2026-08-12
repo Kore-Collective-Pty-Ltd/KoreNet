@@ -114,6 +114,7 @@ import {
   dispatchKoreBankSiteRolloutRunbook,
   KOREBANK_SITE_ROLLOUT_RUNBOOK_ID,
 } from './korebankSiteRolloutRunbook';
+import { dispatchApiDeploymentRolloutRunbook } from './apiDeploymentRolloutRunbook';
 import {
   dispatchWildcardTlsRefreshRunbook,
   WILDCARD_TLS_REFRESH_RUNBOOK_ID,
@@ -213,6 +214,8 @@ const SEARCH_DISCOVERY_CATALOG_ROLLOUT_RUNBOOK_ID =
   'RB-SEARCH-DISCOVERY-CATALOG-ROLLOUT-001';
 const PORTAL_PACK_AUTH_ROLLOUT_RUNBOOK_ID =
   'RB-PORTAL-PACK-AUTH-ROLLOUT-001';
+const CRM_BENJII_SEARCH_ROLLOUT_RUNBOOK_ID =
+  'RB-CRM-BENJII-SEARCH-ROLLOUT-001';
 const OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID =
   'RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001';
 const TREASURY_MIRROR_IMAGE_BUILD_RUNBOOK_ID = 'RB-TREASURY-MIRROR-IMAGE-BUILD-001';
@@ -1301,7 +1304,7 @@ function dispatchQuantumSovereignMeshWireupRunbook(
   };
 }
 
-function dispatchApiDeploymentRolloutRunbook(
+function dispatchLegacyApiDeploymentRolloutRunbook(
   correlationId: string,
   confirmationPhrase: string,
   runbookId: string,
@@ -2822,6 +2825,17 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_API_DEPLOYMENT_ROLLOUT_KORENET_API', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
+    executable: true,
+    executionPath: 'inline-kubectl',
+    requiredParams: ['image', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Restricts mutation to korenet/korenet-akskoreneet-korenet-api and container korenet-api, requires an immutable korenet-api digest, verifies rollout plus public /api/health, and restores the exact prior image on any failure.',
   },
   {
     runbookId: CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID,
@@ -3153,6 +3167,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Rolls out the fix for the unauthenticated welcome-pack credential download. Requires an immutable korenet-portal digest (a minimal overlay on the running digest, NOT a rebuild from main), gates on portal home still 200 AND anonymous pack download 404, and restores the exact prior Deployment revision on failure.',
+  },
+  {
+    runbookId: CRM_BENJII_SEARCH_ROLLOUT_RUNBOOK_ID,
+    title: 'CRM Benjii Search Static Asset Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_CRM_BENJII_SEARCH_ROLLOUT',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['image', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Rolls out only default/crm-portal at the reviewed immutable digest, verifies health plus anonymous Benjii Search CSS/JS, keeps the query API authenticated, and restores the exact prior Deployment revision on failure.',
   },
   {
     runbookId: OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID,
@@ -4427,6 +4464,24 @@ function createMcpServer(): McpServer {
               approvalEnvelopeRequired: true,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Digest-pinned korenet-portal security rollout closing the unauthenticated welcome-pack credential download, gated on anonymous /packs/{tenant}/download returning 404 with the public site still 200, and exact-revision rollback.',
+            },
+            {
+              runbookId: CRM_BENJII_SEARCH_ROLLOUT_RUNBOOK_ID,
+              title: 'CRM Benjii Search Static Asset Rollout',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_crm_benjii_search_rollout_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CRM-BENJII-SEARCH-ROLLOUT-001',
+              requiredParams: ['image', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Digest-pinned CRM rollout with direct health and static-asset checks, protected query verification, and exact-revision rollback.',
             },
             {
               runbookId: OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID,
@@ -6090,6 +6145,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review portal pack-auth rollout and rollback diagnostics.`);
+      }
+    } else if (runbookId === CRM_BENJII_SEARCH_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_crm_benjii_search_rollout_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review CRM health, Benjii Search asset protection, and rollback diagnostics.`);
       }
     } else if (runbookId === SEARCH_DISCOVERY_CATALOG_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(

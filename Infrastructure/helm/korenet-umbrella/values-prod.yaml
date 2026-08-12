@@ -401,3 +401,12 @@ korechain-besu:
       - secretName: wildcardcloudcert-fullchain
         hosts:
           - korechain-besu-legacy.korenet.cloud
+
+# koretradex chart requires an explicit workload identity client ID and Service Bus
+# namespace. This is the shared korenet workload identity the deployment already runs
+# under via the default service account, so effective permissions are unchanged.
+koretradex:
+  serviceAccount:
+    clientId: "806affba-91cf-427b-b5bd-2442e24b4961"
+  serviceBus:
+    namespaceFqdn: "korenet-servicebus.servicebus.windows.net"
