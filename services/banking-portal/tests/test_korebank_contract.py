@@ -1,0 +1,98 @@
+from pathlib import Path
+
+import yaml
+
+SERVICE_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = SERVICE_ROOT.parents[1]
+
+
+def _deployment_and_ingress():
+    documents = list(
+        yaml.safe_load_all((SERVICE_ROOT / "k8s.yaml").read_text(encoding="utf-8"))
+    )
+    deployment = next(
+        doc for doc in documents if doc and doc.get("kind") == "Deployment"
+    )
+    ingress = next(doc for doc in documents if doc and doc.get("kind") == "Ingress")
+    return deployment, ingress
+
+
+def test_korebank_is_the_only_public_hostname():
+    _, ingress = _deployment_and_ingress()
+    assert [rule["host"] for rule in ingress["spec"]["rules"]] == [
+        "korebank.korenet.cloud"
+    ]
+    assert [host for tls in ingress["spec"]["tls"] for host in tls["hosts"]] == [
+        "korebank.korenet.cloud"
+    ]
+
+
+def test_manifest_wires_mandatory_secrets():
+    deployment, _ = _deployment_and_ingress()
+    environment = {
+        item["name"]: item
+        for item in deployment["spec"]["template"]["spec"]["containers"][0]["env"]
+    }
+    assert environment["SERVICE_BUS_CONNECTION_STRING"]["valueFrom"][
+        "secretKeyRef"
+    ] == {"name": "korenet-secrets", "key": "SERVICE_BUS_CONNECTION_STRING"}
+    assert environment["TEAMS_WEBHOOK_URL"]["valueFrom"]["secretKeyRef"] == {
+        "name": "benjii-teams",
+        "key": "TEAMS_WEBHOOK_URL",
+    }
+    assert environment["AUTH_SESSION_SECRET"]["valueFrom"]["secretKeyRef"] == {
+        "name": "korenet-portal-auth",
+        "key": "AUTH_SESSION_SECRET",
+    }
+
+
+def test_user_submission_creates_review_without_ledger_execution():
+    source = (SERVICE_ROOT / "app.py").read_text(encoding="utf-8")
+    controller = (
+        REPO_ROOT
+        / "KoreNet.API"
+        / "Controllers"
+        / "CoreLedgerAccountsController.BankingBff.cs"
+    ).read_text(encoding="utf-8")
+
+    assert "_api_get_optional" not in source
+    assert "SUBMIT FOR REVIEW" in source
+    assert "_api.post(" in source
+    assert "CreateKoreBankTransferReviewAsync" in controller
+    assert "INSERT INTO ledger_finality.transactions" not in controller
+    assert "financialExecution = false" in controller
+    assert "register_apex_elite" not in source
+    assert "register_ux" not in source
+    assert "KoreObservability" not in source
+
+
+def test_portal_read_routes_exist_in_the_backend_controller():
+    route_source = (SERVICE_ROOT / "api_routes.py").read_text(encoding="utf-8")
+    controller = (
+        REPO_ROOT
+        / "KoreNet.API"
+        / "Controllers"
+        / "CoreLedgerAccountsController.BankingBff.cs"
+    ).read_text(encoding="utf-8")
+
+    for route in (
+        "/api/banking/accounts",
+        "/api/banking/transactions",
+        "/api/banking/cards",
+        "/api/payment-rails",
+        "/api/currencies",
+        "/api/banking/fx/rates",
+        "/api/banking/fx/convert",
+    ):
+        assert route in route_source
+        assert route.lstrip("/") in controller
+
+
+def test_manifest_targets_live_gateway_and_dependency_readiness():
+    deployment, _ = _deployment_and_ingress()
+    container = deployment["spec"]["template"]["spec"]["containers"][0]
+    environment = {item["name"]: item for item in container["env"]}
+    assert environment["KORENET_API_URL"]["value"] == (
+        "http://korenet-api-sovgw.default.svc.cluster.local:8080"
+    )
+    assert container["readinessProbe"]["httpGet"]["path"] == "/health/ready"
