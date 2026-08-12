@@ -1,0 +1,57 @@
+runbookId: RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001
+version: "1.0.0"
+status: ACTIVE
+title: KoreNet Umbrella Immutable Argo Release
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+
+target:
+  applicationSet: argocd/korenet-umbrella-multicluster
+  application: argocd/korenet-akskoreneet
+  workloadNamespace: korenet
+  targetRevision: 27feddec4e319b936519937423c4aa19ae269832
+  rollbackRevision: c2fdc85a64448c5942573acfba03e5d0b973d2f2
+
+requiredParameters:
+  - targetRevision
+  - rollbackRevision
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+  - timeoutSeconds
+
+executionIntent:
+  runbookId: RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001
+  requestedAction: RELEASE_KORENET_UMBRELLA_IMMUTABLE_SHA
+
+verification:
+  - applicationSetServerDryRun
+  - pruneDisabled
+  - secretDataIgnorePreserved
+  - applicationRevisionMatchesTarget
+  - applicationHealthy
+  - operationSucceeded
+  - noDegradedOrMissingTrackedResources
+  - zeroUnavailableDeployments
+  - zeroNonRunningPods
+
+rollback:
+  strategy: restore-applicationSet-targetRevision
+  revision: c2fdc85a64448c5942573acfba03e5d0b973d2f2
+  trigger: any sync or namespace health gate failure
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_argo_appset_multicluster_release_001.py
+  prune: false
