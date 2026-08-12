@@ -1,6 +1,6 @@
 ﻿#!/usr/bin/env python3
 """
-KoreNet Banking Portal — banking.korenet.cloud
+KoreNet Banking Portal — korebank.korenet.cloud
 ===============================================
 Employee-facing personal banking dashboard.
 
@@ -397,7 +397,7 @@ CORS(
     resources={
         r"/*": {
             "origins": [
-                "https://banking.korenet.cloud",
+                "https://korebank.korenet.cloud",
                 "https://bank-api.korenet.cloud",
                 "https://api.korenet.cloud",
                 "https://portal.korenet.cloud",
@@ -407,7 +407,7 @@ CORS(
     },
 )
 
-register_auth(app, service_name="KoreNet Banking Portal · banking.korenet.cloud")
+register_auth(app, service_name="KoreNet Banking Portal · korebank.korenet.cloud")
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -2120,6 +2120,43 @@ def health():
         except Exception as exc:
             body["banking_module"] = {"status": "unreachable", "error": type(exc).__name__}
     return jsonify(body), 200
+
+
+@app.route("/health/site-capabilities")
+def site_capabilities():
+    """Public, non-sensitive contract for post-deploy site validation."""
+    return (
+        jsonify(
+            {
+                "service": "banking-portal",
+                "canonicalHost": "korebank.korenet.cloud",
+                "pipelineProject": {"domain": "CRM", "capability": "Banking"},
+                "navigation": [
+                    "dashboard",
+                    "cards",
+                    "vaults",
+                    "wallets",
+                    "transactions",
+                    "transfer",
+                ],
+                "presentation": [
+                    "Cards & Vault",
+                    "Vaults & Wallets",
+                    "Payment Rails",
+                ],
+                "criticalRoutes": [
+                    "/",
+                    "/cards",
+                    "/vaults",
+                    "/wallets",
+                    "/transactions",
+                    "/transfer",
+                ],
+                "financialExecution": False,
+            }
+        ),
+        200,
+    )
 
 
 @app.route("/ready")

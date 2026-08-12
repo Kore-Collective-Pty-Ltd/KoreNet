@@ -138,7 +138,9 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-search-events.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-cryptohost-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-platform-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-approvals-portal-auth.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korenet-cloud-m365.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korebank-site-rollout.yaml
           test "$(kubectl auth can-i create deployments.apps \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet-copilot)" = "yes"
@@ -148,6 +150,18 @@ jobs:
           test "$(kubectl auth can-i patch deployments.apps/korenet-akskoreneet-watchdog \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch deployments.apps/admin-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch ingress/korenet-admin-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch ingress/admin-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch ingress/korenet-akskoreneet-admin-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
           test "$(kubectl auth can-i patch deployment/korenet-vip-portal \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
@@ -155,6 +169,18 @@ jobs:
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
           test "$(kubectl auth can-i patch ingress/korenet-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch deployment/banking-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch ingress/banking-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch ingress/banking \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch ingress/korenet-akskoreneet-banking \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "yes"
           kubectl apply -f deploy/k8s/mcp-runbook-executor/benjii-dashboard-rollout-rbac.yaml
@@ -391,6 +417,20 @@ jobs:
               if (bofaH2h.disabledForExecution !== true) {
                 throw new Error('BofA Prologis H2H runbook must remain disabled');
               }
+              const wildcardTls = body.runbooks?.find(
+                (entry) => entry.runbookId === 'RB-WILDCARD-TLS-REFRESH-001'
+              );
+              if (!wildcardTls) throw new Error('Wildcard TLS refresh runbook is not registered');
+              if (
+                wildcardTls.executable !== true ||
+                wildcardTls.disabledForExecution !== false ||
+                wildcardTls.movesMoney !== false ||
+                wildcardTls.directExecutionSupported !== true ||
+                wildcardTls.registrationStatus !== 'ACTIVE' ||
+                wildcardTls.implementationStatus !== 'READY'
+              ) {
+                throw new Error('Wildcard TLS refresh runbook contract is invalid');
+              }
               const requiredSaBankRunbooks = [
                 'RB-SA-BANK-EDGE-IMAGES-BUILD-001',
                 'RB-SA-BANK-EDGE-POSTGRES-INFRA-001',
@@ -431,6 +471,7 @@ jobs:
                 bofaEdgeExecutable: bofaEdge.executable,
                 bofaH2hRunbookId: bofaH2h.runbookId,
                 bofaH2hDisabled: bofaH2h.disabledForExecution,
+                wildcardTlsRunbookId: wildcardTls.runbookId,
                 requiredSaBankRunbooks,
               }) + '\n');
             } finally {
