@@ -296,10 +296,19 @@ def home(request: Request):
 
 @app.get("/packs", response_class=HTMLResponse)
 def packs_index(request: Request):
+    session_tenant_id = request.session.get("tenant_id")
+    tenant = TENANTS.get(session_tenant_id) if session_tenant_id else None
+    if tenant is None:
+        raise HTTPException(404, "Tenant not found")
     return templates.TemplateResponse(
         request=request,
         name="packs.html",
-        context=ctx(request, session_tenant_id=request.session.get("tenant_id")),
+        context=ctx(
+            request,
+            tenants={session_tenant_id: tenant},
+            tenant_groups=[(tenant.country_name, [(session_tenant_id, tenant)])],
+            session_tenant_id=session_tenant_id,
+        ),
     )
 
 
