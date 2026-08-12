@@ -50,9 +50,7 @@ spec:
           protocol: TCP
         env:
         - name: KORENET_API_URL
-          value: "http://korenet-api.default.svc.cluster.local:8080"
-        - name: BANKING_PUBLIC_API_URL
-          value: "https://bank-api.korenet.cloud"
+          value: "http://korenet-api-sovgw.default.svc.cluster.local:8080"
         - name: BANKING_MODULE_URL
           value: "http://banking-module.default.svc.cluster.local"
         - name: BANKING_AUTHORIZED_EMAILS
@@ -74,6 +72,23 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: KORENET_SERVICE_SECRET
+        - name: AUTH_SESSION_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-portal-auth
+              key: AUTH_SESSION_SECRET
+        - name: KOREBANK_CANONICAL_HOST
+          value: "korebank.korenet.cloud"
+        - name: SERVICE_BUS_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: SERVICE_BUS_CONNECTION_STRING
+        - name: TEAMS_WEBHOOK_URL
+          valueFrom:
+            secretKeyRef:
+              name: benjii-teams
+              key: TEAMS_WEBHOOK_URL
         envFrom:
         - secretRef:
             name: korenet-secrets
@@ -93,7 +108,7 @@ spec:
           failureThreshold: 3
         readinessProbe:
           httpGet:
-            path: /health
+            path: /health/ready
             port: 8080
           initialDelaySeconds: 10
           periodSeconds: 10
