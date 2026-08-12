@@ -89,6 +89,22 @@ namespace KoreNet.API.Models
         public int ExpirationHours { get; set; } = 24;
     }
 
+    /// <summary>
+    /// Authenticated KoreBank user request. Creates checker review only and never
+    /// posts a ledger transaction or invokes a payment rail.
+    /// </summary>
+    public class KoreBankTransferReviewRequest
+    {
+        public decimal Amount { get; set; }
+        public string Currency { get; set; } = string.Empty;
+        public string BeneficiaryAccount { get; set; } = string.Empty;
+        public string BeneficiaryName { get; set; } = string.Empty;
+        public string Originator { get; set; } = string.Empty;
+        public string Rail { get; set; } = string.Empty;
+        public string Reference { get; set; } = string.Empty;
+        public string? SwiftBic { get; set; }
+    }
+
     public class ApprovalNotification
     {
         public string NotificationId { get; set; } = string.Empty;
