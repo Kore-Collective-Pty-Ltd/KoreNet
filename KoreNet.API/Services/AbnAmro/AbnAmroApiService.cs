@@ -1,29 +1,36 @@
 using System.Collections.Concurrent;
+using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Xml;
+using System.Xml.Linq;
+using KoreNet.API.Messaging;
 
 namespace KoreNet.API.Services.AbnAmro;
 
 public sealed class AbnAmroIso20022InitiationRequest
 {
-    public string Uetr { get; set; } = string.Empty;
-    public string MessageId { get; set; } = string.Empty;
-    public string Iso20022Xml { get; set; } = string.Empty;
-    public string MessageType { get; set; } = "pacs.008.001.08";
-    public string? IdempotencyKey { get; set; }
+    public string RequestId { get; set; } = string.Empty;
+    public string FileName { get; set; } = string.Empty;
+    public string Pain001Xml { get; set; } = string.Empty;
+    public string MessageType { get; set; } = "pain.001.001.09";
     public string? CorrelationId { get; set; }
-    public string Rail { get; set; } = "production";
+    public string Rail { get; set; } = "sandbox";
+    public string RunbookId { get; set; } = string.Empty;
+    public string ConfirmationPhrase { get; set; } = string.Empty;
 }
 
 public sealed class AbnAmroIso20022InitiationResult
 {
     public bool Success { get; init; }
     public bool Transmitted { get; init; }
-    public string Uetr { get; init; } = string.Empty;
+    public string RequestId { get; init; } = string.Empty;
     public string Rail { get; init; } = string.Empty;
     public string? BankPaymentId { get; init; }
+    public string? AccountNumber { get; init; }
     public string? Status { get; init; }
     public string? Error { get; init; }
     public string CorrelationId { get; init; } = string.Empty;
@@ -32,12 +39,10 @@ public sealed class AbnAmroIso20022InitiationResult
 public sealed class AbnAmroIso20022StatusResult
 {
     public bool Success { get; init; }
-    public string Uetr { get; init; } = string.Empty;
+    public string PaymentId { get; init; } = string.Empty;
     public string Rail { get; init; } = string.Empty;
-    public string? BankPaymentId { get; init; }
     public string? Status { get; init; }
     public string? Reason { get; init; }
-    public string? Iso20022Xml { get; init; }
     public string? Error { get; init; }
 }
 
@@ -48,35 +53,39 @@ public interface IAbnAmroApiService
         CancellationToken cancellationToken = default);
 
     Task<AbnAmroIso20022StatusResult> GetStatusAsync(
-        string uetr,
-        string? bankPaymentId,
+        string paymentId,
         AbnAmroRail rail,
         CancellationToken cancellationToken = default);
 }
 
 public sealed class AbnAmroApiService : IAbnAmroApiService
 {
+    public const string SandboxRunbookId = "RB-ABNAMRO-SANDBOX-TEST-001";
+
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private static readonly Regex FileNamePattern = new("^[A-Za-z0-9._-]{10,18}$", RegexOptions.CultureInvariant);
     private static readonly TimeSpan TokenSkew = TimeSpan.FromMinutes(1);
 
-    private readonly HttpClient _httpClient;
     private readonly IConfiguration _configuration;
     private readonly IAbnAmroCredentialProvider _credentials;
+    private readonly IAbnAmroMtlsTransport _transport;
+    private readonly IEventPublisher _events;
     private readonly ILogger<AbnAmroApiService> _logger;
     private readonly ConcurrentDictionary<AbnAmroRail, TokenEntry> _tokens = new();
     private readonly ConcurrentDictionary<AbnAmroRail, SemaphoreSlim> _tokenLocks = new();
 
     public AbnAmroApiService(
-        HttpClient httpClient,
         IConfiguration configuration,
         IAbnAmroCredentialProvider credentials,
+        IAbnAmroMtlsTransport transport,
+        IEventPublisher events,
         ILogger<AbnAmroApiService> logger)
     {
-        _httpClient = httpClient;
         _configuration = configuration;
         _credentials = credentials;
+        _transport = transport;
+        _events = events;
         _logger = logger;
-        _httpClient.Timeout = TimeSpan.FromSeconds(60);
     }
 
     public async Task<AbnAmroIso20022InitiationResult> InitiateAsync(
@@ -88,24 +97,57 @@ public sealed class AbnAmroApiService : IAbnAmroApiService
             ? Guid.NewGuid().ToString()
             : request.CorrelationId.Trim();
 
+        if (rail == AbnAmroRail.Production)
+        {
+            const string error = "Direct ABN AMRO production dispatch is prohibited; use an approved runbook executor.";
+            await PublishErrorAsync(
+                "korenet-compliance-errors",
+                "ABNAMRO_DIRECT_PRODUCTION_DISPATCH_BLOCKED",
+                error,
+                rail,
+                correlationId);
+            return Failure(request, rail, correlationId, error);
+        }
+
         if (!IsLiveEnabled(rail))
         {
             return Failure(request, rail, correlationId,
                 $"ABN AMRO {AbnAmroApiCredentialResolver.RailName(rail)} dispatch is disabled.");
         }
 
-        if (string.IsNullOrWhiteSpace(request.Uetr)
-            || string.IsNullOrWhiteSpace(request.MessageId)
-            || string.IsNullOrWhiteSpace(request.Iso20022Xml))
+        var expectedConfirmation = $"CONFIRM RUNBOOK EXECUTION: {SandboxRunbookId}";
+        if (!string.Equals(request.RunbookId, SandboxRunbookId, StringComparison.Ordinal)
+            || !string.Equals(request.ConfirmationPhrase, expectedConfirmation, StringComparison.Ordinal))
         {
-            return Failure(request, rail, correlationId,
-                "uetr, messageId and iso20022Xml are required.");
+            const string error = "An exact sandbox runbook confirmation phrase is required.";
+            await PublishErrorAsync(
+                "korenet-compliance-errors",
+                "ABNAMRO_SANDBOX_RUNBOOK_GATE_REJECTED",
+                error,
+                rail,
+                correlationId);
+            return Failure(request, rail, correlationId, error);
         }
 
-        if (!string.Equals(request.MessageType, "pacs.008.001.08", StringComparison.Ordinal))
+        if (!Guid.TryParse(request.RequestId, out _)
+            || !FileNamePattern.IsMatch(request.FileName)
+            || string.IsNullOrWhiteSpace(request.Pain001Xml))
         {
             return Failure(request, rail, correlationId,
-                "Only pacs.008.001.08 initiation is supported on this endpoint.");
+                "requestId must be a UUID; fileName must be 10-18 safe characters; pain001Xml is required.");
+        }
+
+        if (!string.Equals(request.MessageType, "pain.001.001.03", StringComparison.Ordinal)
+            && !string.Equals(request.MessageType, "pain.001.001.09", StringComparison.Ordinal))
+        {
+            return Failure(request, rail, correlationId,
+                "Business Account Payment supports pain.001.001.03 or pain.001.001.09 credit transfers.");
+        }
+
+        var xmlError = ValidatePain001(request.Pain001Xml, request.MessageType);
+        if (xmlError is not null)
+        {
+            return Failure(request, rail, correlationId, xmlError);
         }
 
         var credentials = await _credentials.GetAsync(rail, cancellationToken);
@@ -118,25 +160,24 @@ public sealed class AbnAmroApiService : IAbnAmroApiService
         try
         {
             var token = await GetAccessTokenAsync(rail, credentials, cancellationToken);
-            var idempotencyKey = request.IdempotencyKey ?? request.Uetr;
-            var path = GetRailSetting(rail, "InitiatePath") ?? "/v1/payments";
+            var path = GetRailSetting(rail, "InitiatePath") ?? "/v1/customer-api/payments";
             var payload = new
             {
-                uetr = request.Uetr,
-                messageId = request.MessageId,
-                messageType = request.MessageType,
-                iso20022Xml = request.Iso20022Xml,
+                fileName = request.FileName,
+                fileData = EncodePaymentFile(request.Pain001Xml),
             };
 
-            using var response = await SendWithRetryAsync(
-                rail,
+            using var outbound = CreateApiRequest(
                 credentials,
                 token,
                 HttpMethod.Post,
                 path,
                 payload,
-                idempotencyKey,
-                correlationId,
+                request.RequestId);
+            using var response = await _transport.SendAsync(
+                rail,
+                credentials,
+                outbound,
                 cancellationToken);
             var body = await response.Content.ReadAsStringAsync(cancellationToken);
 
@@ -148,74 +189,101 @@ public sealed class AbnAmroApiService : IAbnAmroApiService
                     response.StatusCode,
                     correlationId,
                     Redact(body));
-                return Failure(request, rail, correlationId,
-                    $"ABN AMRO returned HTTP {(int)response.StatusCode}.", transmitted: true);
+                var error = $"ABN AMRO returned HTTP {(int)response.StatusCode}.";
+                await PublishErrorAsync(
+                    "korenet-payment-errors",
+                    "ABNAMRO_SANDBOX_INITIATION_REJECTED",
+                    error,
+                    rail,
+                    correlationId);
+                return Failure(request, rail, correlationId, error, transmitted: true);
             }
 
             var document = ParseJson(body);
+            var paymentId = ReadString(document, "paymentId");
+            if (string.IsNullOrWhiteSpace(paymentId))
+            {
+                const string error = "ABN AMRO response omitted paymentId.";
+                await PublishErrorAsync(
+                    "korenet-payment-errors",
+                    "ABNAMRO_SANDBOX_RESPONSE_INVALID",
+                    error,
+                    rail,
+                    correlationId);
+                return Failure(request, rail, correlationId, error, transmitted: true);
+            }
+
             return new AbnAmroIso20022InitiationResult
             {
                 Success = true,
                 Transmitted = true,
-                Uetr = request.Uetr,
+                RequestId = request.RequestId,
                 Rail = AbnAmroApiCredentialResolver.RailName(rail),
                 CorrelationId = correlationId,
-                BankPaymentId = ReadString(document, "paymentId", "payment_id", "id"),
-                Status = ReadString(document, "status", "transactionStatus") ?? "SUBMITTED",
+                BankPaymentId = paymentId,
+                AccountNumber = ReadString(document, "accountNumber"),
+                Status = "REGISTERED_FOR_AUTHORIZATION",
             };
         }
         catch (Exception ex)
         {
             _logger.LogError(
                 ex,
-                "ABN AMRO {Rail} initiation failed for UETR={Uetr} CorrelationId={CorrelationId}",
+                "ABN AMRO {Rail} initiation failed for RequestId={RequestId} CorrelationId={CorrelationId}",
                 rail,
-                request.Uetr,
+                request.RequestId,
+                correlationId);
+            await PublishErrorAsync(
+                "korenet-payment-errors",
+                "ABNAMRO_SANDBOX_INITIATION_FAILED",
+                ex.Message,
+                rail,
                 correlationId);
             return Failure(request, rail, correlationId, ex.Message);
         }
     }
 
     public async Task<AbnAmroIso20022StatusResult> GetStatusAsync(
-        string uetr,
-        string? bankPaymentId,
+        string paymentId,
         AbnAmroRail rail,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(uetr))
+        if (string.IsNullOrWhiteSpace(paymentId))
         {
-            return StatusFailure(uetr, rail, bankPaymentId, "uetr is required.");
+            return StatusFailure(paymentId, rail, "paymentId is required.");
         }
 
         var credentials = await _credentials.GetAsync(rail, cancellationToken);
         if (!credentials.IsConfigured)
         {
-            return StatusFailure(uetr, rail, bankPaymentId,
+            return StatusFailure(paymentId, rail,
                 $"ABN AMRO {AbnAmroApiCredentialResolver.RailName(rail)} rail is not configured.");
         }
 
         try
         {
             var token = await GetAccessTokenAsync(rail, credentials, cancellationToken);
-            var template = GetRailSetting(rail, "StatusPath") ?? "/v1/payments/{uetr}";
+            var template = GetRailSetting(rail, "StatusPath")
+                ?? "/v1/customer-api/payments/{paymentId}/status";
             var path = template
-                .Replace("{uetr}", Uri.EscapeDataString(uetr), StringComparison.Ordinal)
-                .Replace("{paymentId}", Uri.EscapeDataString(bankPaymentId ?? string.Empty), StringComparison.Ordinal);
+                .Replace("{paymentId}", Uri.EscapeDataString(paymentId), StringComparison.Ordinal);
 
-            using var response = await SendWithRetryAsync(
-                rail,
+            using var outbound = CreateApiRequest(
                 credentials,
                 token,
                 HttpMethod.Get,
                 path,
                 payload: null,
-                requestId: uetr,
-                correlationId: uetr,
+                requestId: Guid.NewGuid().ToString());
+            using var response = await _transport.SendAsync(
+                rail,
+                credentials,
+                outbound,
                 cancellationToken);
             var body = await response.Content.ReadAsStringAsync(cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
-                return StatusFailure(uetr, rail, bankPaymentId,
+                return StatusFailure(paymentId, rail,
                     $"ABN AMRO returned HTTP {(int)response.StatusCode}.");
             }
 
@@ -223,18 +291,22 @@ public sealed class AbnAmroApiService : IAbnAmroApiService
             return new AbnAmroIso20022StatusResult
             {
                 Success = true,
-                Uetr = uetr,
+                PaymentId = paymentId,
                 Rail = AbnAmroApiCredentialResolver.RailName(rail),
-                BankPaymentId = ReadString(document, "paymentId", "payment_id", "id") ?? bankPaymentId,
-                Status = ReadString(document, "status", "transactionStatus", "groupStatus"),
+                Status = ReadString(document, "status"),
                 Reason = ReadString(document, "reason", "statusReason"),
-                Iso20022Xml = ReadString(document, "iso20022Xml", "pacs002", "camt054"),
             };
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "ABN AMRO {Rail} status poll failed for UETR={Uetr}", rail, uetr);
-            return StatusFailure(uetr, rail, bankPaymentId, ex.Message);
+            _logger.LogWarning(ex, "ABN AMRO {Rail} status poll failed for PaymentId={PaymentId}", rail, paymentId);
+            await PublishErrorAsync(
+                "korenet-infrastructure-errors",
+                "ABNAMRO_STATUS_POLL_FAILED",
+                ex.Message,
+                rail,
+                paymentId);
+            return StatusFailure(paymentId, rail, ex.Message);
         }
     }
 
@@ -259,19 +331,16 @@ public sealed class AbnAmroApiService : IAbnAmroApiService
                 return cached.AccessToken;
             }
 
-            var authUrl = GetRailSetting(rail, "AuthUrl")
-                ?? new Uri(new Uri(credentials.BaseUrl.TrimEnd('/') + "/"), "oauth2/token").ToString();
+            var authUrl = credentials.AuthUrl ?? AbnAmroApiCredentialResolver.ResolveAuthUrl(_configuration, rail);
             using var request = new HttpRequestMessage(HttpMethod.Post, authUrl);
-            request.Headers.TryAddWithoutValidation("x-api-key", credentials.ApiKey);
             request.Content = new FormUrlEncodedContent(new Dictionary<string, string>
             {
                 ["grant_type"] = "client_credentials",
                 ["client_id"] = credentials.ClientId!,
-                ["client_secret"] = credentials.ClientSecret!,
-                ["scope"] = GetRailSetting(rail, "Scope") ?? "payments",
+                ["scope"] = credentials.Scope ?? AbnAmroApiCredentialResolver.DefaultScope,
             });
 
-            using var response = await _httpClient.SendAsync(request, cancellationToken);
+            using var response = await _transport.SendAsync(rail, credentials, request, cancellationToken);
             var body = await response.Content.ReadAsStringAsync(cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
@@ -296,64 +365,20 @@ public sealed class AbnAmroApiService : IAbnAmroApiService
         }
     }
 
-    private async Task<HttpResponseMessage> SendWithRetryAsync(
-        AbnAmroRail rail,
+    private static HttpRequestMessage CreateApiRequest(
         AbnAmroCredentialSnapshot credentials,
         string token,
         HttpMethod method,
         string path,
         object? payload,
-        string requestId,
-        string correlationId,
-        CancellationToken cancellationToken)
-    {
-        for (var attempt = 1; attempt <= 3; attempt++)
-        {
-            using var request = CreateRequest(
-                credentials,
-                token,
-                method,
-                path,
-                payload,
-                requestId,
-                correlationId);
-            var response = await _httpClient.SendAsync(request, cancellationToken);
-            if (!IsTransient(response.StatusCode) || attempt == 3)
-            {
-                return response;
-            }
-
-            response.Dispose();
-            var delay = TimeSpan.FromMilliseconds(250 * Math.Pow(2, attempt - 1));
-            _logger.LogWarning(
-                "ABN AMRO {Rail} transient response. Attempt={Attempt} DelayMs={DelayMs}",
-                rail,
-                attempt,
-                delay.TotalMilliseconds);
-            await Task.Delay(delay, cancellationToken);
-        }
-
-        throw new InvalidOperationException("ABN AMRO retry loop ended unexpectedly.");
-    }
-
-    private HttpRequestMessage CreateRequest(
-        AbnAmroCredentialSnapshot credentials,
-        string token,
-        HttpMethod method,
-        string path,
-        object? payload,
-        string requestId,
-        string correlationId)
+        string requestId)
     {
         var request = new HttpRequestMessage(
             method,
             new Uri(new Uri(credentials.BaseUrl.TrimEnd('/') + "/"), path.TrimStart('/')));
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        request.Headers.TryAddWithoutValidation("x-api-key", credentials.ApiKey);
+        request.Headers.TryAddWithoutValidation("API-Key", credentials.ApiKey);
         request.Headers.TryAddWithoutValidation("X-Request-Id", requestId);
-        request.Headers.TryAddWithoutValidation("X-Idempotency-Key", requestId);
-        request.Headers.TryAddWithoutValidation("X-Correlation-Id", correlationId);
-        request.Headers.TryAddWithoutValidation("X-Sovereign-Version", "7.7.7");
         if (payload is not null)
         {
             request.Content = new StringContent(
@@ -378,11 +403,6 @@ public sealed class AbnAmroApiService : IAbnAmroApiService
                     : "ABN_AMRO_ISO20022_LIVE");
         return value is "1" or "true" or "TRUE" or "yes" or "on";
     }
-
-    private static bool IsTransient(HttpStatusCode statusCode) =>
-        statusCode == HttpStatusCode.RequestTimeout
-        || statusCode == HttpStatusCode.TooManyRequests
-        || (int)statusCode >= 500;
 
     private static JsonElement ParseJson(string body)
     {
@@ -420,6 +440,71 @@ public sealed class AbnAmroApiService : IAbnAmroApiService
     private static string Redact(string value) =>
         value.Length <= 256 ? value : value[..256] + "...";
 
+    private static string EncodePaymentFile(string xml)
+    {
+        using var output = new MemoryStream();
+        using (var gzip = new GZipStream(output, CompressionLevel.SmallestSize, leaveOpen: true))
+        {
+            var bytes = Encoding.UTF8.GetBytes(xml);
+            gzip.Write(bytes, 0, bytes.Length);
+        }
+
+        return Convert.ToBase64String(output.ToArray());
+    }
+
+    private static string? ValidatePain001(string xml, string messageType)
+    {
+        try
+        {
+            var document = XDocument.Parse(xml, LoadOptions.PreserveWhitespace);
+            var root = document.Root;
+            if (root?.Name.LocalName != "Document"
+                || !root.Name.NamespaceName.EndsWith(messageType, StringComparison.Ordinal))
+            {
+                return $"pain001Xml must be an ISO 20022 {messageType} Document.";
+            }
+
+            return null;
+        }
+        catch (XmlException)
+        {
+            return "pain001Xml must be well-formed XML.";
+        }
+    }
+
+    private async Task PublishErrorAsync(
+        string topic,
+        string errorCode,
+        string message,
+        AbnAmroRail rail,
+        string correlationId)
+    {
+        try
+        {
+            await _events.PublishAsync(topic, new
+            {
+                correlationId,
+                causationId = Guid.NewGuid().ToString(),
+                timestampUtc = DateTimeOffset.UtcNow,
+                eventType = errorCode,
+                severity = "HIGH",
+                component = "KoreNet.API.AbnAmroBusinessAccountPayment",
+                errorCode,
+                error = new { message },
+                context = new { rail = AbnAmroApiCredentialResolver.RailName(rail) },
+            }, CancellationToken.None);
+        }
+        catch (Exception publishException)
+        {
+            _logger.LogError(
+                publishException,
+                "ABN AMRO error publication failed. Topic={Topic} ErrorCode={ErrorCode} CorrelationId={CorrelationId}",
+                topic,
+                errorCode,
+                correlationId);
+        }
+    }
+
     private static AbnAmroIso20022InitiationResult Failure(
         AbnAmroIso20022InitiationRequest request,
         AbnAmroRail rail,
@@ -429,22 +514,20 @@ public sealed class AbnAmroApiService : IAbnAmroApiService
         {
             Success = false,
             Transmitted = transmitted,
-            Uetr = request.Uetr,
+            RequestId = request.RequestId,
             Rail = AbnAmroApiCredentialResolver.RailName(rail),
             CorrelationId = correlationId,
             Error = error,
         };
 
     private static AbnAmroIso20022StatusResult StatusFailure(
-        string uetr,
+        string paymentId,
         AbnAmroRail rail,
-        string? bankPaymentId,
         string error) => new()
         {
             Success = false,
-            Uetr = uetr,
+            PaymentId = paymentId,
             Rail = AbnAmroApiCredentialResolver.RailName(rail),
-            BankPaymentId = bankPaymentId,
             Error = error,
         };
 

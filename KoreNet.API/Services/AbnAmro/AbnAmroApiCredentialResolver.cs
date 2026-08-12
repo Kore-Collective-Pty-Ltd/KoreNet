@@ -17,6 +17,9 @@ public static class AbnAmroApiCredentialResolver
 {
     public const string DefaultProductionBaseUrl = "https://api.abnamro.com";
     public const string DefaultSandboxBaseUrl = "https://api-sandbox.abnamro.com";
+    public const string DefaultProductionAuthUrl = "https://auth-mtls.abnamro.com/as/token.oauth2";
+    public const string DefaultSandboxAuthUrl = "https://auth-mtls-sandbox.abnamro.com/as/token.oauth2";
+    public const string DefaultScope = "payment:unsigned:write payment:status:read";
 
     public static AbnAmroRail ParseRail(string? rail) =>
         string.Equals(rail?.Trim(), "sandbox", StringComparison.OrdinalIgnoreCase)
@@ -37,7 +40,17 @@ public static class AbnAmroApiCredentialResolver
     public static string[] SecretNames(AbnAmroRail rail)
     {
         var p = SecretPrefix(rail);
-        return [$"{p}-CLIENT-ID", $"{p}-CLIENT-SECRET", $"{p}-API-KEY", $"{p}-API-BASE-URL"];
+        return
+        [
+            $"{p}-CLIENT-ID",
+            $"{p}-CLIENT-SECRET",
+            $"{p}-API-KEY",
+            $"{p}-API-BASE-URL",
+            $"{p}-AUTH-URL",
+            $"{p}-SCOPE",
+            $"{p}-TRANSPORT-CERTIFICATE",
+            $"{p}-TRANSPORT-CERTIFICATE-PASSWORD",
+        ];
     }
 
     public static string? ResolveClientId(IConfiguration configuration, AbnAmroRail rail) =>
@@ -60,11 +73,31 @@ public static class AbnAmroApiCredentialResolver
         return rail == AbnAmroRail.Sandbox ? DefaultSandboxBaseUrl : DefaultProductionBaseUrl;
     }
 
-    /// <summary>True when the rail has the three secrets required to open an authenticated session.</summary>
+    public static string ResolveAuthUrl(IConfiguration configuration, AbnAmroRail rail)
+    {
+        var configured = Resolve(configuration, rail, "AUTH-URL", "AuthUrl");
+        if (!string.IsNullOrWhiteSpace(configured))
+        {
+            return configured.Trim();
+        }
+
+        return rail == AbnAmroRail.Sandbox ? DefaultSandboxAuthUrl : DefaultProductionAuthUrl;
+    }
+
+    public static string ResolveScope(IConfiguration configuration, AbnAmroRail rail) =>
+        Resolve(configuration, rail, "SCOPE", "Scope") ?? DefaultScope;
+
+    public static string? ResolveTransportCertificate(IConfiguration configuration, AbnAmroRail rail) =>
+        Resolve(configuration, rail, "TRANSPORT-CERTIFICATE", "TransportCertificate");
+
+    public static string? ResolveTransportCertificatePassword(IConfiguration configuration, AbnAmroRail rail) =>
+        Resolve(configuration, rail, "TRANSPORT-CERTIFICATE-PASSWORD", "TransportCertificatePassword");
+
+    /// <summary>True when the rail has the Business Account Payment mTLS credentials.</summary>
     public static bool IsConfigured(IConfiguration configuration, AbnAmroRail rail) =>
         !string.IsNullOrWhiteSpace(ResolveClientId(configuration, rail))
-        && !string.IsNullOrWhiteSpace(ResolveClientSecret(configuration, rail))
-        && !string.IsNullOrWhiteSpace(ResolveApiKey(configuration, rail));
+        && !string.IsNullOrWhiteSpace(ResolveApiKey(configuration, rail))
+        && !string.IsNullOrWhiteSpace(ResolveTransportCertificate(configuration, rail));
 
     /// <summary>Fail-closed guard used before any outbound ISO 20022 call.</summary>
     public static void EnsureConfigured(IConfiguration configuration, AbnAmroRail rail)
