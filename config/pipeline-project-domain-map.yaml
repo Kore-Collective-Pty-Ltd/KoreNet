@@ -17,8 +17,7 @@ sourceRecords:
     modifiedUtc: "2026-08-05T03:28:44Z"
     verificationStatus: OPERATOR_SUPPLIED_LOCAL_RECORD
 
-domains:
-  - NCD
+coreDomains:
   - CRM
   - Treasury
   - SWIFT
@@ -27,6 +26,22 @@ domains:
   - Trading
   - Fabric
   - Compliance
+
+supportDomains:
+  - NCD
+
+# Compatibility union for existing consumers. New code must use coreDomains
+# when reporting the Pipeline Project's eight-domain operating model.
+domains:
+  - CRM
+  - Treasury
+  - SWIFT
+  - KCM1
+  - KCM2
+  - Trading
+  - Fabric
+  - Compliance
+  - NCD
 
 ownership:
   Payroll:

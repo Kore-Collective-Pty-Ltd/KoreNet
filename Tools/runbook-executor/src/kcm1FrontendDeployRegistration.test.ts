@@ -33,7 +33,8 @@ describe('KCM1 frontend deployment runbook registration', () => {
 
   test('enforces exact target, compare-and-swap, public verification and rollback', () => {
     expect(handler).toContain(`const ALLOWED_INGRESS = 'korenet-kcm1'`);
-    expect(handler).toContain(`const TARGET_SERVICE = 'kcm1-controlcenter-bridge'`);
+    expect(handler).toContain(`const PREVIOUS_SERVICE = 'kcm1-controlcenter-bridge'`);
+    expect(handler).toContain(`const TARGET_SERVICE = 'kcm1-frontend'`);
     expect(handler).toContain(`{ op: 'test'`);
     expect(handler).toContain(`verifyPublicSurface`);
     expect(handler).toContain(`rollback`);
