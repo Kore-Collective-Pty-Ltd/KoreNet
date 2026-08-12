@@ -30,7 +30,9 @@ spec:
           protocol: TCP
         env:
           {{- if .Values.env }}
-          {{- toYaml .Values.env | nindent 12 }}
+          {{- range .Values.env }}
+            - {{ . | toJson }}
+          {{- end }}
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
