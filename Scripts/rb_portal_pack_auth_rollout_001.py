@@ -96,15 +96,27 @@ def verify_pack_auth() -> dict[str, Any]:
                 "expected 404 — the fix is NOT live"
             )
 
-    packs_page = _status(f"{base}/packs")
-    if packs_page != 404:
-        raise RuntimeError(f"anonymous /packs returned HTTP {packs_page}, expected 404")
+                packs_page = _status(f"{base}/packs")
+                if packs_page != 404:
+                    raise RuntimeError(
+                        f"anonymous /packs returned HTTP {packs_page}, expected 404"
+                    )
 
-    return {
-        "homeStatus": home,
-        "anonymousPacksIndexStatus": packs_page,
-        "anonymousPackDownloadStatuses": refused,
-    }
+                return {
+                    "homeStatus": home,
+                    "anonymousPacksIndexStatus": packs_page,
+                    "anonymousPackDownloadStatuses": refused,
+                }
+            except Exception as exc:  # noqa: BLE001 - retried until timeout
+                last_error = str(exc)
+                time.sleep(1)
+        raise RuntimeError(f"pack-auth validation did not pass: {last_error}")
+    finally:
+        process.terminate()
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
 
 
 def main() -> int:
