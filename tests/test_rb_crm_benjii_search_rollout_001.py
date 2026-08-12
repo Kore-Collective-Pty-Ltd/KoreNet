@@ -119,3 +119,46 @@ def test_already_converged_verifies_without_mutating(monkeypatch, capsys):
 
     assert runbook.execute(parameters(execute=True), "corr-converged") == 0
     assert '"mode": "VERIFY_ONLY"' in capsys.readouterr().out
+
+
+def test_runtime_checks_require_real_css_and_javascript_assets():
+    checks = {
+        "health": (200, None, "application/json", b'{"status":"ok"}'),
+        "searchCss": (200, None, "text/css; charset=utf-8", b".kux-search{}"),
+        "searchJs": (
+            200,
+            None,
+            "application/javascript; charset=utf-8",
+            b"(function(){})();",
+        ),
+        "searchQuery": (
+            302,
+            "/auth/login?next=/benjii-search/api/query",
+            "text/html; charset=utf-8",
+            b"redirect",
+        ),
+    }
+
+    result = runbook.validate_runtime_checks(checks)
+
+    assert result["searchCss"]["contentType"] == "text/css; charset=utf-8"
+    assert result["searchJs"]["contentType"] == (
+        "application/javascript; charset=utf-8"
+    )
+
+
+def test_runtime_checks_reject_html_fallback_for_static_assets():
+    checks = {
+        "health": (200, None, "application/json", b'{"status":"ok"}'),
+        "searchCss": (200, None, "text/html; charset=utf-8", b"<!DOCTYPE html>"),
+        "searchJs": (200, None, "text/html; charset=utf-8", b"<!DOCTYPE html>"),
+        "searchQuery": (
+            302,
+            "/auth/login?next=/benjii-search/api/query",
+            "text/html; charset=utf-8",
+            b"redirect",
+        ),
+    }
+
+    with pytest.raises(RuntimeError, match="searchCss returned Content-Type"):
+        runbook.validate_runtime_checks(checks)
