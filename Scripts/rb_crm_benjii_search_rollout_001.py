@@ -184,16 +184,65 @@ def rollback(revision: str) -> list[dict[str, object]]:
     ]
 
 
-def request_status(url: str) -> tuple[int, str | None]:
+def request_status(url: str) -> tuple[int, str | None, str | None, bytes]:
     opener = urllib.request.build_opener(NoRedirect)
     request = urllib.request.Request(
         url, headers={"User-Agent": "KoreNet-CRM-BenjiiSearch-Rollout/1.0"}
     )
     try:
         with opener.open(request, timeout=10) as response:
-            return int(response.status), response.headers.get("Location")
+            return (
+                int(response.status),
+                response.headers.get("Location"),
+                response.headers.get("Content-Type"),
+                response.read(512),
+            )
     except urllib.error.HTTPError as error:
-        return int(error.code), error.headers.get("Location")
+        return (
+            int(error.code),
+            error.headers.get("Location"),
+            error.headers.get("Content-Type"),
+            error.read(512),
+        )
+
+
+def validate_runtime_checks(
+    checks: dict[str, tuple[int, str | None, str | None, bytes]],
+) -> dict[str, object]:
+    for key in ("health", "searchCss", "searchJs"):
+        if checks[key][0] != 200:
+            raise RuntimeError(f"{key} returned HTTP {checks[key][0]}")
+
+    expected_types = {
+        "searchCss": {"text/css"},
+        "searchJs": {"application/javascript", "text/javascript"},
+    }
+    for key, accepted_types in expected_types.items():
+        content_type = (checks[key][2] or "").split(";", 1)[0].strip().lower()
+        body = checks[key][3].lstrip().lower()
+        if content_type not in accepted_types:
+            raise RuntimeError(
+                f"{key} returned Content-Type {content_type or 'missing'}"
+            )
+        if not body or body.startswith((b"<!doctype html", b"<html")):
+            raise RuntimeError(f"{key} returned HTML or an empty asset body")
+
+    query_code, query_location, _, _ = checks["searchQuery"]
+    if query_code != 302 or not (query_location or "").startswith(
+        "/auth/login?next=/benjii-search/api/query"
+    ):
+        raise RuntimeError(
+            "search query is not protected by the expected login redirect"
+        )
+
+    return {
+        key: {
+            "httpCode": code,
+            "location": location,
+            "contentType": content_type,
+        }
+        for key, (code, location, content_type, _) in checks.items()
+    }
 
 
 def verify_runtime() -> dict[str, object]:
@@ -221,20 +270,7 @@ def verify_runtime() -> dict[str, object]:
                     "searchJs": request_status(f"{base}/benjii-search/widget.js"),
                     "searchQuery": request_status(f"{base}/benjii-search/api/query"),
                 }
-                for key in ("health", "searchCss", "searchJs"):
-                    if checks[key][0] != 200:
-                        raise RuntimeError(f"{key} returned HTTP {checks[key][0]}")
-                query_code, query_location = checks["searchQuery"]
-                if query_code != 302 or not (query_location or "").startswith(
-                    "/auth/login?next=/benjii-search/api/query"
-                ):
-                    raise RuntimeError(
-                        "search query is not protected by the expected login redirect"
-                    )
-                return {
-                    key: {"httpCode": code, "location": location}
-                    for key, (code, location) in checks.items()
-                }
+                return validate_runtime_checks(checks)
             except Exception as exc:  # noqa: BLE001
                 last_error = str(exc)
                 time.sleep(1)
