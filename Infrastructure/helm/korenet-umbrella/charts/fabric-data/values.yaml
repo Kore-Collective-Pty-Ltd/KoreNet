@@ -59,7 +59,10 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 ingress:
-  enabled: true
+  # Public fabric.korenet.cloud is owned by default/korenet-fabric-data.
+  # Keep the umbrella service available in-cluster without publishing a
+  # duplicate host through another namespace.
+  enabled: false
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: GRPC
