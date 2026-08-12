@@ -271,6 +271,40 @@ def test_shared_auth_keeps_probe_and_robot_paths_public(monkeypatch):
     )
 
 
+def test_crm_benjii_search_assets_are_public_but_query_is_protected(monkeypatch):
+    _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("AUTH_SESSION_SECRET", "test-session-secret")
+
+    module = _load_auth_module(
+        "crm_portal_benjii_search_assets",
+        REPO_ROOT / "services" / "crm-portal" / "korenet_auth.py",
+    )
+    app = Flask("crm_portal_benjii_search_assets")
+
+    @app.get("/benjii-search/widget.css")
+    def search_css():
+        return "css"
+
+    @app.get("/benjii-search/widget.js")
+    def search_js():
+        return "js"
+
+    @app.get("/benjii-search/api/query")
+    def search_query():
+        return {"results": []}
+
+    module.register_auth(app, service_name="CRM Auth Config Test")
+    client = app.test_client()
+
+    assert client.get("/benjii-search/widget.css").status_code == 200
+    assert client.get("/benjii-search/widget.js").status_code == 200
+    query_response = client.get("/benjii-search/api/query")
+    assert query_response.status_code == 302
+    assert query_response.headers["Location"].startswith(
+        "/auth/login?next=/benjii-search/api/query"
+    )
+
+
 def test_patch_all_portals_auth_uses_full_admin_list_and_secret_ref():
     module = _load_auth_module(
         "patch_all_portals_auth_config",
