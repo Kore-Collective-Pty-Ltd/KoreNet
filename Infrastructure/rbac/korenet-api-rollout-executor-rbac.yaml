@@ -1,15 +1,14 @@
 # Scoped RBAC allowing the runbook-executor service account
 # (system:serviceaccount:korenet-copilot:mcp-runbook-executor-sa) to perform a
-# rolling image update of ONLY the korenet-api deployment in the default
-# namespace, plus the read access required by `kubectl rollout status`.
+# rolling image update of ONLY the live KoreNet API deployment in the korenet
+# namespace, including the watch access required by `kubectl rollout status`.
 #
-# Least-privilege: patch is restricted to the named deployment; replicaset
-# and pod access is read-only. No create/delete on any resource.
+# Least-privilege: no create/delete and no ReplicaSet or pod access.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   name: korenet-api-rollout-executor
-  namespace: default
+  namespace: korenet
   labels:
     app.kubernetes.io/managed-by: runbook-executor
     korenet.io/purpose: api-deployment-rollout
@@ -17,21 +16,13 @@ rules:
   - apiGroups: ["apps"]
     resources: ["deployments"]
     verbs: ["get", "patch", "watch"]
-    # korenet-api: standalone deployment; korenet-korenet-api: Helm-managed
-    # deployment that actually backs the korenet-api Service.
-    resourceNames: ["korenet-api", "korenet-korenet-api"]
-  - apiGroups: ["apps"]
-    resources: ["replicasets"]
-    verbs: ["get", "list", "watch"]
-  - apiGroups: [""]
-    resources: ["pods"]
-    verbs: ["get", "list", "watch"]
+    resourceNames: ["korenet-akskoreneet-korenet-api"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
   name: korenet-api-rollout-executor
-  namespace: default
+  namespace: korenet
   labels:
     app.kubernetes.io/managed-by: runbook-executor
     korenet.io/purpose: api-deployment-rollout
