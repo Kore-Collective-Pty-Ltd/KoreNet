@@ -36,9 +36,26 @@ rules:
   - apiGroups: ["apps"]
     resources: ["deployments"]
     verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames:
+      - korenet-akskoreneet-kcm1-launch
+      - korenet-akskoreneet-teams-approval-integration
+    verbs: ["delete"]
   - apiGroups: [""]
     resources: ["pods"]
     verbs: ["get", "list"]
+  - apiGroups: [""]
+    resources: ["services"]
+    resourceNames:
+      - korenet-akskoreneet-kcm1-launch
+      - korenet-akskoreneet-teams-approval-integration
+    verbs: ["get", "delete"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    resourceNames:
+      - korenet-akskoreneet-teams-approval-integration
+    verbs: ["get", "delete"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
