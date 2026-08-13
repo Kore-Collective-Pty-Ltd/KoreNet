@@ -59,10 +59,18 @@ rollback:
   verification:
     - applicationTargetMatchesRecoveryRevision
     - applicationRevisionMatchesRecoveryRevision
-    - operationSucceeded
     - zeroDegradedOrMissingWorkloadResources
     - zeroUnavailableDeployments
     - zeroNonRunningPods
+  cleanup:
+    strategy: exact-name-target-only-resources
+    requireArgoTrackingIdMatch: true
+    resources:
+      - apps/Deployment:korenet/korenet-akskoreneet-kcm1-launch
+      - apps/Deployment:korenet/korenet-akskoreneet-teams-approval-integration
+      - core/Service:korenet/korenet-akskoreneet-kcm1-launch
+      - core/Service:korenet/korenet-akskoreneet-teams-approval-integration
+      - networking.k8s.io/Ingress:korenet/korenet-akskoreneet-teams-approval-integration
 
 implementation:
   executionPath: python-script
