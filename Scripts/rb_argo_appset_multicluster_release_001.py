@@ -139,29 +139,53 @@ def application_state() -> dict[str, Any]:
 
 def namespace_health() -> dict[str, int]:
     deployments = run(
-        ["kubectl", "get", "deployments", "-n", WORKLOAD_NAMESPACE, "-o", "json"]
+        [
+            "kubectl",
+            "get",
+            "deployments",
+            "-n",
+            WORKLOAD_NAMESPACE,
+            "-o",
+            "custom-columns=NAME:.metadata.name,DESIRED:.spec.replicas,AVAILABLE:.status.availableReplicas",
+            "--no-headers",
+        ]
     )
-    pods = run(["kubectl", "get", "pods", "-n", WORKLOAD_NAMESPACE, "-o", "json"])
+    pods = run(
+        [
+            "kubectl",
+            "get",
+            "pods",
+            "-n",
+            WORKLOAD_NAMESPACE,
+            "-o",
+            "custom-columns=NAME:.metadata.name,PHASE:.status.phase",
+            "--no-headers",
+        ]
+    )
     if deployments.returncode != 0 or pods.returncode != 0:
         raise RuntimeError(
             f"Namespace health unreadable: {detail(deployments) or detail(pods)}"
         )
-    deployment_items = json.loads(deployments.stdout).get("items", [])
-    pod_items = json.loads(pods.stdout).get("items", [])
-    unavailable = sum(
-        1
-        for item in deployment_items
-        if int(item.get("status", {}).get("availableReplicas") or 0)
-        < int(item.get("spec", {}).get("replicas") or 0)
-    )
+    deployment_rows = [line.split() for line in deployments.stdout.splitlines() if line]
+    pod_rows = [line.split() for line in pods.stdout.splitlines() if line]
+    if any(len(row) != 3 for row in deployment_rows):
+        raise RuntimeError("Namespace health deployment output malformed")
+    if any(len(row) != 2 for row in pod_rows):
+        raise RuntimeError("Namespace health pod output malformed")
+    try:
+        unavailable = sum(
+            1
+            for _, desired, available in deployment_rows
+            if (0 if available == "<none>" else int(available)) < int(desired)
+        )
+    except ValueError as exc:
+        raise RuntimeError("Namespace health deployment output malformed") from exc
     non_running = sum(
-        1
-        for item in pod_items
-        if item.get("status", {}).get("phase") not in {"Running", "Succeeded"}
+        1 for _, phase in pod_rows if phase not in {"Running", "Succeeded"}
     )
     return {
-        "deployments": len(deployment_items),
-        "pods": len(pod_items),
+        "deployments": len(deployment_rows),
+        "pods": len(pod_rows),
         "unavailableDeployments": unavailable,
         "nonRunningPods": non_running,
     }
