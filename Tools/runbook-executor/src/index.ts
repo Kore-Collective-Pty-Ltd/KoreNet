@@ -2711,7 +2711,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executionIntentRequired: true,
     executable: true,
     executionPath: 'inline-kubectl',
-    requiredParams: ['image', 'executionIntentObject'],
+    requiredParams: ['image', 'rollbackImage', 'executionIntentObject'],
     optionalParams: ['execute'],
     movesMoney: false,
     setsCustomerVisible: true,
@@ -2719,7 +2719,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     risk: 'HIGH',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Restricts mutation to korenet/korenet-akskoreneet-korenet-api and container korenet-api, requires an immutable korenet-api digest, verifies rollout plus public /api/health, and restores the exact prior image on any failure.',
+    note: 'DRY-RUN by default. Restricts mutation to korenet/korenet-akskoreneet-korenet-api and container korenet-api, requires immutable target and Ready-pod-attested rollback digests, reconciles the release-scoped Vector Zulu CSI secret contract, verifies rollout plus public /api/health, and restores the attested rollback image on any failure.',
   },
   {
     runbookId: CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID,
