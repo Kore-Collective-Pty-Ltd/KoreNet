@@ -77,8 +77,16 @@ def test_release_rbac_is_namespaced_and_service_account_scoped():
     }
     assert diplomat_role["metadata"]["namespace"] == "korenet-umbrella"
     assert diplomat_role["rules"][0]["resourceNames"] == [
+        "korenet-akskoreneet-aegis",
+        "korenet-akskoreneet-diplomat",
+        "korenet-akskoreneet-praetor",
+        "korenet-akskoreneet-veritas",
+    ]
+    assert diplomat_role["rules"][0]["verbs"] == ["get"]
+    assert diplomat_role["rules"][1]["resourceNames"] == [
         "korenet-akskoreneet-diplomat"
     ]
+    assert diplomat_role["rules"][1]["verbs"] == ["patch"]
     for binding in (argo_binding, health_binding, diplomat_binding):
         assert binding["subjects"][0]["name"] == "mcp-runbook-executor-sa"
         assert binding["subjects"][0]["namespace"] == "korenet-copilot"
