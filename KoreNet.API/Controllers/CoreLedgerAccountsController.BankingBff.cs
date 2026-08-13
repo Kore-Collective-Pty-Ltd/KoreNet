@@ -747,11 +747,14 @@ namespace KoreNet.API.Controllers
 
             try
             {
+                var approvalValue = await ResolveApprovalValueZarAsync(amount, currency, ct);
                 var approvalWorkflow = HttpContext.RequestServices.GetRequiredService<IApprovalWorkflowService>();
                 var review = await approvalWorkflow.CreateKoreBankTransferReviewAsync(new KoreBankTransferReviewRequest
                 {
                     Amount = amount,
                     Currency = currency,
+                    ApprovalAmountZar = approvalValue.AmountZar,
+                    FxRateToZar = approvalValue.RateToZar,
                     BeneficiaryAccount = beneficiary,
                     BeneficiaryName = beneficiaryName,
                     Originator = originator,
@@ -771,11 +774,18 @@ namespace KoreNet.API.Controllers
                     reference,
                     requestId = review.RequestId,
                     paymentId = review.PaymentId,
+                    approvalBand = review.ApprovalBand,
+                    approvalAmountZar = review.ApprovalAmountZar,
                     requiredApprovalCount = review.RequiredApprovalCount,
+                    requiredApproverRoles = review.RequiredApprovers,
                     expiresAt = review.ExpiresAt,
                     financialExecution = false,
                     timestamp = DateTime.UtcNow
                 });
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return StatusCode(503, new { error = ex.Message, correlationId });
             }
             catch (ArgumentException ex)
             {
@@ -793,6 +803,33 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow
                 });
             }
+        }
+
+        private async Task<(decimal AmountZar, decimal RateToZar)> ResolveApprovalValueZarAsync(
+            decimal amount,
+            string currency,
+            CancellationToken cancellationToken)
+        {
+            if (string.Equals(currency, "ZAR", StringComparison.OrdinalIgnoreCase))
+                return (amount, 1m);
+
+            await using var conn = OpenFabricConnection();
+            const string sql = """
+                SELECT rate FROM fx_rates
+                WHERE upper(from_currency) = @currency AND upper(to_currency) = 'ZAR'
+                ORDER BY updated_at DESC NULLS LAST
+                LIMIT 1
+                """;
+            var command = new CommandDefinition(
+                sql,
+                new { currency = currency.ToUpperInvariant() },
+                commandTimeout: 15,
+                cancellationToken: cancellationToken);
+            var rate = await conn.QuerySingleOrDefaultAsync<decimal?>(command);
+            if (rate is null or <= 0)
+                throw new KeyNotFoundException($"approval_fx_rate_unavailable:{currency.ToUpperInvariant()}-ZAR");
+
+            return (amount * rate.Value, rate.Value);
         }
 
         private static bool TryParseTransferAmount(Dictionary<string, object?> payload, out decimal amount)

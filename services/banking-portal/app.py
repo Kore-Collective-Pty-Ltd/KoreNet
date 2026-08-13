@@ -1215,7 +1215,13 @@ TRANSFER_TEMPLATE = """<!DOCTYPE html>
   <div class="page-title">New Payment Request</div>
   <div class="page-subtitle">Enter payment details and submit them to the KoreNet checker workflow.</div>
   {% if flash_ok %}
-  <div class="alert alert-ok">Request submitted for checker review — ID: <strong>{{ flash_ok }}</strong></div>
+  <div class="alert alert-ok">
+    Request submitted for human review — ID: <strong>{{ flash_ok }}</strong>
+    {% if approval_band %}
+    · Value band: <strong>{{ approval_band }}</strong>
+    · Additional human approvals: <strong>{{ approval_count }}</strong>
+    {% endif %}
+  </div>
   {% endif %}
   {% if flash_err %}
   <div class="alert alert-error">{{ flash_err }}</div>
@@ -1863,6 +1869,8 @@ def transfer_page():
         currencies=curr_data.get("currencies", curr_data.get("items", [])),
         flash_ok=None,
         flash_err=None,
+        approval_band=None,
+        approval_count=None,
     )
 
 
@@ -1916,10 +1924,12 @@ def transfer_submit():
         active="transfer",
         user_email=email,
         auth_method=request.auth_method,  # type: ignore[attr-defined]
-      rails=rails_data.get("rails", rails_data.get("items", [])),
-      currencies=currency_data.get("currencies", currency_data.get("items", [])),
-      flash_ok=result.get("requestId", result.get("reference", correlation_id)),
+        rails=rails_data.get("rails", rails_data.get("items", [])),
+        currencies=currency_data.get("currencies", currency_data.get("items", [])),
+        flash_ok=result.get("requestId", result.get("reference", correlation_id)),
         flash_err=None,
+        approval_band=result.get("approvalBand"),
+        approval_count=result.get("requiredApprovalCount"),
     )
 
 
