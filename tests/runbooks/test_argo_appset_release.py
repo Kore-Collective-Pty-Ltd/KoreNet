@@ -81,6 +81,14 @@ def test_executor_packages_registers_and_bootstraps_release_runbook():
     )
     assert "patch applications.argoproj.io/korenet-akskoreneet" in bootstrap
 
+    dispatch_start = executor.index(
+        "} else if (runbookId === ARGO_APPSET_MULTICLUSTER_RELEASE_RUNBOOK_ID)"
+    )
+    dispatch_end = executor.index("} else if (", dispatch_start + 1)
+    dispatch = executor[dispatch_start:dispatch_end]
+    assert "await dispatchSimplePythonRunbookAsync(" in dispatch
+    assert "const dispatched = dispatchSimplePythonRunbook(" not in dispatch
+
 
 def test_unhealthy_baseline_blocks_release_before_mutation(monkeypatch):
     calls = []
