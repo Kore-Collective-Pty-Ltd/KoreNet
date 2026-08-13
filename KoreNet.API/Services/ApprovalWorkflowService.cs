@@ -44,7 +44,7 @@ namespace KoreNet.API.Services
                     MinAmount = 500_000_000,
                     MaxAmount = decimal.MaxValue,
                     Currency = "USD",
-                    RequiredApprovers = new[] { "bryan.maiden@korenet.vip", "cfo.authorized@korenet.vip", "general.benjii@korenet.vip", "lara.authorized@korenet.vip" },
+                    RequiredApprovers = new[] { "bryan.maiden@korenet.vip", "cfo.authorized@korenet.vip", "APPROVER_COMPLIANCE", "lara.authorized@korenet.vip" },
                     RequiredApprovalCount = 2,
                     ExpirationHours = 24,
                     Description = "KCSA vault transfers over 500M USD require 2-of-4 approval"
@@ -173,6 +173,7 @@ namespace KoreNet.API.Services
             CancellationToken cancellationToken = default)
         {
             if (request.Amount <= 0 || string.IsNullOrWhiteSpace(request.Currency) ||
+                request.ApprovalAmountZar <= 0 || request.FxRateToZar <= 0 ||
                 string.IsNullOrWhiteSpace(request.BeneficiaryAccount) ||
                 string.IsNullOrWhiteSpace(request.BeneficiaryName) ||
                 string.IsNullOrWhiteSpace(request.Originator) ||
@@ -180,7 +181,7 @@ namespace KoreNet.API.Services
                 throw new ArgumentException(
                     "Amount, currency, beneficiary account, beneficiary name, originator, and rail are required.");
 
-            var rule = DefaultRules["fiat-transfer"];
+            var band = DelegatedAuthorityApprovalPolicy.Resolve(request.ApprovalAmountZar);
             var approvalRequest = new ApprovalRequest
             {
                 RequestId = Guid.NewGuid().ToString(),
@@ -191,17 +192,23 @@ namespace KoreNet.API.Services
                 FromVaultId = request.Originator.Trim().ToLowerInvariant(),
                 ToAddress = request.BeneficiaryAccount.Trim(),
                 InitiatedBy = request.Originator.Trim().ToLowerInvariant(),
+                ApprovalAmountZar = request.ApprovalAmountZar,
+                ApprovalBand = band.BandId,
                 Status = ApprovalStatus.Pending,
-                RequiredApprovers = rule.RequiredApprovers,
-                RequiredApprovalCount = rule.RequiredApprovalCount,
-                ExpiresAt = DateTime.UtcNow.AddHours(rule.ExpirationHours),
+                RequiredApprovers = band.RequiredApproverRoles,
+                RequiredApprovalCount = band.RequiredApprovalCount,
+                ExpiresAt = DateTime.UtcNow.AddHours(8),
                 Metadata = JsonSerializer.Serialize(new
                 {
                     beneficiary = request.BeneficiaryName.Trim(),
                     beneficiaryAccount = request.BeneficiaryAccount.Trim(),
                     rail = request.Rail.Trim(),
                     reference = request.Reference.Trim(),
-                    destinationBic = request.SwiftBic?.Trim()
+                    destinationBic = request.SwiftBic?.Trim(),
+                    approvalBand = band.BandId,
+                    approvalAmountZar = request.ApprovalAmountZar,
+                    fxRateToZar = request.FxRateToZar,
+                    complianceSignOffRequired = band.ComplianceSignOffRequired
                 })
             };
 
@@ -214,8 +221,10 @@ namespace KoreNet.API.Services
                 currency = approvalRequest.Currency,
                 rail = request.Rail,
                 initiatedBy = approvalRequest.InitiatedBy,
-                requiredApprovers = rule.RequiredApprovers,
-                requiredCount = rule.RequiredApprovalCount
+                approvalBand = band.BandId,
+                approvalAmountZar = request.ApprovalAmountZar,
+                requiredApproverRoles = band.RequiredApproverRoles,
+                requiredCount = band.RequiredApprovalCount
             });
             await NotifyApproversAsync(approvalRequest);
             await _messageBus.PublishAsync("approval.requested", approvalRequest);
@@ -280,17 +289,27 @@ namespace KoreNet.API.Services
             return approvalRequest;
         }
 
-        public async Task<ApprovalRequest[]> GetPendingApprovalsForUserAsync(string userId)
+        public async Task<ApprovalRequest[]> GetPendingApprovalsForUserAsync(
+            string userId,
+            IReadOnlyCollection<string>? userRoles = null)
         {
             var pending = await GetAllPendingRequestsAsync();
             return pending
                 .Where(r => r.Status == ApprovalStatus.Pending &&
-                           r.RequiredApprovers.Contains(userId) &&
+                           (r.RequiredApprovers.Contains(userId, StringComparer.OrdinalIgnoreCase) ||
+                            DelegatedAuthorityApprovalPolicy.MatchRequiredRole(
+                                r.RequiredApprovers,
+                                userRoles ?? Array.Empty<string>(),
+                                r.Votes.Select(vote => vote.ApprovalRole)) != null) &&
                            !r.Votes.Any(v => v.VoterId == userId))
                 .ToArray();
         }
 
-        public async Task<ApprovalRequest> SubmitVoteAsync(string requestId, ApprovalVoteRequest voteRequest, string voterId)
+        public async Task<ApprovalRequest> SubmitVoteAsync(
+            string requestId,
+            ApprovalVoteRequest voteRequest,
+            string voterId,
+            IReadOnlyCollection<string>? voterRoles = null)
         {
             var request = await GetApprovalRequestAsync(requestId);
 
@@ -300,7 +319,14 @@ namespace KoreNet.API.Services
             if (request.ExpiresAt.HasValue && DateTime.UtcNow > request.ExpiresAt.Value)
                 throw new InvalidOperationException("Approval request has expired"); // Production: operation guard
 
-            if (!request.RequiredApprovers.Contains(voterId))
+            DelegatedAuthorityApprovalPolicy.EnsureMakerCheckerSeparation(request.InitiatedBy, voterId);
+
+            var matchedRole = DelegatedAuthorityApprovalPolicy.MatchRequiredRole(
+                request.RequiredApprovers,
+                voterRoles ?? Array.Empty<string>(),
+                request.Votes.Select(vote => vote.ApprovalRole));
+            var authorizedByIdentity = request.RequiredApprovers.Contains(voterId, StringComparer.OrdinalIgnoreCase);
+            if (!authorizedByIdentity && matchedRole == null)
                 throw new UnauthorizedAccessException("User not authorized to vote on this request");
 
             if (request.Votes.Any(v => v.VoterId == voterId))
@@ -327,6 +353,7 @@ namespace KoreNet.API.Services
                 Decision = voteRequest.Decision,
                 Signature = signature,
                 PublicKey = publicKey,
+                ApprovalRole = matchedRole ?? string.Empty,
                 Reason = voteRequest.Reason
             };
 
