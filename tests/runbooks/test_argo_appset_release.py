@@ -41,6 +41,7 @@ def test_release_parameters_are_immutable_and_prune_is_disabled():
     assert spec["source"]["targetRevision"] == runbook.TARGET_REVISION
     assert spec["syncPolicy"]["automated"]["prune"] is False
     assert spec["ignoreDifferences"][0]["jsonPointers"] == ["/data"]
+    assert spec["ignoreDifferences"][1]["name"] == "korenet-akskoreneet-diplomat"
 
 
 def test_source_appset_targets_validated_sha_without_prune():
@@ -52,20 +53,33 @@ def test_source_appset_targets_validated_sha_without_prune():
 
 
 def test_release_rbac_is_namespaced_and_service_account_scoped():
-    argo_role, argo_binding, health_role, health_binding = list(
-        yaml.safe_load_all(RBAC.read_text(encoding="utf-8"))
-    )
+    (
+        argo_role,
+        argo_binding,
+        health_role,
+        health_binding,
+        diplomat_role,
+        diplomat_binding,
+    ) = list(yaml.safe_load_all(RBAC.read_text(encoding="utf-8")))
     assert argo_role["metadata"]["namespace"] == "argocd"
     assert argo_role["rules"][0]["resourceNames"] == ["korenet-umbrella-multicluster"]
     assert argo_role["rules"][1]["resourceNames"] == ["korenet-akskoreneet"]
     assert health_role["metadata"]["namespace"] == "korenet"
-    assert {rule["resources"][0] for rule in health_role["rules"]} == {
+    assert {
+        resource for rule in health_role["rules"] for resource in rule["resources"]
+    } >= {
         "deployments",
         "pods",
         "services",
         "ingresses",
+        "serviceaccounts",
+        "secretproviderclasses",
     }
-    for binding in (argo_binding, health_binding):
+    assert diplomat_role["metadata"]["namespace"] == "korenet-umbrella"
+    assert diplomat_role["rules"][0]["resourceNames"] == [
+        "korenet-akskoreneet-diplomat"
+    ]
+    for binding in (argo_binding, health_binding, diplomat_binding):
         assert binding["subjects"][0]["name"] == "mcp-runbook-executor-sa"
         assert binding["subjects"][0]["namespace"] == "korenet-copilot"
 
@@ -265,6 +279,110 @@ def test_recovery_cleanup_rejects_wrong_tracking_id(monkeypatch):
 def test_requested_action_must_be_a_string():
     with pytest.raises(RuntimeError, match="requestedAction must be one of"):
         runbook.validate_parameters(parameters(requested_action={"recover": True}))
+
+
+def test_reconciliation_contract_is_exact_and_disjoint():
+    assert len(runbook.RECONCILE_CLEANUP_RESOURCES) == 17
+    assert len(runbook.RECONCILE_RETAINED_RESOURCES) == 4
+    cleanup = {(kind, name) for kind, name, _ in runbook.RECONCILE_CLEANUP_RESOURCES}
+    retained = {(kind, name) for kind, name, _ in runbook.RECONCILE_RETAINED_RESOURCES}
+    assert cleanup.isdisjoint(retained)
+    _, _, action = runbook.validate_parameters(
+        parameters(requested_action=runbook.RECONCILE_ACTION)
+    )
+    assert action == runbook.RECONCILE_ACTION
+
+
+def test_diplomat_repair_adds_service_bus_environment(monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        runbook,
+        "tracked_resource",
+        lambda *_args: {"metadata": {"name": "korenet-akskoreneet-diplomat"}},
+    )
+    monkeypatch.setattr(
+        runbook,
+        "run",
+        lambda args: calls.append(args)
+        or SimpleNamespace(returncode=0, stdout="patched", stderr=""),
+    )
+
+    runbook.repair_recovery_diplomat(dry_run=True)
+
+    patch = json.loads(calls[0][calls[0].index("--patch") + 1])
+    env = patch["spec"]["template"]["spec"]["containers"][0]["env"]
+    assert {item["name"] for item in env} == {
+        "AZURE_SERVICEBUS_CONNECTION_STRING",
+        "MessageBus__ServiceBusConnectionString",
+    }
+    assert "--dry-run=server" in calls[0]
+
+
+def test_reconciliation_orders_repair_before_cleanup(monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        runbook, "application_set_revision", lambda: runbook.ROLLBACK_REVISION
+    )
+    monkeypatch.setattr(
+        runbook,
+        "patch_revision",
+        lambda revision, dry_run=False: calls.append(("patch", revision, dry_run)),
+    )
+    monkeypatch.setattr(
+        runbook,
+        "repair_recovery_diplomat",
+        lambda dry_run=False: calls.append(("diplomat", dry_run)),
+    )
+    monkeypatch.setattr(
+        runbook,
+        "reconciliation_cleanup",
+        lambda dry_run=False: calls.append(("cleanup", dry_run)) or ["cleaned"],
+    )
+    monkeypatch.setattr(
+        runbook,
+        "retain_reconciled_resources",
+        lambda dry_run=False: calls.append(("retain", dry_run)) or ["retained"],
+    )
+    monkeypatch.setattr(
+        runbook,
+        "assert_no_reconciliation_consumers",
+        lambda: calls.append(("consumers",)),
+    )
+    monkeypatch.setattr(
+        runbook, "refresh_application", lambda: calls.append(("refresh",))
+    )
+    monkeypatch.setattr(
+        runbook,
+        "wait_for_deployment",
+        lambda *_args: calls.append(("wait-diplomat",)),
+    )
+    monkeypatch.setattr(
+        runbook,
+        "assert_reconciliation_replacements",
+        lambda: calls.append(("replacements",)),
+    )
+    monkeypatch.setattr(
+        runbook,
+        "namespace_health",
+        lambda: {
+            "deployments": 1,
+            "pods": 1,
+            "unavailableDeployments": 0,
+            "nonRunningPods": 0,
+        },
+    )
+    monkeypatch.setattr(runbook, "wait_for_public_host", lambda *_args: 200)
+
+    assert (
+        runbook.execute(
+            parameters(execute=True, requested_action=runbook.RECONCILE_ACTION),
+            "corr-reconcile",
+        )
+        == 0
+    )
+    assert calls.index(("diplomat", False)) < calls.index(("cleanup", False))
+    assert calls.index(("replacements",)) < calls.index(("cleanup", False))
+    assert ("retain", False) in calls
 
 
 def test_unhealthy_baseline_blocks_release_before_mutation(monkeypatch):

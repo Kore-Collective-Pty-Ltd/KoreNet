@@ -7,6 +7,8 @@ import json
 import os
 import subprocess
 import time
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
 from typing import Any
 
@@ -14,10 +16,12 @@ RUNBOOK_ID = "RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 REQUESTED_ACTION = "RELEASE_KORENET_UMBRELLA_IMMUTABLE_SHA"
 RECOVERY_ACTION = "RECOVER_KORENET_UMBRELLA_RECOVERY_PIN"
+RECONCILE_ACTION = "RECONCILE_KORENET_UMBRELLA_RETAINED_RESOURCES"
 APPSET_NAMESPACE = "argocd"
 APPSET_NAME = "korenet-umbrella-multicluster"
 APPLICATION_NAME = "korenet-akskoreneet"
 WORKLOAD_NAMESPACE = "korenet"
+RECOVERY_NAMESPACE = "korenet-umbrella"
 TARGET_REVISION = "27feddec4e319b936519937423c4aa19ae269832"
 ROLLBACK_REVISION = "c2fdc85a64448c5942573acfba03e5d0b973d2f2"
 RECOVERY_CLEANUP_RESOURCES = (
@@ -45,6 +49,76 @@ RECOVERY_CLEANUP_RESOURCES = (
         "ingress",
         "korenet-akskoreneet-teams-approval-integration",
         "korenet-akskoreneet:networking.k8s.io/Ingress:korenet/korenet-akskoreneet-teams-approval-integration",
+    ),
+)
+RECONCILE_CLEANUP_RESOURCES = (
+    *(
+        item
+        for name in ("aegis", "diplomat", "praetor", "veritas")
+        for item in (
+            (
+                "deployment",
+                f"korenet-akskoreneet-{name}",
+                f"korenet-akskoreneet:apps/Deployment:korenet/korenet-akskoreneet-{name}",
+            ),
+            (
+                "service",
+                f"korenet-akskoreneet-{name}",
+                f"korenet-akskoreneet:/Service:korenet/korenet-akskoreneet-{name}",
+            ),
+            (
+                "ingress",
+                f"korenet-akskoreneet-{name}",
+                f"korenet-akskoreneet:networking.k8s.io/Ingress:korenet/korenet-akskoreneet-{name}",
+            ),
+        )
+    ),
+    (
+        "ingress",
+        "korenet-akskoreneet-korenet-api-vector-zulu",
+        "korenet-akskoreneet:networking.k8s.io/Ingress:korenet/korenet-akskoreneet-korenet-api-vector-zulu",
+    ),
+    (
+        "serviceaccount",
+        "koretradex",
+        "korenet-akskoreneet:/ServiceAccount:korenet/koretradex",
+    ),
+    (
+        "secretproviderclass",
+        "korenet-akskoreneet-korenet-api-standardbank-credentials",
+        "korenet-akskoreneet:secrets-store.csi.x-k8s.io/SecretProviderClass:korenet/korenet-akskoreneet-korenet-api-standardbank-credentials",
+    ),
+    (
+        "secretproviderclass",
+        "korenet-akskoreneet-korenet-api-vector-zulu-credentials",
+        "korenet-akskoreneet:secrets-store.csi.x-k8s.io/SecretProviderClass:korenet/korenet-akskoreneet-korenet-api-vector-zulu-credentials",
+    ),
+    (
+        "secretproviderclass",
+        "korenet-akskoreneet-teams-approval-integration-spc",
+        "korenet-akskoreneet:secrets-store.csi.x-k8s.io/SecretProviderClass:korenet/korenet-akskoreneet-teams-approval-integration-spc",
+    ),
+)
+RECONCILE_RETAINED_RESOURCES = (
+    (
+        "deployment",
+        "korenet-akskoreneet-admin",
+        "korenet-akskoreneet:apps/Deployment:korenet/korenet-akskoreneet-admin",
+    ),
+    (
+        "service",
+        "korenet-akskoreneet-admin",
+        "korenet-akskoreneet:/Service:korenet/korenet-akskoreneet-admin",
+    ),
+    (
+        "service",
+        "korenet-akskoreneet-security",
+        "korenet-akskoreneet:/Service:korenet/korenet-akskoreneet-security",
+    ),
+    (
+        "serviceaccount",
+        "korenet-akskoreneet-korenet-api",
+        "korenet-akskoreneet:/ServiceAccount:korenet/korenet-akskoreneet-korenet-api",
     ),
 )
 
@@ -91,7 +165,16 @@ def appset_patch(revision: str) -> str:
                                 "name": "korenet-secrets",
                                 "namespace": WORKLOAD_NAMESPACE,
                                 "jsonPointers": ["/data"],
-                            }
+                            },
+                            {
+                                "group": "apps",
+                                "kind": "Deployment",
+                                "name": "korenet-akskoreneet-diplomat",
+                                "namespace": RECOVERY_NAMESPACE,
+                                "jqPathExpressions": [
+                                    '.spec.template.spec.containers[] | select(.name == "diplomat").env'
+                                ],
+                            },
                         ],
                         "syncPolicy": {
                             "automated": {"prune": False, "selfHeal": True},
@@ -186,39 +269,52 @@ def application_set_revision() -> str:
     return revision
 
 
-def recovery_cleanup(*, dry_run: bool = False) -> list[str]:
+def tracked_resource(
+    resource: str, name: str, expected_tracking_id: str, namespace: str
+) -> dict[str, Any] | None:
+    result = run(
+        [
+            "kubectl",
+            "get",
+            resource,
+            name,
+            "-n",
+            namespace,
+            "--ignore-not-found",
+            "-o",
+            "json",
+        ]
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"Tracked resource preflight failed: {detail(result)}")
+    if not result.stdout.strip():
+        return None
+    try:
+        body = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError("Tracked resource preflight output malformed") from exc
+    tracking_id = (
+        body.get("metadata", {})
+        .get("annotations", {})
+        .get("argocd.argoproj.io/tracking-id")
+    )
+    if tracking_id != expected_tracking_id:
+        raise RuntimeError(
+            f"Tracked resource refused {resource}/{name}: tracking ID mismatch"
+        )
+    return body
+
+
+def cleanup_resources(
+    resources: tuple[tuple[str, str, str], ...], *, dry_run: bool = False
+) -> list[str]:
     deleted: list[str] = []
-    for resource, name, expected_tracking_id in RECOVERY_CLEANUP_RESOURCES:
-        current = run(
-            [
-                "kubectl",
-                "get",
-                resource,
-                name,
-                "-n",
-                WORKLOAD_NAMESPACE,
-                "--ignore-not-found",
-                "-o",
-                "json",
-            ]
-        )
-        if current.returncode != 0:
-            raise RuntimeError(f"Recovery cleanup preflight failed: {detail(current)}")
-        if not current.stdout.strip():
+    for resource, name, expected_tracking_id in resources:
+        if (
+            tracked_resource(resource, name, expected_tracking_id, WORKLOAD_NAMESPACE)
+            is None
+        ):
             continue
-        try:
-            body = json.loads(current.stdout)
-        except json.JSONDecodeError as exc:
-            raise RuntimeError("Recovery cleanup preflight output malformed") from exc
-        tracking_id = (
-            body.get("metadata", {})
-            .get("annotations", {})
-            .get("argocd.argoproj.io/tracking-id")
-        )
-        if tracking_id != expected_tracking_id:
-            raise RuntimeError(
-                f"Recovery cleanup refused {resource}/{name}: tracking ID mismatch"
-            )
         args = [
             "kubectl",
             "delete",
@@ -233,9 +329,212 @@ def recovery_cleanup(*, dry_run: bool = False) -> list[str]:
             args.extend(["--dry-run=server", "-o", "name"])
         result = run(args)
         if result.returncode != 0:
-            raise RuntimeError(f"Recovery cleanup failed: {detail(result)}")
+            raise RuntimeError(f"Tracked resource cleanup failed: {detail(result)}")
         deleted.append(f"{resource}/{name}")
     return deleted
+
+
+def recovery_cleanup(*, dry_run: bool = False) -> list[str]:
+    return cleanup_resources(RECOVERY_CLEANUP_RESOURCES, dry_run=dry_run)
+
+
+def reconciliation_cleanup(*, dry_run: bool = False) -> list[str]:
+    return cleanup_resources(RECONCILE_CLEANUP_RESOURCES, dry_run=dry_run)
+
+
+def retain_reconciled_resources(*, dry_run: bool = False) -> list[str]:
+    retained: list[str] = []
+    for resource, name, expected_tracking_id in RECONCILE_RETAINED_RESOURCES:
+        if (
+            tracked_resource(resource, name, expected_tracking_id, WORKLOAD_NAMESPACE)
+            is None
+        ):
+            raise RuntimeError(f"Required retained resource missing: {resource}/{name}")
+        args = [
+            "kubectl",
+            "annotate",
+            resource,
+            name,
+            "-n",
+            WORKLOAD_NAMESPACE,
+            "argocd.argoproj.io/compare-options=IgnoreExtraneous",
+            "korenet.cloud/reconciliation-policy=retain-until-adopted",
+            "--overwrite",
+        ]
+        if dry_run:
+            args.extend(["--dry-run=server", "-o", "name"])
+        result = run(args)
+        if result.returncode != 0:
+            raise RuntimeError(f"Resource retention failed: {detail(result)}")
+        retained.append(f"{resource}/{name}")
+    return retained
+
+
+def repair_recovery_diplomat(*, dry_run: bool = False) -> None:
+    name = "korenet-akskoreneet-diplomat"
+    tracking_id = "korenet-akskoreneet:apps/Deployment:" f"{RECOVERY_NAMESPACE}/{name}"
+    if tracked_resource("deployment", name, tracking_id, RECOVERY_NAMESPACE) is None:
+        raise RuntimeError("Recovery Diplomat deployment is missing")
+    patch = json.dumps(
+        {
+            "spec": {
+                "template": {
+                    "spec": {
+                        "containers": [
+                            {
+                                "name": "diplomat",
+                                "env": [
+                                    {
+                                        "name": "AZURE_SERVICEBUS_CONNECTION_STRING",
+                                        "valueFrom": {
+                                            "secretKeyRef": {
+                                                "name": "korenet-secrets",
+                                                "key": "azure-servicebus-connection-string",
+                                            }
+                                        },
+                                    },
+                                    {
+                                        "name": "MessageBus__ServiceBusConnectionString",
+                                        "valueFrom": {
+                                            "secretKeyRef": {
+                                                "name": "korenet-secrets",
+                                                "key": "azure-servicebus-connection-string",
+                                            }
+                                        },
+                                    },
+                                ],
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        separators=(",", ":"),
+    )
+    args = [
+        "kubectl",
+        "patch",
+        "deployment",
+        name,
+        "-n",
+        RECOVERY_NAMESPACE,
+        "--type=strategic",
+        "--patch",
+        patch,
+    ]
+    if dry_run:
+        args.extend(["--dry-run=server", "-o", "name"])
+    result = run(args)
+    if result.returncode != 0:
+        raise RuntimeError(f"Recovery Diplomat repair failed: {detail(result)}")
+
+
+def deployment_available(namespace: str, name: str) -> bool:
+    result = run(
+        [
+            "kubectl",
+            "get",
+            "deployment",
+            name,
+            "-n",
+            namespace,
+            "-o",
+            "custom-columns=DESIRED:.spec.replicas,AVAILABLE:.status.availableReplicas",
+            "--no-headers",
+        ]
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"Replacement deployment unreadable: {detail(result)}")
+    columns = result.stdout.split()
+    if len(columns) != 2:
+        return False
+    try:
+        desired = int(columns[0])
+        available = 0 if columns[1] == "<none>" else int(columns[1])
+    except ValueError:
+        return False
+    return desired > 0 and available == desired
+
+
+def wait_for_deployment(namespace: str, name: str, timeout_seconds: int) -> None:
+    deadline = time.monotonic() + timeout_seconds
+    while time.monotonic() < deadline:
+        if deployment_available(namespace, name):
+            return
+        time.sleep(5)
+    raise RuntimeError(f"Deployment did not become available: {namespace}/{name}")
+
+
+def assert_reconciliation_replacements() -> None:
+    for name in (
+        "korenet-akskoreneet-aegis",
+        "korenet-akskoreneet-diplomat",
+        "korenet-akskoreneet-praetor",
+        "korenet-akskoreneet-veritas",
+    ):
+        if not deployment_available(RECOVERY_NAMESPACE, name):
+            raise RuntimeError(f"Recovery replacement unavailable: {name}")
+    if not deployment_available(WORKLOAD_NAMESPACE, "korenet-api"):
+        raise RuntimeError("Vector Zulu replacement deployment unavailable")
+
+
+def assert_no_reconciliation_consumers() -> None:
+    forbidden = {
+        "koretradex",
+        "korenet-akskoreneet-korenet-api-standardbank-credentials",
+        "korenet-akskoreneet-korenet-api-vector-zulu-credentials",
+        "korenet-akskoreneet-teams-approval-integration-spc",
+    }
+    resource_paths = {
+        "deployments": ".spec.template.spec",
+        "statefulsets": ".spec.template.spec",
+        "daemonsets": ".spec.template.spec",
+        "jobs": ".spec.template.spec",
+        "cronjobs": ".spec.jobTemplate.spec.template.spec",
+    }
+    for resource, path in resource_paths.items():
+        result = run(
+            [
+                "kubectl",
+                "get",
+                resource,
+                "-n",
+                WORKLOAD_NAMESPACE,
+                "-o",
+                f"custom-columns=NAME:.metadata.name,SA:{path}.serviceAccountName,SPC:{path}.volumes[*].csi.volumeAttributes.secretProviderClass",
+                "--no-headers",
+            ]
+        )
+        if result.returncode != 0:
+            raise RuntimeError(f"Consumer preflight failed: {detail(result)}")
+        for line in result.stdout.splitlines():
+            tokens = set(line.replace(",", " ").split())
+            if forbidden & tokens:
+                raise RuntimeError(f"Cleanup resource still has a consumer: {line}")
+
+
+def public_status(host: str) -> int:
+    request = urllib.request.Request(f"https://{host}/", method="GET")
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            return response.status
+    except urllib.error.HTTPError as exc:
+        return exc.code
+    except urllib.error.URLError as exc:
+        raise RuntimeError(
+            f"Public endpoint unreachable: {host}: {exc.reason}"
+        ) from exc
+
+
+def wait_for_public_host(host: str, timeout_seconds: int) -> int:
+    deadline = time.monotonic() + timeout_seconds
+    last = 0
+    while time.monotonic() < deadline:
+        last = public_status(host)
+        if last < 500:
+            return last
+        time.sleep(5)
+    raise RuntimeError(f"Public endpoint remained unhealthy: {host}: HTTP {last}")
 
 
 def namespace_health() -> dict[str, int]:
@@ -374,10 +673,11 @@ def validate_parameters(parameters: dict[str, Any]) -> tuple[bool, int, str]:
     if not isinstance(requested_action, str) or requested_action not in {
         REQUESTED_ACTION,
         RECOVERY_ACTION,
+        RECONCILE_ACTION,
     }:
         raise RuntimeError(
             "executionIntentObject.requestedAction must be one of "
-            f"{REQUESTED_ACTION}, {RECOVERY_ACTION}"
+            f"{REQUESTED_ACTION}, {RECOVERY_ACTION}, {RECONCILE_ACTION}"
         )
     timeout_seconds = int(parameters.get("timeoutSeconds", 1200))
     if timeout_seconds < 300 or timeout_seconds > 1800:
@@ -442,12 +742,107 @@ def execute_recovery(
     return 0
 
 
+def execute_reconciliation(
+    execute_requested: bool, timeout_seconds: int, correlation_id: str
+) -> int:
+    if application_set_revision() != ROLLBACK_REVISION:
+        raise RuntimeError("Retained-resource reconciliation requires the recovery pin")
+    patch_revision(ROLLBACK_REVISION, dry_run=True)
+    repair_recovery_diplomat(dry_run=True)
+    cleanup_preflight = reconciliation_cleanup(dry_run=True)
+    retained_preflight = retain_reconciled_resources(dry_run=True)
+    assert_no_reconciliation_consumers()
+    plan = {
+        "applicationSet": f"{APPSET_NAMESPACE}/{APPSET_NAME}",
+        "application": f"{APPSET_NAMESPACE}/{APPLICATION_NAME}",
+        "recoveryRevision": ROLLBACK_REVISION,
+        "prune": False,
+        "cleanup": cleanup_preflight,
+        "retain": retained_preflight,
+        "diplomatRepair": True,
+    }
+    if not execute_requested:
+        emit(
+            "COMPLETED",
+            correlation_id,
+            "Argo retained-resource reconciliation dry-run completed",
+            mode="DRY_RUN",
+            plan=plan,
+        )
+        return 0
+
+    completed: list[str] = []
+    try:
+        patch_revision(ROLLBACK_REVISION)
+        refresh_application()
+        repair_recovery_diplomat()
+        wait_for_deployment(
+            RECOVERY_NAMESPACE,
+            "korenet-akskoreneet-diplomat",
+            min(timeout_seconds, 300),
+        )
+        completed.append("diplomat-repaired")
+        assert_reconciliation_replacements()
+        assert_no_reconciliation_consumers()
+        cleanup = reconciliation_cleanup()
+        completed.append("target-only-resources-deleted")
+        retained = retain_reconciled_resources()
+        completed.append("required-resources-retained")
+        refresh_application()
+        health = namespace_health()
+        if health["unavailableDeployments"] or health["nonRunningPods"]:
+            raise RuntimeError(f"Post-reconciliation namespace unhealthy: {health}")
+        endpoints = {
+            host: wait_for_public_host(host, min(timeout_seconds, 180))
+            for host in (
+                "aegis.korenet.cloud",
+                "diplomat.korenet.cloud",
+                "praetor.korenet.cloud",
+                "veritas.korenet.cloud",
+                "vector-api.korenet.cloud",
+            )
+        }
+        verification = {
+            "revision": application_set_revision(),
+            "health": health,
+            "publicEndpoints": endpoints,
+        }
+    except Exception as exc:
+        emit(
+            "FAILED",
+            correlation_id,
+            "Argo retained-resource reconciliation failed",
+            error=str(exc),
+            completed=completed,
+            plan=plan,
+        )
+        raise RuntimeError(
+            f"Argo retained-resource reconciliation failed: {exc}"
+        ) from exc
+
+    emit(
+        "COMPLETED",
+        correlation_id,
+        "Argo retained-resource reconciliation completed",
+        mode="RECONCILE",
+        plan=plan,
+        cleanup=cleanup,
+        retained=retained,
+        verification=verification,
+    )
+    return 0
+
+
 def execute(parameters: dict[str, Any], correlation_id: str) -> int:
     execute_requested, timeout_seconds, requested_action = validate_parameters(
         parameters
     )
     if requested_action == RECOVERY_ACTION:
         return execute_recovery(execute_requested, timeout_seconds, correlation_id)
+    if requested_action == RECONCILE_ACTION:
+        return execute_reconciliation(
+            execute_requested, timeout_seconds, correlation_id
+        )
 
     patch_revision(TARGET_REVISION, dry_run=True)
     baseline = namespace_health()
