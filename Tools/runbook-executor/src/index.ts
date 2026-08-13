@@ -6134,7 +6134,7 @@ function createMcpServer(): McpServer {
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review CRM health, Benjii Search asset protection, and rollback diagnostics.`);
       }
     } else if (runbookId === ARGO_APPSET_MULTICLUSTER_RELEASE_RUNBOOK_ID) {
-      const dispatched = dispatchSimplePythonRunbook(
+      const dispatched = await dispatchSimplePythonRunbookAsync(
         path.join('Scripts', 'rb_argo_appset_multicluster_release_001.py'), corrId,
         confirmationPhrase, runbookId, parameters
       );
