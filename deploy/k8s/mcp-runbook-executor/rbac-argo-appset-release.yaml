@@ -34,14 +34,26 @@ metadata:
   namespace: korenet
 rules:
   - apiGroups: ["apps"]
-    resources: ["deployments"]
+    resources: ["deployments", "statefulsets", "daemonsets"]
     verbs: ["get", "list"]
   - apiGroups: ["apps"]
     resources: ["deployments"]
     resourceNames:
       - korenet-akskoreneet-kcm1-launch
       - korenet-akskoreneet-teams-approval-integration
+      - korenet-akskoreneet-aegis
+      - korenet-akskoreneet-diplomat
+      - korenet-akskoreneet-praetor
+      - korenet-akskoreneet-veritas
     verbs: ["delete"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames:
+      - korenet-akskoreneet-admin
+    verbs: ["patch"]
+  - apiGroups: ["batch"]
+    resources: ["jobs", "cronjobs"]
+    verbs: ["get", "list"]
   - apiGroups: [""]
     resources: ["pods"]
     verbs: ["get", "list"]
@@ -50,11 +62,43 @@ rules:
     resourceNames:
       - korenet-akskoreneet-kcm1-launch
       - korenet-akskoreneet-teams-approval-integration
+      - korenet-akskoreneet-aegis
+      - korenet-akskoreneet-diplomat
+      - korenet-akskoreneet-praetor
+      - korenet-akskoreneet-veritas
     verbs: ["get", "delete"]
+  - apiGroups: [""]
+    resources: ["services"]
+    resourceNames:
+      - korenet-akskoreneet-admin
+      - korenet-akskoreneet-security
+    verbs: ["get", "patch"]
   - apiGroups: ["networking.k8s.io"]
     resources: ["ingresses"]
     resourceNames:
       - korenet-akskoreneet-teams-approval-integration
+      - korenet-akskoreneet-aegis
+      - korenet-akskoreneet-diplomat
+      - korenet-akskoreneet-korenet-api-vector-zulu
+      - korenet-akskoreneet-praetor
+      - korenet-akskoreneet-veritas
+    verbs: ["get", "delete"]
+  - apiGroups: [""]
+    resources: ["serviceaccounts"]
+    resourceNames:
+      - koretradex
+    verbs: ["get", "delete"]
+  - apiGroups: [""]
+    resources: ["serviceaccounts"]
+    resourceNames:
+      - korenet-akskoreneet-korenet-api
+    verbs: ["get", "patch"]
+  - apiGroups: ["secrets-store.csi.x-k8s.io"]
+    resources: ["secretproviderclasses"]
+    resourceNames:
+      - korenet-akskoreneet-korenet-api-standardbank-credentials
+      - korenet-akskoreneet-korenet-api-vector-zulu-credentials
+      - korenet-akskoreneet-teams-approval-integration-spc
     verbs: ["get", "delete"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -70,3 +114,28 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
   name: argo-appset-release-health-reader
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: argo-appset-recovery-diplomat
+  namespace: korenet-umbrella
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["korenet-akskoreneet-diplomat"]
+    verbs: ["get", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: argo-appset-recovery-diplomat
+  namespace: korenet-umbrella
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: argo-appset-recovery-diplomat
