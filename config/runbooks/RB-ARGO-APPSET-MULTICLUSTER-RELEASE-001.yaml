@@ -33,7 +33,9 @@ optionalParameters:
 
 executionIntent:
   runbookId: RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001
-  requestedAction: RELEASE_KORENET_UMBRELLA_IMMUTABLE_SHA
+  allowedRequestedActions:
+    - RELEASE_KORENET_UMBRELLA_IMMUTABLE_SHA
+    - RECOVER_KORENET_UMBRELLA_RECOVERY_PIN
 
 verification:
   - applicationSetServerDryRun
@@ -50,6 +52,17 @@ rollback:
   strategy: restore-applicationSet-targetRevision
   revision: c2fdc85a64448c5942573acfba03e5d0b973d2f2
   trigger: any sync or namespace health gate failure
+  explicitRecoveryAction: RECOVER_KORENET_UMBRELLA_RECOVERY_PIN
+  allowedCurrentRevisions:
+    - 27feddec4e319b936519937423c4aa19ae269832
+    - c2fdc85a64448c5942573acfba03e5d0b973d2f2
+  verification:
+    - applicationTargetMatchesRecoveryRevision
+    - applicationRevisionMatchesRecoveryRevision
+    - operationSucceeded
+    - zeroDegradedOrMissingWorkloadResources
+    - zeroUnavailableDeployments
+    - zeroNonRunningPods
 
 implementation:
   executionPath: python-script
