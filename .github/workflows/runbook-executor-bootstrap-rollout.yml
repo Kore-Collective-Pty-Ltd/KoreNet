@@ -214,6 +214,15 @@ jobs:
           test "$(kubectl auth can-i watch deployment/korenet-akskoreneet-korenet-api \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "yes"
+          test "$(kubectl auth can-i get secretproviderclasses.secrets-store.csi.x-k8s.io/korenet-akskoreneet-korenet-api-vector-zulu-credentials \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch secretproviderclasses.secrets-store.csi.x-k8s.io/korenet-akskoreneet-korenet-api-vector-zulu-credentials \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch secretproviderclasses.secrets-store.csi.x-k8s.io/api-rollout-spc-scope-sentinel \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "no"
           test "$(kubectl auth can-i patch deployment/api-rollout-rbac-scope-sentinel \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "no"
