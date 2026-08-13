@@ -21,14 +21,14 @@ runbook = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(runbook)
 
 
-def parameters(execute=False):
+def parameters(execute=False, requested_action=None):
     return {
         "targetRevision": runbook.TARGET_REVISION,
         "rollbackRevision": runbook.ROLLBACK_REVISION,
         "execute": execute,
         "executionIntentObject": {
             "runbookId": runbook.RUNBOOK_ID,
-            "requestedAction": runbook.REQUESTED_ACTION,
+            "requestedAction": requested_action or runbook.REQUESTED_ACTION,
         },
     }
 
@@ -139,6 +139,64 @@ def test_namespace_health_rejects_malformed_compact_output(monkeypatch):
         runbook.namespace_health()
 
 
+def test_explicit_recovery_repins_reviewed_target_and_verifies(monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        runbook,
+        "patch_revision",
+        lambda revision, dry_run=False: calls.append((revision, dry_run)),
+    )
+    monkeypatch.setattr(
+        runbook, "application_set_revision", lambda: runbook.TARGET_REVISION
+    )
+    monkeypatch.setattr(
+        runbook, "refresh_application", lambda: calls.append(("refresh", False))
+    )
+    monkeypatch.setattr(
+        runbook,
+        "wait_for_recovery",
+        lambda revision, _timeout: calls.append(("wait", revision))
+        or {"revision": revision},
+    )
+
+    assert (
+        runbook.execute(
+            parameters(execute=True, requested_action=runbook.RECOVERY_ACTION),
+            "corr-recovery",
+        )
+        == 0
+    )
+    assert calls == [
+        (runbook.ROLLBACK_REVISION, True),
+        (runbook.ROLLBACK_REVISION, False),
+        ("refresh", False),
+        ("wait", runbook.ROLLBACK_REVISION),
+    ]
+
+
+def test_explicit_recovery_refuses_unreviewed_current_revision(monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        runbook,
+        "patch_revision",
+        lambda revision, dry_run=False: calls.append((revision, dry_run)),
+    )
+    monkeypatch.setattr(runbook, "application_set_revision", lambda: "main")
+
+    with pytest.raises(RuntimeError, match="unreviewed revision main"):
+        runbook.execute(
+            parameters(execute=True, requested_action=runbook.RECOVERY_ACTION),
+            "corr-unreviewed",
+        )
+
+    assert calls == [(runbook.ROLLBACK_REVISION, True)]
+
+
+def test_requested_action_must_be_a_string():
+    with pytest.raises(RuntimeError, match="requestedAction must be one of"):
+        runbook.validate_parameters(parameters(requested_action={"recover": True}))
+
+
 def test_unhealthy_baseline_blocks_release_before_mutation(monkeypatch):
     calls = []
     monkeypatch.setattr(
@@ -184,12 +242,18 @@ def test_failed_release_restores_recovery_pin(monkeypatch):
         },
     )
 
-    def wait(revision, _timeout):
-        if revision == runbook.TARGET_REVISION:
-            raise RuntimeError("health gate failed")
-        return {"revision": revision, "health": "Healthy"}
-
-    monkeypatch.setattr(runbook, "wait_for_release", wait)
+    monkeypatch.setattr(
+        runbook,
+        "wait_for_release",
+        lambda _revision, _timeout: (_ for _ in ()).throw(
+            RuntimeError("health gate failed")
+        ),
+    )
+    monkeypatch.setattr(
+        runbook,
+        "wait_for_recovery",
+        lambda revision, _timeout: {"revision": revision},
+    )
 
     with pytest.raises(RuntimeError, match="rollback="):
         runbook.execute(parameters(execute=True), "corr-rollback")
