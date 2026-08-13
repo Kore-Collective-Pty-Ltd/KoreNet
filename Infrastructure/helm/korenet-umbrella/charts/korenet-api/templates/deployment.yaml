@@ -573,17 +573,17 @@ spec:
             - name: VECTOR_ZULU_JWT_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.vectorZuluCredentials.secretName }}
+                  name: {{ include "korenet-api.vectorZuluSecretName" . }}
                   key: VECTOR_ZULU_JWT_SECRET
             - name: VECTOR_ZULU_LICK_KEY
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.vectorZuluCredentials.secretName }}
+                  name: {{ include "korenet-api.vectorZuluSecretName" . }}
                   key: VECTOR_ZULU_LICK_KEY
             - name: KORENET_AGENT_AUTH_KEY
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.vectorZuluCredentials.secretName }}
+                  name: {{ include "korenet-api.vectorZuluSecretName" . }}
                   key: AGENT_AUTH_KEY
             {{- if .Values.swiftGpi.enabled }}
             - name: SwiftGpi__ApiKey
