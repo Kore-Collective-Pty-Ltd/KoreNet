@@ -89,6 +89,15 @@ spec:
             secretKeyRef:
               name: benjii-teams
               key: TEAMS_WEBHOOK_URL
+        - name: BANKING_PUBLIC_API_URL
+          value: "https://bank-api.korenet.cloud"
+        - name: KORENET_JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-portal-auth
+              key: KORENET_JWT_SECRET
+        - name: AUTH_SESSION_COOKIE_SAMESITE
+          value: "None"
         envFrom:
         - secretRef:
             name: korenet-secrets
