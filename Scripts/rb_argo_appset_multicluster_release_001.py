@@ -13,6 +13,7 @@ from typing import Any
 RUNBOOK_ID = "RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 REQUESTED_ACTION = "RELEASE_KORENET_UMBRELLA_IMMUTABLE_SHA"
+RECOVERY_ACTION = "RECOVER_KORENET_UMBRELLA_RECOVERY_PIN"
 APPSET_NAMESPACE = "argocd"
 APPSET_NAME = "korenet-umbrella-multicluster"
 APPLICATION_NAME = "korenet-akskoreneet"
@@ -137,6 +138,27 @@ def application_state() -> dict[str, Any]:
     return json.loads(result.stdout)
 
 
+def application_set_revision() -> str:
+    result = run(
+        [
+            "kubectl",
+            "get",
+            "applicationset",
+            APPSET_NAME,
+            "-n",
+            APPSET_NAMESPACE,
+            "-o",
+            "jsonpath={.spec.template.spec.source.targetRevision}",
+        ]
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"ApplicationSet state unreadable: {detail(result)}")
+    revision = result.stdout.strip()
+    if not revision:
+        raise RuntimeError("ApplicationSet target revision is empty")
+    return revision
+
+
 def namespace_health() -> dict[str, int]:
     deployments = run(
         [
@@ -224,7 +246,43 @@ def wait_for_release(revision: str, timeout_seconds: int) -> dict[str, Any]:
     raise RuntimeError(f"Release health gate timed out: {json.dumps(last)}")
 
 
-def validate_parameters(parameters: dict[str, Any]) -> tuple[bool, int]:
+def wait_for_recovery(revision: str, timeout_seconds: int) -> dict[str, Any]:
+    deadline = time.monotonic() + timeout_seconds
+    last: dict[str, Any] = {}
+    while time.monotonic() < deadline:
+        app = application_state()
+        status = app.get("status", {})
+        operation = status.get("operationState", {})
+        resources = status.get("resources", [])
+        health = namespace_health()
+        last = {
+            "targetRevision": app.get("spec", {})
+            .get("source", {})
+            .get("targetRevision"),
+            "revision": status.get("sync", {}).get("revision"),
+            "operationPhase": operation.get("phase"),
+            "degradedWorkloadResources": sum(
+                1
+                for resource in resources
+                if resource.get("namespace") == WORKLOAD_NAMESPACE
+                and resource.get("health", {}).get("status") in {"Degraded", "Missing"}
+            ),
+            **health,
+        }
+        if (
+            last["targetRevision"] == revision
+            and last["revision"] == revision
+            and last["operationPhase"] == "Succeeded"
+            and last["degradedWorkloadResources"] == 0
+            and last["unavailableDeployments"] == 0
+            and last["nonRunningPods"] == 0
+        ):
+            return last
+        time.sleep(10)
+    raise RuntimeError(f"Recovery health gate timed out: {json.dumps(last)}")
+
+
+def validate_parameters(parameters: dict[str, Any]) -> tuple[bool, int, str]:
     if parameters.get("targetRevision") != TARGET_REVISION:
         raise RuntimeError("targetRevision does not match the validated immutable SHA")
     if parameters.get("rollbackRevision") != ROLLBACK_REVISION:
@@ -234,18 +292,81 @@ def validate_parameters(parameters: dict[str, Any]) -> tuple[bool, int]:
         raise RuntimeError("executionIntentObject is required")
     if intent.get("runbookId") != RUNBOOK_ID:
         raise RuntimeError("executionIntentObject.runbookId mismatch")
-    if intent.get("requestedAction") != REQUESTED_ACTION:
+    requested_action = intent.get("requestedAction")
+    if not isinstance(requested_action, str) or requested_action not in {
+        REQUESTED_ACTION,
+        RECOVERY_ACTION,
+    }:
         raise RuntimeError(
-            f"executionIntentObject.requestedAction must be {REQUESTED_ACTION}"
+            "executionIntentObject.requestedAction must be one of "
+            f"{REQUESTED_ACTION}, {RECOVERY_ACTION}"
         )
     timeout_seconds = int(parameters.get("timeoutSeconds", 1200))
     if timeout_seconds < 300 or timeout_seconds > 1800:
         raise RuntimeError("timeoutSeconds must be between 300 and 1800")
-    return parameters.get("execute") is True, timeout_seconds
+    return parameters.get("execute") is True, timeout_seconds, requested_action
+
+
+def execute_recovery(
+    execute_requested: bool, timeout_seconds: int, correlation_id: str
+) -> int:
+    patch_revision(ROLLBACK_REVISION, dry_run=True)
+    current_revision = application_set_revision()
+    if current_revision not in {TARGET_REVISION, ROLLBACK_REVISION}:
+        raise RuntimeError(
+            "ApplicationSet recovery refused from unreviewed revision "
+            f"{current_revision}"
+        )
+    plan = {
+        "applicationSet": f"{APPSET_NAMESPACE}/{APPSET_NAME}",
+        "application": f"{APPSET_NAMESPACE}/{APPLICATION_NAME}",
+        "currentRevision": current_revision,
+        "recoveryRevision": ROLLBACK_REVISION,
+        "prune": False,
+    }
+    if not execute_requested:
+        emit(
+            "COMPLETED",
+            correlation_id,
+            "Argo recovery repin dry-run completed",
+            mode="DRY_RUN",
+            plan=plan,
+        )
+        return 0
+
+    try:
+        if current_revision != ROLLBACK_REVISION:
+            patch_revision(ROLLBACK_REVISION)
+        refresh_application()
+        verification = wait_for_recovery(ROLLBACK_REVISION, timeout_seconds)
+    except Exception as exc:
+        emit(
+            "FAILED",
+            correlation_id,
+            "Argo recovery repin failed",
+            error=str(exc),
+            plan=plan,
+        )
+        raise RuntimeError(f"Argo recovery failed: {exc}") from exc
+
+    emit(
+        "COMPLETED",
+        correlation_id,
+        "Argo recovery repin completed",
+        mode="RECOVERY",
+        plan=plan,
+        verification=verification,
+    )
+    return 0
 
 
 def execute(parameters: dict[str, Any], correlation_id: str) -> int:
-    execute_requested, timeout_seconds = validate_parameters(parameters)
+    execute_requested, timeout_seconds, requested_action = validate_parameters(
+        parameters
+    )
+    if requested_action == RECOVERY_ACTION:
+        return execute_recovery(execute_requested, timeout_seconds, correlation_id)
+
     patch_revision(TARGET_REVISION, dry_run=True)
     baseline = namespace_health()
     if baseline["unavailableDeployments"] or baseline["nonRunningPods"]:
@@ -280,7 +401,7 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
             try:
                 patch_revision(ROLLBACK_REVISION)
                 refresh_application()
-                rollback["verification"] = wait_for_release(
+                rollback["verification"] = wait_for_recovery(
                     ROLLBACK_REVISION, timeout_seconds
                 )
             except Exception as rollback_exc:
