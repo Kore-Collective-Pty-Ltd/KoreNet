@@ -312,16 +312,31 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def verify_exclusive_owner() -> list[str]:
-    result = kubectl(["get", "ingress", "-A", "-o", "json"])
+    # Compact snapshot: a cluster-wide `-o json` ingress dump blocks the event
+    # loop long enough for the executor liveness probe to fail mid-execution.
+    result = kubectl(
+        [
+            "get",
+            "ingress",
+            "-A",
+            "-o",
+            "custom-columns=NS:.metadata.namespace,NAME:.metadata.name,HOSTS:.spec.rules[*].host",
+            "--no-headers",
+        ]
+    )
     if result.returncode != 0:
         raise RunbookError("Failed to list ingress ownership")
-    document = json.loads(result.stdout)
-    owners = sorted(
-        f"{item['metadata']['namespace']}/{item['metadata']['name']}"
-        for item in document.get("items", [])
-        for rule in item.get("spec", {}).get("rules", [])
-        if rule.get("host") == HOST
-    )
+    owners = []
+    for line in result.stdout.splitlines():
+        if not line.strip():
+            continue
+        row = line.split()
+        if len(row) != 3:
+            raise RunbookError("Ingress ownership output malformed")
+        namespace, name, hosts = row
+        if HOST in hosts.split(","):
+            owners.append(f"{namespace}/{name}")
+    owners.sort()
     expected = [f"{CANONICAL_INGRESS[0]}/{CANONICAL_INGRESS[1]}"]
     if owners != expected:
         raise RunbookError(f"KoreBank ingress ownership is not exclusive: {owners}")
