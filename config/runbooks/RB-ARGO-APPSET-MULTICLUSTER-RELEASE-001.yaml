@@ -36,6 +36,7 @@ executionIntent:
   allowedRequestedActions:
     - RELEASE_KORENET_UMBRELLA_IMMUTABLE_SHA
     - RECOVER_KORENET_UMBRELLA_RECOVERY_PIN
+    - RECONCILE_KORENET_UMBRELLA_RETAINED_RESOURCES
 
 verification:
   - applicationSetServerDryRun
@@ -76,3 +77,28 @@ implementation:
   executionPath: python-script
   scriptPath: Scripts/rb_argo_appset_multicluster_release_001.py
   prune: false
+
+reconciliation:
+  requestedAction: RECONCILE_KORENET_UMBRELLA_RETAINED_RESOURCES
+  requiresRecoveryRevision: c2fdc85a64448c5942573acfba03e5d0b973d2f2
+  diplomatRepair:
+    namespace: korenet-umbrella
+    deployment: korenet-akskoreneet-diplomat
+    source: korenet-secrets/azure-servicebus-connection-string
+  cleanup:
+    strategy: exact-name-with-tracking-id-and-replacement-gates
+    resourceCount: 17
+    broadPruneAllowed: false
+  retain:
+    compareOption: IgnoreExtraneous
+    resources:
+      - apps/Deployment:korenet/korenet-akskoreneet-admin
+      - core/Service:korenet/korenet-akskoreneet-admin
+      - core/Service:korenet/korenet-akskoreneet-security
+      - core/ServiceAccount:korenet/korenet-akskoreneet-korenet-api
+  verification:
+    - replacementDeploymentsAvailable
+    - cleanupResourcesUnconsumed
+    - zeroUnavailableDeployments
+    - zeroNonRunningPods
+    - publicEndpointsNon5xx
