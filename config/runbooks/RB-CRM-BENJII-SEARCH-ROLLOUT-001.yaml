@@ -23,9 +23,9 @@ target:
   container: crm-portal
 
 approvedImage:
-  sourceCommit: 2c4f52cb17d1b660274efea90958b94824bad2a9
-  image: korenetsacr.azurecr.io/crm-portal@sha256:ea66673bb4809ced79c24b9a9a2828d7affeaebf2f773b9d861b5cb8bdcb9569
-  buildRun: https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/runs/31622418554
+  sourceCommit: df659d754dd79dd61d61bef60951badca64a815f
+  image: korenetsacr.azurecr.io/crm-portal@sha256:eca5cadbafb85ff341d460848e791291a49c6c1981b67c0d50696236f7d67b93
+  buildRun: https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/runs/31657149880
 
 requiredParameters:
   - image
