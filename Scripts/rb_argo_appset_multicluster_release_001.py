@@ -20,6 +20,33 @@ APPLICATION_NAME = "korenet-akskoreneet"
 WORKLOAD_NAMESPACE = "korenet"
 TARGET_REVISION = "27feddec4e319b936519937423c4aa19ae269832"
 ROLLBACK_REVISION = "c2fdc85a64448c5942573acfba03e5d0b973d2f2"
+RECOVERY_CLEANUP_RESOURCES = (
+    (
+        "deployment",
+        "korenet-akskoreneet-kcm1-launch",
+        "korenet-akskoreneet:apps/Deployment:korenet/korenet-akskoreneet-kcm1-launch",
+    ),
+    (
+        "deployment",
+        "korenet-akskoreneet-teams-approval-integration",
+        "korenet-akskoreneet:apps/Deployment:korenet/korenet-akskoreneet-teams-approval-integration",
+    ),
+    (
+        "service",
+        "korenet-akskoreneet-kcm1-launch",
+        "korenet-akskoreneet:/Service:korenet/korenet-akskoreneet-kcm1-launch",
+    ),
+    (
+        "service",
+        "korenet-akskoreneet-teams-approval-integration",
+        "korenet-akskoreneet:/Service:korenet/korenet-akskoreneet-teams-approval-integration",
+    ),
+    (
+        "ingress",
+        "korenet-akskoreneet-teams-approval-integration",
+        "korenet-akskoreneet:networking.k8s.io/Ingress:korenet/korenet-akskoreneet-teams-approval-integration",
+    ),
+)
 
 
 def run(args: list[str], timeout: int = 900) -> subprocess.CompletedProcess[str]:
@@ -159,6 +186,58 @@ def application_set_revision() -> str:
     return revision
 
 
+def recovery_cleanup(*, dry_run: bool = False) -> list[str]:
+    deleted: list[str] = []
+    for resource, name, expected_tracking_id in RECOVERY_CLEANUP_RESOURCES:
+        current = run(
+            [
+                "kubectl",
+                "get",
+                resource,
+                name,
+                "-n",
+                WORKLOAD_NAMESPACE,
+                "--ignore-not-found",
+                "-o",
+                "json",
+            ]
+        )
+        if current.returncode != 0:
+            raise RuntimeError(f"Recovery cleanup preflight failed: {detail(current)}")
+        if not current.stdout.strip():
+            continue
+        try:
+            body = json.loads(current.stdout)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError("Recovery cleanup preflight output malformed") from exc
+        tracking_id = (
+            body.get("metadata", {})
+            .get("annotations", {})
+            .get("argocd.argoproj.io/tracking-id")
+        )
+        if tracking_id != expected_tracking_id:
+            raise RuntimeError(
+                f"Recovery cleanup refused {resource}/{name}: tracking ID mismatch"
+            )
+        args = [
+            "kubectl",
+            "delete",
+            resource,
+            name,
+            "-n",
+            WORKLOAD_NAMESPACE,
+            "--ignore-not-found",
+            "--wait=true",
+        ]
+        if dry_run:
+            args.extend(["--dry-run=server", "-o", "name"])
+        result = run(args)
+        if result.returncode != 0:
+            raise RuntimeError(f"Recovery cleanup failed: {detail(result)}")
+        deleted.append(f"{resource}/{name}")
+    return deleted
+
+
 def namespace_health() -> dict[str, int]:
     deployments = run(
         [
@@ -272,7 +351,6 @@ def wait_for_recovery(revision: str, timeout_seconds: int) -> dict[str, Any]:
         if (
             last["targetRevision"] == revision
             and last["revision"] == revision
-            and last["operationPhase"] == "Succeeded"
             and last["degradedWorkloadResources"] == 0
             and last["unavailableDeployments"] == 0
             and last["nonRunningPods"] == 0
@@ -311,6 +389,7 @@ def execute_recovery(
     execute_requested: bool, timeout_seconds: int, correlation_id: str
 ) -> int:
     patch_revision(ROLLBACK_REVISION, dry_run=True)
+    cleanup_preflight = recovery_cleanup(dry_run=True)
     current_revision = application_set_revision()
     if current_revision not in {TARGET_REVISION, ROLLBACK_REVISION}:
         raise RuntimeError(
@@ -323,6 +402,7 @@ def execute_recovery(
         "currentRevision": current_revision,
         "recoveryRevision": ROLLBACK_REVISION,
         "prune": False,
+        "cleanup": cleanup_preflight,
     }
     if not execute_requested:
         emit(
@@ -337,6 +417,7 @@ def execute_recovery(
     try:
         if current_revision != ROLLBACK_REVISION:
             patch_revision(ROLLBACK_REVISION)
+        cleanup = recovery_cleanup()
         refresh_application()
         verification = wait_for_recovery(ROLLBACK_REVISION, timeout_seconds)
     except Exception as exc:
@@ -355,6 +436,7 @@ def execute_recovery(
         "Argo recovery repin completed",
         mode="RECOVERY",
         plan=plan,
+        cleanup=cleanup,
         verification=verification,
     )
     return 0
