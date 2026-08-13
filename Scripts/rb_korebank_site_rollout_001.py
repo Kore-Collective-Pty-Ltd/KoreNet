@@ -283,11 +283,19 @@ def verify_public() -> dict[str, Any]:
     if health_status != 200 or health.get("status") != "ok":
         raise RunbookError("KoreBank health contract failed")
     expected_presentation = {"Cards & Vault", "Vaults & Wallets", "Payment Rails"}
+    pipeline_project = capabilities.get("pipelineProject")
+    if not isinstance(pipeline_project, dict):
+        raise RunbookError("KoreBank site capability contract failed")
+    # Banking is CRM-owned with KCM1/KCM2 integrations, per the eight-domain map.
+    pipeline_ok = (
+        pipeline_project.get("owner") == "CRM"
+        and pipeline_project.get("capability") == "Banking"
+        and list(pipeline_project.get("integrations", [])) == ["KCM1", "KCM2"]
+    )
     if (
         capability_status != 200
         or capabilities.get("canonicalHost") != HOST
-        or capabilities.get("pipelineProject")
-        != {"domain": "CRM", "capability": "Banking"}
+        or not pipeline_ok
         or set(capabilities.get("presentation", [])) != expected_presentation
         or capabilities.get("financialExecution") is not False
     ):
