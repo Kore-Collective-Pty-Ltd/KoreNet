@@ -2,6 +2,7 @@
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 using KoreNet.API.Models;
 using KoreNet.API.Services;
 using global::Common.Fabric.Audit;
@@ -111,7 +112,12 @@ namespace KoreNet.API.Controllers
                 if (string.IsNullOrEmpty(userId))
                     return Unauthorized();
 
-                var pendingApprovals = await _approvalService.GetPendingApprovalsForUserAsync(userId);
+                var roles = User.FindAll(ClaimTypes.Role).Select(claim => claim.Value)
+                    .Concat(User.FindAll("roles").SelectMany(claim => claim.Value.Split(
+                        ',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToArray();
+                var pendingApprovals = await _approvalService.GetPendingApprovalsForUserAsync(userId, roles);
 
                 return Ok(new
                 {
@@ -157,7 +163,16 @@ namespace KoreNet.API.Controllers
                 if (string.IsNullOrEmpty(userId))
                     return Unauthorized();
 
-                var updatedRequest = await _approvalService.SubmitVoteAsync(voteRequest.RequestId, voteRequest, userId);
+                var roles = User.FindAll(ClaimTypes.Role).Select(claim => claim.Value)
+                    .Concat(User.FindAll("roles").SelectMany(claim => claim.Value.Split(
+                        ',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToArray();
+                var updatedRequest = await _approvalService.SubmitVoteAsync(
+                    voteRequest.RequestId,
+                    voteRequest,
+                    userId,
+                    roles);
 
                 return Ok(new
                 {
