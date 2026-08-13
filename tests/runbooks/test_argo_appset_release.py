@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -61,6 +62,8 @@ def test_release_rbac_is_namespaced_and_service_account_scoped():
     assert {rule["resources"][0] for rule in health_role["rules"]} == {
         "deployments",
         "pods",
+        "services",
+        "ingresses",
     }
     for binding in (argo_binding, health_binding):
         assert binding["subjects"][0]["name"] == "mcp-runbook-executor-sa"
@@ -150,6 +153,11 @@ def test_explicit_recovery_repins_reviewed_target_and_verifies(monkeypatch):
         runbook, "application_set_revision", lambda: runbook.TARGET_REVISION
     )
     monkeypatch.setattr(
+        runbook,
+        "recovery_cleanup",
+        lambda dry_run=False: calls.append(("cleanup", dry_run)) or ["reviewed"],
+    )
+    monkeypatch.setattr(
         runbook, "refresh_application", lambda: calls.append(("refresh", False))
     )
     monkeypatch.setattr(
@@ -168,7 +176,9 @@ def test_explicit_recovery_repins_reviewed_target_and_verifies(monkeypatch):
     )
     assert calls == [
         (runbook.ROLLBACK_REVISION, True),
+        ("cleanup", True),
         (runbook.ROLLBACK_REVISION, False),
+        ("cleanup", False),
         ("refresh", False),
         ("wait", runbook.ROLLBACK_REVISION),
     ]
@@ -182,6 +192,7 @@ def test_explicit_recovery_refuses_unreviewed_current_revision(monkeypatch):
         lambda revision, dry_run=False: calls.append((revision, dry_run)),
     )
     monkeypatch.setattr(runbook, "application_set_revision", lambda: "main")
+    monkeypatch.setattr(runbook, "recovery_cleanup", lambda dry_run=False: [])
 
     with pytest.raises(RuntimeError, match="unreviewed revision main"):
         runbook.execute(
@@ -190,6 +201,65 @@ def test_explicit_recovery_refuses_unreviewed_current_revision(monkeypatch):
         )
 
     assert calls == [(runbook.ROLLBACK_REVISION, True)]
+
+
+def test_recovery_cleanup_deletes_only_reviewed_tracking_ids(monkeypatch):
+    calls = []
+
+    def run(args):
+        calls.append(args)
+        if args[1] == "get":
+            resource = args[2]
+            name = args[3]
+            expected = next(
+                tracking_id
+                for kind, candidate, tracking_id in runbook.RECOVERY_CLEANUP_RESOURCES
+                if kind == resource and candidate == name
+            )
+            return SimpleNamespace(
+                returncode=0,
+                stdout=json.dumps(
+                    {
+                        "metadata": {
+                            "annotations": {"argocd.argoproj.io/tracking-id": expected}
+                        }
+                    }
+                ),
+                stderr="",
+            )
+        return SimpleNamespace(returncode=0, stdout="deleted", stderr="")
+
+    monkeypatch.setattr(runbook, "run", run)
+
+    deleted = runbook.recovery_cleanup()
+
+    assert deleted == [
+        f"{kind}/{name}" for kind, name, _ in runbook.RECOVERY_CLEANUP_RESOURCES
+    ]
+    delete_calls = [call for call in calls if call[1] == "delete"]
+    assert len(delete_calls) == 5
+    assert all("--ignore-not-found" in call for call in delete_calls)
+
+
+def test_recovery_cleanup_rejects_wrong_tracking_id(monkeypatch):
+    monkeypatch.setattr(
+        runbook,
+        "run",
+        lambda _args: SimpleNamespace(
+            returncode=0,
+            stdout=json.dumps(
+                {
+                    "metadata": {
+                        "annotations": {"argocd.argoproj.io/tracking-id": "another-app"}
+                    }
+                }
+            ),
+            stderr="",
+        ),
+    )
+
+    with pytest.raises(RuntimeError, match="tracking ID mismatch"):
+        runbook.recovery_cleanup()
 
 
 def test_requested_action_must_be_a_string():
