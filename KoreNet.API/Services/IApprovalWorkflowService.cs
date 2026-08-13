@@ -15,8 +15,14 @@ namespace KoreNet.API.Services
         Task<ApprovalRequest> CreatePaymentApprovalAsync(PaymentApprovalCreateRequest request, string initiatedBy, CancellationToken cancellationToken = default);
         Task<ApprovalRequest> CreateKoreBankTransferReviewAsync(KoreBankTransferReviewRequest request, CancellationToken cancellationToken = default);
         Task<ApprovalRequest> GetApprovalRequestAsync(string requestId);
-        Task<ApprovalRequest[]> GetPendingApprovalsForUserAsync(string userId);
-        Task<ApprovalRequest> SubmitVoteAsync(string requestId, ApprovalVoteRequest vote, string voterId);
+        Task<ApprovalRequest[]> GetPendingApprovalsForUserAsync(
+            string userId,
+            IReadOnlyCollection<string>? userRoles = null);
+        Task<ApprovalRequest> SubmitVoteAsync(
+            string requestId,
+            ApprovalVoteRequest vote,
+            string voterId,
+            IReadOnlyCollection<string>? voterRoles = null);
         Task<bool> IsPaymentApprovedAsync(string requestId);
 
         /// <summary>

@@ -59,6 +59,10 @@ def test_user_submission_creates_review_without_ledger_execution():
     assert "SUBMIT FOR REVIEW" in source
     assert "_api.post(" in source
     assert "CreateKoreBankTransferReviewAsync" in controller
+    assert "approvalBand = review.ApprovalBand" in controller
+    assert "requiredApprovalCount = review.RequiredApprovalCount" in controller
+    assert "Value band:" in source
+    assert "Additional human approvals:" in source
     assert "INSERT INTO ledger_finality.transactions" not in controller
     assert "financialExecution = false" in controller
     assert "register_apex_elite" not in source
