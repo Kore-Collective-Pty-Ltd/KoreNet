@@ -1,5 +1,6 @@
 import importlib.util
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
@@ -88,6 +89,54 @@ def test_executor_packages_registers_and_bootstraps_release_runbook():
     dispatch = executor[dispatch_start:dispatch_end]
     assert "await dispatchSimplePythonRunbookAsync(" in dispatch
     assert "const dispatched = dispatchSimplePythonRunbook(" not in dispatch
+
+
+def test_namespace_health_uses_compact_fields_and_preserves_counts(monkeypatch):
+    calls = []
+    results = iter(
+        [
+            SimpleNamespace(
+                returncode=0,
+                stdout="healthy 2 2\nunavailable 3 2\nstarting 1 <none>\n",
+                stderr="",
+            ),
+            SimpleNamespace(
+                returncode=0,
+                stdout="ready Running\njob Succeeded\nwaiting Pending\n",
+                stderr="",
+            ),
+        ]
+    )
+
+    def run(args):
+        calls.append(args)
+        return next(results)
+
+    monkeypatch.setattr(runbook, "run", run)
+
+    assert runbook.namespace_health() == {
+        "deployments": 3,
+        "pods": 3,
+        "unavailableDeployments": 2,
+        "nonRunningPods": 1,
+    }
+    assert all("json" not in call for call in calls)
+    assert all("--no-headers" in call for call in calls)
+    assert "AVAILABLE:.status.availableReplicas" in " ".join(calls[0])
+    assert "PHASE:.status.phase" in " ".join(calls[1])
+
+
+def test_namespace_health_rejects_malformed_compact_output(monkeypatch):
+    results = iter(
+        [
+            SimpleNamespace(returncode=0, stdout="missing-columns\n", stderr=""),
+            SimpleNamespace(returncode=0, stdout="ready Running\n", stderr=""),
+        ]
+    )
+    monkeypatch.setattr(runbook, "run", lambda _args: next(results))
+
+    with pytest.raises(RuntimeError, match="deployment output malformed"):
+        runbook.namespace_health()
 
 
 def test_unhealthy_baseline_blocks_release_before_mutation(monkeypatch):
