@@ -43,6 +43,12 @@ class AckSource(str, Enum):
     MT950 = "MT950"  # Statement Message (bank-to-bank)
     CAMT_053 = "camt.053"  # Bank-to-Customer Statement
 
+    # --- pulled from a bank's own API, NOT a delivered bank message ---
+    # Kept distinct so a record can never be mistaken for SWIFT/ISO traffic the
+    # bank actually sent us. The data is bank-sourced; the format is the bank's
+    # JSON, and no message is synthesised from it.
+    BANK_API = "bank.api"
+
     # --- SWIFT network system messages (keyed by MIR, not UETR) ---
     MT012 = "MT012"  # Sender Notification (delivery ack)
     MT019 = "MT019"  # Abort Notification (NAK)
