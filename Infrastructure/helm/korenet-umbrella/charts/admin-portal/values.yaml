@@ -30,6 +30,12 @@ service:
 ingress:
   enabled: true
   className: nginx
+  # approvals.korenet.cloud is the BPM/Approvals Hub hostname. Only the
+  # canonical korenet/default release renders it, and it targets the M365
+  # gateway deployment rather than release-local Admin Portal replicas.
+  approvalsBackend:
+    serviceName: admin-portal
+    servicePort: 8080
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
