@@ -15,6 +15,7 @@ from .events import emit_error, emit_event
 from .models import AckSource, InwardConfirmation, InwardStatement, SystemAck
 from .parsers import (
     ParseError,
+    parse_bank_api_statement,
     parse_camt029,
     parse_camt053,
     parse_camt054,
@@ -51,6 +52,7 @@ _STATEMENT_PARSERS = {
     AckSource.MT942: parse_mt942,
     AckSource.MT950: parse_mt950,
     AckSource.CAMT_053: parse_camt053,
+    AckSource.BANK_API: parse_bank_api_statement,
 }
 
 # SWIFT network system messages — correlate by MIR/MUR.

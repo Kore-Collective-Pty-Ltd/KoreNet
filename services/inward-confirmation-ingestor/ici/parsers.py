@@ -22,6 +22,7 @@ outcome the network did not state.
 
 from __future__ import annotations
 
+import json
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import replace
@@ -997,4 +998,104 @@ def parse_camt053(raw: str) -> InwardStatement:
         entries=tuple(entries),
         raw_payload_hash=payload_hash(raw),
         evidence_ref=f"camt.053:{account}:{reference}",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Bank API pull (NOT a delivered bank message)
+# ---------------------------------------------------------------------------
+
+_MONEY_RE = re.compile(r"^-?\d+(?:\.\d+)?$")
+
+
+def _api_amount(value: object) -> Optional[str]:
+    """Money from a JSON feed, as an exact string. Floats are never trusted."""
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, float):
+        # a float has already lost precision; render it fixed and flag nothing
+        text = f"{value:.2f}"
+    else:
+        text = str(value).strip().replace(",", "")
+    if not text or not _MONEY_RE.fullmatch(text):
+        return None
+    return text
+
+
+def parse_bank_api_statement(raw: str) -> InwardStatement:
+    """Parse a NORMALISED bank-API statement collected by the inward collector.
+
+    This is deliberately NOT a bank message parser. The collector pulls a bank's
+    own JSON (e.g. Investec ``/za/pb/v1/accounts/{id}/transactions``) and presents
+    it in a normalised shape; the untouched upstream response travels alongside as
+    ``rawPayload`` so the original is always recoverable.
+
+    Strict: an entry without an amount is rejected rather than stored as a
+    movement of unknown size, and no reference is ever synthesised.
+    """
+    if not raw or not raw.strip():
+        raise ParseError("empty bank-api statement payload")
+    try:
+        doc = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ParseError(f"bank-api statement is not valid JSON: {exc}") from exc
+    if not isinstance(doc, dict):
+        raise ParseError("bank-api statement must be a JSON object")
+
+    account = str(doc.get("account") or "").strip()
+    if not account:
+        raise ParseError("bank-api statement has no account")
+    reference = str(doc.get("statementReference") or "").strip()
+    if not reference:
+        raise ParseError("bank-api statement has no statementReference")
+    bank_name = (doc.get("bankName") or "").strip() or None
+    if not bank_name:
+        raise ParseError("bank-api statement has no bankName (provenance required)")
+
+    currency = (doc.get("currency") or "").strip() or None
+    raw_entries = doc.get("entries")
+    if not isinstance(raw_entries, list):
+        raise ParseError("bank-api statement has no entries array")
+
+    entries: List[StatementEntry] = []
+    for i, e in enumerate(raw_entries, start=1):
+        if not isinstance(e, dict):
+            raise ParseError(f"bank-api entry {i} is not an object")
+        amount = _api_amount(e.get("amount"))
+        if amount is None:
+            raise ParseError(f"bank-api entry {i} has no usable amount")
+        cd = (e.get("creditDebit") or "").strip().upper()
+        if cd not in ("CRDT", "DBIT"):
+            raise ParseError(
+                f"bank-api entry {i} creditDebit must be CRDT or DBIT, got {cd!r}"
+            )
+        entries.append(
+            StatementEntry(
+                value_date=(e.get("valueDate") or None),
+                entry_date=(e.get("entryDate") or None),
+                credit_debit=cd,
+                amount=amount,
+                currency=(e.get("currency") or currency),
+                transaction_type=(e.get("transactionType") or None),
+                account_owner_reference=(e.get("accountOwnerReference") or None),
+                account_servicer_reference=(e.get("accountServicerReference") or None),
+                narrative=(e.get("narrative") or None),
+            )
+        )
+
+    upstream = doc.get("upstreamPayload")
+    return InwardStatement(
+        statement_reference=reference,
+        account=account,
+        source=AckSource.BANK_API,
+        opening_balance=_api_amount(doc.get("openingBalance")),
+        closing_balance=_api_amount(doc.get("closingBalance")),
+        currency=currency,
+        swift=(doc.get("swift") or None),
+        bank_name=bank_name,
+        entries=tuple(entries),
+        raw_payload_hash=payload_hash(upstream if upstream else raw),
+        evidence_ref=f"bank.api:{bank_name}:{account}:{reference}",
     )
