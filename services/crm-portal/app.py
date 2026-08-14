@@ -54,6 +54,7 @@ from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from flask import Flask, g, jsonify, render_template, request, send_file
 from flask_cors import CORS
 from korenet_crypto_assets import get_supported_crypto_assets  # noqa: E402
+from payroll_card_vault_policy import normalize_employee_kore_id  # noqa: E402
 from reportlab.lib import colors as rl_colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.pagesizes import A4
@@ -5717,8 +5718,6 @@ def create_payroll_employee():
         return _err(str(exc))
     kore_id = None
     if str(body.get("kore_id") or "").strip():
-        from payroll_card_vault_policy import normalize_employee_kore_id
-
         try:
             kore_id = normalize_employee_kore_id(body.get("kore_id"))
         except ValueError as exc:
@@ -5848,8 +5847,6 @@ def update_payroll_employee(employee_id: str):
     body = request.get_json(force=True, silent=True) or {}
     kore_id = None
     if str(body.get("kore_id") or "").strip():
-        from payroll_card_vault_policy import normalize_employee_kore_id
-
         try:
             kore_id = normalize_employee_kore_id(body.get("kore_id"))
         except ValueError as exc:
