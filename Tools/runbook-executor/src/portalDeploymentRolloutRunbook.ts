@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 
 export const KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID = 'RB-KCM2-CARDPORTAL-ROLLOUT-001';
 export const KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID = 'RB-KORETRADEX-PLATFORM-ROLLOUT-001';
+export const CRM_PORTAL_ROLLOUT_RUNBOOK_ID = 'RB-CRM-PORTAL-ROLLOUT-001';
 
 export type PortalDeploymentRolloutResult = {
   status: 'COMPLETED' | 'FAILED';
@@ -25,6 +26,8 @@ type PortalDefinition = {
   container: string;
   imagePattern: RegExp;
   imagePrefix: string;
+  sourceCommitPattern: RegExp;
+  sourceCommitImageGroup?: number;
   rollbackImage: string;
   verificationUrls: readonly string[];
   verify: (responses: ReadonlyMap<string, string>) => string | null;
@@ -48,6 +51,8 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
     container: 'cardportal',
     imagePattern: /^korenetsacr\.azurecr\.io\/korenet\/cardportal:([0-9a-f]{40})$/,
     imagePrefix: 'korenetsacr.azurecr.io/korenet/cardportal:',
+    sourceCommitPattern: /^[0-9a-f]{40}$/,
+    sourceCommitImageGroup: 1,
     rollbackImage: 'korenetsacr.azurecr.io/korenet/cardportal:m365-20260727',
     verificationUrls: [
       'https://kcm2.korenet.cloud/health',
@@ -70,6 +75,8 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
     container: 'koretradex-platform',
     imagePattern: /^korenetsacr\.azurecr\.io\/koretradex-platform:([0-9a-f]{40})$/,
     imagePrefix: 'korenetsacr.azurecr.io/koretradex-platform:',
+    sourceCommitPattern: /^[0-9a-f]{40}$/,
+    sourceCommitImageGroup: 1,
     rollbackImage: 'korenetsacr.azurecr.io/koretradex-platform:1.0.0',
     verificationUrls: [
       'https://trading.korenet.cloud/healthz',
@@ -89,6 +96,29 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
       return page.includes('KoreTradeX Control Center')
         ? null
         : 'control-center response must contain the KoreTradeX Control Center marker';
+    },
+  },
+  [CRM_PORTAL_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
+    deployment: 'crm-portal',
+    container: 'crm-portal',
+    imagePattern: /^korenetsacr\.azurecr\.io\/crm-portal@sha256:([a-f0-9]{64})$/,
+    imagePrefix: 'korenetsacr.azurecr.io/crm-portal@sha256:',
+    sourceCommitPattern: /^[0-9a-f]{40}$/,
+    rollbackImage:
+      'korenetsacr.azurecr.io/crm-portal@sha256:eca5cadbafb85ff341d460848e791291a49c6c1981b67c0d50696236f7d67b93',
+    verificationUrls: ['https://crm.korenet.cloud/health'],
+    verify: (responses) => {
+      const health = parseJsonObject(
+        'health',
+        responses.get('https://crm.korenet.cloud/health') ?? '',
+      );
+      const service = health['serviceName'] ?? health['service'];
+      return health['status'] === 'healthy'
+        && typeof service === 'string'
+        && service.toLowerCase().includes('crm-portal')
+        ? null
+        : 'health response must report status=healthy and a CRM portal service name';
     },
   },
 };
@@ -177,8 +207,15 @@ function validateParameters(
   }
   const image = parameters['image'];
   const imageMatch = typeof image === 'string' ? image.match(definition.imagePattern) : null;
-  if (!imageMatch) return `image must match ${definition.imagePrefix}<40 lowercase hex commit>`;
-  if (parameters['sourceCommit'] !== imageMatch[1]) {
+  if (!imageMatch) return `image must match ${definition.imagePrefix}<approved immutable reference>`;
+  const sourceCommit = parameters['sourceCommit'];
+  if (typeof sourceCommit !== 'string' || !definition.sourceCommitPattern.test(sourceCommit)) {
+    return 'sourceCommit must be a 40-character lowercase hex commit';
+  }
+  if (
+    definition.sourceCommitImageGroup !== undefined
+    && sourceCommit !== imageMatch[definition.sourceCommitImageGroup]
+  ) {
     return 'sourceCommit must exactly match the 40-character image commit tag';
   }
   if (parameters['rollbackImage'] !== definition.rollbackImage) {
