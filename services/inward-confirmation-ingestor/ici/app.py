@@ -254,6 +254,14 @@ async def ingest_camt053(
     return await _ingest_statement(request, settings, AckSource.CAMT_053)
 
 
+@app.post("/api/v1/inward/bank-api/statement")
+async def ingest_bank_api_statement(
+    request: Request, settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    """Collected from a bank's own API - not a message the bank delivered."""
+    return await _ingest_statement(request, settings, AckSource.BANK_API)
+
+
 # --- SWIFT network system messages (correlate by MIR/MUR) -------------------
 
 

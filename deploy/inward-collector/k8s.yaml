@@ -1,0 +1,101 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: inward-collector
+  namespace: default
+  labels:
+    app: inward-collector
+    tier: settlement
+spec:
+  type: ClusterIP
+  selector:
+    app: inward-collector
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inward-collector
+  namespace: default
+  labels:
+    app: inward-collector
+    tier: settlement
+spec:
+  # Single replica: the schedule must not run concurrently against a bank API.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: inward-collector
+  template:
+    metadata:
+      labels:
+        app: inward-collector
+        tier: settlement
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: collector
+          image: korenetsacr.azurecr.io/inward-collector:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: COLLECTOR_ICI_URL
+              value: http://inward-confirmation-ingestor.default.svc.cluster.local
+            - name: COLLECTOR_LOOKBACK_DAYS
+              value: "7"
+            - name: COLLECTOR_INTERVAL_S
+              value: "3600"
+            # Deliberately off: enable explicitly once credentials are verified,
+            # so deploying never silently starts pulling from a live bank.
+            - name: COLLECTOR_SCHEDULE_ENABLED
+              value: "false"
+          envFrom:
+            # Investec OAuth2 credentials (Key Vault -> CSI).
+            - secretRef:
+                name: investec-pb-secrets
+                optional: true
+            # Shared HMAC secret used to sign deliveries to the ingestor.
+            - secretRef:
+                name: inward-confirmation-ingestor-secrets
+                optional: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 96Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
