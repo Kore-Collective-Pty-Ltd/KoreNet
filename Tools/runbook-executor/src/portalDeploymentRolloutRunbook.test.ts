@@ -1,4 +1,5 @@
 import {
+  CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
   dispatchPortalDeploymentRolloutRunbook,
   KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
   KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID,
@@ -258,4 +259,91 @@ test('rejects unknown runbooks before Kubernetes', () => {
   expect(result.status).toBe('FAILED');
   expect(result.stderrTail).toBe('runbookId is not permitted');
   expect(calls).toBe(0);
+});
+
+describe('CRM Portal rollout', () => {
+  const sourceCommit = '9'.repeat(40);
+  const targetImage = `korenetsacr.azurecr.io/crm-portal@sha256:${'a'.repeat(64)}`;
+  const rollbackImage =
+    'korenetsacr.azurecr.io/crm-portal@sha256:eca5cadbafb85ff341d460848e791291a49c6c1981b67c0d50696236f7d67b93';
+  const item: Case = {
+    runbookId: CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
+    deployment: 'crm-portal',
+    container: 'crm-portal',
+    repository: 'crm-portal',
+    rollbackImage,
+    verificationUrls: ['https://crm.korenet.cloud/health'],
+  };
+  const request = (): Record<string, unknown> => ({
+    namespace: 'default',
+    deployment: 'crm-portal',
+    container: 'crm-portal',
+    image: targetImage,
+    sourceCommit,
+    rollbackImage,
+    rollbackOnFailure: true,
+    verificationUrls: item.verificationUrls,
+    executionIntentObject: {
+      reason: 'Deploy the reviewed CRM Crypto workflow',
+      requestedBy: 'release-operator',
+      target: 'deployment/default/crm-portal',
+    },
+  });
+  const healthy: PortalDeploymentHttpRunner = () => ({
+    status: 0,
+    stdout: JSON.stringify({ status: 'healthy', serviceName: 'crm-portal--crm-korenet-cloud' }),
+    stderr: '',
+  });
+
+  test('applies and verifies an immutable digest with separate source evidence', () => {
+    const kubectl = successfulKubectl(item);
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-crm-success',
+      CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
+      request(),
+      kubectl.runner,
+      healthy,
+    );
+
+    expect(result.status).toBe('COMPLETED');
+    expect(result.stdoutTail).toContain('APPLIED');
+    expect(kubectl.setImages).toEqual([targetImage]);
+    expect(kubectl.calls.filter((call) => call.includes('get'))).toHaveLength(3);
+  });
+
+  test.each([
+    ['mutable image tag', { image: `korenetsacr.azurecr.io/crm-portal:${sourceCommit}` }],
+    ['malformed source commit', { sourceCommit: 'not-a-commit' }],
+    ['wrong rollback digest', { rollbackImage: targetImage }],
+  ])('rejects %s before Kubernetes', (_label, override) => {
+    let calls = 0;
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-crm-invalid',
+      CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
+      { ...request(), ...override },
+      () => {
+        calls += 1;
+        return { status: 0, stdout: rollbackImage, stderr: '' };
+      },
+      healthy,
+    );
+
+    expect(result.status).toBe('FAILED');
+    expect(calls).toBe(0);
+  });
+
+  test('restores the exact live digest when health verification fails', () => {
+    const kubectl = successfulKubectl(item);
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-crm-health-fail',
+      CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
+      request(),
+      kubectl.runner,
+      () => ({ status: 0, stdout: JSON.stringify({ status: 'degraded' }), stderr: '' }),
+    );
+
+    expect(result.status).toBe('FAILED');
+    expect(result.stderrTail).toContain('rollback succeeded');
+    expect(kubectl.setImages).toEqual([targetImage, rollbackImage]);
+  });
 });

@@ -124,6 +124,7 @@ import {
   NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
 } from './ncdPortalRolloutRunbook';
 import {
+  CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
   dispatchPortalDeploymentRolloutRunbook,
   KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
   KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID,
@@ -2641,6 +2642,36 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Bound to src/ncdPortalRolloutRunbook.ts. Restricts mutation to default/ncd-portal and one exact container, accepts only commit-addressed NCD Portal images, verifies rollout plus public health/readiness, and automatically restores the verified live image after any post-mutation failure. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
+  },
+  {
+    runbookId: CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
+    title: 'CRM Portal Deployment Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CRM_PORTAL_ROLLOUT_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-kubernetes-deployment-rollout',
+    requiredParams: [
+      'namespace',
+      'deployment',
+      'container',
+      'image',
+      'sourceCommit',
+      'rollbackImage',
+      'rollbackOnFailure',
+      'verificationUrls',
+      'executionIntentObject',
+    ],
+    optionalParams: ['dryRun', 'dry_run'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-crm-portal-rollout-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to src/portalDeploymentRolloutRunbook.ts. Restricts mutation to default/crm-portal container crm-portal, accepts only immutable ACR digests with separate source-commit evidence, verifies public health, performs an anti-reversion image check, and restores the exact verified live digest after any post-mutation failure. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
   },
   {
     runbookId: KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
@@ -5762,7 +5793,8 @@ function createMcpServer(): McpServer {
         );
       }
     } else if (
-      runbookId === KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID
+      runbookId === CRM_PORTAL_ROLLOUT_RUNBOOK_ID
+      || runbookId === KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID
       || runbookId === KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID
     ) {
       const dispatched = dispatchPortalDeploymentRolloutRunbook(corrId, runbookId, parameters);
