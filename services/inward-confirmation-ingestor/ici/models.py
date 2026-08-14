@@ -10,7 +10,7 @@ import hashlib
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 
 
 def _utcnow() -> str:
@@ -18,11 +18,34 @@ def _utcnow() -> str:
 
 
 class AckSource(str, Enum):
-    """Where a captured confirmation came from. Never fabricated."""
+    """Where a captured confirmation came from. Never fabricated.
 
+    Values are constrained to 16 chars by ``settlement.inward_confirmations.source``.
+    """
+
+    # --- credit/debit confirmations (carry a UETR) ---
+    MT900 = "MT900"  # SWIFT Confirmation of Debit
     MT910 = "MT910"  # SWIFT Confirmation of Credit
-    CAMT_054 = "camt.054"  # ISO 20022 Bank-to-Customer Credit Notification
+    MT199 = "MT199"  # Free-format customer message (gpi status)
+    MT299 = "MT299"  # Free-format treasury message
+    CAMT_054 = "camt.054"  # ISO 20022 Debit/Credit Notification
     GPI = "gpi"  # SWIFT gpi Tracker pull
+
+    # --- payment status / exception reports (carry an original UETR) ---
+    PACS_002 = "pacs.002"  # FI-to-FI Payment Status Report
+    PAIN_002 = "pain.002"  # Customer Payment Status Report
+    CAMT_029 = "camt.029"  # Resolution of Investigation
+    CAMT_056 = "camt.056"  # FI-to-FI Payment Cancellation Request
+
+    # --- account statements (multi-entry; no per-message UETR) ---
+    MT940 = "MT940"  # Customer Statement Message
+    MT942 = "MT942"  # Interim Transaction Report
+    MT950 = "MT950"  # Statement Message (bank-to-bank)
+    CAMT_053 = "camt.053"  # Bank-to-Customer Statement
+
+    # --- SWIFT network system messages (keyed by MIR, not UETR) ---
+    MT012 = "MT012"  # Sender Notification (delivery ack)
+    MT019 = "MT019"  # Abort Notification (NAK)
 
 
 class BankRole(str, Enum):
@@ -53,6 +76,7 @@ class InwardConfirmation:
     value_date: Optional[str] = None
     related_reference: Optional[str] = None  # MT910 field 21 / EndToEndId
     raw_payload_hash: Optional[str] = None
+    raw_payload: Optional[str] = None  # the message exactly as received
     captured_at: str = field(default_factory=_utcnow)
     evidence_ref: Optional[str] = None
 
@@ -80,6 +104,150 @@ class InwardConfirmation:
             out["amount"] = self.amount
         if self.currency:
             out["currency"] = self.currency
+        if self.raw_payload:
+            out["rawPayload"] = self.raw_payload
+        if self.raw_payload_hash:
+            out["rawPayloadSha256"] = self.raw_payload_hash
+        return out
+
+
+@dataclass(frozen=True)
+class StatementEntry:
+    """One booked line of a bank statement (MT940 ``:61:`` / camt.053 ``Ntry``).
+
+    A statement line carries no UETR of its own. ``account_owner_reference`` is
+    the reference WE gave the payment; ``account_servicer_reference`` is the one
+    the BANK assigned. Either may be absent, and neither is ever synthesised.
+    ``uetr`` is populated only when the bank actually stated one.
+    """
+
+    value_date: Optional[str] = None
+    entry_date: Optional[str] = None
+    credit_debit: Optional[str] = None  # CRDT | DBIT
+    is_reversal: bool = False
+    amount: Optional[str] = None  # exact decimal string
+    currency: Optional[str] = None
+    transaction_type: Optional[str] = None  # MT940 4-char type id, e.g. NTRF
+    account_owner_reference: Optional[str] = None
+    account_servicer_reference: Optional[str] = None
+    supplementary: Optional[str] = None
+    narrative: Optional[str] = None  # :86: / AddtlNtryInf
+    uetr: Optional[str] = None  # only when the bank stated one
+
+    def to_dict(self) -> Dict[str, Any]:
+        out: Dict[str, Any] = {}
+        for key, val in (
+            ("valueDate", self.value_date),
+            ("entryDate", self.entry_date),
+            ("creditDebit", self.credit_debit),
+            ("amount", self.amount),
+            ("currency", self.currency),
+            ("transactionType", self.transaction_type),
+            ("accountOwnerReference", self.account_owner_reference),
+            ("accountServicerReference", self.account_servicer_reference),
+            ("supplementary", self.supplementary),
+            ("narrative", self.narrative),
+            ("uetr", self.uetr),
+        ):
+            if val:
+                out[key] = val
+        if self.is_reversal:
+            out["isReversal"] = True
+        return out
+
+
+@dataclass(frozen=True)
+class InwardStatement:
+    """A bank account statement (MT940 / MT942 / MT950 / camt.053).
+
+    Statements are evidence of what the bank actually booked. Entries and
+    balances are captured verbatim — never derived, netted or inferred here.
+    """
+
+    statement_reference: str  # MT :20: / camt Stmt/Id
+    account: str  # MT :25: / camt Acct/Id
+    source: AckSource
+    statement_number: Optional[str] = None  # :28C: first component
+    sequence_number: Optional[str] = None  # :28C: second component
+    opening_balance: Optional[str] = None
+    opening_balance_date: Optional[str] = None
+    closing_balance: Optional[str] = None
+    closing_balance_date: Optional[str] = None
+    currency: Optional[str] = None
+    swift: Optional[str] = None
+    bank_name: Optional[str] = None
+    entries: Tuple["StatementEntry", ...] = ()
+    raw_payload_hash: Optional[str] = None
+    raw_payload: Optional[str] = None  # the statement exactly as received
+    captured_at: str = field(default_factory=_utcnow)
+    evidence_ref: Optional[str] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        out: Dict[str, Any] = {
+            "statementReference": self.statement_reference,
+            "account": self.account,
+            "source": self.source.value,
+            "capturedAt": self.captured_at,
+            "entryCount": len(self.entries),
+            "entries": [e.to_dict() for e in self.entries],
+        }
+        for key, val in (
+            ("statementNumber", self.statement_number),
+            ("sequenceNumber", self.sequence_number),
+            ("openingBalance", self.opening_balance),
+            ("openingBalanceDate", self.opening_balance_date),
+            ("closingBalance", self.closing_balance),
+            ("closingBalanceDate", self.closing_balance_date),
+            ("currency", self.currency),
+            ("swift", self.swift),
+            ("bankName", self.bank_name),
+            ("evidenceRef", self.evidence_ref),
+            ("rawPayload", self.raw_payload),
+            ("rawPayloadSha256", self.raw_payload_hash),
+        ):
+            if val:
+                out[key] = val
+        return out
+
+
+@dataclass(frozen=True)
+class SystemAck:
+    """A SWIFT network system message (MT012 delivery / MT019 abort).
+
+    These correlate to the original message by its MIR (Message Input Reference)
+    and/or MUR — not by UETR. An MT019 is a NEGATIVE acknowledgement: the original
+    message was NOT delivered. The abort reason code is passed through verbatim;
+    it is never translated into an outcome the network did not state.
+    """
+
+    source: AckSource
+    mir: Optional[str] = None  # tag 106 — Message Input Reference
+    mur: Optional[str] = None  # tag 108 — Message User Reference
+    reason_code: Optional[str] = None  # tag 432 — MT019 abort reason
+    receiver: Optional[str] = None  # tag 102
+    delivered: bool = False
+    raw_payload_hash: Optional[str] = None
+    raw_payload: Optional[str] = None  # the message exactly as received
+    captured_at: str = field(default_factory=_utcnow)
+    evidence_ref: Optional[str] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        out: Dict[str, Any] = {
+            "source": self.source.value,
+            "delivered": self.delivered,
+            "capturedAt": self.captured_at,
+        }
+        for key, val in (
+            ("mir", self.mir),
+            ("mur", self.mur),
+            ("reasonCode", self.reason_code),
+            ("receiver", self.receiver),
+            ("evidenceRef", self.evidence_ref),
+            ("rawPayload", self.raw_payload),
+            ("rawPayloadSha256", self.raw_payload_hash),
+        ):
+            if val:
+                out[key] = val
         return out
 
 
