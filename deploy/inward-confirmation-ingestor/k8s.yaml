@@ -50,7 +50,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: ingestor
-          image: korenetsacr.azurecr.io/inward-confirmation-ingestor:latest
+          image: korenetsacr.azurecr.io/inward-confirmation-ingestor:20260814-06d12bbf90
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -132,3 +132,54 @@ spec:
   selector:
     matchLabels:
       app: inward-confirmation-ingestor
+---
+# Ingress was previously created out-of-band and routed only /mt910 and
+# /camt054, so every other ack format (MT940 statements, MT019 aborts, pacs.002
+# rejections) 404'd at the edge before reaching the service. A single prefix per
+# family routes the whole surface and prevents that drift recurring.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: inward-confirmation-ingestor
+  namespace: default
+  labels:
+    app: inward-confirmation-ingestor
+    tier: settlement
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/limit-connections: "50"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    # Statements (MT940 / camt.053) are far larger than a single confirmation.
+    nginx.ingress.kubernetes.io/proxy-body-size: 16m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "60"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: inward-confirmations.korenet.cloud
+      http:
+        paths:
+          # All ingest endpoints: mt900/mt910/mt940/mt942/mt950/mt199/mt299/
+          # mt012/mt019/camt029/camt053/camt054/camt056/pacs002/pain002.
+          - path: /api/v1/inward
+            pathType: Prefix
+            backend:
+              service:
+                name: inward-confirmation-ingestor
+                port:
+                  number: 80
+          # Evidence reads: /evidence, /evidence/statements, /evidence/system-ack.
+          - path: /api/v1/evidence
+            pathType: Prefix
+            backend:
+              service:
+                name: inward-confirmation-ingestor
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - inward-confirmations.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
