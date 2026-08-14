@@ -69,18 +69,15 @@ def test_superadmin_does_not_claim_admin_hostname() -> None:
     assert tls_hosts == ["superadmin.korenet.cloud"]
 
 
-def test_crm_crypto_navigation_is_wired_to_existing_page() -> None:
+def test_crm_crypto_workflow_is_fully_wired() -> None:
     template = CRM_TEMPLATE.read_text(encoding="utf-8")
     assert 'data-page="crypto"' in template
     assert "case 'crypto': await renderCrypto(); break;" in template
     assert "async function renderCrypto()" in template
     assert "api('/crypto/transactions?limit=200')" in template
     assert "if(page === 'crypto')" not in template
-    assert (
-        "function newCryptoTx() {\n  toast('Crypto operations are forbidden by policy.'"
-        in template
-    )
-    assert (
-        "async function reconcileCryptoTransactions() {\n  toast('Crypto operations are forbidden by policy.'"
-        in template
-    )
+    assert "Crypto operations are forbidden by policy." not in template
+    assert "function newCryptoTx() {\n  openModal('New Crypto Transaction'" in template
+    assert "api('/crypto/transactions', {method:'POST'" in template
+    assert "async function reconcileCryptoTransactions()" in template
+    assert "api('/crypto/transactions/reconcile', {method:'POST'})" in template
