@@ -5833,8 +5833,6 @@ async function renderCrypto() {
   </div>`;
 }
 function newCryptoTx() {
-  toast('Crypto operations are forbidden by policy.', 'error');
-  return;
   openModal('New Crypto Transaction', `
   <div class="form-grid">
     <div class="form-group"><label>Transaction Type *</label>
@@ -5899,8 +5897,6 @@ function newCryptoTx() {
   })();
 }
 async function reconcileCryptoTransactions() {
-  toast('Crypto operations are forbidden by policy.', 'error');
-  return;
   const result = await api('/crypto/transactions/reconcile', {method:'POST'});
   toast(`Reconciled ${result.updated + result.paymentUpdates} records`, 'success');
   await renderCrypto();
