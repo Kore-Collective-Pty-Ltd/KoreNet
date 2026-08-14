@@ -328,6 +328,7 @@ textarea{resize:vertical;min-height:70px}
 
     <div class="nav-section">Transactions</div>
     <div class="nav-item" data-page="payments"><i class="fa-solid fa-money-bill-transfer"></i>Payments</div>
+    <div class="nav-item" data-page="crypto"><i class="fa-brands fa-bitcoin"></i>Crypto</div>
 
     <div class="nav-section">Sales</div>
     <div class="nav-item" data-page="pipeline"><i class="fa-solid fa-filter"></i>Pipeline</div>
@@ -597,10 +598,6 @@ document.getElementById('modal-overlay').addEventListener('click', e => {
 async function renderPage(page) {
   _cancelPendingRequests(); // abort all stale in-flight requests from previous page
   const c = document.getElementById('content');
-  if(page === 'crypto') {
-    c.innerHTML = '<div class="empty"><i class="fa-solid fa-ban"></i><p>This page is forbidden by policy.</p></div>';
-    return;
-  }
   c.innerHTML = '<div class="loading"><span class="spinner"></span> Loading...</div>';
   try {
     switch(page) {
@@ -622,6 +619,7 @@ async function renderPage(page) {
       case 'cards': await renderCards(); break;
       case 'overdrafts': await renderOverdrafts(); break;
       case 'payments': await renderPayments(); break;
+      case 'crypto': await renderCrypto(); break;
       case 'pipeline': await renderPipeline(); break;
       case 'revenue': await renderRevenue(); break;
       case 'essl': await renderEssl(); break;
@@ -5749,8 +5747,6 @@ async function editOverdraft(id) {
 
 // ═══════════════════════ CRYPTO TRANSACTIONS ═══════════════════════
 async function renderCrypto() {
-  document.getElementById('content').innerHTML = '<div class="empty"><i class="fa-solid fa-ban"></i><p>This page is forbidden by policy.</p></div>';
-  return;
   const data = await api('/crypto/transactions?limit=200');
   const rows = data.transactions || [];
   const tots = rows.reduce((a,r)=>{ a.total++; if(r.tx_type==='SEND')a.sends++; if(r.tx_type==='RECEIVE')a.receives++; if(r.tx_type==='SWAP')a.swaps++; return a; },{total:0,sends:0,receives:0,swaps:0});
