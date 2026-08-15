@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import subprocess
@@ -14,6 +15,8 @@ from datetime import datetime, timezone
 from typing import Any
 
 import yaml
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 RUNBOOK_ID = "RB-INVESTEC-PB-SECRET-PROVISION-001"
 CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
@@ -42,6 +45,59 @@ ALLOWED_PARAMETER_KEYS = {
     "operatorIdentity",
     "reason",
 }
+
+
+def verify_quorum() -> None:
+    request_path = os.getenv("KORENET_QUORUM_REQUEST_PATH", "")
+    if not request_path or not os.path.isfile(request_path):
+        raise RunbookError("Signed quorum authority record is unavailable")
+    with open(request_path, encoding="utf-8") as handle:
+        document = json.load(handle)
+    if document.get("runbookId") != RUNBOOK_ID:
+        raise RunbookError("Quorum authority record runbookId mismatch")
+    policy = document.get("quorumPolicy", {})
+    if (
+        policy.get("signatureScheme") != "Ed25519-over-canonical-request"
+        or policy.get("agentMayNotSign") is not True
+        or policy.get("selfApprovalAllowed") is not False
+    ):
+        raise RunbookError("Quorum authority policy is invalid")
+    fields = document.get("canonicalPayloadFields")
+    if not isinstance(fields, list) or not fields:
+        raise RunbookError("Quorum canonical payload fields are invalid")
+    payload = {field: document.get(field) for field in fields}
+    message = json.dumps(
+        payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+    ).encode("utf-8")
+    authorized = {
+        signer.get("signerId"): signer.get("publicKey")
+        for signer in document.get("authorizedSigners", [])
+        if isinstance(signer, dict)
+    }
+    verified: set[str] = set()
+    for signature in document.get("signatures", []):
+        if not isinstance(signature, dict):
+            continue
+        signer_id = signature.get("signerId")
+        public_key = authorized.get(signer_id)
+        if not isinstance(signer_id, str) or not isinstance(public_key, str):
+            continue
+        try:
+            Ed25519PublicKey.from_public_bytes(base64.b64decode(public_key)).verify(
+                base64.b64decode(signature.get("signatureB64", "")), message
+            )
+            verified.add(signer_id)
+        except (InvalidSignature, ValueError, TypeError):
+            continue
+    quorum_size = policy.get("quorumSize")
+    if (
+        not isinstance(quorum_size, int)
+        or quorum_size < 1
+        or len(verified) < quorum_size
+    ):
+        raise RunbookError(
+            f"Sovereign quorum is not satisfied: {len(verified)}/{quorum_size} verified"
+        )
 
 
 class RunbookError(RuntimeError):
@@ -455,6 +511,7 @@ def main() -> int:
         raise RunbookError("KORENET_RUNBOOK_ID does not match this handler")
     if os.getenv("KORENET_CONFIRMATION_PHRASE") != CONFIRMATION:
         raise RunbookError("Exact confirmation phrase is required")
+    verify_quorum()
     try:
         parameters = json.loads(os.getenv("KORENET_RUNBOOK_PARAMETERS", "{}"))
     except json.JSONDecodeError as error:
