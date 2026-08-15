@@ -14,6 +14,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
+using Common.Fabric.Validation;
 using Common.Fabric.Models;
 using Microsoft.Extensions.Logging;
 using System.Security.Cryptography;
@@ -234,6 +235,8 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
         SwiftSettlementRequest request,
         CancellationToken ct = default)
     {
+        ArgumentNullException.ThrowIfNull(request);
+        request.UETR = UetrContract.RequireCanonical(request.UETR, nameof(request.UETR));
         var koreId = GenerateKoreId("SWIFT-SETTLE");
         _logger.LogInformation(
             "[{KoreId}] Orchestrating SWIFT universal settlement: {Amount} {Currency} via {Rail}",
@@ -304,7 +307,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
                 {
                     ["koreId"] = koreId,
                     ["rail"] = request.PreferredRail,
-                    ["uetr"] = request.UETR ?? Guid.NewGuid().ToString(),
+                    ["uetr"] = request.UETR,
                     ["settlementType"] = "SWIFT_UNIVERSAL"
                 }
             }, ct);
@@ -331,7 +334,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
             result.Success = settlementResult.Success;
             result.SettlementId = settlementResult.SettlementId;
             result.TransactionHash = settlementResult.TransactionHash;
-            result.UETR = request.UETR ?? Guid.NewGuid().ToString();
+            result.UETR = request.UETR;
             result.SettledAmount = settlementResult.SettledAmount;
             result.SettledCurrency = settlementResult.SettledCurrency;
             result.SettledAt = settlementResult.SettledAt;
@@ -1771,7 +1774,7 @@ public class SwiftSettlementRequest
     public string BeneficiaryName { get; set; } = string.Empty;
     public string Reference { get; set; } = string.Empty;
     public string PreferredRail { get; set; } = "SWIFT-GPI";
-    public string? UETR { get; set; }
+    public string UETR { get; set; } = string.Empty;
     public List<Models.LickSignature> Signatures { get; set; } = new();
     public int RequiredSignatures { get; set; } = 2;
     public Dictionary<string, object> Metadata { get; set; } = new();
