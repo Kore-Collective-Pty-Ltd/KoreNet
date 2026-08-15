@@ -12,12 +12,14 @@ on:
       - 'clients/kcm1-trading/**'
       - 'services/koretradex-platform/**'
       - 'services/shared/ecosystem_control_center.py'
+      - 'services/shared/omegafinal_product_fabric.v1.json'
       - '.github/workflows/kcm1-trading-frontend-cicd.yml'
   pull_request:
     paths:
       - 'clients/kcm1-trading/**'
       - 'services/koretradex-platform/**'
       - 'services/shared/ecosystem_control_center.py'
+      - 'services/shared/omegafinal_product_fabric.v1.json'
   workflow_dispatch:
     inputs:
       image_tag:
@@ -102,6 +104,7 @@ jobs:
           mkdir -p .artifacts/koretradex-context/koretradex-platform .artifacts/koretradex-context/shared
           cp -a services/koretradex-platform/. .artifacts/koretradex-context/koretradex-platform/
           cp services/shared/ecosystem_control_center.py .artifacts/koretradex-context/shared/
+          cp services/shared/omegafinal_product_fabric.v1.json .artifacts/koretradex-context/shared/
           az acr build --registry "$ACR_NAME" \
             --image "$BACKEND_IMAGE:${{ steps.tag.outputs.tag }}" \
             --file .artifacts/koretradex-context/koretradex-platform/Dockerfile \
