@@ -315,18 +315,84 @@ namespace Common.Fabric.Services
                 var user = parts[0];
                 var domain = parts[1];
 
-                // Call UMA module for resolution
+                // Resolve against the UMA module. The module performs the real LNURL
+                // lookup and returns 400 when an address does not exist, so a failed
+                // resolution must surface as a failure rather than an invented identity.
+                var response = await _httpClient.GetAsync(
+                    $"{UMA_MODULE_ENDPOINT}/api/UMA/resolve/{Uri.EscapeDataString(umaAddress)}");
+                var payload = await response.Content.ReadAsStringAsync();
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning(
+                        "UMA resolution failed for {UmaAddress}: {Status} {Payload}",
+                        umaAddress, (int)response.StatusCode, payload);
+                    await _auditTrail.LogAsync("UMA.AddressResolutionFailed", new
+                    {
+                        umaAddress,
+                        status = (int)response.StatusCode,
+                        traceId
+                    });
+                    return new UMAAddressResolutionResult
+                    {
+                        Success = false,
+                        UmaAddress = umaAddress,
+                        TraceId = traceId
+                    };
+                }
+
+                using var document = JsonDocument.Parse(payload);
+                var root = document.RootElement;
+
+                string? ReadString(string name) =>
+                    root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
+                        ? value.GetString()
+                        : null;
+
+                // The identifier is the whole point of resolution. If the module did not
+                // return one, there is no resolved identity to report.
+                var receiverIdentifier = ReadString("receiverIdentifier") ?? ReadString("koreId");
+                if (string.IsNullOrWhiteSpace(receiverIdentifier))
+                {
+                    _logger.LogWarning(
+                        "UMA resolution for {UmaAddress} returned no identifier", umaAddress);
+                    await _auditTrail.LogAsync("UMA.AddressResolutionIncomplete", new
+                    {
+                        umaAddress,
+                        traceId
+                    });
+                    return new UMAAddressResolutionResult
+                    {
+                        Success = false,
+                        UmaAddress = umaAddress,
+                        TraceId = traceId
+                    };
+                }
+
+                var supported = new List<string>();
+                if (root.TryGetProperty("supportedCurrencies", out var currencies)
+                    && currencies.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var currency in currencies.EnumerateArray())
+                    {
+                        var code = currency.ValueKind == JsonValueKind.String
+                            ? currency.GetString()
+                            : currency.TryGetProperty("code", out var c) ? c.GetString() : null;
+                        if (!string.IsNullOrWhiteSpace(code)) supported.Add(code!);
+                    }
+                }
+
                 var result = new UMAAddressResolutionResult
                 {
                     Success = true,
                     UmaAddress = umaAddress,
-                    ReceiverName = user,
-                    ReceiverIdentifier = $"KOREID-{Guid.NewGuid():N}".Substring(0, 20).ToUpper(),
-                    VaspDomain = domain,
-                    Currency = "USD",
-                    SupportedCurrencies = new List<string> { "USD", "EUR", "ZAR", "BTC", "ETH", "USDT", "USDC" },
-                    LnurlpUrl = $"https://{domain}/.well-known/lnurlp/{user}",
-                    KoreId = $"KOREID-{Guid.NewGuid():N}".Substring(0, 20).ToUpper(),
+                    ReceiverName = ReadString("receiverName") ?? user,
+                    ReceiverIdentifier = receiverIdentifier!,
+                    VaspDomain = ReadString("vaspDomain") ?? domain,
+                    Currency = ReadString("currency") ?? "",
+                    SupportedCurrencies = supported,
+                    LnurlpUrl = ReadString("lnurlpUrl") ?? $"https://{domain}/.well-known/lnurlp/{user}",
+                    KoreId = ReadString("koreId") ?? receiverIdentifier!,
                     TraceId = traceId,
                     ResolvedAt = DateTime.UtcNow,
                     Metadata = new Dictionary<string, object>
@@ -334,7 +400,7 @@ namespace Common.Fabric.Services
                         ["protocol"] = "UMA",
                         ["version"] = "1.0",
                         ["ecosystem"] = "KoreNet",
-                        ["quantumState"] = "ENTANGLED"
+                        ["resolvedBy"] = UMA_MODULE_ENDPOINT
                     }
                 };
 
@@ -700,11 +766,33 @@ namespace Common.Fabric.Services
             var traceId = GenerateTraceId();
             _logger.LogInformation("Getting UMA module health, TraceId: {TraceId}", traceId);
 
+            var moduleHealthy = false;
+            var moduleVersion = "unknown";
+            try
+            {
+                var probe = await _httpClient.GetAsync($"{UMA_MODULE_ENDPOINT}/health");
+                moduleHealthy = probe.IsSuccessStatusCode;
+                if (moduleHealthy)
+                {
+                    using var doc = JsonDocument.Parse(await probe.Content.ReadAsStringAsync());
+                    if (doc.RootElement.TryGetProperty("version", out var v)
+                        && v.ValueKind == JsonValueKind.String)
+                    {
+                        moduleVersion = v.GetString() ?? "unknown";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // An unreachable module is unhealthy; it must never report as healthy.
+                _logger.LogWarning(ex, "UMA module health probe failed");
+            }
+
             var health = new UMAModuleHealthStatus
             {
-                IsHealthy = true,
+                IsHealthy = moduleHealthy,
                 ModuleName = "UMA",
-                Version = "7.7.7",
+                Version = moduleVersion,
                 LastChecked = DateTime.UtcNow,
                 ActiveIntegrations = IntegratedModules,
                 SubsystemHealth = new Dictionary<string, bool>
