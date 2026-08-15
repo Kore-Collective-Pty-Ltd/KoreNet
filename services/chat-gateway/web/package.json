@@ -1,12 +1,14 @@
 {
   "name": "korenet-chat-web",
   "private": true,
-  "version": "3.0.0",
+  "version": "5.0.0",
   "description": "KoreNet multi-agent chat web client (chat.korenet.cloud).",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "verify:downloads": "node scripts/verify-download-links.mjs",
+    "reconcile:downloads": "node scripts/reconcile-download-page.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },
