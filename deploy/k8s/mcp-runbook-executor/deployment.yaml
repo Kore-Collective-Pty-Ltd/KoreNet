@@ -129,6 +129,15 @@ spec:
             # PNR Armed and kill-switch-clear gates remain mandatory.
             - name: RUNBOOK_DISABLE_STANDARDBANK_EDGE_LETSENCRYPT
               value: "false"
+            # Fixed-scope CSI activation of the existing dormant investec-pb-spc
+            # onto default/investec-pb only (RB-INVESTEC-PB-SECRET-PROVISION-001).
+            # "false" ENABLES ELIGIBILITY ONLY. movesMoney:false; never reads or
+            # logs secret values. Execution still requires: signed RS256 approval
+            # envelope, PNR preflight (GO-LIVE Armed, kill-switch clear), the
+            # signed sovereign quorum record, and the exact phrase
+            # "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-PB-SECRET-PROVISION-001".
+            - name: RUNBOOK_DISABLE_INVESTEC_PB_SECRET_PROVISION
+              value: "false"
             # Present on the live deployment but previously undeclared here, so a
             # kubectl apply would have removed them. Values copied verbatim from the
             # running pod; this codifies existing state rather than changing it.
