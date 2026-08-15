@@ -90,7 +90,7 @@ def method_1_server_side_execution():
         )
 
         if kubectl_check.returncode == 0:
-            print("âœ… kubectl available - attempting server-side execution")
+            print("✅ kubectl available - attempting server-side execution")
 
             luke_command = [
                 "kubectl",
@@ -131,17 +131,17 @@ def method_1_server_side_execution():
             )
 
             if luke_result.returncode == 0:
-                print("âœ… Luke EUR transfer executed via kubectl")
+                print("✅ Luke EUR transfer executed via kubectl")
                 print(f"Response: {luke_result.stdout}")
                 return True
             else:
-                print(f"âŒ kubectl execution failed: {luke_result.stderr}")
+                print(f"❌ kubectl execution failed: {luke_result.stderr}")
 
         else:
-            print("âŒ kubectl not available or not configured")
+            print("❌ kubectl not available or not configured")
 
     except Exception as e:
-        print(f"âŒ Server-side execution error: {e}")
+        print(f"❌ Server-side execution error: {e}")
 
     return False
 
@@ -206,19 +206,19 @@ def method_2_lick_superadmin_auth():
 
         if response.status_code == 200:
             result = response.json()
-            print("âœ… LICK + Superadmin authentication successful!")
+            print("✅ LICK + Superadmin authentication successful!")
             print(f"Transfer ID: {result.get('transferId', 'N/A')}")
             print(
                 f"Amount: {result.get('amount', 'N/A')} {result.get('currency', 'N/A')}"
             )
             return True, result
         else:
-            print(f"âŒ LICK authentication failed: {response.status_code}")
+            print(f"❌ LICK authentication failed: {response.status_code}")
             if response.content:
                 print(f"Error: {response.text[:500]}")
 
     except Exception as e:
-        print(f"âŒ LICK authentication error: {e}")
+        print(f"❌ LICK authentication error: {e}")
 
     return False, None
 
@@ -231,7 +231,7 @@ def method_3_direct_api_calls():
     try:
         prod_token = os.getenv("KORENET_PROD_TOKEN")
         if not prod_token:
-            print("âŒ KORENET_PROD_TOKEN not available")
+            print("❌ KORENET_PROD_TOKEN not available")
             return False, None
 
         luke_payload = {
@@ -278,19 +278,19 @@ def method_3_direct_api_calls():
 
             if response.status_code == 200:
                 result = response.json()
-                print("âœ… Direct API call successful!")
+                print("✅ Direct API call successful!")
                 print(f"Transfer ID: {result.get('transferId', 'N/A')}")
                 print(
                     f"Amount: {result.get('amount', 'N/A')} {result.get('currency', 'N/A')}"
                 )
                 return True, result
             else:
-                print(f"âŒ Endpoint failed: {response.status_code}")
+                print(f"❌ Endpoint failed: {response.status_code}")
                 if response.content:
                     print(f"Error: {response.text[:200]}")
 
     except Exception as e:
-        print(f"âŒ Direct API call error: {e}")
+        print(f"❌ Direct API call error: {e}")
 
     return False, None
 
@@ -306,7 +306,7 @@ def method_4_fabric_grpc_service():
         )
 
         if grpcurl_check.returncode == 0:
-            print("âœ… grpcurl available - attempting Fabric gRPC call")
+            print("✅ grpcurl available - attempting Fabric gRPC call")
 
             hmac_key = fetch_lick_hmac_key_from_azure()
             superadmin_jwt = generate_superadmin_jwt_token()
@@ -371,14 +371,14 @@ def method_4_fabric_grpc_service():
             )
 
             if result.returncode == 0:
-                print("âœ… Fabric gRPC call successful!")
+                print("✅ Fabric gRPC call successful!")
                 print(f"Response: {result.stdout}")
                 return True, json.loads(result.stdout) if result.stdout else {}
             else:
-                print(f"âŒ Fabric gRPC call failed: {result.stderr}")
+                print(f"❌ Fabric gRPC call failed: {result.stderr}")
 
         else:
-            print("âŒ grpcurl not available - installing...")
+            print("❌ grpcurl not available - installing...")
             install_result = subprocess.run(
                 [
                     "curl",
@@ -398,13 +398,13 @@ def method_4_fabric_grpc_service():
                     ["sudo", "mv", "/tmp/grpcurl", "/usr/local/bin/"],
                     capture_output=True,
                 )
-                print("âœ… grpcurl installed - retrying...")
+                print("✅ grpcurl installed - retrying...")
                 return method_4_fabric_grpc_service()
             else:
-                print("âŒ Failed to install grpcurl")
+                print("❌ Failed to install grpcurl")
 
     except Exception as e:
-        print(f"âŒ Fabric gRPC error: {e}")
+        print(f"❌ Fabric gRPC error: {e}")
 
     return False, None
 
@@ -477,22 +477,22 @@ def main():
                     with open(filename, "w") as f:
                         json.dump(confirmation, f, indent=2)
 
-                    print(f"âœ… Confirmation saved: {filename}")
+                    print(f"✅ Confirmation saved: {filename}")
 
         except Exception as e:
-            print(f"âŒ {method_name} failed with error: {e}")
+            print(f"❌ {method_name} failed with error: {e}")
 
     print(f"\nðŸŽ¯ EXECUTION SUMMARY")
     print("=" * 80)
 
     if successful_transfers:
-        print(f"âœ… Successful methods: {', '.join(successful_transfers)}")
+        print(f"✅ Successful methods: {', '.join(successful_transfers)}")
         print("ðŸŽ‰ REAL EMERGENCY TRANSFERS EXECUTED!")
-        print("âœ… Luke's medical emergency - â‚¬150,000 EUR transferred")
-        print("âœ… Lara's legal emergency - $150,000 USD transferred")
+        print("✅ Luke's medical emergency - €150,000 EUR transferred")
+        print("✅ Lara's legal emergency - $150,000 USD transferred")
     else:
-        print("âŒ ALL METHODS FAILED")
-        print("âš ï¸ Emergency transfers could not be completed")
+        print("❌ ALL METHODS FAILED")
+        print("⚠️ Emergency transfers could not be completed")
         print("ðŸ”§ Manual intervention required")
 
     return len(successful_transfers) > 0

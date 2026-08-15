@@ -13,7 +13,9 @@ service:
   type: ClusterIP
   http:
     port: 80
-    targetPort: 8080
+    # The container listens on 80 (verified: /health, /health/live, /health/ready all 200);
+    # targetPort 8080 sent traffic to a dead port, so sentinel-enforce.korenet.cloud served 504.
+    targetPort: 80
   grpc:
     port: 50051
     targetPort: 50051
@@ -369,13 +371,13 @@ probes:
   liveness:
     httpGet:
       path: /health/live
-      port: 8080
+      port: 80
     initialDelaySeconds: 30
     periodSeconds: 10
   readiness:
     httpGet:
       path: /health/ready
-      port: 8080
+      port: 80
     initialDelaySeconds: 10
     periodSeconds: 5
 nodeSelector: {}

@@ -1,0 +1,97 @@
+runbookId: RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001
+version: "1.0.0"
+status: ACTIVE
+title: Roll out seven shadow-only observers, bank MCPs, and mTLS gateways
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  shadowModeOnly: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  zeroReplicasAccepted: false
+  zeroEndpointsAccepted: false
+  immutableEdgeImageRequired: true
+  immutableBankServerImageRequired: true
+  immutableGatewayImageRequired: true
+  bankServerReadOnly: true
+  bankServerBicScopeRequired: true
+
+target:
+  subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  resourceGroup: rg-korenet-banks-southafricanorth
+  cluster: aks-korenet-banks-southafricanorth
+  oidcIssuer: https://southafricanorth.oic.prod-aks.azure.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/530cd96b-899e-41f6-901b-3a15f50356d9/
+  namespaces:
+    - bank-absazajj
+    - bank-sbzazajj
+    - bank-firnzajj
+    - bank-cablzajj
+    - bank-iveszajj
+    - bank-nedszajj
+    - bank-bidbzajj
+  canonicalServices:
+    - edge-absa-southafricanorth
+    - bank-absa-southafricanorth
+    - edge-standard-bank-southafricanorth
+    - bank-standard-bank-southafricanorth
+    - edge-fnb-southafricanorth
+    - bank-fnb-southafricanorth
+    - edge-capitec-southafricanorth
+    - bank-capitec-southafricanorth
+    - edge-investec-southafricanorth
+    - bank-investec-southafricanorth
+    - edge-nedbank-southafricanorth
+    - bank-nedbank-southafricanorth
+    - edge-bidvest-southafricanorth
+    - bank-bidvest-southafricanorth
+  gatewayHosts:
+    - absa.edge.korenet.cloud
+    - standardbank.edge.korenet.cloud
+    - fnb.edge.korenet.cloud
+    - capitec.edge.korenet.cloud
+    - investec.edge.korenet.cloud
+    - nedbank.edge.korenet.cloud
+    - bidvest.edge.korenet.cloud
+
+requiredParameters:
+  - image
+  - bankServerImage
+  - gatewayImage
+  - serviceBusNamespaceFqdn
+  - dnsZoneResourceId
+  - bindings
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_sa_bank_edge_observers_rollout_001.py
+  registrationStatus: ACTIVE
+  helmVersion: v4.2.3
+  imagePolicy: immutable-acr-digest-only
+  minimumReplicasPerBank: 2
+  workloadsPerBank: 3
+  readinessEvidence:
+    - EdgeNode and bank-server desired and Ready replicas
+    - edge and bank-server EndpointSlice ready addresses
+    - EdgeNode Kubernetes API service-proxy /health/ready
+    - bank-server authenticated Kubernetes API service-proxy /readyz
+    - mTLS gateway desired and Ready replicas plus EndpointSlice addresses
+    - gateway LoadBalancer IPv4 address
+    - transactionally published korenet.cloud A record
+  executionPreconditions:
+    - executor image contains checksum-verified Helm v4.2.3
+    - executor needs least-privilege cross-cluster RBAC for the seven namespaces
+    - per-bank Workload Identity, PostgreSQL Entra principal, verified SARB reference, TLS and client-CA bindings
+    - per-bank API token Secret for the scoped read-only bank server
+    - per-bank TLS certificate and client-CA Secrets for the mTLS gateway

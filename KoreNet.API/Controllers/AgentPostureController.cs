@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/agents/posture")]
-    [Authorize]
+    [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
     public class AgentPostureController : ControllerBase
     {
         private readonly ILickSigner _lickSigner;

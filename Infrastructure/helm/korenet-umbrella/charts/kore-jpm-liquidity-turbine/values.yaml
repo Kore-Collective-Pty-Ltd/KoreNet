@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
-  tag: 20260429-live1
+  repository: korenetsacr.azurecr.io/korenet/kore-jpm-liquidity-turbine
+  tag: 20260723-live
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret
@@ -103,6 +103,11 @@ readinessProbe:
   timeoutSeconds: 3
   failureThreshold: 3
 env:
+  - name: Redis__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: REDIS_CONNECTION_STRING
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

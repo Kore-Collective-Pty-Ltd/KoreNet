@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Stage the exact local inputs declared by the runbook-executor Dockerfile."""
+
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import shutil
+from pathlib import Path
+
+
+class StagingError(RuntimeError):
+    """The Docker build context cannot be staged safely."""
+
+
+def copy_sources(dockerfile: Path) -> list[str]:
+    sources: list[str] = []
+    for raw_line in dockerfile.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line.startswith("COPY ") or "--from=" in line:
+            continue
+        body = line.removeprefix("COPY ").strip()
+        if body.startswith("["):
+            values = json.loads(body)
+            if len(values) < 2 or not all(isinstance(value, str) for value in values):
+                raise StagingError(f"Invalid JSON COPY instruction: {line}")
+            sources.extend(values[:-1])
+        else:
+            parts = body.split()
+            if len(parts) < 2:
+                raise StagingError(f"Invalid COPY instruction: {line}")
+            sources.extend(parts[:-1])
+    return sources
+
+
+def safe_relative_path(value: str) -> Path:
+    path = Path(value)
+    if path.is_absolute() or ".." in path.parts:
+        raise StagingError(f"COPY source must stay inside the repository: {value}")
+    return path
+
+
+def copy_path(source: Path, destination: Path) -> None:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    if source.is_dir():
+        shutil.copytree(source, destination, dirs_exist_ok=True)
+    elif source.is_file():
+        shutil.copy2(source, destination)
+    else:
+        raise StagingError(f"COPY source is neither a file nor directory: {source}")
+
+
+def stage_context(repo_root: Path, stage_root: Path, dockerfile_relative: Path) -> None:
+    repo_root = repo_root.resolve()
+    stage_root = stage_root.resolve()
+    dockerfile = repo_root / safe_relative_path(dockerfile_relative.as_posix())
+    if not dockerfile.is_file():
+        raise StagingError(f"Dockerfile not found: {dockerfile_relative}")
+
+    if stage_root.exists():
+        shutil.rmtree(stage_root)
+    stage_root.mkdir(parents=True)
+    copy_path(dockerfile, stage_root / dockerfile_relative)
+
+    for source_pattern in copy_sources(dockerfile):
+        relative_pattern = safe_relative_path(source_pattern)
+        matches = [
+            Path(value) for value in glob.glob(str(repo_root / relative_pattern))
+        ]
+        if not matches:
+            raise StagingError(
+                f"Dockerfile COPY source matched nothing: {source_pattern}"
+            )
+        for source in matches:
+            relative_source = source.resolve().relative_to(repo_root)
+            copy_path(source, stage_root / relative_source)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--repo-root", type=Path, default=Path.cwd())
+    parser.add_argument("--stage-root", type=Path, required=True)
+    parser.add_argument(
+        "--dockerfile",
+        type=Path,
+        default=Path("Tools/runbook-executor/Dockerfile"),
+    )
+    args = parser.parse_args()
+
+    try:
+        stage_context(args.repo_root, args.stage_root, args.dockerfile)
+    except (OSError, ValueError, json.JSONDecodeError, StagingError) as error:
+        print(f"staging failed: {error}")
+        return 1
+    print(args.stage_root.resolve())
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

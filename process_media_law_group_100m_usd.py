@@ -63,7 +63,7 @@ class MediaLawGroupProcessor:
 
             if response.status_code in [200, 201]:
                 result = response.json()
-                print(f"âœ… Media Law Group payment processed successfully")
+                print(f"✅ Media Law Group payment processed successfully")
                 print(f"   KoreID: {kore_id}")
                 print(f"   Amount: ${amount_usd:,.2f} USD")
                 print(f"   Beneficiary: {beneficiary_name}")
@@ -81,7 +81,7 @@ class MediaLawGroupProcessor:
                     "status": "processed",
                 }
             else:
-                print(f"âš ï¸ API Error: {response.status_code} - {response.text}")
+                print(f"⚠️ API Error: {response.status_code} - {response.text}")
                 return self._create_offline_result(
                     kore_id,
                     amount_usd,
@@ -92,7 +92,7 @@ class MediaLawGroupProcessor:
                 )
 
         except Exception as e:
-            print(f"âš ï¸ Network error: {e}")
+            print(f"⚠️ Network error: {e}")
             print("ðŸ”„ Operating in offline mode...")
             return self._create_offline_result(
                 kore_id,
@@ -235,13 +235,13 @@ Processing Details:
         story.append(Spacer(1, 10))
 
         compliance_data = [
-            ["Multi-signature Validation:", "âœ“ COMPLETED"],
-            ["Lloyd's Insurance Certificate:", "âœ“ ISSUED"],
-            ["AML/KYC Screening:", "âœ“ PASSED"],
-            ["Sanctions Check:", "âœ“ CLEARED"],
+            ["Multi-signature Validation:", "✓ COMPLETED"],
+            ["Lloyd's Insurance Certificate:", "✓ ISSUED"],
+            ["AML/KYC Screening:", "✓ PASSED"],
+            ["Sanctions Check:", "✓ CLEARED"],
             ["Risk Assessment:", "Ultra High-Value International"],
-            ["Quantum Security:", "âœ“ ENABLED"],
-            ["Audit Trail:", "âœ“ COMPLETE"],
+            ["Quantum Security:", "✓ ENABLED"],
+            ["Audit Trail:", "✓ COMPLETE"],
         ]
 
         compliance_table = Table(compliance_data, colWidths=[3 * inch, 2 * inch])
@@ -300,7 +300,7 @@ def main():
     )
 
     if payment_result["success"]:
-        print("âœ… Payment processed successfully")
+        print("✅ Payment processed successfully")
 
         print("\nðŸ“„ Generating comprehensive PDF documentation...")
         pdf_filename = processor.generate_pdf_confirmation(payment_result)
@@ -311,10 +311,10 @@ def main():
 
         print(f"ðŸ’¾ Payment result saved: {result_filename}")
         print(f"ðŸ“„ PDF confirmation: {pdf_filename}")
-        print("\nâœ… Media Law Group payment processing completed successfully")
+        print("\n✅ Media Law Group payment processing completed successfully")
         return True
     else:
-        print("âŒ Payment processing failed")
+        print("❌ Payment processing failed")
         return False
 
 

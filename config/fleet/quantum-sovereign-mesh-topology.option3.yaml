@@ -420,7 +420,7 @@ orchestrationGovernance:
 # ---------------------------------------------------------------------------
 fleet:
   root: .github/agents
-  count: 43
+  count: 53
   inheritance:
     primaryPolicyFile: AGENTS.md
     repoDoctrineFile: .github/copilot-instructions.md
@@ -462,6 +462,16 @@ fleet:
     identity:
       appliesTo: all-fleet-agents
       uniform: true
+      # Authoritative Entra tenant for the whole fleet. Single source of truth for
+      # the tenantId every agent must stamp on tool calls, and for the tenant the
+      # korenet.tools surface and the MCP hub operate in. A tenantId is a public
+      # directory identifier, not a credential - all secrets stay in Key Vault.
+      entraTenant:
+        tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+        defaultDomain: korenet.cloud
+        displayName: Kore Collective Pty Ltd
+        single: true                   # single-tenant fleet; cross-tenant calls fail closed
+        required: true                 # tenantId is mandatory on every tool call
       mutualTls:
         enabled: true
         required: true
@@ -525,7 +535,7 @@ fleet:
         compulsory: true
         uniform: true
         entityClasses:
-          - fleet-agents               # all 42 agents (FLEET_AGENT)
+          - fleet-agents               # all 53 agents (FLEET_AGENT)
           - platform-apps              # copilot, korenet, teams (PLATFORM_APP)
           - control-planes             # control-plane-mcp, KoreOps.PNR, GBCC, KORS
           - master-control-planes      # benjii-prime single-authority control plane
@@ -615,7 +625,18 @@ liveIntegrations:
       - supplychain-intelligence-mcp         # supplychain_* software supply-chain intelligence
       - treasury-efficiency-intelligence-mcp # treasury_* shadow-mode treasury efficiency intelligence (observe / propose-only; NO settlement execution)
       - vendor-intelligence-mcp              # vendor_* vendor spend intelligence
+    # --- operational plane: READ fleet-wide; every write stays gated (see below) ---
+      - korenet-fleet-topology-mcp           # queryFleet / getAgentStatus / routeToAgent delegation fabric
+      - verification-mcp                     # verify_run/listTools/getReceipt: site health, routing, dashboard-validator, correlation-id-tracker, receipts
+      - bob-mcp                              # bob_runVerification / bob_listVerificationTools / bob_validateEvidence
+      - control-plane-mcp                    # controlPlane_* service + system health; restart proposals stay gated
+      - eventbus-mcp                         # eventbus_peek/receive read; publish/complete/abandon/deadletter stay gated
+      - fabric-proxy-mcp                     # fabric_query read; execute/postgresExecute/confirmRoute stay gated
+      - runbook-mcp                          # runbooks_listRegistered/getAuthorityProvenance read; runbooks_execute stays gated
     transport: mcp
+    # Visibility is DISCOVERY + READ only. Listing a server here NEVER grants
+    # execution authority: every state-changing tool still requires the exact
+    # confirmation phrase + PNR preflight + its own per-agent .agent.md grant.
     writeToolsRemainGated: true
   # MCP hub — the single interface every fleet agent uses to LOAD TOOLS ON DEMAND.
   # The hub holds the full catalogue of MCP servers/tools; an agent pulls only the
@@ -625,6 +646,8 @@ liveIntegrations:
   # the declarative source of truth for "all agents can load needed tools on demand".
   mcpHub:
     appliesTo: all-fleet-agents
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c   # see fleet.posture.identity.entraTenant
+    crossTenant: false                                # hub serves one tenant; cross-tenant load fails closed
     hubInterface: .vscode/mcp.json                    # single hub registry (http/stdio server entries)
     keepAlive: infra/mcp-watchdog/mcp-servers.json    # watchdog keeps each hub endpoint alive
     discovery: tool_search                            # on-demand deferred-tool activation
@@ -667,6 +690,21 @@ liveIntegrations:
     role: identity + RBAC
     binding: k8s/rbac-entra-id.yaml
     credentialSource: workload-identity   # DefaultAzureCredential in-cluster
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c   # see fleet.posture.identity.entraTenant
+    defaultDomain: korenet.cloud
+  # korenet.tools - the shared agent tool surface (korenet-tools-plugin.json /
+  # korenet-tools-openapi.json in every fleet agent manifest), served by the
+  # KoreNet production API. Declared here so the tenant the surface authenticates
+  # against is explicit rather than implied by whatever context the caller holds.
+  korenetTools:
+    role: shared fleet agent tool surface (API plugin)
+    surface: korenet.tools
+    api: https://api.korenet.cloud
+    plugin: MSTeamsNotification.Module/TeamsAgentManifests/korenet-tools-plugin.json
+    openapi: MSTeamsNotification.Module/TeamsAgentManifests/korenet-tools-openapi.json
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c   # see fleet.posture.identity.entraTenant
+    credentialSource: workload-identity   # never inline; mTLS client cert from Key Vault
+    stateChangeGate: inherits
   graphConnector:
     # Microsoft Graph connector: ingests KoreNet content into the Microsoft 365
     # semantic index so Copilot + Agents 365 can ground on it. Read/ingest only;
@@ -756,10 +794,10 @@ liveIntegrations:
       - { mcp: vectormesh-mcp, port: 9126, surface: korenet.tools/vectormesh, role: read-only VectorMesh semantic search (pgvector durable-memory retrieval) }
   media:
     # Fleet-uniform multimodal model + realtime channel posture (mirrors the
-    # benjii-prime inheritance contract media/models blocks). Opus 4.8 reasoning,
+    # benjii-prime inheritance contract media/models blocks). Opus 5 reasoning,
     # GPT Image 2 imagery, TTS/STT voice, realtime duplex voice + file upload.
     models:
-      reasoning: claude-opus-4-8
+      reasoning: claude-opus-5
       image: gpt-image-2
       tts: azure-openai-tts
       stt: azure-openai-whisper

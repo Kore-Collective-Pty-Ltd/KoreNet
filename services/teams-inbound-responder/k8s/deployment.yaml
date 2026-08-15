@@ -1,0 +1,194 @@
+# ---------------------------------------------------------------------------
+# KoreNet Teams Inbound Responder — GATED DEPLOYMENT MANIFEST
+# ---------------------------------------------------------------------------
+# This is the inbound-consumer leg of the Teams 2-way fabric. It drains the
+# `korenet-graph-events` Service Bus topic (produced by mcp-graph-server), reads
+# the Teams message, generates a reply via the reply backend, and posts it back
+# into the channel thread.
+#
+# DO NOT `kubectl apply` this without sign-off. Prerequisites before enabling:
+#
+#   1. Build + push the image:
+#        az acr build --registry korenetsacr \
+#          --image korenet/teams-inbound-responder:<tag> \
+#          --file services/teams-inbound-responder/Dockerfile \
+#          services/teams-inbound-responder
+#
+#   2. RBAC (GATED): the Workload Identity behind `mcp-graph-sa`
+#      (SP objectId de95218f-d896-46d4-b41a-36334ec1fde6) currently has only
+#      "Azure Service Bus Data Sender" on korenet-servicebus. To CONSUME
+#      korenet-graph-events it also needs "Azure Service Bus Data Receiver"
+#      (precedent: korenet-deploy 19dc8c12 + mcp-eventbus ae94bf14):
+#        az role assignment create \
+#          --assignee-object-id de95218f-d896-46d4-b41a-36334ec1fde6 \
+#          --assignee-principal-type ServicePrincipal \
+#          --role "Azure Service Bus Data Receiver" \
+#          --scope /subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.ServiceBus/namespaces/korenet-servicebus
+#      Also confirm the app has Graph ChannelMessage.Read.All + ChannelMessage.Send
+#      (admin-consented). Data-plane RBAC propagation is ~5-10 min.
+#
+#   3. Flip INBOUND_RESPONDER_ENABLED to "true" (it ships "false" = fail-closed;
+#      the pod runs its health endpoint but does NOT consume until enabled).
+#
+#   4. Validate the loop guard first: SELF_APPLICATION_ID must be this bot's
+#      appId so the responder never answers its own replies. With
+#      RESPOND_TO_APPLICATIONS=false (default) all application-authored messages
+#      are skipped, which already prevents loops.
+# ---------------------------------------------------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: teams-inbound-responder
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: teams-inbound-responder
+    app.kubernetes.io/version: "1.1.0"
+    app.kubernetes.io/part-of: korenet-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: teams-inbound-responder
+  template:
+    metadata:
+      labels:
+        app: teams-inbound-responder
+        app.kubernetes.io/name: teams-inbound-responder
+        azure.workload.identity/use: "true"
+    spec:
+      # Reuse the mcp-graph Workload Identity (Graph ChannelMessage.Read.All +
+      # Send). NOTE the SB Data Receiver RBAC prerequisite in the header.
+      serviceAccountName: mcp-graph-sa
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: teams-inbound-responder
+          image: "korenetsacr.azurecr.io/korenet/teams-inbound-responder:1.1.0"
+          imagePullPolicy: Always
+
+          ports:
+            - name: health
+              containerPort: 8080
+              protocol: TCP
+
+          env:
+            # Fail-closed master switch. Ships disabled.
+            - name: INBOUND_RESPONDER_ENABLED
+              value: "false"
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-common-config
+                  key: SERVICE_BUS_NAMESPACE_FQDN
+                  optional: false
+            - name: GRAPH_EVENTS_TOPIC
+              value: "korenet-graph-events"
+            - name: GRAPH_INBOUND_SUBSCRIPTION
+              value: "mcp-graph-inbound"
+            - name: ERROR_TOPIC
+              value: "korenet-infrastructure-errors"
+            # Reply backend — the already-live chat gateway (Azure OpenAI backed).
+            - name: REPLY_BACKEND_URL
+              value: "https://chat.korenet.cloud/api/chat/complete"
+            - name: REPLY_AGENT_ID
+              value: "benjii-prime"
+            # Loop guard: skip application-authored messages (incl. our own replies).
+            - name: RESPOND_TO_APPLICATIONS
+              value: "false"
+            # Backlog guard: on first enable, do NOT reply to the queued historical
+            # backlog — only answer messages newer than this many minutes.
+            - name: STALE_AFTER_MINUTES
+              value: "15"
+            # Belt-and-braces loop guard: this bot's appId (mcp-graph app).
+            - name: SELF_APPLICATION_ID
+              value: "9af5cceb-3e55-4f49-9d70-8d5dadfd7e05"
+            # ── Per-channel routing ──────────────────────────────────────────
+            # ask-benjii => AI auto-reply; the desk channels => open a CRM
+            # incident on a manned desk (NOT an AI reply). A channel absent from
+            # this map is NOT acted on (fail-closed).
+            #   koreops         korenet-ops      19:fcd6cdda...  -> CRM OPS
+            #   gbcc            korenet-gbcc     19:c87e3c32...  -> CRM GBCC
+            #   sentinel        sentinel-alerts  19:87e55e81...  -> CRM OPS (cat SENTINEL)
+            #   koretreasuryops korenet-treasury 19:fee1d175...  -> CRM TREASURY_OPS
+            # PENDING channel creation (Teams admin): ask-benjii (ai-reply),
+            # support (CRM SUPPORT), dev (CRM DEV) — add once the channels exist.
+            - name: CHANNEL_ROUTES
+              value: |
+                {
+                  "19:fcd6cdda961c4e0085a1273eafe77a9f@thread.tacv2": {"mode":"crm-desk","desk":"OPS","label":"KoreOps"},
+                  "19:c87e3c321b5b47b3953982b9e7cb67ce@thread.tacv2": {"mode":"crm-desk","desk":"GBCC","label":"GBCC"},
+                  "19:87e55e81eb834e65a13f807270687d7a@thread.tacv2": {"mode":"crm-desk","desk":"OPS","category":"SENTINEL","label":"Sentinel"},
+                  "19:fee1d1758efc40909d6d5fede9d9ec3b@thread.tacv2": {"mode":"crm-desk","desk":"TREASURY_OPS","label":"KoreTreasuryOps"}
+                }
+            # CRM portal (opens incidents for crm-desk channels).
+            - name: CRM_BASE_URL
+              value: "http://crm-portal.default.svc.cluster.local:8080"
+            # PREREQ (GATED): the CRM service key must be provisioned into this
+            # namespace. crm-portal validates X-KoreNet-Service-Key against
+            # KORENET_SERVICE_SECRET (= korenet-secrets/CRM_PAYROLL_SERVICE_KEY in
+            # the crm-portal namespace). That key is NOT present in korenet-copilot
+            # today — provision it (Key Vault CSI or secret sync) then uncomment:
+            # - name: CRM_SERVICE_KEY
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: korenet-secrets
+            #       key: CRM_PAYROLL_SERVICE_KEY
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: teams-inbound-responder
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: teams-inbound-responder
+spec:
+  selector:
+    app: teams-inbound-responder
+  ports:
+    - name: health
+      port: 8080
+      targetPort: health

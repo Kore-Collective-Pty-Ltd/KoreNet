@@ -1,0 +1,178 @@
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: globalpipelines-keyvault
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: globalpipelines
+    app.kubernetes.io/part-of: korenet
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "false"
+    clientID: "dce02050-1b3a-4ae8-a38c-ede7a9c3a33d"
+    keyvaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    objects: |
+      array:
+        - |
+          objectName: KORE-LICK-HMAC-KEY
+          objectType: secret
+        - |
+          objectName: TEAMS-WEBHOOK-URL
+          objectType: secret
+        - |
+          objectName: korenet-pg-connection-string
+          objectType: secret
+        - |
+          objectName: Redis-ConnectionString
+          objectType: secret
+  secretObjects:
+    - secretName: globalpipelines-secrets
+      type: Opaque
+      data:
+        - objectName: KORE-LICK-HMAC-KEY
+          key: LICK_HMAC_KEY
+        - objectName: TEAMS-WEBHOOK-URL
+          key: TEAMS_WEBHOOK_URL
+        - objectName: korenet-pg-connection-string
+          key: KORENET_PG_CONNECTION_STRING
+        - objectName: Redis-ConnectionString
+          key: KORENET_REDIS_URL
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: globalpipelines
+  namespace: korenet-copilot
+  labels:
+    app: globalpipelines
+    app.kubernetes.io/name: globalpipelines
+    app.kubernetes.io/part-of: korenet
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: globalpipelines
+  template:
+    metadata:
+      labels:
+        app: globalpipelines
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: mcp-eventbus-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: globalpipelines
+          image: korenetsacr.azurecr.io/korenet/globalpipelines@sha256:REPLACE_WITH_APPROVED_DIGEST
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: KORENET_ENVIRONMENT
+              value: "Production"
+            - name: GLOBALPIPELINES_LIVE_EFFECT
+              value: "false"
+            - name: GLOBALPIPELINES_PAYMENT_EVIDENCE_ENABLED
+              value: "false"
+            - name: SOVEREIGN_ORCHESTRATOR_CYCLE_S
+              value: "60"
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: korenet-servicebus.servicebus.windows.net
+            - name: LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: globalpipelines-secrets
+                  key: LICK_HMAC_KEY
+            - name: TEAMS_WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: globalpipelines-secrets
+                  key: TEAMS_WEBHOOK_URL
+            - name: KORENET_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: globalpipelines-secrets
+                  key: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: globalpipelines-secrets
+                  key: KORENET_REDIS_URL
+            - name: GLOBALPIPELINES_CACHE_TTL_SECONDS
+              value: "300"
+          ports:
+            - name: http
+              containerPort: 8080
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            failureThreshold: 30
+            periodSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 3
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: keyvault-secrets
+              mountPath: /mnt/secrets-store
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: keyvault-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: globalpipelines-keyvault
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: globalpipelines
+  namespace: korenet-copilot
+  labels:
+    app: globalpipelines
+spec:
+  selector:
+    app: globalpipelines
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

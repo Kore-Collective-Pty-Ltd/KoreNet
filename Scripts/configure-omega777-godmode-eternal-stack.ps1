@@ -1,5 +1,5 @@
 # Operator script: validate and print Omega777 / GODMODE / Eternal stack configuration.
-# Does not mutate cluster state � read-only checks + optional local orchestration dry-run.
+# Does not mutate cluster state - read-only checks + optional local orchestration dry-run.
 
 param(
     [string]$CorrelationId = "",

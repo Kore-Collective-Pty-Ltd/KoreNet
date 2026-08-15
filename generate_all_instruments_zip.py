@@ -36,10 +36,20 @@ import hashlib
 import json
 import os
 import shutil
+import sys
 import uuid
 import zipfile
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+
+# Windows consoles default to cp1252, which cannot encode the box/arrow/bullet
+# glyphs used in this script's progress output and raises UnicodeEncodeError
+# before any work is done. Force UTF-8 on stdout/stderr; a no-op where already UTF-8.
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+except (AttributeError, ValueError):
+    pass
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
@@ -53,6 +63,13 @@ from reportlab.platypus import (
     Spacer,
     Table,
     TableStyle,
+)
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
 )
 
 # ---------------------------------------------------------------------------
@@ -420,6 +437,7 @@ def save_json(data, filepath):
 def ncd_proof_pack_elements(
     ncd, pack_id, holder=None, section_style="section", bg_inst=BLUE_LIGHT
 ):
+    require_verified_custody_registration("CLEARSTREAM", ncd["isin"])
     if holder is None:
         holder = KORE_COLLECTIVE
     principal = ncd["principal"]
@@ -717,6 +735,7 @@ def ncd_final_pack_elements(
 
 
 def tbill_proof_pack_elements(tb, pack_id):
+    require_verified_custody_registration("CLEARSTREAM", tb["isin"])
     principal = tb["principal"]
     currency = tb["currency"]
     amount_str = _fmt(principal, currency)
@@ -884,6 +903,7 @@ def tbill_proof_pack_elements(tb, pack_id):
 
 
 def bond_proof_pack_elements(bond, pack_id):
+    require_verified_custody_registration("CLEARSTREAM", bond["isin"])
     principal = bond["principal"]
     currency = bond["currency"]
     amount_str = _fmt(principal, currency)

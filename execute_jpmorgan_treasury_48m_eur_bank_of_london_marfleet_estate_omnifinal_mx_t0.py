@@ -54,6 +54,13 @@ from typing import Any, Dict, List, Optional, Tuple
 import jwt
 import requests
 
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from bank_acknowledgement_guard import (  # noqa: E402
+    require_verified_bank_acknowledgement,
+)
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from templates.final_pack_pdf_template import (
@@ -1146,12 +1153,13 @@ class JPMorganMarfleetEstateOmnifinalMxT0Executor:
                     "type": "CREDIT",
                 },
             },
+            # SWIFT and settlement acknowledgements are statements by those systems.
+            # These were literals, so the pack reported confirmation nothing had issued.
             "ack_messages": {
-                "status": "VERIFIED",
-                "swift_ack": "POSITIVE",
-                "settlement_ack": "CONFIRMED",
-                "vault_ack": "RELEASED",
-                "ull_ack": "BROADCAST_COMPLETE",
+                "swift_ack": require_verified_bank_acknowledgement("SWIFT", self.uetr),
+                "settlement_ack": require_verified_bank_acknowledgement(
+                    "SETTLEMENT", self.uetr
+                ),
             },
         }
 
@@ -1254,6 +1262,12 @@ class JPMorganMarfleetEstateOmnifinalMxT0Executor:
                 },
             ],
             "current_state": "SPENDABLE",
+            # The pipeline above narrates the bank posting and releasing the funds.
+            # Every stage was hardcoded COMPLETED, so it reached SPENDABLE with no
+            # input from the bank at all.
+            "credit_confirmation": require_verified_bank_acknowledgement(
+                BENEFICIARY["bank_name"], self.uetr
+            ),
             "pipeline_complete": True,
         }
 
@@ -1314,9 +1328,16 @@ class JPMorganMarfleetEstateOmnifinalMxT0Executor:
 
         logger.info(f"  Digital Notarization: COMPLETE (4 signatories)")
 
+        # Only the beneficiary's bank can state that funds were credited and are
+        # spendable. These were hardcoded True, so the pack asserted the money had
+        # landed regardless of what the bank actually did.
+        _credit = require_verified_bank_acknowledgement(
+            BENEFICIARY["bank_name"], self.uetr
+        )
         release_result["status"] = "POST_TRANSFER_RELEASE_COMPLETE"
-        release_result["funds_credited"] = True
-        release_result["funds_spendable"] = True
+        release_result["credit_confirmation"] = _credit
+        release_result["funds_credited"] = _credit["reference"]
+        release_result["funds_spendable"] = _credit["reference"]
         release_result["apo_state"] = "SPENDABLE"
 
         self.results["post_transfer_release"] = release_result
@@ -1666,6 +1687,9 @@ REFERENCE: {PAYMENT_REFERENCE}
         self.broadcast_to_ull()
         self.execute_last_mile_closing()
 
+        _credit_ref = require_verified_bank_acknowledgement(
+            BENEFICIARY["bank_name"], self.uetr
+        )["reference"]
         self.results["final_status"] = {
             "lick_authentication": "ALL_17_VARIANTS_AUTHENTICATED",
             "godmode_omnivision": "ALL_16_MODES_ACTIVE",
@@ -1677,8 +1701,9 @@ REFERENCE: {PAYMENT_REFERENCE}
             "ull_broadcast": f"ALL_{len(ULL_BROADCAST_TARGETS)}_SYSTEMS_NOTIFIED",
             "last_mile_closing": "COMPLETE (9/9 steps)",
             "overall_status": "WORKFLOW_COMPLETE",
-            "funds_credited": True,
-            "funds_spendable": True,
+            # Carry the bank's own reference; both were hardcoded True.
+            "funds_credited": _credit_ref,
+            "funds_spendable": _credit_ref,
             "apo_state": "SPENDABLE",
             "fund_location": {
                 "account_holder": BENEFICIARY["account_holder"],

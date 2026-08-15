@@ -1,4 +1,4 @@
-# KoreSafe / ETH corridor orchestrator — relay, liquidity USDC, swap.
+# KoreSafe / ETH corridor orchestrator â€” relay, liquidity USDC, swap.
 # Apply configmap first:
 #   kubectl create configmap eth-corridor-orchestrator-script \
 #     --from-file=eth_corridor_orchestrator.py=scripts/eth_corridor_orchestrator.py \

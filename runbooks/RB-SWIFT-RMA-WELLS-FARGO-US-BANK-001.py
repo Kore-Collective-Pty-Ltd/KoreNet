@@ -28,7 +28,7 @@ Initiator BIC:    FIRNZAJJ (First National Bank — KoreNet Corridor)
 Entity:           Kore Collective Pty Ltd (2020/118214/07)
 Authorised By:    Bryan Wayne Maiden, CEO
 
-Author:   Copilot Prime / KoreNet Sovereign Stack
+Author:   KoreNet Prime / KoreNet Sovereign Stack
 Created:  2026-06-11
 Version:  1.0.0
 """

@@ -9,12 +9,7 @@ import pytest
 from fin.config import Settings
 from fin.engine import FinOpsEngine
 from fin.models import FinOpsSnapshot
-from fin.runbooks import (
-    RB_BUDGET_ALERT,
-    RB_COMMITMENT,
-    RB_DEALLOCATE,
-    RB_RIGHTSIZE,
-)
+from fin.runbooks import RB_BUDGET_ALERT, RB_COMMITMENT, RB_DEALLOCATE, RB_RIGHTSIZE
 from fin.security import JwtVerifier, LickSignature, LickSigner, SecurityError
 from fin.upstream import UpstreamClient, UpstreamError
 

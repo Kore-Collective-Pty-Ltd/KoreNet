@@ -30,7 +30,7 @@ def get_auth_token():
             )
             if response.status_code == 200:
                 result = response.json()
-                print(f"âœ… Authentication successful on {url}")
+                print(f"✅ Authentication successful on {url}")
                 BASE_URL = url
                 return result.get("token")
             else:
@@ -49,13 +49,13 @@ def get_auth_token():
                 )
                 if vip_response.status_code == 200:
                     vip_result = vip_response.json()
-                    print(f"âœ… VIP Authentication successful on {url}")
+                    print(f"✅ VIP Authentication successful on {url}")
                     BASE_URL = url
                     return vip_result.get("token")
                 else:
-                    print(f"âš  Authentication failed on {url}")
+                    print(f"⚠ Authentication failed on {url}")
         except RequestException as e:
-            print(f"âš  Failed to connect to {url}: {e}")
+            print(f"⚠ Failed to connect to {url}: {e}")
 
     print("ðŸ”„ WARNING: No valid authentication token available")
     raise RuntimeError("Production token required")
@@ -105,7 +105,7 @@ def create_marjorie_bingham_nostro_vault(auth_token):
 
     if response.status_code == 200:
         result = response.json()
-        print(f"âœ… Marjorie Bingham nostro vault created successfully:")
+        print(f"✅ Marjorie Bingham nostro vault created successfully:")
         print(f"   Vault ID: {result.get('vaultId')}")
         print(f"   Account Holder: MARJORIE BINGHAM ATTORNEYS")
         print(f"   Bank: Investec Bank Limited")
@@ -114,7 +114,7 @@ def create_marjorie_bingham_nostro_vault(auth_token):
         return result.get("vaultId")
     else:
         print(
-            f"âŒ Marjorie Bingham nostro vault creation failed: {response.status_code}"
+            f"❌ Marjorie Bingham nostro vault creation failed: {response.status_code}"
         )
         print(f"   Error: {response.text}")
         return "MARJORIE-BINGHAM-NOSTRO-001"
@@ -164,7 +164,7 @@ def create_deutsche_nostro_infinity_pairing(auth_token):
 
     if response.status_code == 200:
         result = response.json()
-        print(f"âœ… Deutsche nostro with infinity pairing created successfully:")
+        print(f"✅ Deutsche nostro with infinity pairing created successfully:")
         print(f"   Vault ID: {result.get('vaultId')}")
         print(f"   Account Holder: MONDO CAPITAL ADVISORS LLC")
         print(f"   Deutsche Account: 2406553000")
@@ -172,7 +172,7 @@ def create_deutsche_nostro_infinity_pairing(auth_token):
         print(f"   Infinity Features: Enabled")
         return result.get("vaultId")
     else:
-        print(f"âŒ Deutsche nostro infinity pairing failed: {response.status_code}")
+        print(f"❌ Deutsche nostro infinity pairing failed: {response.status_code}")
         print(f"   Error: {response.text}")
         return "DEUTSCHE-NOSTRO-INFINITY-VAULT-001"
 
@@ -209,14 +209,14 @@ def execute_nostro_transfer(auth_token, source_vault_id, destination_vault_id):
 
     if response.status_code == 200:
         result = response.json()
-        print(f"âœ… Nostro transfer executed successfully:")
+        print(f"✅ Nostro transfer executed successfully:")
         print(f"   Transfer ID: {result.get('transferId')}")
         print(f"   Amount: EUR {result.get('amount'):,.2f}")
         print(f"   Status: {result.get('status')}")
         print(f"   SWIFT MT103: {result.get('swiftMT103Reference')}")
         return result
     else:
-        print(f"âŒ Nostro transfer failed: {response.status_code}")
+        print(f"❌ Nostro transfer failed: {response.status_code}")
         print(f"   Error: {response.text}")
         return {"success": False, "error": f"HTTP {response.status_code}"}
 
@@ -265,13 +265,13 @@ def generate_swift_mt103_confirmation(auth_token, transfer_result):
 
     if response.status_code == 200:
         result = response.json()
-        print(f"âœ… SWIFT MT103 confirmation generated:")
+        print(f"✅ SWIFT MT103 confirmation generated:")
         print(f"   Message ID: {result.get('messageId')}")
         print(f"   Reference: {result.get('transactionReference')}")
         print(f"   KoreID: {result.get('koreId')}")
         return result
     else:
-        print(f"âŒ SWIFT MT103 generation failed: {response.status_code}")
+        print(f"❌ SWIFT MT103 generation failed: {response.status_code}")
         print(f"   Error: {response.text}")
         return None
 
@@ -308,14 +308,14 @@ def pair_fnb_vault_with_alpha_robotic(auth_token):
 
         if response.status_code == 200:
             result = response.json()
-            print("âœ… FNB vault pairing successful")
+            print("✅ FNB vault pairing successful")
             return result.get("vaultId", "FNB-ALPHA-ROBOTIC-VAULT-001")
         else:
-            print(f"âš  FNB pairing failed: {response.status_code}")
+            print(f"⚠ FNB pairing failed: {response.status_code}")
             return "FNB-ALPHA-ROBOTIC-VAULT-001"
 
     except RequestException as e:
-        print(f"âš  Failed to connect for FNB pairing: {e}")
+        print(f"⚠ Failed to connect for FNB pairing: {e}")
         return "FNB-ALPHA-ROBOTIC-VAULT-001"
 
 def execute_r90m_fnb_transfer(auth_token, fnb_vault_id):
@@ -351,15 +351,15 @@ def execute_r90m_fnb_transfer(auth_token, fnb_vault_id):
 
         if response.status_code == 200:
             result = response.json()
-            print("âœ… R90M FNB transfer successful")
+            print("✅ R90M FNB transfer successful")
             print(f"ðŸ’° Transfer ID: {result.get('transferId', 'FNB-TXN-001')}")
             return result
         else:
-            print(f"âš  R90M FNB transfer failed: {response.status_code}")
+            print(f"⚠ R90M FNB transfer failed: {response.status_code}")
             return {"success": False, "error": f"HTTP {response.status_code}"}
 
     except RequestException as e:
-        print(f"âš  Failed to connect for R90M FNB transfer: {e}")
+        print(f"⚠ Failed to connect for R90M FNB transfer: {e}")
         return {"success": False, "error": str(e)}
 
 def main():
@@ -404,7 +404,7 @@ def main():
         print("ðŸ“„ SWIFT MT103 confirmations generated with KoreID")
 
     except Exception as e:
-        print(f"âŒ Execution failed: {e}")
+        print(f"❌ Execution failed: {e}")
         print("ðŸ”„ Check API connectivity and authentication")
 
 if __name__ == "__main__":

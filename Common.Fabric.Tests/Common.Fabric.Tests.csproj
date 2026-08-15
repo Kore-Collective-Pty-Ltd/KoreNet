@@ -26,6 +26,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
+    <!-- Test-only: RailsService lives in Rails.Module while IRailsService is declared in
+         Common.Fabric, so covering the implementation needs both. No production circularity. -->
+    <ProjectReference Include="..\Rails.Module\Rails.Module.csproj" />
   </ItemGroup>
 
 </Project>

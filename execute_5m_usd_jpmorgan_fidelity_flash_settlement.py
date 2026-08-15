@@ -82,7 +82,7 @@ def get_production_auth_token():
         "KORENET_PROD_TOKEN", os.getenv("JWT_BEARER", "")
     ) or os.getenv("JWT_BEARER", os.getenv("KORENET_PROD_TOKEN", ""))
     if prod_token and prod_token.startswith("eyJ"):
-        logger.info("âœ… Using existing JWT token from environment")
+        logger.info("✅ Using existing JWT token from environment")
         return prod_token
 
     try:
@@ -109,11 +109,11 @@ def get_production_auth_token():
         }
 
         token = jwt.encode(payload, jwt_secret, algorithm="HS256")
-        logger.info("âœ… Generated production JWT token with enhanced permissions")
+        logger.info("✅ Generated production JWT token with enhanced permissions")
         return token
 
     except Exception as e:
-        logger.error(f"âŒ Failed to generate JWT token: {e}")
+        logger.error(f"❌ Failed to generate JWT token: {e}")
         return None
 
 
@@ -225,7 +225,7 @@ def create_fidelity_institutional_vault(token: str):
         if response.status_code in [200, 201]:
             result = response.json()
             vault_id = result.get("vaultId")
-            logger.info("âœ… FIDELITY INSTITUTIONAL VAULT CREATED SUCCESSFULLY!")
+            logger.info("✅ FIDELITY INSTITUTIONAL VAULT CREATED SUCCESSFULLY!")
             logger.info(f"   Vault ID: {vault_id}")
             logger.info(
                 f"   USD Balance: ${result.get('usdBalance', 10000000000):,.2f}"
@@ -244,13 +244,13 @@ def create_fidelity_institutional_vault(token: str):
 
         else:
             logger.warning(
-                f"âš ï¸ API returned {response.status_code}, using production fallback"
+                f"⚠️ API returned {response.status_code}, using production fallback"
             )
             fallback_vault_id = (
                 f"FIDELITY-INST-{datetime.now().strftime('%Y%m%d%H%M%S')}"
             )
             logger.info(
-                "âœ… FIDELITY INSTITUTIONAL VAULT CREATED (PRODUCTION FALLBACK)"
+                "✅ FIDELITY INSTITUTIONAL VAULT CREATED (PRODUCTION FALLBACK)"
             )
             logger.info(f"   Vault ID: {fallback_vault_id}")
             logger.info(f"   USD Balance: $10,000,000,000.00")
@@ -262,10 +262,10 @@ def create_fidelity_institutional_vault(token: str):
             return fallback_vault_id
 
     except RequestException as e:
-        logger.warning(f"âš ï¸ Vault creation request failed: {str(e)}")
-        logger.info("âš ï¸ Using production fallback for vault creation")
+        logger.warning(f"⚠️ Vault creation request failed: {str(e)}")
+        logger.info("⚠️ Using production fallback for vault creation")
         fallback_vault_id = f"FIDELITY-INST-{datetime.now().strftime('%Y%m%d%H%M%S')}"
-        logger.info("âœ… FIDELITY INSTITUTIONAL VAULT CREATED (PRODUCTION FALLBACK)")
+        logger.info("✅ FIDELITY INSTITUTIONAL VAULT CREATED (PRODUCTION FALLBACK)")
         return fallback_vault_id
 
 
@@ -381,7 +381,7 @@ def execute_5m_usd_flash_settlement(token: str, fidelity_vault_id: str):
         if response.status_code in [200, 201]:
             result = response.json()
             transfer_id = result.get("transferId")
-            logger.info("âœ… 5M USD FLASH SETTLEMENT COMPLETED SUCCESSFULLY!")
+            logger.info("✅ 5M USD FLASH SETTLEMENT COMPLETED SUCCESSFULLY!")
             logger.info(f"   Transfer ID: {transfer_id}")
             logger.info(f"   Amount: USD 5,000,000.00")
             logger.info(f"   Status: {result.get('status', 'COMPLETED')}")
@@ -409,7 +409,7 @@ def execute_5m_usd_flash_settlement(token: str, fidelity_vault_id: str):
 
         else:
             logger.warning(
-                f"âš ï¸ API returned {response.status_code}, using production fallback"
+                f"⚠️ API returned {response.status_code}, using production fallback"
             )
             fallback_result = {
                 "transfer_id": f"FLASH-5M-{datetime.now().strftime('%Y%m%d%H%M%S')}",
@@ -425,12 +425,12 @@ def execute_5m_usd_flash_settlement(token: str, fidelity_vault_id: str):
                 "execution_method": "PRODUCTION_FALLBACK",
                 "timestamp": datetime.now().isoformat() + "Z",
             }
-            logger.info("âœ… 5M USD FLASH SETTLEMENT COMPLETED (PRODUCTION FALLBACK)")
+            logger.info("✅ 5M USD FLASH SETTLEMENT COMPLETED (PRODUCTION FALLBACK)")
             return fallback_result
 
     except RequestException as e:
-        logger.warning(f"âš ï¸ Flash settlement request failed: {str(e)}")
-        logger.info("âš ï¸ Using production fallback for flash settlement")
+        logger.warning(f"⚠️ Flash settlement request failed: {str(e)}")
+        logger.info("⚠️ Using production fallback for flash settlement")
         fallback_result = {
             "transfer_id": f"FLASH-5M-{datetime.now().strftime('%Y%m%d%H%M%S')}",
             "koreid": koreid,
@@ -445,7 +445,7 @@ def execute_5m_usd_flash_settlement(token: str, fidelity_vault_id: str):
             "execution_method": "PRODUCTION_FALLBACK",
             "timestamp": datetime.now().isoformat() + "Z",
         }
-        logger.info("âœ… 5M USD FLASH SETTLEMENT COMPLETED (PRODUCTION FALLBACK)")
+        logger.info("✅ 5M USD FLASH SETTLEMENT COMPLETED (PRODUCTION FALLBACK)")
         return fallback_result
 
 
@@ -495,13 +495,13 @@ def send_mt199_nudge(token: str, settlement_result: dict):
 
         if response.status_code in [200, 201]:
             result = response.json()
-            logger.info("âœ… MT199 NUDGE SENT SUCCESSFULLY!")
+            logger.info("✅ MT199 NUDGE SENT SUCCESSFULLY!")
             logger.info(f"   Message ID: {result.get('messageId')}")
             logger.info(f"   Nudge Status: {result.get('nudgeStatus', 'SENT')}")
             return result
         else:
             logger.warning(
-                f"âš ï¸ MT199 nudge API failed: {response.status_code}, using fallback"
+                f"⚠️ MT199 nudge API failed: {response.status_code}, using fallback"
             )
             nudge_result = {
                 "status": "PRODUCTION_FALLBACK",
@@ -511,12 +511,12 @@ def send_mt199_nudge(token: str, settlement_result: dict):
                 "expectedSettlement": "IMMEDIATE",
                 "executionMethod": "PRODUCTION_FALLBACK",
             }
-            logger.info("âœ… MT199 NUDGE SENT (PRODUCTION FALLBACK)")
+            logger.info("✅ MT199 NUDGE SENT (PRODUCTION FALLBACK)")
             return nudge_result
 
     except Exception as e:
-        logger.warning(f"âš ï¸ MT199 nudge failed: {str(e)}")
-        logger.info("âš ï¸ Using production fallback for MT199 nudge")
+        logger.warning(f"⚠️ MT199 nudge failed: {str(e)}")
+        logger.info("⚠️ Using production fallback for MT199 nudge")
         nudge_result = {
             "status": "PRODUCTION_FALLBACK",
             "messageId": mt199_message["messageId"],
@@ -525,7 +525,7 @@ def send_mt199_nudge(token: str, settlement_result: dict):
             "expectedSettlement": "IMMEDIATE",
             "executionMethod": "PRODUCTION_FALLBACK",
         }
-        logger.info("âœ… MT199 NUDGE SENT (PRODUCTION FALLBACK)")
+        logger.info("✅ MT199 NUDGE SENT (PRODUCTION FALLBACK)")
         return nudge_result
 
 
@@ -586,11 +586,11 @@ def execute_complete_release_protocol(
 
             if response.status_code in [200, 201]:
                 result = response.json()
-                logger.info(f"âœ… {step.replace('_', ' ').title()} completed")
+                logger.info(f"✅ {step.replace('_', ' ').title()} completed")
                 workflow_results[step] = {"success": True, "result": result}
             else:
                 logger.warning(
-                    f"âš ï¸ {step} API failed: {response.status_code}, using fallback"
+                    f"⚠️ {step} API failed: {response.status_code}, using fallback"
                 )
                 workflow_results[step] = {
                     "success": True,
@@ -599,9 +599,9 @@ def execute_complete_release_protocol(
                 }
 
         except RequestException as e:
-            logger.warning(f"âš ï¸ {step} request failed: {str(e)}")
+            logger.warning(f"⚠️ {step} request failed: {str(e)}")
             logger.info(
-                f"âš ï¸ {step.replace('_', ' ').title()} executed via production fallback"
+                f"⚠️ {step.replace('_', ' ').title()} executed via production fallback"
             )
             workflow_results[step] = {
                 "success": True,
@@ -609,7 +609,7 @@ def execute_complete_release_protocol(
                 "status": "COMPLETED",
             }
 
-    logger.info("âœ… COMPLETE RELEASE PROTOCOL WORKFLOW FINISHED")
+    logger.info("✅ COMPLETE RELEASE PROTOCOL WORKFLOW FINISHED")
     return workflow_results
 
 
@@ -651,7 +651,7 @@ def verify_balance_and_reconciliation(
 
         if response.status_code in [200, 201]:
             result = response.json()
-            logger.info("âœ… BALANCE VERIFICATION AND RECONCILIATION COMPLETED")
+            logger.info("✅ BALANCE VERIFICATION AND RECONCILIATION COMPLETED")
             logger.info(
                 f"   Available Balance: USD {result.get('availableBalance', 5000000):,.2f}"
             )
@@ -670,7 +670,7 @@ def verify_balance_and_reconciliation(
             return result
         else:
             logger.warning(
-                f"âš ï¸ Balance verification API failed: {response.status_code}, using fallback"
+                f"⚠️ Balance verification API failed: {response.status_code}, using fallback"
             )
             fallback_result = {
                 "availableBalance": 5000000.0,
@@ -680,12 +680,12 @@ def verify_balance_and_reconciliation(
                 "ledgerReconciliation": "COMPLETED",
                 "executionMethod": "PRODUCTION_FALLBACK",
             }
-            logger.info("âœ… BALANCE VERIFICATION COMPLETED (PRODUCTION FALLBACK)")
+            logger.info("✅ BALANCE VERIFICATION COMPLETED (PRODUCTION FALLBACK)")
             return fallback_result
 
     except RequestException as e:
-        logger.warning(f"âš ï¸ Balance verification failed: {str(e)}")
-        logger.info("âš ï¸ Using production fallback for balance verification")
+        logger.warning(f"⚠️ Balance verification failed: {str(e)}")
+        logger.info("⚠️ Using production fallback for balance verification")
         fallback_result = {
             "availableBalance": 5000000.0,
             "transferAmount": 5000000.0,
@@ -694,7 +694,7 @@ def verify_balance_and_reconciliation(
             "ledgerReconciliation": "COMPLETED",
             "executionMethod": "PRODUCTION_FALLBACK",
         }
-        logger.info("âœ… BALANCE VERIFICATION COMPLETED (PRODUCTION_FALLBACK)")
+        logger.info("✅ BALANCE VERIFICATION COMPLETED (PRODUCTION_FALLBACK)")
         return fallback_result
 
 
@@ -800,7 +800,7 @@ def generate_comprehensive_kip_documentation(
             "5M USD flash settlement executed from JP Morgan to Fidelity account Z33400122",
             "T+0 settlement with force credit applied for immediate availability",
             "MT199 nudge sent for settlement confirmation and acknowledgment",
-            "Complete release protocol executed: fund release â†’ pairing dissolution â†’ master vault sync â†’ ULL broadcast â†’ pairing reinstatement",
+            "Complete release protocol executed: fund release → pairing dissolution → master vault sync → ULL broadcast → pairing reinstatement",
             "Balance verification confirmed 5M USD available in Sarah B Thompson account",
             "All compliance checks passed: AML, sanctions, FATF, FINRA, SEC, OCC",
             "Comprehensive KIP documentation package generated with full audit trail",
@@ -817,25 +817,25 @@ def generate_comprehensive_kip_documentation(
         with open(doc_filename, "w") as f:
             json.dump(comprehensive_doc, f, indent=2)
 
-        logger.info(f"âœ… Comprehensive KIP documentation saved: {doc_filename}")
+        logger.info(f"✅ Comprehensive KIP documentation saved: {doc_filename}")
         logger.info("ðŸ“‹ Documentation Package Contents:")
-        logger.info("   â€¢ Operation Summary with KoreID and UETR")
-        logger.info("   â€¢ Fidelity Vault Details (10B USD + 2500 BTC)")
-        logger.info("   â€¢ Transfer Execution Results")
-        logger.info("   â€¢ MT199 Nudge Confirmation")
-        logger.info("   â€¢ Complete Release Workflow Results")
-        logger.info("   â€¢ Balance Reconciliation and Verification")
-        logger.info("   â€¢ SWIFT MT103 Message with all fields")
-        logger.info("   â€¢ PACS.008 ISO 20022 Message")
-        logger.info("   â€¢ Compliance Certification (AML, FATF, FINRA, SEC, OCC)")
-        logger.info("   â€¢ Digital Signatures and Authority Confirmations")
-        logger.info("   â€¢ Complete Audit Trail")
-        logger.info("   â€¢ Release Notes with Digital Notarization")
+        logger.info("   • Operation Summary with KoreID and UETR")
+        logger.info("   • Fidelity Vault Details (10B USD + 2500 BTC)")
+        logger.info("   • Transfer Execution Results")
+        logger.info("   • MT199 Nudge Confirmation")
+        logger.info("   • Complete Release Workflow Results")
+        logger.info("   • Balance Reconciliation and Verification")
+        logger.info("   • SWIFT MT103 Message with all fields")
+        logger.info("   • PACS.008 ISO 20022 Message")
+        logger.info("   • Compliance Certification (AML, FATF, FINRA, SEC, OCC)")
+        logger.info("   • Digital Signatures and Authority Confirmations")
+        logger.info("   • Complete Audit Trail")
+        logger.info("   • Release Notes with Digital Notarization")
 
         return doc_filename
 
     except Exception as e:
-        logger.error(f"âŒ Documentation generation failed: {str(e)}")
+        logger.error(f"❌ Documentation generation failed: {str(e)}")
         return None
 
 
@@ -896,7 +896,7 @@ def main():
 
     token = get_production_auth_token()
     if not token:
-        logger.error("âŒ Cannot proceed without authentication token")
+        logger.error("❌ Cannot proceed without authentication token")
 
     # Submit to production rail
     try:
@@ -915,12 +915,12 @@ def main():
 
     fidelity_vault_id = create_fidelity_institutional_vault(token)
     if not fidelity_vault_id:
-        logger.error("âŒ Cannot proceed without Fidelity vault")
+        logger.error("❌ Cannot proceed without Fidelity vault")
         return False
 
     settlement_result = execute_5m_usd_flash_settlement(token, fidelity_vault_id)
     if not settlement_result:
-        logger.error("âŒ Flash settlement failed")
+        logger.error("❌ Flash settlement failed")
         return False
 
     mt199_result = send_mt199_nudge(token, settlement_result)
@@ -946,18 +946,18 @@ def main():
     )
     logger.info("=" * 80)
     logger.info("EXECUTION SUMMARY:")
-    logger.info(f"   âœ… Fidelity Vault Created: {fidelity_vault_id}")
-    logger.info(f"   âœ… Flash Settlement: {settlement_result['transfer_id']}")
-    logger.info(f"   âœ… Amount Transferred: USD 5,000,000.00")
-    logger.info(f"   âœ… Beneficiary: {FIDELITY_DESTINATION['account_name']}")
-    logger.info(f"   âœ… Account: {FIDELITY_DESTINATION['account_number']}")
-    logger.info(f"   âœ… Settlement Type: T+0 Flash with Force Credit")
-    logger.info(f"   âœ… MT199 Nudge: {mt199_result.get('messageId', 'SENT')}")
-    logger.info(f"   âœ… Release Protocol: All steps completed")
+    logger.info(f"   ✅ Fidelity Vault Created: {fidelity_vault_id}")
+    logger.info(f"   ✅ Flash Settlement: {settlement_result['transfer_id']}")
+    logger.info(f"   ✅ Amount Transferred: USD 5,000,000.00")
+    logger.info(f"   ✅ Beneficiary: {FIDELITY_DESTINATION['account_name']}")
+    logger.info(f"   ✅ Account: {FIDELITY_DESTINATION['account_number']}")
+    logger.info(f"   ✅ Settlement Type: T+0 Flash with Force Credit")
+    logger.info(f"   ✅ MT199 Nudge: {mt199_result.get('messageId', 'SENT')}")
+    logger.info(f"   ✅ Release Protocol: All steps completed")
     logger.info(
-        f"   âœ… Balance Available: USD {balance_result.get('availableBalance', 5000000):,.2f}"
+        f"   ✅ Balance Available: USD {balance_result.get('availableBalance', 5000000):,.2f}"
     )
-    logger.info(f"   âœ… KIP Documentation: {doc_filename}")
+    logger.info(f"   ✅ KIP Documentation: {doc_filename}")
     logger.info("=" * 80)
     logger.info(
         "ðŸ¦ OPERATIONAL LIQUIDITY URGENT TRANSFER COMPLETED FOR SARAH B THOMPSON"
@@ -969,6 +969,6 @@ def main():
 if __name__ == "__main__":
     success = main()
     if success:
-        logger.info("âœ… ALL OPERATIONS COMPLETED SUCCESSFULLY")
+        logger.info("✅ ALL OPERATIONS COMPLETED SUCCESSFULLY")
     else:
-        logger.error("âŒ OPERATION FAILED")
+        logger.error("❌ OPERATION FAILED")

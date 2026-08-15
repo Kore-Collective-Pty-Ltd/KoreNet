@@ -1,8 +1,8 @@
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
-  tag: 20260429-live1
+  repository: korenetsacr.azurecr.io/ledger-dashboard
+  tag: 78.0.0
   pullPolicy: Always
 
 service:
@@ -28,28 +28,53 @@ ingress:
 
 resources:
   limits:
-    cpu: 500m
-    memory: 4Gi
+    cpu: 250m
+    memory: 256Mi
   requests:
-    cpu: 100m
-    memory: 4Gi
+    cpu: 50m
+    memory: 128Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
 
 serviceAccount:
   create: false
   name: "korenet-deploy"
 
 env:
-  - name: KORENET_API_URL
-    value: "https://api.korenet.cloud/api/v1"
+  - name: FABRIC_LEDGER_API_URL
+    value: "http://fabric-data:8081/api/v1/ledger"
+  - name: KORENET_JWT_ISSUER
+    value: "korenet.cloud"
+  - name: KORENET_JWT_AUDIENCE
+    value: "api.korenet.cloud"
   - name: BLOCKCHAIN_MODE
-    value: "PRODUCTION"
+    value: "SHADOW"
   - name: Azure__Storage__ConnectionString
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
 
-livenessProbe: {}
+livenessProbe:
+  httpGet:
+    path: /health/live
+    port: 8080
+  initialDelaySeconds: 10
+  periodSeconds: 20
+  timeoutSeconds: 5
+  failureThreshold: 3
 
 readinessProbe:
   httpGet:
@@ -57,6 +82,15 @@ readinessProbe:
     port: 8080
   initialDelaySeconds: 5
   periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+startupProbe:
+  httpGet:
+    path: /health/live
+    port: 8080
+  periodSeconds: 5
+  timeoutSeconds: 5
+  failureThreshold: 24
 autoscaling:
   enabled: false
   minReplicas: 1

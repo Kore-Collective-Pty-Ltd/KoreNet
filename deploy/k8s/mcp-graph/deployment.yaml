@@ -5,10 +5,17 @@ metadata:
   namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-graph
-    app.kubernetes.io/version: "1.1.1"
+    app.kubernetes.io/version: "1.2.0"
     app.kubernetes.io/part-of: korenet-mcp
 spec:
-  replicas: 2
+  # PINNED TO 1: this server holds each MCP Streamable HTTP session
+  # (Mcp-Session-Id) in a single pod's in-memory Map. With >1 replica and no
+  # sticky routing, a session's follow-up requests get load-balanced to a pod
+  # that never saw the session and correctly 404 "Session not found" -- which
+  # calling clients have surfaced as an opaque "cancelled" tool call. Do not
+  # raise replicas without adding real session affinity (e.g. an external
+  # session store) first.
+  replicas: 1
   selector:
     matchLabels:
       app: mcp-graph
@@ -30,7 +37,7 @@ spec:
 
       containers:
         - name: mcp-graph
-          image: "korenetsacr.azurecr.io/mcp/graph:1.1.1"
+          image: "korenetsacr.azurecr.io/mcp/graph:1.2.1"
           imagePullPolicy: Always
 
           ports:

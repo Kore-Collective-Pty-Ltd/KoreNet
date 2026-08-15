@@ -91,6 +91,7 @@ $CorrelationId = [guid]::NewGuid().ToString()
 $RepoRoot = Split-Path $PSScriptRoot -Parent
 $BicepPath = Join-Path $RepoRoot 'infra/phase0-runbook-executor.bicep'
 $SpcPath = Join-Path $RepoRoot 'deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml'
+$BofaEdgeRbacPath = Join-Path $RepoRoot 'deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml'
 $DeploymentPath = Join-Path $RepoRoot 'deploy/k8s/mcp-runbook-executor/deployment.yaml'
 $Deployment = 'mcp-runbook-executor'
 $CryptoConfigMap = 'runbook-executor-crypto-config'
@@ -257,8 +258,11 @@ Write-Step "STEP 4 — Apply SecretProviderClass runbook-executor-governance"
 if ($Execute) {
     kubectl apply -f $SpcPath | Out-Null
     Write-Ok "SecretProviderClass applied"
+    kubectl apply -f $BofaEdgeRbacPath | Out-Null
+    Write-Ok "BofA Prologis edge RBAC applied"
 } else {
     Write-Plan "kubectl apply -f deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml"
+    Write-Plan "kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml"
 }
 
 # ---------------------------------------------------------------------------

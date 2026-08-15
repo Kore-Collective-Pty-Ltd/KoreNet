@@ -1,0 +1,198 @@
+# KoreNet MCP verification server — read-only platform verification suite.
+#
+# Thin MCP wrapper around scripts/Invoke-KoreNetVerificationSuite.ps1, which shells
+# out to pwsh and calls kubectl / curl / az. Because it genuinely needs cluster read
+# access, it gets its OWN ServiceAccount and a get/list/watch-only ClusterRole rather
+# than reusing a shared SA - the suite contains no mutating verbs, so nothing more is
+# warranted.
+#
+#   az acr build --registry korenetsacr --image mcp/verification:1.0.0 \
+#     --file Tools/mcp-verification-server/Dockerfile Tools/mcp-verification-server
+#   kubectl apply -f deploy/k8s/mcp-verification.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mcp-verification-sa
+  namespace: korenet-copilot
+  labels:
+    app: mcp-verification
+    azure.workload.identity/use: "true"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: mcp-verification-readonly
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "services", "endpoints", "configmaps", "namespaces", "nodes", "events"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets", "statefulsets", "daemonsets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["batch"]
+    resources: ["jobs", "cronjobs"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: mcp-verification-readonly
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: mcp-verification-readonly
+subjects:
+  - kind: ServiceAccount
+    name: mcp-verification-sa
+    namespace: korenet-copilot
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-verification
+  namespace: korenet-copilot
+  labels:
+    app: mcp-verification
+    app.kubernetes.io/name: mcp-verification
+    app.kubernetes.io/part-of: korenet-mcp-fleet
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-verification
+  template:
+    metadata:
+      labels:
+        app: mcp-verification
+        app.kubernetes.io/name: mcp-verification
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: mcp-verification-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp-verification
+          image: korenetsacr.azurecr.io/mcp/verification:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: MCP_HTTP_ENABLED
+              value: "true"
+            - name: HEALTH_PORT
+              value: "8080"
+            - name: VERIFY_REPO_ROOT
+              value: /repo
+            - name: VERIFY_PWSH
+              value: pwsh
+            # Canonical namespace. korenet-bus.servicebus.windows.net does NOT exist.
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: korenet-servicebus.servicebus.windows.net
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 40
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            # The server writes RCPT receipts to <VERIFY_REPO_ROOT>/receipts.
+            - name: receipts
+              mountPath: /repo/receipts
+            # az/pwsh need a writable HOME under readOnlyRootFilesystem.
+            - name: azure-cli-home
+              mountPath: /home/node
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              cpu: "1"
+              memory: 768Mi
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: receipts
+          emptyDir: {}
+        - name: azure-cli-home
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-verification
+  namespace: korenet-copilot
+  labels:
+    app: mcp-verification
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: http
+      name: http
+  selector:
+    app: mcp-verification
+---
+# mTLS-gated ingress. This server carries cluster-wide READ RBAC, so it is NOT
+# exposed anonymously: clients must present a certificate signed by the CA in
+# default/korenet-client-mtls. Pattern follows mcp-collective-intelligence, which
+# is currently the only one of 110 MCP ingresses that authenticates at all.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-verification
+  namespace: korenet-copilot
+  labels:
+    app: mcp-verification
+  annotations:
+    korenet.cloud/integration-boundary: machine-to-machine
+    # MUST be same-namespace: the controller runs with cross-namespace secrets
+    # disabled, and a cross-ns ref fails annotation parsing -> nginx denies the
+    # location and the host 404s instead of enforcing mTLS. The CA (ca.crt only,
+    # no private key) is replicated from default/korenet-client-mtls.
+    nginx.ingress.kubernetes.io/auth-tls-secret: korenet-copilot/korenet-client-mtls
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - mcp-verification.korenet.cloud
+      # Real secret name; `wildcardcloudcert` (no suffix) does not exist.
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-verification.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-verification
+                port:
+                  number: 80

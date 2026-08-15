@@ -14,13 +14,34 @@ from __future__ import annotations
 
 import os
 import sys
+from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(__file__))
+os.environ["KORENET_JWT_SECRET"] = "koretradex-unit-test-secret"
 
+import jwt  # noqa: E402
 from app import app  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 client = TestClient(app)
+now = datetime.now(timezone.utc)
+client.headers.update(
+    {
+        "Authorization": "Bearer "
+        + jwt.encode(
+            {
+                "sub": "collection-operator",
+                "roles": ["trading_operator"],
+                "iss": "korenet-admin-portal",
+                "aud": "korenet-admin",
+                "iat": now,
+                "exp": now + timedelta(minutes=10),
+            },
+            os.environ["KORENET_JWT_SECRET"],
+            algorithm="HS256",
+        )
+    }
+)
 
 
 def _make_lc() -> str:

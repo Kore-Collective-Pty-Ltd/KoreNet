@@ -63,6 +63,7 @@ welcome-packs
 korenet-cli*
 # Large binary/archive files
 *.zip
+!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90013.0.0.zip
 *.pfx
 *.p12
 # Dev tooling
@@ -112,6 +113,18 @@ evidence/
 # rules above exclude them via *.py, _*.json and infra/. Re-include exactly the
 # files it needs so a clean `az acr build` (CONTEXT=".") reproduces the image.
 !_all_employees_extracted.json
+!config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml
+!services/korepipeline/
+!services/korepipeline/k8s.yaml
+!services/korepipeline/ingress.yaml
+!deploy/k8s/
+!deploy/k8s/globalpipelines/
+!deploy/k8s/globalpipelines/deployment.yaml
+!deploy/k8s/bofa-prologis-edge.yaml
+!deploy/omega10/
+!deploy/omega10/treasury-os/
+!deploy/omega10/treasury-os/k8s.yaml
+!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90011.0.0.zip
 !infra/agent-registry/
 !infra/agent-registry/agents.yaml
 !scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
@@ -119,6 +132,38 @@ evidence/
 !scripts/execute_korenet_go_live_prod_001.py
 !symbolic/core/
 !symbolic/core/koreid_display_service.py
+!Infrastructure/
+!Infrastructure/apim/
+!Infrastructure/apim/korenet-api-gateway/
+!Infrastructure/apim/korenet-api-gateway/generated/
+!Infrastructure/apim/korenet-api-gateway/generated/main.json
+!Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json
+!Infrastructure/edge-nodes/
+!Infrastructure/edge-nodes/helm/
+!Infrastructure/edge-nodes/helm/korenet-edge/
+!Infrastructure/edge-nodes/helm/korenet-edge/**
+!Infrastructure/edge-nodes/terraform/
+!Infrastructure/edge-nodes/terraform/**
+!Infrastructure/edge-nodes/gateway/
+!Infrastructure/edge-nodes/gateway/**
+!Infrastructure/edge-nodes/configs/
+Infrastructure/edge-nodes/configs/*
+!Infrastructure/edge-nodes/configs/absa.yaml
+!Infrastructure/edge-nodes/configs/standard_bank.yaml
+!Infrastructure/edge-nodes/configs/fnb.yaml
+!Infrastructure/edge-nodes/configs/capitec.yaml
+!Infrastructure/edge-nodes/configs/investec.yaml
+!Infrastructure/edge-nodes/configs/nedbank.yaml
+!Infrastructure/edge-nodes/configs/bidvest.yaml
+
+# ABN AMRO Account Information governed rollout artifacts.
+!Infrastructure/k8s/
+Infrastructure/k8s/*
+!Infrastructure/k8s/abnamro-credentials-page.yaml
+!Tools/mcp-bank-server/
+!Tools/mcp-bank-server/**
+Tools/mcp-bank-server/node_modules/
+Tools/mcp-bank-server/dist/
 
 # --- Large unrelated trees not COPYd by the runbook-executor Dockerfile ---
 # These dominate the build context (apps ~7.7 GiB of mobile build artifacts) and
@@ -128,6 +173,12 @@ evidence/
 # slash-only form is not honored by the ACR ignore parser).
 apps
 apps/**
+# Re-include the KoreID bank settlement-control app: its frontend is COPYd by
+# KoreIdBankSettlement.Module/Dockerfile (small source tree, no build artifacts).
+!apps/koreid-bank-settlement-control
+!apps/koreid-bank-settlement-control/**
+apps/koreid-bank-settlement-control/**/node_modules
+apps/koreid-bank-settlement-control/**/dist
 KoreNetMobileApp
 KoreNetMobileApp/**
 SentinelMobileApp
@@ -176,3 +227,12 @@ _dossier_*.xml
 !deployments/sovereign_evidence/onboarding_backfill_purge_20260713/
 !deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_plan.json
 !deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_registration_request.json
+
+# --- GlobalPipelines card readiness (non-PII issuer attestation only) ---
+!artifacts/
+artifacts/*
+!artifacts/virtual_card_readiness/
+artifacts/virtual_card_readiness/*
+!artifacts/virtual_card_readiness/2026-05/
+artifacts/virtual_card_readiness/2026-05/*
+!artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json

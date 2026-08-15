@@ -84,7 +84,7 @@ def check_bunker_vault_status():
 
         if response.status_code == 200:
             status_data = response.json()
-            print("âœ… BunkerVault Status Check Passed")
+            print("✅ BunkerVault Status Check Passed")
 
             bunkers = status_data.get("bunkers", [])
             eth_bunker = next((b for b in bunkers if b.get("asset") == "ETH"), None)
@@ -96,22 +96,22 @@ def check_bunker_vault_status():
                 print(f"   Status: {eth_bunker.get('status')}")
 
                 if eth_bunker.get("quantity", 0) >= AMOUNT:
-                    print(f"âœ… Sufficient ETH available for {AMOUNT} ETH transfer")
+                    print(f"✅ Sufficient ETH available for {AMOUNT} ETH transfer")
                     return True
                 else:
                     print(
-                        f"âŒ Insufficient ETH: {eth_bunker.get('quantity')} < {AMOUNT}"
+                        f"❌ Insufficient ETH: {eth_bunker.get('quantity')} < {AMOUNT}"
                     )
                     return False
             else:
-                print("âŒ No ETH bunker found")
+                print("❌ No ETH bunker found")
                 return False
         else:
-            print(f"âŒ Status check failed with status: {response.status_code}")
+            print(f"❌ Status check failed with status: {response.status_code}")
             return False
 
     except RequestException as e:
-        print(f"âŒ Failed to check BunkerVault status: {e}")
+        print(f"❌ Failed to check BunkerVault status: {e}")
         return False
 
 
@@ -124,12 +124,12 @@ def execute_eth_transfer_via_bunker():
     print()
 
     if not check_bunker_vault_status():
-        print("âŒ BunkerVault status check failed. Cannot proceed with transfer.")
+        print("❌ BunkerVault status check failed. Cannot proceed with transfer.")
         return False, None
 
     print()
     print("ðŸš€ Executing 10 ETH transfer via BunkerVaultController...")
-    print(f"â° Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
+    print(f"⏰ Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"ðŸŽ¯ Target Address: {TARGET_ADDRESS}")
     print(f"ðŸ’° Amount: {AMOUNT} {CURRENCY}")
     print(f"ðŸ¦ Source: Ethereum Reserve Vault")
@@ -165,7 +165,7 @@ def execute_eth_transfer_via_bunker():
 
         if response.status_code == 200:
             result = response.json()
-            print("âœ… ETH Transfer via BunkerVaultController Successful!")
+            print("✅ ETH Transfer via BunkerVaultController Successful!")
             print("ðŸ“‹ Transaction Details:")
             print(f"   Full Response: {json.dumps(result, indent=2)}")
 
@@ -201,17 +201,17 @@ def execute_eth_transfer_via_bunker():
                 print(f"ðŸ“ Transaction Hash: {tx_hash}")
                 print(f"ðŸ­ Production Mode: True")
                 print(f"ðŸŒ Ethereum Mainnet: True")
-                print(f"âš™ï¸ Service: BunkerVaultController.ExecuteBunkerCommand")
+                print(f"⚙️ Service: BunkerVaultController.ExecuteBunkerCommand")
                 print(f"ðŸ¦ Source Vault: Ethereum Reserve Vault")
                 print("=" * 80)
 
                 return True, result
             else:
-                print(f"âŒ Transfer failed: {error}")
+                print(f"❌ Transfer failed: {error}")
                 return False, result
 
         elif response.status_code == 401:
-            print("âŒ Authentication failed - JWT token invalid or expired")
+            print("❌ Authentication failed - JWT token invalid or expired")
             try:
                 error_data = response.json()
                 print(f"Auth error details: {json.dumps(error_data, indent=2)}")
@@ -220,7 +220,7 @@ def execute_eth_transfer_via_bunker():
             return False, None
 
         else:
-            print(f"âŒ Transfer failed with status {response.status_code}")
+            print(f"❌ Transfer failed with status {response.status_code}")
             try:
                 error_data = response.json()
                 print(f"Error details: {json.dumps(error_data, indent=2)}")
@@ -229,7 +229,7 @@ def execute_eth_transfer_via_bunker():
             return False, None
 
     except RequestException as e:
-        print(f"âŒ Failed to connect to {endpoint}: {e}")
+        print(f"❌ Failed to connect to {endpoint}: {e}")
         return False, None
 
 
@@ -258,7 +258,7 @@ def verify_transaction_on_blockchain(tx_hash):
 
                 if response.status_code == 200:
                     verification = response.json()
-                    print("âœ… Transaction verified via KoreNet")
+                    print("✅ Transaction verified via KoreNet")
                     print(f"   Status: {verification.get('status', 'Unknown')}")
                     print(
                         f"   Confirmations: {verification.get('confirmations', 'Unknown')}"
@@ -270,12 +270,12 @@ def verify_transaction_on_blockchain(tx_hash):
             except:
                 continue
 
-        print("â³ Transaction submitted to blockchain - verification pending")
+        print("⏳ Transaction submitted to blockchain - verification pending")
         print("ðŸ”— Check status at: https://etherscan.io/tx/" + tx_hash)
         return True
 
     except Exception as e:
-        print(f"âš ï¸ Verification check failed: {e}")
+        print(f"⚠️ Verification check failed: {e}")
         print("ðŸ”— Manual verification: https://etherscan.io/tx/" + tx_hash)
         return True
 
@@ -317,12 +317,12 @@ def main():
         print("\n" + "=" * 80)
         print("ðŸŽ¯ TRANSACTION SUMMARY")
         print("=" * 80)
-        print(f"âœ… Status: SUCCESS")
+        print(f"✅ Status: SUCCESS")
         print(f"ðŸ’° Amount: {AMOUNT} ETH")
         print(f"ðŸŽ¯ Recipient: {TARGET_ADDRESS}")
         print(f"ðŸ“ Transaction Hash: {tx_hash}")
         print(f"ðŸ¦ Source: Ethereum Reserve Vault")
-        print(f"âš™ï¸ Service: BunkerVaultController")
+        print(f"⚙️ Service: BunkerVaultController")
         print(f"ðŸŒ Network: Ethereum Mainnet")
         print(f"ðŸ”— Etherscan: https://etherscan.io/tx/{tx_hash}")
         print("=" * 80)

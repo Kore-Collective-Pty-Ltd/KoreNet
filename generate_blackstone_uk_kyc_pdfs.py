@@ -30,6 +30,7 @@ import hmac
 import json
 import logging
 import os
+import sys
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -49,6 +50,13 @@ from reportlab.platypus import (
     Spacer,
     Table,
     TableStyle,
+)
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
 )
 
 logging.basicConfig(level=logging.INFO)
@@ -1768,6 +1776,10 @@ class SovereignTradeKYCGenerator:
         ncd_uv_sigs = generate_all_uv_signatures("NCD-FINAL-PACK")
 
         for i, ncd in enumerate(NCD_CONFIGS, 1):
+            # Fail-closed: refuse to assert external-CSD depository registration
+            # unless the (CSD, ISIN) pair is independently attested.
+            require_verified_custody_registration("EUROCLEAR", ncd["isin"])
+            require_verified_custody_registration("CLEARSTREAM", ncd["isin"])
             euroclear_id = generate_verification_hash(f"EUROCLEAR|{ncd['isin']}")[
                 :12
             ].upper()

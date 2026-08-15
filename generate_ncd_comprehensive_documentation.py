@@ -27,6 +27,19 @@ from reportlab.platypus import (
 )
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT, TA_JUSTIFY
 
+import sys as _sys
+_sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+try:
+    from custody_registration_guard import require_verified_custody_registration
+except Exception:  # pragma: no cover - guard import must never be silently bypassed
+    def require_verified_custody_registration(system, instrument_id):
+        raise RuntimeError(
+            "custody_registration_guard unavailable; refusing to emit "
+            f"{system} registration for {instrument_id} (fail-closed)"
+        )
+
 
 # Kore Collective Official Details
 KORE_COLLECTIVE = {
@@ -352,6 +365,9 @@ def generate_isin_registration_certificate(ncd_data: dict, output_dir: str, styl
 
 def generate_clearstream_registration(ncd_data: dict, output_dir: str, styles) -> str:
     """Generate Clearstream Registration Documentation PDF."""
+    require_verified_custody_registration(
+        "CLEARSTREAM", ncd_data.get('isin') or ncd_data.get('ncd_id')
+    )
     company_slug = ncd_data['issuer']['company_name'].lower().replace('.', '_').replace(' ', '_')
     filename = f"{company_slug}_clearstream_registration.pdf"
     filepath = os.path.join(output_dir, filename)

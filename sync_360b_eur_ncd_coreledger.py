@@ -10,6 +10,14 @@ NO SIMULATION - PRODUCTION MODE ONLY
 
 import os
 import sys
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 import json
 import time
 import hmac
@@ -184,6 +192,7 @@ class NCDCoreLedgerSync:
         }
 
     def _register_asset(self) -> dict:
+        require_verified_custody_registration("DEPOSITORY", NCD_CONFIG["isin"])
         return {
             "asset_id": f"CL-ASSET-{NCD_CONFIG['ncd_id']}",
             "asset_type": "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT",

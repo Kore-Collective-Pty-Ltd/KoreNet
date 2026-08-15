@@ -38,6 +38,7 @@ MIGRATIONS_DIR = REPO_ROOT / "Fabric.Data" / "Migrations"
 PRODUCT_VERSION = "10.0.3"
 
 MIGRATION_IDS = [
+    "20260801000001_EnsureFabricSchemas",
     "20251226015500_AddIsClientFacingToBankAccountPairing",
     "20260114045300_FoundationalInvariantsSchema",
     "20260114063900_AddSentinelShadowModeTables",
@@ -59,6 +60,47 @@ MIGRATION_IDS = [
     "20260713000000_LinkBryanKmaUmaToBanking",
     "20260713010000_LinkBryanKcsaVaultsToBanking",
 ]
+
+# Structural DDL backfill: every remaining Fabric.Data migration whose script is
+# pure CREATE ... IF NOT EXISTS. Applying these closes the gap between the repo
+# and the live database without creating a single row.
+#
+# Deliberately EXCLUDED, requiring explicit operator selection because they write
+# rows or alter money precision:
+#   20260105_AddOpsControlPlaneSchema            (2 DML)
+#   20260523000001_AddEntitiesSchema             (1 DML)
+#   20260524000000_FixCreditLinesPrecision       (unguarded ALTER on credit-line precision)
+#   20260525173000_Link4one7VirtualCardToBryanMaiden (4 DML - card linkage)
+#   20260607000001_SeedRoyalDragonVaults         (3 DML - vault balances)
+#   20260608180000_ActivateKoreOneBlackCard      (1 DML - card activation)
+#   20260608193000_ActivateInvestecDebitCard     (1 DML - card activation)
+#   AddKoreIdSupport                             (no IF NOT EXISTS guard)
+#   AddUETRGenerationFunctions                   (1 DML)
+#   CreateReAnchorBankAccountPairingsProcedure   (2 DML)
+#   CreateReAnchorLedgerTransactionsProcedure    (10 DML - ledger re-anchoring)
+#
+# Excluded as STALE - the script no longer matches the live schema and must be
+# reconciled before it can be applied (verified by trial-apply under a rollback):
+#   CreateSettlementTransactionsTable  indexes bank_id; live table has bank_swift and no bank_id
+#   20260523000001_AddEntitiesSchema   indexes credit_lines.kore_id; live column is operation_kore_id
+#   AddKoreIdSupport                T-SQL dialect (NVARCHAR, unquoted VaultRecords)
+#   AddUETRGenerationFunctions      MySQL dialect (DELIMITER //)
+STRUCTURAL_BACKFILL = [
+    "20260107_AddDashboardSchema",
+    "20260115_AddTeamsIntegrationSchema",
+    "20260723021000_AddKoreIdForcedSettlementAttempts",
+    "20260731000001_AddBusinessSuiteEventStoreIndexes",
+    "CreateAuditLedgerReAnchorTable",
+    "CreateAuditVisibilityRepairsTable",
+    "CreateBeneficiariesTable",
+    "CreateCardOperationsTables",
+    "CreateKoreIdAnchorsTable",
+    "CreateStagedTransactionsTable",
+    "CreateULLSnapshotsTable",
+    "CreateVaultForcedCreditsTable",
+]
+
+MIGRATION_IDS = MIGRATION_IDS + STRUCTURAL_BACKFILL
 
 
 def parse_conn(raw: str) -> dict:
@@ -92,6 +134,46 @@ def table_exists(cur, table: str, schema: str = "public") -> bool:
     return bool(cur.fetchone()[0])
 
 
+def _split_statements(body: str) -> list[str]:
+    """Split on semicolons that are not inside a string or a $tag$-quoted block."""
+    statements: list[str] = []
+    buf: list[str] = []
+    i, n = 0, len(body)
+    quote: str | None = None  # "'" or a full dollar tag such as "$$" or "$fn$"
+    while i < n:
+        ch = body[i]
+        if quote is None:
+            if ch == "'":
+                quote = "'"
+            elif ch == "$":
+                end = body.find("$", i + 1)
+                tag = body[i : end + 1] if end != -1 else ""
+                if tag and all(c.isalnum() or c == "_" for c in tag[1:-1]):
+                    quote = tag
+                    buf.append(tag)
+                    i += len(tag)
+                    continue
+            elif ch == ";":
+                statements.append("".join(buf).strip())
+                buf = []
+                i += 1
+                continue
+        elif quote == "'":
+            if ch == "'":
+                quote = None
+        elif body.startswith(quote, i):
+            buf.append(quote)
+            i += len(quote)
+            quote = None
+            continue
+        buf.append(ch)
+        i += 1
+    tail = "".join(buf).strip()
+    if tail:
+        statements.append(tail)
+    return [s for s in statements if s]
+
+
 def _execute_sql_script(cur, sql: str) -> int:
     """Execute a multi-statement SQL script (psycopg2 runs one statement per execute)."""
     lines = []
@@ -99,9 +181,13 @@ def _execute_sql_script(cur, sql: str) -> int:
         if line.strip().startswith("--"):
             continue
         lines.append(line)
-    body = "\n".join(lines)
-    statements = [s.strip() for s in body.split(";") if s.strip()]
+    statements = _split_statements("\n".join(lines))
     for stmt in statements:
+        # The applier owns the transaction; a script that commits mid-run breaks
+        # rollback-on-failure and escapes savepoint-based trial runs.
+        head = stmt.lstrip().split(None, 1)[0].upper() if stmt.strip() else ""
+        if head in {"COMMIT", "ROLLBACK", "BEGIN", "START", "SAVEPOINT"}:
+            raise RuntimeError(f"migration contains transaction-control statement: {head}")
         cur.execute(stmt)
     return len(statements)
 
@@ -149,6 +235,22 @@ def main():
     )
     already_applied = {r[0] for r in cur.fetchall()}
     print("Already in history:", already_applied or "(none)")
+
+    # Schemas must exist before any migration that targets a non-public schema.
+    apply_or_skip(
+        cur,
+        "20260801000001_EnsureFabricSchemas",
+        already_applied,
+        apply_fn=lambda: apply_sql_file(cur, "20260801000001_EnsureFabricSchemas"),
+    )
+
+    for structural_id in STRUCTURAL_BACKFILL:
+        apply_or_skip(
+            cur,
+            structural_id,
+            already_applied,
+            apply_fn=lambda sid=structural_id: apply_sql_file(cur, sid),
+        )
 
     history_only = [
         "20251226015500_AddIsClientFacingToBankAccountPairing",

@@ -1,0 +1,296 @@
+# KoreNet MCP skills + testing servers.
+#
+# Both are dual-transport (stdio for local IDE use, StreamableHTTP at /mcp for the
+# cluster) and both WRITE to disk, so each gets an emptyDir at its write root while
+# keeping readOnlyRootFilesystem: true.
+#
+# NOTE: these servers expose ONLY /readyz and /mcp - there is no /healthz - so the
+# liveness probe deliberately targets /readyz as well.
+#
+#   az acr build --registry korenetsacr --image mcp/skills:1.0.0 \
+#     --file Tools/mcp-skills-server/Dockerfile Tools/mcp-skills-server
+#   az acr build --registry korenetsacr --image mcp/testing:1.0.0 \
+#     --file Tools/mcp-testing-server/Dockerfile Tools/mcp-testing-server
+#   kubectl apply -f deploy/k8s/mcp-skills-testing.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-skills
+  namespace: korenet-copilot
+  labels:
+    app: mcp-skills
+    app.kubernetes.io/name: mcp-skills
+    app.kubernetes.io/part-of: korenet-mcp-fleet
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-skills
+  template:
+    metadata:
+      labels:
+        app: mcp-skills
+        app.kubernetes.io/name: mcp-skills
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: mcp-brain-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp-skills
+          image: korenetsacr.azurecr.io/mcp/skills:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: MCP_HTTP_ENABLED
+              value: "true"
+            - name: HEALTH_PORT
+              value: "8080"
+            - name: SKILLS_ROOT
+              value: /data/skills
+            # Canonical namespace. korenet-bus.servicebus.windows.net does NOT exist.
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: korenet-servicebus.servicebus.windows.net
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 25
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: skills-data
+              mountPath: /data/skills
+          resources:
+            requests:
+              cpu: 50m
+              memory: 96Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: skills-data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-skills
+  namespace: korenet-copilot
+  labels:
+    app: mcp-skills
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: http
+      name: http
+  selector:
+    app: mcp-skills
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-testing
+  namespace: korenet-copilot
+  labels:
+    app: mcp-testing
+    app.kubernetes.io/name: mcp-testing
+    app.kubernetes.io/part-of: korenet-mcp-fleet
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-testing
+  template:
+    metadata:
+      labels:
+        app: mcp-testing
+        app.kubernetes.io/name: mcp-testing
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: mcp-brain-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp-testing
+          image: korenetsacr.azurecr.io/mcp/testing:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: MCP_HTTP_ENABLED
+              value: "true"
+            - name: HEALTH_PORT
+              value: "8080"
+            - name: TEST_RESULTS_ROOT
+              value: /data/test-results
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: korenet-servicebus.servicebus.windows.net
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 25
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: results-data
+              mountPath: /data/test-results
+          resources:
+            requests:
+              cpu: 50m
+              memory: 96Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: results-data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-testing
+  namespace: korenet-copilot
+  labels:
+    app: mcp-testing
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: http
+      name: http
+  selector:
+    app: mcp-testing
+---
+# Ingresses so the hub can reach these over HTTP instead of spawning them per
+# workstation. Plain TLS, matching the other MCP ingresses: the VS Code hub sends
+# no client certificate, so an mTLS ingress here would return 400 and the server
+# would be unreachable.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-skills
+  namespace: korenet-copilot
+  labels:
+    app: mcp-skills
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: mcp_skills_route
+    nginx.ingress.kubernetes.io/session-cookie-path: /mcp
+    nginx.ingress.kubernetes.io/session-cookie-expires: "3600"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "3600"
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - mcp-skills.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-skills.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-skills
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-testing
+  namespace: korenet-copilot
+  labels:
+    app: mcp-testing
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/session-cookie-name: mcp_testing_route
+    nginx.ingress.kubernetes.io/session-cookie-path: /mcp
+    nginx.ingress.kubernetes.io/session-cookie-expires: "3600"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "3600"
+    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - mcp-testing.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-testing.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-testing
+                port:
+                  number: 80

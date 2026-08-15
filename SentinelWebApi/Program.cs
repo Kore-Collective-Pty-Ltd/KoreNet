@@ -221,6 +221,7 @@ builder.Services.AddHostedService<AutomatedSecretRotationService>();
 builder.Services.AddScoped<ICallableVaultService, CallableVaultService>();
 builder.Services.AddScoped<ISovereignTransferAuthorizationService, SovereignTransferAuthorizationService>();
 builder.Services.AddSingleton<IFabricVaultClient, FabricVaultClient>();
+builder.Services.AddSingleton<IBankRailClient, BankRailClient>();
 
 // Gate API services for Genesis execution gating
 builder.Services.AddSingleton<SentinelWebApi.Controllers.IGateDecisionStore, GateDecisionStore>();

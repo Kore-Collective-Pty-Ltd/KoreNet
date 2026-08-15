@@ -35,7 +35,7 @@ CONFIRMATION PHRASE:
 Authority: Bryan Wayne Maiden - Sovereign Governor
 DAO: Kore Society Sovereign DAO Cooperative
 Platform: KoreNet Sovereign Settlement Stack v7.7.7
-Author: Copilot Prime
+Author: KoreNet Prime
 Created: 2026-06-09
 Enhanced: 2026-06-11 (Omega Ultra Apex Sovereign elevation)
 """

@@ -104,7 +104,7 @@ def create_sovereign_collateral_vault(auth_token):
 
     if response.status_code == 200:
         result = response.json()
-        print(f"âœ… Sovereign collateral vault created successfully:")
+        print(f"✅ Sovereign collateral vault created successfully:")
         print(f"   Vault ID: {result.get('vaultId')}")
         print(
             f"   Shared Ownership: Julius Divinigracia & #NotOnMyF!@kingContinent (#NOMFC) [registered: The 4one7 Movement NPO]"
@@ -130,7 +130,7 @@ def create_sovereign_collateral_vault(auth_token):
         print(f"   Gold Certificate ID: {result.get('goldCertificateId')}")
         return result.get("vaultId")
     else:
-        print(f"âŒ Sovereign collateral vault creation failed: {response.status_code}")
+        print(f"❌ Sovereign collateral vault creation failed: {response.status_code}")
         print(f"   Error: {response.text}")
         return None
 
@@ -153,7 +153,7 @@ def main():
 
     auth_token = get_auth_token()
     if not auth_token:
-        print("âŒ Cannot proceed without authentication")
+        print("❌ Cannot proceed without authentication")
         return
 
     vault_id = create_sovereign_collateral_vault(auth_token)
@@ -174,28 +174,28 @@ def main():
     if vault_id:
         print("\nðŸŽ‰ Sovereign infinity global collateral account pairing completed!")
         print(
-            "   âœ… Shared vault ownership established (#NOMFC branding; registered entity remains The 4one7 Movement NPO):"
+            "   ✅ Shared vault ownership established (#NOMFC branding; registered entity remains The 4one7 Movement NPO):"
         )
         print("      - Julius Divinigracia")
         print(
             "      - #NotOnMyF!@kingContinent (#NOMFC) [registered: The 4one7 Movement NPO]"
         )
-        print("   âœ… Global collateral accounts paired:")
+        print("   ✅ Global collateral accounts paired:")
         print("      - Spiritual Wonder Boy")
         print("      - White Spiritual Boy (2398521453)")
         print("      - Indrawan Hery Widyanto (103.357.777)")
-        print("   âœ… Authority structure configured:")
+        print("   ✅ Authority structure configured:")
         print("      - Manny Potes")
         print("      - Bryan Maiden")
         print("      - Thabiso Mokoena")
-        print("   âœ… Shared escrow facility enabled")
-        print("   âœ… Nostro account linking established")
-        print("   âœ… Infinity features activated")
-        print("   âœ… Gold certificates generation enabled")
-        print("   âœ… Multi-signature threshold: 3 of 8 signers")
+        print("   ✅ Shared escrow facility enabled")
+        print("   ✅ Nostro account linking established")
+        print("   ✅ Infinity features activated")
+        print("   ✅ Gold certificates generation enabled")
+        print("   ✅ Multi-signature threshold: 3 of 8 signers")
         return vault_id
     else:
-        print("\nâš ï¸  Sovereign collateral account pairing failed")
+        print("\n⚠️  Sovereign collateral account pairing failed")
         print(
             "   Note: Authentication may be required. Set KORENET_EMAIL and KORENET_PASSWORD environment variables."
         )

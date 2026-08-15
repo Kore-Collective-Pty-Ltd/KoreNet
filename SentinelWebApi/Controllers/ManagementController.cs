@@ -802,36 +802,11 @@ public class ManagementController : ControllerBase
         }
     }
     
-    private async Task<string> GenerateMT103Trace(string transferId, PhilippineBankTransferRequest request)
+    private Task<string> GenerateMT103Trace(string transferId, PhilippineBankTransferRequest request)
     {
-        // PRODUCTION: Real management operation via service
-        
-        var mt103Template = @"
-:20:{0}
-:23B:CRED
-:32A:{1}{2}{3:F2}
-:50K:/GB29BARC20031234567890
-KCSA VAULT OPERATIONS
-KORENET SOVEREIGN ACCOUNT
-:59:/{4}
-{5}
-{6}
-:70:SWIFT TRANSFER - PHILIPPINE NATIONAL BANK
-ADVANCED RECOVERY SYSTEMS, INC.
-:71A:OUR
-:72:/ACC/LICK VALIDATED
-/INS/SWIFT-TRANSFER
-/REF/TRACE ID {0}";
-
-        return string.Format(mt103Template, 
-            transferId, 
-            DateTime.UtcNow.ToString("yyMMdd"),
-            request.Currency,
-            request.Amount,
-            request.AccountNumber,
-            request.AccountHolder,
-            request.BankName);
+        return BankIssuedDocument.RequiredAsync(nameof(GenerateMT103Trace));
     }
+
 
     /// <summary>
     /// Process South African Transfer.
@@ -1012,73 +987,17 @@ ADVANCED RECOVERY SYSTEMS, INC.
         return await ProcessABNAMROTransfer(request);
     }
 
-    private async Task<string> GenerateABNAMROMT103Trace(string transferId, ABNAMROTransferRequest request)
+    private Task<string> GenerateABNAMROMT103Trace(string transferId, ABNAMROTransferRequest request)
     {
-        // PRODUCTION: Real management operation via service
-        
-        var mt103Template = @"
-:20:{0}
-:23B:CRED
-:32A:{1}{2}{3:F2}
-:50K:/GB29BARC20031234567890
-KCSA VAULT OPERATIONS
-KORENET SOVEREIGN ACCOUNT
-:59:/{4}
-{5}
-ABN AMRO BANK N.V.
-:70:SEPA TRANSFER - {6}
-{7}
-:71A:OUR
-:72:/ACC/LICK VALIDATED
-/INS/SEPA-TRANSFER
-/REF/TRACE ID {0}
-/KORE/{8}";
-
-        return string.Format(mt103Template, 
-            transferId, 
-            DateTime.UtcNow.ToString("yyMMdd"),
-            request.Currency,
-            request.Amount,
-            request.SwiftCode,
-            request.AccountHolder,
-            request.Purpose.ToUpper(),
-            request.BankName,
-            request.KoreID);
+        return BankIssuedDocument.RequiredAsync(nameof(GenerateABNAMROMT103Trace));
     }
 
-    private async Task<string> GenerateSouthAfricanMT103Trace(string transferId, SouthAfricanBankTransferRequest request, string koreId)
-    {
-        // PRODUCTION: Real management operation via service
-        
-        var traceTemplate = @"
-:20:{0}
-:23B:CRED
-:32A:{1}ZAR{2:F2}
-:50K:/ZA29{3}
-KCSA VAULT OPERATIONS
-SOUTH AFRICAN EFT TRANSFER
-:59:/{4}
-{5}
-{6}
-:70:EFT TRANSFER - {7}
-KOREID: {8}
-:71A:OUR
-:72:/ACC/LICK VALIDATED
-/INS/SA-EFT TRANSFER
-/REF/{7}
-/KOREID/{8}";
 
-        return string.Format(traceTemplate,
-            transferId,
-            DateTime.UtcNow.ToString("yyMMdd"),
-            request.Amount,
-            request.BankName.ToUpper().Replace(" ", ""),
-            request.AccountNumber,
-            request.AccountNumber.Contains("wilko") ? "WILKO ACCOUNTING" : "ACCOUNT HOLDER",
-            request.BankName.ToUpper(),
-            request.Reference,
-            koreId);
+    private Task<string> GenerateSouthAfricanMT103Trace(string transferId, SouthAfricanBankTransferRequest request, string koreId)
+    {
+        return BankIssuedDocument.RequiredAsync(nameof(GenerateSouthAfricanMT103Trace));
     }
+
 }
 
 

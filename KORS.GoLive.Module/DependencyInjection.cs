@@ -2,20 +2,21 @@ using Common.Fabric.Services.Sentinel;
 using CoreBanking.Connectors.Module;
 using KORS.GoLive.Module.Services;
 using MessagingRail.Adapters.Module;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace KORS.GoLive.Module;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddKorsGoLive(this IServiceCollection services)
+    public static IServiceCollection AddKorsGoLive(this IServiceCollection services, IConfiguration configuration)
     {
         // Register IMemoryCache for byte-level caching (graph, profiles, etc.)
         services.AddMemoryCache();
 
         // Register upstream modules
-        services.AddCoreBankingConnectors();
-        services.AddMessagingRailAdapters();
+        services.AddCoreBankingConnectors(configuration);
+        services.AddMessagingRailAdapters(configuration);
 
         // Register the service-to-service JWT auth handler
         services.AddTransient<ServiceJwtDelegatingHandler>();

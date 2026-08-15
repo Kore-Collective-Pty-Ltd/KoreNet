@@ -19,7 +19,7 @@ from typing import List, Tuple
 # (agentId, displayName, tier, capabilities)
 FLEET_ROSTER: List[Tuple[str, str, int, List[str]]] = [
     ("sovereign-cloud", "Sovereign Cloud", 2, ["apex", "engineering", "ops", "azure"]),
-    ("copilot-prime", "Copilot Prime", 2, ["apex", "engineering", "testing"]),
+    ("copilot-prime", "KoreNet Prime", 2, ["apex", "engineering", "testing"]),
     ("benjii-prime", "Benjii Prime", 2, ["orchestration", "koreid", "quest", "quantum"]),
     ("the-commander", "The Commander", 2, ["tactical", "orchestration"]),
     ("admiral-togo", "Admiral Togo", 2, ["routing", "multi-rail-settlement"]),

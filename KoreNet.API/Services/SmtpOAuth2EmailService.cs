@@ -49,10 +49,16 @@ namespace KoreNet.API.Services
 
             _tenantId = _configuration["MicrosoftGraph:TenantId"]
                 ?? Environment.GetEnvironmentVariable("AZURE_TENANT_ID") ?? "";
+
+            // Graph app-only requires an App Registration. Under AKS Workload Identity
+            // AZURE_CLIENT_ID is a managed identity, which Entra rejects on the
+            // client-secret flow (AADSTS7000232), so never fall back to it there.
+            var underWorkloadIdentity = !string.IsNullOrEmpty(
+                Environment.GetEnvironmentVariable("AZURE_FEDERATED_TOKEN_FILE"));
             _clientId = _configuration["MicrosoftGraph:ClientId"]
-                ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_ID") ?? "";
+                ?? (underWorkloadIdentity ? null : Environment.GetEnvironmentVariable("AZURE_CLIENT_ID")) ?? "";
             _clientSecret = _configuration["MicrosoftGraph:ClientSecret"]
-                ?? Environment.GetEnvironmentVariable("AZURE_CLIENT_SECRET") ?? "";
+                ?? (underWorkloadIdentity ? null : Environment.GetEnvironmentVariable("AZURE_CLIENT_SECRET")) ?? "";
 
             _isConfigured = !string.IsNullOrEmpty(_tenantId)
                 && !string.IsNullOrEmpty(_clientId)
@@ -66,7 +72,7 @@ namespace KoreNet.API.Services
             }
             else
             {
-                _logger.LogError("CRITICAL: Microsoft Graph credentials not configured - email sending DISABLED. Set AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET environment variables.");
+                _logger.LogError("CRITICAL: Microsoft Graph credentials not configured - email sending DISABLED. Set MicrosoftGraph:TenantId, MicrosoftGraph:ClientId and MicrosoftGraph:ClientSecret to an App Registration.");
             }
         }
 

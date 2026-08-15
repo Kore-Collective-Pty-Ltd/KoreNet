@@ -11,8 +11,25 @@ using Microsoft.Extensions.Logging;
 
 namespace Common.Fabric.Security
 {
+    /// <summary>
+    /// Enforcement posture for the nginx <c>auth_request</c> sovereign-gate subrequest.
+    /// </summary>
+    public enum ZeroTrustGateProbeMode
+    {
+        /// <summary>Legacy: admit every gate probe unconditionally. Retained only for emergency rollback.</summary>
+        Bypass = 0,
+
+        /// <summary>Validate the probe and log what would be denied, but still admit it.</summary>
+        Audit = 1,
+
+        /// <summary>Validate the probe and deny when it fails.</summary>
+        Enforce = 2,
+    }
+
     public class ZeroTrustMiddleware
     {
+        private const string GateProbePath = "/api/v1/fleet/zero-trust/validate";
+
         private readonly RequestDelegate _next;
         private readonly ILogger<ZeroTrustMiddleware> _logger;
         private readonly IMilitaryGradeSecurity _security;
@@ -22,6 +39,7 @@ namespace Common.Fabric.Security
         private readonly bool _enabled;
         private readonly DateTime? _disabledUntil;
         private readonly IZeroTrustIpAllowlist? _ipAllowlist;
+        private readonly ZeroTrustGateProbeMode _gateProbeMode;
 
         public ZeroTrustMiddleware(
             RequestDelegate next,
@@ -38,6 +56,10 @@ namespace Common.Fabric.Security
                 ?? new[] { "10.224.0.0/16", "10.0.0.0/16", "10.244.0.0/16" };
             _universalMtlsEnabled = configuration.GetValue<bool>("ZeroTrust:UniversalMtlsEnabled", true);
             _enabled = configuration.GetValue<bool>("ZeroTrust:Enabled", true);
+            _gateProbeMode = Enum.TryParse<ZeroTrustGateProbeMode>(
+                configuration.GetValue<string>("ZeroTrust:GateProbeMode"), ignoreCase: true, out var probeMode)
+                ? probeMode
+                : ZeroTrustGateProbeMode.Audit;
 
             var disabledUntilRaw = configuration.GetValue<string>("ZeroTrust:DisabledUntil");
             if (!string.IsNullOrEmpty(disabledUntilRaw)
@@ -89,6 +111,30 @@ namespace Common.Fabric.Security
             }
 
             var isValid = await ValidateRequestAsync(context, requestId);
+
+            // Staged rollout for the sovereign-gate probe. Under Bypass/Audit a failing
+            // probe is still admitted so the gate cannot black-hole live traffic before
+            // the denial volume has been reviewed.
+            if (!isValid && IsSovereignGateProbe(context) && _gateProbeMode != ZeroTrustGateProbeMode.Enforce)
+            {
+                if (_gateProbeMode == ZeroTrustGateProbeMode.Audit)
+                {
+                    var auditIp = context.Request.Headers["X-Real-IP"].FirstOrDefault()
+                                  ?? context.Request.Headers["X-Forwarded-For"].FirstOrDefault()?.Split(',')[0].Trim()
+                                  ?? context.Connection.RemoteIpAddress?.ToString();
+                    _logger.LogWarning(
+                        "ZeroTrust gate probe WOULD BE DENIED under Enforce. RequestId: {RequestId}, ClientIp: {ClientIp}, OriginalUri: {OriginalUri}",
+                        requestId, auditIp, context.Request.Headers["X-Original-URI"].FirstOrDefault());
+                    await _security.LogSecurityEventAsync(
+                        "ZeroTrust_GateProbeAudit",
+                        $"RequestId: {requestId}, ClientIp: {auditIp}, OriginalUri: {context.Request.Headers["X-Original-URI"].FirstOrDefault()}",
+                        SecurityLevel.High
+                    );
+                }
+
+                isValid = true;
+            }
+
             if (!isValid)
             {
                 _logger.LogWarning("ZeroTrust request validation failed. RequestId: {RequestId}, Path: {Path}",
@@ -201,6 +247,10 @@ namespace Common.Fabric.Security
                    path.StartsWithSegments("/api/dashboard");
         }
 
+        private static bool IsSovereignGateProbe(HttpContext context) =>
+            context.Request.Path.StartsWithSegments(GateProbePath)
+            && HttpMethods.IsGet(context.Request.Method);
+
         private async Task<bool> ValidateRequestAsync(HttpContext context, string requestId)
         {
             if (context.Request.Path.StartsWithSegments("/api/v1/zero-trust/register-ip") &&
@@ -209,17 +259,12 @@ namespace Common.Fabric.Security
                 return true;
             }
 
-            // nginx auth_request subrequest: allow in-cluster gate probe without external IP allowlist.
-            if (context.Request.Path.StartsWithSegments("/api/v1/fleet/zero-trust/validate") &&
-                HttpMethods.IsGet(context.Request.Method))
-            {
-                var probe = context.Request.Headers["X-Zero-Trust-Probe"].FirstOrDefault();
-                if (string.Equals(probe, "sovereign-gate", StringComparison.OrdinalIgnoreCase))
-                    return true;
-                var remote = context.Connection.RemoteIpAddress;
-                if (remote != null && IsInTrustedCidr(remote))
-                    return true;
-            }
+            // The nginx auth_request subrequest is deliberately NOT short-circuited here.
+            // It previously returned true whenever nginx stamped X-Zero-Trust-Probe, and again
+            // on the connection IP - which on a subrequest is always the ingress controller pod,
+            // inside a trusted CIDR. Either check admitted every request the gate was meant to
+            // guard. Validation now proceeds normally so the probe is judged on the ORIGINAL
+            // caller via X-Real-IP / X-Forwarded-For, as the endpoint contract requires.
 
             if (context.Request.Path.StartsWithSegments("/api/v1/zero-trust/validate-ip") &&
                 HttpMethods.IsGet(context.Request.Method))

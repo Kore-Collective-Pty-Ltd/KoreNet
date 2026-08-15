@@ -40,16 +40,23 @@ DEFAULT_REGISTRY = os.path.join(
 # PUT, PATCH, DELETE, no arming flag, and no runbook-executor call anywhere.
 _ALLOWED_METHOD = "GET"
 
+# Non-secret probe marker; fleet governance endpoints 403 without it.
+_GOVERNANCE_PROBE_HEADER = "X-Governance-Probe"
+_GOVERNANCE_PROBE_VALUE = os.environ.get(
+    "FLEET_GOVERNANCE_PROBE_KEY", "sovereign-fleet-readiness"
+)
+
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def http_get(url: str, timeout: float) -> dict:
+def http_get(url: str, timeout: float, headers: dict | None = None) -> dict:
     """Read-only GET probe. Returns a result dict; never raises to caller."""
     started = time.monotonic()
     ctx = ssl.create_default_context()
-    req = urllib.request.Request(url, method=_ALLOWED_METHOD)
+    req = urllib.request.Request(url, method=_ALLOWED_METHOD,
+                                 headers=headers or {})
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
             body = resp.read(4096).decode("utf-8", errors="replace")
@@ -73,8 +80,9 @@ def probe_control_planes(registry_path: str, timeout: float) -> list[dict]:
     with open(registry_path, "r", encoding="utf-8") as fh:
         registry = json.load(fh)
     results = []
+    headers = {_GOVERNANCE_PROBE_HEADER: _GOVERNANCE_PROBE_VALUE}
     for cp in registry.get("controlPlanes", []):
-        r = http_get(cp["url"], timeout)
+        r = http_get(cp["url"], timeout, headers)
         r.update({"id": cp.get("id"), "plane": cp.get("plane")})
         results.append(r)
     return results
@@ -87,7 +95,10 @@ def probe_pnr(timeout: float) -> dict:
         return {"configured": False, "ok": False,
                 "reason": "PNR_PREFLIGHT_URL not set (fail-closed)"}
     url = base.rstrip("/") + "/api/v1/pnr/go-live/status"
-    r = http_get(url, timeout)
+    # Same env-var names the runbook-executor uses; PNR 401s without the bearer.
+    token = os.environ.get("PNR_PREFLIGHT_TOKEN")
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    r = http_get(url, timeout, headers)
     state = killswitch = None
     if r.get("body"):
         try:
@@ -97,7 +108,9 @@ def probe_pnr(timeout: float) -> dict:
         except json.JSONDecodeError:
             pass
     # GREEN requires a reachable PNR reporting Armed AND killswitch not armed.
-    green = bool(r["ok"] and state == "Armed" and killswitch is False)
+    # PNR serves the enum numerically (1 == Armed); accept both forms.
+    armed = state in ("Armed", "armed", 1, "1")
+    green = bool(r["ok"] and armed and killswitch is False)
     return {"configured": True, "ok": green, "url": url,
             "state": state, "killSwitchArmed": killswitch,
             "httpError": r.get("error")}

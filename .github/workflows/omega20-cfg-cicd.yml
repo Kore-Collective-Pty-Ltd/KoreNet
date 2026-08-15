@@ -110,10 +110,9 @@ jobs:
             Tools/mcp-config-drift-intelligence-server
 
   # First-time prod deploy requires Key Vault secrets (cfg-lick-key,
-  # korenet-jwt-public-key, korenet-pg-connection-string) provisioned and a
-  # one-time `kubectl apply -f deploy/omega20/config-drift-intelligence/k8s.yaml`
-  # bootstrap. Kept behind workflow_dispatch so a human runs it after
-  # provisioning; the health gate auto-rolls-back on failure.
+  # korenet-jwt-public-key, korenet-pg-connection-string) and workload identity
+  # configuration to be provisioned. Kept behind workflow_dispatch so a human
+  # runs it after provisioning; rendering and apply fail closed before rollout.
   deploy:
     needs: build-and-push
     if: github.event_name == 'workflow_dispatch'
@@ -129,6 +128,18 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Get AKS credentials
         run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+      - name: Apply manifests (first-deploy safe)
+        env:
+          KEYVAULT_NAME: ${{ vars.KEYVAULT_NAME }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          CFG_WORKLOAD_IDENTITY_CLIENT_ID: ${{ vars.CFG_WORKLOAD_IDENTITY_CLIENT_ID }}
+        run: |
+          rendered_manifest="${RUNNER_TEMP}/omega20-cfg-k8s.yaml"
+          bash scripts/ci/render-k8s-manifest.sh \
+            deploy/omega20/config-drift-intelligence/k8s.yaml "$rendered_manifest" \
+            KEYVAULT_NAME AZURE_TENANT_ID CFG_WORKLOAD_IDENTITY_CLIENT_ID
+          kubectl apply --dry-run=server -f "$rendered_manifest"
+          kubectl apply -f "$rendered_manifest"
       - name: Roll out new images
         run: |
           TAG="${{ needs.build-and-push.outputs.tag }}"

@@ -1,4 +1,4 @@
-# KoreTradeX Trade Finance — hardened, non-root, propose-only.
+# KoreTradeX Trade Finance — hardened, authenticated operator workflow.
 # Documentary credit (UCP 600) + receivables/supply-chain finance + counterparty
 # risk. NEVER executes value movement — payment/finance/settlement are gated
 # runbook-executor actions (CONFIRM RUNBOOK EXECUTION + PNR preflight).
@@ -50,17 +50,29 @@ spec:
             - containerPort: 8080
           env:
             - name: SERVICE_BUS_NAMESPACE_FQDN
-              valueFrom:
-                configMapKeyRef:
-                  name: korenet-eventbus
-                  key: namespaceFqdn
-                  optional: true
+              value: korenet-servicebus.servicebus.windows.net
+            - name: KORETRADEX_EVENT_TOPIC
+              value: korenet-trade-events
+            - name: KORETRADEX_REQUIRE_EVENTBUS
+              value: "true"
             - name: KORENET_PG_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
-                  name: koretradex-secrets
-                  key: pgConnectionString
-                  optional: true
+                  name: korenet-secrets
+                  key: KORENET_PG_CONNECTION_STRING
+            - name: KORETRADEX_REQUIRE_PERSISTENCE
+              value: "true"
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: KORENET_JWT_SECRET
+            - name: JWT_ISSUER
+              value: korenet-admin-portal
+            - name: JWT_AUDIENCE
+              value: korenet-admin
+            - name: KORETRADEX_OPERATOR_ROLES
+              value: admin,superadmin,trading_operator,treasury_operator
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

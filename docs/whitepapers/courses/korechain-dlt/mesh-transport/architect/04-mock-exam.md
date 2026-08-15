@@ -1,4 +1,4 @@
-﻿# KoreChain-DLT Mesh & Transport Architect â€” Mock Examination
+﻿# KoreChain-DLT Mesh & Transport Architect — Mock Examination
 
 **Credential:** `KN-X-DLT-MT`
 **Reference:** `KN-CM-DLT-MT-X-001`
@@ -10,7 +10,7 @@ Candidates must answer ALL questions in Section A, ONE scenario in Section B, TW
 
 ---
 
-## Section A â€” Knowledge and Reasoning (60 marks)
+## Section A — Knowledge and Reasoning (60 marks)
 
 *Answer all 18 questions. Marks are shown beside each question.*
 
@@ -102,7 +102,7 @@ Candidates must answer ALL questions in Section A, ONE scenario in Section B, TW
 
 **Q-A-15 (4 marks).** A corridor Architect is designing a zone-sharded mesh topology for 60 nodes across three geographic zones. Describe the key architectural considerations for zone-shard boundary design and identify the evidence pipeline risk unique to sharded topologies.
 
-**Model answer guidance.** Key considerations: (1) shard boundary must align with network latency boundaries â€” intra-shard peers should have sub-50ms RTT; (2) cross-shard routing must use `CorridorSdn` flow rules that preserve evidence record ordering across shard boundaries; (3) the shard coordinator nodes (which handle cross-shard gossip relay) must be highly available, as their failure isolates shards; (4) capacity planning must account for cross-shard evidence relay overhead, which increases the effective evidence pipeline latency. Evidence pipeline risk unique to sharded topologies: cross-shard evidence relay introduces additional latency hops that may cause the evidence write SLO to be breached for records originating in one shard and targeting a KoreChain anchor node in another shard. The Architect must size cross-shard relay bandwidth to ensure that the additional latency remains within the SLO budget.
+**Model answer guidance.** Key considerations: (1) shard boundary must align with network latency boundaries — intra-shard peers should have sub-50ms RTT; (2) cross-shard routing must use `CorridorSdn` flow rules that preserve evidence record ordering across shard boundaries; (3) the shard coordinator nodes (which handle cross-shard gossip relay) must be highly available, as their failure isolates shards; (4) capacity planning must account for cross-shard evidence relay overhead, which increases the effective evidence pipeline latency. Evidence pipeline risk unique to sharded topologies: cross-shard evidence relay introduces additional latency hops that may cause the evidence write SLO to be breached for records originating in one shard and targeting a KoreChain anchor node in another shard. The Architect must size cross-shard relay bandwidth to ensure that the additional latency remains within the SLO budget.
 
 ---
 
@@ -124,13 +124,13 @@ Candidates must answer ALL questions in Section A, ONE scenario in Section B, TW
 
 ---
 
-## Section B â€” Scenario Design (50 marks)
+## Section B — Scenario Design (50 marks)
 
 *Answer ONE of the following two scenarios. Marks are shown within each scenario.*
 
 ---
 
-### Scenario B-01 â€” Disaster Recovery Architecture (50 marks)
+### Scenario B-01 — Disaster Recovery Architecture (50 marks)
 
 A sovereign corridor with 45 active `KoreBridge` nodes is deployed across two geographic zones (Zone A: 25 nodes; Zone B: 20 nodes). The corridor Architect has been instructed to design a DR architecture that satisfies the following requirements:
 
@@ -149,7 +149,7 @@ A sovereign corridor with 45 active `KoreBridge` nodes is deployed across two ge
 
 ---
 
-### Scenario B-02 â€” Large-Scale Peer Eviction Event (50 marks)
+### Scenario B-02 — Large-Scale Peer Eviction Event (50 marks)
 
 A 60-node corridor experiences a sudden degradation in gossip propagation coverage. Telemetry data reveals that 12 peers have simultaneously fallen below the `PeerScoreRubric` eviction threshold. The `EvictionPolicy` is configured to evict up to 5 peers per eviction cycle.
 
@@ -163,20 +163,20 @@ A 60-node corridor experiences a sudden degradation in gossip propagation covera
 
 ---
 
-## Section C â€” Technical Artefacts (40 marks)
+## Section C — Technical Artefacts (40 marks)
 
 *Answer TWO of the following three artefact tasks. Each is worth 20 marks.*
 
 ---
 
-### Artefact C-01 â€” Certificate and Trust Anchor Audit (20 marks)
+### Artefact C-01 — Certificate and Trust Anchor Audit (20 marks)
 
 Using the command output provided below, produce a written audit report identifying all compliance issues and the remediation action required for each.
 
 **Provided output:**
 
 `
-TRUST ANCHOR AUDIT REPORT â€” dev-corridor-01
+TRUST ANCHOR AUDIT REPORT — dev-corridor-01
 Generated: 2025-01-15T09:00:00Z
 
 Certificate: kore-root-ca
@@ -208,7 +208,7 @@ Session resumption cache entries: 4,217
 
 ---
 
-### Artefact C-02 â€” Gossip Statistics Analysis (20 marks)
+### Artefact C-02 — Gossip Statistics Analysis (20 marks)
 
 The following gossip statistics were captured during a 10-minute observation window. Produce a written analysis that: (a) identifies any anomalies, (b) proposes the diagnostic steps to determine the root cause of each anomaly, and (c) recommends the corrective configuration change required.
 
@@ -228,7 +228,7 @@ T+9       27       6      143          6           0.03          0
 
 ---
 
-### Artefact C-03 â€” TransportAttestation Evidence Bundle Review (20 marks)
+### Artefact C-03 — TransportAttestation Evidence Bundle Review (20 marks)
 
 A sovereign auditor has requested evidence for a 48-hour period. The Architect has produced a `TransportAttestation` bundle. The auditor reports that the bundle is rejected as incomplete. The following fields are present in the bundle: `attestation_id`, `node_id`, `timestamp`, `transport_config_hash`, `route_table_hash`, `active_peer_count`. The following fields are absent: `lick_signature`, `anchor_tx_id`, `peer_session_count`, `evidence_store_pointer`.
 
@@ -236,7 +236,7 @@ Produce a written analysis that: (a) explains why the bundle is rejected, citing
 
 ---
 
-## Section D â€” Design Essay (50 marks)
+## Section D — Design Essay (50 marks)
 
 *Answer the following essay question. Your answer should be between 800 and 1,200 words. Formal third-person British English is required.*
 
@@ -246,7 +246,7 @@ Produce a written analysis that: (a) explains why the bundle is rejected, citing
 
 A Kore Nation sovereign corridor has experienced a coordinated infrastructure attack that simultaneously compromised the `CorridorSdn` controller, degraded gossip propagation to 40% of normal throughput, and disrupted the `LICK` signing cluster, causing evidence pipeline throughput to drop to 30% of normal capacity.
 
-The corridor continued to operate during the attack, but 47 minutes of evidence records were produced with invalid LICK signatures (the signing cluster produced signatures but with an incorrect key, which was identified on post-incident review). The KoreChain anchor log shows no gap â€” all records were anchored, but anchored with the incorrect signatures.
+The corridor continued to operate during the attack, but 47 minutes of evidence records were produced with invalid LICK signatures (the signing cluster produced signatures but with an incorrect key, which was identified on post-incident review). The KoreChain anchor log shows no gap — all records were anchored, but anchored with the incorrect signatures.
 
 As the corridor Architect of Record, write a structured post-incident analysis addressing: (a) the sovereign evidence integrity implications of 47 minutes of records anchored with invalid signatures; (b) the architectural controls that should have prevented this scenario; (c) the remediation procedure for the affected evidence records, including whether KoreChain reanchoring is possible and under what conditions it would be permitted; and (d) the Bond of Honour obligations of the Architect of Record in relation to this incident, including the disclosure obligations to the Corridor Chamber.
 

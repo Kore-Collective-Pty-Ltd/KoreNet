@@ -103,13 +103,13 @@ spec:
                   if receipt.status != 1:
                       if required:
                           raise SystemExit(f"{symbol} mint reverted")
-                      print(symbol, "WARN mint reverted — continuing")
+                      print(symbol, "WARN mint reverted â€” continuing")
                       return False
                   return True
 
-              # KUSDv2 first — required for ETH bridge legs
+              # KUSDv2 first â€” required for ETH bridge legs
               mint_token(kusdv2, "KUSDV2", kusdv2_whole, required=True, use_reason=True)
-              # Legacy KUSD — best-effort (may lack minter on CSRB signer)
+              # Legacy KUSD â€” best-effort (may lack minter on CSRB signer)
               mint_token(kusd, "KUSD", kusd_whole, required=False, use_reason=False)
               print("SUCCESS main_treasury_kusdv2_funded")
               PY

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://korenet.cloud/schemas/power-automate/single-approval.response.schema.json",
+  "title": "KoreNet single Teams approval response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "flowRunId",
+    "approvalId",
+    "outcome",
+    "responder",
+    "approvalEnvelope"
+  ],
+  "properties": {
+    "flowRunId": { "type": "string", "minLength": 1 },
+    "approvalId": { "type": "string", "minLength": 1 },
+    "outcome": { "enum": ["Approve", "Reject"] },
+    "comments": { "type": ["string", "null"] },
+    "responder": { "type": "string", "minLength": 1 },
+    "approvalEnvelope": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["envelopeId", "correlationId", "decision"],
+      "properties": {
+        "envelopeId": { "type": "string", "minLength": 1 },
+        "correlationId": { "type": "string", "format": "uuid" },
+        "decision": { "enum": ["Approve", "Reject"] }
+      }
+    }
+  }
+}

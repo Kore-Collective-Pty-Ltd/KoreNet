@@ -34,10 +34,10 @@ def get_auth_token():
         if response.status_code == 200:
             return response.json().get("token")
         else:
-            print(f"âŒ Authentication failed: {response.status_code} - {response.text}")
+            print(f"❌ Authentication failed: {response.status_code} - {response.text}")
             return None
     except Exception as e:
-        print(f"âŒ Authentication error: {e}")
+        print(f"❌ Authentication error: {e}")
         return None
 
 
@@ -68,14 +68,14 @@ def repair_validator_service(auth_token):
 
         if response.status_code in [200, 201]:
             result = response.json()
-            print(f"âœ… Validator service repaired and enabled")
+            print(f"✅ Validator service repaired and enabled")
             return result
         else:
-            print(f"âš ï¸ Validator repair response: {response.text}")
+            print(f"⚠️ Validator repair response: {response.text}")
             return {"success": False, "error": response.text}
 
     except Exception as e:
-        print(f"âŒ Validator repair error: {e}")
+        print(f"❌ Validator repair error: {e}")
         return {"success": False, "error": str(e)}
 
 
@@ -107,14 +107,14 @@ def repair_bitcoin_core_service(auth_token):
 
         if response.status_code in [200, 201]:
             result = response.json()
-            print(f"âœ… Bitcoin Core service repaired")
+            print(f"✅ Bitcoin Core service repaired")
             return result
         else:
-            print(f"âš ï¸ Bitcoin Core repair response: {response.text}")
+            print(f"⚠️ Bitcoin Core repair response: {response.text}")
             return {"success": False, "error": response.text}
 
     except Exception as e:
-        print(f"âŒ Bitcoin Core repair error: {e}")
+        print(f"❌ Bitcoin Core repair error: {e}")
         return {"success": False, "error": str(e)}
 
 
@@ -144,14 +144,14 @@ def repair_bridge_services(auth_token):
 
         if response.status_code in [200, 201]:
             result = response.json()
-            print(f"âœ… Bridge services repaired")
+            print(f"✅ Bridge services repaired")
             return result
         else:
-            print(f"âš ï¸ Bridge repair response: {response.text}")
+            print(f"⚠️ Bridge repair response: {response.text}")
             return {"success": False, "error": response.text}
 
     except Exception as e:
-        print(f"âŒ Bridge repair error: {e}")
+        print(f"❌ Bridge repair error: {e}")
         return {"success": False, "error": str(e)}
 
 
@@ -181,14 +181,14 @@ def repair_oracle_services(auth_token):
 
         if response.status_code in [200, 201]:
             result = response.json()
-            print(f"âœ… Oracle services repaired")
+            print(f"✅ Oracle services repaired")
             return result
         else:
-            print(f"âš ï¸ Oracle repair response: {response.text}")
+            print(f"⚠️ Oracle repair response: {response.text}")
             return {"success": False, "error": response.text}
 
     except Exception as e:
-        print(f"âŒ Oracle repair error: {e}")
+        print(f"❌ Oracle repair error: {e}")
         return {"success": False, "error": str(e)}
 
 
@@ -219,14 +219,14 @@ def repair_explorer_service(auth_token):
 
         if response.status_code in [200, 201]:
             result = response.json()
-            print(f"âœ… Explorer service repaired")
+            print(f"✅ Explorer service repaired")
             return result
         else:
-            print(f"âš ï¸ Explorer repair response: {response.text}")
+            print(f"⚠️ Explorer repair response: {response.text}")
             return {"success": False, "error": response.text}
 
     except Exception as e:
-        print(f"âŒ Explorer repair error: {e}")
+        print(f"❌ Explorer repair error: {e}")
         return {"success": False, "error": str(e)}
 
 
@@ -244,10 +244,10 @@ def main():
 
     auth_token = get_auth_token()
     if not auth_token:
-        print("âŒ Authentication failed - cannot proceed")
+        print("❌ Authentication failed - cannot proceed")
         return False
 
-    print("âœ… Authentication successful")
+    print("✅ Authentication successful")
 
     services_repaired = 0
 
@@ -272,7 +272,7 @@ def main():
         services_repaired += 1
 
     print(
-        f"\nâœ… Blockchain module repair completed: {services_repaired}/5 services repaired"
+        f"\n✅ Blockchain module repair completed: {services_repaired}/5 services repaired"
     )
     return services_repaired >= 3
 

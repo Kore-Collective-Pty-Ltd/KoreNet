@@ -1,0 +1,83 @@
+# korepipeline — Kore Financial Pipeline control plane (Core ID/AML + gate).
+#
+# Stateless, shadow-mode service: validates/screens/decides over supplied inputs,
+# moves no money, reads no credentials, no PVC, read-only root filesystem, HA.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korepipeline
+  namespace: default
+  labels:
+    app: korepipeline
+    version: "1.0.0"
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: korepipeline
+  template:
+    metadata:
+      labels:
+        app: korepipeline
+        version: "1.0.0"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: korepipeline
+          image: korenetsacr.azurecr.io/korepipeline:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korepipeline
+  namespace: default
+  labels:
+    app: korepipeline
+spec:
+  type: ClusterIP
+  selector:
+    app: korepipeline
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP

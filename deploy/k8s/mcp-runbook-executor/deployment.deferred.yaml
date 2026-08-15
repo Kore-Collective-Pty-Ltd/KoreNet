@@ -14,7 +14,7 @@
 #   * runbooks_execute still calls verifyApprovalEnvelope(...); a missing artifact
 #     throws -> caught -> APPROVAL_REGISTRY_INVALID -> REJECTED (audited).
 #   * /readyz returns 503 until the nonce store is ready.
-#   * KORENET_CHANGE_FREEZE=true keeps the read/repair allow-list containment.
+#   * Signed approval artifacts remain mandatory for every execution attempt.
 #
 # IMAGE: MUST be a current-source build that INCLUDES the deferral change
 # (RUNBOOK_EXECUTOR_DEFER_PHASE0 handling in src/index.ts). The pre-built
@@ -56,8 +56,7 @@ spec:
     spec:
       restartPolicy: Always
 
-      # Shares eventbus service account — has Service Bus Data Sender role
-      serviceAccountName: mcp-eventbus-sa
+      serviceAccountName: mcp-runbook-executor-sa
 
       securityContext:
         runAsNonRoot: true
@@ -70,7 +69,7 @@ spec:
         - name: mcp-runbook-executor
           # >>> REPLACE with a current-source image that includes the
           # RUNBOOK_EXECUTOR_DEFER_PHASE0 deferral change. <<<
-          image: "korenetsacr.azurecr.io/mcp/runbook-executor:instwallet-defer-20260713b"
+          image: "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:40419e2c758c5d4e31cd64cbc24d81372b452dbd43cc5b20a6583b2902a07610"
           imagePullPolicy: Always
 
           ports:
@@ -87,9 +86,31 @@ spec:
             # Boots read-only; execution stays fail-closed until artifacts exist.
             - name: RUNBOOK_EXECUTOR_DEFER_PHASE0
               value: "true"
-            # Phase 0 containment: all runbooks blocked except the explicit
-            # read/repair allow-list enforced by changeFreeze.ts.
+            # Keep source aligned with the operator-approved disabled posture.
+            # A previous true value was reintroduced by full manifest applies.
             - name: KORENET_CHANGE_FREEZE
+              value: "false"
+            - name: RUNBOOK_DISABLE_BOFA_PROLOGIS_H2H_SUBMIT
+              value: "true"
+            # Disabled 2026-08-01 pending security review of commit 587f16f201.
+            - name: RUNBOOK_DISABLE_BOFA_PROLOGIS_EDGE_CONVERGE
+              value: "true"
+            - name: RUNBOOK_DISABLE_STANDARDBANK_EDGE_LETSENCRYPT
+              value: "false"
+            # Present on the live deployment but previously undeclared here, so a
+            # kubectl apply would have removed them. Values copied verbatim from the
+            # running pod; this codifies existing state rather than changing it.
+            #
+            # PNR preflight wiring. If this is unset and PNR_PREFLIGHT_DISABLED is not
+            # the literal "true", runbooks_execute fails CLOSED (AGENTS.md, Slice E) -
+            # so losing it takes the executor offline rather than opening a gate.
+            - name: PNR_PREFLIGHT_URL
+              value: "http://koreops-pnr.korenet.svc.cluster.local:8080"
+            # Emergency payroll is money movement; keep it closed unless deliberately
+            # re-enabled in a reviewed commit rather than by an apply side effect.
+            - name: RUNBOOK_DISABLE_EMERGENCY_PAYROLL
+              value: "true"
+            - name: RUNBOOK_DISABLE_ONBOARDING_BACKFILL_PURGE_001
               value: "true"
             # Governed Phase-0 refs — OPTIONAL here so the pod schedules before
             # the secrets exist. Once Phase-0 creates them (via CSI sync in the
@@ -130,7 +151,8 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: pnr-ops-auth
-                  key: JWT_BEARER
+                  # PNR rejects JWT_BEARER with 401; SENTINEL_BEARER is the accepted ops token.
+                  key: SENTINEL_BEARER
                   optional: true
             - name: JWT_SECRET
               valueFrom:
@@ -144,6 +166,11 @@ spec:
                   name: kore-lick-hmac
                   key: KORE_LICK_HMAC_KEY
                   optional: true
+            # Writable sovereign evidence root (rootfs is read-only). See the
+            # canonical deployment.yaml for rationale — prevents PermissionError
+            # when a runbook persists an evidence pack.
+            - name: KORENET_SOVEREIGN_EVIDENCE_DIR
+              value: "/app/deployments/sovereign_evidence"
 
           securityContext:
             allowPrivilegeEscalation: false
@@ -182,6 +209,9 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            # Writable evidence root (rootfs is read-only); ephemeral per pod.
+            - name: sovereign-evidence
+              mountPath: /app/deployments/sovereign_evidence
             # NOTE: the canonical CSI governance mount is intentionally OMITTED
             # here — a CSI mount crashes the pod if any referenced KV object is
             # missing, which is exactly the pre-Phase-0 state. Full secret sync is
@@ -189,6 +219,8 @@ spec:
 
       volumes:
         - name: tmp
+          emptyDir: {}
+        - name: sovereign-evidence
           emptyDir: {}
 
       topologySpreadConstraints:

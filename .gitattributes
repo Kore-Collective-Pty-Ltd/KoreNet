@@ -1,3 +1,30 @@
+# Canonical line endings: LF in the repository, LF on checkout.
+# Chosen to match core.eol=lf and the pre-existing *.sh rule below. Without a
+# global rule this repo accumulated mixed conventions - 33,619 of 90,666 tracked
+# text files carry CRLF - which produces whole-file diffs whenever a tool with a
+# different default rewrites a file.
+#
+# NOTE: declaring this does NOT rewrite existing blobs. Files already stored with
+# CRLF renormalize the next time they are staged. A repo-wide
+# `git add --renormalize .` is a separate, scheduled operation - it would touch
+# ~33k files and conflict with every open PR.
+* text=auto eol=lf
+
+# Binary types: never normalize, never diff as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.zip binary
+*.gz binary
+*.tar binary
+*.dll binary
+*.exe binary
+*.so binary
+*.pfx binary
+*.keystore binary
+
 # Shell scripts must use LF so container shebangs execute correctly.
 # CRLF in a shebang line (e.g. "#!/bin/bash\r") makes the kernel look for
 # an interpreter named "/bin/bash\r" and fail with "required file not found".

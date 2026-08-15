@@ -23,10 +23,51 @@ from korenet_auth import register_auth  # noqa: E402
 
 app = Flask(__name__)
 
+
+def search_live_routes(flask_app: Flask, query: str, limit: int) -> list[dict[str, str]]:
+    term = query.strip().lower()
+    if len(term) < 2:
+        return []
+
+    results: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for rule in flask_app.url_map.iter_rules():
+        path = rule.rule
+        if (
+            "GET" not in rule.methods
+            or rule.arguments
+            or path.startswith("/static/")
+            or path == "/api/portal/search"
+            or path in seen
+        ):
+            continue
+        endpoint = rule.endpoint.rsplit(".", 1)[-1]
+        title = endpoint.replace("_", " ").replace("-", " ").strip().title()
+        if term not in f"{title} {path}".lower():
+            continue
+        seen.add(path)
+        is_api = path.startswith("/api/")
+        results.append(
+            {
+                "group": "APIs" if is_api else "Navigation",
+                "title": title or path,
+                "subtitle": path,
+                "href": path,
+                "icon": "API" if is_api else "Go",
+            }
+        )
+
+    results.sort(key=lambda item: (item["group"] == "APIs", item["title"], item["href"]))
+    return results[: max(1, min(limit, 25))]
+
 # UX enhancement layer (fail-safe; injected by patch_portals_ux)
 try:
     from ux_enhancements import register_ux  # noqa: E402
-    register_ux(app, service_name="Benjii Dashboard")
+    register_ux(
+        app,
+        service_name="Benjii Dashboard",
+        search_provider=lambda query, limit: search_live_routes(app, query, limit),
+    )
 except Exception:
     pass
 CORS(app)
@@ -40,7 +81,7 @@ from ai_platform import register_ai_platform  # noqa: E402
 
 register_ai_platform(app)
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ──────────── Sovereign Observability ────────────────────────────────────────
 try:
     from korenet_observability import KoreObservability
 

@@ -1,0 +1,79 @@
+schema: korenet.pipeline-project.treasury-registration-proposal/v1
+proposalId: PIPELINE-PROJECT-TREASURY-MIRROR-001
+eventType: pipeline.project.treasury.registration.proposed
+correlationId: PIPELINE-TREASURY-PROPOSAL-20260806-001
+causationId: KORE-PIPELINE-TREASURY-20260805-001
+timestampUtc: "2026-08-06T00:00:00Z"
+
+project: Pipeline Project
+domain: Treasury
+koreId: KORE-PIPELINE-TREASURY-20260805-001
+vaultId: VAULT-PIPELINE-TREASURY-20260805-001
+vaultName: Pipeline Project Treasury Vault
+treasuryType: PERPETUAL_SOVEREIGN_TREASURY
+status: PROPOSED
+registrationState: DECLARED_NOT_INDEPENDENTLY_VERIFIED
+
+registrationEvidence:
+  source: user-supplied Teams transcript excerpt
+  assertedBy: Guy Vandal
+  assertedStates:
+    - Registered
+    - Verified
+  independentLedgerReceipt: null
+  authorizedWritebackReceipt: null
+  verificationStatus: DECLARED_NOT_VERIFIED
+  exactMissingItems:
+    - registration ledger receipt for KORE-PIPELINE-TREASURY-20260805-001
+    - registered vault record for VAULT-PIPELINE-TREASURY-20260805-001
+    - actor identity, timestamp, correlation ID, and immutable audit event
+
+mirror:
+  sourceRegistry: config/treasury/treasury-accounts-global.yaml
+  sourceTreasury: masterTreasury
+  sourceVaultId: KORENET-MASTER-VAULT-001
+  mode: CONTROL_POSTURE_ONLY
+  baseCurrency: USD
+  multiSigRequired: true
+  multiSigThreshold: 3
+  signerAuthorityCopied: false
+  balanceCopied: false
+  policyReference: config/treasury/treasury-accounts-global.yaml#policies
+
+masterVaultSync:
+  requested: true
+  masterVaultId: KORENET-MASTER-VAULT-001
+  mode: READ_ONLY_CONTROL_POSTURE_REFERENCE
+  status: PROPOSED_NOT_EXECUTED
+  synchronizedAt: null
+
+lifecycle:
+  perpetual: true
+  initializationStatus: NOT_EXECUTED
+  initializedAt: null
+  revocable: true
+
+balanceEvidence:
+  status: UNAVAILABLE
+  amount: null
+  currency: null
+  sourceOfFunds: null
+
+execution:
+  enabled: false
+  movementExecuted: false
+  fundingExecuted: false
+  vaultCreatedByThisProposal: false
+  registrationWrittenByThisProposal: false
+
+requiredBeforeMutation:
+  - independently verified registration ledger receipt
+  - registered state-changing runbook with human authority provenance
+  - exact runbook confirmation phrase
+  - passing PNR preflight and clear kill switch
+  - RBAC, Workload Identity, Key Vault, mTLS, and LICK controls
+
+errorRouting:
+  vault: korenet-vault-errors
+  treasury: korenet-settlement-errors
+  infrastructure: korenet-infrastructure-errors

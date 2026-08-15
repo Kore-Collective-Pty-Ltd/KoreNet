@@ -151,14 +151,22 @@ def register_ux(
 
     # -- asset routes -------------------------------------------------------
     @app.route("/static/kore-ux.css")
+    @app.route("/benjii-search/widget.css")
     def _kore_ux_css():  # pragma: no cover - static bytes
-        return Response(_CSS, mimetype="text/css",
-                        headers={"Cache-Control": "public, max-age=3600"})
+        return Response(
+            _CSS,
+            mimetype="text/css",
+            headers={"Cache-Control": "public, max-age=3600"},
+        )
 
     @app.route("/static/kore-ux.js")
+    @app.route("/benjii-search/widget.js")
     def _kore_ux_js():  # pragma: no cover - static bytes
-        return Response(_JS, mimetype="application/javascript",
-                        headers={"Cache-Control": "public, max-age=3600"})
+        return Response(
+            _JS,
+            mimetype="application/javascript",
+            headers={"Cache-Control": "public, max-age=3600"},
+        )
 
     # -- HTML injection -----------------------------------------------------
     _TAG = (
@@ -189,6 +197,7 @@ def register_ux(
 
     # -- graceful JSON API --------------------------------------------------
     @app.route("/api/portal/search")
+    @app.route("/benjii-search/api/query")
     def _kore_ux_search():
         q = (request.args.get("q") or "").strip()
         try:

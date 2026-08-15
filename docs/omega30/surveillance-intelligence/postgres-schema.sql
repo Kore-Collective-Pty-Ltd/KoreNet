@@ -1,8 +1,8 @@
--- KoreNet Omega 30 â€” Market Abuse Surveillance Intelligence persistence schema.
+-- KoreNet Omega 30 — Market Abuse Surveillance Intelligence persistence schema.
 -- Append-only audit sink of the SURV reports the service produced. It reads a
 -- monitoring snapshot upstream (or from the request body); this schema stores
 -- only its own LICK-signed outputs. SHADOW-MODE: the service files nothing and
--- freezes nothing. PII (names/addresses) is never received or stored â€” only
+-- freezes nothing. PII (names/addresses) is never received or stored — only
 -- account identifiers, scores, and typology labels. Applied idempotently by
 -- surv/persistence.py at startup via _CREATE_SCHEMA. Persistence is optional and
 -- enabled only when KORENET_PG_CONNECTION_STRING is set.

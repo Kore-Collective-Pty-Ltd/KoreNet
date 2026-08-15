@@ -23,12 +23,7 @@ from .models import (
 )
 from .persistence import get_store
 from .runbooks import RB_IMPORT_TO_IAC, RB_RECONCILE
-from .security import (
-    JwtVerifier,
-    LickSigner,
-    SecurityError,
-    new_correlation_id,
-)
+from .security import JwtVerifier, LickSigner, SecurityError, new_correlation_id
 from .telemetry import configure_telemetry, instrument_fastapi
 from .upstream import ConfigClient, UpstreamError
 

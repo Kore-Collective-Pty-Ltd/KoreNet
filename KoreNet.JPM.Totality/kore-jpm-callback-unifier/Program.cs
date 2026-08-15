@@ -21,7 +21,8 @@ builder.Services.AddSwaggerGen(c =>
             Name = "Kore Collective",
             Email = "sovereign@korenet.cloud"
         }
-    
+    });
+
     // Include XML documentation comments for Swagger
     var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
@@ -31,12 +32,20 @@ builder.Services.AddSwaggerGen(c =>
     }
 });
 
-});
-
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 
-var jwtSecret = builder.Configuration["JWT:Secret"] ?? "KoreNet-JPM-Callback-Unifier-Secret-Key-2024";
+var jwtSecret = builder.Configuration["JWT:Secret"]
+    ?? Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+    ?? throw new InvalidOperationException(
+        "JWT:Secret (or KORENET_JWT_SECRET) must be supplied from Key Vault. "
+        + "This service authenticates JPMorgan payment callbacks; a default signing key "
+        + "would let anyone mint a valid token.");
+// a short key still validates tokens, so reject it here rather than at first forged request
+if (Encoding.UTF8.GetByteCount(jwtSecret) < 32)
+    throw new InvalidOperationException(
+        "JWT:Secret must be at least 32 bytes for HMAC-SHA256 signing.");
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
