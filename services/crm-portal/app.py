@@ -1403,46 +1403,110 @@ async def _init_pool() -> asyncpg.Pool:
 
 
 def _split_sql_statements(sql: str) -> list[str]:
-    """Split a SQL script into individual statements, respecting $$ dollar-quoting.
-
-    Naive semicolon splitting breaks on PL/pgSQL DO $$ ... $$ blocks because
-    the body contains semicolons. This parser tracks dollar-quoting depth so
-    that inner semicolons are never treated as statement terminators.
-    """
+    """Split SQL on executable semicolons, not quoted or commented ones."""
     statements: list[str] = []
     buf: list[str] = []
     i = 0
-    in_dollar_quote = False
-    dollar_tag = ""
+    dollar_tag: str | None = None
+    in_single_quote = False
+    in_double_quote = False
+    in_line_comment = False
+    block_comment_depth = 0
 
     while i < len(sql):
-        # Detect opening / closing dollar-quote tag (e.g. $$ or $BODY$)
-        if sql[i] == "$":
-            # Find the closing $ of the tag
-            j = sql.find("$", i + 1)
-            if j != -1:
-                tag = sql[i : j + 1]
-                if not in_dollar_quote:
-                    in_dollar_quote = True
-                    dollar_tag = tag
-                    buf.append(tag)
-                    i = j + 1
-                    continue
-                elif tag == dollar_tag:
-                    in_dollar_quote = False
-                    dollar_tag = ""
-                    buf.append(tag)
-                    i = j + 1
-                    continue
+        char = sql[i]
+        next_char = sql[i + 1] if i + 1 < len(sql) else ""
 
-        if not in_dollar_quote and sql[i] == ";":
+        if in_line_comment:
+            buf.append(char)
+            if char == "\n":
+                in_line_comment = False
+            i += 1
+            continue
+
+        if block_comment_depth:
+            if char == "/" and next_char == "*":
+                block_comment_depth += 1
+                buf.extend((char, next_char))
+                i += 2
+                continue
+            if char == "*" and next_char == "/":
+                block_comment_depth -= 1
+                buf.extend((char, next_char))
+                i += 2
+                continue
+            buf.append(char)
+            i += 1
+            continue
+
+        if dollar_tag is not None:
+            if sql.startswith(dollar_tag, i):
+                buf.append(dollar_tag)
+                i += len(dollar_tag)
+                dollar_tag = None
+            else:
+                buf.append(char)
+                i += 1
+            continue
+
+        if in_single_quote:
+            buf.append(char)
+            if char == "'":
+                if next_char == "'":
+                    buf.append(next_char)
+                    i += 2
+                    continue
+                in_single_quote = False
+            i += 1
+            continue
+
+        if in_double_quote:
+            buf.append(char)
+            if char == '"':
+                if next_char == '"':
+                    buf.append(next_char)
+                    i += 2
+                    continue
+                in_double_quote = False
+            i += 1
+            continue
+
+        if char == "-" and next_char == "-":
+            in_line_comment = True
+            buf.extend((char, next_char))
+            i += 2
+            continue
+        if char == "/" and next_char == "*":
+            block_comment_depth = 1
+            buf.extend((char, next_char))
+            i += 2
+            continue
+        if char == "'":
+            in_single_quote = True
+            buf.append(char)
+            i += 1
+            continue
+        if char == '"':
+            in_double_quote = True
+            buf.append(char)
+            i += 1
+            continue
+        if char == "$":
+            tag_match = re.match(r"\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$", sql[i:])
+            if tag_match:
+                dollar_tag = tag_match.group(0)
+                buf.append(dollar_tag)
+                i += len(dollar_tag)
+                continue
+
+        if char == ";":
             buf.append(";")
             stmt = "".join(buf).strip()
             if stmt and stmt != ";":
                 statements.append(stmt)
             buf = []
         else:
-            buf.append(sql[i])
+            buf.append(char)
         i += 1
 
     # Trailing statement without trailing semicolon
