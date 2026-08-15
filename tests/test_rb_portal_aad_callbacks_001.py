@@ -60,6 +60,13 @@ def test_updated_web_is_idempotent():
     assert runbook.updated_web(before)["redirectUris"] == list(runbook.REQUIRED_URIS)
 
 
+def test_required_callbacks_cover_operational_portal_hosts():
+    assert "https://approvals.korenet.cloud/auth/callback" in runbook.REQUIRED_URIS
+    assert "https://control.korenet.cloud/auth/callback" in runbook.REQUIRED_URIS
+    assert "https://controlcenter.korenet.cloud/auth/callback" in runbook.REQUIRED_URIS
+    assert "https://trading.korenet.cloud/auth/callback" in runbook.REQUIRED_URIS
+
+
 def test_application_lookup_encodes_filter_spaces(monkeypatch):
     captured = {}
 
