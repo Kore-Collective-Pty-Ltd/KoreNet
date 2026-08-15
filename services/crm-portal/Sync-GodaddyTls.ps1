@@ -4,7 +4,7 @@
     Sync GoDaddy *.korenet.cloud TLS to CRM-only secret (isolated from cert-manager).
 
 .DESCRIPTION
-    CRM ingress uses secret `crm-portal-godaddy-tls` � NOT `wildcardcloudcert-fullchain`.
+    CRM ingress uses secret `crm-portal-godaddy-tls` - NOT `wildcardcloudcert-fullchain`.
     That keeps cert-manager / Let's Encrypt from overwriting CRM's GoDaddy cert.
 
     Requires: kubectl, python3, repo-root complete_chain.crt (or Key Vault refresh).

@@ -1,4 +1,4 @@
-﻿# KoreChain-DLT Mesh & Transport Architect â€” Lab Runbook
+﻿# KoreChain-DLT Mesh & Transport Architect — Lab Runbook
 
 **Credential:** `KN-X-DLT-MT`  
 **Reference:** `KN-CM-DLT-MT-X-001`  
@@ -646,7 +646,7 @@ An incident response design document (minimum 600 words) containing: a diagnosis
 
 ## 13. Assessment Rubric
 
-### 13.1 Standard exercises (L-01 â€” L-10)
+### 13.1 Standard exercises (L-01 — L-10)
 
 Each standard exercise is assessed on four dimensions.
 
@@ -659,7 +659,7 @@ Each standard exercise is assessed on four dimensions.
 
 A score below 50% on any individual dimension triggers an automatic fail for that exercise, regardless of the overall score.
 
-### 13.2 Advanced exercises (A-01 â€” A-03)
+### 13.2 Advanced exercises (A-01 — A-03)
 
 Advanced exercises are assessed on five dimensions.
 
@@ -675,9 +675,9 @@ Advanced exercises are assessed on five dimensions.
 
 | Grade | Overall score | Condition |
 |---|---|---|
-| Pass with Distinction | â‰¥ 85% | No individual exercise below 70% |
-| Pass | 70% â€” 84% | No more than one exercise below 55% |
-| Conditional Pass | 60% â€” 69% | Eligible for one resubmission of the lowest-scoring exercise |
+| Pass with Distinction | ≥ 85% | No individual exercise below 70% |
+| Pass | 70% — 84% | No more than one exercise below 55% |
+| Conditional Pass | 60% — 69% | Eligible for one resubmission of the lowest-scoring exercise |
 | Fail | < 60% | Must repeat the full laboratory assessment |
 
 Advanced exercises contribute 40% of the overall laboratory score; standard exercises contribute 60%.
@@ -767,11 +767,11 @@ A submission whose cited `anchor_tx_id` fails verification receives a score of 0
 
 ---
 
-*End of KoreChain-DLT Mesh & Transport Architect Lab Runbook â€” Extended (`KN-CM-DLT-MT-X-001`).*
+*End of KoreChain-DLT Mesh & Transport Architect Lab Runbook — Extended (`KN-CM-DLT-MT-X-001`).*
 
 ---
 
-## Module 8 â€” Gossip Storm Incident Response (Advanced)
+## Module 8 — Gossip Storm Incident Response (Advanced)
 
 ### Lab L-11: Detecting and Isolating a Gossip Storm
 
@@ -873,7 +873,7 @@ Confirm the bundle verification passes and record the bundle nchor_tx_id.
 
 ---
 
-## Module 9 â€” Trust Anchor Management and Certificate Rotation
+## Module 9 — Trust Anchor Management and Certificate Rotation
 
 ### Lab L-12: Trust Anchor Rotation Ceremony
 

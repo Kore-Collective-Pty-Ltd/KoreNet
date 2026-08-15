@@ -22,10 +22,10 @@ def get_auth_token():
     )
     if response.status_code == 200:
         result = response.json()
-        print(f"âœ… Authentication successful")
+        print(f"✅ Authentication successful")
         return result.get("token")
     else:
-        print(f"âŒ Authentication failed: {response.status_code}")
+        print(f"❌ Authentication failed: {response.status_code}")
         return None
 
 
@@ -75,7 +75,7 @@ def create_investec_nostro_vault(auth_token):
 
     if response.status_code == 200:
         result = response.json()
-        print(f"âœ… Investec nostro vault created successfully:")
+        print(f"✅ Investec nostro vault created successfully:")
         print(f"   Vault ID: {result.get('vaultId')}")
         print(f"   Bank: {result.get('bankName')}")
         print(f"   SWIFT: {result.get('swiftCode')}")
@@ -94,7 +94,7 @@ def create_investec_nostro_vault(auth_token):
         print(f"   Gold Certificate ID: {result.get('goldCertificateId')}")
         return result.get("vaultId")
     else:
-        print(f"âŒ Investec nostro vault creation failed: {response.status_code}")
+        print(f"❌ Investec nostro vault creation failed: {response.status_code}")
         print(f"   Error: {response.text}")
         return None
 
@@ -114,7 +114,7 @@ def main():
 
     auth_token = get_auth_token()
     if not auth_token:
-        print("âŒ Cannot proceed without authentication")
+        print("❌ Cannot proceed without authentication")
         return
 
     vault_id = create_investec_nostro_vault(auth_token)
@@ -131,21 +131,21 @@ def main():
 
     if vault_id:
         print("\nðŸŽ‰ Investec nostro vault creation completed!")
-        print("   âœ… Sovereign account 77762534AM-519 paired")
-        print("   âœ… Global collateral accounts paired:")
+        print("   ✅ Sovereign account 77762534AM-519 paired")
+        print("   ✅ Global collateral accounts paired:")
         print("      - Spiritual Wonder Boy")
         print("      - White Spiritual Boy (2398521453)")
         print("      - Indrawan Hery Widyanto (103.357.777)")
-        print("   âœ… Escrow facility enabled")
-        print("   âœ… Ledger synchronization enabled")
-        print("   âœ… STP (straight-through processing) enabled")
-        print("   âœ… Money creation capabilities enabled")
-        print("   âœ… Gold certificates generation enabled")
-        print("   âœ… Infinity account features enabled")
-        print("   âœ… Investec bank integration established")
+        print("   ✅ Escrow facility enabled")
+        print("   ✅ Ledger synchronization enabled")
+        print("   ✅ STP (straight-through processing) enabled")
+        print("   ✅ Money creation capabilities enabled")
+        print("   ✅ Gold certificates generation enabled")
+        print("   ✅ Infinity account features enabled")
+        print("   ✅ Investec bank integration established")
         return vault_id
     else:
-        print("\nâš ï¸  Investec nostro vault creation failed")
+        print("\n⚠️  Investec nostro vault creation failed")
         return None
 
 

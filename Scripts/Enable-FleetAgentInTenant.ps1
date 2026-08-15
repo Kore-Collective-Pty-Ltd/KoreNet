@@ -201,7 +201,7 @@ if (-not $SkipInstall) {
 Write-Host @"
 
 Done. In Teams: Apps > search '$displayName'
-In Copilot: open Copilot > Agents / GPTs > search '$displayName' (not 'Copilot Prime')
+In Copilot: open Copilot > Agents / GPTs > search '$displayName' (not 'KoreNet Prime')
 
 If still missing after ~15 minutes:
   Teams Admin Center > Teams apps > Manage apps > $displayName > Users and groups > Availability > assign your user/group

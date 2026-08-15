@@ -31,8 +31,16 @@ permissions:
 
 jobs:
   # ── Tests ───────────────────────────────────────────────────────
+  governance-gate:
+    uses: ./.github/workflows/_reusable-governance-gate.yml
+    with:
+      policy-path: policy
+      run-bicep-whatif: false
+      run-schema-check: false
+
   test:
     name: Test Suite
+    needs: governance-gate
     runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4

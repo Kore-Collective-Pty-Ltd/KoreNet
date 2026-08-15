@@ -55,7 +55,7 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
-  - host: controlcenter.korenet.cloud
+  - host: controlcentre.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
@@ -85,7 +85,7 @@ ingress:
     - control.korenet.cloud
     - command.korenet.cloud
     - ops.korenet.cloud
-    - controlcenter.korenet.cloud
+    - controlcentre.korenet.cloud
     - koreops.korenet.cloud
     - partners.korenet.cloud
     - assets.korenet.cloud

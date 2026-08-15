@@ -72,7 +72,7 @@ export function buildSelfRolloutJob(input: SelfRolloutJobInput): Record<string, 
         },
         spec: {
           restartPolicy: 'Never',
-          serviceAccountName: 'mcp-eventbus-sa',
+          serviceAccountName: 'mcp-runbook-executor-sa',
           automountServiceAccountToken: true,
           securityContext: {
             runAsNonRoot: true,

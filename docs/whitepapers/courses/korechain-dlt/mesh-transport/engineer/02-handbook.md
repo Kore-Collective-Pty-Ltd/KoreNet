@@ -1,4 +1,4 @@
-﻿# KoreChain-DLT â€” Mesh & Transport â€” Engineer (KN-E-DLT-MT) â€” Student Handbook
+﻿# KoreChain-DLT — Mesh & Transport — Engineer (KN-E-DLT-MT) — Student Handbook
 
 ## 1. Abstract
 
@@ -15,8 +15,8 @@ correlation-ID generation and tracking, dead-letter queue handling, circuit-brea
 layer, integration testing of mesh topology, deployment automation for transport nodes, observability
 integration via span tracing for mesh hops, and performance profiling for transport latency SLO compliance.
 
-The handbook covers the three anchor modules â€” `KoreMesh`, `KoreChain.Validators (transport)`,
-`KoreBridge (mesh transport)` â€” and the sovereign doctrine that binds them. Every concept is anchored to a
+The handbook covers the three anchor modules — `KoreMesh`, `KoreChain.Validators (transport)`,
+`KoreBridge (mesh transport)` — and the sovereign doctrine that binds them. Every concept is anchored to a
 named subsystem; every implementation pattern is referenced to production code or a sovereign standard. The
 handbook is the examiner's marking reference and the candidate's study text throughout the programme.
 
@@ -37,7 +37,7 @@ command, and every evidence artefact that an Engineer produces. A candidate who 
 verbatim and map them to named subsystems has not reached Engineer tier.
 
 1. Libp2p / gRPC hybrid transport with mTLS.
-2. Gossip discipline â€” rate, TTL, anti-amplification.
+2. Gossip discipline — rate, TTL, anti-amplification.
 3. Peer scoring and eviction doctrine.
 4. NAT traversal and sovereign edge ingress.
 5. Transport observability and sovereign routing metrics.
@@ -77,15 +77,15 @@ At the Engineer tier, the scope expands from understanding these surfaces to bui
 
 The anchor modules are:
 
-- `KoreMesh` â€” responsible for `PeerGraph`, `PeerScoreRubric`, `RouteTable`, `TransportAttestation`, `SessionResumptionCache`.
-- `KoreChain.Validators (transport)` â€” responsible for `GossipProtocol`, `EvictionPolicy`, `IngressThrottle`, `NATTraversalKit`, `MeshForensicsKit`.
-- `KoreBridge (mesh transport)` â€” responsible for `MTLSHandshake`, `MeshTelemetry`, `DDoSShield`, `QuicMultiplexer`, `CorridorSdn`.
+- `KoreMesh` — responsible for `PeerGraph`, `PeerScoreRubric`, `RouteTable`, `TransportAttestation`, `SessionResumptionCache`.
+- `KoreChain.Validators (transport)` — responsible for `GossipProtocol`, `EvictionPolicy`, `IngressThrottle`, `NATTraversalKit`, `MeshForensicsKit`.
+- `KoreBridge (mesh transport)` — responsible for `MTLSHandshake`, `MeshTelemetry`, `DDoSShield`, `QuicMultiplexer`, `CorridorSdn`.
 
 Regulatory anchors that govern every engineering implementation:
 
 1. RFC 5246 / RFC 8446 (TLS 1.2 / 1.3)
 2. NIST SP 800-77 Rev 1 (IPsec VPNs)
-3. RFC 9000 (QUIC) â€” transport-layer multiplexing
+3. RFC 9000 (QUIC) — transport-layer multiplexing
 4. ENISA guidelines on secure communications
 5. ISO/IEC 27033 (Network security)
 
@@ -498,7 +498,7 @@ korecli mesh-transport session-cache invalidate \
 responsible for rate-limited gossip over the libp2p/pubsub pattern. Its charter is to make `GossipProtocol`
 and related corridor evidence attributable, reviewable, and governable within the doctrinal posture:
 
-> "Gossip discipline â€” rate, TTL, anti-amplification."
+> "Gossip discipline — rate, TTL, anti-amplification."
 
 Every production action on `KoreChain.Validators (transport)` is LICK-signed, timestamped, and anchored
 on KoreChain within the sovereign evidence SLO (90 seconds for write operations; 300 seconds for batch
@@ -508,11 +508,11 @@ compactions). No operation completes without an `anchor_tx_id` except under a do
 
 | Component | Description | Pillar |
 |---|---|---|
-| `GossipProtocol` | Rate-limited gossip over libp2p/pubsub pattern | Gossip discipline â€” rate, TTL, anti-amplification |
+| `GossipProtocol` | Rate-limited gossip over libp2p/pubsub pattern | Gossip discipline — rate, TTL, anti-amplification |
 | `EvictionPolicy` | Deterministic eviction of misbehaving peers | Transport observability and sovereign routing metrics |
-| `IngressThrottle` | KorePulse-signal-driven throttle on sovereign ingress | Gossip discipline â€” rate, TTL, anti-amplification |
+| `IngressThrottle` | KorePulse-signal-driven throttle on sovereign ingress | Gossip discipline — rate, TTL, anti-amplification |
 | `NATTraversalKit` | STUN/TURN-style kit for sovereign edge ingress | Transport observability and sovereign routing metrics |
-| `MeshForensicsKit` | Forensic toolkit reconstructing mesh state from traces | Gossip discipline â€” rate, TTL, anti-amplification |
+| `MeshForensicsKit` | Forensic toolkit reconstructing mesh state from traces | Gossip discipline — rate, TTL, anti-amplification |
 
 #### 4.2.3 Canonical data model
 
@@ -892,10 +892,10 @@ eliminating head-of-line blocking and reducing connection establishment overhead
 
 | Stream ID range | Purpose | Priority | Max bandwidth |
 |---|---|---|---|
-| 0â€“9 | Control plane (health, attestation) | Highest | 10 Mbps |
-| 10â€“99 | Gossip fanout streams | High | 100 Mbps |
-| 100â€“499 | Validator duty execution | Normal | 500 Mbps |
-| 500â€“999 | Background compaction / forensics | Low | 50 Mbps |
+| 0–9 | Control plane (health, attestation) | Highest | 10 Mbps |
+| 10–99 | Gossip fanout streams | High | 100 Mbps |
+| 100–499 | Validator duty execution | Normal | 500 Mbps |
+| 500–999 | Background compaction / forensics | Low | 50 Mbps |
 | 1000+ | Telemetry and observability | Lowest | 20 Mbps |
 
 **Deployment commands:**
@@ -950,15 +950,15 @@ live `RouteTable` and tracks every decision with a correlated span.
 
 ```
 InboundMessage
-    â†’ LICKSignatureValidator
-    â†’ CorrelationIDExtractor (or Generator if absent)
-    â†’ RouteTableLookup
-    â†’ CircuitBreakerCheck
-    â†’ PeerScoreCheck
-    â†’ TransportSelector (libp2p | gRPC-unary | gRPC-stream)
-    â†’ OutboundDispatch
-    â†’ SpanEmitter
-    â†’ AnchorSubmitter
+    → LICKSignatureValidator
+    → CorrelationIDExtractor (or Generator if absent)
+    → RouteTableLookup
+    → CircuitBreakerCheck
+    → PeerScoreCheck
+    → TransportSelector (libp2p | gRPC-unary | gRPC-stream)
+    → OutboundDispatch
+    → SpanEmitter
+    → AnchorSubmitter
 ```
 
 **Router implementation in Go:**
@@ -1054,9 +1054,9 @@ per-corridor level.
 
 | State | Description | Entry condition | Exit condition |
 |---|---|---|---|
-| CLOSED | Normal operation; requests pass through | Default | â€” |
+| CLOSED | Normal operation; requests pass through | Default | — |
 | OPEN | Requests blocked; fast-fail response | Failure rate > threshold | After probe timeout |
-| HALF_OPEN | Probe request allowed; result determines transition | After probe timeout | Success â†’ CLOSED; Failure â†’ OPEN |
+| HALF_OPEN | Probe request allowed; result determines transition | After probe timeout | Success → CLOSED; Failure → OPEN |
 
 **Sovereign default parameters:**
 
@@ -1194,7 +1194,7 @@ corridor reset.
 
 QUIC connections must use sovereign default connection parameters: `max_idle_timeout=30s`,
 `max_streams_bidi=1000`, `max_streams_uni=500`. Stream prioritisation follows the allocation table in
-Â§4.3.8. Zero-RTT connection resumption is disabled on all sovereign corridors.
+§4.3.8. Zero-RTT connection resumption is disabled on all sovereign corridors.
 
 ### 6.3 NIST SP 800-77 Rev 1 obligations
 
@@ -1238,19 +1238,19 @@ before closing any operation.
 | Failure Mode | Subsystem | Pillar Violated | Immediate Triage Action | Implementation Fix |
 |---|---|---|---|---|
 | PeerGraph state divergence across modules | KoreMesh | Libp2p / gRPC hybrid transport with mTLS | Halt; open Sentinel case; preserve both state records | Run MeshForensicsKit reconcile; submit quorum resolution record |
-| GossipProtocol fanout exceeds anti-amplification ceiling | KoreChain.Validators (transport) | Gossip discipline â€” rate, TTL, anti-amplification | Activate emergency throttle; reduce gossip_factor | Tune rate-limiter token bucket; re-deploy with corrected parameters |
+| GossipProtocol fanout exceeds anti-amplification ceiling | KoreChain.Validators (transport) | Gossip discipline — rate, TTL, anti-amplification | Activate emergency throttle; reduce gossip_factor | Tune rate-limiter token bucket; re-deploy with corrected parameters |
 | MTLSHandshake failing for valid cert chain | KoreBridge (mesh transport) | Peer scoring and eviction doctrine | Check trust store version; compare against expected hash | Reload trust store; rotate intermediate CA if corrupted |
 | PeerScoreRubric returning NaN or out-of-range value | KoreMesh | NAT traversal and sovereign edge ingress | Freeze scoring; hold eviction decisions | Fix scoring function inputs; re-validate rubric formula |
 | EvictionPolicy does not reach quorum | KoreChain.Validators (transport) | Transport observability and sovereign routing metrics | Log quorum shortfall; hold peer in WATCH state | Investigate validator set liveness; check network partition |
 | MeshTelemetry metric gaps (missing data points) | KoreBridge (mesh transport) | DDoS posture and throttled ingress via KorePulse signals | Open Sentinel case; flag evidence gap | Restart telemetry exporter; verify OTEL collector health |
 | RouteTable selecting evicted peer | KoreMesh | Libp2p / gRPC hybrid transport with mTLS | Drop message to DLQ; do not forward to evicted peer | Force RouteTable refresh; add eviction hook to invalidate routes |
-| IngressThrottle not reacting to CRITICAL KorePulse signal | KoreChain.Validators (transport) | Gossip discipline â€” rate, TTL, anti-amplification | Manually apply maximum throttle; open Sentinel case | Debug KorePulse subscriber; verify signal delivery path |
+| IngressThrottle not reacting to CRITICAL KorePulse signal | KoreChain.Validators (transport) | Gossip discipline — rate, TTL, anti-amplification | Manually apply maximum throttle; open Sentinel case | Debug KorePulse subscriber; verify signal delivery path |
 | DDoSShield PoW verification rejecting legitimate peers | KoreBridge (mesh transport) | Peer scoring and eviction doctrine | Reduce required leading-zero bits for affected pulse level | Review clock drift on affected nodes; tighten NTP sync to < 100 ms |
 | TransportAttestation anchor SLO breach (> 90 s) | KoreMesh | NAT traversal and sovereign edge ingress | Set `anchor_pending=true`; enqueue for compaction | Investigate KoreChain anchor service; check validator quorum |
 | NATTraversalKit STUN binding failure | KoreChain.Validators (transport) | Transport observability and sovereign routing metrics | Use TURN relay fallback; open Sentinel case | Check STUN server reachability; verify UDP port is open |
 | QuicMultiplexer stream exhaustion | KoreBridge (mesh transport) | DDoS posture and throttled ingress via KorePulse signals | Shed lowest-priority streams; log stream counts | Increase `max_streams_bidi`; implement stream recycling |
 | SessionResumptionCache returning stale ticket for evicted peer | KoreMesh | Libp2p / gRPC hybrid transport with mTLS | Invalidate cache entry; force fresh handshake | Add eviction event hook to cache invalidation path |
-| MeshForensicsKit anchor-gap report showing gaps > 48 hours | KoreChain.Validators (transport) | Gossip discipline â€” rate, TTL, anti-amplification | Escalate to Sovereign Auditor; suspend write operations | Run re-queue procedure; document waiver if network partition caused gap |
+| MeshForensicsKit anchor-gap report showing gaps > 48 hours | KoreChain.Validators (transport) | Gossip discipline — rate, TTL, anti-amplification | Escalate to Sovereign Auditor; suspend write operations | Run re-queue procedure; document waiver if network partition caused gap |
 | CorridorSdn flow rule mismatch causing traffic blackhole | KoreBridge (mesh transport) | Peer scoring and eviction doctrine | Revert to last-known-good flow rule set immediately | Audit SDN change log; identify and roll back offending rule |
 | Correlation ID missing from inbound message | All | Evidence must survive Board, regulator, and sovereign-auditor scrutiny | Generate new correlation ID; log the gap with `state_code=0` | Add mandatory correlation-ID validation at gateway entry |
 | Circuit breaker OPEN for > 5 minutes without resolution | All | Evidence must survive Board, regulator, and sovereign-auditor scrutiny | Escalate Sentinel case to ELEVATED | Investigate peer health; consider forced eviction |
@@ -1266,7 +1266,7 @@ before closing any operation.
 3. RFC 5246 (TLS 1.2)
 4. RFC 8446 (TLS 1.3)
 5. NIST SP 800-77 Rev 1 (IPsec VPNs)
-6. RFC 9000 (QUIC â€” transport-layer multiplexing)
+6. RFC 9000 (QUIC — transport-layer multiplexing)
 7. ENISA guidelines on secure communications
 8. ISO/IEC 27033 (Network security)
 9. KoreMesh production operating doctrine
@@ -1274,7 +1274,7 @@ before closing any operation.
 11. KoreBridge (mesh transport) production operating doctrine
 12. OpenTelemetry Specification v1.x (spans, attributes, propagation)
 13. Prometheus data model and exposition format
-14. libp2p specification â€” GossipSub v1.1
+14. libp2p specification — GossipSub v1.1
 
 
 ## 10. Closing Statement
@@ -1283,7 +1283,7 @@ The Mesh & Transport Engineer credential establishes the sovereign implementatio
 construction, deployment, and operation of the track's mesh transport protocol components. The holder is
 not merely conversant with the doctrine: the holder builds systems that embody it. Every span emitted,
 every dead-letter message triaged, every attestation record signed, and every circuit-breaker state managed
-is an act of sovereign engineering. The Board of Examiners marks against that standard â€” not against
+is an act of sovereign engineering. The Board of Examiners marks against that standard — not against
 the candidate's intent, but against the attributable, machine-verifiable evidence of what the candidate
 actually built and deployed.
 

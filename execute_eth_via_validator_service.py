@@ -55,18 +55,18 @@ def check_validator_health():
                     endpoint, headers=headers, timeout=10, verify=True
                 )
                 if response.status_code == 200:
-                    print(f"âœ… Validator service accessible at: {endpoint}")
+                    print(f"✅ Validator service accessible at: {endpoint}")
                     return True
             except:
                 continue
 
         print(
-            "âš ï¸ Direct validator health check failed, proceeding with transfer attempt"
+            "⚠️ Direct validator health check failed, proceeding with transfer attempt"
         )
         return True
 
     except Exception as e:
-        print(f"âš ï¸ Health check error: {e}")
+        print(f"⚠️ Health check error: {e}")
         return True
 
 
@@ -79,11 +79,11 @@ def execute_eth_transfer_via_validator():
     print()
 
     if not check_validator_health():
-        print("âŒ Validator service health check failed")
+        print("❌ Validator service health check failed")
         return False, None
 
     print("ðŸš€ Executing 10 ETH transfer via EthereumValidatorService...")
-    print(f"â° Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
+    print(f"⏰ Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"ðŸŽ¯ Target Address: {TARGET_ADDRESS}")
     print(f"ðŸ’° Amount: {AMOUNT} {CURRENCY}")
     print(f"ðŸŒ Network: Ethereum Mainnet")
@@ -123,7 +123,7 @@ def execute_eth_transfer_via_validator():
 
             if response.status_code == 200:
                 result = response.json()
-                print("âœ… ETH Transfer via Validator Service Successful!")
+                print("✅ ETH Transfer via Validator Service Successful!")
                 print("ðŸ“‹ Transaction Details:")
 
                 tx_hash = (
@@ -159,17 +159,17 @@ def execute_eth_transfer_via_validator():
                 print(f"ðŸ“ Transaction Hash: {tx_hash}")
                 print(f"ðŸ­ Production Mode: True")
                 print(f"ðŸŒ Ethereum Mainnet: True")
-                print(f"âš™ï¸ Service: EthereumValidatorService")
+                print(f"⚙️ Service: EthereumValidatorService")
                 print("=" * 80)
 
                 return True, result
 
             elif response.status_code == 404:
-                print(f"âŒ Endpoint not found: {endpoint}")
+                print(f"❌ Endpoint not found: {endpoint}")
                 continue
 
             else:
-                print(f"âŒ Transfer failed with status {response.status_code}")
+                print(f"❌ Transfer failed with status {response.status_code}")
                 try:
                     error_data = response.json()
                     print(f"Error details: {json.dumps(error_data, indent=2)}")
@@ -178,10 +178,10 @@ def execute_eth_transfer_via_validator():
                 continue
 
         except RequestException as e:
-            print(f"âŒ Failed to connect to {endpoint}: {e}")
+            print(f"❌ Failed to connect to {endpoint}: {e}")
             continue
 
-    print("âŒ All validator endpoints failed")
+    print("❌ All validator endpoints failed")
     return False, None
 
 

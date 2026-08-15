@@ -68,7 +68,7 @@ if (Test-Path $caCert) {
 }
 
 if (-not $signed) {
-    Write-Warn "CA signing unavailable � generating self-signed cert for local dev"
+    Write-Warn "CA signing unavailable - generating self-signed cert for local dev"
     & openssl req -x509 -new -key $keyPath -out $crtPath -days $Days -subj $subj 2>$null
 }
 

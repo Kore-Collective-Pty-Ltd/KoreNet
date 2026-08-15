@@ -745,7 +745,7 @@ HOME_TEMPLATE = """
     <div class="chat-sidebar" id="chatSidebar">
         <div class="chat-header">
             <h3>ðŸ¤– AI Assistants</h3>
-            <button class="chat-close" onclick="toggleChat()">Ã—</button>
+            <button class="chat-close" onclick="toggleChat()">×</button>
         </div>
 
         <div class="personas-section">
@@ -767,7 +767,7 @@ HOME_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
             <div class="persona-item" data-persona="blockchain-analyst">
-                <div class="persona-avatar" style="background: #007bff;">â›“ï¸</div>
+                <div class="persona-avatar" style="background: #007bff;">⛓️</div>
                 <div class="persona-info">
                     <div class="persona-name">Blockchain Analyst</div>
                     <div class="persona-role">DLT & Smart Contracts</div>
@@ -775,7 +775,7 @@ HOME_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
             <div class="persona-item" data-persona="risk-manager">
-                <div class="persona-avatar" style="background: #ffc107;">âš ï¸</div>
+                <div class="persona-avatar" style="background: #ffc107;">⚠️</div>
                 <div class="persona-info">
                     <div class="persona-name">Risk Manager</div>
                     <div class="persona-role">Risk Assessment & Mitigation</div>
@@ -783,7 +783,7 @@ HOME_TEMPLATE = """
                 <div class="persona-status status-online"></div>
             </div>
             <div class="persona-item" data-persona="operations-lead">
-                <div class="persona-avatar" style="background: #17a2b8;">âš™ï¸</div>
+                <div class="persona-avatar" style="background: #17a2b8;">⚙️</div>
                 <div class="persona-info">
                     <div class="persona-name">Operations Lead</div>
                     <div class="persona-role">System Operations & Support</div>
@@ -932,7 +932,7 @@ HOME_TEMPLATE = """
 
                     if (data.risk_score !== undefined) {
                         const riskLevel = data.risk_score < 0.3 ? 'LOW' : data.risk_score < 0.7 ? 'MEDIUM' : 'HIGH';
-                        const riskEmoji = data.risk_score < 0.3 ? 'âœ…' : data.risk_score < 0.7 ? 'âš ï¸' : 'ðŸš¨';
+                        const riskEmoji = data.risk_score < 0.3 ? '✅' : data.risk_score < 0.7 ? '⚠️' : 'ðŸš¨';
                         addMessage(`${riskEmoji} Risk Score: ${(data.risk_score * 100).toFixed(1)}% (${riskLevel})`, 'ai', personaName);
                     }
 
@@ -1018,7 +1018,7 @@ PAYMENTS_TEMPLATE = """
             <button class="tab active" onclick="switchTab('bank')">ðŸ¦ Bank Transfer</button>
             <button class="tab" onclick="switchTab('bonds')">ðŸ“œ Bonds</button>
             <button class="tab" onclick="switchTab('cards')">ðŸ’³ Cards</button>
-            <button class="tab" onclick="switchTab('crypto')">â‚¿ Crypto</button>
+            <button class="tab" onclick="switchTab('crypto')">₿ Crypto</button>
         </div>
 
         <!-- Bank Transfer Tab -->

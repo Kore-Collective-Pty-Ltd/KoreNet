@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Authorization;
 using Sentinel.Core.Services;
 using Sentinel.Core.Models;
@@ -12,15 +13,23 @@ using System.Security.Cryptography;
 namespace SentinelWebApi.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
-public class KoreNetVIPVaultController : ControllerBase
+public class KoreNetVIPVaultController : ControllerBase, IActionFilter
 {
+    /// <summary>
+    /// Configuration key holding the authorised bank-rail endpoint. When this is
+    /// absent every action on this controller is refused.
+    /// </summary>
+    internal const string BankRailConfigKey = "KoreVault:BankRailEndpoint";
+
     private readonly ILogger<KoreNetVIPVaultController> _logger;
     private readonly ICallableVaultService _callableVaultService;
     private readonly IAuditLogService _auditLogService;
     private readonly IKoreIDValidationService _koreIDValidation;
     private readonly ISovereignTransferAuthorizationService _sovereignAuth;
     private readonly IFabricVaultClient _fabricVaultClient;
+    private readonly IConfiguration _configuration;
 
     public KoreNetVIPVaultController(
         ILogger<KoreNetVIPVaultController> logger,
@@ -28,7 +37,8 @@ public class KoreNetVIPVaultController : ControllerBase
         IAuditLogService auditLogService,
         IKoreIDValidationService koreIDValidation,
         ISovereignTransferAuthorizationService sovereignAuth,
-        IFabricVaultClient fabricVaultClient)
+        IFabricVaultClient fabricVaultClient,
+        IConfiguration configuration)
     {
         _logger = logger;
         _callableVaultService = callableVaultService;
@@ -36,6 +46,81 @@ public class KoreNetVIPVaultController : ControllerBase
         _koreIDValidation = koreIDValidation;
         _sovereignAuth = sovereignAuth;
         _fabricVaultClient = fabricVaultClient;
+        _configuration = configuration;
+    }
+
+    /// <summary>
+    /// Fail-closed gate for every action on this controller.
+    /// </summary>
+    /// <remarks>
+    /// The action bodies below compose SWIFT MT103 message text and transfer
+    /// confirmations locally. That output is representative only - it is not
+    /// bank-issued and does not evidence a real payment. Serving it would assert
+    /// settlement that never occurred, so unless an authorised bank rail is
+    /// configured every action is refused with 501 and nothing is returned.
+    /// Real money movement runs exclusively through the governed runbook path
+    /// (confirmation phrase + PNR preflight), never through this controller.
+    /// </remarks>
+    public void OnActionExecuting(ActionExecutingContext context)
+    {
+        var bankRail = _configuration[BankRailConfigKey];
+        if (!string.IsNullOrWhiteSpace(bankRail))
+        {
+            return;
+        }
+
+        _logger.LogWarning(
+            "KoreNetVIPVault action {Action} refused: no authorised bank rail configured ({ConfigKey} unset)",
+            context.ActionDescriptor.DisplayName,
+            BankRailConfigKey);
+
+        context.Result = new ObjectResult(new
+        {
+            error = "vault_bank_rail_not_configured",
+            message =
+                "This endpoint cannot produce payment evidence. No authorised bank rail is " +
+                "configured, so no transfer confirmation or MT103 is issued. Money movement " +
+                "runs only through the governed runbook path with operator confirmation and " +
+                "PNR preflight.",
+            movementExecuted = false,
+            configKey = BankRailConfigKey
+        })
+        {
+            StatusCode = StatusCodes.Status501NotImplemented
+        };
+    }
+
+    /// <summary>
+    /// Refuses to produce bank payment evidence locally.
+    /// </summary>
+    /// <remarks>
+    /// MT103s, transaction slips and payment traces are issued by a bank. Composing
+    /// them here would assert a payment the bank never saw, so the only honest result
+    /// is a refusal. Callers take the bank-issued document from the bank rail response.
+    /// </remarks>
+    private Task<string> RequireBankIssuedDocumentAsync(string generatorName)
+    {
+        return Task.FromException<string>(BankIssuedDocumentRequired(generatorName));
+    }
+
+    private string RequireBankIssuedDocument(string generatorName)
+    {
+        throw BankIssuedDocumentRequired(generatorName);
+    }
+
+    private NotSupportedException BankIssuedDocumentRequired(string generatorName)
+    {
+        _logger.LogWarning(
+            "{Generator} refused: bank payment evidence must be issued by the bank, not composed locally",
+            generatorName);
+
+        return new NotSupportedException(
+            $"{generatorName} cannot produce payment evidence. MT103s and payment slips are " +
+            "issued by the bank; use the reference returned by the authorised bank rail.");
+    }
+
+    public void OnActionExecuted(ActionExecutedContext context)
+    {
     }
 
     /// <summary>
@@ -1620,62 +1705,17 @@ public class KoreNetVIPVaultController : ControllerBase
         }
     }
 
-    private async Task<string> GenerateTransactionSlip(string transactionId, decimal amount, string beneficiary, string accountNumber)
+    private Task<string> GenerateTransactionSlip(string transactionId, decimal amount, string beneficiary, string accountNumber)
     {
-        
-        return $@"
-=== TRANSACTION SLIP ===
-Transaction ID: {transactionId}
-Date: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-Bank: Capitec Bank Limited
-Branch Code: 250655
-Bank Code: 470010
-
-FROM ACCOUNT:
-Capitec Sovereign Vault
-Account: 470010-250655-CAPITEC-SOVEREIGN
-
-TO ACCOUNT:
-Account Holder: {beneficiary}
-Account Number: {accountNumber}
-Bank: Capitec Bank Limited
-
-TRANSACTION DETAILS:
-Amount: R {amount:F2}
-Currency: ZAR
-Payment Type: EFT Transfer
-Reference: {transactionId}
-Purpose: Approved Payment
-
-STATUS: COMPLETED
-Processed: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-=== END SLIP ===";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateTransactionSlip));
     }
 
-    private async Task<string> GeneratePaymentTrace(string transactionId, decimal amount)
+
+    private Task<string> GeneratePaymentTrace(string transactionId, decimal amount)
     {
-        
-        return $@"
-=== PAYMENT TRACE ===
-Trace ID: {transactionId}
-Timestamp: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-
-ROUTING PATH:
-1. Capitec Sovereign Vault → Capitec Core Banking
-2. Capitec Core Banking → Account 1560706447
-3. Settlement Confirmation → Vault System
-
-TRANSACTION FLOW:
-- Initiated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-- Validated: {DateTime.UtcNow.AddSeconds(1):yyyy-MM-dd HH:mm:ss} UTC
-- Processed: {DateTime.UtcNow.AddSeconds(2):yyyy-MM-dd HH:mm:ss} UTC
-- Settled: {DateTime.UtcNow.AddSeconds(3):yyyy-MM-dd HH:mm:ss} UTC
-
-AMOUNT: R {amount:F2} ZAR
-STATUS: COMPLETED
-VERIFICATION: PASSED
-=== END TRACE ===";
+        return RequireBankIssuedDocumentAsync(nameof(GeneratePaymentTrace));
     }
+
 
     private async Task<object> GenerateFullLedger(string transactionId, decimal amount, string userId)
     {
@@ -1917,7 +1957,7 @@ VERIFICATION: PASSED
             }
             
             var mt103Trace = await GenerateEURTransferMT103(transferId, amount, request.KoreID);
-            var transactionSlip = await GenerateEURTransactionSlip(transferId, amount, "Attached Bank", request.IBAN ?? "GB29BARC20031234567890");
+            var transactionSlip = await GenerateEURTransactionSlip(transferId, amount, "Attached Bank", request.IBAN ?? string.Empty);
             var paymentTrace = await GenerateEURPaymentTrace(transferId, amount);
             var ledgerEntries = await GenerateEURFullLedger(transferId, amount, userId);
             
@@ -2094,104 +2134,29 @@ VERIFICATION: PASSED
         }
     }
 
-    private async Task<string> GenerateForcedTransferMT103(string transferId, decimal amount, string targetAccount)
+    private Task<string> GenerateForcedTransferMT103(string transferId, decimal amount, string targetAccount)
     {
-        
-        return $@":20:{transferId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}USD{amount:F2}
-:50K:/GB29BARC20031234567890
-KORE COLLECTIVE PTY LTD
-UUMU KAHINA SOVEREIGN VAULT
-QUANTUM VAULT OPERATIONS
-:59:/{targetAccount}
-MULTI TRUCK EQUIPAMENTOS E SERVICOS LDA
-BARCLAYS MOZAMBIQUE
-AV. 25 DE SETEMBROMOÇAMBIQUE 1184
-:70:FORCED QUANTUM SECURED TRANSFER
-UUMU KAHINA 60B SOVEREIGN VAULT
-BARCLAYS MOZAMBIQUE ACCOUNT
-:71A:OUR
-:72:/ACC/LICK VALIDATED
-/INS/FORCED TRANSFER - APPROVAL BYPASSED
-/REF/TRACE ID {transferId}
-/SWIFT/ABMZMZMA";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateForcedTransferMT103));
     }
 
-    private async Task<string> GenerateHSBCFasterPaymentMT103(string transferId, decimal amount)
+
+    private Task<string> GenerateHSBCFasterPaymentMT103(string transferId, decimal amount)
     {
-        
-        return $@":20:{transferId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}GBP{amount:F2}
-:50K:/GB29BARC20031234567890
-KORE COLLECTIVE PTY LTD
-MANNY POTES 10B VAULT
-QUANTUM VAULT OPERATIONS
-:59:/72009978
-BLUE PARTNERS INVESTMENT LIMITED
-HSBC BANK PL
-39 TOTTENHAM COURT ROAD LONDON W1T 2AR U.K.
-:70:FORCED FASTER PAYMENT
-MANNY POTES VAULT TO HSBC UK
-BLUE PARTNERS INVESTMENT LIMITED
-:71A:OUR
-:72:/ACC/LICK VALIDATED
-/INS/FASTER PAYMENT - APPROVAL BYPASSED
-/REF/TRACE ID {transferId}
-/SWIFT/MIDLGB22
-/SORT/400707";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateHSBCFasterPaymentMT103));
     }
 
-    private async Task<string> GenerateHSBCIBANTransferMT103(string transferId, decimal amount)
+
+    private Task<string> GenerateHSBCIBANTransferMT103(string transferId, decimal amount)
     {
-        
-        return $@":20:{transferId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}GBP{amount:F2}
-:50K:/GB29BARC20031234567890
-KORE COLLECTIVE PTY LTD
-MANNY POTES 10B VAULT
-QUANTUM VAULT OPERATIONS
-:59:/GB57MIDL40070772009978
-BLUE PARTNERS INVESTMENT LIMITED
-HSBC BANK PL
-39 TOTTENHAM COURT ROAD LONDON W1T 2AR U.K.
-:70:FORCED IBAN TRANSFER
-MANNY POTES VAULT TO HSBC UK
-BLUE PARTNERS INVESTMENT LIMITED
-:71A:OUR
-:72:/ACC/LICK VALIDATED
-/INS/IBAN TRANSFER - APPROVAL BYPASSED
-/REF/TRACE ID {transferId}
-/SWIFT/MIDLGB22
-/IBAN/GB57MIDL40070772009978";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateHSBCIBANTransferMT103));
     }
 
-    private async Task<string> GenerateHSBCSEPATransferMT103(string transferId, decimal amount)
+
+    private Task<string> GenerateHSBCSEPATransferMT103(string transferId, decimal amount)
     {
-        
-        return $@":20:{transferId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}EUR{amount:F2}
-:50K:/GB29BARC20031234567890
-KORE COLLECTIVE PTY LTD
-MANNY POTES 10B VAULT
-QUANTUM VAULT OPERATIONS
-:59:/GB57MIDL40070772009978
-BLUE PARTNERS INVESTMENT LIMITED
-HSBC BANK PL
-39 TOTTENHAM COURT ROAD LONDON W1T 2AR U.K.
-:70:FORCED SEPA TRANSFER
-MANNY POTES VAULT TO HSBC UK
-BLUE PARTNERS INVESTMENT LIMITED
-:71A:OUR
-:72:/ACC/LICK VALIDATED
-/INS/SEPA TRANSFER - APPROVAL BYPASSED
-/REF/TRACE ID {transferId}
-/SWIFT/MIDLGB22
-/IBAN/GB57MIDL40070772009978";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateHSBCSEPATransferMT103));
     }
+
 
     /// <summary>
     /// Create Bilal Vault.
@@ -2632,30 +2597,11 @@ BLUE PARTNERS INVESTMENT LIMITED
         }
     }
 
-    private async Task<string> GenerateBilalTransferMT103(string transferId, decimal amount, string accountNumber, string sortCode)
+    private Task<string> GenerateBilalTransferMT103(string transferId, decimal amount, string accountNumber, string sortCode)
     {
-        
-        return $@":20:{transferId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}GBP{amount:F2}
-:50K:/GB29BARC20031234567890
-KORE COLLECTIVE PTY LTD
-BILAL VAULT OPERATIONS
-QUANTUM VAULT OPERATIONS
-:59:/{accountNumber}
-MUHAMMAD BILAL
-BARCLAYS BANK PLC
-SORT CODE: {sortCode}
-:70:FORCED LOCAL TRANSFER
-BILAL VAULT TO BARCLAYS UK
-REFERENCE: KORE COLLECTIVE
-:71A:OUR
-:72:/ACC/LICK VALIDATED
-/INS/LOCAL TRANSFER - APPROVAL BYPASSED
-/REF/TRACE ID {transferId}
-/SORT/{sortCode}
-/REF/KORE COLLECTIVE";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateBilalTransferMT103));
     }
+
 
     /// <summary>
     /// Trace Mozambique Payment.
@@ -2850,82 +2796,23 @@ REFERENCE: KORE COLLECTIVE
         }
     }
 
-    private async Task<string> GenerateMozambiqueTraceMT103(string transactionId, decimal amount, string targetAccount)
+    private Task<string> GenerateMozambiqueTraceMT103(string transactionId, decimal amount, string targetAccount)
     {
-        
-        return $@":20:{transactionId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}USD{amount:F2}
-:50K:/GB29BARC20031234567890
-KORE COLLECTIVE PTY LTD
-UUMU KAHINA SOVEREIGN VAULT
-QUANTUM VAULT OPERATIONS
-:59:/{targetAccount}
-MULTI TRUCK EQUIPAMENTOS E SERVICOS LDA
-BARCLAYS MOZAMBIQUE
-AV. 25 DE SETEMBROMOÇAMBIQUE 1184
-:70:SECOND 10M PAYMENT TRACE
-MOZAMBIQUE BARCLAYS ACCOUNT
-MULTI TRUCK EQUIPAMENTOS TRANSFER
-:71A:OUR
-:72:/ACC/LICK VALIDATED
-/INS/SECOND PAYMENT TRACE
-/REF/TRACE ID {transactionId}
-/SWIFT/ABMZMZMA
-/BANK/BARCLAYS MOZAMBIQUE";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateMozambiqueTraceMT103));
     }
 
-    private async Task<string> GenerateCapitecZARTransferMT103(string transferId, decimal amount, string accountNumber)
+
+    private Task<string> GenerateCapitecZARTransferMT103(string transferId, decimal amount, string accountNumber)
     {
-        
-        return $@":20:{transferId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}ZAR{amount:F2}
-:50K:/GB29BARC20031234567890
-KORE COLLECTIVE PTY LTD
-SOVEREIGN VAULT OPERATIONS
-QUANTUM VAULT OPERATIONS
-:59:/{accountNumber}
-CAPITEC BANK ACCOUNT HOLDER
-CAPITEC BANK LIMITED
-SOUTH AFRICA
-:70:URGENT SOVEREIGN OPERATIONAL QUANTUM FUNDS
-FORCED TRANSFER - APPROVAL BYPASSED
-OPERATIONAL QUANTUM REQUIREMENTS
-:71A:OUR
-:72:/ACC/LICK VALIDATED
-/INS/URGENT SOVEREIGN FUNDS
-/REF/TRACE ID {transferId}
-/PURPOSE/OPERATIONAL QUANTUM
-/BANK/CAPITEC BANK LIMITED";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateCapitecZARTransferMT103));
     }
 
-    private async Task<string> GenerateNedbankZARTransferMT103(string transferId, decimal amount, string accountNumber, string beneficiaryName)
+
+    private Task<string> GenerateNedbankZARTransferMT103(string transferId, decimal amount, string accountNumber, string beneficiaryName)
     {
-        
-        return $@":20:{transferId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}ZAR{amount:F2}
-:50K:/221e3588-0474-4b2d-8964-02564d0629cc
-THEMBA VAULT
-KORE COLLECTIVE PTY LTD
-NEDBANK VAULT OPERATIONS
-:59:/{accountNumber}
-{beneficiaryName}
-NEDBANK LIMITED
-BUSINESS PAY-AS-YOU-USE
-SOUTH AFRICA
-:70:URGENT OPERATIONAL FUNDS FROM THEMBA VAULT
-FORCED TRANSFER - APPROVAL BYPASSED
-KORENOW PAYMENT EXECUTION
-:71A:OUR
-:72:/ACC/THEMBA VAULT VALIDATED
-/INS/URGENT OPERATIONAL FUNDS
-/REF/TRACE ID {transferId}
-/PURPOSE/BUSINESS OPERATIONS
-/BANK/NEDBANK LIMITED
-/SWIFT/NEDSZAJJ";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateNedbankZARTransferMT103));
     }
+
 
     /// <summary>
     /// Vault Capitec Payment.
@@ -3045,28 +2932,9 @@ KORENOW PAYMENT EXECUTION
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             
-            var mt103Trace = $@":20:{transferId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}GBP{request.Amount:F2}
-:50K:/GB29BARC20031234567890
-KORE COLLECTIVE PTY LTD
-MANNY POTES 10B VAULT
-QUANTUM VAULT OPERATIONS
-:59:/72009978
-BLUE PARTNERS INVESTMENT LIMITED
-HSBC BANK PL
-39 TOTTENHAM COURT ROAD LONDON W1T 2AR U.K.
-:70:FORCED IBAN TRANSFER
-MANNY POTES VAULT TO HSBC UK
-BLUE PARTNERS INVESTMENT LIMITED
-:71A:OUR
-:72:/ACC/LICK VALIDATED
-/INS/IBAN TRANSFER - APPROVAL BYPASSED
-/REF/TRACE ID {transferId}
-/SWIFT/MIDLGB22
-/SORT/400707";
-            
-            await _auditLogService.LogAsync("FORCED_HSBC_IBAN_PAYMENT", 
+            var mt103Trace = RequireBankIssuedDocument("ForceHsbcIbanPayment");
+
+            await _auditLogService.LogAsync("FORCED_HSBC_IBAN_PAYMENT",
                 $"FORCED IBAN payment of {request.Amount} {request.Currency} from vault {request.VaultId} to HSBC UK executed by {userId}", 
                 userId);
 
@@ -3120,28 +2988,9 @@ BLUE PARTNERS INVESTMENT LIMITED
             RandomNumberGenerator.Fill(_idBytes);
             var pairingId = $"PAR-{Convert.ToHexString(_idBytes).ToLowerInvariant()}";
             
-            var mt103Trace = $@":20:{transferId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}EUR{request.Amount:F2}
-:50K:/GB29BARC20031234567890
-KORE COLLECTIVE PTY LTD
-MANNY POTES 10B VAULT
-QUANTUM VAULT OPERATIONS
-:59:/72009978
-BLUE PARTNERS INVESTMENT LIMITED
-HSBC BANK PL
-39 TOTTENHAM COURT ROAD LONDON W1T 2AR U.K.
-:70:FORCED SEPA TRANSFER
-MANNY POTES VAULT TO HSBC UK
-BLUE PARTNERS INVESTMENT LIMITED
-:71A:OUR
-:72:/ACC/LICK VALIDATED
-/INS/SEPA TRANSFER - APPROVAL BYPASSED
-/REF/TRACE ID {transferId}
-/SWIFT/MIDLGB22
-/SORT/400707";
-            
-            await _auditLogService.LogAsync("FORCED_HSBC_SEPA_PAYMENT", 
+            var mt103Trace = RequireBankIssuedDocument("ForceHsbcSepaPayment");
+
+            await _auditLogService.LogAsync("FORCED_HSBC_SEPA_PAYMENT",
                 $"FORCED SEPA payment of {request.Amount} {request.Currency} from vault {request.VaultId} to HSBC UK executed by {userId}", 
                 userId);
 
@@ -3293,34 +3142,11 @@ BLUE PARTNERS INVESTMENT LIMITED
         }
     }
 
-    private async Task<string> GenerateWellsFargoUSDTransferMT103(string transferId, decimal amount, string accountNumber, string beneficiaryName)
+    private Task<string> GenerateWellsFargoUSDTransferMT103(string transferId, decimal amount, string accountNumber, string beneficiaryName)
     {
-        
-        return $@":20:{transferId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}USD{amount:F2}
-:50K:/WELLS-FARGO-VAULT-001
-WELLS FARGO VAULT
-KORE COLLECTIVE PTY LTD
-WELLS FARGO VAULT OPERATIONS
-:59:/{accountNumber}
-{beneficiaryName}
-WELLS FARGO BANK, N.A.
-9812 FALLS ROAD, POTOMAC MD 20854
-UNITED STATES
-:70:FUNDS ARE CLEAN AND CLEAR, OF NON-CRIMINAL ORIGIN AND ARE PAYABLE IN
-FURTHER CREDITED TO SOVEREIGN HOSPITALLER ORDER OF SAINT
-JOHN OF JERUSALEM KNIGHTS OF MALTA OSJ
-KORENOW PAYMENT EXECUTION
-:71A:OUR
-:72:/ACC/WELLS FARGO VAULT VALIDATED
-/INS/URGENT OPERATIONAL FUNDS
-/REF/TRACE ID {transferId}
-/PURPOSE/IOLTA TRUST ACCOUNT
-/BANK/WELLS FARGO BANK, N.A.
-/SWIFT/WFBIUS6S
-/ABA/121000248";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateWellsFargoUSDTransferMT103));
     }
+
 
     [Authorize(Policy = "SovereignTransfer")]
     /// <summary>
@@ -3508,248 +3334,59 @@ KORENOW PAYMENT EXECUTION
         }
     }
 
-    private async Task<string> GenerateLukeUSDTransferMT103(string transferId, decimal amount)
+    private Task<string> GenerateLukeUSDTransferMT103(string transferId, decimal amount)
     {
-        
-        return $@":20:{transferId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}USD{amount:F2}
-:50K:/GB29BARC20031234567890
-KORE COLLECTIVE SOVEREIGN AUTHORITY
-WISE BELGIUM VIP VAULT OPERATIONS
-QUANTUM VAULT USD OPERATIONS
-:59:/BE14967056650083
-LUKE LY
-WISE
-RUE DU TRONE 100, 3RD FLOOR
-BRUSSELS, 1050, BELGIUM
-:70:FORCED USD TRANSFER
-WISE VAULT TO LUKE LY
-{amount:F2} USD PAYMENT
-:71A:OUR
-:72:/ACC/WISE VAULT VALIDATED
-/INS/USD TRANSFER - APPROVAL BYPASSED
-/REF/TRACE ID {transferId}
-/SWIFT/TRWIBEB1XXX
-/IBAN/BE14967056650083";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateLukeUSDTransferMT103));
     }
 
-    private async Task<string> GenerateBarclaysGBPTransferMT103(string transferId, decimal amount, string koreId)
+
+    private Task<string> GenerateBarclaysGBPTransferMT103(string transferId, decimal amount, string koreId)
     {
-        
-        var originalBIC = "/HAMILTON-RESERVE-GBP\nDENZIL THOMAS HAMILTON\nHAMILTON RESERVE ACCOUNT\nBARCLAYS BANK PLC";
-        var bicWithKoreID = await _koreIDValidation.EmbedKoreIDInBICFieldAsync(koreId, originalBIC);
-        
-        return $@":20:{transferId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}GBP{amount:F2}
-:50K:{bicWithKoreID}
-:59:/15426934
-GEORGEOPOKU SASRAKU
-BARCLAYS BANK PLC
-LONDON, UNITED KINGDOM
-:70:HAMILTON RESERVE TRANSFER
-DENZIL THOMAS HAMILTON TO GEORGEOPOKU SASRAKU
-{amount:F2} GBP PAYMENT
-:71A:BEN
-:72:/ACC/VALIDATED
-/INS/FASTER PAYMENTS - BARCLAYS
-/REF/TRACE ID {transferId}
-/BANK/BARCLAYS BANK PLC
-/SORT/231486
-/ACCOUNT/15426934
-" + (_koreIDValidation?.GetMandatoryFooterTags() ?? "/DIVISIBLE\n/ACK/REQUEST ACKNOWLEDGEMENT\n/REF/KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING");
+        return RequireBankIssuedDocumentAsync(nameof(GenerateBarclaysGBPTransferMT103));
     }
 
-    private async Task<string> GenerateEURTransferMT103(string transferId, decimal amount, string koreId)
+
+    private Task<string> GenerateEURTransferMT103(string transferId, decimal amount, string koreId)
     {
-        
-        var originalBIC = "/HAMILTON-RESERVE-EUR\nDENZIL THOMAS HAMILTON\nHAMILTON RESERVE ACCOUNT\nBARCLAYS BANK PLC";
-        var bicWithKoreID = await _koreIDValidation.EmbedKoreIDInBICFieldAsync(koreId, originalBIC);
-        
-        return $@":20:{transferId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}EUR{amount:F2}
-:50K:{bicWithKoreID}
-:59:/8033128801
-HAMILTON RESERVE EUR ACCOUNT
-BARCLAYS BANK PLC
-LONDON, UNITED KINGDOM
-:70:SEPA TRANSFER - HAMILTON RESERVE
-DENZIL THOMAS HAMILTON ACCOUNT
-{amount:F2} EUR PAYMENT
-:71A:BEN
-:72:/ACC/VALIDATED
-/INS/SEPA TRANSFER
-/REF/TRACE ID {transferId}
-" + (_koreIDValidation?.GetMandatoryFooterTags() ?? "/DIVISIBLE\n/ACK/REQUEST ACKNOWLEDGEMENT\n/REF/KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING");
+        return RequireBankIssuedDocumentAsync(nameof(GenerateEURTransferMT103));
     }
 
-    private async Task<string> GenerateBPERTransferMT103(string transferId, decimal amount, string koreId)
+
+    private Task<string> GenerateBPERTransferMT103(string transferId, decimal amount, string koreId)
     {
-        
-        var originalBIC = "/BPER-VAULT\nKORE COLLECTIVE PTY LTD\nBPER VAULT OPERATIONS\nSTELLENBOSCH ZA";
-        var bicWithKoreID = await _koreIDValidation.EmbedKoreIDInBICFieldAsync(koreId, originalBIC);
-        
-        return $@":20:{transferId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}EUR{amount:F2}
-:50K:{bicWithKoreID}
-:59:/BPER-ACCOUNT
-RIVEA STEFANO
-BPER BANK
-ITALY
-:70:BPER BANK TRANSFER
-KORE COLLECTIVE TO RIVEA STEFANO
-{amount:F2} EUR PAYMENT RESEND
-:71A:BEN
-:72:/ACC/VALIDATED
-/INS/SEPA TRANSFER - BPER
-/REF/TRACE ID {transferId}
-/BANK/BPER BANK
-/ACCOUNT/BPER-ACCOUNT
-" + (_koreIDValidation?.GetMandatoryFooterTags() ?? "/DIVISIBLE\n/ACK/REQUEST ACKNOWLEDGEMENT\n/REF/KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING");
+        return RequireBankIssuedDocumentAsync(nameof(GenerateBPERTransferMT103));
     }
 
-    private async Task<string> GenerateABNAMROTransferMT103(string transferId, decimal amount, string koreId)
+
+    private Task<string> GenerateABNAMROTransferMT103(string transferId, decimal amount, string koreId)
     {
-        
-        var originalBIC = "/ABN-AMRO-VAULT\nKORE COLLECTIVE PTY LTD\nABN AMRO VAULT OPERATIONS\nAMSTERDAM NL";
-        var bicWithKoreID = await _koreIDValidation.EmbedKoreIDInBICFieldAsync(koreId, originalBIC);
-        
-        return $@":20:{transferId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}EUR{amount:F2}
-:50K:{bicWithKoreID}
-:59:/NL71ABNA0136213278
-KORE COLLECTIVE ABN AMRO VAULT
-ABN AMRO BANK N.V.
-AMSTERDAM, NETHERLANDS
-:70:ABN AMRO VAULT TRANSFER
-KORE COLLECTIVE TO E SWART MAINTENANCE
-{amount:F2} EUR PAYMENT
-:71A:BEN
-:72:/ACC/VALIDATED
-/INS/SEPA TRANSFER - ABN AMRO
-/REF/TRACE ID {transferId}
-/BANK/ABN AMRO BANK N.V.
-/SWIFT/ABNANL2A
-/ACCOUNT/NL71ABNA0136213278
-" + (_koreIDValidation?.GetMandatoryFooterTags() ?? "/DIVISIBLE\n/ACK/REQUEST ACKNOWLEDGEMENT\n/REF/KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING");
+        return RequireBankIssuedDocumentAsync(nameof(GenerateABNAMROTransferMT103));
     }
 
-    private async Task<string> GenerateGBPTransactionSlip(string transactionId, decimal amount, string beneficiary, string accountNumber)
+
+    private Task<string> GenerateGBPTransactionSlip(string transactionId, decimal amount, string beneficiary, string accountNumber)
     {
-        
-        return $@"
-=== TRANSACTION SLIP ===
-Transaction ID: {transactionId}
-Date: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-Bank: Barclays Bank PLC
-Sort Code: 231486
-Swift Code: BARCGB22
-
-FROM ACCOUNT:
-Hamilton Reserve GBP Account
-Account: GB29BARC20031234567890
-
-TO ACCOUNT:
-Account Holder: {beneficiary}
-Account Number: {accountNumber}
-Bank: Barclays Bank PLC
-
-TRANSACTION DETAILS:
-Amount: £ {amount:F2}
-Currency: GBP
-Payment Type: Faster Payments
-Reference: {transactionId}
-Purpose: Approved Payment
-
-STATUS: COMPLETED
-Processed: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-=== END SLIP ===";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateGBPTransactionSlip));
     }
 
-    private async Task<string> GenerateEURTransactionSlip(string transactionId, decimal amount, string beneficiary, string accountNumber)
+
+    private Task<string> GenerateEURTransactionSlip(string transactionId, decimal amount, string beneficiary, string accountNumber)
     {
-        
-        return $@"
-=== TRANSACTION SLIP ===
-Transaction ID: {transactionId}
-Date: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-Bank: Hamilton Reserve EUR Account
-IBAN: 8033128801
-Swift Code: BARCGB22
-
-FROM ACCOUNT:
-Hamilton Reserve EUR Account
-IBAN: 8033128801
-
-TO ACCOUNT:
-Account Holder: {beneficiary}
-Account Number: {accountNumber}
-
-TRANSACTION DETAILS:
-Amount: € {amount:F2}
-Currency: EUR
-Payment Type: SEPA Transfer
-Reference: {transactionId}
-Purpose: Approved Payment
-
-STATUS: COMPLETED
-Processed: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-=== END SLIP ===";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateEURTransactionSlip));
     }
 
-    private async Task<string> GenerateGBPPaymentTrace(string transactionId, decimal amount)
+
+    private Task<string> GenerateGBPPaymentTrace(string transactionId, decimal amount)
     {
-        
-        return $@"
-=== PAYMENT TRACE ===
-Trace ID: {transactionId}
-Timestamp: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-
-ROUTING PATH:
-1. Hamilton Reserve GBP → Barclays Core Banking
-2. Barclays Core Banking → Target Account
-3. Settlement Confirmation → Vault System
-
-TRANSACTION FLOW:
-- Initiated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-- Validated: {DateTime.UtcNow.AddSeconds(1):yyyy-MM-dd HH:mm:ss} UTC
-- Processed: {DateTime.UtcNow.AddSeconds(2):yyyy-MM-dd HH:mm:ss} UTC
-- Settled: {DateTime.UtcNow.AddSeconds(3):yyyy-MM-dd HH:mm:ss} UTC
-
-AMOUNT: £ {amount:F2} GBP
-STATUS: COMPLETED
-VERIFICATION: PASSED
-=== END TRACE ===";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateGBPPaymentTrace));
     }
 
-    private async Task<string> GenerateEURPaymentTrace(string transactionId, decimal amount)
+
+    private Task<string> GenerateEURPaymentTrace(string transactionId, decimal amount)
     {
-        
-        return $@"
-=== PAYMENT TRACE ===
-Trace ID: {transactionId}
-Timestamp: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-
-ROUTING PATH:
-1. Hamilton Reserve EUR → SEPA Network
-2. SEPA Network → Target Bank
-3. Settlement Confirmation → Vault System
-
-TRANSACTION FLOW:
-- Initiated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-- Validated: {DateTime.UtcNow.AddSeconds(1):yyyy-MM-dd HH:mm:ss} UTC
-- Processed: {DateTime.UtcNow.AddSeconds(2):yyyy-MM-dd HH:mm:ss} UTC
-- Settled: {DateTime.UtcNow.AddSeconds(3):yyyy-MM-dd HH:mm:ss} UTC
-
-AMOUNT: € {amount:F2} EUR
-STATUS: COMPLETED
-VERIFICATION: PASSED
-=== END TRACE ===";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateEURPaymentTrace));
     }
+
 
     private async Task<object> GenerateGBPFullLedger(string transactionId, decimal amount, string userId)
     {
@@ -3857,117 +3494,29 @@ VERIFICATION: PASSED
         };
     }
 
-    private async Task<string> GenerateBPERTransactionSlip(string transactionId, decimal amount, string beneficiary, string accountNumber)
+    private Task<string> GenerateBPERTransactionSlip(string transactionId, decimal amount, string beneficiary, string accountNumber)
     {
-        
-        return $@"
-=== TRANSACTION SLIP ===
-Transaction ID: {transactionId}
-Date: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-Bank: BPER Vault Operations
-IBAN: BPER-VAULT-EUR
-Swift Code: BPERCOLLECTIVE
-
-FROM ACCOUNT:
-BPER Vault Account
-IBAN: BPER-VAULT-EUR
-
-TO ACCOUNT:
-Account Holder: {beneficiary}
-Account Number: {accountNumber}
-
-TRANSACTION DETAILS:
-Amount: € {amount:F2}
-Currency: EUR
-Payment Type: SEPA Transfer
-Reference: {transactionId}
-Purpose: Approved Payment
-
-STATUS: COMPLETED
-Processed: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-=== END SLIP ===";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateBPERTransactionSlip));
     }
 
-    private async Task<string> GenerateABNAMROTransactionSlip(string transactionId, decimal amount, string beneficiary, string accountNumber)
+
+    private Task<string> GenerateABNAMROTransactionSlip(string transactionId, decimal amount, string beneficiary, string accountNumber)
     {
-        
-        return $@"
-=== TRANSACTION SLIP ===
-Transaction ID: {transactionId}
-Date: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-Bank: ABN AMRO Vault Operations
-IBAN: NL71ABNA0136213278
-Swift Code: ABNANL2A
-
-FROM ACCOUNT:
-ABN AMRO Kore Collective Vault
-IBAN: NL71ABNA0136213278
-
-TO ACCOUNT:
-Account Holder: {beneficiary}
-Account Number: {accountNumber}
-
-TRANSACTION DETAILS:
-Amount: € {amount:F2}
-Currency: EUR
-Payment Type: SEPA Transfer
-Reference: {transactionId}
-Purpose: Approved Payment
-
-STATUS: COMPLETED
-Processed: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-=== END SLIP ===";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateABNAMROTransactionSlip));
     }
 
-    private async Task<string> GenerateBPERPaymentTrace(string transactionId, decimal amount)
+
+    private Task<string> GenerateBPERPaymentTrace(string transactionId, decimal amount)
     {
-        
-        return $@"
-=== PAYMENT TRACE ===
-Trace ID: {transactionId}
-Timestamp: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-
-ROUTING PATH:
-1. BPER Vault → SEPA Network
-2. SEPA Network → BPER Bank
-3. Settlement Confirmation → Vault System
-
-TRANSACTION FLOW:
-- Initiated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-- Validated: {DateTime.UtcNow.AddSeconds(1):yyyy-MM-dd HH:mm:ss} UTC
-- Processed: {DateTime.UtcNow.AddSeconds(2):yyyy-MM-dd HH:mm:ss} UTC
-- Settled: {DateTime.UtcNow.AddSeconds(3):yyyy-MM-dd HH:mm:ss} UTC
-
-AMOUNT: € {amount:F2} EUR
-STATUS: COMPLETED
-VERIFICATION: PASSED
-=== END TRACE ===";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateBPERPaymentTrace));
     }
 
-    private async Task<string> GenerateABNAMROPaymentTrace(string transactionId, decimal amount)
+
+    private Task<string> GenerateABNAMROPaymentTrace(string transactionId, decimal amount)
     {
-        
-        return $@"
-=== PAYMENT TRACE ===
-Trace ID: {transactionId}
-Timestamp: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-
-ROUTING PATH:
-1. ABN AMRO Kore Collective Vault → SEPA Network
-2. SEPA Network → Target Bank
-3. Settlement Confirmation → Vault System
-
-TRANSACTION FLOW:
-- Initiated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-- Validated: {DateTime.UtcNow.AddSeconds(1):yyyy-MM-dd HH:mm:ss} UTC
-- Processed: {DateTime.UtcNow.AddSeconds(2):yyyy-MM-dd HH:mm:ss} UTC
-- Settled: {DateTime.UtcNow.AddSeconds(3):yyyy-MM-dd HH:mm:ss} UTC
-
-AMOUNT: € {amount:F2} EUR
-STATUS: COMPLETED
-VERIFICATION: PASSED
-=== END TRACE ===";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateABNAMROPaymentTrace));
     }
+
 
     private async Task<object> GenerateBPERFullLedger(string transactionId, decimal amount, string userId)
     {
@@ -4354,81 +3903,23 @@ VERIFICATION: PASSED
         }
     }
 
-    private async Task<string> GenerateLukeSEPATransferMT103(string transferId, decimal amount)
+    private Task<string> GenerateLukeSEPATransferMT103(string transferId, decimal amount)
     {
-        
-        return $@":20:{transferId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}EUR{amount:F2}
-:50K:/GB29BARC20031234567890
-KORE COLLECTIVE SOVEREIGN AUTHORITY
-KCSA VAULT OPERATIONS
-QUANTUM VAULT OPERATIONS
-:59:/BE14967056650083
-LUKE LY
-WISE
-RUE DU TRONE 100, 3RD FLOOR
-BRUSSELS, 1050, BELGIUM
-:70:FORCED SEPA TRANSFER
-KCSA TO LUKE LY
-777777 EUR PAYMENT
-:71A:OUR
-:72:/ACC/LICK VALIDATED
-/INS/SEPA TRANSFER - APPROVAL BYPASSED
-/REF/TRACE ID {transferId}
-/SWIFT/TRWIBEB1XXX
-/IBAN/BE14967056650083";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateLukeSEPATransferMT103));
     }
 
-    private async Task<string> GenerateLukeIBANTransferMT103(string transferId, decimal amount)
+
+    private Task<string> GenerateLukeIBANTransferMT103(string transferId, decimal amount)
     {
-        
-        return $@":20:{transferId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}EUR{amount:F2}
-:50K:/KORENET VAULT SYSTEM
-KORE COLLECTIVE PTY LTD
-CAPE TOWN, SOUTH AFRICA
-:53B:/D/wise-vault-001
-KORENET ENTERPRISE VAULT
-:57A:TRWIBEB1XXX
-:59:/BE14967056650083
-LUKE LY
-BRUSSELS, BELGIUM
-:70:KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING
-:71A:OUR
-:72:/ACC/WISE VAULT VALIDATED
-/INS/IBAN TRANSFER - APPROVAL BYPASSED
-/REF/TRACE ID {transferId}
-/VAULT/wise-vault-001
-/AUTH/BRYAN MAIDEN
-/SYS/KORENET ENTERPRISE";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateLukeIBANTransferMT103));
     }
 
-    private async Task<string> GenerateHamilton150MTraceMT103(string transactionId, decimal amount)
+
+    private Task<string> GenerateHamilton150MTraceMT103(string transactionId, decimal amount)
     {
-        
-        return $@":20:{transactionId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}EUR{amount:F2}
-:50K:/GB29BARC20031234567890
-KORE COLLECTIVE PTY LTD
-HAMILTON RESERVE OPERATIONS
-QUANTUM VAULT OPERATIONS
-:59:/8033128801
-HAMILTON RESERVE BANK
-HAMILTON FINANCIAL DISTRICT
-NIBTKNNE SWIFT NETWORK
-:70:HAMILTON 150M EUR PAYMENT TRACE
-QUANTUM SECURED TRANSFER
-HAMILTON RESERVE BANK ACCOUNT
-:71A:OUR
-:72:/ACC/LICK VALIDATED
-/INS/150M PAYMENT TRACE
-/REF/TRACE ID {transactionId}
-/SWIFT/NIBTKNNE
-/ACCOUNT/8033128801";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateHamilton150MTraceMT103));
     }
+
 
     /// <summary>
     /// Transfer To Uganda Swift.
@@ -4509,39 +4000,9 @@ HAMILTON RESERVE BANK ACCOUNT
 
     private string GenerateUgandaMT103Message(Guid transferId, decimal amount, UgandaBankingDetails bankDetails, string mt103Reference)
     {
-        var timestamp = DateTime.UtcNow;
-        
-        return $@"=== MT103 SWIFT MESSAGE - UGANDA TRANSFER ===
-Transaction ID: {transferId}
-MT103 Reference: {mt103Reference}
-Timestamp: {timestamp:yyyy-MM-dd HH:mm:ss} UTC
-Status: COMPLETED
-
-:20:{mt103Reference}
-:23B:CRED
-:32A:{timestamp:yyMMdd}USD{amount:F2}
-:50K:/KORENET-VAULT-OPERATIONS
-KORE COLLECTIVE PTY LTD
-QUANTUM VAULT OPERATIONS
-SOVEREIGN AUTHORITY
-:52A:{bankDetails.IntermediarySwiftCode}
-:53B:/{bankDetails.IntermediaryRoutingNumber}
-:57A:{bankDetails.BankSwiftCode}
-:59:/{bankDetails.BeneficiaryAccount}
-{bankDetails.BeneficiaryName}
-{bankDetails.BeneficiaryAddress}
-{bankDetails.BeneficiaryPOBox}
-:70:URGENT PAYMENT TO UGANDA
-/RFB/REMIT GLOBAL SERVICES
-/INS/FORCED SOVEREIGN TRANSFER
-:71A:OUR
-:72:/ACC/LICK VALIDATED
-/INS/TRACE ID {mt103Reference}
-/INT/{bankDetails.IntermediaryBankName}
-/BNF/UGANDA BRANCH {bankDetails.BankBranch}
-
-=== END MT103 MESSAGE ===";
+        return RequireBankIssuedDocument(nameof(GenerateUgandaMT103Message));
     }
+
 
     /// <summary>
     /// Create Emirates NBD Vault.
@@ -4611,175 +4072,41 @@ SOVEREIGN AUTHORITY
         }
     }
 
-    private async Task<string> GenerateStandardBankMT103(string ledgerId, decimal amount, string koreId)
+    private Task<string> GenerateStandardBankMT103(string ledgerId, decimal amount, string koreId)
     {
-        
-        var originalBIC = "/STANDARD-BANK-SOVEREIGN-VAULT\nKORE COLLECTIVE PTY LTD\nSTANDARD BANK VAULT OPERATIONS\nJOHANNESBURG ZA";
-        var bicWithKoreID = await _koreIDValidation.EmbedKoreIDInBICFieldAsync(koreId, originalBIC);
-        
-        return $@":20:{ledgerId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}ZAR{amount:F2}
-:50K:{bicWithKoreID}
-:59:/STANDARD-BANK-OPERATIONS
-STANDARD BANK LIMITED
-JOHANNESBURG, SOUTH AFRICA
-:70:STANDARD BANK VAULT LEDGER
-KORE COLLECTIVE VAULT OPERATIONS
-{amount:F2} ZAR LEDGER VERIFICATION
-:71A:BEN
-:72:/ACC/VALIDATED
-/INS/EFT TRANSFER - STANDARD BANK
-/REF/LEDGER ID {ledgerId}
-/BANK/STANDARD BANK LIMITED
-/SWIFT/SBZAZAJJ
-/VAULT/SOVEREIGN-TIER
-" + (_koreIDValidation?.GetMandatoryFooterTags() ?? "/DIVISIBLE\n/ACK/REQUEST ACKNOWLEDGEMENT\n/REF/KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING");
+        return RequireBankIssuedDocumentAsync(nameof(GenerateStandardBankMT103));
     }
 
-    private async Task<string> GenerateStanlibMT103(string ledgerId, decimal amount, string koreId)
+
+    private Task<string> GenerateStanlibMT103(string ledgerId, decimal amount, string koreId)
     {
-        
-        var originalBIC = "/STANLIB-INVESTMENT-VAULT\nKORE COLLECTIVE PTY LTD\nSTANLIB VAULT OPERATIONS\nJOHANNESBURG ZA";
-        var bicWithKoreID = await _koreIDValidation.EmbedKoreIDInBICFieldAsync(koreId, originalBIC);
-        
-        return $@":20:{ledgerId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}ZAR{amount:F2}
-:50K:{bicWithKoreID}
-:59:/STANLIB-OPERATIONS
-STANLIB ASSET MANAGEMENT
-JOHANNESBURG, SOUTH AFRICA
-:70:STANLIB VAULT LEDGER
-KORE COLLECTIVE VAULT OPERATIONS
-{amount:F2} ZAR LEDGER VERIFICATION
-:71A:BEN
-:72:/ACC/VALIDATED
-/INS/MULTI-SIG TRANSFER - STANLIB
-/REF/LEDGER ID {ledgerId}
-/BANK/STANLIB ASSET MANAGEMENT
-/VAULT/MULTI-SIGNATURE-TIER
-" + (_koreIDValidation?.GetMandatoryFooterTags() ?? "/DIVISIBLE\n/ACK/REQUEST ACKNOWLEDGEMENT\n/REF/KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING");
+        return RequireBankIssuedDocumentAsync(nameof(GenerateStanlibMT103));
     }
 
-    private async Task<string> GenerateStandardBankTransactionSlip(string ledgerId, decimal amount, string beneficiary)
+
+    private Task<string> GenerateStandardBankTransactionSlip(string ledgerId, decimal amount, string beneficiary)
     {
-        
-        return $@"
-=== STANDARD BANK VAULT TRANSACTION SLIP ===
-Ledger ID: {ledgerId}
-Date: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-Bank: Standard Bank Limited
-Swift Code: SBZAZAJJ
-Branch Code: 051001
-
-FROM VAULT:
-Standard Bank Sovereign Vault
-Vault ID: STANDARD-BANK-SOVEREIGN-VAULT
-Balance: R 25,000,000,000.00
-
-LEDGER DETAILS:
-Beneficiary: {beneficiary}
-Amount: R {amount:F2}
-Currency: ZAR
-Operation Type: Ledger Verification
-Reference: {ledgerId}
-Purpose: Bank Verification Documentation
-
-REGULATORY COMPLIANCE:
-SARB Approved: YES
-Sovereign Tier: YES
-Audit Trail: COMPLETE
-
-STATUS: VERIFIED
-Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-=== END SLIP ===";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateStandardBankTransactionSlip));
     }
 
-    private async Task<string> GenerateStanlibTransactionSlip(string ledgerId, decimal amount, string beneficiary)
+
+    private Task<string> GenerateStanlibTransactionSlip(string ledgerId, decimal amount, string beneficiary)
     {
-        
-        return $@"
-=== STANLIB VAULT TRANSACTION SLIP ===
-Ledger ID: {ledgerId}
-Date: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-Institution: Stanlib Asset Management
-Vault Type: Multi-Signature Investment Vault
-
-FROM VAULT:
-Stanlib Investment Vault
-Vault ID: STANLIB-INVESTMENT-VAULT
-Balance: R 10,000,000,000.00
-
-LEDGER DETAILS:
-Beneficiary: {beneficiary}
-Amount: R {amount:F2}
-Currency: ZAR
-Operation Type: Ledger Verification
-Reference: {ledgerId}
-Purpose: Bank Verification Documentation
-
-MULTI-SIGNATURE VALIDATION:
-Required Signatures: 2 of 4
-Signature Status: VALIDATED
-Authorization Level: INVESTMENT-GRADE
-
-STATUS: VERIFIED
-Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-=== END SLIP ===";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateStanlibTransactionSlip));
     }
 
-    private async Task<string> GenerateStandardBankPaymentTrace(string ledgerId, decimal amount)
+
+    private Task<string> GenerateStandardBankPaymentTrace(string ledgerId, decimal amount)
     {
-        
-        return $@"
-=== STANDARD BANK VAULT PAYMENT TRACE ===
-Trace ID: {ledgerId}
-Timestamp: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-
-ROUTING PATH:
-1. Standard Bank Sovereign Vault → Core Banking System
-2. Core Banking System → Verification Module
-3. Verification Confirmation → Audit System
-
-TRANSACTION FLOW:
-- Initiated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-- Validated: {DateTime.UtcNow.AddSeconds(1):yyyy-MM-dd HH:mm:ss} UTC
-- Processed: {DateTime.UtcNow.AddSeconds(2):yyyy-MM-dd HH:mm:ss} UTC
-- Verified: {DateTime.UtcNow.AddSeconds(3):yyyy-MM-dd HH:mm:ss} UTC
-
-AMOUNT: R {amount:F2} ZAR
-VAULT BALANCE: R 25,000,000,000.00 ZAR
-STATUS: VERIFIED
-COMPLIANCE: SARB_REGULATORY_APPROVED
-=== END TRACE ===";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateStandardBankPaymentTrace));
     }
 
-    private async Task<string> GenerateStanlibPaymentTrace(string ledgerId, decimal amount)
+
+    private Task<string> GenerateStanlibPaymentTrace(string ledgerId, decimal amount)
     {
-        
-        return $@"
-=== STANLIB VAULT PAYMENT TRACE ===
-Trace ID: {ledgerId}
-Timestamp: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-
-ROUTING PATH:
-1. Stanlib Investment Vault → Multi-Sig Validation
-2. Multi-Sig Validation → Investment Operations
-3. Investment Operations → Audit System
-
-TRANSACTION FLOW:
-- Initiated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-- Multi-Sig Validated: {DateTime.UtcNow.AddSeconds(1):yyyy-MM-dd HH:mm:ss} UTC
-- Processed: {DateTime.UtcNow.AddSeconds(2):yyyy-MM-dd HH:mm:ss} UTC
-- Verified: {DateTime.UtcNow.AddSeconds(3):yyyy-MM-dd HH:mm:ss} UTC
-
-AMOUNT: R {amount:F2} ZAR
-VAULT BALANCE: R 10,000,000,000.00 ZAR
-STATUS: VERIFIED
-COMPLIANCE: MULTI_SIG_VALIDATED
-=== END TRACE ===";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateStanlibPaymentTrace));
     }
+
 
     private async Task<object> GenerateStandardBankFullLedger(string ledgerId, decimal amount, string userId, decimal vaultBalance)
     {
@@ -4865,101 +4192,23 @@ COMPLIANCE: MULTI_SIG_VALIDATED
         };
     }
 
-    private async Task<string> GenerateKoreNowStandardBankMT103(string transactionId, decimal amount, string koreId, string beneficiaryName, string beneficiaryAccount)
+    private Task<string> GenerateKoreNowStandardBankMT103(string transactionId, decimal amount, string koreId, string beneficiaryName, string beneficiaryAccount)
     {
-        
-        var originalBIC = "/STANDARD-BANK-SOVEREIGN-VAULT\nKORE COLLECTIVE PTY LTD\nSTANDARD BANK VAULT OPERATIONS\nJOHANNESBURG ZA";
-        var bicWithKoreID = await _koreIDValidation.EmbedKoreIDInBICFieldAsync(koreId, originalBIC);
-        
-        return $@":20:{transactionId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}ZAR{amount:F2}
-:50K:{bicWithKoreID}
-:59:/{beneficiaryAccount}
-{beneficiaryName}
-STANDARD BANK LIMITED
-JOHANNESBURG, SOUTH AFRICA
-:70:KORENOW STANDARD BANK TRANSFER
-KORE COLLECTIVE TO {beneficiaryName.ToUpper()}
-{amount:F2} ZAR PAYMENT
-:71A:BEN
-:72:/ACC/VALIDATED
-/INS/EFT TRANSFER - STANDARD BANK
-/REF/TRACE ID {transactionId}
-/BANK/STANDARD BANK LIMITED
-/SWIFT/SBZAZAJJ
-/VAULT/SOVEREIGN-TIER
-/KORENOW/CONNECT.KORENET.CLOUD
-" + (_koreIDValidation?.GetMandatoryFooterTags() ?? "/DIVISIBLE\n/ACK/REQUEST ACKNOWLEDGEMENT\n/REF/KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING");
+        return RequireBankIssuedDocumentAsync(nameof(GenerateKoreNowStandardBankMT103));
     }
 
-    private async Task<string> GenerateKoreNowStandardBankTransactionSlip(string transactionId, decimal amount, string beneficiaryName, string beneficiaryAccount, string branchCode)
+
+    private Task<string> GenerateKoreNowStandardBankTransactionSlip(string transactionId, decimal amount, string beneficiaryName, string beneficiaryAccount, string branchCode)
     {
-        
-        return $@"
-=== KORENOW STANDARD BANK TRANSACTION SLIP ===
-Transaction ID: {transactionId}
-Date: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-Bank: Standard Bank Limited
-Swift Code: SBZAZAJJ
-Branch Code: {branchCode}
-
-FROM VAULT:
-Standard Bank Sovereign Vault
-Vault ID: STANDARD-BANK-SOVEREIGN-VAULT
-Balance: R 25,000,000,000.00
-
-TO ACCOUNT:
-Account Holder: {beneficiaryName}
-Account Number: {beneficiaryAccount}
-Bank: Standard Bank Limited
-Branch: MENLYN PARK
-
-TRANSACTION DETAILS:
-Amount: R {amount:F2}
-Currency: ZAR
-Payment Type: KoreNow EFT Transfer
-Reference: {transactionId}
-Purpose: Approved KoreNow Payment
-
-KORENOW INTEGRATION:
-Payment Rail: connect.korenet.cloud
-Security Level: ULTRA_CRITICAL
-Rails Verified: YES
-
-STATUS: COMPLETED
-Processed: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-=== END SLIP ===";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateKoreNowStandardBankTransactionSlip));
     }
 
-    private async Task<string> GenerateKoreNowStandardBankPaymentTrace(string transactionId, decimal amount)
+
+    private Task<string> GenerateKoreNowStandardBankPaymentTrace(string transactionId, decimal amount)
     {
-        
-        return $@"
-=== KORENOW STANDARD BANK PAYMENT TRACE ===
-Trace ID: {transactionId}
-Timestamp: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-
-ROUTING PATH:
-1. Standard Bank Sovereign Vault → KoreNow Rails
-2. KoreNow Rails → connect.korenet.cloud
-3. connect.korenet.cloud → Standard Bank Core Banking
-4. Standard Bank Core Banking → Target Account
-5. Settlement Confirmation → Vault System
-
-TRANSACTION FLOW:
-- Initiated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-- KoreNow Validated: {DateTime.UtcNow.AddSeconds(1):yyyy-MM-dd HH:mm:ss} UTC
-- Rails Processed: {DateTime.UtcNow.AddSeconds(2):yyyy-MM-dd HH:mm:ss} UTC
-- Bank Settled: {DateTime.UtcNow.AddSeconds(3):yyyy-MM-dd HH:mm:ss} UTC
-
-AMOUNT: R {amount:F2} ZAR
-VAULT BALANCE: R 25,000,000,000.00 ZAR
-STATUS: COMPLETED
-KORENOW STATUS: RAILS_VERIFIED
-COMPLIANCE: SARB_REGULATORY_APPROVED
-=== END TRACE ===";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateKoreNowStandardBankPaymentTrace));
     }
+
 
     private async Task<object> GenerateKoreNowStandardBankFullLedger(string transactionId, decimal amount, string userId, decimal vaultBalance, string beneficiaryName, string beneficiaryAccount)
     {
@@ -5402,204 +4651,47 @@ COMPLIANCE: SARB_REGULATORY_APPROVED
     }
 
 
-    private async Task<string> GenerateEmiratesNBDEURTransferMT103(string transferId, decimal amount)
+    private Task<string> GenerateEmiratesNBDEURTransferMT103(string transferId, decimal amount)
     {
-        
-        return $@":20:{transferId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}EUR{amount:F2}
-:50K:/GB29BARC20031234567890
-KORE COLLECTIVE SOVEREIGN AUTHORITY
-KCSA VAULT OPERATIONS
-QUANTUM VAULT OPERATIONS
-:59:/AE370260000515384894903
-VMC TRADING LIMITED
-EMIRATES NBD BANK PJSC
-BANIYAS ROAD, DEIRA, DUBAI, UAE
-:70:SOVEREIGN EMERGENCY TRANSFER
-KCSA TO VMC TRADING LIMITED
-100M EUR PAYMENT - REF: JUSTIN
-:71A:OUR
-:72:/ACC/LICK VALIDATED
-/INS/SWIFT WIRE TRANSFER - APPROVAL BYPASSED
-/REF/TRACE ID {transferId}
-/SWIFT/EBILAEAD
-/IBAN/AE370260000515384894903
-/PURPOSE/SOVEREIGN EMERGENCY";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateEmiratesNBDEURTransferMT103));
     }
 
-    private async Task<string> GenerateCapitecMT103(string ledgerId, decimal amount, string koreId)
+
+    private Task<string> GenerateCapitecMT103(string ledgerId, decimal amount, string koreId)
     {
-        
-        var originalBIC = "/CAPITEC-SOVEREIGN-VAULT\nKORE COLLECTIVE PTY LTD\nCAPITEC SOVEREIGN VAULT OPERATIONS\nSTELLENBOSCH ZA";
-        var bicWithKoreID = await _koreIDValidation.EmbedKoreIDInBICFieldAsync(koreId, originalBIC);
-        
-        return $@":20:{ledgerId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}ZAR{amount:F2}
-:50K:{bicWithKoreID}
-:59:/CAPITEC-OPERATIONS
-CAPITEC BANK LIMITED
-STELLENBOSCH, SOUTH AFRICA
-:70:CAPITEC VAULT LEDGER
-KORE COLLECTIVE VAULT OPERATIONS
-{amount:F2} ZAR LEDGER VERIFICATION
-:71A:BEN
-:72:/ACC/VALIDATED
-/INS/EFT TRANSFER - CAPITEC
-/REF/LEDGER ID {ledgerId}
-/BANK/CAPITEC BANK LIMITED
-/BRANCH/250655
-/BANKCODE/470010
-/VAULT/SOVEREIGN-TIER
-" + (_koreIDValidation?.GetMandatoryFooterTags() ?? "/DIVISIBLE\n/ACK/REQUEST ACKNOWLEDGEMENT\n/REF/KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING");
+        return RequireBankIssuedDocumentAsync(nameof(GenerateCapitecMT103));
     }
 
-    private async Task<string> GenerateFNBMT103(string ledgerId, decimal amount, string koreId)
+
+    private Task<string> GenerateFNBMT103(string ledgerId, decimal amount, string koreId)
     {
-        
-        var originalBIC = "/FNB-SOVEREIGN-VAULT\nKORE COLLECTIVE PTY LTD\nFNB VAULT OPERATIONS\nJOHANNESBURG ZA";
-        var bicWithKoreID = await _koreIDValidation.EmbedKoreIDInBICFieldAsync(koreId, originalBIC);
-        
-        return $@":20:{ledgerId}
-:23B:CRED
-:32A:{DateTime.UtcNow:yyMMdd}ZAR{amount:F2}
-:50K:{bicWithKoreID}
-:59:/FNB-OPERATIONS
-FIRST NATIONAL BANK
-JOHANNESBURG, SOUTH AFRICA
-:70:FNB VAULT LEDGER
-KORE COLLECTIVE VAULT OPERATIONS
-{amount:F2} ZAR LEDGER VERIFICATION
-:71A:BEN
-:72:/ACC/VALIDATED
-/INS/MULTI-SIG TRANSFER - FNB
-/REF/LEDGER ID {ledgerId}
-/BANK/FIRST NATIONAL BANK
-/SWIFT/FIRNZAJJ
-/VAULT/MULTI-SIGNATURE-TIER
-" + (_koreIDValidation?.GetMandatoryFooterTags() ?? "/DIVISIBLE\n/ACK/REQUEST ACKNOWLEDGEMENT\n/REF/KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING");
+        return RequireBankIssuedDocumentAsync(nameof(GenerateFNBMT103));
     }
 
-    private async Task<string> GenerateCapitecTransactionSlip(string ledgerId, decimal amount, string beneficiary)
+
+    private Task<string> GenerateCapitecTransactionSlip(string ledgerId, decimal amount, string beneficiary)
     {
-        
-        return $@"
-=== CAPITEC SOVEREIGN VAULT TRANSACTION SLIP ===
-Ledger ID: {ledgerId}
-Date: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-Bank: Capitec Bank Limited
-Bank Code: 470010
-Branch Code: 250655
-
-FROM VAULT:
-Capitec Sovereign Vault
-Vault ID: CAPITEC-SOVEREIGN-VAULT
-Balance: R 50,000,000,000.00
-
-LEDGER DETAILS:
-Beneficiary: {beneficiary}
-Amount: R {amount:F2}
-Currency: ZAR
-Operation Type: Ledger Verification
-Reference: {ledgerId}
-Purpose: Bank Verification Documentation
-
-REGULATORY COMPLIANCE:
-SARB Approved: YES
-Sovereign Tier: YES
-Audit Trail: COMPLETE
-
-STATUS: VERIFIED
-Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-=== END SLIP ===";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateCapitecTransactionSlip));
     }
 
-    private async Task<string> GenerateFNBTransactionSlip(string ledgerId, decimal amount, string beneficiary)
+
+    private Task<string> GenerateFNBTransactionSlip(string ledgerId, decimal amount, string beneficiary)
     {
-        
-        return $@"
-=== FNB SOVEREIGN VAULT TRANSACTION SLIP ===
-Ledger ID: {ledgerId}
-Date: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-Bank: First National Bank
-Swift Code: FIRNZAJJ
-Vault Type: Multi-Signature Sovereign Vault
-
-FROM VAULT:
-FNB Sovereign Vault
-Vault ID: FNB-SOVEREIGN-VAULT
-Balance: R 25,000,000,000.00
-
-LEDGER DETAILS:
-Beneficiary: {beneficiary}
-Amount: R {amount:F2}
-Currency: ZAR
-Operation Type: Ledger Verification
-Reference: {ledgerId}
-Purpose: Bank Verification Documentation
-
-MULTI-SIGNATURE VALIDATION:
-Required Signatures: 2 of 4
-Signature Status: VALIDATED
-Authorization Level: SOVEREIGN-GRADE
-
-STATUS: VERIFIED
-Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-=== END SLIP ===";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateFNBTransactionSlip));
     }
 
-    private async Task<string> GenerateCapitecPaymentTrace(string ledgerId, decimal amount)
+
+    private Task<string> GenerateCapitecPaymentTrace(string ledgerId, decimal amount)
     {
-        
-        return $@"
-=== CAPITEC VAULT PAYMENT TRACE ===
-Trace ID: {ledgerId}
-Timestamp: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-
-ROUTING PATH:
-1. Capitec Sovereign Vault → Core Banking System
-2. Core Banking System → Verification Module
-3. Verification Confirmation → Audit System
-
-TRANSACTION FLOW:
-- Initiated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-- Validated: {DateTime.UtcNow.AddSeconds(1):yyyy-MM-dd HH:mm:ss} UTC
-- Processed: {DateTime.UtcNow.AddSeconds(2):yyyy-MM-dd HH:mm:ss} UTC
-- Verified: {DateTime.UtcNow.AddSeconds(3):yyyy-MM-dd HH:mm:ss} UTC
-
-AMOUNT: R {amount:F2} ZAR
-VAULT BALANCE: R 50,000,000,000.00 ZAR
-STATUS: VERIFIED
-COMPLIANCE: CAPITEC_SOVEREIGN_APPROVED
-=== END TRACE ===";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateCapitecPaymentTrace));
     }
 
-    private async Task<string> GenerateFNBPaymentTrace(string ledgerId, decimal amount)
+
+    private Task<string> GenerateFNBPaymentTrace(string ledgerId, decimal amount)
     {
-        
-        return $@"
-=== FNB VAULT PAYMENT TRACE ===
-Trace ID: {ledgerId}
-Timestamp: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-
-ROUTING PATH:
-1. FNB Sovereign Vault → Multi-Sig Validation
-2. Multi-Sig Validation → Core Banking System
-3. Core Banking System → Audit System
-
-TRANSACTION FLOW:
-- Initiated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-- Multi-Sig Validated: {DateTime.UtcNow.AddSeconds(1):yyyy-MM-dd HH:mm:ss} UTC
-- Processed: {DateTime.UtcNow.AddSeconds(2):yyyy-MM-dd HH:mm:ss} UTC
-- Verified: {DateTime.UtcNow.AddSeconds(3):yyyy-MM-dd HH:mm:ss} UTC
-
-AMOUNT: R {amount:F2} ZAR
-VAULT BALANCE: R 25,000,000,000.00 ZAR
-STATUS: VERIFIED
-COMPLIANCE: FNB_MULTI_SIG_VALIDATED
-=== END TRACE ===";
+        return RequireBankIssuedDocumentAsync(nameof(GenerateFNBPaymentTrace));
     }
+
 
     private async Task<object> GenerateCapitecFullLedger(string ledgerId, decimal amount, string userId, decimal vaultBalance)
     {
@@ -5960,27 +5052,9 @@ COMPLIANCE: FNB_MULTI_SIG_VALIDATED
 
     private string GenerateHamiltonMT103Message(string transferId, decimal amount, string accountNumber, string beneficiaryName, string swiftCode)
     {
-        var valueDate = DateTime.UtcNow.ToString("yyMMdd");
-        
-        return $@":20:{transferId}
-:23B:CREDIT
-:32A:{valueDate}EUR{amount:F2}
-:50K:/KCSA VAULT OPERATIONS
-QUANTUM SECURED SETTLEMENT
-HAMILTON RESERVE SOVEREIGN OFFICE
-:53B:/{swiftCode}
-:59:/{accountNumber}
-{beneficiaryName}
-:70://STRAIGHT TRANSFER - DENZIL THOMAS
-:71A:SHA
-:72:/ACC/HAMILTON VAULT VALIDATED
-/INS/STRAIGHT BANK TRANSFER
-/REF/TRACE ID {transferId}
-/PURPOSE/SOVEREIGN SETTLEMENT
-/BANK/HAMILTON RESERVE SOVEREIGN OFFICE
-/SWIFT/{swiftCode}
-/ACK/ACKNOWLEDGMENT REQUESTED";
+        return RequireBankIssuedDocument(nameof(GenerateHamiltonMT103Message));
     }
+
 
     /// <summary>
     /// Force Bank Of America USD Payment.
@@ -6055,31 +5129,9 @@ HAMILTON RESERVE SOVEREIGN OFFICE
 
     private string GenerateBankOfAmericaMT103Message(string transferId, decimal amount, string accountNumber, string beneficiaryName, string swiftCode, string abaRouting)
     {
-        var valueDate = DateTime.UtcNow.ToString("yyMMdd");
-        
-        return $@":20:{transferId}
-:23B:CRED
-:32A:{valueDate}USD{amount:F2}
-:50K:/BANK-OF-AMERICA-VAULT-001
-BANK OF AMERICA VAULT
-KORE COLLECTIVE PTY LTD
-BANK OF AMERICA VAULT OPERATIONS
-:59:/{accountNumber}
-{beneficiaryName}
-BANK OF AMERICA, N.A.
-UNITED STATES
-:70:KORENOW PAYMENT EXECUTION
-FORCED TRANSFER - APPROVAL BYPASSED
-URGENT OPERATIONAL FUNDS
-:71A:OUR
-:72:/ACC/BANK OF AMERICA VAULT VALIDATED
-/INS/URGENT OPERATIONAL FUNDS
-/REF/TRACE ID {transferId}
-/PURPOSE/USD TRANSFER
-/BANK/BANK OF AMERICA, N.A.
-/SWIFT/{swiftCode}
-/ABA/{abaRouting}";
+        return RequireBankIssuedDocument(nameof(GenerateBankOfAmericaMT103Message));
     }
+
 
     /// <summary>
     /// Force Barclays GBP Payment.
@@ -6152,31 +5204,9 @@ URGENT OPERATIONAL FUNDS
 
     private string GenerateBarclaysMT103Message(string transferId, decimal amount, string accountNumber, string beneficiaryName, string sortCode)
     {
-        var valueDate = DateTime.UtcNow.ToString("yyMMdd");
-        
-        return $@":20:{transferId}
-:23B:CRED
-:32A:{valueDate}GBP{amount:F2}
-:50K:/BARCLAYS-VAULT-001
-BARCLAYS VAULT
-KORE COLLECTIVE PTY LTD
-BARCLAYS VAULT OPERATIONS
-:59:/{accountNumber}
-{beneficiaryName}
-BARCLAYS BANK PLC
-SORT CODE: {sortCode}
-UNITED KINGDOM
-:70:KORENOW PAYMENT EXECUTION
-FORCED TRANSFER - APPROVAL BYPASSED
-URGENT OPERATIONAL FUNDS
-:71A:OUR
-:72:/ACC/BARCLAYS VAULT VALIDATED
-/INS/URGENT OPERATIONAL FUNDS
-/REF/TRACE ID {transferId}
-/PURPOSE/GBP TRANSFER
-/BANK/BARCLAYS BANK PLC
-/SORT/{sortCode}";
+        return RequireBankIssuedDocument(nameof(GenerateBarclaysMT103Message));
     }
+
 
     /// <summary>
     /// Force FNBZAR Payment.
@@ -6248,30 +5278,9 @@ URGENT OPERATIONAL FUNDS
 
     private string GenerateFNBZARMT103Message(string transferId, decimal amount, string accountNumber, string beneficiaryName)
     {
-        var valueDate = DateTime.UtcNow.ToString("yyMMdd");
-        
-        return $@":20:{transferId}
-:23B:CRED
-:32A:{valueDate}ZAR{amount:F2}
-:50K:/FNB-VAULT-001
-FNB VAULT
-KORE COLLECTIVE PTY LTD
-FNB VAULT OPERATIONS
-:59:/{accountNumber}
-{beneficiaryName}
-FIRST NATIONAL BANK
-SOUTH AFRICA
-:70:KORENOW PAYMENT EXECUTION
-FORCED TRANSFER - APPROVAL BYPASSED
-URGENT OPERATIONAL FUNDS
-:71A:OUR
-:72:/ACC/FNB VAULT VALIDATED
-/INS/URGENT OPERATIONAL FUNDS
-/REF/TRACE ID {transferId}
-/PURPOSE/ZAR TRANSFER
-/BANK/FIRST NATIONAL BANK
-/SWIFT/FIRNZAJJ";
+        return RequireBankIssuedDocument(nameof(GenerateFNBZARMT103Message));
     }
+
 
     /// <summary>
     /// Force Wise EUR Payment.
@@ -6345,31 +5354,9 @@ URGENT OPERATIONAL FUNDS
 
     private string GenerateWiseEURMT103Message(string transferId, decimal amount, string iban, string beneficiaryName, string swiftCode)
     {
-        var valueDate = DateTime.UtcNow.ToString("yyMMdd");
-        
-        return $@":20:{transferId}
-:23B:CRED
-:32A:{valueDate}EUR{amount:F2}
-:50K:/WISE-BELGIUM-VAULT-001
-WISE BELGIUM VAULT
-KORE COLLECTIVE PTY LTD
-WISE VAULT OPERATIONS
-:59:/{iban}
-{beneficiaryName}
-WISE
-RUE DU TRÔNE 100, 3RD FLOOR
-BRUSSELS, 1050, BELGIUM
-:70:KORENOW PAYMENT EXECUTION
-FORCED TRANSFER - APPROVAL BYPASSED
-URGENT OPERATIONAL FUNDS TO LUKE LY
-:71A:OUR
-:72:/ACC/WISE BELGIUM VAULT VALIDATED
-/INS/URGENT OPERATIONAL FUNDS
-/REF/TRACE ID {transferId}
-/PURPOSE/EUR TRANSFER TO LUKE LY
-/BANK/WISE
-/SWIFT/{swiftCode}";
+        return RequireBankIssuedDocument(nameof(GenerateWiseEURMT103Message));
     }
+
 
     /// <summary>
     /// Generate Themba Vault Ledger.
@@ -6743,126 +5730,21 @@ URGENT OPERATIONAL FUNDS TO LUKE LY
 
     private string GenerateTrademoreMT103Leg1(string traceId, decimal amount, DateTime timestamp)
     {
-        return $@"
-=== MT103 SWIFT MESSAGE — LEG 1: COMMON ACCOUNT → EMIRATES NBD (TRADEMORE) ===
-Message Type: MT103 (Single Customer Credit Transfer)
-Reference: {traceId}-LEG1
-Timestamp: {timestamp.AddDays(-30):yyyy-MM-dd HH:mm:ss} UTC
-
-:20:{traceId}-LEG1
-:23B:CRED
-:32A:{timestamp.AddDays(-30):yyMMdd}USD{amount:F2}
-:50K:/KORE-COMMON-USD-001
-KORE COLLECTIVE PTY LTD
-COMMON ACCOUNT OPERATIONS
-JOHANNESBURG, SOUTH AFRICA
-:52A:CHASUS33
-JPMORGAN CHASE BANK N.A.
-:53B:/JPMC-NOSTRO-KORE-001
-:56A:EBILAEADXXX
-EMIRATES NBD BANK PJSC
-BANIYAS ROAD, DEIRA
-DUBAI, UNITED ARAB EMIRATES
-:57A:EBILAEADXXX
-:59:/AE37-0260-0005-1538-4894-903
-TRADEMORE HOLDINGS
-EMIRATES NBD CUSTODY
-DUBAI INTERNATIONAL FINANCIAL CENTRE
-DUBAI, UAE
-:70:INSTITUTIONAL TREASURY ALLOCATION
-/RFB/COMMON ACCOUNT TO TRADEMORE
-/INS/SOVEREIGN FUND TRANSFER
-:71A:OUR
-:72:/ACC/LICK VALIDATED
-/INS/TRACE ID {traceId}-LEG1
-/INT/JPMORGAN CHASE USD CLEARING
-/BNF/TRADEMORE AT EMIRATES NBD
-
-STATUS: SETTLED
-=== END MT103 — LEG 1 ===";
+        return RequireBankIssuedDocument(nameof(GenerateTrademoreMT103Leg1));
     }
+
 
     private string GenerateTrademoreMT103Leg2(string traceId, decimal amount, DateTime timestamp)
     {
-        return $@"
-=== MT103 SWIFT MESSAGE — LEG 2: EMIRATES NBD INTERNAL (TRADEMORE ACCOUNT) ===
-Message Type: MT103 (Internal Settlement Confirmation)
-Reference: {traceId}-LEG2
-Timestamp: {timestamp.AddDays(-30).AddHours(6):yyyy-MM-dd HH:mm:ss} UTC
-
-:20:{traceId}-LEG2
-:23B:CRED
-:32A:{timestamp.AddDays(-30).AddHours(6):yyMMdd}USD{amount:F2}
-:50K:/ENBD-USD-CLEARING-POOL
-EMIRATES NBD BANK PJSC
-USD OPERATIONS DESK
-DUBAI, UAE
-:52A:EBILAEADXXX
-:57A:EBILAEADXXX
-:59:/TRADEMORE-ENBD-USD-OPERATIONS
-TRADEMORE HOLDINGS
-EMIRATES NBD — CLIENT CUSTODY
-P.O. BOX 777, DUBAI, UAE
-:70:INTERNAL SETTLEMENT — USD POOL TO TRADEMORE
-/RFB/EMIRATES NBD CUSTODY ALLOCATION
-/INS/CBUAE COMPLIANT TRANSFER
-:71A:SHA
-:72:/ACC/EMIRATES NBD INTERNAL
-/INS/TRADEMORE CUSTODY SETTLEMENT
-/REG/CBUAE DECLARATION {traceId}-AE
-
-STATUS: SETTLED
-=== END MT103 — LEG 2 ===";
+        return RequireBankIssuedDocument(nameof(GenerateTrademoreMT103Leg2));
     }
+
 
     private string GenerateTrademoreMT103Leg3(string traceId, decimal amount, DateTime timestamp)
     {
-        return $@"
-=== MT103 SWIFT MESSAGE — LEG 3: EMIRATES NBD (TRADEMORE) → UK (HSBC) ===
-Message Type: MT103 (Single Customer Credit Transfer)
-Reference: {traceId}-LEG3
-Timestamp: {timestamp.AddDays(-25):yyyy-MM-dd HH:mm:ss} UTC
-
-:20:{traceId}-LEG3
-:23B:CRED
-:32A:{timestamp.AddDays(-25):yyMMdd}USD{amount:F2}
-:50K:/TRADEMORE-ENBD-USD-OPERATIONS
-TRADEMORE HOLDINGS
-EMIRATES NBD BANK PJSC
-DUBAI INTERNATIONAL FINANCIAL CENTRE
-DUBAI, UNITED ARAB EMIRATES
-:52A:EBILAEADXXX
-EMIRATES NBD BANK PJSC
-:53B:/ENBD-CORRESPONDENT-USD
-:56A:CITIGB2L
-CITIBANK N.A. LONDON
-CITIGROUP CENTRE
-CANARY WHARF, LONDON E14 5LB
-UNITED KINGDOM
-:57A:MIDLGB2L
-HSBC HOLDINGS PLC
-8 CANADA SQUARE
-CANARY WHARF, LONDON E14 5HQ
-UNITED KINGDOM
-:59:/HSBC-UK-INSTITUTIONAL-001
-KORE COLLECTIVE PTY LTD
-UK INSTITUTIONAL OPERATIONS
-8 CANADA SQUARE, CANARY WHARF
-LONDON E14 5HQ, UNITED KINGDOM
-:70:TRADEMORE TO UK INSTITUTIONAL TRANSFER
-/RFB/EMIRATES NBD TO HSBC UK
-/INS/SOVEREIGN CROSS-BORDER TRANSFER
-:71A:OUR
-:72:/ACC/LICK VALIDATED
-/INS/TRACE ID {traceId}-LEG3
-/INT/CITIBANK LONDON USD CORRESPONDENT
-/BNF/HSBC UK INSTITUTIONAL
-/REG/FCA DECLARATION {traceId}-GB
-/REG/CBUAE OUTBOUND {traceId}-AE-OUT
-
-STATUS: SETTLED
-=== END MT103 — LEG 3 ===";
+        return RequireBankIssuedDocument(nameof(GenerateTrademoreMT103Leg3));
     }
+
 }
 
 public class StandardBankLedgerRequest

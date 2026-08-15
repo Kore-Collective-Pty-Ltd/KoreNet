@@ -1,0 +1,36 @@
+FROM python:3.12-slim AS dependencies
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+COPY requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r /app/requirements.txt
+
+FROM python:3.12-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    GLOBALPIPELINES_LIVE_EFFECT=false \
+    SOVEREIGN_ORCHESTRATOR_CYCLE_S=60
+
+WORKDIR /app
+
+COPY --from=dependencies /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=dependencies /usr/local/bin /usr/local/bin
+COPY korenet_infrastructure/ /app/korenet_infrastructure/
+COPY config/pipeline-project-domain-map.yaml /app/config/pipeline-project-domain-map.yaml
+COPY config/treasury/pipeline-project-treasury.proposal.yaml /app/config/treasury/pipeline-project-treasury.proposal.yaml
+COPY config/treasury/treasury-accounts-global.yaml /app/config/treasury/treasury-accounts-global.yaml
+COPY artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json /app/artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json
+
+RUN groupadd --gid 1000 korenet \
+    && useradd --uid 1000 --gid korenet --home-dir /app --shell /usr/sbin/nologin korenet \
+    && chown -R korenet:korenet /app
+
+USER 1000:1000
+
+EXPOSE 8080
+
+CMD ["uvicorn", "korenet_infrastructure.orchestration.globalpipelines_service:app", "--host", "0.0.0.0", "--port", "8080", "--workers", "1", "--log-level", "info"]

@@ -36,6 +36,13 @@ from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from bank_acknowledgement_guard import (  # noqa: E402
+    require_verified_bank_acknowledgement,
+)
 from reportlab.platypus import (
     PageBreak,
     Paragraph,
@@ -855,7 +862,10 @@ class SAPaymentReexecutor:
                     "bank": payment["bank_name"],
                     "amount": payment["amount"],
                     "currency": payment["currency"],
-                    "credit_status": "CREDITED",
+                    # Only the crediting bank can state this; was a literal.
+                    "credit_confirmation": require_verified_bank_acknowledgement(
+                        payment["bank_name"], uetr
+                    ),
                 }
             elif op_name == "FORCED_BROADCAST":
                 op_result["broadcast_details"] = {

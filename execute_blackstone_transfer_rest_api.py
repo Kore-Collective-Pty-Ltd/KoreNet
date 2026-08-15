@@ -83,7 +83,7 @@ def execute_blackstone_wise_transfer():
 
     print("ðŸ¦ EXECUTING 250K GBP TRANSFER TO BLACKSTONE UK INVESTMENTS")
     print("=" * 70)
-    print(f"ðŸ’° Amount: Â£{transfer_payload['amount']:,}")
+    print(f"ðŸ’° Amount: £{transfer_payload['amount']:,}")
     print(f"ðŸ¢ Beneficiary: {transfer_payload['beneficiaryName']}")
     print(f"ðŸ¦ Bank: {transfer_payload['beneficiaryBankName']}")
     print(f"ðŸ“§ IBAN: {transfer_payload['beneficiaryIban']}")
@@ -127,7 +127,7 @@ def execute_blackstone_wise_transfer():
 
             if response.status_code == 200:
                 print("ðŸŽ‰ TRANSFER EXECUTED SUCCESSFULLY!")
-                print("âœ… 250k GBP transfer to Blackstone UK Investments initiated")
+                print("✅ 250k GBP transfer to Blackstone UK Investments initiated")
 
                 try:
                     response_data = response.json()
@@ -153,17 +153,17 @@ def execute_blackstone_wise_transfer():
                 print("ðŸ” Endpoint not found - trying next endpoint")
 
             else:
-                print(f"âš ï¸  Transfer failed with status {response.status_code}")
+                print(f"⚠️  Transfer failed with status {response.status_code}")
                 print(f"ðŸ“‹ Response: {response.text}")
 
         except requests.exceptions.ConnectionError as e:
             print(f"ðŸŒ Connection error: {e}")
         except requests.exceptions.Timeout as e:
-            print(f"â° Request timeout: {e}")
+            print(f"⏰ Request timeout: {e}")
         except Exception as e:
             print(f"ðŸ’¥ Unexpected error: {e}")
 
-    print("\nâŒ ALL TRANSFER ATTEMPTS FAILED")
+    print("\n❌ ALL TRANSFER ATTEMPTS FAILED")
     print("ðŸ”§ All endpoints returned errors or were unreachable")
     return False
 
@@ -177,11 +177,11 @@ def main():
 
     print("\n" + "=" * 70)
     if success:
-        print("âœ… BLACKSTONE TRANSFER EXECUTION COMPLETED SUCCESSFULLY")
+        print("✅ BLACKSTONE TRANSFER EXECUTION COMPLETED SUCCESSFULLY")
         print("ðŸ“‹ Transfer initiated via KoreNet REST API")
         print("ðŸ” Monitor transaction status through KoreNet audit logs")
     else:
-        print("âŒ BLACKSTONE TRANSFER EXECUTION FAILED")
+        print("❌ BLACKSTONE TRANSFER EXECUTION FAILED")
         print("ðŸ”§ Review error details and consider alternative approaches")
 
     return 0 if success else 1

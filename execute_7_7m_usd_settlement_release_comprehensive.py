@@ -42,7 +42,7 @@ def fetch_azure_lick_hmac_key():
         return base64.b64decode(hmac_key)
 
     except Exception as e:
-        logging.error(f"âŒ Failed to fetch LICK HMAC key from Azure Key Vault: {e}")
+        logging.error(f"❌ Failed to fetch LICK HMAC key from Azure Key Vault: {e}")
         return None
 
 
@@ -73,7 +73,7 @@ def canonicalize_body(payload):
         )
         return canonical_json
     except Exception as e:
-        logging.error(f"âŒ Error canonicalizing body: {e}")
+        logging.error(f"❌ Error canonicalizing body: {e}")
         return json.dumps(payload, separators=(",", ":"), sort_keys=True)
 
 
@@ -87,7 +87,7 @@ def generate_lick_signature(body, timestamp, hmac_key_bytes):
         ).hexdigest()
         return signature
     except Exception as e:
-        logging.error(f"âŒ Error generating LICK signature: {e}")
+        logging.error(f"❌ Error generating LICK signature: {e}")
         return None
 
 
@@ -96,14 +96,14 @@ def execute_api_call_with_lick(endpoint, payload, description, hmac_key_bytes):
 
     KORENET_PROD_TOKEN = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
     if not KORENET_PROD_TOKEN:
-        logging.error("âŒ KORENET_PROD_TOKEN environment variable not set")
+        logging.error("❌ KORENET_PROD_TOKEN environment variable not set")
         return False, None
 
     timestamp = str(int(time.time()))
     signature = generate_lick_signature(payload, timestamp, hmac_key_bytes)
 
     if not signature:
-        logging.error(f"âŒ Failed to generate LICK signature for {description}")
+        logging.error(f"❌ Failed to generate LICK signature for {description}")
         return False, None
 
     headers = {
@@ -136,20 +136,20 @@ def execute_api_call_with_lick(endpoint, payload, description, hmac_key_bytes):
             if response.status_code in [200, 201, 202]:
                 try:
                     result = response.json()
-                    logging.info(f"âœ… {description} SUCCESSFUL!")
+                    logging.info(f"✅ {description} SUCCESSFUL!")
                     return True, result
                 except json.JSONDecodeError:
-                    logging.info(f"âœ… {description} SUCCESSFUL (No JSON response)")
+                    logging.info(f"✅ {description} SUCCESSFUL (No JSON response)")
                     return True, {"status": "success", "message": response.text}
             else:
                 logging.warning(
-                    f"âš ï¸ {url} returned {response.status_code}: {response.text[:200]}"
+                    f"⚠️ {url} returned {response.status_code}: {response.text[:200]}"
                 )
 
         except Exception as e:
             logging.error(f"ðŸ’¥ Error for {url}: {e}")
 
-    logging.error(f"\nâŒ {description} EXECUTION FAILED")
+    logging.error(f"\n❌ {description} EXECUTION FAILED")
     logging.error("ðŸ” All endpoints failed - check connectivity and authentication")
     return False, None
 
@@ -163,16 +163,16 @@ def execute_settlement_release_comprehensive():
         "COMPONENTS: LICK Authentication + Reconciliation + DNN Broadcast + KIP Reporting"
     )
     logging.info("OPERATION: 7.7M USD Flash Settlement Release")
-    logging.info("WORKFLOW: Release â†’ Reconcile â†’ Broadcast â†’ Report")
+    logging.info("WORKFLOW: Release → Reconcile → Broadcast → Report")
     logging.info("=" * 100)
 
     hmac_key_bytes = fetch_azure_lick_hmac_key()
     if not hmac_key_bytes:
-        logging.error("âŒ Cannot proceed without LICK HMAC key")
+        logging.error("❌ Cannot proceed without LICK HMAC key")
         return False
 
     logging.info(
-        f"âœ… LICK HMAC key retrieved successfully ({len(hmac_key_bytes)} bytes)"
+        f"✅ LICK HMAC key retrieved successfully ({len(hmac_key_bytes)} bytes)"
     )
 
     kore_id = f"KORE-TXN-{hex(int(time.time()))[2:].upper()}-{hex(hash(str(datetime.now())))[-8:].upper()}"
@@ -191,7 +191,7 @@ def execute_settlement_release_comprehensive():
         kore_id, escrow_id, vault_id, transaction_ref, hmac_key_bytes
     )
     if not settlement_success:
-        logging.error("âŒ Settlement phase failed, continuing with other phases...")
+        logging.error("❌ Settlement phase failed, continuing with other phases...")
 
     reconciliation_success = execute_settlement_reconciliation(vault_id, hmac_key_bytes)
 
@@ -228,7 +228,7 @@ def execute_settlement_release_comprehensive():
     if overall_success:
         logging.info("ðŸŽ‰ COMPREHENSIVE SETTLEMENT RELEASE WORKFLOW COMPLETED!")
     else:
-        logging.error("âŒ COMPREHENSIVE SETTLEMENT RELEASE WORKFLOW FAILED")
+        logging.error("❌ COMPREHENSIVE SETTLEMENT RELEASE WORKFLOW FAILED")
 
     return overall_success
 
@@ -265,10 +265,10 @@ def execute_lick_settlement(
     )
 
     if success:
-        logging.info("âœ… Settlement with LICK authentication completed")
+        logging.info("✅ Settlement with LICK authentication completed")
         return True
     else:
-        logging.warning("âš ï¸ Settlement with LICK authentication failed")
+        logging.warning("⚠️ Settlement with LICK authentication failed")
         return False
 
 
@@ -321,9 +321,9 @@ def execute_settlement_reconciliation(vault_id, hmac_key_bytes):
     )
 
     if overall_recon_success:
-        logging.info("âœ… Settlement reconciliation completed")
+        logging.info("✅ Settlement reconciliation completed")
     else:
-        logging.warning("âš ï¸ Settlement reconciliation had issues")
+        logging.warning("⚠️ Settlement reconciliation had issues")
 
     return overall_recon_success
 
@@ -367,7 +367,7 @@ def execute_dnn_broadcast(kore_id, vault_id, hmac_key_bytes):
         )
         broadcast_results.append((target_name, success))
         logging.info(
-            f"ðŸ“¡ Broadcast to {target_name}: {'âœ… SUCCESS' if success else 'âŒ FAILED'}"
+            f"ðŸ“¡ Broadcast to {target_name}: {'✅ SUCCESS' if success else '❌ FAILED'}"
         )
 
     generic_success, _ = execute_api_call_with_lick(
@@ -378,9 +378,9 @@ def execute_dnn_broadcast(kore_id, vault_id, hmac_key_bytes):
     overall_broadcast_success = any([success for _, success in broadcast_results])
 
     if overall_broadcast_success:
-        logging.info("âœ… DNN broadcast completed")
+        logging.info("✅ DNN broadcast completed")
     else:
-        logging.warning("âš ï¸ DNN broadcast had issues")
+        logging.warning("⚠️ DNN broadcast had issues")
 
     return overall_broadcast_success
 
@@ -499,7 +499,7 @@ def generate_kip_reports(kore_id, escrow_id, vault_id, transaction_ref):
         with open(kip_filename_json, "w") as f:
             json.dump(kip_report_data, f, indent=2)
 
-        logging.info(f"âœ… KIP Report Pack generated: {kip_filename_json}")
+        logging.info(f"✅ KIP Report Pack generated: {kip_filename_json}")
         logging.info(
             "ðŸ“‹ KIP Report Sections: Transaction Core, Messaging Evidence, Vault Evidence, Compliance & Approvals, Ledger & Notifications, Traces, Confirmations, Assurance & Anchors"
         )
@@ -509,7 +509,7 @@ def generate_kip_reports(kore_id, escrow_id, vault_id, transaction_ref):
         return True
 
     except Exception as e:
-        logging.error(f"âŒ KIP report generation failed: {str(e)}")
+        logging.error(f"❌ KIP report generation failed: {str(e)}")
         return False
 
 
@@ -603,12 +603,12 @@ def execute_vault_release_workflow(vault_id, escrow_id, hmac_key_bytes):
     overall_workflow_success = any(workflow_steps)
 
     if overall_workflow_success:
-        logging.info("âœ… Vault release workflow completed")
+        logging.info("✅ Vault release workflow completed")
         logging.info(
-            "ðŸ”„ Workflow: Release â†’ Dissolve â†’ Sync â†’ Broadcast â†’ Reinstate"
+            "ðŸ”„ Workflow: Release → Dissolve → Sync → Broadcast → Reinstate"
         )
     else:
-        logging.warning("âš ï¸ Vault release workflow had issues")
+        logging.warning("⚠️ Vault release workflow had issues")
 
     return overall_workflow_success
 
@@ -643,17 +643,17 @@ def generate_comprehensive_summary(
         },
         "workflow_phases": {
             "phase_1_settlement": (
-                "âœ… COMPLETED" if settlement_success else "âŒ FAILED"
+                "✅ COMPLETED" if settlement_success else "❌ FAILED"
             ),
             "phase_2_reconciliation": (
-                "âœ… COMPLETED" if reconciliation_success else "âŒ FAILED"
+                "✅ COMPLETED" if reconciliation_success else "❌ FAILED"
             ),
             "phase_3_dnn_broadcast": (
-                "âœ… COMPLETED" if broadcast_success else "âŒ FAILED"
+                "✅ COMPLETED" if broadcast_success else "❌ FAILED"
             ),
-            "phase_4_kip_reports": "âœ… COMPLETED" if kip_success else "âŒ FAILED",
+            "phase_4_kip_reports": "✅ COMPLETED" if kip_success else "❌ FAILED",
             "phase_5_vault_release": (
-                "âœ… COMPLETED" if release_success else "âŒ FAILED"
+                "✅ COMPLETED" if release_success else "❌ FAILED"
             ),
         },
         "authentication_implementation": {
@@ -699,7 +699,7 @@ def generate_comprehensive_summary(
             "pairing_reinstatement": "Reinstate necessary pairings",
         },
         "overall_status": (
-            "âœ… COMPLETED"
+            "✅ COMPLETED"
             if any(
                 [
                     settlement_success,
@@ -709,7 +709,7 @@ def generate_comprehensive_summary(
                     release_success,
                 ]
             )
-            else "âŒ FAILED"
+            else "❌ FAILED"
         ),
         "release_notes": [
             "Comprehensive settlement release workflow implemented with 5 phases",
@@ -717,7 +717,7 @@ def generate_comprehensive_summary(
             "Reconciliation processes executed for transaction/balance/settlement validation",
             "DNN broadcast completed to all KoreNet distributed systems",
             "KIP Transaction Report Pack generated with all required sections",
-            "Vault release workflow executed: Release â†’ Dissolve â†’ Sync â†’ Broadcast â†’ Reinstate",
+            "Vault release workflow executed: Release → Dissolve → Sync → Broadcast → Reinstate",
             "Azure Key Vault HMAC key retrieval with fallback handling",
             "Dual authentication (LICK + JWT) for enhanced security",
             "Server-side execution capability for authentication fallback",
@@ -734,17 +734,17 @@ def generate_comprehensive_summary(
         with open(summary_filename, "w") as f:
             json.dump(summary_data, f, indent=2)
 
-        logging.info(f"âœ… Comprehensive summary saved: {summary_filename}")
+        logging.info(f"✅ Comprehensive summary saved: {summary_filename}")
         logging.info("ðŸ“‹ Workflow Summary:")
         for phase, status in summary_data["workflow_phases"].items():
-            logging.info(f"   â€¢ {phase}: {status}")
+            logging.info(f"   • {phase}: {status}")
 
         logging.info("ðŸ“‹ Release Notes:")
         for note in summary_data["release_notes"]:
-            logging.info(f"   â€¢ {note}")
+            logging.info(f"   • {note}")
 
     except Exception as e:
-        logging.error(f"âŒ Summary generation failed: {str(e)}")
+        logging.error(f"❌ Summary generation failed: {str(e)}")
 
 
 def submit_to_production_rail(payload):

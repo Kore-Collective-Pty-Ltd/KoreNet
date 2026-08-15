@@ -21,6 +21,12 @@ import sys
 import uuid
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(0, str(Path(__file__).parent / "services" / "shared"))
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 from typing import Dict, Any, List, Optional
 
 # PDF generation imports
@@ -163,6 +169,10 @@ def generate_openbanking_retrieval(ncd_data: Dict[str, Any]) -> Dict[str, Any]:
 
 def perform_retrieval(ncd_data: Dict[str, Any]) -> Dict[str, Any]:
     """Perform full NCD retrieval with all LICK and UV variants."""
+    require_verified_custody_registration(
+        "CLEARSTREAM",
+        str(ncd_data.get("ncd_id") or ncd_data.get("isin") or "ABSA-KENYA-NCD"),
+    )
     retrieval_timestamp = datetime.now(timezone.utc)
     
     # Generate all LICK retrieval signatures

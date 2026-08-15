@@ -73,6 +73,15 @@ CREST_PATH = REPO_ROOT / "assets" / "branding" / "korenation_crest.png"
 SEAL_PATH = REPO_ROOT / "assets" / "branding" / "korenation_seal.png"
 LOGO_PATH = REPO_ROOT / "docs" / "templates" / "kore_collective_logo.jpeg"
 
+# Fail-closed custody-registration guard (anti-fabrication rollout #3): each
+# tranche pack asserts Global Registration Confirmations (Euroclear, Clearstream,
+# DTCC). Refuse to emit unless a VERIFIABLE external CSD confirmation is
+# configured per tranche ISIN (KORE_CUSTODY_CONFIRMATIONS); never fabricate.
+sys.path.insert(0, str(REPO_ROOT / "services" / "shared"))
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 tz = pytz.timezone("Africa/Johannesburg")
 NOW = datetime.now(tz)
 TIMESTAMP_STR = NOW.strftime("%Y%m%d_%H%M%S")
@@ -1947,6 +1956,12 @@ def main():
     for t in tranches:
         i = t["tranche_num"]
         print(f"Step {i + 1}: Generating Tranche {i} PDF + JSON...")
+
+        # Fail-closed: this tranche's pack asserts Global Registration
+        # Confirmations (Euroclear, Clearstream, DTCC). Refuse to emit unless
+        # verifiable external confirmations exist for this tranche's ISIN.
+        for _csd in ("EUROCLEAR", "CLEARSTREAM", "DTCC"):
+            require_verified_custody_registration(_csd, t["isin"])
 
         # LICK
         lick_sigs = generate_all_lick_signatures(t["isin"], t["cusip"])

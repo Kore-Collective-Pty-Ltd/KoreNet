@@ -31,16 +31,16 @@ def run_command(cmd, description):
             cwd="/home/ubuntu/repos/KoreNet",
         )
         if result.returncode == 0:
-            print(f"   âœ… Success: {description}")
+            print(f"   ✅ Success: {description}")
             if result.stdout.strip():
                 print(f"   Output: {result.stdout.strip()}")
             return True
         else:
-            print(f"   âŒ Failed: {description}")
+            print(f"   ❌ Failed: {description}")
             print(f"   Error: {result.stderr.strip()}")
             return False
     except Exception as e:
-        print(f"   âŒ Exception: {str(e)}")
+        print(f"   ❌ Exception: {str(e)}")
         return False
 
 
@@ -62,7 +62,7 @@ def get_auth_token():
         if response.status_code == 200:
             return response.json().get("token")
     except Exception as e:
-        print(f"âŒ Authentication failed: {str(e)}")
+        print(f"❌ Authentication failed: {str(e)}")
     return None
 
 
@@ -161,13 +161,13 @@ def setup_standard_bank_escrow(auth_token):
             timeout=30,
         )
         if response.status_code == 200:
-            print("âœ… Standard Bank escrow pairing successful")
+            print("✅ Standard Bank escrow pairing successful")
             return response.json()
         else:
-            print(f"âŒ Standard Bank escrow pairing failed: {response.status_code}")
+            print(f"❌ Standard Bank escrow pairing failed: {response.status_code}")
             return None
     except Exception as e:
-        print(f"âŒ Standard Bank escrow pairing error: {str(e)}")
+        print(f"❌ Standard Bank escrow pairing error: {str(e)}")
         return None
 
 
@@ -208,15 +208,15 @@ def setup_bank_of_america_iolta(auth_token):
             timeout=30,
         )
         if response.status_code == 200:
-            print("âœ… Bank of America IOLTA integration successful")
+            print("✅ Bank of America IOLTA integration successful")
             return response.json()
         else:
             print(
-                f"âŒ Bank of America IOLTA integration failed: {response.status_code}"
+                f"❌ Bank of America IOLTA integration failed: {response.status_code}"
             )
             return None
     except Exception as e:
-        print(f"âŒ Bank of America IOLTA integration error: {str(e)}")
+        print(f"❌ Bank of America IOLTA integration error: {str(e)}")
         return None
 
 
@@ -256,13 +256,13 @@ def join_vault_mesh(auth_token):
             timeout=30,
         )
         if response.status_code == 200:
-            print("âœ… Vault mesh integration successful")
+            print("✅ Vault mesh integration successful")
             return response.json()
         else:
-            print(f"âŒ Vault mesh integration failed: {response.status_code}")
+            print(f"❌ Vault mesh integration failed: {response.status_code}")
             return None
     except Exception as e:
-        print(f"âŒ Vault mesh integration error: {str(e)}")
+        print(f"❌ Vault mesh integration error: {str(e)}")
         return None
 
 
@@ -316,13 +316,13 @@ def execute_250b_infinity_withdrawal(auth_token):
             timeout=60,
         )
         if response.status_code == 200:
-            print("âœ… 250B USD infinity withdrawal executed successfully")
+            print("✅ 250B USD infinity withdrawal executed successfully")
             return response.json()
         else:
-            print(f"âŒ 250B USD infinity withdrawal failed: {response.status_code}")
+            print(f"❌ 250B USD infinity withdrawal failed: {response.status_code}")
             return None
     except Exception as e:
-        print(f"âŒ 250B USD infinity withdrawal error: {str(e)}")
+        print(f"❌ 250B USD infinity withdrawal error: {str(e)}")
         return None
 
 
@@ -350,12 +350,12 @@ def verify_all_services():
             # WARNING: TLS verification disabled. Remove verify=True and validate certificates or use a proper CA bundle/mTLS.
             response = requests.get(url, verify=True, timeout=10)
             if response.status_code == 200 and response.text.strip():
-                print(f"âœ… {service_name}: Operational")
+                print(f"✅ {service_name}: Operational")
                 operational_count += 1
             else:
-                print(f"âŒ {service_name}: Not responding properly")
+                print(f"❌ {service_name}: Not responding properly")
         except Exception as e:
-            print(f"âŒ {service_name}: Connection failed - {str(e)}")
+            print(f"❌ {service_name}: Connection failed - {str(e)}")
 
     print(
         f"\nðŸ“Š Service Status: {operational_count}/{len(services)} services operational"
@@ -371,39 +371,39 @@ def main():
     print("=" * 80)
 
     if not deploy_treasury_module():
-        print("âŒ Treasury module deployment failed")
+        print("❌ Treasury module deployment failed")
         return False
 
     if not repair_blockchain_services():
-        print("âŒ Blockchain service repair failed")
+        print("❌ Blockchain service repair failed")
         return False
 
-    print("â³ Waiting 60 seconds for services to stabilize...")
+    print("⏳ Waiting 60 seconds for services to stabilize...")
     time.sleep(60)
 
     auth_token = get_auth_token()
     if not auth_token:
-        print("âŒ Authentication failed - cannot proceed with bank integrations")
+        print("❌ Authentication failed - cannot proceed with bank integrations")
         return False
 
     standard_bank_result = setup_standard_bank_escrow(auth_token)
     if not standard_bank_result:
-        print("âŒ Standard Bank escrow setup failed")
+        print("❌ Standard Bank escrow setup failed")
         return False
 
     iolta_result = setup_bank_of_america_iolta(auth_token)
     if not iolta_result:
-        print("âŒ Bank of America IOLTA setup failed")
+        print("❌ Bank of America IOLTA setup failed")
         return False
 
     vault_mesh_result = join_vault_mesh(auth_token)
     if not vault_mesh_result:
-        print("âŒ Vault mesh integration failed")
+        print("❌ Vault mesh integration failed")
         return False
 
     withdrawal_result = execute_250b_infinity_withdrawal(auth_token)
     if not withdrawal_result:
-        print("âŒ 250B USD infinity withdrawal failed")
+        print("❌ 250B USD infinity withdrawal failed")
         return False
 
     all_operational = verify_all_services()
@@ -411,16 +411,16 @@ def main():
     print("\n" + "=" * 80)
     print("ðŸŽ‰ DEPLOYMENT COMPLETE")
     print("=" * 80)
-    print(f"âœ… Treasury Module: Deployed")
-    print(f"âœ… Blockchain Services: Repaired")
+    print(f"✅ Treasury Module: Deployed")
+    print(f"✅ Blockchain Services: Repaired")
     print(
-        f"âœ… Standard Bank Escrow: {standard_bank_result.get('status', 'Configured')}"
+        f"✅ Standard Bank Escrow: {standard_bank_result.get('status', 'Configured')}"
     )
-    print(f"âœ… Bank of America IOLTA: {iolta_result.get('status', 'Configured')}")
-    print(f"âœ… Vault Mesh: {vault_mesh_result.get('status', 'Integrated')}")
-    print(f"âœ… 250B USD Withdrawal: {withdrawal_result.get('status', 'Executed')}")
+    print(f"✅ Bank of America IOLTA: {iolta_result.get('status', 'Configured')}")
+    print(f"✅ Vault Mesh: {vault_mesh_result.get('status', 'Integrated')}")
+    print(f"✅ 250B USD Withdrawal: {withdrawal_result.get('status', 'Executed')}")
     print(
-        f"âœ… All Services: {'Operational' if all_operational else 'Partially Operational'}"
+        f"✅ All Services: {'Operational' if all_operational else 'Partially Operational'}"
     )
     print("=" * 80)
 

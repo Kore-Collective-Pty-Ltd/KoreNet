@@ -69,7 +69,7 @@ deprecate a dataset, edit a lineage edge or execute any runbook.
 ## 5. Authorized Agents
 
 Read-only LIN intelligence is available to operational-intelligence and
-data-governance agents (e.g. Sovereign Cloud, Copilot Prime, The Commander,
+data-governance agents (e.g. Sovereign Cloud, KoreNet Prime, The Commander,
 KoreNet Fleet Intel, Inspector Gadget, The Scribe, The Oracle, LiVinci Codex).
 Any agent needing these tools declares them in its own `.agent.md` in a separate
 PR. Runbook execution remains gated by the confirmation phrase + PNR preflight for

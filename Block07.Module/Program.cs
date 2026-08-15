@@ -1,3 +1,4 @@
+using Common.Fabric.Messaging;
 using Common.Fabric;
 using FleetToolsClient;
 using ControlPlaneEvents;
@@ -31,6 +32,11 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.AddHealthChecks();
 
 // Fail fast if the canonical mesh IMessageBus wiring got shadowed by a later registration.
+// KoreID-enforcement rollout Stage 1 - Warn (non-breaking): logs any publish lacking a
+// KoreID or sender/predecessor KoreID but still emits. Guarantees every event-bus message
+// carries its own KoreID + the sender's KoreID (lineage predecessor). Advance to Enforce
+// per docs/runbooks/koreid-enforcement-rollout.md once coverage is 100%.
+builder.Services.AddKoreIdEnforcement(Common.Fabric.Messaging.KoreIdEnforcementMode.Warn, requirePredecessor: true);
 builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();

@@ -98,8 +98,8 @@ inheritedCapabilities:
     appIdSource: key-vault                # Microsoft App ID in Key Vault, never inline
   models:
     autoUpgrade: true
-    primary: [claude-opus-4-8, gpt-5.5, claude-sonnet-5]   # newest-first ladder; auto-upgrades
-    reasoning: claude-opus-4-8            # Opus 4.8 is the mandated reasoning model fleet-wide
+    primary: [claude-opus-5, gpt-5.5, claude-sonnet-5]   # newest-first ladder; auto-upgrades
+    reasoning: claude-opus-5            # Opus 5 is the mandated reasoning model fleet-wide
     image: gpt-image-2                    # GPT Image 2 for all image generation
     tts: azure-openai-tts                 # text-to-speech (voice output)
     stt: azure-openai-whisper             # speech-to-text (voice input)

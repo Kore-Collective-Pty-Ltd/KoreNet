@@ -49,6 +49,11 @@ param tags object = {
 
 var prefix = 'korenet-${environment}'
 
+resource aksCluster 'Microsoft.ContainerService/managedClusters@2024-05-01' existing = {
+  name: aksClusterName
+  scope: resourceGroup(existingAksSubscriptionId, existingAksResourceGroup)
+}
+
 // ---------------------------------------------------------------------------
 // Modules
 // ---------------------------------------------------------------------------
@@ -78,6 +83,7 @@ module identity 'modules/identity.bicep' = {
     prefix: prefix
     location: location
     serviceBusNamespaceName: serviceBus.outputs.namespaceName
+    aksOidcIssuerUrl: aksCluster.properties.oidcIssuerProfile.issuerURL
     tags: tags
   }
 }

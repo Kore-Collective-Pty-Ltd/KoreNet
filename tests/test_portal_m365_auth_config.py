@@ -271,6 +271,46 @@ def test_shared_auth_keeps_probe_and_robot_paths_public(monkeypatch):
     )
 
 
+def test_crm_benjii_search_assets_are_public_but_query_is_protected(monkeypatch):
+    _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("AUTH_SESSION_SECRET", "test-session-secret")
+
+    auth_module = _load_auth_module(
+        "crm_portal_benjii_search_assets",
+        REPO_ROOT / "services" / "crm-portal" / "korenet_auth.py",
+    )
+    ux_module = _load_auth_module(
+        "crm_portal_benjii_search_ux",
+        REPO_ROOT / "services" / "crm-portal" / "ux_enhancements.py",
+    )
+    app = Flask("crm_portal_benjii_search_assets")
+    auth_module.register_auth(app, service_name="CRM Auth Config Test")
+    ux_module.register_ux(
+        app,
+        service_name="CRM Auth Config Test",
+        search_provider=lambda _query, _limit: [],
+    )
+    client = app.test_client()
+
+    css_response = client.get("/benjii-search/widget.css")
+    assert css_response.status_code == 200
+    assert css_response.mimetype == "text/css"
+    assert css_response.data.strip()
+    assert not css_response.data.lstrip().lower().startswith(b"<!doctype html")
+
+    js_response = client.get("/benjii-search/widget.js")
+    assert js_response.status_code == 200
+    assert js_response.mimetype == "application/javascript"
+    assert js_response.data.strip()
+    assert not js_response.data.lstrip().lower().startswith(b"<!doctype html")
+
+    query_response = client.get("/benjii-search/api/query")
+    assert query_response.status_code == 302
+    assert query_response.headers["Location"].startswith(
+        "/auth/login?next=/benjii-search/api/query"
+    )
+
+
 def test_patch_all_portals_auth_uses_full_admin_list_and_secret_ref():
     module = _load_auth_module(
         "patch_all_portals_auth_config",

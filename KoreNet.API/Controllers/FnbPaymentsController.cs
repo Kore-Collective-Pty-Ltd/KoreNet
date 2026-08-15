@@ -17,14 +17,19 @@ namespace KoreNet.API.Controllers
     {
         private readonly IFnbApiService _fnbApi;
         private readonly ILogger<FnbPaymentsController> _logger;
+        private readonly IConfiguration _configuration;
 
-        public FnbPaymentsController(IFnbApiService fnbApi, ILogger<FnbPaymentsController> logger)
+        public FnbPaymentsController(
+            IFnbApiService fnbApi,
+            ILogger<FnbPaymentsController> logger,
+            IConfiguration configuration)
         {
             _fnbApi = fnbApi;
             _logger = logger;
+            _configuration = configuration;
         }
 
-        /// <summary>FNB RTC (Real-Time Clearing) � domestic ZAR same-day.</summary>
+        /// <summary>FNB RTC (Real-Time Clearing) - domestic ZAR same-day.</summary>
         [HttpPost("payments/rtc")]
         public async Task<IActionResult> SubmitRtc([FromBody] FnbRtcPaymentRequest request, CancellationToken cancellationToken)
         {
@@ -89,6 +94,26 @@ namespace KoreNet.API.Controllers
 
         private async Task<IActionResult> SubmitAsync(string channel, FnbRtcPaymentRequest request, CancellationToken cancellationToken)
         {
+            // Fail-closed: these three rails put value-bearing instructions on FNB's wire, so a
+            // provisioned transport certificate alone must not be sufficient to arm them.
+            var live = Environment.GetEnvironmentVariable("FNB_PAYMENTS_LIVE")
+                ?? _configuration["FnbApi:PaymentsLive"];
+            if (!IsEnabled(live))
+            {
+                _logger.LogWarning(
+                    "[FNB:{Channel}] live dispatch disabled; instruction not transmitted KoreId={KoreId} UETR={Uetr}",
+                    channel, request.KoreId, request.Uetr);
+                return BadRequest(new
+                {
+                    success = false,
+                    error = "FNB live payment dispatch is disabled. Set FNB_PAYMENTS_LIVE=1 or FnbApi:PaymentsLive=true.",
+                    channel,
+                    koreId = request.KoreId,
+                    uetr = request.Uetr,
+                    bankInstructionSent = false
+                });
+            }
+
             try
             {
                 var correlationId = request.CorrelationId ?? HttpContext.TraceIdentifier;
@@ -141,5 +166,8 @@ namespace KoreNet.API.Controllers
                 data = result.Raw
             });
         }
+
+        private static bool IsEnabled(string? raw) =>
+            raw is "1" or "true" or "TRUE" or "yes" or "on";
     }
 }

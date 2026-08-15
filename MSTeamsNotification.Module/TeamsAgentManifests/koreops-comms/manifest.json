@@ -1,0 +1,51 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.26/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.26",
+  "version": "90009.0.0",
+  "id": "806affba-91cf-427b-b5bd-2442e24b4961",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "KoreOps Comms",
+    "full": "KoreOps Comms - KoreNet Operations Communications"
+  },
+  "description": {
+    "short": "KoreNet operations communications and Adaptive Card notifications",
+    "full": "KoreOps Comms delivers KoreNet operational communications to the KoreOps team - Adaptive Card notifications, alerts, and evidence-linked updates posted via app-only Microsoft Graph. Backed by the KoreNet Email Service and wired to Sentinel for audit."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#1E3A5F",
+  "webApplicationInfo": {
+    "id": "806affba-91cf-427b-b5bd-2442e24b4961",
+    "resource": "api://email-service.korenet.cloud/806affba-91cf-427b-b5bd-2442e24b4961"
+  },
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "ChannelMessage.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChannelMessage.Read.Group",
+          "type": "Application"
+        }
+      ]
+    }
+  },
+  "validDomains": [
+    "api.korenet.cloud",
+    "korenet.cloud",
+    "login.microsoftonline.com",
+    "graph.microsoft.com",
+    "servicebus.windows.net"
+  ],
+  "packageName": "com.korecollective.korenet.koreops_comms"
+}

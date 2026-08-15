@@ -35,6 +35,14 @@ from typing import Dict, Any, List, Optional, Tuple
 from dataclasses import dataclass, asdict, field
 from pathlib import Path
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 # PDF generation imports
 try:
     from reportlab.lib.pagesizes import A4, letter
@@ -963,6 +971,10 @@ class EmiratesIslamicNCDOrchestrator:
     def phase_4_clearstream_registration(self) -> Dict[str, Any]:
         """Phase 4: Register ISIN with Clearstream"""
         logger.info("Phase 4: Registering ISIN with Clearstream...")
+
+        # Fail-closed: refuse to assert Clearstream registration without a
+        # verifiable external confirmation (KORE_CUSTODY_CONFIRMATIONS).
+        require_verified_custody_registration("CLEARSTREAM", self.isin)
 
         registration_payload = {
             "isin": self.isin,

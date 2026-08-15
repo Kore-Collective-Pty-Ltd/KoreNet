@@ -83,7 +83,7 @@ spec:
       serviceAccountName: korenet-infrastructure-fastapi
       containers:
       - name: korenet-infrastructure-fastapi
-        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:5d0e5059d8
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:2e61f8da2ed2
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000

@@ -8,17 +8,20 @@ public class StandardBankIso20022OrchestrationService : IStandardBankIso20022Orc
     private readonly IStandardBankApiService _standardBankApi;
     private readonly IStandardBankIso20022AckStore _ackStore;
     private readonly IISO20022OrchestratorService _isoOrchestrator;
+    private readonly StandardBank.IStandardBankBankAckPersister _ackPersister;
     private readonly ILogger<StandardBankIso20022OrchestrationService> _logger;
 
     public StandardBankIso20022OrchestrationService(
         IStandardBankApiService standardBankApi,
         IStandardBankIso20022AckStore ackStore,
         IISO20022OrchestratorService isoOrchestrator,
+        StandardBank.IStandardBankBankAckPersister ackPersister,
         ILogger<StandardBankIso20022OrchestrationService> logger)
     {
         _standardBankApi = standardBankApi;
         _ackStore = ackStore;
         _isoOrchestrator = isoOrchestrator;
+        _ackPersister = ackPersister;
         _logger = logger;
     }
 
@@ -60,7 +63,7 @@ public class StandardBankIso20022OrchestrationService : IStandardBankIso20022Orc
                 request.Pain001Xml.Length);
         }
 
-        var result = await _standardBankApi.SubmitH2HPain001Async(request, ct);
+        var result = await _standardBankApi.SubmitH2HPain001Async(request, StandardBankRail.H2H, ct);
         if (result.Success)
         {
             _ackStore.RegisterInitiation(request.Uetr, request.RunbookId, result.StandardBankPaymentId);
@@ -280,13 +283,31 @@ public class StandardBankIso20022OrchestrationService : IStandardBankIso20022Orc
 
     public async Task<StandardBankIso20022AckState?> PollAckStateAsync(string uetr, CancellationToken ct = default)
     {
-        var polledAcks = await _standardBankApi.PollH2HStatusesAsync(uetr, null, ct);
+        var polledAcks = await _standardBankApi.PollH2HStatusesAsync(uetr, null, StandardBankRail.H2H, ct);
         foreach (var polled in polledAcks)
         {
             _ackStore.UpsertAck(polled);
+            // Durable write-through so a bank-confirmed status survives restarts / replicas.
+            await _ackPersister.PersistAsync(polled, ct);
         }
 
         return _ackStore.TryGet(uetr, out var state) ? state : null;
+    }
+
+    public async Task<IReadOnlyDictionary<string, StandardBankIso20022AckState?>> PollAckStatesByKoreIdAsync(
+        string koreId,
+        CancellationToken ct = default)
+    {
+        // SB status is keyed by UETR only; resolve KoreID -> UETR(s) from our durable ledger, then poll each.
+        var uetrs = await _ackPersister.ResolveUetrsByKoreIdAsync(koreId, ct);
+        var results = new Dictionary<string, StandardBankIso20022AckState?>(StringComparer.OrdinalIgnoreCase);
+        foreach (var uetr in uetrs)
+        {
+            var key = uetr.ToString();
+            results[key] = await PollAckStateAsync(key, ct);
+        }
+
+        return results;
     }
 
     private async Task<StandardBankIso20022AckState?> WaitForAcksAsync(
@@ -304,7 +325,11 @@ public class StandardBankIso20022OrchestrationService : IStandardBankIso20022Orc
         {
             ct.ThrowIfCancellationRequested();
 
-            var polledAcks = await _standardBankApi.PollH2HStatusesAsync(uetr, paymentId, ct);
+            var polledAcks = await _standardBankApi.PollH2HStatusesAsync(
+                uetr,
+                paymentId,
+                StandardBankRail.H2H,
+                ct);
             foreach (var polled in polledAcks)
             {
                 polled.RunbookId ??= runbookId;

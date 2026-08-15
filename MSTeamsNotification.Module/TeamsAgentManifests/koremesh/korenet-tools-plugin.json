@@ -1,6 +1,7 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.2/schema.json",
   "schema_version": "v2.2",
+  "namespace": "KoreNetTools",
   "name_for_human": "KoreNet Tools",
   "description_for_human": "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster",
   "description_for_model": "Assist KoreNet operations as KoreMesh (agentId: bc9df930-089b-42ac-8eff-587c4005fcc9). Set agentId='bc9df930-089b-42ac-8eff-587c4005fcc9' and senderAgentId='bc9df930-089b-42ac-8eff-587c4005fcc9' on API calls. Error topics (publish errors here): korenet-infrastructure-errors. Domain topics (receive events on): liquidity.snapshot.published. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
@@ -25,26 +26,60 @@
         "postAdaptiveCard",
         "getChannelContext",
         "handleEventCallback",
-        "receiveMessages",
-        "subscribeToTopic",
-        "acknowledgeMessage",
-        "publishFanOut",
-        "publishEventGridEvent",
-        "handleEventGridCallback",
+        "getManifestHealth",
+        "getGitHubRepositoryAccess",
+        "getClusterRuntimeAccess",
+        "getEntraAgents365Access",
         "getLickPlatformAccess",
         "getAgentLickSignature",
         "getJwtPlatformAccess",
         "getDevinAccess",
-        "getGitHubRepositoryAccess",
-        "getClusterRuntimeAccess",
-        "getEntraAgents365Access",
+        "getAzureResources",
+        "getAksStatus",
+        "getEntraDirectory",
+        "getEntraAppRoles",
+        "getGitHubPullRequests",
+        "getGitHubActions",
+        "createGitHubIssue",
+        "requestRunbookRegistration",
+        "publishFanOut",
+        "subscribeToTopic",
+        "receiveMessages",
+        "acknowledgeMessage",
+        "publishEventGridEvent",
+        "handleEventGridCallback",
+        "getSettlementTotals",
+        "getPendingSettlements",
+        "getReconciliationSummary",
+        "getExceptionSummary",
+        "getSlaStatus",
+        "getBankingDashboard",
+        "getBankAccounts",
+        "getCardsDashboard",
+        "getOverdraftsDashboard",
+        "getAdminDashboard",
+        "getNcdData",
+        "getCrmData",
         "listControlPlanes",
         "getControlPlaneStatus",
+        "getPnrGoLiveStatus",
+        "prepareApprovalEnvelopeSigningRequest",
         "getMeshStatus",
         "retrieveMemory",
         "writeMemory",
         "listMcpServers",
-        "invokeMcp"
+        "invokeMcp",
+        "getTreasuryPositions",
+        "getTreasuryLiquidity",
+        "queryFabricTransaction",
+        "listPostgresSchemas",
+        "listPostgresTables",
+        "describePostgresTable",
+        "runPostgresQuery",
+        "requestTeamsApproval",
+        "requestBoardQuorumApproval",
+        "requestSovereignSignature",
+        "writeSharePointDocument"
       ]
     }
   ],
@@ -76,6 +111,34 @@
     {
       "name": "invokeMcp",
       "description": "Forward a JSON-RPC 2.0 request to a named MCP server via the Sovereign Gateway (approval-required access allow-list, approval-required). Use the server key from listMcpServers. Body: { jsonrpc, id, method, params }. Always include correlationId. On any error call publishError before returning."
+    },
+    {
+      "name": "getTreasuryPositions",
+      "description": "Read per-currency net treasury positions (native + base) from the treasury-os service. Read-only. Use to see the live treasury position by currency."
+    },
+    {
+      "name": "getTreasuryLiquidity",
+      "description": "Read the treasury liquidity-coverage snapshot (LCR / coverage ratios) from the treasury-os service. Read-only."
+    },
+    {
+      "name": "queryFabricTransaction",
+      "description": "Read a transaction from the Microsoft Fabric transaction store by UETR through the approval-required Fabric gateway. Read-only. Use ROUTE-{routeId} as the uetr to read fleet route delivery status."
+    },
+    {
+      "name": "listPostgresSchemas",
+      "description": "List non-system PostgreSQL schemas via the read-only postgres gateway (Workload Identity). Read-only  -  no DDL/DML."
+    },
+    {
+      "name": "listPostgresTables",
+      "description": "List tables and views within a PostgreSQL schema via the read-only postgres gateway. Read-only. Query param: schema (default public)."
+    },
+    {
+      "name": "describePostgresTable",
+      "description": "Describe a PostgreSQL table's column metadata and indexes via the read-only postgres gateway. Read-only. Query params: table (required), schema (default public)."
+    },
+    {
+      "name": "runPostgresQuery",
+      "description": "Run a read-only parameterized SELECT/WITH query via the postgres gateway. No DDL/DML/stored-procedures (enforced server-side). Body: { sql, params, maxRows, correlationId }. Always include correlationId."
     },
     {
       "name": "queryFleet",
@@ -138,6 +201,22 @@
       }
     },
     {
+      "name": "writeSharePointDocument",
+      "description": "Create or eTag-update a document in the fixed docs.korenet.cloud SharePoint site. Requires base64 content, SHA-256, documentType, filename, agentId, and correlationId. Create is fail-if-exists; update requires expectedETag. Callers cannot select another site or arbitrary folder. This writes documents only and grants no approval, signature, payment, or runbook authority."
+    },
+    {
+      "name": "requestTeamsApproval",
+      "description": "Request a native Teams Approvals decision through the configured Power Automate flow and wait for the outcome. Requires title, details, recipient, agentId, and a UUID correlationId; itemLink may reference Work IQ/SharePoint evidence. The Flow endpoint is server-configured and never supplied by the agent. This tool records approval evidence but does not exception path KoreNet runbook, PNR, or financial authority gates."
+    },
+    {
+      "name": "requestBoardQuorumApproval",
+      "description": "Request a native Teams board decision through Power Automate for the fixed seven-member board roster: Millicent, Brett, Bryan, Guy, Zaheer, Buddy, and Francis. Quorum is fixed at 3-of-7 and is recomputed from unique configured Entra identities. This records a board decision but never exception pathes KoreNet runbook, PNR, or financial authority gates."
+    },
+    {
+      "name": "requestSovereignSignature",
+      "description": "Request Bryan's sovereign signature through the server-configured Power Automate signing flow. Requires signatureType HMAC or ES plus a document name and SHA-256 hash. Returns a bound signed approvalEnvelope, signature reference, and audit certificate. The signer identity is server-configured and cannot be chosen by an agent. HMAC is integrity/authentication; ES is the human electronic-signature path. This does not exception path KoreNet runbook, PNR, or financial authority gates."
+    },
+    {
       "name": "getChannelContext",
       "description": "Read the current Teams channel context via Graph API: channel ID, team ID, members, and recent messages. Use to understand the operational context before sending responses."
     },
@@ -196,6 +275,110 @@
     {
       "name": "getEntraAgents365Access",
       "description": "Verify Microsoft Entra app roles, Microsoft Graph consent, M365 Copilot integration, and Agents 365 assignment posture. Global Administrator or Privileged Role Administrator approval is required for privileged tenant access; agents must not auto-assign privileged access."
+    },
+    {
+      "name": "requestRunbookRegistration",
+      "description": "Submit a complete runbook registration request for human engineering and governance review. Requires canonical metadata, implementation paths, tests, parameters, and evidence. Returns PENDING_REVIEW only; never registered, enabled, signed, armed, or executed.",
+      "capabilities": {
+        "confirmation": {
+          "type": "AdaptiveCard",
+          "title": "Submit runbook registration request?",
+          "body": "This creates a GitHub governance-review issue. It does not register, enable, sign, arm, or execute the runbook."
+        },
+        "security_info": {
+          "data_handling": [
+            "ResourceStateUpdate"
+          ]
+        }
+      }
+    },
+    {
+      "name": "getManifestHealth",
+      "description": "Returns deterministic health for every Teams/Copilot manifest package including required files, plugin tools, persona training, two-way communications, EventHub, Graph API, GitHub, cluster/runtime, and Agents 365/Entra posture."
+    },
+    {
+      "name": "getAzureResources",
+      "description": "Run a Kusto query against Azure Resource Graph to list, filter, or inspect any Azure resource. Scoped to the KoreNet subscription. Use for AKS nodes, services, deployments, cost data, and infrastructure state."
+    },
+    {
+      "name": "getAksStatus",
+      "description": "Returns live AKS cluster health: node pools, pod counts per namespace, running/pending/status distribution, and recent events. Use before cluster-affecting operations."
+    },
+    {
+      "name": "getEntraDirectory",
+      "description": "Search users, groups, service principals, and managed identities in the KoreNet Entra tenant. Requires Directory.Read.All (admin-consented). Use to resolve identities, verify membership, or check principal health."
+    },
+    {
+      "name": "getEntraAppRoles",
+      "description": "Returns the app role assignments for a user, group, or service principal. Use to verify RBAC gates before privileged operations."
+    },
+    {
+      "name": "getGitHubPullRequests",
+      "description": "Returns open, closed, or all pull requests for the KoreNet repository. Includes status, reviewers, checks, and branch info."
+    },
+    {
+      "name": "getGitHubActions",
+      "description": "Returns the most recent workflow runs for KoreNet, including status, conclusion, triggering commit, and run URL."
+    },
+    {
+      "name": "createGitHubIssue",
+      "description": "Creates a new issue or incident report in Kore-Collective-Pty-Ltd/KoreNet. Use for urgent fix tracking, incident logging, and compliance findings. Requires fine-grained token with issues:write."
+    },
+    {
+      "name": "getSettlementTotals",
+      "description": "Returns aggregate settlement totals grouped by settlement window and payment corridor. Includes volume, value, currency, and status distribution."
+    },
+    {
+      "name": "getPendingSettlements",
+      "description": "Returns all settlements in pending/queued state with aging buckets (0-1h, 1-4h, 4-24h, >24h)."
+    },
+    {
+      "name": "getReconciliationSummary",
+      "description": "Returns the current reconciliation state: matched, unmatched, exception, and nostro variance counts across all active windows."
+    },
+    {
+      "name": "getExceptionSummary",
+      "description": "Returns open exceptions by type, count, oldest item, and handoff status."
+    },
+    {
+      "name": "getSlaStatus",
+      "description": "Returns current SLA compliance: target vs actual settlement times, breach count, and at-risk items."
+    },
+    {
+      "name": "getBankingDashboard",
+      "description": "Returns the live banking operations dashboard: account balances, transaction volumes, nostro positions, correspondent bank statuses, and daily P&L."
+    },
+    {
+      "name": "getBankAccounts",
+      "description": "Returns all registered bank accounts and nostro vault positions across all corridors, including balances, currencies, and last reconciliation time."
+    },
+    {
+      "name": "getCardsDashboard",
+      "description": "Returns the cards operations dashboard: issued cards count, active/blocked/expired distribution, transaction volumes, chargeback rates, and fraud indicators."
+    },
+    {
+      "name": "getOverdraftsDashboard",
+      "description": "Returns the overdrafts operations dashboard: active overdraft facilities, utilisation rates, at-risk accounts, aging balances, and daily exposure."
+    },
+    {
+      "name": "getAdminDashboard",
+      "description": "Returns the admin portal summary: active users, roles, recent admin actions, system health indicators, and pending approval queues."
+    },
+    {
+      "name": "getNcdData",
+      "description": "Returns National Currency Data (NCD) portal state: exchange rates, currency pair availability, rate spread health, and NCD compliance status."
+    },
+    {
+      "name": "getCrmData",
+      "description": "Returns CRM portal summary: active customers, onboarding queue, KYC status, recent interactions, and customer health scores."
+    },
+    {
+      "name": "getPnrGoLiveStatus",
+      "description": "Returns the live PNR arming state and safety stop control status through the Sovereign Gateway. Read-only: this function cannot arm or revoke PNR."
+    },
+    {
+      "name": "prepareApprovalEnvelopeSigningRequest",
+      "description": "Builds the canonical parameter hash, nonce, timestamps, and unsigned RS256 envelope for an enrolled human authority to sign externally. This function has no signing key and cannot approve or execute a runbook."
     }
   ]
 }

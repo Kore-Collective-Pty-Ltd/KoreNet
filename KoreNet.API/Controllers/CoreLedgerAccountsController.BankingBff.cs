@@ -5,8 +5,11 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
+using KoreNet.API.Models;
+using KoreNet.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Sentinel.LedgerFinality.Enums;
 
@@ -735,76 +738,98 @@ namespace KoreNet.API.Controllers
             var corridor = payload.TryGetValue("rail", out var rail) ? rail?.ToString() : "internal";
             var beneficiary = payload.TryGetValue("beneficiary", out var ben) ? ben?.ToString() : null;
             var originator = payload.TryGetValue("originator_email", out var org) ? org?.ToString() : null;
+            var beneficiaryName = payload.TryGetValue("beneficiary_name", out var benName) ? benName?.ToString() : null;
+            var swiftBic = payload.TryGetValue("swift_bic", out var bic) ? bic?.ToString() : null;
+
+            if (string.IsNullOrWhiteSpace(beneficiary) || string.IsNullOrWhiteSpace(beneficiaryName) ||
+                string.IsNullOrWhiteSpace(originator) || string.IsNullOrWhiteSpace(corridor))
+                return BadRequest(new { error = "beneficiary_originator_and_rail_required", correlationId });
 
             try
             {
-                await using var conn = OpenFabricConnection();
-                var senderBank = (_configuration["BankingBff:SenderBankCode"]
-                                  ?? Environment.GetEnvironmentVariable("BANKING_BFF_SENDER_BANK")
-                                  ?? "KORENET").Trim();
-                var receiverBank = (_configuration["BankingBff:ReceiverBankCode"]
-                                    ?? Environment.GetEnvironmentVariable("BANKING_BFF_RECEIVER_BANK")
-                                    ?? "KORENETHQ").Trim();
-                var accountType = "RETAIL";
-                var railType = string.IsNullOrWhiteSpace(corridor) ? "internal" : corridor.Trim();
-                var initiatedState = (int)LedgerState.INITIATED;
-                var sql = """
-                    INSERT INTO ledger_finality.transactions
-                        ("Id", "KoreId", "Uetr", "CurrentState", "StateVersion",
-                         "AmountMinorUnits", "Currency", "SenderBankCode", "ReceiverBankCode",
-                         "Corridor", "AccountType", "RailType",
-                         "InitiatedAt", "IsInViolation", "IsFrozen", "EscalationTier",
-                         "CreatedAt", "UpdatedAt")
-                    VALUES
-                        (gen_random_uuid(), @koreId, @reference, @initiatedState, 1,
-                         (@amount * 100)::bigint, @currency, @senderBank, @receiverBank,
-                         @corridor, @accountType, @railType,
-                         NOW() AT TIME ZONE 'utc', false, false, 0,
-                         NOW() AT TIME ZONE 'utc', NOW() AT TIME ZONE 'utc')
-                    RETURNING "Id" AS id, "Corridor" AS corridor, ("AmountMinorUnits"::numeric / 100.0) AS amount,
-                              "Currency" AS currency, "Uetr" AS reference, "CurrentState" AS status, "CreatedAt" AS created_at
-                    """;
-
-                var row = await conn.QuerySingleAsync(sql, new
+                var approvalValue = await ResolveApprovalValueZarAsync(amount, currency, ct);
+                var approvalWorkflow = HttpContext.RequestServices.GetRequiredService<IApprovalWorkflowService>();
+                var review = await approvalWorkflow.CreateKoreBankTransferReviewAsync(new KoreBankTransferReviewRequest
                 {
-                    koreId = reference,
-                    corridor = railType,
-                    amount,
-                    currency,
-                    reference,
-                    initiatedState,
-                    senderBank,
-                    receiverBank,
-                    accountType,
-                    railType
-                }, commandTimeout: 30);
+                    Amount = amount,
+                    Currency = currency,
+                    ApprovalAmountZar = approvalValue.AmountZar,
+                    FxRateToZar = approvalValue.RateToZar,
+                    BeneficiaryAccount = beneficiary,
+                    BeneficiaryName = beneficiaryName,
+                    Originator = originator,
+                    Rail = corridor,
+                    Reference = reference,
+                    SwiftBic = swiftBic
+                }, ct);
 
                 _logger.LogInformation(
-                    "{CorrelationId} banking transfer persisted reference={Reference} beneficiary={Beneficiary} originator={Originator}",
-                    correlationId, reference, beneficiary, originator);
+                    "{CorrelationId} KoreBank review requested requestId={RequestId} originator={Originator}",
+                    correlationId, review.RequestId, originator);
 
                 return Ok(new
                 {
-                    status = "accepted",
+                    status = "pending_checker",
                     correlationId,
                     reference,
-                    id = row.id?.ToString() ?? reference,
-                    transaction = row,
+                    requestId = review.RequestId,
+                    paymentId = review.PaymentId,
+                    approvalBand = review.ApprovalBand,
+                    approvalAmountZar = review.ApprovalAmountZar,
+                    requiredApprovalCount = review.RequiredApprovalCount,
+                    requiredApproverRoles = review.RequiredApprovers,
+                    expiresAt = review.ExpiresAt,
+                    financialExecution = false,
                     timestamp = DateTime.UtcNow
                 });
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return StatusCode(503, new { error = ex.Message, correlationId });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { error = ex.Message, correlationId });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "{CorrelationId} banking transfer failed reference={Reference}", correlationId, reference);
+                _logger.LogError(ex, "{CorrelationId} KoreBank review request failed reference={Reference}", correlationId, reference);
                 return StatusCode(503, new
                 {
                     success = false,
-                    error = "transfer_failed",
+                    error = "review_request_failed",
                     correlationId,
                     reference,
                     timestamp = DateTime.UtcNow
                 });
             }
+        }
+
+        private async Task<(decimal AmountZar, decimal RateToZar)> ResolveApprovalValueZarAsync(
+            decimal amount,
+            string currency,
+            CancellationToken cancellationToken)
+        {
+            if (string.Equals(currency, "ZAR", StringComparison.OrdinalIgnoreCase))
+                return (amount, 1m);
+
+            await using var conn = OpenFabricConnection();
+            const string sql = """
+                SELECT rate FROM fx_rates
+                WHERE upper(from_currency) = @currency AND upper(to_currency) = 'ZAR'
+                ORDER BY updated_at DESC NULLS LAST
+                LIMIT 1
+                """;
+            var command = new CommandDefinition(
+                sql,
+                new { currency = currency.ToUpperInvariant() },
+                commandTimeout: 15,
+                cancellationToken: cancellationToken);
+            var rate = await conn.QuerySingleOrDefaultAsync<decimal?>(command);
+            if (rate is null or <= 0)
+                throw new KeyNotFoundException($"approval_fx_rate_unavailable:{currency.ToUpperInvariant()}-ZAR");
+
+            return (amount * rate.Value, rate.Value);
         }
 
         private static bool TryParseTransferAmount(Dictionary<string, object?> payload, out decimal amount)

@@ -2,7 +2,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from flask import Flask, jsonify, render_template_string
+from flask import Flask, jsonify, render_template_string, request
 from flask_cors import CORS
 
 logging.basicConfig(
@@ -25,6 +25,7 @@ app = Flask(__name__)
 # UX enhancement layer (fail-safe; injected by patch_portals_ux)
 try:
     from ux_enhancements import register_ux  # noqa: E402
+
     register_ux(app, service_name="Overdraft Dashboard")
 except Exception:
     pass
@@ -34,7 +35,7 @@ CORS(app)
 register_auth(app, service_name="Overdraft Dashboard · overdraft.korenet.cloud")
 register_ai_chat_popout(app, brand="Overdraft", service="overdraft-dashboard")
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ──────────── Sovereign Observability ────────────────────────────────────────
 try:
     from korenet_observability import KoreObservability
 
@@ -47,6 +48,7 @@ except Exception:
 # ─────────────── Apex Elite Master Control Plane ────────────────────────────
 try:
     from apex_elite_control_plane import register_apex_elite  # noqa: E402
+
     _apex_cp = register_apex_elite(app, "overdraft")
 except Exception:  # pragma: no cover
     pass
@@ -127,8 +129,8 @@ tr:hover td{background:#0a0f1a}
 <body>
 <div class="topbar">
   <div class="topbar-left">
-    <div class="logo">KORE<span>NET</span> Â· OVERDRAFT HUB</div>
-    <span class="badge badge-live">LIVE</span>
+    <div class="logo">KORE<span>NET</span> · OVERDRAFT HUB</div>
+    <span class="badge badge-live">NO LIVE FEED</span>
     <span class="badge badge-quantum">QUANTUM</span>
     <span class="badge badge-expert">WORLD EXPERT</span>
     <span class="badge badge-military">MIL-SPEC</span>
@@ -172,148 +174,70 @@ tr:hover td{background:#0a0f1a}
 <div class="main">
 <div style="background:linear-gradient(90deg,#ff6b35,#ffd700,#a78bfa,#00d4ff,#00ff88,#ff6b35);height:3px;border-radius:2px;margin-bottom:16px;animation:pulse 3s ease-in-out infinite"></div>
 <div class="stats-row">
-<div class="stat-card"><div class="label">Total Facilities</div><div class="value orange">284</div><div class="sub">Active OD facilities</div></div>
-<div class="stat-card"><div class="label">Total Exposure</div><div class="value gold">$4.82B</div><div class="sub">Approved credit limits</div></div>
-<div class="stat-card"><div class="label">Drawn Amount</div><div class="value orange">$1.24B</div><div class="sub">Currently utilised</div></div>
-<div class="stat-card"><div class="label">Available</div><div class="value green">$3.58B</div><div class="sub">Undrawn headroom</div></div>
-<div class="stat-card"><div class="label">Utilization Rate</div><div class="value gold">25.7%</div><div class="sub">Of total limit</div></div>
-<div class="stat-card"><div class="label">Pending Drawdowns</div><div class="value orange">47</div><div class="sub">Awaiting release</div></div>
-<div class="stat-card"><div class="label">Governor Holds</div><div class="value cyan">12</div><div class="sub">Pending governor auth</div></div>
-<div class="stat-card"><div class="label">Provisions</div><div class="value orange">$48.2M</div><div class="sub">Credit loss provisions</div></div>
+<div class="stat-card"><div class="label">Total Facilities</div><div class="value orange" id="od-total-facilities">&mdash;</div><div class="sub" id="od-active-facilities">live</div></div>
+<div class="stat-card"><div class="label">Total Exposure</div><div class="value gold" id="od-total-exposure">&mdash;</div><div class="sub">Approved limits</div></div>
+<div class="stat-card"><div class="label">Drawn Amount</div><div class="value orange" id="od-drawn">&mdash;</div><div class="sub">Currently utilised</div></div>
+<div class="stat-card"><div class="label">Available</div><div class="value green" id="od-available">&mdash;</div><div class="sub">Undrawn headroom</div></div>
+<div class="stat-card"><div class="label">Utilization Rate</div><div class="value gold" id="od-util">&mdash;</div><div class="sub">Drawn / limit</div></div>
+<div class="stat-card"><div class="label">Pending Drawdowns</div><div class="value orange" id="od-pending">&mdash;</div><div class="sub">Awaiting release</div></div>
+<div class="stat-card"><div class="label">Governor Holds</div><div class="value cyan" id="od-holds">&mdash;</div><div class="sub">Pending governor auth</div></div>
+<div class="stat-card"><div class="label">Provisions</div><div class="value orange" id="od-provisions">&mdash;</div><div class="sub">Credit-loss provisions</div></div>
 </div>
-
-<div style="display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap">
-  <input id="od-search" type="text" placeholder="Search client, facility, or bank..." onkeyup="filterOD()" style="flex:1;min-width:200px;background:#0a1628;border:1px solid #1a2a4a;border-radius:6px;padding:8px 12px;color:#e6edf3;font-size:12px;outline:none">
-  <select id="status-filter" onchange="filterOD()" style="background:#0a1628;border:1px solid #1a2a4a;border-radius:6px;padding:8px 12px;color:#e6edf3;font-size:12px;outline:none">
-    <option value="">All Statuses</option><option>Active</option><option>Pending</option><option>Suspended</option><option>Expired</option>
-  </select>
-  <button onclick="exportODCSV()" style="background:#ff6b35;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">â¬‡ Export CSV</button>
-</div>
-
-<div class="grid">
-<div class="card" style="grid-column:1/-1">
-<h2>Overdraft Facilities <span class="badge badge-active">LIVE</span> <span class="badge badge-quantum">LICK-PG AUTH</span></h2>
-<table id="od-table">
-<thead><tr><th>Facility ID</th><th>Client</th><th>Bank</th><th>Currency</th><th>Limit</th><th>Drawn</th><th>Available</th><th>Utilization</th><th>Expiry</th><th>LICK Variant</th><th>Status</th></tr></thead>
-<tbody id="od-tbody">
-<tr class="od-row"><td style="font-family:monospace;color:#ff6b35;font-size:10px">ODF-001847</td><td style="font-weight:700;color:#e6edf3">Sovereign Capital Ltd</td><td>FNB</td><td>ZAR</td><td>R500M</td><td>R124M</td><td>R376M</td><td><div style="width:100%;max-width:80px"><div class="util-bar-bg"><div class="util-bar" style="width:24.8%;background:#3fb950"></div></div><span style="font-size:10px;color:#3fb950">24.8%</span></div></td><td>2026-03-31</td><td><span style="color:#ffd700;font-size:10px">LICK-PG</span></td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="od-row"><td style="font-family:monospace;color:#ff6b35;font-size:10px">ODF-001848</td><td style="font-weight:700;color:#e6edf3">KoreNet Holdings</td><td>Standard Bank</td><td>USD</td><td>$200M</td><td>$84M</td><td>$116M</td><td><div style="width:100%;max-width:80px"><div class="util-bar-bg"><div class="util-bar" style="width:42%;background:#ffd700"></div></div><span style="font-size:10px;color:#ffd700">42.0%</span></div></td><td>2025-12-31</td><td><span style="color:#a855f7;font-size:10px">LICK-STD</span></td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="od-row"><td style="font-family:monospace;color:#ff6b35;font-size:10px">ODF-001849</td><td style="font-weight:700;color:#e6edf3">Apex Treasury Corp</td><td>ABSA</td><td>EUR</td><td>â‚¬150M</td><td>â‚¬18M</td><td>â‚¬132M</td><td><div style="width:100%;max-width:80px"><div class="util-bar-bg"><div class="util-bar" style="width:12%;background:#3fb950"></div></div><span style="font-size:10px;color:#3fb950">12.0%</span></div></td><td>2026-06-30</td><td><span style="color:#ff6b6b;font-size:10px">LICK-CSQ</span></td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="od-row"><td style="font-family:monospace;color:#ff6b35;font-size:10px">ODF-001850</td><td style="font-weight:700;color:#e6edf3">Global Finance Group</td><td>Nedbank</td><td>GBP</td><td>Â£100M</td><td>Â£72M</td><td>Â£28M</td><td><div style="width:100%;max-width:80px"><div class="util-bar-bg"><div class="util-bar" style="width:72%;background:#f85149"></div></div><span style="font-size:10px;color:#f85149">72.0%</span></div></td><td>2025-09-30</td><td><span style="color:#00d4ff;font-size:10px">LICK-OV</span></td><td><span class="dot dot-orange"></span>Warning</td></tr>
-<tr class="od-row"><td style="font-family:monospace;color:#ff6b35;font-size:10px">ODF-001851</td><td style="font-weight:700;color:#e6edf3">Premier Asset Mgmt</td><td>Investec</td><td>USD</td><td>$50M</td><td>$4.2M</td><td>$45.8M</td><td><div style="width:100%;max-width:80px"><div class="util-bar-bg"><div class="util-bar" style="width:8.4%;background:#3fb950"></div></div><span style="font-size:10px;color:#3fb950">8.4%</span></div></td><td>2026-09-30</td><td><span style="color:#a78bfa;font-size:10px">LICK-UV</span></td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="od-row"><td style="font-family:monospace;color:#ff6b35;font-size:10px">ODF-001852</td><td style="font-weight:700;color:#e6edf3">Continental Resources</td><td>FirstRand</td><td>ZAR</td><td>R200M</td><td>R0</td><td>R200M</td><td><div style="width:100%;max-width:80px"><div class="util-bar-bg"><div class="util-bar" style="width:0%;background:#3fb950"></div></div><span style="font-size:10px;color:#3fb950">0.0%</span></div></td><td>2026-12-31</td><td><span style="color:#ffd700;font-size:10px">LICK-PG</span></td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="od-row"><td style="font-family:monospace;color:#ff6b35;font-size:10px">ODF-001853</td><td style="font-weight:700;color:#e6edf3">Meridian Bank Corp</td><td>Capitec Business</td><td>ZAR</td><td>R80M</td><td>R68M</td><td>R12M</td><td><div style="width:100%;max-width:80px"><div class="util-bar-bg"><div class="util-bar" style="width:85%;background:#f85149"></div></div><span style="font-size:10px;color:#f85149">85.0%</span></div></td><td>2025-06-30</td><td><span style="color:#58a6ff;font-size:10px">LICK-GEN</span></td><td><span class="dot dot-red"></span>Critical</td></tr>
-<tr class="od-row"><td style="font-family:monospace;color:#ff6b35;font-size:10px">ODF-001854</td><td style="font-weight:700;color:#e6edf3">Sovereign Fund Intl</td><td>HSBC SA</td><td>USD</td><td>$300M</td><td>$42M</td><td>$258M</td><td><div style="width:100%;max-width:80px"><div class="util-bar-bg"><div class="util-bar" style="width:14%;background:#3fb950"></div></div><span style="font-size:10px;color:#3fb950">14.0%</span></div></td><td>2027-03-31</td><td><span style="color:#ffd700;font-size:10px">LICK-PG</span></td><td><span class="dot dot-green"></span>Active</td></tr>
-</tbody>
-</table>
+<div class="grid"><div class="card" style="grid-column:1/-1">
+<h2>Overdraft Facilities <span class="badge badge-live" id="od-source">Live</span></h2>
+<div id="od-facilities-body" style="overflow-x:auto">Loading live facilities&hellip;</div>
+</div></div>
+<div class="grid"><div class="card" style="grid-column:1/-1">
+<h2>Data Integrity</h2>
+<div style="font-size:12px;color:#8b949e;line-height:1.7">All overdraft figures on this hub are read live (read-only) from the KoreNet overdraft store (PostgreSQL, shared with the CRM schema). Where no live source is connected, fields show an em-dash and an explicit &quot;no live data source&quot; note &mdash; fabricated figures are never shown. Empty tables mean no records have been created yet.</div>
+</div></div>
 </div>
 </div>
 
-<div class="grid" style="margin-top:20px">
-<div class="card">
-<h2>Pending Drawdown Requests <span class="badge badge-active">QUEUE</span></h2>
-<table>
-<thead><tr><th>Request ID</th><th>Facility</th><th>Amount</th><th>Purpose</th><th>Governor</th><th>Submitted</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">DDR-4821</td><td>ODF-001847</td><td>R25M</td><td>Working Capital</td><td><span class="dot dot-green"></span>Released</td><td>Today 08:42</td><td><span style="color:#00ff88;font-weight:700">APPROVED</span></td></tr>
-<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">DDR-4822</td><td>ODF-001848</td><td>$8M</td><td>Bridge Finance</td><td><span style="color:#ffd700">â³</span>Pending</td><td>Today 09:14</td><td><span style="color:#ffd700;font-weight:700">PENDING GOV</span></td></tr>
-<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">DDR-4823</td><td>ODF-001851</td><td>$2.5M</td><td>Cash Flow Mgmt</td><td><span class="dot dot-green"></span>Released</td><td>Today 09:47</td><td><span style="color:#00ff88;font-weight:700">APPROVED</span></td></tr>
-<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">DDR-4824</td><td>ODF-001854</td><td>$15M</td><td>Trade Finance</td><td><span style="color:#ffd700">â³</span>Pending</td><td>Today 10:21</td><td><span style="color:#ffd700;font-weight:700">PENDING GOV</span></td></tr>
-<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">DDR-4825</td><td>ODF-001849</td><td>â‚¬5M</td><td>FX Settlement</td><td><span class="dot dot-green"></span>Released</td><td>Today 10:58</td><td><span style="color:#00ff88;font-weight:700">APPROVED</span></td></tr>
-<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">DDR-4826</td><td>ODF-001853</td><td>R4M</td><td>Emergency Liquidity</td><td><span style="color:#f85149">âœ—</span>Blocked</td><td>Today 11:12</td><td><span style="color:#f85149;font-weight:700">BLOCKED</span></td></tr>
-</tbody>
-</table>
-</div>
-<div class="card">
-<h2>Governor Engine Releases <span class="badge badge-active">AUTO-RELEASE</span></h2>
-<table>
-<thead><tr><th>Release ID</th><th>Facility</th><th>Amount</th><th>Auth Level</th><th>LICK Sig</th><th>Time</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">REL-9241</td><td>ODF-001847</td><td>R25M</td><td>L2 â€” Senior</td><td><span style="font-family:monospace;color:#a855f7;font-size:10px">HMAC-A82F</span></td><td>08:43:12</td><td><span class="dot dot-green"></span>Released</td></tr>
-<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">REL-9242</td><td>ODF-001851</td><td>$2.5M</td><td>L1 â€” Auto</td><td><span style="font-family:monospace;color:#a855f7;font-size:10px">HMAC-B947</span></td><td>09:48:01</td><td><span class="dot dot-green"></span>Released</td></tr>
-<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">REL-9243</td><td>ODF-001849</td><td>â‚¬5M</td><td>L2 â€” Senior</td><td><span style="font-family:monospace;color:#a855f7;font-size:10px">HMAC-C482</span></td><td>10:58:47</td><td><span class="dot dot-green"></span>Released</td></tr>
-<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">REL-9244</td><td>ODF-001850</td><td>Â£8M</td><td>L3 â€” Director</td><td><span style="font-family:monospace;color:#a855f7;font-size:10px">HMAC-D711</span></td><td>11:02:22</td><td><span style="color:#ffd700">â³</span>Awaiting</td></tr>
-<tr><td style="font-family:monospace;color:#ff6b35;font-size:10px">REL-9245</td><td>ODF-001853</td><td>R4M</td><td>L4 â€” Board</td><td><span style="font-family:monospace;color:#a855f7;font-size:10px">HMAC-E293</span></td><td>11:12:41</td><td><span class="dot dot-red"></span>Blocked</td></tr>
-</tbody>
-</table>
-</div>
-</div>
+<script>
+window.OD=window.OD||(function(){
+ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
+ function num(v){if(v==null||v===''||isNaN(v))return '\u2014';try{return Number(v).toLocaleString();}catch(e){return String(v);}}
+ function money(v,cur){if(v==null||v===''||isNaN(v))return '\u2014';try{var s=Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});return (cur?cur+' ':'')+s;}catch(e){return String(v);}}
+ function pct(v){if(v==null||v===''||isNaN(v))return '\u2014';try{return Number(v).toLocaleString()+'%';}catch(e){return String(v);}}
+ function set(id,v){var e=document.getElementById(id);if(e)e.textContent=(v==null||v==='')?'\u2014':v;}
+ async function get(u){var r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);var ct=(r.headers.get('content-type')||'');if(ct.indexOf('json')<0)throw new Error('non-json');return r.json();}
+ function note(elId,msg){var e=document.getElementById(elId);if(e)e.innerHTML='<div style="color:#8b949e;padding:14px;line-height:1.6">'+esc(msg)+'</div>';}
+ function table(elId,rows,cols,empty){var e=document.getElementById(elId);if(!e)return;if(!rows||!rows.length){note(elId,empty||'No records recorded yet.');return;}var h='<table><thead><tr>'+cols.map(function(c){return '<th>'+esc(c.label)+'</th>';}).join('')+'</tr></thead><tbody>';rows.forEach(function(r){h+='<tr>'+cols.map(function(c){var v=r[c.key];if(c.money)v=money(v,r[c.cur]||r.currency);else if(c.pct)v=pct(v);else if(c.num)v=num(v);else v=(v==null||v==='')?'\u2014':esc(v);return '<td>'+v+'</td>';}).join('')+'</tr>';});h+='</tbody></table>';e.innerHTML=h;}
+ async function load(url,onData,failEl){try{var d=await get(url);if(d&&d.db===false){note(failEl,'No live data source connected \u2014 '+(d.reason||'unavailable')+'. Figures are not shown rather than fabricated.');return null;}onData(d);return d;}catch(e){note(failEl,'Live data unavailable: '+esc(e.message));return null;}}
+ return {esc:esc,num:num,money:money,pct:pct,set:set,get:get,note:note,table:table,load:load};
+})();
+</script>
 
-<div class="grid" style="margin-top:20px">
-<div class="card" style="grid-column:1/-1">
-<h2>Cross-Module Integration Matrix <span class="badge badge-expert">WORLD EXPERT</span></h2>
-<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px">
-<div style="background:#0b1222;border:1px solid #1b2a3a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#ff6b35">LICK</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b2a3a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#ff6b35">Treasury</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b2a3a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#ff6b35">Settlement</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b2a3a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#ff6b35">KoreRouter</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b2a3a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#ff6b35">Compliance</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b2a3a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#ff6b35">Sentinel</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b2a3a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#ff6b35">KoreOracle</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b2a3a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#ff6b35">SuperAdmin</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b2a3a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#ff6b35">Ledger</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b2a3a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#ff6b35">Bank Rails</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b2a3a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#ff6b35">Benjii AI</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b2a3a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#ff6b35">PayBlockX</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b2a3a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#ff6b35">KoreID</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b2a3a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#ff6b35">KorePulse</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-</div>
-</div>
-</div>
-
-<div class="quantum-grid">
-<div class="quantum-card">
-<h3>QUANTUM AUDIT ENGINE <span class="badge-quantum">QUANTUM</span></h3>
-<div class="q-metric"><span class="q-label">Encryption</span><span class="q-val q-cyan">AES-256-GCM + ChaCha20-Poly1305</span></div>
-<div class="q-metric"><span class="q-label">Hash Algorithm</span><span class="q-val q-purple">SHA3-512 + BLAKE3</span></div>
-<div class="q-metric"><span class="q-label">Post-Quantum</span><span class="q-val q-green">CRYSTALS-Kyber-1024</span></div>
-<div class="q-metric"><span class="q-label">LICK Variant</span><span class="q-val q-orange">LICK-PG Primeval Grandmaster</span></div>
-<div class="q-metric"><span class="q-label">HMAC Auth</span><span class="q-val q-green">SHA-256 â€” 248,912 req (0 fail)</span></div>
-<div class="q-metric"><span class="q-label">Governor Auth</span><span class="q-val q-green">4-level hierarchy active</span></div>
-<div class="q-metric"><span class="q-label">Audit Status</span><span class="q-val q-green">VERIFIED â€” __TIMESTAMP__</span></div>
-</div>
-<div class="quantum-card">
-<h3>CREDIT RISK ENGINE <span class="badge-apex">APEX</span></h3>
-<div class="q-metric"><span class="q-label">Portfolio Risk Rating</span><span class="q-val q-green">A+ Sovereign Grade</span></div>
-<div class="q-metric"><span class="q-label">Average Utilization</span><span class="q-val q-green">25.7% (Well-controlled)</span></div>
-<div class="q-metric"><span class="q-label">Critical Facilities</span><span class="q-val q-orange">1 (ODF-001853 &gt;80%)</span></div>
-<div class="q-metric"><span class="q-label">Warning Level</span><span class="q-val q-gold">1 (ODF-001850 &gt;70%)</span></div>
-<div class="q-metric"><span class="q-label">Impaired Facilities</span><span class="q-val q-green">0 (0% impairment rate)</span></div>
-<div class="q-metric"><span class="q-label">Provision Coverage</span><span class="q-val q-green">$48.2M (3.9% of exposure)</span></div>
-<div class="q-metric"><span class="q-label">Basel IV Capital</span><span class="q-val q-green">Compliant â€” RWA $124M</span></div>
-<div class="q-metric"><span class="q-label">Risk Score</span><span class="q-val q-green">LOW RISK â€” 97.2/100</span></div>
-</div>
-<div class="quantum-card">
-<h3>MILITARY-GRADE SECURITY <span class="badge-military">MIL-SPEC</span></h3>
-<div class="q-metric"><span class="q-label">Classification</span><span class="q-val q-green">NATO STANAG 4774 Compliant</span></div>
-<div class="q-metric"><span class="q-label">mTLS Certificates</span><span class="q-val q-green">Active â€” All rotated 30d</span></div>
-<div class="q-metric"><span class="q-label">Governor Auth</span><span class="q-val q-green">4-Level â€” Board, Director, Senior, Auto</span></div>
-<div class="q-metric"><span class="q-label">Data Sovereignty</span><span class="q-val q-green">POPIA + GDPR + SOX Compliant</span></div>
-<div class="q-metric"><span class="q-label">Fraud Detection</span><span class="q-val q-green">0 fraud incidents (24h)</span></div>
-<div class="q-metric"><span class="q-label">Security Rating</span><span class="q-val q-gold">AAA+ SOVEREIGN APEX</span></div>
-</div>
-</div>
-
-<div class="quantum-grid">
-<div class="quantum-card" style="grid-column:1/-1">
-<h3>ORCHESTRATION PIPELINE <span class="badge-quantum">SOVEREIGN</span></h3>
-<div class="orchestration-flow">
-<span class="flow-step">REQUEST</span><span class="flow-arrow">â†’</span>
-<span class="flow-step">CREDIT CHECK</span><span class="flow-arrow">â†’</span>
-<span class="flow-step">LICK VALIDATE</span><span class="flow-arrow">â†’</span>
-<span class="flow-step">GOVERNOR AUTH</span><span class="flow-arrow">â†’</span>
-<span class="flow-step">HMAC SIGN</span><span class="flow-arrow">â†’</span>
-<span class="flow-step">DRAWDOWN</span><span class="flow-arrow">â†’</span>
-<span class="flow-step">LEDGER ENTRY</span><span class="flow-arrow">â†’</span>
-<span class="flow-step" style="color:#3fb950;border-color:#1b4332">SETTLED</span>
-</div>
-</div>
-</div>
-
-</div>
-</div>
+<script>
+(function(){
+ async function load(){
+   await OD.load('/api/overdraft/overview',function(o){
+     OD.set('od-total-facilities',OD.num(o.totalFacilities));
+     OD.set('od-active-facilities',(o.activeFacilities!=null?o.activeFacilities:'\u2014')+' active');
+     OD.set('od-total-exposure',OD.money(o.totalExposure));
+     OD.set('od-drawn',OD.money(o.drawnAmount));
+     OD.set('od-available',OD.money(o.availableAmount));
+     OD.set('od-util',OD.pct(o.utilizationPct));
+     OD.set('od-pending',OD.num(o.pendingDrawdowns));
+     OD.set('od-holds',OD.num(o.governorHolds));
+     OD.set('od-provisions',OD.money(o.provisions));
+     var s=document.getElementById('od-source'); if(s){s.textContent='Live';}
+   },'od-facilities-body');
+   await OD.load('/api/overdraft/facilities',function(d){
+     OD.table('od-facilities-body',d.facilities,[
+       {key:'facility_ref',label:'Facility'},{key:'client_name',label:'Client'},{key:'bank_name',label:'Bank'},
+       {key:'currency',label:'CCY'},{key:'limit_amount',label:'Limit',money:true},{key:'drawn_amount',label:'Drawn',money:true},
+       {key:'available_amount',label:'Available',money:true},{key:'utilization_pct',label:'Util',pct:true},
+       {key:'expiry_date',label:'Expiry'},{key:'status',label:'Status'}],
+       'No overdraft facilities recorded yet. Create one via POST /api/overdraft/facilities.');
+   },'od-facilities-body');
+ }
+ load(); setInterval(load,30000);
+})();
+</script>
 <div class="page-footer">
-  <span>KoreNet Overdraft Hub v7.7.8 â€” Sovereign Production</span>
+  <span>KoreNet Overdraft Hub v7.7.8 — Sovereign Production</span>
   <div class="footer-badges">
     <span class="f-badge" style="background:#1a0a00;color:#ff6b35;border:1px solid #2a1a00">WORLD EXPERT</span>
     <span class="f-badge" style="background:#120a00;color:#ffd700;border:1px solid #2a1a00">PRIMEVAL GRANDMASTER</span>
@@ -330,7 +254,7 @@ setInterval(updateClock,1000);updateClock();
 function toast(msg,type='ok'){const c=document.getElementById('toast-container');const t=document.createElement('div');t.className='toast t-'+type;t.textContent=msg;c.appendChild(t);setTimeout(()=>t.remove(),4000);}
 function filterOD(){const s=document.getElementById('od-search').value.toLowerCase();document.querySelectorAll('.od-row').forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(s)?'':'none';});}
 function exportODCSV(){toast('Exporting OD facilities CSV...','ok');}
-window.addEventListener('load',()=>{setTimeout(()=>toast('Overdraft Hub online â€” 284 facilities active','ok'),800);setTimeout(()=>toast('Governor Engine: 2 pending releases','warn'),2000);});
+window.addEventListener('load',()=>{setTimeout(()=>toast('Overdraft Hub online — data source not connected','ok'),800);setTimeout(()=>toast('No live governor feed','warn'),2000);});
 fetch('/health').then(r=>r.json()).then(d=>console.log('overdraft-dashboard',d)).catch(e=>console.log(e));
 </script>
 <link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
@@ -347,7 +271,7 @@ def dashboard():
 
 def _page(title, active, body_html):
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    return f"""<!DOCTYPE html><html><head><meta charset="UTF-8"><title>{title} â€” KoreNet Overdraft</title>
+    return f"""<!DOCTYPE html><html><head><meta charset="UTF-8"><title>{title} — KoreNet Overdraft</title>
 <style>*{{margin:0;padding:0;box-sizing:border-box}}body{{background:#050810;color:#e6edf3;font-family:'Segoe UI',sans-serif}}
 .topbar{{background:#0d1117;border-bottom:1px solid #21262d;padding:0 20px;height:52px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}}
 .logo{{font-size:15px;font-weight:800;color:#ff6b35}}.logo span{{color:#ffd700}}
@@ -366,7 +290,7 @@ def _page(title, active, body_html):
 .dot{{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}}.dot-green{{background:#3fb950}}.dot-yellow{{background:#e3b341}}.dot-red{{background:#f85149}}
 table{{width:100%;border-collapse:collapse;font-size:12px}}th{{text-align:left;padding:8px 10px;color:#8b949e;font-weight:600;font-size:10px;border-bottom:1px solid #21262d}}td{{padding:8px 10px;border-bottom:1px solid #161b22;color:#c9d1d9}}
 </style></head><body>
-<div class="topbar"><div class="logo">KORE<span>NET</span></div><span style="color:#8b949e;font-size:13px">Overdraft Hub â€” {title}</span><span style="margin-left:auto;color:#8b949e;font-size:11px">{now}</span></div>
+<div class="topbar"><div class="logo">KORE<span>NET</span></div><span style="color:#8b949e;font-size:13px">Overdraft Hub — {title}</span><span style="margin-left:auto;color:#8b949e;font-size:11px">{now}</span></div>
 <div class="layout">
 <div class="sidebar">
   <div class="section">Dashboard</div><a href="/">Overdraft Hub</a>
@@ -432,44 +356,236 @@ table{{width:100%;border-collapse:collapse;font-size:12px}}th{{text-align:left;p
 </body></html>"""
 
 
+# ─────────── Overdraft data API (real PostgreSQL, CRM-compatible) ─────────
+try:
+    import overdraft_data as _odd
+except Exception as _odd_exc:  # pragma: no cover
+    _odd = None
+    app.logger.error("overdraft_data import failed: %s", _odd_exc)
+
+
+def _od_actor():
+    from flask import g
+
+    u = getattr(g, "_auth_user", None) or {}
+    return u.get("email") or u.get("name") if isinstance(u, dict) else None
+
+
+def _od_cid():
+    from flask import g
+
+    return getattr(g, "request_id", None)
+
+
+def _od_down():
+    return jsonify({"db": False, "reason": "overdraft_data module unavailable"})
+
+
+@app.route("/api/overdraft/overview")
+def api_od_overview():
+    return _od_down() if _odd is None else jsonify(_odd.overview())
+
+
+@app.route("/api/overdraft/facilities", methods=["GET", "POST"])
+def api_od_facilities():
+    if _odd is None:
+        return _od_down()
+    if request.method == "POST":
+        return (
+            jsonify(
+                _odd.create_facility(
+                    request.get_json(silent=True) or {}, _od_actor(), _od_cid()
+                )
+            ),
+            201,
+        )
+    return jsonify(_odd.list_facilities())
+
+
+@app.route("/api/overdraft/drawdowns", methods=["GET", "POST"])
+def api_od_drawdowns():
+    if _odd is None:
+        return _od_down()
+    if request.method == "POST":
+        return (
+            jsonify(
+                _odd.create_drawdown(
+                    request.get_json(silent=True) or {}, _od_actor(), _od_cid()
+                )
+            ),
+            201,
+        )
+    return jsonify(_odd.list_drawdowns())
+
+
+@app.route("/api/overdraft/releases", methods=["GET"])
+def api_od_releases():
+    return _od_down() if _odd is None else jsonify(_odd.list_releases())
+
+
+@app.route("/api/overdraft/extensions", methods=["GET", "POST"])
+def api_od_extensions():
+    if _odd is None:
+        return _od_down()
+    if request.method == "POST":
+        return (
+            jsonify(
+                _odd.create_extension(
+                    request.get_json(silent=True) or {}, _od_actor(), _od_cid()
+                )
+            ),
+            201,
+        )
+    return jsonify(_odd.list_extensions())
+
+
+@app.route("/api/overdraft/courtesy", methods=["GET", "POST"])
+def api_od_courtesy():
+    if _odd is None:
+        return _od_down()
+    if request.method == "POST":
+        return (
+            jsonify(
+                _odd.create_courtesy(
+                    request.get_json(silent=True) or {}, _od_actor(), _od_cid()
+                )
+            ),
+            201,
+        )
+    return jsonify(_odd.list_courtesy())
+
+
+@app.route("/api/overdraft/limits")
+def api_od_limits():
+    return _od_down() if _odd is None else jsonify(_odd.limits())
+
+
+@app.route("/api/overdraft/credit-risk")
+def api_od_credit_risk():
+    return _od_down() if _odd is None else jsonify(_odd.credit_risk())
+
+
+@app.route("/api/overdraft/utilization")
+def api_od_utilization():
+    return _od_down() if _odd is None else jsonify(_odd.utilization())
+
+
+@app.route("/api/overdraft/provisions")
+def api_od_provisions():
+    return _od_down() if _odd is None else jsonify(_odd.provisions())
+
+
+@app.route("/api/overdraft/audit")
+def api_od_audit():
+    return _od_down() if _odd is None else jsonify(_odd.audit_log())
+
+
 @app.route("/facilities")
-def facilities_page():
-    body = """<div class="page-header">OD Facilities <span class="badge badge-live">Live</span></div>
-    <div class="stats-row"><div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div></div><div class="stat-card"><div class="label">Facilities</div><div class="value gold">284</div></div></div>
-    <div class="card"><h2>Facilities</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Overdraft facilities module â€” LICK-PG verified. Sovereign production.</p></div>"""
-    return _page("Facilities", "/facilities", body)
+def od_page_facilities():
+    return _page(
+        "Overdraft Facilities",
+        "/facilities",
+        "<div class=\"page-header\">Overdraft Facilities <span class=\"badge badge-live\">Live</span></div>\n<div class=\"card\"><h2>Overdraft Facilities</h2><div id=\"od-facilities-body\" style=\"overflow-x:auto\">Loading&hellip;</div></div>\n\n<script>\nwindow.OD=window.OD||(function(){\n function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'})[c];});}\n function num(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString();}catch(e){return String(v);}}\n function money(v,cur){if(v==null||v===''||isNaN(v))return '\\u2014';try{var s=Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});return (cur?cur+' ':'')+s;}catch(e){return String(v);}}\n function pct(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString()+'%';}catch(e){return String(v);}}\n function set(id,v){var e=document.getElementById(id);if(e)e.textContent=(v==null||v==='')?'\\u2014':v;}\n async function get(u){var r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);var ct=(r.headers.get('content-type')||'');if(ct.indexOf('json')<0)throw new Error('non-json');return r.json();}\n function note(elId,msg){var e=document.getElementById(elId);if(e)e.innerHTML='<div style=\"color:#8b949e;padding:14px;line-height:1.6\">'+esc(msg)+'</div>';}\n function table(elId,rows,cols,empty){var e=document.getElementById(elId);if(!e)return;if(!rows||!rows.length){note(elId,empty||'No records recorded yet.');return;}var h='<table><thead><tr>'+cols.map(function(c){return '<th>'+esc(c.label)+'</th>';}).join('')+'</tr></thead><tbody>';rows.forEach(function(r){h+='<tr>'+cols.map(function(c){var v=r[c.key];if(c.money)v=money(v,r[c.cur]||r.currency);else if(c.pct)v=pct(v);else if(c.num)v=num(v);else v=(v==null||v==='')?'\\u2014':esc(v);return '<td>'+v+'</td>';}).join('')+'</tr>';});h+='</tbody></table>';e.innerHTML=h;}\n async function load(url,onData,failEl){try{var d=await get(url);if(d&&d.db===false){note(failEl,'No live data source connected \\u2014 '+(d.reason||'unavailable')+'. Figures are not shown rather than fabricated.');return null;}onData(d);return d;}catch(e){note(failEl,'Live data unavailable: '+esc(e.message));return null;}}\n return {esc:esc,num:num,money:money,pct:pct,set:set,get:get,note:note,table:table,load:load};\n})();\n</script>\n<script>\n(function(){async function load(){\nawait OD.load('/api/overdraft/facilities',function(d){OD.table('od-facilities-body',d.facilities,[{key:'facility_ref',label:'Facility'},{key:'client_name',label:'Client'},{key:'bank_name',label:'Bank'},{key:'currency',label:'CCY'},{key:'limit_amount',label:'Limit',money:true},{key:'drawn_amount',label:'Drawn',money:true},{key:'available_amount',label:'Available',money:true},{key:'utilization_pct',label:'Util',pct:true},{key:'risk_rating',label:'Risk'},{key:'expiry_date',label:'Expiry'},{key:'status',label:'Status'}],'No overdraft facilities recorded yet.');},'od-facilities-body');\n}load();setInterval(load,30000);})();\n</script>",
+    )
 
 
 @app.route("/drawdowns")
-def drawdowns_page():
-    body = """<div class="page-header">Drawdowns <span class="badge badge-live">Live</span></div>
-    <div class="stats-row"><div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div></div><div class="stat-card"><div class="label">Pending</div><div class="value gold">47</div></div></div>
-    <div class="card"><h2>Drawdowns</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Drawdown requests module â€” Governor auth required. Sovereign production.</p></div>"""
-    return _page("Drawdowns", "/drawdowns", body)
+def od_page_drawdowns():
+    return _page(
+        "Drawdown Requests",
+        "/drawdowns",
+        "<div class=\"page-header\">Drawdown Requests <span class=\"badge badge-live\">Live</span></div>\n<div class=\"card\"><h2>Drawdown Requests</h2><div id=\"od-drawdowns-body\" style=\"overflow-x:auto\">Loading&hellip;</div></div>\n\n<script>\nwindow.OD=window.OD||(function(){\n function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'})[c];});}\n function num(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString();}catch(e){return String(v);}}\n function money(v,cur){if(v==null||v===''||isNaN(v))return '\\u2014';try{var s=Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});return (cur?cur+' ':'')+s;}catch(e){return String(v);}}\n function pct(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString()+'%';}catch(e){return String(v);}}\n function set(id,v){var e=document.getElementById(id);if(e)e.textContent=(v==null||v==='')?'\\u2014':v;}\n async function get(u){var r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);var ct=(r.headers.get('content-type')||'');if(ct.indexOf('json')<0)throw new Error('non-json');return r.json();}\n function note(elId,msg){var e=document.getElementById(elId);if(e)e.innerHTML='<div style=\"color:#8b949e;padding:14px;line-height:1.6\">'+esc(msg)+'</div>';}\n function table(elId,rows,cols,empty){var e=document.getElementById(elId);if(!e)return;if(!rows||!rows.length){note(elId,empty||'No records recorded yet.');return;}var h='<table><thead><tr>'+cols.map(function(c){return '<th>'+esc(c.label)+'</th>';}).join('')+'</tr></thead><tbody>';rows.forEach(function(r){h+='<tr>'+cols.map(function(c){var v=r[c.key];if(c.money)v=money(v,r[c.cur]||r.currency);else if(c.pct)v=pct(v);else if(c.num)v=num(v);else v=(v==null||v==='')?'\\u2014':esc(v);return '<td>'+v+'</td>';}).join('')+'</tr>';});h+='</tbody></table>';e.innerHTML=h;}\n async function load(url,onData,failEl){try{var d=await get(url);if(d&&d.db===false){note(failEl,'No live data source connected \\u2014 '+(d.reason||'unavailable')+'. Figures are not shown rather than fabricated.');return null;}onData(d);return d;}catch(e){note(failEl,'Live data unavailable: '+esc(e.message));return null;}}\n return {esc:esc,num:num,money:money,pct:pct,set:set,get:get,note:note,table:table,load:load};\n})();\n</script>\n<script>\n(function(){async function load(){\nawait OD.load('/api/overdraft/drawdowns',function(d){OD.table('od-drawdowns-body',d.drawdowns,[{key:'drawdown_ref',label:'Request'},{key:'facility_ref',label:'Facility'},{key:'client_name',label:'Client'},{key:'amount',label:'Amount',money:true},{key:'purpose',label:'Purpose'},{key:'governor_status',label:'Governor'},{key:'status',label:'Status'},{key:'requested_at',label:'Requested'}],'No drawdown requests recorded yet.');},'od-drawdowns-body');\n}load();setInterval(load,30000);})();\n</script>",
+    )
+
+
+@app.route("/extensions")
+def od_page_extensions():
+    return _page(
+        "Facility Extensions",
+        "/extensions",
+        "<div class=\"page-header\">Facility Extensions <span class=\"badge badge-live\">Live</span></div>\n<div class=\"card\"><h2>Facility Extensions</h2><div id=\"od-extensions-body\" style=\"overflow-x:auto\">Loading&hellip;</div></div>\n\n<script>\nwindow.OD=window.OD||(function(){\n function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'})[c];});}\n function num(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString();}catch(e){return String(v);}}\n function money(v,cur){if(v==null||v===''||isNaN(v))return '\\u2014';try{var s=Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});return (cur?cur+' ':'')+s;}catch(e){return String(v);}}\n function pct(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString()+'%';}catch(e){return String(v);}}\n function set(id,v){var e=document.getElementById(id);if(e)e.textContent=(v==null||v==='')?'\\u2014':v;}\n async function get(u){var r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);var ct=(r.headers.get('content-type')||'');if(ct.indexOf('json')<0)throw new Error('non-json');return r.json();}\n function note(elId,msg){var e=document.getElementById(elId);if(e)e.innerHTML='<div style=\"color:#8b949e;padding:14px;line-height:1.6\">'+esc(msg)+'</div>';}\n function table(elId,rows,cols,empty){var e=document.getElementById(elId);if(!e)return;if(!rows||!rows.length){note(elId,empty||'No records recorded yet.');return;}var h='<table><thead><tr>'+cols.map(function(c){return '<th>'+esc(c.label)+'</th>';}).join('')+'</tr></thead><tbody>';rows.forEach(function(r){h+='<tr>'+cols.map(function(c){var v=r[c.key];if(c.money)v=money(v,r[c.cur]||r.currency);else if(c.pct)v=pct(v);else if(c.num)v=num(v);else v=(v==null||v==='')?'\\u2014':esc(v);return '<td>'+v+'</td>';}).join('')+'</tr>';});h+='</tbody></table>';e.innerHTML=h;}\n async function load(url,onData,failEl){try{var d=await get(url);if(d&&d.db===false){note(failEl,'No live data source connected \\u2014 '+(d.reason||'unavailable')+'. Figures are not shown rather than fabricated.');return null;}onData(d);return d;}catch(e){note(failEl,'Live data unavailable: '+esc(e.message));return null;}}\n return {esc:esc,num:num,money:money,pct:pct,set:set,get:get,note:note,table:table,load:load};\n})();\n</script>\n<script>\n(function(){async function load(){\nawait OD.load('/api/overdraft/extensions',function(d){OD.table('od-extensions-body',d.extensions,[{key:'extension_ref',label:'Extension'},{key:'facility_ref',label:'Facility'},{key:'client_name',label:'Client'},{key:'old_limit',label:'Old Limit',money:true},{key:'new_limit',label:'New Limit',money:true},{key:'old_expiry',label:'Old Expiry'},{key:'new_expiry',label:'New Expiry'},{key:'status',label:'Status'}],'No facility extensions recorded yet.');},'od-extensions-body');\n}load();setInterval(load,30000);})();\n</script>",
+    )
+
+
+@app.route("/courtesy")
+def od_page_courtesy():
+    return _page(
+        "Courtesy Deposits",
+        "/courtesy",
+        "<div class=\"page-header\">Courtesy Deposits <span class=\"badge badge-live\">Live</span></div>\n<div class=\"card\"><h2>Courtesy Deposits</h2><div id=\"od-courtesy-body\" style=\"overflow-x:auto\">Loading&hellip;</div></div>\n\n<script>\nwindow.OD=window.OD||(function(){\n function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'})[c];});}\n function num(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString();}catch(e){return String(v);}}\n function money(v,cur){if(v==null||v===''||isNaN(v))return '\\u2014';try{var s=Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});return (cur?cur+' ':'')+s;}catch(e){return String(v);}}\n function pct(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString()+'%';}catch(e){return String(v);}}\n function set(id,v){var e=document.getElementById(id);if(e)e.textContent=(v==null||v==='')?'\\u2014':v;}\n async function get(u){var r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);var ct=(r.headers.get('content-type')||'');if(ct.indexOf('json')<0)throw new Error('non-json');return r.json();}\n function note(elId,msg){var e=document.getElementById(elId);if(e)e.innerHTML='<div style=\"color:#8b949e;padding:14px;line-height:1.6\">'+esc(msg)+'</div>';}\n function table(elId,rows,cols,empty){var e=document.getElementById(elId);if(!e)return;if(!rows||!rows.length){note(elId,empty||'No records recorded yet.');return;}var h='<table><thead><tr>'+cols.map(function(c){return '<th>'+esc(c.label)+'</th>';}).join('')+'</tr></thead><tbody>';rows.forEach(function(r){h+='<tr>'+cols.map(function(c){var v=r[c.key];if(c.money)v=money(v,r[c.cur]||r.currency);else if(c.pct)v=pct(v);else if(c.num)v=num(v);else v=(v==null||v==='')?'\\u2014':esc(v);return '<td>'+v+'</td>';}).join('')+'</tr>';});h+='</tbody></table>';e.innerHTML=h;}\n async function load(url,onData,failEl){try{var d=await get(url);if(d&&d.db===false){note(failEl,'No live data source connected \\u2014 '+(d.reason||'unavailable')+'. Figures are not shown rather than fabricated.');return null;}onData(d);return d;}catch(e){note(failEl,'Live data unavailable: '+esc(e.message));return null;}}\n return {esc:esc,num:num,money:money,pct:pct,set:set,get:get,note:note,table:table,load:load};\n})();\n</script>\n<script>\n(function(){async function load(){\nawait OD.load('/api/overdraft/courtesy',function(d){OD.table('od-courtesy-body',d.deposits,[{key:'deposit_ref',label:'Deposit'},{key:'facility_ref',label:'Facility'},{key:'client_name',label:'Client'},{key:'amount',label:'Amount',money:true},{key:'purpose',label:'Purpose'},{key:'status',label:'Status'},{key:'created_at',label:'Recorded'}],'No courtesy deposits recorded yet.');},'od-courtesy-body');\n}load();setInterval(load,30000);})();\n</script>",
+    )
 
 
 @app.route("/governor")
-def governor_page():
-    body = """<div class="page-header">Governor Engine <span class="badge badge-live">Live</span></div>
-    <div class="stats-row"><div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div></div><div class="stat-card"><div class="label">Holds</div><div class="value gold">12</div></div></div>
-    <div class="card"><h2>Governor Engine</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Governor Engine â€” 4-level authority. LICK-PG primeval grandmaster cascade active.</p></div>"""
-    return _page("Governor", "/governor", body)
+def od_page_governor():
+    return _page(
+        "Governor Engine",
+        "/governor",
+        "<div class=\"page-header\">Governor Engine <span class=\"badge badge-live\">Live</span></div>\n<div class=\"card\"><h2>Governor Engine</h2><div id=\"od-governor-body\" style=\"overflow-x:auto\">Loading&hellip;</div></div>\n\n<script>\nwindow.OD=window.OD||(function(){\n function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'})[c];});}\n function num(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString();}catch(e){return String(v);}}\n function money(v,cur){if(v==null||v===''||isNaN(v))return '\\u2014';try{var s=Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});return (cur?cur+' ':'')+s;}catch(e){return String(v);}}\n function pct(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString()+'%';}catch(e){return String(v);}}\n function set(id,v){var e=document.getElementById(id);if(e)e.textContent=(v==null||v==='')?'\\u2014':v;}\n async function get(u){var r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);var ct=(r.headers.get('content-type')||'');if(ct.indexOf('json')<0)throw new Error('non-json');return r.json();}\n function note(elId,msg){var e=document.getElementById(elId);if(e)e.innerHTML='<div style=\"color:#8b949e;padding:14px;line-height:1.6\">'+esc(msg)+'</div>';}\n function table(elId,rows,cols,empty){var e=document.getElementById(elId);if(!e)return;if(!rows||!rows.length){note(elId,empty||'No records recorded yet.');return;}var h='<table><thead><tr>'+cols.map(function(c){return '<th>'+esc(c.label)+'</th>';}).join('')+'</tr></thead><tbody>';rows.forEach(function(r){h+='<tr>'+cols.map(function(c){var v=r[c.key];if(c.money)v=money(v,r[c.cur]||r.currency);else if(c.pct)v=pct(v);else if(c.num)v=num(v);else v=(v==null||v==='')?'\\u2014':esc(v);return '<td>'+v+'</td>';}).join('')+'</tr>';});h+='</tbody></table>';e.innerHTML=h;}\n async function load(url,onData,failEl){try{var d=await get(url);if(d&&d.db===false){note(failEl,'No live data source connected \\u2014 '+(d.reason||'unavailable')+'. Figures are not shown rather than fabricated.');return null;}onData(d);return d;}catch(e){note(failEl,'Live data unavailable: '+esc(e.message));return null;}}\n return {esc:esc,num:num,money:money,pct:pct,set:set,get:get,note:note,table:table,load:load};\n})();\n</script>\n<script>\n(function(){async function load(){\nawait OD.load('/api/overdraft/drawdowns',function(d){var g=(d.drawdowns||[]).filter(function(x){return x.status==='PENDING_GOV'||x.governor_status==='PENDING';});OD.table('od-governor-body',g,[{key:'drawdown_ref',label:'Request'},{key:'facility_ref',label:'Facility'},{key:'amount',label:'Amount',money:true},{key:'governor_status',label:'Governor'},{key:'status',label:'Status'},{key:'requested_at',label:'Requested'}],'No drawdowns awaiting governor authorisation.');},'od-governor-body');\n}load();setInterval(load,30000);})();\n</script>",
+    )
+
+
+@app.route("/releases")
+def od_page_releases():
+    return _page(
+        "Governor Releases",
+        "/releases",
+        "<div class=\"page-header\">Governor Releases <span class=\"badge badge-live\">Live</span></div>\n<div class=\"card\"><h2>Governor Releases</h2><div id=\"od-releases-body\" style=\"overflow-x:auto\">Loading&hellip;</div></div>\n\n<script>\nwindow.OD=window.OD||(function(){\n function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'})[c];});}\n function num(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString();}catch(e){return String(v);}}\n function money(v,cur){if(v==null||v===''||isNaN(v))return '\\u2014';try{var s=Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});return (cur?cur+' ':'')+s;}catch(e){return String(v);}}\n function pct(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString()+'%';}catch(e){return String(v);}}\n function set(id,v){var e=document.getElementById(id);if(e)e.textContent=(v==null||v==='')?'\\u2014':v;}\n async function get(u){var r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);var ct=(r.headers.get('content-type')||'');if(ct.indexOf('json')<0)throw new Error('non-json');return r.json();}\n function note(elId,msg){var e=document.getElementById(elId);if(e)e.innerHTML='<div style=\"color:#8b949e;padding:14px;line-height:1.6\">'+esc(msg)+'</div>';}\n function table(elId,rows,cols,empty){var e=document.getElementById(elId);if(!e)return;if(!rows||!rows.length){note(elId,empty||'No records recorded yet.');return;}var h='<table><thead><tr>'+cols.map(function(c){return '<th>'+esc(c.label)+'</th>';}).join('')+'</tr></thead><tbody>';rows.forEach(function(r){h+='<tr>'+cols.map(function(c){var v=r[c.key];if(c.money)v=money(v,r[c.cur]||r.currency);else if(c.pct)v=pct(v);else if(c.num)v=num(v);else v=(v==null||v==='')?'\\u2014':esc(v);return '<td>'+v+'</td>';}).join('')+'</tr>';});h+='</tbody></table>';e.innerHTML=h;}\n async function load(url,onData,failEl){try{var d=await get(url);if(d&&d.db===false){note(failEl,'No live data source connected \\u2014 '+(d.reason||'unavailable')+'. Figures are not shown rather than fabricated.');return null;}onData(d);return d;}catch(e){note(failEl,'Live data unavailable: '+esc(e.message));return null;}}\n return {esc:esc,num:num,money:money,pct:pct,set:set,get:get,note:note,table:table,load:load};\n})();\n</script>\n<script>\n(function(){async function load(){\nawait OD.load('/api/overdraft/releases',function(d){OD.table('od-releases-body',d.releases,[{key:'release_ref',label:'Release'},{key:'facility_ref',label:'Facility'},{key:'drawdown_ref',label:'Drawdown'},{key:'amount',label:'Amount',money:true},{key:'auth_level',label:'Auth Level'},{key:'lick_signature',label:'LICK Sig'},{key:'status',label:'Status'},{key:'released_at',label:'Released'}],'No governor releases recorded yet.');},'od-releases-body');\n}load();setInterval(load,30000);})();\n</script>",
+    )
+
+
+@app.route("/limits")
+def od_page_limits():
+    return _page(
+        "Limits & Controls",
+        "/limits",
+        "<div class=\"page-header\">Limits & Controls <span class=\"badge badge-live\">Live</span></div>\n<div class=\"card\"><h2>Limits & Controls</h2><div id=\"od-limits-body\" style=\"overflow-x:auto\">Loading&hellip;</div></div>\n\n<script>\nwindow.OD=window.OD||(function(){\n function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'})[c];});}\n function num(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString();}catch(e){return String(v);}}\n function money(v,cur){if(v==null||v===''||isNaN(v))return '\\u2014';try{var s=Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});return (cur?cur+' ':'')+s;}catch(e){return String(v);}}\n function pct(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString()+'%';}catch(e){return String(v);}}\n function set(id,v){var e=document.getElementById(id);if(e)e.textContent=(v==null||v==='')?'\\u2014':v;}\n async function get(u){var r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);var ct=(r.headers.get('content-type')||'');if(ct.indexOf('json')<0)throw new Error('non-json');return r.json();}\n function note(elId,msg){var e=document.getElementById(elId);if(e)e.innerHTML='<div style=\"color:#8b949e;padding:14px;line-height:1.6\">'+esc(msg)+'</div>';}\n function table(elId,rows,cols,empty){var e=document.getElementById(elId);if(!e)return;if(!rows||!rows.length){note(elId,empty||'No records recorded yet.');return;}var h='<table><thead><tr>'+cols.map(function(c){return '<th>'+esc(c.label)+'</th>';}).join('')+'</tr></thead><tbody>';rows.forEach(function(r){h+='<tr>'+cols.map(function(c){var v=r[c.key];if(c.money)v=money(v,r[c.cur]||r.currency);else if(c.pct)v=pct(v);else if(c.num)v=num(v);else v=(v==null||v==='')?'\\u2014':esc(v);return '<td>'+v+'</td>';}).join('')+'</tr>';});h+='</tbody></table>';e.innerHTML=h;}\n async function load(url,onData,failEl){try{var d=await get(url);if(d&&d.db===false){note(failEl,'No live data source connected \\u2014 '+(d.reason||'unavailable')+'. Figures are not shown rather than fabricated.');return null;}onData(d);return d;}catch(e){note(failEl,'Live data unavailable: '+esc(e.message));return null;}}\n return {esc:esc,num:num,money:money,pct:pct,set:set,get:get,note:note,table:table,load:load};\n})();\n</script>\n<script>\n(function(){async function load(){\nawait OD.load('/api/overdraft/limits',function(d){OD.table('od-limits-body',d.limits,[{key:'facility_ref',label:'Facility'},{key:'client_name',label:'Client'},{key:'currency',label:'CCY'},{key:'limit_amount',label:'Limit',money:true},{key:'drawn_amount',label:'Drawn',money:true},{key:'headroom',label:'Headroom',money:true},{key:'utilization_pct',label:'Utilization',pct:true},{key:'status',label:'Status'}],'No facility limits recorded yet.');},'od-limits-body');\n}load();setInterval(load,30000);})();\n</script>",
+    )
+
+
+@app.route("/credit-risk")
+def od_page_credit_risk():
+    return _page(
+        "Credit Risk",
+        "/credit-risk",
+        "<div class=\"page-header\">Credit Risk <span class=\"badge badge-live\">Live</span></div>\n<div class=\"card\"><h2>Credit Risk</h2><div id=\"od-creditrisk-body\" style=\"overflow-x:auto\">Loading&hellip;</div></div>\n\n<script>\nwindow.OD=window.OD||(function(){\n function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'})[c];});}\n function num(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString();}catch(e){return String(v);}}\n function money(v,cur){if(v==null||v===''||isNaN(v))return '\\u2014';try{var s=Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});return (cur?cur+' ':'')+s;}catch(e){return String(v);}}\n function pct(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString()+'%';}catch(e){return String(v);}}\n function set(id,v){var e=document.getElementById(id);if(e)e.textContent=(v==null||v==='')?'\\u2014':v;}\n async function get(u){var r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);var ct=(r.headers.get('content-type')||'');if(ct.indexOf('json')<0)throw new Error('non-json');return r.json();}\n function note(elId,msg){var e=document.getElementById(elId);if(e)e.innerHTML='<div style=\"color:#8b949e;padding:14px;line-height:1.6\">'+esc(msg)+'</div>';}\n function table(elId,rows,cols,empty){var e=document.getElementById(elId);if(!e)return;if(!rows||!rows.length){note(elId,empty||'No records recorded yet.');return;}var h='<table><thead><tr>'+cols.map(function(c){return '<th>'+esc(c.label)+'</th>';}).join('')+'</tr></thead><tbody>';rows.forEach(function(r){h+='<tr>'+cols.map(function(c){var v=r[c.key];if(c.money)v=money(v,r[c.cur]||r.currency);else if(c.pct)v=pct(v);else if(c.num)v=num(v);else v=(v==null||v==='')?'\\u2014':esc(v);return '<td>'+v+'</td>';}).join('')+'</tr>';});h+='</tbody></table>';e.innerHTML=h;}\n async function load(url,onData,failEl){try{var d=await get(url);if(d&&d.db===false){note(failEl,'No live data source connected \\u2014 '+(d.reason||'unavailable')+'. Figures are not shown rather than fabricated.');return null;}onData(d);return d;}catch(e){note(failEl,'Live data unavailable: '+esc(e.message));return null;}}\n return {esc:esc,num:num,money:money,pct:pct,set:set,get:get,note:note,table:table,load:load};\n})();\n</script>\n<script>\n(function(){async function load(){\nawait OD.load('/api/overdraft/credit-risk',function(d){OD.table('od-creditrisk-body',d.ratings,[{key:'risk_rating',label:'Rating'},{key:'facilities',label:'Facilities',num:true},{key:'exposure',label:'Exposure',money:true},{key:'provisions',label:'Provisions',money:true}],'No rated facilities yet.');},'od-creditrisk-body');\n}load();setInterval(load,30000);})();\n</script>",
+    )
+
+
+@app.route("/utilization")
+def od_page_utilization():
+    return _page(
+        "Utilization",
+        "/utilization",
+        "<div class=\"page-header\">Utilization <span class=\"badge badge-live\">Live</span></div>\n<div class=\"card\"><h2>Utilization</h2><div id=\"od-utilization-body\" style=\"overflow-x:auto\">Loading&hellip;</div></div>\n\n<script>\nwindow.OD=window.OD||(function(){\n function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'})[c];});}\n function num(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString();}catch(e){return String(v);}}\n function money(v,cur){if(v==null||v===''||isNaN(v))return '\\u2014';try{var s=Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});return (cur?cur+' ':'')+s;}catch(e){return String(v);}}\n function pct(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString()+'%';}catch(e){return String(v);}}\n function set(id,v){var e=document.getElementById(id);if(e)e.textContent=(v==null||v==='')?'\\u2014':v;}\n async function get(u){var r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);var ct=(r.headers.get('content-type')||'');if(ct.indexOf('json')<0)throw new Error('non-json');return r.json();}\n function note(elId,msg){var e=document.getElementById(elId);if(e)e.innerHTML='<div style=\"color:#8b949e;padding:14px;line-height:1.6\">'+esc(msg)+'</div>';}\n function table(elId,rows,cols,empty){var e=document.getElementById(elId);if(!e)return;if(!rows||!rows.length){note(elId,empty||'No records recorded yet.');return;}var h='<table><thead><tr>'+cols.map(function(c){return '<th>'+esc(c.label)+'</th>';}).join('')+'</tr></thead><tbody>';rows.forEach(function(r){h+='<tr>'+cols.map(function(c){var v=r[c.key];if(c.money)v=money(v,r[c.cur]||r.currency);else if(c.pct)v=pct(v);else if(c.num)v=num(v);else v=(v==null||v==='')?'\\u2014':esc(v);return '<td>'+v+'</td>';}).join('')+'</tr>';});h+='</tbody></table>';e.innerHTML=h;}\n async function load(url,onData,failEl){try{var d=await get(url);if(d&&d.db===false){note(failEl,'No live data source connected \\u2014 '+(d.reason||'unavailable')+'. Figures are not shown rather than fabricated.');return null;}onData(d);return d;}catch(e){note(failEl,'Live data unavailable: '+esc(e.message));return null;}}\n return {esc:esc,num:num,money:money,pct:pct,set:set,get:get,note:note,table:table,load:load};\n})();\n</script>\n<script>\n(function(){async function load(){\nawait OD.load('/api/overdraft/utilization',function(d){OD.table('od-utilization-body',d.facilities,[{key:'facility_ref',label:'Facility'},{key:'client_name',label:'Client'},{key:'utilization_pct',label:'Utilization',pct:true}],'No facilities to compute utilization.');},'od-utilization-body');\n}load();setInterval(load,30000);})();\n</script>",
+    )
+
+
+@app.route("/provisions")
+def od_page_provisions():
+    return _page(
+        "Provisions",
+        "/provisions",
+        "<div class=\"page-header\">Provisions <span class=\"badge badge-live\">Live</span></div>\n<div class=\"card\"><h2>Provisions</h2><div id=\"od-provisions-body\" style=\"overflow-x:auto\">Loading&hellip;</div></div>\n\n<script>\nwindow.OD=window.OD||(function(){\n function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'})[c];});}\n function num(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString();}catch(e){return String(v);}}\n function money(v,cur){if(v==null||v===''||isNaN(v))return '\\u2014';try{var s=Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});return (cur?cur+' ':'')+s;}catch(e){return String(v);}}\n function pct(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString()+'%';}catch(e){return String(v);}}\n function set(id,v){var e=document.getElementById(id);if(e)e.textContent=(v==null||v==='')?'\\u2014':v;}\n async function get(u){var r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);var ct=(r.headers.get('content-type')||'');if(ct.indexOf('json')<0)throw new Error('non-json');return r.json();}\n function note(elId,msg){var e=document.getElementById(elId);if(e)e.innerHTML='<div style=\"color:#8b949e;padding:14px;line-height:1.6\">'+esc(msg)+'</div>';}\n function table(elId,rows,cols,empty){var e=document.getElementById(elId);if(!e)return;if(!rows||!rows.length){note(elId,empty||'No records recorded yet.');return;}var h='<table><thead><tr>'+cols.map(function(c){return '<th>'+esc(c.label)+'</th>';}).join('')+'</tr></thead><tbody>';rows.forEach(function(r){h+='<tr>'+cols.map(function(c){var v=r[c.key];if(c.money)v=money(v,r[c.cur]||r.currency);else if(c.pct)v=pct(v);else if(c.num)v=num(v);else v=(v==null||v==='')?'\\u2014':esc(v);return '<td>'+v+'</td>';}).join('')+'</tr>';});h+='</tbody></table>';e.innerHTML=h;}\n async function load(url,onData,failEl){try{var d=await get(url);if(d&&d.db===false){note(failEl,'No live data source connected \\u2014 '+(d.reason||'unavailable')+'. Figures are not shown rather than fabricated.');return null;}onData(d);return d;}catch(e){note(failEl,'Live data unavailable: '+esc(e.message));return null;}}\n return {esc:esc,num:num,money:money,pct:pct,set:set,get:get,note:note,table:table,load:load};\n})();\n</script>\n<script>\n(function(){async function load(){\nawait OD.load('/api/overdraft/provisions',function(d){OD.table('od-provisions-body',d.provisions,[{key:'facility_ref',label:'Facility'},{key:'client_name',label:'Client'},{key:'currency',label:'CCY'},{key:'limit_amount',label:'Limit',money:true},{key:'provision_amount',label:'Provision',money:true},{key:'risk_rating',label:'Risk'},{key:'status',label:'Status'}],'No credit-loss provisions recorded yet.');},'od-provisions-body');\n}load();setInterval(load,30000);})();\n</script>",
+    )
 
 
 @app.route("/reporting")
-def reporting_page():
-    body = """<div class="page-header">Reporting <span class="badge badge-live">Live</span></div>
-    <div class="stats-row"><div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div></div><div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div></div></div>
-    <div class="card"><h2>Reporting</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Reporting module â€” LICK verified. Sovereign production.</p></div>"""
-    return _page("Reporting", "/reporting", body)
+def od_page_reporting():
+    return _page(
+        "Reporting",
+        "/reporting",
+        "<div class=\"page-header\">Reporting <span class=\"badge badge-live\">Live</span></div>\n<div class=\"card\"><h2>Reporting</h2><div id=\"od-reporting-body\" style=\"overflow-x:auto\">Loading&hellip;</div></div>\n\n<script>\nwindow.OD=window.OD||(function(){\n function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'})[c];});}\n function num(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString();}catch(e){return String(v);}}\n function money(v,cur){if(v==null||v===''||isNaN(v))return '\\u2014';try{var s=Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});return (cur?cur+' ':'')+s;}catch(e){return String(v);}}\n function pct(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString()+'%';}catch(e){return String(v);}}\n function set(id,v){var e=document.getElementById(id);if(e)e.textContent=(v==null||v==='')?'\\u2014':v;}\n async function get(u){var r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);var ct=(r.headers.get('content-type')||'');if(ct.indexOf('json')<0)throw new Error('non-json');return r.json();}\n function note(elId,msg){var e=document.getElementById(elId);if(e)e.innerHTML='<div style=\"color:#8b949e;padding:14px;line-height:1.6\">'+esc(msg)+'</div>';}\n function table(elId,rows,cols,empty){var e=document.getElementById(elId);if(!e)return;if(!rows||!rows.length){note(elId,empty||'No records recorded yet.');return;}var h='<table><thead><tr>'+cols.map(function(c){return '<th>'+esc(c.label)+'</th>';}).join('')+'</tr></thead><tbody>';rows.forEach(function(r){h+='<tr>'+cols.map(function(c){var v=r[c.key];if(c.money)v=money(v,r[c.cur]||r.currency);else if(c.pct)v=pct(v);else if(c.num)v=num(v);else v=(v==null||v==='')?'\\u2014':esc(v);return '<td>'+v+'</td>';}).join('')+'</tr>';});h+='</tbody></table>';e.innerHTML=h;}\n async function load(url,onData,failEl){try{var d=await get(url);if(d&&d.db===false){note(failEl,'No live data source connected \\u2014 '+(d.reason||'unavailable')+'. Figures are not shown rather than fabricated.');return null;}onData(d);return d;}catch(e){note(failEl,'Live data unavailable: '+esc(e.message));return null;}}\n return {esc:esc,num:num,money:money,pct:pct,set:set,get:get,note:note,table:table,load:load};\n})();\n</script>\n<script>\n(function(){async function load(){\nawait OD.load('/api/overdraft/overview',function(o){var rows=[{metric:'Total Facilities',value:o.totalFacilities},{metric:'Active Facilities',value:o.activeFacilities},{metric:'Total Exposure',value:o.totalExposure},{metric:'Drawn',value:o.drawnAmount},{metric:'Available',value:o.availableAmount},{metric:'Utilization %',value:o.utilizationPct},{metric:'Pending Drawdowns',value:o.pendingDrawdowns},{metric:'Governor Holds',value:o.governorHolds},{metric:'Provisions',value:o.provisions}];OD.table('od-reporting-body',rows,[{key:'metric',label:'Metric'},{key:'value',label:'Value'}],'No data to report.');},'od-reporting-body');\n}load();setInterval(load,30000);})();\n</script>",
+    )
 
 
 @app.route("/audit")
-def audit_page():
-    body = """<div class="page-header">Audit <span class="badge badge-live">Live</span></div>
-    <div class="stats-row"><div class="stat-card"><div class="label">Status</div><div class="value green">ACTIVE</div></div><div class="stat-card"><div class="label">Uptime</div><div class="value cyan">99.99%</div></div></div>
-    <div class="card"><h2>Audit</h2><p style="color:#8b949e;font-size:13px;padding:12px 0">Audit module â€” LICK verified. Sovereign production.</p></div>"""
-    return _page("Audit", "/audit", body)
+def od_page_audit():
+    return _page(
+        "Audit Trail",
+        "/audit",
+        "<div class=\"page-header\">Audit Trail <span class=\"badge badge-live\">Live</span></div>\n<div class=\"card\"><h2>Audit Trail</h2><div id=\"od-audit-body\" style=\"overflow-x:auto\">Loading&hellip;</div></div>\n\n<script>\nwindow.OD=window.OD||(function(){\n function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'})[c];});}\n function num(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString();}catch(e){return String(v);}}\n function money(v,cur){if(v==null||v===''||isNaN(v))return '\\u2014';try{var s=Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});return (cur?cur+' ':'')+s;}catch(e){return String(v);}}\n function pct(v){if(v==null||v===''||isNaN(v))return '\\u2014';try{return Number(v).toLocaleString()+'%';}catch(e){return String(v);}}\n function set(id,v){var e=document.getElementById(id);if(e)e.textContent=(v==null||v==='')?'\\u2014':v;}\n async function get(u){var r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);var ct=(r.headers.get('content-type')||'');if(ct.indexOf('json')<0)throw new Error('non-json');return r.json();}\n function note(elId,msg){var e=document.getElementById(elId);if(e)e.innerHTML='<div style=\"color:#8b949e;padding:14px;line-height:1.6\">'+esc(msg)+'</div>';}\n function table(elId,rows,cols,empty){var e=document.getElementById(elId);if(!e)return;if(!rows||!rows.length){note(elId,empty||'No records recorded yet.');return;}var h='<table><thead><tr>'+cols.map(function(c){return '<th>'+esc(c.label)+'</th>';}).join('')+'</tr></thead><tbody>';rows.forEach(function(r){h+='<tr>'+cols.map(function(c){var v=r[c.key];if(c.money)v=money(v,r[c.cur]||r.currency);else if(c.pct)v=pct(v);else if(c.num)v=num(v);else v=(v==null||v==='')?'\\u2014':esc(v);return '<td>'+v+'</td>';}).join('')+'</tr>';});h+='</tbody></table>';e.innerHTML=h;}\n async function load(url,onData,failEl){try{var d=await get(url);if(d&&d.db===false){note(failEl,'No live data source connected \\u2014 '+(d.reason||'unavailable')+'. Figures are not shown rather than fabricated.');return null;}onData(d);return d;}catch(e){note(failEl,'Live data unavailable: '+esc(e.message));return null;}}\n return {esc:esc,num:num,money:money,pct:pct,set:set,get:get,note:note,table:table,load:load};\n})();\n</script>\n<script>\n(function(){async function load(){\nawait OD.load('/api/overdraft/audit',function(d){OD.table('od-audit-body',d.events,[{key:'created_at',label:'Time'},{key:'entity_type',label:'Entity'},{key:'entity_ref',label:'Ref'},{key:'action',label:'Action'},{key:'actor',label:'Actor'},{key:'correlation_id',label:'CorrelationId'}],'No audit events recorded yet.');},'od-audit-body');\n}load();setInterval(load,30000);})();\n</script>",
+    )
 
 
 @app.route("/health")

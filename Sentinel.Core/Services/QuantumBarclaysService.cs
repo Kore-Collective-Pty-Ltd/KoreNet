@@ -167,38 +167,13 @@ public class QuantumBarclaysService : IQuantumBarclaysService
         catch (Exception ex) { _logger.LogError(ex, "Falcon-512 signature validation failed for vault {VaultId}", vaultId); return false; }
     }
 
-    public async Task<string> GetMT103TraceAsync(string transactionId)
+    public Task<string> GetMT103TraceAsync(string transactionId)
     {
-        // PRODUCTION: Real Quantum Barclays operation via service
-        
-        var koreId = await _koreIDValidation.GenerateKoreIDAsync();
-        var originalBIC = "/GB29BARC20031234567890\nDENZIL THOMAS\nHAMILTON RESERVE ACCOUNT\nBARCLAYS BANK PLC";
-        
-        var mandatoryFooter = _koreIDValidation.GetMandatoryFooterTags();
-        
-        var traceTemplate = @"
-:20:{0}
-:23B:CRED
-:32A:{1}GBP{2:F2}
-:50K:{3}
-:59:/GB29BARC20031234567890
-KCSA VAULT OPERATIONS
-QUANTUM SECURED SETTLEMENT
-:70:SEPA APPROVED TRANSFER - HAMILTON RESERVE
-DENZIL THOMAS ACCOUNT
-KOREID: {4}
-:71A:OUR
-:72:/ACC/VALIDATED
-/INS/SEPA-APPROVED TRANSFER
-/REF/TRACE ID {0}
-" + mandatoryFooter;
-
-        return string.Format(traceTemplate, 
-            transactionId, 
-            DateTime.UtcNow.ToString("yyMMdd"),
-            decimal.Parse(Environment.GetEnvironmentVariable("SEPA_TRANSFER_AMOUNT") ?? "150000.00"),
-            originalBIC,
-            koreId);
+        // An MT103 is issued by the bank. Composing one here would assert a payment
+        // Barclays never saw, so the trace is only ever taken from the bank response.
+        throw new NotSupportedException(
+            "GetMT103TraceAsync cannot produce payment evidence. MT103s are issued by the " +
+            "bank; use the trace returned by the authorised bank rail.");
     }
 
     public async Task<string> PairVaultWithSepaAccount(SepaVaultPairingRequest request)

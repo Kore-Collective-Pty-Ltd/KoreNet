@@ -1,5 +1,6 @@
 using KoreAI.Integration.Module.Services;
 using OpenTelemetry.Trace;
+using Common.Fabric.Messaging;
 using Common.Fabric;
 
 using Common.Fabric.Security;
@@ -30,7 +31,12 @@ builder.Services.AddSwaggerGen(c =>
 
 
 // Add module services
+builder.Services.AddHttpClient();
+builder.Services.AddSingleton<IKoreAIService, KoreAIService>();
+builder.Services.AddSingleton<KoreAIIntegrationState>();
 builder.Services.AddScoped<IKoreAIIntegrationService, KoreAIIntegrationService>();
+builder.Services.AddSingleton<KoreAiPlatformIntegrationState>();
+builder.Services.AddScoped<IKoreAiIntegrationService, KoreAiPlatformIntegrationService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
@@ -59,6 +65,11 @@ builder.WebHost.ConfigureKestrel(options =>
 // IMessageBus pre-registration silently no-op'd the EventHub mirroring
 // decorator (the class of bug fixed in PR #4431/#4462/#4466). Runs once
 // at startup - zero cost in the hot path.
+// KoreID-enforcement rollout Stage 1 - Warn (non-breaking): logs any publish lacking a
+// KoreID or sender/predecessor KoreID but still emits. Guarantees every event-bus message
+// carries its own KoreID + the sender's KoreID (lineage predecessor). Advance to Enforce
+// per docs/runbooks/koreid-enforcement-rollout.md once coverage is 100%.
+builder.Services.AddKoreIdEnforcement(Common.Fabric.Messaging.KoreIdEnforcementMode.Warn, requirePredecessor: true);
 builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();

@@ -110,7 +110,138 @@ CONN_STRING_ENV_VARS: Dict[str, Tuple[str, ...]] = {
         "AZURE_POSTGRESQL_CONNECTION_STRING",
         "POSTGRES_CONNECTION_STRING",
     ),
+    "crm": (
+        "KORENET_PG_CONNECTION_STRING_CRM",
+        "KORENET_CRM_PG_CONNECTION_STRING",
+        "KORENET_PG_CONNECTION_STRING",
+        "AZURE_POSTGRESQL_CONNECTION_STRING",
+        "POSTGRES_CONNECTION_STRING",
+    ),
+    # Main KoreNet application DB.  In the current deployment this resolves to
+    # the same physical database as ``fabric`` (``korenet_fabric``); it is kept
+    # as a distinct logical target so the two can diverge onto separate
+    # physical databases without changing migration modules.
+    "korenet": (
+        "KORENET_PG_CONNECTION_STRING_KORENET",
+        "KORENET_PG_CONNECTION_STRING",
+        "KORENET_KORENET_PG_CONNECTION_STRING",
+        "AZURE_POSTGRESQL_CONNECTION_STRING",
+        "POSTGRES_CONNECTION_STRING",
+    ),
 }
+
+# .NET connection-string keyword ⇒ libpq (psycopg2) keyword.
+_DOTNET_TO_LIBPQ = {
+    "host": "host",
+    "server": "host",
+    "port": "port",
+    "database": "dbname",
+    "dbname": "dbname",
+    "user": "user",
+    "user id": "user",
+    "userid": "user",
+    "username": "user",
+    "password": "password",
+    "pwd": "password",
+    "ssl mode": "sslmode",
+    "sslmode": "sslmode",
+}
+_SSLMODE_VALUES = {
+    "require": "require",
+    "prefer": "prefer",
+    "allow": "allow",
+    "disable": "disable",
+    "verifyca": "verify-ca",
+    "verifyfull": "verify-full",
+}
+
+
+def normalize_conn_string(raw: str):
+    """Normalize a connection string into something psycopg2 accepts.
+
+    * ``postgres(ql)://`` URIs are passed through unchanged (str).
+    * .NET / semicolon ``Key=Value`` strings (e.g.
+      ``Host=...;Database=...;Username=...;Password=...;Ssl Mode=Require``) are
+      converted to a libpq keyword dict, since psycopg2 does not understand
+      .NET keywords like ``Ssl Mode`` / ``Username`` / ``Database``.
+
+    Returns either the original str (URI) or a dict of libpq kwargs.
+    """
+    s = raw.strip()
+    if s.lower().startswith(("postgres://", "postgresql://")):
+        return s
+    if ";" not in s and "=" not in s:
+        # bare DSN or already libpq keyword string
+        return s
+    kwargs: Dict[str, str] = {}
+    for segment in s.split(";"):
+        segment = segment.strip()
+        if not segment or "=" not in segment:
+            continue
+        key, value = segment.split("=", 1)
+        libpq = _DOTNET_TO_LIBPQ.get(key.strip().lower())
+        if libpq is None:
+            # ignore unmapped .NET-only keys (e.g. Trust Server Certificate,
+            # Pooling, Timeout) — they have no libpq equivalent
+            continue
+        value = value.strip()
+        if libpq == "sslmode":
+            value = _SSLMODE_VALUES.get(value.lower(), value.lower())
+        kwargs[libpq] = value
+    return kwargs or s
+
+
+# Physical database each logical target must resolve to. Only targets whose
+# physical database is documented are listed; unlisted targets stay unconstrained
+# rather than being pinned to a guess.
+#   entities -> v002_add_entities_schema / AddEntitiesSchema.sql headers
+#   fabric   -> the CONN_STRING_ENV_VARS note above
+#   crm      -> v006_overdraft_facilities, whose tables live in korenet_crm
+EXPECTED_PHYSICAL_DATABASE: Dict[str, str] = {
+    "entities": "korenet_entities",
+    "fabric": "korenet_fabric",
+    "crm": "korenet_crm",
+}
+
+
+def _dbname_of(conn_string: str) -> Optional[str]:
+    """Best-effort database name from either a libpq URI or .NET keyword string."""
+    s = (conn_string or "").strip()
+    if s.startswith("postgres://") or s.startswith("postgresql://"):
+        from urllib.parse import urlparse
+
+        path = (urlparse(s).path or "").lstrip("/").split("/")[0]
+        return path or None
+    parsed = normalize_conn_string(s)
+    if isinstance(parsed, dict):
+        return parsed.get("dbname")
+    return None
+
+
+def assert_expected_database(
+    target: str, conn_string: str, *, source_env_var: str
+) -> None:
+    """Fail closed when a logical target resolves to the wrong physical database.
+
+    Every target falls back to the shared ``KORENET_PG_CONNECTION_STRING``. Without
+    this check a missing target-specific variable silently applies that target's
+    migrations to whatever the shared string points at - which for ``entities``
+    means creating the entities schema in ``postgres`` instead of
+    ``korenet_entities``, with no error.
+    """
+    expected = EXPECTED_PHYSICAL_DATABASE.get(target)
+    if not expected:
+        return
+    actual = _dbname_of(conn_string)
+    if actual is None or actual == expected:
+        return
+    raise RuntimeError(
+        f"Refusing to run '{target}' migrations against database {actual!r}: "
+        f"expected {expected!r}. The connection string came from {source_env_var}. "
+        f"Set the target-specific variable "
+        f"({CONN_STRING_ENV_VARS[target][0]}) rather than relying on the shared "
+        f"fallback."
+    )
 
 
 def resolve_conn_string(target: str) -> Optional[str]:
@@ -118,6 +249,7 @@ def resolve_conn_string(target: str) -> Optional[str]:
     for key in env_keys:
         v = os.environ.get(key)
         if v:
+            assert_expected_database(target, v, source_env_var=key)
             return v
     return None
 
@@ -238,8 +370,14 @@ class MigrationOrchestrator:
         psycopg2 = self._psycopg2
         assert psycopg2 is not None
         start = time.time()
+        connect_arg = normalize_conn_string(conn_string)
         try:
-            with psycopg2.connect(conn_string) as conn:
+            conn_ctx = (
+                psycopg2.connect(**connect_arg)
+                if isinstance(connect_arg, dict)
+                else psycopg2.connect(connect_arg)
+            )
+            with conn_ctx as conn:
                 conn.autocommit = False
                 with conn.cursor() as cur:
                     self._ensure_history_table(cur)
@@ -284,15 +422,13 @@ class MigrationOrchestrator:
         return info
 
     def _ensure_history_table(self, cur) -> None:
-        cur.execute(
-            f"""
+        cur.execute(f"""
             CREATE TABLE IF NOT EXISTS {self.HISTORY_TABLE} (
                 migration_id    VARCHAR(150) NOT NULL PRIMARY KEY,
-                product_version VARCHAR(32)  NOT NULL,
+                product_version VARCHAR(64)  NOT NULL,
                 applied_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW()
             )
-            """
-        )
+            """)
 
     def _is_applied(self, cur, revision: str) -> bool:
         cur.execute(
@@ -349,9 +485,13 @@ class MigrationOrchestrator:
         statuses = {r["status"] for r in run_summary["results"]}
         if "FAILED" in statuses:
             run_summary["status"] = "FAILED"
-        elif any(
-            r["status"] in ("ABORTED_NO_CONN_STRING",) for r in run_summary["results"]
-        ) and not self.dry_run:
+        elif (
+            any(
+                r["status"] in ("ABORTED_NO_CONN_STRING",)
+                for r in run_summary["results"]
+            )
+            and not self.dry_run
+        ):
             run_summary["status"] = "FAILED"
         elif self.dry_run:
             run_summary["status"] = "DRY_RUN_OK"
@@ -409,7 +549,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             scripts_dir = REPO_ROOT / "Scripts"
             if str(scripts_dir) not in sys.path:
                 sys.path.insert(0, str(scripts_dir))
-            from apply_transactions_party_migration import apply as apply_party_migration
+            from apply_transactions_party_migration import (
+                apply as apply_party_migration,
+            )
 
             summary["backfill_gfo36"] = apply_party_migration(
                 use_file=True, backfill=True

@@ -714,6 +714,149 @@
   cursor: not-allowed;
 }
 
+.runbook-receipt-card {
+  border: 1px solid #d8b4fe;
+  border-radius: 10px;
+  background: #faf5ff;
+  margin-top: 1.25rem;
+  padding: 1rem;
+}
+
+.runbook-receipt-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.runbook-receipt-header h3,
+.runbook-receipt-header p {
+  margin: 0;
+}
+
+.runbook-receipt-header p {
+  color: #6b7280;
+  margin-top: 0.35rem;
+}
+
+.runbook-receipt-state {
+  align-items: center;
+  border: 1px solid #d8b4fe;
+  border-radius: 999px;
+  color: #581c87;
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: 0.78rem;
+  font-weight: 800;
+  gap: 0.5rem;
+  min-height: 34px;
+  padding: 0.45rem 0.75rem;
+}
+
+.runbook-receipt-state.pending {
+  background: #f3e8ff;
+}
+
+.runbook-receipt-state.ready {
+  background: #ede9fe;
+  border-color: #8b5cf6;
+}
+
+.runbook-receipt-light {
+  background: #7c3aed;
+  border: 2px solid #f5f3ff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #7c3aed;
+  height: 10px;
+  width: 10px;
+}
+
+.runbook-receipt-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+.runbook-receipt-boundary {
+  background: #fff;
+  border-left: 4px solid #7c3aed;
+  color: #4c1d95;
+  font-weight: 700;
+  margin-top: 1rem;
+  padding: 0.8rem 1rem;
+}
+
+.runbook-receipt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.btn-generate-receipt,
+.btn-download-receipt {
+  border: none;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 42px;
+  padding: 0.7rem 1rem;
+}
+
+.btn-generate-receipt {
+  background: #581c87;
+}
+
+.btn-download-receipt {
+  background: #6d28d9;
+}
+
+.btn-generate-receipt:disabled,
+.btn-download-receipt:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+.runbook-receipt-output {
+  margin-top: 1rem;
+}
+
+.runbook-receipt-correlation {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.runbook-receipt-correlation span {
+  color: #6b7280;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.runbook-receipt-correlation code {
+  color: #4c1d95;
+  overflow-wrap: anywhere;
+}
+
+.runbook-receipt-output pre {
+  background: #111827;
+  border-radius: 8px;
+  color: #e5e7eb;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  margin: 0;
+  max-height: 380px;
+  overflow: auto;
+  padding: 1rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 @media (max-width: 768px) {
   .payments-management-container {
     padding: 1rem;
@@ -737,6 +880,19 @@
   }
 
   .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .runbook-receipt-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .runbook-receipt-state {
+    align-self: flex-start;
+  }
+
+  .runbook-receipt-form {
     grid-template-columns: 1fr;
   }
 

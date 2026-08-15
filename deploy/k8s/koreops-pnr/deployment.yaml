@@ -24,7 +24,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: koreops-pnr
-          image: korenetsacr.azurecr.io/koreops-pnr:20260612
+          image: korenetsacr.azurecr.io/koreops-pnr:20260731-golivestate
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -32,9 +32,9 @@ spec:
           env:
             # PNR Control Plane
             - name: PnrControlPlane__GoLiveArmed
-              value: "true"
-            - name: PnrControlPlane__KillSwitchArmed
               value: "false"
+            - name: PnrControlPlane__KillSwitchArmed
+              value: "true"
             - name: PnrControlPlane__SovereignSigner__Name
               value: "Bryan Maiden"
             - name: PnrControlPlane__SovereignSigner__Role
@@ -42,9 +42,9 @@ spec:
             - name: PNR_DOMAIN_GATES_ENABLED
               value: "true"
             - name: PNR_GO_LIVE_ARMED
-              value: "true"
-            - name: PNR_KILL_SWITCH_ARMED
               value: "false"
+            - name: PNR_KILL_SWITCH_ARMED
+              value: "true"
             # Service Bus (for error bus consumer)
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
@@ -89,6 +89,12 @@ spec:
             # ASPNETCORE
             - name: ASPNETCORE_ENVIRONMENT
               value: Production
+            # Durable GO-LIVE latch: survives pod restart (fail-closed if the file is absent/unreadable)
+            - name: PNR_GOLIVE_STATE_PATH
+              value: /app/state/pnr/golive-state.json
+          volumeMounts:
+            - name: pnr-golive-state
+              mountPath: /app/state/pnr
           resources:
             requests:
               cpu: 100m
@@ -111,6 +117,10 @@ spec:
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: false
+      volumes:
+        - name: pnr-golive-state
+          persistentVolumeClaim:
+            claimName: pnr-golive-state
 ---
 apiVersion: v1
 kind: Service

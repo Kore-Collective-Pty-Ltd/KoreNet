@@ -17,9 +17,9 @@ on:
           - akskoreneet-australiaeast
           - akskoreneet-southafricanorth
       namespace:
-        description: 'Kubernetes namespace'
+        description: 'Kubernetes namespace (must match the namespace declared in services/<portal>/k8s.yaml)'
         required: false
-        default: 'korenet'
+        default: 'default'
       portal_filter:
         description: 'Portal to deploy (all = every portal)'
         required: false

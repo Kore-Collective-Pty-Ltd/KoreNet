@@ -11,12 +11,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Dict, List, Set
 
 from .config import Settings
-from .models import (
-    NodeAssessment,
-    ResilienceState,
-    ServiceNode,
-    Severity,
-)
+from .models import NodeAssessment, ResilienceState, ServiceNode, Severity
 
 _RATIO_Q = Decimal("0.0001")
 

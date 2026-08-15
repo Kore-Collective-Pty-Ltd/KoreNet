@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/korenet")]
-    [Authorize]
+    [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
     public class KoreNetToolsController : ControllerBase
     {
         private readonly IEventPublisher _eventPublisher;
@@ -66,14 +66,14 @@ namespace KoreNet.API.Controllers
         /// Get pending settlement queue with aging buckets.
         /// </summary>
         [HttpGet("settlement/pending")]
-        public async Task<IActionResult> GetPendingSettlements(CancellationToken ct = default)
+        public async Task<IActionResult> GetPendingSettlements([FromQuery] string? window = null, CancellationToken ct = default)
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             _logger.LogInformation("{CorrelationId} getPendingSettlements", correlationId);
 
             try
             {
-                var data = await _settlement.GetPendingAsync(null, ct);
+                var data = await _settlement.GetPendingAsync(window, ct);
                 return Ok(new { correlationId, data, timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
@@ -87,14 +87,14 @@ namespace KoreNet.API.Controllers
         /// Get reconciliation summary.
         /// </summary>
         [HttpGet("settlement/reconciliation")]
-        public async Task<IActionResult> GetReconciliationSummary(CancellationToken ct = default)
+        public async Task<IActionResult> GetReconciliationSummary([FromQuery] string? window = null, CancellationToken ct = default)
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             _logger.LogInformation("{CorrelationId} getReconciliationSummary", correlationId);
 
             try
             {
-                var data = await _settlement.GetReconciliationAsync(null, ct);
+                var data = await _settlement.GetReconciliationAsync(window, ct);
                 return Ok(new { correlationId, data, timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
@@ -108,14 +108,14 @@ namespace KoreNet.API.Controllers
         /// Get settlement exception summary.
         /// </summary>
         [HttpGet("settlement/exceptions")]
-        public async Task<IActionResult> GetExceptionSummary(CancellationToken ct = default)
+        public async Task<IActionResult> GetExceptionSummary([FromQuery] string? window = null, CancellationToken ct = default)
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             _logger.LogInformation("{CorrelationId} getExceptionSummary", correlationId);
 
             try
             {
-                var data = await _settlement.GetExceptionsAsync(null, ct);
+                var data = await _settlement.GetExceptionsAsync(window, ct);
                 return Ok(new { correlationId, data, timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
@@ -129,14 +129,14 @@ namespace KoreNet.API.Controllers
         /// Get SLA compliance status.
         /// </summary>
         [HttpGet("settlement/sla")]
-        public async Task<IActionResult> GetSlaStatus(CancellationToken ct = default)
+        public async Task<IActionResult> GetSlaStatus([FromQuery] string? window = null, CancellationToken ct = default)
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             _logger.LogInformation("{CorrelationId} getSlaStatus", correlationId);
 
             try
             {
-                var data = await _settlement.GetSlaAsync(null, ct);
+                var data = await _settlement.GetSlaAsync(window, ct);
                 return Ok(new { correlationId, slaTarget = "T+0", data, timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
@@ -268,12 +268,18 @@ namespace KoreNet.API.Controllers
             try
             {
                 await using var conn = BuildConnection();
+                // Shape follows the overdraft system-of-record (migration v006), not the
+                // legacy overdraft_amount/corridor/overdue_days columns, which never existed.
                 var sql = """
-                    SELECT account_id, corridor, currency, overdraft_amount, interest_rate,
-                           overdue_days, status, created_at
+                    SELECT id, facility_ref, account_id, client_name, bank_name, currency,
+                           limit_amount, drawn_amount,
+                           (limit_amount - drawn_amount) AS available_amount,
+                           interest_rate, risk_rating, status, expiry_date,
+                           GREATEST(0, (CURRENT_DATE - expiry_date))::int AS overdue_days,
+                           created_at
                     FROM overdraft_facilities
-                    WHERE status IN ('active','overdue')
-                    ORDER BY overdue_days DESC, overdraft_amount DESC
+                    WHERE lower(status) IN ('active','overdue')
+                    ORDER BY drawn_amount DESC, limit_amount DESC
                     LIMIT 200
                     """;
 
@@ -400,7 +406,12 @@ namespace KoreNet.API.Controllers
 
         private NpgsqlConnection BuildConnection()
         {
-            var cs = _config.GetConnectionString("Default")
+            // Every endpoint here reads CRM-domain tables (bank_accounts, cards,
+            // overdraft_facilities, ncd_instruments, crm_entities), which live in
+            // korenet_crm - not the korenet_fabric database the generic default resolves to.
+            var cs = _config["ConnectionStrings:Crm"]
+                ?? Environment.GetEnvironmentVariable("KORENET_CRM_PG_CONNECTION_STRING")
+                ?? _config.GetConnectionString("Default")
                 ?? _config["ConnectionStrings:Default"]
                 ?? Environment.GetEnvironmentVariable("DATABASE_URL");
 

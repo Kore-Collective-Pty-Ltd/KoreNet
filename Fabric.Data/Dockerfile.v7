@@ -5,8 +5,11 @@ EXPOSE 80 443 50051 8080
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY . .
-RUN dotnet restore "Fabric.Data/Fabric.Data.csproj" || dotnet restore "Fabric.Data.csproj" || true
-RUN dotnet publish "Fabric.Data/Fabric.Data.csproj" -c Release -o /app/publish || dotnet publish "Fabric.Data.csproj" -c Release -o /app/publish || true
+RUN dotnet restore "Fabric.Data/Fabric.Data.csproj" || dotnet restore "Fabric.Data.csproj"
+RUN dotnet publish "Fabric.Data/Fabric.Data.csproj" -c Release -o /app/publish || dotnet publish "Fabric.Data.csproj" -c Release -o /app/publish
+
+# fail-closed: refuse to ship an image whose entrypoint assembly was never built
+RUN test -f "/app/publish/Fabric.Data.dll" || (echo "BUILD FAILED: /app/publish/Fabric.Data.dll missing - refusing to publish a hollow image" >&2; exit 1)
 
 FROM base AS final
 WORKDIR /app

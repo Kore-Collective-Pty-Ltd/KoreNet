@@ -239,7 +239,7 @@ class ProductionComprehensiveForceCredit:
                 }
 
         except requests.exceptions.SSLError as e:
-            print(f"âš  SSL Error with direct IP: {e}")
+            print(f"⚠ SSL Error with direct IP: {e}")
             try:
                 print("ðŸ”„ Retrying with domain name fallback...")
                 fallback_headers = self.headers.copy()
@@ -493,7 +493,7 @@ class ProductionComprehensiveForceCredit:
             results.append(result)
             print("\n" + "=" * 70)
 
-        print("âœ… ALL PRODUCTION FORCE CREDIT OPERATIONS COMPLETE")
+        print("✅ ALL PRODUCTION FORCE CREDIT OPERATIONS COMPLETE")
         print("=" * 70)
 
         success_count = 0

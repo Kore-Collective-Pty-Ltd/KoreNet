@@ -50,7 +50,7 @@ public sealed class PnrEmergencyPayrollCrmClient : IPnrEmergencyPayrollCrmClient
     {
         if (!IsConfigured)
         {
-            _logger.LogWarning("CRM not configured � emergency payroll ticket {TicketId} not anchored", release.TicketId);
+            _logger.LogWarning("CRM not configured - emergency payroll ticket {TicketId} not anchored", release.TicketId);
             return null;
         }
 
@@ -58,7 +58,7 @@ public sealed class PnrEmergencyPayrollCrmClient : IPnrEmergencyPayrollCrmClient
         {
             caseType = "EMERGENCY-PAYROLL-RELEASE",
             priority = "CRITICAL",
-            title = $"EMERGENCY PAYROLL � {release.BatchName}",
+            title = $"EMERGENCY PAYROLL - {release.BatchName}",
             release.TicketId,
             release.CorrelationId,
             release.BatchName,
