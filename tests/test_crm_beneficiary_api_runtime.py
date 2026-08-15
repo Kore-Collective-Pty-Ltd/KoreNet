@@ -271,6 +271,44 @@ def test_payroll_dry_run_processes_canonical_koreid_without_writes(monkeypatch):
     assert conn.execute_calls == []
 
 
+def test_sql_splitter_ignores_semicolons_in_comments_and_quotes(monkeypatch):
+    module = _load_crm_module(monkeypatch)
+    script = """
+-- Demote UGX linked accounts; USD 9030028229428 is sole primary account
+UPDATE crm_accounts SET is_primary = FALSE;
+INSERT INTO audit_log(message, "odd;identifier") VALUES ('salary; approved', 1);
+/* outer; comment /* nested; comment */ still; comment */
+DO $BODY$ BEGIN PERFORM 'inside; block'; END; $BODY$;
+SELECT 1;
+"""
+
+    statements = module._split_sql_statements(script)
+
+    assert len(statements) == 4
+    assert statements[0].startswith("-- Demote UGX linked accounts;")
+    assert "UPDATE crm_accounts" in statements[0]
+    assert "salary; approved" in statements[1]
+    assert "inside; block" in statements[2]
+    assert statements[3] == "SELECT 1;"
+    assert all(
+        not statement.lstrip().startswith("USD 9030028229428")
+        for statement in statements
+    )
+
+    payroll_statements = module._split_sql_statements(
+        module.PATCH_PAYROLL_EMPLOYEE_OVERRIDES_SQL
+    )
+    assert all(
+        not statement.lstrip().startswith("USD 9030028229428")
+        for statement in payroll_statements
+    )
+    assert any(
+        "-- Demote UGX linked accounts;" in statement
+        and "UPDATE crm_accounts" in statement
+        for statement in payroll_statements
+    )
+
+
 def test_create_beneficiary_runtime_persists_swift_and_routing(monkeypatch):
     module = _load_crm_module(monkeypatch)
 
