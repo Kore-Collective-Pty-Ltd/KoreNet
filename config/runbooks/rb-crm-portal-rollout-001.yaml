@@ -36,7 +36,8 @@ parameters:
     evidence: exact origin/main commit used by the governed image build
   rollbackImage:
     required: true
-    exact: "korenetsacr.azurecr.io/crm-portal@sha256:eca5cadbafb85ff341d460848e791291a49c6c1981b67c0d50696236f7d67b93"
+    pattern: "^korenetsacr\\.azurecr\\.io/crm-portal@sha256:[a-f0-9]{64}$"
+    rule: must be the digest currently running on default/crm-portal and must differ from image
   rollbackOnFailure: { required: true, exact: true }
   verificationUrls:
     required: true
