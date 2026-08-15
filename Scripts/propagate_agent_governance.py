@@ -74,11 +74,23 @@ def dominant_newline(raw: str) -> str:
     return "\r\n" if raw.count("\r\n") >= raw.count("\n") - raw.count("\r\n") else "\n"
 
 
+# Path.read_text/write_text only accept newline= from Python 3.13; the CI runner
+# is 3.12, so go through open() to keep line endings byte-exact everywhere.
+def read_raw(path) -> str:
+    with open(path, encoding="utf-8", newline="") as fh:
+        return fh.read()
+
+
+def write_raw(path, text: str) -> None:
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        fh.write(text)
+
+
 def main(apply: bool) -> int:
     added_gov = bumped_ver = fixed_model = skipped = 0
 
     for p in sorted(AGENTS.glob("*.agent.md")):
-        raw = p.read_text(encoding="utf-8", newline="")
+        raw = read_raw(p)
         original = raw
         nl = dominant_newline(raw)
 
@@ -121,7 +133,7 @@ def main(apply: bool) -> int:
         out = work.replace("\n", nl) if nl == "\r\n" else work
 
         if out != original and apply:
-            p.write_text(out, encoding="utf-8", newline="")
+            write_raw(p, out)
 
     mode = "APPLIED" if apply else "DRY RUN"
     print(f"\n{mode}")
