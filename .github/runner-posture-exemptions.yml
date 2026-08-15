@@ -45,3 +45,16 @@ exemptions:
       long-lived credentials. The production control remains the protected
       `benjii-controlplane-production` environment approval (required reviewer),
       which is unchanged. Revert to self-hosted once the fleet is healthy.
+
+  - file: .github/workflows/chat-desktop-sign.yml
+    job: build-and-sign
+    reason: >-
+      Operator-instructed 2026-08-15. Signing the Windows installer with the
+      Azure Trusted Signing artifact signer requires a WINDOWS host
+      (electron-builder nsis, signtool, and the TrustedSigning PowerShell
+      module). The entire self-hosted fleet is Linux-only, so no self-hosted
+      runner can satisfy this job. Trust surface is minimal: authentication is
+      OIDC federation to the dedicated `korenet-trusted-signing-ci` service
+      principal, whose federated credential is bound to the `desktop-signing`
+      environment, and no signing secret is ever placed on the runner. Revert
+      to self-hosted if a Windows runner is ever added to the fleet.
