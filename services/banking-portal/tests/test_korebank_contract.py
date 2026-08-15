@@ -27,6 +27,34 @@ def test_korebank_is_the_only_public_hostname():
     ]
 
 
+def test_korebank_uses_pipeline_project_brand_and_navigation_only():
+    source = (SERVICE_ROOT / "app.py").read_text(encoding="utf-8")
+    auth_source = (SERVICE_ROOT / "korenet_auth.py").read_text(encoding="utf-8")
+
+    assert 'brand_name="KOREBANK"' in source
+    assert 'tagline="CRM Banking · KCM1 + KCM2"' in source
+    assert '<h1>KOREBANK</h1><span class="badge">CRM</span>' in source
+    assert "<title>KoreNet Banking" not in source
+    assert '<div class="korenet-brand">KORENET</div>' not in source
+    assert "{{ brand_name }} — Sign In" in auth_source
+    assert "{{ tagline }}" in auth_source
+
+    sidebar = source.split('_SIDEBAR = """', 1)[1].split('</nav>"""', 1)[0]
+    for path in (
+        "/",
+        "/transactions",
+        "/transfer",
+        "/cards",
+        "/vaults",
+        "/wallets",
+    ):
+        assert f'href="{path}"' in sidebar
+    assert 'href="/fx"' not in sidebar
+    assert "vault.korenet.cloud" not in sidebar
+    assert "koresafe.korenet.cloud" not in sidebar
+    assert "korevault.korenet.cloud" not in sidebar
+
+
 def test_manifest_wires_mandatory_secrets():
     deployment, _ = _deployment_and_ingress()
     environment = {
