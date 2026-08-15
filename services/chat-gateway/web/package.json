@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "verify:downloads": "node scripts/verify-download-links.mjs",
+    "reconcile:downloads": "node scripts/reconcile-download-page.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },
