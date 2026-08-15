@@ -75,7 +75,7 @@ public sealed class StandardBankH2HOmegaUltraOrchestrator : IStandardBankH2HOmeg
             ?? httpContext.Request.Headers["X-Correlation-Id"].FirstOrDefault()
             ?? $"SB-H2H-OMEGA-{Guid.NewGuid():N}"[..28].ToUpperInvariant();
         var koreId = request.KoreId ?? "KORE-STANDARDBANK-H2H";
-        var uetr = request.Uetr ?? Guid.NewGuid().ToString();
+        var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
         var swift = (request.SwiftCode ?? "SBZAZAJJ").Trim().ToUpperInvariant();
 
         var result = new StandardBankH2HOmegaUltraResult { CorrelationId = correlationId };

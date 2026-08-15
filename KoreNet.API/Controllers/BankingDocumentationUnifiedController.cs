@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Text.Json;
+using UetrContract = global::Common.Fabric.Validation.UetrContract;
 
 namespace KoreNet.API.Controllers
 {
@@ -228,7 +229,7 @@ namespace KoreNet.API.Controllers
                 bankLetterhead = bankInfo.Name,
                 status = "GENERATED",
                 format = "PDF",
-                documentUrl = $"/documents/pop/POP-{uetr ?? Guid.NewGuid().ToString()[..8]}.pdf",
+                documentUrl = $"/documents/pop/POP-{UetrContract.RequireCanonical(uetr)[..8]}.pdf",
                 generatedAt = DateTime.UtcNow.ToString("O"),
                 service = "PaymentDocumentation"
             });
@@ -373,7 +374,7 @@ namespace KoreNet.API.Controllers
                 receiverBankBranded = true,
                 status = "GENERATED",
                 format = "PDF",
-                documentUrl = $"/documents/deposit-slips/DS-{uetr ?? Guid.NewGuid().ToString()[..8]}.pdf",
+                documentUrl = $"/documents/deposit-slips/DS-{UetrContract.RequireCanonical(uetr)[..8]}.pdf",
                 generatedAt = DateTime.UtcNow.ToString("O"),
                 service = "BankDocumentation"
             });

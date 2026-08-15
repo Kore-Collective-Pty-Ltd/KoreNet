@@ -36,6 +36,7 @@ from ecosystem_control_center import (  # noqa: E402
     build_autoheal_proposal,
     build_gaps,
     build_overview,
+    build_product_fabric,
     probe_portals,
     render_control_center_html,
 )
@@ -164,9 +165,9 @@ def readyz() -> Dict[str, Any]:
 
 def _control_overview(request: Request, probe: bool) -> Dict[str, Any]:
     return build_overview(
-        "trading",
+        "koretradex",
         local_routes=(getattr(route, "path", "") for route in app.routes),
-        peer_status=probe_portals("trading") if probe else None,
+        peer_status=probe_portals("koretradex") if probe else None,
         correlation_id=request.headers.get("X-Correlation-Id"),
         causation_id=request.headers.get("X-Causation-Id"),
     )
@@ -174,7 +175,7 @@ def _control_overview(request: Request, probe: bool) -> Dict[str, Any]:
 
 @app.get("/control-center", response_class=HTMLResponse)
 def control_center() -> str:
-    return render_control_center_html("trading")
+    return render_control_center_html("koretradex")
 
 
 @app.get("/api/ecosystem-control/overview")
@@ -187,6 +188,15 @@ def ecosystem_control_gaps(request: Request, probe: bool = False) -> Dict[str, A
     return build_gaps(_control_overview(request, probe))
 
 
+@app.get("/api/ecosystem-control/product-fabric")
+def ecosystem_control_product_fabric(request: Request) -> Dict[str, Any]:
+    return build_product_fabric(
+        "koretradex",
+        correlation_id=request.headers.get("X-Correlation-Id"),
+        causation_id=request.headers.get("X-Causation-Id"),
+    )
+
+
 @app.post("/api/ecosystem-control/autoheal/proposals")
 def ecosystem_control_autoheal(
     request: Request, body: Dict[str, Any] = Body(...)
@@ -195,7 +205,7 @@ def ecosystem_control_autoheal(
     if not isinstance(signals, list) or not signals:
         raise HTTPException(status_code=400, detail="signals must be a non-empty array")
     return build_autoheal_proposal(
-        "trading",
+        "koretradex",
         signals,
         correlation_id=request.headers.get("X-Correlation-Id"),
         causation_id=request.headers.get("X-Causation-Id"),

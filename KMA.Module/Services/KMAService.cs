@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using KMA.Module.Models;
 using Common.Fabric.Audit;
+using Common.Fabric.Validation;
 using Common.Fabric.Security;
 
 namespace KMA.Module.Services
@@ -360,7 +361,7 @@ namespace KMA.Module.Services
 
                 // Execute based on source type
                 string transactionHash = string.Empty;
-                string uetr = Guid.NewGuid().ToString();
+                string uetr = UetrContract.RequireCanonical(request.UETR, nameof(request.UETR));
                 decimal fee = CalculateFee(request.Amount, request.Currency, request.PreferredSettlementMethod);
 
                 if (sourceType == "Infinity" && usedInfinityPull)

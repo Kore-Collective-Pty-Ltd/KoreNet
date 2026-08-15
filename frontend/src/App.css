@@ -1,3 +1,65 @@
+.kcm1-app {
+  min-height: 100vh;
+  background: #f3f0e8;
+}
+
+.kcm1-header {
+  background: #123d32;
+  border-bottom: 4px solid #c99d43;
+}
+
+.kcm1-header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.kcm1-header h1 {
+  margin: 0;
+  color: #fffdf8;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 2.3rem;
+  letter-spacing: 0;
+}
+
+.kcm1-eyebrow {
+  display: block;
+  color: #e0bd68;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.kcm1-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.kcm1-nav .nav-link {
+  color: #fffdf8;
+}
+
+.kcm1-main {
+  width: min(1180px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 2rem 0 4rem;
+}
+
+@media (max-width: 700px) {
+  .kcm1-header-content {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .kcm1-nav {
+    justify-content: flex-start;
+  }
+}
+
 .App {
   min-height: 100vh;
   background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);

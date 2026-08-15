@@ -10,6 +10,7 @@ import os
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
+from korenet_infrastructure.uetr import canonical_uetr
 
 logger = logging.getLogger("KoreNet.KoreChainAnchorClient")
 
@@ -95,7 +96,7 @@ def anchor_payload(
     """Submit anchor to KoreChain API; fall back to local hash when unreachable."""
     body: Dict[str, Any] = {
         "koreId": kore_id or f"KORE-{uuid.uuid4().hex[:12].upper()}",
-        "uetr": uetr or str(uuid.uuid4()),
+        "uetr": canonical_uetr(uetr),
         "pid": pid or vault_id or operation,
         "artifacts": artifacts or {},
     }
