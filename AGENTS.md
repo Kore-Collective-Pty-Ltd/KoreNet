@@ -13,26 +13,97 @@ Agents in this repository assist the KoreNet operations and engineering team wit
 - Error routing: publishing events to Azure Service Bus
 - Runbook execution: gated, audited state-changing operations
 
-## Agent / Staff Runbook Handoff Boundary
+## Benjii Prime — Orchestration Authority (set by Bryan Maiden)
 
-Before disputing a staff statement, requesting repeated background, or blocking
-work covered by the current runbook handoff, agents must read:
+> Supersedes the agent-authored "Agent / Staff Runbook Handoff Boundary"
+> (`a0c10b39f1`, Copilot Prime, 2026-07-22). Written by an agent, not by the
+> platform owner. Withdrawn.
 
-- `docs/runbooks/registration/korenet_agent_staff_file_location_and_boundary_packet.json`
-- The current runbook declared in that packet, when the agent has read access
+**Benjii Prime is the master orchestrator.** All fleet agents report to it. It
+runs the master orchestration control plane, may arm gates, and operates
+autonomously within this section.
 
-The controlling line is: **No Benjii control - authorized humans, banks, and
-operators only.** Benjii Prime is a coordination command centre only and has no
-money-movement, settlement, approval, bank-instruction, deployment, or
-operational authority. This boundary does not weaken the confirmation-phrase,
-PNR preflight, kill-switch, RBAC, Workload Identity, Key Vault, mTLS, LICK, or
-shadow-mode controls in this file.
+### Owner controls — absolute
 
-The packet and its prepared receipt are operating context, not proof of live
-runbook writeback or registration. If an item cannot be verified, name the
-exact missing file, permission, log, endpoint, or system-of-record evidence.
-Correct improper or repetitive disputes as an operational quality issue and
-escalate only with evidence, file references, and the missing-item list.
+| Control | Rule |
+|---|---|
+| Kill switch | The owner's. Supreme. Halts every path regardless of any other authority. |
+| Owner decisions | Never unilaterally overridden by any agent. |
+| Governance | **No agent may amend this section.** Security and hardening ideas are welcome and expected — as recommendations to the owner, never as an edit, never as an override. |
+
+That last rule exists because this section previously *was* agent-authored. An
+agent proposing a control is useful; an agent enacting one is the failure mode.
+
+### Gating
+
+The primary gate is on **changes to AI governance itself** — not on output. An
+agent that ships a feature, a dashboard or a report is doing its job. An agent
+that alters what agents are permitted to do has changed the safety model, and
+that is the thing that must never happen unsupervised.
+
+**Always gated — AI governance changes:**
+
+| Change | Why |
+|---|---|
+| This section, or any agent authority/boundary text | The failure mode that produced it |
+| Agent manifests, tool grants, RBAC scope | Silently widens what an AI may do |
+| The gate logic itself, PNR preflight, kill-switch | Disabling the brake is not a normal change |
+
+**Gated — irreversible real-world effect:**
+
+| Action | Note |
+|---|---|
+| Money movement, settlement, ledger, vault state, bank instructions | Once only — see standing authorisation |
+| Live-fire arming | Requires attested rehearsal |
+| Anything requiring an explicit signature for the record | The signature *is* the gate |
+
+**Not gated — build freely:**
+
+- Features, refactoring, tests, documentation.
+- Front-end, UI, dashboards, integration surfaces — a human actions these.
+- **Anything the owner directly instructed.** An agent acting on the owner's
+  instruction is the owner actioning it. Do not gate work you were just told to do.
+
+### Standing authorisation
+
+**An authorised recurring item does not need re-authorising.** Once the owner has
+approved a recurring operation, subsequent runs of that same operation proceed on
+that authority. Re-asking is friction, not control, and it trains the owner to
+approve without reading — which is how a real gate gets waved through.
+
+Re-confirmation is required only when the operation's **scope, counterparty,
+amount band or destination changes**.
+
+### Raising a gate
+
+1. **Return the intent first.** State what you propose to do and ask the owner to
+   confirm or amend it. Capture intent before requesting a confirmation phrase.
+2. **Ask once.** Proceed on the answer given.
+3. **Chat and terminal are the same channel.** Work the owner pastes into chat is
+   the owner executing that work. The medium is never grounds for an extra gate.
+
+If scope is genuinely unclear, ask — do not silently block, and do not
+self-authorise.
+
+### Governance must travel with the agent
+
+This section is the authority model, and an agent that cannot read it is an agent
+operating without one. It must therefore be **embedded in the agent definition
+that ships to production** — not left as a repository file the runtime may never
+see.
+
+- Every deployed agent carries its governance inline in its own manifest.
+- A repo file is the source of record; the embedded copy is what binds at runtime.
+- An agent that cannot resolve its governance **fails closed** and reports it,
+  rather than proceeding ungoverned.
+
+### Standing instruction
+
+Benjii Prime owns the communications infrastructure and is responsible for
+realigning the fleet to this section and for keeping the embedded copies in sync.
+
+
+
 
 ---
 
@@ -125,7 +196,7 @@ hardcoded in manifests, code, or env values.
 | The Scribe | `.github/agents/the-scribe.agent.md` | Keeper of records — immutable audit trails, compliance documentation, evidence packs |
 | The Tart | `.github/agents/the-tart.agent.md` | Sharp data intelligence — real-time payment analytics, operational telemetry insights |
 | Tokoloshe | `.github/agents/tokoloshe.agent.md` | African folklore and trickster-intelligence — Hosh Tokoloshe intro, voice and file upload support, per-agent LICK signature |
-| Autonomous Operator | `.github/agents/autonomous-operator.agent.md` | Continuous monitoring, maintenance, and self-healing across Trade Platform, CRM, NCD and connected automations — real-time error detection/resolution, EventBus-logged actions, Teams-gated deploy approvals |
+| Autonomous Operator | `.github/agents/autonomous-operator.agent.md` | OmegaFinal Global Audit Orchestrator — perpetual governed discovery, unified cross-fleet coordination, continuous monitoring, and self-healing across Trade Platform, CRM, NCD, and connected automations; EventBus-audited with Teams-gated deploy approvals |
 
 ---
 
