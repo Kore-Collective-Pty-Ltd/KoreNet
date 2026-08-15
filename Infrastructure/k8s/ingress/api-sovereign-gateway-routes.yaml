@@ -124,6 +124,13 @@ spec:
                 name: korenet-api-sovgw
                 port:
                   number: 8080
+          - path: /api/v1/governance
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api-sovgw
+                port:
+                  number: 8080
           - path: /api/v1/korenet
             pathType: Prefix
             backend:

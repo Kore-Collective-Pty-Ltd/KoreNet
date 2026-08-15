@@ -1419,7 +1419,7 @@ namespace Common.Fabric.Services
                 var kipRequest = new KipResyncRequest
                 {
                     KoreId = request.DealId,
-                    Uetr = request.Uetr ?? Guid.NewGuid().ToString("N"),
+                    Uetr = Common.Fabric.Validation.UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr)),
                     ResyncMode = "COMPREHENSIVE_PDF"
                 };
 

@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Messaging;
 using Common.Fabric.Security;
+using Common.Fabric.Validation;
 
 namespace Common.Fabric.Services
 {
@@ -104,6 +105,7 @@ namespace Common.Fabric.Services
 
     public class UMAPaymentRequest
     {
+        public string UETR { get; set; } = string.Empty;
         public string SenderUmaAddress { get; set; } = string.Empty;
         public string ReceiverUmaAddress { get; set; } = string.Empty;
         public decimal Amount { get; set; }
@@ -118,6 +120,7 @@ namespace Common.Fabric.Services
 
     public class UMAPaymentExecution
     {
+        public string UETR { get; set; } = string.Empty;
         public string PaymentId { get; set; } = string.Empty;
         public string ExecutionMethod { get; set; } = string.Empty; // SWIFT, SEPA, RTP, Blockchain
         public string SourceAccount { get; set; } = string.Empty;
@@ -460,6 +463,8 @@ namespace Common.Fabric.Services
 
         public async Task<UMAPaymentResult> CreatePaymentRequestAsync(UMAPaymentRequest request)
         {
+            ArgumentNullException.ThrowIfNull(request);
+            request.UETR = UetrContract.RequireCanonical(request.UETR, nameof(request.UETR));
             var traceId = GenerateTraceId();
             var paymentId = $"UMA-PAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 32).ToUpper();
 
@@ -513,7 +518,7 @@ namespace Common.Fabric.Services
                     Success = true,
                     PaymentId = paymentId,
                     Status = "PENDING",
-                    UETR = Guid.NewGuid().ToString(),
+                    UETR = request.UETR,
                     TraceId = traceId,
                     ProcessedAt = DateTime.UtcNow,
                     Metadata = new Dictionary<string, object>
@@ -558,6 +563,8 @@ namespace Common.Fabric.Services
 
         public async Task<UMAPaymentResult> ProcessPaymentAsync(string paymentId, UMAPaymentExecution execution)
         {
+            ArgumentNullException.ThrowIfNull(execution);
+            execution.UETR = UetrContract.RequireCanonical(execution.UETR, nameof(execution.UETR));
             var traceId = GenerateTraceId();
             _logger.LogInformation("Processing UMA payment {PaymentId}, TraceId: {TraceId}", paymentId, traceId);
 
@@ -593,7 +600,7 @@ namespace Common.Fabric.Services
                     PaymentId = paymentId,
                     Status = "EXECUTED",
                     TransactionHash = txHash,
-                    UETR = Guid.NewGuid().ToString(),
+                    UETR = execution.UETR,
                     TraceId = traceId,
                     ProcessedAt = DateTime.UtcNow
                 };
