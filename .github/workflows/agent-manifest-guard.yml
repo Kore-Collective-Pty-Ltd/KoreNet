@@ -8,11 +8,15 @@ on:
   pull_request:
     paths:
       - '.github/agents/**'
+      - '.github/workflows/agent-manifest-guard.yml'
       - 'Scripts/validate_agent_manifests.py'
       - 'Scripts/propagate_agent_governance.py'
   push:
     paths:
       - '.github/agents/**'
+      - '.github/workflows/agent-manifest-guard.yml'
+      - 'Scripts/validate_agent_manifests.py'
+      - 'Scripts/propagate_agent_governance.py'
   workflow_dispatch:
 
 jobs:
