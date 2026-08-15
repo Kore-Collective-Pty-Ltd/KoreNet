@@ -291,6 +291,7 @@ const INOTRAH_TRUSTED_BENEFICIARY_ONBOARD_RUNBOOK_ID =
   'RB-INOTRAH-TRUSTED-BENEFICIARY-ONBOARD-001';
 const FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID = 'RB-FORCE-SETTLEMENT-M365-DEPLOY-001';
 const PORTAL_AAD_CALLBACKS_RUNBOOK_ID = 'RB-PORTAL-AAD-CALLBACKS-001';
+const KORETRADEX_OPERATIONAL_ROLLOUT_RUNBOOK_ID = 'RB-KORETRADEX-OPERATIONAL-ROLLOUT-001';
 const APPROVALS_PORTAL_AUTH_REPAIR_RUNBOOK_ID =
   'RB-APPROVALS-PORTAL-AUTH-REPAIR-001';
 const ABNAMRO_ROUTE_REPAIR_RUNBOOK_ID = 'RB-ABNAMRO-ROUTE-REPAIR-001';
@@ -2260,7 +2261,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
   },
   {
     runbookId: PORTAL_AAD_CALLBACKS_RUNBOOK_ID,
-    title: 'Portal Entra Callback Repair — KCM1 and Unify',
+    title: 'Portal Entra Callback Repair — KCM1, Unify, Approvals, Control Center, and Trading',
     registered: true,
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PORTAL_AAD_CALLBACKS', false),
     eligibleOnlyAfterArming: true,
@@ -2275,7 +2276,27 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/rb-portal-aad-callbacks-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Additive-only, exact allow-list for KCM1 and Unify callbacks; preserves the full existing Entra web configuration and restores it on verification failure.',
+    note: 'DRY-RUN by default. Additive-only, exact allow-list for KCM1, Unify, Approvals, both Control Center callbacks, and Trading; preserves the full existing Entra web configuration and restores it on verification failure.',
+  },
+  {
+    runbookId: KORETRADEX_OPERATIONAL_ROLLOUT_RUNBOOK_ID,
+    title: 'KoreTradeX Authenticated Operational Platform Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KORETRADEX_OPERATIONAL_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['frontendImage', 'backendImage', 'identityClientId', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KORETRADEX-OPERATIONAL-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Rolls immutable workbench and API images, binds the pre-provisioned KoreTradeX Workload Identity, routes M365 authentication, proves durable PostgreSQL and EventBus readiness, protects trade data with operator JWT authorization, and restores all touched Kubernetes state on failure.',
   },
   {
     runbookId: APPROVALS_PORTAL_AUTH_REPAIR_RUNBOOK_ID,
@@ -4041,7 +4062,7 @@ function createMcpServer(): McpServer {
             },
             {
               runbookId: PORTAL_AAD_CALLBACKS_RUNBOOK_ID,
-              title: 'Portal Entra Callback Repair — KCM1 and Unify',
+              title: 'Portal Entra Callback Repair — KCM1, Unify, Approvals, Control Center, and Trading',
               executable: true,
               executionPath: 'python-script',
               scriptPath: 'Scripts/rb_portal_aad_callbacks_001.py',
@@ -4055,7 +4076,25 @@ function createMcpServer(): McpServer {
               approvalEnvelopeRequired: true,
               autoRollbackOnFailure: true,
               risk: 'HIGH',
-              note: 'DRY-RUN by default. Appends only the exact KCM1 and Unify callbacks to the fixed Entra app, preserves all existing web settings, and restores the original web object on verification failure.',
+              note: 'DRY-RUN by default. Appends only the exact KCM1, Unify, Approvals, Control Center, and Trading callbacks to the fixed Entra app, preserves all existing web settings, and restores the original web object on verification failure.',
+            },
+            {
+              runbookId: KORETRADEX_OPERATIONAL_ROLLOUT_RUNBOOK_ID,
+              title: 'KoreTradeX Authenticated Operational Platform Rollout',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_koretradex_operational_rollout_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-KORETRADEX-OPERATIONAL-ROLLOUT-001',
+              requiredParams: ['frontendImage', 'backendImage', 'identityClientId', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Digest-pinned two-image rollout with Workload Identity, M365 auth, PostgreSQL, EventBus and unauthenticated-API protection gates; restores all touched Kubernetes state on failure.',
             },
             {
               runbookId: APPROVALS_PORTAL_AUTH_REPAIR_RUNBOOK_ID,
@@ -5324,6 +5363,32 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${PORTAL_AAD_CALLBACKS_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review Graph update and rollback evidence.`
+        );
+      }
+    } else if (runbookId === KORETRADEX_OPERATIONAL_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_koretradex_operational_rollout_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(KORETRADEX_OPERATIONAL_ROLLOUT_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${KORETRADEX_OPERATIONAL_ROLLOUT_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review identity, callback, persistence, EventBus, image, and rollback evidence.`
         );
       }
     } else if (runbookId === APPROVALS_PORTAL_AUTH_REPAIR_RUNBOOK_ID) {

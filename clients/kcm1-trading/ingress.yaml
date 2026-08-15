@@ -1,9 +1,9 @@
-# Trading cutover ingress — points trading.korenet.cloud at the read-only
+# Trading cutover ingress — points trading.korenet.cloud at the authenticated
 # KoreTradeX trading console. Reuses the existing object name (korenet-trading)
 # so `kubectl apply` updates it IN PLACE, preserving the wildcard TLS
 # certificate. Backend moves from korenet-api:8080 (which 404s here) to the
 # console Service (kcm1-trading-frontend:80); the console's own nginx then
-# proxies /api (GET-only) to the propose-only KoreTradeX backend in-cluster.
+# proxies /api to the KoreTradeX backend in-cluster.
 #
 # NOTE: kcm1.korenet.cloud (card management + M1->M4 conversion) is a SEPARATE
 # app and is intentionally NOT touched here.
@@ -23,6 +23,13 @@ spec:
     - host: trading.korenet.cloud
       http:
         paths:
+          - path: /auth
+            pathType: Prefix
+            backend:
+              service:
+                name: admin-portal
+                port:
+                  number: 8080
           - path: /
             pathType: Prefix
             backend:

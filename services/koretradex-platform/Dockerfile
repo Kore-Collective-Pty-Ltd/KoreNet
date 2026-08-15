@@ -1,4 +1,4 @@
-# KoreTradeX Trade Finance (propose-only; no value execution).
+# KoreTradeX authenticated trade operations (financial settlement approval-gated).
 #   az acr build --registry korenetsacr --image koretradex-platform:TAG \
 #     --file services/koretradex-platform/Dockerfile services
 FROM python:3.11-slim
@@ -9,7 +9,7 @@ ARG CACHEBUST=0
 COPY koretradex-platform/money.py koretradex-platform/finance.py \
      koretradex-platform/ucp.py koretradex-platform/risk.py \
      koretradex-platform/domain.py koretradex-platform/store.py \
-     koretradex-platform/app.py /app/
+     koretradex-platform/auth.py koretradex-platform/app.py /app/
 COPY shared/ecosystem_control_center.py /app/
 RUN useradd -m -u 1000 appuser
 USER appuser
