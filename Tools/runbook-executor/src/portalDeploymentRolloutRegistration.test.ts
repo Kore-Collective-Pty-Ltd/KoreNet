@@ -30,7 +30,7 @@ const cases = [
     container: 'crm-portal',
     imagePrefix: 'korenetsacr.azurecr.io/crm-portal@sha256:',
     rollback:
-      'korenetsacr.azurecr.io/crm-portal@sha256:eca5cadbafb85ff341d460848e791291a49c6c1981b67c0d50696236f7d67b93',
+      'korenetsacr.azurecr.io/crm-portal@sha256:2b67cea6e9fd22910e7fb5f5b4f08c432ce64c9d630164bc295c91aeefae8311',
     spec: 'rb-crm-portal-rollout-001.yaml',
   },
 ];
