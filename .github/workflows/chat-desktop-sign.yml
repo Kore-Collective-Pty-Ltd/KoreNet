@@ -45,9 +45,9 @@ jobs:
           # Fail here with something actionable rather than letting azure/login
           # emit an opaque OIDC error when a repo variable is missing.
           $missing = @()
-          if (-not '${{ vars.TRUSTED_SIGNING_CLIENT_ID }}')       { $missing += 'TRUSTED_SIGNING_CLIENT_ID' }
-          if (-not '${{ vars.AZURE_TENANT_ID }}')                 { $missing += 'AZURE_TENANT_ID' }
-          if (-not '${{ vars.TRUSTED_SIGNING_SUBSCRIPTION_ID }}') { $missing += 'TRUSTED_SIGNING_SUBSCRIPTION_ID' }
+          if (-not '${{ vars.TRUSTED_SIGNING_CLIENT_ID }}') { $missing += 'TRUSTED_SIGNING_CLIENT_ID' }
+          if (-not '${{ vars.AZURE_TENANT_ID }}')           { $missing += 'AZURE_TENANT_ID' }
+          if (-not '${{ vars.AZURE_SUBSCRIPTION_ID }}')     { $missing += 'AZURE_SUBSCRIPTION_ID' }
           if ($missing.Count) {
             Write-Host '::error::Missing repository variables: ' + ($missing -join ', ')
             Write-Host 'Set them under Settings > Secrets and variables > Actions > Variables.'
@@ -90,7 +90,7 @@ jobs:
         with:
           client-id: ${{ vars.TRUSTED_SIGNING_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.TRUSTED_SIGNING_SUBSCRIPTION_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
       - name: Build and sign installer
         working-directory: services/chat-gateway/desktop
