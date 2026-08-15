@@ -58,6 +58,8 @@ serviceDomains:
     services: [koremessages, koretradex]
   - name: agent-os-foundation
     services: [korenet-prime, gadget-portal]
+  - name: compliance-observability
+    services: [event-compliance-monitor]
 
 services:
   - key: koremessages
@@ -79,6 +81,23 @@ services:
       root: 302
       health: 200
     adapterHints: [production-read-only, pretrade-risk, surveillance]
+
+  - key: event-compliance-monitor
+    aliases: [eventcompliance, compliance-monitor, quest-diagnostics]
+    host: null
+    namespace: default
+    domain: compliance-observability
+    expected:
+      root: 404
+      health: 200
+    adapterHints:
+      [
+        production-read-only,
+        shadow-mode,
+        servicebus-consumer,
+        compliance-fanout,
+        silence-detection,
+      ]
 
   - key: superadmin
     aliases: [superadmin-dashboard]
@@ -442,7 +461,7 @@ services:
 
   - key: banking
     aliases: [bank, bank-api, banking-api]
-    host: banking.korenet.cloud
+    host: korebank.korenet.cloud
     namespace: default
     domain: portals
     expected:

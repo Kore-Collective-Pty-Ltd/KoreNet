@@ -219,9 +219,14 @@ public class HSMVaultService : IHSMVaultService
         }
     }
 
-    public async Task<VaultOperationResult> CreateCustomRBACRoleAsync(string roleName, List<string> permissions)
+    public Task<VaultOperationResult> CreateCustomRBACRoleAsync(string roleName, List<string> permissions)
     {
-        return new VaultOperationResult { Success = true };
+        // Fail-closed: custom Managed HSM RBAC role definitions must be provisioned
+        // through governed infrastructure-as-code with precisely-scoped dataActions,
+        // never fabricated at runtime. Refuse rather than report a role was created.
+        _logger.LogError("CreateCustomRBACRoleAsync invoked for {RoleName} but runtime HSM role creation is disabled (fail-closed)", roleName);
+        throw new InvalidOperationException(
+            $"Custom HSM RBAC role '{roleName}' cannot be created at runtime; provision it via governed IaC (fail-closed).");
     }
 
     public async Task<List<ActivityLogEntry>> GetAuditTrailAsync(DateTime fromDate, DateTime toDate)

@@ -59,6 +59,13 @@ from typing import Any, Dict
 
 import requests
 
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from bank_acknowledgement_guard import (  # noqa: E402
+    require_verified_bank_acknowledgement,
+)
+
 try:
     import jwt as pyjwt
 
@@ -2791,7 +2798,10 @@ REFERENCES:
             "gbcc_monitoring": GBCC_CONFIG,
             "status": "TRANSFER_COMPLETE",
             "apo_state": "SPENDABLE",
-            "funds_credited": True,
+            # Only the crediting bank can state this; was hardcoded True.
+            "funds_credited": require_verified_bank_acknowledgement(
+                BENEFICIARY["bank_name"], uetr
+            )["reference"],
             "node_desk_crossed": True,
             "settlement_finality": "IRREVOCABLE",
             "pdf_path": pdf_path,

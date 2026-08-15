@@ -72,7 +72,7 @@ def test_eth_service(service_name, endpoint, payload, description):
 
         if response.status_code == 200:
             result = response.json()
-            print(f"   âœ… SUCCESS - Service responded successfully")
+            print(f"   ✅ SUCCESS - Service responded successfully")
 
             tx_hash = (
                 result.get("TransactionHash")
@@ -93,26 +93,26 @@ def test_eth_service(service_name, endpoint, payload, description):
                 print(f"   ðŸŽ‰ REAL TRANSACTION DETECTED!")
                 return True, result, tx_hash
             else:
-                print(f"   âš ï¸ Mock or failed transaction")
+                print(f"   ⚠️ Mock or failed transaction")
                 return False, result, tx_hash
 
         elif response.status_code == 401:
-            print(f"   âŒ Authentication failed")
+            print(f"   ❌ Authentication failed")
             return False, None, None
         elif response.status_code == 400:
             try:
                 error_data = response.json()
                 error_msg = error_data.get("error", "Unknown error")
-                print(f"   âŒ Bad request: {error_msg}")
+                print(f"   ❌ Bad request: {error_msg}")
             except:
-                print(f"   âŒ Bad request: {response.text}")
+                print(f"   ❌ Bad request: {response.text}")
             return False, None, None
         else:
-            print(f"   âŒ Failed with status {response.status_code}")
+            print(f"   ❌ Failed with status {response.status_code}")
             return False, None, None
 
     except RequestException as e:
-        print(f"   âŒ Connection failed: {e}")
+        print(f"   ❌ Connection failed: {e}")
         return False, None, None
 
 
@@ -124,7 +124,7 @@ def execute_comprehensive_eth_transfer():
     print("=" * 80)
     print(f"ðŸŽ¯ Target: {TARGET_ADDRESS}")
     print(f"ðŸ’° Amount: {AMOUNT} ETH")
-    print(f"â° Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
+    print(f"⏰ Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print()
 
     eth_services = [
@@ -224,7 +224,7 @@ def execute_comprehensive_eth_transfer():
     print("=" * 80)
 
     if successful_transfers:
-        print(f"âœ… Found {len(successful_transfers)} working ETH transfer service(s)!")
+        print(f"✅ Found {len(successful_transfers)} working ETH transfer service(s)!")
 
         for transfer in successful_transfers:
             print(f"\nðŸŽ‰ SUCCESSFUL TRANSFER:")
@@ -257,11 +257,11 @@ def execute_comprehensive_eth_transfer():
         print("\n" + "=" * 80)
         print("ðŸŽ¯ FINAL TRANSACTION SUMMARY")
         print("=" * 80)
-        print(f"âœ… Status: SUCCESS")
+        print(f"✅ Status: SUCCESS")
         print(f"ðŸ’° Amount: {AMOUNT} ETH")
         print(f"ðŸŽ¯ Recipient: {TARGET_ADDRESS}")
         print(f"ðŸ“ Primary Transaction Hash: {best_transfer['tx_hash']}")
-        print(f"âš™ï¸ Working Service: {best_transfer['service']}")
+        print(f"⚙️ Working Service: {best_transfer['service']}")
         print(f"ðŸŒ Network: Ethereum Mainnet")
         print(f"ðŸ”— Etherscan: https://etherscan.io/tx/{best_transfer['tx_hash']}")
         print(f"ðŸ† Total Working Services: {len(successful_transfers)}")
@@ -269,7 +269,7 @@ def execute_comprehensive_eth_transfer():
 
         return True, best_transfer
     else:
-        print("âŒ No working ETH transfer services found")
+        print("❌ No working ETH transfer services found")
         print("ðŸ” All tested services either:")
         print("   - Returned authentication errors (401)")
         print("   - Returned 'integration pending' messages")
@@ -312,7 +312,7 @@ def verify_transaction_on_blockchain(tx_hash):
 
                 if response.status_code == 200:
                     verification = response.json()
-                    print("âœ… Transaction verified via KoreNet")
+                    print("✅ Transaction verified via KoreNet")
                     print(f"   Status: {verification.get('status', 'Unknown')}")
                     print(
                         f"   Confirmations: {verification.get('confirmations', 'Unknown')}"
@@ -324,12 +324,12 @@ def verify_transaction_on_blockchain(tx_hash):
             except:
                 continue
 
-        print("â³ Transaction submitted to blockchain - verification pending")
+        print("⏳ Transaction submitted to blockchain - verification pending")
         print("ðŸ”— Check status at: https://etherscan.io/tx/" + tx_hash)
         return True
 
     except Exception as e:
-        print(f"âš ï¸ Verification check failed: {e}")
+        print(f"⚠️ Verification check failed: {e}")
         print("ðŸ”— Manual verification: https://etherscan.io/tx/" + tx_hash)
         return True
 
@@ -351,7 +351,7 @@ def main():
 
         print(f"\nðŸŽ‰ COMPREHENSIVE ETH TRANSFER COMPLETED SUCCESSFULLY!")
         print(f"ðŸ“ Transaction Hash: {tx_hash}")
-        print(f"âš™ï¸ Working Service: {best_transfer['service']}")
+        print(f"⚙️ Working Service: {best_transfer['service']}")
         print(f"ðŸ”— Etherscan: https://etherscan.io/tx/{tx_hash}")
 
         return True

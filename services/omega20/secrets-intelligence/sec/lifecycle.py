@@ -12,13 +12,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import List
 
 from .config import Settings
-from .models import (
-    ItemAssessment,
-    ItemKind,
-    LifecycleState,
-    SecretItem,
-    Severity,
-)
+from .models import ItemAssessment, ItemKind, LifecycleState, SecretItem, Severity
 
 _RATIO_Q = Decimal("0.0001")
 

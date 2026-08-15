@@ -41,7 +41,9 @@ spec:
             # so that Kubernetes last-one-wins semantics keep the
             # critical secret-backed env vars below authoritative).
             {{- if and .Values.env (kindIs "slice" .Values.env) }}
-            {{- toYaml .Values.env | nindent 12 }}
+            {{- range .Values.env }}
+            - {{ . | toJson }}
+            {{- end }}
             {{- end }}
             # Critical secret-backed env vars — always injected regardless of
             # whether .Values.env is set by the operator. This keeps the

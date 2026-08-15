@@ -436,7 +436,7 @@ function openNew() {
     banks: newBank, 'bank-accounts': newBankAccount, treasuries: newTreasury,
     institutions: newInstitution, corridors: newCorridor, rails: newRail, toggles: newToggle,
     instruments: newInstrument, vaults: newVault, wallets: newWallet, cards: newCard, overdrafts: newOverdraft,
-    payments: newPayment, crypto: newCryptoTx,
+    payments: newPayment,
     pipeline: newDeal, revenue: newRevenue, essl: newEssl, liquidity: newLiquidity,
     orchestration: syncImport,
   };
@@ -684,7 +684,6 @@ async function renderDashboard() {
     ${kpi('Vaults', vaults.length, 'fa-vault', 'badge-purple')}
     ${kpi('Wallets', d.wallets??0, 'fa-wallet', 'badge-blue')}
     ${kpi('Payments', d.payments??0, 'fa-money-bill-transfer', 'badge-yellow')}
-    ${kpi('Crypto Txns', d.crypto_txns??0, 'fa-bitcoin-sign', 'badge-purple')}
     ${kpi('ESSL Records', d.essl_records??0, 'fa-shield-halved', 'badge-blue')}
     ${kpi('Nostro Accts', d.nostro_accounts??nostros.length, 'fa-arrow-right-to-bracket', 'badge-green')}
     ${kpi('Vostro Accts', d.vostro_accounts??vostros.length, 'fa-arrow-right-from-bracket', 'badge-blue')}
@@ -819,7 +818,6 @@ function dashSearch(q) {
     {page:'vaults',label:'Vaults',icon:'fa-vault'},
     {page:'wallets',label:'Wallets',icon:'fa-wallet'},
     {page:'payments',label:'Payments',icon:'fa-money-bill-transfer'},
-    {page:'crypto',label:'Crypto',icon:'fa-bitcoin-sign'},
     {page:'pipeline',label:'Pipeline',icon:'fa-filter'},
     {page:'revenue',label:'Revenue',icon:'fa-chart-line'},
     {page:'essl',label:'ESSL',icon:'fa-shield-halved'},
@@ -5909,14 +5907,13 @@ async function reconcileCryptoTransactions() {
 // ═══════════════════════ QUANTUM AUDIT TRAIL ═══════════════════════
 async function renderAudit() {
   /* Parallel load of all transactional records for the sovereign audit view */
-  const [payData, esslData, cryptoData, vaultData, instData, liqData] = await Promise.all([
+  const [payData, esslData, vaultData, instData, liqData] = await Promise.all([
     api('/payments?limit=500'), api('/essl?limit=200'),
-    api('/crypto/transactions?limit=200'), api('/vaults?limit=200'),
+    api('/vaults?limit=200'),
     api('/instruments?limit=200'), api('/liquidity?limit=200')
   ]);
   const pays   = payData.payments || [];
   const essls  = esslData.records || [];
-  const cryptos = cryptoData.transactions || [];
   const vaults  = vaultData.vaults || [];
   const insts   = instData.instruments || [];
   const liqs    = liqData.data || liqData.positions || [];
@@ -5925,12 +5922,10 @@ async function renderAudit() {
   const entries = [
     ...pays.map(p => ({time:p.created_at||p.value_date, entity:'PAYMENT', ref:p.payment_ref, actor:p.beneficiary_name||'—', amount:p.amount, currency:p.currency, status:p.status, icon:'fa-money-bill-transfer', badge:'badge-blue'})),
     ...essls.map(e => ({time:e.created_at||e.settlement_date, entity:'ESSL', ref:e.essl_ref, actor:e.beneficiary_name||'—', amount:e.amount, currency:e.currency, status:e.status, icon:'fa-shield-halved', badge:'badge-purple'})),
-    ...cryptos.map(c => ({time:c.created_at, entity:'CRYPTO', ref:(c.tx_hash||'').slice(0,18)+'…', actor:c.network||'—', amount:c.amount, currency:c.asset, status:c.status, icon:'fa-bitcoin-sign', badge:'badge-yellow'})),
   ].sort((a,b) => new Date(b.time||0) - new Date(a.time||0));
 
   const totPaid  = pays.reduce((a,r)=>a+(parseFloat(r.amount)||0), 0);
   const totEssl  = essls.reduce((a,r)=>a+(parseFloat(r.amount)||0), 0);
-  const totCrypto= cryptos.reduce((a,r)=>a+(parseFloat(r.amount)||0), 0);
 
   document.getElementById('content').innerHTML = `
   <div class="stats-bar">
@@ -5939,7 +5934,6 @@ async function renderAudit() {
     <div class="stat-chip"><div class="sc-val" style="color:var(--accent)">${fmtNum(totPaid)}</div><div class="sc-lbl">Payments Vol.</div></div>
     <div class="stat-chip"><div class="sc-val">${essls.length}</div><div class="sc-lbl">ESSL Records</div></div>
     <div class="stat-chip"><div class="sc-val">${fmtNum(totEssl)}</div><div class="sc-lbl">ESSL Vol.</div></div>
-    <div class="stat-chip"><div class="sc-val">${cryptos.length}</div><div class="sc-lbl">Crypto Txns</div></div>
     <div class="stat-chip"><div class="sc-val">${vaults.filter(v=>v.is_tokenised).length}/${vaults.length}</div><div class="sc-lbl">Tokenised Vaults</div></div>
     <div class="stat-chip"><div class="sc-val">${insts.filter(i=>i.status==='ACTIVE').length}</div><div class="sc-lbl">Active Instruments</div></div>
   </div>

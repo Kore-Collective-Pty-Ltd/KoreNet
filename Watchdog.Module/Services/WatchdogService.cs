@@ -3,6 +3,9 @@ using System.Text.Json;
 
 namespace Watchdog.Module.Services;
 
+// NOTE: Watchdog.Module (parent namespace) hosts the local monitoring engine
+// (IMonitoringService / MonitoringService) that this service reads from.
+
 /// <summary>
 /// PRODUCTION Watchdog Service
 /// All methods require real Fabric.Data gRPC and monitoring infrastructure integration - no in-memory storage allowed
@@ -11,68 +14,59 @@ public class WatchdogService : IWatchdogService
 {
     private readonly ILogger<WatchdogService> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly Watchdog.Module.IMonitoringService _monitoring;
 
     // PRODUCTION: In-memory storage removed - all data must come from real monitoring infrastructure
     // ConcurrentDictionary/ConcurrentBag storage patterns are NOT allowed in production
 
-    public WatchdogService(ILogger<WatchdogService> logger, IHttpClientFactory httpClientFactory)
+    public WatchdogService(ILogger<WatchdogService> logger, IHttpClientFactory httpClientFactory, Watchdog.Module.IMonitoringService monitoring)
     {
         _logger = logger;
         _httpClientFactory = httpClientFactory;
+        _monitoring = monitoring;
     }
 
     public async Task<WatchdogStatus> GetWatchdogStatusAsync()
     {
-        _logger.LogInformation("Getting watchdog status");
-        var watchdogEndpoint = Environment.GetEnvironmentVariable("WATCHDOG_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/watchdog";
-        
-        try
-        {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.GetAsync($"{watchdogEndpoint}/status");
-            if (response.IsSuccessStatusCode)
-            {
-                var json = await response.Content.ReadAsStringAsync();
-                var status = JsonSerializer.Deserialize<WatchdogStatus>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-                if (status != null) return status;
-                _logger.LogError("Watchdog API returned 200 OK but response could not be deserialized to WatchdogStatus");
-            }
-            else
-            {
-                _logger.LogError("Watchdog API returned {StatusCode} for status check", response.StatusCode);
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to get watchdog status from API");
-        }
-        
-        throw new InvalidOperationException("Failed to retrieve watchdog status from API. Returning hardcoded HEALTHY is not allowed in production.");
+        // The watchdog IS the source of truth for its own status. Reading it from the
+        // local monitoring engine (IMonitoringService), which directly probes each
+        // monitored service's /health endpoint. Previously this called back out to the
+        // KoreNet API's /api/v1/watchdog/status, which routes right back to this endpoint
+        // - a circular self-reference that always failed (#5888).
+        _logger.LogInformation("Getting watchdog status from local monitoring engine");
+        var report = await _monitoring.GetSystemHealthAsync();
+        var version = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "unknown";
+        return new WatchdogStatus(
+            Status: report.OverallHealth,
+            TotalServices: report.TotalServices,
+            HealthyServices: report.HealthyServices,
+            DegradedServices: report.DegradedServices,
+            UnhealthyServices: report.UnhealthyServices,
+            ActiveAlerts: report.UnhealthyServices,
+            LastCheck: report.Timestamp,
+            Version: version);
     }
 
     public async Task<IEnumerable<MonitoredService>> GetMonitoredServicesAsync()
     {
-        _logger.LogInformation("Getting monitored services");
-        var watchdogEndpoint = Environment.GetEnvironmentVariable("WATCHDOG_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/watchdog";
-        
-        try
-        {
-            var client = _httpClientFactory.CreateClient();
-            var response = await client.GetAsync($"{watchdogEndpoint}/services");
-            if (response.IsSuccessStatusCode)
+        // Source monitored services from the local monitoring engine rather than calling
+        // back out to the KoreNet API (circular self-reference, see #5888).
+        _logger.LogInformation("Getting monitored services from local monitoring engine");
+        var statuses = await _monitoring.GetAllServicesStatusAsync();
+        return statuses.Select(s => new MonitoredService(
+            ServiceId: s.ServiceId,
+            Name: s.ServiceName,
+            Endpoint: string.Empty,
+            Status: s.Status,
+            LastCheck: s.LastChecked,
+            ConsecutiveFailures: 0,
+            Config: new HealthCheckConfig(30, 5, 3, 1, Array.Empty<string>(), false, Array.Empty<string>()),
+            Metadata: new Dictionary<string, string>
             {
-                var json = await response.Content.ReadAsStringAsync();
-                var services = JsonSerializer.Deserialize<List<MonitoredService>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-                return services ?? new List<MonitoredService>();
-            }
-            _logger.LogError("Watchdog API returned {StatusCode} for monitored services", response.StatusCode);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to get monitored services from API");
-        }
-        
-        throw new InvalidOperationException("Failed to retrieve monitored services from watchdog API.");
+                ["priority"] = s.Priority,
+                ["responseTimeMs"] = s.ResponseTime.ToString(),
+                ["message"] = s.Message
+            })).ToList();
     }
 
     public async Task<bool> RegisterServiceAsync(ServiceRegistration registration)

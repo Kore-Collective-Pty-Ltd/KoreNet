@@ -30,7 +30,7 @@ data:
   # CBPR+) use a pacs.028 FIToFIPaymentStatusRequest. Both are NON-VALUE-BEARING.
   #   "mt199" (default) | "pacs028" | "auto" (pacs.028 for BICs matching the MX
   #   prefix list below, MT199 otherwise). Kept "mt199" until MX corridors are wired.
-  PCR_ACK_MESSAGE_FORMAT: "mt199"
+  PCR_ACK_MESSAGE_FORMAT: "pacs028"
   PCR_MX_RECEIVER_BICS: ""
   PCR_PACS028_MESSAGE_TYPE: "pacs.028.001.03"
   SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"

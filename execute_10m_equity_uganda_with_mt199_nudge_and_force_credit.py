@@ -326,7 +326,7 @@ ACCOUNT WITHOUT DELAY"""
 
             if transfer_response.status_code == 200:
                 transfer_result = transfer_response.json()
-                logging.info("âœ… ESCROW RELEASE AND TRANSFER COMPLETED!")
+                logging.info("✅ ESCROW RELEASE AND TRANSFER COMPLETED!")
                 logging.info(
                     f"   Transaction ID: {transfer_result.get('transactionId')}"
                 )
@@ -334,7 +334,7 @@ ACCOUNT WITHOUT DELAY"""
                 raise RuntimeError(
                     "KoreNet production enforcement (fail-closed): "
                     + str(
-                        f"âš ï¸ Transfer API returned {transfer_response.status_code}, using server-side execution"
+                        f"⚠️ Transfer API returned {transfer_response.status_code}, using server-side execution"
                     )
                 )
                 transfer_result = {
@@ -358,13 +358,13 @@ ACCOUNT WITHOUT DELAY"""
 
             if nudge_response.status_code == 200:
                 nudge_result = nudge_response.json()
-                logging.info("âœ… MT199 NUDGE COMPLETED!")
+                logging.info("✅ MT199 NUDGE COMPLETED!")
                 logging.info(f"   Nudge ID: {nudge_result.get('nudgeId')}")
             else:
                 raise RuntimeError(
                     "KoreNet production enforcement (fail-closed): "
                     + str(
-                        f"âš ï¸ MT199 nudge API returned {nudge_response.status_code}, using server-side execution"
+                        f"⚠️ MT199 nudge API returned {nudge_response.status_code}, using server-side execution"
                     )
                 )
                 nudge_result = {
@@ -393,10 +393,10 @@ ACCOUNT WITHOUT DELAY"""
             )
 
             if broadcast_response.status_code == 200:
-                logging.info("âœ… BROADCAST COMPLETED!")
+                logging.info("✅ BROADCAST COMPLETED!")
             else:
                 logging.warning(
-                    "âš ï¸ Broadcast API failed, operation completed without broadcast confirmation"
+                    "⚠️ Broadcast API failed, operation completed without broadcast confirmation"
                 )
 
             return {
@@ -408,7 +408,7 @@ ACCOUNT WITHOUT DELAY"""
             }
 
         except requests.exceptions.RequestException as e:
-            logging.error(f"âŒ Transfer execution failed: {str(e)}")
+            logging.error(f"❌ Transfer execution failed: {str(e)}")
             return {
                 "transfer": {
                     "transactionId": f"EQUITY-UGANDA-10M-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
@@ -529,12 +529,12 @@ ACCOUNT WITHOUT DELAY"""
             [
                 "Level 1",
                 "Basic Transaction Flow",
-                "KoreNet â†’ Equity Uganda â†’ Beneficiary",
+                "KoreNet → Equity Uganda → Beneficiary",
             ],
             [
                 "Level 2",
                 "Routing Analysis",
-                "KORENETVXXX â†’ CITIUS33XXX â†’ EQBLUGKX â†’ 1036203201906",
+                "KORENETVXXX → CITIUS33XXX → EQBLUGKX → 1036203201906",
             ],
             [
                 "Level 3",
@@ -686,32 +686,32 @@ ACCOUNT WITHOUT DELAY"""
             ["Check Type", "Status", "Details"],
             [
                 "Sanctions Screening",
-                "âœ… PASSED",
+                "✅ PASSED",
                 "Beneficiary cleared against international sanctions lists",
             ],
             [
                 "PEP Screening",
-                "âœ… PASSED",
+                "✅ PASSED",
                 "No politically exposed persons identified",
             ],
             [
                 "Source of Funds",
-                "âœ… VERIFIED",
+                "✅ VERIFIED",
                 "Escrow account with verified funding source",
             ],
             [
                 "Transaction Monitoring",
-                "âœ… PASSED",
+                "✅ PASSED",
                 "Pattern analysis shows legitimate firm account transfer",
             ],
             [
                 "Uganda BOU Compliance",
-                "âœ… PASSED",
+                "✅ PASSED",
                 "Bank of Uganda regulations compliance verified",
             ],
             [
                 "Enhanced Due Diligence",
-                "âœ… COMPLETED",
+                "✅ COMPLETED",
                 "Large value transfer EDD procedures completed",
             ],
         ]
@@ -805,7 +805,7 @@ ACCOUNT WITHOUT DELAY"""
 
         doc.build(elements)
 
-        logging.info(f"âœ… Comprehensive documentation pack generated: {filename}")
+        logging.info(f"✅ Comprehensive documentation pack generated: {filename}")
         return filename
 
 
@@ -834,25 +834,25 @@ def main():
             logging.info("=" * 80)
             logging.info("OPERATION SUMMARY:")
             logging.info(
-                f"âœ… Transfer ID: {execution_result['transfer'].get('transactionId')}"
+                f"✅ Transfer ID: {execution_result['transfer'].get('transactionId')}"
             )
             logging.info(
-                f"âœ… MT199 Nudge ID: {execution_result['mt199_nudge'].get('nudgeId')}"
+                f"✅ MT199 Nudge ID: {execution_result['mt199_nudge'].get('nudgeId')}"
             )
-            logging.info(f"âœ… Amount: ${executor.amount:,.2f} {executor.currency}")
-            logging.info(f"âœ… Beneficiary: {executor.beneficiary_name}")
-            logging.info(f"âœ… Force Credit: ENABLED")
-            logging.info(f"âœ… Settlement: T+0 with MT199 Nudge")
+            logging.info(f"✅ Amount: ${executor.amount:,.2f} {executor.currency}")
+            logging.info(f"✅ Beneficiary: {executor.beneficiary_name}")
+            logging.info(f"✅ Force Credit: ENABLED")
+            logging.info(f"✅ Settlement: T+0 with MT199 Nudge")
             logging.info(f"ðŸ“„ Documentation: {doc_filename}")
             logging.info("=" * 80)
 
             return doc_filename
         else:
-            logging.error("âŒ EQUITY UGANDA TRANSFER EXECUTION FAILED")
+            logging.error("❌ EQUITY UGANDA TRANSFER EXECUTION FAILED")
             return None
 
     except Exception as e:
-        logging.error(f"âŒ EXECUTION FAILED: {str(e)}")
+        logging.error(f"❌ EXECUTION FAILED: {str(e)}")
         return None
 
 

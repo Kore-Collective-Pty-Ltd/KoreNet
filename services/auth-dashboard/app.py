@@ -35,7 +35,7 @@ CORS(app)
 register_auth(app, service_name="Auth Dashboard · auth.korenet.cloud")
 register_ai_chat_popout(app, brand="Auth", service="auth-dashboard")
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Sovereign Observability â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ──────────── Sovereign Observability ────────────────────────────────────────
 try:
     from korenet_observability import KoreObservability
 

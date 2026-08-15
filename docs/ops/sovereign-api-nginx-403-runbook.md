@@ -1,4 +1,4 @@
-# Sovereign API � nginx 403 at `api.korenet.cloud`
+# Sovereign API - nginx 403 at `api.korenet.cloud`
 
 ## Symptom
 
@@ -25,7 +25,7 @@ Secondary factors (less common for sovereign scripts):
 
 - ModSecurity / OWASP CRS on ingress (`enable-modsecurity`, `modsecurity-snippet`) blocking POST bodies
 - Rate limits (`limit-rps`, `rate-limit`)
-- WAF annotations on other ingresses (`enable-owasp-core-rules` on `bank.korenet.cloud`, etc.) � not on default `korenet-api` values
+- WAF annotations on other ingresses (`enable-owasp-core-rules` on `bank.korenet.cloud`, etc.) - not on default `korenet-api` values
 
 Repo references:
 
@@ -36,7 +36,7 @@ Repo references:
 | `Infrastructure/helm/KoreNet-umbrella/templates/_helpers.tpl` | Fleet-wide `korenet.zeroTrustMtlsAnnotations` |
 | `Scripts/korenet_api_connect.py` | Probe + port-forward helper |
 
-## Ingress fix (repo � requires `helm upgrade`)
+## Ingress fix (repo - requires `helm upgrade`)
 
 Chart `korenet-api` ships a **second Ingress** `*-sovereign-external` with **optional** client TLS for sovereign path prefixes only (`ingress.sovereignExternal.enabled: true` in `values.yaml`).
 
@@ -59,7 +59,7 @@ kubectl get ingress -n default | findstr sovereign
 kubectl describe ingress -n default <release>-korenet-api-sovereign-external
 ```
 
-## Operator workaround � port-forward `18081`
+## Operator workaround - port-forward `18081`
 
 Bypass nginx entirely; hit the ClusterIP service. Requires VPN + kubectl context to the prod cluster.
 
@@ -77,7 +77,7 @@ Or auto port-forward:
 python Scripts/run_wise_revolut_sovereign_repair.py --port-forward
 ```
 
-Service name/namespace may be `korenet-korenet-api` in namespace `korenet` on some clusters � confirm with:
+Service name/namespace may be `korenet-korenet-api` in namespace `korenet` on some clusters - confirm with:
 
 ```bash
 kubectl get svc -A | findstr korenet-api

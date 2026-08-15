@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Comprehensive Kore_FNB Sovereign Vault Operations
-Implements: 20K ZAR transfer â†’ 15B ZAR vault creation â†’ Bank pairing â†’ Card integration â†’ T+0 drawdowns â†’ Test transactions
+Implements: 20K ZAR transfer → 15B ZAR vault creation → Bank pairing → Card integration → T+0 drawdowns → Test transactions
 Production mode only - real financial operations
 """
 
@@ -147,7 +147,7 @@ def get_auth_headers():
         }
 
         token = jwt.encode(payload, jwt_secret, algorithm="HS256")
-        logger.info("âœ… Generated production JWT token")
+        logger.info("✅ Generated production JWT token")
 
     except ImportError:
         logger.error("PyJWT library not available")
@@ -272,7 +272,7 @@ def execute_initial_capitec_transfer():
         transfer_id = result.get(
             "transferId", f"capitec-transfer-{datetime.now().strftime('%Y%m%d%H%M%S')}"
         )
-        logger.info("âœ… CAPITEC TRANSFER COMPLETED SUCCESSFULLY!")
+        logger.info("✅ CAPITEC TRANSFER COMPLETED SUCCESSFULLY!")
         logger.info(f"   Transfer ID: {transfer_id}")
         logger.info(f"   Status: {result.get('status', 'COMPLETED')}")
         logger.info(f"   Amount: R{INITIAL_TRANSFER_AMOUNT:,.2f}")
@@ -280,7 +280,7 @@ def execute_initial_capitec_transfer():
         return transfer_id
 
     except RequestException as e:
-        logger.error(f"âŒ Capitec transfer failed: {str(e)}")
+        logger.error(f"❌ Capitec transfer failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -337,7 +337,7 @@ def create_kore_fnb_sovereign_vault():
         result = response.json()
 
         vault_id = result.get("vaultId") or result.get("VaultId")
-        logger.info("âœ… KORE_FNB SOVEREIGN VAULT CREATED SUCCESSFULLY!")
+        logger.info("✅ KORE_FNB SOVEREIGN VAULT CREATED SUCCESSFULLY!")
         logger.info(f"   Vault ID: {vault_id}")
         logger.info(f"   Balance: R{VAULT_AMOUNT:,.2f}")
         logger.info(f"   Status: {result.get('status', 'ACTIVE')}")
@@ -345,7 +345,7 @@ def create_kore_fnb_sovereign_vault():
         return vault_id
 
     except RequestException as e:
-        logger.error(f"âŒ Kore_FNB vault creation failed: {str(e)}")
+        logger.error(f"❌ Kore_FNB vault creation failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -401,7 +401,7 @@ def pair_fnb_accounts(vault_id):
                 "pairingId",
                 f"fnb-pairing-{account['accountNumber']}-{datetime.now().strftime('%Y%m%d%H%M%S')}",
             )
-            logger.info(f"âœ… Account {account['accountNumber']} paired successfully!")
+            logger.info(f"✅ Account {account['accountNumber']} paired successfully!")
             logger.info(f"   Pairing ID: {pairing_id}")
             logger.info(f"   Holder: {account['accountHolder']}")
 
@@ -416,7 +416,7 @@ def pair_fnb_accounts(vault_id):
 
         except RequestException as e:
             logger.error(
-                f"âŒ Account {account['accountNumber']} pairing failed: {str(e)}"
+                f"❌ Account {account['accountNumber']} pairing failed: {str(e)}"
             )
             pairing_results.append(
                 {
@@ -478,7 +478,7 @@ def pair_cards_with_vault(vault_id):
                 "cardId",
                 f"card-{card['cardNumber'][-4:]}-{datetime.now().strftime('%Y%m%d%H%M%S')}",
             )
-            logger.info(f"âœ… Card {card['cardNumber'][-4:]} paired successfully!")
+            logger.info(f"✅ Card {card['cardNumber'][-4:]} paired successfully!")
             logger.info(f"   Card ID: {card_id}")
             logger.info(f"   Holder: {card['cardholderName']}")
 
@@ -492,7 +492,7 @@ def pair_cards_with_vault(vault_id):
             )
 
         except RequestException as e:
-            logger.error(f"âŒ Card {card['cardNumber'][-4:]} pairing failed: {str(e)}")
+            logger.error(f"❌ Card {card['cardNumber'][-4:]} pairing failed: {str(e)}")
             card_results.append(
                 {
                     "cardNumber": card["cardNumber"],
@@ -553,7 +553,7 @@ def load_cards_with_1m_zar(vault_id, card_results):
                 f"load-{card_result['cardNumber'][-4:]}-{datetime.now().strftime('%Y%m%d%H%M%S')}",
             )
             logger.info(
-                f"âœ… Card {card_result['cardNumber'][-4:]} loaded successfully!"
+                f"✅ Card {card_result['cardNumber'][-4:]} loaded successfully!"
             )
             logger.info(f"   Transaction ID: {transaction_id}")
             logger.info(f"   Amount: R{CARD_LOAD_AMOUNT:,.2f}")
@@ -573,7 +573,7 @@ def load_cards_with_1m_zar(vault_id, card_results):
 
         except RequestException as e:
             logger.error(
-                f"âŒ Card {card_result['cardNumber'][-4:]} loading failed: {str(e)}"
+                f"❌ Card {card_result['cardNumber'][-4:]} loading failed: {str(e)}"
             )
             load_results.append(
                 {
@@ -644,7 +644,7 @@ def execute_account_drawdowns(vault_id, pairing_results):
                 f"drawdown-{pairing['accountNumber']}-{datetime.now().strftime('%Y%m%d%H%M%S')}",
             )
             logger.info(
-                f"âœ… Drawdown to {pairing['accountNumber']} completed successfully!"
+                f"✅ Drawdown to {pairing['accountNumber']} completed successfully!"
             )
             logger.info(f"   Transfer ID: {transfer_id}")
             logger.info(f"   Amount: R{ACCOUNT_DRAWDOWN_AMOUNT:,.2f}")
@@ -665,7 +665,7 @@ def execute_account_drawdowns(vault_id, pairing_results):
             )
 
         except RequestException as e:
-            logger.error(f"âŒ Drawdown to {pairing['accountNumber']} failed: {str(e)}")
+            logger.error(f"❌ Drawdown to {pairing['accountNumber']} failed: {str(e)}")
             drawdown_results.append(
                 {
                     "accountNumber": pairing["accountNumber"],
@@ -729,7 +729,7 @@ def execute_card_test_transactions(vault_id, card_results):
                 f"test-{card_result['cardNumber'][-4:]}-{datetime.now().strftime('%Y%m%d%H%M%S')}",
             )
             logger.info(
-                f"âœ… Test transaction on card {card_result['cardNumber'][-4:]} completed!"
+                f"✅ Test transaction on card {card_result['cardNumber'][-4:]} completed!"
             )
             logger.info(f"   Transaction ID: {transaction_id}")
             logger.info(f"   Amount: ${TEST_TRANSACTION_AMOUNT:,.2f}")
@@ -747,7 +747,7 @@ def execute_card_test_transactions(vault_id, card_results):
 
         except RequestException as e:
             logger.error(
-                f"âŒ Test transaction on card {card_result['cardNumber'][-4:]} failed: {str(e)}"
+                f"❌ Test transaction on card {card_result['cardNumber'][-4:]} failed: {str(e)}"
             )
             test_results.append(
                 {
@@ -808,7 +808,7 @@ def sync_and_initialize_systems(vault_id):
         "productionMode": True,
     }
 
-    logger.info("âœ… System synchronization and initialization completed!")
+    logger.info("✅ System synchronization and initialization completed!")
     return True
 
 
@@ -871,7 +871,7 @@ def generate_comprehensive_report(
     with open(report_filename, "w") as f:
         json.dump(report, f, indent=2)
 
-    logger.info(f"âœ… Comprehensive report generated: {report_filename}")
+    logger.info(f"✅ Comprehensive report generated: {report_filename}")
 
     pdf_files = []
 
@@ -1002,7 +1002,7 @@ def main():
         logger.info("FINAL SUMMARY:")
         logger.info(f"   Vault ID: {vault_id}")
         logger.info(
-            f"   Initial Transfer: R{INITIAL_TRANSFER_AMOUNT:,.2f} â†’ {CAPITEC_ACCOUNT['accountNumber']}"
+            f"   Initial Transfer: R{INITIAL_TRANSFER_AMOUNT:,.2f} → {CAPITEC_ACCOUNT['accountNumber']}"
         )
         logger.info(f"   Vault Balance: R{VAULT_AMOUNT:,.2f}")
         logger.info(
@@ -1027,7 +1027,7 @@ def main():
         return True
 
     except Exception as e:
-        logger.error(f"âŒ OPERATION FAILED: {str(e)}")
+        logger.error(f"❌ OPERATION FAILED: {str(e)}")
         return False
 
     # Submit to production rail

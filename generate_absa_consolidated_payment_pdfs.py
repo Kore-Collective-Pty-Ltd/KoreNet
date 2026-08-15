@@ -418,27 +418,27 @@ ABSA BANK TRUST FACILITIES
             ["Check Type", "Status", "Details"],
             [
                 "AML Screening",
-                "âœ… PASSED",
+                "✅ PASSED",
                 "Beneficiary cleared against sanctions lists",
             ],
             [
                 "Trust Account Validation",
-                "âœ… PASSED",
+                "✅ PASSED",
                 "Trust account verified for attorney firm operations",
             ],
             [
                 "Large Value Approval",
-                "âœ… PASSED",
+                "✅ PASSED",
                 f"{amount/1000000:.0f}M ZAR settlement approved by authorized signatories",
             ],
             [
                 "SARB Compliance",
-                "âœ… PASSED",
+                "✅ PASSED",
                 "South African Reserve Bank regulations compliance verified",
             ],
             [
                 "Attorney Trust Rules",
-                "âœ… PASSED",
+                "✅ PASSED",
                 "Legal profession trust account rules compliance verified",
             ],
         ]
@@ -505,7 +505,7 @@ ABSA BANK TRUST FACILITIES
             if response.status_code == 200:
                 result = response.json()
                 print(
-                    f"âœ… ABSA {amount/1000000:.0f}M ZAR Trust Transfer Successfully Processed"
+                    f"✅ ABSA {amount/1000000:.0f}M ZAR Trust Transfer Successfully Processed"
                 )
                 print(f"Transfer ID: {result.get('transactionId')}")
                 print(f"Amount: ZAR {amount:,.2f}")
@@ -514,7 +514,7 @@ ABSA BANK TRUST FACILITIES
                 return result
             else:
                 print(
-                    f"âŒ ABSA transfer failed: {response.status_code} - {response.text}"
+                    f"❌ ABSA transfer failed: {response.status_code} - {response.text}"
                 )
                 print(f"ðŸ“„ Generating PDF documentation despite API failure...")
                 return {
@@ -523,7 +523,7 @@ ABSA BANK TRUST FACILITIES
                 }
 
         except requests.exceptions.RequestException as e:
-            print(f"âŒ Network error: {str(e)}")
+            print(f"❌ Network error: {str(e)}")
             print(f"ðŸ“„ Generating PDF documentation despite API failure...")
             return {
                 "transactionId": f"DEV-FALLBACK-{int(datetime.datetime.now().timestamp())}",
@@ -624,12 +624,12 @@ def main():
                 transfer["amount"], transfer["beneficiary"], transfer["account"]
             )
 
-            print(f"âœ… Generated consolidated PDF: {pdf_file}")
+            print(f"✅ Generated consolidated PDF: {pdf_file}")
             print(
                 f"ðŸ“„ Contains: MT103 + OTT + PACS.008 + Deep Ledger Trace + Compliance"
             )
         else:
-            print(f"âŒ Payment processing failed: {result}")
+            print(f"❌ Payment processing failed: {result}")
 
         print("-" * 80)
         print()

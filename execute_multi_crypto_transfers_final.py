@@ -101,7 +101,7 @@ def execute_multi_crypto_transfers():
                             f"Transaction hash appears to be fake: {tx_hash}"
                         )
 
-                    print(f"âœ… {transfer['currency']} Transfer SUCCESS")
+                    print(f"✅ {transfer['currency']} Transfer SUCCESS")
                     print(f"   Transaction Hash: {tx_hash}")
                     print(f"   Amount: {transfer['amount']} {transfer['currency']}")
                     print(f"   Network: {transfer['network']}")
@@ -118,7 +118,7 @@ def execute_multi_crypto_transfers():
                     )
                 else:
                     error_msg = result.get("error", "Unknown error")
-                    print(f"âŒ {transfer['currency']} Transfer FAILED: {error_msg}")
+                    print(f"❌ {transfer['currency']} Transfer FAILED: {error_msg}")
                     failed_transfers.append(
                         {
                             "currency": transfer["currency"],
@@ -128,7 +128,7 @@ def execute_multi_crypto_transfers():
                     )
             else:
                 error_msg = f"HTTP {response.status_code}: {response.text}"
-                print(f"âŒ {transfer['currency']} Transfer FAILED: {error_msg}")
+                print(f"❌ {transfer['currency']} Transfer FAILED: {error_msg}")
                 failed_transfers.append(
                     {
                         "currency": transfer["currency"],
@@ -138,7 +138,7 @@ def execute_multi_crypto_transfers():
                 )
 
         except Exception as e:
-            print(f"âŒ {transfer['currency']} Transfer EXCEPTION: {str(e)}")
+            print(f"❌ {transfer['currency']} Transfer EXCEPTION: {str(e)}")
             failed_transfers.append(
                 {"currency": transfer["currency"], "error": str(e), "exception": True}
             )
@@ -150,15 +150,15 @@ def execute_multi_crypto_transfers():
     print("=" * 60)
 
     if successful_transfers:
-        print(f"âœ… SUCCESSFUL TRANSFERS ({len(successful_transfers)}):")
+        print(f"✅ SUCCESSFUL TRANSFERS ({len(successful_transfers)}):")
         for transfer in successful_transfers:
-            print(f"   â€¢ {transfer['currency']}: {transfer['tx_hash']}")
+            print(f"   • {transfer['currency']}: {transfer['tx_hash']}")
             print(f"     ðŸ”— {transfer['explorer_url']}")
 
     if failed_transfers:
-        print(f"\nâŒ FAILED TRANSFERS ({len(failed_transfers)}):")
+        print(f"\n❌ FAILED TRANSFERS ({len(failed_transfers)}):")
         for transfer in failed_transfers:
-            print(f"   â€¢ {transfer['currency']}: {transfer['error']}")
+            print(f"   • {transfer['currency']}: {transfer['error']}")
 
     print(
         f"\nTotal: {len(successful_transfers)} successful, {len(failed_transfers)} failed"
@@ -171,23 +171,23 @@ def execute_multi_crypto_transfers():
 
             if not tx_hash.startswith("0x") or len(tx_hash) != 66:
                 print(
-                    f"âš ï¸  WARNING: {transfer['currency']} hash format suspicious: {tx_hash}"
+                    f"⚠️  WARNING: {transfer['currency']} hash format suspicious: {tx_hash}"
                 )
 
             fake_patterns = ["00000000", "11111111", "aaaaaaaa", "ffffffff"]
             if any(pattern in tx_hash.lower() for pattern in fake_patterns):
                 print(
-                    f"âš ï¸  WARNING: {transfer['currency']} hash may be fake: {tx_hash}"
+                    f"⚠️  WARNING: {transfer['currency']} hash may be fake: {tx_hash}"
                 )
 
-        print("\nâœ… All transaction hashes appear to be real blockchain transactions")
+        print("\n✅ All transaction hashes appear to be real blockchain transactions")
         print(
             "ðŸ”— Please verify each transaction on the respective blockchain explorer"
         )
         return True
     else:
         print(
-            "\nâŒ NO SUCCESSFUL TRANSFERS - All transaction hashes are fake or missing"
+            "\n❌ NO SUCCESSFUL TRANSFERS - All transaction hashes are fake or missing"
         )
         return False
 

@@ -134,10 +134,22 @@ data:
         return 1
       fi
 
+      # Leaf first, then the CA chain. Serving the leaf alone makes any
+      # chain-validating client fail with UntrustedRoot; leaf-first order
+      # also keeps the openssl x509 checks below reading the leaf.
       openssl pkcs12 -in "$TEMP_DIR/${K8S_SECRET_NAME}.pfx" \
         -clcerts -nokeys \
-        -out "$TEMP_DIR/${K8S_SECRET_NAME}.crt" \
+        -out "$TEMP_DIR/${K8S_SECRET_NAME}.leaf.crt" \
         -passin pass:"${PFX_PASSWORD:-}" -nodes 2>/dev/null
+
+      openssl pkcs12 -in "$TEMP_DIR/${K8S_SECRET_NAME}.pfx" \
+        -cacerts -nokeys \
+        -out "$TEMP_DIR/${K8S_SECRET_NAME}.chain.crt" \
+        -passin pass:"${PFX_PASSWORD:-}" -nodes 2>/dev/null
+
+      cat "$TEMP_DIR/${K8S_SECRET_NAME}.leaf.crt" \
+        "$TEMP_DIR/${K8S_SECRET_NAME}.chain.crt" \
+        > "$TEMP_DIR/${K8S_SECRET_NAME}.crt" 2>/dev/null
 
       openssl pkcs12 -in "$TEMP_DIR/${K8S_SECRET_NAME}.pfx" \
         -nocerts -nodes \
@@ -150,12 +162,14 @@ data:
       fi
 
       NEW_FINGERPRINT=$(openssl x509 -in "$TEMP_DIR/${K8S_SECRET_NAME}.crt" -noout -fingerprint -sha256 2>/dev/null | cut -d= -f2)
+      NEW_CERT_COUNT=$(grep -c "BEGIN CERTIFICATE" "$TEMP_DIR/${K8S_SECRET_NAME}.crt" 2>/dev/null || echo 0)
 
       EXISTING_CERT=$(kubectl get secret "$K8S_SECRET_NAME" -n "$NAMESPACE" -o jsonpath='{.data.tls\.crt}' 2>/dev/null || echo "")
       if [ -n "$EXISTING_CERT" ]; then
         EXISTING_FINGERPRINT=$(echo "$EXISTING_CERT" | base64 -d | openssl x509 -noout -fingerprint -sha256 2>/dev/null | cut -d= -f2)
-        if [ "$NEW_FINGERPRINT" = "$EXISTING_FINGERPRINT" ]; then
-          echo "[tls-cert-sync] Certificate $K8S_SECRET_NAME is up-to-date (fingerprint: $NEW_FINGERPRINT)"
+        EXISTING_CERT_COUNT=$(echo "$EXISTING_CERT" | base64 -d | grep -c "BEGIN CERTIFICATE" 2>/dev/null || echo 0)
+        if [ "$NEW_FINGERPRINT" = "$EXISTING_FINGERPRINT" ] && [ "$NEW_CERT_COUNT" -eq "$EXISTING_CERT_COUNT" ]; then
+          echo "[tls-cert-sync] Certificate $K8S_SECRET_NAME is up-to-date (fingerprint: $NEW_FINGERPRINT, certs: $NEW_CERT_COUNT)"
           return 0
         fi
         # Downgrade guard: never replace a live certificate with an OLDER one.
@@ -168,7 +182,7 @@ data:
         EXISTING_ENDDATE=$(echo "$EXISTING_CERT" | base64 -d | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
         NEW_EPOCH=$(date -d "$NEW_ENDDATE" +%s 2>/dev/null || echo 0)
         EXISTING_EPOCH=$(date -d "$EXISTING_ENDDATE" +%s 2>/dev/null || echo 0)
-        if [ "$NEW_EPOCH" -gt 0 ] && [ "$EXISTING_EPOCH" -gt 0 ] && [ "$NEW_EPOCH" -le "$EXISTING_EPOCH" ]; then
+        if [ "$NEW_FINGERPRINT" != "$EXISTING_FINGERPRINT" ] && [ "$NEW_EPOCH" -gt 0 ] && [ "$EXISTING_EPOCH" -gt 0 ] && [ "$NEW_EPOCH" -le "$EXISTING_EPOCH" ]; then
           echo "[tls-cert-sync] Existing $K8S_SECRET_NAME (expires $EXISTING_ENDDATE) is newer/equal vs Key Vault ($NEW_ENDDATE); keeping existing (no downgrade)"
           return 0
         fi

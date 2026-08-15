@@ -12,7 +12,7 @@ vault=`korenet-vault-errors`, sen=`sentinel-events`.
 
 | # | Enhancement | Primary services / MCP | Existing agents | Data stores | Error topics |
 |---|---|---|---|---|---|
-| 21 | Policy-as-Code | new `svc-policy-bundle`, OPA sidecars, KoreOrchestrator, runbook-executor | Sovereign Cloud, Copilot Prime | Postgres `governance`, Redis, ACR | comp, infra |
+| 21 | Policy-as-Code | new `svc-policy-bundle`, OPA sidecars, KoreOrchestrator, runbook-executor | Sovereign Cloud, KoreNet Prime | Postgres `governance`, Redis, ACR | comp, infra |
 | 1 | Global Policy Engine | new PAP service, ACR/CDN | The Commander, Benjii Prime | Postgres `governance` | infra |
 | 7 | Agent Identity Registry | new registry svc, `config/fleet/*.option3.yaml` | Sentinel, all fleet (subjects) | Postgres `identity`, KV | vault, sen |
 | 51 | Correlation Tracking | all services + MCP servers (middleware) | all agents | Postgres `governance.audit_event`, Azure Monitor | infra |
@@ -70,7 +70,7 @@ vault=`korenet-vault-errors`, sen=`sentinel-events`.
 | 82 | Event Catalog | catalog svc, Schema Registry (#84) | The Scribe |
 | 83 | Domain Event Registry | domain registry | The Scribe |
 | 81 | Event Governance | conformance libs, CI | The Scribe, MASS |
-| 9 | Agent Version Governance | version registry, promotion (#94) | Copilot Prime |
+| 9 | Agent Version Governance | version registry, promotion (#94) | KoreNet Prime |
 | 11 | Hierarchical Routing | routing orchestrator, tiers doc | The Commander, Admiral Togo |
 | 12 | Capability Routing | matcher, Skill Registry (#13) | KoreMesh |
 | 13 | Skill Registry | skill registry, Identity Registry | KoreMesh |
@@ -93,7 +93,7 @@ vault=`korenet-vault-errors`, sen=`sentinel-events`.
 | 56 | Event Lineage | lineage collector, Fabric | Morrison |
 | 88 | Event Compliance Monitoring | monitor svc, Q.U.E.S.T. diagnostics | Inspector Gadget, MASS |
 | 87 | Event Risk Monitoring | stream analytics, #5 | The Oracle, The Tart |
-| 54 | Agent Execution Replay | trace store, #53 | Copilot Prime |
+| 54 | Agent Execution Replay | trace store, #53 | KoreNet Prime |
 | 49 | Consent Governance | consent registry | Lex, The Jurist |
 | 96 | Multi-Region Resilience | Front Door, Postgres Geo, SB Geo-DR, KV fed | Bob The Builder, Bryan Fury |
 | 74 | Knowledge Provenance | provenance registry | LiVinci Codex |

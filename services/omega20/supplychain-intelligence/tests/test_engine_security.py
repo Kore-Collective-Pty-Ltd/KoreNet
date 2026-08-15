@@ -9,19 +9,9 @@ from decimal import Decimal
 import pytest
 from sci.config import Settings
 from sci.engine import SupplyChainEngine
-from sci.models import (
-    ComponentStatus,
-    LicenseStatus,
-    Severity,
-    SupplyChainSnapshot,
-)
+from sci.models import ComponentStatus, LicenseStatus, Severity, SupplyChainSnapshot
 from sci.risk import assess_components, diff_sbom
-from sci.runbooks import (
-    RB_BLOCK_UNATTESTED,
-    RB_PATCH,
-    RB_REPLACE_LICENSE,
-    RB_UPGRADE,
-)
+from sci.runbooks import RB_BLOCK_UNATTESTED, RB_PATCH, RB_REPLACE_LICENSE, RB_UPGRADE
 from sci.security import JwtVerifier, LickSigner, SecurityError
 from sci.upstream import UpstreamClient, UpstreamError
 

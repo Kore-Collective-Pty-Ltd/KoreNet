@@ -1,0 +1,145 @@
+{
+  "schema": "korenet.pipeline-project.treasury-proposal-verification/v1",
+  "receiptId": "PIPELINE-PROJECT-TREASURY-PROPOSAL-VERIFICATION-20260806",
+  "eventType": "pipeline.project.treasury.proposal.verified",
+  "correlationId": "PIPELINE-TREASURY-PROPOSAL-20260806-001",
+  "causationId": "KORE-PIPELINE-TREASURY-20260805-001",
+  "timestampUtc": "2026-08-06T01:27:03.3101335Z",
+  "repository": {
+    "branch": "feat/pipeline-project-treasury-proposal",
+    "baseCommit": "71c9cb8b880a1bf0a313cb96a68a7743eb636931",
+    "baseRef": "origin/main",
+    "deliveryState": "UNCOMMITTED_LOCAL_BRANCH",
+    "deploymentPerformed": false
+  },
+  "subject": {
+    "project": "Pipeline Project",
+    "domain": "Treasury",
+    "koreId": "KORE-PIPELINE-TREASURY-20260805-001",
+    "vaultId": "VAULT-PIPELINE-TREASURY-20260805-001",
+    "vaultName": "Pipeline Project Treasury Vault"
+  },
+  "verifiedFindings": [
+    {
+      "finding": "A fail-closed perpetual sovereign treasury proposal exists in repository source.",
+      "classification": "VERIFIED_REPOSITORY_FACT",
+      "source": "config/treasury/pipeline-project-treasury.proposal.yaml",
+      "confidence": "HIGH"
+    },
+    {
+      "finding": "The proposal mirrors the canonical Master Treasury control posture only: USD base currency, multisig required, threshold 3, and master vault KORENET-MASTER-VAULT-001.",
+      "classification": "VERIFIED_CALCULATION",
+      "source": "config/treasury/treasury-accounts-global.yaml and config/treasury/pipeline-project-treasury.proposal.yaml",
+      "calculation": "Compared 4 of 4 mirrored control fields; all equal.",
+      "confidence": "HIGH"
+    },
+    {
+      "finding": "The GlobalPipelines runtime validates the proposal at startup and exposes non-executable proposal status.",
+      "classification": "VERIFIED_BEHAVIOR",
+      "source": "korenet_infrastructure/orchestration/globalpipelines_orchestrator.py",
+      "confidence": "HIGH"
+    },
+    {
+      "finding": "The immutable image-build path stages and packages the proposal and canonical Master Treasury registry.",
+      "classification": "VERIFIED_BEHAVIOR",
+      "source": "deploy/globalpipelines/Dockerfile and .github/workflows/globalpipelines-image-build.yml",
+      "confidence": "HIGH"
+    }
+  ],
+  "validation": {
+    "focusedTreasuryTests": {
+      "result": "PASS",
+      "passed": 8,
+      "failed": 0
+    },
+    "affectedTestSuite": {
+      "result": "PASS",
+      "passed": 34,
+      "failed": 0,
+      "files": [
+        "tests/orchestration/test_globalpipelines_orchestrator.py",
+        "tests/deployment/test_globalpipelines_docker_context.py",
+        "tests/runbooks/test_globalpipelines_image_build_workflow.py"
+      ]
+    },
+    "stagedBuildContext": {
+      "result": "PASS",
+      "missingCopySources": 0
+    },
+    "pythonCompilation": "PASS",
+    "yamlParsing": "PASS",
+    "editorDiagnostics": "PASS",
+    "independentValidation": {
+      "result": "PASS",
+      "identityFields": "5/5",
+      "masterControlFields": "4/4",
+      "executionFalseFields": "5/5"
+    }
+  },
+  "sourceHashes": [
+    {
+      "path": "config/pipeline-project-domain-map.yaml",
+      "sha256": "7717788346963629c7fb799dae7d87f5a38b5fb024bcff41d91202f8d4c374c7",
+      "sizeBytes": 4646
+    },
+    {
+      "path": "config/treasury/pipeline-project-treasury.proposal.yaml",
+      "sha256": "439225fdac0edaa04bf318ed2dd45ea83898c4320e2ab72577bb626ff75b89ba",
+      "sizeBytes": 2526
+    },
+    {
+      "path": "config/treasury/treasury-accounts-global.yaml",
+      "sha256": "a9105014ba94023714dc51790c901928485b2fafabcd98716a523fe95dfc3e80",
+      "sizeBytes": 9691
+    },
+    {
+      "path": "korenet_infrastructure/orchestration/globalpipelines_orchestrator.py",
+      "sha256": "c0ffc360f024526df6c9426f09dac54631a3fb7147e33e26d3bbe8b6f963a155",
+      "sizeBytes": 39653
+    },
+    {
+      "path": "deploy/globalpipelines/Dockerfile",
+      "sha256": "15b378bcb6f0a0c9ef84c1cfeeadd55a8f45212b6a87028ac46e3d496da3cb3d",
+      "sizeBytes": 1524
+    },
+    {
+      "path": ".github/workflows/globalpipelines-image-build.yml",
+      "sha256": "54b8925207b6a9e3ae764b1dfce6717fce3eb46d2f2642c1cb82d195af9582d2",
+      "sizeBytes": 11372
+    },
+    {
+      "path": "tests/orchestration/test_globalpipelines_orchestrator.py",
+      "sha256": "af94c3780c7ccf7856fb4faf781d2c31dadd625405459df5a6260ba33516a632",
+      "sizeBytes": 12669
+    },
+    {
+      "path": "tests/deployment/test_globalpipelines_docker_context.py",
+      "sha256": "891c73b0140936da98def3b4a9c8fc7fc12b8132b00fc67ab58201867e2ad4ab",
+      "sizeBytes": 2121
+    },
+    {
+      "path": "tests/runbooks/test_globalpipelines_image_build_workflow.py",
+      "sha256": "a6c4e7a8e5413a5d0236be59335f6a4010ec67e8ae916971fb3e084d98d02a2c",
+      "sizeBytes": 4732
+    }
+  ],
+  "notVerified": {
+    "liveRegistration": false,
+    "registrationLedgerWriteback": false,
+    "vaultCreated": false,
+    "vaultInitialized": false,
+    "vaultFunded": false,
+    "masterVaultSyncExecuted": false,
+    "balanceAvailable": false,
+    "reason": "No independent registration-ledger receipt, registered vault record, authorized writeback receipt, funding evidence, initialization receipt, or Master Vault synchronization receipt was supplied or retrieved."
+  },
+  "execution": {
+    "enabled": false,
+    "movementExecuted": false,
+    "fundingExecuted": false,
+    "runbookExecuted": false,
+    "confirmationPhraseConsumed": false,
+    "pnrPreflightInvoked": false
+  },
+  "conclusion": "PROPOSAL_IMPLEMENTED_AND_VERIFIED; LIVE_REGISTRATION_AND_VAULT_OPERATIONS_NOT_VERIFIED"
+}

@@ -10,6 +10,12 @@ spec:
   selector:
     app: mcp-graph
   type: ClusterIP
+  # Defense-in-depth for the single-replica session-affinity fix in
+  # deployment.yaml: pins a given source to the same pod if replicas ever go >1.
+  sessionAffinity: ClientIP
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 10800
   ports:
     - name: health
       port: 8080

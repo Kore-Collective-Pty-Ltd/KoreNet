@@ -147,20 +147,20 @@ def create_investec_nostro_vault_with_escrow():
 
         if response.status_code == 200:
             result = response.json()
-            logger.info("âœ… Investec nostro vault with escrow created successfully!")
+            logger.info("✅ Investec nostro vault with escrow created successfully!")
             logger.info(f"Vault ID: {result.get('vaultId', 'N/A')}")
             logger.info(f"Status: {result.get('status', 'N/A')}")
             logger.info(f"Escrow Enabled: {result.get('escrowEnabled', 'N/A')}")
             return result
         else:
             logger.error(
-                f"âŒ Failed to create Investec nostro vault: {response.status_code}"
+                f"❌ Failed to create Investec nostro vault: {response.status_code}"
             )
             logger.error(f"Response: {response.text}")
             return None
 
     except RequestException as e:
-        logger.error(f"âŒ Request failed: {str(e)}")
+        logger.error(f"❌ Request failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response body: {e.response.text}")
         raise
@@ -177,7 +177,7 @@ def configure_trc20_wallet_pairing(vault_id, tron_address):
     }
 
     if not tron_address.startswith("T") or len(tron_address) != 34:
-        logger.error(f"âŒ Invalid TRON address format: {tron_address}")
+        logger.error(f"❌ Invalid TRON address format: {tron_address}")
         return None
 
     pairing_request = {
@@ -207,20 +207,20 @@ def configure_trc20_wallet_pairing(vault_id, tron_address):
 
         if response.status_code == 200:
             result = response.json()
-            logger.info("âœ… TRC20 wallet pairing configured successfully!")
+            logger.info("✅ TRC20 wallet pairing configured successfully!")
             logger.info(f"Pairing ID: {result.get('pairingId', 'N/A')}")
             logger.info(f"Wallet Address: {result.get('walletAddress', 'N/A')}")
             logger.info(f"Status: {result.get('status', 'N/A')}")
             return result
         else:
             logger.error(
-                f"âŒ Failed to configure TRC20 wallet pairing: {response.status_code}"
+                f"❌ Failed to configure TRC20 wallet pairing: {response.status_code}"
             )
             logger.error(f"Response: {response.text}")
             return None
 
     except RequestException as e:
-        logger.error(f"âŒ Request failed: {str(e)}")
+        logger.error(f"❌ Request failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response body: {e.response.text}")
         raise
@@ -268,20 +268,20 @@ def test_usdt_trc20_transfer_capability(vault_id, tron_address):
 
         if response.status_code == 200:
             result = response.json()
-            logger.info("âœ… USDT TRC20 transfer capability verified!")
+            logger.info("✅ USDT TRC20 transfer capability verified!")
             logger.info(f"Test Result: {result.get('testResult', 'N/A')}")
             logger.info(f"Blockchain Ready: {result.get('blockchainReady', 'N/A')}")
             logger.info(f"Transfer Capability: {result.get('transferCapable', 'N/A')}")
             return result
         else:
             logger.error(
-                f"âŒ Failed to test USDT transfer capability: {response.status_code}"
+                f"❌ Failed to test USDT transfer capability: {response.status_code}"
             )
             logger.error(f"Response: {response.text}")
             return None
 
     except RequestException as e:
-        logger.error(f"âŒ Request failed: {str(e)}")
+        logger.error(f"❌ Request failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response body: {e.response.text}")
         raise
@@ -289,7 +289,7 @@ def test_usdt_trc20_transfer_capability(vault_id, tron_address):
 
 def verify_vault_operational_status(vault_id):
     """Verify that the vault is operational and ready for transfers"""
-    logger.info("âœ… VERIFYING VAULT OPERATIONAL STATUS")
+    logger.info("✅ VERIFYING VAULT OPERATIONAL STATUS")
 
     headers = {
         "Authorization": f"Bearer {get_auth_token()}",
@@ -316,12 +316,12 @@ def verify_vault_operational_status(vault_id):
 
             return True
         else:
-            logger.error(f"âŒ Failed to get vault status: {response.status_code}")
+            logger.error(f"❌ Failed to get vault status: {response.status_code}")
             logger.error(f"Response: {response.text}")
             return False
 
     except RequestException as e:
-        logger.error(f"âŒ Request failed: {str(e)}")
+        logger.error(f"❌ Request failed: {str(e)}")
         return False
 
 
@@ -404,7 +404,7 @@ def main():
     """Main execution function"""
     logger.info("=" * 80)
     logger.info(
-        "ðŸš€ CREATING 50M USDT TRC20 ESCROW: MARJORIE BINGHAM NOSTRO â†” INVESTEC VAULT"
+        "ðŸš€ CREATING 50M USDT TRC20 ESCROW: MARJORIE BINGHAM NOSTRO ↔ INVESTEC VAULT"
     )
     logger.info("=" * 80)
 
@@ -415,7 +415,7 @@ def main():
         vault_result = create_investec_nostro_vault_with_escrow()
 
         if not vault_result:
-            logger.error("âŒ Failed to create Investec nostro vault with escrow")
+            logger.error("❌ Failed to create Investec nostro vault with escrow")
             sys.exit(1)
 
         vault_id = vault_result.get("vaultId")
@@ -429,7 +429,7 @@ def main():
             vault_id, tron_address
         )
 
-        logger.info("\nâœ… STEP 4: Verifying Vault Operational Status...")
+        logger.info("\n✅ STEP 4: Verifying Vault Operational Status...")
         is_operational = verify_vault_operational_status(vault_id)
 
         # Step 5: Generate documentation
@@ -448,13 +448,13 @@ def main():
         logger.info(f"   Bank: {MARJORIE_BINGHAM_NOSTRO['bank_name']}")
         logger.info(f"   SWIFT: {MARJORIE_BINGHAM_NOSTRO['swift_code']}")
         logger.info(f"   TRON Address: {tron_address}")
-        logger.info(f"   Escrow Enabled: âœ… YES")
-        logger.info(f"   TRC20 Paired: {'âœ… YES' if tron_result else 'âŒ NO'}")
+        logger.info(f"   Escrow Enabled: ✅ YES")
+        logger.info(f"   TRC20 Paired: {'✅ YES' if tron_result else '❌ NO'}")
         logger.info(
-            f"   Transfer Ready: {'âœ… YES' if transfer_test_result else 'âŒ NO'}"
+            f"   Transfer Ready: {'✅ YES' if transfer_test_result else '❌ NO'}"
         )
-        logger.info(f"   Operational: {'âœ… YES' if is_operational else 'âŒ NO'}")
-        logger.info(f"   Production Mode: âœ… ENABLED")
+        logger.info(f"   Operational: {'✅ YES' if is_operational else '❌ NO'}")
+        logger.info(f"   Production Mode: ✅ ENABLED")
 
         if is_operational and tron_result and transfer_test_result:
             logger.info(
@@ -462,13 +462,13 @@ def main():
             )
         else:
             logger.warning(
-                "\nâš ï¸  Vault escrow facility created but may need additional configuration"
+                "\n⚠️  Vault escrow facility created but may need additional configuration"
             )
 
         return documentation
 
     except Exception as e:
-        logger.error(f"âŒ Fatal error during vault escrow creation: {str(e)}")
+        logger.error(f"❌ Fatal error during vault escrow creation: {str(e)}")
         sys.exit(1)
 
 

@@ -22,8 +22,9 @@ public sealed class DataSovereigntyGuard : IDataSovereigntyGuard
     // SA banks are all within the ZA data residency zone
     private static readonly HashSet<string> SouthAfricanBankCodes = new(StringComparer.OrdinalIgnoreCase)
     {
-        "ABSA", "FNB", "NED", "CAP", "STD", "INV",
-        "ABSAZAJJ", "FIABORJ1", "NEDSZAJJ", "CABORJ1", "SBZAZAJJ"
+        "ABSA", "FNB", "NED", "CAP", "STD", "INV", "BIDVEST",
+        "ABSAZAJJ", "FIRNZAJJ", "NEDSZAJJ", "CABLZAJJ", "SBZAZAJJ",
+        "IVESZAJJ", "BIDBZAJJ"
     };
 
     public DataSovereigntyGuard(
@@ -119,7 +120,7 @@ public sealed class DataSovereigntyGuard : IDataSovereigntyGuard
         lock (_auditLock)
         {
             _auditLog.Add(entry);
-            // Keep in-memory log bounded; persistent storage is in SQL ledger
+            // Keep the process-local diagnostic view bounded. It is not durable evidence.
             if (_auditLog.Count > 10_000)
                 _auditLog.RemoveRange(0, _auditLog.Count - 5_000);
         }

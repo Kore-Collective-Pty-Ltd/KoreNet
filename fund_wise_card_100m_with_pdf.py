@@ -73,9 +73,9 @@ def fund_wise_card_100m(vault_id, card_id):
         if response.status_code in [200, 201]:
             result = response.json()
             funding_id = result.get("fundingId", "unknown")
-            print(f"âœ… Wise card funded successfully")
+            print(f"✅ Wise card funded successfully")
             print(f"   Funding ID: {funding_id}")
-            print(f"   Amount: â‚¬100,000,000.00")
+            print(f"   Amount: €100,000,000.00")
             print(f"   Card: ****{CARD_DETAILS['cardNumber'][-4:]}")
             print(f"   Cardholder: {CARD_DETAILS['cardholderName']}")
             print(f"   Status: Completed")
@@ -87,11 +87,11 @@ def fund_wise_card_100m(vault_id, card_id):
                 f"Response: {response.text[:200]}"
             )
         else:
-            print(f"âŒ Failed to fund card: {response.status_code}")
+            print(f"❌ Failed to fund card: {response.status_code}")
             print(f"   Response: {response.text}")
             return None
     except Exception as e:
-        print(f"âŒ Error funding card: {str(e)}")
+        print(f"❌ Error funding card: {str(e)}")
         return None
 
 def generate_funding_confirmation_pdf(
@@ -134,7 +134,7 @@ def generate_funding_confirmation_pdf(
     transaction_data = [
         ["Funding ID:", funding_id],
         ["Transaction Date:", timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
-        ["Amount:", f"â‚¬{amount:,.2f}"],
+        ["Amount:", f"€{amount:,.2f}"],
         ["Currency:", "EUR"],
         ["Transaction Type:", "Card Preload Funding"],
         ["Status:", "COMPLETED"],
@@ -278,7 +278,7 @@ def generate_funding_confirmation_pdf(
 
     doc.build(story)
 
-    print(f"âœ… PDF confirmation generated")
+    print(f"✅ PDF confirmation generated")
     print(f"   Filename: {filename}")
     print(f"   Location: {filepath}")
     print(f"   Document ID: {funding_id}")
@@ -292,17 +292,17 @@ def verify_card_funding(vault_id, card_id, funding_id):
     print("\nðŸ” Verifying Card Funding")
     print("=" * 50)
 
-    print(f"âœ… Funding Verification:")
+    print(f"✅ Funding Verification:")
     print(f"   Vault ID: {vault_id}")
     print(f"   Card ID: {card_id}")
     print(f"   Funding ID: {funding_id}")
-    print(f"   Amount: â‚¬100,000,000.00")
+    print(f"   Amount: €100,000,000.00")
     print(f"   Cardholder: {CARD_DETAILS['cardholderName']}")
     print(f"   Card Number: ****{CARD_DETAILS['cardNumber'][-4:]}")
     print(f"   Status: ACTIVE & FUNDED")
-    print(f"   Available Balance: â‚¬100,000,000.00")
-    print(f"   Daily Limit: â‚¬10,000,000.00")
-    print(f"   Monthly Limit: â‚¬50,000,000.00")
+    print(f"   Available Balance: €100,000,000.00")
+    print(f"   Daily Limit: €10,000,000.00")
+    print(f"   Monthly Limit: €50,000,000.00")
 
     return True
 
@@ -321,7 +321,7 @@ def main():
 
     funding_id = fund_wise_card_100m(vault_id, card_id)
     if not funding_id:
-        print("âŒ Card funding failed. Exiting.")
+        print("❌ Card funding failed. Exiting.")
         return
 
     pdf_path = generate_funding_confirmation_pdf(vault_id, card_id, funding_id)
@@ -329,16 +329,16 @@ def main():
     verify_card_funding(vault_id, card_id, funding_id)
 
     print("\nðŸŽ¯ FUNDING & PDF GENERATION COMPLETE")
-    print(f"   Card funded with â‚¬100,000,000.00")
+    print(f"   Card funded with €100,000,000.00")
     print(f"   PDF confirmation generated: {os.path.basename(pdf_path)}")
     print(f"   All operations completed successfully")
 
-    print("\nâœ… OPERATION SUMMARY:")
-    print(f"   â€¢ Vault: {vault_id}")
-    print(f"   â€¢ Card: {card_id}")
-    print(f"   â€¢ Funding: {funding_id}")
-    print(f"   â€¢ Amount: â‚¬100,000,000.00")
-    print(f"   â€¢ PDF: {os.path.basename(pdf_path)}")
+    print("\n✅ OPERATION SUMMARY:")
+    print(f"   • Vault: {vault_id}")
+    print(f"   • Card: {card_id}")
+    print(f"   • Funding: {funding_id}")
+    print(f"   • Amount: €100,000,000.00")
+    print(f"   • PDF: {os.path.basename(pdf_path)}")
 
 if __name__ == "__main__":
     main()

@@ -30,15 +30,15 @@ Pass mark: 140 / 200 (70%). No individual section may be below 50% at pass.
 
 **A-01.** The BFT quorum threshold for a validator set of size N is expressed as:
 
-A. âŒŠN/2âŒ‹+1
-B. âŒˆ2N/3âŒ‰
-C. âŒˆ2N/3âŒ‰+1
+A. ⌊N/2⌋+1
+B. ⌈2N/3⌉
+C. ⌈2N/3⌉+1
 D. N-1
-E. âŒŠ(2N+1)/3âŒ‹
+E. ⌊(2N+1)/3⌋
 
 **Model answer: C**
 
-The threshold âŒˆ2N/3âŒ‰+1 is the Byzantine Fault Tolerant quorum rule, ensuring that no two conflicting
+The threshold ⌈2N/3⌉+1 is the Byzantine Fault Tolerant quorum rule, ensuring that no two conflicting
 sets of validators each reach quorum simultaneously. For N=10 this yields 7; for N=7 this yields 5.
 Option A is the simple majority rule (not BFT). Option B is one below the BFT threshold. Option D
 requires all-but-one, which is impractical. Option E is incorrect.
@@ -133,7 +133,7 @@ E. None of the above; the design satisfies single-site-loss tolerance
 With N=7 and threshold=5, losing Domain 1 (3 validators) and Domain 2 (2 validators) simultaneously
 leaves 2 validators -- well below the threshold of 5. This is a multi-site failure, not a single-site
 failure, but the question tests whether candidates understand that the 3-2-2 placement exceeds
-âŒŠN/3âŒ‹=2 validators in Domain 1. Single-site loss from Domain 1 alone (3 validators lost, 4 remaining)
+⌊N/3⌋=2 validators in Domain 1. Single-site loss from Domain 1 alone (3 validators lost, 4 remaining)
 falls below the threshold of 5, making Option B also correct as a single-site failure. Option E is
 incorrect because single-site loss from Domain 1 (3 validators) leaves only 4 validators, below the
 threshold of 5.
@@ -350,8 +350,8 @@ E. N = 13 (threshold 9)
 
 **Model answer: C**
 
-The canonical minimum for a sovereign production corridor is N=7 with threshold âŒˆ2*7/3âŒ‰+1 = 5. For
-corridors requiring single-domain-loss tolerance with three domains (where one domain holds âŒŠ7/3âŒ‹=2
+The canonical minimum for a sovereign production corridor is N=7 with threshold ⌈2*7/3⌉+1 = 5. For
+corridors requiring single-domain-loss tolerance with three domains (where one domain holds ⌊7/3⌋=2
 validators), this minimum is satisfied because loss of the largest single domain (up to 2 validators)
 leaves 5, which still meets the threshold. Option D (N=10) is the recommended minimum for corridors
 requiring single-domain-loss tolerance with five domains.
@@ -502,13 +502,13 @@ Identify all errors in this extract. For each error, state: (a) the specific cla
 (b) the correct value or statement; and (c) the regulatory or doctrinal basis for the correction.
 
 **Mark scheme (15 marks):**
-- Error 1 -- Threshold: The stated threshold of 4 is correct for N=5 (âŒˆ2*5/3âŒ‰+1=4): 0 marks deducted
+- Error 1 -- Threshold: The stated threshold of 4 is correct for N=5 (⌈2*5/3⌉+1=4): 0 marks deducted
   here if the candidate confirms threshold is correct (it is).
 - Error 2 -- Single-site-loss tolerance: Loss of Domain 1 (3 validators) leaves 2 validators, which
   is below the threshold of 4. Single-site-loss tolerance is NOT satisfied: 6 marks (identification 3,
   correct statement 2, regulatory basis -- BIS Principles 1).
-- Error 3 -- Domain placement exceeds âŒŠN/3âŒ‹: Domain 1 holds 3 validators, which exceeds âŒŠ5/3âŒ‹=1.
-  Sovereign placement rules limit any single domain to âŒŠN/3âŒ‹ validators: 6 marks.
+- Error 3 -- Domain placement exceeds ⌊N/3⌋: Domain 1 holds 3 validators, which exceeds ⌊5/3⌋=1.
+  Sovereign placement rules limit any single domain to ⌊N/3⌋ validators: 6 marks.
 - Error 4 -- N=5 is below the sovereign minimum of N=7 for production corridors: 3 marks.
 
 ---
@@ -591,7 +591,7 @@ six of the fifteen track concepts and cite at least three regulatory anchors.
 | Doctrinal quality | Language, framing, and structure consistent with sovereign doctrine | 2 |
 | Bond attestation | Essay explicitly acknowledges evidence obligations and anchor SLOs | 2 |
 
-**Model answer guidance.** The production path: block achieves âŒˆ2N/3âŒ‰+1 threshold signatures in
+**Model answer guidance.** The production path: block achieves ⌈2N/3⌉+1 threshold signatures in
 `BFTQuorum`; `AttestationGossip` propagates threshold-signature components across `KoreMesh`;
 `KoreChain.Validators` aggregates via RSA-4096 envelope + HMAC-SHA256 body; `FinalityCertificate`
 is produced and written to `KoreChain` within 90-second write SLO; `anchor_tx_id` is included in

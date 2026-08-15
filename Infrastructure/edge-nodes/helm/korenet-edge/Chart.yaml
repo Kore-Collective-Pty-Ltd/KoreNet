@@ -1,9 +1,9 @@
 apiVersion: v2
 name: korenet-edge
-description: KoreNet Edge Node - Local bank compliance and transaction relay server
+description: KoreNet shadow-only EdgeNode observer, BIC-scoped bank MCP, and namespace-local mTLS gateway
 type: application
-version: 7.7.7
-appVersion: "7.7.7"
+version: 7.7.8
+appVersion: "7.7.8"
 keywords:
   - korenet
   - edge-node

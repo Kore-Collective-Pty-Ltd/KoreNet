@@ -32,7 +32,7 @@ Authenticated (`Bearer` JWT). These call FNB using `FnbApi__*` configuration.
 | `GET /api/v1/fnb/payments/status/{instructionId}` | `GET {RtcBaseUrl}/payments/status/{instructionId}` |
 | `GET /api/v1/fnb/payments/history` | `GET {RtcBaseUrl}/payments/history` |
 
-Orchestrator RTC rail (existing): `POST /api/v1/rtc/submit` � when `FnbApi:RtcLive=true` and OAuth credentials are present, submits via FNB Connect instead of returning `PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE`.
+Orchestrator RTC rail (existing): `POST /api/v1/rtc/submit` - when `FnbApi:RtcLive=true` and OAuth credentials are present, submits via FNB Connect instead of returning `PAYSHAP_PRODUCTION_BACKEND_UNAVAILABLE`.
 
 ## Configuration (`appsettings` / Helm)
 

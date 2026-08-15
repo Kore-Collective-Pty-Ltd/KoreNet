@@ -34,16 +34,16 @@ Only the Lead Faculty may:
 
 | Week | Theme | Sessions | Assessment milestone |
 |---|---:|---|---|
-| 1 | Sovereign doctrine and pillar overview | 2 Ã— 3 h | None (orientation week) |
-| 2 | `GenesisPipeline` and `ValidatorDossier` deep-dive | 2 Ã— 3 h | Pillar card submission |
-| 3 | BFT quorum maths and topology design | 2 Ã— 3 h | Quorum design exercise (formative) |
-| 4 | Epoch rotation and key hygiene | 2 Ã— 3 h | ADR-1 draft submission |
-| 5 | Slashing conditions and `BondSlashSchedule` | 2 Ã— 3 h | ADR-1 peer review |
-| 6 | Validator observability (`DriftScore`, `QuestLedger`) | 2 Ã— 3 h | Lab runbook exercise |
-| 7 | Disaster recovery and `ConsensusReplay` | 2 Ã— 3 h | ADR-2 draft submission |
-| 8 | Evidence doctrine and regulatory anchors | 2 Ã— 3 h | ADR-2 peer review |
-| 9 | Case scenario facilitation -- Active cases C-01 to C-05 | 1 Ã— 5 h facilitated | Case scenario oral (summative 30%) |
-| 10 | Case scenario facilitation -- Active cases C-06 to C-10 | 1 Ã— 5 h facilitated | Written examination (summative 70%) |
+| 1 | Sovereign doctrine and pillar overview | 2 × 3 h | None (orientation week) |
+| 2 | `GenesisPipeline` and `ValidatorDossier` deep-dive | 2 × 3 h | Pillar card submission |
+| 3 | BFT quorum maths and topology design | 2 × 3 h | Quorum design exercise (formative) |
+| 4 | Epoch rotation and key hygiene | 2 × 3 h | ADR-1 draft submission |
+| 5 | Slashing conditions and `BondSlashSchedule` | 2 × 3 h | ADR-1 peer review |
+| 6 | Validator observability (`DriftScore`, `QuestLedger`) | 2 × 3 h | Lab runbook exercise |
+| 7 | Disaster recovery and `ConsensusReplay` | 2 × 3 h | ADR-2 draft submission |
+| 8 | Evidence doctrine and regulatory anchors | 2 × 3 h | ADR-2 peer review |
+| 9 | Case scenario facilitation -- Active cases C-01 to C-05 | 1 × 5 h facilitated | Case scenario oral (summative 30%) |
+| 10 | Case scenario facilitation -- Active cases C-06 to C-10 | 1 × 5 h facilitated | Written examination (summative 70%) |
 
 ---
 
@@ -111,19 +111,19 @@ tolerance requirement; can compute t_agg; and can demonstrate single-site-loss t
 - Begin with the three threshold formulas on the board. Require candidates to derive the BFT
   threshold formula from first principles (not simply memorise it).
 - The key derivation: if threshold T and N validators, we need no two disjoint sets of T validators.
-  With â‰¤ f Byzantine validators, we need T > N/2 + f, which with f < N/3 yields T â‰¥ âŒˆ2N/3âŒ‰+1.
+  With ≤ f Byzantine validators, we need T > N/2 + f, which with f < N/3 yields T ≥ ⌈2N/3⌉+1.
 - Fault-domain placement exercise: give candidates N=10, three domains, and ask them to find all
   placements that satisfy single-site-loss tolerance. Only the 2+2+2+2+2 (five domains) or specific
   placements work. Run candidates through the verification: for each placement, show that the
-  largest domain holds â‰¤ âŒŠN/3âŒ‹ validators.
-- t_agg calculation: t_agg = t_gossip Ã— âŒˆlogâ‚‚(N)âŒ‰ + 0.5 Ã— (N - threshold + 1). Require candidates
+  largest domain holds ≤ ⌊N/3⌋ validators.
+- t_agg calculation: t_agg = t_gossip × ⌈log₂(N)⌉ + 0.5 × (N - threshold + 1). Require candidates
   to apply this formula for N=7, 10, 13 with t_gossip=70ms.
 
 **Common errors.**
-- Candidates use âŒˆ2N/3âŒ‰ without the +1. This is the most common error. Run a specific drill on
+- Candidates use ⌈2N/3⌉ without the +1. This is the most common error. Run a specific drill on
   the +1 and its origin (ties must not be possible at exactly the threshold).
 - Candidates believe single-site-loss tolerance is satisfied if each domain holds fewer than half
-  the validators. This is wrong. The correct bound is âŒŠN/3âŒ‹ per domain.
+  the validators. This is wrong. The correct bound is ⌊N/3⌋ per domain.
 
 ---
 
@@ -133,7 +133,7 @@ tolerance requirement; can compute t_agg; and can demonstrate single-site-loss t
 requirement, and design the pre-distribution window timing.
 
 **Faculty notes.**
-- Tier hierarchy walkthrough: Operational â†’ Epoch â†’ Root. Each tier has a different custody model.
+- Tier hierarchy walkthrough: Operational → Epoch → Root. Each tier has a different custody model.
   Spend 45 minutes on the specific HSM requirements for each tier.
 - Ceremony simulation: run a 30-minute table-top key rotation ceremony. Assign roles: presiding
   Architect, epoch HSM operator, two custodians. Walk through each step, producing mock evidence
@@ -212,8 +212,8 @@ alert threshold; query the `QuestLedger`; and produce a compliant observability 
 test evidence record; and explain the regulatory basis for quarterly DR testing.
 
 **Faculty notes.**
-- The DR test sequence: quorum halt (controlled) â†’ checkpoint identify â†’ `ConsensusReplay` invoke
-  â†’ hash compare â†’ evidence record produce.
+- The DR test sequence: quorum halt (controlled) → checkpoint identify → `ConsensusReplay` invoke
+  → hash compare → evidence record produce.
 - Emphasise: the maximum checkpoint interval is 24 epochs. Any corridor with a checkpoint interval
   > 24 epochs has a DR risk that must be documented in an ADR.
 - DR command walkthrough: run the `korecli validator-operations consensus-replay` command in the
@@ -355,16 +355,16 @@ threshold. BIS Principles apply."
 
 *Faculty score: 7/10.* Deduction: "equals the threshold" is incorrect; threshold must be strictly
 less than or equal to the active count, but the statement suggests the design is marginal. Should
-state: "Leaving 7 validators, which meets the threshold of 7 (7 â‰¥ 7). BIS Principles Principle 17
+state: "Leaving 7 validators, which meets the threshold of 7 (7 ≥ 7). BIS Principles Principle 17
 specifically governs this requirement." The candidate should also demonstrate the single-site-loss
-tolerance mathematically (âŒŠ10/3âŒ‹=3; largest domain holds 3; 3 â‰¤ âŒŠ10/3âŒ‹; satisfied).
+tolerance mathematically (⌊10/3⌋=3; largest domain holds 3; 3 ≤ ⌊10/3⌋; satisfied).
 
 *Candidate response (sample B):* "N=7 with threshold 5 in three domains (3-2-2). Losing domain 1
 (3 validators) leaves 4, below threshold 5. Design does not satisfy BIS requirements. Recommend N=10
 with five domains (2-2-2-2-2)."
 
 *Faculty score: 9/10.* The candidate correctly identifies that N=7 in a 3-2-2 placement fails and
-proposes the correct N=10. Deduction: does not compute threshold for N=10 (âŒˆ2*10/3âŒ‰+1=7). Full
+proposes the correct N=10. Deduction: does not compute threshold for N=10 (⌈2*10/3⌉+1=7). Full
 marks would require the threshold calculation.
 
 ---
@@ -464,7 +464,7 @@ Each candidate's progress must be recorded in the programme register by the Lead
 | Bond notations (count) | All | | | |
 | Credential outcome | 10 | | Pass / Fail / Referred | |
 
-The credential outcome is PASS if: written examination â‰¥ 140/200; no section below 50%; no
+The credential outcome is PASS if: written examination ≥ 140/200; no section below 50%; no
 outstanding MAJOR Bond infraction; all summative milestones submitted.
 
 ---

@@ -51,6 +51,15 @@ from reportlab.platypus import (
 REPO_ROOT = Path(__file__).parent
 LOGO_PATH = REPO_ROOT / "artifacts" / "treasury" / "assets" / "image1.png"
 
+# Fail-closed custody-registration guard (anti-fabrication rollout #3): this
+# generator asserts Depository registration with Clearstream, Euroclear and DTCC
+# for the treasury bill's ISIN. Refuse to emit unless a VERIFIABLE external CSD
+# confirmation is configured (KORE_CUSTODY_CONFIRMATIONS); never fabricate.
+sys.path.insert(0, str(REPO_ROOT / "services" / "shared"))
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 tz = pytz.timezone("Africa/Johannesburg")
 NOW = datetime.now(tz)
 TIMESTAMP_STR = NOW.strftime("%Y%m%d_%H%M%S")
@@ -1653,6 +1662,12 @@ def main():
     # Create output directory
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     print(f"Output directory: {OUTPUT_DIR}\n")
+
+    # Fail-closed: refuse to emit Depository/Custodial certificates asserting CSD
+    # registration for this ISIN unless verifiable external confirmations exist
+    # for every CSD the certificates claim (Clearstream, Euroclear, DTCC).
+    for _csd in ("CLEARSTREAM", "EUROCLEAR", "DTCC"):
+        require_verified_custody_registration(_csd, ISIN)
 
     # Step 1: Generate all LICK signatures
     print("Step 1: Generating all 27 LICK HMAC-SHA256 signatures...")

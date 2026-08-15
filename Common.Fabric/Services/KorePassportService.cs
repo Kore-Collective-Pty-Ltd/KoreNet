@@ -280,7 +280,10 @@ IsValid = await ValidateLickSignatureAsync(lickTs, lickSig, string.Empty)
                     ?? _configuration["JWT:SecretKey"]
                     ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
                     ?? Environment.GetEnvironmentVariable("JWT_SECRET")
-                    ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
+                    ?? throw new InvalidOperationException(
+                        "JWT signing secret is not configured. Supply JwtValidation:SecretKey, "
+                        + "JWT:SecretKey, JWT_SECRET_KEY or JWT_SECRET from Key Vault. "
+                        + "Refusing to sign with a built-in fallback.");
                 
                 var key = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret));
                 var credentials = new Microsoft.IdentityModel.Tokens.SigningCredentials(key, Microsoft.IdentityModel.Tokens.SecurityAlgorithms.HmacSha256);
@@ -319,7 +322,10 @@ IsValid = await ValidateLickSignatureAsync(lickTs, lickSig, string.Empty)
                     ?? _configuration["JWT:SecretKey"]
                     ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY")
                     ?? Environment.GetEnvironmentVariable("JWT_SECRET")
-                    ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade";
+                    ?? throw new InvalidOperationException(
+                        "JWT signing secret is not configured. Supply JwtValidation:SecretKey, "
+                        + "JWT:SecretKey, JWT_SECRET_KEY or JWT_SECRET from Key Vault. "
+                        + "Refusing to sign with a built-in fallback.");
                 
                 var key = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret));
                 

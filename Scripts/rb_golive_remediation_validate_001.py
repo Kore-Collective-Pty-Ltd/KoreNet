@@ -49,6 +49,9 @@ Parameters (KORENET_RUNBOOK_PARAMETERS JSON object):
     approvedExecution  : required true for a non-dry-run publish.
     namespace          : optional Service Bus namespace (default korenet-servicebus).
     topic              : optional topic name (default pnr.readiness).
+    window             : optional settlement window identifier required by the
+                         reconciliation/exceptions endpoints (default 24h;
+                         env KORENET_SETTLEMENT_WINDOW).
 """
 
 from __future__ import annotations
@@ -58,6 +61,7 @@ import os
 import sys
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -66,8 +70,22 @@ from typing import Any
 
 RUNBOOK_ID = "RB-GOLIVE-REMEDIATION-VALIDATE-001"
 DEFAULT_NAMESPACE = "korenet-servicebus"
-DEFAULT_TOPIC = "pnr.readiness"
-DEFAULT_API_BASE = "http://korenet-api.default.svc.cluster.local"
+# The readiness verdict is published to the canonical PNR event topic
+# (korenet-pnr-events) with subject=eventType (pnr.ready / pnr.not.ready) so the
+# existing PNR consumers can filter it. A standalone "pnr.readiness" topic has no
+# subscribers, so the verdict would land with no consumer (verified 2026-07-23:
+# korenet-pnr-events has 8 subscriptions, pnr.readiness has 0). The pnr.ready /
+# pnr.not.ready events are declared alongside the other pnr.* events in
+# config/pnr/pnr-control-plane.yaml, which share this event bus.
+DEFAULT_TOPIC = "korenet-pnr-events"
+# The /api/v1/korenet/settlement/* observability routes (reconciliation, exceptions,
+# totals) are served by the korenet FastAPI app, reachable in-cluster at
+# korenet-infrastructure-fastapi.default:8000. The .NET korenet-api gateway
+# (korenet-api.default:8080) returns HTTP 404 for ALL of these paths, so it must
+# NOT be used as the default base (verified 2026-07-23).
+DEFAULT_API_BASE = "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000"
+# The settlement reconciliation/exceptions endpoints REQUIRE a ?window= identifier.
+DEFAULT_WINDOW = "24h"
 READY_EVENT = "pnr.ready"
 NOT_READY_EVENT = "pnr.not.ready"
 HTTP_TIMEOUT_SECONDS = 10
@@ -123,6 +141,16 @@ class RunbookContext:
     @property
     def topic(self) -> str:
         return str(self._param("topic") or DEFAULT_TOPIC).strip()
+
+    @property
+    def window(self) -> str:
+        # Settlement window identifier required by the reconciliation/exceptions
+        # endpoints. Free-form string matched by the backend (e.g. "24h").
+        return str(
+            self._param("window")
+            or os.environ.get("KORENET_SETTLEMENT_WINDOW")
+            or DEFAULT_WINDOW
+        ).strip()
 
     @property
     def api_base(self) -> str:
@@ -264,11 +292,14 @@ def evaluate_steps(ctx: RunbookContext) -> list[dict[str, Any]]:
     pnr, pnr_err = http_get_json(
         f"{ctx.pnr_base}/api/v1/pnr/go-live/status", ctx.pnr_token
     )
+    window_qs = urllib.parse.urlencode({"window": ctx.window})
     recon, recon_err = http_get_json(
-        f"{ctx.api_base}/api/v1/korenet/settlement/reconciliation", ctx.auth_token
+        f"{ctx.api_base}/api/v1/korenet/settlement/reconciliation?{window_qs}",
+        ctx.auth_token,
     )
     exceptions, exc_err = http_get_json(
-        f"{ctx.api_base}/api/v1/korenet/settlement/exceptions", ctx.auth_token
+        f"{ctx.api_base}/api/v1/korenet/settlement/exceptions?{window_qs}",
+        ctx.auth_token,
     )
 
     steps: list[dict[str, Any]] = []

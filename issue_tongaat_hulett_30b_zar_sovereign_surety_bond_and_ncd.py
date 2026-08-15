@@ -40,6 +40,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from tools.isin_registry import ISINRegistry, generate_valid_isin, validate_isin
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 # PDF Generation
 try:
     from reportlab.lib import colors
@@ -204,6 +212,7 @@ class TongaatHulettSovereignSuretyBondIssuer:
 
     def register_isin(self):
         logger.info("Registering ISIN for Sovereign Surety Bond...")
+        require_verified_custody_registration("CLEARSTREAM", self.bond_id)
         self.isin_record = self.isin_registry.register_isin(
             country_code="ZA",
             instrument_type="SOVEREIGN_SURETY_BOND",
@@ -640,6 +649,7 @@ class TongaatHulettCorporateNCDIssuer:
 
     def register_on_clearstream(self) -> Dict[str, Any]:
         logger.info("Registering NCD on Clearstream Banking S.A....")
+        require_verified_custody_registration("CLEARSTREAM", self.isin)
         return {
             "registration_id": self.clearstream_registration_id,
             "platform": "CLEARSTREAM_BANKING_SA",

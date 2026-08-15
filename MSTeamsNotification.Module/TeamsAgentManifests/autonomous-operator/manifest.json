@@ -1,7 +1,7 @@
-{
+﻿{
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.24/MicrosoftTeams.schema.json",
   "manifestVersion": "1.24",
-  "version": "777.7.0",
+  "version": "90.0.0",
   "id": "838c2000-0daf-43db-a934-62a84806f0ab",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -79,7 +79,7 @@
   "copilotAgents": {
     "declarativeAgents": [
       {
-        "id": "da-e27d344e-568d-4d2a-bd46-30207143337a",
+        "id": "da-838c2000-0daf-43db-a934-62a84806f0ab",
         "file": "declarative-agent-manifest.json"
       }
     ]

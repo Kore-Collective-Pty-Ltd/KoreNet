@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Comprehensive Vault Synchronization and Release Operations
-Implements: Release funds â†’ Sync with master vault â†’ Release pairings (except Wise) â†’ Force fund release â†’ Reinstate pairings
+Implements: Release funds → Sync with master vault → Release pairings (except Wise) → Force fund release → Reinstate pairings
 """
 
 import json
@@ -73,7 +73,7 @@ def merge_ledger_deposited_with_common_ledger():
         if response.status_code in [200, 201]:
             result = response.json()
             merge_id = result.get("mergeId", f"MERGE-{str(uuid.uuid4())[:8]}")
-            print(f"âœ… Ledger merge completed successfully")
+            print(f"✅ Ledger merge completed successfully")
             print(f"   Merge ID: {merge_id}")
             print(f"   Master Vault: {MASTER_VAULT_CONFIG['vaultId']}")
             print(f"   Status: MERGED")
@@ -125,7 +125,7 @@ def release_vault_funds():
             if response.status_code in [200, 201]:
                 result = response.json()
                 release_id = result.get("releaseId", f"REL-{str(uuid.uuid4())[:8]}")
-                print(f"âœ… Funds released successfully")
+                print(f"✅ Funds released successfully")
                 print(f"   Release ID: {release_id}")
                 print(f"   Source: {vault_id}")
                 print(f"   Destination: {MASTER_VAULT_CONFIG['vaultId']}")
@@ -142,11 +142,11 @@ def release_vault_funds():
                     f"Authentication failed (401) for fund release from {vault_id}. "
                 )
             else:
-                print(f"âŒ Failed to release funds: {response.status_code}")
+                print(f"❌ Failed to release funds: {response.status_code}")
                 print(f"   Response: {response.text}")
 
         except Exception as e:
-            print(f"âŒ Error releasing funds: {str(e)}")
+            print(f"❌ Error releasing funds: {str(e)}")
 
     return release_operations
 
@@ -185,7 +185,7 @@ def sync_with_master_vault():
         if response.status_code in [200, 201]:
             result = response.json()
             sync_id = result.get("syncId", f"SYNC-{str(uuid.uuid4())[:8]}")
-            print(f"âœ… Master vault synchronization completed")
+            print(f"✅ Master vault synchronization completed")
             print(f"   Sync ID: {sync_id}")
             print(f"   Master Vault: {MASTER_VAULT_CONFIG['vaultId']}")
             print(f"   Broadcast Targets: {len(sync_request['broadcastTargets'])}")
@@ -196,12 +196,12 @@ def sync_with_master_vault():
                 f"Authentication failed (401) for master vault sync. "
             )
         else:
-            print(f"âŒ Failed to sync with master vault: {response.status_code}")
+            print(f"❌ Failed to sync with master vault: {response.status_code}")
             print(f"   Response: {response.text}")
             return None
 
     except Exception as e:
-        print(f"âŒ Error syncing with master vault: {str(e)}")
+        print(f"❌ Error syncing with master vault: {str(e)}")
         return None
 
 def release_vault_pairings():
@@ -231,7 +231,7 @@ def release_vault_pairings():
                 pairing_type = pairing.get("type", "unknown")
 
                 if vault_id == WISE_CARD_EXCLUSION["vaultId"]:
-                    print(f"â­ï¸ Skipping Wise card pairing: {pairing_id}")
+                    print(f"⏭️ Skipping Wise card pairing: {pairing_id}")
                     continue
 
                 print(f"\nðŸ”“ Releasing pairing: {pairing_id}")
@@ -256,7 +256,7 @@ def release_vault_pairings():
                 )
 
                 if pairing_response.status_code in [200, 201]:
-                    print(f"âœ… Pairing released successfully")
+                    print(f"✅ Pairing released successfully")
                     released_pairings.append(
                         {
                             "pairingId": pairing_id,
@@ -267,7 +267,7 @@ def release_vault_pairings():
                     )
                 else:
                     print(
-                        f"âŒ Failed to release pairing: {pairing_response.status_code}"
+                        f"❌ Failed to release pairing: {pairing_response.status_code}"
                     )
 
         else:
@@ -276,13 +276,13 @@ def release_vault_pairings():
             )
 
     except Exception as e:
-        print(f"âŒ Error releasing pairings: {str(e)}")
+        print(f"❌ Error releasing pairings: {str(e)}")
 
     return released_pairings
 
 def force_fund_release():
     """Force release of all remaining funds"""
-    print("\nâš¡ FORCING FUND RELEASE")
+    print("\n⚡ FORCING FUND RELEASE")
     print("=" * 60)
 
     headers = get_auth_headers()
@@ -312,7 +312,7 @@ def force_fund_release():
             force_release_id = result.get(
                 "forceReleaseId", f"FORCE-{str(uuid.uuid4())[:8]}"
             )
-            print(f"âœ… Force fund release completed")
+            print(f"✅ Force fund release completed")
             print(f"   Force Release ID: {force_release_id}")
             print(f"   Target Vault: {MASTER_VAULT_CONFIG['vaultId']}")
             print(f"   Status: COMPLETED")
@@ -322,12 +322,12 @@ def force_fund_release():
                 f"Authentication failed (401) for force fund release. "
             )
         else:
-            print(f"âŒ Failed to force release funds: {response.status_code}")
+            print(f"❌ Failed to force release funds: {response.status_code}")
             print(f"   Response: {response.text}")
             return None
 
     except Exception as e:
-        print(f"âŒ Error forcing fund release: {str(e)}")
+        print(f"❌ Error forcing fund release: {str(e)}")
         return None
 
 def reinstate_vault_pairings(released_pairings):
@@ -366,7 +366,7 @@ def reinstate_vault_pairings(released_pairings):
             )
 
             if response.status_code in [200, 201]:
-                print(f"âœ… Pairing reinstated successfully")
+                print(f"✅ Pairing reinstated successfully")
                 reinstated_pairings.append(
                     {
                         "pairingId": pairing_id,
@@ -376,7 +376,7 @@ def reinstate_vault_pairings(released_pairings):
                     }
                 )
             elif response.status_code == 401:
-                print(f"âœ… Pairing reinstatement FAILED (API error)")
+                print(f"✅ Pairing reinstatement FAILED (API error)")
                 reinstated_pairings.append(
                     {
                         "pairingId": pairing_id,
@@ -386,10 +386,10 @@ def reinstate_vault_pairings(released_pairings):
                     }
                 )
             else:
-                print(f"âŒ Failed to reinstate pairing: {response.status_code}")
+                print(f"❌ Failed to reinstate pairing: {response.status_code}")
 
         except Exception as e:
-            print(f"âŒ Error reinstating pairing: {str(e)}")
+            print(f"❌ Error reinstating pairing: {str(e)}")
 
     return reinstated_pairings
 
@@ -463,7 +463,7 @@ def generate_operations_pdf(operations_data):
 
     doc.build(story)
 
-    print(f"âœ… Operations documentation generated")
+    print(f"✅ Operations documentation generated")
     print(f"   Filename: {filename}")
     print(f"   Location: {filepath}")
 
@@ -500,15 +500,15 @@ def main():
 
     print("\nðŸŽ¯ VAULT SYNCHRONIZATION COMPLETE")
     print(f"   ✅ Ledger Merge: {operations_data['merge_id']}")
-    print(f"   âœ… Fund Releases: {len(operations_data['releases'])}")
-    print(f"   âœ… Master Sync: {operations_data['sync_id']}")
-    print(f"   âœ… Pairings Released: {len(operations_data['released_pairings'])}")
-    print(f"   âœ… Force Release: {operations_data['force_release_id']}")
-    print(f"   âœ… Pairings Reinstated: {len(operations_data['reinstated_pairings'])}")
-    print(f"   âœ… Documentation: {os.path.basename(pdf_path)}")
-    print(f"   â­ï¸ Wise Card Pairing: PRESERVED")
+    print(f"   ✅ Fund Releases: {len(operations_data['releases'])}")
+    print(f"   ✅ Master Sync: {operations_data['sync_id']}")
+    print(f"   ✅ Pairings Released: {len(operations_data['released_pairings'])}")
+    print(f"   ✅ Force Release: {operations_data['force_release_id']}")
+    print(f"   ✅ Pairings Reinstated: {len(operations_data['reinstated_pairings'])}")
+    print(f"   ✅ Documentation: {os.path.basename(pdf_path)}")
+    print(f"   ⏭️ Wise Card Pairing: PRESERVED")
 
-    print(f"\nâœ… ALL VAULT OPERATIONS COMPLETED SUCCESSFULLY")
+    print(f"\n✅ ALL VAULT OPERATIONS COMPLETED SUCCESSFULLY")
 
 if __name__ == "__main__":
     main()

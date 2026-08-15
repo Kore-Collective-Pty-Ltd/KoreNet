@@ -5,8 +5,11 @@ EXPOSE 80 443 50051 8080
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY . .
-RUN dotnet restore "KoreChain.Validators/KoreChain.Validators.csproj" || dotnet restore "KoreChain.Validators.csproj" || true
-RUN dotnet publish "KoreChain.Validators/KoreChain.Validators.csproj" -c Release -o /app/publish || dotnet publish "KoreChain.Validators.csproj" -c Release -o /app/publish || true
+RUN dotnet restore "KoreChain.Validators/KoreChain.Validators.csproj" || dotnet restore "KoreChain.Validators.csproj"
+RUN dotnet publish "KoreChain.Validators/KoreChain.Validators.csproj" -c Release -o /app/publish || dotnet publish "KoreChain.Validators.csproj" -c Release -o /app/publish
+
+# fail-closed: refuse to ship an image whose entrypoint assembly was never built
+RUN test -f "/app/publish/KoreChain.Validators.dll" || (echo "BUILD FAILED: /app/publish/KoreChain.Validators.dll missing - refusing to publish a hollow image" >&2; exit 1)
 
 FROM base AS final
 WORKDIR /app

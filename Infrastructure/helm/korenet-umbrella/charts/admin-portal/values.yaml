@@ -30,10 +30,29 @@ service:
 ingress:
   enabled: true
   className: nginx
+  # approvals.korenet.cloud is the BPM/Approvals Hub hostname. Only the
+  # canonical korenet/default release renders it, and it targets the M365
+  # gateway deployment rather than release-local Admin Portal replicas.
+  approvalsBackend:
+    serviceName: admin-portal
+    servicePort: 8080
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    # Required for M365 OAuth login: services/admin-portal/korenet_auth.py
+    # persists the MSAL auth-code flow to the pod's local filesystem, so a
+    # login started on one replica must complete the /auth/callback redirect
+    # on the SAME replica. Without sticky sessions, autoscaling across
+    # replicas causes intermittent "OAuth session expired" failures on
+    # adminportal/admin/approvals.korenet.cloud (mirrors the ncd-portal fix).
+    nginx.ingress.kubernetes.io/affinity: 'cookie'
+    nginx.ingress.kubernetes.io/affinity-mode: 'persistent'
+    nginx.ingress.kubernetes.io/session-cookie-name: 'KORENET_AFFINITY'
+    nginx.ingress.kubernetes.io/session-cookie-max-age: '28800'
+    nginx.ingress.kubernetes.io/session-cookie-expires: '28800'
+    nginx.ingress.kubernetes.io/session-cookie-samesite: 'Lax'
+    nginx.ingress.kubernetes.io/session-cookie-path: '/'
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
   - host: adminportal.korenet.cloud

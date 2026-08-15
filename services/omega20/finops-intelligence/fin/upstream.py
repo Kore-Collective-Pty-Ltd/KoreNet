@@ -7,13 +7,7 @@ from typing import Any, Dict, Optional
 import httpx
 
 from .config import Settings
-from .models import (
-    Budget,
-    Commitment,
-    CostRecord,
-    FinOpsSnapshot,
-    ResourceUsage,
-)
+from .models import Budget, Commitment, CostRecord, FinOpsSnapshot, ResourceUsage
 
 
 class UpstreamError(Exception):

@@ -1,8 +1,9 @@
 replicaCount: 1
 
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
-  tag: 20260429-live1
+  repository: korenetsacr.azurecr.io/korenet/benjii-dashboard
+  tag: 20260801-8117351207
+  digest: sha256:e3e45f832b2c0b4c78e4d4278a92d1e8c5be51360c9cf58b2c2af1d437ec85d4
   pullPolicy: Always
 
 service:

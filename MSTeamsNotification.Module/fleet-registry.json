@@ -1,7 +1,7 @@
 {
   "generatedAt": null,
   "version": "80.0.0",
-  "agentCount": 52,
+  "agentCount": 53,
   "agents": [
     {
       "folder": "admiral-togo",
@@ -245,6 +245,21 @@
       ],
       "gtCode": "GT-L0-FRONTLINERS-20260616-A78278A1",
       "lickHmacKeyRef": "agents/frontliners/lick-hmac-key"
+    },
+    {
+      "folder": "graph-agent",
+      "botId": "ec240c51-f030-4c33-8691-55d7a9dffb0b",
+      "shortName": "Graph Agent",
+      "accentColor": "#005A9C",
+      "errorTopics": [
+        "korenet-infrastructure-errors",
+        "korenet-vault-errors"
+      ],
+      "domainTopics": [
+        "korenet-graph-events"
+      ],
+      "gtCode": "GT-L0-GRAPH-AGENT-20260726-EC240C51",
+      "lickHmacKeyRef": "agents/graph-agent/lick-hmac-key"
     },
     {
       "folder": "hachiko",
@@ -529,7 +544,7 @@
     {
       "folder": "lord-vader",
       "botId": "2873d0d6-d8d5-4ef6-8ed7-5fadf627659d",
-      "shortName": "Lord Vader",
+      "shortName": "Treasury Operations",
       "accentColor": "#1A1A2E",
       "errorTopics": [
         "korenet-payment-errors",
@@ -678,7 +693,7 @@
     {
       "folder": "the-dominatrix",
       "botId": "09f910fc-1190-45da-854f-573fd9894c8d",
-      "shortName": "The Dominatrix",
+      "shortName": "Compliance Director",
       "accentColor": "#4A0E4E",
       "errorTopics": [
         "korenet-compliance-errors"
@@ -721,7 +736,7 @@
     {
       "folder": "the-scribe",
       "botId": "24168ede-0dcd-4775-8864-6aaecef9ddea",
-      "shortName": "The Scribe",
+      "shortName": "Records Agent",
       "accentColor": "#2E4057",
       "errorTopics": [
         "korenet-compliance-errors",

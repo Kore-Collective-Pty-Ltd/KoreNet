@@ -1,9 +1,9 @@
-# KoreNet Omega 30 â€” Market Abuse Surveillance Intelligence GraphQL schema.
+# KoreNet Omega 30 — Market Abuse Surveillance Intelligence GraphQL schema.
 # Read-only / SHADOW-MODE. Mirrors the Strawberry schema exposed at /graphql
 # (surv/graphql_schema.py). Field names are camelCase (Strawberry default
 # snake_case -> camelCase conversion). Monetary totals are Float here (the engine
 # computes exact Decimal; the GraphQL surface casts to float()). No PII is exposed
-# â€” account identifiers only.
+# — account identifiers only.
 
 """A single laundering-typology hit with its weight and explanation."""
 type TypologyHitType {

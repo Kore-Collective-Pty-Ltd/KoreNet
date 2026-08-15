@@ -11,4 +11,4 @@ spec:
       targetPort: {{ .Values.service.http.targetPort | default .Values.service.port }}
       protocol: TCP
   selector:
-    app: {{ .Release.Name }}-{{ .Chart.Name }}
+    {{- include "quest.selectorLabels" . | nindent 4 }}

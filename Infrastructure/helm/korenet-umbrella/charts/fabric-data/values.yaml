@@ -6,6 +6,20 @@ image:
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
+ledgerApi:
+  enabled: false
+  image:
+    repository: korenetsacr.azurecr.io/korenet/fabric-ledger-api
+    tag: ''
+    digest: ''
+    pullPolicy: IfNotPresent
+  resources:
+    limits:
+      cpu: 250m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
 serviceAccount:
   create: true
   annotations: {}
@@ -45,7 +59,10 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 ingress:
-  enabled: true
+  # Public fabric.korenet.cloud is owned by default/korenet-fabric-data.
+  # Keep the umbrella service available in-cluster without publishing a
+  # duplicate host through another namespace.
+  enabled: false
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: GRPC
@@ -64,6 +81,13 @@ ingress:
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
+    - fabric.korenet.cloud
+    - fabric-data.korenet.cloud
+ledgerIngress:
+  enabled: false
+  className: nginx
+  tlsSecretName: wildcardcloudcert-fullchain
+  hosts:
     - fabric.korenet.cloud
     - fabric-data.korenet.cloud
 env:

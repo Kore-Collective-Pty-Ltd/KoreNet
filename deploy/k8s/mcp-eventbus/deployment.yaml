@@ -31,7 +31,7 @@ spec:
 
       containers:
         - name: mcp-eventbus
-          # IMAGE: Set by deploy workflow â€” e.g. acrkorenet.azurecr.io/mcp/eventbus:latest
+          # IMAGE: Set by deploy workflow — e.g. acrkorenet.azurecr.io/mcp/eventbus:latest
           image: "korenetsacr.azurecr.io/mcp/eventbus:mcp-session-fix-20260528210504"
           imagePullPolicy: Always
 
@@ -47,6 +47,8 @@ spec:
                 name: teams-eventbus-channels
 
           env:
+            - name: ENTRA_JWT_AUDIENCE
+              value: "api://korenet-fleet"
             - name: TEAMS_TEAM_ID
               valueFrom:
                 configMapKeyRef:

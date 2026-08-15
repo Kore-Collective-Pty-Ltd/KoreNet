@@ -76,6 +76,14 @@ spec:
                 secretKeyRef:
                   name: korenet-portal-auth
                   key: KORENET_JWT_SECRET
+            # Overdraft persistence: same PostgreSQL DB as the CRM (crm_* tables)
+            # so overdraft_* tables are CRM-schema compatible (FKs to
+            # crm_beneficiaries / crm_accounts / crm_bank_entities).
+            - name: KORENET_CRM_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_CRM_PG_CONNECTION_STRING
           resources:
             requests:
               memory: "128Mi"
@@ -128,7 +136,7 @@ spec:
     app: overdraft-dashboard
   ports:
     - name: http
-      port: 8080
+      port: 80            # aligned to live cluster: Service exposes 80 -> container 8080
       targetPort: 8080
       protocol: TCP
   type: ClusterIP
@@ -168,4 +176,4 @@ spec:
               service:
                 name: overdraft-dashboard
                 port:
-                  number: 8080
+                  number: 80    # aligned to live Service port (80 -> container 8080)

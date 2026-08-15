@@ -1,0 +1,136 @@
+name: Self-Hosted Image Build (build-only)
+
+# Reusable, governed, BUILD-ONLY image build on a self-hosted runner.
+# Builds any service image from a commit pinned to origin/main HEAD via
+# server-side `az acr build` (no local Docker, no deploy). This is the
+# sanctioned path to replace :7.7.7 stub images with real builds when the
+# local `az` build path is unavailable. It performs NO deployment and moves
+# NO money; rollout of a built digest stays gated behind the runbook-executor
+# confirmation phrase + PNR preflight, performed separately by a human.
+
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: 'Image repo:tag (no registry), e.g. korenet/quantum-handshake:20260801-real'
+        required: true
+        type: string
+      dockerfile:
+        description: 'Path to the Dockerfile, e.g. QuantumHandshake.Module/Dockerfile'
+        required: true
+        type: string
+      context:
+        description: 'Build context path (default repo root)'
+        required: false
+        default: '.'
+        type: string
+      sourceSha:
+        description: 'Exact 40-character commit SHA from main to build'
+        required: true
+        type: string
+      confirmationPhrase:
+        description: 'Exact image-build confirmation phrase'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  ACR_NAME: korenetsacr
+  REGISTRY: korenetsacr.azurecr.io
+  AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-SELFHOSTED-IMAGE-BUILD-001'
+
+jobs:
+  build-only:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate source SHA, confirmation and inputs
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+          IMAGE: ${{ inputs.image }}
+          DOCKERFILE: ${{ inputs.dockerfile }}
+          BUILD_CONTEXT: ${{ inputs.context }}
+        run: |
+          set -euo pipefail
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          # image must be repo:tag with NO registry and NOT a stub tag
+          [[ "${IMAGE}" =~ ^[a-z0-9._/-]+:[a-zA-Z0-9._-]+$ ]]
+          [[ "${IMAGE}" != *"korenetsacr.azurecr.io"* ]]
+          [[ "${IMAGE}" != *":7.7.7" ]]
+          [[ "${IMAGE}" != *":latest" ]]
+          git fetch origin main
+          git cat-file -e "${SOURCE_SHA}^{commit}"
+          git merge-base --is-ancestor "${SOURCE_SHA}" origin/main
+          test "$(git rev-parse origin/main)" = "${SOURCE_SHA}"
+          git checkout --detach "${SOURCE_SHA}"
+          test -f "${DOCKERFILE}"
+          test -d "${BUILD_CONTEXT}"
+          {
+            echo "SOURCE_SHA=${SOURCE_SHA}"
+            echo "IMAGE=${IMAGE}"
+            echo "DOCKERFILE=${DOCKERFILE}"
+            echo "BUILD_CONTEXT=${BUILD_CONTEXT}"
+          } >> "${GITHUB_ENV}"
+
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Stage exact runbook-executor build context
+        if: inputs.dockerfile == 'Tools/runbook-executor/Dockerfile'
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGED_CONTEXT="${RUNNER_TEMP}/runbook-executor-context"
+          python Scripts/deploy/stage_runbook_executor_context.py \
+            --repo-root . \
+            --stage-root "${STAGED_CONTEXT}"
+          python Scripts/deploy/validate_acr_build_context.py \
+            "${STAGED_CONTEXT}" \
+            Tools/runbook-executor/Dockerfile
+          echo "BUILD_CONTEXT=${STAGED_CONTEXT}" >> "${GITHUB_ENV}"
+
+      - name: Build image in ACR (server-side, build-only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          az acr build \
+            --registry "${ACR_NAME}" \
+            --image "${IMAGE}" \
+            --file "${DOCKERFILE}" \
+            "${BUILD_CONTEXT}"
+
+      - name: Resolve immutable digest
+        shell: bash
+        run: |
+          set -euo pipefail
+          DIGEST="$(az acr repository show \
+            --name "${ACR_NAME}" \
+            --image "${IMAGE}" \
+            --query digest -o tsv)"
+          [[ "${DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          echo "IMAGE_DIGEST=${DIGEST}" >> "${GITHUB_ENV}"
+          {
+            echo "### Self-hosted build-only output"
+            echo "- source: \`${SOURCE_SHA}\`"
+            echo "- image: \`${REGISTRY}/${IMAGE%%:*}@${DIGEST}\`"
+            echo "- tag: \`${REGISTRY}/${IMAGE}\`"
+            echo "- deployment performed: **no**"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Emit build receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' "{\"eventType\":\"selfhosted.image.built\",\"sourceSha\":\"${SOURCE_SHA}\",\"image\":\"${IMAGE}\",\"digest\":\"${IMAGE_DIGEST}\",\"movesMoney\":false,\"deploymentPerformed\":false}"
