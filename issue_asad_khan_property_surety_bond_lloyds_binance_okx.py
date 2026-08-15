@@ -26,6 +26,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from tools.isin_registry import ISINRegistry, generate_valid_isin, validate_isin
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 
 class PropertySuretyBondIssuer:
     """Issue immediately callable surety bond for property purchase with Lloyd's 200% wrap and exchange registration"""
@@ -135,6 +143,7 @@ class PropertySuretyBondIssuer:
         print(f"{'='*80}")
 
         # Register ISIN for the surety bond
+        require_verified_custody_registration("CLEARSTREAM", self.bond_id)
         self.isin_record = self.isin_registry.register_isin(
             country_code="ZA",  # South Africa
             instrument_type="SURETY_BOND",

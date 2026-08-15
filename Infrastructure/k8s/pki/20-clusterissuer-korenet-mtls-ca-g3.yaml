@@ -1,0 +1,14 @@
+# The issuer every KoreNet client-mTLS leaf should reference from here on.
+#
+# Unlike the CAs it replaces, this one can issue AND revoke-by-rotation, and cert-manager
+# renews leaves automatically -- so a lost key can never again strand the estate.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: korenet-mtls-ca-g3
+  labels:
+    app.kubernetes.io/part-of: korenet-pki
+    korenet.cloud/pki-tier: issuer
+spec:
+  ca:
+    secretName: korenet-mtls-ca-g3

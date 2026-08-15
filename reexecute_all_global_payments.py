@@ -51,6 +51,13 @@ from reportlab.platypus import (
 )
 from requests.exceptions import RequestException
 
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from bank_acknowledgement_guard import (  # noqa: E402
+    require_verified_bank_acknowledgement,
+)
+
 TIMESTAMP_STR = datetime.now().strftime("%Y%m%d_%H%M%S")
 SESSION_ID = f"GLOBAL-REEXEC-{TIMESTAMP_STR}-{uuid.uuid4().hex[:8].upper()}"
 OUTPUT_DIR = Path(f"global_payments_reexecution_{TIMESTAMP_STR}")
@@ -599,7 +606,10 @@ class GlobalPaymentReexecutor:
                     "bank": payment.get("bank_name", ""),
                     "amount": payment.get("amount", 0),
                     "currency": payment.get("currency", "USD"),
-                    "credit_status": "CREDITED",
+                    # Only the crediting bank can state this; was a literal.
+                    "credit_confirmation": require_verified_bank_acknowledgement(
+                        payment.get("bank_name", ""), uetr
+                    ),
                 }
             elif op_name == "FORCED_BROADCAST":
                 op_result["broadcast_details"] = {

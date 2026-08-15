@@ -296,14 +296,44 @@ def home(request: Request):
 
 @app.get("/packs", response_class=HTMLResponse)
 def packs_index(request: Request):
-    return templates.TemplateResponse(request=request, name="packs.html", context=ctx(request))
+    session_tenant_id = request.session.get("tenant_id")
+    tenant = TENANTS.get(session_tenant_id) if session_tenant_id else None
+    if tenant is None:
+        raise HTTPException(404, "Tenant not found")
+    return templates.TemplateResponse(
+        request=request,
+        name="packs.html",
+        context=ctx(
+            request,
+            tenants={session_tenant_id: tenant},
+            tenant_groups=[(tenant.country_name, [(session_tenant_id, tenant)])],
+            session_tenant_id=session_tenant_id,
+        ),
+    )
 
 
-@app.get("/packs/{tenant_id}/download")
-def pack_download(tenant_id: str):
+def _require_pack_session(request: Request, tenant_id: str) -> Tenant:
+    """Authorise a welcome-pack download.
+
+    Deliberately stricter than `require_tenant`: that helper resolves the
+    tenant from the Host header, so an anonymous visitor to
+    absa.korenet.cloud counts as Absa. A pack contains client_secret, the
+    HS256 JWT secret and the PFX passphrase, so only a signed-in session for
+    that exact tenant may fetch it. Unauthorised callers get 404 rather than
+    403 so this endpoint cannot be used to enumerate which packs exist.
+    """
+    session_tenant_id = request.session.get("tenant_id")
+    if not session_tenant_id or session_tenant_id != tenant_id:
+        raise HTTPException(404, "Tenant not found")
     t = TENANTS.get(tenant_id)
     if not t:
         raise HTTPException(404, "Tenant not found")
+    return t
+
+
+@app.get("/packs/{tenant_id}/download")
+def pack_download(request: Request, tenant_id: str):
+    t = _require_pack_session(request, tenant_id)
     # Packs are baked into the container at build time — see
     # scripts/build_welcome_packs.py invoked from the Dockerfile. If a
     # pack is missing we 404 honestly rather than redirecting to a CDN

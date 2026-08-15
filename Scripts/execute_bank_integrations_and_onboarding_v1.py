@@ -4,7 +4,7 @@ Bank integrations, activations, and outstanding account onboarding orchestrator.
 
 Runs fail-closed steps under full fleet production quorum (all 43 agents including
 Sovereign Cloud, Admiral Togo, Eternal Dragon Kingdom, Emperor Satoshi, King Kong,
-Hachiko, Tokoloshe, General Benjii, MASS, Copilot Prime, and the rest of the fleet).
+Hachiko, Tokoloshe, General Benjii, MASS, KoreNet Prime, and the rest of the fleet).
 
 Steps (default order):
   1. Fleet quorum envelope + coverage validation
@@ -370,7 +370,7 @@ def main() -> int:
             "Optional: --include-full-onboarding for full 16-step pipeline on outstanding slugs",
             "Optional: --banks standard-bank,fnb,absa for partial corridor activation",
             "Fleet quorum covers all 43 agents (Sovereign Cloud, Admiral Togo, Eternal Dragon Kingdom, "
-            "Emperor Satoshi, King Kong, Hachiko, Tokoloshe, General Benjii, MASS, Copilot Prime, ...)",
+            "Emperor Satoshi, King Kong, Hachiko, Tokoloshe, General Benjii, MASS, KoreNet Prime, ...)",
         ]
         report["finishedAt"] = _utcnow()
         _write_report(report, args.output_json)

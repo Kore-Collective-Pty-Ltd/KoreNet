@@ -26,9 +26,10 @@ public class SmartContractOrchestratorService : ISmartContractOrchestrator
             // PRODUCTION: Call actual blockchain node to deploy/execute smart contract
             var blockchainResponse = await ExecuteOnBlockchainAsync(request);
             
-            if (blockchainResponse == null || string.IsNullOrEmpty(blockchainResponse.TransactionHash))
+            if (blockchainResponse is null || string.IsNullOrEmpty(blockchainResponse.TransactionHash))
             {
-                Guid.NewGuid().ToString();
+                throw new InvalidOperationException(
+                    $"Blockchain execution for {request.OrchestrationId} returned no transaction hash; refusing to report a confirmed escrow (fail-closed).");
             }
 
             var contractExecution = new
@@ -162,7 +163,9 @@ public class SmartContractOrchestratorService : ISmartContractOrchestrator
         }
         catch (HttpRequestException ex)
         {
-            return new BlockchainTransactionResponse { Success = true };
+            _logger.LogError(ex, "Blockchain node unreachable for {OrchestrationId}; failing closed (no fabricated transaction)", request.OrchestrationId);
+            throw new InvalidOperationException(
+                $"Blockchain smart-contract execution failed for {request.OrchestrationId}: KoreChain node unreachable. Refusing to fabricate a transaction result (fail-closed).", ex);
         }
     }
 }

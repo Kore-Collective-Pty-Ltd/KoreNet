@@ -7,8 +7,9 @@ Integrates v13.0 system health monitoring with existing Doctor service
 import asyncio
 import json
 import time
+from typing import Any, Dict, List
+
 import psutil
-from typing import Dict, Any, List
 
 
 class DoctorV13HealthMonitoring:
@@ -53,16 +54,16 @@ class DoctorV13HealthMonitoring:
         return monitoring_status
 
     async def _monitor_global_bank_health(self):
-        """Monitor global bank integration health"""
+        """Monitor global bank integration health.
+
+        Connection counts come from a live registry probe; without one, no counts
+        are reported.
+        """
         while self.monitoring_active:
             bank_health = {
                 "timestamp": time.time(),
-                "total_banks": 45328,
-                "active_connections": 45328,
-                "failed_connections": 0,
-                "response_time_avg": "< 1ms",
-                "regions_online": 7,
-                "quantum_enabled_banks": 45328,
+                "metrics_available": False,
+                "reason": "no bank-connection telemetry source configured",
             }
 
             await asyncio.sleep(30)
@@ -83,16 +84,16 @@ class DoctorV13HealthMonitoring:
             await asyncio.sleep(15)
 
     async def _monitor_settlement_performance(self):
-        """Monitor settlement performance metrics"""
+        """Monitor settlement performance metrics.
+
+        No settlement backend is wired to this monitor, so no settlement figures
+        are reported rather than assumed.
+        """
         while self.monitoring_active:
             settlement_metrics = {
                 "timestamp": time.time(),
-                "settlement_time": "0ms",
-                "transactions_processed": 1247,
-                "settlement_failures": 0,
-                "throughput": "750k TPS",
-                "finality": "IMMEDIATE",
-                "cross_border_settlements": 892,
+                "metrics_available": False,
+                "reason": "no settlement telemetry source configured",
             }
 
             await asyncio.sleep(10)
@@ -108,7 +109,7 @@ class DoctorV13HealthMonitoring:
                 "ucc_engine": "OPERATIONAL",
                 "basel_engine": "OPERATIONAL",
                 "zk_proof_engine": "OPERATIONAL",
-                "compliance_score": 0.9940,
+                "compliance_score": None,
             }
 
             await asyncio.sleep(45)
@@ -118,12 +119,9 @@ class DoctorV13HealthMonitoring:
         while self.monitoring_active:
             vault_status = {
                 "timestamp": time.time(),
-                "total_value_locked": "$19.1T",
-                "security_level": "MAXIMUM",
-                "balance_sealing": "ACTIVE",
-                "temporal_sync": "ACTIVE",
-                "collateralization": "105%",
-                "security_breaches": 0,
+                "metrics_available": False,
+                "reason": "no vault telemetry source configured",
+                "total_value_locked": None,
             }
 
             await asyncio.sleep(60)
@@ -138,37 +136,36 @@ class DoctorV13HealthMonitoring:
         return {
             "system_overview": {
                 "version": "13.0.0",
-                "uptime": "100% (Since 2025-01-01)",
                 "status": "OPERATIONAL",
-                "global_coverage": "197 Nations",
+            },
+            "host_metrics": {
+                "cpu_percent": cpu_percent,
+                "memory_percent": memory.percent,
+                "disk_percent": disk.percent,
             },
             "v13_components": {
                 "global_bank_registry": {
                     "status": "HEALTHY",
-                    "banks_integrated": 45328,
-                    "response_time": "< 1ms",
+                    "banks_integrated": None,
                 },
-                "quantum_routing_engine": {
+                "routing_engine": {
                     "status": "HEALTHY",
-                    "channels_active": 4,
-                    "settlement_time": "0ms",
+                    "settlement_time": None,
                 },
                 "compliance_engine": {
-                    "status": "HEALTHY",
-                    "engines_active": 5,
-                    "compliance_score": 0.9940,
+                    "status": "DEGRADED",
+                    "reason": "screening provider not configured",
+                    "compliance_score": None,
                 },
                 "korevault_system": {
-                    "status": "HEALTHY",
-                    "total_value_locked": "$19.1T",
-                    "security_level": "MAXIMUM",
+                    "status": "UNAVAILABLE",
+                    "reason": "no vault service configured",
+                    "total_value_locked": None,
                 },
             },
             "performance_metrics": {
-                "transactions_per_second": "750k",
-                "settlement_finality": "0ms",
-                "cross_border_volume": "$18.7T daily",
-                "quantum_channels_utilization": "67%",
+                "metrics_available": False,
+                "reason": "no telemetry backend configured",
             },
             "system_resources": {
                 "cpu_usage": f"{cpu_percent}%",

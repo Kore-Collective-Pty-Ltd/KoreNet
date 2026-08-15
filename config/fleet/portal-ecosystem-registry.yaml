@@ -236,7 +236,7 @@ portals:
 
   - key: banking
     service: banking-portal
-    host: banking.korenet.cloud
+    host: korebank.korenet.cloud
     healthPath: /health
     apexElitePath: /api/apex-elite/master-dashboard
     auth: korenet_auth

@@ -26,7 +26,7 @@ compliance and operational-intelligence agents, e.g.:
 - **Inspector Gadget** — compliance evidence on CDD coverage
 - **Lex** / **The Jurist** — regulatory/legal review of EDD triggers
 - **The Scribe** — immutable anchoring of signed KYC reports
-- **Sovereign Cloud / Copilot Prime** — apex orchestration
+- **Sovereign Cloud / KoreNet Prime** — apex orchestration
 - **Autonomous Operator** — self-healing (Tier-0/1 autonomous; Tier-2 propose-only)
 
 Any other agent that needs these tools must add

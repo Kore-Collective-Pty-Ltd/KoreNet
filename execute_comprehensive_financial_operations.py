@@ -121,7 +121,7 @@ class ComprehensiveFinancialOperations:
         result = self.make_api_request("pacs/cancel-payment", cancel_data)
 
         if result:
-            logger.info("âœ… Real Sunnex payments cancelled successfully")
+            logger.info("✅ Real Sunnex payments cancelled successfully")
             self.results["real_sunnex_cancellation"] = {
                 "status": "SUCCESS",
                 "kore_id": cancel_data["kore_id"],
@@ -130,7 +130,7 @@ class ComprehensiveFinancialOperations:
             return True
         else:
             logger.warning(
-                "âš ï¸ Payment cancellation failed, continuing with escrow setup"
+                "⚠️ Payment cancellation failed, continuing with escrow setup"
             )
             self.results["real_sunnex_cancellation"] = {
                 "status": "FAILED",
@@ -157,10 +157,10 @@ class ComprehensiveFinancialOperations:
 
         if result and result["vault_id"]:
             vault_id = result["vault_id"]
-            logger.info(f"âœ… Stanbic Uganda vault created: {vault_id}")
+            logger.info(f"✅ Stanbic Uganda vault created: {vault_id}")
             return vault_id
         else:
-            logger.error("âŒ Failed to create Stanbic Uganda vault")
+            logger.error("❌ Failed to create Stanbic Uganda vault")
             return None
 
     def execute_real_sunnex_escrow(self, vault_id: str) -> Optional[Dict[str, Any]]:
@@ -189,7 +189,7 @@ class ComprehensiveFinancialOperations:
         result = self.make_api_request("escrow/execute-with-release", escrow_data)
 
         if result:
-            logger.info("âœ… Real Sunnex escrow executed successfully")
+            logger.info("✅ Real Sunnex escrow executed successfully")
             self.results["real_sunnex_escrow"] = {
                 "status": "SUCCESS",
                 "kore_id": kore_id,
@@ -203,7 +203,7 @@ class ComprehensiveFinancialOperations:
             }
             return self.results["real_sunnex_escrow"]
         else:
-            logger.error("âŒ Real Sunnex escrow execution failed")
+            logger.error("❌ Real Sunnex escrow execution failed")
             return None
 
     def execute_real_sunnex_escrow(self, vault_id: str) -> Optional[Dict[str, Any]]:
@@ -232,7 +232,7 @@ class ComprehensiveFinancialOperations:
         result = self.make_api_request("escrow/execute-with-release", escrow_data)
 
         if result:
-            logger.info("âœ… Real Sunnex escrow executed successfully")
+            logger.info("✅ Real Sunnex escrow executed successfully")
             self.results["real_sunnex_escrow"] = {
                 "status": "SUCCESS",
                 "kore_id": kore_id,
@@ -246,7 +246,7 @@ class ComprehensiveFinancialOperations:
             }
             return self.results["real_sunnex_escrow"]
         else:
-            logger.error("âŒ Real Sunnex escrow execution failed")
+            logger.error("❌ Real Sunnex escrow execution failed")
             return None
 
     def execute_boc_to_bank_of_china_transfer(self) -> Optional[Dict[str, Any]]:
@@ -275,7 +275,7 @@ class ComprehensiveFinancialOperations:
         result = self.make_api_request("cbdc/bridge-transfer", cbdc_request)
 
         if result:
-            logger.info("âœ… BOC to Bank of China CBDC transfer executed successfully")
+            logger.info("✅ BOC to Bank of China CBDC transfer executed successfully")
             self.results["boc_bank_china_transfer"] = {
                 "status": "SUCCESS",
                 "kore_id": kore_id,
@@ -291,7 +291,7 @@ class ComprehensiveFinancialOperations:
             }
             return self.results["boc_bank_china_transfer"]
         else:
-            logger.error("âŒ BOC to Bank of China CBDC transfer failed")
+            logger.error("❌ BOC to Bank of China CBDC transfer failed")
             return None
 
     def bridge_boc_to_mstar_cbdc(self) -> bool:
@@ -311,7 +311,7 @@ class ComprehensiveFinancialOperations:
         result = self.make_api_request("cbdc/create-bridge", bridge_data)
 
         if result:
-            logger.info("âœ… BOC to mstar CBDC bridge created successfully")
+            logger.info("✅ BOC to mstar CBDC bridge created successfully")
             self.results["boc_mstar_bridge"] = {
                 "status": "SUCCESS",
                 "bridge_id": result["bridge_id"],
@@ -320,7 +320,7 @@ class ComprehensiveFinancialOperations:
             }
             return True
         else:
-            logger.error("âŒ BOC to mstar CBDC bridge creation failed")
+            logger.error("❌ BOC to mstar CBDC bridge creation failed")
             return False
 
     def execute_wise_gbp_payment(self) -> Optional[Dict[str, Any]]:
@@ -346,7 +346,7 @@ class ComprehensiveFinancialOperations:
         result = self.make_api_request("transfer/wise-gbp", payment_data)
 
         if result:
-            logger.info("âœ… 1M GBP payment to Zaheer Sheikh executed successfully")
+            logger.info("✅ 1M GBP payment to Zaheer Sheikh executed successfully")
             self.results["wise_gbp_payment"] = {
                 "status": "SUCCESS",
                 "kore_id": kore_id,
@@ -362,7 +362,7 @@ class ComprehensiveFinancialOperations:
             }
             return self.results["wise_gbp_payment"]
         else:
-            logger.error("âŒ Wise GBP payment execution failed")
+            logger.error("❌ Wise GBP payment execution failed")
             return None
 
     def execute_infinite_power_systems_payment(self) -> Optional[Dict[str, Any]]:
@@ -388,7 +388,7 @@ class ComprehensiveFinancialOperations:
 
         if result:
             logger.info(
-                "âœ… 500K USD payment to Infinite Power Systems executed successfully"
+                "✅ 500K USD payment to Infinite Power Systems executed successfully"
             )
             self.results["infinite_power_systems_payment"] = {
                 "status": "SUCCESS",
@@ -405,7 +405,7 @@ class ComprehensiveFinancialOperations:
             }
             return self.results["infinite_power_systems_payment"]
         else:
-            logger.error("âŒ Infinite Power Systems payment execution failed")
+            logger.error("❌ Infinite Power Systems payment execution failed")
             return None
 
     def sync_master_vault(self) -> bool:
@@ -429,7 +429,7 @@ class ComprehensiveFinancialOperations:
         result = self.make_api_request("vault/sync-master", sync_data)
 
         if result:
-            logger.info("âœ… Master vault sync completed successfully")
+            logger.info("✅ Master vault sync completed successfully")
             self.results["master_vault_sync"] = {
                 "status": "SUCCESS",
                 "sync_id": result["sync_id"],
@@ -438,7 +438,7 @@ class ComprehensiveFinancialOperations:
             }
             return True
         else:
-            logger.error("âŒ Master vault sync failed")
+            logger.error("❌ Master vault sync failed")
             return False
 
     def generate_operation_summary(self) -> Dict[str, Any]:
@@ -674,7 +674,7 @@ def main():
 
     vault_id = operations.create_stanbic_uganda_vault()
     if not vault_id:
-        logger.error("âŒ Cannot proceed without vault infrastructure")
+        logger.error("❌ Cannot proceed without vault infrastructure")
         return False
 
     operations.execute_real_sunnex_escrow(vault_id)
@@ -720,10 +720,10 @@ def main():
                 )
                 pdf_files.append(pdf_path)
                 logger.info(
-                    f"âœ… Generated consolidated PDF with AML compliance for {operation_name}: {pdf_path}"
+                    f"✅ Generated consolidated PDF with AML compliance for {operation_name}: {pdf_path}"
                 )
             except Exception as e:
-                logger.error(f"âŒ Failed to generate PDF for {operation_name}: {e}")
+                logger.error(f"❌ Failed to generate PDF for {operation_name}: {e}")
 
                 raise RuntimeError(f"Operation failed: {e}") from e
     operations.results["consolidated_pdfs"] = pdf_files
@@ -733,7 +733,7 @@ def main():
     with open("comprehensive_financial_operations_results.json", "w") as f:
         json.dump(summary, f, indent=2, default=str)
 
-    logger.info("âœ… COMPREHENSIVE FINANCIAL OPERATIONS COMPLETED")
+    logger.info("✅ COMPREHENSIVE FINANCIAL OPERATIONS COMPLETED")
     logger.info(
         f"ðŸ“„ Results saved to: comprehensive_financial_operations_results.json"
     )

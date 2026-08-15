@@ -228,7 +228,7 @@ public class WiseBridgeController : ControllerBase
     public IActionResult Metrics() =>
         Ok(new { service = "WiseBridge", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
     /// <summary>
-    /// LICK authentication â€” validates LICK HMAC-SHA256 signature from headers X-LICK-SIG + X-LICK-TS
+    /// LICK authentication — validates LICK HMAC-SHA256 signature from headers X-LICK-SIG + X-LICK-TS
     /// and returns per-variant authentication status for all supported protocol variants.
     /// </summary>
     [HttpPost("lick/authenticate")]
@@ -274,7 +274,7 @@ public class WiseBridgeController : ControllerBase
         });
     }
     /// <summary>
-    /// UV Visibility â€” queries real Wise balance and pipeline state to determine
+    /// UV Visibility — queries real Wise balance and pipeline state to determine
     /// funds visibility across all supported UV modes.
     /// </summary>
     [HttpPost("uv/visibility")]
@@ -327,7 +327,7 @@ public class WiseBridgeController : ControllerBase
         });
     }
     /// <summary>
-    /// GFO (Global Force Override) â€” executes all forced operations against the Wise pipeline,
+    /// GFO (Global Force Override) — executes all forced operations against the Wise pipeline,
     /// validated by health check and logged to audit trail.
     /// </summary>
     [HttpPost("gfo/execute")]
@@ -366,7 +366,7 @@ public class WiseBridgeController : ControllerBase
         });
     }
     /// <summary>
-    /// Cross-Integration Sync â€” synchronises Wise state across all connected KoreNet subsystems.
+    /// Cross-Integration Sync — synchronises Wise state across all connected KoreNet subsystems.
     /// </summary>
     [HttpPost("cross-integration/sync")]
     public async Task<IActionResult> CrossIntegrationSync([FromBody] object request)
@@ -399,7 +399,7 @@ public class WiseBridgeController : ControllerBase
         });
     }
     /// <summary>
-    /// Orchestrator Execute â€” triggers the Wise full-pipeline orchestration workflow,
+    /// Orchestrator Execute — triggers the Wise full-pipeline orchestration workflow,
     /// including escrow contract, KoreRouter, and settlement finalization.
     /// </summary>
     [HttpPost("orchestrator/execute")]

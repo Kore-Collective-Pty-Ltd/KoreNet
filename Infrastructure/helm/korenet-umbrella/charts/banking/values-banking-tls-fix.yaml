@@ -5,7 +5,7 @@ ingress:
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
-    - banking.korenet.cloud
+    - korebank.korenet.cloud
 bankingPortal:
   authorizedEmails: "@korenet.cloud,bryan@korenet.cloud"
   whitelistedIps: "0.0.0.0/0"

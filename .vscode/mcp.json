@@ -152,6 +152,19 @@
       "args": ["Tools/mcp-verification-server/dist/index.js"],
       "env": { "VERIFY_REPO_ROOT": "${workspaceFolder}" }
     },
+    "bob-mcp": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["Tools/mcp-bob-server/dist/index.js"],
+      "env": {
+        "BOB_REPO_ROOT": "${workspaceFolder}",
+        "KORENET_TENANT_ID": "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+      }
+    },
+    "korenet-bob-mcp": {
+      "type": "http",
+      "url": "https://mcp-bob.korenet.cloud/mcp"
+    },
     "secure-filesystem": {
       "type": "stdio",
       "command": "C:\\Program Files\\nodejs\\npx.cmd",
@@ -330,6 +343,9 @@
     "postgres-mcp": {
       "type": "http",
       "url": "https://mcp-postgres.korenet.cloud/mcp"
+    },    "postgres-crm-mcp": {
+      "type": "http",
+      "url": "https://mcp-postgres-crm.korenet.cloud/mcp"
     },
     "vectormesh-mcp": {
       "type": "http",

@@ -47,6 +47,14 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 # Add tools directory to path for ISIN registry
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools"))
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 try:
     from isin_registry import ISINRegistry, generate_valid_isin, validate_isin
 
@@ -354,6 +362,10 @@ def generate_isin_for_uganda_security(bank_key: str, bank_config: dict):
     """Generate ISIN for Uganda security"""
     if HAS_ISIN_REGISTRY:
         registry = ISINRegistry()
+        require_verified_custody_registration(
+            "CLEARSTREAM",
+            f"{bank_key.upper()}-NCD-{get_timestamp().strftime('%Y%m%d')}",
+        )
         record = registry.register_isin(
             country_code="UG",
             instrument_type="NCD",

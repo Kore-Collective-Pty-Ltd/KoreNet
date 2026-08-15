@@ -52,7 +52,7 @@ def test_sasfi_payment_endpoints():
 
     print("ðŸ¦ SASFI $20K USD Payment Authentication Fix")
     print("=" * 60)
-    print("âœ… JWT Authentication: RESOLVED")
+    print("✅ JWT Authentication: RESOLVED")
     print("ðŸŽ¯ Target: SEKIKUBO BADRU at Exim Bank Uganda")
     print("ðŸ’° Amount: $20,000 USD")
     print("=" * 60)
@@ -126,16 +126,16 @@ def test_sasfi_payment_endpoints():
             print(f"Response: {response.text[:200]}...")
 
             if response.status_code == 200:
-                print(f"âœ… SUCCESS - {description} executed!")
+                print(f"✅ SUCCESS - {description} executed!")
                 results.append({"endpoint": endpoint, "status": "SUCCESS"})
             elif response.status_code == 400:
-                print(f"âš ï¸ VALIDATION - {description} needs adjustment")
+                print(f"⚠️ VALIDATION - {description} needs adjustment")
                 results.append({"endpoint": endpoint, "status": "VALIDATION_ERROR"})
             elif response.status_code == 401:
-                print(f"âŒ AUTH FAILED - {description} authentication issue")
+                print(f"❌ AUTH FAILED - {description} authentication issue")
                 results.append({"endpoint": endpoint, "status": "AUTH_FAILED"})
             else:
-                print(f"âš ï¸ STATUS {response.status_code} - {description}")
+                print(f"⚠️ STATUS {response.status_code} - {description}")
                 results.append(
                     {"endpoint": endpoint, "status": f"STATUS_{response.status_code}"}
                 )
@@ -156,18 +156,18 @@ def test_sasfi_payment_endpoints():
     ]
 
     if working_endpoints:
-        print(f"âœ… {len(working_endpoints)} endpoint(s) working perfectly:")
+        print(f"✅ {len(working_endpoints)} endpoint(s) working perfectly:")
         for result in working_endpoints:
             print(f"  - {result['endpoint']}")
 
     if auth_working:
-        print(f"âœ… {len(auth_working)} endpoint(s) have authentication working:")
+        print(f"✅ {len(auth_working)} endpoint(s) have authentication working:")
         for result in auth_working:
             print(f"  - {result['endpoint']} ({result['status']})")
 
     auth_failed = [r for r in results if r["status"] == "AUTH_FAILED"]
     if auth_failed:
-        print(f"âŒ {len(auth_failed)} endpoint(s) still have authentication issues:")
+        print(f"❌ {len(auth_failed)} endpoint(s) still have authentication issues:")
         for result in auth_failed:
             print(f"  - {result['endpoint']}")
 

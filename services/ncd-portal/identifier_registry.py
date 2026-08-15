@@ -95,12 +95,44 @@ def validate_isin_format(isin: str) -> bool:
     return isin_validation_error(isin) is None
 
 
+def _cusip_check_digit(first_eight: str) -> Optional[str]:
+    value = _clean(first_eight)
+    if len(value) != 8:
+        return None
+    total = 0
+    special_values = {"*": 36, "@": 37, "#": 38}
+    for index, char in enumerate(value):
+        if char.isdigit():
+            numeric = int(char)
+        elif "A" <= char <= "Z":
+            numeric = ord(char) - 55
+        elif char in special_values:
+            numeric = special_values[char]
+        else:
+            return None
+        if index % 2 == 1:
+            numeric *= 2
+        total += numeric // 10 + numeric % 10
+    return str((10 - total % 10) % 10)
+
+
+def _cusip_checksum_valid(code: str) -> bool:
+    value = _clean(code)
+    return (
+        len(value) == 9
+        and value[8].isdigit()
+        and _cusip_check_digit(value[:8]) == value[8]
+    )
+
+
 def validate_cusip_format(cusip: str) -> bool:
-    return bool(_CUSIP_RE.match(_clean(cusip)))
+    value = _clean(cusip)
+    return bool(_CUSIP_RE.match(value)) and _cusip_checksum_valid(value)
 
 
 def validate_cins_format(cins: str) -> bool:
-    return bool(_CINS_RE.match(_clean(cins)))
+    value = _clean(cins)
+    return bool(_CINS_RE.match(value)) and _cusip_checksum_valid(value)
 
 
 def anna_fallback_for(
@@ -769,9 +801,12 @@ class IdentifierRegistry:
 
 
 def generate_cins_default(swift_code: str = "") -> str:
-    """Collision-safe CINS placeholder (9 chars: letter + 8 alnum)."""
+    """Generate a checksum-valid CINS (letter + 7 hex chars + check digit)."""
     prefix = (swift_code or "X")[0].upper()
     if not prefix.isalpha():
         prefix = "A"
-    suffix = uuid.uuid4().hex[:8].upper()
-    return f"{prefix}{suffix}"[:9]
+    first_eight = f"{prefix}{uuid.uuid4().hex[:7].upper()}"
+    check_digit = _cusip_check_digit(first_eight)
+    if check_digit is None:
+        raise ValueError("Unable to calculate CINS check digit")
+    return f"{first_eight}{check_digit}"

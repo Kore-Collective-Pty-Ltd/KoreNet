@@ -206,7 +206,10 @@ namespace KoreLedger.Module.Services;
         {
 
             var result = await _service.SyncLedgerAsync(new Services.SyncLedgerRequest(
-                request.TargetSystem, request.LastSyncHash, request.BatchSize));
+                request.TargetSystem,
+                request.LastSyncHash,
+                request.BatchSize,
+                request.Metadata.ToDictionary(k => k.Key, v => v.Value)));
             return new Protos.SyncLedgerResponse
             {
                 Success = result.Success,
@@ -377,7 +380,9 @@ namespace KoreLedger.Module.Services;
 
             var result = await _service.ReconcileLedgerAsync(new Services.ReconcileLedgerRequest(
                 request.SourceLedger, request.TargetLedger,
-                DateTime.Parse(request.StartDate), DateTime.Parse(request.EndDate)));
+                DateTime.Parse(request.StartDate),
+                DateTime.Parse(request.EndDate),
+                request.Metadata.ToDictionary(k => k.Key, v => v.Value)));
             var response = new Protos.ReconcileLedgerResponse
             {
                 Success = result.Success,

@@ -2,7 +2,7 @@ helmInstance: korenet-akskoreneet
 fullnameOverride: korenet-akskoreneet-korechain-listener
 enabled: true
 env:
-# Supersonic optimization env � merge into korechain chart values under `env:`.
+# Supersonic optimization env - merge into korechain chart values under `env:`.
 - name: SUPERSONIC_ENABLED
   value: "true"
 - name: SUPERSONIC_PARALLEL_PROCESSING

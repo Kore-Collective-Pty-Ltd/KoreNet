@@ -8,6 +8,7 @@
 // (referenced by deploy/k8s/mcp-brain-layer.yaml), and grants the minimum
 // Azure RBAC the servers need:
 //   - Azure Service Bus Data Sender  (error routing + event fan-out)
+//   - Key Vault Secrets User        (Key Vault-backed signing material)
 //
 // PostgreSQL access is NOT granted here — Azure Database for PostgreSQL AAD
 // login is a data-plane grant, not ARM RBAC. After deploying this identity,
@@ -20,9 +21,8 @@
 //     GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA ... TO mcp_brain;  -- no DELETE
 // (The servers never DELETE — memory/graph are soft-delete only.)
 //
-// The sovereign-signing server additionally needs the Key Vault-backed
-// secrets (LICK HMAC + Ed25519 PEM) supplied as k8s Secrets — see
-// deploy/k8s/mcp-brain-layer.yaml. Those are NOT provisioned here.
+// The sovereign-signing key is synchronized from Key Vault by the
+// SecretProviderClass in deploy/k8s/mcp-brain-layer.yaml.
 //
 // Deploy:
 //   az deployment group create \
@@ -53,8 +53,13 @@ param serviceAccountName string = 'mcp-brain-sa'
 @description('Name of the existing fleet Service Bus namespace used for error routing + events')
 param serviceBusNamespaceName string
 
+@description('Name of the existing Key Vault holding Brain-layer secrets')
+param keyVaultName string = 'koreconfigsa'
+
 // Built-in role: Azure Service Bus Data Sender
 var serviceBusDataSenderRoleId = '69a216fc-b8fb-44d8-bc22-1f3c2cd27a39'
+// Built-in role: Key Vault Secrets User
+var keyVaultSecretsUserRoleId = '4633458b-17de-408a-b874-0445c86b69e6'
 
 resource uamiBrain 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
   name: identityName
@@ -85,6 +90,20 @@ resource brainServiceBusSender 'Microsoft.Authorization/roleAssignments@2022-04-
   scope: serviceBusNamespace
   properties: {
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', serviceBusDataSenderRoleId)
+    principalId: uamiBrain.properties.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+resource brainKeyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
+  name: keyVaultName
+}
+
+resource brainKeyVaultSecretsUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(brainKeyVault.id, uamiBrain.id, keyVaultSecretsUserRoleId)
+  scope: brainKeyVault
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', keyVaultSecretsUserRoleId)
     principalId: uamiBrain.properties.principalId
     principalType: 'ServicePrincipal'
   }

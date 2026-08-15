@@ -1,0 +1,106 @@
+# Lloyds tenant edge - lloyds.korenet.cloud + lloyds-sandbox.korenet.cloud
+#
+# NOT APPLIED. Landing this file changes nothing in the cluster; the cutover is
+# governed by RB-LLOYDS-TENANT-DEPLOY-001 (confirmation phrase + PNR preflight).
+#
+# Observed live state at authoring time (2026-08-03):
+#   lloyds.korenet.cloud resolves to 172.191.98.135 via wildcard DNS but has
+#   ZERO ingress rules, so nginx falls through to the default backend.
+#   Key Vault koreconfigsa holds ZERO secrets matching /lloyd/i.
+#
+# Deliberately ONE ingress per host. fnb.korenet.cloud is currently claimed by
+# 7 ingress rules across 2 namespaces, which splits paths across unrelated
+# backends (/webhook and /api/fnb/webhook resolve to different services). That
+# defect must not be reproduced here.
+#
+# Hostnames stay one label deep so the existing *.korenet.cloud wildcard
+# (wildcardcloudcert-fullchain) covers them; sandbox.lloyds.korenet.cloud would
+# NOT be covered and would require a new certificate issuance.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-lloyds
+  namespace: default
+  labels:
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/component: lloyds-tenant
+    korenet.cloud/tenant: lloyds
+    korenet.cloud/rail-status: unprovisioned
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: lloyds.korenet.cloud
+    external-dns.alpha.kubernetes.io/target: 172.191.98.135
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "30"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - lloyds.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: lloyds.korenet.cloud
+      http:
+        paths:
+          - path: /api/v1/lloyds
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 8080
+          - path: /health
+            pathType: Exact
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-lloyds-sandbox
+  namespace: default
+  labels:
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/component: lloyds-sandbox
+    korenet.cloud/tenant: lloyds
+    korenet.cloud/environment: sandbox
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: lloyds-sandbox.korenet.cloud
+    external-dns.alpha.kubernetes.io/target: 172.191.98.135
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    # Sandbox must never be mistaken for a settlement surface.
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "X-KoreNet-Environment: SANDBOX";
+      more_set_headers "X-KoreNet-Settlement-Authority: NONE";
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - lloyds-sandbox.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: lloyds-sandbox.korenet.cloud
+      http:
+        paths:
+          - path: /api/v1/lloyds/sandbox
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 8080
+          - path: /health
+            pathType: Exact
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 8080

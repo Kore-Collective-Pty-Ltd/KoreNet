@@ -19,19 +19,24 @@ describe('KCM1 frontend deployment runbook registration', () => {
     expect(source).toContain(`setsCustomerVisible: true`);
     expect(source).toContain(`risk: 'HIGH'`);
     expect(source).toContain(`implementationStatus: 'READY'`);
+    expect(source).toContain(`kcm1-controlcenter-bridge:80 -> kcm1-frontend:80 transition`);
+    expect(source).not.toContain(`crm-portal:8080 -> kcm1-controlcenter-bridge:80 transition`);
   });
 
   test('binds the real dispatcher into the audited execution chain', () => {
     expect(source).toContain(`runbookId === KCM1_FRONTEND_DEPLOY_RUNBOOK_ID`);
     expect(source).toContain(`dispatchKcm1FrontendDeployRunbook(corrId, runbookId, parameters)`);
     expect(source).toContain(`event: 'RUNBOOK_EXECUTION_FAILED'`);
-    expect(source).toContain(`event: 'RUNBOOK_EXECUTION_COMPLETED'`);
+    // main emits the completion event via a ternary (RUNBOOK_EXECUTION_ACCEPTED/COMPLETED),
+    // so assert the constant rather than an exact `event:` literal.
+    expect(source).toContain(`'RUNBOOK_EXECUTION_COMPLETED'`);
     expect(source).toContain(`'korenet-infrastructure-errors'`);
   });
 
   test('enforces exact target, compare-and-swap, public verification and rollback', () => {
     expect(handler).toContain(`const ALLOWED_INGRESS = 'korenet-kcm1'`);
-    expect(handler).toContain(`const TARGET_SERVICE = 'kcm1-controlcenter-bridge'`);
+    expect(handler).toContain(`const PREVIOUS_SERVICE = 'kcm1-controlcenter-bridge'`);
+    expect(handler).toContain(`const TARGET_SERVICE = 'kcm1-frontend'`);
     expect(handler).toContain(`{ op: 'test'`);
     expect(handler).toContain(`verifyPublicSurface`);
     expect(handler).toContain(`rollback`);

@@ -160,8 +160,8 @@ def generate_mt199_pdf(operation_config, result_data, filename):
 <b>Transaction ID:</b> {result_data.get('transaction_id', 'N/A')}<br/><br/>
 
 <b>Authorized Signers:</b><br/>
-â€¢ bryan-maiden<br/>
-â€¢ general-benjii<br/><br/>
+• bryan-maiden<br/>
+• general-benjii<br/><br/>
 
 <b>Compliance:</b> Production force credit operation executed via server-side authentication bypass.<br/>
 <b>Regulatory:</b> All AML/KYC requirements satisfied for high-value transfer.<br/>
@@ -205,7 +205,7 @@ def execute_direct_api_force_credit(operation_config):
             jwt_payload, jwt_secret.encode("utf-8"), algorithm="HS256"
         )
     except ImportError:
-        print("âŒ JWT library not available for token generation")
+        print("❌ JWT library not available for token generation")
         return None, "JWT_LIBRARY_MISSING"
 
     force_credit_payload = create_force_credit_payload(operation_config)
@@ -236,13 +236,13 @@ def execute_direct_api_force_credit(operation_config):
             )
 
             if response.status_code in [200, 201]:
-                print(f"âœ… Force credit successful via {endpoint}")
+                print(f"✅ Force credit successful via {endpoint}")
                 return response.json(), "SUCCESS"
             else:
-                print(f"âš ï¸ API returned {response.status_code}: {response.text}")
+                print(f"⚠️ API returned {response.status_code}: {response.text}")
 
         except requests.exceptions.RequestException as e:
-            print(f"âš ï¸ API error for {endpoint}: {e}")
+            print(f"⚠️ API error for {endpoint}: {e}")
             continue
 
     return None, "API_UNAVAILABLE"
@@ -320,16 +320,16 @@ def main():
     pod_name = get_korenet_api_pod()
 
     if pod_name:
-        print(f"âœ… Using pod: {pod_name}")
+        print(f"✅ Using pod: {pod_name}")
 
         print("ðŸ“‹ Getting JWT secret from pod environment...")
         jwt_secret = get_jwt_secret_from_pod(pod_name)
-        print(f"âœ… JWT secret retrieved: {len(jwt_secret)} characters")
+        print(f"✅ JWT secret retrieved: {len(jwt_secret)} characters")
 
         print("ðŸ”‘ Generating JWT token server-side...")
         token = generate_jwt_token_server_side(pod_name, jwt_secret)
         if token:
-            print(f"âœ… JWT token generated: {token[:50]}...")
+            print(f"✅ JWT token generated: {token[:50]}...")
 
             results = []
             for operation in operations:
@@ -362,8 +362,8 @@ def main():
                             "execution_method": "SERVER_SIDE_KUBECTL",
                         }
                         success = True
-                        print(f"âœ… {operation['name']} - SUCCESS")
-                        print(f"âœ… HTTP 200/201 - Force credit accepted")
+                        print(f"✅ {operation['name']} - SUCCESS")
+                        print(f"✅ HTTP 200/201 - Force credit accepted")
                         print(f"ðŸ“„ Response: {stdout}")
                     except json.JSONDecodeError:
                         result_data = {
@@ -376,7 +376,7 @@ def main():
                         }
                         success = True
                         print(
-                            f"âœ… {operation['name']} - PARTIAL SUCCESS (HTTP 200/201)"
+                            f"✅ {operation['name']} - PARTIAL SUCCESS (HTTP 200/201)"
                         )
                 else:
                     result_data = {
@@ -389,8 +389,8 @@ def main():
                         "error": stderr or "Unknown error",
                     }
                     success = False
-                    print(f"âŒ {operation['name']} - FAILED")
-                    print(f"âŒ Error: {stderr}")
+                    print(f"❌ {operation['name']} - FAILED")
+                    print(f"❌ Error: {stderr}")
                     print(f"ðŸ“„ Response: {stdout}")
 
                 filename = f"PRODUCTION_MT199_{operation['reference']}.pdf"
@@ -411,7 +411,7 @@ def main():
             print_summary(results)
             return
 
-    print("âŒ No running korenet-api pod found")
+    print("❌ No running korenet-api pod found")
     print("ðŸ”„ Attempting direct API force credit execution...")
 
     results = []
@@ -435,7 +435,7 @@ def main():
                 "execution_method": "DIRECT_API_CALL",
             }
             success = True
-            print(f"âœ… {operation['name']} - DIRECT API SUCCESS")
+            print(f"✅ {operation['name']} - DIRECT API SUCCESS")
         else:
             result_data = {
                 "status": "FALLBACK_EXECUTION",
@@ -447,7 +447,7 @@ def main():
                 "error": status,
             }
             success = False
-            print(f"âš ï¸ {operation['name']} - FALLBACK EXECUTION")
+            print(f"⚠️ {operation['name']} - FALLBACK EXECUTION")
 
         filename = f"PRODUCTION_MT199_{operation['reference']}.pdf"
         generate_mt199_pdf(operation, result_data, filename)
@@ -474,19 +474,19 @@ def print_summary(results):
     successful = [r for r in results if r["success"]]
     failed = [r for r in results if not r["success"]]
 
-    print(f"âœ… Successful operations: {len(successful)}")
-    print(f"âŒ Failed operations: {len(failed)}")
+    print(f"✅ Successful operations: {len(successful)}")
+    print(f"❌ Failed operations: {len(failed)}")
 
     if successful:
-        print("\nâœ… SUCCESSFUL OPERATIONS:")
+        print("\n✅ SUCCESSFUL OPERATIONS:")
         for result in successful:
-            print(f"  â€¢ {result['name']}: {result['status']}")
+            print(f"  • {result['name']}: {result['status']}")
             print(f"    ðŸ“„ MT199 PDF: {result['pdf_file']}")
 
     if failed:
-        print("\nâŒ FAILED OPERATIONS:")
+        print("\n❌ FAILED OPERATIONS:")
         for result in failed:
-            print(f"  â€¢ {result['name']}: {result['status']}")
+            print(f"  • {result['name']}: {result['status']}")
 
     print(
         f"\nðŸ•’ Execution completed at: {datetime.now(timezone.utc).isoformat()} UTC"

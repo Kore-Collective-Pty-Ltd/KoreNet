@@ -733,7 +733,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
         }
         catch (Exception _orchEx)
         {
-            _logger.LogError(_orchEx, "[SwiftUniversalSettlementOrchestrator] Comprehensive orchestration wiring failed — continuing with main flow");
+            _logger.LogError(_orchEx, "[SwiftUniversalSettlementOrchestrator] Comprehensive orchestration wiring failed - continuing with main flow");
         }
 
 
@@ -1358,7 +1358,8 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
 
     private string GenerateKoreId(string prefix)
     {
-        return $"KORE-{prefix}-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
+        // Migrated to canonical KoreID (Option 1): operation class recoverable via CT.
+        return Common.Fabric.Services.KoreIdService.OperationalKoreId(prefix);
     }
 
     private string GenerateQuantumSignature(string koreId)
@@ -1648,7 +1649,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
         var orchId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
         var sw = System.Diagnostics.Stopwatch.StartNew();
         _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] +--------------------------------------------------+");
-        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] ¦  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     ¦");
+        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     ï¿½");
         _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] +--------------------------------------------------+");
         _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] OrchId={OrchId} Entity={Entity} Actor={Actor} Sovereign={SO} GodMode={GM}",
             orchId, entityId, actor, sovereignOverride, godMode);
@@ -1741,8 +1742,8 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
         catch { /* EventHub publish best-effort */ }
 
         _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] +--------------------------------------------------+");
-        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] ¦  COMPREHENSIVE ORCHESTRATION COMPLETE             ¦");
-        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] ¦  Phases: {Completed}/4  Duration: {Duration}      ¦", completedPhases, sw.Elapsed);
+        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  COMPREHENSIVE ORCHESTRATION COMPLETE             ï¿½");
+        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  Phases: {Completed}/4  Duration: {Duration}      ï¿½", completedPhases, sw.Elapsed);
         _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] +--------------------------------------------------+");
 
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,

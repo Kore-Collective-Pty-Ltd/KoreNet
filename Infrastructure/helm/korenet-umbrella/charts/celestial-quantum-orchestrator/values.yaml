@@ -148,7 +148,8 @@ crossModuleIntegration:
   enabled: true
   fabricData:
     endpoint: http://fabric-data.default.svc.cluster.local:8080
-    grpcEndpoint: fabric-data.default.svc.cluster.local:50051
+    # Scheme is required: GrpcChannel.ForAddress rejects a bare host:port.
+    grpcEndpoint: http://fabric-data.default.svc.cluster.local:50051
   korenetApi:
     endpoint: http://korenet-api.default.svc.cluster.local:8080
   sentinel:

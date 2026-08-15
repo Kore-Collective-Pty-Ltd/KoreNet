@@ -12,7 +12,7 @@ from typing import Any, Dict, List
 import requests
 
 os.environ["BLOCKCHAIN_MODE"] = "PRODUCTION"
-print("âœ… BLOCKCHAIN_MODE set to PRODUCTION")
+print("✅ BLOCKCHAIN_MODE set to PRODUCTION")
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 if os.getenv("ENVIRONMENT") == "development":
@@ -53,11 +53,11 @@ def load_local_transaction_data():
         july_8_transactions = process_bunker_data(bunker_data, "2025-07-08")
         transactions.extend(july_8_transactions)
         print(
-            f"âœ… Loaded {len(july_8_transactions)} transactions from July 8 bunker results"
+            f"✅ Loaded {len(july_8_transactions)} transactions from July 8 bunker results"
         )
 
     except Exception as e:
-        print(f"âš ï¸ Could not load bunker results: {str(e)}")
+        print(f"⚠️ Could not load bunker results: {str(e)}")
 
     july_7_files = [
         "/home/ubuntu/repos/KoreNet/transactions-2025-07-07.json",
@@ -78,7 +78,7 @@ def load_local_transaction_data():
                         ]
                         transactions.extend(july_7_txs)
                         print(
-                            f"âœ… Loaded {len(july_7_txs)} transactions from {file_path}"
+                            f"✅ Loaded {len(july_7_txs)} transactions from {file_path}"
                         )
             elif file_path.endswith(".py"):
                 with open(file_path, "r") as f:
@@ -95,9 +95,9 @@ def load_local_transaction_data():
                                 "implementation": "Forced SEPA Payment Controller",
                             }
                         )
-                        print(f"âœ… Found SEPA payment reference in {file_path}")
+                        print(f"✅ Found SEPA payment reference in {file_path}")
         except Exception as e:
-            print(f"âš ï¸ Could not process {file_path}: {str(e)}")
+            print(f"⚠️ Could not process {file_path}: {str(e)}")
 
     return transactions
 
@@ -274,11 +274,11 @@ def try_api_endpoints(date_range: Dict[str, str]) -> List[Dict[str, Any]]:
             data = response.json()
             payments = data.get("payments", [])
             api_transactions.extend(payments)
-            print(f"âœ… Retrieved {len(payments)} payments from audit API")
+            print(f"✅ Retrieved {len(payments)} payments from audit API")
         else:
-            print(f"âŒ Audit API error: {response.status_code}")
+            print(f"❌ Audit API error: {response.status_code}")
     except Exception as e:
-        print(f"âŒ API exception: {str(e)}")
+        print(f"❌ API exception: {str(e)}")
     return api_transactions
 
 
@@ -300,8 +300,8 @@ def generate_payment_summary(
 
     print(f"\nðŸ“ˆ Payment Statistics:")
     print(f"   Total Payments: {total_payments}")
-    print(f"   âœ… Successful: {successful_payments}")
-    print(f"   âŒ Failed: {failed_payments}")
+    print(f"   ✅ Successful: {successful_payments}")
+    print(f"   ❌ Failed: {failed_payments}")
     print(f"   Success Rate: {successful_payments/total_payments*100:.1f}%")
 
     by_type = {}
@@ -418,7 +418,7 @@ def save_payment_report(
             json.dump(report, f, indent=2, default=str)
         print(f"\nðŸ’¾ Payment report saved: {filename}")
     except Exception as e:
-        print(f"\nâŒ Failed to save report: {str(e)}")
+        print(f"\n❌ Failed to save report: {str(e)}")
 
 
 def main():

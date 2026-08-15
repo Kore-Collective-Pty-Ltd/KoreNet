@@ -993,7 +993,7 @@ builder.Services.AddTopologyDiscovery(koreNetDbCs!);
 // force local posting, LICK/UV/ServiceBus/GraphAPI integration,
 // global BIC bank deployment + entity merge + orchestration.
 // ═══════════════════════════════════════════════════════════════════════════
-builder.Services.AddKorsGoLive();
+builder.Services.AddKorsGoLive(builder.Configuration);
 builder.Services.AddKoreOpsPnrControlPlane();
 builder.Services.AddGenesysControlPlane();
 
@@ -1752,7 +1752,7 @@ builder.Services.AddScoped<LICK.Module.Services.LiquidityService>();
 builder.Services.AddScoped<Stablecoin.Module.Services.IStablecoinService, Stablecoin.Module.Services.StablecoinModuleService>();
 builder.Services.AddScoped<global::Common.Fabric.Security.IEncryptionService, global::Common.Fabric.Security.EncryptionService>();
 builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditTrail, global::Common.Fabric.Audit.AuditTrail>();
-// builder.Services.AddScoped<KoreNet.API.Services.IComplianceDigestService, KoreNet.API.Services.ComplianceDigestService>(); // Service not implemented
+builder.Services.AddScoped<KoreNet.API.Services.IComplianceDigestService, KoreNet.API.Services.ComplianceDigestService>();
 
 builder.Services.AddHttpClient("TrueLayer");
 builder.Services.AddScoped<KoreNet.API.Services.IOpenBankingProvider, KoreNet.API.Services.TrueLayerOpenBankingProvider>();
@@ -2014,12 +2014,39 @@ builder.Services.AddHttpClient<KoreNet.API.Services.IthalaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IFnbApiService, KoreNet.API.Services.FnbApiService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IFnbIso20022AckStore, KoreNet.API.Services.FnbIso20022AckStore>();
 builder.Services.AddScoped<KoreNet.API.Services.IFnbIso20022OrchestrationService, KoreNet.API.Services.FnbIso20022OrchestrationService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>()
+    .ConfigurePrimaryHttpMessageHandler(sp =>
+    {
+        // FNB's gateway completes the TLS handshake and then drops the session unless a
+        // client certificate is presented, which surfaces as a bare HttpRequestException.
+        var handler = new HttpClientHandler();
+        var certificate = KoreNet.API.Services.FnbApiCredentialResolver
+            .ResolveTransportCertificate(sp.GetRequiredService<IConfiguration>());
+        if (certificate is not null)
+        {
+            handler.ClientCertificates.Add(certificate);
+        }
+        return handler;
+    });
 builder.Services.AddScoped<KoreNet.API.Services.IStandardBankApiService, KoreNet.API.Services.StandardBankApiService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IStandardBankIso20022AckStore, KoreNet.API.Services.StandardBankIso20022AckStore>();
 builder.Services.AddScoped<KoreNet.API.Services.IStandardBankIso20022OrchestrationService, KoreNet.API.Services.StandardBankIso20022OrchestrationService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.StandardBankApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.StandardBankApiService>()
+    .ConfigurePrimaryHttpMessageHandler(sp =>
+    {
+        // Standard Bank's gateway authenticates the caller by client certificate; without it the
+        // TLS handshake fails before any OAuth token is presented.
+        var handler = new HttpClientHandler();
+        var certificate = KoreNet.API.Services.StandardBankApiCredentialResolver
+            .ResolveTransportCertificate(sp.GetRequiredService<IConfiguration>());
+        if (certificate is not null)
+        {
+            handler.ClientCertificates.Add(certificate);
+        }
+        return handler;
+    });
 builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankH2HOmegaUltraOrchestrator, KoreNet.API.Services.StandardBank.StandardBankH2HOmegaUltraOrchestrator>();
+builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankBankAckPersister, KoreNet.API.Services.StandardBank.StandardBankBankAckPersister>();
 builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankPortalCredentialsService, KoreNet.API.Services.StandardBank.StandardBankPortalCredentialsService>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalOmegaUltraOrchestrator, KoreNet.API.Services.Fnb.FnbPortalOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalCredentialsService, KoreNet.API.Services.Fnb.FnbPortalCredentialsService>();
@@ -2186,11 +2213,33 @@ builder.Services.AddHttpClient<KoreNet.API.Services.IthalaApiService>();
 builder.Services.AddScoped<KoreNet.API.Services.IFnbApiService, KoreNet.API.Services.FnbApiService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IFnbIso20022AckStore, KoreNet.API.Services.FnbIso20022AckStore>();
 builder.Services.AddScoped<KoreNet.API.Services.IFnbIso20022OrchestrationService, KoreNet.API.Services.FnbIso20022OrchestrationService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.FnbApiService>()
+    .ConfigurePrimaryHttpMessageHandler(sp =>
+    {
+        var handler = new HttpClientHandler();
+        var certificate = KoreNet.API.Services.FnbApiCredentialResolver
+            .ResolveTransportCertificate(sp.GetRequiredService<IConfiguration>());
+        if (certificate is not null)
+        {
+            handler.ClientCertificates.Add(certificate);
+        }
+        return handler;
+    });
 builder.Services.AddScoped<KoreNet.API.Services.IStandardBankApiService, KoreNet.API.Services.StandardBankApiService>();
 builder.Services.AddSingleton<KoreNet.API.Services.IStandardBankIso20022AckStore, KoreNet.API.Services.StandardBankIso20022AckStore>();
 builder.Services.AddScoped<KoreNet.API.Services.IStandardBankIso20022OrchestrationService, KoreNet.API.Services.StandardBankIso20022OrchestrationService>();
-builder.Services.AddHttpClient<KoreNet.API.Services.StandardBankApiService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.StandardBankApiService>()
+    .ConfigurePrimaryHttpMessageHandler(sp =>
+    {
+        var handler = new HttpClientHandler();
+        var certificate = KoreNet.API.Services.StandardBankApiCredentialResolver
+            .ResolveTransportCertificate(sp.GetRequiredService<IConfiguration>());
+        if (certificate is not null)
+        {
+            handler.ClientCertificates.Add(certificate);
+        }
+        return handler;
+    });
 builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankH2HOmegaUltraOrchestrator, KoreNet.API.Services.StandardBank.StandardBankH2HOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.StandardBank.IStandardBankPortalCredentialsService, KoreNet.API.Services.StandardBank.StandardBankPortalCredentialsService>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalOmegaUltraOrchestrator, KoreNet.API.Services.Fnb.FnbPortalOmegaUltraOrchestrator>();
@@ -2236,6 +2285,10 @@ builder.Services.AddHttpClient<global::Common.Fabric.Services.CardZoneService>()
 
 // Common Fabric Services (includes IOmniviewVisibilityService and other dependencies)
 builder.Services.AddCommonFabric(builder.Configuration);
+
+// Host-owned financial layer. KoreNet.API supplies ISurvivableDataAccess, IRailsService and
+// the other root dependencies these services need, so it is the host that opts in.
+builder.Services.AddSurvivableFinancialOS();
 
 // Sovereign-tier profile resolver (quantum-master-sovereign / quantum-sovereign /
 // apex-elite / eternal / supreme / omega777) — reads live config, no stubs.
@@ -2461,6 +2514,13 @@ var vectorZuluJwtTvp = new TokenValidationParameters
     RequireExpirationTime = true,
     ClockSkew = TimeSpan.FromMinutes(5)
 };
+
+// The handler exists but was never added to the pipeline, so every
+// [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")] silently fell back to JWT only.
+builder.Services.AddAuthentication()
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.AgentApiKeyAuthenticationHandler>(
+        KoreNet.API.Auth.AgentApiKeyAuthenticationHandler.SchemeName,
+        _ => { });
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -2784,9 +2844,21 @@ builder.Services.AddSingleton<
 builder.Services.AddScoped<
     KoreNet.API.Services.AbnAmro.IAbnAmroPortalCredentialsService,
     KoreNet.API.Services.AbnAmro.AbnAmroPortalCredentialsService>();
-builder.Services.AddHttpClient<
+builder.Services.AddSingleton<
+    KoreNet.API.Services.AbnAmro.IAbnAmroMtlsTransport,
+    KoreNet.API.Services.AbnAmro.AbnAmroMtlsTransport>();
+builder.Services.AddScoped<
     KoreNet.API.Services.AbnAmro.IAbnAmroApiService,
     KoreNet.API.Services.AbnAmro.AbnAmroApiService>();
+builder.Services.AddSingleton<
+    KoreNet.API.Services.AbnAmro.IAbnAmroAccountInformationCredentialProvider,
+    KoreNet.API.Services.AbnAmro.AbnAmroAccountInformationCredentialProvider>();
+builder.Services.AddScoped<
+    KoreNet.API.Services.AbnAmro.IAbnAmroAccountInformationCredentialsService,
+    KoreNet.API.Services.AbnAmro.AbnAmroAccountInformationCredentialsService>();
+builder.Services.AddScoped<
+    KoreNet.API.Services.AbnAmro.IAbnAmroAccountInformationService,
+    KoreNet.API.Services.AbnAmro.AbnAmroAccountInformationService>();
 builder.Services.AddSingleton<
     KoreNet.API.Services.Ecb.IEcbCredentialProvider,
     KoreNet.API.Services.Ecb.EcbCredentialProvider>();

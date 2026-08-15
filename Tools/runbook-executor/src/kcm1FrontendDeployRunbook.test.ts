@@ -9,8 +9,8 @@ const parameters = {
   namespace: 'default',
   ingress: 'korenet-kcm1',
   sourceCommit: 'fe444094f3',
-  previousBackend: { service: 'crm-portal', port: 8080 },
-  targetBackend: { service: 'kcm1-controlcenter-bridge', port: 80 },
+  previousBackend: { service: 'kcm1-controlcenter-bridge', port: 80 },
+  targetBackend: { service: 'kcm1-frontend', port: 80 },
   verificationPaths: ['/', '/health', '/payroll-readiness'],
   expectedBundleSignals: [
     'payroll-readiness',
@@ -61,7 +61,7 @@ test('patches the exact KCM1 host/root path and verifies the public bundle', () 
       const firstRead = reads++ === 0;
       return {
         status: 0,
-        stdout: ingress(firstRead ? 'crm-portal' : 'kcm1-controlcenter-bridge', firstRead ? 8080 : 80, true),
+        stdout: ingress(firstRead ? 'kcm1-controlcenter-bridge' : 'kcm1-frontend', 80, true),
         stderr: '',
       };
     }
@@ -103,7 +103,7 @@ test('rolls back when public bundle verification never converges', () => {
       const firstRead = reads++ === 0;
       return {
         status: 0,
-        stdout: ingress(firstRead ? 'crm-portal' : 'kcm1-controlcenter-bridge', firstRead ? 8080 : 80),
+        stdout: ingress(firstRead ? 'kcm1-controlcenter-bridge' : 'kcm1-frontend', 80),
         stderr: '',
       };
     }
@@ -119,11 +119,11 @@ test('rolls back when public bundle verification never converges', () => {
   expect(result.status).toBe('FAILED');
   expect(result.stderrTail).toContain('rollback succeeded');
   expect(patches).toHaveLength(2);
-  expect(patches[1]).toContain('crm-portal');
+  expect(patches[1]).toContain('kcm1-controlcenter-bridge');
 });
 
 test('requires the complete context-bound parameter set', () => {
-  const runner: KubectlRunner = () => ({ status: 0, stdout: ingress('crm-portal', 8080), stderr: '' });
+  const runner: KubectlRunner = () => ({ status: 0, stdout: ingress('kcm1-controlcenter-bridge', 80), stderr: '' });
   const result = dispatchKcm1FrontendDeployRunbook(
     'corr', KCM1_FRONTEND_DEPLOY_RUNBOOK_ID, { ...parameters, sourceCommit: 'wrong' }, runner, successfulHttp(),
   );
@@ -134,7 +134,7 @@ test('requires the complete context-bound parameter set', () => {
 test('is idempotent only when the public surface also verifies', () => {
   const runner: KubectlRunner = () => ({
     status: 0,
-    stdout: ingress('kcm1-controlcenter-bridge', 80),
+    stdout: ingress('kcm1-frontend', 80),
     stderr: '',
   });
   const result = dispatchKcm1FrontendDeployRunbook(

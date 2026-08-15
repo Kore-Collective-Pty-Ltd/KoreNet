@@ -9,13 +9,13 @@ freezes) remediation. **It files no SAR, freezes no account, executes nothing.**
 
 | Typology | Deterministic rule | Weight |
 |---|---|---|
-| Structuring | Ã¢â€°Â¥ `structuringMinCount` txns in `[bandÃƒ-threshold, threshold)` | 35 |
-| Smurfing | fan-in from Ã¢â€°Â¥ `smurfMinCounterparties` distinct inbound counterparties | 30 |
-| Layering | pass-through: `outbound/inbound Ã¢â€°Â¥ ratio` over Ã¢â€°Â¥ `layeringMinTxns` txns | 25 |
-| Mule-network | known mule-network links Ã¢â€°Â¥ `muleLinkThreshold` | 30 |
+| Structuring | ≥ `structuringMinCount` txns in `[bandÃ-threshold, threshold)` | 35 |
+| Smurfing | fan-in from ≥ `smurfMinCounterparties` distinct inbound counterparties | 30 |
+| Layering | pass-through: `outbound/inbound ≥ ratio` over ≥ `layeringMinTxns` txns | 25 |
+| Mule-network | known mule-network links ≥ `muleLinkThreshold` | 30 |
 
-The subject **score** is the capped weighted sum (0Ã¢â‚¬â€œ100). Status: `CLEAR` /
-`MONITOR` (Ã¢â€°Â¥ `monitorScore`) / `ALERT` (Ã¢â€°Â¥ `alertScore`). Money uses exact
+The subject **score** is the capped weighted sum (0–100). Status: `CLEAR` /
+`MONITOR` (≥ `monitorScore`) / `ALERT` (≥ `alertScore`). Money uses exact
 `Decimal`; **PII is minimised** Ã¢â‚¬â€- only caller-supplied account identifiers are
 echoed, never names/addresses.
 
@@ -36,8 +36,8 @@ preflight) and a **human compliance officer** decide.
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/health` Ã‚Â· `/readyz` | liveness / readiness |
-| POST | `/api/v1/surv/analyze` | analyze a supplied snapshot Ã¢â€ â€™ LICK-signed report |
+| GET | `/health` · `/readyz` | liveness / readiness |
+| POST | `/api/v1/surv/analyze` | analyze a supplied snapshot → LICK-signed report |
 | GET | `/api/v1/surv/report` | analyze the live upstream snapshot |
 | POST | `/api/v1/surv/subjects` | per-subject typology assessment |
 | POST | `/graphql` | GraphQL query surface |
@@ -53,7 +53,7 @@ PROPOSE-ONLY.
   proposes; humans decide.
 - LICK-signed (`NO_SIGNATURE_NO_TRUST`, fail-closed if key not provisioned).
 - Exact `Decimal` for money; **PII minimised, never emitted to logs/events**.
-- `correlationId` everywhere; errors Ã¢â€ â€™ `korenet-compliance-errors`.
+- `correlationId` everywhere; errors → `korenet-compliance-errors`.
 - Secrets from Azure Key Vault via Workload Identity only.
 - Inbound RS256 JWT verification, fail-closed when `SURV_AUTH_ENFORCE=true`.
 

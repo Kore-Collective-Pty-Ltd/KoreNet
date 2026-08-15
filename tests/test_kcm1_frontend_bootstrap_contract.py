@@ -1,0 +1,46 @@
+import json
+from pathlib import Path
+
+import yaml
+
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = ROOT / "deploy" / "k8s" / "kcm1-frontend" / "deployment.yaml"
+INGRESS = ROOT / "deploy" / "k8s" / "ingress" / "korenet-kcm1.ingress.json"
+WORKFLOW = ROOT / ".github" / "workflows" / "kcm1-frontend-bootstrap.yml"
+
+
+def test_kcm1_manifest_is_digest_pinned_and_two_replica() -> None:
+    documents = [item for item in yaml.safe_load_all(MANIFEST.read_text(encoding="utf-8")) if item]
+    deployment = next(item for item in documents if item["kind"] == "Deployment")
+    service = next(item for item in documents if item["kind"] == "Service")
+
+    assert deployment["metadata"] == {"name": "kcm1-frontend", "namespace": "default", "labels": deployment["metadata"]["labels"]}
+    assert deployment["spec"]["replicas"] == 2
+    image = deployment["spec"]["template"]["spec"]["containers"][0]["image"]
+    assert image.startswith("korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:")
+    assert service["metadata"]["name"] == "kcm1-frontend"
+
+
+def test_kcm1_desired_ingress_targets_dedicated_service() -> None:
+    ingress = json.loads(INGRESS.read_text(encoding="utf-8"))
+    backend = ingress["spec"]["rules"][0]["http"]["paths"][0]["backend"]["service"]
+
+    assert backend == {"name": "kcm1-frontend", "port": {"number": 80}}
+
+
+def test_kcm1_bootstrap_is_hash_bound_pnr_gated_and_rolls_back() -> None:
+    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    text = WORKFLOW.read_text(encoding="utf-8")
+
+    assert workflow["permissions"] == {"contents": "read", "id-token": "write"}
+    assert "CONFIRM RUNBOOK EXECUTION: RB-KCM1-FRONTEND-BOOTSTRAP-001" in text
+    assert 'sha256sum "${MANIFEST}"' in text
+    assert "killSwitchArmed" in text
+    assert "Authorization: Bearer ${PNR_TOKEN}" in text
+    assert "correlationId" in text
+    assert "causationId" in text
+    assert "kubectl apply --dry-run=server" in text
+    assert 'delete deployment "${DEPLOYMENT}" --ignore-not-found' in text
+    assert "routingChanged" in text
+    assert "false" in text

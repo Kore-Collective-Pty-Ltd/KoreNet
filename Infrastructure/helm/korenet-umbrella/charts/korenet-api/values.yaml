@@ -22,7 +22,8 @@ vectorZuluCredentials:
   keyVaultName: koreconfigsa
   tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
   userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
-  secretName: korenet-api-vector-zulu-credentials
+  # Optional override; defaults to the release-qualified SecretProviderClass name.
+  secretName: ''
   jwtSigningSecretName: portal-vector-zulu-jwt-signing-secret
   # Key Vault object name; synchronized into the dedicated Kubernetes secret.
   lickSecretName: VECTOR-ZULU-LICK-KEY
@@ -30,7 +31,7 @@ vectorZuluCredentials:
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: broker-20260709d
+  tag: 20260804-8275b4021a7b
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
@@ -197,6 +198,10 @@ ingress:
     paths:
     - path: /
       pathType: Prefix
+  - host: api-origin.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   - host: openbanking.korenet.cloud
     paths:
     - path: /
@@ -206,10 +211,6 @@ ingress:
     - path: /api
       pathType: Prefix
   - host: api.korecollective.co.za
-    paths:
-    - path: /
-      pathType: Prefix
-  - host: prologis.bank.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
@@ -253,10 +254,10 @@ ingress:
   - secretName: wildcardcloudcert-fullchain
     hosts:
     - api.korenet.cloud
+    - api-origin.korenet.cloud
     - openbanking.korenet.cloud
     - fnb.korenet.cloud
     - api.korecollective.co.za
-    - prologis.bank.korenet.cloud
     - boa.korenet.cloud
     - dstar.bank.korenet.cloud
     - nvc.bank.korenet.cloud
@@ -405,11 +406,11 @@ env:
         name: korenet-secrets
         key: storage-connection-string
 
-  # Azure Cache for Redis connection â€” required by PaymentFinality / UV persistent store.
+  # Azure Cache for Redis connection — required by PaymentFinality / UV persistent store.
   # .NET IConfiguration.GetConnectionString("Redis") binds to ConnectionStrings__Redis;
   # Redis__ConnectionString is mirrored for call sites that read that specific key;
   # REDIS_CONNECTION_STRING is mirrored for raw env-var consumers.
-  # All three source the same value from koreconfigsa/REDIS_CONNECTION_STRING â€” the same
+  # All three source the same value from koreconfigsa/REDIS_CONNECTION_STRING — the same
   # secret key used by kores2siban (for its ConnectionStrings__Redis env) and
   # blockchain-monitor (for its REDIS_CONNECTION_STRING env).
   - name: JWT__Issuer
@@ -689,12 +690,12 @@ env:
     value: /v1/payments/cross-border/iso20022/pain001
   - name: FnbApi__Iso20022StatusPath
     value: /v1/payments/cross-border/iso20022/status/{uetr}
+  # H2H remains disabled until the bank-supplied API + OAuth hosts resolve,
+  # transport admission is configured, and the H2H rail is explicitly armed.
   - name: STANDARD_BANK_ISO20022_LIVE
-    value: 'true'
+    value: 'false'
   - name: StandardBankApi__Iso20022Live
-    value: 'true'
-  - name: StandardBankApi__AuthUrl
-    value: https://identity.standardbank.co.za/oauth2/token
+    value: 'false'
   - name: StandardBankApi__EdgeBaseUrl
     value: https://standardbank.edge.korenet.cloud
   - name: StandardBankApi__Iso20022Scope
@@ -703,8 +704,14 @@ env:
     value: /host-to-host/iso20022/pain001
   - name: StandardBankApi__Iso20022StatusPath
     value: /host-to-host/iso20022/status/{uetr}
+  # standardbank.edge.korenet.cloud has no ingress rule in this chart and none in the
+  # cluster, so the sovereign-stack branch of StandardBankApiCredentialResolver.ResolveBaseUrl
+  # dials a host that does not exist. False falls through to the real Standard Bank gateway,
+  # where the OAuth and transport-cert guards fail closed with an accurate 'not provisioned'
+  # error instead of a phantom-host failure. An explicit per-bank setting outranks
+  # FOURONE7_REQUIRE_SOVEREIGN_STACK below; keep that precedence in RequiresSovereignStackPath.
   - name: StandardBankApi__UseSovereignStack
-    value: 'true'
+    value: 'false'
   - name: STANDARD_BANK_OPERATIONAL_TREASURY_ACCOUNT
     value: '051001645723'
   - name: FOURONE7_DISPATCH_CHANNEL
@@ -715,9 +722,11 @@ env:
         name: korenet-secrets
         key: standard-bank-portal-credentials-upload-token
         optional: true
-  # fnb.edge.korenet.cloud resolves to our own ingress with no rule and no cert,
-  # so the sovereign-stack branch of FnbApiCredentialResolver.ResolveBaseUrl is a
-  # dead end. False falls through to the real FNB endpoint.
+  # fnb.edge.korenet.cloud has no ingress rule in this chart and none in the cluster,
+  # so the sovereign-stack branch of FnbApiCredentialResolver.ResolveBaseUrl is a dead
+  # end. False falls through to the real FNB endpoint, and only does so because an
+  # explicit per-bank setting outranks FOURONE7_REQUIRE_SOVEREIGN_STACK below; keep that
+  # precedence in RequiresSovereignStackPath or this value stops having any effect.
   - name: FnbApi__UseSovereignStack
     value: 'false'
   - name: FnbApi__EdgeBaseUrl
@@ -821,9 +830,12 @@ fnbBankCredentials:
   fallbackSecretName: korenet-secrets
   fallbackClientIdKey: bank-fnb-client-id
   fallbackClientSecretKey: bank-fnb-client-secret
+  trustedTopology:
+    enabled: false
+    reference: ''
 standardBankCredentials:
   enabled: true
-  useKeyVaultCsi: false
+  useKeyVaultCsi: true
   keyVaultName: koreconfigsa
   managedIdentityClientId: ''
   tenantId: ''
@@ -833,10 +845,23 @@ standardBankCredentials:
   clientSecretKey: STANDARD-BANK-CLIENT-SECRET
   apiKeyKey: STANDARD-BANK-API-KEY
   baseUrlKey: STANDARD-BANK-API-BASE-URL
+  h2hClientIdKey: STANDARD-BANK-H2H-CLIENT-ID
+  h2hClientSecretKey: STANDARD-BANK-H2H-CLIENT-SECRET
+  h2hApiKeyKey: STANDARD-BANK-H2H-API-KEY
+  h2hBaseUrlKey: STANDARD-BANK-H2H-API-BASE-URL
+  h2hAuthUrl: ''
+  trustedTopology:
+    enabled: false
+    reference: ''
   fallbackSecretName: korenet-secrets
   fallbackClientIdKey: bank-standardbank-client-id
   fallbackClientSecretKey: bank-standardbank-client-secret
   fallbackApiKeyKey: bank-standardbank-api-key
+
+# One bank-issued/allowlisted identity shared by bank topology headers. Do not
+# populate this from the self-generated AS400001 artifact.
+bankTopology:
+  apNumber: ''
 citibankBankCredentials:
   enabled: true
   useKeyVaultCsi: false

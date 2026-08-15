@@ -7,7 +7,7 @@ COPY koretreasury/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 ARG CACHEBUST=0
 COPY koretreasury/money.py koretreasury/liquidity.py koretreasury/domain.py \
-     koretreasury/store.py koretreasury/app.py /app/
+     koretreasury/store.py koretreasury/mirror.py koretreasury/app.py /app/
 RUN useradd -m -u 1000 appuser
 USER appuser
 EXPOSE 8080

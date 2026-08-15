@@ -55,6 +55,13 @@ from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch, mm
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from bank_acknowledgement_guard import (  # noqa: E402
+    require_verified_bank_acknowledgement,
+)
 from reportlab.platypus import (
     Flowable,
     HRFlowable,
@@ -791,7 +798,10 @@ class ChrisVisser250KZARCapitecOmniFinalMXExecutor:
                 "treasury_approval": True,
                 "compliance_cleared": True,
                 "beneficiary_verified": True,
-                "bank_credit_confirmation_received": True,
+                # Only the crediting bank can confirm the credit; was hardcoded True.
+                "bank_credit_confirmation": require_verified_bank_acknowledgement(
+                    self.beneficiary["bank"], self.payment_data["uetr"]
+                ),
                 "treasury_release_approved": True,
                 "client_portal_visibility_flag_set": True,
                 "nostro_intermediary_confirmed": True,

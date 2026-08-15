@@ -45,6 +45,11 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
+
+// TracingService injects IHttpClientFactory; without this the container cannot
+// construct it, and Production DI validation is lazy so every request 500s while
+// the process still reports "Application started".
+builder.Services.AddHttpClient();
 builder.Services.AddSingleton<ITracingService, TracingService>();
 builder.Services.AddHealthChecks();
 

@@ -1,7 +1,7 @@
 ﻿#!/usr/bin/env python3
 """
 Create 10B USD Vault for Equity Bank Uganda with LENS ADVOCATES account pairing and escrow facilities
-Complete workflow: Vault Creation â†’ Bank Pairing â†’ Escrow Setup â†’ 20M USD Deposit â†’ 10M USD T+0 Release
+Complete workflow: Vault Creation → Bank Pairing → Escrow Setup → 20M USD Deposit → 10M USD T+0 Release
 
 Bank Details:
 - Bank Name: EQUITY BANK UGANDA
@@ -108,7 +108,7 @@ def create_equity_uganda_vault():
         result = response.json()
 
         vault_id = result.get("vaultId")
-        logger.info("âœ… EQUITY UGANDA VAULT CREATED SUCCESSFULLY!")
+        logger.info("✅ EQUITY UGANDA VAULT CREATED SUCCESSFULLY!")
         logger.info(f"   Vault ID: {vault_id}")
         logger.info(f"   Capacity: USD 10,000,000,000.00")
         logger.info(f"   Status: {result.get('status', 'active')}")
@@ -119,7 +119,7 @@ def create_equity_uganda_vault():
         return vault_id
 
     except RequestException as e:
-        logger.error(f"âŒ Vault creation failed: {str(e)}")
+        logger.error(f"❌ Vault creation failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -178,7 +178,7 @@ def pair_equity_uganda_account(vault_id):
         result = response.json()
 
         pairing_id = result.get("pairingId")
-        logger.info("âœ… ACCOUNT PAIRING SUCCESSFUL!")
+        logger.info("✅ ACCOUNT PAIRING SUCCESSFUL!")
         logger.info(f"   Pairing ID: {pairing_id}")
         logger.info(f"   Account: {EQUITY_UGANDA_ACCOUNT['account_number']}")
         logger.info(f"   Status: {result.get('status', 'paired')}")
@@ -186,7 +186,7 @@ def pair_equity_uganda_account(vault_id):
         return pairing_id
 
     except RequestException as e:
-        logger.error(f"âŒ Account pairing failed: {str(e)}")
+        logger.error(f"❌ Account pairing failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -243,7 +243,7 @@ def initialize_joint_escrow(vault_id, pairing_id):
         result = response.json()
 
         escrow_id = result.get("escrowId")
-        logger.info("âœ… JOINT ESCROW INITIALIZED SUCCESSFULLY!")
+        logger.info("✅ JOINT ESCROW INITIALIZED SUCCESSFULLY!")
         logger.info(f"   Escrow ID: {escrow_id}")
         logger.info(f"   Type: {result.get('escrowType', 'MULTI_PARTY_JOINT_ESCROW')}")
         logger.info(f"   Status: {result.get('status', 'initialized')}")
@@ -252,7 +252,7 @@ def initialize_joint_escrow(vault_id, pairing_id):
         return escrow_id
 
     except RequestException as e:
-        logger.error(f"âŒ Escrow initialization failed: {str(e)}")
+        logger.error(f"❌ Escrow initialization failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -309,7 +309,7 @@ def deposit_20m_usd_from_sasfin(vault_id, escrow_id):
         result = response.json()
 
         transfer_id = result.get("transferId")
-        logger.info("âœ… ESCROW DEPOSIT COMPLETED SUCCESSFULLY!")
+        logger.info("✅ ESCROW DEPOSIT COMPLETED SUCCESSFULLY!")
         logger.info(f"   Transfer ID: {transfer_id}")
         logger.info(f"   Amount: USD 20,000,000.00")
         logger.info(f"   Status: {result.get('status', 'COMPLETED')}")
@@ -318,7 +318,7 @@ def deposit_20m_usd_from_sasfin(vault_id, escrow_id):
         return transfer_id
 
     except RequestException as e:
-        logger.error(f"âŒ Escrow deposit failed: {str(e)}")
+        logger.error(f"❌ Escrow deposit failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -326,7 +326,7 @@ def deposit_20m_usd_from_sasfin(vault_id, escrow_id):
 
 def release_10m_usd_t_plus_zero(escrow_id, vault_id, pairing_id):
     """Release 10M USD with T+0 settlement once funds are cleared"""
-    logger.info("âš¡ EXECUTING 10M USD T+0 RELEASE FROM ESCROW")
+    logger.info("⚡ EXECUTING 10M USD T+0 RELEASE FROM ESCROW")
 
     headers = {
         "Authorization": f"Bearer {get_auth_token()}",
@@ -373,7 +373,7 @@ def release_10m_usd_t_plus_zero(escrow_id, vault_id, pairing_id):
         escrow_response.raise_for_status()
         escrow_result = escrow_response.json()
 
-        logger.info("âœ… ESCROW RELEASE SUCCESSFUL!")
+        logger.info("✅ ESCROW RELEASE SUCCESSFUL!")
         logger.info(f"   Transaction ID: {escrow_result.get('transactionId')}")
         logger.info(
             f"   Released Amount: USD {escrow_result.get('releasedAmount', 10000000.0):,.2f}"
@@ -418,7 +418,7 @@ def release_10m_usd_t_plus_zero(escrow_id, vault_id, pairing_id):
         transfer_response.raise_for_status()
         transfer_result = transfer_response.json()
 
-        logger.info("âœ… T+0 SETTLEMENT COMPLETED SUCCESSFULLY!")
+        logger.info("✅ T+0 SETTLEMENT COMPLETED SUCCESSFULLY!")
         logger.info(f"   Escrow Release: {escrow_result.get('transactionId')}")
         logger.info(f"   Bank Transfer: {transfer_result.get('transferId')}")
         logger.info(f"   Amount: USD 10,000,000.00")
@@ -428,7 +428,7 @@ def release_10m_usd_t_plus_zero(escrow_id, vault_id, pairing_id):
         return escrow_result, transfer_result
 
     except RequestException as e:
-        logger.error(f"âŒ T+0 release failed: {str(e)}")
+        logger.error(f"❌ T+0 release failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -545,7 +545,7 @@ def main():
         logger.info("ðŸš€ STARTING EQUITY UGANDA 10B USD VAULT AND ESCROW WORKFLOW")
         logger.info("=" * 80)
         logger.info(
-            "WORKFLOW: 10B Vault â†’ Account Pairing â†’ Joint Escrow â†’ 20M Deposit â†’ 10M T+0 Release"
+            "WORKFLOW: 10B Vault → Account Pairing → Joint Escrow → 20M Deposit → 10M T+0 Release"
         )
         logger.info("=" * 80)
         logger.info(f"Bank: {EQUITY_UGANDA_ACCOUNT['bank_name']}")
@@ -590,12 +590,12 @@ def main():
         )
         logger.info("=" * 80)
         logger.info("WORKFLOW SUMMARY:")
-        logger.info(f"âœ… 10B USD Vault Created: {vault_id}")
-        logger.info(f"âœ… Account Paired: {pairing_id}")
-        logger.info(f"âœ… Joint Escrow Initialized: {escrow_id}")
-        logger.info(f"âœ… 20M USD Deposited: {deposit_transfer_id}")
-        logger.info(f"âœ… 10M USD Released T+0: {escrow_result.get('transactionId')}")
-        logger.info(f"âœ… Bank Transfer Completed: {transfer_result.get('transferId')}")
+        logger.info(f"✅ 10B USD Vault Created: {vault_id}")
+        logger.info(f"✅ Account Paired: {pairing_id}")
+        logger.info(f"✅ Joint Escrow Initialized: {escrow_id}")
+        logger.info(f"✅ 20M USD Deposited: {deposit_transfer_id}")
+        logger.info(f"✅ 10M USD Released T+0: {escrow_result.get('transactionId')}")
+        logger.info(f"✅ Bank Transfer Completed: {transfer_result.get('transferId')}")
         logger.info(f"ðŸ“„ Documentation Package: {doc_filename}")
         logger.info("=" * 80)
         logger.info("EQUITY BANK UGANDA ACCOUNT DETAILS:")
@@ -611,7 +611,7 @@ def main():
 
     except Exception as e:
         logger.error("=" * 80)
-        logger.error("âŒ EQUITY UGANDA VAULT AND ESCROW WORKFLOW FAILED")
+        logger.error("❌ EQUITY UGANDA VAULT AND ESCROW WORKFLOW FAILED")
         logger.error("=" * 80)
         logger.error(f"Error: {str(e)}")
         logger.error("Contact KoreNet Command Center for assistance")

@@ -24,15 +24,17 @@ public class StandardBankApiService : IStandardBankApiService
 
     public async Task<StandardBankIso20022InitiationResult> SubmitH2HPain001Async(
         StandardBankIso20022InitiationRequest request,
+        StandardBankRail rail = StandardBankRail.H2H,
         CancellationToken ct = default)
     {
         try
         {
-            StandardBankApiCredentialResolver.EnsureOAuthConfigured(_configuration);
-            var scope = _configuration["StandardBankApi:Iso20022Scope"] ?? "payments accounts host_to_host";
-            var accessToken = await GetAccessTokenAsync(scope, ct);
+            StandardBankApiCredentialResolver.EnsureRailTransmitReady(_configuration, rail);
+            StandardBankApiCredentialResolver.EnsureTransportSecurityConfigured(_configuration, rail);
+            var scope = ResolveRailSetting(rail, "Iso20022Scope") ?? "payments accounts host_to_host";
+            var accessToken = await GetAccessTokenAsync(scope, rail, ct);
             var idempotencyKey = request.IdempotencyKey ?? request.Uetr;
-            var initiatePath = _configuration["StandardBankApi:Iso20022InitiatePath"]
+            var initiatePath = ResolveRailSetting(rail, "Iso20022InitiatePath")
                 ?? "/host-to-host/iso20022/pain001";
 
             var payload = new
@@ -52,7 +54,7 @@ public class StandardBankApiService : IStandardBankApiService
                 payment_type = request.PaymentType,
             };
 
-            var response = await SendJsonAsync(HttpMethod.Post, initiatePath, payload, accessToken, idempotencyKey, ct);
+            var response = await SendJsonAsync(HttpMethod.Post, initiatePath, payload, accessToken, idempotencyKey, rail, ct);
             var responseContent = await response.Content.ReadAsStringAsync(ct);
 
             if (!response.IsSuccessStatusCode)
@@ -72,7 +74,19 @@ public class StandardBankApiService : IStandardBankApiService
             var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
             var paymentId = result.TryGetProperty("paymentId", out var pid) ? pid.GetString()
                 : result.TryGetProperty("payment_id", out var pid2) ? pid2.GetString()
-                : $"SB-PAY-{idempotencyKey}";
+                : null;
+            if (string.IsNullOrWhiteSpace(paymentId))
+            {
+                _logger.LogError(
+                    "Standard Bank H2H ISO20022 initiate returned 2xx without a bank payment id for UETR {Uetr}",
+                    request.Uetr);
+                return new StandardBankIso20022InitiationResult
+                {
+                    Success = false,
+                    Uetr = request.Uetr,
+                    Error = "Standard Bank H2H response missing paymentId; submission outcome is UNKNOWN"
+                };
+            }
 
             return new StandardBankIso20022InitiationResult
             {
@@ -81,7 +95,7 @@ public class StandardBankApiService : IStandardBankApiService
                 Uetr = request.Uetr,
                 KoreId = request.KoreId,
                 Status = result.TryGetProperty("status", out var st) ? st.GetString() : "SUBMITTED",
-                Channel = "STANDARD_BANK_H2H"
+                Channel = $"STANDARD_BANK_{rail.ToString().ToUpperInvariant()}"
             };
         }
         catch (Exception ex)
@@ -99,20 +113,27 @@ public class StandardBankApiService : IStandardBankApiService
     public async Task<IReadOnlyList<StandardBankIso20022InboundAckRequest>> PollH2HStatusesAsync(
         string uetr,
         string? standardBankPaymentId,
+        StandardBankRail rail = StandardBankRail.H2H,
         CancellationToken ct = default)
     {
         var acks = new List<StandardBankIso20022InboundAckRequest>();
         try
         {
-            var scope = _configuration["StandardBankApi:Iso20022Scope"] ?? "payments accounts host_to_host";
-            var accessToken = await GetAccessTokenAsync(scope, ct);
-            var statusPathTemplate = _configuration["StandardBankApi:Iso20022StatusPath"]
+            StandardBankApiCredentialResolver.EnsureOAuthConfigured(_configuration, rail);
+            StandardBankApiCredentialResolver.EnsureTransportSecurityConfigured(_configuration, rail);
+            var scope = ResolveRailSetting(rail, "Iso20022Scope") ?? "payments accounts host_to_host";
+            var accessToken = await GetAccessTokenAsync(scope, rail, ct);
+            var statusPathTemplate = ResolveRailSetting(rail, "Iso20022StatusPath")
                 ?? "/host-to-host/iso20022/status/{uetr}";
             var statusPath = statusPathTemplate.Replace("{uetr}", Uri.EscapeDataString(uetr), StringComparison.Ordinal);
 
-            var response = await SendJsonAsync(HttpMethod.Get, statusPath, null, accessToken, uetr, ct);
+            var response = await SendJsonAsync(HttpMethod.Get, statusPath, null, accessToken, uetr, rail, ct);
             if (!response.IsSuccessStatusCode)
             {
+                _logger.LogWarning(
+                    "Standard Bank H2H status poll returned {Status} for UETR {Uetr}",
+                    response.StatusCode,
+                    uetr);
                 return acks;
             }
 
@@ -149,15 +170,19 @@ public class StandardBankApiService : IStandardBankApiService
         return acks;
     }
 
-    private async Task<string> GetAccessTokenAsync(string scope, CancellationToken ct)
+    private async Task<string> GetAccessTokenAsync(
+        string scope,
+        StandardBankRail rail,
+        CancellationToken ct)
     {
-        var authUrl = StandardBankApiCredentialResolver.ResolveAuthUrl(_configuration);
-        var clientId = StandardBankApiCredentialResolver.ResolveClientId(_configuration)!;
-        var clientSecret = StandardBankApiCredentialResolver.ResolveClientSecret(_configuration)!;
-        var apiKey = StandardBankApiCredentialResolver.ResolveApiKey(_configuration);
+        var authUrl = StandardBankApiCredentialResolver.ResolveAuthUrl(_configuration, rail);
+        var clientId = StandardBankApiCredentialResolver.ResolveClientId(_configuration, rail)!;
+        var clientSecret = StandardBankApiCredentialResolver.ResolveClientSecret(_configuration, rail)!;
+        var apiKey = StandardBankApiCredentialResolver.ResolveApiKey(_configuration, rail);
 
         using var request = new HttpRequestMessage(HttpMethod.Post, authUrl);
         request.Headers.Add("x-api-key", apiKey);
+        AddTopologyIdentity(request);
         request.Content = new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["grant_type"] = "client_credentials",
@@ -191,15 +216,19 @@ public class StandardBankApiService : IStandardBankApiService
         object? payload,
         string accessToken,
         string requestId,
+        StandardBankRail rail,
         CancellationToken ct)
     {
-        var apiKey = StandardBankApiCredentialResolver.ResolveApiKey(_configuration);
-        using var request = new HttpRequestMessage(method, path);
+        var apiKey = StandardBankApiCredentialResolver.ResolveApiKey(_configuration, rail);
+        var baseUrl = StandardBankApiCredentialResolver.ResolveBaseUrl(_configuration, rail).TrimEnd('/');
+        var requestUri = new Uri($"{baseUrl}/{path.TrimStart('/')}");
+        using var request = new HttpRequestMessage(method, requestUri);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
         request.Headers.Add("X-Request-Id", requestId);
         request.Headers.Add("X-Idempotency-Key", requestId);
         request.Headers.Add("x-fapi-financial-id", "korenet-treasury");
         request.Headers.Add("X-Sovereign-Version", "7.7.7");
+        AddTopologyIdentity(request);
         if (!string.IsNullOrWhiteSpace(apiKey))
         {
             request.Headers.Add("x-api-key", apiKey);
@@ -212,6 +241,30 @@ public class StandardBankApiService : IStandardBankApiService
         }
 
         return await _httpClient.SendAsync(request, ct);
+    }
+
+    private void AddTopologyIdentity(HttpRequestMessage request)
+    {
+        var apNumber = StandardBankApiCredentialResolver.ResolveApNumber(_configuration);
+        if (string.IsNullOrWhiteSpace(apNumber))
+        {
+            return;
+        }
+
+        request.Headers.TryAddWithoutValidation("X-KoreNet-AP-Number", apNumber);
+        request.Headers.TryAddWithoutValidation("X-KoreNet-ASN", apNumber);
+
+        var trustReference = StandardBankApiCredentialResolver.ResolveTrustedTopologyReference(_configuration);
+        if (!string.IsNullOrWhiteSpace(trustReference))
+        {
+            request.Headers.TryAddWithoutValidation("X-KoreNet-Topology-Trust-Ref", trustReference);
+        }
+    }
+
+    private string? ResolveRailSetting(StandardBankRail rail, string setting)
+    {
+        return _configuration[$"StandardBankApi:{rail}:{setting}"]
+            ?? _configuration[$"StandardBankApi:{setting}"];
     }
 
     private static StandardBankIso20022InboundAckRequest MapStatusPayload(

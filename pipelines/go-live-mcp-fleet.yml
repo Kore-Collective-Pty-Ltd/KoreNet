@@ -58,8 +58,12 @@ variables:
   AZURE_SERVICE_CONNECTION: azure
   MCP_NAMESPACE: ${{ parameters.namespace }}
 
+# Microsoft-hosted pool: the self-hosted KoreNet-Private pool has no online
+# agents, which strands builds in notStarted. The build stage runs server-side
+# `az acr build`, so a hosted agent is sufficient; deploy/ingress/health stages
+# are gated by allowPipelineDeploy=false and skip on build-only runs.
 pool:
-  name: KoreNet-Private
+  vmImage: ubuntu-latest
 
 stages:
   # ---------------------------------------------------------------
@@ -152,14 +156,14 @@ stages:
                   test "${BUILT}" -eq "${EXPECTED_COUNT}" || { echo "Expected ${EXPECTED_COUNT} images, built ${BUILT}"; exit 1; }
                 python - <<'PY'
                 import json
-                  import os
+                import os
                 from pathlib import Path
                 images = {}
                 for line in Path('mcp-image-digests.tsv').read_text().splitlines():
                     server, image = line.split('\t', 1)
                     images[server] = image
-                  expected_count = int(os.environ['EXPECTED_COUNT'])
-                  if len(images) != expected_count:
+                expected_count = int(os.environ['EXPECTED_COUNT'])
+                if len(images) != expected_count:
                     raise SystemExit(f'Expected {expected_count} image digests, got {len(images)}')
                 Path('mcp-image-digests.json').write_text(json.dumps({'images': images, 'execute': True}, indent=2) + '\n')
                 PY

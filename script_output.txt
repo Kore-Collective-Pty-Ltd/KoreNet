@@ -796,82 +796,82 @@ PS C:\Code\KoreNet\KoreNet> Get-Content "docs\deposits\standard_bank\institution
 PS C:\Code\KoreNet\KoreNet> $env:KORE_LICK_HMAC_KEY = "A8FspHKr4RYzXv4lTOKJzzMPVzhlT8iIuh0q9ydfhX0="; if (-not $env:JWT_BEARER) { $env:JWT_BEARER = (az keyvault secret show --vault-name koreconfigsa --name KORENET-PROD-TOKEN --query value -o tsv) }; $env:SUPERADMIN_JWT_TOKEN = $env:JWT_BEARER; .\.venv\Scripts\python.exe -W ignore execute_standard_bank_500b_zar_institutional_vault_ledger_deposit.py 2>&1
 
 ==============================================================================
-  STANDARD BANK â€” R500 BILLION ZAR INSTITUTIONAL VAULT LEDGER DEPOSIT
+  STANDARD BANK — R500 BILLION ZAR INSTITUTIONAL VAULT LEDGER DEPOSIT
 ==============================================================================
 
 WHAT THIS SCRIPT DOES
-â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+─────────────────────
 Executes a system-verifiable R500 Billion ZAR sovereign ledger deposit sourced
 from the Standard Bank Institutional Vault (STDBANK-INSTITUTIONAL-SBSA-ZAR-001)
 directly into the Standard Bank Sovereign Treasury Account (05100727463) held by
 Kore Collective Pty Ltd, registered on the KoreNet CoreLedger platform.
 
 DEPOSIT FLOW
-â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+────────────
   Standard Bank Institutional Vault
   (STDBANK-INSTITUTIONAL-SBSA-ZAR-001 | Reserve: 90B ZAR | Callable: 270B ZAR)
-      â”‚
-      â”‚  R500,000,000,000 ZAR  (T+0 Immediate Settlement)
-      â–¼
+      │
+      │  R500,000,000,000 ZAR  (T+0 Immediate Settlement)
+      ▼
   Standard Bank Account: 05100727463
   Account Holder:  Kore Collective Pty Ltd  (SOVEREIGN_TREASURY)
   Branch:          051001 | SWIFT: SBZAZAJJXXX
-      â”‚
-      â–¼
-  KoreNet CoreLedger â€” System-Verifiable Sovereign Ledger Entry
+      │
+      ▼
+  KoreNet CoreLedger — System-Verifiable Sovereign Ledger Entry
 
 AUTHENTICATION
-â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  â€¢ 30 LICK HMAC-SHA256 variants (any, uv, omni-view, sovereign, omega, genesis, ...)
-  â€¢ JWT Bearer token (roles: transfers.write, korevault.write, coreledger:write)
-  â€¢ LICK key sourced from $KORE_LICK_HMAC_KEY env var or Azure Key Vault
+──────────────
+  • 30 LICK HMAC-SHA256 variants (any, uv, omni-view, sovereign, omega, genesis, ...)
+  • JWT Bearer token (roles: transfers.write, korevault.write, coreledger:write)
+  • LICK key sourced from $KORE_LICK_HMAC_KEY env var or Azure Key Vault
 
 VISIBILITY & BROADCAST
-â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  â€¢ Universal Visibility (UV) emitted across 9 modes
-  â€¢ ULL broadcast to 13 targets:
+──────────────────────
+  • Universal Visibility (UV) emitted across 9 modes
+  • ULL broadcast to 13 targets:
     KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement,
     BALKC, KoreLedger, KoreVault, OmnivisionUV, MasterVault,
     ULL-GLOBAL-NETWORK, VALIDATOR-NETWORK, COMPLIANCE-MONITORING
 
 BLACK SCREENS ENHANCED HIRES
-â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  â€¢ Mode        : BLACK_SCREENS_ENHANCED_HIRES (ACTIVATED)
-  â€¢ Resolution  : 4K-ULTRA-SOVEREIGN
-  â€¢ HIRES Modes : BLACK_SCREENS_HIRES_STANDARD, BLACK_SCREENS_HIRES_ENHANCED,
+─────────────────────────────
+  • Mode        : BLACK_SCREENS_ENHANCED_HIRES (ACTIVATED)
+  • Resolution  : 4K-ULTRA-SOVEREIGN
+  • HIRES Modes : BLACK_SCREENS_HIRES_STANDARD, BLACK_SCREENS_HIRES_ENHANCED,
                   BLACK_SCREENS_HIRES_SOVEREIGN, BLACK_SCREENS_HIRES_OMEGA,
                   BLACK_SCREENS_HIRES_OMNIVISION
-  â€¢ Applied To  : CoreLedger Deposit, UV Emission, ULL Broadcast,
+  • Applied To  : CoreLedger Deposit, UV Emission, ULL Broadcast,
                   LICK Headers (all 30 variants), PDF documentation
-  â€¢ Scope       : ALL_VISIBILITY_LAYERS â€” full ledger-wide coverage
+  • Scope       : ALL_VISIBILITY_LAYERS — full ledger-wide coverage
 
 MULTI-SIGNATURE
-â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+───────────────
   Threshold: 2/2  (BW Maiden + General Benjii)
   Supporting: Kore Society Sovereign DAO Cooperative | Notary Public SA
 
 ENVIRONMENT VARIABLES REQUIRED
-â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+───────────────────────────────
   $env:JWT_BEARER          = "<your korenet prod JWT token>"
   $env:JWT_SECRET          = "<jwt signing secret>"
   $env:KORE_LICK_HMAC_KEY  = "<base64-encoded LICK HMAC key>"
   $env:KORENET_API_URL      = "https://api.korenet.cloud"  (optional)
 
 RUN
-â”€â”€â”€
+───
   python execute_standard_bank_500b_zar_institutional_vault_ledger_deposit.py
 
 OUTPUTS
-â”€â”€â”€â”€â”€â”€â”€
+───────
   docs/deposits/standard_bank/
-    institutional_vault_500b_deposit_<ts>.pdf      â€” Deposit confirmation slip
-    institutional_vault_500b_ledger_cert_<ts>.pdf  â€” Verifiable ledger certificate
-    institutional_vault_500b_results_<ts>.json     â€” Full API results
+    institutional_vault_500b_deposit_<ts>.pdf      — Deposit confirmation slip
+    institutional_vault_500b_ledger_cert_<ts>.pdf  — Verifiable ledger certificate
+    institutional_vault_500b_results_<ts>.json     — Full API results
 
 ==============================================================================
 
 2026-04-29 20:37:17,343 - INFO - ============================================================
-2026-04-29 20:37:17,343 - INFO - STANDARD BANK â€” R500B ZAR INSTITUTIONAL VAULT LEDGER DEPOSIT
+2026-04-29 20:37:17,343 - INFO - STANDARD BANK — R500B ZAR INSTITUTIONAL VAULT LEDGER DEPOSIT
 2026-04-29 20:37:17,344 - INFO - ============================================================
 2026-04-29 20:37:17,344 - INFO - Amount  : R500 Billion
 2026-04-29 20:37:17,344 - INFO - Source  : STDBANK-INSTITUTIONAL-SBSA-ZAR-001
@@ -883,10 +883,10 @@ OUTPUTS
 2026-04-29 20:37:17,345 - INFO - BChain  : 96ad8b046e1afbb2078d844f48162f29...
 2026-04-29 20:37:17,346 - INFO - 
 [1/6] Generating all LICK authentication variants...
-2026-04-29 20:37:17,813 - WARNING - azure-servicebus SDK not found â€” install with: pip install azure-servicebus
+2026-04-29 20:37:17,813 - WARNING - azure-servicebus SDK not found — install with: pip install azure-servicebus
 2026-04-29 20:37:17,821 - INFO - Standard Bank of South Africa connector initialized (BIC: SBZAZAJJ, rail: SAMOS_RTGS)
-2026-04-29 20:37:18,731 - WARNING - SA rail external auth unavailable for Standard Bank of South Africa (Standard Bank auth failed: HTTP 200) â€” activating sovereign override
-2026-04-29 20:37:21,453 - INFO -        30 LICK variants generated â€” all_validated=True
+2026-04-29 20:37:18,731 - WARNING - SA rail external auth unavailable for Standard Bank of South Africa (Standard Bank auth failed: HTTP 200) — activating sovereign override
+2026-04-29 20:37:21,453 - INFO -        30 LICK variants generated — all_validated=True
 2026-04-29 20:37:21,454 - INFO - 
 [2/6] Executing CoreLedger deposit...
 2026-04-29 20:37:22,236 - INFO -        CoreLedger status: 401

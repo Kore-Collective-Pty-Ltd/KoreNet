@@ -1,0 +1,61 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: benjii-dashboard-rollout-executor
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: benjii-dashboard
+    app.kubernetes.io/part-of: korenet-mcp
+rules:
+  - apiGroups: ["argoproj.io"]
+    resources: ["applications"]
+    resourceNames: ["korenet-akskoreneet"]
+    verbs: ["get", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: benjii-dashboard-rollout-executor
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: benjii-dashboard
+    app.kubernetes.io/part-of: korenet-mcp
+subjects:
+  - kind: ServiceAccount
+    name: mcp-eventbus-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: benjii-dashboard-rollout-executor
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: benjii-dashboard-rollout-executor
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: benjii-dashboard
+    app.kubernetes.io/part-of: korenet-mcp
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["benjii-dashboard"]
+    verbs: ["get", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: benjii-dashboard-rollout-executor
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: benjii-dashboard
+    app.kubernetes.io/part-of: korenet-mcp
+subjects:
+  - kind: ServiceAccount
+    name: mcp-eventbus-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: benjii-dashboard-rollout-executor

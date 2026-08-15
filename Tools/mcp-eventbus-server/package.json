@@ -16,6 +16,7 @@
     "@azure/service-bus": "^7.9.5",
     "@modelcontextprotocol/sdk": "^1.10.2",
     "express": "^4.19.2",
+    "jose": "5.10.0",
     "uuid": "^10.0.0",
     "zod": "^3.23.8"
   },

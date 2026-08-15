@@ -1,0 +1,55 @@
+# CANDIDATE — NOT APPLIED. Reviewable remediation artifact.
+#
+# Purpose: consolidate host `africa.korenet.cloud` onto the live FastAPI service
+# (default ns) that now serves the Pan-African dashboard at `/africa-dashboard`
+# (added in PR #5989 via korenet_infrastructure/dashboard/africa_dashboard.py +
+# the `@app.get("/africa-dashboard")` route in korenet_infrastructure/api/app.py,
+# baked into image tag `fastapi:20260726-africadash`).
+#
+# WHY a default-ns ingress: the FastAPI Deployment/Service (`fastapi`) lives in
+# the `default` namespace. Kubernetes Ingress backends are namespace-local, so a
+# `korenet`-ns ingress CANNOT target `fastapi.default`. The consolidated ingress
+# must therefore live in `default` alongside the service it fronts.
+#
+# APPLY SEQUENCE (all steps gated — do NOT auto-apply):
+#   1. Deploy the new FastAPI image so `/africa-dashboard` is live:
+#        kubectl set image deploy/fastapi fastapi=korenetsacr.azurecr.io/fastapi:20260726-africadash -n default
+#        kubectl rollout status deploy/fastapi -n default
+#      (the `fastapi` deploy is NOT ArgoCD-managed, so this sticks — but it is
+#       still a gated production change.)
+#   2. Land the umbrella chart change that DROPS host `africa.korenet.cloud`
+#      from `korenet-akskoreneet-africa-dashboard` (ArgoCD/HELD umbrella) so it
+#      stops colliding. Queued behind the HELD umbrella advance, same pattern as
+#      watchdog (#5957) and cardportal (#5988).
+#   3. Delete the stale non-ArgoCD placeholder ingress:
+#        kubectl delete ingress africa-dashboard -n korenet
+#   4. Apply THIS ingress:
+#        kubectl apply -f deploy/candidates/africa-dashboard-ingress.yaml
+#   5. Verify: curl -sS https://africa.korenet.cloud/ returns the dashboard HTML
+#      (the rewrite maps `/` -> `/africa-dashboard`).
+#
+# Fabricates nothing: the dashboard renders "no data" states when the backend
+# `/api/africa-dashboard/*` endpoints return empty payloads.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: africa-dashboard-fastapi
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /africa-dashboard
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    # correlationId for reconciliation with the remediation doc / bus events.
+    korenet.cloud/remediation: africa-dashboard-ingress-consolidation
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: africa.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: fastapi
+                port:
+                  number: 8080

@@ -19,6 +19,13 @@ builder.Services.AddCommonFabric(builder.Configuration);
 // Advance this pilot to CorrelationEnforcementMode.Enforce once correlation-coverage is
 // 100% per docs/runbooks/correlation-enforcement-rollout.md.
 builder.Services.AddCorrelationEnforcement(Common.Fabric.Messaging.CorrelationEnforcementMode.Warn);
+// KoreID-enforcement rollout Stage 1 — Warn (non-breaking: logs a publish that lacks a
+// KoreID or a sender/predecessor KoreID but still emits it). Sits after correlation
+// enforcement so the two decorators compose (each publish is checked for correlationId,
+// koreId, and sender/predecessor koreId). requirePredecessor:true measures KoreID-lineage
+// coverage too. Advance this pilot to KoreIdEnforcementMode.Enforce once coverage is 100%
+// per docs/runbooks/koreid-enforcement-rollout.md.
+builder.Services.AddKoreIdEnforcement(Common.Fabric.Messaging.KoreIdEnforcementMode.Warn, requirePredecessor: true);
 builder.Services.AddControllers();
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();

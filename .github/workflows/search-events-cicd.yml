@@ -1,0 +1,134 @@
+name: search-events-cicd
+run-name: >-
+  ${{ github.event_name == 'workflow_dispatch'
+      && format('Search Events build {0} ({1})', inputs.sourceSha, inputs.correlationId)
+      || format('Search Events CI {0}', github.sha) }}
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/search-events/**"
+      - ".github/workflows/search-events-cicd.yml"
+  pull_request:
+    paths:
+      - "services/search-events/**"
+      - ".github/workflows/search-events-cicd.yml"
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact 40-character commit SHA from current main to build
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact Search image-build confirmation phrase
+        required: true
+        type: string
+      correlationId:
+        description: Correlation UUID from the governed runbook execution
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  SERVICE_DIR: services/search-events
+  IMAGE_REPO: search-events
+  ACR_NAME: korenetsacr
+  REGISTRY: korenetsacr.azurecr.io
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-SEARCH-DISCOVERY-CATALOG-IMAGE-BUILD-001'
+  AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  test:
+    runs-on: [self-hosted, korenet]
+    defaults:
+      run:
+        working-directory: ${{ env.SERVICE_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+      - name: Compile check
+        run: python -m compileall -q searchevents
+      - name: Run tests
+        run: python -m pytest -q
+
+  build-and-push:
+    needs: test
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, korenet]
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate source and governed request
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+          CORRELATION_ID: ${{ inputs.correlationId }}
+        run: |
+          set -euo pipefail
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "${SOURCE_SHA}"
+          git checkout --detach "${SOURCE_SHA}"
+          test -f "${SERVICE_DIR}/Dockerfile"
+          test -f "${SERVICE_DIR}/searchevents/pipeline-project-discovery-catalog.json"
+          {
+            echo "SOURCE_SHA=${SOURCE_SHA}"
+            echo "CORRELATION_ID=${CORRELATION_ID}"
+          } >> "${GITHUB_ENV}"
+      - name: Azure login (OIDC federated)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Build Search image in ACR
+        shell: bash
+        run: |
+          set -euo pipefail
+          az acr build \
+            --registry "${ACR_NAME}" \
+            --image "${IMAGE_REPO}:${SOURCE_SHA}" \
+            --file "${SERVICE_DIR}/Dockerfile" \
+            "${SERVICE_DIR}"
+      - name: Resolve immutable digest and emit receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          DIGEST="$(az acr repository show \
+            --name "${ACR_NAME}" \
+            --image "${IMAGE_REPO}:${SOURCE_SHA}" \
+            --query digest -o tsv)"
+          [[ "${DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          IMAGE="${REGISTRY}/${IMAGE_REPO}@${DIGEST}"
+          TIMESTAMP="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          printf '%s\n' \
+            "{\"eventType\":\"search.discovery.catalog.image.built\",\"timestampUtc\":\"${TIMESTAMP}\",\"runbookId\":\"RB-SEARCH-DISCOVERY-CATALOG-IMAGE-BUILD-001\",\"correlationId\":\"${CORRELATION_ID}\",\"causationId\":\"${CORRELATION_ID}\",\"sourceSha\":\"${SOURCE_SHA}\",\"movesMoney\":false,\"deploymentPerformed\":false,\"image\":\"${IMAGE}\"}" \
+            > search-events-image-build-receipt.json
+          {
+            echo "### Build-only output"
+            echo "- source: \`${SOURCE_SHA}\`"
+            echo "- Search: \`${IMAGE}\`"
+            echo "- deployment performed: **no**"
+          } >> "${GITHUB_STEP_SUMMARY}"
+      - name: Upload immutable build receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: search-events-image-build-receipt-${{ inputs.correlationId }}
+          path: search-events-image-build-receipt.json
+          if-no-files-found: error
+          retention-days: 30

@@ -1,4 +1,4 @@
-# Sovereign Multi-Chain Liquidity � Exchange Integration Plan
+# Sovereign Multi-Chain Liquidity - Exchange Integration Plan
 
 **Document class:** Integration design (non-executable)  
 **Venues:** Kraken, Bybit  
@@ -123,7 +123,7 @@ Internal request (swap / bridge / treasury rebalance)
 ?????????????????????
 ```
 
-### 4.2 Step 1 � Check internal liquidity
+### 4.2 Step 1 - Check internal liquidity
 
 
 | Check                    | Threshold source                     | On fail            |
@@ -136,7 +136,7 @@ Internal request (swap / bridge / treasury rebalance)
 
 **Decision output:** `INTERNAL_ONLY` | `EXCHANGE_ASSIST` | `HOLD`
 
-### 4.3 Step 2 � Route to exchange if required
+### 4.3 Step 2 - Route to exchange if required
 
 
 | Input               | Routing logic                                      |
@@ -150,7 +150,7 @@ Internal request (swap / bridge / treasury rebalance)
 
 **Routing output record:** `/evidence/exchanges/routing/<UETR>.json`
 
-### 4.4 Step 3 � Execute trade (conceptual)
+### 4.4 Step 3 - Execute trade (conceptual)
 
 Conceptual order lifecycle on venue (no implementation):
 
@@ -166,7 +166,7 @@ Conceptual order lifecycle on venue (no implementation):
 
 Evidence: `/evidence/exchanges/trades/<UETR>/`
 
-### 4.5 Step 4 � Return asset to treasury
+### 4.5 Step 4 - Return asset to treasury
 
 
 | Asset | Withdrawal destination placeholder                                                |
@@ -182,7 +182,7 @@ Each withdrawal produces:
 - Withdrawal request authorisation (Treasurer + multisig if above threshold)
 - Withdrawal evidence with venue ref and on-chain arrival proof
 
-### 4.6 Step 5 � Inject into pools
+### 4.6 Step 5 - Inject into pools
 
 
 | Destination       | Trigger                                           |
@@ -243,14 +243,14 @@ Post-injection: update `deployed-vs-reserved` reconciliation artifact.
 ### 5.5 Interaction with pools
 
 - Internal pools are **primary** execution surface for approved sizes.
-- Mirrored CEX inventory is **secondary** � invoked only when routing decision = `EXCHANGE_ASSIST`.
+- Mirrored CEX inventory is **secondary** - invoked only when routing decision = `EXCHANGE_ASSIST`.
 - CEX inventory is **not** double-counted in pool depth displays (dashboard separates views).
 
 ---
 
 ## 6. Required Configuration (Placeholders Only)
 
-### 6.1 API credentials (Key Vault paths � not values)
+### 6.1 API credentials (Key Vault paths - not values)
 
 
 | Venue  | Secret placeholder path         | Purpose                    |
@@ -308,7 +308,7 @@ Post-injection: update `deployed-vs-reserved` reconciliation artifact.
 | `<FORCE_KRAKEN_PRODUCTION>` | Live vs bench Kraken adapter                     |
 | `<FORCE_BYBIT_PRODUCTION>`  | Live vs bench Bybit adapter                      |
 | `<CEX_ROUTING_ENABLED>`     | Master enable for exchange assist                |
-| `<CEX_FAIL_CLOSED>`         | Default true � disable routing on health failure |
+| `<CEX_FAIL_CLOSED>`         | Default true - disable routing on health failure |
 
 
 ---

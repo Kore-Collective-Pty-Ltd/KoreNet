@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
@@ -186,9 +187,46 @@ namespace KoreVault.Master.Services
             };
         }
 
+        // Read-only analysis. An opportunity is derived ONLY from operator-supplied
+        // trigger conditions (e.g. a signed FX spread) — never from fabricated market
+        // data. When no inputs are supplied the profit potential stays at zero, so no
+        // opportunity is ever invented.
         private async Task<ArbitrageOpportunity> AnalyzeLiquiditySourceAsync(string liquiditySource, ArbitrageDetectionRequest request)
         {
-            return new ArbitrageOpportunity();
+            await Task.CompletedTask;
+
+            double ReadCondition(params string[] keys)
+            {
+                foreach (var key in keys)
+                {
+                    if (request.TriggerConditions.TryGetValue(key, out var raw) &&
+                        double.TryParse(Convert.ToString(raw, CultureInfo.InvariantCulture),
+                            NumberStyles.Any, CultureInfo.InvariantCulture, out var value))
+                    {
+                        return value;
+                    }
+                }
+                return 0.0;
+            }
+
+            var fxSpread = ReadCondition($"{liquiditySource}.fxSpread", "fxSpread");
+            var liquidityImbalance = ReadCondition($"{liquiditySource}.liquidityImbalance", "liquidityImbalance");
+
+            // Profit potential is the supplied spread net of a conservative execution
+            // cost, floored at zero — no fabricated profit.
+            const double executionCostFraction = 0.0005; // 5 bps
+            var profitPotential = Math.Max(0.0, fxSpread - executionCostFraction);
+
+            return new ArbitrageOpportunity
+            {
+                SourceVault = liquiditySource,
+                TargetVault = GetOptimalTargetVault(liquiditySource),
+                ProfitPotential = profitPotential,
+                FXSpread = fxSpread,
+                LiquidityImbalance = liquidityImbalance,
+                EstimatedVolume = CalculateOptimalVolume(liquiditySource, profitPotential),
+                TimeWindow = TimeSpan.FromMinutes(5)
+            };
         }
 
         private async Task<ArbitrageRiskAssessmentResult> AssessExecutionRiskAsync(ArbitrageExecutionRequest request)
@@ -203,19 +241,51 @@ namespace KoreVault.Master.Services
             return await AssessRiskAsync(riskRequest);
         }
 
+        // GOVERNANCE (fail-closed): autonomous cross-vault arbitrage execution moves
+        // real vault liquidity and is NEVER auto-approved. It requires an explicit,
+        // human-confirmed gated runbook. We deny here and route to the runbook
+        // approval path rather than fabricating an approval.
         private async Task<PreApprovalResult> GetPreApprovalAsync(ArbitrageExecutionRequest request)
         {
-            return new PreApprovalResult { Success = true };
+            await _auditTrail.LogComplianceEventAsync("ArbitrageAutonomousExecutionDenied", new
+            {
+                request.SourceVault,
+                request.TargetVault,
+                request.Amount,
+                request.Currency,
+                reason = "Requires gated runbook confirmation (CONFIRM RUNBOOK EXECUTION: <runbookId>)."
+            });
+
+            return new PreApprovalResult
+            {
+                Success = true,
+                IsApproved = false,
+                ApprovalLevel = "GATED_RUNBOOK_REQUIRED",
+                DenialReason = "Autonomous cross-vault arbitrage execution is disabled by KoreNet doctrine; a human-confirmed gated runbook is required."
+            };
         }
 
-        private async Task<List<AtomicSwapResult>> ExecuteAtomicSwapsAsync(ArbitrageExecutionRequest request)
-        {
-            return new List<AtomicSwapResult>();
-        }
+        // Fail-closed guard: cross-vault atomic swaps are never executed autonomously.
+        // Reaching this method means the governance gate above was bypassed, so we
+        // refuse loudly instead of returning a fabricated success.
+        private Task<List<AtomicSwapResult>> ExecuteAtomicSwapsAsync(ArbitrageExecutionRequest request)
+            => throw new InvalidOperationException(
+                "Cross-vault atomic swaps cannot be executed autonomously; this path is gated behind a human-confirmed runbook (fail-closed).");
 
-        private async Task<SettlementVerificationResult> VerifySettlementAsync(List<AtomicSwapResult> swapResults)
+        // Real verification: a settlement is only 'verified' when every swap reports a
+        // confirmed status. No fabricated success.
+        private Task<SettlementVerificationResult> VerifySettlementAsync(List<AtomicSwapResult> swapResults)
         {
-            return new SettlementVerificationResult { Success = true };
+            var verified = swapResults.Count > 0 &&
+                swapResults.All(s => string.Equals(s.Status, "CONFIRMED", StringComparison.OrdinalIgnoreCase));
+
+            return Task.FromResult(new SettlementVerificationResult
+            {
+                Success = true,
+                IsVerified = verified,
+                BlockHeight = 0,
+                ConfirmationTime = TimeSpan.Zero
+            });
         }
 
         private double CalculateExposureRisk(ArbitrageRiskRequest request)
@@ -233,7 +303,24 @@ namespace KoreVault.Master.Services
 
         private async Task<double> CalculateLiquidityRiskAsync(ArbitrageRiskRequest request)
         {
-            return 0.0;
+            await Task.CompletedTask;
+
+            // Conservative deterministic proxy: the fraction of the vault balance the
+            // trade consumes, amplified so large draws register as higher liquidity
+            // risk. Never returns a fabricated zero, and an unknown vault is treated
+            // as maximum risk (fail-closed).
+            var vaultBalance = request.VaultId switch
+            {
+                "KV-MASTER-EUR-500B" => 500000000000.0,
+                "KV-INSTANT-75B" => 75000000000.0,
+                "KV-CRYPTO-90B" => 90000000000.0,
+                _ => 0.0
+            };
+
+            if (vaultBalance <= 0)
+                return 1.0;
+
+            return Math.Min(1.0, request.Amount / vaultBalance * 3.0);
         }
 
         private double CalculateTimeConstraintRisk()

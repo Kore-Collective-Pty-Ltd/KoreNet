@@ -1,0 +1,84 @@
+import { buildSelfRolloutJob, selfRolloutJobName } from './selfRolloutJob';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const DIGEST_A = `korenetsacr.azurecr.io/mcp/runbook-executor@sha256:${'a'.repeat(64)}`;
+const DIGEST_B = `korenetsacr.azurecr.io/mcp/runbook-executor@sha256:${'b'.repeat(64)}`;
+
+function build() {
+  return buildSelfRolloutJob({
+    correlationId: '5cfe564e-404c-4a19-b73e-421d8fb91758',
+    namespace: 'korenet-copilot',
+    deployment: 'mcp-runbook-executor',
+    container: 'mcp-runbook-executor',
+    previousImage: DIGEST_A,
+    targetImage: DIGEST_B,
+  });
+}
+
+describe('executor self-rollout Job', () => {
+  it('treats a created detached rollout Job as an accepted handoff', () => {
+    const source = fs.readFileSync(path.join(__dirname, 'index.ts'), 'utf8');
+    expect(source).toContain("if (!['ACCEPTED', 'COMPLETED'].includes(dispatched.status))");
+  });
+
+  it('delegates verification and rollback to a hardened, expiring Job', () => {
+    const job = build() as any;
+    const spec = job.spec.template.spec;
+    const container = spec.containers[0];
+    const script = container.command[2];
+
+    expect(job.apiVersion).toBe('batch/v1');
+    expect(selfRolloutJobName(job)).toBe('executor-rollout-5cfe564e-404');
+    expect(job.metadata.annotations['korenet.cloud/correlation-id']).toBe(
+      '5cfe564e-404c-4a19-b73e-421d8fb91758',
+    );
+    expect(job.spec).toMatchObject({
+      backoffLimit: 0,
+      activeDeadlineSeconds: 600,
+      ttlSecondsAfterFinished: 600,
+    });
+    expect(spec).toMatchObject({
+      restartPolicy: 'Never',
+      serviceAccountName: 'mcp-runbook-executor-sa',
+      automountServiceAccountToken: true,
+      securityContext: {
+        runAsNonRoot: true,
+        runAsUser: 1000,
+        runAsGroup: 1000,
+        seccompProfile: { type: 'RuntimeDefault' },
+      },
+    });
+    expect(container.image).toBe(DIGEST_A);
+    expect(container.securityContext).toEqual({
+      allowPrivilegeEscalation: false,
+      readOnlyRootFilesystem: true,
+      capabilities: { drop: ['ALL'] },
+    });
+    expect(container.env).toContainEqual({
+      name: 'HANDOFF_DELAY_SECONDS',
+      value: '20',
+    });
+    expect(script).toContain('sleep "$HANDOFF_DELAY_SECONDS"');
+    expect(script).toContain('trap rollback ERR');
+    expect(script).toContain('rollout status');
+    expect(script).toContain('test "$ACTUAL_IMAGE" = "$TARGET_IMAGE"');
+  });
+
+  it.each([
+    ['mutable previous image', { previousImage: 'korenetsacr.azurecr.io/mcp/runbook-executor:latest' }],
+    ['mutable target image', { targetImage: 'korenetsacr.azurecr.io/mcp/runbook-executor:latest' }],
+    ['invalid namespace', { namespace: 'KORENET_COPILOT' }],
+    ['invalid correlation ID', { correlationId: 'not-a-uuid' }],
+  ])('rejects %s', (_label, override) => {
+    expect(() => buildSelfRolloutJob({
+      correlationId: '5cfe564e-404c-4a19-b73e-421d8fb91758',
+      namespace: 'korenet-copilot',
+      deployment: 'mcp-runbook-executor',
+      container: 'mcp-runbook-executor',
+      previousImage: DIGEST_A,
+      targetImage: DIGEST_B,
+      ...override,
+    })).toThrow();
+  });
+});

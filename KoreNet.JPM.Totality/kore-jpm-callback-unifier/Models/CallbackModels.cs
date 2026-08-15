@@ -368,6 +368,7 @@ namespace KoreNet.JPM.CallbackUnifier.Models
         public int AttemptCount { get; set; }
         public RetryStatus Status { get; set; }
         public string? ErrorMessage { get; set; }
+        public DateTime NextRetryAt { get; set; }
     }
 
     public class DeadLetterItem

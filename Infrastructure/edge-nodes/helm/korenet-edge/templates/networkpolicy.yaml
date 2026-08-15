@@ -12,14 +12,15 @@ spec:
     - Ingress
     - Egress
   ingress:
-    # Allow HTTPS from ingress controller
+    # Allow HTTP only from the namespace-local mTLS gateway.
     - from:
-        - namespaceSelector:
+        - podSelector:
             matchLabels:
-              kubernetes.io/metadata.name: ingress-nginx
+              app.kubernetes.io/name: korenet-edge-gateway
+              app.kubernetes.io/instance: {{ .Release.Name }}
       ports:
         - protocol: TCP
-          port: 8443
+          port: 8080
     # Allow gRPC from bank network
     - from:
         - podSelector: {}
@@ -57,10 +58,10 @@ spec:
       ports:
         - protocol: TCP
           port: 443
-    # Allow SQL database connection
+    # Allow TLS to the KoreNet-owned Azure PostgreSQL observer ledger
     - to:
         - ipBlock:
             cidr: 0.0.0.0/0
       ports:
         - protocol: TCP
-          port: 1433
+          port: 5432

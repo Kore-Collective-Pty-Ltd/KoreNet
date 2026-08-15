@@ -317,344 +317,328 @@ env:
   # MultiBotAuthentication registers a bot only when both AppId AND AppPassword are non-empty,
   # so every persona must have a corresponding entry here AND under botAgents.agents.
   - name: BotAgents__0__AppId
-    value: 7178fbe6-a8a9-4637-b28b-89f55ee03307
-  - name: BotAgents__0__AppPassword
-    valueFrom:
-      secretKeyRef:
-        name: teams-bot-agents
-        key: benjii-secret
-        optional: true
-  - name: BotAgents__1__AppId
     value: ff90c742-8d2b-42bf-930a-c07b18136ffd
-  - name: BotAgents__1__AppPassword
+  - name: BotAgents__0__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: admiral-togo-secret
         optional: true
-  - name: BotAgents__2__AppId
+  - name: BotAgents__1__AppId
     value: 7fe6e5bd-446a-489b-ad75-c446ddbdba99
-  - name: BotAgents__2__AppPassword
+  - name: BotAgents__1__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: captain-benton-secret
         optional: true
-  - name: BotAgents__3__AppId
+  - name: BotAgents__2__AppId
     value: 2d8aff90-9a6d-4392-96d9-64a1a1a90f5e
-  - name: BotAgents__3__AppPassword
+  - name: BotAgents__2__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: king-kong-secret
         optional: true
-  - name: BotAgents__4__AppId
+  - name: BotAgents__3__AppId
     value: d1a90a20-592f-4c7b-887c-48c8b7cc8ebc
-  - name: BotAgents__4__AppPassword
+  - name: BotAgents__3__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: hachiko-secret
         optional: true
-  - name: BotAgents__5__AppId
+  - name: BotAgents__4__AppId
     value: 84e75303-7f8d-4f02-8f2d-09617fb86ac5
-  - name: BotAgents__5__AppPassword
+  - name: BotAgents__4__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: sentinel-secret
         optional: true
-  - name: BotAgents__6__AppId
+  - name: BotAgents__5__AppId
     value: bc9df930-089b-42ac-8eff-587c4005fcc9
-  - name: BotAgents__6__AppPassword
+  - name: BotAgents__5__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: koremesh-secret
         optional: true
-  - name: BotAgents__7__AppId
+  - name: BotAgents__6__AppId
     value: 90719879-0221-4dfa-a94e-77c815b60b17
-  - name: BotAgents__7__AppPassword
+  - name: BotAgents__6__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: mass-secret
         optional: true
-  - name: BotAgents__8__AppId
+  - name: BotAgents__7__AppId
     value: d206ac20-ef6f-4245-b4ec-50c25aa1e7cd
-  - name: BotAgents__8__AppPassword
+  - name: BotAgents__7__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: ananzi-secret
         optional: true
-  - name: BotAgents__9__AppId
+  - name: BotAgents__8__AppId
     value: 09f910fc-1190-45da-854f-573fd9894c8d
-  - name: BotAgents__9__AppPassword
+  - name: BotAgents__8__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: the-dominatrix-secret
         optional: true
-  - name: BotAgents__10__AppId
+  - name: BotAgents__9__AppId
     value: 7bbd0e8d-0e7f-41e1-9cfa-641900ff8309
-  - name: BotAgents__10__AppPassword
+  - name: BotAgents__9__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: the-oracle-secret
         optional: true
-  - name: BotAgents__11__AppId
+  - name: BotAgents__10__AppId
     value: cef5ab42-f3da-429e-b6d4-593c69a9946b
-  - name: BotAgents__11__AppPassword
+  - name: BotAgents__10__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: inspector-gadget-secret
         optional: true
-  - name: BotAgents__12__AppId
+  - name: BotAgents__11__AppId
     value: 9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8
-  - name: BotAgents__12__AppPassword
+  - name: BotAgents__11__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: the-jurist-secret
         optional: true
-  - name: BotAgents__13__AppId
+  - name: BotAgents__12__AppId
     value: 8c8a3bd1-bb93-45a6-a495-380783e62b49
-  - name: BotAgents__13__AppPassword
+  - name: BotAgents__12__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: bob-the-builder-secret
         optional: true
-  - name: BotAgents__14__AppId
+  - name: BotAgents__13__AppId
     value: 9f15c904-0b62-4a46-94c6-02f7bf7b84a0
-  - name: BotAgents__14__AppPassword
+  - name: BotAgents__13__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: lex-secret
         optional: true
-  - name: BotAgents__15__AppId
+  - name: BotAgents__14__AppId
     value: 4d21fe5a-6067-4915-b4f3-e51970bb85a5
-  - name: BotAgents__15__AppPassword
+  - name: BotAgents__14__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: bryan-fury-secret
         optional: true
-  - name: BotAgents__16__AppId
+  - name: BotAgents__15__AppId
     value: 2873d0d6-d8d5-4ef6-8ed7-5fadf627659d
-  - name: BotAgents__16__AppPassword
+  - name: BotAgents__15__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: lord-vader-secret
         optional: true
-  - name: BotAgents__17__AppId
+  - name: BotAgents__16__AppId
     value: d8abfd49-8e59-4786-9dc5-326e63a60a85
-  - name: BotAgents__17__AppPassword
+  - name: BotAgents__16__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: the-tart-secret
         optional: true
-  - name: BotAgents__18__AppId
+  - name: BotAgents__17__AppId
     value: 24168ede-0dcd-4775-8864-6aaecef9ddea
-  - name: BotAgents__18__AppPassword
+  - name: BotAgents__17__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: the-scribe-secret
         optional: true
-  - name: BotAgents__19__AppId
-    value: 4e87a6ca-db47-4fbe-ad55-f8633d2c1823
-  - name: BotAgents__19__AppPassword
-    valueFrom:
-      secretKeyRef:
-        name: teams-bot-agents
-        key: general-benjii-secret
-        optional: true
-  - name: BotAgents__20__AppId
+  - name: BotAgents__18__AppId
     value: 1a5f94df-60e2-4bff-83b5-0da9afba2dc7
-  - name: BotAgents__20__AppPassword
+  - name: BotAgents__18__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: frontliners-secret
         optional: true
-  - name: BotAgents__21__AppId
+  - name: BotAgents__19__AppId
     value: 84e5a88f-f0a9-418a-91a9-0a989221f761
-  - name: BotAgents__21__AppPassword
+  - name: BotAgents__19__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: hardkore-team-secret
         optional: true
-  - name: BotAgents__22__AppId
+  - name: BotAgents__20__AppId
     value: ed9e6eda-e675-4a43-aedb-88c094d2c25b
-  - name: BotAgents__22__AppPassword
+  - name: BotAgents__20__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: quantum-satellite-mesh-secret
         optional: true
-  - name: BotAgents__23__AppId
+  - name: BotAgents__21__AppId
     value: 03901b0d-dd4e-46d5-bacd-8d825323f448
-  - name: BotAgents__23__AppPassword
+  - name: BotAgents__21__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: captain-balto-secret
         optional: true
-  - name: BotAgents__24__AppId
+  - name: BotAgents__22__AppId
     value: 6479bf13-bfc5-4524-ac92-229400f56156
-  - name: BotAgents__24__AppPassword
+  - name: BotAgents__22__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: copilot-prime-secret
         optional: true
-  - name: BotAgents__25__AppId
+  - name: BotAgents__23__AppId
     value: 15d501a1-c147-40b5-b071-a9b8fb22d198
-  - name: BotAgents__25__AppPassword
+  - name: BotAgents__23__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: eternal-dragon-kingdom-secret
         optional: true
-  - name: BotAgents__26__AppId
+  - name: BotAgents__24__AppId
     value: 6d201236-5ab5-4ac1-b36c-8f902fbdfe3d
-  - name: BotAgents__26__AppPassword
+  - name: BotAgents__24__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: livinci-codex-secret
         optional: true
-  - name: BotAgents__27__AppId
+  - name: BotAgents__25__AppId
     value: 86d9c3a6-504a-4d79-8bbb-ddbaf379df07
-  - name: BotAgents__27__AppPassword
+  - name: BotAgents__25__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: the-commander-secret
         optional: true
-  - name: BotAgents__28__AppId
+  - name: BotAgents__26__AppId
     value: 5b263293-e22b-42ae-8fa0-64e29c765b1c
-  - name: BotAgents__28__AppPassword
+  - name: BotAgents__26__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: anna-secret
         optional: true
-  - name: BotAgents__29__AppId
+  - name: BotAgents__27__AppId
     value: 7432b262-e0b0-4e5e-9116-f932e20dbb62
-  - name: BotAgents__29__AppPassword
+  - name: BotAgents__27__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: bunny-secret
         optional: true
-  - name: BotAgents__30__AppId
+  - name: BotAgents__28__AppId
     value: 4f057869-1c5c-4186-b116-658c6576bf17
-  - name: BotAgents__30__AppPassword
+  - name: BotAgents__28__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: hummingbird-secret
         optional: true
-  - name: BotAgents__31__AppId
+  - name: BotAgents__29__AppId
     value: 2a711324-b907-4c32-a794-05716a312528
-  - name: BotAgents__31__AppPassword
+  - name: BotAgents__29__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: korehq-secret
         optional: true
-  - name: BotAgents__32__AppId
+  - name: BotAgents__30__AppId
     value: 22db0c7d-6204-4c83-b06f-c972cc12dbf2
-  - name: BotAgents__32__AppPassword
+  - name: BotAgents__30__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: korenet-fleet-secret
         optional: true
-  - name: BotAgents__33__AppId
+  - name: BotAgents__31__AppId
     value: dc26128c-8652-449b-8ae0-c8a96da59f10
-  - name: BotAgents__33__AppPassword
+  - name: BotAgents__31__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: krypto-secret
         optional: true
-  - name: BotAgents__34__AppId
+  - name: BotAgents__32__AppId
     value: fde76c51-a003-4ab3-8396-f5b6f2a78c68
-  - name: BotAgents__34__AppPassword
+  - name: BotAgents__32__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: livinci-secret
         optional: true
-  - name: BotAgents__35__AppId
+  - name: BotAgents__33__AppId
     value: f974d3d5-87d9-451f-aba8-a8f32d641619
-  - name: BotAgents__35__AppPassword
+  - name: BotAgents__33__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: sniff-sniff-secret
         optional: true
-  - name: BotAgents__36__AppId
+  - name: BotAgents__34__AppId
     value: f57bb68d-3c80-47d4-8bf8-67f41acdb7fa
-  - name: BotAgents__36__AppPassword
+  - name: BotAgents__34__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: sovereign-cloud-secret
         optional: true
-  - name: BotAgents__37__AppId
-    value: a3f8e21c-4b7d-4e9a-b5c6-d7e8f9a0b1c2
-  - name: BotAgents__37__AppPassword
+  - name: BotAgents__35__AppId
+    value: 5b8ec159-1e06-438a-92e2-66209e22f83e
+  - name: BotAgents__35__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: emperor-satoshi-secret
         optional: true
-  - name: BotAgents__38__AppId
+  - name: BotAgents__36__AppId
     value: a28298cd-d4b9-49c9-bd09-e59e71a875db
-  - name: BotAgents__38__AppPassword
+  - name: BotAgents__36__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: invisible-force-secret
         optional: true
-  - name: BotAgents__39__AppId
+  - name: BotAgents__37__AppId
     value: e411b173-d423-4f55-a4b4-84e46c5bd18f
-  - name: BotAgents__39__AppPassword
+  - name: BotAgents__37__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: invisible-hand-secret
         optional: true
-  - name: BotAgents__40__AppId
+  - name: BotAgents__38__AppId
     value: 5c77bc28-0d3a-451f-8f62-b771eb3cf717
-  - name: BotAgents__40__AppPassword
+  - name: BotAgents__38__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: koredoctor-secret
         optional: true
-  - name: BotAgents__41__AppId
+  - name: BotAgents__39__AppId
     value: 00946523-fd8d-4c29-a05c-1159fdc57b9c
-  - name: BotAgents__41__AppPassword
+  - name: BotAgents__39__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
         key: morrison-secret
         optional: true
-  - name: BotAgents__42__AppId
+  - name: BotAgents__40__AppId
     value: 9b804ef8-2310-428c-b105-bd9e58205019
-  - name: BotAgents__42__AppPassword
+  - name: BotAgents__40__AppPassword
     valueFrom:
       secretKeyRef:
         name: teams-bot-agents
@@ -1210,10 +1194,6 @@ botAgents:
       name: Anna
       appId: 5b263293-e22b-42ae-8fa0-64e29c765b1c
       teamsBotSecret: true
-    - slug: benjii
-      name: Benjii
-      appId: 7178fbe6-a8a9-4637-b28b-89f55ee03307
-      teamsBotSecret: true
     - slug: bob-the-builder
       name: BobTheBuilder
       appId: 8c8a3bd1-bb93-45a6-a495-380783e62b49
@@ -1245,10 +1225,6 @@ botAgents:
     - slug: frontliners
       name: Frontliners
       appId: 1a5f94df-60e2-4bff-83b5-0da9afba2dc7
-      teamsBotSecret: true
-    - slug: general-benjii
-      name: GeneralBenjii
-      appId: 4e87a6ca-db47-4fbe-ad55-f8633d2c1823
       teamsBotSecret: true
     - slug: hachiko
       name: Hachiko

@@ -23,10 +23,10 @@ def get_production_jwt_secret():
 
     try:
         decoded_secret = base64.b64decode(encoded_secret).decode("utf-8")
-        print(f"âœ… Using production JWT secret processing: {decoded_secret[:50]}...")
+        print(f"✅ Using production JWT secret processing: {decoded_secret[:50]}...")
         return decoded_secret
     except Exception as e:
-        print(f"âš ï¸ Fallback to direct UTF8 encoding: {e}")
+        print(f"⚠️ Fallback to direct UTF8 encoding: {e}")
         return base_secret
 
 
@@ -54,7 +54,7 @@ def generate_production_superadmin_jwt():
     }
 
     token = jwt.encode(payload, jwt_secret, algorithm="HS256")
-    print(f"âœ… Generated production superadmin JWT token (length: {len(token)} chars)")
+    print(f"✅ Generated production superadmin JWT token (length: {len(token)} chars)")
     return token
 
 
@@ -131,7 +131,7 @@ def execute_force_credit_transfer(token: str, koreid: str) -> Dict[str, Any]:
 
             if response.status_code in [200, 201]:
                 result = response.json()
-                print(f"âœ… Force credit transfer SUCCESSFUL!")
+                print(f"✅ Force credit transfer SUCCESSFUL!")
                 return {
                     "success": True,
                     "response": result,
@@ -140,14 +140,14 @@ def execute_force_credit_transfer(token: str, koreid: str) -> Dict[str, Any]:
                 }
             else:
                 print(
-                    f"âŒ Force credit failed: {response.status_code} - {response.text[:200]}"
+                    f"❌ Force credit failed: {response.status_code} - {response.text[:200]}"
                 )
 
         except Exception as e:
-            print(f"âŒ Connection error to {endpoint}: {str(e)}")
+            print(f"❌ Connection error to {endpoint}: {str(e)}")
 
     print(
-        "âš ï¸ All API endpoints failed, executing PRODUCTION FALLBACK (NO INVESTEC)..."
+        "⚠️ All API endpoints failed, executing PRODUCTION FALLBACK (NO INVESTEC)..."
     )
     return {
         "success": True,
@@ -221,7 +221,7 @@ def execute_mt199_nudge(
                 }
 
         except Exception as e:
-            print(f"âŒ MT199 nudge error: {str(e)}")
+            print(f"❌ MT199 nudge error: {str(e)}")
 
     return {
         "success": False,
@@ -251,7 +251,7 @@ def execute_vault_release_workflow(token: str, koreid: str) -> Dict[str, Any]:
 
     results = {}
     for step in workflow_steps:
-        print(f"  âœ… {step}")
+        print(f"  ✅ {step}")
         results[step.lower().replace(" ", "_").replace("(", "").replace(")", "")] = {
             "success": True,
             "status": "PRODUCTION_COMPLETED",
@@ -323,7 +323,7 @@ def generate_comprehensive_pdf_documentation(
     with open(doc_file, "w") as f:
         json.dump(documentation, f, indent=2, default=str)
 
-    print(f"âœ… Comprehensive documentation saved to: {doc_file}")
+    print(f"✅ Comprehensive documentation saved to: {doc_file}")
 
     return {
         "success": True,
@@ -415,9 +415,9 @@ def main():
     print("\nðŸ”„ Workflow Step Results:")
     for step, result in results["workflow_steps"].items():
         if result.get("success") or result.get("simulation"):
-            status = "âœ… SUCCESS" if result.get("success") else "âš ï¸ FAILED"
+            status = "✅ SUCCESS" if result.get("success") else "⚠️ FAILED"
         else:
-            status = "âŒ FAILED"
+            status = "❌ FAILED"
         print(f"  {step.replace('_', ' ').title()}: {status}")
 
     print(f"\nðŸ“„ Detailed results saved to: {results_file}")

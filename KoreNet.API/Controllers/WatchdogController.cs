@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
 
@@ -26,7 +27,53 @@ namespace KoreNet.API.Controllers
             _httpClientFactory = httpClientFactory;
         }
 
-        private HttpClient CreateClient() => _httpClientFactory.CreateClient("watchdog");
+        private HttpClient CreateClient()
+        {
+            var client = _httpClientFactory.CreateClient("watchdog");
+            var authorization = Request.Headers.Authorization.ToString();
+            if (AuthenticationHeaderValue.TryParse(authorization, out var parsed))
+            {
+                client.DefaultRequestHeaders.Authorization = parsed;
+            }
+            return client;
+        }
+
+        /// <summary>
+        /// Relays an upstream watchdog response without losing its status code.
+        /// An empty or non-JSON body is reported as-is rather than being parsed and
+        /// surfacing as a misleading 502, which previously hid upstream 401s and 404s.
+        /// </summary>
+        private IActionResult RelayResponse(int statusCode, string body, string path)
+        {
+            if (string.IsNullOrWhiteSpace(body))
+            {
+                _logger.LogWarning(
+                    "Watchdog proxy {Path} returned {StatusCode} with an empty body", path, statusCode);
+                return StatusCode(statusCode, new
+                {
+                    error = "Watchdog returned an empty response",
+                    upstreamStatus = statusCode,
+                    path
+                });
+            }
+
+            try
+            {
+                return StatusCode(statusCode, System.Text.Json.JsonSerializer.Deserialize<object>(body));
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                _logger.LogWarning(
+                    "Watchdog proxy {Path} returned {StatusCode} with a non-JSON body", path, statusCode);
+                return StatusCode(statusCode, new
+                {
+                    error = "Watchdog returned a non-JSON response",
+                    upstreamStatus = statusCode,
+                    path,
+                    body
+                });
+            }
+        }
 
         private async Task<IActionResult> ProxyGetAsync(string path)
         {
@@ -35,7 +82,7 @@ namespace KoreNet.API.Controllers
                 var client = CreateClient();
                 var response = await client.GetAsync($"{WatchdogBaseUrl}{path}");
                 var body = await response.Content.ReadAsStringAsync();
-                return StatusCode((int)response.StatusCode, System.Text.Json.JsonSerializer.Deserialize<object>(body));
+                return RelayResponse((int)response.StatusCode, body, path);
             }
             catch (Exception ex)
             {
@@ -55,7 +102,7 @@ namespace KoreNet.API.Controllers
                 else
                     response = await client.PostAsJsonAsync($"{WatchdogBaseUrl}{path}", payload);
                 var body = await response.Content.ReadAsStringAsync();
-                return StatusCode((int)response.StatusCode, System.Text.Json.JsonSerializer.Deserialize<object>(body));
+                return RelayResponse((int)response.StatusCode, body, path);
             }
             catch (Exception ex)
             {
@@ -71,7 +118,7 @@ namespace KoreNet.API.Controllers
                 var client = CreateClient();
                 var response = await client.DeleteAsync($"{WatchdogBaseUrl}{path}");
                 var body = await response.Content.ReadAsStringAsync();
-                return StatusCode((int)response.StatusCode, System.Text.Json.JsonSerializer.Deserialize<object>(body));
+                return RelayResponse((int)response.StatusCode, body, path);
             }
             catch (Exception ex)
             {
@@ -123,7 +170,7 @@ namespace KoreNet.API.Controllers
                 var client = CreateClient();
                 var response = await client.PutAsJsonAsync($"{WatchdogBaseUrl}/api/v1/watchdog/services/{serviceId}/config", config);
                 var body = await response.Content.ReadAsStringAsync();
-                return StatusCode((int)response.StatusCode, System.Text.Json.JsonSerializer.Deserialize<object>(body));
+                return RelayResponse((int)response.StatusCode, body, $"/api/v1/watchdog/services/{serviceId}/config");
             }
             catch (Exception ex)
             {

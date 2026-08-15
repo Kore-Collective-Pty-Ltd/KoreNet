@@ -24,9 +24,9 @@ public sealed record TransactionRelayMetrics
 public sealed class TransactionRelayService : ITransactionRelay, IDisposable
 {
     private readonly IComplianceEngine _compliance;
-    private readonly ICentralClusterClient _centralCluster;
     private readonly IDataSovereigntyGuard _dataSovereignty;
     private readonly IJurisdictionRouter _jurisdictionRouter;
+    private readonly IObservationAuditStore _auditStore;
     private readonly BankConfiguration _bank;
     private readonly TransactionRelayConfig _config;
     private readonly ILogger<TransactionRelayService> _logger;
@@ -39,17 +39,17 @@ public sealed class TransactionRelayService : ITransactionRelay, IDisposable
 
     public TransactionRelayService(
         IComplianceEngine compliance,
-        ICentralClusterClient centralCluster,
         IDataSovereigntyGuard dataSovereignty,
         IJurisdictionRouter jurisdictionRouter,
+        IObservationAuditStore auditStore,
         IOptions<BankConfiguration> bank,
         IOptions<EdgeNodeConfiguration> edgeConfig,
         ILogger<TransactionRelayService> logger)
     {
         _compliance = compliance;
-        _centralCluster = centralCluster;
         _dataSovereignty = dataSovereignty;
         _jurisdictionRouter = jurisdictionRouter;
+        _auditStore = auditStore;
         _bank = bank.Value;
         _config = edgeConfig.Value.TransactionRelay;
         _logger = logger;
@@ -72,7 +72,7 @@ public sealed class TransactionRelayService : ITransactionRelay, IDisposable
         if (!lease.IsAcquired)
         {
             Interlocked.Increment(ref _totalFailed);
-            return CreateErrorResponse(request, "RATE_LIMITED");
+            return await PersistAsync(request, CreateErrorResponse(request, "RATE_LIMITED"));
         }
 
         // Step 1: Jurisdiction routing — resolve entry/exit nodes for this payment
@@ -83,7 +83,9 @@ public sealed class TransactionRelayService : ITransactionRelay, IDisposable
             _logger.LogWarning(
                 "Transaction {TransactionId} failed jurisdiction routing: {Reason}",
                 request.TransactionId, routingDecision.Reason);
-            return CreateErrorResponse(request, "JURISDICTION_ROUTING_FAILED");
+            return await PersistAsync(
+                request,
+                CreateErrorResponse(request, "JURISDICTION_ROUTING_FAILED"));
         }
 
         // Step 2: Data sovereignty check
@@ -96,7 +98,7 @@ public sealed class TransactionRelayService : ITransactionRelay, IDisposable
             _logger.LogWarning(
                 "Transaction {TransactionId} blocked by data sovereignty guard",
                 request.TransactionId);
-            return CreateErrorResponse(request, "SOVEREIGNTY_BLOCKED");
+            return await PersistAsync(request, CreateErrorResponse(request, "SOVEREIGNTY_BLOCKED"));
         }
 
         // Step 3: Compliance validation
@@ -104,7 +106,7 @@ public sealed class TransactionRelayService : ITransactionRelay, IDisposable
         if (!complianceResult.Passed)
         {
             Interlocked.Increment(ref _totalFailed);
-            return new TransactionRelayResponse
+            return await PersistAsync(request, new TransactionRelayResponse
             {
                 TransactionId = request.TransactionId,
                 Status = "COMPLIANCE_FAILED",
@@ -112,50 +114,29 @@ public sealed class TransactionRelayService : ITransactionRelay, IDisposable
                 BankCode = _bank.Code,
                 ProcessedAt = DateTimeOffset.UtcNow,
                 Compliance = complianceResult
-            };
+            });
         }
 
-        // Step 4: Relay to central cluster with retry
-        string? ack = null;
-        var attempt = 0;
-        while (attempt < _config.RetryAttempts)
-        {
-            try
-            {
-                ack = await _centralCluster.RelayTransactionAsync(request);
-                break;
-            }
-            catch (Exception ex)
-            {
-                attempt++;
-                _logger.LogWarning(ex,
-                    "Relay attempt {Attempt}/{Max} failed for {TransactionId}",
-                    attempt, _config.RetryAttempts, request.TransactionId);
-
-                if (attempt >= _config.RetryAttempts)
-                {
-                    Interlocked.Increment(ref _totalFailed);
-                    return CreateErrorResponse(request, "RELAY_FAILED");
-                }
-
-                await Task.Delay(TimeSpan.FromMilliseconds(100 * Math.Pow(2, attempt)));
-            }
-        }
-
-        Interlocked.Increment(ref _totalRelayed);
+        // MACHINE LAW: edge observers may validate and route, but never transmit a bank
+        // instruction. The governed bank adapter/runbook is the only execution boundary.
+        Interlocked.Increment(ref _totalFailed);
         var latency = (DateTimeOffset.UtcNow - startTime).TotalMilliseconds;
         TrackLatency(latency);
 
-        return new TransactionRelayResponse
+        _logger.LogWarning(
+            "Bank instruction relay blocked by shadow-mode policy TransactionId={TransactionId}",
+            request.TransactionId);
+
+        return await PersistAsync(request, new TransactionRelayResponse
         {
             TransactionId = request.TransactionId,
-            Status = "RELAYED",
+            Status = "POLICY_BLOCKED",
             EdgeNodeId = $"edge-{_bank.Code.ToLowerInvariant()}",
             BankCode = _bank.Code,
             ProcessedAt = DateTimeOffset.UtcNow,
             Compliance = complianceResult,
-            CentralClusterAck = ack
-        };
+            CentralClusterAck = null
+        });
     }
 
     public async Task<IReadOnlyList<TransactionRelayResponse>> RelayBatchAsync(
@@ -205,5 +186,29 @@ public sealed class TransactionRelayService : ITransactionRelay, IDisposable
             BankCode = _bank.Code,
             ProcessedAt = DateTimeOffset.UtcNow
         };
+    }
+
+    private async Task<TransactionRelayResponse> PersistAsync(
+        TransactionRelayRequest request,
+        TransactionRelayResponse response)
+    {
+        try
+        {
+            await _auditStore.AppendTransactionObservationAsync(request, response);
+            return response;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "PostgreSQL observation persistence failed CorrelationId={CorrelationId} EventType={EventType}",
+                request.TransactionId,
+                "bank.edge.transaction.observed");
+            return response with
+            {
+                Status = "AUDIT_PERSISTENCE_FAILED",
+                CentralClusterAck = null
+            };
+        }
     }
 }

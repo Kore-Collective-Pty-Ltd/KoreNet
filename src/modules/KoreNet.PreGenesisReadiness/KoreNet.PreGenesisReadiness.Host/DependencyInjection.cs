@@ -20,9 +20,23 @@ public static class DependencyInjection
         // Infrastructure layer: DbContext, repositories
         services.AddPreGenesisReadinessInfrastructure(configuration);
 
-        // Host layer: background workers
-        services.AddHostedService<ReadinessMonitorWorker>();
+        return services;
+    }
 
+    /// <summary>
+    /// Registers the periodic assessment worker. Exactly ONE deployment may call this.
+    /// </summary>
+    /// <remarks>
+    /// This used to live in <see cref="AddPreGenesisReadiness"/>, so all 16 services that
+    /// call it for the readiness types silently became readiness schedulers too. Each pod
+    /// of each service ran its own 30-minute assessment against the same shared tables:
+    /// ~67 instances producing ~3,200 runs/day against an intended 48, and ~274M rows
+    /// across readiness_core and readiness_audit.
+    /// </remarks>
+    public static IServiceCollection AddPreGenesisReadinessScheduler(
+        this IServiceCollection services)
+    {
+        services.AddHostedService<ReadinessMonitorWorker>();
         return services;
     }
 }

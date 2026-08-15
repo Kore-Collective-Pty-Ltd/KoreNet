@@ -30,7 +30,27 @@ public class RailsService : IRailsService, IDisposable
         _fabricApiEndpoint = configuration["FabricData:ApiEndpoint"] ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
         _koreChainEndpoint = configuration["KoreChain:ApiEndpoint"] ?? Environment.GetEnvironmentVariable("KORECHAIN_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/korechain";
         var grpcEndpoint = configuration["FabricData:GrpcEndpoint"] ?? Environment.GetEnvironmentVariable("FABRIC_DATA_GRPC_ENDPOINT") ?? "https://fabric.korenet.cloud:443";
-        _grpcChannel = GrpcChannel.ForAddress(grpcEndpoint, new GrpcChannelOptions { HttpHandler = new SocketsHttpHandler { EnableMultipleHttp2Connections = true, PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5) }, MaxReceiveMessageSize = 50 * 1024 * 1024 });
+        _grpcChannel = TryCreateGrpcChannel(grpcEndpoint, logger);
+    }
+
+    /// <summary>
+    /// Builds the Fabric gRPC channel defensively. FABRIC_DATA_GRPC_ENDPOINT is set in-cluster
+    /// as bare "host:port", which <see cref="GrpcChannel.ForAddress(string)"/> rejects because it
+    /// has no scheme — so normalise to plaintext http:// first. The channel is optional, so a bad
+    /// address must never fault this constructor and take down every consumer of IRailsService.
+    /// </summary>
+    private static GrpcChannel? TryCreateGrpcChannel(string endpoint, ILogger<RailsService> logger)
+    {
+        try
+        {
+            var address = endpoint.Contains("://", StringComparison.Ordinal) ? endpoint : $"http://{endpoint}";
+            return GrpcChannel.ForAddress(address, new GrpcChannelOptions { HttpHandler = new SocketsHttpHandler { EnableMultipleHttp2Connections = true, PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5) }, MaxReceiveMessageSize = 50 * 1024 * 1024 });
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Rails: could not create Fabric gRPC channel for {Endpoint}; continuing without it", endpoint);
+            return null;
+        }
     }
 
     public async Task<RailResult> InitiateRtgsPaymentAsync(RtgsPaymentRequest request, CancellationToken ct = default)

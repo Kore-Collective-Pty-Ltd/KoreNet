@@ -13,11 +13,15 @@ namespace KoreNet.API.Tests;
 public class AgentApiKeyAuthenticationHandlerTests
 {
     private const string Key = "test-agent-key-1234567890";
+    private const string SecondKey = "test-agent-key-second-0987654321";
 
     private static async Task<AgentApiKeyAuthenticationHandler> CreateHandlerAsync(HttpContext context)
+        => await CreateHandlerAsync(context, Key);
+
+    private static async Task<AgentApiKeyAuthenticationHandler> CreateHandlerAsync(HttpContext context, string agentAuthKey)
     {
         var config = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["AgentAuthKey"] = Key })
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["AgentAuthKey"] = agentAuthKey })
             .Build();
 
         var handler = new AgentApiKeyAuthenticationHandler(
@@ -60,6 +64,35 @@ public class AgentApiKeyAuthenticationHandlerTests
         // A real JWT (or any non-matching Bearer value) must NOT authenticate here so the
         // Bearer JWT scheme keeps its turn; the handler returns NoResult (no Failure).
         var handler = await CreateHandlerAsync(ContextWithHeader("Authorization", "Bearer some.other.jwt"));
+
+        var result = await handler.AuthenticateAsync();
+
+        Assert.False(result.Succeeded);
+        Assert.Null(result.Failure);
+    }
+
+    [Theory]
+    [InlineData(SecondKey)]
+    [InlineData(Key)]
+    public async Task CommaSeparatedKeys_AuthenticateEitherValue(string presented)
+    {
+        // The gateway and the M365 vault registration may hold different secrets.
+        var handler = await CreateHandlerAsync(
+            ContextWithHeader("Authorization", $"Bearer {presented}"),
+            $"{Key},{SecondKey}");
+
+        var result = await handler.AuthenticateAsync();
+
+        Assert.True(result.Succeeded);
+        Assert.Equal("agent-hub-readonly", result.Principal!.FindFirstValue(ClaimTypes.Role));
+    }
+
+    [Fact]
+    public async Task CommaSeparatedKeys_StillRejectNonMatchingValue()
+    {
+        var handler = await CreateHandlerAsync(
+            ContextWithHeader("Authorization", "Bearer neither-of-them"),
+            $"{Key},{SecondKey}");
 
         var result = await handler.AuthenticateAsync();
 

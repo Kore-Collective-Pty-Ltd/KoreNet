@@ -183,99 +183,24 @@ sections:
   - id: 12
     title: Tool and agent registry
     categories:
-      coreVerification:
-        [system, dnsSsl, siteHealth, apiHealth, diagnostic503, routing]
-      search:
-        [
-          globalSearch,
-          searchVisibility,
-          searchIndex,
-          resultValidator,
-          queryAudit,
-          correlationTracker,
-        ]
-      kcm1Payroll:
-        [
-          kcm1Health,
-          dependencies,
-          readiness,
-          employee,
-          benefits,
-          mailer,
-          receiptAudit,
-        ]
-      treasuryNcd:
-        [
-          fileCount,
-          migration,
-          instrument,
-          bryanFormat,
-          chainContinuity,
-          orphanRecords,
-        ]
-      fabric:
-        [
-          workspace,
-          pipeline,
-          lakehouseWarehouse,
-          semanticModel,
-          dashboard,
-          frontendBackend,
-        ]
-      securityCompliance:
-        [
-          role,
-          superAdmin,
-          mfaSession,
-          accessLogs,
-          dnsHijack,
-          kycAml,
-          privacy,
-          cardData,
-        ]
-      research:
-        [euroclear, bloomberg, abnAmro, statementViewer, signalConnectivity]
-      agentOperations:
-        [
-          assignment,
-          status,
-          evidence,
-          repairLog,
-          verificationReporter,
-          missingToolRequester,
-        ]
+      coreVerification: [system, dnsSsl, siteHealth, apiHealth, diagnostic503, routing]
+      search: [globalSearch, searchVisibility, searchIndex, resultValidator, queryAudit, correlationTracker]
+      kcm1Payroll: [kcm1Health, dependencies, readiness, employee, benefits, mailer, receiptAudit]
+      treasuryNcd: [fileCount, migration, instrument, bryanFormat, chainContinuity, orphanRecords]
+      fabric: [workspace, pipeline, lakehouseWarehouse, semanticModel, dashboard, frontendBackend]
+      securityCompliance: [role, superAdmin, mfaSession, accessLogs, dnsHijack, kycAml, privacy, cardData]
+      research: [euroclear, bloomberg, abnAmro, statementViewer, signalConnectivity]
+      agentOperations: [assignment, status, evidence, repairLog, verificationReporter, missingToolRequester]
   - id: 13
     title: Missing tool requester standard
-    requiredFields:
-      [
-        task,
-        currentStatus,
-        missingTool,
-        requiredAccess,
-        purpose,
-        evidenceNeeded,
-        reason,
-        priority,
-      ]
+    requiredFields: [task, currentStatus, missingTool, requiredAccess, purpose, evidenceNeeded, reason, priority]
     rule: Generate a missing-tool request instead of guessing or stopping silently.
   - id: 14
     title: Immediate priority mapping
     priorities:
-      - {
-          priority: 1,
-          issue: status_source_mismatch,
-          boundary: reconcile_without_unsupported_closeout_reopen,
-        }
-      - {
-          priority: 2,
-          issue: live_fabric_treasury_updates,
-          boundary: operational_monitoring_only,
-        }
-      - {
-          priority: 3,
-          issue: remaining_evidence_gaps,
-          boundary: verify_only_no_money_movement_or_gate_bypass,
-        }
+      - { priority: 1, issue: status_source_mismatch, boundary: reconcile_without_unsupported_closeout_reopen }
+      - { priority: 2, issue: live_fabric_treasury_updates, boundary: operational_monitoring_only }
+      - { priority: 3, issue: remaining_evidence_gaps, boundary: verify_only_no_money_movement_or_gate_bypass }
   - id: 15
     title: Master verification commands
     toolSearchSequence:
@@ -300,27 +225,8 @@ sections:
       - act_as_signer_or_required_signature
       - bypass_gates
       - substitute_for_human_judgment
-    settlementEvidenceStates:
-      [
-        REPORTED,
-        EVIDENCE_RECEIVED,
-        BANK_CONFIRMED,
-        SETTLEMENT_CONFIRMED,
-        EXCEPTION,
-        CLOSED,
-      ]
-    evidenceTypes:
-      [
-        bankStatement,
-        settlementReceipt,
-        uetrTracking,
-        swiftIsoConfirmation,
-        treasuryLedgerExport,
-        bankPortalRecord,
-        bankConfirmation,
-        operatorSettlementRecord,
-        reconciliationRecord,
-      ]
+    settlementEvidenceStates: [REPORTED, EVIDENCE_RECEIVED, BANK_CONFIRMED, SETTLEMENT_CONFIRMED, EXCEPTION, CLOSED]
+    evidenceTypes: [bankStatement, settlementReceipt, uetrTracking, swiftIsoConfirmation, treasuryLedgerExport, bankPortalRecord, bankConfirmation, operatorSettlementRecord, reconciliationRecord]
   - id: 17
     title: Signature and acknowledgment
     accountableAuthority: Bryan Maiden
