@@ -11,6 +11,7 @@ COPY koretradex-platform/money.py koretradex-platform/finance.py \
      koretradex-platform/domain.py koretradex-platform/store.py \
      koretradex-platform/auth.py koretradex-platform/app.py /app/
 COPY shared/ecosystem_control_center.py /app/
+COPY shared/omegafinal_product_fabric.v1.json /app/
 RUN useradd -m -u 1000 appuser
 USER appuser
 EXPOSE 8080

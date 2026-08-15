@@ -52,6 +52,7 @@ from korenet_infrastructure.services.payment_settlement_policy import (
     validate_zip_text_documents,
 )
 from korenet_infrastructure.services.sovereign_stack_orchestrator import sovereign_stack_envelope
+from korenet_infrastructure.uetr import canonical_uetr
 
 DOC_VERSION = "7.7.7"
 
@@ -97,7 +98,7 @@ class BankDocumentContext:
         return self.transaction_id or self.uetr or f"PAY-{uuid.uuid4().hex[:12].upper()}"
 
     def ensure_uetr(self) -> str:
-        return self.uetr or str(uuid.uuid4())
+        return canonical_uetr(self.uetr)
 
     def ensure_kore_id(self) -> str:
         return self.kore_id or f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}"

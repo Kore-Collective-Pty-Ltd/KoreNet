@@ -868,9 +868,10 @@ function _ccFields(obj) {
     }).join('');
 }
 async function renderControlCenter() {
-  const [d, processCatalogue] = await Promise.all([
+  const [d, processCatalogue, productFabric] = await Promise.all([
     api('/apex-elite/master-dashboard'),
-    api('/control-panel/processes')
+    api('/control-panel/processes'),
+    api('/ecosystem-control/product-fabric')
   ]);
   const channels = d.channels || {};
   const planes = d.control_planes || {};
@@ -880,13 +881,56 @@ async function renderControlCenter() {
   const planeOn = planeEntries.filter(([, v]) => _ccIsActive(v)).length;
   const processes = processCatalogue.processes || [];
   const processTotals = processCatalogue.totals || {};
+  const products = productFabric.products || [];
+  const integrationGroups = productFabric.integrationCatalog || {};
+  const integrations = Object.entries(integrationGroups)
+    .filter(([key, value]) => key !== 'statusModel' && Array.isArray(value))
+    .flatMap(([group, items]) => items.map(item => ({ ...item, group })));
+  const trunks = productFabric.sharedIntegration?.transportTrunks?.required || [];
   const c = document.getElementById('content');
   c.innerHTML = `
   <div class="kpi-grid" style="margin-bottom:16px">
     ${kpi('Ecosystem Planes', planeEntries.length, 'fa-satellite-dish', 'text-accent')}
     ${kpi('Planes Active', planeOn + '/' + planeEntries.length, 'fa-circle-check', 'badge-green')}
     ${kpi('Channels Live', chOn + '/' + chEntries.length, 'fa-tower-broadcast', 'badge-blue')}
+    ${kpi('Product Panels', products.length, 'fa-table-cells-large', 'badge-green')}
+    ${kpi('Integrations', integrations.length, 'fa-link', 'badge-yellow')}
+    ${kpi('Transport Trunks', trunks.length, 'fa-network-wired', 'badge-blue')}
     ${kpi('Version', d.version || '—', 'fa-code-branch', 'badge-purple')}
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header">
+      <h3><i class="fa-solid fa-table-cells-large text-accent"></i>&nbsp; OmegaFinal Product Fabric (${products.length})</h3>
+      <span class="text-muted text-sm">${escAttr(trunks.join(' · '))}</span>
+    </div>
+    <div class="section-grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;padding:4px">
+      ${products.map(product => `<div style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--card2)">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:6px">
+          <div><b style="font-size:12.5px">${escAttr(product.label)}</b><div class="text-muted" style="font-size:10px">${escAttr(product.host || 'internal / governed record')}</div></div>
+          ${_ccStepPill(product.lifecycle)}
+        </div>
+        <div class="text-muted" style="font-size:11px;line-height:1.4;margin-bottom:8px">${escAttr((product.panels || []).join(' · '))}</div>
+        ${(product.toggles || []).map(toggle => `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--border)">
+          <span style="font-size:11px;color:var(--text)">${_ccTitle(toggle.key)}</span>${_ccStepPill(toggle.mode)}
+        </div>`).join('')}
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header">
+      <h3><i class="fa-solid fa-landmark text-accent"></i>&nbsp; Regulators, Rails and Providers (${integrations.length})</h3>
+      <span class="text-muted text-sm">Evidence-linked maturity, not certification claims</span>
+    </div>
+    <div class="section-grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;padding:4px">
+      ${integrations.map(item => `<div style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--card2)">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:6px">
+          <div><b style="font-size:12.5px">${escAttr(item.label)}</b><div class="text-muted" style="font-size:10px">${escAttr(item.group)}</div></div>
+          ${_ccStepPill(item.maturity)}
+        </div>
+        <div class="text-muted" style="font-size:11px;line-height:1.4;margin-bottom:8px">${escAttr((item.panels || []).join(' · '))}</div>
+        ${(item.blockingGaps || []).map(gap => `<div style="padding:4px 0;border-top:1px solid var(--border);font-size:11px;color:var(--muted)">${escAttr(gap)}</div>`).join('')}
+      </div>`).join('')}
+    </div>
   </div>
   <div class="card" style="margin-bottom:16px">
     <div class="card-header">

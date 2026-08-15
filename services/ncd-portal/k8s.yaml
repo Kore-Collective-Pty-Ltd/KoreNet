@@ -157,6 +157,8 @@ spec:
               value: "korenet.cloud,korecollective.co.za,korenet.vip,korechain.cloud"
             - name: AUTH_ALLOW_ALL_M365_USERS
               value: "false"
+            - name: KORENET_OMEGAFINAL_PRODUCT_FABRIC_PATH
+              value: /etc/korenet/product-fabric/omegafinal_product_fabric.v1.json
           livenessProbe:
             httpGet:
               path: /health
@@ -186,9 +188,19 @@ spec:
               mountPath: /data
             - name: tmp-dir
               mountPath: /tmp
+            - name: omegafinal-product-fabric
+              mountPath: /etc/korenet/product-fabric/omegafinal_product_fabric.v1.json
+              subPath: omegafinal_product_fabric.v1.json
+              readOnly: true
       volumes:
         - name: tmp-dir
           emptyDir: {}
+        - name: omegafinal-product-fabric
+          configMap:
+            name: omegafinal-product-fabric-v1
+            items:
+              - key: omegafinal_product_fabric.v1.json
+                path: omegafinal_product_fabric.v1.json
   volumeClaimTemplates:
     - metadata:
         name: ncd-data
