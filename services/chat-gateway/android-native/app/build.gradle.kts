@@ -11,12 +11,30 @@ plugins {
 val chatVersionName = "5.0.0"
 val chatVersionCode = 50100
 
-// Release signing mirrors the Capacitor project: credentials live in
-// signing/keystore.properties (gitignored). Absent -> debug signing, so a
-// developer build still works without the release key.
+// Release signing. This app shares applicationId cloud.korenet.chat with the
+// Capacitor build, so it MUST use the same key or Android rejects the upgrade.
+// Prefer a local signing/ dir, else fall back to the Capacitor project's.
+// Absent -> debug signing, so a developer build still works without the key.
+val signingDir = listOf(
+    rootProject.file("signing"),
+    rootProject.file("../mobile/signing"),
+).firstOrNull { File(it, "keystore.properties").exists() }
+
 val signingProps = Properties().apply {
-    val f = rootProject.file("signing/keystore.properties")
-    if (f.exists()) f.inputStream().use { load(it) }
+    signingDir?.let { File(it, "keystore.properties").inputStream().use { s -> load(s) } }
+}
+
+// storeFile in the shared keystore.properties is written relative to the
+// Capacitor module dir, which does not resolve from here. Prefer that path when
+// it happens to resolve, otherwise take the keystore sitting beside the
+// properties file.
+val resolvedKeystore: File? = signingDir?.let { dir ->
+    val declared = signingProps.getProperty("storeFile")?.let { File(dir, it) }
+    when {
+        declared != null && declared.exists() -> declared.canonicalFile
+        else -> dir.listFiles { f -> f.extension == "keystore" || f.extension == "jks" }
+            ?.firstOrNull()?.canonicalFile
+    }
 }
 
 android {
@@ -34,9 +52,9 @@ android {
     }
 
     signingConfigs {
-        if (signingProps.isNotEmpty()) {
+        if (resolvedKeystore != null) {
             create("release") {
-                storeFile = rootProject.file(signingProps.getProperty("storeFile"))
+                storeFile = resolvedKeystore
                 storePassword = signingProps.getProperty("storePassword")
                 keyAlias = signingProps.getProperty("keyAlias")
                 keyPassword = signingProps.getProperty("keyPassword")
@@ -48,7 +66,7 @@ android {
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            if (signingProps.isNotEmpty()) {
+            if (resolvedKeystore != null) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
@@ -99,4 +117,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
+    // android.jar's org.json is a stub that throws "not mocked" in local unit
+    // tests; this puts a real implementation on the test classpath.
+    testImplementation("org.json:json:20240303")
 }
