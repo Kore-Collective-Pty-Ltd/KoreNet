@@ -17,7 +17,7 @@ classification: "Continuity_Governance"
 tier: tier2_human_gated
 status: DRAFT
 registeredInExecutor: false          # confirmed NOT registered (config/runbooks scan 2026-07-16)
-proposedBy: "Copilot Prime (agent) — proposal only, no certification, no execution"
+proposedBy: "KoreNet Prime (agent) — proposal only, no certification, no execution"
 proposedAt: "2026-07-16T00:00:00Z"
 
 # --- The ONLY remaining human step -----------------------------------------

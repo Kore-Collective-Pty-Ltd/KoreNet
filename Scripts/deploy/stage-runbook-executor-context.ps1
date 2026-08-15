@@ -58,13 +58,13 @@ $scriptFiles = @(
     "Scripts/execute_fnb_enloprox_local_book_transfer_29_9m.py",
     "Scripts/execute_fnb_4one7movement_local_book_transfer_5100.py",
     "Scripts/execute_fnb_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py",
-    "scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py",
-    "scripts/execute_emergency_payroll_dispatch.py",
+    "Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py",
+    "Scripts/execute_emergency_payroll_dispatch.py",
     "Scripts/execute_payroll_statutory_remittance_sars_labour_v1.py",
     "Scripts/execute_payroll_quorum_live_disbursement_v1.py",
     "Scripts/load_pnr_env_from_koreconfigsa.py",
     "Scripts/pnr_preflight_check.py",
-    "scripts/execute_korenet_go_live_prod_001.py",
+    "Scripts/execute_korenet_go_live_prod_001.py",
     "Scripts/execute_customer_visible_full_stack_go_live_v1.py",
     "Scripts/probe_life_ladder_phase0.py",
     "Scripts/execute_ingress_wave_runbook.py",
@@ -72,13 +72,76 @@ $scriptFiles = @(
     "Scripts/rb_golive_remediation_validate_001.py",
     "Scripts/rb_koreid_registry_migrate_001.py",
     "Scripts/rb_koreid_workforce_issue_001.py",
+    "Scripts/rb_force_settlement_m365_deploy_001.py",
     "Scripts/rb_onboarding_backfill_purge_001.py",
     "Scripts/rb_mcp_fleet_digest_rollout_001.py",
+    "Scripts/governed_workflow_dispatch.py",
+    "Scripts/rb_mcp_bob_first_deploy_001.py",
+    "Scripts/rb_unified_memory_brain_convergence_001.py",
+    "Scripts/rb_mcp_golive_preflight_config_repair_001.py",
+    "Scripts/rb_sa_bank_edge_images_build_001.py",
+    "Scripts/rb_sa_bank_edge_observers_rollout_001.py",
+    "Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py",
+    "Scripts/rb_sa_bank_edge_postgres_infra_001.py",
+    "Scripts/rb_globalpipelines_image_build_001.py",
+    "Scripts/rb_globalpipelines_rollout_001.py",
+    "Scripts/rb_treasury_mirror_image_build_001.py",
+    "Scripts/rb_treasury_mirror_rollout_001.py",
+    "Scripts/rb_benjii_dashboard_rollout_001.py",
     "Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py",
+    "Scripts/rb_platform_rollout_001.py",
+    "Scripts/rb_one_kore_blueprint_validate_001.py",
+    "Scripts/rb_copilot_prime_catalog_deploy_001.py",
+    "Scripts/rb_vz_mtls_cert_reissue_001.py",
+    "Scripts/rb_swift_confirmation_escalation_tx_001.py",
+    "Scripts/rb_inotrah_trusted_beneficiary_onboard_001.py",
+    "Scripts/rb_portal_aad_callbacks_001.py",
+    "Scripts/rb_standardbank_credential_identity_provision_001.py",
+    "Scripts/rb_kcm_host_swap_001.py",
+    "Scripts/rb_bofa_prologis_edge_converge_001.py",
+    "Scripts/rb_standardbank_edge_letsencrypt_001.py",
+    "Scripts/execute_pnr_golive_route_repair_20260612.py",
+    "Scripts/rb_prologis_tenant_provision_001.py",
+    "Scripts/rb_deploy_001.py",
+    "Scripts/rb_bob_m365_hub_plugin_publish_001.py",
+    "Scripts/rb_bob_teams_twoway_repair_001.py",
     "Scripts/issue_fleet_koreids.py"
 )
 foreach ($rel in $scriptFiles) {
     Copy-RepoPath $rel
+}
+
+Copy-RepoPath "Infrastructure/edge-nodes/helm/korenet-edge" -Recurse
+Copy-RepoPath "Infrastructure/edge-nodes/terraform" -Recurse
+Copy-RepoPath "Infrastructure/edge-nodes/gateway" -Recurse
+Copy-RepoPath "Infrastructure/edge-nodes/configs" -Recurse
+Copy-RepoPath "EdgeNode.Service" -Recurse
+Copy-RepoPath "EdgeNode.Service/appsettings.json"
+Copy-RepoPath "EdgeNode.Service/Configuration" -Recurse
+Copy-RepoPath "EdgeNode.Service/Controllers" -Recurse
+Copy-RepoPath "EdgeNode.Service/Dockerfile"
+Copy-RepoPath "EdgeNode.Service/EdgeNode.Service.csproj"
+Copy-RepoPath "EdgeNode.Service/Models" -Recurse
+Copy-RepoPath "EdgeNode.Service/packages.lock.json"
+Copy-RepoPath "EdgeNode.Service/Program.cs"
+Copy-RepoPath "EdgeNode.Service/Services" -Recurse
+Copy-RepoPath "Tools/mcp-bank-server/Dockerfile"
+Copy-RepoPath "Tools/mcp-bank-server/package.json"
+Copy-RepoPath "Tools/mcp-bank-server/package-lock.json"
+Copy-RepoPath "Tools/mcp-bank-server/tsconfig.json"
+Copy-RepoPath "Tools/mcp-bank-server/src" -Recurse
+Copy-RepoPath "Tools/mcp-bank-server" -Recurse
+$bankConfigFiles = @(
+    "absa.yaml",
+    "standard_bank.yaml",
+    "fnb.yaml",
+    "capitec.yaml",
+    "investec.yaml",
+    "nedbank.yaml",
+    "bidvest.yaml"
+)
+foreach ($configFile in $bankConfigFiles) {
+    Copy-RepoPath "Infrastructure/edge-nodes/configs/$configFile"
 }
 
 Copy-RepoPath "execute_global_vault_sync_and_pairing_release.py"
@@ -97,11 +160,31 @@ Copy-RepoPath "korenet_infrastructure/persistence/sync_ledger_schema.py"
 Copy-RepoPath "korenet_infrastructure/middleware/event_bus_singleton.py"
 Copy-RepoPath "symbolic/core/koreid_display_service.py"
 Copy-RepoPath "_all_employees_extracted.json"
+Copy-RepoPath "Fabric.Data/Migrations/20260723021000_AddKoreIdForcedSettlementAttempts.sql"
 Copy-RepoPath "infra/agent-registry/agents.yaml"
+Copy-RepoPath "ops/ingress/crm.korenet.cloud.yaml"
+Copy-RepoPath "deploy/k8s/ingress/korenet-kcm1.ingress.json"
+Copy-RepoPath "deploy/k8s/globalpipelines/deployment.yaml"
+Copy-RepoPath "services/koretreasury/k8s.yaml"
+Copy-RepoPath "deploy/omega10/treasury-os/k8s.yaml"
+Copy-RepoPath "MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90013.0.0.zip"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/deployment.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-standardbank-edge.yaml"
+Copy-RepoPath "deploy/k8s/bofa-prologis-edge.yaml"
+Copy-RepoPath "deploy/k8s/standardbank-edge.yaml"
+Copy-RepoPath "config/runbooks/rb-bofa-prologis-edge-converge-001.yaml"
+Copy-RepoPath "config/runbooks/rb-standardbank-edge-letsencrypt-001.yaml"
+Copy-RepoPath "config/runbooks/rb-bofa-prologis-h2h-submit-001.yaml"
+Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-IMAGES-BUILD-001.yaml"
+Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml"
+Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-POSTGRES-INFRA-001.yaml"
 Copy-RepoPath "config/vaults" -Recurse
 Copy-RepoPath "config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml"
 Copy-RepoPath "korenet_portal/visibility_settlements.json"
+Copy-RepoPath "Infrastructure/apim/korenet-api-gateway/generated/main.json"
+Copy-RepoPath "Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json"
 
 Write-Output $StageRoot

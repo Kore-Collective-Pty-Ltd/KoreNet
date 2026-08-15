@@ -34,6 +34,16 @@ builder.Services.AddHttpClient<ITeamsThreadReplyService, GraphTeamsThreadReplySe
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
+// KoreOps Comms outbound notifier: posts NEW Adaptive Card messages to a
+// Teams channel via app-only Graph using the KoreOps Comms Entra app
+// (806affba) and its ChannelMessage.Send.Group RSC. Distinct from the thread
+// reply service (which posts HTML replies). Every successful post mirrors to
+// Sentinel via SentinelCardAuditPublisher.
+builder.Services.AddHttpClient<IKoreOpsCommsNotifier, KoreOpsCommsNotifier>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
 // Linear ticketing: typed HttpClient via IHttpClientFactory (transient
 // lifetime by design — the factory pools/rotates HttpMessageHandlers).
 // Thread-to-issue correlation is NOT held in this service's memory; it is
@@ -51,7 +61,14 @@ builder.Services.AddHttpClient<ILinearTicketService, LinearTicketService>(client
 // Shared NCD adaptive-card invoke handler: injected into every IBot
 // implementation the module ships so Action.Execute buttons route to the
 // same handler whichever bot is registered as the active IBot.
+builder.Services.AddSingleton<SentinelCardAuditPublisher>();
 builder.Services.AddSingleton<NcdCardInvokeHandler>();
+
+// KoreOps Comms secured inbound webhook: LICK (HMAC) + JWT (HS256) + mTLS
+// gate, plus multi-channel fan-out to the app-only Graph notifier.
+builder.Services.AddSingleton<ILickSigner, LickSigner>();
+builder.Services.AddSingleton<KoreOpsCommsWebhookSecurity>();
+builder.Services.AddSingleton<KoreOpsCommsFanOutResolver>();
 
 // Conversation memory — Redis-backed for persistence across pod restarts and multi-replica deployments
 var redisCs = builder.Configuration.GetConnectionString("Redis")
@@ -258,6 +275,101 @@ app.MapPost("/notify", async (NotificationRequest req, IHttpClientFactory httpCl
     };
     var response = await client.PostAsJsonAsync(webhookUrl, payload);
     return Results.Ok(new { sent = response.IsSuccessStatusCode, statusCode = (int)response.StatusCode });
+});
+
+
+// ---------------------------------------------------------------------------
+// KoreOps Comms secured fan-out webhook.
+// LICK (HMAC-SHA256 over raw body) + JWT (HS256 bearer) + mTLS (client cert or
+// ingress verify header) — all three fail-closed. On success, fans the supplied
+// Adaptive Card out to every resolved Teams channel via the app-only Graph
+// KoreOps Comms notifier (806affba). Explicit targets, a named group, or the
+// default channel; each successful post is Sentinel-audited by the notifier.
+// ---------------------------------------------------------------------------
+app.MapPost("/api/koreops-comms/webhook", async (
+    HttpContext context,
+    KoreOpsCommsWebhookSecurity security,
+    KoreOpsCommsFanOutResolver resolver,
+    IKoreOpsCommsNotifier notifier,
+    ILogger<Program> logger,
+    CancellationToken cancellationToken) =>
+{
+    // Buffer the raw body so LICK can sign over the exact bytes received.
+    context.Request.EnableBuffering();
+    string rawBody;
+    using (var reader = new StreamReader(context.Request.Body, System.Text.Encoding.UTF8, leaveOpen: true))
+    {
+        rawBody = await reader.ReadToEndAsync(cancellationToken);
+        context.Request.Body.Position = 0;
+    }
+
+    var auth = security.Authorize(context, rawBody);
+    if (!auth.Ok)
+    {
+        return Results.Json(
+            new { accepted = false, reason = auth.Reason }, statusCode: auth.StatusCode);
+    }
+
+    KoreOpsCommsWebhookRequest? request;
+    try
+    {
+        request = string.IsNullOrWhiteSpace(rawBody)
+            ? null
+            : System.Text.Json.JsonSerializer.Deserialize<KoreOpsCommsWebhookRequest>(
+                rawBody,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+    }
+    catch (System.Text.Json.JsonException)
+    {
+        return Results.BadRequest(new { accepted = false, reason = "invalid_json" });
+    }
+
+    if (request is null)
+    {
+        return Results.BadRequest(new { accepted = false, reason = "empty_body" });
+    }
+
+    var cardJson = request.CardJson;
+    if (string.IsNullOrWhiteSpace(cardJson) && request.Card.HasValue)
+    {
+        cardJson = request.Card.Value.GetRawText();
+    }
+    if (string.IsNullOrWhiteSpace(cardJson))
+    {
+        return Results.BadRequest(new { accepted = false, reason = "card_or_cardJson_required" });
+    }
+
+    var targets = resolver.Resolve(request);
+    if (targets.Count == 0)
+    {
+        return Results.BadRequest(new { accepted = false, reason = "no_targets_resolved" });
+    }
+
+    var correlationId = request.CorrelationId ?? context.TraceIdentifier;
+    var results = new List<KoreOpsCommsFanOutItem>(targets.Count);
+    foreach (var target in targets)
+    {
+        var send = await notifier.SendAdaptiveCardJsonToChannelAsync(
+            target.TeamId, target.ChannelId, cardJson!, request.Summary, correlationId, cancellationToken);
+        results.Add(new KoreOpsCommsFanOutItem(
+            target.TeamId, target.ChannelId, send.Sent, send.StatusCode, send.MessageId, send.Detail));
+    }
+
+    var sentCount = results.Count(r => r.Sent);
+    logger.LogInformation(
+        "KoreOps Comms fan-out: {Sent}/{Total} channels (corr={CorrelationId}, subject={Subject})",
+        sentCount, results.Count, correlationId, auth.Subject);
+
+    // 200 when every target succeeded; 207 (multi-status) when partial.
+    var statusCode = sentCount == results.Count ? 200 : 207;
+    return Results.Json(new
+    {
+        accepted = true,
+        correlationId,
+        total = results.Count,
+        sent = sentCount,
+        results,
+    }, statusCode: statusCode);
 });
 
 

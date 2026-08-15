@@ -11,7 +11,7 @@ intelligence service. Its security posture is defence-in-depth and fail-closed.
 | **Tampering** | Every authoritative output is LICK HMAC-SHA256 signed over the canonical JSON payload; Fabric mirroring verifies the signature before promotion. |
 | **Repudiation** | correlationId on every request/log/event; append-only `surv.aml_report` audit table; all outputs signed. |
 | **Information disclosure** | No PII (opaque workload/node-pool names). Secrets only from Key Vault via Workload Identity + CSI driver. TLS 1.3 in transit. |
-| **Denial of service** | HPA (2Ã¢â‚¬â€œ6 replicas), PDB (minAvailable 1), resource limits, request body surv, upstream timeout. |
+| **Denial of service** | HPA (2–6 replicas), PDB (minAvailable 1), resource limits, request body surv, upstream timeout. |
 | **Elevation of privilege** | Non-root container, `readOnlyRootFilesystem`, all Linux capabilities dropped, `allowPrivilegeEscalation: false`, seccomp `RuntimeDefault`. Least-privilege UAMI (AcrPull, SB Sender/Receiver, KV Secrets User only). |
 
 ## Exact-arithmetic guarantee
@@ -23,12 +23,12 @@ silent rounding.
 
 ## Fail-closed behaviours
 
-- **LICK key missing** Ã¢â€ â€™ `LICK_KEY_NOT_PROVISIONED` (HTTP 503); no unsigned
+- **LICK key missing** → `LICK_KEY_NOT_PROVISIONED` (HTTP 503); no unsigned
   authoritative output is ever emitted (`NO_SIGNATURE_NO_TRUST`).
-- **JWT enforced but key missing** Ã¢â€ â€™ `JWT_KEY_NOT_PROVISIONED` (HTTP 503).
-- **Upstream not configured** Ã¢â€ â€™ `UPSTREAM_NOT_CONFIGURED` (HTTP 503); SURV refuses
+- **JWT enforced but key missing** → `JWT_KEY_NOT_PROVISIONED` (HTTP 503).
+- **Upstream not configured** → `UPSTREAM_NOT_CONFIGURED` (HTTP 503); SURV refuses
   to fabricate a surv view rather than returning hollow numbers.
-- **Any caught error** Ã¢â€ â€™ structured JSON log + publish to
+- **Any caught error** → structured JSON log + publish to
   `korenet-infrastructure-errors` with correlationId + severity
   (`NO_SILENT_FAILURES`).
 

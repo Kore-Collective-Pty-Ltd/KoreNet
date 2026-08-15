@@ -59,7 +59,7 @@ namespace KoreNet.API.Controllers
                     pipeline = new[] { "VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE" },
                     fundLocation = string.IsNullOrEmpty(request.BeneficiaryAccount)
                         ? "Beneficiary Ledger"
-                        : $"Beneficiary Ledger � {request.Beneficiary} ({request.BeneficiaryAccount})",
+                        : $"Beneficiary Ledger - {request.Beneficiary} ({request.BeneficiaryAccount})",
                     coreStatus = "POSTED",
                     koreStatus = "ANCHORED",
                     amount = request.Amount,

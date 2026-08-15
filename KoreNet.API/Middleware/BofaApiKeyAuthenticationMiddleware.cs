@@ -36,14 +36,8 @@ namespace KoreNet.API.Middleware
             var host = context.Request.Host.Host.ToLowerInvariant();
 
             // Only apply to bank subdomains
-            if (!host.Contains("prologis.bank.korenet.cloud") && 
-                !host.Contains("dstar.bank.korenet.cloud") &&
-                !host.Contains("nvc.bank.korenet.cloud") &&
-                !host.Contains("bhb.bank.korenet.cloud") &&
-                !host.Contains("jpm.bank.korenet.cloud") &&
-                !host.Contains("barclays.bank.korenet.cloud") &&
-                !host.Contains("boa.korenet.cloud") &&
-                !host.Contains("elite.korenet.cloud"))
+            var accountType = ResolveAccountType(host);
+            if (accountType is null)
             {
                 await _next(context);
                 return;
@@ -75,7 +69,7 @@ namespace KoreNet.API.Middleware
                 }
             }
 
-            // Validate API key
+            // Resolved before the header check so the 401 names the tenant actually addressed.
             if (!context.Request.Headers.TryGetValue("X-API-Key", out var providedApiKey))
             {
                 _logger.LogWarning("[BOFA-AUTH] Missing X-API-Key header for host: {Host}", host);
@@ -83,54 +77,23 @@ namespace KoreNet.API.Middleware
                 await context.Response.WriteAsJsonAsync(new
                 {
                     error = "Missing X-API-Key header",
-                    message = "API key authentication is required for Bank of America endpoints"
+                    message = $"API key authentication is required for {accountType} endpoints"
                 });
                 return;
             }
 
-            string? expectedApiKey = null;
-            string accountType = "";
-
-            if (host.Contains("prologis.bank.korenet.cloud"))
+            string? expectedApiKey = accountType switch
             {
-                expectedApiKey = _prologisApiKey;
-                accountType = "PROLOGIS";
-            }
-            else if (host.Contains("boa.korenet.cloud"))
-            {
-                expectedApiKey = _boaApiKey;
-                accountType = "BOA";
-            }
-            else if (host.Contains("dstar.bank.korenet.cloud"))
-            {
-                expectedApiKey = _dstarApiKey;
-                accountType = "DSTAR";
-            }
-            else if (host.Contains("nvc.bank.korenet.cloud"))
-            {
-                expectedApiKey = _nvcApiKey;
-                accountType = "NVC";
-            }
-            else if (host.Contains("bhb.bank.korenet.cloud"))
-            {
-                expectedApiKey = _bhbApiKey;
-                accountType = "BHB";
-            }
-            else if (host.Contains("jpm.bank.korenet.cloud"))
-            {
-                expectedApiKey = _jpmApiKey;
-                accountType = "JPM";
-            }
-            else if (host.Contains("barclays.bank.korenet.cloud"))
-            {
-                expectedApiKey = _barclaysApiKey;
-                accountType = "BARCLAYS";
-            }
-            else if (host.Contains("elite.korenet.cloud"))
-            {
-                expectedApiKey = _eliteApiKey;
-                accountType = "ELITE";
-            }
+                "PROLOGIS" => _prologisApiKey,
+                "BOA" => _boaApiKey,
+                "DSTAR" => _dstarApiKey,
+                "NVC" => _nvcApiKey,
+                "BHB" => _bhbApiKey,
+                "JPM" => _jpmApiKey,
+                "BARCLAYS" => _barclaysApiKey,
+                "ELITE" => _eliteApiKey,
+                _ => null
+            };
 
             if (string.IsNullOrEmpty(expectedApiKey))
             {
@@ -160,6 +123,20 @@ namespace KoreNet.API.Middleware
             _logger.LogInformation("[BOFA-AUTH] Authenticated request for {AccountType}", accountType);
             await _next(context);
         }
+
+        /// <summary>Returns the bank tenant guarded on this host, or null if the host is not guarded.</summary>
+        private static string? ResolveAccountType(string host) => host switch
+        {
+            _ when host.Contains("prologis.bank.korenet.cloud") => "PROLOGIS",
+            _ when host.Contains("boa.korenet.cloud") => "BOA",
+            _ when host.Contains("dstar.bank.korenet.cloud") => "DSTAR",
+            _ when host.Contains("nvc.bank.korenet.cloud") => "NVC",
+            _ when host.Contains("bhb.bank.korenet.cloud") => "BHB",
+            _ when host.Contains("jpm.bank.korenet.cloud") => "JPM",
+            _ when host.Contains("barclays.bank.korenet.cloud") => "BARCLAYS",
+            _ when host.Contains("elite.korenet.cloud") => "ELITE",
+            _ => null
+        };
 
         private async Task RefreshApiKeysAsync()
         {

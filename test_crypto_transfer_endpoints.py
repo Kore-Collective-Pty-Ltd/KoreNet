@@ -100,13 +100,13 @@ def main():
         auth_status = "WITH AUTH" if result["needs_auth"] else "NO AUTH"
 
         if status == 200:
-            print(f"âœ… {endpoint} ({auth_status}): SUCCESS")
+            print(f"✅ {endpoint} ({auth_status}): SUCCESS")
         elif status == 401:
-            print(f"âŒ {endpoint} ({auth_status}): 401 UNAUTHORIZED")
+            print(f"❌ {endpoint} ({auth_status}): 401 UNAUTHORIZED")
         elif status is None:
             print(f"ðŸ’¥ {endpoint} ({auth_status}): CONNECTION ERROR")
         else:
-            print(f"âš ï¸ {endpoint} ({auth_status}): {status}")
+            print(f"⚠️ {endpoint} ({auth_status}): {status}")
 
     print(f"\n{'='*60}")
     print("ALTERNATIVE ENDPOINT SUGGESTIONS")
@@ -114,11 +114,11 @@ def main():
 
     working_endpoints = [r for r in results if r["status_code"] == 200]
     if working_endpoints:
-        print("âœ… Working endpoints found:")
+        print("✅ Working endpoints found:")
         for endpoint in working_endpoints:
             print(f"  - {endpoint['endpoint']}")
     else:
-        print("âŒ No working endpoints found")
+        print("❌ No working endpoints found")
         print("Suggestions:")
         print("  1. Check JWT token validity")
         print("  2. Verify authorization policies")

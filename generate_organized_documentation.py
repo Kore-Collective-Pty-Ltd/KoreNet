@@ -7,6 +7,16 @@ Includes: NCDs, Account Confirmations with balances, credit lines, liquidity poo
 
 import json
 import os
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import sys
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 import zipfile
 from datetime import datetime, timezone
 from reportlab.lib.pagesizes import A4
@@ -117,6 +127,7 @@ def create_ncd_pdf(bank_data, output_path):
     # NCD Details
     ncd_id = generate_reference_id("NCD", bank_data.get("swift_code", "UNKNOWN"))
     isin = f"XS{hashlib.sha256(ncd_id.encode()).hexdigest()[:10].upper()}"
+    require_verified_custody_registration("DEPOSITORY", isin)
     
     elements.append(Paragraph("Certificate Details", header_style))
     

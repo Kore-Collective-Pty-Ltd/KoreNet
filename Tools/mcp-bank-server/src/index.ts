@@ -22,7 +22,6 @@ type ToolDef = { name: string; description: string; path: string; params?: ToolP
 type ServiceConfig = {
   service: string; baseEnv: string; baseDefault: string; errorTopic: string; category: string; tools: ToolDef[];
 };
-type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 const CFG = cfg as ServiceConfig;
@@ -33,19 +32,31 @@ const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 const API_BASE = (process.env[CFG.baseEnv] ?? CFG.baseDefault).replace(/\/+$/, '');
 const HTTP_TIMEOUT_MS = parseInt(process.env['HTTP_TIMEOUT_MS'] ?? '15000', 10);
 const API_TOKEN = process.env['API_TOKEN'] ?? process.env['JWT_BEARER'] ?? process.env['KORENET_PROD_TOKEN'] ?? '';
+const BANK_CODE_SCOPE = (process.env['BANK_CODE_SCOPE'] ?? '').trim().toUpperCase();
 
 const credential = new DefaultAzureCredential();
 const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
 const SAFE = /^[A-Za-z0-9_.:-]{1,128}$/;
+const BIC = /^[A-Z0-9]{8}([A-Z0-9]{3})?$/;
+
+if (BANK_CODE_SCOPE && !BIC.test(BANK_CODE_SCOPE)) {
+  throw new Error('BANK_CODE_SCOPE must be an 8 or 11 character BIC');
+}
 
 function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
   process.stdout.write(JSON.stringify({ timestamp: new Date().toISOString(), source: SERVICE_NAME, correlationId, severity, message, ...(data !== undefined ? { data } : {}) }) + '\n');
 }
 
-async function routeError(correlationId: string, errorCode: string, message: string, context?: unknown): Promise<void> {
-  log(correlationId, 'HIGH', message, { errorCode, topic: ERROR_TOPIC, context });
+async function routeError(
+  correlationId: string,
+  errorCode: string,
+  message: string,
+  context?: unknown,
+  topic: string = ERROR_TOPIC,
+): Promise<void> {
+  log(correlationId, 'HIGH', message, { errorCode, topic, context });
   if (!serviceBusClient) return;
-  const sender = serviceBusClient.createSender(ERROR_TOPIC);
+  const sender = serviceBusClient.createSender(topic);
   try {
     await sender.sendMessages({
       body: { correlationId, severity: 'HIGH', source: SERVICE_NAME, timestamp: new Date().toISOString(), error: { code: errorCode, message, category: CFG.category }, context },
@@ -60,6 +71,9 @@ async function routeError(correlationId: string, errorCode: string, message: str
 }
 
 async function httpGet(path: string, correlationId: string): Promise<{ status: number; body: unknown }> {
+  if (BANK_CODE_SCOPE && !API_TOKEN) {
+    throw new Error('API_TOKEN is required for a bank-scoped server');
+  }
   const url = `${API_BASE}${path}`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), HTTP_TIMEOUT_MS);
@@ -82,16 +96,28 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tool = (mcpServer.tool as any).bind(mcpServer);
   for (const t of CFG.tools) {
+    if (BANK_CODE_SCOPE && t.name !== 'bank_getBank') continue;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const shape: Record<string, any> = { correlationId: z.string().uuid().optional() };
-    for (const p of t.params ?? []) shape[p.name] = p.required === false ? z.string().optional() : z.string().min(1);
+    for (const p of t.params ?? []) {
+      shape[p.name] = BANK_CODE_SCOPE && p.name === 'bank_code'
+        ? z.string().optional()
+        : p.required === false ? z.string().optional() : z.string().min(1);
+    }
     tool(t.name, `${t.description} READ-ONLY.`, shape, async (args: Record<string, string | undefined>) => {
       const corr = args.correlationId ?? uuidv4();
       try {
         let path = t.path;
         const query = new URLSearchParams();
         for (const p of t.params ?? []) {
-          const v = args[p.name];
+          const supplied = args[p.name];
+          if (BANK_CODE_SCOPE && p.name === 'bank_code' && supplied
+              && supplied.toUpperCase() !== BANK_CODE_SCOPE) {
+            throw new Error('Requested bank does not match BANK_CODE_SCOPE');
+          }
+          const v = BANK_CODE_SCOPE && p.name === 'bank_code'
+            ? BANK_CODE_SCOPE
+            : supplied;
           if (p.in === 'path') {
             if (!v || !SAFE.test(v)) throw new Error(`Invalid path param '${p.name}': must match ${SAFE.source}`);
             path = path.replace(`{${p.name}}`, encodeURIComponent(v));
@@ -113,46 +139,52 @@ function createMcpServer(): McpServer {
   return mcpServer;
 }
 
-function isInitializeRequestBody(body: unknown): boolean {
-  if (Array.isArray(body)) return body.some(isInitializeRequestBody);
-  if (body === null || typeof body !== 'object') return false;
-  return (body as { method?: unknown }).method === 'initialize';
-}
-
-async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, req: Request, res: Response): Promise<void> {
-  const sessionId = req.header('mcp-session-id');
-  let session: StatefulMcpSession | undefined;
-  if (sessionId) {
-    session = sessions.get(sessionId);
-    if (!session) { res.status(404).json({ jsonrpc: '2.0', error: { code: -32001, message: 'Session not found' }, id: null }); return; }
-  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
-    const server = createMcpServer();
-    const transport = new StreamableHTTPServerTransport({
-      sessionIdGenerator: () => uuidv4(),
-      onsessioninitialized: (id) => { sessions.set(id, { server, transport }); },
-      onsessionclosed: (id) => { sessions.delete(id); },
-    });
-    transport.onclose = () => { if (transport.sessionId) sessions.delete(transport.sessionId); };
-    session = { server, transport };
-    try { await server.connect(transport); }
-    catch { sessions.delete(transport.sessionId ?? ''); await transport.close().catch(() => undefined); res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal error' }, id: null }); return; }
-  } else {
-    res.status(400).json({ jsonrpc: '2.0', error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' }, id: null });
-    return;
-  }
-  await session.transport.handleRequest(req, res, req.body);
+async function handleMcpHttpRequest(req: Request, res: Response): Promise<void> {
+  const server = createMcpServer();
+  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+  await server.connect(transport);
+  res.on('close', () => {
+    void transport.close();
+    void server.close();
+  });
+  await transport.handleRequest(req, res, req.body);
 }
 
 const app = express();
-app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, apiBase: API_BASE, timestamp: new Date().toISOString() }));
-app.get('/readyz', (_req, res) => res.status(200).json({ status: 'ready', service: SERVICE_NAME }));
+app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, bankCodeScope: BANK_CODE_SCOPE || null, timestamp: new Date().toISOString() }));
+app.get('/readyz', async (_req, res) => {
+  if (!BANK_CODE_SCOPE) {
+    res.status(200).json({ status: 'ready', service: SERVICE_NAME, mode: 'fleet' });
+    return;
+  }
+  const correlationId = uuidv4();
+  try {
+    await httpGet(`/api/bank-dashboard/banks/${encodeURIComponent(BANK_CODE_SCOPE)}`, correlationId);
+    res.status(200).json({ status: 'ready', service: SERVICE_NAME, bankCodeScope: BANK_CODE_SCOPE });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    await routeError(
+      correlationId,
+      'BANK_SCOPED_READINESS_FAILED',
+      `Bank-scoped readiness failed: ${message}`,
+      { bankCodeScope: BANK_CODE_SCOPE },
+      'korenet-infrastructure-errors',
+    );
+    res.status(503).json({
+      status: 'not-ready',
+      service: SERVICE_NAME,
+      bankCodeScope: BANK_CODE_SCOPE,
+      correlationId,
+      reason: 'Scoped bank backend is unavailable',
+    });
+  }
+});
 
 async function main(): Promise<void> {
   const httpEnabled = process.env['MCP_HTTP_ENABLED'] === 'true';
   if (httpEnabled) {
     app.use(express.json());
-    const sessions = new Map<string, StatefulMcpSession>();
-    app.all('/mcp', async (req, res, next) => { try { await handleMcpHttpRequest(sessions, req, res); } catch (err: unknown) { next(err); } });
+    app.all('/mcp', async (req, res, next) => { try { await handleMcpHttpRequest(req, res); } catch (err: unknown) { next(err); } });
   } else {
     const server = createMcpServer();
     await server.connect(new StdioServerTransport());

@@ -20,6 +20,9 @@ ingress:
     nginx.ingress.kubernetes.io/enable-http2: 'true'
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    # the dashboard is a static page inside the korenet-api image; without this, / returns
+    # the API's JSON banner instead of the Treasury Dashboard
+    nginx.ingress.kubernetes.io/app-root: /treasury-dashboard.html
   hosts:
   - host: treasury-dashboard-build.korenet.cloud
     paths:

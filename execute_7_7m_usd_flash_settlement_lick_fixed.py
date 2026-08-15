@@ -39,7 +39,7 @@ def fetch_azure_lick_hmac_key():
             try:
                 secret = client.get_secret(secret_name)
                 logging.info(
-                    f"âœ… Retrieved LICK HMAC key from Azure Key Vault: {secret_name}"
+                    f"✅ Retrieved LICK HMAC key from Azure Key Vault: {secret_name}"
                 )
 
                 try:
@@ -54,11 +54,11 @@ def fetch_azure_lick_hmac_key():
                 logging.debug(f"Secret {secret_name} not found: {str(e)}")
                 continue
 
-        logging.error("âŒ LICK HMAC key not found in Azure Key Vault")
+        logging.error("❌ LICK HMAC key not found in Azure Key Vault")
         return None
 
     except Exception as e:
-        logging.error(f"âŒ Failed to access Azure Key Vault: {str(e)}")
+        logging.error(f"❌ Failed to access Azure Key Vault: {str(e)}")
         return None
 
 
@@ -138,7 +138,7 @@ def execute_rest_api_transfer_with_lick(
 
         jwt_token = os.getenv("KORENET_PROD_TOKEN") or os.getenv("JWT_BEARER")
         if not jwt_token:
-            logging.error("âŒ JWT token not found in environment variables")
+            logging.error("❌ JWT token not found in environment variables")
             return False, None
 
         signature = generate_lick_signature(canonical_body, timestamp, hmac_key_bytes)
@@ -187,7 +187,7 @@ def execute_rest_api_transfer_with_lick(
 
                 if response.status_code in [200, 201, 202]:
                     logging.info(
-                        f"âœ… {description} EXECUTED SUCCESSFULLY with LICK authentication!"
+                        f"✅ {description} EXECUTED SUCCESSFULLY with LICK authentication!"
                     )
                     logging.info("ðŸ” Response data:")
 
@@ -207,7 +207,7 @@ def execute_rest_api_transfer_with_lick(
                         return True, response_data
 
                     except Exception as e:
-                        logging.info(f"âš ï¸  Could not parse response JSON: {e}")
+                        logging.info(f"⚠️  Could not parse response JSON: {e}")
                         logging.info(f"Raw response: {response.text}")
                         return True, {"raw_response": response.text}
 
@@ -217,17 +217,17 @@ def execute_rest_api_transfer_with_lick(
                     logging.error(f"ðŸ” Endpoint not found: {response.text}")
                 else:
                     logging.error(
-                        f"âš ï¸  HTTP {response.status_code}: {response.text}"
+                        f"⚠️  HTTP {response.status_code}: {response.text}"
                     )
 
             except requests.exceptions.ConnectTimeout:
-                logging.error(f"â° Connection timeout for {url}")
+                logging.error(f"⏰ Connection timeout for {url}")
             except requests.exceptions.ConnectionError:
                 logging.error(f"ðŸŒ Connection error for {url}")
             except Exception as e:
                 logging.error(f"ðŸ’¥ Error for {url}: {e}")
 
-        logging.error(f"\nâŒ {description} EXECUTION FAILED")
+        logging.error(f"\n❌ {description} EXECUTION FAILED")
         logging.error(
             "ðŸ” All endpoints failed - check connectivity and authentication"
         )
@@ -252,11 +252,11 @@ def execute_7_7m_usd_flash_settlement_lick():
 
     hmac_key_bytes = fetch_azure_lick_hmac_key()
     if not hmac_key_bytes:
-        logging.error("âŒ Cannot proceed without LICK HMAC key")
+        logging.error("❌ Cannot proceed without LICK HMAC key")
         return False
 
     logging.info(
-        f"âœ… LICK HMAC key retrieved successfully ({len(hmac_key_bytes)} bytes)"
+        f"✅ LICK HMAC key retrieved successfully ({len(hmac_key_bytes)} bytes)"
     )
 
     kore_id = f"KORE-TXN-{hex(int(time.time()))[2:].upper()}-{hex(hash(str(datetime.now())))[-8:].upper()}"
@@ -312,7 +312,7 @@ def execute_7_7m_usd_flash_settlement_lick():
 
         return True
     else:
-        logging.error("âŒ 7.7M USD FORCE CREDIT FAILED")
+        logging.error("❌ 7.7M USD FORCE CREDIT FAILED")
         return False
 
 
@@ -335,9 +335,9 @@ def execute_mt199_nudge(transaction_id, escrow_id, hmac_key_bytes):
     )
 
     if success:
-        logging.info("âœ… MT199 nudge sent successfully")
+        logging.info("✅ MT199 nudge sent successfully")
     else:
-        logging.warning("âš ï¸ MT199 nudge failed")
+        logging.warning("⚠️ MT199 nudge failed")
 
 
 def execute_vault_release_workflow(vault_id, escrow_id, hmac_key_bytes):
@@ -362,9 +362,9 @@ def execute_vault_release_workflow(vault_id, escrow_id, hmac_key_bytes):
     )
 
     if success:
-        logging.info("âœ… Vault release workflow completed successfully")
+        logging.info("✅ Vault release workflow completed successfully")
     else:
-        logging.warning("âš ï¸ Vault release workflow failed")
+        logging.warning("⚠️ Vault release workflow failed")
 
 
 def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, kore_id):
@@ -424,13 +424,13 @@ def generate_comprehensive_documentation(transaction_id, escrow_id, vault_id, ko
         with open(summary_filename, "w") as f:
             json.dump(summary_data, f, indent=2)
 
-        logging.info(f"âœ… Summary documentation saved: {summary_filename}")
+        logging.info(f"✅ Summary documentation saved: {summary_filename}")
         logging.info("ðŸ“‹ Release Notes:")
         for note in summary_data["release_notes"]:
-            logging.info(f"   â€¢ {note}")
+            logging.info(f"   • {note}")
 
     except Exception as e:
-        logging.error(f"âŒ Documentation generation failed: {str(e)}")
+        logging.error(f"❌ Documentation generation failed: {str(e)}")
 
 
 def submit_to_production_rail(payload):

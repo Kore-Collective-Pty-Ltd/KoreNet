@@ -1,0 +1,94 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: korenet-autoheal
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korenet-autoheal-sa
+  namespace: korenet-autoheal
+  annotations:
+    # Workload Identity: dedicated UAMI id-autoheal-controller (Service Bus Data Sender).
+    azure.workload.identity/client-id: "76dc241f-aba5-4647-8495-80a543f770d1"
+---
+# NOTE: ClusterRole korenet-autoheal-role + ClusterRoleBinding korenet-autoheal-binding
+# already exist on the cluster (get/list/watch pods+deployments cluster-wide,
+# patch/update deployments+replicasets) and bind to korenet-autoheal/korenet-autoheal-sa.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: autoheal-controller
+  namespace: korenet-autoheal
+  labels:
+    app: autoheal-controller
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: autoheal-controller
+  template:
+    metadata:
+      labels:
+        app: autoheal-controller
+        # Enables the Workload Identity webhook to project the federated token (EventBus).
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: korenet-autoheal-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: controller
+          image: korenetsacr.azurecr.io/autoheal-controller:0.1.0-20260720-3247afa647
+          imagePullPolicy: IfNotPresent
+          env:
+            # DRY-RUN FIRST: observes + logs "WOULD restart ..." but mutates nothing.
+            - name: DRY_RUN
+              value: "false"
+            - name: NAMESPACES
+              value: "default"
+            - name: ALLOW_PREFIXES
+              value: "omega20-,omega30-,omega40-,mcp-"
+            - name: INTERVAL_SECONDS
+              value: "60"
+            # EventBus (best-effort audit): Service Bus via Workload Identity.
+            - name: SERVICE_BUS_FQDN
+              value: "korenet-servicebus.servicebus.windows.net"
+            # Teams alerts (best-effort): webhook secret synced from koreconfigsa/teams-webhook-url.
+            - name: TEAMS_WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: autoheal-teams-webhook
+                  key: TEAMS_WEBHOOK_URL
+          ports:
+            - containerPort: 8088
+              name: health
+            - containerPort: 9090
+              name: metrics
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8088
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8088
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi

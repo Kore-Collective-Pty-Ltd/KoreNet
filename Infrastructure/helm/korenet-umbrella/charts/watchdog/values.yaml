@@ -1,8 +1,9 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/korenet-api
+  repository: korenetsacr.azurecr.io/watchdog
   pullPolicy: Always
-  tag: 20260429-live1
+  tag: 77.7.39
+  digest: ''
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -25,8 +26,8 @@ securityContext:
   readOnlyRootFilesystem: false
 service:
   type: ClusterIP
-  port: 5021
-  targetPort: 5021
+  port: 8080
+  targetPort: 8080
   name: http
 ingress:
   enabled: true
@@ -34,7 +35,7 @@ ingress:
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/enable-http2: 'true'
-    nginx.ingress.kubernetes.io/backend-protocol: GRPC
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
   hosts:
   - host: watchdog.korenet.cloud
@@ -57,11 +58,18 @@ resources:
   requests:
     cpu: 250m
     memory: 256Mi
-livenessProbe: {}
-readinessProbe:
+livenessProbe:
   httpGet:
     path: /health/live
-    port: 5021
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 15
+  timeoutSeconds: 3
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 8080
   initialDelaySeconds: 20
   periodSeconds: 10
 autoscaling:
@@ -83,7 +91,7 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: ASPNETCORE_URLS
-    value: http://+:5021
+    value: http://+:8080
   - name: JWT__Issuer
     value: korenet.cloud
   - name: JWT__Audience

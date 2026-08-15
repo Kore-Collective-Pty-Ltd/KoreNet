@@ -71,7 +71,10 @@ env:
         name: korenet-secrets
         key: database-connection-string
   - name: JWT_SECRET
-    value: KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: jwt-secret
   - name: PORT
     value: '5000'
   - name: FLASK_ENV

@@ -23,6 +23,13 @@ import hashlib
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import sys
+sys.path.insert(0, str(Path(__file__).parent / "services" / "shared"))
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 from typing import Dict, List, Any, Optional
 from dataclasses import dataclass, field, asdict
 from reportlab.lib import colors
@@ -572,6 +579,7 @@ class MasterCredentialService:
         if not entity_data.get("securities_operations"):
             return None
             
+        require_verified_custody_registration("ANNA-ISIN", str(entity_key))
         logger.info(f"Issuing ISIN Agency Code for {entity_data['legal_name']}...")
         
         agency_code = f"ANNA-ZA-{uuid.uuid4().hex[:8].upper()}"
@@ -594,6 +602,7 @@ class MasterCredentialService:
         if not entity_data.get("securities_operations"):
             return None
             
+        require_verified_custody_registration("EUROCLEAR", str(entity_key))
         logger.info(f"Issuing Euroclear Membership for {entity_data['legal_name']}...")
         
         member_code = f"EC-{uuid.uuid4().hex[:12].upper()}"
@@ -616,6 +625,7 @@ class MasterCredentialService:
         if not entity_data.get("securities_operations"):
             return None
             
+        require_verified_custody_registration("CLEARSTREAM", str(entity_key))
         logger.info(f"Issuing Clearstream Membership for {entity_data['legal_name']}...")
         
         member_code = f"CS-{uuid.uuid4().hex[:12].upper()}"

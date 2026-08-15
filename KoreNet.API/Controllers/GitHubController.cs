@@ -7,6 +7,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Messaging;
@@ -15,7 +16,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/github")]
-    [Authorize]
+    [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
     public class GitHubController : ControllerBase
     {
         private const string Owner = "Kore-Collective-Pty-Ltd";
@@ -247,6 +248,175 @@ namespace KoreNet.API.Controllers
             }
         }
 
+        /// <summary>
+        /// Submit a complete runbook registration request for human review.
+        /// This creates a GitHub issue only; it cannot modify the executor
+        /// registry, enable a runbook, arm PNR, sign an envelope, or execute.
+        /// </summary>
+        [HttpPost("runbook-registration-requests")]
+        public async Task<IActionResult> RequestRunbookRegistration(
+            [FromBody] RunbookRegistrationRequest request,
+            CancellationToken ct = default)
+        {
+            var correlationId = string.IsNullOrWhiteSpace(request.CorrelationId)
+                ? Guid.NewGuid().ToString()
+                : request.CorrelationId.Trim();
+            if (!Guid.TryParse(correlationId, out _))
+                return BadRequest(new { correlationId, error = "correlationId must be a UUID" });
+
+            var validationError = ValidateRegistrationRequest(request);
+            if (validationError is not null)
+                return BadRequest(new { correlationId, error = validationError });
+
+            var runbookId = request.RunbookId.Trim().ToUpperInvariant();
+            var issueTitle = $"[RUNBOOK REGISTRATION] {runbookId} - {request.Title.Trim()}";
+            _logger.LogInformation(
+                "{CorrelationId} requestRunbookRegistration runbookId={RunbookId}",
+                correlationId,
+                runbookId);
+
+            try
+            {
+                var client = BuildGitHubClient();
+                var query = Uri.EscapeDataString($"repo:{Owner}/{Repo} is:issue is:open in:title \"{issueTitle}\"");
+                using var existingResponse = await client.GetAsync($"/search/issues?q={query}&per_page=10", ct);
+                if (!existingResponse.IsSuccessStatusCode)
+                    return StatusCode((int)existingResponse.StatusCode, new { correlationId, error = "GitHub registration deduplication query failed" });
+
+                using var existingDoc = JsonDocument.Parse(await existingResponse.Content.ReadAsStringAsync(ct));
+                foreach (var item in existingDoc.RootElement.GetProperty("items").EnumerateArray())
+                {
+                    if (string.Equals(item.GetProperty("title").GetString(), issueTitle, StringComparison.Ordinal))
+                    {
+                        return Conflict(new
+                        {
+                            correlationId,
+                            status = "PENDING_REVIEW",
+                            registered = false,
+                            enabled = false,
+                            executable = false,
+                            error = "An open registration request already exists",
+                            issueNumber = item.GetProperty("number").GetInt32(),
+                            issueUrl = item.GetProperty("html_url").GetString()
+                        });
+                    }
+                }
+
+                var confirmationPhrase = $"CONFIRM RUNBOOK EXECUTION: {runbookId}";
+                var issueBody = BuildRegistrationIssueBody(request, runbookId, confirmationPhrase, correlationId);
+                var payload = new
+                {
+                    title = issueTitle,
+                    body = issueBody
+                };
+                using var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+                using var response = await client.PostAsync($"/repos/{Owner}/{Repo}/issues", content, ct);
+                if (!response.IsSuccessStatusCode)
+                {
+                    var detail = await response.Content.ReadAsStringAsync(ct);
+                    return StatusCode((int)response.StatusCode, new { correlationId, error = detail });
+                }
+
+                using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+                var root = doc.RootElement;
+                return StatusCode(201, new
+                {
+                    correlationId,
+                    requestId = $"RUNBOOK-REG-{root.GetProperty("number").GetInt32()}",
+                    runbookId,
+                    confirmationPhrase,
+                    status = "PENDING_REVIEW",
+                    registered = false,
+                    enabled = false,
+                    executable = false,
+                    issueNumber = root.GetProperty("number").GetInt32(),
+                    issueUrl = root.GetProperty("html_url").GetString(),
+                    nextAction = "Human review, PR merge, executor image build, governed rollout, and registry verification"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "{CorrelationId} requestRunbookRegistration failed", correlationId);
+                await PublishError("RUNBOOK_REGISTRATION_REQUEST_FAILED", ex.Message, correlationId, "korenet-infrastructure-errors", ct);
+                return StatusCode(500, new { correlationId, error = "Runbook registration request failed. Error event published." });
+            }
+        }
+
+        private static string? ValidateRegistrationRequest(RunbookRegistrationRequest request)
+        {
+            if (string.IsNullOrWhiteSpace(request.RunbookId) ||
+                !Regex.IsMatch(request.RunbookId.Trim(), "^RB-[A-Z0-9][A-Z0-9-]{2,197}$", RegexOptions.IgnoreCase))
+                return "runbookId must match RB-[A-Z0-9-] and be <= 200 characters";
+            if (string.IsNullOrWhiteSpace(request.Title) || request.Title.Length > 200)
+                return "title is required and must be <= 200 characters";
+            if (request.Risk is not ("LOW" or "MEDIUM" or "HIGH" or "CRITICAL"))
+                return "risk must be LOW, MEDIUM, HIGH, or CRITICAL";
+            if (!ValidRepositoryPath(request.SpecPath, "config/runbooks/", "docs/runbooks/"))
+                return "specPath must be a config/runbooks or docs/runbooks repository path";
+            if (!ValidRepositoryPath(request.HandlerPath, "Tools/runbook-executor/src/", "Scripts/"))
+                return "handlerPath must be a Tools/runbook-executor/src or Scripts repository path";
+            if (request.TestPaths is null || request.TestPaths.Count == 0 ||
+                request.TestPaths.Any(path => !ValidRepositoryPath(path, "Tools/runbook-executor/src/", "tests/")))
+                return "at least one valid executor or tests path is required";
+            if (request.RequiredParameters is null || request.RequiredParameters.Any(string.IsNullOrWhiteSpace))
+                return "requiredParameters must be an array of non-empty names";
+            if (string.IsNullOrWhiteSpace(request.ImplementationEvidence) || request.ImplementationEvidence.Length > 4000)
+                return "implementationEvidence is required and must be <= 4000 characters";
+            return null;
+        }
+
+        private static bool ValidRepositoryPath(string? value, params string[] allowedPrefixes)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return false;
+            var path = value.Trim().Replace('\\', '/');
+            return !path.StartsWith('/') && !path.Contains("..", StringComparison.Ordinal) &&
+                   allowedPrefixes.Any(prefix => path.StartsWith(prefix, StringComparison.Ordinal));
+        }
+
+        private static string BuildRegistrationIssueBody(
+            RunbookRegistrationRequest request,
+            string runbookId,
+            string confirmationPhrase,
+            string correlationId)
+        {
+            static string List(IEnumerable<string> items) => string.Join("\n", items.Select(item => $"- `{item}`"));
+            return $"""
+                ## Governed Runbook Registration Request
+
+                | Field | Value |
+                |---|---|
+                | Runbook ID | `{runbookId}` |
+                | Risk | `{request.Risk}` |
+                | Moves money | `{request.MovesMoney.ToString().ToLowerInvariant()}` |
+                | Sets customer-visible state | `{request.SetsCustomerVisible.ToString().ToLowerInvariant()}` |
+                | Default dry-run | `{request.DefaultDryRun.ToString().ToLowerInvariant()}` |
+                | Spec | `{request.SpecPath}` |
+                | Handler | `{request.HandlerPath}` |
+                | Confirmation phrase | `{confirmationPhrase}` |
+                | Correlation ID | `{correlationId}` |
+
+                ### Required parameters
+                {List(request.RequiredParameters)}
+
+                ### Tests
+                {List(request.TestPaths)}
+
+                ### Implementation evidence
+                {request.ImplementationEvidence.Trim()}
+
+                ### Mandatory review gates
+                - [ ] Spec and handler paths exist on the reviewed branch
+                - [ ] Focused tests pass and cover fail-closed behavior
+                - [ ] `movesMoney` / customer-visible flags match implementation
+                - [ ] Runbook is statically registered in `Tools/runbook-executor/src/index.ts`
+                - [ ] Executor image is built from merged `main` and deployed through a governed rollout
+                - [ ] `runbooks_listRegistered` verifies the deployed registration
+                - [ ] Execution remains gated by PNR, approval envelope, nonce, and exact confirmation
+
+                > This issue is a registration request only. It grants no execution authority and does not register, enable, sign, arm, or execute the runbook.
+                """;
+        }
+
         private HttpClient BuildGitHubClient()
         {
             var client = _httpClientFactory.CreateClient("github");
@@ -282,4 +452,18 @@ namespace KoreNet.API.Controllers
             }
         }
     }
+
+    public sealed record RunbookRegistrationRequest(
+        string RunbookId,
+        string Title,
+        string Risk,
+        bool MovesMoney,
+        bool SetsCustomerVisible,
+        bool DefaultDryRun,
+        string SpecPath,
+        string HandlerPath,
+        List<string> RequiredParameters,
+        List<string> TestPaths,
+        string ImplementationEvidence,
+        string? CorrelationId = null);
 }

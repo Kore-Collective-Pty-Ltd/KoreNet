@@ -222,7 +222,7 @@ public partial class SovereignGlobalStackController
             timestamp = DateTime.UtcNow.ToString("O")
         });
     }
-    /// <summary>Reconcile entity positions and summary � fail on discrepancy.</summary>
+    /// <summary>Reconcile entity positions and summary - fail on discrepancy.</summary>
     [HttpPost("reconcile/global")]
     public async Task<IActionResult> ReconcileGlobal([FromBody] SovereignStackGlobalRequest? request, CancellationToken ct)
     {

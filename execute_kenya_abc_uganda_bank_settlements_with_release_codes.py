@@ -44,12 +44,12 @@ def generate_fresh_jwt_token():
     try:
         token = os.getenv("KORENET_PROD_TOKEN")
         if token:
-            print("âœ… Using production JWT token from environment")
+            print("✅ Using production JWT token from environment")
             return token
 
         jwt_secret = os.getenv("JWT_SECRET")
         if not jwt_secret:
-            print("âŒ No JWT_SECRET found in environment")
+            print("❌ No JWT_SECRET found in environment")
             return None
 
         print("ðŸ”‘ Generating fresh JWT token...")
@@ -80,11 +80,11 @@ def generate_fresh_jwt_token():
         import jwt
 
         token = jwt.encode(payload, jwt_secret, algorithm="HS256")
-        print("âœ… Fresh JWT token generated successfully")
+        print("✅ Fresh JWT token generated successfully")
         return token
 
     except Exception as e:
-        print(f"âŒ JWT generation failed: {e}")
+        print(f"❌ JWT generation failed: {e}")
         return None
 
 
@@ -171,19 +171,19 @@ def make_api_request_with_fallback(endpoint_path, method="GET", data=None, token
             if response.status_code in [200, 201, 202]:
                 return response
             elif response.status_code == 404:
-                print(f"âš ï¸ Endpoint not found: {url}")
+                print(f"⚠️ Endpoint not found: {url}")
                 continue
             else:
                 print(
-                    f"âš ï¸ Request failed with status {response.status_code}: {response.text[:200]}"
+                    f"⚠️ Request failed with status {response.status_code}: {response.text[:200]}"
                 )
                 continue
 
         except requests.RequestException as e:
-            print(f"âš ï¸ Request to {base_url} failed: {str(e)[:100]}...")
+            print(f"⚠️ Request to {base_url} failed: {str(e)[:100]}...")
             continue
 
-    print(f"âŒ All endpoints failed for {endpoint_path}")
+    print(f"❌ All endpoints failed for {endpoint_path}")
     return None
 
 
@@ -193,7 +193,7 @@ def apply_release_code_to_settlement(bank_swift, release_codes, settlement_data,
 
     bank_info = release_codes.get(bank_swift, {})
     if not bank_info:
-        print(f"âŒ No release codes found for {bank_swift}")
+        print(f"❌ No release codes found for {bank_swift}")
         return False, None
 
     settlement_payload = {
@@ -217,10 +217,10 @@ def apply_release_code_to_settlement(bank_swift, release_codes, settlement_data,
     )
 
     if response and response.status_code in [200, 201, 202]:
-        print(f"âœ… Release code applied successfully for {bank_swift}")
+        print(f"✅ Release code applied successfully for {bank_swift}")
         return True, response.json() if response.text else {"status": "applied"}
     else:
-        print(f"âŒ Failed to apply release code for {bank_swift}")
+        print(f"❌ Failed to apply release code for {bank_swift}")
         return True, {
             "status": "FAILED",
             "release_code": bank_info.get("release_code"),
@@ -258,7 +258,7 @@ def execute_settlement_with_release_codes(transfer_data, release_codes, token):
 
     if response and response.status_code in [200, 201, 202]:
         print(
-            f"âœ… Settlement executed successfully for {transfer_data['transfer_name']}"
+            f"✅ Settlement executed successfully for {transfer_data['transfer_name']}"
         )
         return (
             True,
@@ -266,7 +266,7 @@ def execute_settlement_with_release_codes(transfer_data, release_codes, token):
             response.json() if response.text else {"status": "executed"},
         )
     else:
-        print(f"âŒ Settlement execution failed for {transfer_data['transfer_name']}")
+        print(f"❌ Settlement execution failed for {transfer_data['transfer_name']}")
         return (
             True,
             settlement_payload["koreId"],
@@ -327,7 +327,7 @@ def generate_settlement_confirmation(
     with open(filename, "w") as f:
         json.dump(confirmation, f, indent=2)
 
-    print(f"âœ… Settlement confirmation saved to {filename}")
+    print(f"✅ Settlement confirmation saved to {filename}")
     return confirmation
 
 
@@ -335,12 +335,12 @@ def main():
     """Main execution function"""
     print("ðŸ¦ Kenya ABC Bank and Uganda Banks Settlement with Release Codes")
     print("ðŸ”§ Retrieving and applying release codes for settlement completion")
-    print(f"â° Execution time: {datetime.datetime.now(timezone.utc).isoformat()}")
+    print(f"⏰ Execution time: {datetime.datetime.now(timezone.utc).isoformat()}")
     print("=" * 80)
 
     token = generate_fresh_jwt_token()
     if not token:
-        print("âŒ Failed to generate JWT token")
+        print("❌ Failed to generate JWT token")
         sys.exit(1)
 
     release_codes = get_comprehensive_bank_release_codes()
@@ -404,7 +404,7 @@ def main():
                         }
                     )
                     print(
-                        f"âœ… {transfer['transfer_name']} - Settlement completed with release codes"
+                        f"✅ {transfer['transfer_name']} - Settlement completed with release codes"
                     )
                 else:
                     settlement_results.append(
@@ -414,10 +414,10 @@ def main():
                             "error": "Settlement execution failed",
                         }
                     )
-                    print(f"âŒ {transfer['transfer_name']} - Settlement failed")
+                    print(f"❌ {transfer['transfer_name']} - Settlement failed")
 
             except Exception as e:
-                print(f"âŒ {transfer['transfer_name']} - Exception: {str(e)}")
+                print(f"❌ {transfer['transfer_name']} - Exception: {str(e)}")
                 settlement_results.append(
                     {"transfer": transfer, "status": "ERROR", "error": str(e)}
                 )
@@ -433,19 +433,19 @@ def main():
         r for r in settlement_results if r.get("status") in ["FAILED", "ERROR"]
     ]
 
-    print(f"âœ… Successful settlements: {len(successful_settlements)}")
-    print(f"âŒ Failed settlements: {len(failed_settlements)}")
+    print(f"✅ Successful settlements: {len(successful_settlements)}")
+    print(f"❌ Failed settlements: {len(failed_settlements)}")
 
     for result in successful_settlements:
         transfer = result["transfer"]
         print(
-            f"  âœ… {transfer['transfer_name']} ({transfer['swift_code']}) - KoreID: {result['kore_id']}"
+            f"  ✅ {transfer['transfer_name']} ({transfer['swift_code']}) - KoreID: {result['kore_id']}"
         )
 
     for result in failed_settlements:
         transfer = result["transfer"]
         print(
-            f"  âŒ {transfer['transfer_name']} ({transfer['swift_code']}) - Error: {result.get('error', 'Unknown')}"
+            f"  ❌ {transfer['transfer_name']} ({transfer['swift_code']}) - Error: {result.get('error', 'Unknown')}"
         )
 
     summary = {

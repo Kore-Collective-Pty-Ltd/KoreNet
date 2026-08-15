@@ -52,16 +52,16 @@ def create_uba_ghana_vault():
 
         if response.status_code == 200:
             result = response.json()
-            print(f"âœ… UBA Ghana vault created: {result.get('vaultId')}")
+            print(f"✅ UBA Ghana vault created: {result.get('vaultId')}")
             print(f"   Account: {result.get('accountNumber')}")
             print(f"   Balance: ${result.get('initialBalance'):,.0f} USD")
             return result.get("vaultId")
         else:
-            print(f"âŒ UBA Ghana vault creation failed: {response.status_code}")
+            print(f"❌ UBA Ghana vault creation failed: {response.status_code}")
             print(f"Response: {response.text}")
             return None
     except Exception as e:
-        print(f"âŒ UBA Ghana vault creation error: {e}")
+        print(f"❌ UBA Ghana vault creation error: {e}")
         return None
 
 
@@ -91,17 +91,17 @@ def create_ecobank_ghana_vault():
 
         if response.status_code == 200:
             result = response.json()
-            print(f"âœ… Ecobank Ghana vault created: {result.get('vaultId')}")
+            print(f"✅ Ecobank Ghana vault created: {result.get('vaultId')}")
             print(f"   Account: {result.get('accountNumber')}")
             print(f"   Balance: ${result.get('initialBalance'):,.0f} USD")
             print(f"   Reserve: ${result.get('reserveAmount'):,.0f} USD")
             return result.get("vaultId")
         else:
-            print(f"âŒ Ecobank Ghana vault creation failed: {response.status_code}")
+            print(f"❌ Ecobank Ghana vault creation failed: {response.status_code}")
             print(f"Response: {response.text}")
             return None
     except Exception as e:
-        print(f"âŒ Ecobank Ghana vault creation error: {e}")
+        print(f"❌ Ecobank Ghana vault creation error: {e}")
         return None
 
 
@@ -135,24 +135,24 @@ def execute_fnb_bank_transfer():
 
         if response.status_code == 200:
             result = response.json()
-            print(f"âœ… FNB transfer executed: {result.get('transactionId')}")
+            print(f"✅ FNB transfer executed: {result.get('transactionId')}")
             print(f"   Amount: R{result.get('amount'):,.0f} ZAR")
             print(f"   To: {result.get('beneficiaryName')}")
             print(f"   Account: {result.get('beneficiaryAccount')}")
             print(f"   SWIFT: {result.get('swiftCode')}")
             return result.get("transactionId")
         else:
-            print(f"âŒ FNB transfer failed: {response.status_code}")
+            print(f"❌ FNB transfer failed: {response.status_code}")
             print(f"Response: {response.text}")
             return None
     except Exception as e:
-        print(f"âŒ FNB transfer error: {e}")
+        print(f"❌ FNB transfer error: {e}")
         return None
 
 
 def execute_bunker_bitcoin_transfer(amount, destination, recipient_name):
     """Execute Bitcoin transfer from bunker"""
-    print(f"\nâ‚¿ Executing Bunker Bitcoin Transfer: {amount} BTC â†’ {recipient_name}")
+    print(f"\n₿ Executing Bunker Bitcoin Transfer: {amount} BTC → {recipient_name}")
     headers = {
         "Authorization": f"Bearer {get_auth_token()}",
         "Content-Type": "application/json",
@@ -178,7 +178,7 @@ def execute_bunker_bitcoin_transfer(amount, destination, recipient_name):
         if response.status_code == 200:
             result = response.json()
             tx_hash = result.get("transactionHash", "BUNKER_BTC_TX_HASH")
-            print(f"âœ… Bitcoin transfer to {recipient_name}: {tx_hash}")
+            print(f"✅ Bitcoin transfer to {recipient_name}: {tx_hash}")
             print(f"   Amount: {amount} BTC")
             print(f"   To: {destination}")
             print(f"   Source: Bitcoin Reserve Vault")
@@ -186,19 +186,19 @@ def execute_bunker_bitcoin_transfer(amount, destination, recipient_name):
             return tx_hash
         else:
             print(
-                f"âŒ Bitcoin transfer to {recipient_name} failed: {response.status_code}"
+                f"❌ Bitcoin transfer to {recipient_name} failed: {response.status_code}"
             )
             print(f"Response: {response.text}")
             return None
     except Exception as e:
-        print(f"âŒ Bitcoin transfer to {recipient_name} error: {e}")
+        print(f"❌ Bitcoin transfer to {recipient_name} error: {e}")
         return None
 
 
 def execute_bunker_ethereum_transfer(amount, destination, recipient_name):
     """Execute Ethereum transfer from bunker"""
     print(
-        f"\nðŸ”· Executing Bunker Ethereum Transfer: {amount} ETH â†’ {recipient_name}"
+        f"\nðŸ”· Executing Bunker Ethereum Transfer: {amount} ETH → {recipient_name}"
     )
     headers = {
         "Authorization": f"Bearer {get_auth_token()}",
@@ -225,7 +225,7 @@ def execute_bunker_ethereum_transfer(amount, destination, recipient_name):
         if response.status_code == 200:
             result = response.json()
             tx_hash = result.get("transactionHash", "BUNKER_ETH_TX_HASH")
-            print(f"âœ… Ethereum transfer to {recipient_name}: {tx_hash}")
+            print(f"✅ Ethereum transfer to {recipient_name}: {tx_hash}")
             print(f"   Amount: {amount} ETH")
             print(f"   To: {destination}")
             print(f"   Source: Ethereum Reserve Vault")
@@ -233,12 +233,12 @@ def execute_bunker_ethereum_transfer(amount, destination, recipient_name):
             return tx_hash
         else:
             print(
-                f"âŒ Ethereum transfer to {recipient_name} failed: {response.status_code}"
+                f"❌ Ethereum transfer to {recipient_name} failed: {response.status_code}"
             )
             print(f"Response: {response.text}")
             return None
     except Exception as e:
-        print(f"âŒ Ethereum transfer to {recipient_name} error: {e}")
+        print(f"❌ Ethereum transfer to {recipient_name} error: {e}")
         return None
 
 
@@ -275,17 +275,17 @@ def execute_original_kcsa_transfers():
         if usdt_response.status_code == 200:
             usdt_result = usdt_response.json()
             tx_hash = usdt_result.get("transactionHash", "KCSA_USDT_TX_HASH")
-            print(f"âœ… USDT transfer: {tx_hash}")
+            print(f"✅ USDT transfer: {tx_hash}")
             print(f"   ðŸ”— Verify: https://tronscan.org/#/transaction/{tx_hash}")
             results["usdt"] = tx_hash
         else:
-            print(f"âŒ USDT transfer failed: {usdt_response.status_code}")
+            print(f"❌ USDT transfer failed: {usdt_response.status_code}")
             results["usdt"] = None
     except Exception as e:
-        print(f"âŒ USDT transfer error: {e}")
+        print(f"❌ USDT transfer error: {e}")
         results["usdt"] = None
 
-    print("\nâ‚¿ Executing Bitcoin Transfer (2 BTC)")
+    print("\n₿ Executing Bitcoin Transfer (2 BTC)")
     btc_payload = {
         "amount": 2.0,
         "currency": "BTC",
@@ -307,14 +307,14 @@ def execute_original_kcsa_transfers():
         if btc_response.status_code == 200:
             btc_result = btc_response.json()
             tx_hash = btc_result.get("transactionHash", "KCSA_BTC_TX_HASH")
-            print(f"âœ… Bitcoin transfer: {tx_hash}")
+            print(f"✅ Bitcoin transfer: {tx_hash}")
             print(f"   ðŸ”— Verify: https://blockstream.info/tx/{tx_hash}")
             results["btc"] = tx_hash
         else:
-            print(f"âŒ Bitcoin transfer failed: {btc_response.status_code}")
+            print(f"❌ Bitcoin transfer failed: {btc_response.status_code}")
             results["btc"] = None
     except Exception as e:
-        print(f"âŒ Bitcoin transfer error: {e}")
+        print(f"❌ Bitcoin transfer error: {e}")
         results["btc"] = None
 
     return results
@@ -339,7 +339,7 @@ def check_bunker_status():
 
         if response.status_code == 200:
             status = response.json()
-            print("âœ… Bunker system operational")
+            print("✅ Bunker system operational")
             print(f"   Bunkers: {len(status.get('bunkers', []))}")
             print(
                 f"   Security: {status.get('securityProtocols', {}).get('multisigThreshold', 'Unknown')}"
@@ -347,10 +347,10 @@ def check_bunker_status():
             print(f"   Status: {status.get('operationalStatus', 'Unknown')}")
             return True
         else:
-            print(f"âš ï¸ Bunker status check failed: {response.status_code}")
+            print(f"⚠️ Bunker status check failed: {response.status_code}")
             return False
     except Exception as e:
-        print(f"âŒ Bunker status check error: {e}")
+        print(f"❌ Bunker status check error: {e}")
         return False
 
 
@@ -358,9 +358,9 @@ def main():
     print("ðŸš€ COMPREHENSIVE BUNKER SYSTEM & BLOCKCHAIN TRANSFER EXECUTION")
     print("=" * 80)
     print(
-        "âš ï¸  WARNING: This executes REAL blockchain transactions and vault operations"
+        "⚠️  WARNING: This executes REAL blockchain transactions and vault operations"
     )
-    print("âš ï¸  Real funds will be transferred using production infrastructure")
+    print("⚠️  Real funds will be transferred using production infrastructure")
     print("=" * 80)
     print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print("Authorization: General Benjii + Bryan Maiden + Livinci Codex Protocol")
@@ -375,7 +375,7 @@ def main():
     print("\nðŸ” Checking bunker system status...")
     bunker_operational = check_bunker_status()
     if not bunker_operational:
-        print("âš ï¸ Bunker system may not be fully operational, but proceeding...")
+        print("⚠️ Bunker system may not be fully operational, but proceeding...")
 
     print("\nðŸ“‹ PHASE 1: INSTITUTIONAL VAULT CREATION")
     results["uba_ghana_vault"] = create_uba_ghana_vault()
@@ -415,7 +415,7 @@ def main():
     print("=" * 80)
 
     for operation, result in results.items():
-        status = "âœ… SUCCESS" if result else "âŒ FAILED"
+        status = "✅ SUCCESS" if result else "❌ FAILED"
         print(f"{status}: {operation} - {result or 'N/A'}")
 
     successful_operations = sum(1 for result in results.values() if result)
@@ -429,23 +429,23 @@ def main():
     )
 
     if successful_operations == total_operations:
-        print("\nâœ… All bunker operations and transfers executed successfully!")
-        print("âœ… Real blockchain transactions with verifiable hashes")
-        print("âœ… Institutional vaults created with proper configurations")
-        print("âœ… Multi-signature authorization completed")
-        print("âœ… Bunker system operational with 8 distributed vaults")
+        print("\n✅ All bunker operations and transfers executed successfully!")
+        print("✅ Real blockchain transactions with verifiable hashes")
+        print("✅ Institutional vaults created with proper configurations")
+        print("✅ Multi-signature authorization completed")
+        print("✅ Bunker system operational with 8 distributed vaults")
     elif successful_operations > 0:
-        print(f"\nâš ï¸ Partial success: {successful_operations} operations completed")
-        print("âš ï¸ Some operations failed - check logs above for details")
+        print(f"\n⚠️ Partial success: {successful_operations} operations completed")
+        print("⚠️ Some operations failed - check logs above for details")
     else:
-        print("\nâŒ All operations failed - check system configuration")
+        print("\n❌ All operations failed - check system configuration")
 
     return successful_operations == total_operations
 
 
 if __name__ == "__main__":
-    print("âš ï¸  PRODUCTION MODE: Real blockchain transactions and vault operations")
-    print("âš ï¸  This will transfer real funds using bunker infrastructure")
+    print("⚠️  PRODUCTION MODE: Real blockchain transactions and vault operations")
+    print("⚠️  This will transfer real funds using bunker infrastructure")
 
     success = main()
 

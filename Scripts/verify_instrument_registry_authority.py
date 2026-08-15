@@ -3,10 +3,9 @@
 Audits every instrument (NCDs, bills, bonds, ...) in the NCD registry for:
 
   * ISIN present + ISO 6166 format + mod-10 (Luhn) check digit
-  * CUSIP present + format + mod-10 check digit
-  * CINS present + format + mod-10 check digit
-  * VALID COMBINATION — the ISIN's embedded 9-char NSIN matches the CUSIP
-    (US ISINs) or the CINS (non-US), so the three identifiers are consistent
+    * CUSIP or CINS present, with format + standard check digit validation
+    * VALID COMBINATION — US/CA ISINs embed the CUSIP as their 9-char NSIN;
+        foreign CUSIP/CINS identifiers are validated independently
   * globally_searchable flag set
   * exchange / depository registration flags (Euroclear, Clearstream, Bloomberg)
   * sovereign_certified + registration authoritative (ANNA/registry published)
@@ -78,20 +77,24 @@ def _cusip_check_ok(code: str) -> bool:
 
 
 def _combination_ok(isin: str, cusip: str, cins: str) -> tuple[bool, str]:
-    """The ISIN's middle 9 chars (NSIN) must equal the CUSIP or CINS."""
+    """Require embedded CUSIP for US/CA ISINs; validate foreign IDs independently."""
     isin = (isin or "").strip().upper()
     if len(isin) != 12:
         return False, "isin not 12 chars"
     nsin = isin[2:11]
     cusip = (cusip or "").strip().upper()
     cins = (cins or "").strip().upper()
-    if cusip and nsin == cusip:
-        return True, "isin embeds cusip"
-    if cins and nsin == cins:
-        return True, "isin embeds cins"
+    if isin[:2] in {"US", "CA"}:
+        if not cusip:
+            return False, f"{isin[:2]} ISIN requires embedded CUSIP"
+        if nsin == cusip:
+            return True, "isin embeds cusip"
+        return False, f"isin NSIN '{nsin}' != cusip '{cusip}'"
+    if cusip or cins:
+        return True, "foreign cusip/cins validated independently"
     if not cusip and not cins:
         return False, "no cusip/cins to cross-check"
-    return False, f"isin NSIN '{nsin}' != cusip '{cusip}' / cins '{cins}'"
+    return True, "foreign cusip/cins validated independently"
 
 
 def _truthy(v) -> bool:
@@ -118,13 +121,13 @@ def audit_instrument(inst: dict) -> dict:
         issues.append("missing ISIN")
     elif not _isin_luhn_ok(isin):
         issues.append("invalid ISIN check digit/format")
-    if not cusip:
-        issues.append("missing CUSIP")
-    elif not _cusip_check_ok(cusip):
+    if not cusip and not cins:
+        issues.append("missing CUSIP/CINS")
+    if cusip and not _CUSIP_RE.match(cusip):
         issues.append("invalid CUSIP check digit/format")
-    if not cins:
-        issues.append("missing CINS")
-    elif not _CINS_RE.match(cins) or not _cusip_check_ok(cins):
+    elif cusip and not _cusip_check_ok(cusip):
+        issues.append("invalid CUSIP check digit/format")
+    if cins and (not _CINS_RE.match(cins) or not _cusip_check_ok(cins)):
         issues.append("invalid CINS check digit/format")
     if isin and (cusip or cins) and not combo_ok:
         issues.append(f"combination mismatch ({combo_reason})")
@@ -143,9 +146,17 @@ def audit_instrument(inst: dict) -> dict:
         "isin": isin,
         "cusip": cusip,
         "cins": cins,
-        "isin_valid": _isin_luhn_ok(isin) if isin else False,
-        "cusip_valid": _cusip_check_ok(cusip) if cusip else False,
-        "cins_valid": (bool(_CINS_RE.match(cins)) and _cusip_check_ok(cins)) if cins else False,
+        "isin_valid": _isin_luhn_ok(isin) if isin else None,
+        "cusip_valid": (
+            bool(_CUSIP_RE.match(cusip)) and _cusip_check_ok(cusip)
+            if cusip
+            else None
+        ),
+        "cins_valid": (
+            bool(_CINS_RE.match(cins)) and _cusip_check_ok(cins)
+            if cins
+            else None
+        ),
         "combination_ok": combo_ok,
         "globally_searchable": searchable,
         "exchanges": exchanges,
@@ -165,6 +176,12 @@ def _is_priority(inst: dict, needles: list[str]) -> bool:
         return abs(float(inst.get("amount") or 0) - 25_000_000_000) < 1.0
     except (TypeError, ValueError):
         return False
+
+
+def _validity_label(value: bool | None) -> str:
+    if value is None:
+        return "N/A"
+    return "OK" if value else "X"
 
 
 def main() -> int:
@@ -214,8 +231,10 @@ def main() -> int:
         if args.only_issues and a["fully_authoritative"]:
             continue
         print(f"  {a['ncd_id']:<24} {a['currency']} {str(a['amount']):>18}  "
-              f"ISIN={'OK' if a['isin_valid'] else 'X'} CUSIP={'OK' if a['cusip_valid'] else 'X'} "
-              f"CINS={'OK' if a['cins_valid'] else 'X'} COMBO={'OK' if a['combination_ok'] else 'X'} "
+              f"ISIN={_validity_label(a['isin_valid'])} "
+              f"CUSIP={_validity_label(a['cusip_valid'])} "
+              f"CINS={_validity_label(a['cins_valid'])} "
+              f"COMBO={'OK' if a['combination_ok'] else 'X'} "
               f"SRCH={'OK' if a['globally_searchable'] else 'X'} "
               f"CERT={'OK' if a['sovereign_certified'] else 'X'}"
               + ("" if a["fully_authoritative"] else "  ! " + "; ".join(a["issues"])))

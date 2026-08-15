@@ -77,7 +77,7 @@ def decode_jwt_token(token: str) -> Optional[Dict[str, Any]]:
         decoded = jwt.decode(token, options={"verify_signature": False})
         return decoded
     except Exception as e:
-        print(f"âŒ Error decoding token: {e}")
+        print(f"❌ Error decoding token: {e}")
         return None
 
 
@@ -122,16 +122,16 @@ def test_token_authentication(
             print(f"    Status: {response.status_code}")
 
             if response.status_code == 200:
-                print(f"    âœ… SUCCESS")
+                print(f"    ✅ SUCCESS")
                 success_count += 1
             elif response.status_code == 401:
-                print(f"    âŒ AUTHENTICATION FAILED")
+                print(f"    ❌ AUTHENTICATION FAILED")
                 print(f"    Response: {response.text}")
             else:
-                print(f"    âš ï¸  Status {response.status_code}")
+                print(f"    ⚠️  Status {response.status_code}")
 
         except Exception as e:
-            print(f"    âŒ ERROR: {e}")
+            print(f"    ❌ ERROR: {e}")
 
     return success_count > 0
 
@@ -171,7 +171,7 @@ def main():
     config = get_azure_jwt_config()
     secret_key = config["JWT"]["SecretKey"]
 
-    print("âœ… Azure JWT Configuration:")
+    print("✅ Azure JWT Configuration:")
     print(json.dumps(config, indent=2))
 
     expiration_hours = 24
@@ -207,13 +207,13 @@ def main():
 
     print(f"\n" + "=" * 60)
     if test_success:
-        print("âœ… Azure Identity JWT configuration and superadmin token generated!")
-        print("âœ… Token authentication tested successfully!")
-        print("âœ… Ready for Azure deployment and production use")
+        print("✅ Azure Identity JWT configuration and superadmin token generated!")
+        print("✅ Token authentication tested successfully!")
+        print("✅ Ready for Azure deployment and production use")
     else:
-        print("âœ… Azure Identity JWT configuration and superadmin token generated!")
-        print("âš ï¸  Token authentication tests failed - check API connectivity")
-        print("âœ… Ready for Azure deployment and production use")
+        print("✅ Azure Identity JWT configuration and superadmin token generated!")
+        print("⚠️  Token authentication tests failed - check API connectivity")
+        print("✅ Ready for Azure deployment and production use")
     print("=" * 60)
 
 

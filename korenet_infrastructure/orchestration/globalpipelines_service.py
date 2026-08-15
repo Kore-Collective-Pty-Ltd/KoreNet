@@ -1,0 +1,173 @@
+"""HTTP host for the GlobalPipelines shadow-only orchestration loop."""
+
+from __future__ import annotations
+
+import asyncio
+import os
+import uuid
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+
+from korenet_infrastructure.orchestration.globalpipelines_orchestrator import (
+    GlobalPipelinesOrchestrator,
+)
+from korenet_infrastructure.orchestration.globalpipelines_state_store import (
+    AzureManagedPipelineStateStore,
+)
+
+orchestrator = GlobalPipelinesOrchestrator()
+state_store: AzureManagedPipelineStateStore | None = None
+startup_error: str | None = None
+
+
+async def _initialize_and_run() -> None:
+    global state_store, startup_error
+    candidate_store: AzureManagedPipelineStateStore | None = None
+    try:
+        postgres_dsn = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+        redis_url = os.environ.get("KORENET_REDIS_URL", "").strip()
+        if postgres_dsn and redis_url:
+            candidate_store = AzureManagedPipelineStateStore(
+                postgres_dsn,
+                redis_url,
+                cache_ttl_seconds=int(
+                    os.environ.get("GLOBALPIPELINES_CACHE_TTL_SECONDS", "300")
+                ),
+            )
+            timeout_seconds = float(
+                os.environ.get("GLOBALPIPELINES_STARTUP_TIMEOUT_SECONDS", "30")
+            )
+            await asyncio.wait_for(
+                candidate_store.initialize(), timeout=timeout_seconds
+            )
+            state_store = candidate_store
+            orchestrator.set_state_store(candidate_store)
+        if _core_cycles_enabled():
+            await orchestrator.run()
+        else:
+            await orchestrator.run_shadow()
+    except asyncio.CancelledError:
+        raise
+    except Exception as exc:
+        startup_error = f"{type(exc).__name__}: {exc}"
+        await orchestrator.report_runtime_error(startup_error, str(uuid.uuid4()))
+        if candidate_store is not None and state_store is not candidate_store:
+            await candidate_store.close()
+
+
+def _validate_runtime_config() -> None:
+    if os.environ.get("KORENET_ENVIRONMENT", "").lower() != "production":
+        return
+    missing: list[str] = []
+    if not os.environ.get("LICK_HMAC_KEY", "").strip():
+        missing.append("LICK_HMAC_KEY")
+    if not os.environ.get("SERVICE_BUS_NAMESPACE_FQDN", "").strip():
+        missing.append("SERVICE_BUS_NAMESPACE_FQDN")
+    if not os.environ.get("TEAMS_WEBHOOK_URL", "").strip():
+        missing.append("TEAMS_WEBHOOK_URL")
+    if not os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
+        missing.append("KORENET_PG_CONNECTION_STRING")
+    if not os.environ.get("KORENET_REDIS_URL", "").strip():
+        missing.append("KORENET_REDIS_URL")
+    if missing:
+        raise RuntimeError(
+            "GlobalPipelines production configuration missing: " + ", ".join(missing)
+        )
+
+
+def _core_cycles_enabled() -> bool:
+    """True only for the literal "true" -- anything else stays shadow-only."""
+    return os.environ.get("GLOBALPIPELINES_CORE_CYCLES", "") == "true"
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    global state_store, startup_error
+    _validate_runtime_config()
+    startup_error = None
+    task = asyncio.create_task(_initialize_and_run())
+    try:
+        yield
+    finally:
+        orchestrator.stop()
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+        if state_store is not None:
+            await state_store.close()
+            state_store = None
+
+
+app = FastAPI(
+    title="KoreNet GlobalPipelines Shadow Service",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+
+@app.get("/health")
+async def health() -> dict[str, object]:
+    return {
+        "status": "degraded" if startup_error else "healthy",
+        "service": "globalpipelines",
+        "shadowMode": True,
+        "armed": False,
+        "initializing": not orchestrator.status()["running"],
+        "startupError": startup_error is not None,
+    }
+
+
+@app.get("/readyz")
+async def readiness() -> JSONResponse:
+    status = orchestrator.status()
+    extended = status["extended_domains"]
+    storage_ready = state_store is not None or not (
+        os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+        and os.environ.get("KORENET_REDIS_URL", "").strip()
+    )
+    if state_store is not None:
+        storage_ready = (await state_store.health()).ready
+    ready = (
+        startup_error is None
+        and status["running"]
+        and status["cycle_count"] > 0
+        and status["publication_healthy"]
+        and status["persistence_healthy"]
+        and storage_ready
+        and all(item["status"] != "ERROR" for item in extended.values())
+    )
+    payload = {
+        "ready": ready,
+        "service": "globalpipelines",
+        "shadowMode": True,
+        "initializing": not status["running"] and startup_error is None,
+        "startupError": startup_error is not None,
+        "cycleCount": status["cycle_count"],
+        "publicationHealthy": status["publication_healthy"],
+        "persistenceHealthy": status["persistence_healthy"],
+        "storageReady": storage_ready,
+    }
+    return JSONResponse(payload, status_code=200 if ready else 503)
+
+
+@app.get("/api/v1/globalpipelines/status")
+async def globalpipelines_status() -> dict[str, object]:
+    status = orchestrator.status()
+    # Surfaced so an operator can tell a real rehearsal from a stopped core
+    # loop without reading the deployment env.
+    status["core_cycles_enabled"] = _core_cycles_enabled()
+    status["core_writes_enabled"] = (
+        os.environ.get("SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT", "") == "true"
+    )
+    return status
+
+
+@app.get("/api/v1/globalpipelines/state/latest")
+async def latest_durable_state() -> dict[str, object]:
+    if state_store is None:
+        return {"available": False, "state": None}
+    return {"available": True, "state": await state_store.latest()}

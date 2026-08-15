@@ -110,7 +110,7 @@ public class PnrEmergencyPayrollController : ControllerBase
         var release = _orchestrator.GetRelease(ticketId);
         if (release is null) return NotFound(new { error = "Ticket not found", ticketId });
         if (string.IsNullOrEmpty(release.Mt199Text))
-            return BadRequest(new { error = "MT199 not yet generated � POST mt199/send first" });
+            return BadRequest(new { error = "MT199 not yet generated - POST mt199/send first" });
         return Ok(new { release.Mt199Reference, release.Mt199Text, release.Mt199SentAtUtc });
     }
 }

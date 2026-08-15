@@ -32,7 +32,7 @@ const DEFAULT_AZURE_OPENAI_ENDPOINT = 'https://korehubservices.cognitiveservices
 // Benjii Prime primary is gpt-5.5, with a client-side task router (below) that
 // picks the best deployed model per request. No Opus/Claude fallback.
 const AZURE_MODEL_LADDER = ['gpt-5.5', 'gpt-4o-mini'];
-const ANTHROPIC_MODEL_LADDER = ['claude-opus-4-8'];
+const ANTHROPIC_MODEL_LADDER = ['claude-opus-5'];
 const DEFAULT_AZURE_OPENAI_DEPLOYMENT = AZURE_MODEL_LADDER[0];
 const DEFAULT_AZURE_OPENAI_API_VERSION = '2025-04-01-preview';
 const COGNITIVE_SERVICES_SCOPE = 'https://cognitiveservices.azure.com/.default';
@@ -86,11 +86,11 @@ function routeTarget(messages: LlmMessage[], cfg: LlmConfig): RouteTarget {
     .join('\n')
     .slice(0, 4000);
   if (!text) return fallback;
-  // Premium route — deepest reasoning via Claude Opus 4.8 ONLY when the
+  // Premium route — deepest reasoning via Claude Opus 5 ONLY when the
   // Anthropic key is present; otherwise fall through to the strongest deployed
   // Azure model (gpt-5.5) so the route never fails closed on config.
   if (PREMIUM_RE.test(text)) {
-    if (process.env.ANTHROPIC_API_KEY) return { provider: 'anthropic', model: process.env.ANTHROPIC_MODEL || 'claude-opus-4-8' };
+    if (process.env.ANTHROPIC_API_KEY) return { provider: 'anthropic', model: process.env.ANTHROPIC_MODEL || 'claude-opus-5' };
     return { provider: 'azure-openai', model: MODEL_ROUTER.reasoning() };
   }
   if (CODING_RE.test(text)) return { provider: 'azure-openai', model: MODEL_ROUTER.coding() };
@@ -217,7 +217,7 @@ export interface LlmConfig {
 }
 
 export function resolveLlmConfig(): LlmConfig {
-  // MAIN MODEL: Benjii Prime + the prime-tier agents run Claude Opus 4.8 as the
+  // MAIN MODEL: Benjii Prime + the prime-tier agents run Claude Opus 5 as the
   // primary model whenever an Anthropic key is provisioned (from the koreconfigsa
   // blob / env). An explicit BENJII_LLM_PROVIDER always wins; with no Anthropic
   // key we fail SAFE to the sovereign Azure OpenAI default (gpt-5.5) so the

@@ -8,7 +8,7 @@ description: >
   writes through Fabric; posts to Teams via Graph. Never executes payments or settlements.
 model: claude-opus-5
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/*', 'koreorchestrator-mcp/*', 'kubernetes/*', 'memory/*', 'postgres-mcp/*', 'sequential-thinking/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'bob-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-mcp/*', 'korenet-treasury-ops-mcp/*', 'koreorchestrator-mcp/*', 'kubernetes/*', 'memory/*', 'postgres-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'verification-mcp/*']
 ---
 <!-- korenet:governance:v777 -->
 

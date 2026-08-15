@@ -1,0 +1,42 @@
+# Reference leaf: how a human or service gets a client-mTLS cert from G3.
+#
+# Mirrors the profile of the existing superadmin leaves (RSA-4096, clientAuth only,
+# digitalSignature+nonRepudiation+keyEncipherment = KeyUsage e0), with a 1-year lifetime
+# instead of the 5y previously issued by hand.
+#
+# One intentional difference: cert-manager puts the address in the SAN (rfc822Name) only.
+# The retired hand-rolled certs also carried E= in the subject DN; nothing validates on
+# that, and CN + SAN both still carry the address.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: shaun-johannes-mtls
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/part-of: korenet-pki
+    korenet.cloud/pki-tier: leaf
+spec:
+  commonName: shaun@korenet.cloud
+  subject:
+    countries: ["ZA"]
+    organizations: ["Kore Collective (Pty) Ltd"]
+    organizationalUnits: ["SuperAdmin Universal"]
+  emailAddresses:
+    - shaun@korenet.cloud
+  dnsNames:
+    - shaun.superadmin.korenet.cloud
+  secretName: shaun-johannes-mtls
+  duration: 8760h # 1y
+  renewBefore: 720h # 30d -- cert-manager reissues unattended
+  privateKey:
+    algorithm: RSA
+    size: 4096
+  usages:
+    - digital signature
+    - content commitment
+    - key encipherment
+    - client auth
+  issuerRef:
+    name: korenet-mtls-ca-g3
+    kind: ClusterIssuer
+    group: cert-manager.io

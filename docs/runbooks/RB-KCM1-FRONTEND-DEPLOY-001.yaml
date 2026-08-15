@@ -26,10 +26,10 @@ spec:
     host: kcm1.korenet.cloud
     sourceCommit: fe444094f3
     previousBackend:
-      service: crm-portal
-      port: 8080
-    targetBackend:
       service: kcm1-controlcenter-bridge
+      port: 80
+    targetBackend:
+      service: kcm1-frontend
       port: 80
   validation:
     kubernetes:
@@ -49,8 +49,8 @@ spec:
   rollback:
     enabled: true
     restoreBackend:
-      service: crm-portal
-      port: 8080
+      service: kcm1-controlcenter-bridge
+      port: 80
   audit:
     topic: korenet-infrastructure-errors
     teamsAlert: true

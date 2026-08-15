@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Security.Claims;
 using Common.Fabric.Configuration;
 using global::Common.Fabric.Services;
 using KoreNet.API.Models;
@@ -104,13 +105,15 @@ public sealed class ApprovalsV1Controller : ControllerBase
     [HttpPost("{requestId}/approve")]
     public async Task<IActionResult> Approve(string requestId, [FromBody] ApprovalV1ActionDto? body, CancellationToken ct = default)
     {
-        var actor = body?.ActorName ?? User.Identity?.Name ?? User.FindFirst("sub")?.Value ?? "checker";
+        var actor = User.Identity?.Name ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? User.FindFirst("sub")?.Value;
+        if (string.IsNullOrWhiteSpace(actor)) return Unauthorized();
         try
         {
             var updated = await _approvalWorkflow.SubmitVoteAsync(
                 requestId,
                 new ApprovalVoteRequest { Decision = VoteDecision.Approve, Reason = body?.Reason ?? "Approved for release" },
-                actor);
+                actor,
+                GetActorRoles());
             return Ok(MapQueueItem(updated));
         }
         catch (Exception ex)
@@ -123,13 +126,15 @@ public sealed class ApprovalsV1Controller : ControllerBase
     [HttpPost("{requestId}/reject")]
     public async Task<IActionResult> Reject(string requestId, [FromBody] ApprovalV1ActionDto? body, CancellationToken ct = default)
     {
-        var actor = body?.ActorName ?? User.Identity?.Name ?? User.FindFirst("sub")?.Value ?? "checker";
+        var actor = User.Identity?.Name ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? User.FindFirst("sub")?.Value;
+        if (string.IsNullOrWhiteSpace(actor)) return Unauthorized();
         try
         {
             var updated = await _approvalWorkflow.SubmitVoteAsync(
                 requestId,
                 new ApprovalVoteRequest { Decision = VoteDecision.Reject, Reason = body?.Reason ?? "Rejected by checker" },
-                actor);
+                actor,
+                GetActorRoles());
             return Ok(MapQueueItem(updated));
         }
         catch (Exception ex)
@@ -165,11 +170,11 @@ public sealed class ApprovalsV1Controller : ControllerBase
 
         var auditTrail = new List<string>
         {
-            $"{request.CreatedAt:u} � Request submitted by {request.InitiatedBy}"
+            $"{request.CreatedAt:u} - Request submitted by {request.InitiatedBy}"
         };
         foreach (var vote in request.Votes)
         {
-            auditTrail.Add($"{vote.VotedAt:u} � {vote.VoterUsername} voted {vote.Decision}");
+            auditTrail.Add($"{vote.VotedAt:u} - {vote.VoterUsername} voted {vote.Decision}");
         }
 
         return new
@@ -194,9 +199,25 @@ public sealed class ApprovalsV1Controller : ControllerBase
             amount = request.Amount.ToString("F2"),
             currency = request.Currency,
             complianceSummary = $"Four-eyes policy: {request.RequiredApprovalCount} of {request.RequiredApprovers.Length} approvals required.",
+            approvalBand = request.ApprovalBand,
+            approvalAmountZar = request.ApprovalAmountZar,
+            requiredApproverRoles = request.RequiredApprovers,
             blockers,
             auditTrail
         };
+    }
+
+    private IReadOnlyCollection<string> GetActorRoles()
+    {
+        var roles = new HashSet<string>(
+            User.FindAll(ClaimTypes.Role).Select(claim => claim.Value),
+            StringComparer.OrdinalIgnoreCase);
+        foreach (var claim in User.FindAll("roles"))
+        {
+            foreach (var role in claim.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                roles.Add(role);
+        }
+        return roles;
     }
 
     private static string MapStatus(ApprovalStatus status) => status switch
@@ -228,6 +249,5 @@ public sealed class ApprovalsV1Controller : ControllerBase
 
 public sealed class ApprovalV1ActionDto
 {
-    public string? ActorName { get; set; }
     public string? Reason { get; set; }
 }

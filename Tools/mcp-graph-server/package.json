@@ -1,6 +1,6 @@
 {
   "name": "mcp-graph-server",
-  "version": "1.1.1",
+  "version": "1.2.1",
   "description": "KoreNet MCP server — Microsoft Graph: Teams alerts, channel subscriptions, 2-way webhook",
   "main": "dist/index.js",
   "scripts": {

@@ -46,17 +46,17 @@ def check_api_health():
 
         if response.status_code == 200:
             health_data = response.json()
-            print("âœ… KoreNet API Health Check Passed")
+            print("✅ KoreNet API Health Check Passed")
             print(f"   Status: {health_data.get('status', 'Unknown')}")
             print(f"   Environment: {health_data.get('environment', 'Unknown')}")
             print(f"   Version: {health_data.get('version', 'Unknown')}")
             return health_data.get("environment") == "Production"
         else:
-            print(f"âŒ Health check failed with status: {response.status_code}")
+            print(f"❌ Health check failed with status: {response.status_code}")
             return False
 
     except RequestException as e:
-        print(f"âŒ Failed to connect to KoreNet API: {e}")
+        print(f"❌ Failed to connect to KoreNet API: {e}")
         return False
 
 
@@ -69,12 +69,12 @@ def execute_eth_transfer():
     print()
 
     if not check_api_health():
-        print("âŒ KoreNet API health check failed. Cannot proceed with transfer.")
+        print("❌ KoreNet API health check failed. Cannot proceed with transfer.")
         return False, None
 
     print()
     print("ðŸ”— Executing 10 ETH transfer using KoreNet production infrastructure...")
-    print(f"â° Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
+    print(f"⏰ Timestamp: {datetime.now(timezone.utc).isoformat()}Z")
     print(f"ðŸŽ¯ Target Address: {TARGET_ADDRESS}")
     print(f"ðŸ’° Amount: {AMOUNT} {CURRENCY}")
     print(f"ðŸŒ Network: Ethereum Mainnet")
@@ -113,7 +113,7 @@ def execute_eth_transfer():
 
             if response.status_code == 200:
                 result = response.json()
-                print("âœ… PRODUCTION Transfer Successful!")
+                print("✅ PRODUCTION Transfer Successful!")
                 print("ðŸ“‹ Transaction Details:")
 
                 tx_hash = (
@@ -159,11 +159,11 @@ def execute_eth_transfer():
                 return True, result
 
             elif response.status_code == 401:
-                print("âŒ Authentication failed - trying next endpoint")
+                print("❌ Authentication failed - trying next endpoint")
                 continue
 
             else:
-                print(f"âŒ Transfer failed with status {response.status_code}")
+                print(f"❌ Transfer failed with status {response.status_code}")
                 try:
                     error_data = response.json()
                     print(f"Error details: {json.dumps(error_data, indent=2)}")
@@ -172,10 +172,10 @@ def execute_eth_transfer():
                 continue
 
         except RequestException as e:
-            print(f"âŒ Failed to connect to {endpoint}: {e}")
+            print(f"❌ Failed to connect to {endpoint}: {e}")
             continue
 
-    print("âŒ All transfer endpoints failed")
+    print("❌ All transfer endpoints failed")
     return False, None
 
 
@@ -193,17 +193,17 @@ def verify_transaction(tx_hash):
 
         if response.status_code == 200:
             verification = response.json()
-            print("âœ… Transaction verified via KoreNet")
+            print("✅ Transaction verified via KoreNet")
             print(f"   Status: {verification.get('status', 'Unknown')}")
             print(f"   Confirmations: {verification.get('confirmations', 'Unknown')}")
             return True
 
-        print("â³ Transaction submitted to blockchain - verification pending")
+        print("⏳ Transaction submitted to blockchain - verification pending")
         print("ðŸ”— Check status at: https://etherscan.io/tx/" + tx_hash)
         return True
 
     except Exception as e:
-        print(f"âš ï¸ Verification check failed: {e}")
+        print(f"⚠️ Verification check failed: {e}")
         print("ðŸ”— Manual verification: https://etherscan.io/tx/" + tx_hash)
         return True
 

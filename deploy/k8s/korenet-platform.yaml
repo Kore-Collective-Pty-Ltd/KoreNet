@@ -1,0 +1,136 @@
+# KoreNet unified agent platform control plane — Kubernetes deployment.
+#
+# NOT auto-applied. Rollout is a gated Tier-2 action: build+push the image to ACR, then apply
+# via the governed pipeline / runbook executor with the confirmation phrase + PNR preflight.
+#
+# Prerequisites before apply:
+#   - ACR image built + pushed: korenetsacr.azurecr.io/platform/korenet-platform:<tag>
+#   - Ingress host DNS: platform.korenet.cloud -> ingress controller.
+#   - Authentication authority/audience supplied as non-secret configuration.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korenet-platform-sa
+  namespace: korenet-copilot
+  labels:
+    app: korenet-platform
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-platform
+  namespace: korenet-copilot
+  labels:
+    app: korenet-platform
+    app.kubernetes.io/part-of: korenet-platform
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: korenet-platform
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: korenet-platform
+    spec:
+      serviceAccountName: korenet-platform-sa
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: korenet-platform
+          image: korenetsacr.azurecr.io/platform/korenet-platform:latest # pinned to a digest at rollout
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: ASPNETCORE_URLS
+              value: http://+:8080
+            - name: HOME
+              value: /tmp
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-platform
+  namespace: korenet-copilot
+  labels:
+    app: korenet-platform
+spec:
+  type: ClusterIP
+  selector:
+    app: korenet-platform
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-platform
+  namespace: korenet-copilot
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  labels:
+    app: korenet-platform
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - platform.korenet.cloud
+      secretName: korenet-platform-tls
+  rules:
+    - host: platform.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-platform
+                port:
+                  number: 8080

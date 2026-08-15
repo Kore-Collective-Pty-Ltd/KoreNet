@@ -1,0 +1,43 @@
+# koreshadow — public ingress (path-restricted, TLS, rate-limited).
+#
+# Every endpoint is shadow-mode: pure read-only computation over supplied inputs,
+# no money movement. The full /api/v1 surface is safe behind TLS + ModSecurity +
+# rate limiting.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: koreshadow
+  namespace: default
+  labels:
+    app: koreshadow
+    app.kubernetes.io/name: koreshadow
+  annotations:
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - koreshadow.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: koreshadow.korenet.cloud
+      http:
+        paths:
+          - path: /healthz
+            pathType: Prefix
+            backend: &koreshadow
+              service:
+                name: koreshadow
+                port:
+                  number: 80
+          - path: /readyz
+            pathType: Prefix
+            backend: *koreshadow
+          - path: /api/v1
+            pathType: Prefix
+            backend: *koreshadow

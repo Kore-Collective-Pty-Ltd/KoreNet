@@ -15,6 +15,8 @@ Each PDF includes:
 
 import json
 import hashlib
+import os
+import sys
 import uuid
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -30,6 +32,11 @@ try:
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import require_verified_custody_registration
 
 OUTPUT_DIR = Path("/home/ubuntu/repos/KoreNet/deep_root_traces_absa_uganda_20260106")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -204,7 +211,15 @@ def generate_deep_root_trace_pdf(payment_data: dict, is_ncd: bool = False, is_pe
     if not REPORTLAB_AVAILABLE:
         print("ReportLab not available")
         return ""
-    
+
+    # Fail-closed: this trace asserts a Clearstream registration ("Clearstream Reg",
+    # depository="Clearstream Banking S.A.", settlement_status "REGISTERED") for the
+    # instrument ISIN. Refuse to emit that custody-registration claim unless a
+    # verifiable external CSD confirmation is configured via KORE_CUSTODY_CONFIRMATIONS.
+    isin = (payment_data.get("isin") or "").strip()
+    if isin:
+        require_verified_custody_registration("CLEARSTREAM", isin)
+
     filename = payment_data["title"].replace(" ", "_").replace(".", "").replace(",", "").replace("(", "").replace(")", "").replace("&", "and")
     pdf_path = OUTPUT_DIR / f"Deep_Root_Trace_{filename}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
     

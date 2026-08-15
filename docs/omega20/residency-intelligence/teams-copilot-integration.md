@@ -70,7 +70,7 @@ region pin for the unpinned SECRET assets", and "what is our overall sovereignty
 posture right now?".
 
 Authorized operational-intelligence + compliance agents (Sovereign Cloud,
-Copilot Prime, The Commander, The Oracle, MASS, Inspector Gadget, The Scribe,
+KoreNet Prime, The Commander, The Oracle, MASS, Inspector Gadget, The Scribe,
 The Dominatrix, The Jurist, KoreNet Fleet Intel, Autonomous Operator) may consume
 these tools for residency SITREP and sovereignty decision-support. Any agent
 adding these tools must declare them in its `.agent.md` in a separate PR with

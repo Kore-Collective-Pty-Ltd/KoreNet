@@ -26,7 +26,7 @@ python Scripts/generate_agent_registry.py
 
 Also invoked by `MSTeamsNotification.Module/Build-AgentManifests.ps1` when building manifests.
 
-## Phase 1 � SAIB provisioning (parallel)
+## Phase 1 - SAIB provisioning (parallel)
 
 Provision LICK + JWT + mTLS identity bundles for the full production fleet (20 parallel workers):
 
@@ -62,8 +62,8 @@ Merge `values-botagents-fleet.generated.yaml` into umbrella deploy or `-f` the f
 
 ## Files
 
-- `agents.yaml` � canonical registry (edit this, not `FleetRegistry.cs`)
-- `../mcp-watchdog/agent-mcp-integration.json` � MCP profile bindings (no direct Postgres credentials)
+- `agents.yaml` - canonical registry (edit this, not `FleetRegistry.cs`)
+- `../mcp-watchdog/agent-mcp-integration.json` - MCP profile bindings (no direct Postgres credentials)
 
 ## Phases 2-6 parallel rollout
 

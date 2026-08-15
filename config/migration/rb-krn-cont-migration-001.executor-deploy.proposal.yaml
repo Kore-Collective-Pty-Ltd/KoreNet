@@ -28,7 +28,7 @@ classification: "Continuity_Governance"
 tier: tier2_human_gated
 status: DRAFT
 registeredInExecutor: false          # this deploy runbook is itself NOT registered
-proposedBy: "Copilot Prime (agent) — proposal only, no certification, no execution"
+proposedBy: "KoreNet Prime (agent) — proposal only, no certification, no execution"
 proposedAt: "2026-07-16T00:00:00Z"
 
 # --- What this proposal targets --------------------------------------------

@@ -36,6 +36,14 @@ from typing import Any, Dict, List, Optional
 sys.path.insert(0, str(Path(__file__).parent / "tools"))
 from isin_registry import ISINRegistry, generate_valid_isin, validate_isin
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 # Clearstream API configuration. If the API is reachable we register each
 # ISIN via POST /api/v1/clearstream/register-isin so Clearstream can resolve
 # the ISIN on lookup; in every case we mirror the record into the local
@@ -619,6 +627,10 @@ def register_ncd_with_clearstream(ncd_data: Dict[str, Any]) -> Dict[str, Any]:
     path. This keeps issuance resilient while still preferring the online
     registration path when available.
     """
+    # Fail-closed: refuse to assert Clearstream registration without a
+    # verifiable external confirmation (KORE_CUSTODY_CONFIRMATIONS).
+    require_verified_custody_registration("CLEARSTREAM", ncd_data["isin"])
+
     now = datetime.now(timezone.utc)
     entry = _clearstream_registration_entry(ncd_data, now)
     _upsert_local_clearstream_registry(entry)
