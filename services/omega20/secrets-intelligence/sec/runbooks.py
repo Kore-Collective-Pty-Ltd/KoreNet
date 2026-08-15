@@ -10,12 +10,7 @@ from __future__ import annotations
 
 from typing import List
 
-from .models import (
-    ItemAssessment,
-    ItemKind,
-    LifecycleState,
-    RunbookProposal,
-)
+from .models import ItemAssessment, ItemKind, LifecycleState, RunbookProposal
 
 RB_ROTATE_SECRET = "RB-SEC-ROTATE-SECRET-001"
 RB_RENEW_CERT = "RB-SEC-RENEW-CERT-001"

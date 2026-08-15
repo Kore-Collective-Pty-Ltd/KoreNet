@@ -58,7 +58,7 @@ def test_minimal_payload():
         return response.status_code == 200
 
     except Exception as e:
-        print(f"âŒ Request failed: {e}")
+        print(f"❌ Request failed: {e}")
         return False
 
 def test_extended_payload():
@@ -112,7 +112,7 @@ def test_extended_payload():
         return response.status_code == 200
 
     except Exception as e:
-        print(f"âŒ Request failed: {e}")
+        print(f"❌ Request failed: {e}")
         return False
 
 def test_different_endpoints():
@@ -181,7 +181,7 @@ def test_different_endpoints():
             results.append((endpoint["url"], response.status_code))
 
         except Exception as e:
-            print(f"âŒ {endpoint['url']}: {e}")
+            print(f"❌ {endpoint['url']}: {e}")
             results.append((endpoint["url"], "ERROR"))
 
     return results
@@ -200,15 +200,15 @@ if __name__ == "__main__":
     print("ðŸ“Š PAYLOAD VALIDATION DEBUG RESULTS")
     print("=" * 60)
 
-    print(f"Minimal payload: {'âœ… SUCCESS' if success1 else 'âŒ FAILED'}")
-    print(f"Extended payload: {'âœ… SUCCESS' if success2 else 'âŒ FAILED'}")
+    print(f"Minimal payload: {'✅ SUCCESS' if success1 else '❌ FAILED'}")
+    print(f"Extended payload: {'✅ SUCCESS' if success2 else '❌ FAILED'}")
 
     print("\nEndpoint accessibility:")
     for url, status in endpoint_results:
-        status_str = f"âœ… {status}" if str(status).startswith("2") else f"âŒ {status}"
+        status_str = f"✅ {status}" if str(status).startswith("2") else f"❌ {status}"
         print(f"  {url.split('/')[-1]}: {status_str}")
 
     if success1 or success2:
-        print("\nâœ… Found working payload format - validation issue resolved")
+        print("\n✅ Found working payload format - validation issue resolved")
     else:
-        print("\nâŒ All payload formats failed - may need server-side execution")
+        print("\n❌ All payload formats failed - may need server-side execution")

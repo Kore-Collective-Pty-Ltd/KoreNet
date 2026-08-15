@@ -1,7 +1,7 @@
-{
+﻿{
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.24/MicrosoftTeams.schema.json",
   "manifestVersion": "1.24",
-  "version": "777.7.0",
+  "version": "90.0.0",
   "id": "9dc2eeb9-66ab-401b-85ec-69fb84ffb6f8",
   "developer": {
     "name": "Kore Collective Pty Ltd",

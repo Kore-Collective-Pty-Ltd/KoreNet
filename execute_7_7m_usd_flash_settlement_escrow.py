@@ -72,7 +72,7 @@ def generate_transaction_reference():
 
 def execute_force_credit_7_7m_usd():
     """Execute 7.7M USD force credit to escrow account with T+0 settlement"""
-    logger.info("âš¡ EXECUTING 7.7M USD FORCE CREDIT TO ESCROW ACCOUNT")
+    logger.info("⚡ EXECUTING 7.7M USD FORCE CREDIT TO ESCROW ACCOUNT")
 
     kore_id = generate_kore_id()
     transaction_ref = generate_transaction_reference()
@@ -134,7 +134,7 @@ def execute_force_credit_7_7m_usd():
             response.raise_for_status()
             result = response.json()
 
-        logger.info("âœ… FORCE CREDIT EXECUTED SUCCESSFULLY!")
+        logger.info("✅ FORCE CREDIT EXECUTED SUCCESSFULLY!")
         logger.info(
             f"   Execution Reference: {result.get('executionReference', 'N/A')}"
         )
@@ -152,7 +152,7 @@ def execute_force_credit_7_7m_usd():
         }
 
     except requests.exceptions.RequestException as e:
-        logger.error(f"âŒ Force credit execution failed: {str(e)}")
+        logger.error(f"❌ Force credit execution failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -212,7 +212,7 @@ def execute_mt199_nudge_escrow(force_credit_data):
             response.raise_for_status()
             result = response.json()
 
-        logger.info("âœ… MT199 NUDGE SENT SUCCESSFULLY!")
+        logger.info("✅ MT199 NUDGE SENT SUCCESSFULLY!")
         logger.info(
             f"   Message ID: {result.get('messageId', mt199_payload['messageId'])}"
         )
@@ -228,7 +228,7 @@ def execute_mt199_nudge_escrow(force_credit_data):
         }
 
     except requests.exceptions.RequestException as e:
-        logger.error(f"âŒ MT199 nudge failed: {str(e)}")
+        logger.error(f"❌ MT199 nudge failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -250,11 +250,11 @@ def execute_vault_operation(operation_name, endpoint, payload, description):
             response.raise_for_status()
             result = response.json()
 
-        logger.info(f"âœ… {operation_name.upper()} COMPLETED!")
+        logger.info(f"✅ {operation_name.upper()} COMPLETED!")
         return result
 
     except requests.exceptions.RequestException as e:
-        logger.error(f"âŒ {operation_name} failed: {str(e)}")
+        logger.error(f"❌ {operation_name} failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -547,7 +547,7 @@ def generate_comprehensive_documentation(
             document_id = result.get("documentId")
             pdf_url = result.get("pdfUrl")
 
-        logger.info("âœ… COMPREHENSIVE DOCUMENTATION GENERATED!")
+        logger.info("✅ COMPREHENSIVE DOCUMENTATION GENERATED!")
         logger.info(f"   Document ID: {document_id}")
         logger.info(f"   PDF URL: {pdf_url}")
         logger.info(f"   Format: Consolidated PDF with Release Notes")
@@ -562,7 +562,7 @@ def generate_comprehensive_documentation(
         return {"document_id": document_id, "pdf_url": pdf_url, "result": result}
 
     except requests.exceptions.RequestException as e:
-        logger.error(f"âŒ Documentation generation failed: {str(e)}")
+        logger.error(f"❌ Documentation generation failed: {str(e)}")
         if hasattr(e, "response") and e.response:
             logger.error(f"Response status: {e.response.status_code}")
             logger.error(f"Response body: {e.response.text}")
@@ -590,11 +590,11 @@ def execute_vault_release_workflow():
         logger.info("\nðŸ“ STEP 5: Reinstating vault pairings...")
         workflow_results["pairing_reinstatement"] = reinstate_vault_pairings()
 
-        logger.info("âœ… VAULT RELEASE WORKFLOW COMPLETED SUCCESSFULLY!")
+        logger.info("✅ VAULT RELEASE WORKFLOW COMPLETED SUCCESSFULLY!")
         return workflow_results
 
     except Exception as e:
-        logger.error(f"âŒ Vault release workflow failed at step: {str(e)}")
+        logger.error(f"❌ Vault release workflow failed at step: {str(e)}")
         raise
 
 def main():
@@ -641,18 +641,18 @@ def main():
         logger.info(f"   Documentation ID: {documentation_data['document_id']}")
         logger.info(f"   PDF URL: {documentation_data['pdf_url']}")
         logger.info("=" * 80)
-        logger.info("âœ… Force Credit: USD 7,700,000.00 â†’ Escrow Account")
-        logger.info("âœ… MT199 Nudge: Settlement Confirmation Sent")
-        logger.info("âœ… Vault Release: Complete Workflow Executed")
-        logger.info("âœ… Fund Release: Vault Funds Released")
-        logger.info("âœ… Pairing Management: Dissolved â†’ Synced â†’ Reinstated")
-        logger.info("âœ… ULL Broadcast: All Systems Notified")
-        logger.info("âœ… Comprehensive Documentation: Generated with Release Notes")
-        logger.info("âœ… Trace Analysis: Hummingbird & SniffSniff (Levels 1-5)")
-        logger.info("âœ… Deep Ledger: Levels 3-4 with Escrow Tracking")
-        logger.info("âœ… Digital Notarization: 4 Signatories with Blockchain Anchoring")
-        logger.info("âœ… SWIFT Messages: MT103, MT199, PACS008")
-        logger.info("âœ… PID Codes: All Transaction PIDs Included")
+        logger.info("✅ Force Credit: USD 7,700,000.00 → Escrow Account")
+        logger.info("✅ MT199 Nudge: Settlement Confirmation Sent")
+        logger.info("✅ Vault Release: Complete Workflow Executed")
+        logger.info("✅ Fund Release: Vault Funds Released")
+        logger.info("✅ Pairing Management: Dissolved → Synced → Reinstated")
+        logger.info("✅ ULL Broadcast: All Systems Notified")
+        logger.info("✅ Comprehensive Documentation: Generated with Release Notes")
+        logger.info("✅ Trace Analysis: Hummingbird & SniffSniff (Levels 1-5)")
+        logger.info("✅ Deep Ledger: Levels 3-4 with Escrow Tracking")
+        logger.info("✅ Digital Notarization: 4 Signatories with Blockchain Anchoring")
+        logger.info("✅ SWIFT Messages: MT103, MT199, PACS008")
+        logger.info("✅ PID Codes: All Transaction PIDs Included")
         logger.info("=" * 80)
 
         summary = {
@@ -674,7 +674,7 @@ def main():
         return True
 
     except Exception as e:
-        logger.error(f"âŒ 7.7M USD FLASH SETTLEMENT OPERATION FAILED: {str(e)}")
+        logger.error(f"❌ 7.7M USD FLASH SETTLEMENT OPERATION FAILED: {str(e)}")
         logger.error("Operation terminated due to critical error")
         return False
 

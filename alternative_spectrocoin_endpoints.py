@@ -50,7 +50,7 @@ def test_alternative_transfer_endpoints():
 
     print("ðŸ” Alternative SpectroCoin Transfer Endpoints Investigation")
     print("=" * 70)
-    print("âœ… JWT Authentication: WORKING")
+    print("✅ JWT Authentication: WORKING")
     print("ðŸŽ¯ Goal: Find working endpoints for 5M USDT/USD transfers")
     print("=" * 70)
 
@@ -155,7 +155,7 @@ def test_alternative_transfer_endpoints():
             print(f"Response: {response.text[:200]}...")
 
             if response.status_code == 200:
-                print(f"âœ… SUCCESS - {scenario['name']} working!")
+                print(f"✅ SUCCESS - {scenario['name']} working!")
                 results.append(
                     {
                         "scenario": scenario["name"],
@@ -164,7 +164,7 @@ def test_alternative_transfer_endpoints():
                     }
                 )
             elif response.status_code == 400:
-                print(f"âš ï¸ VALIDATION - {scenario['name']} needs adjustment")
+                print(f"⚠️ VALIDATION - {scenario['name']} needs adjustment")
                 results.append(
                     {
                         "scenario": scenario["name"],
@@ -173,7 +173,7 @@ def test_alternative_transfer_endpoints():
                     }
                 )
             elif response.status_code == 401:
-                print(f"âŒ AUTH FAILED - {scenario['name']} authentication issue")
+                print(f"❌ AUTH FAILED - {scenario['name']} authentication issue")
                 results.append(
                     {
                         "scenario": scenario["name"],
@@ -182,7 +182,7 @@ def test_alternative_transfer_endpoints():
                     }
                 )
             else:
-                print(f"âš ï¸ STATUS {response.status_code} - {scenario['name']}")
+                print(f"⚠️ STATUS {response.status_code} - {scenario['name']}")
                 results.append(
                     {
                         "scenario": scenario["name"],
@@ -209,13 +209,13 @@ def test_alternative_transfer_endpoints():
     validation_endpoints = [r for r in results if r["status"] == "VALIDATION_ERROR"]
 
     if working_endpoints:
-        print(f"âœ… {len(working_endpoints)} endpoint(s) working perfectly:")
+        print(f"✅ {len(working_endpoints)} endpoint(s) working perfectly:")
         for result in working_endpoints:
             print(f"  - {result['scenario']} ({result['endpoint']})")
 
     if validation_endpoints:
         print(
-            f"âš ï¸ {len(validation_endpoints)} endpoint(s) have authentication working but need validation fixes:"
+            f"⚠️ {len(validation_endpoints)} endpoint(s) have authentication working but need validation fixes:"
         )
         for result in validation_endpoints:
             print(f"  - {result['scenario']} ({result['endpoint']})")

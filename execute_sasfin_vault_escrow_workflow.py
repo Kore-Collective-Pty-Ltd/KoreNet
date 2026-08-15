@@ -4,7 +4,7 @@
 
 Sasfin Bank Vault Escrow Workflow Implementation
 
-Implements: Vault creation â†’ Bank pairing â†’ Joint escrow â†’ 2M ZAR deposit â†’ T+0 drawdown
+Implements: Vault creation → Bank pairing → Joint escrow → 2M ZAR deposit → T+0 drawdown
 
 """
 
@@ -217,7 +217,7 @@ def create_sasfin_vault():
 
 # vault_id = result.get("vaultId")
 
-# logger.info("âœ… SASFIN VAULT CREATED SUCCESSFULLY!")
+# logger.info("✅ SASFIN VAULT CREATED SUCCESSFULLY!")
 
 # logger.info(f"   Vault ID: {vault_id}")
 
@@ -231,7 +231,7 @@ def create_sasfin_vault():
 
 # except RequestException as e:
 
-# logger.error(f"âŒ Vault creation failed: {str(e)}")
+# logger.error(f"❌ Vault creation failed: {str(e)}")
 
 # if hasattr(e, 'response') and e.response:
 
@@ -318,7 +318,7 @@ def create_sasfin_vault():
 
 # pairing_id = result.get("pairingId", f"sasfin-pairing-{datetime.now().strftime('%Y%m%d%H%M%S')}")
 
-# logger.info("âœ… BANK ACCOUNT PAIRING SUCCESSFUL!")
+# logger.info("✅ BANK ACCOUNT PAIRING SUCCESSFUL!")
 
 # logger.info(f"   Pairing ID: {pairing_id}")
 
@@ -332,7 +332,7 @@ def create_sasfin_vault():
 
 # except RequestException as e:
 
-# logger.error(f"âŒ Bank pairing failed: {str(e)}")
+# logger.error(f"❌ Bank pairing failed: {str(e)}")
 
 # if hasattr(e, 'response') and e.response:
 
@@ -487,7 +487,7 @@ def create_sasfin_vault():
 
 # condition_ids = result.get("conditionIds", [])
 
-# logger.info("âœ… JOINT ESCROW INITIALIZED SUCCESSFULLY!")
+# logger.info("✅ JOINT ESCROW INITIALIZED SUCCESSFULLY!")
 
 # logger.info(f"   Escrow ID: {escrow_id}")
 
@@ -503,7 +503,7 @@ def create_sasfin_vault():
 
 # except RequestException as e:
 
-# logger.error(f"âŒ Escrow initialization failed: {str(e)}")
+# logger.error(f"❌ Escrow initialization failed: {str(e)}")
 
 # if hasattr(e, 'response') and e.response:
 
@@ -594,7 +594,7 @@ def create_sasfin_vault():
 
 # transfer_id = result.get("transferId")
 
-# logger.info("âœ… ESCROW DEPOSIT COMPLETED SUCCESSFULLY!")
+# logger.info("✅ ESCROW DEPOSIT COMPLETED SUCCESSFULLY!")
 
 # logger.info(f"   Transfer ID: {transfer_id}")
 
@@ -610,7 +610,7 @@ def create_sasfin_vault():
 
 # except RequestException as e:
 
-# logger.error(f"âŒ Escrow deposit failed: {str(e)}")
+# logger.error(f"❌ Escrow deposit failed: {str(e)}")
 
 # if hasattr(e, 'response') and e.response:
 
@@ -626,7 +626,7 @@ def create_sasfin_vault():
 
 # """Execute T+0 approved drawdown from escrow to bank account"""
 
-# logger.info("âš¡ EXECUTING T+0 ESCROW DRAWDOWN")
+# logger.info("⚡ EXECUTING T+0 ESCROW DRAWDOWN")
 
 
 # headers = {
@@ -691,7 +691,7 @@ def create_sasfin_vault():
 # escrow_result = escrow_response.json()
 
 
-# logger.info("âœ… ESCROW RELEASE SUCCESSFUL!")
+# logger.info("✅ ESCROW RELEASE SUCCESSFUL!")
 
 # logger.info(f"   Transaction ID: {escrow_result.get('transactionId')}")
 
@@ -761,7 +761,7 @@ def create_sasfin_vault():
 # transfer_result = transfer_response.json()
 
 
-# logger.info("âœ… T+0 DRAWDOWN COMPLETED SUCCESSFULLY!")
+# logger.info("✅ T+0 DRAWDOWN COMPLETED SUCCESSFULLY!")
 
 # logger.info(f"   Escrow Release: {escrow_result.get('transactionId')}")
 
@@ -779,7 +779,7 @@ def create_sasfin_vault():
 
 # except RequestException as e:
 
-# logger.error(f"âŒ T+0 drawdown failed: {str(e)}")
+# logger.error(f"❌ T+0 drawdown failed: {str(e)}")
 
 # if hasattr(e, 'response') and e.response:
 
@@ -964,7 +964,7 @@ def create_sasfin_vault():
 
 # logger.info("=" * 80)
 
-# logger.info("WORKFLOW: Vault Creation â†’ Bank Pairing â†’ Joint Escrow â†’ 2M ZAR Deposit â†’ T+0 Drawdown")
+# logger.info("WORKFLOW: Vault Creation → Bank Pairing → Joint Escrow → 2M ZAR Deposit → T+0 Drawdown")
 
 # logger.info("=" * 80)
 
@@ -1017,17 +1017,17 @@ def create_sasfin_vault():
 
 # logger.info("WORKFLOW SUMMARY:")
 
-# logger.info(f"âœ… Vault Created: {vault_id}")
+# logger.info(f"✅ Vault Created: {vault_id}")
 
-# logger.info(f"âœ… Bank Paired: {pairing_id}")
+# logger.info(f"✅ Bank Paired: {pairing_id}")
 
-# logger.info(f"âœ… Escrow Initialized: {escrow_id}")
+# logger.info(f"✅ Escrow Initialized: {escrow_id}")
 
-# logger.info(f"âœ… Escrow Funded: {deposit_transfer_id}")
+# logger.info(f"✅ Escrow Funded: {deposit_transfer_id}")
 
-# logger.info(f"âœ… Escrow Released: {escrow_result.get('transactionId')}")
+# logger.info(f"✅ Escrow Released: {escrow_result.get('transactionId')}")
 
-# logger.info(f"âœ… Bank Transfer: {transfer_result.get('transferId')}")
+# logger.info(f"✅ Bank Transfer: {transfer_result.get('transferId')}")
 
 # logger.info(f"ðŸ“„ Documentation: {doc_filename}")
 
@@ -1056,7 +1056,7 @@ def create_sasfin_vault():
 
 # logger.error("=" * 80)
 
-# logger.error("âŒ SASFIN VAULT ESCROW WORKFLOW FAILED")
+# logger.error("❌ SASFIN VAULT ESCROW WORKFLOW FAILED")
 
 # logger.error("=" * 80)
 
@@ -1073,7 +1073,7 @@ def create_sasfin_vault():
 
 # main()
 
-# Implements: Vault creation â†’ Bank pairing â†’ Joint escrow â†’ 2M ZAR deposit â†’ T+0 drawdown
+# Implements: Vault creation → Bank pairing → Joint escrow → 2M ZAR deposit → T+0 drawdown
 
 # """
 
@@ -1228,7 +1228,7 @@ def create_sasfin_vault():
 
 # vault_id = result.get("vaultId")
 
-# logger.info("âœ… SASFIN VAULT CREATED SUCCESSFULLY!")
+# logger.info("✅ SASFIN VAULT CREATED SUCCESSFULLY!")
 
 # logger.info(f"   Vault ID: {vault_id}")
 
@@ -1242,7 +1242,7 @@ def create_sasfin_vault():
 
 # except RequestException as e:
 
-# logger.error(f"âŒ Vault creation failed: {str(e)}")
+# logger.error(f"❌ Vault creation failed: {str(e)}")
 
 # if hasattr(e, 'response') and e.response:
 
@@ -1323,7 +1323,7 @@ def create_sasfin_vault():
 
 # pairing_id = result.get("pairingId", f"sasfin-pairing-{datetime.now().strftime('%Y%m%d%H%M%S')}")
 
-# logger.info("âœ… BANK ACCOUNT PAIRING SUCCESSFUL!")
+# logger.info("✅ BANK ACCOUNT PAIRING SUCCESSFUL!")
 
 # logger.info(f"   Pairing ID: {pairing_id}")
 
@@ -1337,7 +1337,7 @@ def create_sasfin_vault():
 
 # except RequestException as e:
 
-# logger.error(f"âŒ Bank pairing failed: {str(e)}")
+# logger.error(f"❌ Bank pairing failed: {str(e)}")
 
 # if hasattr(e, 'response') and e.response:
 
@@ -1492,7 +1492,7 @@ def create_sasfin_vault():
 
 # condition_ids = result.get("conditionIds", [])
 
-# logger.info("âœ… JOINT ESCROW INITIALIZED SUCCESSFULLY!")
+# logger.info("✅ JOINT ESCROW INITIALIZED SUCCESSFULLY!")
 
 # logger.info(f"   Escrow ID: {escrow_id}")
 
@@ -1508,7 +1508,7 @@ def create_sasfin_vault():
 
 # except RequestException as e:
 
-# logger.error(f"âŒ Escrow initialization failed: {str(e)}")
+# logger.error(f"❌ Escrow initialization failed: {str(e)}")
 
 # if hasattr(e, 'response') and e.response:
 
@@ -1599,7 +1599,7 @@ def create_sasfin_vault():
 
 # transfer_id = result.get("transferId")
 
-# logger.info("âœ… ESCROW DEPOSIT COMPLETED SUCCESSFULLY!")
+# logger.info("✅ ESCROW DEPOSIT COMPLETED SUCCESSFULLY!")
 
 # logger.info(f"   Transfer ID: {transfer_id}")
 
@@ -1615,7 +1615,7 @@ def create_sasfin_vault():
 
 # except RequestException as e:
 
-# logger.error(f"âŒ Escrow deposit failed: {str(e)}")
+# logger.error(f"❌ Escrow deposit failed: {str(e)}")
 
 # if hasattr(e, 'response') and e.response:
 
@@ -1631,7 +1631,7 @@ def create_sasfin_vault():
 
 # """Execute T+0 approved drawdown from escrow to bank account"""
 
-# logger.info("âš¡ EXECUTING T+0 ESCROW DRAWDOWN")
+# logger.info("⚡ EXECUTING T+0 ESCROW DRAWDOWN")
 
 
 # headers = {
@@ -1696,7 +1696,7 @@ def create_sasfin_vault():
 # escrow_result = escrow_response.json()
 
 
-# logger.info("âœ… ESCROW RELEASE SUCCESSFUL!")
+# logger.info("✅ ESCROW RELEASE SUCCESSFUL!")
 
 # logger.info(f"   Transaction ID: {escrow_result.get('transactionId')}")
 
@@ -1766,7 +1766,7 @@ def create_sasfin_vault():
 # transfer_result = transfer_response.json()
 
 
-# logger.info("âœ… T+0 DRAWDOWN COMPLETED SUCCESSFULLY!")
+# logger.info("✅ T+0 DRAWDOWN COMPLETED SUCCESSFULLY!")
 
 # logger.info(f"   Escrow Release: {escrow_result.get('transactionId')}")
 
@@ -1784,7 +1784,7 @@ def create_sasfin_vault():
 
 # except RequestException as e:
 
-# logger.error(f"âŒ T+0 drawdown failed: {str(e)}")
+# logger.error(f"❌ T+0 drawdown failed: {str(e)}")
 
 # if hasattr(e, 'response') and e.response:
 
@@ -1969,7 +1969,7 @@ def create_sasfin_vault():
 
 # logger.info("=" * 80)
 
-# logger.info("WORKFLOW: Vault Creation â†’ Bank Pairing â†’ Joint Escrow â†’ 2M ZAR Deposit â†’ T+0 Drawdown")
+# logger.info("WORKFLOW: Vault Creation → Bank Pairing → Joint Escrow → 2M ZAR Deposit → T+0 Drawdown")
 
 # logger.info("=" * 80)
 
@@ -2022,17 +2022,17 @@ def create_sasfin_vault():
 
 # logger.info("WORKFLOW SUMMARY:")
 
-# logger.info(f"âœ… Vault Created: {vault_id}")
+# logger.info(f"✅ Vault Created: {vault_id}")
 
-# logger.info(f"âœ… Bank Paired: {pairing_id}")
+# logger.info(f"✅ Bank Paired: {pairing_id}")
 
-# logger.info(f"âœ… Escrow Initialized: {escrow_id}")
+# logger.info(f"✅ Escrow Initialized: {escrow_id}")
 
-# logger.info(f"âœ… Escrow Funded: {deposit_transfer_id}")
+# logger.info(f"✅ Escrow Funded: {deposit_transfer_id}")
 
-# logger.info(f"âœ… Escrow Released: {escrow_result.get('transactionId')}")
+# logger.info(f"✅ Escrow Released: {escrow_result.get('transactionId')}")
 
-# logger.info(f"âœ… Bank Transfer: {transfer_result.get('transferId')}")
+# logger.info(f"✅ Bank Transfer: {transfer_result.get('transferId')}")
 
 # logger.info(f"ðŸ“„ Documentation: {doc_filename}")
 
@@ -2061,7 +2061,7 @@ def create_sasfin_vault():
 
 # logger.error("=" * 80)
 
-# logger.error("âŒ SASFIN VAULT ESCROW WORKFLOW FAILED")
+# logger.error("❌ SASFIN VAULT ESCROW WORKFLOW FAILED")
 
 # logger.error("=" * 80)
 

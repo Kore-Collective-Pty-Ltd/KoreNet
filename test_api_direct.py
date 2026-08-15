@@ -17,7 +17,7 @@ def test_api_direct():
 
     token = os.getenv("JWT_BEARER")
     if not token:
-        print("âŒ JWT_BEARER environment variable not set")
+        print("❌ JWT_BEARER environment variable not set")
         return False
 
     headers = {

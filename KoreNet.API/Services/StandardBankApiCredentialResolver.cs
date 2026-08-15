@@ -1,3 +1,5 @@
+using System.Security.Cryptography.X509Certificates;
+
 namespace KoreNet.API.Services;
 
 /// <summary>
@@ -76,6 +78,50 @@ public static class StandardBankApiCredentialResolver
         "StandardBankApi:AuthUrl",
         "StandardBankApi__AuthUrl",
         "STANDARD_BANK_AUTH_URL",
+    ];
+
+    // --- Mutual-TLS transport certificate (bank-issued QWAC/OBWAC, base64 PKCS#12) ---
+
+    private static readonly string[] TransportCertificateKeys =
+    [
+        "StandardBankApi:TransportCertificatePfxBase64",
+        "StandardBankApi__TransportCertificatePfxBase64",
+        "STANDARD_BANK_TRANSPORT_CERT_PFX_BASE64",
+        "STANDARDBANK-TRANSPORT-CERT-PFX",
+        "bank-standardbank-transport-cert-pfx",
+    ];
+
+    private static readonly string[] TransportCertificatePasswordKeys =
+    [
+        "StandardBankApi:TransportCertificatePassword",
+        "StandardBankApi__TransportCertificatePassword",
+        "STANDARD_BANK_TRANSPORT_CERT_PASSWORD",
+        "STANDARDBANK-TRANSPORT-CERT-PASSWORD",
+        "bank-standardbank-transport-cert-password",
+    ];
+
+    private static readonly string[] TrustedTopologyKeys =
+    [
+        "StandardBankApi:TrustedTopology",
+        "StandardBankApi__TrustedTopology",
+        "STANDARD_BANK_TRUSTED_TOPOLOGY",
+        "STANDARD-BANK-TRUSTED-TOPOLOGY",
+    ];
+
+    private static readonly string[] TrustedTopologyReferenceKeys =
+    [
+        "StandardBankApi:TrustedTopologyReference",
+        "StandardBankApi__TrustedTopologyReference",
+        "STANDARD_BANK_TRUSTED_TOPOLOGY_REFERENCE",
+        "STANDARD-BANK-TRUSTED-TOPOLOGY-REFERENCE",
+    ];
+
+    private static readonly string[] ApNumberKeys =
+    [
+        "KoreNet:ApNumber",
+        "KORENET_AP_NUMBER",
+        "KORENET_ASN",
+        "KORENET-AP-NUMBER",
     ];
 
     // --- Sandbox rail credential sets (independent from production) ---
@@ -162,7 +208,15 @@ public static class StandardBankApiCredentialResolver
         "bank-standardbank-h2h-base-url",
     ];
 
-    private const string H2HDefault = "https://standardbank.bank.korenet.cloud";
+    private static readonly string[] H2HAuthUrlKeys =
+    [
+        "StandardBankApi:H2H:AuthUrl",
+        "StandardBankApi__H2H__AuthUrl",
+        "STANDARD_BANK_H2H_AUTH_URL",
+        "STANDARD-BANK-H2H-AUTH-URL",
+        "STANDARDBANK-H2H-AUTH-URL",
+        "bank-standardbank-h2h-auth-url",
+    ];
 
     /// <summary>Key Vault / config alias prefix for a rail's secret set.</summary>
     public static string AliasPrefix(StandardBankRail rail) => rail switch
@@ -207,7 +261,10 @@ public static class StandardBankApiCredentialResolver
     public static string ResolveBaseUrl(IConfiguration configuration, StandardBankRail rail) => rail switch
     {
         StandardBankRail.Sandbox => FirstNonEmpty(ResolveFromConfiguration(configuration, SandboxBaseUrlKeys)) ?? SandboxEdgeDefault,
-        StandardBankRail.H2H => FirstNonEmpty(ResolveFromConfiguration(configuration, H2HBaseUrlKeys)) ?? H2HDefault,
+        StandardBankRail.H2H => ResolveRequiredHttpsUrl(
+            configuration,
+            H2HBaseUrlKeys,
+            "STANDARD-BANK-H2H-API-BASE-URL"),
         _ => ResolveBaseUrl(configuration),
     };
 
@@ -227,11 +284,113 @@ public static class StandardBankApiCredentialResolver
         FirstNonEmpty(ResolveFromConfiguration(configuration, AuthUrlKeys))
         ?? "https://identity.standardbank.co.za/oauth2/token";
 
-    public static bool RequiresSovereignStackPath(IConfiguration configuration) =>
-        Truthy(configuration["StandardBankApi:UseSovereignStack"])
-        || Truthy(configuration["FOURONE7_REQUIRE_SOVEREIGN_STACK"])
-        || Truthy(Environment.GetEnvironmentVariable("FOURONE7_REQUIRE_SOVEREIGN_STACK"))
-        || Truthy(Environment.GetEnvironmentVariable("StandardBankApi__UseSovereignStack"));
+    public static string ResolveAuthUrl(IConfiguration configuration, StandardBankRail rail) =>
+        rail == StandardBankRail.H2H
+            ? ResolveRequiredHttpsUrl(
+                configuration,
+                H2HAuthUrlKeys,
+                "STANDARD-BANK-H2H-AUTH-URL")
+            : ResolveAuthUrl(configuration);
+
+    /// <summary>
+    /// Loads the bank-issued transport certificate (QWAC/OBWAC) used for mutual TLS to
+    /// Standard Bank's gateway. Returns null when none is provisioned. KoreNet-internal
+    /// certificates are NOT a substitute: Standard Bank's edge will reject any chain it
+    /// did not issue, so a missing certificate must surface as a transport failure rather
+    /// than a silent fallback to one-way TLS.
+    /// </summary>
+    public static X509Certificate2? ResolveTransportCertificate(IConfiguration configuration)
+    {
+        var pfxBase64 = FirstNonEmpty(ResolveFromConfiguration(configuration, TransportCertificateKeys));
+        if (string.IsNullOrWhiteSpace(pfxBase64))
+        {
+            return null;
+        }
+
+        byte[] pfxBytes;
+        try
+        {
+            pfxBytes = Convert.FromBase64String(pfxBase64.Trim());
+        }
+        catch (FormatException ex)
+        {
+            throw new InvalidOperationException(
+                "Standard Bank transport certificate is not valid base64 PKCS#12 material.", ex);
+        }
+
+        var password = FirstNonEmpty(ResolveFromConfiguration(configuration, TransportCertificatePasswordKeys));
+        try
+        {
+            return X509CertificateLoader.LoadPkcs12(pfxBytes, password);
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException(
+                "Standard Bank transport certificate could not be loaded (bad password or corrupt PKCS#12).", ex);
+        }
+    }
+
+    /// <summary>True when a bank-issued transport certificate is provisioned.</summary>
+    public static bool IsTransportCertificateConfigured(IConfiguration configuration) =>
+        !string.IsNullOrWhiteSpace(
+            FirstNonEmpty(ResolveFromConfiguration(configuration, TransportCertificateKeys)));
+
+    public static string? ResolveApNumber(IConfiguration configuration) =>
+        FirstNonEmpty(ResolveFromConfiguration(configuration, ApNumberKeys));
+
+    public static string? ResolveTrustedTopologyReference(IConfiguration configuration) =>
+        FirstNonEmpty(ResolveFromConfiguration(configuration, TrustedTopologyReferenceKeys));
+
+    public static bool IsTrustedTopologyConfigured(IConfiguration configuration) =>
+        Truthy(FirstNonEmpty(ResolveFromConfiguration(configuration, TrustedTopologyKeys)))
+        && !string.IsNullOrWhiteSpace(ResolveApNumber(configuration));
+
+    /// <summary>
+    /// Fail-closed guard for mutual TLS. Standard Bank's production gateway requires a
+    /// bank-issued client certificate; transmitting without one yields an opaque TLS
+    /// handshake failure. The sovereign-edge path terminates inside KoreNet and is exempt.
+    /// </summary>
+    public static void EnsureTransportSecurityConfigured(
+        IConfiguration configuration,
+        StandardBankRail rail = StandardBankRail.Production)
+    {
+        if ((rail != StandardBankRail.H2H && RequiresSovereignStackPath(configuration))
+            || IsTransportCertificateConfigured(configuration)
+            || IsTrustedTopologyConfigured(configuration))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException(
+            "Standard Bank transport authentication is not provisioned. Either supply the "
+            + "bank-issued QWAC/OBWAC as base64 PKCS#12 in Key Vault alias "
+            + "STANDARDBANK-TRANSPORT-CERT-PFX (with STANDARDBANK-TRANSPORT-CERT-PASSWORD), or "
+            + "set StandardBankApi:TrustedTopology=true together with the KORENET_AP_NUMBER "
+            + "that Standard Bank allowlisted. OAuth remains mandatory on both paths.");
+    }
+
+    /// <summary>
+    /// True when Standard Bank calls route to the KoreNet sovereign edge instead of the bank
+    /// directly. An explicit per-bank setting wins over the fleet-wide flag; without that
+    /// precedence StandardBankApi:UseSovereignStack=false cannot turn the edge path off while
+    /// FOURONE7_REQUIRE_SOVEREIGN_STACK is set.
+    /// </summary>
+    public static bool RequiresSovereignStackPath(IConfiguration configuration)
+    {
+        var perBank = FirstNonEmpty(new[]
+        {
+            configuration["StandardBankApi:UseSovereignStack"],
+            Environment.GetEnvironmentVariable("StandardBankApi__UseSovereignStack"),
+        });
+
+        if (!string.IsNullOrWhiteSpace(perBank))
+        {
+            return Truthy(perBank);
+        }
+
+        return Truthy(configuration["FOURONE7_REQUIRE_SOVEREIGN_STACK"])
+            || Truthy(Environment.GetEnvironmentVariable("FOURONE7_REQUIRE_SOVEREIGN_STACK"));
+    }
 
     public static void EnsureOAuthConfigured(IConfiguration configuration)
     {
@@ -268,6 +427,29 @@ public static class StandardBankApiCredentialResolver
             + $"POST /api/v1/standardbank/h2h/credentials (rail={railName}) with the confirmation "
             + $"phrase, or mount the corresponding Key Vault aliases in koreconfigsa "
             + $"({prefix}-CLIENT-ID / {prefix}-CLIENT-SECRET / {prefix}-API-KEY).");
+    }
+
+    private static string ResolveRequiredHttpsUrl(
+        IConfiguration configuration,
+        IEnumerable<string> keys,
+        string canonicalAlias)
+    {
+        var value = FirstNonEmpty(ResolveFromConfiguration(configuration, keys));
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            throw new InvalidOperationException(
+                $"Standard Bank H2H endpoint {canonicalAlias} is not configured. "
+                + "Use the bank-supplied endpoint; KoreNet does not guess bank hostnames.");
+        }
+
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri)
+            || uri.Scheme != Uri.UriSchemeHttps)
+        {
+            throw new InvalidOperationException(
+                $"Standard Bank H2H endpoint {canonicalAlias} must be an absolute HTTPS URL.");
+        }
+
+        return uri.ToString();
     }
 
     /// <summary>True only when BOTH the production and sandbox rails have their credentials captured.</summary>
@@ -345,7 +527,9 @@ public static class StandardBankApiCredentialResolver
         return null;
     }
 
-    private static IEnumerable<string?> ResolveFromConfiguration(IConfiguration configuration, string[] keys)
+    private static IEnumerable<string?> ResolveFromConfiguration(
+        IConfiguration configuration,
+        IEnumerable<string> keys)
     {
         foreach (var key in keys)
         {

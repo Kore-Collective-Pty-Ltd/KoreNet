@@ -52,6 +52,13 @@ from typing import Any, Dict, List, Optional, Tuple
 import requests
 from requests.exceptions import RequestException
 
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from bank_acknowledgement_guard import (  # noqa: E402
+    require_verified_bank_acknowledgement,
+)
+
 try:
     import jwt as pyjwt
 except ImportError:
@@ -805,7 +812,10 @@ class FPSTransferOrchestrator:
                 },
             },
             "visibility_status": "VISIBLE",
-            "spendable_status": "SPENDABLE",
+            # Spendability is the account-holding bank's statement; was a literal.
+            "spendable_confirmation": require_verified_bank_acknowledgement(
+                BENEFICIARY_ACCOUNT["bankName"], self.uetr
+            ),
             "ledger_status": "POSTED",
             "fund_location": {
                 "current_holder": BENEFICIARY_ACCOUNT["bankName"],

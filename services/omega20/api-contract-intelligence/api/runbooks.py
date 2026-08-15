@@ -14,12 +14,7 @@ from __future__ import annotations
 
 from typing import List
 
-from .models import (
-    ChangeType,
-    Deprecation,
-    OperationChange,
-    RunbookProposal,
-)
+from .models import ChangeType, Deprecation, OperationChange, RunbookProposal
 
 RB_BLOCK_BREAKING = "RB-API-BLOCK-BREAKING-CHANGE-001"
 RB_VERSION_BUMP = "RB-API-VERSION-BUMP-001"

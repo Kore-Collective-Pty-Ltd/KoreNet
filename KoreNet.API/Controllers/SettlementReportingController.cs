@@ -26,7 +26,7 @@ namespace KoreNet.API.Controllers
     /// previous public dashboard surface.
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
     public class SettlementReportingController : ControllerBase
     {
         private readonly ISettlementQueryService _settlement;

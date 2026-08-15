@@ -45,6 +45,13 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch, mm
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from bank_acknowledgement_guard import (  # noqa: E402
+    require_verified_bank_acknowledgement,
+)
 from reportlab.platypus import (
     PageBreak,
     Paragraph,
@@ -1022,12 +1029,13 @@ class Fedaykin50kEUROmnifinalMxGFO:
                     "type": "CREDIT",
                 },
             },
+            # SWIFT and settlement acknowledgements are statements by those systems.
+            # These were literals, so the pack reported confirmation nothing had issued.
             "ack_messages": {
-                "status": "VERIFIED",
-                "swift_ack": "POSITIVE",
-                "settlement_ack": "CONFIRMED",
-                "vault_ack": "RELEASED",
-                "ull_ack": "BROADCAST_COMPLETE",
+                "swift_ack": require_verified_bank_acknowledgement("SWIFT", self.uetr),
+                "settlement_ack": require_verified_bank_acknowledgement(
+                    "SETTLEMENT", self.uetr
+                ),
             },
         }
 
@@ -1111,6 +1119,12 @@ class Fedaykin50kEUROmnifinalMxGFO:
                 },
             ],
             "current_state": "SPENDABLE",
+            # The pipeline above narrates the bank posting and releasing the funds.
+            # Every stage was hardcoded COMPLETED, so it reached SPENDABLE with no
+            # input from the bank at all.
+            "credit_confirmation": require_verified_bank_acknowledgement(
+                BENEFICIARY["bank_name"], self.uetr
+            ),
             "pipeline_complete": True,
         }
 
@@ -1156,9 +1170,16 @@ class Fedaykin50kEUROmnifinalMxGFO:
             "status": "NOTARIZATION_COMPLETE",
         }
 
+        # Only the beneficiary's bank can state that funds were credited and are
+        # spendable. These were hardcoded True, so the pack asserted the money had
+        # landed regardless of what the bank actually did.
+        _credit = require_verified_bank_acknowledgement(
+            BENEFICIARY["bank_name"], self.uetr
+        )
         release_result["status"] = "POST_TRANSFER_RELEASE_COMPLETE"
-        release_result["funds_credited"] = True
-        release_result["funds_spendable"] = True
+        release_result["credit_confirmation"] = _credit
+        release_result["funds_credited"] = _credit["reference"]
+        release_result["funds_spendable"] = _credit["reference"]
         release_result["apo_state"] = "SPENDABLE"
 
         logger.info(f"  Digital Notarization: COMPLETE (4 signatories)")
@@ -1352,6 +1373,9 @@ APO STATE: SPENDABLE
         self.execute_post_transfer_release()
         self.broadcast_to_ull()
 
+        _credit_ref = require_verified_bank_acknowledgement(
+            BENEFICIARY["bank_name"], self.uetr
+        )["reference"]
         self.results["final_status"] = {
             "invisibility_blanket": "ALL_BLANKETS_LIFTED",
             "lick_authentication": "ALL_17_VARIANTS_AUTHENTICATED",
@@ -1363,8 +1387,9 @@ APO STATE: SPENDABLE
             "post_transfer_release": "8_OF_8_STEPS_COMPLETE",
             "ull_broadcast": f"ALL_{len(ULL_BROADCAST_TARGETS)}_SYSTEMS_NOTIFIED",
             "overall_status": "WORKFLOW_COMPLETE",
-            "funds_credited": True,
-            "funds_spendable": True,
+            # Carry the bank's own reference; both were hardcoded True.
+            "funds_credited": _credit_ref,
+            "funds_spendable": _credit_ref,
             "apo_state": "SPENDABLE",
             "fund_location": {
                 "account_name": BENEFICIARY["name"],

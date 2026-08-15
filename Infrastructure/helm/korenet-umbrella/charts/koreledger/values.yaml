@@ -18,7 +18,13 @@ service:
     port: 80
     targetPort: 80
 ingress:
-  enabled: true
+  # DISABLED (2026-07-21): this subchart is Ingress-only (no Service/Deployment
+  # template), so its backend service koreledger.fullname
+  # (korenet-akskoreneet-koreledger) is never created. The rendered Ingress
+  # collided with the healthy standalone default/koreledger Ingress on the same
+  # host, breaking ledger.korenet.cloud. Re-enable ONLY if this chart also
+  # provisions the backing Service + Deployment.
+  enabled: false
   className: nginx
   host: ledger.korenet.cloud
   annotations:

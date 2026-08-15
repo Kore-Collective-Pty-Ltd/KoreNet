@@ -5,6 +5,16 @@ Adds the missing Final Pack to ncd_proof_packs_new_entities_20260424_233247/gold
 using the exact IDs and hashes from the existing certificate JSON.
 """
 import os
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import sys
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
@@ -437,6 +447,9 @@ def build_elements():
 # ---------------------------------------------------------------------------
 
 def main():
+    require_verified_custody_registration(
+        "CLEARSTREAM", "GS-NCD-500BUSD-5Y-20260424-9D9046B5"
+    )
     print(f"\nGenerating: {os.path.basename(OUTPUT_FILE)}")
     doc = SimpleDocTemplate(
         OUTPUT_FILE,

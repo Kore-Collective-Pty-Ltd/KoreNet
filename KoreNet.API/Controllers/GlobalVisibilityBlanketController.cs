@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 namespace KoreNet.API.Controllers
 {
     /// <summary>
-    /// Global invisibility blanket lift � all accounts, all LICK/UV variants, ULL broadcast.
+    /// Global invisibility blanket lift - all accounts, all LICK/UV variants, ULL broadcast.
     /// </summary>
     [ApiController]
     [Route("api/v1/visibility")]

@@ -101,6 +101,12 @@ except ImportError:
 
 # Add tools directory to path for ISIN registry
 sys.path.insert(0, str(Path(__file__).parent / "tools"))
+
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(0, str(Path(__file__).parent / "services" / "shared"))
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
 try:
     from isin_registry import ISINRegistry, generate_valid_isin, validate_isin
 except ImportError:
@@ -814,6 +820,7 @@ def generate_ncd_certificate_pdf(
     output_dir: Path,
 ) -> str:
     """Generate NCD Certificate PDF with Term Sheet"""
+    require_verified_custody_registration("CLEARSTREAM", ncd_data["isin"])
     timestamp = get_timestamp()
     filename = f"{bank_key.upper()}_NCD_Certificate_{ncd_data['ncdNumber']}_{timestamp.strftime('%Y%m%d_%H%M%S')}.pdf"
     filepath = output_dir / filename

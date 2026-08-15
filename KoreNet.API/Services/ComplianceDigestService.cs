@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.Audit;
-using Fabric.Data.Services;
 using KoreVault.Master.Services;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services
@@ -21,26 +22,23 @@ namespace KoreNet.API.Services
     {
         private readonly ILogger<ComplianceDigestService> _logger;
         private readonly IAuditTrail _auditTrail;
-        private readonly IKoreIdDisplayService _koreIdDisplayService;
         private readonly IKoreVaultMasterService _masterService;
-        private readonly VaultGrpcService _vaultGrpcService;
         private readonly IConfigMapVaultService _configMapVaultService;
+        private readonly IConfiguration _configuration;
 
 
         public ComplianceDigestService(
             ILogger<ComplianceDigestService> logger,
             IAuditTrail auditTrail,
-            IKoreIdDisplayService koreIdDisplayService,
             IKoreVaultMasterService masterService,
-            VaultGrpcService vaultGrpcService,
-            IConfigMapVaultService configMapVaultService)
+            IConfigMapVaultService configMapVaultService,
+            IConfiguration configuration)
         {
             _logger = logger;
             _auditTrail = auditTrail;
-            _koreIdDisplayService = koreIdDisplayService;
             _masterService = masterService;
-            _vaultGrpcService = vaultGrpcService;
             _configMapVaultService = configMapVaultService;
+            _configuration = configuration;
         }
 
         public async Task<ComplianceDigestResult> GenerateComplianceDigestAsync()
@@ -49,7 +47,7 @@ namespace KoreNet.API.Services
             var timestamp = DateTime.UtcNow;
 
             var vaultMappings = await _configMapVaultService.LoadVaultMappingsAsync();
-            var institutionalMappings = await ConvertToInstitutionalMappingsAsync(vaultMappings);
+            var institutionalMappings = ConvertToInstitutionalMappings(vaultMappings);
 
             await _auditTrail.LogAsync("ComplianceDigestGeneration", new
             {
@@ -58,31 +56,29 @@ namespace KoreNet.API.Services
                 vaultCount = institutionalMappings.Count
             });
 
-            var systemStatus = await _masterService.GetSystemStatusAsync();
             var vaultStatuses = new List<VaultComplianceEntry>();
 
             foreach (var mapping in institutionalMappings)
             {
-                var vaultStatus = await GetVaultComplianceStatusAsync(mapping.Key);
-                var bankPairingStatus = await GetBankPairingStatusAsync(mapping.Key);
+                var vaultStatus = await EvaluateCompliancePolicyAsync(mapping.Key, mapping.Value);
+                var bankPairingStatus = CreateBankPairingStatus(mapping.Value);
 
                 var actualStatus = DetermineActualStatus(vaultStatus, bankPairingStatus, mapping.Value);
-                var localIds = await GenerateLocalIdsAsync(mapping.Key, mapping.Value);
-                var vaultKoreId = await GenerateVaultKoreIdAsync(mapping.Key);
+                var configEntry = vaultMappings[mapping.Key];
 
                 vaultStatuses.Add(new VaultComplianceEntry
                 {
                     VaultName = mapping.Key,
                     BankName = mapping.Value.BankName,
                     SwiftCode = mapping.Value.SwiftCode,
-                    KoreId = vaultKoreId,
-                    LocalIds = localIds,
+                    KoreId = string.Empty,
+                    LocalIds = configEntry.LocalIds ?? Array.Empty<string>(),
                     ExpectedStatus = mapping.Value.ExpectedStatus,
                     ActualStatus = actualStatus,
                     StatusText = GetStatusText(actualStatus),
                     LastUpdated = vaultStatus?.LastUpdated ?? timestamp,
                     ComplianceScore = vaultStatus?.ComplianceScore ?? 0.0,
-                    BankPairingId = bankPairingStatus?.PairingId,
+                    BankPairingId = bankPairingStatus.PairingId,
                     Jurisdiction = mapping.Value.Jurisdiction
                 });
             }
@@ -91,22 +87,24 @@ namespace KoreNet.API.Services
             {
                 DigestId = digestId,
                 GeneratedAt = timestamp,
-                SystemVersion = systemStatus.Version,
-                SystemStatus = systemStatus.Status,
-                MasterVaultId = systemStatus.MasterVault.VaultId,
-                MasterVaultBalance = systemStatus.MasterVault.CurrentBalance,
+                SystemVersion = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "configuration-audit-v1",
+                SystemStatus = "READ_ONLY_CONFIGURATION_AUDIT",
+                MasterVaultId = _configuration["KoreVault:MasterVaultId"]
+                    ?? _configuration["KOREVAULT_MASTER_VAULT_ID"]
+                    ?? "NOT_CONFIGURED",
+                MasterVaultBalance = "UNAVAILABLE_READ_ONLY",
                 VaultEntries = vaultStatuses,
                 ComplianceSummary = GenerateComplianceSummary(vaultStatuses),
-                NextAuditDate = systemStatus.LastAudit.AddDays(90)
+                NextAuditDate = timestamp.AddDays(90)
             };
 
             await _auditTrail.LogAsync("ComplianceDigestCompleted", new
             {
                 digestId,
                 vaultCount = vaultStatuses.Count,
-                syncedCount = vaultStatuses.Count(v => v.ActualStatus == "SYNCED"),
-                pendingCount = vaultStatuses.Count(v => v.ActualStatus == "PENDING_BANK_ID"),
-                blockedCount = vaultStatuses.Count(v => v.ActualStatus == "BLOCKED_SIGNATURES")
+                pendingVerificationCount = vaultStatuses.Count(v => v.ActualStatus == "PENDING_BANK_VERIFICATION"),
+                complianceFailureCount = vaultStatuses.Count(v => v.ActualStatus == "COMPLIANCE_FAILED"),
+                configurationGapCount = vaultStatuses.Count(v => v.ActualStatus == "CONFIGURATION_GAP")
             });
 
             return result;
@@ -114,136 +112,139 @@ namespace KoreNet.API.Services
 
         public async Task<VaultComplianceStatus> GetVaultComplianceStatusAsync(string vaultId)
         {
+            var vaultMappings = await _configMapVaultService.LoadVaultMappingsAsync();
+            var institutionalMappings = ConvertToInstitutionalMappings(vaultMappings);
+
+            if (!institutionalMappings.TryGetValue(vaultId, out var mapping))
+            {
+                await _auditTrail.LogAsync("ComplianceDigestUnknownVault", new
+                {
+                    vaultId,
+                    errorType = "UNKNOWN_VAULT",
+                    timestamp = DateTime.UtcNow
+                });
+                return new VaultComplianceStatus
+                {
+                    KoreId = vaultId,
+                    IsCompliant = false,
+                    ComplianceScore = 0.0,
+                    LastUpdated = DateTime.UtcNow,
+                    ValidationResults = new[] { "UNKNOWN_VAULT" }
+                };
+            }
+
+            return await EvaluateCompliancePolicyAsync(vaultId, mapping);
+        }
+
+        private async Task<VaultComplianceStatus> EvaluateCompliancePolicyAsync(
+            string vaultId,
+            InstitutionalVaultMapping mapping)
+        {
             try
             {
-                var vaultMappings = await _configMapVaultService.LoadVaultMappingsAsync();
-                var institutionalMappings = await ConvertToInstitutionalMappingsAsync(vaultMappings);
-
                 var complianceRequest = new KoreVault.Master.Models.ComplianceRequest
                 {
-                    TransactionId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    Amount = 1000000, // Standard compliance check amount
-                    Jurisdiction = institutionalMappings.ContainsKey(vaultId) ? institutionalMappings[vaultId].Jurisdiction : "ZA"
+                    TransactionId = "COMPLIANCE-DIGEST-POLICY-PROBE",
+                    Amount = 0,
+                    Currency = "N/A",
+                    Jurisdiction = mapping.Jurisdiction,
+                    SourceAccount = vaultId,
+                    DestinationAccount = vaultId
                 };
 
                 var complianceResult = await _masterService.ValidateComplianceAsync(complianceRequest);
+                var validationResults = complianceResult.ValidationResults?
+                    .Select(result => result.CheckType)
+                    .Where(checkType => !string.IsNullOrWhiteSpace(checkType))
+                    .ToList() ?? new List<string>();
+                validationResults.Insert(0, "POLICY_EVALUATED");
 
                 return new VaultComplianceStatus
                 {
-                    KoreId = complianceRequest.TransactionId,
+                    KoreId = vaultId,
                     IsCompliant = complianceResult.IsCompliant,
                     ComplianceScore = complianceResult.ComplianceScore,
                     LastUpdated = DateTime.UtcNow,
-                    ValidationResults = complianceResult.ValidationResults?.Select(r => r.CheckType).ToArray() ?? Array.Empty<string>()
+                    ValidationResults = validationResults.ToArray()
                 };
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to get vault compliance status for {VaultId}", vaultId);
+                _logger.LogError(ex, "Compliance policy evaluation failed closed for vault {VaultId}", vaultId);
+                await _auditTrail.LogAsync("ComplianceDigestPolicyEvaluationFailed", new
+                {
+                    vaultId,
+                    errorType = ex.GetType().Name,
+                    timestamp = DateTime.UtcNow
+                });
+
                 return new VaultComplianceStatus
                 {
-                    KoreId = "ERROR",
+                    KoreId = vaultId,
                     IsCompliant = false,
                     ComplianceScore = 0.0,
                     LastUpdated = DateTime.UtcNow,
-                    ValidationResults = new[] { "ERROR" }
+                    ValidationResults = new[] { "POLICY_EVALUATION_ERROR" }
                 };
             }
         }
 
         public async Task<BankPairingStatus> GetBankPairingStatusAsync(string vaultId)
         {
-            var pairingId = $"PAIR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {
                 var vaultMappings = await _configMapVaultService.LoadVaultMappingsAsync();
-                var institutionalMappings = await ConvertToInstitutionalMappingsAsync(vaultMappings);
+                var institutionalMappings = ConvertToInstitutionalMappings(vaultMappings);
 
-                if (!institutionalMappings.ContainsKey(vaultId))
-                    return null;
-
-                var mapping = institutionalMappings[vaultId];
-
-                // PRODUCTION: Query bank pairing status from vault service
-                _logger.LogInformation("PRODUCTION: Getting bank pairing status for vault {VaultId}", vaultId);
-                
-                // Return bank pairing status based on vault mapping configuration
-                // Actual vault status would be queried via gRPC in production with proper channel setup
-                return new BankPairingStatus
+                if (!institutionalMappings.TryGetValue(vaultId, out var mapping))
                 {
-                    PairingId = pairingId,
-                    BankName = mapping.BankName,
-                    SwiftCode = mapping.SwiftCode,
-                    IsPaired = !string.IsNullOrEmpty(mapping.SwiftCode),
-                    PairingDate = DateTime.UtcNow,
-                    Status = !string.IsNullOrEmpty(mapping.SwiftCode) ? "ACTIVE" : "PENDING"
-                };
+                    return new BankPairingStatus { Status = "UNKNOWN_VAULT" };
+                }
+
+                return CreateBankPairingStatus(mapping);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to get bank pairing status for {VaultId}", vaultId);
-                return null;
+                _logger.LogError(ex, "Bank pairing configuration audit failed closed for vault {VaultId}", vaultId);
+                await _auditTrail.LogAsync("ComplianceDigestBankPairingAuditFailed", new
+                {
+                    vaultId,
+                    errorType = ex.GetType().Name,
+                    timestamp = DateTime.UtcNow
+                });
+                return new BankPairingStatus { Status = "CONFIGURATION_ERROR" };
             }
         }
 
-        private string DetermineActualStatus(VaultComplianceStatus vaultStatus, BankPairingStatus bankStatus, InstitutionalVaultMapping mapping)
+        private static BankPairingStatus CreateBankPairingStatus(InstitutionalVaultMapping mapping)
         {
-            if (vaultStatus == null || !vaultStatus.IsCompliant)
-                return "BLOCKED_SIGNATURES";
+            var hasConfiguredSwiftCode = !string.IsNullOrWhiteSpace(mapping.SwiftCode)
+                && !string.Equals(mapping.SwiftCode, "UNKNOWN", StringComparison.OrdinalIgnoreCase);
 
-            if (bankStatus == null || !bankStatus.IsPaired)
-                return "PENDING_BANK_ID";
-
-            if (vaultStatus.ComplianceScore >= 0.95 && bankStatus.IsPaired)
-                return "SYNCED";
-
-            return mapping.ExpectedStatus;
-        }
-
-        private async Task<string> GenerateVaultKoreIdAsync(string vaultName)
-        {
-            var currency = GetVaultCurrency(vaultName);
-            var koreId = await _koreIdDisplayService.GenerateKoreIdDisplayAsync("01", null, currency);
-
-            if (string.IsNullOrEmpty(koreId) || koreId.Length < 10)
+            return new BankPairingStatus
             {
-                _logger.LogWarning($"Generated invalid KoreId for vault {vaultName}: {koreId}");
-                return await _koreIdDisplayService.GenerateKoreIdDisplayAsync("01", null, "USD");
-            }
-
-            return koreId;
-        }
-
-        private string GetVaultCurrency(string vaultName)
-        {
-            return vaultName switch
-            {
-                "NBD" => "AED",
-                "Sasfin" => "ZAR",
-                "Capitec" => "ZAR",
-                "Investec" => "ZAR",
-                "Garland_Holdings" => "ZAR",
-                "BNYM" => "USD",
-                "Millennium_BIM" => "USD",
-                _ => "USD"
+                PairingId = string.Empty,
+                BankName = mapping.BankName,
+                SwiftCode = mapping.SwiftCode,
+                IsPaired = false,
+                PairingDate = null,
+                Status = hasConfiguredSwiftCode ? "CONFIGURED_UNVERIFIED" : "NOT_CONFIGURED"
             };
         }
 
-        private async Task<string[]> GenerateLocalIdsAsync(string vaultName, InstitutionalVaultMapping mapping)
+        private static string DetermineActualStatus(VaultComplianceStatus vaultStatus, BankPairingStatus bankStatus, InstitutionalVaultMapping mapping)
         {
-            var baseId = $"{mapping.LocalIdPrefix}-{DateTime.UtcNow:yyyyMM}";
+            if (string.IsNullOrWhiteSpace(mapping.SwiftCode)
+                || string.Equals(mapping.SwiftCode, "UNKNOWN", StringComparison.OrdinalIgnoreCase))
+                return "CONFIGURATION_GAP";
 
-            return vaultName switch
-            {
-                "NBD" => new[] { $"{baseId}-0097745-{mapping.Jurisdiction}" },
-                "Sasfin" => new[] { $"{baseId}-001", $"{baseId}-002" },
-                "Millennium_BIM" => new[] { $"{baseId}-RES-060B", $"{baseId}-CALL-050B" },
-                "Capitec" => new[] { $"{baseId}-004" },
-                "Investec" => new[] { $"{baseId}-007" },
-                "BNYM" => new[] { $"{baseId}-ESC-002" },
-                "Garland_Holdings" => new[] { $"{baseId}-003" },
-                _ => new[] { $"{baseId}-001" }
-            };
+            if (!vaultStatus.IsCompliant)
+                return "COMPLIANCE_FAILED";
+
+            if (!bankStatus.IsPaired)
+                return "PENDING_BANK_VERIFICATION";
+
+            return "VERIFIED";
         }
 
         private string GetStatusText(string status)
@@ -251,8 +252,9 @@ namespace KoreNet.API.Services
             return status switch
             {
                 "SYNCED" => "✅ Fully Synced & Bank ID Assigned",
-                "PENDING_BANK_ID" => "🟡 Synced but Pending Bank ID",
-                "BLOCKED_SIGNATURES" => "🔴 Not Fully Synced / No Bank ID",
+                "PENDING_BANK_VERIFICATION" => "Bank configuration present; external pairing not verified",
+                "COMPLIANCE_FAILED" => "Compliance policy evaluation failed closed",
+                "CONFIGURATION_GAP" => "Required bank configuration is missing or unknown",
                 _ => "⚠ Unknown status"
             };
         }
@@ -263,9 +265,12 @@ namespace KoreNet.API.Services
             {
                 TotalVaults = entries.Count,
                 SyncedVaults = entries.Count(e => e.ActualStatus == "SYNCED"),
-                PendingBankId = entries.Count(e => e.ActualStatus == "PENDING_BANK_ID"),
-                BlockedSignatures = entries.Count(e => e.ActualStatus == "BLOCKED_SIGNATURES"),
-                AverageComplianceScore = entries.Average(e => e.ComplianceScore),
+                PendingBankId = entries.Count(e => e.ActualStatus == "PENDING_BANK_VERIFICATION"),
+                BlockedSignatures = entries.Count(e => e.ActualStatus == "COMPLIANCE_FAILED" || e.ActualStatus == "CONFIGURATION_GAP"),
+                PendingBankVerification = entries.Count(e => e.ActualStatus == "PENDING_BANK_VERIFICATION"),
+                ComplianceFailures = entries.Count(e => e.ActualStatus == "COMPLIANCE_FAILED"),
+                ConfigurationGaps = entries.Count(e => e.ActualStatus == "CONFIGURATION_GAP"),
+                AverageComplianceScore = entries.Count == 0 ? 0.0 : entries.Average(e => e.ComplianceScore),
                 HighRiskVaults = entries.Where(e => e.ComplianceScore < 0.8).Select(e => e.VaultName).ToArray(),
                 NextActions = GenerateNextActions(entries)
             };
@@ -275,16 +280,22 @@ namespace KoreNet.API.Services
         {
             var actions = new List<string>();
 
-            var pendingBankId = entries.Where(e => e.ActualStatus == "PENDING_BANK_ID").ToList();
+            var pendingBankId = entries.Where(e => e.ActualStatus == "PENDING_BANK_VERIFICATION").ToList();
             if (pendingBankId.Any())
             {
-                actions.Add($"Complete bank ID assignment for: {string.Join(", ", pendingBankId.Select(v => v.VaultName))}");
+                actions.Add($"Obtain external bank pairing evidence for: {string.Join(", ", pendingBankId.Select(v => v.VaultName))}");
             }
 
-            var blockedSignatures = entries.Where(e => e.ActualStatus == "BLOCKED_SIGNATURES").ToList();
+            var blockedSignatures = entries.Where(e => e.ActualStatus == "COMPLIANCE_FAILED").ToList();
             if (blockedSignatures.Any())
             {
-                actions.Add($"Resolve signature blocks for: {string.Join(", ", blockedSignatures.Select(v => v.VaultName))}");
+                actions.Add($"Review failed compliance policy evaluations for: {string.Join(", ", blockedSignatures.Select(v => v.VaultName))}");
+            }
+
+            var configurationGaps = entries.Where(e => e.ActualStatus == "CONFIGURATION_GAP").ToList();
+            if (configurationGaps.Any())
+            {
+                actions.Add($"Complete bank configuration for: {string.Join(", ", configurationGaps.Select(v => v.VaultName))}");
             }
 
             var lowCompliance = entries.Where(e => e.ComplianceScore < 0.9).ToList();
@@ -296,7 +307,7 @@ namespace KoreNet.API.Services
             return actions.ToArray();
         }
 
-        private async Task<Dictionary<string, InstitutionalVaultMapping>> ConvertToInstitutionalMappingsAsync(Dictionary<string, VaultConfigEntry> vaultMappings)
+        private Dictionary<string, InstitutionalVaultMapping> ConvertToInstitutionalMappings(Dictionary<string, VaultConfigEntry> vaultMappings)
         {
             var institutionalMappings = new Dictionary<string, InstitutionalVaultMapping>();
 
@@ -468,6 +479,9 @@ namespace KoreNet.API.Services
         public int SyncedVaults { get; set; }
         public int PendingBankId { get; set; }
         public int BlockedSignatures { get; set; }
+        public int PendingBankVerification { get; set; }
+        public int ComplianceFailures { get; set; }
+        public int ConfigurationGaps { get; set; }
         public double AverageComplianceScore { get; set; }
         public string[] HighRiskVaults { get; set; } = Array.Empty<string>();
         public string[] NextActions { get; set; } = Array.Empty<string>();

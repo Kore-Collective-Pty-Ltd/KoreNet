@@ -30,7 +30,7 @@ class FNBSignoffDixonWithdrawal:
         self.dixon_account = {
             "accountNumber": "6304 2640 359",
             "branchCode": "250 655",
-            "bankName": "First National Bank â€“ Hatfield",
+            "bankName": "First National Bank – Hatfield",
             "accountHolder": "Dixon Attorneys",
             "reference": "BLC-001",
             "swiftCode": "FIRNZAJJ",
@@ -81,14 +81,14 @@ class FNBSignoffDixonWithdrawal:
             )
 
             if response.status_code == 200:
-                logger.info("âœ… FNB core banking sign-off successful")
+                logger.info("✅ FNB core banking sign-off successful")
                 return {"status": "SUCCESS", "data": response.json()}
             else:
-                logger.error(f"âŒ FNB sign-off failed: {response.status_code}")
+                logger.error(f"❌ FNB sign-off failed: {response.status_code}")
                 return {"status": "FAILED", "error": response.text}
 
         except Exception as e:
-            logger.error(f"âŒ FNB sign-off exception: {str(e)}")
+            logger.error(f"❌ FNB sign-off exception: {str(e)}")
             return {"status": "ERROR", "error": str(e)}
 
     def execute_dixon_withdrawal(self) -> Dict[str, Any]:
@@ -146,7 +146,7 @@ class FNBSignoffDixonWithdrawal:
 
             if response.status_code == 200:
                 result = response.json()
-                logger.info("âœ… Dixon force credit transfer executed successfully")
+                logger.info("✅ Dixon force credit transfer executed successfully")
                 return {
                     "status": "SUCCESS",
                     "data": result,
@@ -155,11 +155,11 @@ class FNBSignoffDixonWithdrawal:
                     "uetr": uetr,
                 }
             else:
-                logger.error(f"âŒ Dixon withdrawal failed: {response.status_code}")
+                logger.error(f"❌ Dixon withdrawal failed: {response.status_code}")
                 return {"status": "FAILED", "error": response.text}
 
         except Exception as e:
-            logger.error(f"âŒ Dixon withdrawal exception: {str(e)}")
+            logger.error(f"❌ Dixon withdrawal exception: {str(e)}")
             return {"status": "ERROR", "error": str(e)}
 
     def release_vault_funds(self) -> Dict[str, Any]:
@@ -189,14 +189,14 @@ class FNBSignoffDixonWithdrawal:
             )
 
             if response.status_code == 200:
-                logger.info("âœ… Vault funds released successfully")
+                logger.info("✅ Vault funds released successfully")
                 return {"status": "SUCCESS", "data": response.json()}
             else:
-                logger.error(f"âŒ Vault release failed: {response.status_code}")
+                logger.error(f"❌ Vault release failed: {response.status_code}")
                 return {"status": "FAILED", "error": response.text}
 
         except Exception as e:
-            logger.error(f"âŒ Vault release exception: {str(e)}")
+            logger.error(f"❌ Vault release exception: {str(e)}")
             return {"status": "ERROR", "error": str(e)}
 
     def dissolve_vault_pairings(self) -> Dict[str, Any]:
@@ -224,14 +224,14 @@ class FNBSignoffDixonWithdrawal:
             )
 
             if response.status_code == 200:
-                logger.info("âœ… Vault pairings dissolved successfully")
+                logger.info("✅ Vault pairings dissolved successfully")
                 return {"status": "SUCCESS", "data": response.json()}
             else:
-                logger.error(f"âŒ Pairing dissolution failed: {response.status_code}")
+                logger.error(f"❌ Pairing dissolution failed: {response.status_code}")
                 return {"status": "FAILED", "error": response.text}
 
         except Exception as e:
-            logger.error(f"âŒ Pairing dissolution exception: {str(e)}")
+            logger.error(f"❌ Pairing dissolution exception: {str(e)}")
             return {"status": "ERROR", "error": str(e)}
 
     def sync_master_vault(self) -> Dict[str, Any]:
@@ -259,14 +259,14 @@ class FNBSignoffDixonWithdrawal:
             )
 
             if response.status_code == 200:
-                logger.info("âœ… Master vault sync successful")
+                logger.info("✅ Master vault sync successful")
                 return {"status": "SUCCESS", "data": response.json()}
             else:
-                logger.error(f"âŒ Master vault sync failed: {response.status_code}")
+                logger.error(f"❌ Master vault sync failed: {response.status_code}")
                 return {"status": "FAILED", "error": response.text}
 
         except Exception as e:
-            logger.error(f"âŒ Master vault sync exception: {str(e)}")
+            logger.error(f"❌ Master vault sync exception: {str(e)}")
             return {"status": "ERROR", "error": str(e)}
 
     def broadcast_to_ull(
@@ -310,18 +310,18 @@ class FNBSignoffDixonWithdrawal:
 
             if response.status_code == 200:
                 result = response.json()
-                logger.info("âœ… ULL broadcast completed")
+                logger.info("✅ ULL broadcast completed")
                 return {
                     "status": "SUCCESS",
                     "data": result,
                     "broadcast_id": result.get("broadcastId"),
                 }
             else:
-                logger.warning(f"âŒ ULL broadcast failed: {response.status_code}")
+                logger.warning(f"❌ ULL broadcast failed: {response.status_code}")
                 return {"status": "FAILED", "error": response.text}
 
         except Exception as e:
-            logger.warning(f"âŒ ULL broadcast exception: {str(e)}")
+            logger.warning(f"❌ ULL broadcast exception: {str(e)}")
             return {"status": "ERROR", "error": str(e)}
 
     def reinstate_vault_pairings(self) -> Dict[str, Any]:
@@ -348,14 +348,14 @@ class FNBSignoffDixonWithdrawal:
             )
 
             if response.status_code == 200:
-                logger.info("âœ… Vault pairings reinstated successfully")
+                logger.info("✅ Vault pairings reinstated successfully")
                 return {"status": "SUCCESS", "data": response.json()}
             else:
-                logger.error(f"âŒ Pairing reinstatement failed: {response.status_code}")
+                logger.error(f"❌ Pairing reinstatement failed: {response.status_code}")
                 return {"status": "FAILED", "error": response.text}
 
         except Exception as e:
-            logger.error(f"âŒ Pairing reinstatement exception: {str(e)}")
+            logger.error(f"❌ Pairing reinstatement exception: {str(e)}")
             return {"status": "ERROR", "error": str(e)}
 
     def sync_all_ledgers(self) -> Dict[str, Any]:
@@ -383,14 +383,14 @@ class FNBSignoffDixonWithdrawal:
             )
 
             if response.status_code == 200:
-                logger.info("âœ… All ledgers synced successfully")
+                logger.info("✅ All ledgers synced successfully")
                 return {"status": "SUCCESS", "data": response.json()}
             else:
-                logger.error(f"âŒ Ledger sync failed: {response.status_code}")
+                logger.error(f"❌ Ledger sync failed: {response.status_code}")
                 return {"status": "FAILED", "error": response.text}
 
         except Exception as e:
-            logger.error(f"âŒ Ledger sync exception: {str(e)}")
+            logger.error(f"❌ Ledger sync exception: {str(e)}")
             return {"status": "ERROR", "error": str(e)}
 
     def generate_release_codes(self) -> Dict[str, Any]:
@@ -432,7 +432,7 @@ class FNBSignoffDixonWithdrawal:
             "timestamp": datetime.datetime.now().isoformat(),
         }
 
-        logger.info(f"âœ… Release codes generated:")
+        logger.info(f"✅ Release codes generated:")
         logger.info(f"   Bank: {release_codes['bank']}")
         logger.info(f"   SWIFT: {release_codes['swift_code']}")
         logger.info(f"   Release Codes: {len(release_codes['unused_release_codes'])}")
@@ -499,9 +499,9 @@ class FNBSignoffDixonWithdrawal:
             status = result.get("status", "UNKNOWN")
             if status == "SUCCESS":
                 success_count += 1
-                logger.info(f"âœ… {step.upper()}: {status}")
+                logger.info(f"✅ {step.upper()}: {status}")
             else:
-                logger.error(f"âŒ {step.upper()}: {status}")
+                logger.error(f"❌ {step.upper()}: {status}")
 
         overall_status = (
             "SUCCESS" if success_count == total_steps else "PARTIAL_SUCCESS"

@@ -6,8 +6,10 @@ Integrates quantum routing with existing PayBlockX service
 
 import asyncio
 import json
+from typing import Any, Dict
+
 import requests
-from typing import Dict, Any
+
 from korenet_v13_global_bank_integration import KoreNetV13GlobalBankRegistry
 
 
@@ -60,13 +62,16 @@ class PayBlockXQuantumEnhancement:
     async def _validate_payment_compliance(
         self, payment_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Validate payment against v13.0 compliance standards"""
+        """Validate payment compliance.
+
+        No screening provider is wired here, so no clearance is asserted. The
+        caller must treat an unperformed screen as NOT cleared.
+        """
         return {
-            "fatf_compliant": True,
-            "ofac_cleared": True,
-            "ucc_filed": True,
-            "zk_proof_generated": f"zk_proof_{payment_data.get('amount', 0)}",
-            "compliance_score": 0.9940,
+            "performed": False,
+            "cleared": False,
+            "reason": "no compliance screening provider configured",
+            "compliance_score": None,
         }
 
     async def _apply_vault_security(

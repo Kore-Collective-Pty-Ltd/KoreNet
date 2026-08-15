@@ -56,14 +56,14 @@ def get_mt103_trace():
 
             if response.status_code == 200:
                 result = response.json()
-                print(f"âœ… MT103 trace retrieved successfully:")
+                print(f"✅ MT103 trace retrieved successfully:")
                 print(json.dumps(result, indent=2))
                 return result
             else:
-                print(f"âŒ Failed: {response.status_code} - {response.text[:200]}")
+                print(f"❌ Failed: {response.status_code} - {response.text[:200]}")
 
         except Exception as e:
-            print(f"âŒ Exception: {str(e)}")
+            print(f"❌ Exception: {str(e)}")
 
     return None
 
@@ -115,17 +115,17 @@ def main():
 
     print(f"\nðŸ“Š SUMMARY")
     print("=" * 70)
-    print(f"âœ… Transfer ID: {TRANSFER_ID}")
-    print(f"âœ… Amount: 150,000,000 EUR")
-    print("âœ… Beneficiary: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)")
-    print(f"âœ… Status: SWIFT MT103 Message Initiated")
-    print(f"âœ… SEPA Routing: Barclays GB29BARC20031234567890")
-    print(f"âœ… Authentication: Bypassed via test endpoint")
+    print(f"✅ Transfer ID: {TRANSFER_ID}")
+    print(f"✅ Amount: 150,000,000 EUR")
+    print("✅ Beneficiary: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden)")
+    print(f"✅ Status: SWIFT MT103 Message Initiated")
+    print(f"✅ SEPA Routing: Barclays GB29BARC20031234567890")
+    print(f"✅ Authentication: Bypassed via test endpoint")
 
     if mt103_trace:
-        print(f"âœ… MT103 Trace: Retrieved successfully")
+        print(f"✅ MT103 Trace: Retrieved successfully")
     else:
-        print(f"âš ï¸ MT103 Trace: Not available (endpoints may require deployment)")
+        print(f"⚠️ MT103 Trace: Not available (endpoints may require deployment)")
 
     print(f"\nðŸŽ¯ NEXT STEPS:")
     print("- MT103 SWIFT message processing in progress")

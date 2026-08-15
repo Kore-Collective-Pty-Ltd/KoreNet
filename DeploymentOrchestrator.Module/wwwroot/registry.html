@@ -362,10 +362,10 @@
 
             tokenRows.innerHTML = filtered.map(token => `
                 <tr>
-                    <td><strong>${token.name}</strong><br><small>${token.symbol} · ${token.category}</small></td>
+                    <td><strong>${token.name}</strong><br><small>${token.symbol} ┬╖ ${token.category}</small></td>
                     <td>${token.standard}${token.decimals === null ? '' : `<small>${token.decimals} decimals</small>`}</td>
                     <td>${token.contract}</td>
-                    <td>${token.contractAddress || 'Native or unpublished'}<small>${token.addressStatus} · ${token.addressSource}</small></td>
+                    <td>${token.contractAddress || 'Native or unpublished'}<small>${token.addressStatus} ┬╖ ${token.addressSource}</small></td>
                     <td>${token.backing}</td>
                     <td>${token.registrationStatus}</td>
                 </tr>`).join('');
@@ -380,9 +380,9 @@
 
             coinRows.innerHTML = coins.map(coin => `
                 <tr>
-                    <td><strong>${coin.name}</strong><br><small>${coin.symbol} · ${coin.type}</small></td>
+                    <td><strong>${coin.name}</strong><br><small>${coin.symbol} ┬╖ ${coin.type}</small></td>
                     <td>${coin.network}${coin.chainId ? `<small>chain ${coin.chainId}</small>` : ''}</td>
-                    <td>${coin.contractAddress || 'No smart-contract address'}<small>${coin.addressStatus} · ${coin.addressSource}</small></td>
+                    <td>${coin.contractAddress || 'No smart-contract address'}<small>${coin.addressStatus} ┬╖ ${coin.addressSource}</small></td>
                     <td>${coin.deploymentModel}<small>${coin.notes}</small></td>
                 </tr>`).join('');
         }
@@ -394,8 +394,8 @@
         function renderSwiftReferences(items) {
             swiftReferences.innerHTML = items.map(item => `
                 <div class="record">
-                    <h3>${item.bank} · ${item.swiftCode}</h3>
-                    <p>${item.rail} · ${item.region}</p>
+                    <h3>${item.bank} ┬╖ ${item.swiftCode}</h3>
+                    <p>${item.rail} ┬╖ ${item.region}</p>
                     <p>${item.usage}</p>
                     <p><small>Source: ${item.sourceAnchor}</small></p>
                 </div>`).join('') || '<div class="record"><p>No SWIFT references loaded.</p></div>';
@@ -406,8 +406,8 @@
                 <div class="record">
                     <h3>${item.name}</h3>
                     <p>${item.role}</p>
-                    <p><small>${item.address || 'No smart-contract address recorded'} · ${item.addressStatus}</small></p>
-                    <p><small>${item.addressSource} · ${item.source} · Solidity ${item.solidity} · ${item.registrationStatus}</small></p>
+                    <p><small>${item.address || 'No smart-contract address recorded'} ┬╖ ${item.addressStatus}</small></p>
+                    <p><small>${item.addressSource} ┬╖ ${item.source} ┬╖ Solidity ${item.solidity} ┬╖ ${item.registrationStatus}</small></p>
                 </div>`).join('');
 
             const serviceMarkup = services.map(item => `
@@ -491,7 +491,7 @@
             try {
                 const data = await callApi('/api/v1/deployment-orchestrator/asset-registry');
                 snapshot = data;
-                networkMeta.textContent = `${data.network.name} · chain ${data.network.chainId} · RPC ${data.network.rpcEndpoint}`;
+                networkMeta.textContent = `${data.network.name} ┬╖ chain ${data.network.chainId} ┬╖ RPC ${data.network.rpcEndpoint}`;
                 renderStats(data.summary);
                 renderPreferredSymbols(data.preferredSymbols || []);
                 renderSwiftReferences(data.swiftReferences || []);
@@ -607,5 +607,6 @@
         updateSnippets();
         loadRegistry();
     </script>
+    <script src="/js/kore-chat-widget.js"></script>
 </body>
 </html>

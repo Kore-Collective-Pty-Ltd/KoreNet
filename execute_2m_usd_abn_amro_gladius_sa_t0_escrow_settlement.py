@@ -40,6 +40,13 @@ from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT, TA_RIGHT
 from reportlab.lib.pagesizes import A4, letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from bank_acknowledgement_guard import (  # noqa: E402
+    require_verified_bank_acknowledgement,
+)
 from reportlab.platypus import (
     PageBreak,
     Paragraph,
@@ -745,7 +752,10 @@ NETHERLANDS
                 "beneficiary_bank": BENEFICIARY["bank_name"],
                 "beneficiary_swift": BENEFICIARY["swift_code"],
                 "credit_timestamp": datetime.now(timezone.utc).isoformat(),
-                "credit_status": "CREDITED",
+                # Only the beneficiary's bank can state the account was credited.
+                "credit_confirmation": require_verified_bank_acknowledgement(
+                    BENEFICIARY["bank_name"], self.uetr
+                ),
                 "amount_credited": PAYMENT["amount"],
                 "currency": PAYMENT["currency"],
                 "beneficiary_account": BENEFICIARY["iban"],
@@ -754,7 +764,10 @@ NETHERLANDS
             "monitoring": {
                 "timeout_minutes": 120,
                 "escalation_triggered": False,
-                "confirmation_received_within_timeout": True,
+                # Was hardcoded True — it claimed a confirmation had arrived.
+                "confirmation_received": require_verified_bank_acknowledgement(
+                    BENEFICIARY["bank_name"], self.uetr
+                ),
             },
             "kore_id": self.kore_id,
             "uetr": self.uetr,
@@ -808,17 +821,23 @@ NETHERLANDS
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     },
                 ],
+                # These were hardcoded True and "VISIBLE_AND_SPENDABLE", so the pack
+                # asserted the bank had confirmed the credit and that the funds were
+                # spendable when nothing had been received. Only the account-holding
+                # bank can state this, so it must carry their own reference.
                 "release_conditions_met": {
-                    "bank_credit_confirmation_received": True,
-                    "treasury_release_approved": True,
-                    "client_portal_visibility_flag_set": True,
+                    "bank_credit_confirmation": require_verified_bank_acknowledgement(
+                        "ABN_AMRO", self.escrow_id
+                    ),
                 },
-                "funds_status": "VISIBLE_AND_SPENDABLE",
             },
             "client_portal_update": {
                 "portal_ref": f"CPR-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}",
                 "visibility_status": "VISIBLE",
-                "spendable_status": "SPENDABLE",
+                # Spendability is the bank's statement, not the portal's.
+                "spendable_confirmation": require_verified_bank_acknowledgement(
+                    BENEFICIARY["bank_name"], self.uetr
+                ),
                 "update_timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "kore_id": self.kore_id,
@@ -1107,7 +1126,10 @@ NETHERLANDS
             },
             "kip_stages": {stage: "COMPLETED" for stage in kip_stages},
             "final_stage": "finalized",
-            "payment_status": "SPENDABLE",
+            # Was "SPENDABLE" as a literal; only the bank can state this.
+            "payment_confirmation": require_verified_bank_acknowledgement(
+                BENEFICIARY["bank_name"], self.uetr
+            ),
             "ull_anchor": {
                 "anchored": True,
                 "anchor_hash": f"0x{hashlib.sha256(f'KIP-{self.kore_id}'.encode()).hexdigest()}",
@@ -1130,27 +1152,18 @@ NETHERLANDS
             "component": "FORCEACK_FORCE_RELEASE",
             "status": "RELEASED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "forceack": {
-                "ack_id": f"FACK-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}",
-                "uetr": self.uetr,
-                "ack_status": "FORCED",
-                "ack_timestamp": datetime.now(timezone.utc).isoformat(),
-                "ack_source": "KORENET_SETTLEMENT_ENGINE",
-            },
-            "force_release": {
-                "release_id": f"FREL-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}",
-                "escrow_id": self.escrow_id,
-                "release_status": "FORCED",
-                "release_timestamp": datetime.now(timezone.utc).isoformat(),
-                "funds_released_to": BENEFICIARY["name"],
-                "amount_released": PAYMENT["amount"],
-                "currency": PAYMENT["currency"],
-                "customer_visibility": "VISIBLE_AND_SPENDABLE",
-            },
-            "release_codes": [
-                f"REL_{BENEFICIARY['swift_code']}_{int(time.time())}_{i:03d}"
-                for i in range(1, 6)
-            ],
+            # An acknowledgement is a statement by the receiving bank. This block minted
+            # one locally ("KORENET_SETTLEMENT_ENGINE"), so the pack reported an ack that
+            # ABN AMRO had never sent. It must now come from the counterparty.
+            "counterparty_ack": require_verified_bank_acknowledgement(
+                "ABN_AMRO", self.uetr
+            ),
+            # "VISIBLE_AND_SPENDABLE" and the REL_ codes below were generated here, so
+            # the pack told the reader funds had landed and were spendable when nothing
+            # had confirmed a release. Release is a statement by the account-holding bank.
+            "counterparty_release": require_verified_bank_acknowledgement(
+                "ABN_AMRO", self.escrow_id
+            ),
         }
 
         self.log_operation("ForceAck and Force Release Complete", forceack_result)
@@ -1690,7 +1703,12 @@ NETHERLANDS
 
             results["final_status"] = "COMPLETED"
             results["settlement_status"] = "SETTLED_AND_RELEASED"
-            results["funds_status"] = "VISIBLE_AND_SPENDABLE"
+            # Whether funds are visible and spendable is a fact only the account-holding
+            # bank can state. This was hardcoded; it now carries the counterparty's own
+            # release reference, which the guard above refuses to invent.
+            results["funds_status"] = results["forceack_release"][
+                "counterparty_release"
+            ]
 
             logger.info("=" * 80)
             logger.info("SETTLEMENT COMPLETED SUCCESSFULLY")

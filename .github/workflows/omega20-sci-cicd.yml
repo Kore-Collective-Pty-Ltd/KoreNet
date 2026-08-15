@@ -123,7 +123,17 @@ jobs:
       - name: Get AKS credentials
         run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
       - name: Apply manifests (first-deploy safe)
-        run: kubectl apply -f deploy/omega20/supplychain-intelligence/k8s.yaml
+        env:
+          KEYVAULT_NAME: ${{ vars.KEYVAULT_NAME }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          SCI_WORKLOAD_IDENTITY_CLIENT_ID: ${{ vars.SCI_WORKLOAD_IDENTITY_CLIENT_ID }}
+        run: |
+          rendered_manifest="${RUNNER_TEMP}/omega20-sci-k8s.yaml"
+          bash scripts/ci/render-k8s-manifest.sh \
+            deploy/omega20/supplychain-intelligence/k8s.yaml "$rendered_manifest" \
+            KEYVAULT_NAME AZURE_TENANT_ID SCI_WORKLOAD_IDENTITY_CLIENT_ID
+          kubectl apply --dry-run=server -f "$rendered_manifest"
+          kubectl apply -f "$rendered_manifest"
       - name: Roll out new images
         run: |
           TAG="${{ needs.build-and-push.outputs.tag }}"

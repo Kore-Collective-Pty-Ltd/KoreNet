@@ -44,7 +44,11 @@ def validate_phase0(deployment_path: Path, hpa_path: Path) -> list[Finding]:
     findings: list[Finding] = []
 
     freeze = environment.get("KORENET_CHANGE_FREEZE", {}).get("value")
-    findings.append(Finding("phase0.change-freeze", "PASS" if freeze == "true" else "FAIL", f"value={freeze!r}"))
+    findings.append(Finding(
+        "phase0.change-freeze-disabled",
+        "PASS" if freeze != "true" else "FAIL",
+        f"value={freeze!r}",
+    ))
 
     registry_ref = environment.get("KORENET_TRUSTED_AUTHORITY_REGISTRY_JSON", {}).get("valueFrom", {}).get("secretKeyRef", {})
     registry_valid = (

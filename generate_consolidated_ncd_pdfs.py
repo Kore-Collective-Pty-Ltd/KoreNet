@@ -12,6 +12,16 @@ from PyPDF2 import PdfMerger
 import json
 from datetime import datetime, timezone
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+import sys as _cg_sys  # noqa: E402
+
+_cg_sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 
 def merge_pdfs(pdf_files: list, output_path: str) -> str:
     """Merge multiple PDFs into a single file."""
@@ -83,6 +93,10 @@ def main():
     consolidated_files = []
     
     for ncd in ncds:
+        # Fail-closed: refuse to package a Clearstream registration into the
+        # consolidated pack without a verifiable EXTERNAL confirmation
+        # (KORE_CUSTODY_CONFIRMATIONS). Internal state is NOT a confirmation.
+        require_verified_custody_registration("CLEARSTREAM", ncd["isin"])
         print(f"Processing: {ncd['company']} (ISIN: {ncd['isin']})")
         print(f"  Principal: {ncd['principal']}")
         

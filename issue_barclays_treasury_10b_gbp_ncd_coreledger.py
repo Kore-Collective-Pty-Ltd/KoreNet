@@ -39,6 +39,14 @@ from decimal import Decimal
 from typing import Dict, Any, List, Optional
 from dataclasses import dataclass, asdict
 
+# Fail-closed custody-registration guard (KoreNet anti-fabrication policy #3).
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "services", "shared")
+)
+from custody_registration_guard import (  # noqa: E402
+    require_verified_custody_registration,
+)
+
 # Add tools directory to path for ISIN registry
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'tools'))
 from isin_registry import ISINRegistry, generate_valid_isin, validate_isin
@@ -568,7 +576,11 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         # Register ISIN using the KoreNet ISIN Registry
         # This creates a valid ISO 6166 ISIN with proper check digit
         print("Registering ISIN with KoreNet ISIN Registry...")
-        
+
+        # Fail-closed: refuse to assert custody/searchability without a
+        # verifiable external confirmation (KORE_CUSTODY_CONFIRMATIONS).
+        require_verified_custody_registration("DEPOSITORY", self.ncd_id)
+
         self.isin_registration_record = self.isin_registry.register_isin(
             country_code="GB",
             instrument_type="NCD",

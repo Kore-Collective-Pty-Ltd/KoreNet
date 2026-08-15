@@ -103,7 +103,7 @@ def make_api_request(endpoint, path, method="GET", data=None):
         return response
 
     except RequestException as e:
-        logger.error(f"âš ï¸ Request to {ip} failed: {str(e)[:100]}...")
+        logger.error(f"⚠️ Request to {ip} failed: {str(e)[:100]}...")
         return None
 
 
@@ -124,7 +124,7 @@ def identify_20b_vaults_server_side():
             try:
                 all_vaults = response.json()
                 logger.info(
-                    f"âœ… Retrieved {len(all_vaults)} vaults from {endpoint[0]}"
+                    f"✅ Retrieved {len(all_vaults)} vaults from {endpoint[0]}"
                 )
 
                 for vault in all_vaults:
@@ -145,11 +145,11 @@ def identify_20b_vaults_server_side():
 
             except Exception as e:
                 logger.error(
-                    f"âŒ Failed to parse vault response from {endpoint[0]}: {e}"
+                    f"❌ Failed to parse vault response from {endpoint[0]}: {e}"
                 )
                 continue
         else:
-            logger.warning(f"âš ï¸ Vault listing failed for {endpoint[0]}")
+            logger.warning(f"⚠️ Vault listing failed for {endpoint[0]}")
             continue
 
     logger.info(f"ðŸ“‹ Total 20B vaults with holds found: {len(target_vaults)}")
@@ -178,7 +178,7 @@ def has_fund_holds_server_side(vault_id, endpoint):
                 logger.info(f"ðŸ’° Vault {vault_id} has holds: ${total_holds:,.2f}")
                 return True
         except Exception as e:
-            logger.error(f"âŒ Failed to check holds for {vault_id}: {e}")
+            logger.error(f"❌ Failed to check holds for {vault_id}: {e}")
 
     return False
 
@@ -205,7 +205,7 @@ def release_vault_funds_server_side(vault_id, endpoint):
         try:
             result = response.json()
             release_id = result.get("releaseId", "N/A")
-            logger.info(f"âœ… Fund release initiated for {vault_id}: {release_id}")
+            logger.info(f"✅ Fund release initiated for {vault_id}: {release_id}")
             return {
                 "vault_id": vault_id,
                 "release_id": release_id,
@@ -213,9 +213,9 @@ def release_vault_funds_server_side(vault_id, endpoint):
                 "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             }
         except Exception as e:
-            logger.error(f"âŒ Failed to parse release response for {vault_id}: {e}")
+            logger.error(f"❌ Failed to parse release response for {vault_id}: {e}")
     else:
-        logger.error(f"âŒ Fund release failed for {vault_id}")
+        logger.error(f"❌ Fund release failed for {vault_id}")
 
     return None
 
@@ -240,12 +240,12 @@ def sync_with_master_vault_server_side(endpoint):
         try:
             result = response.json()
             sync_id = result.get("syncId", "N/A")
-            logger.info(f"âœ… Master vault sync initiated: {sync_id}")
+            logger.info(f"✅ Master vault sync initiated: {sync_id}")
             return sync_id
         except Exception as e:
-            logger.error(f"âŒ Failed to parse sync response: {e}")
+            logger.error(f"❌ Failed to parse sync response: {e}")
     else:
-        logger.error("âŒ Master vault sync failed")
+        logger.error("❌ Master vault sync failed")
 
     return None
 
@@ -271,7 +271,7 @@ def execute_parallel_vault_releases_server_side(target_vaults, endpoint):
             if result:
                 release_results.append(result)
 
-    logger.info(f"âœ… Completed {len(release_results)} fund releases")
+    logger.info(f"✅ Completed {len(release_results)} fund releases")
     return release_results
 
 
@@ -307,15 +307,15 @@ def confirm_settlement_server_side(release_results, endpoint):
 
                 if confirmed:
                     logger.info(
-                        f"âœ… Settlement confirmed for {vault_id}: {settlement_status}"
+                        f"✅ Settlement confirmed for {vault_id}: {settlement_status}"
                     )
                 else:
                     logger.warning(
-                        f"â³ Settlement pending for {vault_id}: {settlement_status}"
+                        f"⏳ Settlement pending for {vault_id}: {settlement_status}"
                     )
 
             except Exception as e:
-                logger.error(f"âŒ Failed to check settlement for {vault_id}: {e}")
+                logger.error(f"❌ Failed to check settlement for {vault_id}: {e}")
 
     return confirmed_settlements
 
@@ -338,10 +338,10 @@ def broadcast_completion_server_side(endpoint):
     )
 
     if response and response.status_code in [200, 202]:
-        logger.info("âœ… Fund release completion broadcasted")
+        logger.info("✅ Fund release completion broadcasted")
         return True
     else:
-        logger.error("âŒ Failed to broadcast completion")
+        logger.error("❌ Failed to broadcast completion")
         return False
 
 
@@ -358,7 +358,7 @@ def main():
     target_vaults = identify_20b_vaults_server_side()
 
     if not target_vaults:
-        print("âšª No 20B vaults with holds found. Operations complete.")
+        print("⚪ No 20B vaults with holds found. Operations complete.")
         return True
 
     endpoints = get_api_endpoints()
@@ -368,11 +368,11 @@ def main():
         response = make_api_request(endpoint, "/api/health", "GET")
         if response and response.status_code == 200:
             working_endpoint = endpoint
-            logger.info(f"âœ… Using working endpoint: {endpoint[0]} ({endpoint[1]})")
+            logger.info(f"✅ Using working endpoint: {endpoint[0]} ({endpoint[1]})")
             break
 
     if not working_endpoint:
-        logger.error("âŒ No working endpoints found")
+        logger.error("❌ No working endpoints found")
         return False
 
     release_results = execute_parallel_vault_releases_server_side(
@@ -381,7 +381,7 @@ def main():
 
     sync_id = sync_with_master_vault_server_side(working_endpoint)
 
-    logger.info("â³ Waiting for master vault sync completion...")
+    logger.info("⏳ Waiting for master vault sync completion...")
     time.sleep(30)  # Allow time for sync
 
     settlement_confirmations = confirm_settlement_server_side(
@@ -392,13 +392,13 @@ def main():
 
     print("\nðŸŽ‰ 20B FUND RELEASE OPERATIONS COMPLETED!")
     print("=" * 80)
-    print(f"âœ… Target vaults processed: {len(target_vaults)}")
-    print(f"âœ… Fund releases executed: {len(release_results)}")
-    print(f"âœ… Master vault sync: {'COMPLETED' if sync_id else 'FAILED'}")
+    print(f"✅ Target vaults processed: {len(target_vaults)}")
+    print(f"✅ Fund releases executed: {len(release_results)}")
+    print(f"✅ Master vault sync: {'COMPLETED' if sync_id else 'FAILED'}")
     print(
-        f"âœ… Settlements confirmed: {sum(1 for s in settlement_confirmations if s['confirmed'])}/{len(settlement_confirmations)}"
+        f"✅ Settlements confirmed: {sum(1 for s in settlement_confirmations if s['confirmed'])}/{len(settlement_confirmations)}"
     )
-    print(f"âœ… Broadcasting: {'COMPLETED' if broadcast_success else 'FAILED'}")
+    print(f"✅ Broadcasting: {'COMPLETED' if broadcast_success else 'FAILED'}")
     print("=" * 80)
     print("ðŸš¨ FUND RELEASES AND BROADCASTING FINISHED!")
 
