@@ -273,6 +273,45 @@ function Resolve-KoreNetMcpJwt {
     return $null
 }
 
+function Test-GovernanceIntegrity {
+    <#
+        Guards the governance content of AGENTS.md and the .github/agents sub-files.
+        External rewrites have repeatedly stripped tool grants (including the PNR /
+        GO-LIVE arming servers) and removed embedded governance. Detection only -
+        the watchdog never edits authority files, it raises the alarm.
+    #>
+    param(
+        [Parameter(Mandatory)] $Guard,
+        [Parameter(Mandatory)] [string]$RepoRoot
+    )
+
+    $result = [ordered]@{ Healthy = $true; Message = ''; Detail = '' }
+
+    $sourceOfRecord = Join-Path $RepoRoot ([string]$Guard.governanceSourceOfRecord)
+    if (-not (Test-Path $sourceOfRecord)) {
+        $result.Healthy = $false
+        $result.Message = "governance source of record is missing: $($Guard.governanceSourceOfRecord)"
+        return [pscustomobject]$result
+    }
+
+    $guarded = Join-Path $RepoRoot ([string]$Guard.guardedPath)
+    if (-not (Test-Path $guarded)) {
+        $result.Healthy = $false
+        $result.Message = "guarded path is missing: $($Guard.guardedPath)"
+        return [pscustomobject]$result
+    }
+
+    $validatorArgs = @($Guard.validatorArgs)
+    $output = & ([string]$Guard.validatorCommand) @validatorArgs 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        $result.Healthy = $false
+        $result.Message = "agent governance validation failed (exit $LASTEXITCODE)"
+        $result.Detail  = ($output | Out-String).Trim()
+    }
+
+    return [pscustomobject]$result
+}
+
 function Publish-ErrorEvent {
     param(
         [string]$Endpoint,
@@ -390,6 +429,8 @@ Write-Host ""
 
 # --- Main watchdog loop --------------------------------------------------------
 
+$pollNumber = 0   # governance guard runs on poll 0, then every N polls
+
 do {
     $correlationId = New-CorrelationId
     Write-Host "--- Poll $correlationId @ $(Get-Timestamp)" -ForegroundColor DarkGray
@@ -501,11 +542,48 @@ do {
         }
     }
 
+    # --- Governance guard ------------------------------------------------------
+    # Beyond local MCP processes, the watchdog guards the governance content of
+    # AGENTS.md and its .github/agents sub-files against external rewrites.
+    $guard = $null
+    if ($wdCfg.PSObject.Properties.Name -contains 'governanceGuard') { $guard = $wdCfg.governanceGuard }
+    if ($guard -and [bool]$guard.enabled) {
+        $everyN = if ($guard.everyNPolls) { [int]$guard.everyNPolls } else { 10 }
+        if (($pollNumber % $everyN) -eq 0) {
+            $gov = Test-GovernanceIntegrity -Guard $guard -RepoRoot $repoRoot
+            if ($gov.Healthy) {
+                Write-Host "  OK governance intact (AGENTS.md + $($guard.guardedPath))" -ForegroundColor DarkGreen
+            }
+            else {
+                Write-Host "  FAIL GOVERNANCE DRIFT: $($gov.Message)" -ForegroundColor Red
+                if ($gov.Detail) { Write-Host $gov.Detail -ForegroundColor DarkRed }
+                Write-StructuredLog `
+                    -CorrelationId $correlationId `
+                    -Severity ([string]$guard.severity) `
+                    -Source "mcp-watchdog" `
+                    -ErrorCode ([string]$guard.errorCode) `
+                    -Message $gov.Message `
+                    -Context @{ detail = [string]$gov.Detail; guardedPath = [string]$guard.guardedPath } `
+                    -LogPath $logPath | Out-Null
+                Publish-ErrorEvent `
+                    -Endpoint $wdCfg.eventBusEndpoint `
+                    -CorrelationId $correlationId `
+                    -Severity ([string]$guard.severity) `
+                    -Topic ([string]$guard.errorTopic) `
+                    -ErrorCode ([string]$guard.errorCode) `
+                    -Message "Agent governance drift detected: $($gov.Message)" `
+                    -Context @{ detail = [string]$gov.Detail; guardedPath = [string]$guard.guardedPath } `
+                    -DryRun ([bool]$DryRun)
+            }
+        }
+    }
+
     Write-Host ""
 
     if ($Once) { break }
 
     Start-Sleep -Seconds ([int]$wdCfg.pollIntervalSeconds)
+    $pollNumber++
 
 } while ($true)
 
