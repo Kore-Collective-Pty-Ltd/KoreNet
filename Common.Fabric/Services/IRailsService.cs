@@ -20,10 +20,10 @@ public interface IRailsService
     Task<bool> GetHealthAsync();
 }
 
-public record RtgsPaymentRequest(string SourceBankBic, string DestinationBankBic, string SourceAccountId, string DestinationAccountId, decimal Amount, string Currency, string Reference, string LickSignature);
-public record PasaPaymentRequest(string SourceBankBic, string DestinationBankBic, string SourceAccountId, string DestinationAccountId, decimal Amount, string Currency, string Reference, string PaymentStream, string LickSignature);
-public record SwiftPaymentRequest(string SourceBankBic, string DestinationBankBic, string SourceAccountId, string DestinationAccountId, decimal Amount, string Currency, string Reference, string MessageType, string? IntermediaryBic, string LickSignature);
-public record CrossBorderPaymentRequest(string SourceCountry, string DestinationCountry, string SourceBankBic, string DestinationBankBic, string SourceAccountId, string DestinationAccountId, decimal Amount, string SourceCurrency, string DestinationCurrency, string Reference, string LickSignature);
+public record RtgsPaymentRequest(string Uetr, string SourceBankBic, string DestinationBankBic, string SourceAccountId, string DestinationAccountId, decimal Amount, string Currency, string Reference, string LickSignature);
+public record PasaPaymentRequest(string Uetr, string SourceBankBic, string DestinationBankBic, string SourceAccountId, string DestinationAccountId, decimal Amount, string Currency, string Reference, string PaymentStream, string LickSignature);
+public record SwiftPaymentRequest(string Uetr, string SourceBankBic, string DestinationBankBic, string SourceAccountId, string DestinationAccountId, decimal Amount, string Currency, string Reference, string MessageType, string? IntermediaryBic, string LickSignature);
+public record CrossBorderPaymentRequest(string Uetr, string SourceCountry, string DestinationCountry, string SourceBankBic, string DestinationBankBic, string SourceAccountId, string DestinationAccountId, decimal Amount, string SourceCurrency, string DestinationCurrency, string Reference, string LickSignature);
 public record RailQuery(string? RailType, string? Status, string? SourceBankBic, string? DestinationBankBic, int Limit = 100);
 public record RailResult(bool Success, string PaymentId, string RailType, string Status, string? TransactionHash, string? Uetr, decimal Amount, string Currency, DateTime Timestamp, string? Error);
 public record RailEntity(string PaymentId, string RailType, string SourceBankBic, string DestinationBankBic, decimal Amount, string Currency, string Status, string? Uetr, DateTime CreatedAt);

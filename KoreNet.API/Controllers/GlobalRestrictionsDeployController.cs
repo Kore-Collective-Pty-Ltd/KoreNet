@@ -38,7 +38,8 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> PublishGlobalDeploy([FromBody] Dictionary<string, object>? request)
         {
             var koreId = request?.GetValueOrDefault("koreId")?.ToString() ?? "";
-            var uetr = request?.GetValueOrDefault("uetr")?.ToString() ?? "";
+            var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(
+                request?.GetValueOrDefault("uetr")?.ToString());
             var deployId = $"GRD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
 
             _logger.LogInformation(

@@ -1,0 +1,217 @@
+from __future__ import annotations
+
+import copy
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+VERIFY_PATH = REPO_ROOT / "Scripts" / "verify_omegafinal_product_fabric.py"
+RENDER_PATH = REPO_ROOT / "Scripts" / "render_omegafinal_product_fabric_configmap.py"
+CONTRACT_PATH = REPO_ROOT / "services/shared/omegafinal_product_fabric.v1.json"
+
+
+def _load_module(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+verifier = _load_module("omegafinal_verifier", VERIFY_PATH)
+renderer = _load_module("omegafinal_renderer", RENDER_PATH)
+
+
+def _contract():
+    return json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+
+
+def _product(document, key: str):
+    return next(product for product in document["products"] if product["key"] == key)
+
+
+def test_complete_product_fabric_validates() -> None:
+    result = verifier.validate(REPO_ROOT)
+    assert result == {
+        "valid": True,
+        "schema": "korenet.omegafinal-product-fabric/v1",
+        "products": 14,
+        "toggles": 34,
+        "trunks": 8,
+        "clientSurfaces": 4,
+        "integrations": 23,
+        "serviceReferences": 21,
+    }
+
+
+def test_human_ui_controls_use_rbac_or_bpm() -> None:
+    document = _contract()
+    assert document["governance"]["humanUi"] == {
+        "runbookGateRequired": False,
+        "ordinaryActions": "HUMAN_RBAC",
+        "approvalActions": "BPM_APPROVAL",
+        "makerCheckerSupported": True,
+        "auditRequired": True,
+    }
+    assert document["governance"]["stateChangeGate"]["scope"] == (
+        "AI_AUTOMATION_AND_INFRASTRUCTURE_DEPLOYMENT_ONLY"
+    )
+    modes = {
+        toggle["mode"]
+        for product in document["products"]
+        for toggle in product["toggles"]
+    }
+    assert modes == {"STATUS", "HUMAN_RBAC", "BPM_APPROVAL"}
+
+
+def test_tier_one_trading_is_multi_asset_and_bpm_controlled() -> None:
+    trading = _product(_contract(), "tier-one-trading")
+    assert {
+        "exchange",
+        "dex",
+        "stablecoin",
+        "crypto",
+        "cryptohost",
+        "korechain",
+        "atomic-settlement",
+        "escrow",
+        "payments",
+        "koreoracle",
+    } <= set(trading["serviceRefs"])
+    controls = {toggle["key"]: toggle for toggle in trading["toggles"]}
+    for key in ("asset-mint", "asset-burn", "cross-chain-bridge", "settlement"):
+        assert controls[key]["mode"] == "BPM_APPROVAL"
+        assert controls[key]["autonomous"] is False
+
+
+def test_regulatory_and_provider_catalog_is_evidence_linked() -> None:
+    catalog = _contract()["integrationCatalog"]
+    entries = {
+        item["key"]: item
+        for section in ("regulators", "paymentInfrastructure", "providersAndDomains")
+        for item in catalog[section]
+    }
+    assert len(entries) == 23
+    assert entries["bankservafrica"]["deploymentRef"] == (
+        "korenet/korenet-akskoreneet-bankserv-sa"
+    )
+    assert entries["infinity-foundation-accounts"]["maturity"] == (
+        "CONFIGURED_DOMAIN_ONLY"
+    )
+    assert entries["vale-liquidity-bridge"]["maturity"] == (
+        "BLOCKED_ROUTE_OR_HEALTH"
+    )
+    assert entries["abn-amro"]["maturity"] == "BLOCKED_ROUTE_OR_HEALTH"
+    assert entries["wells-fargo"]["maturity"] == "BLOCKED_EVIDENCE_INTEGRITY"
+    assert entries["ebury"]["maturity"] == "BLOCKED_NO_CONNECTOR"
+    assert entries["clearbank"]["maturity"] == "BLOCKED_NO_CONNECTOR"
+    for entry in entries.values():
+        if entry["maturity"] != "DEPLOYED_INTERNAL":
+            assert entry["blockingGaps"]
+
+
+def test_unknown_service_fails_closed() -> None:
+    document = _contract()
+    _product(document, "kcm1")["serviceRefs"].append("fabricated-service")
+    with pytest.raises(ValueError, match="unknown service"):
+        verifier.validate(REPO_ROOT, document)
+
+
+def test_autonomous_financial_control_fails_closed() -> None:
+    document = _contract()
+    mint = next(
+        toggle
+        for toggle in _product(document, "tier-one-trading")["toggles"]
+        if toggle["key"] == "asset-mint"
+    )
+    mint["autonomous"] = True
+    with pytest.raises(ValueError, match="autonomous=false"):
+        verifier.validate(REPO_ROOT, document)
+
+
+def test_trunk_without_fallback_fails_closed() -> None:
+    document = _contract()
+    document["sharedIntegration"]["transportTrunks"]["bindings"]["graph"][
+        "fallback"
+    ] = ""
+    with pytest.raises(ValueError, match="graph fallback"):
+        verifier.validate(REPO_ROOT, document)
+
+
+def test_deployment_commit_cannot_be_ungated() -> None:
+    document = _contract()
+    document["sharedIntegration"]["pipeline"]["deploymentCommit"] = "DIRECT"
+    with pytest.raises(ValueError, match="deployment commit"):
+        verifier.validate(REPO_ROOT, document)
+
+
+def test_configmap_render_is_immutable_and_exact() -> None:
+    rendered = renderer.render(REPO_ROOT, "default")
+    document = _contract()
+    assert rendered["kind"] == "ConfigMap"
+    assert rendered["metadata"]["name"] == "omegafinal-product-fabric-v1"
+    assert rendered["metadata"]["namespace"] == "default"
+    assert rendered["immutable"] is True
+    mounted = json.loads(
+        rendered["data"]["omegafinal_product_fabric.v1.json"]
+    )
+    assert mounted == document
+
+
+def test_canonical_registries_reference_product_fabric() -> None:
+    expected = "services/shared/omegafinal_product_fabric.v1.json"
+    paths = (
+        "config/fleet/hybrid-shared-contract.option3.yaml",
+        "config/fleet/quantum-sovereign-mesh-topology.option3.yaml",
+        "config/fleet/communication-fabric.v777.yaml",
+        "config/fleet/sovereign-ecosystem-registry.yaml",
+        "config/fleet/portal-ecosystem-registry.yaml",
+    )
+    for relative in paths:
+        document = yaml.safe_load((REPO_ROOT / relative).read_text(encoding="utf-8"))
+        references = document["references"]
+        assert references["omegaFinalProductFabric"] == expected, relative
+
+
+def test_adopting_workloads_mount_immutable_product_fabric_configmap() -> None:
+    workloads = (
+        ("services/crm-portal/k8s.yaml", "Deployment", "crm-portal"),
+        ("services/ncd-portal/k8s.yaml", "StatefulSet", "ncd-portal"),
+        (
+            "services/koretradex-platform/k8s.yaml",
+            "Deployment",
+            "koretradex-platform",
+        ),
+    )
+    for relative, kind, name in workloads:
+        documents = list(
+            yaml.safe_load_all((REPO_ROOT / relative).read_text(encoding="utf-8"))
+        )
+        workload = next(
+            document
+            for document in documents
+            if document.get("kind") == kind
+            and document.get("metadata", {}).get("name") == name
+        )
+        pod = workload["spec"]["template"]["spec"]
+        volume = next(
+            item for item in pod["volumes"] if item["name"] == "omegafinal-product-fabric"
+        )
+        assert volume["configMap"]["name"] == "omegafinal-product-fabric-v1"
+        container = next(
+            item for item in pod["containers"] if item["name"] == name
+        )
+        env = {item["name"]: item for item in container["env"]}
+        assert env["KORENET_OMEGAFINAL_PRODUCT_FABRIC_PATH"]["value"] == (
+            "/etc/korenet/product-fabric/omegafinal_product_fabric.v1.json"
+        )
+        mount = next(
+            item
+            for item in container["volumeMounts"]
+            if item["name"] == "omegafinal-product-fabric"
+        )
+        assert mount["readOnly"] is True

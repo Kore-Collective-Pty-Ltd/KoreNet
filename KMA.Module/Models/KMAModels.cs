@@ -188,6 +188,7 @@ namespace KMA.Module.Models
 
     public class KMATransferRequest
     {
+        public string UETR { get; set; } = string.Empty;
         public string SenderKmaAddress { get; set; } = string.Empty;
         public string ReceiverKmaAddress { get; set; } = string.Empty;
         public decimal Amount { get; set; }

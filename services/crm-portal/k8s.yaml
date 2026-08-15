@@ -108,6 +108,8 @@ spec:
                   name: korenet-secrets
                   key: CRM_PAYROLL_SERVICE_KEY
                   optional: true
+            - name: KORENET_OMEGAFINAL_PRODUCT_FABRIC_PATH
+              value: /etc/korenet/product-fabric/omegafinal_product_fabric.v1.json
           resources:
             requests:
               cpu: "200m"
@@ -142,9 +144,19 @@ spec:
           volumeMounts:
             - name: tmp-dir
               mountPath: /tmp/gunicorn
+            - name: omegafinal-product-fabric
+              mountPath: /etc/korenet/product-fabric/omegafinal_product_fabric.v1.json
+              subPath: omegafinal_product_fabric.v1.json
+              readOnly: true
       volumes:
         - name: tmp-dir
           emptyDir: {}
+        - name: omegafinal-product-fabric
+          configMap:
+            name: omegafinal-product-fabric-v1
+            items:
+              - key: omegafinal_product_fabric.v1.json
+                path: omegafinal_product_fabric.v1.json
 ---
 apiVersion: v1
 kind: ServiceAccount

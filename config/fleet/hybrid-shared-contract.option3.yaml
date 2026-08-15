@@ -16,6 +16,7 @@ references:
   verificationOrchestrator: src/modules/KoreNet.PostGenesisVerification/
   tenantProvisioningChart: Infrastructure/helm/korenet-umbrella/charts/tenant-provisioning/
   watchdog: infra/mcp-watchdog/mcp-servers.json
+  omegaFinalProductFabric: services/shared/omegafinal_product_fabric.v1.json
 
 sharedCore:
   observability:

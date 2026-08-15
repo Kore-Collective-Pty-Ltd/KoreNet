@@ -22,7 +22,7 @@ public interface IBankingService
 public record CreateAccountRequest(string BankId, string AccountHolder, string AccountType, string Currency, string Country, Dictionary<string, string>? Metadata, string LickSignature);
 public record UpdateAccountRequest(string? AccountHolder, string? Status, Dictionary<string, string>? Metadata, string LickSignature);
 public record AccountQuery(string? BankId, string? AccountType, string? Currency, string? Status, int Limit = 100);
-public record TransferRequest(string SourceAccountId, string DestinationAccountId, decimal Amount, string Currency, string Reference, string TransferType, string? SwiftMessageType, string LickSignature);
+public record TransferRequest(string Uetr, string SourceAccountId, string DestinationAccountId, decimal Amount, string Currency, string Reference, string TransferType, string? SwiftMessageType, string LickSignature);
 public record StatementQuery(DateTime? FromDate, DateTime? ToDate, int Limit = 100);
 public record AccountResult(bool Success, string AccountId, string Status, string? LickSignature, DateTime Timestamp, string? Error);
 public record AccountEntity(string AccountId, string BankId, string AccountHolder, string AccountType, string Currency, string Country, decimal Balance, string Status, DateTime CreatedAt, DateTime? UpdatedAt);
