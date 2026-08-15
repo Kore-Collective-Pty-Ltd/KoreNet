@@ -146,8 +146,6 @@ export async function dispatchInvestecPbSecretProvisionRunbook(
       ),
     },
   });
-    },
-  });
   return {
     status: processResult.status === 0 ? 'COMPLETED' : 'FAILED',
     exitCode: processResult.status,
