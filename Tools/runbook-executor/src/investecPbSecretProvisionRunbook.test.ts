@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import type { spawnSync } from 'node:child_process';
+
 import {
   INVESTEC_PB_ACTIVATION_METADATA,
   INVESTEC_PB_SECRET_PROVISION_RUNBOOK_ID,
-  type InvestecPbProcessRunner,
   dispatchInvestecPbSecretProvisionRunbook,
   validateInvestecPbSecretProvisionParameters,
 } from './investecPbSecretProvisionRunbook';
@@ -56,19 +57,18 @@ describe('Investec PB secret projection runbook', () => {
     )).toMatch(/quorumRequired must be true/);
   });
 
-  it('routes dry-run asynchronously through the full Python preflight', async () => {
-    const runner = jest.fn(async () => ({
-      status: 'COMPLETED',
-      exitCode: 0,
-      stdoutTail: JSON.stringify({
+  it('routes dry-run through the full Python preflight without mutating in the test', () => {
+    const runner = jest.fn(() => ({
+      status: 0,
+      stdout: JSON.stringify({
         status: 'DRY_RUN',
         quorumRequired: true,
         secretValuesRead: false,
         rollbackOnFailure: true,
       }),
-      stderrTail: '',
-    })) as unknown as jest.MockedFunction<InvestecPbProcessRunner>;
-    const result = await dispatchInvestecPbSecretProvisionRunbook(
+      stderr: '',
+    })) as unknown as typeof spawnSync;
+    const result = dispatchInvestecPbSecretProvisionRunbook(
       '11111111-1111-4111-8111-111111111111',
       `CONFIRM RUNBOOK EXECUTION: ${INVESTEC_PB_SECRET_PROVISION_RUNBOOK_ID}`,
       INVESTEC_PB_SECRET_PROVISION_RUNBOOK_ID,

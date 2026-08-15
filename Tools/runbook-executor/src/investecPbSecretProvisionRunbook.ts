@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 
 export const INVESTEC_PB_SECRET_PROVISION_RUNBOOK_ID =
@@ -119,8 +120,8 @@ export async function dispatchInvestecPbSecretProvisionRunbook(
   confirmationPhrase: string,
   runbookId: string,
   parameters: Record<string, unknown>,
-  runner: InvestecPbProcessRunner = defaultRunner,
-): Promise<InvestecPbSecretProvisionResult> {
+  runner: typeof spawnSync = spawnSync,
+): InvestecPbSecretProvisionResult {
   const validationError = validateInvestecPbSecretProvisionParameters(runbookId, parameters);
   if (validationError) return failure(validationError);
 
@@ -129,8 +130,9 @@ export async function dispatchInvestecPbSecretProvisionRunbook(
     'Scripts',
     'rb_investec_pb_secret_provision_001.py',
   );
-  return runner('python3', [scriptPath], {
-    timeoutMs: 900_000,
+  const processResult = runner('python3', [scriptPath], {
+    encoding: 'utf8',
+    timeout: 900_000,
     env: {
       ...process.env,
       KORENET_RUNBOOK_ID: runbookId,
@@ -144,4 +146,12 @@ export async function dispatchInvestecPbSecretProvisionRunbook(
       ),
     },
   });
+    },
+  });
+  return {
+    status: processResult.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: processResult.status,
+    stdoutTail: (processResult.stdout ?? '').slice(-8000),
+    stderrTail: (processResult.stderr ?? '').slice(-3000),
+  };
 }
