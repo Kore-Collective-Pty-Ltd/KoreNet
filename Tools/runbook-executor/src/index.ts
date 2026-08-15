@@ -2399,7 +2399,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registered: true,
     disabledForExecution: parseBooleanEnv(
       'RUNBOOK_DISABLE_INVESTEC_PB_SECRET_PROVISION',
-      false
+      true
     ),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
