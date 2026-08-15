@@ -38,7 +38,8 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> GlobalLiftBlanket([FromBody] Dictionary<string, object>? request)
         {
             var koreId = request?.GetValueOrDefault("koreId")?.ToString() ?? "";
-            var uetr = request?.GetValueOrDefault("uetr")?.ToString() ?? "";
+            var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(
+                request?.GetValueOrDefault("uetr")?.ToString());
             var operationId = $"GBL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
 
             _logger.LogInformation(
@@ -98,7 +99,8 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> PromotePortalVisibility([FromBody] Dictionary<string, object>? request)
         {
             var koreId = request?.GetValueOrDefault("koreId")?.ToString() ?? "";
-            var uetr = request?.GetValueOrDefault("uetr")?.ToString() ?? "";
+            var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(
+                request?.GetValueOrDefault("uetr")?.ToString());
             var customerId = request?.GetValueOrDefault("customerId")?.ToString() ?? "";
             var operationId = $"PROMOTE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
 
