@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add the exact KCM1 and Unify callbacks to the shared Entra application."""
+"""Add the exact approved portal callbacks to the shared Entra application."""
 
 from __future__ import annotations
 
@@ -18,6 +18,10 @@ APP_ID = "806affba-91cf-427b-b5bd-2442e24b4961"
 REQUIRED_URIS = (
     "https://kcm1.korenet.cloud/auth/callback",
     "https://unify.korenet.cloud/auth/callback",
+    "https://approvals.korenet.cloud/auth/callback",
+    "https://control.korenet.cloud/auth/callback",
+    "https://controlcenter.korenet.cloud/auth/callback",
+    "https://trading.korenet.cloud/auth/callback",
 )
 GRAPH_ROOT = "https://graph.microsoft.com/v1.0"
 
@@ -64,7 +68,7 @@ def validate_parameters(parameters: dict[str, Any]) -> None:
         raise RunbookError("appId is outside the fixed allow-list")
     redirect_uris = parameters.get("redirectUris")
     if not isinstance(redirect_uris, list) or tuple(redirect_uris) != REQUIRED_URIS:
-        raise RunbookError("redirectUris must exactly match the two approved callbacks")
+        raise RunbookError("redirectUris must exactly match the approved callbacks")
     execution_intent = parameters.get("executionIntentObject")
     if not isinstance(execution_intent, dict) or not execution_intent:
         raise RunbookError("executionIntentObject must be a non-empty object")
