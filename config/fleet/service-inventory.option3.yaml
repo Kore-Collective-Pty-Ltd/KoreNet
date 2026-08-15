@@ -47,7 +47,7 @@ serviceDomains:
   - name: portals
     services: [one, koreone, cards, vaults, banking, banks, ncd, crm, academy, suite, omniview]
   - name: payments-settlement
-    services: [payments, escrow, atomic-settlement, bonds, stablecoin]
+    services: [payments, korebank-ledger, escrow, atomic-settlement, bonds, stablecoin]
   - name: routing-bridges
     services: [korerouter, korebridge, koreoracle, korenext]
   - name: crypto-chain
@@ -218,6 +218,18 @@ services:
       root: 302
       health: 200
     adapterHints: [payment-queue, payment-status]
+
+  - key: korebank-ledger
+    aliases: [korebank, iso20022-payments-hub]
+    host: null
+    namespace: default
+    domain: payments-settlement
+    expected:
+      root: n/a
+      health: 200
+    healthPath: /healthz
+    readinessPath: /readyz
+    adapterHints: [api-first, internal-only, ledger, iso20022, propose-only]
 
   - key: cryptohost
     aliases: [cryptohostservice, cryptohostservice-module]

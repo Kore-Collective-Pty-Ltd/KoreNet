@@ -29,6 +29,7 @@ from ..banking_rails.base import (
     PaymentResponse,
     PaymentStatus,
 )
+from korenet_infrastructure.uetr import canonical_uetr
 from .adapters import (
     BankAdapterError,
     BankAdapterRegistry,
@@ -224,7 +225,7 @@ class LiveBankConnectorAdapter(BankConnectivityAdapter):
         )
         return PaymentRequest(
             kore_id=instruction.uetr or f"KORE-{uuid.uuid4().hex[:16].upper()}",
-            uetr=instruction.uetr or str(uuid.uuid4()),
+            uetr=canonical_uetr(instruction.uetr),
             sender_account=instruction.source_account_ref,
             beneficiary_account=instruction.beneficiary_ref,
             amount=major,

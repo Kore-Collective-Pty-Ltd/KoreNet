@@ -46,6 +46,16 @@ spec:
               value: "8080"
             - name: CHAT_GATEWAY_CORS_ORIGINS
               value: "https://chat.korenet.cloud"
+            - name: CHAT_GATEWAY_ENTRA_CLIENT_ID
+              value: "40509499-c09d-481f-ba4b-8e514efcad0f"
+            - name: CHAT_GATEWAY_ENTRA_TENANT_ID
+              value: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+            - name: CHAT_GATEWAY_ENTRA_AUDIENCE
+              value: "api://korenet-production"
+            - name: CHAT_GATEWAY_ENTRA_SCOPES
+              value: "api://korenet-production/user_impersonation"
+            - name: CHAT_GATEWAY_ENTRA_REDIRECT_URI
+              value: "https://chat.korenet.cloud/auth/callback"
             # Azure OpenAI / Cognitive Services (auth via Workload Identity — no key).
             - name: AZURE_OPENAI_ENDPOINT
               value: "https://korehubservices.cognitiveservices.azure.com"
