@@ -19,6 +19,7 @@ namespace KoreNet.API.Services
         Task<bool> CancelWorkflowAsync(string workflowId);
         Task ExecuteWorkflowStepAsync(string workflowId, string stepId);
         Task<List<WorkflowEngineExecution>> GetActiveWorkflowsAsync();
+        Task<bool> RecordApprovalDecisionAsync(string workflowId, bool approved, string actor, string reason = null);
     }
 
     public class WorkflowEngineService : IWorkflowEngineService
@@ -180,6 +181,72 @@ namespace KoreNet.API.Services
             }
         }
 
+        public async Task<bool> RecordApprovalDecisionAsync(string workflowId, bool approved, string actor, string reason = null)
+        {
+            if (string.IsNullOrWhiteSpace(actor))
+                throw new ArgumentException("An approval decision requires an identified actor.", nameof(actor));
+
+            var execution = await GetExecutionAsync(workflowId);
+            if (execution == null)
+                return false;
+
+            // Only a workflow parked on a WAIT step may be decided; this is what stops
+            // a caller from "approving" work that already ran.
+            if (!string.Equals(execution.Status, "WAITING_APPROVAL", StringComparison.Ordinal))
+                throw new InvalidOperationException(
+                    $"Workflow {workflowId} is '{execution.Status}', not WAITING_APPROVAL.");
+
+            var pendingStepId = execution.CurrentStep;
+
+            if (!approved)
+            {
+                execution.Status = "REJECTED";
+                execution.CompletedAt = DateTime.UtcNow;
+                execution.ErrorMessage = reason ?? "Rejected by approver.";
+                await SaveExecutionAsync(execution);
+                await RemoveFromActiveSetAsync(workflowId);
+
+                await _auditTrail.LogAsync("Workflow:ApprovalRejected", new
+                {
+                    workflowId,
+                    workflowType = execution.WorkflowType,
+                    stepId = pendingStepId,
+                    actor,
+                    reason = execution.ErrorMessage
+                });
+
+                await _notificationService.NotifyWorkflowStatusAsync(workflowId, "REJECTED");
+                return true;
+            }
+
+            var pendingStep = execution.Definition.Steps.FirstOrDefault(s => s.StepId == pendingStepId);
+            if (pendingStep == null)
+                throw new InvalidOperationException($"Pending step {pendingStepId} not found in workflow {workflowId}.");
+
+            execution.CompletedSteps.Add(pendingStepId);
+            execution.CurrentStep = GetNextStep(execution, pendingStep);
+            execution.Status = execution.CurrentStep == null ? "COMPLETED" : "RUNNING";
+            if (execution.Status == "COMPLETED")
+                execution.CompletedAt = DateTime.UtcNow;
+
+            await SaveExecutionAsync(execution);
+            if (execution.Status == "COMPLETED")
+                await RemoveFromActiveSetAsync(workflowId);
+
+            await _auditTrail.LogAsync("Workflow:ApprovalGranted", new
+            {
+                workflowId,
+                workflowType = execution.WorkflowType,
+                stepId = pendingStepId,
+                nextStep = execution.CurrentStep,
+                actor,
+                reason
+            });
+
+            await _notificationService.NotifyWorkflowStatusAsync(workflowId, execution.Status);
+            return true;
+        }
+
         public async Task ExecuteWorkflowStepAsync(string workflowId, string stepId)
         {
             try
@@ -196,7 +263,11 @@ namespace KoreNet.API.Services
 
                 using (WorkflowStepDuration.WithLabels(execution.WorkflowType, step.StepName).NewTimer())
                 {
-                    await DispatchStepAsync(workflowId, execution, step);
+                    var paused = await DispatchStepAsync(workflowId, execution, step);
+                    if (paused)
+                    {
+                        return;
+                    }
 
                     execution.CompletedSteps.Add(stepId);
                     execution.CurrentStep = GetNextStep(execution, step);
@@ -307,7 +378,7 @@ namespace KoreNet.API.Services
         /// <item><term>(other)</term><description>Publishes a generic step-dispatch event for external handlers.</description></item>
         /// </list>
         /// </summary>
-        private async Task DispatchStepAsync(
+        private async Task<bool> DispatchStepAsync(
             string workflowId,
             WorkflowEngineExecution execution,
             WorkflowStepDefinition step)
@@ -391,12 +462,13 @@ namespace KoreNet.API.Services
 
                 case "WAIT":
                 {
-                    // Fire a "waiting" event — external services must publish
-                    // "korenet.workflow.step.completed" with the workflowId to proceed.
+                    // A WAIT step must hold the workflow until an explicit decision arrives;
+                    // advancing here would let an unapproved operation continue.
                     await _messageBus.PublishAsync("korenet.workflow.step.waiting", stepContext);
-                    // Audit the wait entry so operators can observe stuck workflows.
                     await _auditTrail.LogAsync("Workflow:Step:Waiting", stepContext);
-                    break;
+                    execution.Status = "WAITING_APPROVAL";
+                    await SaveExecutionAsync(execution);
+                    return true;
                 }
 
                 default:
@@ -410,6 +482,8 @@ namespace KoreNet.API.Services
                     break;
                 }
             }
+
+            return false;
         }
 
         private string GetNextStep(WorkflowEngineExecution execution, WorkflowStepDefinition currentStep)
