@@ -86,8 +86,12 @@ describe('Investec PB secret projection runbook', () => {
       'python3',
       [expect.stringContaining('rb_investec_pb_secret_provision_001.py')],
       expect.objectContaining({
+        timeoutMs: 900_000,
         env: expect.objectContaining({
           KORENET_RUNBOOK_PARAMETERS: expect.not.stringContaining('"execute":true'),
+          KORENET_QUORUM_REQUEST_PATH: expect.stringContaining(
+            'QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json',
+          ),
         }),
       }),
     );
@@ -128,9 +132,12 @@ describe('Investec PB secret projection runbook', () => {
     expect(dispatch).toContain("event: 'RUNBOOK_EXECUTION_FAILED'");
     expect(dockerfile).toContain('Scripts/rb_investec_pb_secret_provision_001.py');
     expect(dockerfile).toContain('RB-INVESTEC-PB-SECRET-PROVISION-001.yaml');
+    expect(dockerfile).toContain(
+      'QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json',
+    );
     expect(ci).toContain('python -m pytest tests/test_rb_investec_pb_secret_provision_001.py -q');
     expect(deployment).not.toContain('RUNBOOK_DISABLE_INVESTEC_PB_SECRET_PROVISION');
-    expect(spec).toContain('status: BLOCKED_EXTERNAL_QUORUM');
+    expect(spec).toContain('status: QUORUM_REACHED_PENDING_DEPLOYMENT');
     expect(spec).toContain('quorumRequired: true');
     expect(spec).toContain('rollbackOnFailure: true');
     expect(rbac).toContain('resourceNames: ["investec-pb"]');
