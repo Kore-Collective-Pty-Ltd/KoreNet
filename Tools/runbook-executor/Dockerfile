@@ -171,6 +171,8 @@ COPY Scripts/rb_standardbank_edge_letsencrypt_001.py ./Scripts/rb_standardbank_e
 COPY Scripts/execute_pnr_golive_route_repair_20260612.py ./Scripts/execute_pnr_golive_route_repair_20260612.py
 COPY Scripts/rb_prologis_tenant_provision_001.py ./Scripts/rb_prologis_tenant_provision_001.py
 COPY Scripts/rb_standardbank_credential_identity_provision_001.py ./Scripts/rb_standardbank_credential_identity_provision_001.py
+COPY Scripts/rb_investec_pb_secret_provision_001.py ./Scripts/rb_investec_pb_secret_provision_001.py
+COPY config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml ./config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml
 COPY Infrastructure/edge-nodes/helm/korenet-edge ./Infrastructure/edge-nodes/helm/korenet-edge
 COPY Infrastructure/edge-nodes/terraform ./Infrastructure/edge-nodes/terraform
 COPY Infrastructure/edge-nodes/gateway ./Infrastructure/edge-nodes/gateway
