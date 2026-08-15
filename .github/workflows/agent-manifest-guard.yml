@@ -1,0 +1,39 @@
+name: Agent Manifest Guard
+
+# External rewrites have repeatedly stripped tool grants from .github/agents,
+# including the PNR/arming gate servers, and removed the embedded governance.
+# This fails the build before that reaches a commit.
+
+on:
+  pull_request:
+    paths:
+      - '.github/agents/**'
+      - 'Scripts/validate_agent_manifests.py'
+      - 'Scripts/propagate_agent_governance.py'
+  push:
+    paths:
+      - '.github/agents/**'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: [self-hosted, linux]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2   # validator diffs each manifest against HEAD
+
+      - name: Install PyYAML
+        run: python3 -m pip install --quiet pyyaml
+
+      - name: Validate agent manifests
+        run: python3 Scripts/validate_agent_manifests.py
+
+      - name: Check governance propagation is complete
+        run: |
+          python3 Scripts/propagate_agent_governance.py > /tmp/gov.txt
+          cat /tmp/gov.txt
+          if ! grep -q "governance embedded : 0" /tmp/gov.txt; then
+            echo "::error::Manifests are missing governance. Run: python Scripts/propagate_agent_governance.py --apply"
+            exit 1
+          fi
