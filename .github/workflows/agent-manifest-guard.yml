@@ -8,11 +8,15 @@ on:
   pull_request:
     paths:
       - '.github/agents/**'
+      - '.github/workflows/agent-manifest-guard.yml'
       - 'Scripts/validate_agent_manifests.py'
       - 'Scripts/propagate_agent_governance.py'
   push:
     paths:
       - '.github/agents/**'
+      - '.github/workflows/agent-manifest-guard.yml'
+      - 'Scripts/validate_agent_manifests.py'
+      - 'Scripts/propagate_agent_governance.py'
   workflow_dispatch:
 
 jobs:
@@ -23,8 +27,15 @@ jobs:
         with:
           fetch-depth: 2   # validator diffs each manifest against HEAD
 
-      - name: Install PyYAML
-        run: python3 -m pip install --quiet pyyaml
+      - name: Ensure PyYAML (best effort)
+        # The runner's Python is externally managed (PEP 668), so a plain pip
+        # install fails. PyYAML only powers the frontmatter parse check - the
+        # validator degrades gracefully without it - so never fail the build here.
+        run: |
+          python3 -c 'import yaml' 2>/dev/null && { echo "PyYAML already present"; exit 0; }
+          python3 -m pip install --quiet --break-system-packages pyyaml \
+            || python3 -m pip install --quiet --user pyyaml \
+            || echo "::warning::PyYAML unavailable - frontmatter parse check will be skipped"
 
       - name: Validate agent manifests
         run: python3 Scripts/validate_agent_manifests.py
