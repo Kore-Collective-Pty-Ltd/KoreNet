@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import os
 import sys
 import types
 from pathlib import Path
@@ -109,6 +110,26 @@ def test_rejects_override_and_missing_quorum():
     parameters["executionIntentObject"]["quorumRequired"] = False
     with pytest.raises(runbook.RunbookError, match="quorumRequired"):
         runbook.validate_parameters(parameters)
+
+
+def test_packaged_sovereign_quorum_verifies_and_tampering_fails(monkeypatch, tmp_path):
+    authority = (
+        Path(__file__).parents[1]
+        / "docs"
+        / "runbooks"
+        / "registration"
+        / "QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json"
+    )
+    monkeypatch.setenv("KORENET_QUORUM_REQUEST_PATH", os.fspath(authority))
+    runbook.verify_quorum()
+
+    document = json.loads(authority.read_text(encoding="utf-8"))
+    document["quorumPolicy"]["note"] += " tampered"
+    tampered = tmp_path / "tampered-quorum.json"
+    tampered.write_text(json.dumps(document), encoding="utf-8")
+    monkeypatch.setenv("KORENET_QUORUM_REQUEST_PATH", os.fspath(tampered))
+    with pytest.raises(runbook.RunbookError, match="quorum is not satisfied"):
+        runbook.verify_quorum()
 
 
 def test_dormant_patch_uses_correct_driver_and_resource_version_guard():
