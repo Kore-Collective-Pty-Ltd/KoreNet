@@ -1,6 +1,6 @@
 ﻿#!/usr/bin/env python3
 """
-KoreNet Banking Portal — korebank.korenet.cloud
+KoreBank CRM Banking Portal — korebank.korenet.cloud
 ===============================================
 Employee-facing personal banking dashboard.
 
@@ -368,7 +368,12 @@ CORS(
     },
 )
 
-register_auth(app, service_name="KoreNet Banking Portal · korebank.korenet.cloud")
+register_auth(
+  app,
+  service_name="KoreBank · CRM Banking",
+  brand_name="KOREBANK",
+  tagline="CRM Banking · KCM1 + KCM2",
+)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -507,7 +512,7 @@ def _identity_from_register_auth() -> tuple[str, str] | None:
 NOT_AUTHORIZED_TEMPLATE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KoreNet Banking — Access not authorized</title>
+<title>KoreBank — Access not authorized</title>
 <style>
   body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,sans-serif;
        display:flex;align-items:center;justify-content:center;min-height:100vh}
@@ -523,7 +528,7 @@ NOT_AUTHORIZED_TEMPLATE = """<!doctype html>
     <div class="lock">&#128274;</div>
     <h1>Access not authorized</h1>
     <p>You are signed in as <span class="email">{{ user_email or 'your account' }}</span>,
-       but this account is not authorized for the KoreNet Banking portal.</p>
+      but this account is not authorized for KoreBank.</p>
     <p>If you believe this is an error, contact your KoreNet administrator to have your
        account added to the banking access list.</p>
     <p><a href="/auth/logout">Sign out</a></p>
@@ -773,7 +778,7 @@ def _api_error(exc: KoreNetAPIError):  # type: ignore[no-untyped-def]
     return (
         render_template_string(
             f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
-<title>KoreNet Banking — Service Unavailable</title>
+<title>KoreBank — Service Unavailable</title>
 <style>body{{font-family:system-ui;background:#0d1117;color:#e6edf3;padding:48px}}
 .card{{max-width:560px;margin:auto;background:#161b22;border:1px solid #30363d;
 border-radius:12px;padding:32px}}</style></head><body><div class="card">
@@ -883,7 +888,7 @@ tr:last-child td{{border-bottom:none}}
 """
 
 _TOPBAR = f"""<div class="topbar">
-  <div class="brand"><h1>KORENET</h1><span class="badge">BANKING</span></div>
+  <div class="brand"><h1>KOREBANK</h1><span class="badge">CRM</span></div>
   <div class="user-area">
     <span style="color:#8b949e">{{{{ user_email }}}}</span>
     <span class="auth-tag {{{{ auth_method }}}}">{{{{ auth_method|upper }}}}</span>
@@ -896,23 +901,18 @@ _SIDEBAR = """<nav class="sidebar">
   <a href="/" {% if active=='dashboard' %}class="active"{% endif %}>&#9632; Overview</a>
   <a href="/transactions" {% if active=='transactions' %}class="active"{% endif %}>&#9632; Transactions</a>
   <a href="/transfer" {% if active=='transfer' %}class="active"{% endif %}>&#9632; Transfer</a>
-  <div class="section-label">Market</div>
-  <a href="/fx" {% if active=='fx' %}class="active"{% endif %}>&#9632; FX Desk</a>
   <div class="section-label">Cards &amp; Vault</div>
   <a href="/cards" {% if active=='cards' %}class="active"{% endif %}>&#9632; KoreOne Black</a>
   <div class="section-label">Vaults &amp; Wallets</div>
   <a href="/vaults" {% if active=='vaults' %}class="active"{% endif %}>&#9632; Personal Vault</a>
   <a href="/wallets" {% if active=='wallets' %}class="active"{% endif %}>&#9632; KoreSafe &amp; Mirrors</a>
-  <a href="https://vault.korenet.cloud" target="_blank" rel="noopener noreferrer">&#9632; KoreVault Portal</a>
-  <a href="https://koresafe.korenet.cloud" target="_blank" rel="noopener noreferrer">&#9632; KoreSafe Portal</a>
-  <a href="https://korevault.korenet.cloud" target="_blank" rel="noopener noreferrer">&#9632; Institutional Wallet</a>
 </nav>"""
 
 LOGIN_TEMPLATE = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — Sign In</title>
+<title>KoreBank — Sign In</title>
 <style>
 *{{margin:0;padding:0;box-sizing:border-box}}
 body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:{_BRAND_DARK};color:#e6edf3;min-height:100vh;display:flex;align-items:center;justify-content:center}}
@@ -935,9 +935,9 @@ body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
 <body>
 <div class="wrap">
   <div class="logo">
-    <h1>KORENET</h1>
-    <p>Personal Banking Portal</p>
-    <div class="badge">EMPLOYEE ACCESS</div>
+    <h1>KOREBANK</h1>
+    <p>CRM Banking · KCM1 + KCM2</p>
+    <div class="badge">KOREBANK ACCESS</div>
   </div>
   {{% if error %}}
   <div class="error">
@@ -963,7 +963,7 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — Overview</title>
+<title>KoreBank — Overview</title>
 <style>""" + _BASE_CSS + """</style>
 </head>
 <body>
@@ -1039,7 +1039,6 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
           <div style="color:#8b949e;font-size:13px">No FX data.</div>
           {% endfor %}
         </div>
-        <div style="margin-top:14px"><a href="/fx" class="btn btn-outline">FX Desk</a></div>
       </div>
       <div class="card">
         <div class="card-title">Vaults &amp; Wallets <span class="badge badge-blue">LINKED</span></div>
@@ -1067,7 +1066,7 @@ _VAULTS_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — Personal Vault</title>
+<title>KoreBank — Personal Vault</title>
 <style>""" + _BASE_CSS + """</style>
 </head>
 <body>
@@ -1105,7 +1104,7 @@ _WALLETS_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — Wallets &amp; Mirrors</title>
+<title>KoreBank — Wallets &amp; Mirrors</title>
 <style>""" + _BASE_CSS + """</style>
 </head>
 <body>
@@ -1155,7 +1154,7 @@ TRANSACTIONS_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — Transactions</title>
+<title>KoreBank — Transactions</title>
 <style>""" + _BASE_CSS + """</style>
 </head>
 <body>
@@ -1205,7 +1204,7 @@ TRANSFER_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — Transfer</title>
+<title>KoreBank — Transfer</title>
 <style>""" + _BASE_CSS + """</style>
 </head>
 <body>
@@ -1311,7 +1310,7 @@ FX_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — FX Desk</title>
+<title>KoreBank — FX Desk</title>
 <style>""" + _BASE_CSS + """</style>
 </head>
 <body>
@@ -1412,7 +1411,7 @@ CARDS_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — KoreOne Black</title>
+<title>KoreBank — KoreOne Black</title>
 <style>""" + _BASE_CSS + """
 .black-card{background:linear-gradient(135deg,#1a1a1a 0%,#2d2007 50%,#1a1a1a 100%);border:1px solid #c9a96e;border-radius:14px;padding:28px 32px;max-width:460px;position:relative;overflow:hidden}
 .black-card::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9a96e' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");opacity:.3}
@@ -1452,7 +1451,7 @@ CARDS_TEMPLATE = """<!DOCTYPE html>
             </div>
           </div>
         </div>
-        <div class="korenet-brand">KORENET</div>
+        <div class="korenet-brand">KOREBANK</div>
       </div>
       <div class="card" id="walletProvision">
         <div class="card-title">Add to Wallet</div>
@@ -1559,7 +1558,7 @@ CARDS_TEMPLATE = """<!DOCTYPE html>
           <div class="item"><div class="lbl">Expires</div><div class="val">—</div></div>
           <div class="item"><div class="lbl">Status</div><div class="val">NOT ISSUED</div></div>
         </div>
-        <div class="korenet-brand">KORENET</div>
+        <div class="korenet-brand">KOREBANK</div>
       </div>
       <div class="card">
         <div class="card-title">No Card Data</div>
