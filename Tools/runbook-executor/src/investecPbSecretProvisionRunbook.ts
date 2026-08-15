@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import path from 'node:path';
 
 export const INVESTEC_PB_SECRET_PROVISION_RUNBOOK_ID =
@@ -37,9 +37,41 @@ export type InvestecPbSecretProvisionResult = {
   stderrTail: string;
 };
 
+export type InvestecPbProcessRunner = (
+  command: string,
+  args: string[],
+  options: { env: NodeJS.ProcessEnv; timeoutMs: number },
+) => Promise<InvestecPbSecretProvisionResult>;
+
 function failure(message: string): InvestecPbSecretProvisionResult {
   return { status: 'FAILED', exitCode: 2, stdoutTail: '', stderrTail: message };
 }
+
+const defaultRunner: InvestecPbProcessRunner = (command, args, options) =>
+  new Promise((resolve) => {
+    const child = spawn(command, args, {
+      env: options.env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let stdout = '';
+    let stderr = '';
+    const timer = setTimeout(() => child.kill('SIGKILL'), options.timeoutMs);
+    child.stdout?.on('data', (chunk: Buffer | string) => { stdout += String(chunk); });
+    child.stderr?.on('data', (chunk: Buffer | string) => { stderr += String(chunk); });
+    child.on('error', (error) => {
+      clearTimeout(timer);
+      resolve(failure(error.message));
+    });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      resolve({
+        status: code === 0 ? 'COMPLETED' : 'FAILED',
+        exitCode: code,
+        stdoutTail: stdout.slice(-8000),
+        stderrTail: stderr.slice(-3000),
+      });
+    });
+  });
 
 export function validateInvestecPbSecretProvisionParameters(
   runbookId: string,
@@ -82,13 +114,13 @@ export function validateInvestecPbSecretProvisionParameters(
   return undefined;
 }
 
-export function dispatchInvestecPbSecretProvisionRunbook(
+export async function dispatchInvestecPbSecretProvisionRunbook(
   correlationId: string,
   confirmationPhrase: string,
   runbookId: string,
   parameters: Record<string, unknown>,
-  runner: typeof spawnSync = spawnSync,
-): InvestecPbSecretProvisionResult {
+  runner: InvestecPbProcessRunner = defaultRunner,
+): Promise<InvestecPbSecretProvisionResult> {
   const validationError = validateInvestecPbSecretProvisionParameters(runbookId, parameters);
   if (validationError) return failure(validationError);
 
@@ -97,21 +129,19 @@ export function dispatchInvestecPbSecretProvisionRunbook(
     'Scripts',
     'rb_investec_pb_secret_provision_001.py',
   );
-  const processResult = runner('python3', [scriptPath], {
-    encoding: 'utf8',
-    timeout: 900_000,
+  return runner('python3', [scriptPath], {
+    timeoutMs: 900_000,
     env: {
       ...process.env,
       KORENET_RUNBOOK_ID: runbookId,
       KORENET_CORRELATION_ID: correlationId,
       KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
       KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      KORENET_QUORUM_REQUEST_PATH: path.join(
+        process.env['REPO_ROOT'] ?? process.cwd(),
+        'docs', 'runbooks', 'registration',
+        'QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json',
+      ),
     },
   });
-  return {
-    status: processResult.status === 0 ? 'COMPLETED' : 'FAILED',
-    exitCode: processResult.status,
-    stdoutTail: (processResult.stdout ?? '').slice(-8000),
-    stderrTail: (processResult.stderr ?? '').slice(-3000),
-  };
 }

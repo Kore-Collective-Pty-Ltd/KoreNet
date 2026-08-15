@@ -2399,7 +2399,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registered: true,
     disabledForExecution: parseBooleanEnv(
       'RUNBOOK_DISABLE_INVESTEC_PB_SECRET_PROVISION',
-      true
+      false
     ),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
@@ -2416,7 +2416,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Fixed-scope activation of the existing default/investec-pb Deployment and dormant investec-pb-spc only. Human quorum remains an external authority prerequisite; execution stays disabled until that documented requirement is resolved. Uses metadata-only proof of the three approved Key Vault objects, the correct CSI driver, exact 2/2 readiness, and deployment-only rollback. Never reads or logs secret values.',
+    note: 'DRY-RUN by default. Fixed-scope activation of the existing default/investec-pb Deployment and dormant investec-pb-spc only. Runtime cryptographically verifies the packaged sovereign quorum record before any Kubernetes call. Uses metadata-only proof of the three approved Key Vault objects, the correct CSI driver, exact 2/2 readiness, and deployment-only rollback. Never reads or logs secret values.',
   },
   {
     runbookId: PROLOGIS_TENANT_PROVISION_RUNBOOK_ID,
@@ -5568,7 +5568,7 @@ function createMcpServer(): McpServer {
         );
       }
     } else if (runbookId === INVESTEC_PB_SECRET_PROVISION_RUNBOOK_ID) {
-      const dispatched = dispatchInvestecPbSecretProvisionRunbook(
+      const dispatched = await dispatchInvestecPbSecretProvisionRunbook(
         corrId,
         confirmationPhrase,
         runbookId,

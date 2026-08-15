@@ -1,10 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { spawnSync } from 'node:child_process';
-
 import {
   INVESTEC_PB_ACTIVATION_METADATA,
   INVESTEC_PB_SECRET_PROVISION_RUNBOOK_ID,
+  type InvestecPbProcessRunner,
   dispatchInvestecPbSecretProvisionRunbook,
   validateInvestecPbSecretProvisionParameters,
 } from './investecPbSecretProvisionRunbook';
@@ -57,18 +56,19 @@ describe('Investec PB secret projection runbook', () => {
     )).toMatch(/quorumRequired must be true/);
   });
 
-  it('routes dry-run through the full Python preflight without mutating in the test', () => {
-    const runner = jest.fn(() => ({
-      status: 0,
-      stdout: JSON.stringify({
+  it('routes dry-run asynchronously through the full Python preflight', async () => {
+    const runner = jest.fn(async () => ({
+      status: 'COMPLETED',
+      exitCode: 0,
+      stdoutTail: JSON.stringify({
         status: 'DRY_RUN',
         quorumRequired: true,
         secretValuesRead: false,
         rollbackOnFailure: true,
       }),
-      stderr: '',
-    })) as unknown as typeof spawnSync;
-    const result = dispatchInvestecPbSecretProvisionRunbook(
+      stderrTail: '',
+    })) as unknown as jest.MockedFunction<InvestecPbProcessRunner>;
+    const result = await dispatchInvestecPbSecretProvisionRunbook(
       '11111111-1111-4111-8111-111111111111',
       `CONFIRM RUNBOOK EXECUTION: ${INVESTEC_PB_SECRET_PROVISION_RUNBOOK_ID}`,
       INVESTEC_PB_SECRET_PROVISION_RUNBOOK_ID,
@@ -86,8 +86,12 @@ describe('Investec PB secret projection runbook', () => {
       'python3',
       [expect.stringContaining('rb_investec_pb_secret_provision_001.py')],
       expect.objectContaining({
+        timeoutMs: 900_000,
         env: expect.objectContaining({
           KORENET_RUNBOOK_PARAMETERS: expect.not.stringContaining('"execute":true'),
+          KORENET_QUORUM_REQUEST_PATH: expect.stringContaining(
+            'QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json',
+          ),
         }),
       }),
     );
@@ -128,9 +132,12 @@ describe('Investec PB secret projection runbook', () => {
     expect(dispatch).toContain("event: 'RUNBOOK_EXECUTION_FAILED'");
     expect(dockerfile).toContain('Scripts/rb_investec_pb_secret_provision_001.py');
     expect(dockerfile).toContain('RB-INVESTEC-PB-SECRET-PROVISION-001.yaml');
+    expect(dockerfile).toContain(
+      'QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json',
+    );
     expect(ci).toContain('python -m pytest tests/test_rb_investec_pb_secret_provision_001.py -q');
     expect(deployment).not.toContain('RUNBOOK_DISABLE_INVESTEC_PB_SECRET_PROVISION');
-    expect(spec).toContain('status: BLOCKED_EXTERNAL_QUORUM');
+    expect(spec).toContain('status: QUORUM_REACHED_PENDING_DEPLOYMENT');
     expect(spec).toContain('quorumRequired: true');
     expect(spec).toContain('rollbackOnFailure: true');
     expect(rbac).toContain('resourceNames: ["investec-pb"]');
