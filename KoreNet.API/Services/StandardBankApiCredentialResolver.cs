@@ -100,6 +100,8 @@ public static class StandardBankApiCredentialResolver
         "bank-standardbank-transport-cert-password",
     ];
 
+    // --- Trusted-topology transport (bank allowlists our network, no client cert issued) ---
+
     private static readonly string[] TrustedTopologyKeys =
     [
         "StandardBankApi:TrustedTopology",
@@ -335,20 +337,31 @@ public static class StandardBankApiCredentialResolver
         !string.IsNullOrWhiteSpace(
             FirstNonEmpty(ResolveFromConfiguration(configuration, TransportCertificateKeys)));
 
+    /// <summary>
+    /// The KoreNet AP number (ASN) Standard Bank allowlisted. AP number and ASN are the same
+    /// identifier; callers must not mint a second value for one topology.
+    /// </summary>
     public static string? ResolveApNumber(IConfiguration configuration) =>
         FirstNonEmpty(ResolveFromConfiguration(configuration, ApNumberKeys));
 
+    /// <summary>The bank's own reference for the trust decision, recorded for audit.</summary>
     public static string? ResolveTrustedTopologyReference(IConfiguration configuration) =>
         FirstNonEmpty(ResolveFromConfiguration(configuration, TrustedTopologyReferenceKeys));
 
+    /// <summary>
+    /// True when Standard Bank has admitted KoreNet's topology to its network and authenticates
+    /// us by origin rather than by a client certificate. Requires the AP/ASN as well as the flag:
+    /// the bank identifies us by that number, so a trust claim we cannot name is not usable.
+    /// </summary>
     public static bool IsTrustedTopologyConfigured(IConfiguration configuration) =>
         Truthy(FirstNonEmpty(ResolveFromConfiguration(configuration, TrustedTopologyKeys)))
         && !string.IsNullOrWhiteSpace(ResolveApNumber(configuration));
 
     /// <summary>
-    /// Fail-closed guard for mutual TLS. Standard Bank's production gateway requires a
-    /// bank-issued client certificate; transmitting without one yields an opaque TLS
-    /// handshake failure. The sovereign-edge path terminates inside KoreNet and is exempt.
+    /// Fail-closed guard for transport authentication. Standard Bank's gateway admits us either
+    /// by bank-issued client certificate or, once our topology is on their network, by allowlisted
+    /// origin. The sovereign-edge path terminates inside KoreNet and is exempt. OAuth and the API
+    /// key remain mandatory on every path — trusted topology replaces the certificate only.
     /// </summary>
     public static void EnsureTransportSecurityConfigured(
         IConfiguration configuration,
@@ -365,8 +378,11 @@ public static class StandardBankApiCredentialResolver
             "Standard Bank transport authentication is not provisioned. Either supply the "
             + "bank-issued QWAC/OBWAC as base64 PKCS#12 in Key Vault alias "
             + "STANDARDBANK-TRANSPORT-CERT-PFX (with STANDARDBANK-TRANSPORT-CERT-PASSWORD), or "
-            + "set StandardBankApi:TrustedTopology=true together with the KORENET_AP_NUMBER "
-            + "that Standard Bank allowlisted. OAuth remains mandatory on both paths.");
+            + "— where Standard Bank has admitted the KoreNet topology to their network — set "
+            + "StandardBankApi:TrustedTopology=true together with the allowlisted KORENET_AP_NUMBER "
+            + "and the bank's StandardBankApi:TrustedTopologyReference. KoreNet-internal "
+            + "certificates are not accepted by Standard Bank's gateway. OAuth remains mandatory "
+            + "on both paths.");
     }
 
     /// <summary>
