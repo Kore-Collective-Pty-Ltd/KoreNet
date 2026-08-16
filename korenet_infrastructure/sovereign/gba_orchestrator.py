@@ -37,43 +37,9 @@ logger = logging.getLogger("KoreNet.GBAOrchestrator")
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import (
         _publish as _eb_publish,
-        _emergency_eh_publish as _eh_emergency,
     )
-except ImportError as _gba_import_err:
-    logger.critical(
-        "FAIL-GATE [gba_orchestrator]: event_bus_singleton import failed — "
-        "GBA events will NOT be published. Error: %s",
-        _gba_import_err,
-    )
-    import json as _json_gba
-    import os as _os_gba
-    _conn_gba = _os_gba.environ.get("KORENET_EVENTHUB_CONNECTION_STRING", "")
-    _hub_gba = _os_gba.environ.get("KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors")
-    if _conn_gba:
-        try:
-            from azure.eventhub import EventHubProducerClient as _P_gba, EventData as _D_gba  # type: ignore
-            _pl_gba = _json_gba.dumps({
-                "event_type": "GBA_IMPORT_FAILURE",
-                "severity": "CRITICAL",
-                "error": str(_gba_import_err),
-                "source": "gba_orchestrator",
-            }).encode()
-            with _P_gba.from_connection_string(_conn_gba, eventhub_name=_hub_gba) as _c_gba:
-                _b_gba = _c_gba.create_batch()
-                _b_gba.add(_D_gba(_pl_gba))
-                _c_gba.send_batch(_b_gba)
-        except Exception:
-            pass  # Absolute last-resort EH emit — cannot log further here
-
-    def _eb_publish(topic: str, payload: dict) -> None:  # type: ignore[misc]
-        logger.error(
-            "FAIL-GATE [gba_orchestrator]: _eb_publish dropped topic=%s "
-            "(event_bus_singleton unavailable)",
-            topic,
-        )
-
-    def _eh_emergency(event_type: str, details: dict) -> None:  # type: ignore[misc]
-        pass
+except ImportError:  # pragma: no cover - sparse test trees may omit the adapter
+    _eb_publish = None
 
 VERSION = "7.7.7"
 SOVEREIGN_API = "https://api.korenet.cloud"
@@ -83,37 +49,81 @@ PERPETUAL_INTERVAL = 60  # seconds
 # 31 payment rails — full sovereign coverage
 PAYMENT_RAILS: List[str] = [
     # South Africa domestic
-    "PASA_EFT", "PASA_EFT_SAMEDAY", "PAYSHAP", "SAMOS_RTGS", "DEBICHECK",
+    "PASA_EFT",
+    "PASA_EFT_SAMEDAY",
+    "PAYSHAP",
+    "SAMOS_RTGS",
+    "DEBICHECK",
     # Open Banking
-    "OPEN_BANKING_SA", "OPEN_BANKING_PSD2",
+    "OPEN_BANKING_SA",
+    "OPEN_BANKING_PSD2",
     # SWIFT
-    "SWIFT_GPI", "SWIFT_MT103", "SWIFT_PACS008",
+    "SWIFT_GPI",
+    "SWIFT_MT103",
+    "SWIFT_PACS008",
     # USA
-    "ACH", "FEDWIRE", "CHIPS",
+    "ACH",
+    "FEDWIRE",
+    "CHIPS",
     # EU
-    "SEPA_SCT", "SEPA_INST", "TARGET2",
+    "SEPA_SCT",
+    "SEPA_INST",
+    "TARGET2",
     # Africa regional
-    "SADC_RTGS", "REPSS", "PAPSS", "AIPS",
+    "SADC_RTGS",
+    "REPSS",
+    "PAPSS",
+    "AIPS",
     # Asia
-    "CIPS", "UPI", "FAST_SG", "ZENGIN",
+    "CIPS",
+    "UPI",
+    "FAST_SG",
+    "ZENGIN",
     # Americas
-    "PIX", "SPEI",
+    "PIX",
+    "SPEI",
     # UK
-    "FASTER_PAYMENTS", "BACS", "CHAPS",
+    "FASTER_PAYMENTS",
+    "BACS",
+    "CHAPS",
     # Securities
-    "EUROCLEAR", "CLEARSTREAM",
+    "EUROCLEAR",
+    "CLEARSTREAM",
 ]
 
 # Correspondent bank connectors wired in GBA
 CORRESPONDENT_BANKS: List[str] = [
-    "standard_bank", "investec", "fnb", "nedbank", "capitec",
-    "absa", "bidvest", "ithala", "african_bank",
-    "wells_fargo", "jpmorgan", "citibank_ny", "bank_of_america",
-    "deutsche", "santander", "societe_generale", "lloyds", "barclays",
-    "hsbc_uk", "revolut", "wise", "ing", "abn_amro",
-    "ubs", "lgt", "zurich_cantonal",
-    "bank_of_china_hk", "macquarie", "metrobank_manila",
-    "hamilton_reserve", "trust",
+    "standard_bank",
+    "investec",
+    "fnb",
+    "nedbank",
+    "capitec",
+    "absa",
+    "bidvest",
+    "ithala",
+    "african_bank",
+    "wells_fargo",
+    "jpmorgan",
+    "citibank_ny",
+    "bank_of_america",
+    "deutsche",
+    "santander",
+    "societe_generale",
+    "lloyds",
+    "barclays",
+    "hsbc_uk",
+    "revolut",
+    "wise",
+    "ing",
+    "abn_amro",
+    "ubs",
+    "lgt",
+    "zurich_cantonal",
+    "bank_of_china_hk",
+    "macquarie",
+    "metrobank_manila",
+    "hamilton_reserve",
+    "trust",
 ]
 
 GBA_ENDPOINTS: List[str] = [
@@ -131,8 +141,39 @@ EVIDENCE_DIR = "deployments/sovereign_evidence/gba_orchestrator"
 # Utilities
 # ---------------------------------------------------------------------------
 
+
 def _utcnow() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _publish_failure(
+    code: str,
+    message: str,
+    *,
+    correlation_id: Optional[str] = None,
+    context: Optional[Dict[str, Any]] = None,
+) -> str:
+    correlation_id = correlation_id or str(uuid.uuid4())
+    envelope = {
+        "correlationId": correlation_id,
+        "severity": "ERROR",
+        "timestamp": _utcnow(),
+        "source": "gba_orchestrator",
+        "error": {"code": code, "message": message},
+        "context": context or {},
+        "eventType": "GBA_FAILURE",
+    }
+    logger.error("%s", json.dumps(envelope, sort_keys=True))
+    if _eb_publish is None:
+        logger.critical(
+            "GBA failure event not published: event bus adapter unavailable"
+        )
+        return correlation_id
+    try:
+        _eb_publish("korenet-infrastructure-errors", envelope)
+    except Exception as exc:  # pragma: no cover - adapter currently never raises
+        logger.critical("GBA failure event publish failed: %s", exc)
+    return correlation_id
 
 
 def _seal(*parts: str) -> str:
@@ -150,10 +191,11 @@ def _lick_sign(payload: Dict[str, Any]) -> str:
             "FAIL-GATE [gba_orchestrator._lick_sign]: no LICK HMAC key in env — "
             "routing LICK_KEY_MISSING to Event Hub."
         )
-        _eh_emergency("LICK_KEY_MISSING", {
-            "source": "gba_orchestrator._lick_sign",
-            "error": "no LICK HMAC key in env — check UNIVERSAL_LICK_HMAC_KEY / KORE_LICK_HMAC_KEY",
-        })
+        _publish_failure(
+            "LICK_KEY_MISSING",
+            "No GBA LICK HMAC key is configured",
+            context={"operation": "lick_sign"},
+        )
         raise RuntimeError(
             "gba_orchestrator._lick_sign: LICK HMAC key not configured. "
             "Set UNIVERSAL_LICK_HMAC_KEY or KORE_LICK_HMAC_KEY."
@@ -163,11 +205,12 @@ def _lick_sign(payload: Dict[str, Any]) -> str:
 
 
 def _http_post(url: str, payload: Dict[str, Any], timeout: int = 15) -> Dict[str, Any]:
+    correlation_id = str(uuid.uuid4())
     headers = {
         "Content-Type": "application/json",
         "X-Sovereign-Version": VERSION,
         "X-Lick-Sig": _lick_sign(payload),
-        "X-Request-Id": str(uuid.uuid4()),
+        "X-Request-Id": correlation_id,
     }
     jwt = os.environ.get("SUPERADMIN_JWT_TOKEN", "")
     if jwt:
@@ -175,27 +218,34 @@ def _http_post(url: str, payload: Dict[str, Any], timeout: int = 15) -> Dict[str
 
     try:
         import requests as _req
+
         r = _req.post(url, json=payload, headers=headers, timeout=timeout)
         return {"status_code": r.status_code, "ok": r.ok, "body": r.text}
     except Exception as _req_exc:
-        logger.warning("_http_post requests failed for %s: %s — trying urllib", url, _req_exc)
+        logger.warning(
+            "_http_post requests failed for %s: %s — trying urllib", url, _req_exc
+        )
 
     try:
         import urllib.request as _ur
+
         data = json.dumps(payload).encode()
         req = _ur.Request(url, data=data, headers=headers, method="POST")
         with _ur.urlopen(req, timeout=timeout) as r:
-            return {"status_code": r.status, "ok": r.status < 400, "body": r.read().decode()}
+            return {
+                "status_code": r.status,
+                "ok": r.status < 400,
+                "body": r.read().decode(),
+            }
     except Exception as exc:
         logger.error("_http_post urllib fallback also failed for %s: %s", url, exc)
-        _eb_publish("korenet-infrastructure-errors", {
-            "event_type": "GBA_HTTP_POST_FAILED",
-            "severity": "ERROR",
-            "url": url,
-            "error": str(exc),
-            "source": "gba_orchestrator._http_post",
-        })
-        return {"status_code": 0, "ok": False, "body": str(exc)}
+        _publish_failure(
+            "GBA_HTTP_POST_FAILED",
+            "GBA upstream request failed",
+            correlation_id=correlation_id,
+            context={"url": url, "exceptionType": type(exc).__name__},
+        )
+        return {"status_code": 0, "ok": False, "body": "upstream unavailable"}
 
 
 def _save_evidence(name: str, data: Dict[str, Any]) -> None:
@@ -211,6 +261,7 @@ def _save_evidence(name: str, data: Dict[str, Any]) -> None:
 # ---------------------------------------------------------------------------
 # Dataclasses
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class RailProbeResult:
@@ -240,13 +291,17 @@ class GBAOrchestrationReport:
     def __post_init__(self) -> None:
         if not self.seal_hash:
             self.seal_hash = _seal(
-                self.run_id, str(self.rails_healthy), str(self.corridor_mesh_ok), self.timestamp,
+                self.run_id,
+                str(self.rails_healthy),
+                str(self.corridor_mesh_ok),
+                self.timestamp,
             )
 
 
 # ---------------------------------------------------------------------------
 # GBAOrchestrator
 # ---------------------------------------------------------------------------
+
 
 class GBAOrchestrator:
     """
@@ -256,14 +311,14 @@ class GBAOrchestrator:
 
     def __init__(self) -> None:
         self.version = VERSION
-        self.armed = True
-        self.autonomous = True
+        self.armed = False
+        self.autonomous = False
         self.kill_switch_active = False
         self._perpetual_thread: Optional[threading.Thread] = None
         self._lock = threading.Lock()
         self._run_count = 0
         self._last_report: Optional[GBAOrchestrationReport] = None
-        logger.info("[GBAOrchestrator] v%s armed — 31 rails wired", VERSION)
+        logger.info("[GBAOrchestrator] v%s initialized disarmed", VERSION)
 
     def activate_kill_switch(self, code: str) -> bool:
         if code == KILL_SWITCH_CODE:
@@ -314,7 +369,19 @@ class GBAOrchestrator:
 
     def orchestrate(self) -> GBAOrchestrationReport:
         """Run full GBA orchestration: probe all rails, wire correspondents."""
+        if not self.armed:
+            _publish_failure(
+                "GBA_DISARMED",
+                "GBA orchestration refused because no governed arm provider is configured",
+                context={"operation": "orchestrate"},
+            )
+            raise RuntimeError("GBA is disarmed")
         if self.kill_switch_active:
+            _publish_failure(
+                "GBA_KILL_SWITCH_ACTIVE",
+                "GBA orchestration refused because the kill switch is active",
+                context={"operation": "orchestrate"},
+            )
             raise RuntimeError("Kill switch active — GBA halted")
 
         run_id = str(uuid.uuid4())
@@ -330,11 +397,23 @@ class GBAOrchestrator:
                     rail_results.append(f.result())
                 except Exception as exc:
                     rail = futures[f]
-                    rail_results.append(RailProbeResult(
-                        rail=rail, healthy=False, latency_ms=0.0,
-                        status_code=0, timestamp=ts,
-                    ))
-                    logger.warning("[GBAOrchestrator] Rail %s probe error: %s", rail, exc)
+                    rail_results.append(
+                        RailProbeResult(
+                            rail=rail,
+                            healthy=False,
+                            latency_ms=0.0,
+                            status_code=0,
+                            timestamp=ts,
+                        )
+                    )
+                    logger.warning(
+                        "[GBAOrchestrator] Rail %s probe error: %s", rail, exc
+                    )
+                    _publish_failure(
+                        "GBA_RAIL_PROBE_FAILED",
+                        "GBA rail probe failed",
+                        context={"rail": rail, "exceptionType": type(exc).__name__},
+                    )
 
         # Wire all correspondents
         wired = 0
@@ -366,44 +445,67 @@ class GBAOrchestrator:
         )
         self._last_report = report
 
-        _save_evidence(f"gba_{run_id[:8]}", {
-            "run_id": run_id,
-            "timestamp": ts,
-            "rails_healthy": healthy,
-            "rails_degraded": degraded,
-            "banks_wired": wired,
-            "corridor_mesh_ok": corridor_mesh_ok,
-            "seal_hash": report.seal_hash,
-        })
+        _save_evidence(
+            f"gba_{run_id[:8]}",
+            {
+                "run_id": run_id,
+                "timestamp": ts,
+                "rails_healthy": healthy,
+                "rails_degraded": degraded,
+                "banks_wired": wired,
+                "corridor_mesh_ok": corridor_mesh_ok,
+                "seal_hash": report.seal_hash,
+            },
+        )
 
         logger.info(
             "[GBAOrchestrator] Run %s — rails %d/%d healthy | %d banks wired | mesh=%s",
-            run_id[:8], healthy, len(PAYMENT_RAILS), wired, corridor_mesh_ok,
+            run_id[:8],
+            healthy,
+            len(PAYMENT_RAILS),
+            wired,
+            corridor_mesh_ok,
         )
-        _eb_publish("settlement-events", {
-            "event_type": "GBA_ORCHESTRATION_COMPLETE",
-            "run_id": run_id,
-            "rails_healthy": healthy,
-            "rails_degraded": degraded,
-            "banks_wired": wired,
-            "corridor_mesh_ok": corridor_mesh_ok,
-            "severity": "WARNING" if degraded > 0 else "INFO",
-            "sovereign_version": VERSION,
-        })
-        _eb_publish("control-plane-events", {
-            "event_type": "GBA_ORCHESTRATION_COMPLETE",
-            "run_id": run_id,
-            "rails_healthy": healthy,
-            "severity": "INFO",
-        })
+        _eb_publish(
+            "settlement-events",
+            {
+                "event_type": "GBA_ORCHESTRATION_COMPLETE",
+                "run_id": run_id,
+                "rails_healthy": healthy,
+                "rails_degraded": degraded,
+                "banks_wired": wired,
+                "corridor_mesh_ok": corridor_mesh_ok,
+                "severity": "WARNING" if degraded > 0 else "INFO",
+                "sovereign_version": VERSION,
+            },
+        )
+        _eb_publish(
+            "control-plane-events",
+            {
+                "event_type": "GBA_ORCHESTRATION_COMPLETE",
+                "run_id": run_id,
+                "rails_healthy": healthy,
+                "severity": "INFO",
+            },
+        )
         return report
 
     def start_perpetual(self) -> None:
+        if not self.armed or not self.autonomous:
+            _publish_failure(
+                "GBA_PERPETUAL_DISARMED",
+                "GBA perpetual orchestration refused because governed arming is unavailable",
+                context={"operation": "start_perpetual"},
+            )
+            raise RuntimeError("GBA perpetual orchestration is disarmed")
         if self._perpetual_thread and self._perpetual_thread.is_alive():
             return
 
         def _loop() -> None:
-            logger.info("[GBAOrchestrator] Perpetual loop started — interval=%ds", PERPETUAL_INTERVAL)
+            logger.info(
+                "[GBAOrchestrator] Perpetual loop started — interval=%ds",
+                PERPETUAL_INTERVAL,
+            )
             while True:
                 if not self.kill_switch_active:
                     try:
@@ -413,7 +515,9 @@ class GBAOrchestrator:
                 time.sleep(PERPETUAL_INTERVAL)
 
         self._perpetual_thread = threading.Thread(
-            target=_loop, name="GBAPerpetual", daemon=True,
+            target=_loop,
+            name="GBAPerpetual",
+            daemon=True,
         )
         self._perpetual_thread.start()
 
@@ -425,9 +529,13 @@ class GBAOrchestrator:
             "autonomous": self.autonomous,
             "kill_switch_active": self.kill_switch_active,
             "run_count": self._run_count,
-            "rails_wired": len(PAYMENT_RAILS),
-            "correspondents_wired": len(CORRESPONDENT_BANKS),
-            "perpetual_running": bool(self._perpetual_thread and self._perpetual_thread.is_alive()),
+            "rails_configured": len(PAYMENT_RAILS),
+            "correspondents_configured": len(CORRESPONDENT_BANKS),
+            "rails_wired": 0,
+            "correspondents_wired": 0,
+            "perpetual_running": bool(
+                self._perpetual_thread and self._perpetual_thread.is_alive()
+            ),
             "last_rails_healthy": last.rails_healthy if last else None,
             "last_corridor_mesh_ok": last.corridor_mesh_ok if last else None,
             "last_timestamp": last.timestamp if last else None,
