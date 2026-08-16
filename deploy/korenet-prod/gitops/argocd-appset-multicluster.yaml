@@ -12,31 +12,6 @@ spec:
             class: m
             server: https://kubernetes.default.svc
             clusterOverlay: akskoreneet-eastus
-          - cluster: aks-southafricanorth
-            region: southafricanorth
-            class: m
-            server: https://aks-southafricanorth.hcp.southafricanorth.azmk8s.io:443
-            clusterOverlay: aks-southafricanorth
-          - cluster: akskorenetcentral
-            region: centralus
-            class: m
-            server: https://akskorenetcentral.hcp.centralus.azmk8s.io:443
-            clusterOverlay: akskorenetcentral-centralus
-          - cluster: akskorenetnorth
-            region: northcentralus
-            class: m
-            server: https://akskorenetnorth.hcp.northcentralus.azmk8s.io:443
-            clusterOverlay: akskorenetnorth-northcentralus
-          - cluster: akskorenetsouth
-            region: southcentralus
-            class: m
-            server: https://akskorenetsouth.hcp.southcentralus.azmk8s.io:443
-            clusterOverlay: akskorenetsouth-southcentralus
-          - cluster: akskorenet-westcentralus
-            region: westcentralus
-            class: m
-            server: https://akskorenet-westcentralus.hcp.westcentralus.azmk8s.io:443
-            clusterOverlay: akskorenet-westcentralus
   template:
     metadata:
       name: 'korenet-{{cluster}}'
