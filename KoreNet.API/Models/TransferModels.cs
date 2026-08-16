@@ -366,6 +366,12 @@ namespace KoreNet.API.Models
         public string Currency { get; set; } = "ZAR";
         public string Reference { get; set; } = string.Empty;
         public string[] Signers { get; set; } = Array.Empty<string>();
+
+        /// <summary>Caller-supplied key used to de-duplicate retried transfers.</summary>
+        public string IdempotencyKey { get; set; } = string.Empty;
+
+        /// <summary>Identity of the workflow or operator that initiated the transfer.</summary>
+        public string InitiatedBy { get; set; } = string.Empty;
     }
 
     public class CapitecVaultToAccountRequest
