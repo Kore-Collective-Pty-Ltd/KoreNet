@@ -29,6 +29,7 @@ scope:
 
 requiredParameters:
   - image
+  - workloadIdentityClientId
   - manifestSha256
   - koretradexIngressSha256
   - executionIntentObject
@@ -55,6 +56,7 @@ verification:
 rollback:
   trigger: anyMutationOrVerificationFailure
   restoreExactly:
+    - secretproviderclass/tier-one-trading-keyvault
     - serviceaccount/tier-one-trading
     - deployment/tier-one-trading
     - service/tier-one-trading
