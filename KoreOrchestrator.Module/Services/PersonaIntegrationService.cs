@@ -2,6 +2,7 @@ using KoreOrchestrator.Module.Models;
 using Microsoft.Extensions.Logging;
 using Grpc.Net.Client;
 using System.Diagnostics;
+using System.Net.Http.Json;
 using System.Reflection;
 
 namespace KoreOrchestrator.Module.Services;
@@ -17,15 +18,17 @@ public class PersonaIntegrationService : IPersonaIntegrationService
 {
     private readonly ILogger<PersonaIntegrationService> _logger;
     private readonly IConfiguration _configuration;
+    private readonly IHttpClientFactory _httpClientFactory;
     private readonly Dictionary<PersonaType, string> _personaEndpoints;
     private readonly Dictionary<PersonaType, MethodInfo> _personaOperationMethods = new();
     private readonly List<string> _missingPersonaImplementations = new();
     private readonly List<string> _missingPersonaEndpointMappings = new();
 
-    public PersonaIntegrationService(ILogger<PersonaIntegrationService> logger, IConfiguration configuration)
+    public PersonaIntegrationService(ILogger<PersonaIntegrationService> logger, IConfiguration configuration, IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _configuration = configuration;
+        _httpClientFactory = httpClientFactory;
 
         // PRODUCTION ENFORCEMENT: All persona endpoints must be explicitly configured - no hardcoded fallbacks
         _personaEndpoints = new Dictionary<PersonaType, string>();
@@ -529,7 +532,20 @@ public class PersonaIntegrationService : IPersonaIntegrationService
     private async Task<Dictionary<string, object>> ExecuteValeLiquidityBridgeAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
     {
         _logger.LogInformation("Executing Vale Liquidity Bridge");
-        return new Dictionary<string, object> { ["bridge"] = "ValeLiquidityBridge", ["status"] = "active", ["endpoint"] = endpoint };
+
+        var client = _httpClientFactory.CreateClient();
+        var response = await client.PostAsJsonAsync($"{endpoint}/api/liquidity/route", parameters, cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            var error = await response.Content.ReadAsStringAsync(cancellationToken);
+            throw new InvalidOperationException($"Vale liquidity bridge call to {endpoint} failed: {(int)response.StatusCode} {error}");
+        }
+
+        var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: cancellationToken)
+            ?? throw new InvalidOperationException($"Vale liquidity bridge at {endpoint} returned an empty response");
+        result["bridge"] = "ValeLiquidityBridge";
+        result["endpoint"] = endpoint;
+        return result;
     }
 
     private async Task<Dictionary<string, object>> ExecuteQuantumBridgeAsync(string endpoint, Dictionary<string, object> parameters, CancellationToken cancellationToken)
