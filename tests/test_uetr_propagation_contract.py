@@ -83,3 +83,19 @@ def test_shared_uetr_contract_rejects_missing_and_non_v4() -> None:
     assert "Guid.TryParse" in source
     assert "canonical[14] != '4'" in source
     assert "return canonical" in source
+
+
+def test_global_kip_escrow_requires_caller_uetr_before_side_effects() -> None:
+    source = (
+        REPO_ROOT / "Common.Fabric/Services/GlobalKIPResetEscrowOmnifinalOrchestrator.cs"
+    ).read_text(encoding="utf-8-sig")
+    method = source.split("ExecuteEscrowSettlementOmnifinalMXAsync(", 2)[2]
+    validation = "UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr))"
+
+    assert validation in method
+    assert method.index(validation) < method.index("EscrowSettlementOmnifinalStarted")
+
+    step_four = source.split("ExecuteOmnifinalStep4PaymentInstructionAsync(", 2)[2]
+    step_four = step_four.split("ExecuteOmnifinalStep5DualSignOffAsync(", 1)[0]
+    assert "Guid.NewGuid().ToString(\"N\").ToUpperInvariant()" not in step_four
+    assert "Uetr = uetr" in step_four
