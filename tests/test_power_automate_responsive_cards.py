@@ -5,18 +5,21 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 import uuid
 
 import pytest
 import requests
 from fastapi.testclient import TestClient
 
+os.environ.setdefault("KORENET_AGENT_AUTH_KEY", "plugin-key")
+
 
 @pytest.fixture(scope="module")
 def client() -> TestClient:
     from korenet_infrastructure.api.app import app
 
-    return TestClient(app)
+    return TestClient(app, headers={"Authorization": "Bearer plugin-key"})
 
 
 def _payload() -> dict:
