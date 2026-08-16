@@ -16,6 +16,7 @@ public class TenantIsolationTests
             amount: 1000m,
             currency: "ZAR",
             clearingRail: ClearingRail.Bankserv,
+            uetr: Guid.NewGuid().ToString("D"),
             debtor: new BankAccount("1234567890", "250655", "ABSA", "Debtor"),
             creditor: new BankAccount("0987654321", "632005", "Capitec", "Creditor"),
             remittanceInformation: "Tenant test",

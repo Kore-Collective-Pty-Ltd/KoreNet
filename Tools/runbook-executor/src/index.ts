@@ -120,6 +120,11 @@ import {
   WILDCARD_TLS_REFRESH_RUNBOOK_ID,
 } from './wildcardTlsRefreshRunbook';
 import {
+  dispatchInvestecPbSecretProvisionRunbook,
+  INVESTEC_PB_SECRET_PROVISION_RUNBOOK_ID,
+  validateInvestecPbSecretProvisionParameters,
+} from './investecPbSecretProvisionRunbook';
+import {
   dispatchNcdPortalRolloutRunbook,
   NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
 } from './ncdPortalRolloutRunbook';
@@ -2389,6 +2394,31 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Creates or verifies one dedicated UAMI, one exact AKS federation, and one role assignment per named secret. roleDefinitionId is allow-listed to Key Vault Secrets User/Officer, secret names to STANDARD-BANK-*, and every scope must be per-secret, so it cannot grant vault-wide or privileged access. Never reads a credential value, arms a rail, or deploys the API.',
   },
   {
+    runbookId: INVESTEC_PB_SECRET_PROVISION_RUNBOOK_ID,
+    title: 'Investec Programmable Banking Secret Projection Activation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_INVESTEC_PB_SECRET_PROVISION',
+      true
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'typescript-handler-python-script',
+    requiredParams: [
+      'operatorIdentity', 'reason', 'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Fixed-scope activation of the existing default/investec-pb Deployment and dormant investec-pb-spc only. Runtime cryptographically verifies the packaged sovereign quorum record before any Kubernetes call. Uses metadata-only proof of the three approved Key Vault objects, the correct CSI driver, exact 2/2 readiness, and deployment-only rollback. Never reads or logs secret values.',
+  },
+  {
     runbookId: PROLOGIS_TENANT_PROVISION_RUNBOOK_ID,
     title: 'Prologis Tenant Provisioning',
     registered: true,
@@ -4178,6 +4208,28 @@ function createMcpServer(): McpServer {
               note: 'Creates or verifies the dedicated Standard Bank credential identity, its AKS federation, and one role assignment per named secret. Allow-listed to Key Vault Secrets User/Officer at per-secret scopes only. Credential values, vault-wide access, rail arming and application rollout are all out of scope.',
             },
             {
+              runbookId: INVESTEC_PB_SECRET_PROVISION_RUNBOOK_ID,
+              title: 'Investec Programmable Banking Secret Projection Activation',
+              executable: true,
+              executionPath: 'typescript-handler-python-script',
+              scriptPath: 'Scripts/rb_investec_pb_secret_provision_001.py',
+              confirmationPhrase:
+                'CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-PB-SECRET-PROVISION-001',
+              requiredParams: [
+                'operatorIdentity', 'reason', 'executionIntentObject',
+              ],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              quorumRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Fixed-scope, metadata-only activation of the existing Investec PB SecretProviderClass with exact 2/2 readiness and deployment-only rollback. Human quorum is documented externally and this runbook remains disabled until it is resolved. Secret values are never retrieved or logged.',
+            },
+            {
               runbookId: PROLOGIS_TENANT_PROVISION_RUNBOOK_ID,
               title: 'Prologis Tenant Provisioning',
               executable: true,
@@ -4832,6 +4884,20 @@ function createMcpServer(): McpServer {
     const corrId = correlationId ?? approvalEnvelope.correlationId;
 
     try {
+
+    if (runbookId === INVESTEC_PB_SECRET_PROVISION_RUNBOOK_ID) {
+      const validationError = validateInvestecPbSecretProvisionParameters(runbookId, parameters);
+      if (validationError) {
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_REJECTED',
+          runbookId,
+          reason: 'INVALID_RUNBOOK_PARAMETERS',
+          detail: validationError,
+          gate: 'INVESTEC_PARAMETER_VALIDATION',
+        });
+        throw new Error(`[RUNBOOK-VALIDATION] ${validationError}`);
+      }
+    }
 
     let approvalDecision;
     try {
@@ -5499,6 +5565,34 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review identity, federation, and per-secret RBAC evidence.`
+        );
+      }
+    } else if (runbookId === INVESTEC_PB_SECRET_PROVISION_RUNBOOK_ID) {
+      const dispatched = await dispatchInvestecPbSecretProvisionRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(
+          INVESTEC_PB_SECRET_PROVISION_RUNBOOK_ID,
+          dispatched
+        ),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${INVESTEC_PB_SECRET_PROVISION_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review metadata validation, readiness, and rollback evidence.`
         );
       }
     } else if (runbookId === PROLOGIS_TENANT_PROVISION_RUNBOOK_ID) {

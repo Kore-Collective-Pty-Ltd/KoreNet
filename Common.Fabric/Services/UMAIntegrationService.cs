@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
 using Common.Fabric.Messaging;
 using Common.Fabric.Security;
+using Common.Fabric.Validation;
 
 namespace Common.Fabric.Services
 {
@@ -104,6 +105,7 @@ namespace Common.Fabric.Services
 
     public class UMAPaymentRequest
     {
+        public string UETR { get; set; } = string.Empty;
         public string SenderUmaAddress { get; set; } = string.Empty;
         public string ReceiverUmaAddress { get; set; } = string.Empty;
         public decimal Amount { get; set; }
@@ -118,6 +120,7 @@ namespace Common.Fabric.Services
 
     public class UMAPaymentExecution
     {
+        public string UETR { get; set; } = string.Empty;
         public string PaymentId { get; set; } = string.Empty;
         public string ExecutionMethod { get; set; } = string.Empty; // SWIFT, SEPA, RTP, Blockchain
         public string SourceAccount { get; set; } = string.Empty;
@@ -315,18 +318,84 @@ namespace Common.Fabric.Services
                 var user = parts[0];
                 var domain = parts[1];
 
-                // Call UMA module for resolution
+                // Resolve against the UMA module. The module performs the real LNURL
+                // lookup and returns 400 when an address does not exist, so a failed
+                // resolution must surface as a failure rather than an invented identity.
+                var response = await _httpClient.GetAsync(
+                    $"{UMA_MODULE_ENDPOINT}/api/UMA/resolve/{Uri.EscapeDataString(umaAddress)}");
+                var payload = await response.Content.ReadAsStringAsync();
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning(
+                        "UMA resolution failed for {UmaAddress}: {Status} {Payload}",
+                        umaAddress, (int)response.StatusCode, payload);
+                    await _auditTrail.LogAsync("UMA.AddressResolutionFailed", new
+                    {
+                        umaAddress,
+                        status = (int)response.StatusCode,
+                        traceId
+                    });
+                    return new UMAAddressResolutionResult
+                    {
+                        Success = false,
+                        UmaAddress = umaAddress,
+                        TraceId = traceId
+                    };
+                }
+
+                using var document = JsonDocument.Parse(payload);
+                var root = document.RootElement;
+
+                string? ReadString(string name) =>
+                    root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
+                        ? value.GetString()
+                        : null;
+
+                // The identifier is the whole point of resolution. If the module did not
+                // return one, there is no resolved identity to report.
+                var receiverIdentifier = ReadString("receiverIdentifier") ?? ReadString("koreId");
+                if (string.IsNullOrWhiteSpace(receiverIdentifier))
+                {
+                    _logger.LogWarning(
+                        "UMA resolution for {UmaAddress} returned no identifier", umaAddress);
+                    await _auditTrail.LogAsync("UMA.AddressResolutionIncomplete", new
+                    {
+                        umaAddress,
+                        traceId
+                    });
+                    return new UMAAddressResolutionResult
+                    {
+                        Success = false,
+                        UmaAddress = umaAddress,
+                        TraceId = traceId
+                    };
+                }
+
+                var supported = new List<string>();
+                if (root.TryGetProperty("supportedCurrencies", out var currencies)
+                    && currencies.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var currency in currencies.EnumerateArray())
+                    {
+                        var code = currency.ValueKind == JsonValueKind.String
+                            ? currency.GetString()
+                            : currency.TryGetProperty("code", out var c) ? c.GetString() : null;
+                        if (!string.IsNullOrWhiteSpace(code)) supported.Add(code!);
+                    }
+                }
+
                 var result = new UMAAddressResolutionResult
                 {
                     Success = true,
                     UmaAddress = umaAddress,
-                    ReceiverName = user,
-                    ReceiverIdentifier = $"KOREID-{Guid.NewGuid():N}".Substring(0, 20).ToUpper(),
-                    VaspDomain = domain,
-                    Currency = "USD",
-                    SupportedCurrencies = new List<string> { "USD", "EUR", "ZAR", "BTC", "ETH", "USDT", "USDC" },
-                    LnurlpUrl = $"https://{domain}/.well-known/lnurlp/{user}",
-                    KoreId = $"KOREID-{Guid.NewGuid():N}".Substring(0, 20).ToUpper(),
+                    ReceiverName = ReadString("receiverName") ?? user,
+                    ReceiverIdentifier = receiverIdentifier!,
+                    VaspDomain = ReadString("vaspDomain") ?? domain,
+                    Currency = ReadString("currency") ?? "",
+                    SupportedCurrencies = supported,
+                    LnurlpUrl = ReadString("lnurlpUrl") ?? $"https://{domain}/.well-known/lnurlp/{user}",
+                    KoreId = ReadString("koreId") ?? receiverIdentifier!,
                     TraceId = traceId,
                     ResolvedAt = DateTime.UtcNow,
                     Metadata = new Dictionary<string, object>
@@ -334,7 +403,7 @@ namespace Common.Fabric.Services
                         ["protocol"] = "UMA",
                         ["version"] = "1.0",
                         ["ecosystem"] = "KoreNet",
-                        ["quantumState"] = "ENTANGLED"
+                        ["resolvedBy"] = UMA_MODULE_ENDPOINT
                     }
                 };
 
@@ -394,6 +463,8 @@ namespace Common.Fabric.Services
 
         public async Task<UMAPaymentResult> CreatePaymentRequestAsync(UMAPaymentRequest request)
         {
+            ArgumentNullException.ThrowIfNull(request);
+            request.UETR = UetrContract.RequireCanonical(request.UETR, nameof(request.UETR));
             var traceId = GenerateTraceId();
             var paymentId = $"UMA-PAY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 32).ToUpper();
 
@@ -447,7 +518,7 @@ namespace Common.Fabric.Services
                     Success = true,
                     PaymentId = paymentId,
                     Status = "PENDING",
-                    UETR = Guid.NewGuid().ToString(),
+                    UETR = request.UETR,
                     TraceId = traceId,
                     ProcessedAt = DateTime.UtcNow,
                     Metadata = new Dictionary<string, object>
@@ -492,6 +563,8 @@ namespace Common.Fabric.Services
 
         public async Task<UMAPaymentResult> ProcessPaymentAsync(string paymentId, UMAPaymentExecution execution)
         {
+            ArgumentNullException.ThrowIfNull(execution);
+            execution.UETR = UetrContract.RequireCanonical(execution.UETR, nameof(execution.UETR));
             var traceId = GenerateTraceId();
             _logger.LogInformation("Processing UMA payment {PaymentId}, TraceId: {TraceId}", paymentId, traceId);
 
@@ -527,7 +600,7 @@ namespace Common.Fabric.Services
                     PaymentId = paymentId,
                     Status = "EXECUTED",
                     TransactionHash = txHash,
-                    UETR = Guid.NewGuid().ToString(),
+                    UETR = execution.UETR,
                     TraceId = traceId,
                     ProcessedAt = DateTime.UtcNow
                 };
@@ -700,11 +773,33 @@ namespace Common.Fabric.Services
             var traceId = GenerateTraceId();
             _logger.LogInformation("Getting UMA module health, TraceId: {TraceId}", traceId);
 
+            var moduleHealthy = false;
+            var moduleVersion = "unknown";
+            try
+            {
+                var probe = await _httpClient.GetAsync($"{UMA_MODULE_ENDPOINT}/health");
+                moduleHealthy = probe.IsSuccessStatusCode;
+                if (moduleHealthy)
+                {
+                    using var doc = JsonDocument.Parse(await probe.Content.ReadAsStringAsync());
+                    if (doc.RootElement.TryGetProperty("version", out var v)
+                        && v.ValueKind == JsonValueKind.String)
+                    {
+                        moduleVersion = v.GetString() ?? "unknown";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // An unreachable module is unhealthy; it must never report as healthy.
+                _logger.LogWarning(ex, "UMA module health probe failed");
+            }
+
             var health = new UMAModuleHealthStatus
             {
-                IsHealthy = true,
+                IsHealthy = moduleHealthy,
                 ModuleName = "UMA",
-                Version = "7.7.7",
+                Version = moduleVersion,
                 LastChecked = DateTime.UtcNow,
                 ActiveIntegrations = IntegratedModules,
                 SubsystemHealth = new Dictionary<string, bool>

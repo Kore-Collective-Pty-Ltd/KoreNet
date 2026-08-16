@@ -4,6 +4,9 @@ mode: FAIL_CLOSED
 tag: OMEGA777_ETERNAL_GODMODE_SOVEREIGN_ECOSYSTEM
 updatedAt: 2026-06-15T00:00:00Z
 
+references:
+  omegaFinalProductFabric: services/shared/omegafinal_product_fabric.v1.json
+
 sovereignModifiers:
   omega777:
     version: "7.7.7"

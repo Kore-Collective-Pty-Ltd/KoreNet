@@ -228,7 +228,7 @@ _LOGIN_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KoreNet — Sign In</title>
+<title>{{ brand_name }} — Sign In</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
@@ -279,8 +279,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
 </head>
 <body>
 <div class="card">
-  <div class="logo">KORENET</div>
-  <div class="tagline">Sovereign Settlement Platform</div>
+    <div class="logo">{{ brand_name }}</div>
+    <div class="tagline">{{ tagline }}</div>
   <div class="service-name">{{ service_name }}</div>
   {% if error %}
   <div class="error-msg">{{ error }}</div>
@@ -517,7 +517,12 @@ def _get_m365_scopes() -> list:
 # ──────────────────────────── Main Auth Blueprint ────────────────────────────
 
 
-def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
+def register_auth(
+    app: Flask,
+    service_name: str = "KoreNet Portal",
+    brand_name: str = "KORENET",
+    tagline: str = "Sovereign Settlement Platform",
+) -> None:
     """Register authentication on a Flask app.
 
     Adds:
@@ -692,6 +697,8 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         return render_template_string(
             _LOGIN_HTML,
             service_name=service_name,
+            brand_name=brand_name,
+            tagline=tagline,
             error=error,
             year=datetime.now(timezone.utc).year,
         )
