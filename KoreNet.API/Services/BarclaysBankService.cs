@@ -284,12 +284,13 @@ namespace KoreNet.API.Services
 
                 return new BankPaymentResult
                 {
-                    Success = true,
+                    Success = false,
                     OperationKoreId = operationKoreId,
                     PaymentId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     Pacs008MessageId = pacs008.MessageId,
-                    Status = "SUBMITTED",
-                    SubmittedAt = DateTime.UtcNow
+                    Status = "NOT_TRANSMITTED",
+                    SubmittedAt = DateTime.UtcNow,
+                    Error = "No external transport to Barclays Bank is configured; the PACS.008 message was generated for audit only and was not transmitted to any real bank rail."
                 };
             }
             catch (Exception ex)
@@ -324,14 +325,21 @@ namespace KoreNet.API.Services
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "[BARCLAYS-BANK] Could not fetch account details from Key Vault, using defaults");
-                
-                // Fallback to environment variables or defaults
+                _logger.LogWarning(ex, "[BARCLAYS-BANK] Could not fetch account details from Key Vault; falling back to environment variables");
+
+                var accountNumber = Environment.GetEnvironmentVariable("BARCLAYS_ACCOUNT_NUMBER");
+                var swiftCode = Environment.GetEnvironmentVariable("BARCLAYS_SWIFT_CODE");
+                if (string.IsNullOrWhiteSpace(accountNumber) || string.IsNullOrWhiteSpace(swiftCode))
+                {
+                    throw new InvalidOperationException(
+                        "Barclays Bank account details are not configured (Key Vault unreachable and BARCLAYS_ACCOUNT_NUMBER/BARCLAYS_SWIFT_CODE unset). Fail closed - refusing to submit a payment against placeholder account details.", ex);
+                }
+
                 return new BarclaysAccountDetails
                 {
-                    AccountNumber = Environment.GetEnvironmentVariable("BARCLAYS_ACCOUNT_NUMBER") ?? "BARCLAYS-ACCOUNT-PENDING",
-                    RoutingNumber = Environment.GetEnvironmentVariable("BARCLAYS_SORT_CODE") ?? "BARCLAYS-ROUTING-PENDING",
-                    SwiftCode = Environment.GetEnvironmentVariable("BARCLAYS_SWIFT_CODE") ?? "NVCBUS33",
+                    AccountNumber = accountNumber,
+                    RoutingNumber = Environment.GetEnvironmentVariable("BARCLAYS_SORT_CODE") ?? "",
+                    SwiftCode = swiftCode,
                     AccountName = Environment.GetEnvironmentVariable("BARCLAYS_ACCOUNT_NAME") ?? "Barclays Bank Corporate Account",
                     AccountType = "Business Checking"
                 };
