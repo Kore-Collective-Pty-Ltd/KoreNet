@@ -159,7 +159,7 @@ public class StandardBankApiServiceTests
             ["STANDARD-BANK-H2H-CLIENT-ID"] = "h2h-client",
             ["STANDARD-BANK-H2H-CLIENT-SECRET"] = "h2h-secret",
             ["STANDARD-BANK-H2H-API-KEY"] = "h2h-api-key",
-            ["STANDARD-BANK-H2H-API-BASE-URL"] = "https://h2h.example/api/",
+            ["STANDARD-BANK-H2H-API-BASE-URL"] = "https://h2h.example/",
             ["STANDARD-BANK-H2H-AUTH-URL"] = "https://auth.example/oauth2/token",
             ["STANDARD-BANK-H2H-ARMED"] = armed ? "true" : "false",
             ["StandardBankApi:TrustedTopology"] = "true",
