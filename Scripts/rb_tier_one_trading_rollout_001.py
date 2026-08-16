@@ -23,8 +23,14 @@ KORETRADEX_INGRESS = Path("clients/kcm1-trading/ingress.yaml")
 IMAGE_RE = re.compile(
     r"^korenetsacr\.azurecr\.io/korenet/tier-one-trading@sha256:[a-f0-9]{64}$"
 )
+CLIENT_ID_RE = re.compile(
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+    re.IGNORECASE,
+)
 PLACEHOLDER = "korenetsacr.azurecr.io/korenet/tier-one-trading@sha256:REPLACE_WITH_APPROVED_DIGEST"
+CLIENT_ID_PLACEHOLDER = "REPLACE_WITH_TIER_ONE_CLIENT_ID"
 RESOURCES = (
+    ("secretproviderclass", "tier-one-trading-keyvault"),
     ("serviceaccount", "tier-one-trading"),
     ("deployment", DEPLOYMENT),
     ("service", "tier-one-trading"),
@@ -122,6 +128,14 @@ def verify_service() -> dict[str, Any]:
         or identity.get("financialExecution") is not False
     ):
         raise RuntimeError("Tier One identity contract failed")
+    with urllib.request.urlopen(
+        "http://tier-one-trading.default.svc.cluster.local/", timeout=10
+    ) as response:
+        root = response.read().decode("utf-8")
+    if response.status != 200 or "Tier One Trading Platform" not in root:
+        raise RuntimeError("Tier One root identity marker missing")
+    if "KoreTradeX" in root:
+        raise RuntimeError("Tier One root contains KoreTradeX identity")
     return readiness
 
 
@@ -145,6 +159,12 @@ def main() -> int:
             "REJECTED", correlation_id, "image must be an immutable Tier One ACR digest"
         )
         return 5
+    workload_identity_client_id = parameters.get("workloadIdentityClientId")
+    if not isinstance(workload_identity_client_id, str) or not CLIENT_ID_RE.fullmatch(
+        workload_identity_client_id
+    ):
+        emit("REJECTED", correlation_id, "workloadIdentityClientId must be a UUID")
+        return 12
     repo_root = Path(os.environ.get("REPO_ROOT", Path.cwd()))
     manifest = repo_root / MANIFEST
     koretradex_ingress = repo_root / KORETRADEX_INGRESS
@@ -160,7 +180,11 @@ def main() -> int:
         emit("REJECTED", correlation_id, "KoreTradeX ingress SHA-256 mismatch")
         return 8
 
-    rendered = manifest.read_text(encoding="utf-8").replace(PLACEHOLDER, image)
+    rendered = (
+        manifest.read_text(encoding="utf-8")
+        .replace(PLACEHOLDER, image)
+        .replace(CLIENT_ID_PLACEHOLDER, workload_identity_client_id)
+    )
     if "REPLACE_WITH_APPROVED_DIGEST" in rendered or "${" in rendered:
         emit("REJECTED", correlation_id, "Unresolved deployment placeholders remain")
         return 9
@@ -168,6 +192,7 @@ def main() -> int:
         "image": image,
         "namespace": NAMESPACE,
         "deployment": DEPLOYMENT,
+        "workloadIdentityClientId": workload_identity_client_id,
         "tierOneHost": "trading.korenet.cloud",
         "koreTradeXHost": "koretradex.korenet.cloud",
         "manifestSha256": actual_manifest_hash,
