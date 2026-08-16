@@ -372,9 +372,7 @@ namespace KoreNet.API.Controllers
             var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
             return Ok(new
             {
-                visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
                 pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
