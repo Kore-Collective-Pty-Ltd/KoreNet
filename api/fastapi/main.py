@@ -1,27 +1,30 @@
-from contextlib import asynccontextmanager
-
+import asyncio
 import base64
+import hashlib
+import hmac
 import json
+import logging
+import os
+import time
+from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional, Union
+from uuid import UUID, uuid4
 
-from fastapi import FastAPI, HTTPException, Depends, status, Header, Request
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+import uvicorn
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from korenet_api_proxy import (
+    UpstreamConfigurationError,
+    proxy_to_korenet_api,
+    report_proxy_configuration_failure,
+    validate_proxy_configuration,
+)
 from pydantic import BaseModel, Field, field_validator
-from typing import Optional, List, Dict, Any, Union
-from datetime import datetime, timedelta, timezone
-from uuid import UUID, uuid4
-import uvicorn
-import logging
-import asyncio
-import hashlib
-import hmac
-import time
-import os
-
-from korenet_api_proxy import proxy_to_korenet_api, raise_proxy_disabled
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -45,9 +48,20 @@ def _generate_operation_id(route: APIRoute) -> str:
 async def lifespan(app: FastAPI):
     logger.info("KoreNet API Gateway starting up...")
     try:
+        validate_proxy_configuration()
+        app.state.proxy_configuration_error = None
+        app.state.proxy_configuration_correlation_id = None
+    except UpstreamConfigurationError as exc:
+        app.state.proxy_configuration_error = exc
+        app.state.proxy_configuration_correlation_id = (
+            report_proxy_configuration_failure(exc)
+        )
+        logger.critical("KoreNet.API proxy is not ready: %s", exc)
+    try:
         yield
     finally:
         logger.info("KoreNet API Gateway shutting down...")
+
 
 # Initialize FastAPI app
 app = FastAPI(
@@ -204,7 +218,9 @@ def _get_lick_key_bytes() -> bytes:
         return secret.encode("utf-8")
 
 
-def _signature_matches(candidate_sig: str, expected_hex: str, expected_raw: bytes) -> bool:
+def _signature_matches(
+    candidate_sig: str, expected_hex: str, expected_raw: bytes
+) -> bool:
     sig = (candidate_sig or "").strip()
     if not sig:
         return False
@@ -219,7 +235,9 @@ def _signature_matches(candidate_sig: str, expected_hex: str, expected_raw: byte
         return False
 
 
-def _validate_lick_signature(body_bytes: bytes, sig: str, timestamp: str, key_bytes: bytes) -> bool:
+def _validate_lick_signature(
+    body_bytes: bytes, sig: str, timestamp: str, key_bytes: bytes
+) -> bool:
     if not key_bytes or not sig or not timestamp:
         return False
 
@@ -247,7 +265,9 @@ def _validate_lick_signature(body_bytes: bytes, sig: str, timestamp: str, key_by
     ]
 
     for message in messages:
-        expected_raw = hmac.new(key_bytes, message.encode("utf-8"), hashlib.sha256).digest()
+        expected_raw = hmac.new(
+            key_bytes, message.encode("utf-8"), hashlib.sha256
+        ).digest()
         expected_hex = expected_raw.hex()
         if _signature_matches(sig, expected_hex, expected_raw):
             return True
@@ -271,7 +291,6 @@ def _extract_lick_auth(request: Request) -> tuple[str, str]:
         or ""
     )
     return sig, ts
-
 
 
 # Utility Functions
@@ -384,7 +403,10 @@ app.include_router(vector_zulu_proxy_router)
 register_routers(app)
 
 try:
-    from korenet_infrastructure.api.project_office_router import router as project_office_router
+    from korenet_infrastructure.api.project_office_router import (
+        router as project_office_router,
+    )
+
     app.include_router(project_office_router, dependencies=[Depends(verify_token)])
     logger.info("✅ PMO & Project Management endpoints loaded successfully")
 except Exception as e:
@@ -471,7 +493,9 @@ async def list_payments(
             status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions"
         )
     return await proxy_to_korenet_api(
-        "GET", "/api/v1/payments/history", http_request,
+        "GET",
+        "/api/v1/payments/history",
+        http_request,
     )
 
 
@@ -487,7 +511,9 @@ async def get_payment(
             status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions"
         )
     return await proxy_to_korenet_api(
-        "GET", f"/api/v1/payment/{payment_id}", http_request,
+        "GET",
+        f"/api/v1/payment/{payment_id}",
+        http_request,
     )
 
 
@@ -508,7 +534,10 @@ async def cancel_payment(
     except Exception:
         body = {}
     return await proxy_to_korenet_api(
-        "POST", f"/api/v1/payment/{payment_id}/cancel", http_request, json_body=body,
+        "POST",
+        f"/api/v1/payment/{payment_id}/cancel",
+        http_request,
+        json_body=body,
     )
 
 
@@ -516,7 +545,9 @@ async def cancel_payment(
 async def get_payments_history(http_request: Request):
     """Payment history for retroactive ops reconciliation (live KoreNet.API)."""
     return await proxy_to_korenet_api(
-        "GET", "/api/v1/payments/history", http_request,
+        "GET",
+        "/api/v1/payments/history",
+        http_request,
     )
 
 
@@ -663,6 +694,29 @@ async def health_check():
     }
 
 
+@app.get("/readyz", tags=["Monitoring"])
+async def readiness_check(request: Request):
+    """Report whether mandatory KoreNet.API proxy configuration is usable."""
+    try:
+        validate_proxy_configuration()
+    except UpstreamConfigurationError as exc:
+        correlation_id = report_proxy_configuration_failure(exc)
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={
+                "status": "not_ready",
+                "error": exc.code,
+                "message": str(exc),
+                "correlationId": correlation_id,
+            },
+        )
+    return {
+        "status": "ready",
+        "upstream": "configured",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+
 @app.get("/metrics", tags=["Monitoring"])
 async def get_metrics(http_request: Request, user: dict = Depends(verify_token)):
     """Get system performance metrics from KoreNet.API."""
@@ -708,6 +762,7 @@ async def general_exception_handler(request, exc):
     return create_error_response(
         error="INTERNAL_ERROR", message="An internal error occurred", code=500
     )
+
 
 if __name__ == "__main__":
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True, log_level="info")
