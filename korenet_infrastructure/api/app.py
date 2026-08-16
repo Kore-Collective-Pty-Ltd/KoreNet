@@ -71387,6 +71387,7 @@ _MCP_DEFAULT_SERVERS: Dict[str, str] = {
     "payments-mcp": "https://mcp-payments.korenet.cloud/mcp",
     "ull-mcp": "https://mcp-ull.korenet.cloud/mcp",
     "koreoracle-mcp": "https://mcp-koreoracle.korenet.cloud/mcp",
+    "fabric-proxy-mcp": "https://mcp-fabric-proxy.korenet.cloud/mcp",
 }
 _mcp_registry_cache: Optional[Dict[str, Dict[str, Any]]] = None
 
