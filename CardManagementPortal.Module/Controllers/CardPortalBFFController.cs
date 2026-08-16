@@ -2880,16 +2880,19 @@ public class CardPortalBFFController : ControllerBase
                 walletType = "multi_chain",
                 walletStatus = "ACTIVE",
 
-                // Supported Networks
+                // Supported Networks. Deposit addresses are NOT fabricated here: a GUID-derived
+                // string formatted to on-chain length is indistinguishable from a real address
+                // and would present fake custody info to the user. "provisioned=false" + a
+                // non-address sentinel until a real key-management/HD-wallet provider is wired.
                 networks = new[]
                 {
-                    new { network = "bitcoin", symbol = "BTC", enabled = true, address = $"bc1q{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 42) },
-                    new { network = "ethereum", symbol = "ETH", enabled = true, address = $"0x{Guid.NewGuid():N}" },
-                    new { network = "tron", symbol = "TRX", enabled = true, address = $"T{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 34) },
-                    new { network = "bsc", symbol = "BNB", enabled = true, address = $"0x{Guid.NewGuid():N}" },
-                    new { network = "polygon", symbol = "MATIC", enabled = true, address = $"0x{Guid.NewGuid():N}" },
-                    new { network = "solana", symbol = "SOL", enabled = true, address = $"{Guid.NewGuid():N}{Guid.NewGuid():N}".Substring(0, 44) },
-                    new { network = "avalanche", symbol = "AVAX", enabled = true, address = $"0x{Guid.NewGuid():N}" }
+                    new { network = "bitcoin", symbol = "BTC", enabled = true, provisioned = false, address = "NOT_PROVISIONED" },
+                    new { network = "ethereum", symbol = "ETH", enabled = true, provisioned = false, address = "NOT_PROVISIONED" },
+                    new { network = "tron", symbol = "TRX", enabled = true, provisioned = false, address = "NOT_PROVISIONED" },
+                    new { network = "bsc", symbol = "BNB", enabled = true, provisioned = false, address = "NOT_PROVISIONED" },
+                    new { network = "polygon", symbol = "MATIC", enabled = true, provisioned = false, address = "NOT_PROVISIONED" },
+                    new { network = "solana", symbol = "SOL", enabled = true, provisioned = false, address = "NOT_PROVISIONED" },
+                    new { network = "avalanche", symbol = "AVAX", enabled = true, provisioned = false, address = "NOT_PROVISIONED" }
                 },
 
                 // Supported Tokens
