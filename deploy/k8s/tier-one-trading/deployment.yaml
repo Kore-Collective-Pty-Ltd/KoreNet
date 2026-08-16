@@ -1,3 +1,28 @@
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: tier-one-trading-keyvault
+  namespace: default
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "false"
+    clientID: "REPLACE_WITH_TIER_ONE_CLIENT_ID"
+    keyvaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    objects: |
+      array:
+        - |
+          objectName: TEAMS-WEBHOOK-URL
+          objectType: secret
+  secretObjects:
+    - secretName: tier-one-trading-secrets
+      type: Opaque
+      data:
+        - objectName: TEAMS-WEBHOOK-URL
+          key: TEAMS_WEBHOOK_URL
+---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -6,6 +31,8 @@ metadata:
   labels:
     app.kubernetes.io/name: tier-one-trading
     app.kubernetes.io/part-of: tier-one-trading-platform
+  annotations:
+    azure.workload.identity/client-id: REPLACE_WITH_TIER_ONE_CLIENT_ID
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -31,6 +58,7 @@ spec:
       labels:
         app.kubernetes.io/name: tier-one-trading
         app.kubernetes.io/part-of: tier-one-trading-platform
+        azure.workload.identity/use: "true"
     spec:
       serviceAccountName: tier-one-trading
       automountServiceAccountToken: false
@@ -67,6 +95,13 @@ spec:
               value: /readyz,/identityz
             - name: TIER_ONE_UPSTREAM_TIMEOUT_SECONDS
               value: "5"
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: korenet-servicebus.servicebus.windows.net
+            - name: TEAMS_WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: tier-one-trading-secrets
+                  key: TEAMS_WEBHOOK_URL
           envFrom:
             - configMapRef:
                 name: tier-one-trading-upstreams
@@ -104,9 +139,18 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            - name: secrets-store
+              mountPath: /mnt/secrets-store
+              readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: tier-one-trading-keyvault
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
