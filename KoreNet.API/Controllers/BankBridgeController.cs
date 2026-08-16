@@ -254,6 +254,43 @@ namespace KoreNet.API.Controllers
                 sealedAt = DateTime.UtcNow.ToString("O")
             };
         }
+
+        /// <summary>
+        /// Looks up a settlement by UETR (preferred) or KoreId/PaymentId and returns it only when
+        /// it is genuinely GL-posted, has a settlement reference, and is in SETTLED status. Retrieve
+        /// endpoints must never issue a "CONFIRMED" bank document for a payment that isn't actually
+        /// verified this way — the caller's own claimed amount/beneficiary/status is not evidence.
+        /// </summary>
+        private Fabric.Data.Entities.SettlementTransactionEntity? GetVerifiedSettlement(string? uetr, string? koreId)
+        {
+            if (string.IsNullOrWhiteSpace(uetr) && string.IsNullOrWhiteSpace(koreId))
+            {
+                return null;
+            }
+
+            var settlement = !string.IsNullOrWhiteSpace(uetr)
+                ? _dbContext.SettlementTransactions.FirstOrDefault(t => t.Uetr == uetr)
+                : null;
+            settlement ??= !string.IsNullOrWhiteSpace(koreId)
+                ? _dbContext.SettlementTransactions.FirstOrDefault(t => t.PaymentId == koreId)
+                : null;
+
+            var verified = settlement != null
+                && settlement.GlPosted
+                && !string.IsNullOrWhiteSpace(settlement.SettlementReference)
+                && string.Equals(settlement.Status, "SETTLED", StringComparison.OrdinalIgnoreCase);
+
+            return verified ? settlement : null;
+        }
+
+        private ObjectResult SettlementNotVerified(string uetr, string koreId) => NotFound(new
+        {
+            success = false,
+            error = "SETTLEMENT_NOT_VERIFIED",
+            uetr,
+            koreId,
+            message = "No GL-posted, SETTLED transaction with a settlement reference matches the supplied UETR/koreId; a bank confirmation document cannot be issued for an unverified payment."
+        });
         /// <summary>
         /// Get Confirmation.
         /// </summary>
@@ -610,31 +647,36 @@ namespace KoreNet.API.Controllers
         public IActionResult RetrieveMt103([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving MT103 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
+            var settlement = GetVerifiedSettlement(request.Uetr, request.KoreId);
+            if (settlement == null)
+            {
+                return SettlementNotVerified(request.Uetr, request.KoreId);
+            }
+
             var docId = $"MT103-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-            var ctx = ResolveBankSideContext(request);
-            var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
+            var bank = ResolveBankFromBic(settlement.BankSwift);
             var body = new
             {
                 success = true,
                 documentType = "MT103_CONFIRMATION",
                 documentId = docId,
-                bankSide = ctx.BankSide,
-                uetr = request.Uetr,
-                koreId = request.KoreId,
+                bankSide = request.BankSide,
+                uetr = settlement.Uetr,
+                koreId = settlement.PaymentId,
                 messageType = "MT103",
-                issuedBy = ctx.Bank.BankName,
-                bankStamp = ctx.Bank.Stamp,
-                bankConnector = ctx.Bank.Connector,
-                senderBic = request.SenderBic ?? ctx.Bic,
-                receiverBic = request.ReceiverBic ?? ctx.Bic,
-                amount = request.Amount,
-                currency,
-                valueDate = request.ValueDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
-                beneficiaryName = request.BeneficiaryName,
-                beneficiaryAccount = request.BeneficiaryAccount,
-                remittanceInfo = request.Reference ?? request.TransactionRef,
-                status = "CONFIRMED",
-                swiftReference = $"SWIFT-{DateTime.UtcNow:yyyyMMdd}-{docId}",
+                issuedBy = bank.BankName,
+                bankStamp = bank.Stamp,
+                bankConnector = bank.Connector,
+                senderBic = settlement.BankSwift ?? request.SenderBic,
+                receiverBic = settlement.BankSwift ?? request.ReceiverBic,
+                amount = settlement.Amount,
+                currency = settlement.Currency,
+                valueDate = (settlement.SettledAt ?? settlement.PostedAt ?? settlement.CreatedAt).ToString("yyyy-MM-dd"),
+                beneficiaryName = settlement.CustomerName,
+                beneficiaryAccount = settlement.AccountNumber,
+                remittanceInfo = settlement.Description ?? request.Reference ?? request.TransactionRef,
+                status = settlement.Status,
+                swiftReference = settlement.SettlementReference,
                 sovereignMode = true,
                 issuedAt = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
@@ -665,7 +707,7 @@ namespace KoreNet.API.Controllers
                 body.sovereignMode,
                 body.issuedAt,
                 body.service,
-                sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
+                sovereignSeal = BuildSovereignSeal(docId, settlement.PaymentId, settlement.Uetr ?? request.Uetr, payloadJson)
             });
         }
         /// <summary>
@@ -675,35 +717,38 @@ namespace KoreNet.API.Controllers
         public IActionResult RetrievePop([FromBody] BankBridgeDocumentRequest? request)
         {
             request ??= new BankBridgeDocumentRequest();
-            request.ApplyDocumentDefaults();
             _logger.LogInformation("Retrieving POP for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
+            var settlement = GetVerifiedSettlement(request.Uetr, request.KoreId);
+            if (settlement == null)
+            {
+                return SettlementNotVerified(request.Uetr, request.KoreId);
+            }
+
             var docId = $"POP-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-            var ctx = ResolveBankSideContext(request);
-            var bank = ctx.Bank;
-            var currency = string.IsNullOrWhiteSpace(request.Currency) ? bank.DefaultCurrency : request.Currency;
+            var bank = ResolveBankFromBic(settlement.BankSwift);
             var body = new
             {
                 success = true,
                 documentType = "PROOF_OF_PAYMENT",
                 documentId = docId,
-                bankSide = ctx.BankSide,
-                uetr = request.Uetr,
-                koreId = request.KoreId,
+                bankSide = request.BankSide,
+                uetr = settlement.Uetr,
+                koreId = settlement.PaymentId,
                 issuedBy = bank.BankName,
                 branch = bank.Branch,
                 bankOfficer = request.BankOfficer ?? "KORENET OPERATIONS",
                 transactionRef = request.TransactionRef,
-                amount = request.Amount,
-                currency,
-                amountInWords = request.AmountInWords ?? "THREE HUNDRED THOUSAND SOUTH AFRICAN RAND ONLY",
-                valueDate = request.ValueDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                amount = settlement.Amount,
+                currency = settlement.Currency,
+                amountInWords = $"{settlement.Currency} {settlement.Amount}",
+                valueDate = (settlement.SettledAt ?? settlement.PostedAt ?? settlement.CreatedAt).ToString("yyyy-MM-dd"),
                 senderName = request.SenderName ?? "KORE COLLECTIVE (PTY) LTD",
-                beneficiaryName = request.BeneficiaryName,
-                beneficiaryAccount = request.BeneficiaryAccount,
-                receiverBic = request.ReceiverBic ?? "FIRNZAJJ",
-                reference = request.Reference,
+                beneficiaryName = settlement.CustomerName,
+                beneficiaryAccount = settlement.AccountNumber,
+                receiverBic = settlement.BankSwift ?? request.ReceiverBic,
+                reference = settlement.SettlementReference,
                 settlementType = request.SettlementType ?? "DOMESTIC EFT / LEDGER CREDIT",
-                status = "PAYMENT CONFIRMED AND APPLIED",
+                status = settlement.Status,
                 certifiedBy = request.BankOfficer ?? "KORENET OPERATIONS",
                 bankStamp = bank.Stamp,
                 bankConnector = bank.Connector,
@@ -741,7 +786,7 @@ namespace KoreNet.API.Controllers
                 body.sovereignMode,
                 body.issuedAt,
                 body.service,
-                sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
+                sovereignSeal = BuildSovereignSeal(docId, settlement.PaymentId, settlement.Uetr ?? request.Uetr, payloadJson)
             });
         }
         /// <summary>
@@ -1464,10 +1509,16 @@ namespace KoreNet.API.Controllers
         public IActionResult RetrieveSettlementConfirmation([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving Settlement Confirmation for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
+            var settlement = GetVerifiedSettlement(request.Uetr, request.KoreId);
+            if (settlement == null)
+            {
+                return SettlementNotVerified(request.Uetr, request.KoreId);
+            }
+
             var docId = $"SC-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-            var ctx = ResolveBankSideContext(request);
-            var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
-            var isReceiver = ctx.BankSide == "receiver";
+            var bank = ResolveBankFromBic(settlement.BankSwift);
+            var isReceiver = (request.BankSide ?? "receiver").Trim().ToLowerInvariant() != "sender";
+            var settledDate = (settlement.SettledAt ?? settlement.PostedAt ?? settlement.CreatedAt).ToString("yyyy-MM-dd");
             var body = new
             {
                 success = true,
@@ -1475,37 +1526,35 @@ namespace KoreNet.API.Controllers
                     ? "INBOUND_CREDIT_SETTLEMENT_CONFIRMATION"
                     : "OUTBOUND_PAYMENT_CONFIRMATION",
                 documentId = docId,
-                bankSide = ctx.BankSide,
-                uetr = request.Uetr,
-                koreId = request.KoreId,
-                issuedBy = ctx.Bank.BankName,
-                bankStamp = ctx.Bank.Stamp,
-                bankConnector = ctx.Bank.Connector,
+                bankSide = isReceiver ? "receiver" : "sender",
+                uetr = settlement.Uetr,
+                koreId = settlement.PaymentId,
+                issuedBy = bank.BankName,
+                bankStamp = bank.Stamp,
+                bankConnector = bank.Connector,
                 confirmationType = isReceiver
                     ? "INBOUND CREDIT SETTLEMENT CONFIRMATION"
                     : "OUTBOUND PAYMENT CONFIRMATION",
                 documentRole = isReceiver ? "BENEFICIARY_CREDIT_SETTLEMENT" : "ORDERING_DEBIT_DISPATCH",
                 retrievalSource = "BANKBRIDGE_RETRIEVE",
                 settlementMethod = request.SettlementType ?? "SWIFT TARGET2 / ISO 20022 PAIN-PACS",
-                perspectiveAccount = ctx.AccountNumber,
-                perspectiveName = ctx.AccountName,
-                entryDirection = ctx.EntryDirection,
+                perspectiveAccount = settlement.AccountNumber,
+                perspectiveName = settlement.CustomerName,
+                entryDirection = isReceiver ? "CREDIT" : "DEBIT",
                 senderName = request.SenderName ?? "KORE COLLECTIVE (PTY) LTD",
                 senderAccount = request.SenderAccount,
-                senderBic = request.SenderBic ?? "FIRNZAJJ",
-                beneficiaryName = request.BeneficiaryName,
-                beneficiaryAccount = request.BeneficiaryAccount,
-                receiverBic = request.ReceiverBic ?? "FIRNZAJJ",
-                amount = request.Amount,
-                currency,
-                valueDate = request.ValueDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
-                settlementDate = isReceiver ? DateTime.UtcNow.ToString("yyyy-MM-dd") : "",
+                senderBic = settlement.BankSwift ?? request.SenderBic,
+                beneficiaryName = settlement.CustomerName,
+                beneficiaryAccount = settlement.AccountNumber,
+                receiverBic = settlement.BankSwift ?? request.ReceiverBic,
+                amount = settlement.Amount,
+                currency = settlement.Currency,
+                valueDate = settledDate,
+                settlementDate = isReceiver ? settledDate : "",
                 clearingSystem = isReceiver ? "TARGET2 / SWIFT" : "FNB INTERNATIONAL CLEARING",
-                reference = request.Reference,
-                balanceBefore = request.BalanceBefore,
-                balanceAfter = request.BalanceAfter,
+                reference = settlement.SettlementReference,
                 bankOfficer = request.BankOfficer ?? "KORENET OPERATIONS",
-                status = isReceiver ? "SETTLED" : "DEBIT_DISPATCHED",
+                status = settlement.Status,
                 sovereignMode = true,
                 issuedAt = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
@@ -1541,14 +1590,12 @@ namespace KoreNet.API.Controllers
                 body.settlementDate,
                 body.clearingSystem,
                 body.reference,
-                body.balanceBefore,
-                body.balanceAfter,
                 body.bankOfficer,
                 body.status,
                 body.sovereignMode,
                 body.issuedAt,
                 body.service,
-                sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
+                sovereignSeal = BuildSovereignSeal(docId, settlement.PaymentId, settlement.Uetr ?? request.Uetr, payloadJson)
             });
         }
         /// <summary>
