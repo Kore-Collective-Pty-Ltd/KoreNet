@@ -2554,6 +2554,12 @@ def create_app(
     app.include_router(payment_documentation_router)
     app.include_router(bank_docs_internal_router)
 
+    # Bank Dashboard — overview/metrics/recent-transactions/connectivity-status
+    # for mcp-bank-server; lives in api/fastapi (on PYTHONPATH), fail-closed impl.
+    from bank_dashboard_endpoints import router as bank_dashboard_router
+
+    app.include_router(bank_dashboard_router)
+
     # Fleet heartbeat (anonymous) — restores POST /api/v1/fleet/agents/{id}/heartbeat
     # and GET /api/v1/fleet/agents/heartbeats consumed by the MSTeams fleet reporter.
     app.include_router(fleet_heartbeat_router)
