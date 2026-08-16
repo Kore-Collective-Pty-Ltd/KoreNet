@@ -60,7 +60,11 @@ from pydantic import BaseModel, Field
 from ..banking_rails import BankingRailType, RailDispatcher
 from ..banking_rails.rail_dispatcher import SA_BANK_REGISTRY
 from ..banking_rails.sa_rail_connector import SA_UNIVERSAL_BRANCH_CODES
-from ..middleware.auth_middleware import PUBLIC_PATHS, AuthMiddleware
+from ..middleware.auth_middleware import (
+    PUBLIC_PATHS,
+    AuthMiddleware,
+    agent_plugin_auth_dependency,
+)
 from ..onboarding import BankOnboardingManager
 from ..persistence import get_database
 from ..services.alembic_migrations import AlembicMigrationsManager
@@ -2482,6 +2486,7 @@ def create_app(
 
     # Feature 1: Auth middleware enforcement
     auth_mw = AuthMiddleware(auth_engine=auth_engine)
+    app.state.auth_middleware = auth_mw
 
     # ── Sovereign Engines Router ─────────────────────────────────
     app.include_router(engines_router, dependencies=[Depends(auth_mw.require_auth)])
@@ -70019,7 +70024,10 @@ async def fleet_dashboard():
     return _get_fleet().get_dashboard()
 
 
-@app.get("/api/v1/fleet/agents")
+@app.get(
+    "/api/v1/fleet/agents",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_list_agents():
     """List all agents in the fleet with manifest health attached."""
     fleet_agents = _get_fleet().list_agents()
@@ -70041,7 +70049,10 @@ async def fleet_list_agents():
     }
 
 
-@app.get("/api/v1/fleet/manifests/health")
+@app.get(
+    "/api/v1/fleet/manifests/health",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_manifest_health():
     """Return deterministic health for every Teams/Copilot agent manifest package."""
     registry = _agent_manifest_registry()
@@ -70244,7 +70255,10 @@ async def fleet_governance_status_check_dry_run(
     }
 
 
-@app.get("/api/v1/fleet/agents/{agent_id}/status")
+@app.get(
+    "/api/v1/fleet/agents/{agent_id}/status",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_agent_status(agent_id: str):
     """Return live fleet status and manifest readiness for a single agent."""
     agent = _lookup_manifest_agent(agent_id)
@@ -70268,7 +70282,10 @@ async def fleet_agent_status(agent_id: str):
     }
 
 
-@app.post("/api/v1/fleet/route")
+@app.post(
+    "/api/v1/fleet/route",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_route_to_agent(payload: Dict[str, Any] = Body(default_factory=dict)):
     """Route a message or task to another fleet agent through the KoreNet EventBus contract."""
     target_agent_id = payload.get("targetAgentId") or payload.get("target_agent_id")
@@ -70309,7 +70326,10 @@ async def fleet_route_to_agent(payload: Dict[str, Any] = Body(default_factory=di
     }
 
 
-@app.post("/api/v1/orchestrate")
+@app.post(
+    "/api/v1/orchestrate",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_orchestrate(payload: Dict[str, Any] = Body(default_factory=dict)):
     """Accept a fleet operation request and return the event envelope used for downstream routing."""
     operation = payload.get("operation")
@@ -70395,7 +70415,10 @@ async def fleet_publish_error(payload: Dict[str, Any] = Body(default_factory=dic
     }
 
 
-@app.post("/api/v1/graph/messages")
+@app.post(
+    "/api/v1/graph/messages",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_graph_message(payload: Dict[str, Any] = Body(default_factory=dict)):
     """Declare Graph-backed Teams message routing for agent two-way communications."""
     body = payload.get("body") or {}
@@ -70410,7 +70433,10 @@ async def fleet_graph_message(payload: Dict[str, Any] = Body(default_factory=dic
     }
 
 
-@app.post("/api/v1/graph/adaptive-cards")
+@app.post(
+    "/api/v1/graph/adaptive-cards",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_graph_adaptive_card(
     payload: Dict[str, Any] = Body(default_factory=dict),
 ):
@@ -70426,7 +70452,10 @@ async def fleet_graph_adaptive_card(
     }
 
 
-@app.put("/api/v1/sharepoint/documents")
+@app.put(
+    "/api/v1/sharepoint/documents",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_sharepoint_write_document(
     payload: Dict[str, Any] = Body(default_factory=dict),
 ):
@@ -70535,7 +70564,10 @@ async def fleet_sharepoint_write_document(
     }
 
 
-@app.post("/api/v1/power-automate/approvals")
+@app.post(
+    "/api/v1/power-automate/approvals",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_power_automate_approval(
     payload: Dict[str, Any] = Body(default_factory=dict),
 ):
@@ -70643,7 +70675,10 @@ async def fleet_power_automate_approval(
     }
 
 
-@app.post("/api/v1/power-automate/board-quorum-approvals")
+@app.post(
+    "/api/v1/power-automate/board-quorum-approvals",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_power_automate_board_quorum_approval(
     payload: Dict[str, Any] = Body(default_factory=dict),
 ):
@@ -70803,7 +70838,10 @@ async def fleet_power_automate_board_quorum_approval(
     }
 
 
-@app.post("/api/v1/power-automate/sovereign-signatures")
+@app.post(
+    "/api/v1/power-automate/sovereign-signatures",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_power_automate_sovereign_signature(
     payload: Dict[str, Any] = Body(default_factory=dict),
 ):
@@ -70948,7 +70986,10 @@ async def fleet_power_automate_sovereign_signature(
     }
 
 
-@app.get("/api/v1/graph/channel-context")
+@app.get(
+    "/api/v1/graph/channel-context",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_graph_context(teamId: str = "", channelId: str = "", chatId: str = ""):
     """Return the Teams context shape used by agent manifests and Graph permissions."""
     return {
@@ -70962,7 +71003,10 @@ async def fleet_graph_context(teamId: str = "", channelId: str = "", chatId: str
     }
 
 
-@app.post("/api/v1/callbacks/events")
+@app.post(
+    "/api/v1/callbacks/events",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_event_callback(
     request: Request, payload: Dict[str, Any] = Body(default_factory=dict)
 ):
@@ -70995,7 +71039,10 @@ async def fleet_github_repository_access():
     return posture
 
 
-@app.get("/api/v1/cluster/runtime-access")
+@app.get(
+    "/api/v1/cluster/runtime-access",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fleet_cluster_runtime_access():
     """Return cluster/runtime access posture for manifest-declared tools."""
     return _permission_runtime_status()["cluster"]
@@ -72533,7 +72580,10 @@ async def treasury_liquidity():
 
 
 # ── fabric/query — fabric-proxy MCP (read-only transaction store) ────
-@app.get("/api/v1/fabric/query")
+@app.get(
+    "/api/v1/fabric/query",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def fabric_query_route(
     uetr: str = Query(..., min_length=1),
     correlationId: Optional[str] = Query(default=None),
@@ -72565,7 +72615,10 @@ async def fabric_query_route(
 
 
 # ── postgres/* — postgres MCP (read-only schema discovery + SELECT) ──
-@app.get("/api/v1/postgres/schemas")
+@app.get(
+    "/api/v1/postgres/schemas",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def postgres_schemas():
     """List non-system PostgreSQL schemas via postgres MCP. READ-ONLY."""
     correlation_id = str(uuid.uuid4())
@@ -72588,7 +72641,10 @@ async def postgres_schemas():
         ) from exc
 
 
-@app.get("/api/v1/postgres/tables")
+@app.get(
+    "/api/v1/postgres/tables",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def postgres_tables(schema: str = Query(default="public", min_length=1)):
     """List tables and views within a schema via postgres MCP. READ-ONLY."""
     correlation_id = str(uuid.uuid4())
@@ -72611,7 +72667,10 @@ async def postgres_tables(schema: str = Query(default="public", min_length=1)):
         ) from exc
 
 
-@app.get("/api/v1/postgres/table")
+@app.get(
+    "/api/v1/postgres/table",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def postgres_describe(
     table: str = Query(..., min_length=1),
     schema: str = Query(default="public", min_length=1),
@@ -72642,7 +72701,10 @@ async def postgres_describe(
         ) from exc
 
 
-@app.post("/api/v1/postgres/query")
+@app.post(
+    "/api/v1/postgres/query",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
 async def postgres_query_route(payload: Dict[str, Any] = Body(default_factory=dict)):
     """Run a read-only parameterized SELECT/WITH query via postgres MCP. READ-ONLY.
 

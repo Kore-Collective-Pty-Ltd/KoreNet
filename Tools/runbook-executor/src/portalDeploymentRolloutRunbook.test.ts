@@ -265,7 +265,7 @@ describe('CRM Portal rollout', () => {
   const sourceCommit = '9'.repeat(40);
   const targetImage = `korenetsacr.azurecr.io/crm-portal@sha256:${'a'.repeat(64)}`;
   const rollbackImage =
-    'korenetsacr.azurecr.io/crm-portal@sha256:eca5cadbafb85ff341d460848e791291a49c6c1981b67c0d50696236f7d67b93';
+    'korenetsacr.azurecr.io/crm-portal@sha256:2b67cea6e9fd22910e7fb5f5b4f08c432ce64c9d630164bc295c91aeefae8311';
   const item: Case = {
     runbookId: CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
     deployment: 'crm-portal',
@@ -345,5 +345,36 @@ describe('CRM Portal rollout', () => {
     expect(result.status).toBe('FAILED');
     expect(result.stderrTail).toContain('rollback succeeded');
     expect(kubectl.setImages).toEqual([targetImage, rollbackImage]);
+  });
+
+  test('accepts the current live digest as rollback and restores exactly that digest', () => {
+    const liveDigest = `korenetsacr.azurecr.io/crm-portal@sha256:${'c'.repeat(64)}`;
+    let currentImage = liveDigest;
+    let rolloutCalls = 0;
+    const setImages: string[] = [];
+    const runner: PortalDeploymentKubectlRunner = (args) => {
+      if (args.includes('get')) return { status: 0, stdout: currentImage, stderr: '' };
+      if (args.includes('set')) {
+        currentImage = (args.at(-1) ?? '').split('=', 2)[1] ?? '';
+        setImages.push(currentImage);
+        return { status: 0, stdout: 'set', stderr: '' };
+      }
+      rolloutCalls += 1;
+      return rolloutCalls === 1
+        ? { status: 1, stdout: '', stderr: 'target rollout failed' }
+        : { status: 0, stdout: 'rollback complete', stderr: '' };
+    };
+
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-crm-live-rollback',
+      CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
+      { ...request(), rollbackImage: liveDigest },
+      runner,
+      healthy,
+    );
+
+    expect(result.status).toBe('FAILED');
+    expect(result.stderrTail).toContain('rollback succeeded');
+    expect(setImages).toEqual([targetImage, liveDigest]);
   });
 });

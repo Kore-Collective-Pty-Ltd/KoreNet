@@ -135,6 +135,25 @@ async def readyz() -> dict:
     }
 
 
+@app.get("/api/auth/config")
+async def auth_config() -> dict:
+    """Public non-secret MSAL configuration for the web/desktop clients."""
+    enabled = settings.entra_auth_enabled
+    return {
+        "enabled": enabled,
+        "clientId": settings.entra_client_id if enabled else "",
+        "tenantId": settings.entra_tenant_id if enabled else "",
+        "authority": (
+            f"https://login.microsoftonline.com/{settings.entra_tenant_id}"
+            if enabled
+            else ""
+        ),
+        "audience": settings.entra_audience if enabled else "",
+        "scopes": list(settings.entra_scopes) if enabled else [],
+        "redirectUri": settings.entra_redirect_uri if enabled else "",
+    }
+
+
 @app.get("/api/status")
 async def status() -> dict:
     mem = await memory.health(http())

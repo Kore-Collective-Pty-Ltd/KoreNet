@@ -1,4 +1,4 @@
-# Azure DevOps Pipeline — Go-Live FastAPI Container App (GitHub source)
+# Azure DevOps Pipeline ï¿½ Go-Live FastAPI Container App (GitHub source)
 #
 # ADO pipeline name: korenet-fastapi-containerapp-go-live
 # Replaces archived .github/workflows/korenet-infrastructure-fastapi-deploy.yml
@@ -57,6 +57,17 @@ pool:
   name: KoreNet-Private
 
 stages:
+  - stage: ValidateOmegaFinal
+    displayName: Validate OmegaFinal ecosystem contract
+    pool:
+      vmImage: ubuntu-latest
+    jobs:
+      - job: ValidateOmegaFinal
+        steps:
+          - checkout: self
+            fetchDepth: 1
+          - template: templates/omegafinal-validate.yml
+
   - stage: Deploy
     displayName: Build and roll out FastAPI Container App
     jobs:

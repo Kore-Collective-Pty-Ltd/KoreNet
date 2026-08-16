@@ -35,7 +35,8 @@ namespace KoreNet.API.Controllers
         private async Task<IActionResult> CompleteAsync(string step, Dictionary<string, object>? request)
         {
             var koreId = request?.GetValueOrDefault("koreId")?.ToString() ?? "";
-            var uetr = request?.GetValueOrDefault("uetr")?.ToString() ?? "";
+            var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(
+                request?.GetValueOrDefault("uetr")?.ToString());
 
             _logger.LogInformation("[OmniFinal] {Step} koreId={KoreId} uetr={Uetr}", step, koreId, uetr);
 
