@@ -249,12 +249,6 @@ public class StandardBankApiService : IStandardBankApiService
         return await _httpClient.SendAsync(request, ct);
     }
 
-    private string? ResolveRailSetting(StandardBankRail rail, string setting)
-    {
-        return _configuration[$"StandardBankApi:{rail}:{setting}"]
-            ?? _configuration[$"StandardBankApi:{setting}"];
-    }
-
     /// <summary>
     /// Standard Bank admits the KoreNet topology by AP number (ASN), so requests must state it.
     /// AP number and ASN are one identifier, emitted under both header names the bank accepts.
@@ -267,14 +261,20 @@ public class StandardBankApiService : IStandardBankApiService
             return;
         }
 
-        request.Headers.Add("X-KoreNet-AP-Number", apNumber);
-        request.Headers.Add("X-KoreNet-ASN", apNumber);
+        request.Headers.TryAddWithoutValidation("X-KoreNet-AP-Number", apNumber);
+        request.Headers.TryAddWithoutValidation("X-KoreNet-ASN", apNumber);
 
         var trustReference = StandardBankApiCredentialResolver.ResolveTrustedTopologyReference(_configuration);
         if (!string.IsNullOrWhiteSpace(trustReference))
         {
-            request.Headers.Add("X-KoreNet-Topology-Trust-Ref", trustReference);
+            request.Headers.TryAddWithoutValidation("X-KoreNet-Topology-Trust-Ref", trustReference);
         }
+    }
+
+    private string? ResolveRailSetting(StandardBankRail rail, string setting)
+    {
+        return _configuration[$"StandardBankApi:{rail}:{setting}"]
+            ?? _configuration[$"StandardBankApi:{setting}"];
     }
 
     private static StandardBankIso20022InboundAckRequest MapStatusPayload(

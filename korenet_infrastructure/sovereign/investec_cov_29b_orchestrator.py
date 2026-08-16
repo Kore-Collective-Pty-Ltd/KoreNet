@@ -49,6 +49,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from korenet_infrastructure.uetr import canonical_uetr
+
 from korenet_infrastructure.godmode.godmode_supervisor import (
     GodmodeAuthority,
     GodmodeConfigError,
@@ -190,7 +192,7 @@ class InvestecCov29BOrchestrator:
             raise InvestecCov29BError(
                 "LICK HMAC key resolved to empty bytes (fail-closed)."
             )
-        self._customer_uetr = customer_uetr or str(uuid.uuid4())
+        self._customer_uetr = canonical_uetr(customer_uetr)
         self._amount = float(amount)
         self._currency = currency
         self._ordering_bic = ordering_institution_bic

@@ -22,7 +22,7 @@ Write-Host "`n==> KoreNet Fleet Phases 2+4+5+6 (parallel)" -ForegroundColor Cyan
 
 $jobs = @()
 
-# Phase 2 � Identity (SAIB parallel)
+# Phase 2 - Identity (SAIB parallel)
 $jobs += Start-Job -Name 'Phase2-Identity' -ScriptBlock {
     param($root, $workers, $dry, $execute)
     Set-Location $root
@@ -37,14 +37,14 @@ $jobs += Start-Job -Name 'Phase2-Identity' -ScriptBlock {
     }
 } -ArgumentList $RepoRoot, $IdentityWorkers, $DryRun, $ExecuteAll
 
-# Phase 4 � MCP fleet embed
+# Phase 4 - MCP fleet embed
 $jobs += Start-Job -Name 'Phase4-MCP' -ScriptBlock {
     param($root)
     Set-Location $root
     & "$root/infra/mcp-watchdog/start-mcp-servers.ps1" -KillExisting
 } -ArgumentList $RepoRoot
 
-# Phase 5 � Channel registration (dry-run unless ExecuteAll)
+# Phase 5 - Channel registration (dry-run unless ExecuteAll)
 $jobs += Start-Job -Name 'Phase5-Channels' -ScriptBlock {
     param($root, $execute)
     Set-Location $root
@@ -55,7 +55,7 @@ $jobs += Start-Job -Name 'Phase5-Channels' -ScriptBlock {
     }
 } -ArgumentList $RepoRoot, $ExecuteAll
 
-# Phase 6 � Training quorum
+# Phase 6 - Training quorum
 $jobs += Start-Job -Name 'Phase6-Training' -ScriptBlock {
     param($root, $execute)
     Set-Location $root

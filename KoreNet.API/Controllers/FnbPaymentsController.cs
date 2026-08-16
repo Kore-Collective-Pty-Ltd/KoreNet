@@ -29,7 +29,7 @@ namespace KoreNet.API.Controllers
             _configuration = configuration;
         }
 
-        /// <summary>FNB RTC (Real-Time Clearing) � domestic ZAR same-day.</summary>
+        /// <summary>FNB RTC (Real-Time Clearing) - domestic ZAR same-day.</summary>
         [HttpPost("payments/rtc")]
         public async Task<IActionResult> SubmitRtc([FromBody] FnbRtcPaymentRequest request, CancellationToken cancellationToken)
         {

@@ -32,8 +32,8 @@ const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
 const TOS_BEARER = process.env['TOS_API_BEARER'];
 const TOS_JWT_SECRET = process.env['KORENET_JWT_SECRET'];
-const TOS_JWT_ISSUER = process.env['KORENET_JWT_ISSUER'] ?? 'korenet.cloud';
-const TOS_JWT_AUDIENCE = process.env['KORENET_JWT_AUDIENCE'] ?? 'api.korenet.cloud';
+const TOS_JWT_ISSUER = process.env['TOS_AUTH_ISSUER'] ?? process.env['KORENET_JWT_ISSUER'] ?? 'https://auth.korenet.cloud';
+const TOS_JWT_AUDIENCE = process.env['TOS_AUTH_AUDIENCE'] ?? process.env['KORENET_JWT_AUDIENCE'] ?? 'korenet-fleet';
 const TOS_JWT_SUBJECT = process.env['KORENET_JWT_SUBJECT'] ?? 'mcp-treasury-os';
 
 const credential = new DefaultAzureCredential();

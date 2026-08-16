@@ -131,7 +131,7 @@ public sealed class SovereignBankBridgeOmegaUltraOrchestrator : ISovereignBankBr
             ?? httpContext.Request.Headers["X-Correlation-Id"].FirstOrDefault()
             ?? $"SOV-BB-OMEGA-{Guid.NewGuid():N}"[..24].ToUpperInvariant();
         var koreId = request.KoreId ?? request.EntityId ?? "SOVEREIGN-ECOSYSTEM";
-        var uetr = request.Uetr ?? Guid.NewGuid().ToString();
+        var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
         var swift = (request.SwiftCode ?? "FIRNZAJJ").Trim().ToUpperInvariant();
 
         var result = new SovereignBankBridgeEcosystemResult { CorrelationId = correlationId };

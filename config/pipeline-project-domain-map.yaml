@@ -17,8 +17,7 @@ sourceRecords:
     modifiedUtc: "2026-08-05T03:28:44Z"
     verificationStatus: OPERATOR_SUPPLIED_LOCAL_RECORD
 
-domains:
-  - NCD
+coreDomains:
   - CRM
   - Treasury
   - SWIFT
@@ -27,6 +26,22 @@ domains:
   - Trading
   - Fabric
   - Compliance
+
+supportDomains:
+  - NCD
+
+# Compatibility union for existing consumers. New code must use coreDomains
+# when reporting the Pipeline Project's eight-domain operating model.
+domains:
+  - CRM
+  - Treasury
+  - SWIFT
+  - KCM1
+  - KCM2
+  - Trading
+  - Fabric
+  - Compliance
+  - NCD
 
 ownership:
   Payroll:
@@ -37,6 +52,8 @@ ownership:
     - CRM
   Banking:
     - CRM
+    - KCM1
+    - KCM2
   Benefits:
     - CRM
   Insurance:
@@ -52,9 +69,18 @@ ownership:
   Fabric:
     - Fabric
 
+treasuryRegistration:
+  configRef: config/treasury/pipeline-project-treasury.proposal.yaml
+  project: Pipeline Project
+  domain: Treasury
+  koreId: KORE-PIPELINE-TREASURY-20260805-001
+  vaultId: VAULT-PIPELINE-TREASURY-20260805-001
+  registrationState: DECLARED_NOT_INDEPENDENTLY_VERIFIED
+
 packages:
   payroll_website_korebank_cloud:
     owningDomains:
+      - CRM
       - KCM1
       - KCM2
       - NCD
@@ -163,3 +189,13 @@ registration:
   liveRunbookWriteConfirmed: false
   productionDeploymentClaimed: false
   authorizedRegistrationRequired: true
+
+discoveryCatalog:
+  catalogId: PIPELINE-PROJECT-DISCOVERY-CATALOG-001
+  sourceFile: services/search-events/searchevents/pipeline-project-discovery-catalog.json
+  expectedDomainCount: 10
+  searchService: search-events
+  exportPath: /api/v1/search/catalog
+  healthPath: /api/v1/search/catalog/health
+  queryPath: /api/v1/search/catalog/query
+  repairRequiresGovernedRunbook: true

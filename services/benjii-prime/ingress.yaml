@@ -44,31 +44,40 @@ spec:
   tls:
     - hosts:
         - benjii-prime.korenet.cloud
+        - benjiiprime.korenet.cloud
       secretName: wildcardcloudcert-fullchain
   rules:
     - host: benjii-prime.korenet.cloud
-      http:
+      http: &benjiiPrimeRoutes
         paths:
-          # ---- liveness / readiness (client status()) ----
-          - path: /health
-            pathType: Prefix
+          # ---- honest service index ----
+          - path: /
+            pathType: Exact
             backend: &benjiiPrime
               service:
                 name: benjii-prime
                 port:
                   number: 80
-          # ---- read / observe (mobile Command + Desks screens) ----
+          # ---- liveness / readiness ----
+          - path: /health
+            pathType: Prefix
+            backend: *benjiiPrime
+          - path: /healthz
+            pathType: Exact
+            backend: *benjiiPrime
+          # ---- read-only integration status ----
+          - path: /api/v1/agentos/overview
+            pathType: Exact
+            backend: *benjiiPrime
+          - path: /api/v1/controlplane/bindings
+            pathType: Exact
+            backend: *benjiiPrime
+          # ---- read / observe ----
           - path: /api/v1/prime/operational
             pathType: Prefix
             backend: *benjiiPrime
           - path: /api/v1/prime/status
-            pathType: Prefix
-            backend: *benjiiPrime
-          - path: /api/v1/prime/desks
-            pathType: Prefix
-            backend: *benjiiPrime
-          - path: /api/v1/prime/desk-brief
-            pathType: Prefix
+            pathType: Exact
             backend: *benjiiPrime
           # ---- gated-proposal planning (returns proposals; never executes) ----
           - path: /api/v1/prime/orchestrate
@@ -76,27 +85,18 @@ spec:
             backend: *benjiiPrime
           # ---- mesh event stream (read) ----
           - path: /api/v1/mesh/records
-            pathType: Prefix
+            pathType: Exact
             backend: *benjiiPrime
-          # ---- SharePoint docs-sync (fail-closed, server-credential-gated) ----
-          - path: /api/v1/docs/sync
-            pathType: Prefix
-            backend: *benjiiPrime
-          # ---- CRM cases/incidents app data (Windows app) ----
-          - path: /api/v1/crm
-            pathType: Prefix
-            backend: *benjiiPrime
-          # ---- shared VectorMesh memory + presence (Windows app) ----
+          # ---- shared VectorMesh memory + presence ----
           - path: /api/v1/memory
             pathType: Prefix
             backend: *benjiiPrime
           - path: /api/v1/presence
             pathType: Prefix
             backend: *benjiiPrime
-          # ---- read-only KoreID lineage validation (verified external adapters, e.g. Vector Zulu) ----
-          # Phase-4 validation ONLY: structural + integrity + GENESIS-07 anchoring of a submitted
-          # KoreID. Fail-closed, leaks no registry/table/other identity, mutates nothing. This is the
-          # ONLY koreid path exposed - Prefix on the full path so /mint, /verify, /validate stay internal.
+          # ---- read-only KoreID lineage validation ----
           - path: /api/v1/koreid/verify-lineage
-            pathType: Prefix
+            pathType: Exact
             backend: *benjiiPrime
+    - host: benjiiprime.korenet.cloud
+      http: *benjiiPrimeRoutes

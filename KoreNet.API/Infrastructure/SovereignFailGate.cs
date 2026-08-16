@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace KoreNet.API.Infrastructure;
 
-/// <summary>Consistent fail-gated HTTP responses � no synthetic success, no override bypass.</summary>
+/// <summary>Consistent fail-gated HTTP responses - no synthetic success, no override bypass.</summary>
 public static class SovereignFailGate
 {
     public static IActionResult Fail(

@@ -381,7 +381,8 @@ public static class StandardBankApiCredentialResolver
             + "— where Standard Bank has admitted the KoreNet topology to their network — set "
             + "StandardBankApi:TrustedTopology=true together with the allowlisted KORENET_AP_NUMBER "
             + "and the bank's StandardBankApi:TrustedTopologyReference. KoreNet-internal "
-            + "certificates are not accepted by Standard Bank's gateway.");
+            + "certificates are not accepted by Standard Bank's gateway. OAuth remains mandatory "
+            + "on both paths.");
     }
 
     /// <summary>

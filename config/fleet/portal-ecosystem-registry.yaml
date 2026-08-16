@@ -5,6 +5,9 @@ tag: PRIMEVAL_GRANDMASTER_OMEGA_ULTRA_APEX_SOVEREIGN_QUANTUM_GLOBAL_AUDIT
 updatedAt: 2026-06-27T00:00:00Z
 apexEliteGrade: APEX_ELITE_MASTER_CONTROL_PLANE
 
+references:
+  omegaFinalProductFabric: services/shared/omegafinal_product_fabric.v1.json
+
 sovereignTier:
   id: primeval-grandmaster-omega-ultra-apex-sovereign-quantum-global-audit
   label: >-
@@ -236,7 +239,7 @@ portals:
 
   - key: banking
     service: banking-portal
-    host: banking.korenet.cloud
+    host: korebank.korenet.cloud
     healthPath: /health
     apexElitePath: /api/apex-elite/master-dashboard
     auth: korenet_auth

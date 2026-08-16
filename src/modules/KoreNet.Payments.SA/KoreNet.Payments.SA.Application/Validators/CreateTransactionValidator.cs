@@ -38,6 +38,12 @@ public sealed class CreateTransactionValidator : AbstractValidator<CreateTransac
             .IsInEnum()
             .WithMessage("Invalid clearing rail.");
 
+        RuleFor(x => x.Uetr)
+            .NotEmpty()
+            .WithMessage("UETR is required.")
+            .Must(BeCanonicalUuidV4)
+            .WithMessage("UETR must be a canonical RFC 4122 UUIDv4.");
+
         When(x => x.CreditorAccountNumber is not null, () =>
         {
             RuleFor(x => x.CreditorBranchCode)
@@ -63,6 +69,16 @@ public sealed class CreateTransactionValidator : AbstractValidator<CreateTransac
                 .NotEmpty()
                 .WithMessage("Debtor account holder is required when account number is provided.");
         });
+    }
+
+    private static bool BeCanonicalUuidV4(string uetr)
+    {
+        if (!Guid.TryParse(uetr, out var parsed))
+            return false;
+        var canonical = parsed.ToString("D").ToLowerInvariant();
+        return string.Equals(uetr, canonical, StringComparison.Ordinal)
+            && canonical[14] == '4'
+            && "89ab".IndexOf(canonical[19]) >= 0;
     }
 }
 

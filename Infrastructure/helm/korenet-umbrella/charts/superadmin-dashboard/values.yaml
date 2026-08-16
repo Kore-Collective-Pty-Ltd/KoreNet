@@ -52,10 +52,6 @@ ingress:
     nginx.ingress.kubernetes.io/proxy-send-timeout: '300'
     nginx.ingress.kubernetes.io/proxy-connect-timeout: '60'
   hosts:
-  - host: admin.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
   - host: superadmin.korenet.cloud
     paths:
     - path: /
@@ -63,7 +59,6 @@ ingress:
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
-    - admin.korenet.cloud
     - superadmin.korenet.cloud
 grpcIngress:
   enabled: true

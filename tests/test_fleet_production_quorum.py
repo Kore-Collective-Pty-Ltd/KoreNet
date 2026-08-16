@@ -22,7 +22,7 @@ HIGHLIGHT = {
     "king-kong",
     "hachiko",
     "tokoloshe",
-    "general-benjii",
+    "benjii-prime",
     "mass",
     "copilot-prime",
 }
@@ -33,7 +33,7 @@ def test_all_registry_agents_covered_by_quorum():
     registry = load_agent_registry()
     ok, errors, summary = validate_fleet_quorum_coverage(cfg, registry)
     assert ok, errors
-    assert summary["registryCount"] == 43
+    assert summary["registryCount"] == 53
     assert summary["missingAgents"] == []
 
 
@@ -52,7 +52,7 @@ def test_build_envelope_includes_command_triad():
     )
     assert envelope["quorumValid"] is True
     triad = envelope["commandTriad"]
-    assert triad["quorumAuthority"] == "general-benjii"
+    assert triad["quorumAuthority"] == "benjii-prime"
     assert triad["executionEngine"] == "copilot-prime"
     assert triad["sitrepCorrelation"] == "mass"
     assert triad["apexOversight"] == "sovereign-cloud"

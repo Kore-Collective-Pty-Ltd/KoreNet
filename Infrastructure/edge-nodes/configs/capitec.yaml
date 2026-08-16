@@ -1,9 +1,10 @@
 # Capitec Bank Edge Node Configuration
 bank:
+  slug: "capitec"
   code: "CAP"
   name: "Capitec Bank"
-  swiftBic: "CABORJ1"
-  sarbLicense: "SARB-BL-CAP-004"
+  swiftBic: "CABLZAJJ"
+  sarbLicense: ""
   tier: "standard"
 
 replicaCount: 2
@@ -39,5 +40,6 @@ ingress:
         - capitec.edge.korenet.cloud
 
 database:
-  host: "sql-korenet-edge-capitec.database.windows.net"
-  name: "db-edge-ledger-capitec"
+  host: ""
+  name: "edge_ledger_capitec"
+  username: ""

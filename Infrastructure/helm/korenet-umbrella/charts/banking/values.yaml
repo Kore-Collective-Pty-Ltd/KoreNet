@@ -31,7 +31,7 @@ ingress:
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
-  - host: banking.korenet.cloud
+  - host: korebank.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
@@ -40,7 +40,7 @@ ingress:
   # Do NOT use wildcardcloudcert-fullchain (private CA) or wildcardcloudcert-fullchain (GoDaddy leaf is revoked).
   - secretName: wildcardcloudcert-fullchain
     hosts:
-    - banking.korenet.cloud
+    - korebank.korenet.cloud
 resources:
   limits:
     cpu: 1000m

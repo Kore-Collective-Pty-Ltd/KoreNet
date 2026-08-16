@@ -22,7 +22,8 @@ vectorZuluCredentials:
   keyVaultName: koreconfigsa
   tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
   userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
-  secretName: korenet-api-vector-zulu-credentials
+  # Optional override; defaults to the release-qualified SecretProviderClass name.
+  secretName: ''
   jwtSigningSecretName: portal-vector-zulu-jwt-signing-secret
   # Key Vault object name; synchronized into the dedicated Kubernetes secret.
   lickSecretName: VECTOR-ZULU-LICK-KEY
@@ -689,12 +690,12 @@ env:
     value: /v1/payments/cross-border/iso20022/pain001
   - name: FnbApi__Iso20022StatusPath
     value: /v1/payments/cross-border/iso20022/status/{uetr}
+  # H2H remains disabled until the bank-supplied API + OAuth hosts resolve,
+  # transport admission is configured, and the H2H rail is explicitly armed.
   - name: STANDARD_BANK_ISO20022_LIVE
-    value: 'true'
+    value: 'false'
   - name: StandardBankApi__Iso20022Live
-    value: 'true'
-  - name: StandardBankApi__AuthUrl
-    value: https://identity.standardbank.co.za/oauth2/token
+    value: 'false'
   - name: StandardBankApi__EdgeBaseUrl
     value: https://standardbank.edge.korenet.cloud
   - name: StandardBankApi__Iso20022Scope
@@ -829,9 +830,12 @@ fnbBankCredentials:
   fallbackSecretName: korenet-secrets
   fallbackClientIdKey: bank-fnb-client-id
   fallbackClientSecretKey: bank-fnb-client-secret
+  trustedTopology:
+    enabled: false
+    reference: ''
 standardBankCredentials:
   enabled: true
-  useKeyVaultCsi: false
+  useKeyVaultCsi: true
   keyVaultName: koreconfigsa
   managedIdentityClientId: ''
   tenantId: ''
@@ -841,10 +845,23 @@ standardBankCredentials:
   clientSecretKey: STANDARD-BANK-CLIENT-SECRET
   apiKeyKey: STANDARD-BANK-API-KEY
   baseUrlKey: STANDARD-BANK-API-BASE-URL
+  h2hClientIdKey: STANDARD-BANK-H2H-CLIENT-ID
+  h2hClientSecretKey: STANDARD-BANK-H2H-CLIENT-SECRET
+  h2hApiKeyKey: STANDARD-BANK-H2H-API-KEY
+  h2hBaseUrlKey: STANDARD-BANK-H2H-API-BASE-URL
+  h2hAuthUrl: ''
+  trustedTopology:
+    enabled: false
+    reference: ''
   fallbackSecretName: korenet-secrets
   fallbackClientIdKey: bank-standardbank-client-id
   fallbackClientSecretKey: bank-standardbank-client-secret
   fallbackApiKeyKey: bank-standardbank-api-key
+
+# One bank-issued/allowlisted identity shared by bank topology headers. Do not
+# populate this from the self-generated AS400001 artifact.
+bankTopology:
+  apNumber: ''
 citibankBankCredentials:
   enabled: true
   useKeyVaultCsi: false

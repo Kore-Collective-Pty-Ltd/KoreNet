@@ -1,6 +1,6 @@
 ﻿#!/usr/bin/env python3
 """
-KoreNet Banking Portal — banking.korenet.cloud
+KoreBank CRM Banking Portal — korebank.korenet.cloud
 ===============================================
 Employee-facing personal banking dashboard.
 
@@ -27,6 +27,7 @@ import json
 import logging
 import os
 import time
+import urllib.request
 import uuid
 from datetime import datetime, timedelta, timezone
 from functools import wraps
@@ -35,8 +36,10 @@ import jwt as pyjwt
 import requests
 from flask import Flask, g, jsonify, make_response, redirect, render_template_string, request, session
 from flask_cors import CORS
+from operational_fanout import IncidentRoutingError, route_incident, validate_fanout_config
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
+from werkzeug.exceptions import HTTPException
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -133,6 +136,9 @@ _REQUIRED_ENV = [
     "BANKING_AUTHORIZED_EMAILS",
     "BANKING_WHITELISTED_IPS",
     "BANKING_INTERNAL_TOKEN",
+    "KOREBANK_CANONICAL_HOST",
+    "SERVICE_BUS_CONNECTION_STRING",
+    "TEAMS_WEBHOOK_URL",
 ]
 
 
@@ -146,6 +152,7 @@ def _validate_startup_config() -> None:
 
 
 _validate_startup_config()
+validate_fanout_config()
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -153,6 +160,7 @@ _validate_startup_config()
 # ─────────────────────────────────────────────────────────────────────────────
 
 API_BASE_URL       = os.environ["KORENET_API_URL"].rstrip("/")
+CANONICAL_HOST     = os.environ["KOREBANK_CANONICAL_HOST"].strip().lower()
 LICK_HMAC_KEY      = os.environ["LICK_HMAC_KEY"]
 JWT_SECRET         = os.environ["JWT_SECRET_KEY"]
 INTERNAL_API_TOKEN = os.environ["BANKING_INTERNAL_TOKEN"]
@@ -325,27 +333,6 @@ class KoreNetClient:
 _api = KoreNetClient()
 
 
-def _api_get_optional(
-    path: str,
-    *,
-    params: dict | None = None,
-    correlation_id: str = "",
-    default: dict | None = None,
-) -> dict:
-    """Best-effort API read — logs and returns *default* instead of failing the page."""
-    try:
-        return _api.get(path, params=params, correlation_id=correlation_id)
-    except KoreNetAPIError as exc:
-        slog(
-            "warn",
-            "backend_optional_unavailable",
-            path=path,
-            upstream_status=exc.upstream_status,
-            correlation_id=correlation_id,
-        )
-        return default if default is not None else {}
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # Flask Application
 # ─────────────────────────────────────────────────────────────────────────────
@@ -372,42 +359,21 @@ if _shared not in _sys.path:
 from korenet_auth import register_auth  # noqa: E402
 app = Flask(__name__)
 
-
-# UX enhancement layer (fail-safe; injected by patch_portals_ux)
-try:
-    from ux_enhancements import register_ux  # noqa: E402
-    register_ux(app, service_name="Banking Portal")
-except Exception:
-    pass
-# ──────────── Sovereign Observability ────────────────────────────────────────
-try:
-    from korenet_observability import KoreObservability
-    _obs = KoreObservability(service_name="banking-portal", service_version="77.7.41")
-    _obs.init_app(app)
-except Exception:
-    pass
-
-# ─────────────── Apex Elite Master Control Plane ────────────────────────────
-from apex_elite_control_plane import register_apex_elite  # noqa: E402
-
-_apex_cp = register_apex_elite(app, "banking")
-
 CORS(
     app,
     resources={
         r"/*": {
-            "origins": [
-                "https://banking.korenet.cloud",
-                "https://bank-api.korenet.cloud",
-                "https://api.korenet.cloud",
-                "https://portal.korenet.cloud",
-                "https://elite.korenet.cloud",
-            ]
+          "origins": ["https://korebank.korenet.cloud"]
         }
     },
 )
 
-register_auth(app, service_name="KoreNet Banking Portal · banking.korenet.cloud")
+register_auth(
+  app,
+  service_name="KoreBank · CRM Banking",
+  brand_name="KOREBANK",
+  tagline="CRM Banking · KCM1 + KCM2",
+)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -546,7 +512,7 @@ def _identity_from_register_auth() -> tuple[str, str] | None:
 NOT_AUTHORIZED_TEMPLATE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KoreNet Banking — Access not authorized</title>
+<title>KoreBank — Access not authorized</title>
 <style>
   body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,sans-serif;
        display:flex;align-items:center;justify-content:center;min-height:100vh}
@@ -562,7 +528,7 @@ NOT_AUTHORIZED_TEMPLATE = """<!doctype html>
     <div class="lock">&#128274;</div>
     <h1>Access not authorized</h1>
     <p>You are signed in as <span class="email">{{ user_email or 'your account' }}</span>,
-       but this account is not authorized for the KoreNet Banking portal.</p>
+      but this account is not authorized for KoreBank.</p>
     <p>If you believe this is an error, contact your KoreNet administrator to have your
        account added to the banking access list.</p>
     <p><a href="/auth/logout">Sign out</a></p>
@@ -779,6 +745,29 @@ def _api_error(exc: KoreNetAPIError):  # type: ignore[no-untyped-def]
     slog("error", "backend_error_response", message=str(exc),
          http_status=exc.status_code, upstream_status=exc.upstream_status,
          correlation_id=correlation_id)
+    try:
+        route_incident(
+            event_type="banking.backend.error",
+            message=str(exc),
+            correlation_id=correlation_id,
+            causation_id=request.path,
+            severity="HIGH",
+            category="infrastructure",
+            context={"upstreamStatus": exc.upstream_status, "method": request.method},
+        )
+    except IncidentRoutingError as routing_error:
+        slog(
+            "critical",
+            "incident_routing_failed",
+            error=str(routing_error),
+            correlation_id=correlation_id,
+        )
+        return jsonify(
+            {
+                "error": "Backend and incident routing unavailable",
+                "correlation_id": correlation_id,
+            }
+        ), 503
     if request.path.startswith("/api/"):
         return jsonify({
             "error":           str(exc),
@@ -789,7 +778,7 @@ def _api_error(exc: KoreNetAPIError):  # type: ignore[no-untyped-def]
     return (
         render_template_string(
             f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
-<title>KoreNet Banking — Service Unavailable</title>
+<title>KoreBank — Service Unavailable</title>
 <style>body{{font-family:system-ui;background:#0d1117;color:#e6edf3;padding:48px}}
 .card{{max-width:560px;margin:auto;background:#161b22;border:1px solid #30363d;
 border-radius:12px;padding:32px}}</style></head><body><div class="card">
@@ -803,6 +792,20 @@ border-radius:12px;padding:32px}}</style></head><body><div class="card">
         ),
         exc.status_code,
     )
+
+
+def _banking_module_health() -> dict:
+    module_url = os.environ["BANKING_MODULE_URL"].strip().rstrip("/")
+    try:
+        with urllib.request.urlopen(f"{module_url}/health", timeout=3) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        raise KoreNetAPIError(
+            "Banking module health check failed", status_code=503
+        ) from exc
+    if payload.get("status") != "healthy":
+        raise KoreNetAPIError("Banking module is not healthy", status_code=503)
+    return payload
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -885,7 +888,7 @@ tr:last-child td{{border-bottom:none}}
 """
 
 _TOPBAR = f"""<div class="topbar">
-  <div class="brand"><h1>KORENET</h1><span class="badge">BANKING</span></div>
+  <div class="brand"><h1>KOREBANK</h1><span class="badge">CRM</span></div>
   <div class="user-area">
     <span style="color:#8b949e">{{{{ user_email }}}}</span>
     <span class="auth-tag {{{{ auth_method }}}}">{{{{ auth_method|upper }}}}</span>
@@ -898,23 +901,18 @@ _SIDEBAR = """<nav class="sidebar">
   <a href="/" {% if active=='dashboard' %}class="active"{% endif %}>&#9632; Overview</a>
   <a href="/transactions" {% if active=='transactions' %}class="active"{% endif %}>&#9632; Transactions</a>
   <a href="/transfer" {% if active=='transfer' %}class="active"{% endif %}>&#9632; Transfer</a>
-  <div class="section-label">Market</div>
-  <a href="/fx" {% if active=='fx' %}class="active"{% endif %}>&#9632; FX Desk</a>
   <div class="section-label">Cards &amp; Vault</div>
   <a href="/cards" {% if active=='cards' %}class="active"{% endif %}>&#9632; KoreOne Black</a>
   <div class="section-label">Vaults &amp; Wallets</div>
   <a href="/vaults" {% if active=='vaults' %}class="active"{% endif %}>&#9632; Personal Vault</a>
   <a href="/wallets" {% if active=='wallets' %}class="active"{% endif %}>&#9632; KoreSafe &amp; Mirrors</a>
-  <a href="https://vault.korenet.cloud" target="_blank" rel="noopener noreferrer">&#9632; KoreVault Portal</a>
-  <a href="https://koresafe.korenet.cloud" target="_blank" rel="noopener noreferrer">&#9632; KoreSafe Portal</a>
-  <a href="https://korevault.korenet.cloud" target="_blank" rel="noopener noreferrer">&#9632; Institutional Wallet</a>
 </nav>"""
 
 LOGIN_TEMPLATE = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — Sign In</title>
+<title>KoreBank — Sign In</title>
 <style>
 *{{margin:0;padding:0;box-sizing:border-box}}
 body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:{_BRAND_DARK};color:#e6edf3;min-height:100vh;display:flex;align-items:center;justify-content:center}}
@@ -937,9 +935,9 @@ body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
 <body>
 <div class="wrap">
   <div class="logo">
-    <h1>KORENET</h1>
-    <p>Personal Banking Portal</p>
-    <div class="badge">EMPLOYEE ACCESS</div>
+    <h1>KOREBANK</h1>
+    <p>CRM Banking · KCM1 + KCM2</p>
+    <div class="badge">KOREBANK ACCESS</div>
   </div>
   {{% if error %}}
   <div class="error">
@@ -965,7 +963,7 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — Overview</title>
+<title>KoreBank — Overview</title>
 <style>""" + _BASE_CSS + """</style>
 </head>
 <body>
@@ -1041,7 +1039,6 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
           <div style="color:#8b949e;font-size:13px">No FX data.</div>
           {% endfor %}
         </div>
-        <div style="margin-top:14px"><a href="/fx" class="btn btn-outline">FX Desk</a></div>
       </div>
       <div class="card">
         <div class="card-title">Vaults &amp; Wallets <span class="badge badge-blue">LINKED</span></div>
@@ -1069,7 +1066,7 @@ _VAULTS_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — Personal Vault</title>
+<title>KoreBank — Personal Vault</title>
 <style>""" + _BASE_CSS + """</style>
 </head>
 <body>
@@ -1107,7 +1104,7 @@ _WALLETS_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — Wallets &amp; Mirrors</title>
+<title>KoreBank — Wallets &amp; Mirrors</title>
 <style>""" + _BASE_CSS + """</style>
 </head>
 <body>
@@ -1157,7 +1154,7 @@ TRANSACTIONS_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — Transactions</title>
+<title>KoreBank — Transactions</title>
 <style>""" + _BASE_CSS + """</style>
 </head>
 <body>
@@ -1207,17 +1204,23 @@ TRANSFER_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — Transfer</title>
+<title>KoreBank — Transfer</title>
 <style>""" + _BASE_CSS + """</style>
 </head>
 <body>
 """ + _TOPBAR + """
 """ + _SIDEBAR + """
 <div class="main">
-  <div class="page-title">Initiate Transfer</div>
-  <div class="page-subtitle">SWIFT, SEPA, and domestic wire transfers via KoreNet rails.</div>
+  <div class="page-title">New Payment Request</div>
+  <div class="page-subtitle">Enter payment details and submit them to the KoreNet checker workflow.</div>
   {% if flash_ok %}
-  <div class="alert alert-ok">Transfer submitted — reference: <strong>{{ flash_ok }}</strong></div>
+  <div class="alert alert-ok">
+    Request submitted for human review — ID: <strong>{{ flash_ok }}</strong>
+    {% if approval_band %}
+    · Value band: <strong>{{ approval_band }}</strong>
+    · Additional human approvals: <strong>{{ approval_count }}</strong>
+    {% endif %}
+  </div>
   {% endif %}
   {% if flash_err %}
   <div class="alert alert-error">{{ flash_err }}</div>
@@ -1271,7 +1274,7 @@ TRANSFER_TEMPLATE = """<!DOCTYPE html>
           <label>SWIFT / BIC Code (if applicable)</label>
           <input type="text" name="swift_bic" placeholder="NWBKGB2L" autocomplete="off">
         </div>
-        <button type="submit" class="btn btn-gold" style="width:100%;padding:13px;font-size:14px">SUBMIT TRANSFER</button>
+        <button type="submit" class="btn btn-gold" style="width:100%;padding:13px;font-size:14px">SUBMIT FOR REVIEW</button>
       </form>
     </div>
     <div>
@@ -1307,7 +1310,7 @@ FX_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — FX Desk</title>
+<title>KoreBank — FX Desk</title>
 <style>""" + _BASE_CSS + """</style>
 </head>
 <body>
@@ -1408,7 +1411,7 @@ CARDS_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreNet Banking — KoreOne Black</title>
+<title>KoreBank — KoreOne Black</title>
 <style>""" + _BASE_CSS + """
 .black-card{background:linear-gradient(135deg,#1a1a1a 0%,#2d2007 50%,#1a1a1a 100%);border:1px solid #c9a96e;border-radius:14px;padding:28px 32px;max-width:460px;position:relative;overflow:hidden}
 .black-card::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9a96e' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");opacity:.3}
@@ -1448,7 +1451,7 @@ CARDS_TEMPLATE = """<!DOCTYPE html>
             </div>
           </div>
         </div>
-        <div class="korenet-brand">KORENET</div>
+        <div class="korenet-brand">KOREBANK</div>
       </div>
       <div class="card" id="walletProvision">
         <div class="card-title">Add to Wallet</div>
@@ -1555,7 +1558,7 @@ CARDS_TEMPLATE = """<!DOCTYPE html>
           <div class="item"><div class="lbl">Expires</div><div class="val">—</div></div>
           <div class="item"><div class="lbl">Status</div><div class="val">NOT ISSUED</div></div>
         </div>
-        <div class="korenet-brand">KORENET</div>
+        <div class="korenet-brand">KOREBANK</div>
       </div>
       <div class="card">
         <div class="card-title">No Card Data</div>
@@ -1601,6 +1604,17 @@ def _before_request() -> None:
     g.correlation_id = request.headers.get("X-Correlation-ID") or str(uuid.uuid4())
     g.request_start  = time.monotonic()
     if not request.path.startswith(("/health", "/ready")):
+        request_host = request.host.partition(":")[0].lower()
+        if request_host != CANONICAL_HOST:
+            slog(
+                "warn",
+                "noncanonical_host_rejected",
+                host=request_host,
+                correlation_id=g.correlation_id,
+            )
+            return jsonify(
+                {"error": "Misdirected request", "correlation_id": g.correlation_id}
+            ), 421
         slog("info", "request_in",
              method=request.method,
              path=request.path,
@@ -1638,6 +1652,42 @@ def _after_request(response):  # type: ignore[no-untyped-def]
              elapsed_ms=elapsed_ms,
              correlation_id=g.get("correlation_id", ""))
     return response
+
+
+@app.errorhandler(Exception)
+def _unhandled_error(error):  # type: ignore[no-untyped-def]
+    if isinstance(error, HTTPException):
+        return error
+    correlation_id = g.get("correlation_id", str(uuid.uuid4()))
+    slog(
+        "error",
+        "unhandled_request_error",
+        error=type(error).__name__,
+        correlation_id=correlation_id,
+    )
+    try:
+        route_incident(
+            event_type="banking.request.unhandled_error",
+            message=f"Unhandled {type(error).__name__}",
+            correlation_id=correlation_id,
+            causation_id=f"{request.method} {request.path}",
+            severity="HIGH",
+            category="infrastructure",
+        )
+    except IncidentRoutingError as routing_error:
+        slog(
+            "critical",
+            "unhandled_error_routing_failed",
+            error=str(routing_error),
+            correlation_id=correlation_id,
+        )
+        return jsonify(
+            {
+                "error": "Request and incident routing failed",
+                "correlation_id": correlation_id,
+            }
+        ), 503
+    return jsonify({"error": "Internal server error", "correlation_id": correlation_id}), 500
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1707,13 +1757,13 @@ def dashboard():
             params=transactions_params(email, limit=5),
             correlation_id=correlation_id,
         )
+        fx_data = _api.get(
+          FX_RATES,
+          correlation_id=correlation_id,
+          params={"limit": 6},
+        )
     except KoreNetAPIError as exc:
         return _api_error(exc)
-    fx_data = _api_get_optional(
-        FX_RATES,
-        correlation_id=correlation_id,
-        params={"limit": 6},
-    )
     return render_template_string(
         DASHBOARD_TEMPLATE,
         active="dashboard",
@@ -1818,6 +1868,8 @@ def transfer_page():
         currencies=curr_data.get("currencies", curr_data.get("items", [])),
         flash_ok=None,
         flash_err=None,
+        approval_band=None,
+        approval_count=None,
     )
 
 
@@ -1826,86 +1878,57 @@ def transfer_page():
 def transfer_submit():
     correlation_id = g.get("correlation_id", "")
     email = request.user_email  # type: ignore[attr-defined]
+    rail = (request.form.get("rail") or "").strip()
+    beneficiary = (request.form.get("beneficiary") or "").strip()
+    beneficiary_name = (request.form.get("beneficiary_name") or "").strip()
+    amount_text = (request.form.get("amount") or "").strip()
+    currency = (request.form.get("currency") or "").strip().upper()
+    reference = (request.form.get("reference") or "").strip()
+    swift_bic = (request.form.get("swift_bic") or "").strip().upper()
 
-    rail          = (request.form.get("rail") or "").strip()
-    beneficiary   = (request.form.get("beneficiary") or "").strip()
-    ben_name      = (request.form.get("beneficiary_name") or "").strip()
-    amount_str    = (request.form.get("amount") or "").strip()
-    currency      = (request.form.get("currency") or "").strip()
-    reference     = (request.form.get("reference") or "").strip()
-    swift_bic     = (request.form.get("swift_bic") or "").strip()
-
-    # Validate at the boundary — never auto-correct amounts
     try:
-        amount = float(amount_str)
-        if amount <= 0:
-            raise ValueError("Amount must be positive")
-    except (ValueError, TypeError):
-        try:
-            rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
-            curr_data  = _api.get(CURRENCIES, correlation_id=correlation_id)
-        except KoreNetAPIError:
-            rails_data = {"rails": []}
-            curr_data  = {"currencies": []}
-        return render_template_string(
-            TRANSFER_TEMPLATE,
-            active="transfer",
-            user_email=email,
-            auth_method=request.auth_method,  # type: ignore[attr-defined]
-            rails=rails_data.get("rails", []),
-            currencies=curr_data.get("currencies", []),
-            flash_ok=None,
-            flash_err="Invalid amount. Please enter a positive number.",
+        amount = float(amount_text)
+        if amount <= 0 or not all((rail, beneficiary, beneficiary_name, currency)):
+            raise ValueError
+    except (TypeError, ValueError):
+        return jsonify(
+            {
+                "error": "Valid rail, beneficiary, amount, and currency are required",
+                "correlation_id": correlation_id,
+            }
+        ), 400
+
+    try:
+        result = _api.post(
+            TRANSFERS,
+            payload={
+                "rail": rail,
+                "beneficiary": beneficiary,
+                "beneficiary_name": beneficiary_name,
+                "amount": amount,
+                "currency": currency,
+                "reference": reference,
+                "swift_bic": swift_bic,
+                "originator_email": email,
+            },
+            correlation_id=correlation_id,
         )
-
-    payload = {
-        "rail":             rail,
-        "beneficiary":      beneficiary,
-        "beneficiary_name": ben_name,
-        "amount":           amount,
-        "currency":         currency,
-        "reference":        reference,
-        "originator_email": email,
-    }
-    if swift_bic:
-        payload["swift_bic"] = swift_bic
-
-    try:
-        result     = _api.post(TRANSFERS, payload=payload,
-                                correlation_id=correlation_id)
-        ref        = result.get("reference", result.get("id", correlation_id))
         rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
-        curr_data  = _api.get(CURRENCIES, correlation_id=correlation_id)
+        currency_data = _api.get(CURRENCIES, correlation_id=correlation_id)
     except KoreNetAPIError as exc:
-        try:
-            rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
-            curr_data  = _api.get(CURRENCIES, correlation_id=correlation_id)
-        except KoreNetAPIError:
-            rails_data = {"rails": []}
-            curr_data  = {"currencies": []}
-        return render_template_string(
-            TRANSFER_TEMPLATE,
-            active="transfer",
-            user_email=email,
-            auth_method=request.auth_method,  # type: ignore[attr-defined]
-            rails=rails_data.get("rails", []),
-            currencies=curr_data.get("currencies", []),
-            flash_ok=None,
-            flash_err=str(exc),
-        )
+        return _api_error(exc)
 
-    slog("info", "transfer_submitted", email=email, rail=rail,
-         amount=amount, currency=currency, reference=ref,
-         correlation_id=correlation_id)
     return render_template_string(
         TRANSFER_TEMPLATE,
         active="transfer",
         user_email=email,
         auth_method=request.auth_method,  # type: ignore[attr-defined]
-        rails=rails_data.get("rails", []),
-        currencies=curr_data.get("currencies", []),
-        flash_ok=ref,
+        rails=rails_data.get("rails", rails_data.get("items", [])),
+        currencies=currency_data.get("currencies", currency_data.get("items", [])),
+        flash_ok=result.get("requestId", result.get("reference", correlation_id)),
         flash_err=None,
+        approval_band=result.get("approvalBand"),
+        approval_count=result.get("requiredApprovalCount"),
     )
 
 
@@ -1915,9 +1938,9 @@ def fx_desk():
     correlation_id = g.get("correlation_id", "")
     try:
         curr_data = _api.get(CURRENCIES, correlation_id=correlation_id)
+        fx_data = _api.get(FX_RATES, correlation_id=correlation_id)
     except KoreNetAPIError as exc:
         return _api_error(exc)
-    fx_data = _api_get_optional(FX_RATES, correlation_id=correlation_id)
     return render_template_string(
         FX_TEMPLATE,
         active="fx",
@@ -2104,28 +2127,99 @@ def api_fx_convert():
 
 @app.route("/health")
 def health():
-    public_api = os.getenv("BANKING_PUBLIC_API_URL", "https://bank-api.korenet.cloud").rstrip("/")
-    body = {
-        "status": "ok",
-        "service": "banking-portal",
-        "api_base": API_BASE_URL,
-        "public_api_base": public_api,
+  return jsonify(
+    {
+      "status": "ok",
+      "service": "banking-portal",
+      "canonicalHost": CANONICAL_HOST,
+      "financialExecution": False,
     }
-    module_url = os.getenv("BANKING_MODULE_URL", "").strip().rstrip("/")
-    if module_url:
-        try:
-            import urllib.request
-            with urllib.request.urlopen(f"{module_url}/health", timeout=3) as resp:
-                body["banking_module"] = json.loads(resp.read().decode("utf-8"))
-        except Exception as exc:
-            body["banking_module"] = {"status": "unreachable", "error": type(exc).__name__}
-    return jsonify(body), 200
+  ), 200
+
+
+@app.route("/health/site-capabilities")
+def site_capabilities():
+    """Public, non-sensitive contract for post-deploy site validation."""
+    return (
+        jsonify(
+            {
+                "service": "banking-portal",
+                "status": "ok",
+                "canonicalHost": CANONICAL_HOST,
+                "pipelineProject": {
+                  "owner": "CRM",
+                  "integrations": ["KCM1", "KCM2"],
+                  "capability": "Banking",
+                },
+                "navigation": [
+                    "dashboard",
+                    "cards",
+                    "vaults",
+                    "wallets",
+                    "transactions",
+                    "transfer",
+                ],
+                "presentation": [
+                    "Cards & Vault",
+                    "Vaults & Wallets",
+                    "Payment Rails",
+                ],
+                "criticalRoutes": [
+                    "/",
+                    "/cards",
+                    "/vaults",
+                    "/wallets",
+                    "/transactions",
+                    "/transfer",
+                ],
+                "financialExecution": False,
+                "capabilities": [
+                  "accounts.read",
+                  "transactions.read",
+                  "cards.read",
+                  "vaults.read",
+                  "payment-rails.read",
+                  "fx.read",
+                  "payment-request.submit-for-review",
+                ],
+                "errorFanout": ["EventBus", "Teams"],
+            }
+        ),
+        200,
+    )
 
 
 @app.route("/ready")
 @app.route("/health/ready")
 def ready():
-    return jsonify({"status": "ready", "service": "banking-portal"}), 200
+  correlation_id = g.get("correlation_id", str(uuid.uuid4()))
+  try:
+    backend = _api.get("/api/banking/health", correlation_id=correlation_id)
+    module = _banking_module_health()
+  except KoreNetAPIError as exc:
+    slog(
+      "error",
+      "readiness_backend_failed",
+      error=str(exc),
+      correlation_id=correlation_id,
+    )
+    return jsonify(
+      {
+        "status": "not_ready",
+        "service": "banking-portal",
+        "dependency": "korenet-api",
+        "correlationId": correlation_id,
+      }
+    ), 503
+  return jsonify(
+    {
+      "status": "ready",
+      "service": "banking-portal",
+      "dependency": backend.get("service", "banking-bff"),
+      "bankingModule": module.get("module", "Banking"),
+      "correlationId": correlation_id,
+    }
+  ), 200
 
 
 if __name__ == "__main__":

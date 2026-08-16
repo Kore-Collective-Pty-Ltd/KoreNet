@@ -133,18 +133,169 @@ jobs:
           set -euo pipefail
           kubectl apply -f deploy/k8s/mcp-runbook-executor/self-rollout-rbac.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-standardbank-edge.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-globalpipelines.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-search-events.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-cryptohost-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-platform-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-approvals-portal-auth.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korenet-cloud-m365.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korebank-site-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-portal-pack-auth-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-crm-benjii-search-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-argo-appset-release.yaml
+          kubectl apply -f Infrastructure/rbac/korenet-api-rollout-executor-rbac.yaml
+          test "$(kubectl auth can-i create deployments.apps \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet-copilot)" = "yes"
+          test "$(kubectl auth can-i patch deployments.apps/korenet-platform \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet-copilot)" = "yes"
+          test "$(kubectl auth can-i patch deployments.apps/korenet-akskoreneet-watchdog \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch deployments.apps/admin-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch ingress/korenet-admin-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch ingress/admin-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch ingress/korenet-akskoreneet-admin-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch deployment/korenet-vip-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch ingress/korenet-vip-cloud \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch ingress/korenet-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch deployment/banking-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch ingress/banking-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch ingress/banking \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch ingress/korenet-akskoreneet-banking \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i get deployment/korenet-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch deployment/korenet-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i watch deployment/korenet-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i get deployment/crm-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch deployment/crm-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i watch deployment/crm-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i get deployment/korenet-akskoreneet-korenet-api \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch deployment/korenet-akskoreneet-korenet-api \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i watch deployment/korenet-akskoreneet-korenet-api \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i get secretproviderclasses.secrets-store.csi.x-k8s.io/korenet-akskoreneet-korenet-api-vector-zulu-credentials \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch secretproviderclasses.secrets-store.csi.x-k8s.io/korenet-akskoreneet-korenet-api-vector-zulu-credentials \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch secretproviderclasses.secrets-store.csi.x-k8s.io/api-rollout-spc-scope-sentinel \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "no"
+          test "$(kubectl auth can-i patch deployment/api-rollout-rbac-scope-sentinel \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "no"
+          test "$(kubectl auth can-i get service/crm-portal \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i create pods --subresource=portforward \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch applicationsets.argoproj.io/korenet-umbrella-multicluster \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n argocd)" = "yes"
+          test "$(kubectl auth can-i patch applications.argoproj.io/korenet-akskoreneet \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n argocd)" = "yes"
+          test "$(kubectl auth can-i list deployments.apps \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i list pods \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
           kubectl apply -f deploy/k8s/mcp-runbook-executor/benjii-dashboard-rollout-rbac.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/abnamro-route-repair-rbac.yaml
           test "$(kubectl auth can-i create jobs.batch \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n "${NAMESPACE}")" = "yes"
           test "$(kubectl auth can-i patch deployment/mcp-runbook-executor \
-            --as=system:serviceaccount:${NAMESPACE}:mcp-eventbus-sa \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n "${NAMESPACE}")" = "yes"
           test "$(kubectl auth can-i patch applications.argoproj.io/korenet-akskoreneet \
             --as=system:serviceaccount:${NAMESPACE}:mcp-eventbus-sa \
             -n argocd)" = "yes"
           test "$(kubectl auth can-i patch deployments.apps/benjii-dashboard \
             --as=system:serviceaccount:${NAMESPACE}:mcp-eventbus-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch deployments.apps/globalpipelines \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n "${NAMESPACE}")" = "yes"
+          test "$(kubectl auth can-i patch services/globalpipelines \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n "${NAMESPACE}")" = "yes"
+          test "$(kubectl auth can-i patch secretproviderclasses.secrets-store.csi.x-k8s.io/globalpipelines-keyvault \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n "${NAMESPACE}")" = "yes"
+          test "$(kubectl auth can-i patch deployments.apps/search-events \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i create pods --subresource=portforward \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i get deployments.apps/korenet-cryptohost \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i patch deployments.apps/korenet-cryptohost \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i watch deployments.apps/korenet-cryptohost \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i list ingresses.networking.k8s.io \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            --all-namespaces)" = "yes"
+          test "$(kubectl auth can-i list endpointslices.discovery.k8s.io \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i create ingresses.networking.k8s.io \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i update ingress.networking.k8s.io/abnamro-tenant \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i delete ingress.networking.k8s.io/abnamro-tenant \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "yes"
 
       - name: Roll out and verify registered Vector Zulu preflight
@@ -199,6 +350,10 @@ jobs:
               "image": "${REQUESTED_IMAGE}",
               "env": [
                 {"name": "AZURE_CONFIG_DIR", "value": "/tmp/.azure"},
+                {"name": "AZURE_SUBSCRIPTION_ID", "value": "5ebb02ce-71f3-409b-91d3-e33bd7352b03"},
+                {"name": "SA_BANK_AKS_SUBSCRIPTION_ID", "value": "5ebb02ce-71f3-409b-91d3-e33bd7352b03"},
+                {"name": "SA_BANK_AKS_RESOURCE_GROUP", "value": "rg-korenet-banks-southafricanorth"},
+                {"name": "SA_BANK_AKS_CLUSTER_NAME", "value": "aks-korenet-banks-southafricanorth"},
                 {"name": "KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL", "value": "https://mcp-eventbus.korenet.cloud/error-relay/readyz"},
                 {"name": "KORENET_APIM_ERROR_RELAY_AUDIENCE", "value": "api://korenet-fleet/.default"},
                 {"name": "GITHUB_APP_ID", "valueFrom": {"configMapKeyRef": {"name": "mcp-github-config", "key": "GITHUB_APP_ID"}}},
@@ -221,6 +376,14 @@ jobs:
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='AZURE_CONFIG_DIR')].value}")" = "/tmp/.azure"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='AZURE_SUBSCRIPTION_ID')].value}")" = "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='SA_BANK_AKS_SUBSCRIPTION_ID')].value}")" = "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='SA_BANK_AKS_RESOURCE_GROUP')].value}")" = "rg-korenet-banks-southafricanorth"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+            -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='SA_BANK_AKS_CLUSTER_NAME')].value}")" = "aks-korenet-banks-southafricanorth"
+          test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL')].value}")" = "https://mcp-eventbus.korenet.cloud/error-relay/readyz"
           test "$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='KORENET_APIM_ERROR_RELAY_AUDIENCE')].value}")" = "api://korenet-fleet/.default"
@@ -238,7 +401,9 @@ jobs:
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].env[?(@.name=='GITHUB_APP_PRIVATE_KEY')].valueFrom.secretKeyRef.key}")" = "GITHUB_APP_PRIVATE_KEY"
           EXECUTOR_POD="$(kubectl -n "${NAMESPACE}" get pod \
             -l app=mcp-runbook-executor \
-            -o jsonpath='{.items[0].metadata.name}')"
+            -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.containers[?(@.name=="mcp-runbook-executor")].image}{"\t"}{.status.containerStatuses[?(@.name=="mcp-runbook-executor")].ready}{"\t"}{.status.phase}{"\n"}{end}' \
+            | awk -v image="${REQUESTED_IMAGE}" \
+                '$2 == image && $3 == "true" && $4 == "Running" { print $1; exit }')"
           test -n "${EXECUTOR_POD}"
           kubectl -n "${NAMESPACE}" exec "${EXECUTOR_POD}" -- \
             test -s /mnt/runbook-executor-kv/KORENET_TENANT_PROVISIONING_SIGNING_KEY
@@ -291,6 +456,16 @@ jobs:
               if (globalPipelines.movesMoney !== false) {
                 throw new Error('GlobalPipelines rollout runbook movesMoney contract is not false');
               }
+              const searchCatalog = body.runbooks?.find(
+                (entry) => entry.runbookId === 'RB-SEARCH-DISCOVERY-CATALOG-ROLLOUT-001'
+              );
+              if (!searchCatalog) throw new Error('Search discovery catalog rollout runbook is not registered');
+              if (searchCatalog.executable !== true) {
+                throw new Error('Search discovery catalog rollout runbook is not executable');
+              }
+              if (searchCatalog.movesMoney !== false || searchCatalog.setsCustomerVisible !== true) {
+                throw new Error('Search discovery catalog rollout contract is invalid');
+              }
               const bofaEdge = body.runbooks?.find(
                 (entry) => entry.runbookId === 'RB-BOFA-PROLOGIS-EDGE-CONVERGE-001'
               );
@@ -305,6 +480,48 @@ jobs:
               if (bofaH2h.disabledForExecution !== true) {
                 throw new Error('BofA Prologis H2H runbook must remain disabled');
               }
+              const wildcardTls = body.runbooks?.find(
+                (entry) => entry.runbookId === 'RB-WILDCARD-TLS-REFRESH-001'
+              );
+              if (!wildcardTls) throw new Error('Wildcard TLS refresh runbook is not registered');
+              if (
+                wildcardTls.executable !== true ||
+                wildcardTls.disabledForExecution !== false ||
+                wildcardTls.movesMoney !== false ||
+                wildcardTls.directExecutionSupported !== true ||
+                wildcardTls.registrationStatus !== 'ACTIVE' ||
+                wildcardTls.implementationStatus !== 'READY'
+              ) {
+                throw new Error('Wildcard TLS refresh runbook contract is invalid');
+              }
+              const requiredSaBankRunbooks = [
+                'RB-SA-BANK-EDGE-IMAGES-BUILD-001',
+                'RB-SA-BANK-EDGE-POSTGRES-INFRA-001',
+                'RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001',
+                'RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001',
+              ];
+              for (const runbookId of requiredSaBankRunbooks) {
+                const runbook = body.runbooks?.find((entry) => entry.runbookId === runbookId);
+                if (!runbook) throw new Error(`${runbookId} is not registered`);
+                if (runbook.registered !== true || runbook.executable !== true) {
+                  throw new Error(`${runbookId} must be registered and executable`);
+                }
+                if (runbook.disabledForExecution !== false) {
+                  throw new Error(`${runbookId} must be enabled for governed execution`);
+                }
+                if (runbook.movesMoney !== false || runbook.setsCustomerVisible !== false) {
+                  throw new Error(`${runbookId} violates the shadow-only execution contract`);
+                }
+                if (runbook.directExecutionSupported !== true) {
+                  throw new Error(`${runbookId} is missing its governed execution adapter`);
+                }
+                if (
+                  runbook.registrationStatus !== 'ACTIVE' ||
+                  runbook.implementationStatus !== 'READY'
+                ) {
+                  throw new Error(`${runbookId} is not ACTIVE and READY`);
+                }
+              }
               process.stdout.write(JSON.stringify({
                 runbookId: registered.runbookId,
                 verificationOnly: registered.verificationOnly,
@@ -317,6 +534,8 @@ jobs:
                 bofaEdgeExecutable: bofaEdge.executable,
                 bofaH2hRunbookId: bofaH2h.runbookId,
                 bofaH2hDisabled: bofaH2h.disabledForExecution,
+                wildcardTlsRunbookId: wildcardTls.runbookId,
+                requiredSaBankRunbooks,
               }) + '\n');
             } finally {
               await transport.close();

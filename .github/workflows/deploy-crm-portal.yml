@@ -1,12 +1,6 @@
 name: Deploy CRM Portal
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "services/crm-portal/**"
-      - "services/shared/**"
-      - ".github/workflows/deploy-crm-portal.yml"
   workflow_dispatch:
 
 permissions:

@@ -5,7 +5,7 @@
 
 .DESCRIPTION
   1. Reports tenant catalog and personal-scope install status for all production fleet agents.
-  2. Includes KoreNet Teams Integration (main bot app) � KoreOps Dashboard is a static tab on that app.
+  2. Includes KoreNet Teams Integration (main bot app) - KoreOps Dashboard is a static tab on that app.
   3. Optionally publishes catalog entries that are absent (-SkipPublish to skip).
   4. Enables missing apps: Global permission policy + personal install for target user(s).
 

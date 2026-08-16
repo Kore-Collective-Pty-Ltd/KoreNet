@@ -29,7 +29,9 @@ spec:
           containerPort: 50051
           protocol: TCP
         env:
-          {{- toYaml .Values.env | nindent 10 }}
+          {{- range .Values.env }}
+          - {{ . | toJson }}
+          {{- end }}
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:

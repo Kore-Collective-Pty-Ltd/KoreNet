@@ -404,8 +404,25 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public IActionResult Metrics() => Ok(new { service = "UserManagement", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
 
-        private string? ResolveGraphSetting(string configKey, string envKey) =>
-            _configuration[configKey] ?? Environment.GetEnvironmentVariable(envKey);
+        private string? ResolveGraphSetting(string configKey, string envKey)
+        {
+            var configured = _configuration[configKey];
+            if (!string.IsNullOrEmpty(configured))
+            {
+                return configured;
+            }
+
+            // Graph app-only needs an App Registration. Under AKS Workload Identity
+            // AZURE_CLIENT_ID is a managed identity, which Entra rejects on the
+            // client-secret flow (AADSTS7000232).
+            if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AZURE_FEDERATED_TOKEN_FILE"))
+                && (envKey == "AZURE_CLIENT_ID" || envKey == "AZURE_CLIENT_SECRET"))
+            {
+                return null;
+            }
+
+            return Environment.GetEnvironmentVariable(envKey);
+        }
 
         private GraphServiceClient BuildGraphClient()
         {

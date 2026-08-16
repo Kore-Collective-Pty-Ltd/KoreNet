@@ -174,7 +174,7 @@ public static class FnbApiCredentialResolver
             "FNB transport authentication is not provisioned. Supply the FNB-issued "
             + "client certificate as base64 PKCS#12 in Key Vault alias FNB-TRANSPORT-CERT-PFX "
             + "(with FNB-TRANSPORT-CERT-PASSWORD), or set FnbApi:TrustedTopology=true together "
-            + "with the KORENET_AP_NUMBER that FNB allowlisted.");
+            + "with the KORENET_AP_NUMBER that FNB allowlisted. OAuth remains mandatory.");
     }
 
     /// <summary>

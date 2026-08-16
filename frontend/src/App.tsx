@@ -33,27 +33,58 @@ import InvestecCov202Screen from './components/InvestecCov202Screen';
 import PayrollReadinessDashboard from './components/PayrollReadinessDashboard';
 import './App.css';
 
-interface User {
-  email: string;
-  username: string;
-  token: string;
-  isVIP: boolean;
-  permissions: string[];
-}
-
 function AppContent() {
   const { user, login, logout, isSuperAdmin } = useAuth();
   const [loading, setLoading] = useState(true);
+  const isKcm1Portal =
+    process.env.REACT_APP_PORTAL_VARIANT === 'kcm1'
+    || window.location.hostname.toLowerCase() === 'kcm1.korenet.cloud';
 
   useEffect(() => {
     setLoading(false);
-  }, []);
+    if (isKcm1Portal) {
+      document.title = 'KCM1 | Operational Readiness';
+      document
+        .querySelector('meta[name="description"]')
+        ?.setAttribute(
+          'content',
+          'KCM1 internal operational platform and payroll readiness status.'
+        );
+    }
+  }, [isKcm1Portal]);
 
   if (loading) {
     return (
       <div className="loading-container">
         <div className="loading-spinner"></div>
-        <p>Loading KoreNet Universal Portal...</p>
+        <p>Loading {isKcm1Portal ? 'KCM1 Operational Platform' : 'KoreNet Universal Portal'}...</p>
+      </div>
+    );
+  }
+
+  if (isKcm1Portal) {
+    return (
+      <div className="App kcm1-app">
+        <header className="app-header kcm1-header">
+          <div className="header-content kcm1-header-content">
+            <div>
+              <span className="kcm1-eyebrow">Internal operational platform</span>
+              <h1>KCM1</h1>
+            </div>
+            <nav className="main-nav kcm1-nav" aria-label="KCM1 navigation">
+              <a href="/" className="nav-link">Readiness</a>
+              <a href="https://trading.korenet.cloud" className="nav-link">Trading Platform</a>
+            </nav>
+          </div>
+        </header>
+
+        <main className="app-main kcm1-main">
+          <Routes>
+            <Route path="/" element={<PayrollReadinessDashboard />} />
+            <Route path="/payroll-readiness" element={<PayrollReadinessDashboard />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
       </div>
     );
   }
@@ -158,11 +189,11 @@ function AppContent() {
           />
           <Route
             path="/proof-of-reserves"
-            element={<ProofOfReserves />}
+            element={user ? <ProofOfReserves /> : <Navigate to="/login" />}
           />
           <Route
             path="/payroll-readiness"
-            element={<PayrollReadinessDashboard />}
+            element={user ? <PayrollReadinessDashboard /> : <Navigate to="/login" />}
           />
           <Route
             path="/profile"
