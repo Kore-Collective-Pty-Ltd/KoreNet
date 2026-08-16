@@ -31,7 +31,11 @@ ingress:
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
-  - host: korebank.korenet.cloud
+  # This chart's live ingress serves banking.korenet.cloud (a distinct BFF-role
+  # deployment named "banking"). korebank.korenet.cloud is exclusively owned by
+  # the separate banking-portal deployment/ingress - do NOT claim it here, that
+  # would create a second, conflicting ingress for the same host.
+  - host: banking.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
@@ -40,7 +44,7 @@ ingress:
   # Do NOT use wildcardcloudcert-fullchain (private CA) or wildcardcloudcert-fullchain (GoDaddy leaf is revoked).
   - secretName: wildcardcloudcert-fullchain
     hosts:
-    - korebank.korenet.cloud
+    - banking.korenet.cloud
 resources:
   limits:
     cpu: 1000m
