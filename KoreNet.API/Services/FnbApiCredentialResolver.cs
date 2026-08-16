@@ -157,8 +157,9 @@ public static class FnbApiCredentialResolver
         && !string.IsNullOrWhiteSpace(ResolveApNumber(configuration));
 
     /// <summary>
-    /// Fail-closed guard for mutual TLS. The sovereign-edge path terminates inside KoreNet and is
-    /// exempt; the real FNB gateway is not.
+    /// Fail-closed transport guard. The direct FNB gateway accepts either an FNB-issued client
+    /// certificate or an origin that FNB has explicitly admitted by AP/ASN. OAuth remains required
+    /// for both paths.
     /// </summary>
     public static void EnsureTransportSecurityConfigured(IConfiguration configuration)
     {
