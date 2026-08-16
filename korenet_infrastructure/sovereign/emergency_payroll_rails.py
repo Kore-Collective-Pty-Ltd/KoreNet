@@ -6,6 +6,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Tuple
+from korenet_infrastructure.uetr import canonical_uetr
 
 
 def payroll_execution_dates() -> Dict[str, str]:
@@ -216,7 +217,7 @@ def build_pasa_payload(
         "batchReference": batch_ref,
         "orchestratorWorkflowId": runbook_id,
         "koreId": f"EPR-{runbook_id}-{bid}",
-        "uetr": str(emp.get("uetr") or uuid.uuid4()),
+        "uetr": canonical_uetr(emp.get("uetr") or ""),
         "messageId": f"PASA-{batch_ref}-{bid}",
     }
 
@@ -336,7 +337,7 @@ def build_iban_amd_payload(
 ) -> Dict[str, Any]:
     bid = str(emp.get("beneficiaryId", ""))
     iban = resolve_employee_iban(emp)
-    uetr = str(emp.get("uetr") or uuid.uuid4())
+    uetr = canonical_uetr(emp.get("uetr") or "")
     return {
         "koreId": f"EPR-{runbook_id}-{bid}",
         "uetr": uetr,
@@ -374,7 +375,7 @@ def build_swift_mx_payload(
     source_account_number: str = "",
 ) -> Dict[str, Any]:
     bid = str(emp.get("beneficiaryId", ""))
-    uetr = str(emp.get("uetr") or uuid.uuid4())
+    uetr = canonical_uetr(emp.get("uetr") or "")
     kore_id = f"EPR-{runbook_id}-{bid}"
     from_acct, from_ssi = resolve_payroll_source_account(
         emp, source_account_number=source_account_number, source_ssi=source_ssi

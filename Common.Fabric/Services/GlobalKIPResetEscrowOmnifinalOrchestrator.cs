@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Net.Http;
 using System.Security.Cryptography;
@@ -14,6 +15,7 @@ using Common.Fabric.Compliance;
 using Common.Fabric.Security;
 using Common.Fabric.SettlementTruth;
 using Common.Fabric.ULL;
+using Common.Fabric.Validation;
 using System.Net.Http.Json;
 
 namespace Common.Fabric.Services
@@ -283,6 +285,7 @@ namespace Common.Fabric.Services
             EscrowSettlementOmnifinalRequest request,
             CancellationToken ct = default)
         {
+            var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
             var workflowId = $"ESC-OMNIFINAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
             var result = new EscrowSettlementOmnifinalResult
             {
@@ -330,7 +333,7 @@ namespace Common.Fabric.Services
 
                 // Step 4: Compose bank payment instruction (RTGS/Wire with UETR)
                 result.PhaseResults["Step4_PaymentInstruction"] = await ExecuteOmnifinalStep4PaymentInstructionAsync(
-                    workflowId, request, result.EscrowId, ct);
+                    workflowId, request, result.EscrowId, uetr, ct);
                 result.Uetr = result.PhaseResults["Step4_PaymentInstruction"].Uetr;
                 result.BankInstructionRef = result.PhaseResults["Step4_PaymentInstruction"].BankInstructionRef;
 
@@ -891,7 +894,7 @@ namespace Common.Fabric.Services
         }
 
         private async Task<EscrowOmnifinalPhaseResult> ExecuteOmnifinalStep4PaymentInstructionAsync(
-            string workflowId, EscrowSettlementOmnifinalRequest request, string escrowId, CancellationToken ct)
+            string workflowId, EscrowSettlementOmnifinalRequest request, string escrowId, string uetr, CancellationToken ct)
         {
             var phase = new EscrowOmnifinalPhaseResult
             {
@@ -903,7 +906,6 @@ namespace Common.Fabric.Services
             {
                 _logger.LogInformation("Omnifinal Step 4: Composing bank payment instruction (RTGS/Wire with UETR)");
 
-                var uetr = Guid.NewGuid().ToString("N").ToUpperInvariant();
                 var bankInstructionRef = $"BINST-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
 
                 var instructionResult = await _ullService.CreateBankPaymentInstructionAsync(
@@ -1419,7 +1421,7 @@ namespace Common.Fabric.Services
                 var kipRequest = new KipResyncRequest
                 {
                     KoreId = request.DealId,
-                    Uetr = request.Uetr ?? Guid.NewGuid().ToString("N"),
+                    Uetr = Common.Fabric.Validation.UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr)),
                     ResyncMode = "COMPREHENSIVE_PDF"
                 };
 
@@ -1881,6 +1883,11 @@ namespace Common.Fabric.Services
 
     public class EscrowSettlementOmnifinalRequest
     {
+        [Required(AllowEmptyStrings = false)]
+        [RegularExpression(
+            "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
+            ErrorMessage = "UETR must be supplied as an RFC 4122 UUIDv4 in canonical D format.")]
+        public string Uetr { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string SourceAccount { get; set; } = string.Empty;

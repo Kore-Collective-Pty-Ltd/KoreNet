@@ -9,6 +9,7 @@ import json
 import os
 import re
 import subprocess
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -314,6 +315,35 @@ def verify_public() -> dict[str, Any]:
     return {"health": health, "capabilities": capabilities, "criticalRoutes": critical}
 
 
+def verify_public_with_retry(
+    attempts: int = 6, delay_seconds: float = 5.0
+) -> dict[str, Any]:
+    """Allow ingress endpoints to converge after the Deployment is ready."""
+    last_error: Exception | None = None
+    for attempt in range(1, attempts + 1):
+        try:
+            return verify_public()
+        except (
+            RunbookError,
+            TimeoutError,
+            urllib.error.URLError,
+            json.JSONDecodeError,
+        ) as error:
+            last_error = error
+            if attempt == attempts:
+                break
+            emit(
+                "MEDIUM",
+                "KoreBank public validation pending endpoint convergence",
+                attempt=attempt,
+                attempts=attempts,
+                error=f"{type(error).__name__}: {error}",
+            )
+            time.sleep(delay_seconds)
+    assert last_error is not None
+    raise last_error
+
+
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001
         return None
@@ -387,7 +417,7 @@ def execute(parameters: dict[str, Any]) -> int:
                 replace_ingress(desired)
                 changed_other.append(snapshot)
         owners = verify_exclusive_owner()
-        validation = verify_public()
+        validation = verify_public_with_retry()
     except Exception as error:
         rollback_errors: list[str] = []
         for snapshot in reversed(changed_other):
@@ -406,7 +436,9 @@ def execute(parameters: dict[str, Any]) -> int:
             except Exception as rollback_error:  # noqa: BLE001
                 rollback_errors.append(str(rollback_error))
         raise RunbookError(
-            f"KoreBank site rollout failed; rollback errors={rollback_errors}"
+            "KoreBank site rollout failed; "
+            f"cause={type(error).__name__}: {error}; "
+            f"rollback errors={rollback_errors}"
         ) from error
 
     emit(

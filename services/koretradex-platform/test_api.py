@@ -84,7 +84,7 @@ def test_mutations_require_a_verified_trading_operator():
 def test_ecosystem_control_center_is_capability_grounded_and_propose_only():
     page = client.get("/control-center")
     assert page.status_code == 200
-    assert "KoreTradeX Control Center" in page.text
+    assert "KoreTradeX Trade Finance Control Center" in page.text
 
     overview = client.get(
         "/api/ecosystem-control/overview",
@@ -99,9 +99,14 @@ def test_ecosystem_control_center_is_capability_grounded_and_propose_only():
         for capability in overview["localCapabilities"]
     )
 
+    product_fabric = client.get("/api/ecosystem-control/product-fabric").json()
+    assert product_fabric["schema"] == "korenet.omegafinal-product-fabric/v1"
+    assert product_fabric["portal"]["key"] == "koretradex"
+    assert len(product_fabric["products"]) == 14
+
     gaps = client.get("/api/ecosystem-control/gaps").json()
     assert gaps["gaps"] == []
-    assert len(gaps["peerGaps"]) == 3
+    assert len(gaps["peerGaps"]) == 4
 
     invalid = client.post(
         "/api/ecosystem-control/autoheal/proposals", json={"signals": []}

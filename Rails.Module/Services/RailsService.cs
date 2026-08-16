@@ -1,5 +1,6 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using Common.Fabric.Validation;
 using Grpc.Net.Client;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
@@ -57,7 +58,7 @@ public class RailsService : IRailsService, IDisposable
     {
         _logger.LogInformation("Rails: RTGS payment {Amount} {Currency} {SrcBic}->{DstBic}", request.Amount, request.Currency, request.SourceBankBic, request.DestinationBankBic);
         var paymentId = GenerateKoreId("RTGS");
-        var uetr = Guid.NewGuid().ToString();
+        var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
         var execPayload = new { operation = "rtgs_payment", payment_id = paymentId, source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, source_account_id = request.SourceAccountId, destination_account_id = request.DestinationAccountId, amount = request.Amount, currency = request.Currency, reference = request.Reference, uetr, lick_signature = request.LickSignature };
         var execResponse = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/rails/rtgs", execPayload, ct);
         execResponse.EnsureSuccessStatusCode();
@@ -73,7 +74,7 @@ public class RailsService : IRailsService, IDisposable
     {
         _logger.LogInformation("Rails: PASA payment {Amount} {Currency} stream={Stream}", request.Amount, request.Currency, request.PaymentStream);
         var paymentId = GenerateKoreId("PASA");
-        var uetr = Guid.NewGuid().ToString();
+        var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
         var execPayload = new { operation = "pasa_payment", payment_id = paymentId, source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, source_account_id = request.SourceAccountId, destination_account_id = request.DestinationAccountId, amount = request.Amount, currency = request.Currency, reference = request.Reference, payment_stream = request.PaymentStream, uetr, lick_signature = request.LickSignature };
         var execResponse = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/rails/pasa", execPayload, ct);
         execResponse.EnsureSuccessStatusCode();
@@ -89,7 +90,7 @@ public class RailsService : IRailsService, IDisposable
     {
         _logger.LogInformation("Rails: SWIFT {MessageType} payment {Amount} {Currency} {SrcBic}->{DstBic}", request.MessageType, request.Amount, request.Currency, request.SourceBankBic, request.DestinationBankBic);
         var paymentId = GenerateKoreId("SWF");
-        var uetr = Guid.NewGuid().ToString();
+        var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
         var execPayload = new { operation = "swift_payment", payment_id = paymentId, source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, source_account_id = request.SourceAccountId, destination_account_id = request.DestinationAccountId, amount = request.Amount, currency = request.Currency, reference = request.Reference, message_type = request.MessageType, intermediary_bic = request.IntermediaryBic, uetr, lick_signature = request.LickSignature };
         var execResponse = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/rails/swift", execPayload, ct);
         execResponse.EnsureSuccessStatusCode();
@@ -105,7 +106,7 @@ public class RailsService : IRailsService, IDisposable
     {
         _logger.LogInformation("Rails: Cross-border {SrcCountry}->{DstCountry} {Amount} {SrcCur}->{DstCur}", request.SourceCountry, request.DestinationCountry, request.Amount, request.SourceCurrency, request.DestinationCurrency);
         var paymentId = GenerateKoreId("XBRD");
-        var uetr = Guid.NewGuid().ToString();
+        var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
         var corridor = await GetCorridorAsync(request.SourceCountry, request.DestinationCountry, ct);
         var preferredRail = corridor.Success ? corridor.PreferredRail : "SWIFT";
         var execPayload = new { operation = "cross_border_payment", payment_id = paymentId, source_country = request.SourceCountry, destination_country = request.DestinationCountry, source_bank_bic = request.SourceBankBic, destination_bank_bic = request.DestinationBankBic, amount = request.Amount, source_currency = request.SourceCurrency, destination_currency = request.DestinationCurrency, reference = request.Reference, rail = preferredRail, uetr, lick_signature = request.LickSignature };
@@ -124,7 +125,8 @@ public class RailsService : IRailsService, IDisposable
         var response = await _httpClient.GetAsync($"{_fabricApiEndpoint}/entities/rail_payment/{paymentId}", ct);
         if (!response.IsSuccessStatusCode) return new RailResult(false, paymentId, "", "NotFound", null, null, 0, "", DateTime.UtcNow, "Payment not found");
         var d = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        return new RailResult(true, paymentId, d?.GetValueOrDefault("rail_type")?.ToString() ?? "", d?.GetValueOrDefault("status")?.ToString() ?? "", d?.GetValueOrDefault("tx_hash")?.ToString(), d?.GetValueOrDefault("uetr")?.ToString(), decimal.TryParse(d?.GetValueOrDefault("amount")?.ToString(), out var a) ? a : 0, d?.GetValueOrDefault("currency")?.ToString() ?? "", DateTime.UtcNow, null);
+        var uetr = UetrContract.RequireCanonical(d?.GetValueOrDefault("uetr")?.ToString(), "response.uetr");
+        return new RailResult(true, paymentId, d?.GetValueOrDefault("rail_type")?.ToString() ?? "", d?.GetValueOrDefault("status")?.ToString() ?? "", d?.GetValueOrDefault("tx_hash")?.ToString(), uetr, decimal.TryParse(d?.GetValueOrDefault("amount")?.ToString(), out var a) ? a : 0, d?.GetValueOrDefault("currency")?.ToString() ?? "", DateTime.UtcNow, null);
     }
 
     public async Task<List<RailEntity>> QueryPaymentsAsync(RailQuery query, CancellationToken ct = default)

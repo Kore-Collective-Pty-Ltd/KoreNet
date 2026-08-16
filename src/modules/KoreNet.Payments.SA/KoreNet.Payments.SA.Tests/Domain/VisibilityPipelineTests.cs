@@ -16,6 +16,7 @@ public class VisibilityPipelineTests
             amount: 5000m,
             currency: "ZAR",
             clearingRail: ClearingRail.Bankserv,
+            uetr: Guid.NewGuid().ToString("D"),
             debtor: new BankAccount("1234567890", "250655", "Standard Bank", "Sender"),
             creditor: new BankAccount("0987654321", "632005", "FNB", "Receiver"),
             remittanceInformation: "Visibility pipeline test",
