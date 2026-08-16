@@ -146,6 +146,62 @@ EF_PROJECTS_EXEMPT = {
     "src/Integrations/Currencycloud.KoreNet/Currencycloud.KoreNet.Persistence",
 }
 
+# Repo-relative directories scanned for raw .sql / .py migration scripts.
+SQL_MIGRATION_SOURCES = [
+    "ops/scripts",
+    "db/migrations",
+    "symbolic/migrations",
+    "Fabric.Data/Migrations",
+    "korenet_infrastructure/scripts",
+    "ops/db",
+    "artifacts/genesis_preprep",
+    "KoreNet.Governance/Migrations",
+    "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Infrastructure/Persistence/Migrations",
+]
+
+# SQL migration directories deliberately not scanned, each with the reason. Nothing may
+# sit outside both lists: assert_sql_source_coverage() fails when a directory holding
+# migration SQL is in neither, so a new source cannot be silently ignored.
+SQL_SOURCES_DEFERRED: Dict[str, str] = {
+    "Infrastructure/k8s/migrations": "4 DROP statements and 1 DML across a 47-statement multi-schema script; needs review before automated apply",
+    "Scripts/migrations": "init-database.sql has 23 CREATEs but only 10 IF NOT EXISTS guards, so it is not re-runnable",
+    "Sentinel/KoreNet.Sentinel.Worker/Migrations": "contains a DROP; confirm it is the drop-then-create trigger pattern before scanning",
+    "src/KoreNet.Data/Migrations/Scripts": "002_ValidateAppendOnlyEnforcement.sql is a validation script (6 DML, no DDL), not a migration",
+    "migrations-sql": "17 'dotnet ef migrations script --idempotent' outputs, one per DbContext, whose only DML is __EFMigrationsHistory bookkeeping; the same migrations are applied through EF_PROJECTS via 'dotnet ef database update', so scanning these would apply them a second time outside EF's own ordering",
+}
+
+
+def find_sql_migration_dirs(root: str) -> List[str]:
+    """Repo-relative directories that hold migration .sql files."""
+    found = set()
+    skip = ("bin", "obj", "node_modules", ".git", ".stubs", "_publish", ".artifacts", "helm")
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in skip]
+        rel = os.path.relpath(dirpath, root).replace(os.sep, "/")
+        if "/migrations" not in f"/{rel.lower()}":
+            continue
+        if any(f.endswith(".sql") for f in filenames):
+            found.add(rel)
+    return sorted(found)
+
+
+def assert_sql_source_coverage(root: str) -> None:
+    """Fail when a directory holding migration SQL is neither scanned nor deferred."""
+    accounted = set(SQL_MIGRATION_SOURCES) | set(SQL_SOURCES_DEFERRED)
+    unaccounted = []
+    for directory in find_sql_migration_dirs(root):
+        # A subdirectory of a scanned source is already covered by os.walk.
+        if any(directory == a or directory.startswith(a + "/") for a in accounted):
+            continue
+        unaccounted.append(directory)
+    if unaccounted:
+        raise RuntimeError(
+            "SQL migration coverage gap - these directories hold migration SQL but are "
+            "neither scanned nor deferred, so their schemas are never applied: "
+            + ", ".join(unaccounted)
+            + ". Add each to SQL_MIGRATION_SOURCES, or to SQL_SOURCES_DEFERRED with a reason."
+        )
+
 
 def find_ef_migration_owners(root: str, max_depth: int = 5) -> Dict[str, int]:
     """Directories owning EF migrations, keyed by the project dir relative to root."""
@@ -677,7 +733,7 @@ def _ensure_dotnet_ef(env: Dict[str, str]) -> Optional[str]:
 def execute_ef_migrations(
     conn_parts: Dict[str, str], dry_run: bool = False
 ) -> Dict[str, Any]:
-    """Apply EF Core migrations for all 34 DbContext projects.
+    """Apply EF Core migrations for every registered DbContext project.
 
     Iterates EF_PROJECTS, running 'dotnet ef database update' for each.
     Failures are collected but do not abort subsequent projects.
@@ -808,15 +864,7 @@ def find_migration_scripts() -> List[str]:
     """Find all migration scripts in the baked-in repository"""
     scripts = []
 
-    search_dirs = [
-        os.path.join(SCRIPTS_DIR, "ops/scripts"),
-        os.path.join(SCRIPTS_DIR, "db/migrations"),
-        os.path.join(SCRIPTS_DIR, "symbolic/migrations"),
-        os.path.join(SCRIPTS_DIR, "Fabric.Data/Migrations"),
-        os.path.join(SCRIPTS_DIR, "korenet_infrastructure/scripts"),
-        os.path.join(SCRIPTS_DIR, "ops/db"),
-        os.path.join(SCRIPTS_DIR, "artifacts/genesis_preprep"),
-    ]
+    search_dirs = [os.path.join(SCRIPTS_DIR, d.replace("/", os.sep)) for d in SQL_MIGRATION_SOURCES]
 
     standalone_files = [
         os.path.join(SCRIPTS_DIR, "deploy_ull_schema.sql"),
@@ -862,6 +910,17 @@ def main():
         logger.error("%s", exc)
         sys.exit(1)
 
+    try:
+        assert_sql_source_coverage(SCRIPTS_DIR)
+        logger.info(
+            "SQL source coverage OK - %d scanned, %d deferred",
+            len(SQL_MIGRATION_SOURCES),
+            len(SQL_SOURCES_DEFERRED),
+        )
+    except RuntimeError as exc:
+        logger.error("%s", exc)
+        sys.exit(1)
+
     if not POSTGRES_CONNECTION_STRING:
         logger.error(
             "DATABASE_CONNECTION_STRING/POSTGRES_CONNECTION_STRING is not configured; "
@@ -884,7 +943,7 @@ def main():
     validator = MigrationValidator(conn_parts)
 
     if ENABLE_EF_MIGRATIONS:
-        logger.info("Running EF Core migration orchestration for all 34 DbContext projects")
+        logger.info(f"Running EF Core migration orchestration for all {len(EF_PROJECTS)} DbContext projects")
         ef_result = execute_ef_migrations(conn_parts, DRY_RUN)
 
         # Publish a per-project event summary
