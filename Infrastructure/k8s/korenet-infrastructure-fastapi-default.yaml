@@ -124,6 +124,11 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: JWT__SecretKey
+        - name: KORENET_AGENT_AUTH_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-agent-auth-key
+              key: KORENET_AGENT_AUTH_KEY
         - name: JWT__Issuer
           value: "korenet.cloud"
         - name: JWT__Audience

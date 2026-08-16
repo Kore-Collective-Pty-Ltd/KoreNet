@@ -67,7 +67,7 @@ namespace KoreNet.API.Controllers
         private static string BuildPain001Xml(BankSideContext ctx, BankBridgeDocumentRequest request, string currency)
         {
             var msgId = request.TransactionRef ?? request.KoreId;
-            var uetr = request.Uetr ?? Guid.NewGuid().ToString();
+            var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
             return $"""
                 <?xml version="1.0" encoding="UTF-8"?>
                 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">
@@ -102,7 +102,7 @@ namespace KoreNet.API.Controllers
         private static string BuildPacs008Xml(BankSideContext ctx, BankBridgeDocumentRequest request, string currency)
         {
             var msgId = $"PACS008-{request.KoreId}";
-            var uetr = request.Uetr ?? Guid.NewGuid().ToString();
+            var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
             return $"""
                 <?xml version="1.0" encoding="UTF-8"?>
                 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">

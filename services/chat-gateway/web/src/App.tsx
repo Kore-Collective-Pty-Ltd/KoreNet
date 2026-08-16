@@ -13,6 +13,7 @@ import {
   type Rag,
   type StoredFile,
 } from './api';
+import { currentUser, isAuthEnabled, signIn, signOut } from './auth';
 
 type Panel = 'status' | 'eventbus' | 'tools' | 'connectors' | 'files';
 
@@ -415,6 +416,15 @@ function Header({
         <span className="ver">v3.0.0</span>
       </div>
       <div className="pills">
+        {isAuthEnabled() && (
+          <button
+            className="account-control"
+            onClick={() => void (currentUser() ? signOut() : signIn())}
+            title={currentUser() ? `Sign out ${currentUser()}` : 'Sign in with Microsoft 365'}
+          >
+            {currentUser() ?? 'Sign in'}
+          </button>
+        )}
         <button
           className={`rag-control ${rag}`}
           onClick={onOpenStatus}

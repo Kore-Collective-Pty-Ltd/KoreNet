@@ -98,3 +98,28 @@ def test_rejects_financial_execution_true(monkeypatch) -> None:
     _patch(module, monkeypatch, {**SERVED, "financialExecution": True})
     with pytest.raises(module.RunbookError):
         module.verify_public()
+
+
+def test_public_validation_retries_transient_failure(monkeypatch) -> None:
+    module = _load()
+    attempts = []
+
+    def verify():
+        attempts.append(len(attempts) + 1)
+        if len(attempts) < 3:
+            raise module.RunbookError("endpoint still serves the prior revision")
+        return {"health": {"status": "ok"}}
+
+    monkeypatch.setattr(module, "verify_public", verify)
+    monkeypatch.setattr(module.time, "sleep", lambda _seconds: None)
+    monkeypatch.setattr(module, "emit", lambda *_args, **_kwargs: None)
+
+    result = module.verify_public_with_retry(attempts=3, delay_seconds=0)
+
+    assert result["health"]["status"] == "ok"
+    assert attempts == [1, 2, 3]
+
+
+def test_rollback_failure_message_preserves_root_cause() -> None:
+    source = SCRIPT.read_text(encoding="utf-8")
+    assert 'f"cause={type(error).__name__}: {error}; "' in source

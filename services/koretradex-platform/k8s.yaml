@@ -73,6 +73,8 @@ spec:
               value: korenet-admin
             - name: KORETRADEX_OPERATOR_ROLES
               value: admin,superadmin,trading_operator,treasury_operator
+            - name: KORENET_OMEGAFINAL_PRODUCT_FABRIC_PATH
+              value: /etc/korenet/product-fabric/omegafinal_product_fabric.v1.json
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -100,9 +102,19 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            - name: omegafinal-product-fabric
+              mountPath: /etc/korenet/product-fabric/omegafinal_product_fabric.v1.json
+              subPath: omegafinal_product_fabric.v1.json
+              readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: omegafinal-product-fabric
+          configMap:
+            name: omegafinal-product-fabric-v1
+            items:
+              - key: omegafinal_product_fabric.v1.json
+                path: omegafinal_product_fabric.v1.json
 ---
 apiVersion: v1
 kind: Service

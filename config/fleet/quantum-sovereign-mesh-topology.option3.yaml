@@ -22,6 +22,7 @@ references:
   repoDoctrine: .github/copilot-instructions.md
   mcpRegistry: .vscode/mcp.json
   watchdogRegistry: infra/mcp-watchdog/mcp-servers.json
+  omegaFinalProductFabric: services/shared/omegafinal_product_fabric.v1.json
 
 # ---------------------------------------------------------------------------
 # Governance guardrails (non-negotiable, inherited from repo doctrine)
