@@ -15,6 +15,7 @@ from korenet_infrastructure.banking_rails.base import (
     PaymentStatus,
 )
 from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher, SA_BANK_REGISTRY
+from korenet_infrastructure.uetr import canonical_uetr
 
 logger = logging.getLogger("KoreNet.RailsRouter")
 
@@ -38,6 +39,7 @@ def _rail_dispatcher(request: Request) -> Optional[RailDispatcher]:
 class RtgsPaymentRequest(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
+    uetr: str
     sourceBankBic: str
     destinationBankBic: str
     sourceAccountId: str
@@ -78,7 +80,7 @@ def _payment_request_from_rails_body(
     sender_branch = body.sourceBranch or _branch_for_bic(body.sourceBankBic)
     return PaymentRequest(
         kore_id=ref,
-        uetr=str(uuid.uuid4()),
+        uetr=canonical_uetr(body.uetr),
         sender_bic=body.sourceBankBic,
         sender_account=body.sourceAccountId,
         sender_branch=sender_branch,
@@ -97,12 +99,18 @@ def _payment_request_from_rails_body(
 def _rail_result_response(
     response: Any,
     *,
+    expected_uetr: str,
     rail_type: str,
     amount: float,
     currency: str,
 ) -> Dict[str, Any]:
     payment_id = response.rail_payment_id or response.kore_id or f"RTGS-{uuid.uuid4().hex[:12].upper()}"
-    uetr = response.uetr or str(uuid.uuid4())
+    uetr = canonical_uetr(response.uetr)
+    if uetr != expected_uetr:
+        raise HTTPException(
+            status_code=502,
+            detail={"error": "RAIL_UETR_MISMATCH", "expected": expected_uetr, "observed": uetr},
+        )
     ack = (
         response.confirmation_number
         or response.sarb_reference
@@ -149,6 +157,7 @@ def _dispatch_or_fail(
     response = dispatcher.dispatch_payment(request, rail_override=rail_override)
     payload = _rail_result_response(
         response,
+        expected_uetr=request.uetr,
         rail_type=rail_label,
         amount=request.amount,
         currency=request.currency,
@@ -269,7 +278,7 @@ def generate_pacs008(
 ) -> Dict[str, Any]:
     """Generate pacs.008 ISO 20022 payload for payroll SWIFT-MX batch step."""
     dispatcher = _rail_dispatcher(request)
-    uetr = str(body.get("uetr") or body.get("Uetr") or uuid.uuid4())
+    uetr = canonical_uetr(str(body.get("uetr") or body.get("Uetr") or ""))
     kore_id = str(body.get("koreId") or body.get("messageId") or f"PACS-{uuid.uuid4().hex[:12].upper()}")
     amount = float(body.get("amount") or 0)
     currency = str(body.get("currency") or "EUR")

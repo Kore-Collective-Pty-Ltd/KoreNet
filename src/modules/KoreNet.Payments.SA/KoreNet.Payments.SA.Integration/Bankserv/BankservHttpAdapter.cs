@@ -36,7 +36,7 @@ public sealed class BankservHttpAdapter : IBankservAdapter
         var request = new BankservSubmissionRequest
         {
             TransactionReference = transaction.KoreId,
-            Uetr = transaction.Uetr ?? Guid.NewGuid().ToString("D"),
+            Uetr = transaction.Uetr,
             DebtorAccount = transaction.DebtorAccountNumber ?? string.Empty,
             DebtorBranchCode = transaction.DebtorBranchCode ?? string.Empty,
             DebtorName = transaction.DebtorAccountHolder ?? string.Empty,
