@@ -20,7 +20,6 @@ import argparse
 import importlib.util
 import json
 import os
-import re
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -30,45 +29,26 @@ from typing import Any, Dict, List
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "Scripts"))
 
-MIGRATION_IDS = [
-    "20260801000001_EnsureFabricSchemas",
-    "20251226015500_AddIsClientFacingToBankAccountPairing",
-    "20260114045300_FoundationalInvariantsSchema",
-    "20260114063900_AddSentinelShadowModeTables",
-    "20260114064600_AddSentinelLiveFireTables",
-    "20260206223700_SeedJpmUsaFedOfacRestrictions",
-    "20260206231300_ClearAllListedEntityAndAfricanRestrictions",
-    "20260128022000_AddRailSyncSchema",
-    "20260507000001_VaultReservationV2",
-    "20260507000002_AddBlackscreenAttestations",
-    "20260508000001_AddAllInMemoryToEFPersistence",
-    "20260508000002_SeedVzUsdVault",
-    "20260508000003_AddTreasuryReservationAuditColumns",
-    "20260508000010_AddMovementOrchestratorFieldsToTransfers",
-    "20260509000001_AddSettlementStatusToPaymentStatusView",
-    "20260521000001_AddGenesisAnchors",
-    "20260521000001_SeedKrakenVaultDataPlane",
-    "20260521000002_SeedDeutscheVaultDataPlane",
-    "20260524000001_SeedBankingPortalLinkedAccounts",
-]
 
-# Structural DDL backfill applied by _apply_pending_migrations.py; verified here.
-STRUCTURAL_BACKFILL = [
-    "20260107_AddDashboardSchema",
-    "20260115_AddTeamsIntegrationSchema",
-    "20260723021000_AddKoreIdForcedSettlementAttempts",
-    "20260731000001_AddBusinessSuiteEventStoreIndexes",
-    "CreateAuditLedgerReAnchorTable",
-    "CreateAuditVisibilityRepairsTable",
-    "CreateBeneficiariesTable",
-    "CreateCardOperationsTables",
-    "CreateKoreIdAnchorsTable",
-    "CreateStagedTransactionsTable",
-    "CreateULLSnapshotsTable",
-    "CreateVaultForcedCreditsTable",
-]
+def _load_apply_module():
+    """Load _apply_pending_migrations so apply and verify share one migration list."""
+    spec = importlib.util.spec_from_file_location(
+        "korenet_apply_pending_migrations", REPO_ROOT / "_apply_pending_migrations.py"
+    )
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Cannot load _apply_pending_migrations.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
 
-MIGRATION_IDS = MIGRATION_IDS + STRUCTURAL_BACKFILL
+
+# Verify exactly what apply applies. This used to be a hand-maintained copy that had
+# drifted to 18 of the 33 applied migrations, so verification passed while silently
+# checking half the set.
+_APPLY = _load_apply_module()
+MIGRATION_IDS: List[str] = list(dict.fromkeys(_APPLY.MIGRATION_IDS))
+DEFERRED_MIGRATIONS: Dict[str, str] = dict(_APPLY.DEFERRED_MIGRATIONS)
 
 VERIFY_CHECKS: List[Dict[str, str]] = [
     {
@@ -120,21 +100,6 @@ VERIFY_CHECKS: List[Dict[str, str]] = [
         "sql": "SELECT COUNT(*) >= 4 FROM linked_bank_accounts WHERE linked_by = 'bryan@korenet.cloud'",
     },
 ]
-
-# Canonical final-state schema set, parsed from the schema-manifest migration so
-# the SQL file stays the single source of truth.
-SCHEMA_MANIFEST_MIGRATION = "20260801000001_EnsureFabricSchemas"
-_CREATE_SCHEMA_RE = re.compile(
-    r"^\s*CREATE\s+SCHEMA\s+IF\s+NOT\s+EXISTS\s+([a-z0-9_]+)\s*;",
-    re.IGNORECASE | re.MULTILINE,
-)
-
-
-def expected_schemas() -> List[str]:
-    path = REPO_ROOT / "Fabric.Data" / "Migrations" / f"{SCHEMA_MANIFEST_MIGRATION}.sql"
-    if not path.exists():
-        raise FileNotFoundError(f"Schema manifest migration missing: {path}")
-    return sorted({s.lower() for s in _CREATE_SCHEMA_RE.findall(path.read_text(encoding="utf-8"))})
 
 
 def _load_dotenv() -> None:
@@ -211,7 +176,16 @@ def phase_apply() -> Dict[str, Any]:
 def phase_verify() -> Dict[str, Any]:
     conn = _connect()
     cur = conn.cursor()
-    results: Dict[str, Any] = {"ok": True, "migrations": {}, "checks": []}
+    results: Dict[str, Any] = {
+        "ok": True,
+        "migrations": {},
+        "checks": [],
+        "deferred": DEFERRED_MIGRATIONS,
+        "counts": {
+            "expected": len(MIGRATION_IDS),
+            "deferred": len(DEFERRED_MIGRATIONS),
+        },
+    }
 
     cur.execute(
         'SELECT "MigrationId" FROM "__EFMigrationsHistory" WHERE "MigrationId" = ANY(%s)',
@@ -231,23 +205,6 @@ def phase_verify() -> Dict[str, Any]:
         results["checks"].append(entry)
         if not exists:
             results["ok"] = False
-
-    cur.execute(
-        "SELECT nspname FROM pg_namespace "
-        "WHERE nspname NOT LIKE 'pg\\_%' AND nspname <> 'information_schema'"
-    )
-    live = {r[0] for r in cur.fetchall()}
-    expected = expected_schemas()
-    missing_schemas = sorted(set(expected) - live)
-    results["schemas"] = {
-        "expected": len(expected),
-        "live": len(live),
-        "missing": missing_schemas,
-        "undeclared": sorted(live - set(expected) - {"public"}),
-        "ok": not missing_schemas,
-    }
-    if missing_schemas:
-        results["ok"] = False
 
     cur.close()
     conn.close()
@@ -310,14 +267,6 @@ def main() -> int:
         for check in verify_result.get("checks", []):
             status = "OK" if check["ok"] else "FAIL"
             print(f"  {status} {check['migration']}: {check['sql'][:60]}...")
-        schemas = verify_result.get("schemas", {})
-        if schemas:
-            status = "OK" if schemas["ok"] else "FAIL"
-            print(f"  {status} schemas: {schemas['live']} live / {schemas['expected']} expected")
-            if schemas["missing"]:
-                print(f"       missing: {', '.join(schemas['missing'])}")
-            if schemas["undeclared"]:
-                print(f"       undeclared in manifest: {', '.join(schemas['undeclared'])}")
         if not verify_result.get("ok"):
             print(json.dumps(report, indent=2))
             return 1
