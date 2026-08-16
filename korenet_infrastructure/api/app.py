@@ -2554,6 +2554,23 @@ def create_app(
     app.include_router(payment_documentation_router)
     app.include_router(bank_docs_internal_router)
 
+    # Bank Dashboard — overview/metrics/recent-transactions/connectivity-status
+    # for mcp-bank-server; lives in api/fastapi, fail-closed impl. Import is
+    # PYTHONPATH-independent (production sets PYTHONPATH=/app/api/fastapi:...,
+    # but CI/pytest does not) — resolve the directory relative to this file.
+    import sys as _sys
+
+    _bank_dashboard_dir = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+        "api",
+        "fastapi",
+    )
+    if _bank_dashboard_dir not in _sys.path:
+        _sys.path.insert(0, _bank_dashboard_dir)
+    from bank_dashboard_endpoints import router as bank_dashboard_router
+
+    app.include_router(bank_dashboard_router)
+
     # Fleet heartbeat (anonymous) — restores POST /api/v1/fleet/agents/{id}/heartbeat
     # and GET /api/v1/fleet/agents/heartbeats consumed by the MSTeams fleet reporter.
     app.include_router(fleet_heartbeat_router)
