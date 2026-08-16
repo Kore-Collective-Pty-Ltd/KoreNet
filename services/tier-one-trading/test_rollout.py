@@ -35,6 +35,7 @@ def invoke(parameters, phrase=PHRASE):
 def valid_parameters(**overrides):
     parameters = {
         "image": IMAGE,
+        "workloadIdentityClientId": "11111111-1111-4111-8111-111111111111",
         "manifestSha256": hashlib.sha256(
             (ROOT / "deploy/k8s/tier-one-trading/deployment.yaml").read_bytes()
         ).hexdigest(),
@@ -66,6 +67,11 @@ def test_rejects_floating_image():
     assert result.returncode == 5
 
 
+def test_rejects_invalid_workload_identity_client_id():
+    result = invoke(valid_parameters(workloadIdentityClientId="not-a-uuid"))
+    assert result.returncode == 12
+
+
 def test_rejects_manifest_drift():
     result = invoke(valid_parameters(manifestSha256="0" * 64))
     assert result.returncode == 7
@@ -79,3 +85,14 @@ def test_rejects_koretradex_ingress_drift():
 def test_rejects_confirmation_mismatch():
     result = invoke(valid_parameters(), phrase="wrong")
     assert result.returncode == 3
+
+
+def test_rollout_verifies_root_identity_and_tracks_secret_provider_rollback():
+    script = (ROOT / "Scripts/rb_tier_one_trading_rollout_001.py").read_text()
+    runbook = (
+        ROOT / "config/runbooks/RB-TIER-ONE-TRADING-ROLLOUT-001.yaml"
+    ).read_text()
+
+    assert '"Tier One Trading Platform" not in root' in script
+    assert '"KoreTradeX" in root' in script
+    assert "secretproviderclass/tier-one-trading-keyvault" in runbook

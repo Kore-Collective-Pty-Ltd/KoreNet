@@ -54,6 +54,38 @@ def test_deployment_is_immutable_nonroot_and_resource_bounded():
     assert container["livenessProbe"]["httpGet"]["path"] == "/health"
 
 
+def test_fanout_uses_workload_identity_and_key_vault_csi():
+    documents = load_documents(MANIFEST)
+    secret_provider = next(
+        document for document in documents if document["kind"] == "SecretProviderClass"
+    )
+    service_account = next(
+        document for document in documents if document["kind"] == "ServiceAccount"
+    )
+    deployment = next(
+        document for document in documents if document["kind"] == "Deployment"
+    )
+    container = deployment["spec"]["template"]["spec"]["containers"][0]
+    environment = {item["name"]: item for item in container["env"]}
+
+    assert secret_provider["spec"]["parameters"]["keyvaultName"] == "koreconfigsa"
+    assert (
+        "azure.workload.identity/client-id"
+        in service_account["metadata"]["annotations"]
+    )
+    assert (
+        service_account["metadata"]["annotations"]["azure.workload.identity/client-id"]
+        == "REPLACE_WITH_TIER_ONE_CLIENT_ID"
+    )
+    assert environment["SERVICE_BUS_NAMESPACE_FQDN"]["value"].endswith(
+        ".servicebus.windows.net"
+    )
+    assert environment["TEAMS_WEBHOOK_URL"]["valueFrom"]["secretKeyRef"] == {
+        "name": "tier-one-trading-secrets",
+        "key": "TEAMS_WEBHOOK_URL",
+    }
+
+
 def test_upstream_config_is_optional_and_never_fabricated_in_manifest():
     deployment = next(
         document
