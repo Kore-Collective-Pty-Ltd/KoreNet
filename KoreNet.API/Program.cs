@@ -3474,6 +3474,12 @@ app.UseHttpMetrics();
 
 app.UseAuthentication();
 
+// M365 ApiKeyPluginVault endpoints opt into AgentApiKey explicitly. Endpoint-
+// specific schemes normally run in UseAuthorization below ZeroTrust, so run
+// this one minimal read-only scheme early enough for ZeroTrust evaluation.
+// Endpoints that do not declare AgentApiKey are never considered by the bridge.
+app.UseMiddleware<KoreNet.API.Auth.AgentApiKeyZeroTrustBridgeMiddleware>();
+
 app.UseWhen(
     context => !IsInternalClusterRequest(context) &&
                !IsTransferEndpoint(context) &&
