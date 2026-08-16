@@ -96,6 +96,13 @@ EF_MIGRATION_SCRIPT_NAME = "efcore-all-contexts"
 # Full registry of all EF Core projects — each has an IDesignTimeDbContextFactory.
 # The runner iterates this list and calls 'dotnet ef database update' per project.
 EF_PROJECTS = [
+    {"id": "efcore-aliedbcontext",                 "rel_path": "ALIE.Module/ALIE.Module.csproj",                                                                                                   "context": "AlieDbContext"},
+    {"id": "efcore-block07dbcontext",              "rel_path": "Block07.Module/Block07.Module.csproj",                                                                                             "context": "Block07DbContext"},
+    {"id": "efcore-blockchainmonitordbcontext",    "rel_path": "BlockchainMonitor.Module/BlockchainMonitor.Module.csproj",                                                                         "context": "BlockchainMonitorDbContext"},
+    {"id": "efcore-cardmanagementportaldbcontext", "rel_path": "CardManagementPortal.Module/CardManagementPortal.Module.csproj",                                                                   "context": "CardManagementPortalDbContext"},
+    {"id": "efcore-escrowdbcontext",               "rel_path": "Escrow.Module/Escrow.Module.csproj",                                                                                               "context": "EscrowDbContext"},
+    {"id": "efcore-eternalgatewaydbcontext",       "rel_path": "EternalGateway.Module/EternalGateway.Module.csproj",                                                                               "context": "EternalGatewayDbContext"},
+    {"id": "efcore-fxdbcontext",                   "rel_path": "FX.Module/FX.Module.csproj",                                                                                                       "context": "FXDbContext"},
     {"id": "efcore-fabricdbcontext",              "rel_path": "Fabric.Data/Fabric.Data.csproj",                                                                                                    "context": "FabricDbContext"},
     {"id": "efcore-gsscdbcontext",                 "rel_path": "GSSC.Module/GSSC.Module.csproj",                                                                                                   "context": "GSSCDbContext"},
     {"id": "efcore-cardorchestratordbcontext",     "rel_path": "KoreCardOrchestrator.Module/KoreCardOrchestrator.Module.csproj",                                                                   "context": "CardOrchestratorDbContext"},
@@ -131,6 +138,70 @@ EF_PROJECTS = [
     {"id": "efcore-treasurydbcontext",            "rel_path": "src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Infrastructure/KoreNet.Treasury.SA.Infrastructure.csproj",                  "context": "TreasuryDbContext"},
     {"id": "efcore-visibilityenginedbcontext",    "rel_path": "src/modules/KoreNet.VisibilityEngine.SA/KoreNet.VisibilityEngine.SA.Infrastructure/KoreNet.VisibilityEngine.SA.Infrastructure.csproj", "context": "VisibilityEngineDbContext"},
 ]
+
+# Directories holding EF migrations that intentionally have no entry above.
+EF_PROJECTS_EXEMPT = {
+    # No DbContext, no design-time factory and no .csproj - an orphaned Migrations
+    # folder rather than a migratable project.
+    "src/Integrations/Currencycloud.KoreNet/Currencycloud.KoreNet.Persistence",
+}
+
+
+def find_ef_migration_owners(root: str, max_depth: int = 5) -> Dict[str, int]:
+    """Directories owning EF migrations, keyed by the project dir relative to root."""
+    owners: Dict[str, int] = {}
+    skip = {"bin", "obj", "node_modules", ".git", ".stubs", "_publish", ".artifacts"}
+    root_depth = root.rstrip(os.sep).count(os.sep)
+
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in skip]
+        if dirpath.count(os.sep) - root_depth >= max_depth:
+            dirnames[:] = []
+            continue
+        if os.path.basename(dirpath) != "Migrations":
+            continue
+
+        count = sum(
+            1
+            for f in filenames
+            if f.endswith(".cs") and "Designer" not in f and "ModelSnapshot" not in f
+        )
+        if count == 0:
+            continue
+
+        # The owning project is the nearest ancestor holding a .csproj.
+        candidate = os.path.dirname(dirpath)
+        for _ in range(3):
+            if any(f.endswith(".csproj") for f in os.listdir(candidate)):
+                rel = os.path.relpath(candidate, root).replace(os.sep, "/")
+                owners[rel] = owners.get(rel, 0) + count
+                break
+            parent = os.path.dirname(candidate)
+            if parent == candidate:
+                break
+            candidate = parent
+        else:
+            rel = os.path.relpath(os.path.dirname(dirpath), root).replace(os.sep, "/")
+            owners.setdefault(rel, count)
+
+    return owners
+
+
+def assert_ef_project_coverage(root: str) -> None:
+    """Fail when a project owning EF migrations is absent from EF_PROJECTS."""
+    registered = {os.path.dirname(p["rel_path"]) for p in EF_PROJECTS}
+    unregistered = sorted(
+        owner
+        for owner in find_ef_migration_owners(root)
+        if owner not in registered and owner not in EF_PROJECTS_EXEMPT
+    )
+    if unregistered:
+        raise RuntimeError(
+            "EF migration coverage gap - these projects own migrations but are not in "
+            "EF_PROJECTS, so their schemas are never migrated: "
+            + ", ".join(unregistered)
+            + ". Add each to EF_PROJECTS, or to EF_PROJECTS_EXEMPT with a reason."
+        )
 
 if PROMETHEUS_AVAILABLE:
     migration_counter = Counter(
@@ -783,6 +854,13 @@ def main():
     monitoring = MonitoringService()
     monitoring.start_metrics_server()
     monitoring.start_health_server()
+
+    try:
+        assert_ef_project_coverage(SCRIPTS_DIR)
+        logger.info("EF project coverage OK - %d projects registered", len(EF_PROJECTS))
+    except RuntimeError as exc:
+        logger.error("%s", exc)
+        sys.exit(1)
 
     if not POSTGRES_CONNECTION_STRING:
         logger.error(
