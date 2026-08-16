@@ -36,6 +36,9 @@ public class StandardBankApiService : IStandardBankApiService
             var idempotencyKey = request.IdempotencyKey ?? request.Uetr;
             var initiatePath = ResolveRailSetting(rail, "Iso20022InitiatePath")
                 ?? "/host-to-host/iso20022/pain001";
+            var initiateUrl = new Uri(
+                new Uri(StandardBankApiCredentialResolver.ResolveBaseUrl(_configuration, rail)),
+                initiatePath).ToString();
 
             var payload = new
             {
@@ -126,6 +129,9 @@ public class StandardBankApiService : IStandardBankApiService
             var statusPathTemplate = ResolveRailSetting(rail, "Iso20022StatusPath")
                 ?? "/host-to-host/iso20022/status/{uetr}";
             var statusPath = statusPathTemplate.Replace("{uetr}", Uri.EscapeDataString(uetr), StringComparison.Ordinal);
+            var statusUrl = new Uri(
+                new Uri(StandardBankApiCredentialResolver.ResolveBaseUrl(_configuration, rail)),
+                statusPath).ToString();
 
             var response = await SendJsonAsync(HttpMethod.Get, statusPath, null, accessToken, uetr, rail, ct);
             if (!response.IsSuccessStatusCode)
@@ -243,6 +249,10 @@ public class StandardBankApiService : IStandardBankApiService
         return await _httpClient.SendAsync(request, ct);
     }
 
+    /// <summary>
+    /// Standard Bank admits the KoreNet topology by AP number (ASN), so requests must state it.
+    /// AP number and ASN are one identifier, emitted under both header names the bank accepts.
+    /// </summary>
     private void AddTopologyIdentity(HttpRequestMessage request)
     {
         var apNumber = StandardBankApiCredentialResolver.ResolveApNumber(_configuration);
