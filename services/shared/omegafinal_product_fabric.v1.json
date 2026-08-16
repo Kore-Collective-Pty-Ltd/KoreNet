@@ -452,7 +452,7 @@
     {
       "key": "tier-one-trading",
       "label": "Tier One Trading Platform",
-      "lifecycle": "TARGET",
+      "lifecycle": "READY",
       "host": "trading.korenet.cloud",
       "serviceRefs": ["exchange", "dex", "stablecoin", "crypto", "cryptohost", "korechain", "atomic-settlement", "escrow", "payments", "koreoracle"],
       "aliases": ["trading", "multi-asset-trading"],
