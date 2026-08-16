@@ -16,9 +16,8 @@ SPEC.loader.exec_module(MODULE)
 
 
 def _package():
-    return {
+    package = {
         "packageId": "PKG-1",
-        "sha256": "a" * 64,
         "correlationId": "corr-1",
         "status": "PENDING_BANK_ACTIVATION",
         "applications": [
@@ -40,9 +39,12 @@ def _package():
             },
         ],
     }
+    package["sha256"] = MODULE._canonical_package_hash(package)
+    return package
 
 
 def _response(evidence_dir):
+    package = _package()
     for code in ("NEM", "KORE"):
         (evidence_dir / f"{code.lower()}-hsbc-response.bin").write_bytes(
             f"HSBC evidence for {code}".encode()
@@ -50,7 +52,7 @@ def _response(evidence_dir):
     return {
         "sourceChannel": "HSBC_SECURE_CHANNEL",
         "packageId": "PKG-1",
-        "packageSha256": "a" * 64,
+        "packageSha256": package["sha256"],
         "correlationId": "corr-1",
         "responses": [
             {
@@ -93,6 +95,18 @@ def test_rejects_wrong_package_hash(tmp_path):
         raise AssertionError("Expected package hash mismatch to fail")
 
 
+def test_rejects_tampered_package_content(tmp_path):
+    package = _package()
+    package["applications"][0]["koreNetTopology"]["state"] = "ACTIVE"
+
+    try:
+        MODULE.validate_response(package, _response(tmp_path), tmp_path)
+    except ValueError as error:
+        assert "content hash" in str(error)
+    else:
+        raise AssertionError("Expected tampered package content to fail")
+
+
 def test_rejects_placeholder_bank_identifier(tmp_path):
     response = _response(tmp_path)
     response["responses"][0]["accountIdentifier"] = "REPLACE_ME"
@@ -103,6 +117,18 @@ def test_rejects_placeholder_bank_identifier(tmp_path):
         assert "accountIdentifier" in str(error)
     else:
         raise AssertionError("Expected placeholder identifier to fail")
+
+
+def test_rejects_fixture_bank_identifier(tmp_path):
+    response = _response(tmp_path)
+    response["responses"][0]["accountIdentifier"] = "FIXTURE-ACCOUNT-NEM"
+
+    try:
+        MODULE.validate_response(_package(), response, tmp_path)
+    except ValueError as error:
+        assert "accountIdentifier" in str(error)
+    else:
+        raise AssertionError("Expected fixture identifier to fail")
 
 
 def test_rejects_duplicate_entity_response(tmp_path):
@@ -162,6 +188,32 @@ def test_rejects_evidence_hash_mismatch(tmp_path):
         assert "evidence file hash" in str(error)
     else:
         raise AssertionError("Expected evidence hash mismatch to fail")
+
+
+def test_rejects_empty_evidence_file(tmp_path):
+    response = _response(tmp_path)
+    evidence_path = tmp_path / response["responses"][0]["evidenceFile"]
+    evidence_path.write_bytes(b"")
+    response["responses"][0]["evidenceSha256"] = MODULE.hashlib.sha256(b"").hexdigest()
+
+    try:
+        MODULE.validate_response(_package(), response, tmp_path)
+    except ValueError as error:
+        assert "evidenceFile is empty" in str(error)
+    else:
+        raise AssertionError("Expected empty evidence to fail")
+
+
+def test_rejects_invalid_activation_date(tmp_path):
+    response = _response(tmp_path)
+    response["responses"][0]["activationEffectiveDate"] = "2026-02-30"
+
+    try:
+        MODULE.validate_response(_package(), response, tmp_path)
+    except ValueError as error:
+        assert "valid calendar date" in str(error)
+    else:
+        raise AssertionError("Expected invalid activation date to fail")
 
 
 def test_rejects_evidence_path_traversal(tmp_path):
