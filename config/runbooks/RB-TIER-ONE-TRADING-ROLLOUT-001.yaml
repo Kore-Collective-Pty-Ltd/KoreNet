@@ -1,0 +1,66 @@
+runbookId: RB-TIER-ONE-TRADING-ROLLOUT-001
+version: "1.0.0"
+status: ACTIVE
+title: Tier One Trading Platform Host Cutover
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-TIER-ONE-TRADING-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  executionIntentRequired: true
+  autoRollbackOnFailure: true
+  dryRunByDefault: true
+
+scope:
+  namespace: default
+  deployment: tier-one-trading
+  service: tier-one-trading
+  ingresses:
+    tierOne: korenet-trading
+    koreTradeX: koretradex
+  hosts:
+    tierOne: trading.korenet.cloud
+    koreTradeX: koretradex.korenet.cloud
+
+requiredParameters:
+  - image
+  - manifestSha256
+  - koretradexIngressSha256
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+forbiddenCapabilities:
+  - direct asset mint
+  - direct asset burn
+  - direct trade execution
+  - direct cross-chain bridge
+  - direct settlement
+  - payment or ledger mutation
+
+verification:
+  - image is an immutable korenetsacr.azurecr.io/korenet/tier-one-trading digest
+  - Tier One and KoreTradeX artifacts match reviewed SHA-256 values
+  - server-side Kubernetes dry-run succeeds
+  - deployment rollout completes
+  - internal readyz reports ready=true
+  - Tier One root contains Tier One Trading Platform and does not contain KoreTradeX
+
+rollback:
+  trigger: anyMutationOrVerificationFailure
+  restoreExactly:
+    - serviceaccount/tier-one-trading
+    - deployment/tier-one-trading
+    - service/tier-one-trading
+    - ingress/korenet-trading
+    - ingress/koretradex
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_tier_one_trading_rollout_001.py
