@@ -607,7 +607,6 @@ namespace KoreNet.API.Controllers
         /// Retrieve MT103 Confirmation document.
         /// </summary>
         [HttpPost("mt103/retrieve")]
-        [AllowAnonymous]
         public IActionResult RetrieveMt103([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving MT103 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
@@ -673,7 +672,6 @@ namespace KoreNet.API.Controllers
         /// Retrieve Proof of Payment document.
         /// </summary>
         [HttpPost("pop/retrieve")]
-        [AllowAnonymous]
         public IActionResult RetrievePop([FromBody] BankBridgeDocumentRequest? request)
         {
             request ??= new BankBridgeDocumentRequest();
@@ -750,7 +748,6 @@ namespace KoreNet.API.Controllers
         /// Retrieve Deposit Slip document.
         /// </summary>
         [HttpPost("deposit-slip/retrieve")]
-        [AllowAnonymous]
         public IActionResult RetrieveDepositSlip([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving Deposit Slip for UETR: {Uetr}", request.Uetr);
@@ -781,7 +778,6 @@ namespace KoreNet.API.Controllers
         /// Retrieve SWIFT Screen capture document.
         /// </summary>
         [HttpPost("swift-screen/retrieve")]
-        [AllowAnonymous]
         public IActionResult RetrieveSwiftScreen([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving SWIFT Screen for UETR: {Uetr}", request.Uetr);
@@ -815,7 +811,6 @@ namespace KoreNet.API.Controllers
         /// Retrieve MT900 Confirmation of Debit (ordering bank / sender side only).
         /// </summary>
         [HttpPost("mt900/retrieve")]
-        [AllowAnonymous]
         public IActionResult RetrieveMt900([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving MT900 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
@@ -901,7 +896,6 @@ namespace KoreNet.API.Controllers
         /// Retrieve MT910 Confirmation of Credit (beneficiary bank / receiver side only).
         /// </summary>
         [HttpPost("mt910/retrieve")]
-        [AllowAnonymous]
         public IActionResult RetrieveMt910([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving MT910 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
@@ -987,7 +981,6 @@ namespace KoreNet.API.Controllers
         /// Retrieve MT950 statement (sender or receiver bank API, branded).
         /// </summary>
         [HttpPost("mt950/retrieve")]
-        [AllowAnonymous]
         public IActionResult RetrieveMt950([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving MT950 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
@@ -1056,7 +1049,6 @@ namespace KoreNet.API.Controllers
         /// Retrieve MT910 Credit Confirmation from receiving bank — stamped and sealed — for payroll payments.
         /// </summary>
         [HttpPost("payroll/mt910/retrieve")]
-        [AllowAnonymous]
         public IActionResult RetrievePayrollMt910([FromBody] PayrollBankBridgeDocumentRequest request)
         {
             request.ApplyDocumentDefaults();
@@ -1161,7 +1153,6 @@ namespace KoreNet.API.Controllers
         /// Includes T+0 payroll transaction entries per employee.
         /// </summary>
         [HttpPost("payroll/mt950/retrieve")]
-        [AllowAnonymous]
         public IActionResult RetrievePayrollMt950([FromBody] PayrollBankBridgeDocumentRequest request)
         {
             request.ApplyDocumentDefaults();
@@ -1297,7 +1288,6 @@ namespace KoreNet.API.Controllers
         /// Retrieve Statement Extract document.
         /// </summary>
         [HttpPost("statement-extract/retrieve")]
-        [AllowAnonymous]
         public IActionResult RetrieveStatementExtract([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving Statement Extract for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
@@ -1376,7 +1366,6 @@ namespace KoreNet.API.Controllers
         /// Retrieve Transfer Slip document.
         /// </summary>
         [HttpPost("transfer-slip/retrieve")]
-        [AllowAnonymous]
         public IActionResult RetrieveTransferSlip([FromBody] BankBridgeDocumentRequest? request)
         {
             request ??= new BankBridgeDocumentRequest();
@@ -1410,7 +1399,6 @@ namespace KoreNet.API.Controllers
         /// Retrieve Bank Slip document.
         /// </summary>
         [HttpPost("bank-slip/retrieve")]
-        [AllowAnonymous]
         public IActionResult RetrieveBankSlip([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving Bank Slip for UETR: {Uetr}", request.Uetr);
@@ -1444,7 +1432,6 @@ namespace KoreNet.API.Controllers
         /// Retrieve ACK Reply document.
         /// </summary>
         [HttpPost("ack-reply/retrieve")]
-        [AllowAnonymous]
         public IActionResult RetrieveAckReply([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving ACK Reply for UETR: {Uetr}", request.Uetr);
@@ -1474,7 +1461,6 @@ namespace KoreNet.API.Controllers
         /// Retrieve Settlement Confirmation document.
         /// </summary>
         [HttpPost("settlement-confirmation/retrieve")]
-        [AllowAnonymous]
         public IActionResult RetrieveSettlementConfirmation([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving Settlement Confirmation for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
@@ -1569,7 +1555,6 @@ namespace KoreNet.API.Controllers
         /// Unified bilateral retrieval: role-correct docs per ordering vs beneficiary bank.
         /// </summary>
         [HttpPost("unified-bilateral/retrieve")]
-        [AllowAnonymous]
         public IActionResult RetrieveUnifiedBilateral([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Unified bilateral retrieve UETR: {Uetr}", request.Uetr);
