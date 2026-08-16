@@ -1037,7 +1037,7 @@ class TestSettlementPackGenerator:
         gen = SettlementPackGenerator(output_dir=tmp_output_dir)
         result = gen.generate(
             kore_id="KID-TXN-test-uuid",
-            uetr="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+            uetr="b3c8f412-6d9a-4e57-8b3c-1f4a7d92e6b0",
             amount=10.00,
             currency="ZAR",
             sender_name="Standard Bank Treasury",
@@ -1129,7 +1129,7 @@ class TestSettlementPackGenerator:
         gen = SettlementPackGenerator(output_dir=tmp_output_dir)
         result = gen.generate(
             kore_id="KID-TXN-trace-test",
-            uetr="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+            uetr="b3c8f412-6d9a-4e57-8b3c-1f4a7d92e6b0",
             amount=10.00,
             currency="ZAR",
             sender_name="Standard Bank Treasury",

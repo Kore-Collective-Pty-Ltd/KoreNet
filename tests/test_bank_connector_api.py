@@ -90,7 +90,7 @@ def test_legacy_bank_doc_aliases(client: TestClient, auth_headers: dict[str, str
         "/api/bank-documentation/validate-pop",
         json={
             "paymentId": "LBT-20260601-29900000",
-            "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+            "uetr": "4a7e91c3-8b2d-4f16-9a05-3c8e91b4d67f",
             "documentType": "PROOF_OF_PAYMENT",
         },
         headers=auth_headers,
@@ -107,7 +107,7 @@ def test_connector_post_raw_document(client: TestClient, auth_headers: dict[str,
             "currency": "ZAR",
             "beneficiaryName": "ENLOPROX (PTY) LTD",
             "beneficiaryAccount": "62791811998",
-            "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
+            "uetr": "4a7e91c3-8b2d-4f16-9a05-3c8e91b4d67f",
         },
         headers=auth_headers,
     )
