@@ -157,16 +157,19 @@ SQL_MIGRATION_SOURCES = [
     "artifacts/genesis_preprep",
     "KoreNet.Governance/Migrations",
     "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Infrastructure/Persistence/Migrations",
+    "Infrastructure/k8s/migrations",
+    "Sentinel/KoreNet.Sentinel.Worker/Migrations",
 ]
 
 # SQL migration directories deliberately not scanned, each with the reason. Nothing may
 # sit outside both lists: assert_sql_source_coverage() fails when a directory holding
 # migration SQL is in neither, so a new source cannot be silently ignored.
 SQL_SOURCES_DEFERRED: Dict[str, str] = {
-    "Infrastructure/k8s/migrations": "4 DROP statements and 1 DML across a 47-statement multi-schema script; needs review before automated apply",
-    "Scripts/migrations": "init-database.sql has 23 CREATEs but only 10 IF NOT EXISTS guards, so it is not re-runnable",
-    "Sentinel/KoreNet.Sentinel.Worker/Migrations": "contains a DROP; confirm it is the drop-then-create trigger pattern before scanning",
-    "src/KoreNet.Data/Migrations/Scripts": "002_ValidateAppendOnlyEnforcement.sql is a validation script (6 DML, no DDL), not a migration",
+    # T-SQL, not PostgreSQL: NVARCHAR / UNIQUEIDENTIFIER / DATETIME2 / RAISERROR / GO /
+    # CREATE OR ALTER / sys.*. These cannot execute against the PostgreSQL estate at all -
+    # they are SQL Server legacy and need porting or retiring, not scheduling.
+    "Scripts/migrations": "T-SQL dialect (NVARCHAR, UNIQUEIDENTIFIER, DATETIME2, RAISERROR, GO, CREATE OR ALTER, sys.*) - cannot run on PostgreSQL",
+    "src/KoreNet.Data/Migrations/Scripts": "T-SQL dialect (SET NOCOUNT, RAISERROR, GO, sys.*, NVARCHAR) - cannot run on PostgreSQL; 002 is also a validation script, not a migration",
     "migrations-sql": "17 'dotnet ef migrations script --idempotent' outputs, one per DbContext, whose only DML is __EFMigrationsHistory bookkeeping; the same migrations are applied through EF_PROJECTS via 'dotnet ef database update', so scanning these would apply them a second time outside EF's own ordering",
 }
 
