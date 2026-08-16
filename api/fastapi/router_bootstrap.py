@@ -53,4 +53,12 @@ def register_routers(app) -> None:
         logger.error("FAIL-GATE: Control Plane Orchestrator unavailable: %s", exc)
         raise
 
+    try:
+        bank_dashboard_router = _import_router("bank_dashboard_endpoints")
+        app.include_router(bank_dashboard_router)
+        logger.info("Bank Dashboard endpoints loaded")
+    except Exception as exc:
+        logger.error("FAIL-GATE: Bank Dashboard endpoints unavailable: %s", exc)
+        raise
+
     logger.info("Legacy stub routers permanently disabled (production-only mode)")
