@@ -13,6 +13,12 @@ from pathlib import Path
 from adapters import AdapterError, TierOneUpstreamAdapter
 from contracts import ACTIONS, PANELS
 from flask import Flask, g, jsonify, render_template, request, session
+from operational_fanout import (
+    FanoutError,
+    publish_decision,
+    route_incident,
+    validate_fanout_config,
+)
 
 LOGGER = logging.getLogger("korenet.tier_one_trading")
 ROOT = Path(__file__).resolve().parent
@@ -75,6 +81,35 @@ def _log_event(
     )
 
 
+def _route_incident(
+    event_type: str,
+    message: str,
+    correlation_id: str,
+    severity: str,
+    category: str,
+    **context: object,
+) -> bool:
+    try:
+        route_incident(
+            event_type=event_type,
+            message=message,
+            correlation_id=correlation_id,
+            severity=severity,
+            category=category,
+            context=context,
+        )
+    except FanoutError as error:
+        _log_event(
+            "tier_one.fanout.failed",
+            correlation_id,
+            "CRITICAL",
+            originalEventType=event_type,
+            reason=str(error),
+        )
+        return False
+    return True
+
+
 def create_app(*, register_security: bool = True) -> Flask:
     app = Flask(
         __name__,
@@ -87,6 +122,7 @@ def create_app(*, register_security: bool = True) -> Flask:
     )
 
     if register_security:
+        validate_fanout_config()
         from korenet_auth import register_auth
 
         register_auth(app, service_name="Tier One Trading Platform")
@@ -167,6 +203,23 @@ def create_app(*, register_security: bool = True) -> Flask:
                 panel=panel_key,
                 reason=str(error),
             )
+            if not _route_incident(
+                "tier_one.panel.rejected",
+                str(error),
+                correlation_id,
+                "MEDIUM",
+                "compliance",
+                panel=panel_key,
+            ):
+                return (
+                    jsonify(
+                        {
+                            "error": "INCIDENT_ROUTING_FAILED",
+                            "correlationId": correlation_id,
+                        }
+                    ),
+                    503,
+                )
             return jsonify({"error": str(error), "correlationId": correlation_id}), 404
         status_code = 200 if result.status == "AVAILABLE" else 503
         _log_event(
@@ -177,6 +230,23 @@ def create_app(*, register_security: bool = True) -> Flask:
             status=result.status,
             reason=result.reason,
         )
+        if status_code == 503 and not _route_incident(
+            "tier_one.panel.unavailable",
+            result.reason or "UPSTREAM_UNAVAILABLE",
+            correlation_id,
+            "HIGH",
+            "infrastructure",
+            panel=panel_key,
+        ):
+            return (
+                jsonify(
+                    {
+                        "error": "INCIDENT_ROUTING_FAILED",
+                        "correlationId": correlation_id,
+                    }
+                ),
+                503,
+            )
         return (
             jsonify({**result.as_dict(), "correlationId": correlation_id}),
             status_code,
@@ -194,6 +264,23 @@ def create_app(*, register_security: bool = True) -> Flask:
                 action=action_key,
                 reason="PAYLOAD_REQUIRED",
             )
+            if not _route_incident(
+                "tier_one.proposal.rejected",
+                "PAYLOAD_REQUIRED",
+                correlation_id,
+                "MEDIUM",
+                "compliance",
+                action=action_key,
+            ):
+                return (
+                    jsonify(
+                        {
+                            "error": "INCIDENT_ROUTING_FAILED",
+                            "correlationId": correlation_id,
+                        }
+                    ),
+                    503,
+                )
             return (
                 jsonify({"error": "PAYLOAD_REQUIRED", "correlationId": correlation_id}),
                 400,
@@ -208,6 +295,23 @@ def create_app(*, register_security: bool = True) -> Flask:
                 action=action_key,
                 reason=str(error),
             )
+            if not _route_incident(
+                "tier_one.proposal.rejected",
+                str(error),
+                correlation_id,
+                "MEDIUM",
+                "compliance",
+                action=action_key,
+            ):
+                return (
+                    jsonify(
+                        {
+                            "error": "INCIDENT_ROUTING_FAILED",
+                            "correlationId": correlation_id,
+                        }
+                    ),
+                    503,
+                )
             return jsonify({"error": str(error), "correlationId": correlation_id}), 400
         try:
             result = adapter.create_proposal(
@@ -224,6 +328,23 @@ def create_app(*, register_security: bool = True) -> Flask:
                 action=action_key,
                 reason=str(error),
             )
+            if not _route_incident(
+                "tier_one.proposal.failed",
+                str(error),
+                correlation_id,
+                "HIGH",
+                "infrastructure",
+                action=action_key,
+            ):
+                return (
+                    jsonify(
+                        {
+                            "error": "INCIDENT_ROUTING_FAILED",
+                            "correlationId": correlation_id,
+                        }
+                    ),
+                    503,
+                )
             return jsonify({"error": str(error), "correlationId": correlation_id}), 503
         _log_event(
             "tier_one.proposal.created",
@@ -233,6 +354,31 @@ def create_app(*, register_security: bool = True) -> Flask:
             proposalId=result["proposalId"],
             executed=False,
         )
+        try:
+            publish_decision(
+                event_type="tier_one.proposal.created",
+                correlation_id=correlation_id,
+                context={
+                    "action": action_key,
+                    "proposalId": result["proposalId"],
+                    "requestedBy": _identity(),
+                    "executed": False,
+                },
+            )
+        except FanoutError as error:
+            _log_event(
+                "tier_one.fanout.failed",
+                correlation_id,
+                "CRITICAL",
+                originalEventType="tier_one.proposal.created",
+                reason=str(error),
+            )
+            return (
+                jsonify(
+                    {"error": "DECISION_AUDIT_FAILED", "correlationId": correlation_id}
+                ),
+                503,
+            )
         return jsonify(result), 202
 
     return app
