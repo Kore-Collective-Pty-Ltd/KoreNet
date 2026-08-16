@@ -109,7 +109,7 @@ MASTER_TREASURY_REGISTRY_PATH = (
 _REQUIRED_PIPELINE_PROJECT_OWNERSHIP: dict[str, list[str]] = {
     "Payroll": ["KCM1", "KCM2", "NCD"],
     "Cards": ["CRM"],
-    "Banking": ["CRM"],
+    "KoreBank": ["CRM"],
     "Benefits": ["CRM"],
     "Insurance": ["CRM"],
     "Security": ["Compliance"],
