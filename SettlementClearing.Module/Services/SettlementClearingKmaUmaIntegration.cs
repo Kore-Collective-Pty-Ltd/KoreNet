@@ -182,7 +182,15 @@ public class SettlementClearingKmaUmaIntegration : ISettlementClearingKmaUmaInte
             response.EnsureSuccessStatusCode();
             var data = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct) ?? new();
             var txHash = data.GetValueOrDefault("transaction_hash")?.ToString();
-            var uetr = data.GetValueOrDefault("uetr")?.ToString() ?? Guid.NewGuid().ToString();
+            var uetr = data.GetValueOrDefault("uetr")?.ToString();
+            if (string.IsNullOrWhiteSpace(uetr))
+            {
+                _logger.LogError(
+                    "SettlementClearing: KMA transfer returned 2xx without a uetr; outcome UNKNOWN for payment {PaymentId}",
+                    paymentId);
+                return new KmaUmaPaymentResult(false, paymentId, "KMA", "Unknown", txHash, null,
+                    DateTime.UtcNow, "KMA response missing uetr; payment outcome is UNKNOWN");
+            }
 
             var status = data.GetValueOrDefault("status")?.ToString() ?? "Pending";
             await _auditTrail.LogAsync("SettlementClearing.KMA.PaymentRouted", new { paymentId, request.Amount, request.Currency, txHash, status });
