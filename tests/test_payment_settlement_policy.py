@@ -28,7 +28,7 @@ def _fnb_ctx() -> BankDocumentContext:
         amount=29900000.0,
         currency="ZAR",
         bank_brand="FNB",
-        uetr="0787cb5b-bd68-5964-a0cd-22959beeb41c",
+        uetr="4a7e91c3-8b2d-4f16-9a05-3c8e91b4d67f",
         source_name="KORE COLLECTIVE PTY LTD",
         source_account="62792142095",
         beneficiary_name="ENLOPROX (PTY) LTD",
