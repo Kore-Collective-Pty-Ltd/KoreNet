@@ -1,5 +1,6 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using Common.Fabric.Validation;
 using Grpc.Net.Client;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
@@ -97,7 +98,7 @@ public class BankingService : IBankingService, IDisposable
     {
         _logger.LogInformation("Banking: Transfer {Amount} {Currency} from {Src} to {Dst} type={Type}", request.Amount, request.Currency, request.SourceAccountId, request.DestinationAccountId, request.TransferType);
         var transferId = GenerateKoreId("BXFR");
-        var uetr = Guid.NewGuid().ToString();
+        var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
 
         var execPayload = new { operation = "banking_transfer", transfer_id = transferId, source_account_id = request.SourceAccountId, destination_account_id = request.DestinationAccountId, amount = request.Amount, currency = request.Currency, reference = request.Reference, transfer_type = request.TransferType, swift_message_type = request.SwiftMessageType, uetr, lick_signature = request.LickSignature };
         var execResponse = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/banking/transfer", execPayload, ct);
@@ -117,7 +118,8 @@ public class BankingService : IBankingService, IDisposable
         var response = await _httpClient.GetAsync($"{_fabricApiEndpoint}/entities/banking_transfer/{transferId}", ct);
         if (!response.IsSuccessStatusCode) return new TransferResult(false, transferId, "NotFound", null, null, 0, "", DateTime.UtcNow, "Transfer not found");
         var d = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        return new TransferResult(true, transferId, d?.GetValueOrDefault("status")?.ToString() ?? "", d?.GetValueOrDefault("tx_hash")?.ToString(), d?.GetValueOrDefault("uetr")?.ToString(), decimal.TryParse(d?.GetValueOrDefault("amount")?.ToString(), out var a) ? a : 0, d?.GetValueOrDefault("currency")?.ToString() ?? "", DateTime.UtcNow, null);
+        var uetr = UetrContract.RequireCanonical(d?.GetValueOrDefault("uetr")?.ToString(), "response.uetr");
+        return new TransferResult(true, transferId, d?.GetValueOrDefault("status")?.ToString() ?? "", d?.GetValueOrDefault("tx_hash")?.ToString(), uetr, decimal.TryParse(d?.GetValueOrDefault("amount")?.ToString(), out var a) ? a : 0, d?.GetValueOrDefault("currency")?.ToString() ?? "", DateTime.UtcNow, null);
     }
 
     public async Task<StatementResult> GetStatementAsync(string accountId, StatementQuery query, CancellationToken ct = default)

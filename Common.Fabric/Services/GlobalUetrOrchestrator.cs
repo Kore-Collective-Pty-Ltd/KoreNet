@@ -73,7 +73,9 @@ public class GlobalUetrOrchestrator : IGlobalUetrOrchestrator
             if (!response.IsSuccessStatusCode)
                 return new UetrGenerationResult(string.Empty, paymentId, DateTime.UtcNow, false, $"HTTP {(int)response.StatusCode}");
             var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
-            var uetr = result.TryGetProperty("uetr", out var u) ? u.GetString() ?? Guid.NewGuid().ToString() : Guid.NewGuid().ToString();
+            var uetr = Common.Fabric.Validation.UetrContract.RequireCanonical(
+                result.TryGetProperty("uetr", out var u) ? u.GetString() : null,
+                "response.uetr");
             return new UetrGenerationResult(uetr, paymentId, DateTime.UtcNow, true);
         }
         catch (Exception ex)

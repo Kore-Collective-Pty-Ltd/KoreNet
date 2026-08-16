@@ -8,7 +8,7 @@ namespace KoreNet.Payments.SA.Core.Entities;
 public sealed class Transaction : BaseEntity
 {
     public string KoreId { get; private set; } = string.Empty;
-    public string? Uetr { get; private set; }
+    public string Uetr { get; private set; } = string.Empty;
     public string? Uip { get; private set; }
     public string? ExternalReference { get; private set; }
     public TransactionType TransactionType { get; private set; }
@@ -49,9 +49,9 @@ public sealed class Transaction : BaseEntity
         decimal amount,
         string currency,
         ClearingRail clearingRail,
+        string uetr,
         BankAccount? debtor = null,
         BankAccount? creditor = null,
-        string? uetr = null,
         string? externalReference = null,
         string? remittanceInformation = null,
         DateTime? valueDate = null,
@@ -65,7 +65,7 @@ public sealed class Transaction : BaseEntity
         var transaction = new Transaction
         {
             KoreId = koreId,
-            Uetr = NormalizeUuid(uetr) ?? Guid.CreateVersion7().ToString("D"),
+            Uetr = UetrReference.RequireCanonical(uetr, nameof(uetr)),
             Uip = Guid.CreateVersion7().ToString("D"),
             ExternalReference = externalReference,
             TransactionType = transactionType,

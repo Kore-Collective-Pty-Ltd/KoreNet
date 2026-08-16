@@ -1,6 +1,7 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Common.Fabric.Services;
+using Common.Fabric.Validation;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
@@ -162,6 +163,7 @@ public class NodeManagementKmaUmaIntegration : INodeManagementKmaUmaIntegration
 
     public async Task<KmaUmaPaymentResult> RoutePaymentViaKmaAsync(KmaUmaPaymentRequest request, CancellationToken ct = default)
     {
+        var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
         _logger.LogInformation("NodeManagement: Routing payment via KMA {Amount} {Currency} {Sender}->{Receiver}",
             request.Amount, request.Currency, request.SenderAddress, request.ReceiverAddress);
         try
@@ -169,6 +171,7 @@ public class NodeManagementKmaUmaIntegration : INodeManagementKmaUmaIntegration
             var paymentId = $"KMA-NODEMANAGEMENT-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{GenerateSecureHex(8)}";
             var payload = new {
                 payment_id = paymentId,
+                uetr,
                 sender_address = request.SenderAddress,
                 receiver_address = request.ReceiverAddress,
                 amount = request.Amount,
@@ -182,15 +185,8 @@ public class NodeManagementKmaUmaIntegration : INodeManagementKmaUmaIntegration
             response.EnsureSuccessStatusCode();
             var data = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct) ?? new();
             var txHash = data.GetValueOrDefault("transaction_hash")?.ToString();
-            var uetr = data.GetValueOrDefault("uetr")?.ToString();
-            if (string.IsNullOrWhiteSpace(uetr))
-            {
-                _logger.LogError(
-                    "NodeManagement: KMA transfer returned 2xx without a uetr; outcome UNKNOWN for payment {PaymentId}",
-                    paymentId);
-                return new KmaUmaPaymentResult(false, paymentId, "KMA", "Unknown", txHash, null,
-                    DateTime.UtcNow, "KMA response missing uetr; payment outcome is UNKNOWN");
-            }
+            var returnedUetr = UetrContract.RequireCanonical(data.GetValueOrDefault("uetr")?.ToString(), "response.uetr");
+            if (!string.Equals(returnedUetr, uetr, StringComparison.Ordinal)) throw new InvalidOperationException("KMA response UETR does not match the initiating UETR.");
 
             var status = data.GetValueOrDefault("status")?.ToString() ?? "Pending";
             await _auditTrail.LogAsync("NodeManagement.KMA.PaymentRouted", new { paymentId, request.Amount, request.Currency, txHash, status });
@@ -205,12 +201,14 @@ public class NodeManagementKmaUmaIntegration : INodeManagementKmaUmaIntegration
 
     public async Task<KmaUmaPaymentResult> RoutePaymentViaUmaAsync(KmaUmaPaymentRequest request, CancellationToken ct = default)
     {
+        var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
         _logger.LogInformation("NodeManagement: Routing payment via UMA {Amount} {Currency} {Sender}->{Receiver}",
             request.Amount, request.Currency, request.SenderAddress, request.ReceiverAddress);
         try
         {
             var umaPaymentRequest = new UMAPaymentRequest
             {
+                UETR = uetr,
                 SenderUmaAddress = request.SenderAddress,
                 ReceiverUmaAddress = request.ReceiverAddress,
                 Amount = request.Amount,
@@ -227,15 +225,18 @@ public class NodeManagementKmaUmaIntegration : INodeManagementKmaUmaIntegration
             // Execute the payment
             var execution = new UMAPaymentExecution
             {
+                UETR = uetr,
                 PaymentId = result.PaymentId,
                 ExecutionMethod = "KoreRouter",
                 LickSignature = request.LickSignature,
                 LickTimestamp = DateTime.UtcNow.ToString("O")
             };
             var execResult = await _umaIntegrationService.ProcessPaymentAsync(result.PaymentId, execution);
+            var returnedUetr = UetrContract.RequireCanonical(execResult.UETR, "response.uetr");
+            if (!string.Equals(returnedUetr, uetr, StringComparison.Ordinal)) throw new InvalidOperationException("UMA response UETR does not match the initiating UETR.");
 
             await _auditTrail.LogAsync("NodeManagement.UMA.PaymentRouted", new { result.PaymentId, request.Amount, request.Currency, execResult.Status });
-            return new KmaUmaPaymentResult(execResult.Success, execResult.PaymentId, "UMA", execResult.Status, execResult.TransactionHash, execResult.UETR, execResult.ProcessedAt, execResult.ErrorMessage);
+            return new KmaUmaPaymentResult(execResult.Success, execResult.PaymentId, "UMA", execResult.Status, execResult.TransactionHash, uetr, execResult.ProcessedAt, execResult.ErrorMessage);
         }
         catch (Exception ex)
         {

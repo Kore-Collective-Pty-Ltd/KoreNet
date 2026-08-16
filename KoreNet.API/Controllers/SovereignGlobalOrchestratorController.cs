@@ -96,7 +96,8 @@ namespace KoreNet.API.Controllers
             string status)
         {
             var koreId = request?.GetValueOrDefault("koreId")?.ToString() ?? "";
-            var uetr = request?.GetValueOrDefault("uetr")?.ToString() ?? "";
+            var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(
+                request?.GetValueOrDefault("uetr")?.ToString());
             var runId = $"OGR-{phase.ToUpperInvariant()}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
             _logger.LogInformation("[Orchestrator] Global {Phase} runId={RunId} koreId={KoreId}", phase, runId, koreId);
