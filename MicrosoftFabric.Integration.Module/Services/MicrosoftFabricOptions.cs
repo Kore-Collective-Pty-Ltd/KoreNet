@@ -31,5 +31,20 @@ public sealed class MicrosoftFabricOptions
 
     public string Scope { get; init; } = "https://api.fabric.microsoft.com/.default";
 
+}
+
+public sealed class MicrosoftFabricLedgerOptions
+{
+    public const string SectionName = "MicrosoftFabricLedger";
+
+    [Required]
+    [RegularExpression(
+        @"^[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?\.database\.windows\.net$",
+        ErrorMessage = "MicrosoftFabricLedger server must be an Azure SQL Database endpoint")]
+    public string Server { get; init; } = string.Empty;
+
+    [Required]
+    public string Database { get; init; } = string.Empty;
+
     public string SqlScope { get; init; } = "https://database.windows.net/.default";
 }
