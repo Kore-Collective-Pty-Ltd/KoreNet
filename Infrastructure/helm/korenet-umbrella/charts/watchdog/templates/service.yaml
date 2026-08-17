@@ -3,8 +3,6 @@ kind: Service
 metadata:
   name: {{ include "watchdog.fullname" . }}
   labels: {{ include "watchdog.labels" . | nindent 4 }}
-  annotations:
-    argocd.argoproj.io/sync-options: Replace=true
 spec:
   type: {{ .Values.service.type }}
   ports:
