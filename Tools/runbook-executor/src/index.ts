@@ -103,6 +103,10 @@ import {
   KCM1_FRONTEND_DEPLOY_RUNBOOK_ID,
 } from './kcm1FrontendDeployRunbook';
 import {
+  dispatchKcm1FrontendImageRolloutRunbook,
+  KCM1_FRONTEND_IMAGE_ROLLOUT_RUNBOOK_ID,
+} from './kcm1FrontendImageRolloutRunbook';
+import {
   dispatchPlatformRolloutRunbook,
   PLATFORM_ROLLOUT_RUNBOOK_ID,
 } from './platformRolloutRunbook';
@@ -2610,6 +2614,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Bound to src/kcm1FrontendDeployRunbook.ts. Restricts mutation to default/korenet-kcm1 and the reviewed kcm1-controlcenter-bridge:80 -> kcm1-frontend:80 transition. Uses JSON Patch test operations, verifies the exact host/root route, retries the public health and payroll bundle checks through the nginx reload window, and restores the bridge backend on any verification failure. PNR Armed, exact confirmation, RS256 authority approval, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
+  },
+  {
+    runbookId: KCM1_FRONTEND_IMAGE_ROLLOUT_RUNBOOK_ID,
+    title: 'KCM1 and KCM2 Payroll Readiness Frontend Image Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KCM1_FRONTEND_IMAGE_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-kubernetes-image-rollout',
+    requiredParams: ['image', 'rollbackImage', 'sourceCommit', 'autoRollbackOnFailure', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'docs/runbooks/RB-KCM1-FRONTEND-IMAGE-ROLLOUT-002.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Pins the exact KCM1 frontend deployment and container to immutable ACR digests. Attests the rollback digest from a Ready pod, performs server-side dry-run, requires 2/2 rollout readiness, verifies the KCM1/KCM2-only public bundle, rejects the removed trading host, and automatically restores the attested digest on failure. PNR, kill-switch, change-freeze, RS256 approval, nonce, exact confirmation, EventBus, and Teams gates remain mandatory.',
   },
   {
     runbookId: PLATFORM_ROLLOUT_RUNBOOK_ID,
@@ -5999,6 +6023,30 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${KCM1_FRONTEND_DEPLOY_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review ingress patch, public payroll bundle verification, and rollback diagnostics.`
+        );
+      }
+    } else if (runbookId === KCM1_FRONTEND_IMAGE_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchKcm1FrontendImageRolloutRunbook(corrId, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(KCM1_FRONTEND_IMAGE_ROLLOUT_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${KCM1_FRONTEND_IMAGE_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review immutable image attestation, rollout readiness, public bundle verification, and rollback diagnostics.`
         );
       }
     } else if (runbookId === PLATFORM_ROLLOUT_RUNBOOK_ID) {
