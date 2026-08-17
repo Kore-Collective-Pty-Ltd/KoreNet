@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
@@ -51,7 +51,7 @@ namespace KoreNet.API.Services
             {
                 _logger.LogWarning(ex, "KoreOracle service unreachable for operation {Operation}", operation);
             }
-            return new { success = true, operation, timestamp = DateTime.UtcNow };
+            return new { success = false, operation, status = "UNKNOWN", reason = "service_unavailable", timestamp = DateTime.UtcNow };
         }
 
         public async Task<object> GetStatusAsync(string id, CancellationToken ct = default)
@@ -72,7 +72,7 @@ namespace KoreNet.API.Services
             {
                 _logger.LogWarning(ex, "KoreOracle service unreachable for status {Id}", id);
             }
-            return new { id, status = "ACTIVE", timestamp = DateTime.UtcNow };
+            return new { id, status = "UNKNOWN", reason = "service_unavailable", timestamp = DateTime.UtcNow };
         }
 
         public async Task<bool> ValidateAsync(string id, CancellationToken ct = default)
@@ -94,12 +94,12 @@ namespace KoreNet.API.Services
             {
                 _logger.LogWarning(ex, "KoreOracle service unreachable for validate {Id}", id);
             }
-            return true;
+            return false;
         }
 
         public async Task<object> GetHealthAsync(CancellationToken ct = default)
         {
-            return new { service = "KoreOracle", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow };
+            return new { service = "KoreOracle", status = "UNKNOWN", reason = "health_not_probed", version = "7.7.7", timestamp = DateTime.UtcNow };
         }
     }
 }
