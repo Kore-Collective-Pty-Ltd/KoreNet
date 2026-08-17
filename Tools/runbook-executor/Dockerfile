@@ -1,4 +1,4 @@
-﻿# Stage 1: Build
+# Stage 1: Build
 FROM node:20-alpine AS builder
 WORKDIR /app
 # Increase Node.js heap for TypeScript compilation with large dep trees
@@ -157,6 +157,7 @@ COPY Scripts/rb_microsoft_fabric_e2e_001.py ./Scripts/rb_microsoft_fabric_e2e_00
 COPY config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml ./config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml
 COPY infra/microsoft-fabric-integration/main.bicep ./infra/microsoft-fabric-integration/main.bicep
 COPY infra/microsoft-fabric-integration/main.bicepparam ./infra/microsoft-fabric-integration/main.bicepparam
+COPY infra/microsoft-fabric-integration/main.json ./infra/microsoft-fabric-integration/main.json
 COPY MicrosoftFabric.Integration.Module/k8s.yaml ./MicrosoftFabric.Integration.Module/k8s.yaml
 COPY Scripts/rb_benjii_dashboard_rollout_001.py ./Scripts/rb_benjii_dashboard_rollout_001.py
 COPY deploy/k8s/globalpipelines/deployment.yaml ./deploy/k8s/globalpipelines/deployment.yaml
