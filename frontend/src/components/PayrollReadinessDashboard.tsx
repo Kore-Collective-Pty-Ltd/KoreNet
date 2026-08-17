@@ -40,6 +40,11 @@ const STATE_META: Record<TileState, { color: string; glyph: string; word: string
 // fabricated PASS (accuracy-first).
 const RUNBOOK = 'RB-KCM1-PAYROLL-READINESS-001';
 
+const PAYROLL_SITES = [
+  { name: 'KCM1', url: 'https://kcm1.korenet.cloud' },
+  { name: 'KCM2', url: 'https://kcm2.korenet.cloud' },
+] as const;
+
 const INITIAL_TILES: ReadinessTile[] = [
   { id: 'kcm1-health', label: 'KCM1 Health', state: 'pending', detail: 'probing kcm1.korenet.cloud/health…' },
   { id: 'payroll-dependency', label: 'Payroll Dependency', state: 'pending', detail: 'probing KCM1 go-live dependency surface…' },
@@ -130,12 +135,18 @@ const PayrollReadinessDashboard: React.FC = () => {
           fontSize: '0.95rem',
         }}
       >
-        <strong>KCM1 = internal operational platform</strong> at <code>kcm1.korenet.cloud</code>. This is{' '}
-        <strong>not</strong> the trading application — trading belongs on{' '}
-        <a href="https://trading.korenet.cloud" style={{ color: '#0969da' }}>trading.korenet.cloud</a>.
+        <strong>Payroll readiness sites:</strong>{' '}
+        {PAYROLL_SITES.map((site, index) => (
+          <React.Fragment key={site.name}>
+            {index > 0 ? ' · ' : ''}
+            <a href={site.url} style={{ color: '#0969da' }}>{site.name}</a>
+            {' '}<code>{new URL(site.url).host}</code>
+          </React.Fragment>
+        ))}
+        . No other site is part of this payroll-readiness dashboard.
       </div>
 
-      <h1 style={{ fontSize: '1.5rem', margin: '0 0 0.25rem' }}>KCM1 Payroll Readiness</h1>
+      <h1 style={{ fontSize: '1.5rem', margin: '0 0 0.25rem' }}>KCM1 &amp; KCM2 Payroll Readiness</h1>
       <p style={{ color: '#57606a', margin: '0 0 1rem', fontSize: '0.9rem' }}>
         Read-only readiness visibility. This view performs no payroll execution and moves no money — actual payroll
         runs solely under the approved payroll workflow. Governed by runbook <code>{RUNBOOK}</code>.
