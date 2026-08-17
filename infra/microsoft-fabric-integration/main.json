@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.43.8.12551",
-      "templateHash": "14854665419292499832"
+      "templateHash": "13405016137556906579"
     }
   },
   "parameters": {
@@ -18,7 +18,7 @@
     },
     "identityName": {
       "type": "string",
-      "defaultValue": "uami-microsoftfabric-integration-korenet-prod",
+      "defaultValue": "uami-msfabric-integration-korenet-prod",
       "metadata": {
         "description": "Name of the dedicated Microsoft Fabric integration identity."
       }
@@ -59,7 +59,7 @@
     {
       "type": "Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials",
       "apiVersion": "2023-01-31",
-      "name": "[format('{0}/{1}', parameters('identityName'), 'aks-microsoftfabric-integration')]",
+      "name": "[format('{0}/{1}', parameters('identityName'), 'aks-msfabric-integration')]",
       "properties": {
         "audiences": [
           "api://AzureADTokenExchange"
@@ -87,7 +87,7 @@
     },
     "federatedCredentialName": {
       "type": "string",
-      "value": "aks-microsoftfabric-integration"
+      "value": "aks-msfabric-integration"
     }
   }
 }

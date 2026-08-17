@@ -2,7 +2,7 @@
 param location string = resourceGroup().location
 
 @description('Name of the dedicated Microsoft Fabric integration identity.')
-param identityName string = 'uami-microsoftfabric-integration-korenet-prod'
+param identityName string = 'uami-msfabric-integration-korenet-prod'
 
 @description('AKS OIDC issuer URL.')
 param oidcIssuer string
@@ -25,7 +25,7 @@ resource fabricIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-0
 
 resource aksFederation 'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2023-01-31' = {
   parent: fabricIdentity
-  name: 'aks-microsoftfabric-integration'
+  name: 'aks-msfabric-integration'
   properties: {
     audiences: [
       'api://AzureADTokenExchange'
