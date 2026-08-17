@@ -357,6 +357,9 @@ class HealthResponse(BaseModel):
 from korenet_infrastructure.api.engines_router import router as engines_router
 from korenet_infrastructure.api.fleet_heartbeat_router import fleet_heartbeat_router
 from korenet_infrastructure.api.korenet_tools_router import korenet_tools_router
+from korenet_infrastructure.api.autonomous_operator_router import (
+    autonomous_operator_router,
+)
 from korenet_infrastructure.api.project_office_router import (
     router as project_office_router,
 )
@@ -2590,6 +2593,10 @@ def create_app(
     # security boundary) — restores /api/v1/korenet/settlement/* consumed by the
     # mcp-korenet / mcp-settlement observability servers (previously 404).
     app.include_router(korenet_tools_router)
+
+    # Bounded autonomy: reads expose evidence; every interface mutation starts
+    # a governed BPM workflow and never invokes a runbook directly.
+    app.include_router(autonomous_operator_router)
 
     # Business Suite - mounts all eleven modules (BPM, Workspace, Intranet,
     # Neobank, Ticketing, HR, Accounting, Finance, Fleet, Driver, suite index)
@@ -71387,6 +71394,7 @@ _MCP_DEFAULT_SERVERS: Dict[str, str] = {
     "payments-mcp": "https://mcp-payments.korenet.cloud/mcp",
     "ull-mcp": "https://mcp-ull.korenet.cloud/mcp",
     "koreoracle-mcp": "https://mcp-koreoracle.korenet.cloud/mcp",
+    "fabric-proxy-mcp": "https://mcp-fabric-proxy.korenet.cloud/mcp",
 }
 _mcp_registry_cache: Optional[Dict[str, Dict[str, Any]]] = None
 
@@ -72594,6 +72602,39 @@ async def treasury_liquidity():
             status_code=502,
             detail=f"Treasury liquidity failed. Error published: {exc}",
         ) from exc
+
+
+# ── PipelineProject — authoritative M365 grounding payload ───────────
+@app.get(
+    "/api/v1/pipeline-project",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
+async def pipeline_project_route(
+    correlationId: Optional[str] = Query(default=None),
+):
+    """Return the operator-supplied PipelineProject evidence boundary for M365."""
+    correlation_id = correlationId or str(uuid.uuid4())
+    payload_path = Path("/app/config/pipeline-project-m365.json")
+    if not payload_path.exists():
+        payload_path = Path(__file__).resolve().parents[2] / "config" / "pipeline-project-m365.json"
+    try:
+        payload = json.loads(payload_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        _emit_tool_error(
+            "pipeline-project",
+            "PIPELINE_PROJECT_GROUNDING_FAILED",
+            str(exc),
+            correlation_id,
+        )
+        raise HTTPException(
+            status_code=503,
+            detail="PipelineProject grounding payload is unavailable",
+        ) from exc
+    return {
+        "correlationId": correlation_id,
+        "source": "config/pipeline-project-m365.json",
+        "payload": payload,
+    }
 
 
 # ── fabric/query — fabric-proxy MCP (read-only transaction store) ────
