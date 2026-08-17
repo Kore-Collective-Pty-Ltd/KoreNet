@@ -72597,6 +72597,39 @@ async def treasury_liquidity():
         ) from exc
 
 
+# ── PipelineProject — authoritative M365 grounding payload ───────────
+@app.get(
+    "/api/v1/pipeline-project",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+)
+async def pipeline_project_route(
+    correlationId: Optional[str] = Query(default=None),
+):
+    """Return the operator-supplied PipelineProject evidence boundary for M365."""
+    correlation_id = correlationId or str(uuid.uuid4())
+    payload_path = Path("/app/config/pipeline-project-m365.json")
+    if not payload_path.exists():
+        payload_path = Path(__file__).resolve().parents[2] / "config" / "pipeline-project-m365.json"
+    try:
+        payload = json.loads(payload_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        _emit_tool_error(
+            "pipeline-project",
+            "PIPELINE_PROJECT_GROUNDING_FAILED",
+            str(exc),
+            correlation_id,
+        )
+        raise HTTPException(
+            status_code=503,
+            detail="PipelineProject grounding payload is unavailable",
+        ) from exc
+    return {
+        "correlationId": correlation_id,
+        "source": "config/pipeline-project-m365.json",
+        "payload": payload,
+    }
+
+
 # ── fabric/query — fabric-proxy MCP (read-only transaction store) ────
 @app.get(
     "/api/v1/fabric/query",

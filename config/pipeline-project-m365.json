@@ -1,0 +1,109 @@
+{
+  "project": "PipelineProject",
+  "version": "2026-08-04",
+  "status": "planning",
+  "authority": {
+    "humanGovernanceRetained": true,
+    "aiApprovalAuthority": false,
+    "aiBlockingAuthority": false,
+    "aiFinancialAuthority": false,
+    "aiLegalAuthority": false
+  },
+  "governance": {
+    "chainOfCustody": true,
+    "auditRequired": true,
+    "receiptsRequired": true,
+    "correlationIdsRequired": true,
+    "principles": [
+      "truth",
+      "evidence",
+      "auditability",
+      "recordIntegrity",
+      "chainOfCustody",
+      "independentValidation"
+    ]
+  },
+  "domains": {
+    "NCD": {
+      "role": ["payroll", "identity", "instruments", "verification", "chainContinuity"]
+    },
+    "CRM": {
+      "includes": ["Cards", "Banking", "Benefits", "Insurance"],
+      "bankingSite": "korebank.korenet.cloud"
+    },
+    "Treasury": {},
+    "SWIFT": {},
+    "KCM1": {
+      "role": ["payrollOwner", "payrollReadiness", "employeeRecords", "benefitsValidation", "mailerReadiness", "audit", "receipts"],
+      "site": "kcm1.korenet.cloud"
+    },
+    "KCM2": {
+      "role": ["payrollOwner", "kcmPackageFunctions"]
+    },
+    "Trading": {
+      "site": "trading.korenet.cloud",
+      "separateKoreIdChain": true,
+      "researchOnly": true
+    },
+    "Trading1": {
+      "status": "verificationRequired"
+    },
+    "Fabric": {
+      "role": ["workspace", "OneLake", "lakehouse", "warehouse", "pipelines", "dataflows", "semanticModels", "dashboards", "searchIntegration"]
+    },
+    "Compliance": {
+      "includes": ["Security", "KYC", "AML", "Privacy", "Evidence", "Audit", "InstitutionalRecords"]
+    },
+    "Search": {},
+    "SiteHealth": {}
+  },
+  "payrollOwnership": ["KCM1", "KCM2", "NCD"],
+  "equipmentFleetFabric": {
+    "architectureReference": "VERIFIED",
+    "inventoryPayload": "NOT_VERIFIED",
+    "fleetPayload": "NOT_VERIFIED",
+    "assetRegistry": "NOT_VERIFIED",
+    "serverInventory": "NOT_VERIFIED",
+    "rackInventory": "NOT_VERIFIED",
+    "nodeInventory": "NOT_VERIFIED",
+    "hardwareSerialNumbers": "NOT_VERIFIED",
+    "assetTags": "NOT_VERIFIED",
+    "physicalTopologyDataset": "NOT_VERIFIED",
+    "physicalBlueprintPayload": "NOT_VERIFIED",
+    "networkTrunks": "NOT_VERIFIED",
+    "lightingTrunks": "NOT_VERIFIED"
+  },
+  "runbooks": {
+    "QuantumLaw": true,
+    "BenjiiPrime": true,
+    "BobTheBuilder": true,
+    "BryanOperationalRunbook": true,
+    "FleetArchitecture": true,
+    "PipelineProjectAuthoritativeRunbook": true
+  },
+  "orchestratorRouting": {
+    "payroll_website_korebank_cloud": ["KCM1", "KCM2", "NCD"],
+    "crm_and_ncd_package": ["CRM", "NCD"],
+    "swift_treasury_compliance_security_package": ["SWIFT", "Treasury", "Compliance"],
+    "kcm_package": ["KCM1", "KCM2"],
+    "trading_package": ["Trading"]
+  },
+  "verification": {
+    "searchVerification": false,
+    "fabricVerification": false,
+    "treasuryVerification": false,
+    "ncdVerification": false,
+    "payrollVerification": false,
+    "complianceVerification": false,
+    "siteVerification": false,
+    "equipmentVerification": false,
+    "fleetVerification": false,
+    "topologyVerification": false,
+    "blueprintVerification": false,
+    "goLiveValidation": false
+  },
+  "evidenceBoundary": {
+    "verified": ["ArchitectureReference", "ChainOfCustodyFramework", "EquipmentFleetFabricLayerReference", "PayrollOwnership", "CRMOwnership", "ComplianceOwnership"],
+    "notVerified": ["EquipmentInventoryPayload", "FleetInventoryPayload", "AssetRegistryContents", "ServerInventory", "RackInventory", "NodeInventory", "HardwareSerialNumbers", "AssetTags", "PhysicalTopologyDataset", "PhysicalBlueprintPayload", "NetworkTrunks", "LightingTrunks", "Trading1Implementation"]
+  }
+}
