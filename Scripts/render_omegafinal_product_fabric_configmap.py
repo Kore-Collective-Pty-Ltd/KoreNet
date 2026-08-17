@@ -22,6 +22,7 @@ def render(repo_root: Path, namespace: str) -> dict[str, object]:
     contract_path = repo_root / "services/shared" / CONTRACT_KEY
     contract = json.loads(contract_path.read_text(encoding="utf-8"))
     validation = validate(repo_root, contract)
+    software = contract["equipmentAndSoftwareFabric"]["softwareInventory"]
     return {
         "apiVersion": "v1",
         "kind": "ConfigMap",
@@ -37,6 +38,11 @@ def render(repo_root: Path, namespace: str) -> dict[str, object]:
             "annotations": {
                 "korenet.io/validated-products": str(validation["products"]),
                 "korenet.io/validated-trunks": str(validation["trunks"]),
+                "korenet.io/software-inventory-sha256": software["payloadSha256"],
+                "korenet.io/observed-workloads": str(software["counts"]["workloads"]),
+                "korenet.io/physical-equipment-status": validation[
+                    "physicalEquipmentStatus"
+                ],
             },
         },
         "immutable": True,
@@ -48,12 +54,21 @@ def render(repo_root: Path, namespace: str) -> dict[str, object]:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument(
+        "--repo-root", type=Path, default=Path(__file__).resolve().parents[1]
+    )
     parser.add_argument("--namespace", default="default")
     args = parser.parse_args()
-    if not args.namespace or not all(char.isalnum() or char in "-." for char in args.namespace):
+    if not args.namespace or not all(
+        char.isalnum() or char in "-." for char in args.namespace
+    ):
         raise ValueError("namespace must be a non-empty Kubernetes name")
-    print(yaml.safe_dump(render(args.repo_root.resolve(), args.namespace), sort_keys=False), end="")
+    print(
+        yaml.safe_dump(
+            render(args.repo_root.resolve(), args.namespace), sort_keys=False
+        ),
+        end="",
+    )
     return 0
 
 

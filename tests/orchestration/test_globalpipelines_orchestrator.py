@@ -24,6 +24,7 @@ from korenet_infrastructure.orchestration.globalpipelines_orchestrator import (
     GATED_TREASURY_RUNBOOKS,
     MASTER_TREASURY_REGISTRY_PATH,
     PIPELINE_PROJECT_DOMAIN_MAP_PATH,
+    PIPELINE_PROJECT_PLANNING_RECORD_PATH,
     PIPELINE_PROJECT_TREASURY_PROPOSAL_PATH,
     GlobalPipelinesOrchestrator,
 )
@@ -85,6 +86,18 @@ def test_ships_unarmed_and_shadow():
         "KORENET-GO-LIVE-RECONCILIATION-20260731-GV-BM-001"
     )
     assert st["pipeline_project"]["status"] == "CarriedForward"
+    planning = st["pipeline_project"]["planning_record"]
+    assert planning["status"] == "planning"
+    assert planning["authority"]["humanGovernanceRetained"] is True
+    assert planning["authority"]["aiApprovalAuthority"] is False
+    assert not any(planning["verification"].values())
+    assert planning["equipment_fleet_fabric"]["inventoryPayload"] == "NOT_VERIFIED"
+    omega = planning["omega_final"]
+    assert omega["observed_software_counts"]["workloads"] == 1573
+    assert omega["observed_software_counts"]["images"] == 1073
+    assert omega["physical_equipment_status"] == "MISSING_AUTHORITATIVE_SOURCE"
+    assert len(omega["missing_source_requests"]) == 12
+    assert omega["continuous_freshness_claimed"] is False
 
 
 def test_pipeline_project_routes_subjects_and_carry_forward_packages():
@@ -129,7 +142,11 @@ def test_pipeline_treasury_mirrors_master_controls_without_execution():
         (("status",), "ACTIVE", "must remain PROPOSED"),
         (("registrationState",), "VERIFIED", "registrationState"),
         (("masterVaultSync", "status"), "COMPLETED", "must remain unexecuted"),
-        (("lifecycle", "initializationStatus"), "INITIALIZED", "must remain unexecuted"),
+        (
+            ("lifecycle", "initializationStatus"),
+            "INITIALIZED",
+            "must remain unexecuted",
+        ),
         (("execution", "enabled"), True, "cannot execute or register"),
         (("balanceEvidence", "amount"), "1.00", "cannot assert a balance"),
     ],
@@ -151,17 +168,13 @@ def test_pipeline_treasury_proposal_fails_closed_on_unverified_state_claims(
     invalid_proposal.write_text(yaml.safe_dump(payload), encoding="utf-8")
 
     with pytest.raises(RuntimeError, match=message):
-        GlobalPipelinesOrchestrator(
-            pipeline_treasury_proposal_path=invalid_proposal
-        )
+        GlobalPipelinesOrchestrator(pipeline_treasury_proposal_path=invalid_proposal)
 
 
 def test_pipeline_treasury_proposal_fails_closed_on_master_control_drift(
     tmp_path: Path,
 ):
-    master = yaml.safe_load(
-        MASTER_TREASURY_REGISTRY_PATH.read_text(encoding="utf-8")
-    )
+    master = yaml.safe_load(MASTER_TREASURY_REGISTRY_PATH.read_text(encoding="utf-8"))
     master["masterTreasury"]["multiSigThreshold"] = 4
     changed_master = tmp_path / "treasury-accounts-global.yaml"
     changed_master.write_text(yaml.safe_dump(master), encoding="utf-8")
@@ -180,6 +193,22 @@ def test_pipeline_project_map_fails_closed_on_top_level_security(tmp_path: Path)
 
     with pytest.raises(RuntimeError, match="Security under Compliance"):
         GlobalPipelinesOrchestrator(pipeline_project_map_path=invalid_map)
+
+
+def test_pipeline_project_planning_record_fails_closed_on_readiness_claim(
+    tmp_path: Path,
+):
+    payload = json.loads(
+        PIPELINE_PROJECT_PLANNING_RECORD_PATH.read_text(encoding="utf-8")
+    )
+    payload["verification"]["goLiveValidation"] = True
+    invalid_record = tmp_path / "pipeline-project-m365.json"
+    invalid_record.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="hash does not match"):
+        GlobalPipelinesOrchestrator(
+            pipeline_project_planning_record_path=invalid_record
+        )
 
 
 def test_ml_feedback_is_honest_about_the_gap():
@@ -261,6 +290,44 @@ def test_shadow_service_health_and_status_never_arm():
     assert status.status_code == 200
     assert status.json()["armed"] is False
     assert status.json()["money_domains"] == "PROPOSE_ONLY"
+
+
+def test_readiness_fails_closed_on_required_core_cycle_blocker(monkeypatch):
+    monkeypatch.setattr(
+        globalpipelines_service.orchestrator,
+        "status",
+        lambda: {
+            "running": True,
+            "cycle_count": 1,
+            "publication_healthy": True,
+            "persistence_healthy": True,
+            "extended_domains": {},
+            "core": {
+                "last_results": {
+                    "uetr": {
+                        "status": "ERROR",
+                        "errors": ["canonical UETR source relation is unavailable"],
+                    }
+                }
+            },
+        },
+    )
+    monkeypatch.setattr(globalpipelines_service, "startup_error", None)
+    monkeypatch.setattr(globalpipelines_service, "state_store", None)
+
+    with TestClient(app) as client:
+        readiness = client.get("/readyz")
+
+    assert readiness.status_code == 503
+    assert readiness.json()["ready"] is False
+    assert readiness.json()["coreHealthy"] is False
+    assert readiness.json()["coreBlockers"] == [
+        {
+            "domain": "uetr",
+            "status": "ERROR",
+            "errors": ["canonical UETR source relation is unavailable"],
+        }
+    ]
 
 
 def test_liveness_responds_while_runtime_initializes(monkeypatch):
