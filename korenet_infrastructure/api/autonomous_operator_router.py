@@ -2,12 +2,25 @@
 
 from __future__ import annotations
 
+import sys
 import uuid
 import os
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
+
+# governed_sovereign_operations lives in api/fastapi, fail-closed impl. Import
+# is PYTHONPATH-independent (production sets PYTHONPATH=/app/api/fastapi:...,
+# but CI/pytest does not) — resolve the directory relative to this file, same
+# convention as the bank_dashboard_endpoints import in api/app.py.
+_fastapi_dir = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+    "api",
+    "fastapi",
+)
+if _fastapi_dir not in sys.path:
+    sys.path.insert(0, _fastapi_dir)
 
 from governed_sovereign_operations import handle_sovereign_operation
 
