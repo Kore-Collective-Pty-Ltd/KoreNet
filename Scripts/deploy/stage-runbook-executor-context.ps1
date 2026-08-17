@@ -105,7 +105,22 @@ $scriptFiles = @(
     "Scripts/rb_deploy_001.py",
     "Scripts/rb_bob_m365_hub_plugin_publish_001.py",
     "Scripts/rb_bob_teams_twoway_repair_001.py",
-    "Scripts/issue_fleet_koreids.py"
+    "Scripts/issue_fleet_koreids.py",
+    "Scripts/rb_abnamro_account_information_rollout_001.py",
+    "Scripts/rb_abnamro_route_repair_001.py",
+    "Scripts/rb_approvals_portal_auth_repair_001.py",
+    "Scripts/rb_argo_appset_multicluster_release_001.py",
+    "Scripts/rb_control_planes_rollout_001.py",
+    "Scripts/rb_crm_benjii_search_rollout_001.py",
+    "Scripts/rb_investec_pb_secret_provision_001.py",
+    "Scripts/rb_korebank_site_rollout_001.py",
+    "Scripts/rb_korenet_cloud_m365_signin_001.py",
+    "Scripts/rb_koretradex_operational_rollout_001.py",
+    "Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py",
+    "Scripts/rb_portal_pack_auth_rollout_001.py",
+    "Scripts/rb_search_discovery_catalog_image_build_001.py",
+    "Scripts/rb_search_discovery_catalog_rollout_001.py",
+    "Scripts/rb_tier_one_trading_rollout_001.py"
 )
 foreach ($rel in $scriptFiles) {
     Copy-RepoPath $rel
@@ -186,5 +201,28 @@ Copy-RepoPath "config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml"
 Copy-RepoPath "korenet_portal/visibility_settlements.json"
 Copy-RepoPath "Infrastructure/apim/korenet-api-gateway/generated/main.json"
 Copy-RepoPath "Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json"
+
+Copy-RepoPath "Infrastructure/helm/korenet-umbrella/charts/watchdog" -Recurse
+Copy-RepoPath "Infrastructure/helm/releases/watchdog.yaml"
+Copy-RepoPath "Infrastructure/k8s/abnamro-credentials-page.yaml"
+Copy-RepoPath "Infrastructure/k8s/abnamro-ingress.yaml"
+Copy-RepoPath "clients/kcm1-trading/ingress.yaml"
+Copy-RepoPath "config/fleet/service-inventory.option3.yaml"
+Copy-RepoPath "config/pipeline-project-domain-map.yaml"
+Copy-RepoPath "config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml"
+Copy-RepoPath "config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KOREBANK-SITE-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KORENET-CLOUD-M365-SIGNIN-001.yaml"
+Copy-RepoPath "config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml"
+Copy-RepoPath "deploy/k8s/korenet-platform.yaml"
+Copy-RepoPath "deploy/k8s/korenet-vip-cloud-ingress.yaml"
+Copy-RepoPath "deploy/k8s/tier-one-trading/deployment.yaml"
+Copy-RepoPath "docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml"
+Copy-RepoPath "docs/runbooks/registration/QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json"
+Copy-RepoPath "services/benjii-prime/ingress.yaml"
+Copy-RepoPath "services/search-events/searchevents/pipeline-project-discovery-catalog.json"
 
 Write-Output $StageRoot
