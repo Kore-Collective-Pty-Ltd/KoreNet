@@ -1,4 +1,5 @@
 using System.Data.Common;
+using System.Text.Json;
 using Azure.Core;
 using Common.Fabric.Audit;
 using Microsoft.Data.SqlClient;
@@ -9,7 +10,7 @@ namespace MicrosoftFabric.Integration.Module.Services;
 public sealed record LedgerVerificationResult(
     bool Verified,
     int DigestCount,
-    DateTimeOffset? LatestDigestCommitTimeUtc,
+    long? LastVerifiedBlockId,
     DateTimeOffset VerifiedAtUtc,
     string? ErrorMessage);
 
@@ -18,7 +19,7 @@ public interface IMicrosoftFabricLedgerService
     Task<LedgerVerificationResult> VerifyLedgerAsync(CancellationToken cancellationToken = default);
 }
 
-/// <summary>Opens the actual Fabric Warehouse SQL analytics-endpoint connection; separated so tests can substitute a fake.</summary>
+/// <summary>Opens the dedicated Azure SQL ledger database connection; separated so tests can substitute a fake.</summary>
 public interface IFabricSqlConnectionFactory
 {
     Task<DbConnection> OpenAsync(CancellationToken cancellationToken);
@@ -27,9 +28,9 @@ public interface IFabricSqlConnectionFactory
 public sealed class FabricSqlConnectionFactory : IFabricSqlConnectionFactory
 {
     private readonly TokenCredential _credential;
-    private readonly MicrosoftFabricOptions _options;
+    private readonly MicrosoftFabricLedgerOptions _options;
 
-    public FabricSqlConnectionFactory(TokenCredential credential, IOptions<MicrosoftFabricOptions> options)
+    public FabricSqlConnectionFactory(TokenCredential credential, IOptions<MicrosoftFabricLedgerOptions> options)
     {
         _credential = credential;
         _options = options.Value;
@@ -42,11 +43,11 @@ public sealed class FabricSqlConnectionFactory : IFabricSqlConnectionFactory
             cancellationToken);
         if (string.IsNullOrWhiteSpace(token.Token))
         {
-            throw new InvalidOperationException("Microsoft Fabric SQL token acquisition returned an empty token");
+            throw new InvalidOperationException("Azure SQL ledger token acquisition returned an empty token");
         }
 
         var connection = new SqlConnection(
-            $"Server=tcp:{_options.SqlEndpointServer},1433;Database={_options.WarehouseName};Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;")
+            $"Server=tcp:{_options.Server},1433;Database={_options.Database};Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;")
         {
             AccessToken = token.Token,
         };
@@ -56,7 +57,7 @@ public sealed class FabricSqlConnectionFactory : IFabricSqlConnectionFactory
 }
 
 /// <summary>
-/// Verifies the tamper-evident ledger tables in the configured Fabric Warehouse using the
+/// Verifies the tamper-evident ledger tables in the configured Azure SQL Database using the
 /// SQL Server-compatible ledger digest chain (sys.database_ledger_digest_locations,
 /// sys.sp_verify_database_ledger). Read-only: never mutates ledger state.
 /// </summary>
@@ -77,23 +78,32 @@ public sealed class MicrosoftFabricLedgerService : IMicrosoftFabricLedgerService
         {
             await using var connection = await _connectionFactory.OpenAsync(cancellationToken);
 
-            var (digestCount, latestCommitTime) = await ReadDigestLocationsAsync(connection, cancellationToken);
-            if (digestCount == 0)
+            var digestLocations = await ReadDigestLocationsAsync(connection, cancellationToken);
+            if (digestLocations.Count == 0)
             {
                 var noDigests = new LedgerVerificationResult(
-                    false, 0, null, DateTimeOffset.UtcNow, "No ledger digests are registered for this warehouse");
+                    false, 0, null, DateTimeOffset.UtcNow, "No ledger digests are registered for this Azure SQL database");
                 await _auditTrail.LogAsync("MicrosoftFabric.Ledger.NoDigests", noDigests);
                 return noDigests;
             }
 
-            await using (var verifyCommand = connection.CreateCommand())
+            await using var verifyCommand = connection.CreateCommand();
+            verifyCommand.CommandText =
+                "EXEC sys.sp_verify_database_ledger_from_digest_storage @locations = @locations;";
+            verifyCommand.CommandTimeout = 120;
+            var locationsParameter = verifyCommand.CreateParameter();
+            locationsParameter.ParameterName = "@locations";
+            locationsParameter.Value = JsonSerializer.Serialize(digestLocations);
+            verifyCommand.Parameters.Add(locationsParameter);
+            var scalar = await verifyCommand.ExecuteScalarAsync(cancellationToken);
+            long? lastVerifiedBlockId = scalar is null or DBNull ? null : Convert.ToInt64(scalar);
+            if (lastVerifiedBlockId is null)
             {
-                verifyCommand.CommandText = "EXEC sys.sp_verify_database_ledger;";
-                verifyCommand.CommandTimeout = 120;
-                await verifyCommand.ExecuteNonQueryAsync(cancellationToken);
+                throw new InvalidOperationException("Azure SQL ledger verification returned no verified block ID");
             }
 
-            var verified = new LedgerVerificationResult(true, digestCount, latestCommitTime, DateTimeOffset.UtcNow, null);
+            var verified = new LedgerVerificationResult(
+                true, digestLocations.Count, lastVerifiedBlockId, DateTimeOffset.UtcNow, null);
             await _auditTrail.LogAsync("MicrosoftFabric.Ledger.Verified", verified);
             return verified;
         }
@@ -105,19 +115,26 @@ public sealed class MicrosoftFabricLedgerService : IMicrosoftFabricLedgerService
         }
     }
 
-    private static async Task<(int Count, DateTimeOffset? LatestCommitTimeUtc)> ReadDigestLocationsAsync(
+    private static async Task<List<LedgerDigestLocation>> ReadDigestLocationsAsync(
         DbConnection connection, CancellationToken cancellationToken)
     {
         await using var command = connection.CreateCommand();
         command.CommandText =
-            "SELECT COUNT(*) AS digest_count, MAX(commit_time) AS latest_commit_time FROM sys.database_ledger_digest_locations;";
+            "SELECT path, last_digest_block_id, is_current FROM sys.database_ledger_digest_locations;";
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        if (!await reader.ReadAsync(cancellationToken))
+        var locations = new List<LedgerDigestLocation>();
+        while (await reader.ReadAsync(cancellationToken))
         {
-            return (0, null);
+            locations.Add(new LedgerDigestLocation(
+                reader.GetString(0),
+                reader.GetInt64(1),
+                reader.GetBoolean(2)));
         }
-        var count = reader.IsDBNull(0) ? 0 : reader.GetInt32(0);
-        var latest = reader.IsDBNull(1) ? (DateTimeOffset?)null : new DateTimeOffset(reader.GetDateTime(1), TimeSpan.Zero);
-        return (count, latest);
+        return locations;
     }
+
+    private sealed record LedgerDigestLocation(
+        string path,
+        long last_digest_block_id,
+        bool is_current);
 }
