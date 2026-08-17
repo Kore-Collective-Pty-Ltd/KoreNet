@@ -1,0 +1,340 @@
+{
+  "items": [
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "Ingress",
+      "metadata": {
+        "annotations": {
+          "korenet.cloud/zero-trust": "enabled",
+          "meta.helm.sh/release-name": "korenet",
+          "meta.helm.sh/release-namespace": "default",
+          "nginx.ingress.kubernetes.io/affinity": "cookie",
+          "nginx.ingress.kubernetes.io/affinity-mode": "persistent",
+          "nginx.ingress.kubernetes.io/backend-protocol": "HTTP",
+          "nginx.ingress.kubernetes.io/configuration-snippet": "more_set_headers \"Strict-Transport-Security: max-age=63072000; includeSubDomains; preload\";\nmore_set_headers \"X-Frame-Options: SAMEORIGIN\";\nmore_set_headers \"X-Content-Type-Options: nosniff\";\nmore_set_headers \"Referrer-Policy: strict-origin-when-cross-origin\";\nmore_set_headers \"X-XSS-Protection: 1; mode=block\";\n",
+          "nginx.ingress.kubernetes.io/enable-http2": "true",
+          "nginx.ingress.kubernetes.io/enable-modsecurity": "false",
+          "nginx.ingress.kubernetes.io/force-ssl-redirect": "true",
+          "nginx.ingress.kubernetes.io/limit-connections": "20",
+          "nginx.ingress.kubernetes.io/limit-rps": "50",
+          "nginx.ingress.kubernetes.io/session-cookie-expires": "28800",
+          "nginx.ingress.kubernetes.io/session-cookie-max-age": "28800",
+          "nginx.ingress.kubernetes.io/session-cookie-name": "KORENET_AFFINITY",
+          "nginx.ingress.kubernetes.io/session-cookie-path": "/",
+          "nginx.ingress.kubernetes.io/session-cookie-samesite": "Lax",
+          "nginx.ingress.kubernetes.io/ssl-redirect": "true"
+        },
+        "labels": {
+          "app.kubernetes.io/instance": "korenet",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "sentinel-dashboard",
+          "app.kubernetes.io/version": "7.7.7"
+        },
+        "name": "sentinel-dashboard",
+        "namespace": "default"
+      },
+      "spec": {
+        "ingressClassName": "nginx",
+        "rules": [
+          {
+            "host": "sentinel-dashboard.korenet.cloud",
+            "http": {
+              "paths": [
+                {
+                  "backend": {
+                    "service": {
+                      "name": "sentinel-dashboard",
+                      "port": {
+                        "number": 80
+                      }
+                    }
+                  },
+                  "path": "/",
+                  "pathType": "Prefix"
+                }
+              ]
+            }
+          }
+        ],
+        "tls": [
+          {
+            "hosts": [
+              "sentinel-dashboard.korenet.cloud"
+            ],
+            "secretName": "wildcardcloudcert-fullchain"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "Ingress",
+      "metadata": {
+        "annotations": {
+          "korenet.cloud/zero-trust": "enabled",
+          "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"Ingress\",\"metadata\":{\"annotations\":{\"meta.helm.sh/release-name\":\"korenet\",\"meta.helm.sh/release-namespace\":\"default\",\"nginx.ingress.kubernetes.io/backend-protocol\":\"HTTP\",\"nginx.ingress.kubernetes.io/enable-http2\":\"true\",\"nginx.ingress.kubernetes.io/force-ssl-redirect\":\"true\",\"nginx.ingress.kubernetes.io/proxy-body-size\":\"50m\",\"nginx.ingress.kubernetes.io/proxy-read-timeout\":\"300\",\"nginx.ingress.kubernetes.io/proxy-send-timeout\":\"300\",\"nginx.ingress.kubernetes.io/ssl-redirect\":\"true\"},\"creationTimestamp\":\"2026-04-15T11:59:46Z\",\"generation\":3,\"labels\":{\"app.kubernetes.io/instance\":\"korenet\",\"app.kubernetes.io/managed-by\":\"Helm\",\"app.kubernetes.io/name\":\"sentinel-krpt-api\",\"app.kubernetes.io/version\":\"7.7.7\",\"helm.sh/chart\":\"sentinel-krpt-api-7.7.7\"},\"name\":\"sentinel-krpt-api\",\"namespace\":\"default\",\"resourceVersion\":\"651707784\",\"uid\":\"12cf456c-25c3-45c0-b3c5-900c9fa1746b\"},\"spec\":{\"ingressClassName\":\"nginx\",\"rules\":[{\"host\":\"sentinel-krpt.korenet.cloud\",\"http\":{\"paths\":[{\"backend\":{\"service\":{\"name\":\"sentinel-krpt-api\",\"port\":{\"number\":80}}},\"path\":\"/\",\"pathType\":\"Prefix\"}]}}],\"tls\":[{\"hosts\":[\"sentinel-krpt.korenet.cloud\"],\"secretName\":\"korenet-api-wildcard-tls\"}]},\"status\":{\"loadBalancer\":{\"ingress\":[{\"ip\":\"172.191.98.135\"}]}}}\n",
+          "meta.helm.sh/release-name": "korenet",
+          "meta.helm.sh/release-namespace": "default",
+          "nginx.ingress.kubernetes.io/affinity": "cookie",
+          "nginx.ingress.kubernetes.io/affinity-mode": "persistent",
+          "nginx.ingress.kubernetes.io/backend-protocol": "HTTP",
+          "nginx.ingress.kubernetes.io/configuration-snippet": "more_set_headers \"Strict-Transport-Security: max-age=63072000; includeSubDomains; preload\";\nmore_set_headers \"X-Frame-Options: SAMEORIGIN\";\nmore_set_headers \"X-Content-Type-Options: nosniff\";\nmore_set_headers \"Referrer-Policy: strict-origin-when-cross-origin\";\nmore_set_headers \"X-XSS-Protection: 1; mode=block\";\n",
+          "nginx.ingress.kubernetes.io/enable-http2": "true",
+          "nginx.ingress.kubernetes.io/enable-modsecurity": "false",
+          "nginx.ingress.kubernetes.io/force-ssl-redirect": "true",
+          "nginx.ingress.kubernetes.io/limit-connections": "20",
+          "nginx.ingress.kubernetes.io/limit-rps": "50",
+          "nginx.ingress.kubernetes.io/proxy-body-size": "50m",
+          "nginx.ingress.kubernetes.io/proxy-read-timeout": "300",
+          "nginx.ingress.kubernetes.io/proxy-send-timeout": "300",
+          "nginx.ingress.kubernetes.io/session-cookie-expires": "28800",
+          "nginx.ingress.kubernetes.io/session-cookie-max-age": "28800",
+          "nginx.ingress.kubernetes.io/session-cookie-name": "KORENET_AFFINITY",
+          "nginx.ingress.kubernetes.io/session-cookie-path": "/",
+          "nginx.ingress.kubernetes.io/session-cookie-samesite": "Lax",
+          "nginx.ingress.kubernetes.io/ssl-redirect": "true"
+        },
+        "labels": {
+          "app.kubernetes.io/instance": "korenet",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "sentinel-krpt-api",
+          "app.kubernetes.io/version": "7.7.7",
+          "helm.sh/chart": "sentinel-krpt-api-7.7.7"
+        },
+        "name": "sentinel-krpt-api",
+        "namespace": "default"
+      },
+      "spec": {
+        "ingressClassName": "nginx",
+        "rules": [
+          {
+            "host": "sentinel-krpt.korenet.cloud",
+            "http": {
+              "paths": [
+                {
+                  "backend": {
+                    "service": {
+                      "name": "sentinel-krpt-api",
+                      "port": {
+                        "number": 80
+                      }
+                    }
+                  },
+                  "path": "/",
+                  "pathType": "Prefix"
+                }
+              ]
+            }
+          }
+        ],
+        "tls": [
+          {
+            "hosts": [
+              "sentinel-krpt.korenet.cloud"
+            ],
+            "secretName": "wildcardcloudcert-fullchain"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "Ingress",
+      "metadata": {
+        "annotations": {
+          "korenet.cloud/zero-trust": "enabled",
+          "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"Ingress\",\"metadata\":{\"annotations\":{\"meta.helm.sh/release-name\":\"korenet\",\"meta.helm.sh/release-namespace\":\"default\",\"nginx.ingress.kubernetes.io/backend-protocol\":\"GRPC\",\"nginx.ingress.kubernetes.io/enable-http2\":\"true\",\"nginx.ingress.kubernetes.io/force-ssl-redirect\":\"true\",\"nginx.ingress.kubernetes.io/proxy-body-size\":\"50m\",\"nginx.ingress.kubernetes.io/proxy-read-timeout\":\"300\",\"nginx.ingress.kubernetes.io/proxy-send-timeout\":\"300\",\"nginx.ingress.kubernetes.io/ssl-redirect\":\"true\"},\"creationTimestamp\":\"2026-04-15T11:59:49Z\",\"generation\":3,\"labels\":{\"app.kubernetes.io/instance\":\"korenet\",\"app.kubernetes.io/managed-by\":\"Helm\",\"app.kubernetes.io/name\":\"sentinel-live-monitor\",\"app.kubernetes.io/version\":\"7.7.7\",\"helm.sh/chart\":\"sentinel-live-monitor-7.7.7\"},\"name\":\"sentinel-live-monitor\",\"namespace\":\"default\",\"resourceVersion\":\"651707836\",\"uid\":\"2fcf779d-aa55-464a-9a74-dfd793fcc559\"},\"spec\":{\"ingressClassName\":\"nginx\",\"rules\":[{\"host\":\"sentinel-live-monitor.korenet.cloud\",\"http\":{\"paths\":[{\"backend\":{\"service\":{\"name\":\"sentinel-live-monitor\",\"port\":{\"number\":80}}},\"path\":\"/\",\"pathType\":\"Prefix\"}]}}],\"tls\":[{\"hosts\":[\"sentinel-live-monitor.korenet.cloud\"],\"secretName\":\"korenet-api-wildcard-tls\"}]},\"status\":{\"loadBalancer\":{\"ingress\":[{\"ip\":\"172.191.98.135\"}]}}}\n",
+          "meta.helm.sh/release-name": "korenet",
+          "meta.helm.sh/release-namespace": "default",
+          "nginx.ingress.kubernetes.io/affinity": "cookie",
+          "nginx.ingress.kubernetes.io/affinity-mode": "persistent",
+          "nginx.ingress.kubernetes.io/backend-protocol": "HTTP",
+          "nginx.ingress.kubernetes.io/configuration-snippet": "more_set_headers \"Strict-Transport-Security: max-age=63072000; includeSubDomains; preload\";\nmore_set_headers \"X-Frame-Options: SAMEORIGIN\";\nmore_set_headers \"X-Content-Type-Options: nosniff\";\nmore_set_headers \"Referrer-Policy: strict-origin-when-cross-origin\";\nmore_set_headers \"X-XSS-Protection: 1; mode=block\";\n",
+          "nginx.ingress.kubernetes.io/enable-modsecurity": "false",
+          "nginx.ingress.kubernetes.io/force-ssl-redirect": "true",
+          "nginx.ingress.kubernetes.io/limit-connections": "20",
+          "nginx.ingress.kubernetes.io/limit-rps": "50",
+          "nginx.ingress.kubernetes.io/proxy-body-size": "50m",
+          "nginx.ingress.kubernetes.io/proxy-read-timeout": "300",
+          "nginx.ingress.kubernetes.io/proxy-send-timeout": "300",
+          "nginx.ingress.kubernetes.io/session-cookie-expires": "28800",
+          "nginx.ingress.kubernetes.io/session-cookie-max-age": "28800",
+          "nginx.ingress.kubernetes.io/session-cookie-name": "KORENET_AFFINITY",
+          "nginx.ingress.kubernetes.io/session-cookie-path": "/",
+          "nginx.ingress.kubernetes.io/session-cookie-samesite": "Lax",
+          "nginx.ingress.kubernetes.io/ssl-redirect": "true"
+        },
+        "labels": {
+          "app.kubernetes.io/instance": "korenet",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "sentinel-live-monitor",
+          "app.kubernetes.io/version": "7.7.7",
+          "helm.sh/chart": "sentinel-live-monitor-7.7.7"
+        },
+        "name": "sentinel-live-monitor",
+        "namespace": "default"
+      },
+      "spec": {
+        "ingressClassName": "nginx",
+        "rules": [
+          {
+            "host": "sentinel-live-monitor.korenet.cloud",
+            "http": {
+              "paths": [
+                {
+                  "backend": {
+                    "service": {
+                      "name": "sentinel-live-monitor",
+                      "port": {
+                        "number": 80
+                      }
+                    }
+                  },
+                  "path": "/",
+                  "pathType": "Prefix"
+                }
+              ]
+            }
+          }
+        ],
+        "tls": [
+          {
+            "hosts": [
+              "sentinel-live-monitor.korenet.cloud"
+            ],
+            "secretName": "wildcardcloudcert-fullchain"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "Ingress",
+      "metadata": {
+        "annotations": {
+          "korenet.cloud/zero-trust": "enabled",
+          "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"Ingress\",\"metadata\":{\"annotations\":{\"meta.helm.sh/release-name\":\"korenet\",\"meta.helm.sh/release-namespace\":\"default\",\"nginx.ingress.kubernetes.io/backend-protocol\":\"HTTP\",\"nginx.ingress.kubernetes.io/enable-http2\":\"true\",\"nginx.ingress.kubernetes.io/force-ssl-redirect\":\"true\",\"nginx.ingress.kubernetes.io/proxy-body-size\":\"50m\",\"nginx.ingress.kubernetes.io/proxy-read-timeout\":\"300\",\"nginx.ingress.kubernetes.io/proxy-send-timeout\":\"300\",\"nginx.ingress.kubernetes.io/ssl-redirect\":\"true\"},\"creationTimestamp\":\"2026-04-15T11:59:50Z\",\"generation\":3,\"labels\":{\"app.kubernetes.io/instance\":\"korenet\",\"app.kubernetes.io/managed-by\":\"Helm\",\"app.kubernetes.io/name\":\"sentinel-omniview\",\"app.kubernetes.io/version\":\"7.7.7\",\"helm.sh/chart\":\"sentinel-omniview-7.7.7\"},\"name\":\"sentinel-omniview\",\"namespace\":\"default\",\"resourceVersion\":\"651707858\",\"uid\":\"141fcf85-3205-4f1f-a56b-dd69ba99f192\"},\"spec\":{\"ingressClassName\":\"nginx\",\"rules\":[{\"host\":\"sentinel-omniview.korenet.cloud\",\"http\":{\"paths\":[{\"backend\":{\"service\":{\"name\":\"sentinel-omniview\",\"port\":{\"number\":80}}},\"path\":\"/\",\"pathType\":\"Prefix\"}]}}],\"tls\":[{\"hosts\":[\"sentinel-omniview.korenet.cloud\"],\"secretName\":\"korenet-api-wildcard-tls\"}]},\"status\":{\"loadBalancer\":{\"ingress\":[{\"ip\":\"172.191.98.135\"}]}}}\n",
+          "meta.helm.sh/release-name": "korenet",
+          "meta.helm.sh/release-namespace": "default",
+          "nginx.ingress.kubernetes.io/affinity": "cookie",
+          "nginx.ingress.kubernetes.io/affinity-mode": "persistent",
+          "nginx.ingress.kubernetes.io/backend-protocol": "HTTP",
+          "nginx.ingress.kubernetes.io/configuration-snippet": "more_set_headers \"Strict-Transport-Security: max-age=63072000; includeSubDomains; preload\";\nmore_set_headers \"X-Frame-Options: SAMEORIGIN\";\nmore_set_headers \"X-Content-Type-Options: nosniff\";\nmore_set_headers \"Referrer-Policy: strict-origin-when-cross-origin\";\nmore_set_headers \"X-XSS-Protection: 1; mode=block\";\n",
+          "nginx.ingress.kubernetes.io/enable-http2": "true",
+          "nginx.ingress.kubernetes.io/enable-modsecurity": "false",
+          "nginx.ingress.kubernetes.io/force-ssl-redirect": "true",
+          "nginx.ingress.kubernetes.io/limit-connections": "20",
+          "nginx.ingress.kubernetes.io/limit-rps": "50",
+          "nginx.ingress.kubernetes.io/proxy-body-size": "50m",
+          "nginx.ingress.kubernetes.io/proxy-read-timeout": "300",
+          "nginx.ingress.kubernetes.io/proxy-send-timeout": "300",
+          "nginx.ingress.kubernetes.io/session-cookie-expires": "28800",
+          "nginx.ingress.kubernetes.io/session-cookie-max-age": "28800",
+          "nginx.ingress.kubernetes.io/session-cookie-name": "KORENET_AFFINITY",
+          "nginx.ingress.kubernetes.io/session-cookie-path": "/",
+          "nginx.ingress.kubernetes.io/session-cookie-samesite": "Lax",
+          "nginx.ingress.kubernetes.io/ssl-redirect": "true"
+        },
+        "labels": {
+          "app.kubernetes.io/instance": "korenet",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "sentinel-omniview",
+          "app.kubernetes.io/version": "7.7.7",
+          "helm.sh/chart": "sentinel-omniview-7.7.7"
+        },
+        "name": "sentinel-omniview",
+        "namespace": "default"
+      },
+      "spec": {
+        "ingressClassName": "nginx",
+        "rules": [
+          {
+            "host": "sentinel-omniview.korenet.cloud",
+            "http": {
+              "paths": [
+                {
+                  "backend": {
+                    "service": {
+                      "name": "sentinel-omniview",
+                      "port": {
+                        "number": 80
+                      }
+                    }
+                  },
+                  "path": "/",
+                  "pathType": "Prefix"
+                }
+              ]
+            }
+          }
+        ],
+        "tls": [
+          {
+            "hosts": [
+              "sentinel-omniview.korenet.cloud"
+            ],
+            "secretName": "wildcardcloudcert-fullchain"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "Ingress",
+      "metadata": {
+        "annotations": {
+          "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"networking.k8s.io/v1\",\"kind\":\"Ingress\",\"metadata\":{\"annotations\":{\"nginx.ingress.kubernetes.io/backend-protocol\":\"HTTP\",\"nginx.ingress.kubernetes.io/enable-modsecurity\":\"false\",\"nginx.ingress.kubernetes.io/force-ssl-redirect\":\"true\",\"nginx.ingress.kubernetes.io/rewrite-target\":\"/health/live\",\"nginx.ingress.kubernetes.io/ssl-redirect\":\"true\",\"nginx.ingress.kubernetes.io/use-regex\":\"true\"},\"name\":\"sentinel-omniview-health\",\"namespace\":\"default\"},\"spec\":{\"ingressClassName\":\"nginx\",\"rules\":[{\"host\":\"sentinel-omniview.korenet.cloud\",\"http\":{\"paths\":[{\"backend\":{\"service\":{\"name\":\"sentinel-omniview\",\"port\":{\"number\":80}}},\"path\":\"/health/?$\",\"pathType\":\"ImplementationSpecific\"}]}}],\"tls\":[{\"hosts\":[\"sentinel-omniview.korenet.cloud\"],\"secretName\":\"wildcardcloudcert-fullchain\"}]}}\n",
+          "nginx.ingress.kubernetes.io/affinity": "cookie",
+          "nginx.ingress.kubernetes.io/affinity-mode": "persistent",
+          "nginx.ingress.kubernetes.io/backend-protocol": "HTTP",
+          "nginx.ingress.kubernetes.io/enable-modsecurity": "false",
+          "nginx.ingress.kubernetes.io/force-ssl-redirect": "true",
+          "nginx.ingress.kubernetes.io/rewrite-target": "/health/live",
+          "nginx.ingress.kubernetes.io/session-cookie-expires": "28800",
+          "nginx.ingress.kubernetes.io/session-cookie-max-age": "28800",
+          "nginx.ingress.kubernetes.io/session-cookie-name": "KORENET_AFFINITY",
+          "nginx.ingress.kubernetes.io/session-cookie-path": "/",
+          "nginx.ingress.kubernetes.io/session-cookie-samesite": "Lax",
+          "nginx.ingress.kubernetes.io/ssl-redirect": "true",
+          "nginx.ingress.kubernetes.io/use-regex": "true"
+        },
+        "name": "sentinel-omniview-health",
+        "namespace": "default"
+      },
+      "spec": {
+        "ingressClassName": "nginx",
+        "rules": [
+          {
+            "host": "sentinel-omniview.korenet.cloud",
+            "http": {
+              "paths": [
+                {
+                  "backend": {
+                    "service": {
+                      "name": "sentinel-omniview",
+                      "port": {
+                        "number": 80
+                      }
+                    }
+                  },
+                  "path": "/health/?$",
+                  "pathType": "ImplementationSpecific"
+                }
+              ]
+            }
+          }
+        ],
+        "tls": [
+          {
+            "hosts": [
+              "sentinel-omniview.korenet.cloud"
+            ],
+            "secretName": "wildcardcloudcert-fullchain"
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "List",
+  "apiVersion": "v1"
+}

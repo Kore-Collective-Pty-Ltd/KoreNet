@@ -45,6 +45,14 @@ def test_complete_product_fabric_validates() -> None:
         "clientSurfaces": 4,
         "integrations": 23,
         "serviceReferences": 21,
+        "observedSoftware": {
+            "workloads": 1573,
+            "images": 1073,
+            "ingresses": 1030,
+            "cloudNodes": 308,
+            "namespaces": 33,
+        },
+        "physicalEquipmentStatus": "MISSING_AUTHORITATIVE_SOURCE",
     }
 
 
@@ -102,9 +110,7 @@ def test_regulatory_and_provider_catalog_is_evidence_linked() -> None:
     assert entries["infinity-foundation-accounts"]["maturity"] == (
         "CONFIGURED_DOMAIN_ONLY"
     )
-    assert entries["vale-liquidity-bridge"]["maturity"] == (
-        "BLOCKED_ROUTE_OR_HEALTH"
-    )
+    assert entries["vale-liquidity-bridge"]["maturity"] == ("BLOCKED_ROUTE_OR_HEALTH")
     assert entries["abn-amro"]["maturity"] == "BLOCKED_ROUTE_OR_HEALTH"
     assert entries["wells-fargo"]["maturity"] == "BLOCKED_EVIDENCE_INTEGRITY"
     assert entries["ebury"]["maturity"] == "BLOCKED_NO_CONNECTOR"
@@ -118,6 +124,31 @@ def test_unknown_service_fails_closed() -> None:
     document = _contract()
     _product(document, "kcm1")["serviceRefs"].append("fabricated-service")
     with pytest.raises(ValueError, match="unknown service"):
+        verifier.validate(REPO_ROOT, document)
+
+
+def test_equipment_and_software_inventory_is_complete_without_fabrication() -> None:
+    fabric = _contract()["equipmentAndSoftwareFabric"]
+    software = fabric["softwareInventory"]
+    assert software["status"] == "OBSERVED_LIVE_SNAPSHOT"
+    assert software["counts"]["workloads"] == 1573
+    assert software["counts"]["images"] == 1073
+    assert software["continuousFreshnessClaimed"] is False
+
+    physical = fabric["physicalEquipment"]
+    assert physical["status"] == "MISSING_AUTHORITATIVE_SOURCE"
+    assert physical["noFabrication"] is True
+    requests = physical["missingSourceRequests"]
+    assert len(requests) == 12
+    assert all(item["evidenceStatus"] == "NOT_VERIFIED" for item in requests)
+
+
+def test_physical_equipment_verified_claim_fails_closed() -> None:
+    document = _contract()
+    document["equipmentAndSoftwareFabric"]["physicalEquipment"][
+        "missingSourceRequests"
+    ][0]["evidenceStatus"] = "VERIFIED"
+    with pytest.raises(ValueError, match="must remain unverified"):
         verifier.validate(REPO_ROOT, document)
 
 
@@ -149,6 +180,18 @@ def test_deployment_commit_cannot_be_ungated() -> None:
         verifier.validate(REPO_ROOT, document)
 
 
+def test_autonomy_is_bpm_gated_and_cluster_monitored() -> None:
+    autonomy = _contract()["sharedIntegration"]["autonomyOrchestration"]
+    assert autonomy["writeDisposition"] == "BPM_PROCESS_STARTED"
+    assert autonomy["directRunbookFromInterface"] is False
+    assert autonomy["clusterLifecycle"] == {
+        "autostart": "deployment-reconciliation",
+        "autoheal": "startup-readiness-liveness-probes",
+        "externalRestartController": "denied-for-financial-gateway",
+    }
+    assert autonomy["evidence"]["deployment"] == "DEPLOYMENT_PENDING"
+
+
 def test_configmap_render_is_immutable_and_exact() -> None:
     rendered = renderer.render(REPO_ROOT, "default")
     document = _contract()
@@ -156,9 +199,16 @@ def test_configmap_render_is_immutable_and_exact() -> None:
     assert rendered["metadata"]["name"] == "omegafinal-product-fabric-v1"
     assert rendered["metadata"]["namespace"] == "default"
     assert rendered["immutable"] is True
-    mounted = json.loads(
-        rendered["data"]["omegafinal_product_fabric.v1.json"]
-    )
+    assert rendered["metadata"]["annotations"] == {
+        "korenet.io/validated-products": "14",
+        "korenet.io/validated-trunks": "8",
+        "korenet.io/software-inventory-sha256": (
+            "a8be71570c3e44c1114e69f01ecff4f1ae67b24fad2fa491287c55ad0bc38758"
+        ),
+        "korenet.io/observed-workloads": "1573",
+        "korenet.io/physical-equipment-status": "MISSING_AUTHORITATIVE_SOURCE",
+    }
+    mounted = json.loads(rendered["data"]["omegafinal_product_fabric.v1.json"])
     assert mounted == document
 
 
@@ -199,12 +249,12 @@ def test_adopting_workloads_mount_immutable_product_fabric_configmap() -> None:
         )
         pod = workload["spec"]["template"]["spec"]
         volume = next(
-            item for item in pod["volumes"] if item["name"] == "omegafinal-product-fabric"
+            item
+            for item in pod["volumes"]
+            if item["name"] == "omegafinal-product-fabric"
         )
         assert volume["configMap"]["name"] == "omegafinal-product-fabric-v1"
-        container = next(
-            item for item in pod["containers"] if item["name"] == name
-        )
+        container = next(item for item in pod["containers"] if item["name"] == name)
         env = {item["name"]: item for item in container["env"]}
         assert env["KORENET_OMEGAFINAL_PRODUCT_FABRIC_PATH"]["value"] == (
             "/etc/korenet/product-fabric/omegafinal_product_fabric.v1.json"
