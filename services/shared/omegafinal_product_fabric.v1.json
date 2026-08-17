@@ -13,6 +13,9 @@
     "portalRegistry": "config/fleet/portal-ecosystem-registry.yaml",
     "sovereignRegistry": "config/fleet/sovereign-ecosystem-registry.yaml",
     "pipelineProject": "config/pipeline-project-domain-map.yaml",
+    "pipelineProjectPlanningRecord": "config/pipeline-project-m365.json",
+    "observedSoftwareInventory": "config/fleet/omegafinal-observed-software-inventory.v1.json",
+    "logicAppInventory": "config/fleet/logic-app-inventory.v1.json",
     "eventSchema": "config/fleet/eventbus-message-schema.v1.json",
     "mcpHub": "config/fleet/mcp-hub.json",
     "agentRegistry": "infra/agent-registry/agents.yaml",
@@ -42,6 +45,50 @@
     },
     "agentAuthorityMutation": false,
     "frontmatterMode": "inherit-and-discover-only"
+  },
+  "equipmentAndSoftwareFabric": {
+    "softwareInventory": {
+      "status": "OBSERVED_LIVE_SNAPSHOT",
+      "scope": "SOFTWARE_AND_LOGICAL_CLOUD_INFRASTRUCTURE_ONLY",
+      "capturedAtUtc": "2026-08-17T19:26:55.611267+00:00",
+      "sourceType": "KUBERNETES_API_READ",
+      "inventoryRef": "config/fleet/omegafinal-observed-software-inventory.v1.json",
+      "payloadSha256": "a8be71570c3e44c1114e69f01ecff4f1ae67b24fad2fa491287c55ad0bc38758",
+      "counts": {
+        "workloads": 1573,
+        "images": 1073,
+        "ingresses": 1030,
+        "cloudNodes": 308,
+        "namespaces": 33
+      },
+      "cloudNodeBoundary": "LOGICAL_CLOUD_NODE_NOT_PHYSICAL_ASSET_EVIDENCE",
+      "continuousFreshnessClaimed": false
+    },
+    "declaredSoftwareRegistries": [
+      "config/fleet/service-inventory.option3.yaml",
+      "config/fleet/mcp-hub.json",
+      "config/fleet/logic-app-inventory.v1.json",
+      "infra/agent-registry/agents.yaml"
+    ],
+    "physicalEquipment": {
+      "status": "MISSING_AUTHORITATIVE_SOURCE",
+      "noFabrication": true,
+      "softwareInventoryDoesNotProvePhysicalOwnership": true,
+      "missingSourceRequests": [
+        {"field": "inventoryPayload", "requiredSourceType": "APPROVED_INVENTORY_EXPORT", "evidenceStatus": "NOT_VERIFIED"},
+        {"field": "fleetPayload", "requiredSourceType": "APPROVED_FLEET_EXPORT", "evidenceStatus": "NOT_VERIFIED"},
+        {"field": "assetRegistry", "requiredSourceType": "CMDB_OR_DCIM_EXPORT", "evidenceStatus": "NOT_VERIFIED"},
+        {"field": "serverInventory", "requiredSourceType": "CMDB_OR_DCIM_EXPORT", "evidenceStatus": "NOT_VERIFIED"},
+        {"field": "rackInventory", "requiredSourceType": "DCIM_EXPORT", "evidenceStatus": "NOT_VERIFIED"},
+        {"field": "nodeInventory", "requiredSourceType": "CMDB_OR_DCIM_EXPORT", "evidenceStatus": "NOT_VERIFIED"},
+        {"field": "hardwareSerialNumbers", "requiredSourceType": "PROCUREMENT_OR_CMDB_EXPORT", "evidenceStatus": "NOT_VERIFIED"},
+        {"field": "assetTags", "requiredSourceType": "CMDB_OR_ASSET_REGISTER_EXPORT", "evidenceStatus": "NOT_VERIFIED"},
+        {"field": "physicalTopologyDataset", "requiredSourceType": "DCIM_TOPOLOGY_EXPORT", "evidenceStatus": "NOT_VERIFIED"},
+        {"field": "physicalBlueprintPayload", "requiredSourceType": "FACILITIES_BLUEPRINT", "evidenceStatus": "NOT_VERIFIED"},
+        {"field": "networkTrunks", "requiredSourceType": "NETWORK_CIRCUIT_REGISTER", "evidenceStatus": "NOT_VERIFIED"},
+        {"field": "lightingTrunks", "requiredSourceType": "FACILITIES_ELECTRICAL_REGISTER", "evidenceStatus": "NOT_VERIFIED"}
+      ]
+    }
   },
   "sharedIntegration": {
     "clientSurfaces": {
@@ -162,6 +209,28 @@
       "frontmatter": ".github/agents",
       "grantMutation": false,
       "visibility": "read-and-propose"
+    },
+    "autonomyOrchestration": {
+      "service": "autonomous-operator",
+      "runtime": "default/korenet-api",
+      "routePrefix": "/api/v1/operator",
+      "readRoutes": ["/health", "/dashboard", "/systems/health", "/audit-log", "/self-healing/actions"],
+      "writeDisposition": "BPM_PROCESS_STARTED",
+      "directRunbookFromInterface": false,
+      "fanOut": ["servicebus", "teams", "mcp", "fabric", "koremesh"],
+      "gates": ["pnr-preflight", "kill-switch", "confirmation-phrase"],
+      "clusterLifecycle": {
+        "autostart": "deployment-reconciliation",
+        "autoheal": "startup-readiness-liveness-probes",
+        "externalRestartController": "denied-for-financial-gateway"
+      },
+      "evidence": {
+        "source": "SOURCE_READY",
+        "tests": "PASS",
+        "image": "BUILD_PENDING",
+        "deployment": "DEPLOYMENT_PENDING",
+        "activation": "PNR_AND_RUNBOOK_GATED"
+      }
     },
     "pipeline": {
       "profile": "omegafinal-standard",
