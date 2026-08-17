@@ -125,6 +125,16 @@ async def health() -> dict[str, object]:
 async def readiness() -> JSONResponse:
     status = orchestrator.status()
     extended = status["extended_domains"]
+    core_results = (status.get("core") or {}).get("last_results") or {}
+    core_blockers = [
+        {
+            "domain": domain,
+            "status": result.get("status"),
+            "errors": result.get("errors") or [],
+        }
+        for domain, result in core_results.items()
+        if result.get("status") in {"ERROR", "WARN", "SKIPPED"}
+    ]
     storage_ready = state_store is not None or not (
         os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
         and os.environ.get("KORENET_REDIS_URL", "").strip()
@@ -139,6 +149,7 @@ async def readiness() -> JSONResponse:
         and status["persistence_healthy"]
         and storage_ready
         and all(item["status"] != "ERROR" for item in extended.values())
+        and not core_blockers
     )
     payload = {
         "ready": ready,
@@ -150,6 +161,8 @@ async def readiness() -> JSONResponse:
         "publicationHealthy": status["publication_healthy"],
         "persistenceHealthy": status["persistence_healthy"],
         "storageReady": storage_ready,
+        "coreHealthy": not core_blockers,
+        "coreBlockers": core_blockers,
     }
     return JSONResponse(payload, status_code=200 if ready else 503)
 

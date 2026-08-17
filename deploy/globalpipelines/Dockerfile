@@ -21,6 +21,9 @@ COPY --from=dependencies /usr/local/lib/python3.12/site-packages /usr/local/lib/
 COPY --from=dependencies /usr/local/bin /usr/local/bin
 COPY korenet_infrastructure/ /app/korenet_infrastructure/
 COPY config/pipeline-project-domain-map.yaml /app/config/pipeline-project-domain-map.yaml
+COPY config/pipeline-project-m365.json /app/config/pipeline-project-m365.json
+COPY config/fleet/omegafinal-observed-software-inventory.v1.json /app/config/fleet/omegafinal-observed-software-inventory.v1.json
+COPY services/shared/omegafinal_product_fabric.v1.json /app/services/shared/omegafinal_product_fabric.v1.json
 COPY config/treasury/pipeline-project-treasury.proposal.yaml /app/config/treasury/pipeline-project-treasury.proposal.yaml
 COPY config/treasury/treasury-accounts-global.yaml /app/config/treasury/treasury-accounts-global.yaml
 COPY artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json /app/artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json

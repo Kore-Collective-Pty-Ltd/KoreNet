@@ -357,6 +357,9 @@ class HealthResponse(BaseModel):
 from korenet_infrastructure.api.engines_router import router as engines_router
 from korenet_infrastructure.api.fleet_heartbeat_router import fleet_heartbeat_router
 from korenet_infrastructure.api.korenet_tools_router import korenet_tools_router
+from korenet_infrastructure.api.autonomous_operator_router import (
+    autonomous_operator_router,
+)
 from korenet_infrastructure.api.project_office_router import (
     router as project_office_router,
 )
@@ -2590,6 +2593,10 @@ def create_app(
     # security boundary) — restores /api/v1/korenet/settlement/* consumed by the
     # mcp-korenet / mcp-settlement observability servers (previously 404).
     app.include_router(korenet_tools_router)
+
+    # Bounded autonomy: reads expose evidence; every interface mutation starts
+    # a governed BPM workflow and never invokes a runbook directly.
+    app.include_router(autonomous_operator_router)
 
     # Business Suite - mounts all eleven modules (BPM, Workspace, Intranet,
     # Neobank, Ticketing, HR, Accounting, Finance, Fleet, Driver, suite index)
