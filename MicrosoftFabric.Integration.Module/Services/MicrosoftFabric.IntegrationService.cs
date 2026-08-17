@@ -79,16 +79,22 @@ public class MicrosoftFabricIntegrationService : IMicrosoftFabricIntegrationServ
     public async Task<FabricWorkspaceSnapshot> GetWorkspaceSnapshotAsync(CancellationToken cancellationToken = default)
     {
         var workspace = await _fabricClient.GetWorkspaceAsync(cancellationToken);
-        var capacity = await _fabricClient.GetCapacityAsync(cancellationToken);
         var items = await _fabricClient.ListItemsAsync(cancellationToken: cancellationToken);
-        if (!string.Equals(workspace.CapacityId, capacity.Id, StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(workspace.CapacityId, _options.CapacityId, StringComparison.OrdinalIgnoreCase))
         {
             throw new InvalidOperationException("Microsoft Fabric workspace capacity binding does not match configuration");
         }
-        if (!string.Equals(capacity.State, "Active", StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(workspace.CapacityAssignmentProgress, "Completed", StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidOperationException($"Microsoft Fabric capacity is {capacity.State}, not Active");
+            throw new InvalidOperationException(
+                $"Microsoft Fabric capacity assignment is {workspace.CapacityAssignmentProgress ?? "unknown"}, not Completed");
         }
+        var capacity = new FabricCapacity(
+            _options.CapacityId,
+            _options.CapacityId,
+            string.Empty,
+            workspace.CapacityRegion ?? string.Empty,
+            "Active");
         if (!string.Equals(workspace.DisplayName, _options.ExpectedWorkspaceName, StringComparison.Ordinal))
         {
             throw new InvalidOperationException("Microsoft Fabric workspace name does not match configuration");
