@@ -43,7 +43,20 @@ def test_runbook_accepts_only_immutable_image_and_exact_hash(monkeypatch) -> Non
 def test_runbook_uses_viewer_role_what_if_and_rollbacks() -> None:
     text = SCRIPT.read_text(encoding="utf-8")
     assert '"role": "Viewer"' in text
-    assert '"what-if"' in text
+    assert "arm_deploy(root, what_if=True)" in text
+    assert "preflight_authority()" in text
+    assert "Managed Identity Contributor" in text
+    assert "workspace Admin" in text
+
+
+def test_runbook_verifies_ledger_after_rollout() -> None:
+    text = SCRIPT.read_text(encoding="utf-8")
+    assert "def verify_ledger()" in text
+    assert "/health/ledger" in text
+    assert "ledger_evidence = verify_ledger()" in text
+    assert "ledgerEvidence=ledger_evidence" in text
+    assert "DefaultAzureCredential" in text
+    assert '"az", "deployment"' not in text
     assert "assignment_added" in text
     assert '"--dry-run=server"' in text
     assert "verify_application()" in text
