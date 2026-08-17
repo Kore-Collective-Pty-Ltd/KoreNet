@@ -7,6 +7,13 @@ status: CarriedForward
 preparedDate: "2026-08-04"
 preparedBy: Bob The Builder / M365 Copilot support record
 
+planningRecord:
+  sourceFile: config/pipeline-project-m365.json
+  sha256: a327cad9c417c1591841147d2cf868e62ce5c7f74cff75298141431833d3ba81
+  version: "2026-08-04"
+  status: planning
+  verificationState: NOT_VERIFIED
+
 sourceRecords:
   - fileName: Pipeline_Project_Authoritative_Runbook_Consolidated 7.docx
     sha256: 9c4109b24c671ec0e578a01d9ff35f680f33a16ae322fa118469c10e8baa511d

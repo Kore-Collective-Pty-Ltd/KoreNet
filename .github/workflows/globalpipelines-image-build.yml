@@ -73,6 +73,9 @@ jobs:
           required_inputs=(
             deploy/globalpipelines/Dockerfile
             config/pipeline-project-domain-map.yaml
+            config/pipeline-project-m365.json
+            config/fleet/omegafinal-observed-software-inventory.v1.json
+            services/shared/omegafinal_product_fabric.v1.json
             config/treasury/pipeline-project-treasury.proposal.yaml
             config/treasury/treasury-accounts-global.yaml
             Tools/runbook-executor/Dockerfile
@@ -87,6 +90,9 @@ jobs:
           done
           test -f deploy/globalpipelines/Dockerfile
           test -f config/pipeline-project-domain-map.yaml
+          test -f config/pipeline-project-m365.json
+          test -f config/fleet/omegafinal-observed-software-inventory.v1.json
+          test -f services/shared/omegafinal_product_fabric.v1.json
           test -f config/treasury/pipeline-project-treasury.proposal.yaml
           test -f config/treasury/treasury-accounts-global.yaml
           test -f Tools/runbook-executor/Dockerfile
@@ -108,12 +114,20 @@ jobs:
           mkdir -p \
             "${GLOBALPIPELINES_CONTEXT}/deploy/globalpipelines" \
             "${GLOBALPIPELINES_CONTEXT}/config" \
+            "${GLOBALPIPELINES_CONTEXT}/config/fleet" \
             "${GLOBALPIPELINES_CONTEXT}/config/treasury" \
+            "${GLOBALPIPELINES_CONTEXT}/services/shared" \
             "${GLOBALPIPELINES_CONTEXT}/artifacts/virtual_card_readiness/2026-05"
           cp requirements.txt "${GLOBALPIPELINES_CONTEXT}/requirements.txt"
           cp -R korenet_infrastructure "${GLOBALPIPELINES_CONTEXT}/korenet_infrastructure"
           cp config/pipeline-project-domain-map.yaml \
             "${GLOBALPIPELINES_CONTEXT}/config/pipeline-project-domain-map.yaml"
+          cp config/pipeline-project-m365.json \
+            "${GLOBALPIPELINES_CONTEXT}/config/pipeline-project-m365.json"
+          cp config/fleet/omegafinal-observed-software-inventory.v1.json \
+            "${GLOBALPIPELINES_CONTEXT}/config/fleet/omegafinal-observed-software-inventory.v1.json"
+          cp services/shared/omegafinal_product_fabric.v1.json \
+            "${GLOBALPIPELINES_CONTEXT}/services/shared/omegafinal_product_fabric.v1.json"
           cp config/treasury/pipeline-project-treasury.proposal.yaml \
             "${GLOBALPIPELINES_CONTEXT}/config/treasury/pipeline-project-treasury.proposal.yaml"
           cp config/treasury/treasury-accounts-global.yaml \
