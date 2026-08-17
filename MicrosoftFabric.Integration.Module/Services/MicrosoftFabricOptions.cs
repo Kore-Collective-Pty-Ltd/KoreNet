@@ -21,7 +21,15 @@ public sealed class MicrosoftFabricOptions
     [Required]
     public string SqlEndpointId { get; init; } = string.Empty;
 
+    [Required]
+    public string SqlEndpointServer { get; init; } = string.Empty;
+
+    [Required]
+    public string WarehouseName { get; init; } = string.Empty;
+
     public string ApiBaseUrl { get; init; } = "https://api.fabric.microsoft.com/v1/";
 
     public string Scope { get; init; } = "https://api.fabric.microsoft.com/.default";
+
+    public string SqlScope { get; init; } = "https://database.windows.net/.default";
 }
