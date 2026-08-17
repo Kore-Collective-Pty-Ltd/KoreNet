@@ -24,6 +24,10 @@ WORKSPACE_ID = "f57e12c3-9665-42da-8de8-e3b19bf3dd35"
 CAPACITY_ID = "b580ed50-b31f-4401-8ab6-a14510f65b4c"
 LAKEHOUSE_ID = "751692aa-538d-4d4d-83da-84c00e47f016"
 SQL_ENDPOINT_ID = "a7bccf30-9293-4fd4-a21f-346dbf1a1d97"
+LEDGER_RESOURCE_GROUP = "KoreNet"
+LEDGER_SQL_SERVER_NAME = "koresql0001"
+LEDGER_SQL_SERVER = f"{LEDGER_SQL_SERVER_NAME}.database.windows.net"
+LEDGER_DATABASE = "KoreNetFabricLedger"
 NAMESPACE = "default"
 DEPLOYMENT = "microsoftfabric-integration"
 SERVICE = "microsoftfabric-integration"
@@ -229,6 +233,34 @@ def preflight_authority() -> None:
         ) from error
 
 
+def verify_ledger_database() -> dict[str, Any]:
+    subscription_id = os.getenv("AZURE_SUBSCRIPTION_ID")
+    if not subscription_id:
+        raise RunbookError("AZURE_SUBSCRIPTION_ID is required")
+    url = (
+        f"https://management.azure.com/subscriptions/{subscription_id}"
+        f"/resourceGroups/{LEDGER_RESOURCE_GROUP}/providers/Microsoft.Sql/servers/"
+        f"{LEDGER_SQL_SERVER_NAME}/databases/{LEDGER_DATABASE}?api-version=2023-08-01-preview"
+    )
+    database = rest_json("GET", url, "https://management.azure.com/.default")
+    properties = (database or {}).get("properties", {})
+    if properties.get("status") != "Online":
+        raise RunbookError(
+            f"Azure SQL ledger database must be Online; status={properties.get('status')}"
+        )
+    if properties.get("isLedgerOn") is not True:
+        raise RunbookError(
+            "Azure SQL ledger database must have properties.isLedgerOn=true"
+        )
+    return {
+        "resourceId": database.get("id"),
+        "server": LEDGER_SQL_SERVER,
+        "database": LEDGER_DATABASE,
+        "status": properties["status"],
+        "isLedgerOn": properties["isLedgerOn"],
+    }
+
+
 def role_assignment(principal_id: str) -> dict[str, Any] | None:
     assignments = fabric_request(
         "GET", f"workspaces/{WORKSPACE_ID}/roleAssignments"
@@ -379,6 +411,9 @@ def main() -> int:
             "capacityId": CAPACITY_ID,
             "image": image,
             "workspaceRole": "Viewer",
+            "ledgerServer": LEDGER_SQL_SERVER,
+            "ledgerDatabase": LEDGER_DATABASE,
+            "ledgerAccess": "Microsoft Entra workload identity; read and verify only",
         }
         if parameters.get("execute") is not True:
             emit(
@@ -391,6 +426,7 @@ def main() -> int:
             return 0
 
         preflight_authority()
+        ledger_database_evidence = verify_ledger_database()
         arm_deploy(root, what_if=True)
         deployment = arm_deploy(root, what_if=False)
         outputs = deployment["properties"]["outputs"]
@@ -493,6 +529,7 @@ def main() -> int:
             mode="EXECUTE",
             plan=plan,
             evidence=evidence,
+            ledgerDatabaseEvidence=ledger_database_evidence,
             ledgerEvidence=ledger_evidence,
         )
         return 0
