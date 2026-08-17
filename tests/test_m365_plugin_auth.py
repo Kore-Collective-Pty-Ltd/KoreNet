@@ -123,6 +123,7 @@ def test_all_fastapi_plugin_routes_declare_auth_dependency():
         "/api/v1/graph/channel-context",
         "/api/v1/callbacks/events",
         "/api/v1/cluster/runtime-access",
+        "/api/v1/pipeline-project",
         "/api/v1/fabric/query",
         "/api/v1/postgres/schemas",
         "/api/v1/postgres/tables",

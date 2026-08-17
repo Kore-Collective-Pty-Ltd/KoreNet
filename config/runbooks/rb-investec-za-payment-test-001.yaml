@@ -146,6 +146,16 @@ credentialReadiness:
   liveAuthResult:
     production: "HTTP 401 (empty body) against https://openapi.investec.com/identity/v2/oauth2/token"
     sandbox: "HTTP 500 against https://openapisandbox.investec.com/identity/v2/oauth2/token"
+  codeHardeningApplied: >-
+    2026-08-16: InvestecOpenBankingService.cs now (1) trims retrieved Key Vault secret
+    values before use (a trailing newline/space in client_secret/api_key silently breaks
+    the Basic auth / x-api-key headers while looking correct in any log or diff), and
+    (2) surfaces the OAuth token response body on failure instead of discarding it via
+    EnsureSuccessStatusCode() (audit event InvestecAuthenticationFailed now carries
+    Investec's actual error detail). Neither of these confirms or fixes the credential/
+    environment issue itself - both close off code-side possibilities so the NEXT live
+    attempt's error detail is actually diagnostic. Re-run a live token request after this
+    lands to capture Investec's real error body before further account-holder escalation.
   requiredFromAccountHolder:
     - Confirm the investec-client-id/-client-secret/-api-key trio in koreconfigsa are current and un-revoked in Investec Online (Manage > Investec Developer > Individual Connections)
     - Confirm whether these credentials are intended for production or sandbox and reissue if mismatched
