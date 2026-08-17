@@ -153,7 +153,7 @@ def arm_deploy(root: Path, what_if: bool) -> dict[str, Any]:
     template = json.loads((root / ARM_TEMPLATE).read_text(encoding="utf-8-sig"))
     parameters = {
         "location": {"value": "eastus"},
-        "identityName": {"value": "uami-microsoftfabric-integration-korenet-prod"},
+        "identityName": {"value": "uami-msfabric-integration-korenet-prod"},
         "oidcIssuer": {
             "value": "https://eastus.oic.prod-aks.azure.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/8bed9bfc-568e-4ab7-b0f1-566e87288a6d/"
         },
@@ -185,7 +185,7 @@ def preflight_authority() -> None:
     identity_url = (
         f"https://management.azure.com/subscriptions/{subscription_id}/resourceGroups/{RESOURCE_GROUP}"
         "/providers/Microsoft.ManagedIdentity/userAssignedIdentities/"
-        "uami-microsoftfabric-integration-korenet-prod?api-version=2023-01-31"
+        "uami-msfabric-integration-korenet-prod?api-version=2023-01-31"
     )
     try:
         rest_json("GET", identity_url, "https://management.azure.com/.default")
