@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -92,6 +93,20 @@ BPM_TOGGLES = {
     "production-activation",
     "production-policy-activation",
 }
+REQUIRED_EQUIPMENT_FIELDS = {
+    "inventoryPayload",
+    "fleetPayload",
+    "assetRegistry",
+    "serverInventory",
+    "rackInventory",
+    "nodeInventory",
+    "hardwareSerialNumbers",
+    "assetTags",
+    "physicalTopologyDataset",
+    "physicalBlueprintPayload",
+    "networkTrunks",
+    "lightingTrunks",
+}
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -113,44 +128,124 @@ def _require(condition: bool, message: str) -> None:
         raise ValueError(message)
 
 
+def _canonical_sha256(value: object) -> str:
+    return hashlib.sha256(
+        json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+
 def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[str, Any]:
     contract_path = repo_root / "services/shared/omegafinal_product_fabric.v1.json"
     document = contract if contract is not None else _read_json(contract_path)
     inventory = _read_yaml(repo_root / "config/fleet/service-inventory.option3.yaml")
-    event_schema = _read_json(repo_root / "config/fleet/eventbus-message-schema.v1.json")
+    event_schema = _read_json(
+        repo_root / "config/fleet/eventbus-message-schema.v1.json"
+    )
+    planning_record = _read_json(repo_root / "config/pipeline-project-m365.json")
+    planning_map = _read_yaml(repo_root / "config/pipeline-project-domain-map.yaml")
+    observed_inventory = _read_json(
+        repo_root / "config/fleet/omegafinal-observed-software-inventory.v1.json"
+    )
 
-    _require(document.get("schema") == "korenet.omegafinal-product-fabric/v1", "unsupported product-fabric schema")
-    _require(document.get("executionMode") == "human-rbac-and-bpm", "product fabric must use human RBAC and BPM controls")
+    _require(
+        document.get("schema") == "korenet.omegafinal-product-fabric/v1",
+        "unsupported product-fabric schema",
+    )
+    _require(
+        document.get("executionMode") == "human-rbac-and-bpm",
+        "product fabric must use human RBAC and BPM controls",
+    )
 
     governance = document.get("governance") or {}
-    _require(governance.get("agentAuthorityMutation") is False, "agent authority mutation must remain disabled")
-    for key in ("autonomousPayment", "autonomousSettlement", "autonomousMint", "autonomousBurn", "autonomousBridge"):
+    _require(
+        governance.get("agentAuthorityMutation") is False,
+        "agent authority mutation must remain disabled",
+    )
+    for key in (
+        "autonomousPayment",
+        "autonomousSettlement",
+        "autonomousMint",
+        "autonomousBurn",
+        "autonomousBridge",
+    ):
         _require(governance.get(key) is False, f"{key} must remain false")
     gate = governance.get("stateChangeGate") or {}
-    _require(gate.get("scope") == "AI_AUTOMATION_AND_INFRASTRUCTURE_DEPLOYMENT_ONLY", "runbook gate scope must exclude ordinary human UI actions")
-    _require(gate.get("confirmationPhraseRequired") is True, "confirmation phrase gate is required")
+    _require(
+        gate.get("scope") == "AI_AUTOMATION_AND_INFRASTRUCTURE_DEPLOYMENT_ONLY",
+        "runbook gate scope must exclude ordinary human UI actions",
+    )
+    _require(
+        gate.get("confirmationPhraseRequired") is True,
+        "confirmation phrase gate is required",
+    )
     _require(gate.get("pnrPreflightRequired") is True, "PNR preflight is required")
-    _require(gate.get("killSwitch") == "supreme-fail-closed", "kill switch must remain supreme and fail-closed")
+    _require(
+        gate.get("killSwitch") == "supreme-fail-closed",
+        "kill switch must remain supreme and fail-closed",
+    )
     human_ui = governance.get("humanUi") or {}
-    _require(human_ui.get("runbookGateRequired") is False, "ordinary human UI actions cannot require a runbook gate")
-    _require(human_ui.get("ordinaryActions") == "HUMAN_RBAC", "ordinary human UI actions must use RBAC")
-    _require(human_ui.get("approvalActions") == "BPM_APPROVAL", "approval actions must use BPM")
+    _require(
+        human_ui.get("runbookGateRequired") is False,
+        "ordinary human UI actions cannot require a runbook gate",
+    )
+    _require(
+        human_ui.get("ordinaryActions") == "HUMAN_RBAC",
+        "ordinary human UI actions must use RBAC",
+    )
+    _require(
+        human_ui.get("approvalActions") == "BPM_APPROVAL",
+        "approval actions must use BPM",
+    )
 
     shared = document.get("sharedIntegration") or {}
     trunks = shared.get("transportTrunks") or {}
     required_trunks = set(trunks.get("required") or [])
-    _require(required_trunks == REQUIRED_TRUNKS, f"transport trunks mismatch: {sorted(required_trunks ^ REQUIRED_TRUNKS)}")
+    _require(
+        required_trunks == REQUIRED_TRUNKS,
+        f"transport trunks mismatch: {sorted(required_trunks ^ REQUIRED_TRUNKS)}",
+    )
     bindings = trunks.get("bindings") or {}
     _require(set(bindings) == REQUIRED_TRUNKS, "every trunk requires one binding")
     for trunk, binding in bindings.items():
         _require(bool(binding.get("primary")), f"{trunk} primary transport is missing")
-        _require(bool(binding.get("fallback")), f"{trunk} fallback transport is missing")
-        _require(bool(binding.get("contract")), f"{trunk} contract reference is missing")
+        _require(
+            bool(binding.get("fallback")), f"{trunk} fallback transport is missing"
+        )
+        _require(
+            bool(binding.get("contract")), f"{trunk} contract reference is missing"
+        )
 
     surfaces = shared.get("clientSurfaces") or {}
-    _require(set(surfaces) == REQUIRED_SURFACES, "client surfaces must cover M365, GitHub Copilot, Teams and chat.korenet.cloud")
-    _require((shared.get("agentAndToolSurface") or {}).get("grantMutation") is False, "product integration cannot mutate agent grants")
-    _require((shared.get("pipeline") or {}).get("deploymentCommit") == "RUNBOOK_GATED", "deployment commit must remain runbook-gated")
+    _require(
+        set(surfaces) == REQUIRED_SURFACES,
+        "client surfaces must cover M365, GitHub Copilot, Teams and chat.korenet.cloud",
+    )
+    _require(
+        (shared.get("agentAndToolSurface") or {}).get("grantMutation") is False,
+        "product integration cannot mutate agent grants",
+    )
+    _require(
+        (shared.get("pipeline") or {}).get("deploymentCommit") == "RUNBOOK_GATED",
+        "deployment commit must remain runbook-gated",
+    )
+    autonomy = shared.get("autonomyOrchestration") or {}
+    _require(
+        autonomy.get("writeDisposition") == "BPM_PROCESS_STARTED",
+        "autonomy interface writes must start BPM",
+    )
+    _require(
+        autonomy.get("directRunbookFromInterface") is False,
+        "autonomy interfaces cannot execute runbooks directly",
+    )
+    _require(
+        set(autonomy.get("gates") or [])
+        == {"pnr-preflight", "kill-switch", "confirmation-phrase"},
+        "autonomy gates are incomplete",
+    )
+    _require(
+        (autonomy.get("evidence") or {}).get("deployment") != "DEPLOYED_VERIFIED",
+        "deployment cannot be marked verified before live evidence refresh",
+    )
 
     pipeline_references = (shared.get("pipeline") or {}).get("references") or []
     _require(
@@ -174,6 +269,100 @@ def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[st
             (repo_root / reference).exists(),
             f"top-level reference does not exist: {name}={reference}",
         )
+
+    planning_binding = planning_map.get("planningRecord") or {}
+    planning_bytes = (repo_root / "config/pipeline-project-m365.json").read_bytes()
+    _require(
+        hashlib.sha256(planning_bytes).hexdigest() == planning_binding.get("sha256"),
+        "PipelineProject planning record hash mismatch",
+    )
+    _require(
+        planning_record.get("status") == "planning",
+        "PipelineProject must remain planning",
+    )
+    verification = planning_record.get("verification") or {}
+    _require(
+        verification and all(value is False for value in verification.values()),
+        "PipelineProject cannot claim unverified readiness",
+    )
+
+    equipment_fabric = document.get("equipmentAndSoftwareFabric") or {}
+    software = equipment_fabric.get("softwareInventory") or {}
+    inventory_hash = observed_inventory.get("payloadSha256")
+    inventory_without_hash = dict(observed_inventory)
+    inventory_without_hash.pop("payloadSha256", None)
+    _require(
+        inventory_hash == _canonical_sha256(inventory_without_hash),
+        "observed software inventory payload hash is invalid",
+    )
+    _require(
+        software.get("payloadSha256") == inventory_hash,
+        "OmegaFinal software inventory hash binding mismatch",
+    )
+    _require(
+        software.get("capturedAtUtc") == observed_inventory.get("capturedAtUtc"),
+        "OmegaFinal software inventory timestamp binding mismatch",
+    )
+    expected_counts = {
+        "workloads": len(observed_inventory.get("workloads") or []),
+        "images": len(observed_inventory.get("images") or []),
+        "ingresses": len(observed_inventory.get("ingresses") or []),
+        "cloudNodes": len(observed_inventory.get("cloudNodes") or []),
+        "namespaces": len(
+            {
+                row.get("namespace")
+                for row in (observed_inventory.get("workloads") or [])
+                + (observed_inventory.get("ingresses") or [])
+            }
+        ),
+    }
+    _require(
+        observed_inventory.get("counts") == expected_counts,
+        "observed inventory counts drift",
+    )
+    _require(
+        software.get("counts") == expected_counts, "OmegaFinal software counts drift"
+    )
+    _require(
+        all(
+            node.get("classification")
+            == "LOGICAL_CLOUD_NODE_NOT_PHYSICAL_ASSET_EVIDENCE"
+            for node in observed_inventory.get("cloudNodes") or []
+        ),
+        "cloud nodes cannot be represented as physical asset evidence",
+    )
+
+    physical = equipment_fabric.get("physicalEquipment") or {}
+    _require(
+        physical.get("status") == "MISSING_AUTHORITATIVE_SOURCE",
+        "physical equipment must fail closed",
+    )
+    _require(
+        physical.get("noFabrication") is True,
+        "physical equipment no-fabrication rule is required",
+    )
+    requests = physical.get("missingSourceRequests") or []
+    request_fields = {str(item.get("field")) for item in requests}
+    _require(
+        request_fields == REQUIRED_EQUIPMENT_FIELDS,
+        "physical equipment missing-source coverage drift",
+    )
+    _require(
+        all(
+            item.get("evidenceStatus") == "NOT_VERIFIED"
+            and item.get("requiredSourceType")
+            for item in requests
+        ),
+        "physical equipment requests must remain unverified and name a source type",
+    )
+    planning_equipment = planning_record.get("equipmentFleetFabric") or {}
+    _require(
+        all(
+            planning_equipment.get(field) == "NOT_VERIFIED"
+            for field in REQUIRED_EQUIPMENT_FIELDS
+        ),
+        "PipelineProject physical equipment fields must remain NOT_VERIFIED",
+    )
 
     integration_catalog = document.get("integrationCatalog") or {}
     _require(
@@ -213,7 +402,9 @@ def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[st
                     f"{key} evidence reference does not exist: {reference}",
                 )
             for topic in entry.get("eventTopics") or []:
-                _require(topic in topics, f"{key} references unknown EventBus topic {topic}")
+                _require(
+                    topic in topics, f"{key} references unknown EventBus topic {topic}"
+                )
             if maturity != "DEPLOYED_INTERNAL":
                 _require(
                     bool(entry.get("blockingGaps")),
@@ -223,29 +414,51 @@ def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[st
     products = document.get("products") or []
     product_keys = [str(product.get("key")) for product in products]
     _require(len(product_keys) == len(set(product_keys)), "product keys must be unique")
-    _require(set(product_keys) == REQUIRED_PRODUCTS, f"product coverage mismatch: {sorted(set(product_keys) ^ REQUIRED_PRODUCTS)}")
+    _require(
+        set(product_keys) == REQUIRED_PRODUCTS,
+        f"product coverage mismatch: {sorted(set(product_keys) ^ REQUIRED_PRODUCTS)}",
+    )
 
     toggle_count = 0
     for product in products:
         key = str(product["key"])
-        _require(product.get("inherits") == "sharedIntegration", f"{key} must inherit sharedIntegration")
+        _require(
+            product.get("inherits") == "sharedIntegration",
+            f"{key} must inherit sharedIntegration",
+        )
         _require(bool(product.get("panels")), f"{key} must expose at least one panel")
         for service_ref in product.get("serviceRefs") or []:
-            _require(service_ref in inventory_keys, f"{key} references unknown service {service_ref}")
+            _require(
+                service_ref in inventory_keys,
+                f"{key} references unknown service {service_ref}",
+            )
         for topic in product.get("eventTopics") or []:
-            _require(topic in topics, f"{key} references unknown EventBus topic {topic}")
+            _require(
+                topic in topics, f"{key} references unknown EventBus topic {topic}"
+            )
         seen_toggles: set[str] = set()
         for toggle in product.get("toggles") or []:
             toggle_count += 1
             toggle_key = str(toggle.get("key"))
-            _require(toggle_key and toggle_key not in seen_toggles, f"{key} has duplicate or empty toggle {toggle_key}")
+            _require(
+                toggle_key and toggle_key not in seen_toggles,
+                f"{key} has duplicate or empty toggle {toggle_key}",
+            )
             seen_toggles.add(toggle_key)
             mode = toggle.get("mode")
-            _require(mode in ALLOWED_TOGGLE_MODES, f"{key}.{toggle_key} has invalid mode {mode}")
+            _require(
+                mode in ALLOWED_TOGGLE_MODES,
+                f"{key}.{toggle_key} has invalid mode {mode}",
+            )
             if toggle.get("financial") is True:
-                _require(toggle.get("autonomous") is False, f"{key}.{toggle_key} financial control must set autonomous=false")
+                _require(
+                    toggle.get("autonomous") is False,
+                    f"{key}.{toggle_key} financial control must set autonomous=false",
+                )
             if toggle_key in BPM_TOGGLES:
-                _require(mode == "BPM_APPROVAL", f"{key}.{toggle_key} must use BPM approval")
+                _require(
+                    mode == "BPM_APPROVAL", f"{key}.{toggle_key} must use BPM approval"
+                )
 
     return {
         "valid": True,
@@ -255,13 +468,19 @@ def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[st
         "trunks": len(required_trunks),
         "clientSurfaces": len(surfaces),
         "integrations": integration_count,
-        "serviceReferences": len({ref for product in products for ref in product.get("serviceRefs") or []}),
+        "serviceReferences": len(
+            {ref for product in products for ref in product.get("serviceRefs") or []}
+        ),
+        "observedSoftware": expected_counts,
+        "physicalEquipmentStatus": physical["status"],
     }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument(
+        "--repo-root", type=Path, default=Path(__file__).resolve().parents[1]
+    )
     args = parser.parse_args()
     print(json.dumps(validate(args.repo_root.resolve()), sort_keys=True))
     return 0

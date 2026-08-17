@@ -430,7 +430,7 @@ jobs:
             dockerfile: treasury-dashboard-build/Dockerfile
             image: treasury-dashboard-build
           - service: v13api
-            context: v13api
+            context: .
             dockerfile: v13api/Dockerfile
             image: v13api
           - service: verify
