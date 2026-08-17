@@ -228,6 +228,8 @@ const OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID =
   'RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001';
 const TREASURY_MIRROR_IMAGE_BUILD_RUNBOOK_ID = 'RB-TREASURY-MIRROR-IMAGE-BUILD-001';
 const TREASURY_MIRROR_ROLLOUT_RUNBOOK_ID = 'RB-TREASURY-MIRROR-ROLLOUT-001';
+const KOREORACLE_REPAIR_RUNBOOK_ID = 'RB-KOREORACLE-REPAIR-001';
+const MICROSOFT_FABRIC_E2E_RUNBOOK_ID = 'RB-MICROSOFT-FABRIC-E2E-001';
 const BENJII_DASHBOARD_ROLLOUT_RUNBOOK_ID = 'RB-BENJII-DASHBOARD-ROLLOUT-001';
 const ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID = 'RB-ADO-MCP-FLEET-PIPELINE-SETUP-001';
 const COPILOT_PRIME_CATALOG_DEPLOY_RUNBOOK_ID = 'RB-COPILOT-PRIME-CATALOG-DEPLOY-001';
@@ -3266,6 +3268,46 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Applies only the reviewed TOS ConfigMap, rolls three immutable digests, verifies Kubernetes health and the read-only mirror contract, and restores prior resources on failure.',
   },
   {
+    runbookId: KOREORACLE_REPAIR_RUNBOOK_ID,
+    title: 'KoreOracle Entra and MCP Repair',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KOREORACLE_REPAIR', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['backendImage', 'mcpImage', 'manifestSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KOREORACLE-REPAIR-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Adds one deterministic read-only Entra app role and managed-identity assignment, removes legacy HMAC JWT configuration, enables PNR preflight, rolls two immutable digests, verifies MCP price evidence, and restores Kubernetes plus Entra on failure.',
+  },
+  {
+    runbookId: MICROSOFT_FABRIC_E2E_RUNBOOK_ID,
+    title: 'Microsoft Fabric E2E Integration Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MICROSOFT_FABRIC_E2E', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['image', 'manifestSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Provisions a dedicated AKS Workload Identity, assigns Viewer on the verified KoreNet Fabric workspace, rolls an immutable module image, verifies workspace/capacity/Lakehouse/SQL evidence, and rolls back Kubernetes plus the Fabric role on failure.',
+  },
+  {
     runbookId: BENJII_DASHBOARD_ROLLOUT_RUNBOOK_ID,
     title: 'Benjii Dashboard Isolated Argo-Safe Rollout',
     registered: true,
@@ -4632,6 +4674,42 @@ function createMcpServer(): McpServer {
               setsCustomerVisible: false,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Digest-pinned, dual-manifest-bound, health-gated, mirror-contract-verified, and rollback-capable.',
+            },
+            {
+              runbookId: KOREORACLE_REPAIR_RUNBOOK_ID,
+              title: 'KoreOracle Entra and MCP Repair',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_koreoracle_repair_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-KOREORACLE-REPAIR-001',
+              requiredParams: ['backendImage', 'mcpImage', 'manifestSha256', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Exact-identity Entra role assignment plus immutable backend/MCP rollout with authenticated readiness, MAD price evidence, and dual rollback.',
+            },
+            {
+              runbookId: MICROSOFT_FABRIC_E2E_RUNBOOK_ID,
+              title: 'Microsoft Fabric E2E Integration Rollout',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_microsoft_fabric_e2e_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-MICROSOFT-FABRIC-E2E-001',
+              requiredParams: ['image', 'manifestSha256', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Viewer-only Fabric authorization and immutable Workload Identity deployment with real workspace, capacity, Lakehouse, and SQL endpoint evidence.',
             },
             {
               runbookId: BENJII_DASHBOARD_ROLLOUT_RUNBOOK_ID,
@@ -6405,6 +6483,26 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Treasury mirror rollout diagnostics.`);
+      }
+    } else if (runbookId === KOREORACLE_REPAIR_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_koreoracle_repair_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review KoreOracle Entra, backend, MCP, and rollback diagnostics.`);
+      }
+    } else if (runbookId === MICROSOFT_FABRIC_E2E_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_microsoft_fabric_e2e_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Microsoft Fabric identity, workspace authorization, rollout, and rollback diagnostics.`);
       }
     } else if (runbookId === BENJII_DASHBOARD_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
