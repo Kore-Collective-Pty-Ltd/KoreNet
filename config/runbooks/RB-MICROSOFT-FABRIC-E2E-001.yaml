@@ -24,7 +24,7 @@ spec:
     - server-side Kubernetes dry-run
     - workspace, capacity, Lakehouse, and SQL endpoint verification
     - real-time SignalR notification hub (/hubs/fabric-notifications) for ledger and job status events
-    - fail-closed Azure SQL database preflight requiring status Online and isLedgerOn true
-    - dedicated Azure SQL ledger verification via Microsoft Entra Workload Identity (sys.database_ledger_digest_locations, sys.sp_verify_database_ledger_from_digest_storage)
-    - Azure SQL contained user is pre-provisioned with read and ledger-verification permissions only
+    - fail-closed Azure PostgreSQL secret preflight bound to korenetprog/korenet_fabric
+    - read-only reconciliation of ledger.ledger_entries against ledger.ledger_accounts
+    - zero currency mismatches and zero latest-balance mismatches required
     - Kubernetes and Fabric-role rollback on failure
