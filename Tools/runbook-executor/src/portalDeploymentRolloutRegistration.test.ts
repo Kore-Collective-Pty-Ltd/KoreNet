@@ -8,7 +8,7 @@ const cases = [
     disable: 'RUNBOOK_DISABLE_KCM2_CARDPORTAL_ROLLOUT_001',
     deployment: 'cardportal',
     container: 'cardportal',
-    repository: 'korenet/cardportal',
+    imagePrefix: 'korenetsacr.azurecr.io/korenet/cardportal:',
     rollback: 'korenetsacr.azurecr.io/korenet/cardportal:m365-20260727',
     spec: 'rb-kcm2-cardportal-rollout-001.yaml',
   },
@@ -18,9 +18,20 @@ const cases = [
     disable: 'RUNBOOK_DISABLE_KORETRADEX_PLATFORM_ROLLOUT_001',
     deployment: 'koretradex-platform',
     container: 'koretradex-platform',
-    repository: 'koretradex-platform',
+    imagePrefix: 'korenetsacr.azurecr.io/koretradex-platform:',
     rollback: 'korenetsacr.azurecr.io/koretradex-platform:1.0.0',
     spec: 'rb-koretradex-platform-rollout-001.yaml',
+  },
+  {
+    id: 'RB-CRM-PORTAL-ROLLOUT-001',
+    constant: 'CRM_PORTAL_ROLLOUT_RUNBOOK_ID',
+    disable: 'RUNBOOK_DISABLE_CRM_PORTAL_ROLLOUT_001',
+    deployment: 'crm-portal',
+    container: 'crm-portal',
+    imagePrefix: 'korenetsacr.azurecr.io/crm-portal@sha256:',
+    rollback:
+      'korenetsacr.azurecr.io/crm-portal@sha256:2b67cea6e9fd22910e7fb5f5b4f08c432ce64c9d630164bc295c91aeefae8311',
+    spec: 'rb-crm-portal-rollout-001.yaml',
   },
 ];
 
@@ -55,8 +66,8 @@ describe.each(cases)('$id registration', (item) => {
   test('pins exact deployment, container, image namespace, and rollback', () => {
     expect(handler).toContain(`deployment: '${item.deployment}'`);
     expect(handler).toContain(`container: '${item.container}'`);
-    expect(handler).toContain(`imagePrefix: 'korenetsacr.azurecr.io/${item.repository}:'`);
-    expect(handler).toContain(`rollbackImage: '${item.rollback}'`);
+    expect(handler).toContain(`imagePrefix: '${item.imagePrefix}'`);
+    expect(handler).toContain(item.rollback);
     expect(handler).toContain('anti-reversion image verification failed');
     expect(handler).toContain("'deployment', definition.deployment");
     expect(handler).not.toMatch(
@@ -78,9 +89,10 @@ describe.each(cases)('$id registration', (item) => {
   });
 });
 
-test('binds both runbooks to the common dispatcher and infrastructure error route', () => {
+test('binds all portal runbooks to the common dispatcher and infrastructure error route', () => {
   expect(source).toContain(
-    'runbookId === KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID\n' +
+    'runbookId === CRM_PORTAL_ROLLOUT_RUNBOOK_ID\n' +
+      '      || runbookId === KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID\n' +
       '      || runbookId === KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID',
   );
   expect(source).toContain(

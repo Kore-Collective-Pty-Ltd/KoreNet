@@ -2,6 +2,8 @@ using System.Collections.Concurrent;
 using Azure.Core;
 using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 
 namespace KoreNet.API.Services.AbnAmro;
 
@@ -9,12 +11,72 @@ public sealed record AbnAmroCredentialSnapshot(
     string? ClientId,
     string? ClientSecret,
     string? ApiKey,
-    string BaseUrl)
+    string BaseUrl,
+    string? AuthUrl = null,
+    string? Scope = null,
+    string? TransportCertificateBase64 = null,
+    string? TransportCertificatePassword = null)
 {
     public bool IsConfigured =>
         !string.IsNullOrWhiteSpace(ClientId)
-        && !string.IsNullOrWhiteSpace(ClientSecret)
-        && !string.IsNullOrWhiteSpace(ApiKey);
+        && !string.IsNullOrWhiteSpace(ApiKey)
+        && !string.IsNullOrWhiteSpace(TransportCertificateBase64);
+
+    public X509Certificate2 LoadTransportCertificate()
+    {
+        if (string.IsNullOrWhiteSpace(TransportCertificateBase64))
+        {
+            throw new InvalidOperationException("ABN AMRO mTLS transport certificate is not configured.");
+        }
+
+        byte[] pfxBytes;
+        try
+        {
+            pfxBytes = Convert.FromBase64String(TransportCertificateBase64.Trim());
+        }
+        catch (FormatException ex)
+        {
+            throw new InvalidOperationException(
+                "ABN AMRO transport certificate is not valid base64 PKCS#12 material.", ex);
+        }
+
+        X509Certificate2 certificate;
+        try
+        {
+            certificate = X509CertificateLoader.LoadPkcs12(pfxBytes, TransportCertificatePassword);
+        }
+        catch (CryptographicException ex)
+        {
+            throw new InvalidOperationException(
+                "ABN AMRO transport certificate could not be loaded.", ex);
+        }
+
+        if (!certificate.HasPrivateKey)
+        {
+            certificate.Dispose();
+            throw new InvalidOperationException("ABN AMRO transport certificate has no private key.");
+        }
+
+        var hasClientAuthentication = certificate.Extensions
+            .OfType<X509EnhancedKeyUsageExtension>()
+            .SelectMany(extension => extension.EnhancedKeyUsages.Cast<Oid>())
+            .Any(oid => oid.Value == "1.3.6.1.5.5.7.3.2");
+        if (!hasClientAuthentication)
+        {
+            certificate.Dispose();
+            throw new InvalidOperationException(
+                "ABN AMRO transport certificate is missing the Client Authentication EKU.");
+        }
+
+        var now = DateTime.UtcNow;
+        if (now < certificate.NotBefore.ToUniversalTime() || now > certificate.NotAfter.ToUniversalTime())
+        {
+            certificate.Dispose();
+            throw new InvalidOperationException("ABN AMRO transport certificate is not currently valid.");
+        }
+
+        return certificate;
+    }
 }
 
 public interface IAbnAmroCredentialProvider
@@ -26,9 +88,13 @@ public interface IAbnAmroCredentialProvider
     Task<string[]> StoreAsync(
         AbnAmroRail rail,
         string clientId,
-        string clientSecret,
+        string? clientSecret,
         string apiKey,
         string baseUrl,
+        string authUrl,
+        string scope,
+        string transportCertificateBase64,
+        string? transportCertificatePassword,
         CancellationToken cancellationToken = default);
 
     void Invalidate(AbnAmroRail rail);
@@ -86,19 +152,35 @@ public sealed class AbnAmroCredentialProvider : IAbnAmroCredentialProvider
     public async Task<string[]> StoreAsync(
         AbnAmroRail rail,
         string clientId,
-        string clientSecret,
+        string? clientSecret,
         string apiKey,
         string baseUrl,
+        string authUrl,
+        string scope,
+        string transportCertificateBase64,
+        string? transportCertificatePassword,
         CancellationToken cancellationToken = default)
     {
         var prefix = AbnAmroApiCredentialResolver.SecretPrefix(rail);
         var values = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             [$"{prefix}-CLIENT-ID"] = clientId,
-            [$"{prefix}-CLIENT-SECRET"] = clientSecret,
             [$"{prefix}-API-KEY"] = apiKey,
             [$"{prefix}-API-BASE-URL"] = baseUrl,
+            [$"{prefix}-AUTH-URL"] = authUrl,
+            [$"{prefix}-SCOPE"] = scope,
+            [$"{prefix}-TRANSPORT-CERTIFICATE"] = transportCertificateBase64,
         };
+
+        if (!string.IsNullOrWhiteSpace(clientSecret))
+        {
+            values[$"{prefix}-CLIENT-SECRET"] = clientSecret;
+        }
+
+        if (!string.IsNullOrWhiteSpace(transportCertificatePassword))
+        {
+            values[$"{prefix}-TRANSPORT-CERTIFICATE-PASSWORD"] = transportCertificatePassword;
+        }
 
         foreach (var pair in values)
         {
@@ -135,7 +217,11 @@ public sealed class AbnAmroCredentialProvider : IAbnAmroCredentialProvider
             values[0] ?? AbnAmroApiCredentialResolver.ResolveClientId(_configuration, rail),
             values[1] ?? AbnAmroApiCredentialResolver.ResolveClientSecret(_configuration, rail),
             values[2] ?? AbnAmroApiCredentialResolver.ResolveApiKey(_configuration, rail),
-            values[3] ?? AbnAmroApiCredentialResolver.ResolveBaseUrl(_configuration, rail));
+            values[3] ?? AbnAmroApiCredentialResolver.ResolveBaseUrl(_configuration, rail),
+            values[4] ?? AbnAmroApiCredentialResolver.ResolveAuthUrl(_configuration, rail),
+            values[5] ?? AbnAmroApiCredentialResolver.ResolveScope(_configuration, rail),
+            values[6] ?? AbnAmroApiCredentialResolver.ResolveTransportCertificate(_configuration, rail),
+            values[7] ?? AbnAmroApiCredentialResolver.ResolveTransportCertificatePassword(_configuration, rail));
     }
 
     private async Task LoadSecretAsync(

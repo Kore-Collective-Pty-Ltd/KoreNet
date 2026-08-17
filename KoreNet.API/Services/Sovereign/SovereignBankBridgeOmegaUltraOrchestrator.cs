@@ -131,7 +131,7 @@ public sealed class SovereignBankBridgeOmegaUltraOrchestrator : ISovereignBankBr
             ?? httpContext.Request.Headers["X-Correlation-Id"].FirstOrDefault()
             ?? $"SOV-BB-OMEGA-{Guid.NewGuid():N}"[..24].ToUpperInvariant();
         var koreId = request.KoreId ?? request.EntityId ?? "SOVEREIGN-ECOSYSTEM";
-        var uetr = request.Uetr ?? Guid.NewGuid().ToString();
+        var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
         var swift = (request.SwiftCode ?? "FIRNZAJJ").Trim().ToUpperInvariant();
 
         var result = new SovereignBankBridgeEcosystemResult { CorrelationId = correlationId };
@@ -221,8 +221,20 @@ public sealed class SovereignBankBridgeOmegaUltraOrchestrator : ISovereignBankBr
         switch (phase)
         {
             case "ENHANCE":
+            {
                 await _auditTrail.LogAsync("OmniFinal.ENHANCE", new { koreId, uetr, swift, correlationId });
-                return (swift.Length >= 8, new { enhanced = true, swift }, 200);
+                // FAIL-CLOSED: a well-formed SWIFT/BIC code is not settlement evidence; require the
+                // same verified settlement standard as every other phase in this switch.
+                var enhanceSettlement = await _settlementRepo.GetByPaymentIdAsync(koreId);
+                var enhanceVerified = IsSettlementVerified(enhanceSettlement);
+                return (enhanceVerified, new
+                {
+                    enhanced = enhanceVerified,
+                    glPosted = enhanceSettlement?.GlPosted,
+                    settlementStatus = enhanceSettlement?.Status,
+                    swift,
+                }, enhanceVerified ? 200 : 422);
+            }
             case "ORCHESTRATE":
             {
                 var existing = await _settlementRepo.GetByPaymentIdAsync(koreId);

@@ -13,6 +13,7 @@ Verifies that ``load_hub_catalog``:
 from __future__ import annotations
 
 import json
+import logging
 import sys
 import types
 from pathlib import Path
@@ -55,6 +56,30 @@ def test_ok_when_required_surface_present_and_deployed(tmp_path: Path):
     assert kt["required"] is True
     # probeUrl = baseUrl + statusPath
     assert kt["probeUrl"] == "https://api.korenet.cloud/api/v1/fleet/agents"
+
+
+def test_missing_optional_vscode_overlay_does_not_warn(tmp_path: Path, caplog):
+    _write_hub(tmp_path, [
+        {"key": "korenet-tools", "kind": "Plugin", "tier": "WriteGated", "deployed": True,
+         "required": True, "defaultBaseUrl": "https://api.korenet.cloud"},
+    ])
+    with caplog.at_level(logging.WARNING, logger="korenet.chat-gateway.tools"):
+        cat = load_hub_catalog(_settings(tmp_path))
+    assert cat["status"] == "ok"
+    assert not any(record.message == "hub file unreadable" for record in caplog.records)
+
+
+def test_malformed_optional_vscode_overlay_still_warns(tmp_path: Path, caplog):
+    _write_hub(tmp_path, [
+        {"key": "korenet-tools", "kind": "Plugin", "tier": "WriteGated", "deployed": True,
+         "required": True, "defaultBaseUrl": "https://api.korenet.cloud"},
+    ])
+    (tmp_path / ".vscode").mkdir()
+    (tmp_path / ".vscode" / "mcp.json").write_text("{not-json", encoding="utf-8")
+    with caplog.at_level(logging.WARNING, logger="korenet.chat-gateway.tools"):
+        cat = load_hub_catalog(_settings(tmp_path))
+    assert cat["status"] == "ok"
+    assert any(record.message == "hub file unreadable" for record in caplog.records)
 
 
 def test_degraded_when_hub_file_absent(tmp_path: Path):

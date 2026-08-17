@@ -26,10 +26,10 @@ spec:
     host: kcm1.korenet.cloud
     sourceCommit: fe444094f3
     previousBackend:
-      service: crm-portal
-      port: 8080
-    targetBackend:
       service: kcm1-controlcenter-bridge
+      port: 80
+    targetBackend:
+      service: kcm1-frontend
       port: 80
   validation:
     kubernetes:
@@ -42,15 +42,15 @@ spec:
       - /payroll-readiness
     requiredBundleSignals:
       - payroll-readiness
-      - KCM1 Payroll Readiness
+      - KCM1 & KCM2 Payroll Readiness
       - RB-KCM1-PAYROLL-READINESS-001
       - STOP CONDITION
     propagationWindowSeconds: 180
   rollback:
     enabled: true
     restoreBackend:
-      service: crm-portal
-      port: 8080
+      service: kcm1-controlcenter-bridge
+      port: 80
   audit:
     topic: korenet-infrastructure-errors
     teamsAlert: true

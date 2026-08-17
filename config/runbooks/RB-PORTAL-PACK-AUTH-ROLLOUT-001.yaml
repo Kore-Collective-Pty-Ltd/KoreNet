@@ -25,8 +25,10 @@ target:
 background: >-
   GET /packs/{tenant_id}/download had no authentication and served
   CREDENTIALS.txt (client_id, client_secret, HS256 JWT secret, minted bearer)
-  plus certificates/PFX_PASSPHRASE.txt to anonymous callers. Tenant IDs were
-  enumerable from the public home page and /packs. Ingress logs confirmed 74
+  plus certificates/PFX_PASSPHRASE.txt to anonymous callers. The public
+  /packs index also disclosed tenant names, subdomains, SWIFT identifiers,
+  limits, scopes, issue/expiry dates, pack sizes, and credential contents.
+  Ingress logs confirmed 74
   successful downloads in 7 days from 73 distinct external IPs across 10
   tenants. This runbook rolls out the fix that requires a signed-in tenant
   session and returns 404 (not 403) so the endpoint cannot enumerate packs.
@@ -55,9 +57,11 @@ executionIntent:
 verification:
   - serverSideDryRun
   - rolloutStatus
+  - publicHttpsEdgeVerification
   - portalHomeStillReturns200        # customer-visible invariant, gated before success
   - anonymousPackDownloadReturns404  # proves the fix is live
-  - packsIndexStillReturns200
+  - anonymousPacksIndexReturns404
+  - authenticatedTenantSeesOnlyOwnPack
 
 rollback:
   strategy: kubectl-rollout-undo-to-previous-revision
@@ -66,3 +70,4 @@ rollback:
 implementation:
   executionPath: python-script
   scriptPath: Scripts/rb_portal_pack_auth_rollout_001.py
+  rbac: named deployment only; no pod listing, exec, or port-forward authority

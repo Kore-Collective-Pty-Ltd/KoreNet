@@ -39,9 +39,14 @@ def test_portal_contract_uses_canonical_hosts():
             "url": "https://ncd.korenet.cloud",
         },
         "trading": {
-            "label": "KoreTradeX",
-            "service": "koretradex-platform",
+            "label": "Tier One Trading Platform",
+            "service": "trading-platform",
             "url": "https://trading.korenet.cloud",
+        },
+        "koretradex": {
+            "label": "KoreTradeX Trade Finance",
+            "service": "koretradex-platform",
+            "url": "https://koretradex.korenet.cloud",
         },
     }
 
@@ -68,6 +73,7 @@ def test_overview_reports_missing_routes_and_unprobed_peers():
         "controlCenter",
         "overview",
         "gaps",
+        "productFabric",
         "autohealProposal",
     }
 
@@ -94,9 +100,34 @@ def test_probe_failure_is_returned_as_degraded_evidence(monkeypatch):
     monkeypatch.setattr("ecosystem_control_center.urllib.request.urlopen", fail)
     result = probe_portals("kcm2", timeout_seconds=0.1)
 
-    assert set(result) == {"kcm1", "ncd", "trading"}
+    assert set(result) == {"kcm1", "ncd", "trading", "koretradex"}
     assert all(item["reachable"] is False for item in result.values())
     assert all("network unavailable" in item["error"] for item in result.values())
+
+
+def test_probe_falls_back_to_healthz_when_health_route_is_missing(monkeypatch):
+    import urllib.error
+
+    class _FakeResponse:
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_exc):
+            return False
+
+    def fake_urlopen(request, timeout=None, context=None):
+        if request.full_url.endswith("/health"):
+            raise urllib.error.HTTPError(request.full_url, 404, "Not Found", {}, None)
+        return _FakeResponse()
+
+    monkeypatch.setattr("ecosystem_control_center.urllib.request.urlopen", fake_urlopen)
+    result = probe_portals("kcm2", timeout_seconds=0.1)
+
+    assert set(result) == {"kcm1", "ncd", "trading", "koretradex"}
+    assert all(item["reachable"] is True for item in result.values())
+    assert all(item["url"].endswith("/healthz") for item in result.values())
 
 
 def test_probe_rejects_unbounded_timeout():
@@ -115,7 +146,7 @@ def test_flask_adapter_registers_one_authorized_contract():
     register_flask_control_center(app, "ncd", authorize)
     client = app.test_client()
 
-    assert len(decorated) == 4
+    assert len(decorated) == 5
     assert client.get("/control-center").status_code == 200
     overview = client.get("/api/ecosystem-control/overview").get_json()
     assert overview["portal"]["key"] == "ncd"
@@ -124,8 +155,21 @@ def test_flask_adapter_registers_one_authorized_contract():
     assert capabilities["readiness"]["status"] == "MISSING"
     assert all(
         capabilities[name]["status"] == "AVAILABLE"
-        for name in ("controlCenter", "overview", "gaps", "autohealProposal")
+        for name in (
+            "controlCenter",
+            "overview",
+            "gaps",
+            "productFabric",
+            "autohealProposal",
+        )
     )
+    product_fabric = client.get("/api/ecosystem-control/product-fabric").get_json()
+    assert product_fabric["schema"] == "korenet.omegafinal-product-fabric/v1"
+    assert len(product_fabric["products"]) == 14
+    assert sum(
+        len(product_fabric["integrationCatalog"][section])
+        for section in ("regulators", "paymentInfrastructure", "providersAndDomains")
+    ) == 23
     assert (
         client.post("/api/ecosystem-control/autoheal/proposals", json={}).status_code
         == 400

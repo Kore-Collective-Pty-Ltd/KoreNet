@@ -9,24 +9,82 @@ from __future__ import annotations
 
 import os
 import sys
+from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(__file__))
+os.environ["KORENET_JWT_SECRET"] = "koretradex-unit-test-secret"
 
+import jwt  # noqa: E402
 from app import app  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 client = TestClient(app)
+now = datetime.now(timezone.utc)
+operator_token = jwt.encode(
+    {
+        "sub": "operator-test",
+        "email": "operator@korenet.cloud",
+        "roles": ["trading_operator"],
+        "role": "trading_operator",
+        "iss": "korenet-admin-portal",
+        "aud": "korenet-admin",
+        "iat": now,
+        "exp": now + timedelta(minutes=10),
+    },
+    os.environ["KORENET_JWT_SECRET"],
+    algorithm="HS256",
+)
+client.headers.update({"Authorization": f"Bearer {operator_token}"})
 
 
 def test_health_ready():
     assert client.get("/healthz").json()["status"] == "ok"
-    assert client.get("/readyz").json()["executionMode"] == "propose-only"
+    ready = client.get("/readyz").json()
+    assert ready["executionMode"] == "operator-workflow"
+    assert ready["financialSettlementMode"] == "approval-gated"
+    assert ready["persistence"] == {"backend": "memory", "durable": False}
+    assert ready["eventBus"] == {"ready": True}
+
+
+def test_mutations_require_a_verified_trading_operator():
+    request = {
+        "name": "Exporter Ltd",
+        "country": "ZA",
+        "kore_id": "KID-OPERATOR-AUTH",
+    }
+    unauthenticated = TestClient(app).post("/api/v1/counterparties", json=request)
+    assert unauthenticated.status_code == 401
+    assert unauthenticated.json()["error"] == "AUTH_REQUIRED"
+
+    user_token = jwt.encode(
+        {
+            "sub": "ordinary-user",
+            "roles": ["user"],
+            "role": "user",
+            "iss": "korenet-admin-portal",
+            "aud": "korenet-admin",
+            "iat": now,
+            "exp": now + timedelta(minutes=10),
+        },
+        os.environ["KORENET_JWT_SECRET"],
+        algorithm="HS256",
+    )
+    forbidden = TestClient(app).post(
+        "/api/v1/counterparties",
+        json=request,
+        headers={"Authorization": f"Bearer {user_token}"},
+    )
+    assert forbidden.status_code == 403
+    assert forbidden.json()["error"] == "AUTH_FORBIDDEN"
+
+    protected_read = TestClient(app).get("/api/v1/counterparties")
+    assert protected_read.status_code == 401
 
 
 def test_ecosystem_control_center_is_capability_grounded_and_propose_only():
     page = client.get("/control-center")
     assert page.status_code == 200
-    assert "KoreTradeX Control Center" in page.text
+    assert "KoreTradeX Trade Finance Control Center" in page.text
 
     overview = client.get(
         "/api/ecosystem-control/overview",
@@ -41,9 +99,14 @@ def test_ecosystem_control_center_is_capability_grounded_and_propose_only():
         for capability in overview["localCapabilities"]
     )
 
+    product_fabric = client.get("/api/ecosystem-control/product-fabric").json()
+    assert product_fabric["schema"] == "korenet.omegafinal-product-fabric/v1"
+    assert product_fabric["portal"]["key"] == "koretradex"
+    assert len(product_fabric["products"]) == 14
+
     gaps = client.get("/api/ecosystem-control/gaps").json()
     assert gaps["gaps"] == []
-    assert len(gaps["peerGaps"]) == 3
+    assert len(gaps["peerGaps"]) == 4
 
     invalid = client.post(
         "/api/ecosystem-control/autoheal/proposals", json={"signals": []}

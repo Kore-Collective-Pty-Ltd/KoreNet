@@ -1,7 +1,12 @@
+using Azure.Core;
+using Azure.Identity;
+using MicrosoftFabric.Integration.Module.Hubs;
 using MicrosoftFabric.Integration.Module.Services;
 using OpenTelemetry.Trace;
 using Common.Fabric.Messaging;
 using Common.Fabric;
+using KoreNet.Messaging.Extensions;
+using Microsoft.Extensions.Options;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
@@ -10,6 +15,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add Common Fabric services
 builder.Services.AddCommonFabric(builder.Configuration);
+builder.Services.AddKoreNetMessaging(builder.Configuration);
+builder.Services.AddSingleton<IMilitaryGradeSecurity, MilitaryGradeSecurity>();
+builder.Services.AddSingleton<IIntrusionDetectionSystem, IntrusionDetectionSystem>();
 
 // Add gRPC
 builder.Services.AddGrpc();
@@ -20,7 +28,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-// Include XML documentation comments for Swagger
+    // Include XML documentation comments for Swagger
     var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
     if (File.Exists(xmlPath))
@@ -31,8 +39,40 @@ builder.Services.AddSwaggerGen(c =>
 
 
 // Add module services
-builder.Services.AddHttpClient();
+builder.Services.AddOptions<MicrosoftFabricOptions>()
+    .Bind(builder.Configuration.GetSection(MicrosoftFabricOptions.SectionName))
+    .ValidateDataAnnotations()
+    .Validate(
+        options => Guid.TryParse(options.WorkspaceId, out _)
+            && Guid.TryParse(options.CapacityId, out _)
+            && Guid.TryParse(options.LakehouseId, out _)
+            && Guid.TryParse(options.SqlEndpointId, out _),
+        "MicrosoftFabric workspace, capacity, Lakehouse, and SQL endpoint IDs must be valid GUIDs")
+    .ValidateOnStart();
+builder.Services.AddOptions<MicrosoftFabricLedgerOptions>()
+    .Bind(builder.Configuration.GetSection(MicrosoftFabricLedgerOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.AddSingleton<TokenCredential>(_ => new DefaultAzureCredential());
+builder.Services.AddHttpClient("MicrosoftFabric", (services, client) =>
+{
+    var options = services.GetRequiredService<IOptions<MicrosoftFabricOptions>>().Value;
+    client.BaseAddress = new Uri(options.ApiBaseUrl, UriKind.Absolute);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+builder.Services.AddScoped<IMicrosoftFabricApiClient, MicrosoftFabricApiClient>();
 builder.Services.AddScoped<IMicrosoftFabricIntegrationService, MicrosoftFabricIntegrationService>();
+builder.Services.AddScoped<IFabricSqlConnectionFactory, FabricSqlConnectionFactory>();
+builder.Services.AddScoped<IMicrosoftFabricLedgerService, MicrosoftFabricLedgerService>();
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<IFabricNotificationPublisher, FabricNotificationPublisher>();
+builder.Services.Configure<IntegrationDependencyOptions>(
+    builder.Configuration.GetSection("IntegrationDependencies"));
+builder.Services.AddHttpClient("IntegrationDiagnostics", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(5);
+});
+builder.Services.AddScoped<IIntegrationDiagnosticsService, IntegrationDiagnosticsService>();
 
 // Add OpenTelemetry
 builder.Services.AddOpenTelemetry()
@@ -75,199 +115,143 @@ var app = builder.Build();
 app.UseSwagger();
 app.UseSwaggerUI();
 
-app.UseHttpsRedirection();
+app.UseRouting();
+app.UseMiddleware<ZeroTrustMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
 app.MapGrpcReflectionService();
 app.MapGrpcService<MicrosoftFabricIntegrationGrpcService>();
 
-
-// Omega-Celestial-Sovereign Quantum Health Endpoints with DLT/Payment Provider Integration
-app.MapGet("/health", () => Results.Ok(new {
-    status = "healthy",
-    module = "MicrosoftFabricIntegration",
-    version = "7.7.7",
-    state = "omega-celestial-sovereign"
-}));
-app.MapGet("/health/ready", () => Results.Ok(new {
-    status = "ready",
-    module = "MicrosoftFabricIntegration",
-    version = "7.7.7",
-    quantumState = "entangled"
-}));
-app.MapGet("/health/live", () => Results.Ok(new {
+app.MapGet("/health/live", () => Results.Ok(new
+{
     status = "live",
-    module = "MicrosoftFabricIntegration",
-    version = "7.7.7",
-    grandmasterMode = true
-}));
-app.MapGet("/health/omniversal", () => Results.Ok(new {
-    status = "omniversal",
-    module = "MicrosoftFabricIntegration",
-    version = "7.7.7",
-    aiMlEnabled = true,
-    monitoringEnabled = true,
-    orchestrationEnabled = true,
-    validationEnabled = true,
-    crossModuleIntegration = true,
-    questEnabled = true,
-    grandmasterMode = true,
-    symbolicPassport = true,
-    primevalAudit = true,
-    imaxVisualization = true,
-    totalityMode = true,
-    quantumSignatures = true,
-    militaryGradeSecurity = true,
-    worldExpertLevel = true,
-    dltIntegration = new {
-        ullEnabled = true,
-        ublEnabled = true,
-        ualEnabled = true,
-        uvEnabled = true,
-        ledgerSyncActive = true
-    },
-    paymentProviders = new {
-        stripeEnabled = true,
-        wiseEnabled = true,
-        okxEnabled = true,
-        binanceEnabled = true,
-        coinbaseEnabled = true,
-        valeEnabled = true,
-        krakenEnabled = true,
-        ovexEnabled = true,
-        vertofxEnabled = true,
-        korePayEnabled = true,
-        korePayXEnabled = true
-    }
-}));
-app.MapGet("/health/quantum", () => Results.Ok(new {
-    status = "quantum-ready",
-    module = "MicrosoftFabricIntegration",
-    version = "7.7.7",
-    entanglementState = "coherent",
-    quantumSignatureVerification = true,
-    postQuantumCryptography = true,
-    quantumKeyDistribution = true
-}));
-app.MapGet("/health/grandmaster", () => Results.Ok(new {
-    status = "grandmaster-active",
-    module = "MicrosoftFabricIntegration",
-    version = "7.7.7",
-    aiOrchestration = true,
-    totalityControl = true,
-    omniversalIntegration = true,
-    symbolicPassportValidation = true,
-    primevalAuditTrail = true
-}));
-app.MapGet("/health/dlt", () => Results.Ok(new {
-    status = "dlt-integrated",
-    module = "MicrosoftFabricIntegration",
-    version = "7.7.7",
-    universalLiquidityLedger = new { enabled = true, syncStatus = "active", broadcastReady = true },
-    universalBankingLedger = new { enabled = true, syncStatus = "active", reconciliationActive = true },
-    universalAssetLedger = new { enabled = true, syncStatus = "active", assetTrackingEnabled = true },
-    universalVisibility = new { enabled = true, syncStatus = "active", realTimeTracking = true }
-}));
-app.MapGet("/health/payments", () => Results.Ok(new {
-    status = "payments-integrated",
-    module = "MicrosoftFabricIntegration",
-    version = "7.7.7",
-    stripe = new { enabled = true, webhooksActive = true, settlementReady = true },
-    wise = new { enabled = true, apiConnected = true, multiCurrencyEnabled = true },
-    okx = new { enabled = true, tradingEnabled = true, withdrawalsEnabled = true },
-    binance = new { enabled = true, spotEnabled = true, futuresEnabled = true },
-    coinbase = new { enabled = true, primeEnabled = true, custodyEnabled = true },
-    vale = new { enabled = true, bridgeActive = true, liquidityPoolEnabled = true },
-    kraken = new { enabled = true, tradingEnabled = true, stakingEnabled = true },
-    ovex = new { enabled = true, otcEnabled = true, institutionalEnabled = true },
-    vertofx = new { enabled = true, fxEnabled = true, hedgingEnabled = true },
-    korePay = new { enabled = true, instantSettlement = true, crossBorderEnabled = true },
-    korePayX = new { enabled = true, enterpriseEnabled = true, bulkPaymentsEnabled = true }
-}));
+    service = "MicrosoftFabric.Integration.Module",
+    timestampUtc = DateTime.UtcNow
+})).AllowAnonymous();
 
+app.MapGet("/health", async ([FromServices] IMicrosoftFabricIntegrationService service) =>
+{
+    var health = await service.GetHealthAsync();
+    return health.IsHealthy
+        ? Results.Ok(health)
+        : Results.Json(health, statusCode: StatusCodes.Status503ServiceUnavailable);
+}).AllowAnonymous();
 
-// LICK Authentication Endpoint with Real Verification and Total Visibility
-app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigner? lickSigner, [FromServices] IAuditTrail? auditTrail) => {
-    var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+app.MapGet("/health/ready", async ([FromServices] IMicrosoftFabricIntegrationService service) =>
+{
+    var health = await service.GetHealthAsync();
+    return health.IsHealthy
+        ? Results.Ok(health)
+        : Results.Json(health, statusCode: StatusCodes.Status503ServiceUnavailable);
+}).AllowAnonymous();
+
+app.MapGet("/health/ledger", async (
+    [FromServices] IMicrosoftFabricLedgerService ledgerService,
+    [FromServices] IFabricNotificationPublisher notificationPublisher,
+    CancellationToken cancellationToken) =>
+{
+    var result = await ledgerService.VerifyLedgerAsync(cancellationToken);
+    await notificationPublisher.PublishLedgerVerifiedAsync(
+        new LedgerVerifiedNotification(
+            result.Verified, result.DigestCount, result.LastVerifiedBlockId, result.VerifiedAtUtc, result.ErrorMessage),
+        cancellationToken);
+    return result.Verified
+        ? Results.Ok(result)
+        : Results.Json(result, statusCode: StatusCodes.Status503ServiceUnavailable);
+}).AllowAnonymous();
+
+app.MapHub<FabricNotificationHub>("/hubs/fabric-notifications");
+
+app.MapPost("/api/v1/fabric/operations", async (
+    [FromBody] ServiceRequest request,
+    [FromServices] IMicrosoftFabricIntegrationService service,
+    CancellationToken cancellationToken) =>
+{
+    var result = await service.ProcessAsync(request, cancellationToken);
+    return result.Success ? Results.Ok(result) : Results.BadRequest(result);
+});
+
+app.MapGet("/api/v1/fabric/workspace", async (
+    [FromServices] IMicrosoftFabricIntegrationService service,
+    CancellationToken cancellationToken) =>
+{
+    var result = await service.ProcessAsync(
+        new ServiceRequest("workspace.get", new Dictionary<string, object>()),
+        cancellationToken);
+    return result.Success ? Results.Ok(result) : Results.Json(result, statusCode: 503);
+});
+
+app.MapGet("/api/v1/fabric/items", async (
+    string? type,
+    [FromServices] IMicrosoftFabricIntegrationService service,
+    CancellationToken cancellationToken) =>
+{
+    var parameters = string.IsNullOrWhiteSpace(type)
+        ? new Dictionary<string, object>()
+        : new Dictionary<string, object> { ["type"] = type };
+    var result = await service.ProcessAsync(new ServiceRequest("items.list", parameters), cancellationToken);
+    return result.Success ? Results.Ok(result) : Results.Json(result, statusCode: 503);
+});
+
+app.MapGet("/api/v1/fabric/items/{itemId:guid}", async (
+    Guid itemId,
+    [FromServices] IMicrosoftFabricIntegrationService service,
+    CancellationToken cancellationToken) =>
+{
+    var result = await service.ProcessAsync(
+        new ServiceRequest("item.get", new Dictionary<string, object> { ["itemId"] = itemId }),
+        cancellationToken);
+    return result.Success ? Results.Ok(result) : Results.Json(result, statusCode: 503);
+});
+
+app.MapGet("/api/v1/fabric/items/{itemId:guid}/jobs", async (
+    Guid itemId,
+    [FromServices] IMicrosoftFabricIntegrationService service,
+    CancellationToken cancellationToken) =>
+{
+    var result = await service.ProcessAsync(
+        new ServiceRequest("jobs.list", new Dictionary<string, object> { ["itemId"] = itemId }),
+        cancellationToken);
+    return result.Success ? Results.Ok(result) : Results.Json(result, statusCode: 503);
+});
+
+foreach (var route in new[] { "omniversal", "quantum", "grandmaster", "dlt", "payments" })
+{
+    app.MapGet($"/health/{route}", async (
+        [FromServices] IIntegrationDiagnosticsService diagnostics,
+        CancellationToken cancellationToken) =>
+    {
+        var result = await diagnostics.DiagnoseAsync(route, cancellationToken);
+        return result.Ready
+            ? Results.Ok(result)
+            : Results.Json(result, statusCode: StatusCodes.Status503ServiceUnavailable);
+    }).AllowAnonymous();
+}
+
+app.MapGet("/health/lick", async (
+    HttpContext context,
+    [FromServices] ILickSigner signer,
+    [FromServices] IAuditTrail auditTrail) =>
+{
     var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
     var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
-    var lickVariant = context.Request.Headers["x-lick-variant"].FirstOrDefault() ?? "standard";
-
-    context.Response.Headers["x-sentinel-trace"] = traceId;
-
-    var isAuthenticated = false;
-    var authMessage = "LICK authentication required";
-
-    // Verify LICK signature if provided
-    if (!string.IsNullOrEmpty(signature) && !string.IsNullOrEmpty(timestamp) && lickSigner != null)
+    if (!long.TryParse(timestamp, out var unixTimestamp) || string.IsNullOrWhiteSpace(signature))
     {
-        if (long.TryParse(timestamp, out var ts))
+        return Results.Json(new
         {
-            isAuthenticated = lickSigner.Verify(string.Empty, ts, signature);
-            authMessage = isAuthenticated ? "LICK signature verified" : "Invalid LICK signature";
-
-            if (auditTrail != null)
-            {
-                await auditTrail.LogAsync(isAuthenticated ? "LickAuthSuccess" : "LickAuthFailed", new
-                {
-                    module = "MicrosoftFabricIntegration",
-                    traceId,
-                    lickVariant,
-                    timestamp = ts
-                });
-            }
-        }
-        else
-        {
-            authMessage = "Invalid timestamp format";
-        }
+            authenticated = false,
+            status = "MISSING_SIGNATURE",
+            timestampUtc = DateTime.UtcNow
+        }, statusCode: StatusCodes.Status401Unauthorized);
     }
-
-    return Results.Ok(new {
-        status = isAuthenticated ? "lick-authenticated" : "lick-capabilities",
-        authenticated = isAuthenticated,
-        authMessage,
-        traceId,
-        module = "MicrosoftFabricIntegration",
-        version = "7.7.7-omega-celestial-sovereign",
-        lickVariant,
-        lickVariants = new {
-            standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },
-            uvLick = new { enabled = true, universalVisibility = true, realTimeTracking = true },
-            omniViewLick = new { enabled = true, omniVisionIntegration = true, crossLayerVisibility = true },
-            omegaCelestialLick = new { enabled = true, sovereignLevel = true, quantumSignatures = true },
-            omegaUltraPrimeInfinityLick = new { enabled = true, enhancedSovereignTier = true, militaryGrade = true },
-            sovereignLick = new { enabled = true, zeroTrust = true, primevalAudit = true },
-            liquidityLick = new { enabled = true, liquidityBridge = true, cryptoMovement = true },
-            settlementLick = new { enabled = true, universalSettlement = true, t0Settlement = true }
-        },
-        authentication = new {
-            required = !isAuthenticated,
-            algorithm = "HMAC-SHA256",
-            hmacSecret = "azure-key-vault://koreconfigsa/KORE-LICK-HMAC-KEY",
-            timestampHeader = "x-lick-ts",
-            signatureHeader = "x-lick-sig",
-            traceHeader = "x-sentinel-trace",
-            variantHeader = "x-lick-variant",
-            routeHeader = "x-krpt-route",
-            signatureFormat = "hex",
-            messageFormat = "body + newline + timestamp"
-        },
-        visibility = new {
-            totalVisibility = true,
-            apoStates = new[] { "VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE" },
-            realTimeTracking = true,
-            auditTrailEnabled = true,
-            crossLayerVisibility = true
-        },
-        keyDomains = new {
-            standard = "lick.korenet.cloud",
-            uv = "uv.lick.korenet.cloud",
-            omniView = "omniview.lick.korenet.cloud",
-            omegaCelestial = "omega.lick.korenet.cloud",
-            sovereign = "sovereign.lick.korenet.cloud"
-        }
-    });
-});
+    var authenticated = signer.Verify(string.Empty, unixTimestamp, signature);
+    await auditTrail.LogAsync(
+        authenticated ? "MicrosoftFabric.LickAuthSuccess" : "MicrosoftFabric.LickAuthFailed",
+        new { timestamp = unixTimestamp, traceId = context.TraceIdentifier });
+    return authenticated
+        ? Results.Ok(new { authenticated = true, status = "VERIFIED", timestampUtc = DateTime.UtcNow })
+        : Results.Json(new { authenticated = false, status = "INVALID_SIGNATURE", timestampUtc = DateTime.UtcNow },
+            statusCode: StatusCodes.Status401Unauthorized);
+}).AllowAnonymous();
 
 app.Run();

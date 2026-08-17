@@ -1,0 +1,77 @@
+# CRM Portal image rollout. Fail-closed and infrastructure-only.
+runbookId: RB-CRM-PORTAL-ROLLOUT-001
+title: CRM Portal Deployment Rollout
+version: "1.0.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CRM-PORTAL-ROLLOUT-001"
+
+safetyBoundary:
+  scope: INFRASTRUCTURE_ONLY
+  movesMoney: false
+  setsCustomerVisible: true
+  forbidden:
+    - payment, settlement, ledger, wallet, blockchain, treasury, or vault mutation
+    - transaction signing, broadcast, approval, release, or status fabrication
+    - secret reads, writes, logging, or inline credentials
+
+gates:
+  pnrPreflight: required
+  rs256ApprovalEnvelope: required
+  singleUseNonce: required
+  executionIntent: required
+  exactConfirmationPhrase: required
+  changeFreezeEvaluation: required
+  dryRunFirst: required
+
+parameters:
+  namespace: { required: true, exact: default }
+  deployment: { required: true, exact: crm-portal }
+  container: { required: true, exact: crm-portal }
+  image:
+    required: true
+    pattern: "^korenetsacr\\.azurecr\\.io/crm-portal@sha256:[a-f0-9]{64}$"
+  sourceCommit:
+    required: true
+    pattern: "^[0-9a-f]{40}$"
+    evidence: exact origin/main commit used by the governed image build
+  rollbackImage:
+    required: true
+    pattern: "^korenetsacr\\.azurecr\\.io/crm-portal@sha256:[a-f0-9]{64}$"
+    rule: must be the digest currently running on default/crm-portal and must differ from image
+  rollbackOnFailure: { required: true, exact: true }
+  verificationUrls:
+    required: true
+    exact:
+      - https://crm.korenet.cloud/health
+  executionIntentObject:
+    required: true
+    type: object
+    nullable: false
+    approvalBinding: included in approval parameter hash
+  dryRun: { required: false, default: true }
+
+execution:
+  dryRunBehavior: read current Deployment image only; no mutation or public HTTP calls
+  apply:
+    - set only the exact crm-portal container image
+    - wait up to 600 seconds for Deployment rollout completion
+    - verify the immutable target digest before and after public checks
+  verification:
+    health: status=healthy and serviceName/service contains crm-portal
+  rollback:
+    automatic: true
+    trigger: any rollout, image, health, or anti-reversion failure after mutation
+    action: restore the exact rollbackImage digest and verify rollback completion
+
+audit:
+  topic: korenet-infrastructure-errors
+  correlationId: required
+  teamsAlertOnFailure: required
+  events:
+    - RUNBOOK_EXECUTION_AUTHORIZED
+    - RUNBOOK_EXECUTION_COMPLETED
+    - RUNBOOK_EXECUTION_FAILED
+
+secrets:
+  inline: forbidden
+  required: []

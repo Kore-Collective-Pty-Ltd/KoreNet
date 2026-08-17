@@ -1343,6 +1343,7 @@ builder.Services.AddHttpClient("github", client =>
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetRegistry, KoreNet.API.Services.Fleet.JsonFleetRegistry>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.FleetHeartbeatStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFabricFleetRouteStore, KoreNet.API.Services.Fleet.FabricFleetRouteStore>();
+builder.Services.AddSingleton<KoreNet.API.Services.Gateway.IFabricTransactionStoreQueryService, KoreNet.API.Services.Gateway.FabricTransactionStoreQueryService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetCommunicationHealthService, KoreNet.API.Services.Fleet.FleetCommunicationHealthService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetManifestHealthService, KoreNet.API.Services.Fleet.FleetManifestHealthService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Graph.IGraphSubscriptionService, KoreNet.API.Services.Graph.GraphSubscriptionService>();
@@ -2844,9 +2845,21 @@ builder.Services.AddSingleton<
 builder.Services.AddScoped<
     KoreNet.API.Services.AbnAmro.IAbnAmroPortalCredentialsService,
     KoreNet.API.Services.AbnAmro.AbnAmroPortalCredentialsService>();
-builder.Services.AddHttpClient<
+builder.Services.AddSingleton<
+    KoreNet.API.Services.AbnAmro.IAbnAmroMtlsTransport,
+    KoreNet.API.Services.AbnAmro.AbnAmroMtlsTransport>();
+builder.Services.AddScoped<
     KoreNet.API.Services.AbnAmro.IAbnAmroApiService,
     KoreNet.API.Services.AbnAmro.AbnAmroApiService>();
+builder.Services.AddSingleton<
+    KoreNet.API.Services.AbnAmro.IAbnAmroAccountInformationCredentialProvider,
+    KoreNet.API.Services.AbnAmro.AbnAmroAccountInformationCredentialProvider>();
+builder.Services.AddScoped<
+    KoreNet.API.Services.AbnAmro.IAbnAmroAccountInformationCredentialsService,
+    KoreNet.API.Services.AbnAmro.AbnAmroAccountInformationCredentialsService>();
+builder.Services.AddScoped<
+    KoreNet.API.Services.AbnAmro.IAbnAmroAccountInformationService,
+    KoreNet.API.Services.AbnAmro.AbnAmroAccountInformationService>();
 builder.Services.AddSingleton<
     KoreNet.API.Services.Ecb.IEcbCredentialProvider,
     KoreNet.API.Services.Ecb.EcbCredentialProvider>();
@@ -3460,6 +3473,12 @@ app.Use(async (context, next) =>
 app.UseHttpMetrics();
 
 app.UseAuthentication();
+
+// M365 ApiKeyPluginVault endpoints opt into AgentApiKey explicitly. Endpoint-
+// specific schemes normally run in UseAuthorization below ZeroTrust, so run
+// this one minimal read-only scheme early enough for ZeroTrust evaluation.
+// Endpoints that do not declare AgentApiKey are never considered by the bridge.
+app.UseMiddleware<KoreNet.API.Auth.AgentApiKeyZeroTrustBridgeMiddleware>();
 
 app.UseWhen(
     context => !IsInternalClusterRequest(context) &&

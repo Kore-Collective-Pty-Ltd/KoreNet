@@ -5,6 +5,9 @@ tag: PRIMEVAL_GRANDMASTER_OMEGA_ULTRA_APEX_SOVEREIGN_QUANTUM_GLOBAL_AUDIT
 updatedAt: 2026-06-27T00:00:00Z
 apexEliteGrade: APEX_ELITE_MASTER_CONTROL_PLANE
 
+references:
+  omegaFinalProductFabric: services/shared/omegafinal_product_fabric.v1.json
+
 sovereignTier:
   id: primeval-grandmaster-omega-ultra-apex-sovereign-quantum-global-audit
   label: >-
@@ -304,6 +307,16 @@ portals:
     apexElitePath: /api/apex-elite/master-dashboard
     auth: korenet_auth
     peers: [trading, dex, admin]
+    apexElite: true
+
+  - key: trading
+    service: tier-one-trading
+    host: trading.korenet.cloud
+    healthPath: /health
+    integrationPath: /api/panels
+    auth: korenet_auth
+    peers: [exchange, dex, treasury, settlements, vault, admin]
+    sovereignProfile: true
     apexElite: true
 
   - key: dex

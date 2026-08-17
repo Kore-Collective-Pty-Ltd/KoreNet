@@ -12,31 +12,6 @@ spec:
             class: m
             server: https://kubernetes.default.svc
             clusterOverlay: akskoreneet-eastus
-          - cluster: aks-southafricanorth
-            region: southafricanorth
-            class: m
-            server: https://aks-southafricanorth.hcp.southafricanorth.azmk8s.io:443
-            clusterOverlay: aks-southafricanorth
-          - cluster: akskorenetcentral
-            region: centralus
-            class: m
-            server: https://akskorenetcentral.hcp.centralus.azmk8s.io:443
-            clusterOverlay: akskorenetcentral-centralus
-          - cluster: akskorenetnorth
-            region: northcentralus
-            class: m
-            server: https://akskorenetnorth.hcp.northcentralus.azmk8s.io:443
-            clusterOverlay: akskorenetnorth-northcentralus
-          - cluster: akskorenetsouth
-            region: southcentralus
-            class: m
-            server: https://akskorenetsouth.hcp.southcentralus.azmk8s.io:443
-            clusterOverlay: akskorenetsouth-southcentralus
-          - cluster: akskorenet-westcentralus
-            region: westcentralus
-            class: m
-            server: https://akskorenet-westcentralus.hcp.westcentralus.azmk8s.io:443
-            clusterOverlay: akskorenet-westcentralus
   template:
     metadata:
       name: 'korenet-{{cluster}}'
@@ -52,13 +27,9 @@ spec:
         server: '{{server}}'
       source:
         repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
-        # PINNED (do not blindly move to main): origin/main currently carries a NEW
-        # teams-approval-integration subchart pinned to a non-existent :7.7.7 image,
-        # a lickcli downgrade, and an unreviewed 2722-line teams-integration churn.
-        # Frozen at this known-good revision; the four kore-* image tags below are
-        # surgically overridden to the verified-good :77.7.39 in ACR so aegis/
-        # praetor/veritas/diplomat pull successfully without pulling in main.
-        targetRevision: 2dd339c9db93b6256cbc391f375e8eb19815545b
+        # Immutable repair release validated by full Helm render and API-server
+        # dry-runs. Never point this fleet ApplicationSet at a moving branch.
+        targetRevision: 27feddec4e319b936519937423c4aa19ae269832
         path: Infrastructure/helm/korenet-umbrella
         helm:
           valueFiles:
@@ -79,14 +50,23 @@ spec:
               value: "77.7.39"
             - name: kore-diplomat.image.tag
               value: "77.7.39"
+      ignoreDifferences:
+        - group: ""
+          kind: Secret
+          name: korenet-secrets
+          namespace: korenet
+          jsonPointers:
+            - /data
       syncPolicy:
         automated:
-          prune: true
+          prune: false
           selfHeal: true
         syncOptions:
           - CreateNamespace=true
           - ServerSideApply=true
           - PrunePropagationPolicy=foreground
+          - Force=true
+          - RespectIgnoreDifferences=true
         retry:
           limit: 3
           backoff:

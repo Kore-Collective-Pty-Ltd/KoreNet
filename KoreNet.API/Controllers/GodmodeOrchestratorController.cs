@@ -287,7 +287,8 @@ namespace KoreNet.API.Controllers
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
             var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            var uetr = request.GetValueOrDefault("uetr")?.ToString() ?? "";
+            var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(
+                request.GetValueOrDefault("uetr")?.ToString());
             _logger.LogInformation("[BankSlips] Requesting for KoreId={KoreId} UETR={Uetr}", koreId, uetr);
 
             var slipId = $"SLIP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
@@ -334,7 +335,8 @@ namespace KoreNet.API.Controllers
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
             var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            var uetr = request.GetValueOrDefault("uetr")?.ToString() ?? "";
+            var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(
+                request.GetValueOrDefault("uetr")?.ToString());
             _logger.LogInformation("[Governance] Sealing for KoreId={KoreId}", koreId);
 
             var sealId = $"SEAL-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
@@ -478,7 +480,8 @@ namespace KoreNet.API.Controllers
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
             var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            var uetr = request.GetValueOrDefault("uetr")?.ToString() ?? "";
+            var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(
+                request.GetValueOrDefault("uetr")?.ToString());
             _logger.LogInformation("[SWIFT] Generating PACS.008 for KoreId={KoreId} UETR={Uetr}", koreId, uetr);
 
             var messageId = $"PACS008-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
@@ -867,7 +870,8 @@ namespace KoreNet.API.Controllers
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
             var koreId = request.GetValueOrDefault("koreId")?.ToString() ?? "";
-            var uetr = request.GetValueOrDefault("uetr")?.ToString() ?? "";
+            var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(
+                request.GetValueOrDefault("uetr")?.ToString());
             _logger.LogInformation("[Trace] Deep downstream for KoreId={KoreId} UETR={Uetr}", koreId, uetr);
 
             var traceId = $"TRACE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..8].ToUpper()}";

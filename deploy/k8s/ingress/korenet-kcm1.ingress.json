@@ -19,15 +19,15 @@
     "ingressClassName": "nginx",
     "rules": [
       {
-        "host": "kcm1.korenet.cloud",
+        "host": "kcm2.korenet.cloud",
         "http": {
           "paths": [
             {
               "backend": {
                 "service": {
-                  "name": "kcm1-controlcenter-bridge",
+                  "name": "cardportal",
                   "port": {
-                    "number": 80
+                    "number": 8080
                   }
                 }
               },
@@ -41,7 +41,7 @@
     "tls": [
       {
         "hosts": [
-          "kcm1.korenet.cloud"
+          "kcm2.korenet.cloud"
         ],
         "secretName": "wildcardcloudcert-fullchain"
       }

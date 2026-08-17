@@ -2,16 +2,42 @@
 
 Endpoints
 ---------
-GET  /health, /readyz                          liveness / readiness
-POST /api/v1/inward/mt910                       ingest a signed inbound MT910 (raw)
-POST /api/v1/inward/camt054                     ingest a signed inbound camt.054 (raw XML)
-POST /api/v1/inward/gpi/poll                    pull the gpi Tracker for a UETR
-GET  /api/v1/evidence?uetr=<uetr>               PCR EVIDENCE_SOURCE_URL contract
+GET  /health, /readyz                           liveness / readiness
 
-The MT910/camt.054 endpoints authenticate the RAW body via HMAC (fail-closed).
-The evidence endpoint returns the captured inward reference in the exact shape
-the Payment Confirmation Reconciler consumes, or 404 when nothing is captured.
-Nothing is ever fabricated.
+Confirmations & status reports (correlate on UETR)::
+
+    POST /api/v1/inward/mt900      SWIFT Confirmation of Debit
+    POST /api/v1/inward/mt910      SWIFT Confirmation of Credit
+    POST /api/v1/inward/mt199      free-format customer message (gpi advice)
+    POST /api/v1/inward/mt299      free-format treasury message
+    POST /api/v1/inward/camt054    debit/credit notification
+    POST /api/v1/inward/pacs002    FI-to-FI payment status report
+    POST /api/v1/inward/pain002    customer payment status report
+    POST /api/v1/inward/camt029    resolution of investigation
+    POST /api/v1/inward/camt056    cancellation request
+
+Account statements (multi-entry; no per-message UETR)::
+
+    POST /api/v1/inward/mt940      customer statement
+    POST /api/v1/inward/mt942      interim transaction report
+    POST /api/v1/inward/mt950      bank-to-bank statement
+    POST /api/v1/inward/camt053    bank-to-customer statement
+
+SWIFT network system messages (correlate by MIR/MUR)::
+
+    POST /api/v1/inward/mt012      delivery notification
+    POST /api/v1/inward/mt019      abort notification (NAK — NOT delivered)
+
+Reads::
+
+    POST /api/v1/inward/gpi/poll                    pull the gpi Tracker for a UETR
+    GET  /api/v1/evidence?uetr=                     PCR EVIDENCE_SOURCE_URL contract
+    GET  /api/v1/evidence/statements?account=       captured statements for an account
+    GET  /api/v1/evidence/system-ack?reference=     network ack for a MIR/MUR
+
+Every ingest endpoint authenticates the RAW body via HMAC (fail-closed). The
+evidence endpoints return only what was actually captured, or 404. Nothing is
+ever fabricated.
 """
 
 from __future__ import annotations
@@ -32,7 +58,12 @@ from .gpi_tracker import GpiTrackerClient
 from .models import AckSource
 from .parsers import ParseError
 from .security import SecurityError, verify_webhook_signature
-from .service import capture_gpi, capture_message
+from .service import (
+    capture_gpi,
+    capture_message,
+    capture_statement,
+    capture_system_ack,
+)
 from .store import build_store
 
 logger = logging.getLogger("ici.app")
@@ -115,11 +146,158 @@ async def ingest_mt910(
     return await _ingest_raw(request, settings, AckSource.MT910)
 
 
+@app.post("/api/v1/inward/mt900")
+async def ingest_mt900(
+    request: Request, settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    return await _ingest_raw(request, settings, AckSource.MT900)
+
+
+@app.post("/api/v1/inward/mt199")
+async def ingest_mt199(
+    request: Request, settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    return await _ingest_raw(request, settings, AckSource.MT199)
+
+
+@app.post("/api/v1/inward/mt299")
+async def ingest_mt299(
+    request: Request, settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    return await _ingest_raw(request, settings, AckSource.MT299)
+
+
 @app.post("/api/v1/inward/camt054")
 async def ingest_camt054(
     request: Request, settings: Settings = Depends(get_settings)
 ) -> JSONResponse:
     return await _ingest_raw(request, settings, AckSource.CAMT_054)
+
+
+@app.post("/api/v1/inward/pacs002")
+async def ingest_pacs002(
+    request: Request, settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    return await _ingest_raw(request, settings, AckSource.PACS_002)
+
+
+@app.post("/api/v1/inward/pain002")
+async def ingest_pain002(
+    request: Request, settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    return await _ingest_raw(request, settings, AckSource.PAIN_002)
+
+
+@app.post("/api/v1/inward/camt029")
+async def ingest_camt029(
+    request: Request, settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    return await _ingest_raw(request, settings, AckSource.CAMT_029)
+
+
+@app.post("/api/v1/inward/camt056")
+async def ingest_camt056(
+    request: Request, settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    return await _ingest_raw(request, settings, AckSource.CAMT_056)
+
+
+# --- account statements (multi-entry; no per-message UETR) -------------------
+
+
+async def _ingest_statement(
+    request: Request, settings: Settings, source: AckSource
+) -> JSONResponse:
+    cid = _cid(request.headers.get("X-Correlation-Id"))
+    try:
+        raw = await _authenticate(request, settings)
+    except SecurityError as exc:
+        return JSONResponse({"error": str(exc), "correlationId": cid}, status_code=401)
+    try:
+        result = capture_statement(
+            settings,
+            _store,
+            source=source,
+            raw=raw.decode("utf-8", errors="replace"),
+            correlation_id=cid,
+        )
+    except ParseError as exc:
+        return JSONResponse({"error": str(exc), "correlationId": cid}, status_code=422)
+    return JSONResponse({"correlationId": cid, **result.to_dict()}, status_code=201)
+
+
+@app.post("/api/v1/inward/mt940")
+async def ingest_mt940(
+    request: Request, settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    return await _ingest_statement(request, settings, AckSource.MT940)
+
+
+@app.post("/api/v1/inward/mt942")
+async def ingest_mt942(
+    request: Request, settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    return await _ingest_statement(request, settings, AckSource.MT942)
+
+
+@app.post("/api/v1/inward/mt950")
+async def ingest_mt950(
+    request: Request, settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    return await _ingest_statement(request, settings, AckSource.MT950)
+
+
+@app.post("/api/v1/inward/camt053")
+async def ingest_camt053(
+    request: Request, settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    return await _ingest_statement(request, settings, AckSource.CAMT_053)
+
+
+@app.post("/api/v1/inward/bank-api/statement")
+async def ingest_bank_api_statement(
+    request: Request, settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    """Collected from a bank's own API - not a message the bank delivered."""
+    return await _ingest_statement(request, settings, AckSource.BANK_API)
+
+
+# --- SWIFT network system messages (correlate by MIR/MUR) -------------------
+
+
+async def _ingest_system_ack(
+    request: Request, settings: Settings, source: AckSource
+) -> JSONResponse:
+    cid = _cid(request.headers.get("X-Correlation-Id"))
+    try:
+        raw = await _authenticate(request, settings)
+    except SecurityError as exc:
+        return JSONResponse({"error": str(exc), "correlationId": cid}, status_code=401)
+    try:
+        result = capture_system_ack(
+            settings,
+            _store,
+            source=source,
+            raw=raw.decode("utf-8", errors="replace"),
+            correlation_id=cid,
+        )
+    except ParseError as exc:
+        return JSONResponse({"error": str(exc), "correlationId": cid}, status_code=422)
+    return JSONResponse({"correlationId": cid, **result.to_dict()}, status_code=201)
+
+
+@app.post("/api/v1/inward/mt012")
+async def ingest_mt012(
+    request: Request, settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    return await _ingest_system_ack(request, settings, AckSource.MT012)
+
+
+@app.post("/api/v1/inward/mt019")
+async def ingest_mt019(
+    request: Request, settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    return await _ingest_system_ack(request, settings, AckSource.MT019)
 
 
 class GpiPollRequest(BaseModel):
@@ -177,3 +355,49 @@ async def get_evidence(
             {"uetr": key, "found": False, "correlationId": cid}, status_code=404
         )
     return JSONResponse(conf.evidence_dict())
+
+
+@app.get("/api/v1/evidence/statements")
+async def get_statements(
+    account: str = "", limit: int = 50, settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    """Return captured statements for an account, most recent first."""
+    cid = str(uuid4())
+    key = (account or "").strip()
+    if not key:
+        return JSONResponse(
+            {"error": "account is required", "correlationId": cid}, status_code=400
+        )
+    limit = max(1, min(int(limit), 500))
+    statements = _store.get_statements(key, limit=limit)
+    if not statements:
+        return JSONResponse(
+            {"account": key, "found": False, "correlationId": cid}, status_code=404
+        )
+    return JSONResponse(
+        {
+            "account": key,
+            "found": True,
+            "count": len(statements),
+            "statements": [s.to_dict() for s in statements],
+        }
+    )
+
+
+@app.get("/api/v1/evidence/system-ack")
+async def get_system_ack(
+    reference: str = "", settings: Settings = Depends(get_settings)
+) -> JSONResponse:
+    """Return the network ack for an original message reference (MIR or MUR)."""
+    cid = str(uuid4())
+    key = (reference or "").strip()
+    if not key:
+        return JSONResponse(
+            {"error": "reference is required", "correlationId": cid}, status_code=400
+        )
+    ack = _store.get_system_ack(key)
+    if ack is None:
+        return JSONResponse(
+            {"reference": key, "found": False, "correlationId": cid}, status_code=404
+        )
+    return JSONResponse({"reference": key, "found": True, **ack.to_dict()})

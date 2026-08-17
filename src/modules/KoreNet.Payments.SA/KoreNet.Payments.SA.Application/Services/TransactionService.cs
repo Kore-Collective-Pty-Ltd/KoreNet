@@ -63,6 +63,7 @@ public sealed class TransactionService
             amount: command.Amount,
             currency: command.Currency,
             clearingRail: command.ClearingRail,
+            uetr: command.Uetr,
             debtor: debtor,
             creditor: creditor,
             externalReference: command.ExternalReference,

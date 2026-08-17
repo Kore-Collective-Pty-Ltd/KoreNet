@@ -1,0 +1,95 @@
+name: kcm1-frontend-build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/kcm1-frontend-build.yml'
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: Optional immutable image tag
+        required: false
+        default: ''
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  ACR_NAME: korenetsacr
+  IMAGE_REPOSITORY: korenet/kcm1-frontend
+
+jobs:
+  build:
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Validate KCM1 variant
+        working-directory: frontend
+        env:
+          CI: 'false'
+          REACT_APP_PORTAL_VARIANT: kcm1
+        run: |
+          npm ci
+          npm run build
+          grep -q 'KCM1 & KCM2 Payroll Readiness' build/static/js/main.*.js
+          if grep -q 'VIP Login' build/static/js/main.*.js; then
+            echo 'KCM1 bundle contains the generic VIP login surface'
+            exit 1
+          fi
+
+      - name: Azure login with OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Compute immutable tag
+        id: tag
+        shell: bash
+        run: |
+          TAG='${{ inputs.image_tag }}'
+          if [ -z "$TAG" ]; then TAG="kcm1-identity-${GITHUB_SHA}"; fi
+          if ! [[ "$TAG" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            echo 'image_tag contains unsupported characters'
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Build KCM1 image in ACR
+        run: |
+          az acr build \
+            --registry "$ACR_NAME" \
+            --image "$IMAGE_REPOSITORY:${{ steps.tag.outputs.tag }}" \
+            --file frontend/Dockerfile \
+            --build-arg PORTAL_VARIANT=kcm1 \
+            frontend
+
+      - name: Resolve immutable digest
+        id: image
+        shell: bash
+        run: |
+          DIGEST="$(az acr repository show \
+            --name "$ACR_NAME" \
+            --image "$IMAGE_REPOSITORY:${{ steps.tag.outputs.tag }}" \
+            --query digest -o tsv)"
+          if ! [[ "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+            echo 'ACR did not return a valid immutable digest'
+            exit 1
+          fi
+          IMAGE="$ACR_NAME.azurecr.io/$IMAGE_REPOSITORY@$DIGEST"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+          echo "### KCM1 image built" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`$IMAGE\`" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Deployment is not automatic. Use RB-KCM1-FRONTEND-DEPLOY-001 with its required human approval envelope and confirmation phrase.' >> "$GITHUB_STEP_SUMMARY"

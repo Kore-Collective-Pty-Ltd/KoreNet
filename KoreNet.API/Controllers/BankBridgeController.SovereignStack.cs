@@ -67,7 +67,7 @@ namespace KoreNet.API.Controllers
         private static string BuildPain001Xml(BankSideContext ctx, BankBridgeDocumentRequest request, string currency)
         {
             var msgId = request.TransactionRef ?? request.KoreId;
-            var uetr = request.Uetr ?? Guid.NewGuid().ToString();
+            var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
             return $"""
                 <?xml version="1.0" encoding="UTF-8"?>
                 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">
@@ -102,7 +102,7 @@ namespace KoreNet.API.Controllers
         private static string BuildPacs008Xml(BankSideContext ctx, BankBridgeDocumentRequest request, string currency)
         {
             var msgId = $"PACS008-{request.KoreId}";
-            var uetr = request.Uetr ?? Guid.NewGuid().ToString();
+            var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
             return $"""
                 <?xml version="1.0" encoding="UTF-8"?>
                 <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
@@ -223,7 +223,6 @@ namespace KoreNet.API.Controllers
         /// Bilateral core bank documents with SWIFT-correct message roles per side.
         /// </summary>
         [HttpPost("core-bank-documents/bilateral-retrieve")]
-        [AllowAnonymous]
         public IActionResult CoreBankDocumentsBilateralRetrieve([FromBody] BankBridgeDocumentRequest? request)
         {
             request ??= new BankBridgeDocumentRequest();
@@ -274,40 +273,60 @@ namespace KoreNet.API.Controllers
         /// pain.001 Customer Credit Transfer Initiation (ordering bank / sender only).
         /// </summary>
         [HttpPost("pain001/retrieve")]
-        [AllowAnonymous]
         public IActionResult RetrievePain001([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving pain.001 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
-            var ctx = ResolveBankSideContext(request);
-            if (ctx.BankSide != "sender")
+            if ((request.BankSide ?? "receiver").Trim().ToLowerInvariant() != "sender")
             {
                 return BadRequest(new { success = false, error = "pain001_ordering_bank_only" });
             }
 
+            var settlement = GetVerifiedSettlement(request.Uetr, request.KoreId);
+            if (settlement == null)
+            {
+                return SettlementNotVerified(request.Uetr, request.KoreId);
+            }
+
             var docId = $"PAIN001-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-            var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
-            var isoXml = BuildPain001Xml(ctx, request, currency);
+            var bank = ResolveBankFromBic(settlement.BankSwift);
+            var verifiedCtx = new BankSideContext("sender", bank, settlement.AccountNumber ?? string.Empty, settlement.CustomerName ?? string.Empty, settlement.BankSwift ?? "FIRNZAJJ", "DEBIT");
+            var verifiedRequest = new BankBridgeDocumentRequest
+            {
+                Uetr = settlement.Uetr ?? request.Uetr,
+                KoreId = settlement.PaymentId,
+                Amount = settlement.Amount.ToString("F2"),
+                Reference = settlement.SettlementReference,
+                TransactionRef = settlement.SettlementReference,
+                ValueDate = (settlement.SettledAt ?? settlement.PostedAt ?? settlement.CreatedAt).ToString("yyyy-MM-dd"),
+                SenderName = settlement.CustomerName,
+                SenderAccount = settlement.AccountNumber,
+                SenderBic = settlement.BankSwift ?? request.SenderBic,
+                ReceiverBic = settlement.BankSwift ?? request.ReceiverBic,
+                BeneficiaryName = settlement.CustomerName,
+                BeneficiaryAccount = settlement.AccountNumber,
+            };
+            var isoXml = BuildPain001Xml(verifiedCtx, verifiedRequest, settlement.Currency);
             var body = new
             {
                 success = true,
                 documentType = "PAIN001_CUSTOMER_CREDIT_TRANSFER_INITIATION",
                 documentId = docId,
-                bankSide = ctx.BankSide,
-                uetr = request.Uetr,
-                koreId = request.KoreId,
+                bankSide = "sender",
+                uetr = settlement.Uetr,
+                koreId = settlement.PaymentId,
                 messageType = "pain.001.001.09",
                 documentRole = "ORDERING_INITIATION",
                 retrievalSource = "BANKBRIDGE_RETRIEVE",
-                issuedBy = ctx.Bank.BankName,
-                bankStamp = ctx.Bank.Stamp,
-                bankConnector = ctx.Bank.Connector,
-                originalMessageId = request.TransactionRef ?? request.KoreId,
+                issuedBy = bank.BankName,
+                bankStamp = bank.Stamp,
+                bankConnector = bank.Connector,
+                originalMessageId = request.TransactionRef ?? settlement.PaymentId,
                 groupStatus = "ACTC",
                 transactionStatus = "ACTC",
-                amount = request.Amount,
-                currency,
-                valueDate = request.ValueDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
-                status = "INITIATION_PREPARED",
+                amount = settlement.Amount,
+                currency = settlement.Currency,
+                valueDate = verifiedRequest.ValueDate,
+                status = settlement.Status,
                 iso20022Xml = isoXml,
                 sovereignMode = true,
                 issuedAt = DateTime.UtcNow.ToString("O"),
@@ -339,59 +358,66 @@ namespace KoreNet.API.Controllers
                 body.sovereignMode,
                 body.issuedAt,
                 body.service,
-                sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
+                sovereignSeal = BuildSovereignSeal(docId, settlement.PaymentId, settlement.Uetr ?? request.Uetr, payloadJson)
             });
         }
         /// <summary>
         /// pacs.008 FI Customer Credit Transfer (ordering bank / sender only).
         /// </summary>
         [HttpPost("pacs008/retrieve")]
-        [AllowAnonymous]
         public IActionResult RetrievePacs008([FromBody] BankBridgeDocumentRequest? request)
         {
             request ??= new BankBridgeDocumentRequest();
-            var hasOverride = SovereignStackOverridePolicy.HasOverrideHeaders(HttpContext)
-                || SovereignStackOverridePolicy.HasOverrideEnvironment();
-            if (hasOverride)
-            {
-                request.ApplyDocumentDefaults();
-                // pacs008 is an ordering-bank message; force sender side when override is armed
-                // and no explicit side was provided in the request body
-                if (request.BankSide != "sender")
-                    request.BankSide = "sender";
-            }
             _logger.LogInformation("Retrieving pacs.008 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
-            var ctx = ResolveBankSideContext(request);
-            if (ctx.BankSide != "sender")
+            if ((request.BankSide ?? "receiver").Trim().ToLowerInvariant() != "sender")
             {
                 return BadRequest(new { success = false, error = "pacs008_ordering_bank_only" });
             }
 
+            var settlement = GetVerifiedSettlement(request.Uetr, request.KoreId);
+            if (settlement == null)
+            {
+                return SettlementNotVerified(request.Uetr, request.KoreId);
+            }
+
             var docId = $"PACS008-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-            var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
-            var isoXml = BuildPacs008Xml(ctx, request, currency);
+            var bank = ResolveBankFromBic(settlement.BankSwift);
+            var verifiedCtx = new BankSideContext("sender", bank, settlement.AccountNumber ?? string.Empty, settlement.CustomerName ?? string.Empty, settlement.BankSwift ?? "FIRNZAJJ", "DEBIT");
+            var verifiedRequest = new BankBridgeDocumentRequest
+            {
+                Uetr = settlement.Uetr ?? request.Uetr,
+                KoreId = settlement.PaymentId,
+                Amount = settlement.Amount.ToString("F2"),
+                Reference = settlement.SettlementReference,
+                TransactionRef = settlement.SettlementReference,
+                SenderName = settlement.CustomerName,
+                SenderBic = settlement.BankSwift ?? request.SenderBic,
+                ReceiverBic = settlement.BankSwift ?? request.ReceiverBic,
+                BeneficiaryName = settlement.CustomerName,
+            };
+            var isoXml = BuildPacs008Xml(verifiedCtx, verifiedRequest, settlement.Currency);
             var body = new
             {
                 success = true,
                 documentType = "PACS008_FI_CREDIT_TRANSFER",
                 documentId = docId,
-                bankSide = ctx.BankSide,
-                uetr = request.Uetr,
-                koreId = request.KoreId,
+                bankSide = "sender",
+                uetr = settlement.Uetr,
+                koreId = settlement.PaymentId,
                 messageType = "pacs.008.001.08",
                 documentRole = "ORDERING_SETTLEMENT_INSTRUCTION",
                 retrievalSource = "BANKBRIDGE_RETRIEVE",
-                issuedBy = ctx.Bank.BankName,
-                bankStamp = ctx.Bank.Stamp,
-                bankConnector = ctx.Bank.Connector,
-                originalMessageId = request.TransactionRef ?? request.KoreId,
+                issuedBy = bank.BankName,
+                bankStamp = bank.Stamp,
+                bankConnector = bank.Connector,
+                originalMessageId = request.TransactionRef ?? settlement.PaymentId,
                 groupStatus = "ACSP",
                 transactionStatus = "ACSP",
                 settlementMethod = "CLRG",
-                amount = request.Amount,
-                currency,
-                valueDate = request.ValueDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
-                status = "SETTLEMENT_INSTRUCTION_ISSUED",
+                amount = settlement.Amount,
+                currency = settlement.Currency,
+                valueDate = (settlement.SettledAt ?? settlement.PostedAt ?? settlement.CreatedAt).ToString("yyyy-MM-dd"),
+                status = settlement.Status,
                 iso20022Xml = isoXml,
                 sovereignMode = true,
                 issuedAt = DateTime.UtcNow.ToString("O"),
@@ -424,47 +450,51 @@ namespace KoreNet.API.Controllers
                 body.sovereignMode,
                 body.issuedAt,
                 body.service,
-                sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
+                sovereignSeal = BuildSovereignSeal(docId, settlement.PaymentId, settlement.Uetr ?? request.Uetr, payloadJson)
             });
         }
         /// <summary>
         /// pain.002 Customer Payment Status Report (ordering bank / sender only).
         /// </summary>
         [HttpPost("pain002/retrieve")]
-        [AllowAnonymous]
         public IActionResult RetrievePain002([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving pain.002 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
-            var ctx = ResolveBankSideContext(request);
-            if (ctx.BankSide != "sender")
+            if ((request.BankSide ?? "receiver").Trim().ToLowerInvariant() != "sender")
             {
                 return BadRequest(new { success = false, error = "pain002_ordering_bank_only" });
             }
 
+            var settlement = GetVerifiedSettlement(request.Uetr, request.KoreId);
+            if (settlement == null)
+            {
+                return SettlementNotVerified(request.Uetr, request.KoreId);
+            }
+
             var docId = $"PAIN002-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-            var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
+            var bank = ResolveBankFromBic(settlement.BankSwift);
             var body = new
             {
                 success = true,
                 documentType = "PAIN002_CUSTOMER_PAYMENT_STATUS",
                 documentId = docId,
-                bankSide = ctx.BankSide,
-                uetr = request.Uetr,
-                koreId = request.KoreId,
+                bankSide = "sender",
+                uetr = settlement.Uetr,
+                koreId = settlement.PaymentId,
                 messageType = "pain.002.001.10",
                 documentRole = "ORDERING_INITIATION_ACK",
                 retrievalSource = "BANKBRIDGE_RETRIEVE",
-                issuedBy = ctx.Bank.BankName,
-                bankStamp = ctx.Bank.Stamp,
-                bankConnector = ctx.Bank.Connector,
-                originalMessageId = request.TransactionRef ?? request.KoreId,
+                issuedBy = bank.BankName,
+                bankStamp = bank.Stamp,
+                bankConnector = bank.Connector,
+                originalMessageId = request.TransactionRef ?? settlement.PaymentId,
                 groupStatus = "ACCP",
                 transactionStatus = "ACTC",
                 statusReason = "AcceptedCustomerProfile",
-                amount = request.Amount,
-                currency,
-                valueDate = request.ValueDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
-                status = "INITIATION_ACKNOWLEDGED",
+                amount = settlement.Amount,
+                currency = settlement.Currency,
+                valueDate = (settlement.SettledAt ?? settlement.PostedAt ?? settlement.CreatedAt).ToString("yyyy-MM-dd"),
+                status = settlement.Status,
                 sovereignMode = true,
                 issuedAt = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
@@ -495,47 +525,51 @@ namespace KoreNet.API.Controllers
                 body.sovereignMode,
                 body.issuedAt,
                 body.service,
-                sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
+                sovereignSeal = BuildSovereignSeal(docId, settlement.PaymentId, settlement.Uetr ?? request.Uetr, payloadJson)
             });
         }
         /// <summary>
         /// pacs.002 FI Payment Status Report (beneficiary bank / receiver only).
         /// </summary>
         [HttpPost("pacs002/retrieve")]
-        [AllowAnonymous]
         public IActionResult RetrievePacs002([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving pacs.002 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
-            var ctx = ResolveBankSideContext(request);
-            if (ctx.BankSide != "receiver")
+            if ((request.BankSide ?? "receiver").Trim().ToLowerInvariant() != "receiver")
             {
                 return BadRequest(new { success = false, error = "pacs002_beneficiary_bank_only" });
             }
 
+            var settlement = GetVerifiedSettlement(request.Uetr, request.KoreId);
+            if (settlement == null)
+            {
+                return SettlementNotVerified(request.Uetr, request.KoreId);
+            }
+
             var docId = $"PACS002-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-            var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
+            var bank = ResolveBankFromBic(settlement.BankSwift);
             var body = new
             {
                 success = true,
                 documentType = "PACS002_FI_PAYMENT_STATUS",
                 documentId = docId,
-                bankSide = ctx.BankSide,
-                uetr = request.Uetr,
-                koreId = request.KoreId,
+                bankSide = "receiver",
+                uetr = settlement.Uetr,
+                koreId = settlement.PaymentId,
                 messageType = "pacs.002.001.10",
                 documentRole = "BENEFICIARY_SETTLEMENT_ACK",
                 retrievalSource = "BANKBRIDGE_RETRIEVE",
-                issuedBy = ctx.Bank.BankName,
-                bankStamp = ctx.Bank.Stamp,
-                bankConnector = ctx.Bank.Connector,
-                originalMessageId = request.TransactionRef ?? request.KoreId,
+                issuedBy = bank.BankName,
+                bankStamp = bank.Stamp,
+                bankConnector = bank.Connector,
+                originalMessageId = request.TransactionRef ?? settlement.PaymentId,
                 groupStatus = "ACCC",
                 transactionStatus = "ACCC",
                 statusReason = "SettlementCompleted",
-                amount = request.Amount,
-                currency,
-                valueDate = request.ValueDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
-                status = "SETTLEMENT_ACKNOWLEDGED",
+                amount = settlement.Amount,
+                currency = settlement.Currency,
+                valueDate = (settlement.SettledAt ?? settlement.PostedAt ?? settlement.CreatedAt).ToString("yyyy-MM-dd"),
+                status = settlement.Status,
                 sovereignMode = true,
                 issuedAt = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
@@ -566,7 +600,7 @@ namespace KoreNet.API.Controllers
                 body.sovereignMode,
                 body.issuedAt,
                 body.service,
-                sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
+                sovereignSeal = BuildSovereignSeal(docId, settlement.PaymentId, settlement.Uetr ?? request.Uetr, payloadJson)
             });
         }
 
@@ -597,7 +631,6 @@ namespace KoreNet.API.Controllers
         /// Full sovereign stack: LICK, UV, cross-integration, orchestrator, role-correct bilateral bank pack.
         /// </summary>
         [HttpPost("sovereign-stack/full-retrieve")]
-        [AllowAnonymous]
         public async Task<IActionResult> SovereignStackFullRetrieve(
             [FromBody] BankBridgeDocumentRequest? request,
             CancellationToken ct = default)

@@ -54,6 +54,7 @@ from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from flask import Flask, g, jsonify, render_template, request, send_file
 from flask_cors import CORS
 from korenet_crypto_assets import get_supported_crypto_assets  # noqa: E402
+from payroll_card_vault_policy import normalize_employee_kore_id  # noqa: E402
 from reportlab.lib import colors as rl_colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.pagesizes import A4
@@ -92,12 +93,15 @@ CORS(app)
 register_auth(app, service_name="CRM Portal · crm.korenet.cloud")
 register_ai_chat_popout(app, brand="CRM", service="crm-portal")
 
-# UX enhancement layer (fail-safe)
+# UX enhancement layer (fail-safe: degrade, but never silently)
 try:
     from ux_enhancements import register_ux  # noqa: E402
     register_ux(app, service_name="CRM Portal")
 except Exception:
-    pass
+    log.exception(
+        "ux_enhancements_registration_failed",
+        extra={"severity": "HIGH", "source": "crm-portal"},
+    )
 
 # ──────────── Sovereign Observability ────────────────────────────────────────
 try:
@@ -1399,46 +1403,110 @@ async def _init_pool() -> asyncpg.Pool:
 
 
 def _split_sql_statements(sql: str) -> list[str]:
-    """Split a SQL script into individual statements, respecting $$ dollar-quoting.
-
-    Naive semicolon splitting breaks on PL/pgSQL DO $$ ... $$ blocks because
-    the body contains semicolons. This parser tracks dollar-quoting depth so
-    that inner semicolons are never treated as statement terminators.
-    """
+    """Split SQL on executable semicolons, not quoted or commented ones."""
     statements: list[str] = []
     buf: list[str] = []
     i = 0
-    in_dollar_quote = False
-    dollar_tag = ""
+    dollar_tag: str | None = None
+    in_single_quote = False
+    in_double_quote = False
+    in_line_comment = False
+    block_comment_depth = 0
 
     while i < len(sql):
-        # Detect opening / closing dollar-quote tag (e.g. $$ or $BODY$)
-        if sql[i] == "$":
-            # Find the closing $ of the tag
-            j = sql.find("$", i + 1)
-            if j != -1:
-                tag = sql[i : j + 1]
-                if not in_dollar_quote:
-                    in_dollar_quote = True
-                    dollar_tag = tag
-                    buf.append(tag)
-                    i = j + 1
-                    continue
-                elif tag == dollar_tag:
-                    in_dollar_quote = False
-                    dollar_tag = ""
-                    buf.append(tag)
-                    i = j + 1
-                    continue
+        char = sql[i]
+        next_char = sql[i + 1] if i + 1 < len(sql) else ""
 
-        if not in_dollar_quote and sql[i] == ";":
+        if in_line_comment:
+            buf.append(char)
+            if char == "\n":
+                in_line_comment = False
+            i += 1
+            continue
+
+        if block_comment_depth:
+            if char == "/" and next_char == "*":
+                block_comment_depth += 1
+                buf.extend((char, next_char))
+                i += 2
+                continue
+            if char == "*" and next_char == "/":
+                block_comment_depth -= 1
+                buf.extend((char, next_char))
+                i += 2
+                continue
+            buf.append(char)
+            i += 1
+            continue
+
+        if dollar_tag is not None:
+            if sql.startswith(dollar_tag, i):
+                buf.append(dollar_tag)
+                i += len(dollar_tag)
+                dollar_tag = None
+            else:
+                buf.append(char)
+                i += 1
+            continue
+
+        if in_single_quote:
+            buf.append(char)
+            if char == "'":
+                if next_char == "'":
+                    buf.append(next_char)
+                    i += 2
+                    continue
+                in_single_quote = False
+            i += 1
+            continue
+
+        if in_double_quote:
+            buf.append(char)
+            if char == '"':
+                if next_char == '"':
+                    buf.append(next_char)
+                    i += 2
+                    continue
+                in_double_quote = False
+            i += 1
+            continue
+
+        if char == "-" and next_char == "-":
+            in_line_comment = True
+            buf.extend((char, next_char))
+            i += 2
+            continue
+        if char == "/" and next_char == "*":
+            block_comment_depth = 1
+            buf.extend((char, next_char))
+            i += 2
+            continue
+        if char == "'":
+            in_single_quote = True
+            buf.append(char)
+            i += 1
+            continue
+        if char == '"':
+            in_double_quote = True
+            buf.append(char)
+            i += 1
+            continue
+        if char == "$":
+            tag_match = re.match(r"\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$", sql[i:])
+            if tag_match:
+                dollar_tag = tag_match.group(0)
+                buf.append(dollar_tag)
+                i += len(dollar_tag)
+                continue
+
+        if char == ";":
             buf.append(";")
             stmt = "".join(buf).strip()
             if stmt and stmt != ";":
                 statements.append(stmt)
             buf = []
         else:
-            buf.append(sql[i])
+            buf.append(char)
         i += 1
 
     # Trailing statement without trailing semicolon
@@ -5714,8 +5782,6 @@ def create_payroll_employee():
         return _err(str(exc))
     kore_id = None
     if str(body.get("kore_id") or "").strip():
-        from payroll_card_vault_policy import normalize_employee_kore_id
-
         try:
             kore_id = normalize_employee_kore_id(body.get("kore_id"))
         except ValueError as exc:
@@ -5845,8 +5911,6 @@ def update_payroll_employee(employee_id: str):
     body = request.get_json(force=True, silent=True) or {}
     kore_id = None
     if str(body.get("kore_id") or "").strip():
-        from payroll_card_vault_policy import normalize_employee_kore_id
-
         try:
             kore_id = normalize_employee_kore_id(body.get("kore_id"))
         except ValueError as exc:

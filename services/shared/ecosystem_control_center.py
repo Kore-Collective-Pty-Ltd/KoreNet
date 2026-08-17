@@ -17,10 +17,13 @@ import urllib.error
 import urllib.request
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict, Iterable, Mapping, Optional, Sequence
 
 CONTRACT_VERSION = "1.0.0"
 AUTOHEAL_RUNBOOK = "RB-PORTAL-AUTOHEAL-001"
+PRODUCT_FABRIC_SCHEMA = "korenet.omegafinal-product-fabric/v1"
+PRODUCT_FABRIC_ENV = "KORENET_OMEGAFINAL_PRODUCT_FABRIC_PATH"
 logger = logging.getLogger("korenet.ecosystem_control_center")
 
 PORTALS: Dict[str, Dict[str, str]] = {
@@ -40,9 +43,14 @@ PORTALS: Dict[str, Dict[str, str]] = {
         "url": "https://ncd.korenet.cloud",
     },
     "trading": {
-        "label": "KoreTradeX",
-        "service": "koretradex-platform",
+        "label": "Tier One Trading Platform",
+        "service": "trading-platform",
         "url": "https://trading.korenet.cloud",
+    },
+    "koretradex": {
+        "label": "KoreTradeX Trade Finance",
+        "service": "koretradex-platform",
+        "url": "https://koretradex.korenet.cloud",
     },
 }
 
@@ -86,6 +94,41 @@ def _utcnow() -> str:
 
 def _autoheal_runbook_registered() -> bool:
     return os.environ.get("PORTAL_AUTOHEAL_RUNBOOK_REGISTERED", "").lower() == "true"
+
+
+def _product_fabric_path() -> Path:
+    configured = os.environ.get(PRODUCT_FABRIC_ENV)
+    return Path(configured) if configured else Path(__file__).with_name(
+        "omegafinal_product_fabric.v1.json"
+    )
+
+
+def load_product_fabric() -> Dict[str, Any]:
+    path = _product_fabric_path()
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise RuntimeError(f"OmegaFinal product fabric is unavailable: {path}") from error
+    if not isinstance(document, dict) or document.get("schema") != PRODUCT_FABRIC_SCHEMA:
+        raise RuntimeError("OmegaFinal product fabric schema is invalid")
+    if not isinstance(document.get("products"), list) or not document["products"]:
+        raise RuntimeError("OmegaFinal product fabric has no product panels")
+    return document
+
+
+def build_product_fabric(
+    portal_key: str,
+    *,
+    correlation_id: Optional[str] = None,
+    causation_id: Optional[str] = None,
+) -> Dict[str, Any]:
+    if portal_key not in PORTALS:
+        raise ValueError(f"unknown portal: {portal_key}")
+    return {
+        **_metadata("korenet.product.fabric.snapshot.v1", correlation_id, causation_id),
+        **load_product_fabric(),
+        "portal": {"key": portal_key, **PORTALS[portal_key]},
+    }
 
 
 def _metadata(
@@ -141,6 +184,7 @@ def build_overview(
         "controlCenter": ("/control-center",),
         "overview": ("/api/ecosystem-control/overview",),
         "gaps": ("/api/ecosystem-control/gaps",),
+        "productFabric": ("/api/ecosystem-control/product-fabric",),
         "autohealProposal": ("/api/ecosystem-control/autoheal/proposals",),
     }
     local_capabilities = []
@@ -246,6 +290,24 @@ def build_autoheal_proposal(
     }
 
 
+def _probe_one_portal(
+    key: str, url: str, timeout_seconds: float, ssl_context: ssl.SSLContext
+) -> Dict[str, Any]:
+    request = urllib.request.Request(
+        url,
+        method="GET",
+        headers={"Accept": "application/json", "User-Agent": "KoreNet-Control/1.0"},
+    )
+    with urllib.request.urlopen(
+        request, timeout=timeout_seconds, context=ssl_context
+    ) as response:
+        return {
+            "reachable": 200 <= response.status < 400,
+            "statusCode": response.status,
+            "url": url,
+        }
+
+
 def probe_portals(
     portal_key: str, *, timeout_seconds: float = 1.5
 ) -> Dict[str, Dict[str, Any]]:
@@ -260,52 +322,48 @@ def probe_portals(
     for key, portal in PORTALS.items():
         if key == portal_key:
             continue
-        url = f"{portal['url'].rstrip('/')}/health"
-        try:
-            request = urllib.request.Request(
-                url,
-                method="GET",
-                headers={
-                    "Accept": "application/json",
-                    "User-Agent": "KoreNet-Control/1.0",
-                },
-            )
-            with urllib.request.urlopen(
-                request, timeout=timeout_seconds, context=ssl_context
-            ) as response:
+        base = portal["url"].rstrip("/")
+        # Peers advertise either path (see required_routes["health"]); try both
+        # so a peer that only implements /healthz isn't reported unreachable.
+        candidates = [f"{base}/health", f"{base}/healthz"]
+        for attempt, url in enumerate(candidates):
+            is_last_candidate = attempt == len(candidates) - 1
+            try:
+                result[key] = _probe_one_portal(key, url, timeout_seconds, ssl_context)
+                break
+            except urllib.error.HTTPError as exc:
+                if exc.code == 404 and not is_last_candidate:
+                    continue
                 result[key] = {
-                    "reachable": 200 <= response.status < 400,
-                    "statusCode": response.status,
+                    "reachable": False,
+                    "statusCode": exc.code,
                     "url": url,
+                    "error": str(exc.reason)[:200],
                 }
-        except urllib.error.HTTPError as exc:
-            result[key] = {
-                "reachable": False,
-                "statusCode": exc.code,
-                "url": url,
-                "error": str(exc.reason)[:200],
-            }
-        except Exception as exc:  # bounded probe failure is returned as evidence
-            result[key] = {
-                "reachable": False,
-                "statusCode": None,
-                "url": url,
-                "error": str(exc)[:200],
-            }
-            logger.error(
-                json.dumps(
-                    {
-                        "correlationId": str(uuid.uuid4()),
-                        "causationId": "ecosystem-health-probe",
-                        "timestampUtc": _utcnow(),
-                        "eventType": "korenet.portal.peer.probe.failed.v1",
-                        "severity": "MEDIUM",
-                        "source": portal_key,
-                        "target": key,
-                        "error": str(exc)[:200],
-                    }
+                break
+            except Exception as exc:  # bounded probe failure is returned as evidence
+                if not is_last_candidate:
+                    continue
+                result[key] = {
+                    "reachable": False,
+                    "statusCode": None,
+                    "url": url,
+                    "error": str(exc)[:200],
+                }
+                logger.error(
+                    json.dumps(
+                        {
+                            "correlationId": str(uuid.uuid4()),
+                            "causationId": "ecosystem-health-probe",
+                            "timestampUtc": _utcnow(),
+                            "eventType": "korenet.portal.peer.probe.failed.v1",
+                            "severity": "MEDIUM",
+                            "source": portal_key,
+                            "target": key,
+                            "error": str(exc)[:200],
+                        }
+                    )
                 )
-            )
     return result
 
 
@@ -338,6 +396,8 @@ pre{{white-space:pre-wrap;overflow:auto;max-height:260px;background:#eef2ef;padd
 <header><h1>{title} Control Center</h1><p>Cross-portal operations, fleet visibility, control planes and governed recovery</p></header>
 <main><div class="bar"><button id="refresh">Refresh &amp; probe</button><span id="mode" class="pill">observe-and-propose-only</span><span id="stamp" class="muted"></span></div>
 <div class="grid"><section><h2>Portal mesh</h2><div id="portals"></div></section><section><h2>Local capabilities</h2><div id="local"></div></section><section><h2>Control domains</h2><div id="domains"></div></section><section><h2>Governance</h2><div id="governance"></div></section></div>
+<section><h2>OmegaFinal product panels</h2><div id="products" class="grid"></div></section>
+<section><h2>Regulators, rails and providers</h2><div id="integrations" class="grid"></div></section>
 <section><h2>Integration gaps</h2><div id="gaps"></div></section>
 <section><h2>Autoheal proposal</h2><div class="bar"><button id="propose">Prepare proposal from current gaps</button><span class="muted">Execution requires the registered runbook, exact confirmation phrase and PNR preflight.</span></div><pre id="proposal">No proposal prepared.</pre></section>
 </main><script>
@@ -348,6 +408,10 @@ document.querySelector('#portals').innerHTML=current.portals.map(x=>row(x.label,
 document.querySelector('#local').innerHTML=current.localCapabilities.map(x=>row(x.name,x.status,(x.evidence||[]).join(', '))).join('');
 document.querySelector('#domains').innerHTML=Object.entries(current.capabilityGroups).map(([k,v])=>`<h3>${{k}}</h3><p>${{v.join(' · ')}}</p>`).join('');
 document.querySelector('#governance').innerHTML=Object.entries(current.governance).map(([k,v])=>row(k,String(v),'')).join('');document.querySelector('#stamp').textContent=current.timestampUtc;
+const f=await fetch(`${{api}}/product-fabric`,{{credentials:'same-origin'}});if(!f.ok)throw new Error(`product fabric HTTP ${{f.status}}`);const fabric=await f.json();
+document.querySelector('#products').innerHTML=fabric.products.map(p=>`<article><h3>${{p.label}}</h3><p class="muted">${{p.lifecycle}}${{p.host?` · ${{p.host}}`:''}}</p><p>${{p.panels.join(' · ')}}</p>${{p.toggles.map(t=>row(t.key,t.mode,t.financial?'BPM/RBAC audited':'')).join('')}}</article>`).join('');
+const integrations=Object.entries(fabric.integrationCatalog).filter(([k,v])=>Array.isArray(v)&&k!=='statusModel').flatMap(([group,items])=>items.map(item=>({{...item,group}})));
+document.querySelector('#integrations').innerHTML=integrations.map(i=>`<article><h3>${{i.label}}</h3><p class="muted">${{i.group}} · ${{i.maturity}}</p><p>${{(i.panels||[]).join(' · ')}}</p>${{(i.blockingGaps||[]).map(g=>row('blocker','DEGRADED',g)).join('')}}</article>`).join('');
 const g=await fetch(`${{api}}/gaps?probe=true`,{{credentials:'same-origin'}});const gaps=await g.json();document.querySelector('#gaps').innerHTML=gaps.count?gaps.gaps.concat(gaps.peerGaps).map(x=>row(x.name||x.label,x.status,x.evidence||'')).join(''):'<p class="AVAILABLE">No reported gaps.</p>';}}
 async function propose(){{if(!current)return;const signals=current.localCapabilities.filter(x=>x.status!=='AVAILABLE').concat(current.portals.filter(x=>!['AVAILABLE'].includes(x.status))).map(x=>({{component:x.name||x.key,status:x.status,detail:x.evidence}}));
 const r=await fetch(`${{api}}/autoheal/proposals`,{{method:'POST',credentials:'same-origin',headers:{{'Content-Type':'application/json','X-Correlation-Id':current.correlationId}},body:JSON.stringify({{signals}})}});document.querySelector('#proposal').textContent=JSON.stringify(await r.json(),null,2);}}
@@ -392,6 +456,20 @@ def register_flask_control_center(app: Any, portal_key: str, authorize: Any) -> 
     @authorize
     def ecosystem_control_gaps():
         return jsonify(build_gaps(overview_payload()))
+
+    @app.route(
+        "/api/ecosystem-control/product-fabric",
+        endpoint=f"{endpoint_prefix}_product_fabric",
+    )
+    @authorize
+    def ecosystem_control_product_fabric():
+        return jsonify(
+            build_product_fabric(
+                portal_key,
+                correlation_id=request.headers.get("X-Correlation-Id"),
+                causation_id=request.headers.get("X-Causation-Id"),
+            )
+        )
 
     @app.route(
         "/api/ecosystem-control/autoheal/proposals",

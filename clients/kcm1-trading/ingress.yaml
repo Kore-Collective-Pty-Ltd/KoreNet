@@ -1,28 +1,32 @@
-# Trading cutover ingress — points trading.korenet.cloud at the read-only
-# KoreTradeX trading console. Reuses the existing object name (korenet-trading)
-# so `kubectl apply` updates it IN PLACE, preserving the wildcard TLS
-# certificate. Backend moves from korenet-api:8080 (which 404s here) to the
-# console Service (kcm1-trading-frontend:80); the console's own nginx then
-# proxies /api (GET-only) to the propose-only KoreTradeX backend in-cluster.
+# KoreTradeX ingress — keeps the authenticated trade-finance console separate
+# from the Tier One Trading Platform at trading.korenet.cloud. The console's
+# nginx proxies /api to the KoreTradeX backend in-cluster.
 #
 # NOTE: kcm1.korenet.cloud (card management + M1->M4 conversion) is a SEPARATE
 # app and is intentionally NOT touched here.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: korenet-trading
+  name: koretradex
   namespace: default
   annotations:
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
 spec:
   ingressClassName: nginx
   tls:
-    - hosts: ["trading.korenet.cloud"]
+    - hosts: ["koretradex.korenet.cloud"]
       secretName: wildcardcloudcert-fullchain
   rules:
-    - host: trading.korenet.cloud
+    - host: koretradex.korenet.cloud
       http:
         paths:
+          - path: /auth
+            pathType: Prefix
+            backend:
+              service:
+                name: admin-portal
+                port:
+                  number: 8080
           - path: /
             pathType: Prefix
             backend:

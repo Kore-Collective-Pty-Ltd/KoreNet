@@ -9,6 +9,7 @@ import json
 import os
 import re
 import subprocess
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -115,10 +116,20 @@ def validate_parameters(parameters: dict[str, Any]) -> None:
 def validate_mapping_contracts() -> dict[str, Any]:
     pipeline = yaml.safe_load(PIPELINE_MAP.read_text(encoding="utf-8"))
     fleet = yaml.safe_load(FLEET_INVENTORY.read_text(encoding="utf-8"))
-    if pipeline.get("ownership", {}).get("Banking") != ["CRM"]:
-        raise RunbookError("Pipeline Project must map Banking to CRM")
+    banking_domains = pipeline.get("ownership", {}).get("Banking")
+    if banking_domains != ["CRM", "KCM1", "KCM2"]:
+        raise RunbookError("Pipeline Project must map Banking to CRM, KCM1, and KCM2")
     if pipeline.get("ownership", {}).get("Cards") != ["CRM"]:
         raise RunbookError("Pipeline Project must map Cards to CRM")
+    korebank_package = (
+        pipeline.get("packages", {})
+        .get("payroll_website_korebank_cloud", {})
+        .get("owningDomains")
+    )
+    if korebank_package != ["CRM", "KCM1", "KCM2", "NCD"]:
+        raise RunbookError(
+            "Pipeline Project KoreBank package must include CRM, KCM1, KCM2, and NCD"
+        )
 
     def contains_host(value: Any) -> bool:
         if isinstance(value, dict):
@@ -135,6 +146,7 @@ def validate_mapping_contracts() -> dict[str, Any]:
         "pipelineMapSha256": file_sha256(PIPELINE_MAP),
         "fleetInventorySha256": file_sha256(FLEET_INVENTORY),
         "bankingOwner": "CRM",
+        "bankingIntegrations": ["KCM1", "KCM2"],
         "cardsOwner": "CRM",
         "host": HOST,
     }
@@ -272,11 +284,19 @@ def verify_public() -> dict[str, Any]:
     if health_status != 200 or health.get("status") != "ok":
         raise RunbookError("KoreBank health contract failed")
     expected_presentation = {"Cards & Vault", "Vaults & Wallets", "Payment Rails"}
+    pipeline_project = capabilities.get("pipelineProject")
+    if not isinstance(pipeline_project, dict):
+        raise RunbookError("KoreBank site capability contract failed")
+    # Banking is CRM-owned with KCM1/KCM2 integrations, per the eight-domain map.
+    pipeline_ok = (
+        pipeline_project.get("owner") == "CRM"
+        and pipeline_project.get("capability") == "Banking"
+        and list(pipeline_project.get("integrations", [])) == ["KCM1", "KCM2"]
+    )
     if (
         capability_status != 200
         or capabilities.get("canonicalHost") != HOST
-        or capabilities.get("pipelineProject")
-        != {"domain": "CRM", "capability": "Banking"}
+        or not pipeline_ok
         or set(capabilities.get("presentation", [])) != expected_presentation
         or capabilities.get("financialExecution") is not False
     ):
@@ -295,22 +315,66 @@ def verify_public() -> dict[str, Any]:
     return {"health": health, "capabilities": capabilities, "criticalRoutes": critical}
 
 
+def verify_public_with_retry(
+    attempts: int = 6, delay_seconds: float = 5.0
+) -> dict[str, Any]:
+    """Allow ingress endpoints to converge after the Deployment is ready."""
+    last_error: Exception | None = None
+    for attempt in range(1, attempts + 1):
+        try:
+            return verify_public()
+        except (
+            RunbookError,
+            TimeoutError,
+            urllib.error.URLError,
+            json.JSONDecodeError,
+        ) as error:
+            last_error = error
+            if attempt == attempts:
+                break
+            emit(
+                "MEDIUM",
+                "KoreBank public validation pending endpoint convergence",
+                attempt=attempt,
+                attempts=attempts,
+                error=f"{type(error).__name__}: {error}",
+            )
+            time.sleep(delay_seconds)
+    assert last_error is not None
+    raise last_error
+
+
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001
         return None
 
 
 def verify_exclusive_owner() -> list[str]:
-    result = kubectl(["get", "ingress", "-A", "-o", "json"])
+    # Compact snapshot: a cluster-wide `-o json` ingress dump blocks the event
+    # loop long enough for the executor liveness probe to fail mid-execution.
+    result = kubectl(
+        [
+            "get",
+            "ingress",
+            "-A",
+            "-o",
+            "custom-columns=NS:.metadata.namespace,NAME:.metadata.name,HOSTS:.spec.rules[*].host",
+            "--no-headers",
+        ]
+    )
     if result.returncode != 0:
         raise RunbookError("Failed to list ingress ownership")
-    document = json.loads(result.stdout)
-    owners = sorted(
-        f"{item['metadata']['namespace']}/{item['metadata']['name']}"
-        for item in document.get("items", [])
-        for rule in item.get("spec", {}).get("rules", [])
-        if rule.get("host") == HOST
-    )
+    owners = []
+    for line in result.stdout.splitlines():
+        if not line.strip():
+            continue
+        row = line.split()
+        if len(row) != 3:
+            raise RunbookError("Ingress ownership output malformed")
+        namespace, name, hosts = row
+        if HOST in hosts.split(","):
+            owners.append(f"{namespace}/{name}")
+    owners.sort()
     expected = [f"{CANONICAL_INGRESS[0]}/{CANONICAL_INGRESS[1]}"]
     if owners != expected:
         raise RunbookError(f"KoreBank ingress ownership is not exclusive: {owners}")
@@ -353,7 +417,7 @@ def execute(parameters: dict[str, Any]) -> int:
                 replace_ingress(desired)
                 changed_other.append(snapshot)
         owners = verify_exclusive_owner()
-        validation = verify_public()
+        validation = verify_public_with_retry()
     except Exception as error:
         rollback_errors: list[str] = []
         for snapshot in reversed(changed_other):
@@ -372,7 +436,9 @@ def execute(parameters: dict[str, Any]) -> int:
             except Exception as rollback_error:  # noqa: BLE001
                 rollback_errors.append(str(rollback_error))
         raise RunbookError(
-            f"KoreBank site rollout failed; rollback errors={rollback_errors}"
+            "KoreBank site rollout failed; "
+            f"cause={type(error).__name__}: {error}; "
+            f"rollback errors={rollback_errors}"
         ) from error
 
     emit(
