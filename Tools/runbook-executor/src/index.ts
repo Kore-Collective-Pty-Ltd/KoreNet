@@ -138,6 +138,11 @@ import {
   KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
   KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID,
 } from './portalDeploymentRolloutRunbook';
+import {
+  dispatchOmegaFinalRolloutRunbook,
+  FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
+  MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
+} from './omegaFinalRolloutRunbook';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -2844,6 +2849,58 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Bound to src/portalDeploymentRolloutRunbook.ts. Restricts mutation to default/koretradex-platform and one exact container, accepts only commit-addressed images, verifies health/readiness plus the Trading control-center marker, performs an anti-reversion image check, and restores the exact reviewed image after any post-mutation failure. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
+  },
+  {
+    runbookId: FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
+    title: 'FastAPI Autonomy OmegaFinal Immutable Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: [
+      'image', 'rollbackImage', 'sourceCommit', 'rollbackOnFailure',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-FASTAPI-AUTONOMY-OMEGAFINAL-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Exact target default/korenet-infrastructure-fastapi only. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, autonomy READY evidence, and automatic rollback.',
+  },
+  {
+    runbookId: MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
+    title: 'MCP Go-Live Entra Scope Immutable Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_MCP_GOLIVE_SCOPE_ROLLOUT',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: [
+      'image', 'rollbackImage', 'sourceCommit', 'rollbackOnFailure',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-MCP-GOLIVE-SCOPE-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Exact target korenet-copilot/mcp-golive only. Atomically converges KORENET_API_SCOPE to api://korenet-production/.default and rolls an immutable image, with Ready-pod rollback attestation, health gate, and restoration of both image and ConfigMap on failure.',
   },
   {
     runbookId: API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID,
@@ -6231,6 +6288,36 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${QUANTUM_SOVEREIGN_MESH_WIREUP_DEPLOY_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Verify kubeconfig path, PNR Armed, helm/kubectl reachability. Review stdout/stderr tails.`
+        );
+      }
+    } else if (
+      runbookId === FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID
+      || runbookId === MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID
+    ) {
+      const dispatched = dispatchOmegaFinalRolloutRunbook(
+        corrId,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). `
+          + 'Review exact-target rollout, public health, and rollback diagnostics.'
         );
       }
     } else if (runbookId === API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID) {
