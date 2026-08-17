@@ -5,6 +5,13 @@ on:
     paths:
       - 'Infrastructure/apim/korenet-api-gateway/**'
       - 'config/api/runtime-versions.json'
+      - 'config/fleet/apim-api-catalog.v1.json'
+      - 'config/fleet/ecosystem-fanout.v1.yaml'
+      - 'config/fleet/logic-app-inventory.v1.json'
+      - 'config/fleet/service-inventory.option3.yaml'
+      - 'Scripts/generate_apim_ecosystem_catalog.py'
+      - 'Scripts/verify_ecosystem_wiring.py'
+      - 'tests/test_ecosystem_wiring.py'
       - 'global.json'
       - 'KoreNet.API/Dockerfile'
       - 'korenet_infrastructure/api/Dockerfile'
@@ -25,6 +32,13 @@ on:
     paths:
       - 'Infrastructure/apim/korenet-api-gateway/**'
       - 'config/api/runtime-versions.json'
+      - 'config/fleet/apim-api-catalog.v1.json'
+      - 'config/fleet/ecosystem-fanout.v1.yaml'
+      - 'config/fleet/logic-app-inventory.v1.json'
+      - 'config/fleet/service-inventory.option3.yaml'
+      - 'Scripts/generate_apim_ecosystem_catalog.py'
+      - 'Scripts/verify_ecosystem_wiring.py'
+      - 'tests/test_ecosystem_wiring.py'
       - 'global.json'
       - 'KoreNet.API/Dockerfile'
       - 'korenet_infrastructure/api/Dockerfile'
@@ -60,7 +74,12 @@ jobs:
         run: python -m pip install pytest pyyaml requests azure-identity
 
       - name: Verify API gateway and runtime contracts
-        run: pytest tests/test_apim_runtime_versions.py tests/scripts/test_rb_deploy_001.py -q
+        run: pytest tests/test_apim_runtime_versions.py tests/test_ecosystem_wiring.py tests/scripts/test_rb_deploy_001.py -q
+
+      - name: Verify ecosystem wiring five times
+        run: |
+          python Scripts/generate_apim_ecosystem_catalog.py --check
+          python Scripts/verify_ecosystem_wiring.py --passes 5
 
       - name: Install Bicep CLI
         run: az bicep install --version v0.43.8
