@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import base64
 import importlib.util
 import json
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,8 +24,8 @@ def test_runbook_is_bound_to_verified_fabric_resources() -> None:
     assert module.CAPACITY_ID == "b580ed50-b31f-4401-8ab6-a14510f65b4c"
     assert module.LAKEHOUSE_ID == "751692aa-538d-4d4d-83da-84c00e47f016"
     assert module.SQL_ENDPOINT_ID == "a7bccf30-9293-4fd4-a21f-346dbf1a1d97"
-    assert module.LEDGER_SQL_SERVER == "koresql0001.database.windows.net"
-    assert module.LEDGER_DATABASE == "KoreNetFabricLedger"
+    assert module.LEDGER_POSTGRES_HOST == "korenetprog.postgres.database.azure.com"
+    assert module.LEDGER_POSTGRES_DATABASE == "korenet_fabric"
 
 
 def test_runbook_accepts_only_immutable_image_and_exact_hash(monkeypatch) -> None:
@@ -64,36 +66,51 @@ def test_runbook_verifies_ledger_after_rollout() -> None:
     assert "verify_application()" in text
 
 
-def test_ledger_database_preflight_requires_online_ledger(monkeypatch) -> None:
+def test_postgres_ledger_preflight_accepts_approved_secret(monkeypatch) -> None:
     module = load_module()
-    monkeypatch.setenv("AZURE_SUBSCRIPTION_ID", "00000000-0000-0000-0000-000000000000")
+    connection = (
+        "Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;"
+        "Username=test;Password=test;SSL Mode=Require"
+    )
+    secret = {
+        "data": {
+            "LEDGER_DB_CONNECTION_STRING": base64.b64encode(
+                connection.encode()
+            ).decode()
+        }
+    }
     monkeypatch.setattr(
         module,
-        "rest_json",
-        lambda *args: {
-            "id": "/subscriptions/test/resourceGroups/KoreNet/providers/Microsoft.Sql/servers/koresql0001/databases/KoreNetFabricLedger",
-            "properties": {"status": "Online", "isLedgerOn": True},
-        },
+        "run",
+        lambda *args: subprocess.CompletedProcess(args, 0, json.dumps(secret), ""),
     )
 
-    evidence = module.verify_ledger_database()
+    evidence = module.verify_postgres_ledger_secret()
 
-    assert evidence["status"] == "Online"
-    assert evidence["isLedgerOn"] is True
+    assert evidence["provider"] == "AzurePostgreSQL"
+    assert evidence["database"] == "korenet_fabric"
+    assert "Password" not in json.dumps(evidence)
 
 
-def test_ledger_database_preflight_rejects_non_ledger_database(monkeypatch) -> None:
+def test_postgres_ledger_preflight_rejects_azure_sql(monkeypatch) -> None:
     module = load_module()
-    monkeypatch.setenv("AZURE_SUBSCRIPTION_ID", "00000000-0000-0000-0000-000000000000")
+    connection = "Server=koresql0001.database.windows.net;Database=KoreNetFabricLedger"
+    secret = {
+        "data": {
+            "LEDGER_DB_CONNECTION_STRING": base64.b64encode(
+                connection.encode()
+            ).decode()
+        }
+    }
     monkeypatch.setattr(
         module,
-        "rest_json",
-        lambda *args: {"properties": {"status": "Online", "isLedgerOn": False}},
+        "run",
+        lambda *args: subprocess.CompletedProcess(args, 0, json.dumps(secret), ""),
     )
 
     try:
-        module.verify_ledger_database()
+        module.verify_postgres_ledger_secret()
     except module.RunbookError as error:
-        assert "isLedgerOn=true" in str(error)
+        assert "approved Azure PostgreSQL" in str(error)
     else:
-        raise AssertionError("non-ledger database was accepted")
+        raise AssertionError("Azure SQL ledger secret was accepted")
