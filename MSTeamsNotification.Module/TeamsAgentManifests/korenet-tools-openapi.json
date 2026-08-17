@@ -1021,6 +1021,17 @@
         "responses": { "200": { "description": "Liquidity coverage snapshot.", "content": { "application/json": { "schema": { "type": "object" } } } } }
       }
     },
+    "/api/v1/pipeline-project": {
+      "get": {
+        "operationId": "getPipelineProject",
+        "summary": "Get PipelineProject scope and verification state",
+        "description": "Return the operator-supplied PipelineProject domain map, authority boundary, orchestrator routing, and evidence/verification states. Read-only. Preserve VERIFIED, NOT_VERIFIED, false, and verificationRequired exactly; do not infer readiness or authority. Include correlationId when tracing.",
+        "parameters": [
+          { "name": "correlationId", "in": "query", "required": false, "schema": { "type": "string" }, "description": "Correlation id for tracing." }
+        ],
+        "responses": { "200": { "description": "PipelineProject grounding payload.", "content": { "application/json": { "schema": { "type": "object" } } } } }
+      }
+    },
     "/api/v1/fabric/query": {
       "get": {
         "operationId": "queryFabricTransaction",
