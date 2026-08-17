@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -29,6 +30,7 @@ SERVICE = "microsoftfabric-integration"
 SERVICE_ACCOUNT = "microsoftfabric-integration-sa"
 CONTAINER = "microsoftfabric-integration"
 BICEP_PARAMETERS = Path("infra/microsoft-fabric-integration/main.bicepparam")
+ARM_TEMPLATE = Path("infra/microsoft-fabric-integration/main.json")
 MANIFEST = Path("MicrosoftFabric.Integration.Module/k8s.yaml")
 IMAGE_RE = re.compile(
     r"^korenetsacr\.azurecr\.io/(?:korenet/)?microsoftfabric-integration@sha256:[a-f0-9]{64}$"
@@ -86,6 +88,7 @@ def manifest_hash(root: Path) -> str:
         (
             BICEP_PARAMETERS,
             Path("infra/microsoft-fabric-integration/main.bicep"),
+            ARM_TEMPLATE,
             MANIFEST,
         ),
         key=str,
@@ -100,26 +103,106 @@ def manifest_hash(root: Path) -> str:
     return digest.hexdigest()
 
 
+def access_token(scope: str) -> str:
+    try:
+        from azure.identity import DefaultAzureCredential
+    except ImportError as error:
+        raise RunbookError("azure-identity is required") from error
+    token = DefaultAzureCredential().get_token(scope)
+    if not token.token:
+        raise RunbookError(f"Token acquisition returned an empty token for {scope}")
+    return token.token
+
+
+def rest_json(
+    method: str,
+    url: str,
+    scope: str,
+    body: dict[str, Any] | None = None,
+) -> Any:
+    payload = None if body is None else json.dumps(body, separators=(",", ":")).encode()
+    request = urllib.request.Request(url, data=payload, method=method)
+    request.add_header("Authorization", f"Bearer {access_token(scope)}")
+    request.add_header("Accept", "application/json")
+    if payload is not None:
+        request.add_header("Content-Type", "application/json")
+    try:
+        with urllib.request.urlopen(request, timeout=180) as response:
+            data = response.read()
+            return json.loads(data) if data else None
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", errors="replace")[-2000:]
+        raise RunbookError(
+            f"{method} {url} returned HTTP {error.code}: {detail}"
+        ) from error
+
+
 def fabric_request(method: str, path: str, body: dict[str, Any] | None = None) -> Any:
-    command = [
-        "az",
-        "rest",
-        "--method",
+    return rest_json(
         method,
-        "--resource",
-        "https://api.fabric.microsoft.com",
-        "--url",
         f"https://api.fabric.microsoft.com/v1/{path.lstrip('/')}",
-        "--only-show-errors",
-        "-o",
-        "json",
-    ]
-    if body is not None:
-        command.extend(
-            ["--headers", "Content-Type=application/json", "--body", json.dumps(body)]
-        )
-    output = require(run(command, 180), f"Fabric {method} {path}")
-    return json.loads(output) if output.strip() else None
+        "https://api.fabric.microsoft.com/.default",
+        body,
+    )
+
+
+def arm_deploy(root: Path, what_if: bool) -> dict[str, Any]:
+    subscription_id = os.getenv("AZURE_SUBSCRIPTION_ID")
+    if not subscription_id:
+        raise RunbookError("AZURE_SUBSCRIPTION_ID is required")
+    template = json.loads((root / ARM_TEMPLATE).read_text(encoding="utf-8-sig"))
+    parameters = {
+        "location": {"value": "eastus"},
+        "identityName": {"value": "uami-microsoftfabric-integration-korenet-prod"},
+        "oidcIssuer": {
+            "value": "https://eastus.oic.prod-aks.azure.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/8bed9bfc-568e-4ab7-b0f1-566e87288a6d/"
+        },
+        "serviceAccountNamespace": {"value": NAMESPACE},
+        "serviceAccountName": {"value": SERVICE_ACCOUNT},
+    }
+    suffix = "whatIf" if what_if else ""
+    url = (
+        f"https://management.azure.com/subscriptions/{subscription_id}/resourceGroups/{RESOURCE_GROUP}"
+        f"/providers/Microsoft.Resources/deployments/{RUNBOOK_ID.lower()}{('/' + suffix) if suffix else ''}"
+        "?api-version=2025-04-01"
+    )
+    body = {
+        "properties": {
+            "mode": "Incremental",
+            "template": template,
+            "parameters": parameters,
+        }
+    }
+    return rest_json(
+        "POST" if what_if else "PUT", url, "https://management.azure.com/.default", body
+    )
+
+
+def preflight_authority() -> None:
+    subscription_id = os.getenv("AZURE_SUBSCRIPTION_ID")
+    if not subscription_id:
+        raise RunbookError("AZURE_SUBSCRIPTION_ID is required")
+    identity_url = (
+        f"https://management.azure.com/subscriptions/{subscription_id}/resourceGroups/{RESOURCE_GROUP}"
+        "/providers/Microsoft.ManagedIdentity/userAssignedIdentities/"
+        "uami-microsoftfabric-integration-korenet-prod?api-version=2023-01-31"
+    )
+    try:
+        rest_json("GET", identity_url, "https://management.azure.com/.default")
+    except RunbookError as error:
+        if "HTTP 404" not in str(error):
+            raise RunbookError(
+                "Executor lacks ARM access to the target managed identity scope. "
+                "Bootstrap requires Managed Identity Contributor on resource group korenetprod."
+            ) from error
+
+    try:
+        fabric_request("GET", f"workspaces/{WORKSPACE_ID}/roleAssignments")
+    except RunbookError as error:
+        raise RunbookError(
+            "Executor cannot manage Fabric workspace roles. Bootstrap requires workspace Admin "
+            "or a pre-created Viewer assignment for the integration identity."
+        ) from error
 
 
 def role_assignment(principal_id: str) -> dict[str, Any] | None:
@@ -202,6 +285,44 @@ def verify_application() -> dict[str, Any]:
             process.kill()
 
 
+def verify_ledger() -> dict[str, Any]:
+    process = subprocess.Popen(
+        [
+            "kubectl",
+            "port-forward",
+            f"service/{SERVICE}",
+            "18086:8080",
+            "-n",
+            NAMESPACE,
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        deadline = time.monotonic() + 150
+        last_error = ""
+        while time.monotonic() < deadline:
+            try:
+                with urllib.request.urlopen(
+                    "http://127.0.0.1:18086/health/ledger", timeout=10
+                ) as response:
+                    ledger = json.loads(response.read())
+                if response.status == 200 and ledger.get("verified") is True:
+                    return ledger
+                last_error = json.dumps(ledger)
+            except Exception as error:
+                last_error = str(error)
+            time.sleep(3)
+        raise RunbookError(f"Fabric ledger verification failed: {last_error}")
+    finally:
+        process.terminate()
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+
+
 def main() -> int:
     correlation_id = os.getenv("KORENET_CORRELATION_ID", "")
     try:
@@ -245,46 +366,12 @@ def main() -> int:
             )
             return 0
 
-        what_if = run(
-            [
-                "az",
-                "deployment",
-                "group",
-                "what-if",
-                "--resource-group",
-                RESOURCE_GROUP,
-                "--parameters",
-                str(root / BICEP_PARAMETERS),
-                "--only-show-errors",
-            ],
-            600,
-        )
-        require(what_if, "Bicep what-if")
-        deployment = json.loads(
-            require(
-                run(
-                    [
-                        "az",
-                        "deployment",
-                        "group",
-                        "create",
-                        "--resource-group",
-                        RESOURCE_GROUP,
-                        "--parameters",
-                        str(root / BICEP_PARAMETERS),
-                        "--query",
-                        "properties.outputs",
-                        "-o",
-                        "json",
-                        "--only-show-errors",
-                    ],
-                    900,
-                ),
-                "Bicep deployment",
-            )
-        )
-        client_id = deployment["clientId"]["value"]
-        principal_id = deployment["principalId"]["value"]
+        preflight_authority()
+        arm_deploy(root, what_if=True)
+        deployment = arm_deploy(root, what_if=False)
+        outputs = deployment["properties"]["outputs"]
+        client_id = outputs["clientId"]["value"]
+        principal_id = outputs["principalId"]["value"]
 
         existing_assignment = role_assignment(principal_id)
         assignment_added = existing_assignment is None
@@ -347,6 +434,7 @@ def main() -> int:
                     "Fabric rollout",
                 )
                 evidence = verify_application()
+                ledger_evidence = verify_ledger()
             except Exception as rollout_error:
                 for kind, name, snapshot, existed in reversed(snapshots):
                     if existed:
@@ -381,6 +469,7 @@ def main() -> int:
             mode="EXECUTE",
             plan=plan,
             evidence=evidence,
+            ledgerEvidence=ledger_evidence,
         )
         return 0
     except Exception as error:
