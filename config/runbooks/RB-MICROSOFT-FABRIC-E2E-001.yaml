@@ -23,4 +23,6 @@ spec:
     - immutable ACR digest
     - server-side Kubernetes dry-run
     - workspace, capacity, Lakehouse, and SQL endpoint verification
+    - real-time SignalR notification hub (/hubs/fabric-notifications) for ledger and job status events
+    - Fabric Warehouse ledger digest verification (sys.database_ledger_digest_locations, sys.sp_verify_database_ledger)
     - Kubernetes and Fabric-role rollback on failure
