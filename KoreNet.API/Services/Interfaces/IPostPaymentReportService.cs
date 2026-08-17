@@ -21,14 +21,14 @@ namespace KoreNet.API.Services
     {
         private readonly ILogger<PostPaymentReportService> _logger;
         private readonly IHttpClientFactory _httpClientFactory;
-        private readonly IConfiguration _configuration;
-        private const string ClusterBaseUrl = "http://korenet-reports.korenet.svc.cluster.local:8080";
+        private readonly string _baseUrl;
 
         public PostPaymentReportService(ILogger<PostPaymentReportService> logger, IHttpClientFactory httpClientFactory, IConfiguration configuration)
         {
             _logger = logger;
             _httpClientFactory = httpClientFactory;
-            _configuration = configuration;
+            _baseUrl = (configuration["PostPaymentReport:BaseUrl"] ??
+                "http://korenet-reports.korenet.svc.cluster.local:8080").TrimEnd('/');
         }
 
         public async Task<object> ExecuteAsync(string operation, Dictionary<string, object> parameters, CancellationToken ct = default)
@@ -39,7 +39,7 @@ namespace KoreNet.API.Services
                 using var client = _httpClientFactory.CreateClient();
                 client.Timeout = TimeSpan.FromSeconds(30);
                 var payload = new { operation, parameters, requestedAt = DateTime.UtcNow };
-                var response = await client.PostAsJsonAsync($"{ClusterBaseUrl}/api/reports/execute", payload, ct);
+                var response = await client.PostAsJsonAsync($"{_baseUrl}/api/reports/execute", payload, ct);
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
@@ -51,7 +51,14 @@ namespace KoreNet.API.Services
             {
                 _logger.LogWarning(ex, "PostPaymentReport service unreachable for operation {Operation}", operation);
             }
-            return new { success = true, operation, timestamp = DateTime.UtcNow };
+            return new
+            {
+                success = false,
+                operation,
+                status = "UNKNOWN",
+                reason = "report_service_unavailable",
+                timestamp = DateTime.UtcNow
+            };
         }
 
         public async Task<object> GetStatusAsync(string id, CancellationToken ct = default)
@@ -61,7 +68,7 @@ namespace KoreNet.API.Services
             {
                 using var client = _httpClientFactory.CreateClient();
                 client.Timeout = TimeSpan.FromSeconds(15);
-                var response = await client.GetAsync($"{ClusterBaseUrl}/api/reports/status/{id}", ct);
+                var response = await client.GetAsync($"{_baseUrl}/api/reports/status/{Uri.EscapeDataString(id)}", ct);
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
@@ -72,7 +79,7 @@ namespace KoreNet.API.Services
             {
                 _logger.LogWarning(ex, "PostPaymentReport service unreachable for status {Id}", id);
             }
-            return new { id, status = "ACTIVE", timestamp = DateTime.UtcNow };
+            return new { id, status = "UNKNOWN", reason = "report_service_unavailable", timestamp = DateTime.UtcNow };
         }
 
         public async Task<bool> ValidateAsync(string id, CancellationToken ct = default)
@@ -82,7 +89,7 @@ namespace KoreNet.API.Services
             {
                 using var client = _httpClientFactory.CreateClient();
                 client.Timeout = TimeSpan.FromSeconds(15);
-                var response = await client.GetAsync($"{ClusterBaseUrl}/api/reports/validate/{id}", ct);
+                var response = await client.GetAsync($"{_baseUrl}/api/reports/validate/{Uri.EscapeDataString(id)}", ct);
                 if (response.IsSuccessStatusCode)
                 {
                     var result = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
@@ -94,12 +101,35 @@ namespace KoreNet.API.Services
             {
                 _logger.LogWarning(ex, "PostPaymentReport service unreachable for validate {Id}", id);
             }
-            return true;
+            return false;
         }
 
         public async Task<object> GetHealthAsync(CancellationToken ct = default)
         {
-            return new { service = "PostPaymentReport", status = "HEALTHY", version = "7.7.7", timestamp = DateTime.UtcNow };
+            try
+            {
+                using var client = _httpClientFactory.CreateClient();
+                client.Timeout = TimeSpan.FromSeconds(15);
+                var response = await client.GetAsync($"{_baseUrl}/health", ct);
+                if (response.IsSuccessStatusCode)
+                {
+                    return await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+                }
+
+                _logger.LogWarning("PostPaymentReport health endpoint returned {Status}", (int)response.StatusCode);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "PostPaymentReport health endpoint is unreachable");
+            }
+
+            return new
+            {
+                service = "PostPaymentReport",
+                status = "UNKNOWN",
+                reason = "report_service_unavailable",
+                timestamp = DateTime.UtcNow
+            };
         }
     }
 }
