@@ -24,8 +24,11 @@ public sealed class FabricNotificationHub : Hub
 
 public sealed record LedgerVerifiedNotification(
     bool Verified,
-    int DigestCount,
-    long? LastVerifiedBlockId,
+    long EntryCount,
+    long AccountCount,
+    long CurrencyMismatchCount,
+    long LatestBalanceMismatchCount,
+    DateTimeOffset? LastEntryUtc,
     DateTimeOffset VerifiedAtUtc,
     string? ErrorMessage);
 
