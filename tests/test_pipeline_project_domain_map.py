@@ -1,10 +1,12 @@
 from pathlib import Path
+import json
 
 import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN_MAP = ROOT / "config" / "pipeline-project-domain-map.yaml"
+M365_PAYLOAD = ROOT / "config" / "pipeline-project-m365.json"
 
 
 def test_pipeline_project_has_eight_core_domains_and_ncd_support() -> None:
@@ -22,3 +24,41 @@ def test_pipeline_project_has_eight_core_domains_and_ncd_support() -> None:
     ]
     assert payload["supportDomains"] == ["NCD"]
     assert payload["domains"] == payload["coreDomains"] + payload["supportDomains"]
+
+
+def test_pipeline_project_m365_payload_is_packaged_and_callable() -> None:
+    payload = json.loads(M365_PAYLOAD.read_text(encoding="utf-8"))
+    assert payload["project"] == "PipelineProject"
+    assert payload["authority"] == {
+        "humanGovernanceRetained": True,
+        "aiApprovalAuthority": False,
+        "aiBlockingAuthority": False,
+        "aiFinancialAuthority": False,
+        "aiLegalAuthority": False,
+    }
+    assert not any(payload["verification"].values())
+    assert payload["equipmentFleetFabric"]["architectureReference"] == "VERIFIED"
+    assert payload["equipmentFleetFabric"]["inventoryPayload"] == "NOT_VERIFIED"
+
+    dockerfile = (ROOT / "korenet_infrastructure" / "api" / "Dockerfile").read_text(
+        encoding="utf-8"
+    )
+    app = (ROOT / "korenet_infrastructure" / "api" / "app.py").read_text(
+        encoding="utf-8"
+    )
+    openapi = json.loads(
+        (
+            ROOT
+            / "MSTeamsNotification.Module"
+            / "TeamsAgentManifests"
+            / "korenet-tools-openapi.json"
+        ).read_text(encoding="utf-8")
+    )
+
+    assert "COPY config/ /app/config/" in dockerfile
+    assert '"/api/v1/pipeline-project",' in app
+    assert "dependencies=[Depends(agent_plugin_auth_dependency)]" in app
+    assert (
+        openapi["paths"]["/api/v1/pipeline-project"]["get"]["operationId"]
+        == "getPipelineProject"
+    )
