@@ -49,6 +49,10 @@ builder.Services.AddOptions<MicrosoftFabricOptions>()
             && Guid.TryParse(options.SqlEndpointId, out _),
         "MicrosoftFabric workspace, capacity, Lakehouse, and SQL endpoint IDs must be valid GUIDs")
     .ValidateOnStart();
+builder.Services.AddOptions<MicrosoftFabricLedgerOptions>()
+    .Bind(builder.Configuration.GetSection(MicrosoftFabricLedgerOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 builder.Services.AddSingleton<TokenCredential>(_ => new DefaultAzureCredential());
 builder.Services.AddHttpClient("MicrosoftFabric", (services, client) =>
 {
@@ -149,7 +153,7 @@ app.MapGet("/health/ledger", async (
     var result = await ledgerService.VerifyLedgerAsync(cancellationToken);
     await notificationPublisher.PublishLedgerVerifiedAsync(
         new LedgerVerifiedNotification(
-            result.Verified, result.DigestCount, result.LatestDigestCommitTimeUtc, result.VerifiedAtUtc, result.ErrorMessage),
+            result.Verified, result.DigestCount, result.LastVerifiedBlockId, result.VerifiedAtUtc, result.ErrorMessage),
         cancellationToken);
     return result.Verified
         ? Results.Ok(result)
