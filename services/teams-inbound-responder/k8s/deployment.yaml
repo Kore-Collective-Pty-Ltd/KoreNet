@@ -116,15 +116,18 @@ spec:
             #   gbcc            korenet-gbcc     19:c87e3c32...  -> CRM GBCC
             #   sentinel        sentinel-alerts  19:87e55e81...  -> CRM OPS (cat SENTINEL)
             #   koretreasuryops korenet-treasury 19:fee1d175...  -> CRM TREASURY_OPS
-            # PENDING channel creation (Teams admin): ask-benjii (ai-reply),
-            # support (CRM SUPPORT), dev (CRM DEV) — add once the channels exist.
+            # ask-benjii is the AI response channel. Support and Dev remain
+            # manned CRM desks; no AI auto-reply is permitted in those channels.
             - name: CHANNEL_ROUTES
               value: |
                 {
                   "19:fcd6cdda961c4e0085a1273eafe77a9f@thread.tacv2": {"mode":"crm-desk","desk":"OPS","label":"KoreOps"},
                   "19:c87e3c321b5b47b3953982b9e7cb67ce@thread.tacv2": {"mode":"crm-desk","desk":"GBCC","label":"GBCC"},
                   "19:87e55e81eb834e65a13f807270687d7a@thread.tacv2": {"mode":"crm-desk","desk":"OPS","category":"SENTINEL","label":"Sentinel"},
-                  "19:fee1d1758efc40909d6d5fede9d9ec3b@thread.tacv2": {"mode":"crm-desk","desk":"TREASURY_OPS","label":"KoreTreasuryOps"}
+                  "19:fee1d1758efc40909d6d5fede9d9ec3b@thread.tacv2": {"mode":"crm-desk","desk":"TREASURY_OPS","label":"KoreTreasuryOps"},
+                  "19:b1b1352123e54b429d16e7453a71e9ee@thread.tacv2": {"mode":"ai-reply","label":"Ask Benjii"},
+                  "19:4d0ebb1519d6404c84aea0648f0fcfe7@thread.tacv2": {"mode":"crm-desk","desk":"SUPPORT","label":"Support"},
+                  "19:825b735d96d84b68b0af5a32db4f5b18@thread.tacv2": {"mode":"crm-desk","desk":"DEV","label":"Dev"}
                 }
             # CRM portal (opens incidents for crm-desk channels).
             - name: CRM_BASE_URL
