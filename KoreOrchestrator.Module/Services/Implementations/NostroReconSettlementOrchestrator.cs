@@ -899,25 +899,19 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
         var matchingNostro = nostroReconResults
             .FirstOrDefault(n => n.Success && string.Equals(n.Currency, currency, StringComparison.OrdinalIgnoreCase));
 
-        if (matchingNostro != null)
-        {
-            ctx.UnifiedView.NostroAccountId = matchingNostro.NostroId;
-            ctx.UnifiedView.NostroMatched = matchingNostro.Unmatched == 0;
-            ctx.UnifiedView.NostroReconStatus = matchingNostro.Unmatched == 0 ? "Reconciled" : "Mismatched";
-            ctx.UnifiedView.ReconciledAt = DateTime.UtcNow;
-            ctx.Reconciled = true;
+        var eligibility = NostroSettlementEligibilityPolicy.Evaluate(
+            matchingNostro is not null,
+            matchingNostro?.Success == true,
+            matchingNostro?.Unmatched ?? 0,
+            matchingNostro?.Exceptions ?? 0,
+            matchingNostro?.NostroId);
 
-            if (matchingNostro.Unmatched > 0)
-            {
-                ctx.UnifiedView.NostroMismatchReason = $"{matchingNostro.Unmatched} unmatched transactions on nostro {matchingNostro.NostroId}";
-            }
-        }
-        else
-        {
-            ctx.UnifiedView.NostroReconStatus = "NoNostroAccount";
-            // Still honour — nostro recon may not apply to all payment types
-            ctx.Reconciled = true;
-        }
+        ctx.UnifiedView.NostroAccountId = matchingNostro?.NostroId;
+        ctx.UnifiedView.NostroMatched = eligibility.IsReconciled;
+        ctx.UnifiedView.NostroReconStatus = eligibility.Status;
+        ctx.UnifiedView.NostroMismatchReason = eligibility.Reason;
+        ctx.UnifiedView.ReconciledAt = eligibility.IsReconciled ? DateTime.UtcNow : null;
+        ctx.Reconciled = eligibility.IsReconciled;
 
         // ── Historical correction ──
         if (request.CorrectHistorical)
@@ -982,20 +976,16 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 corrected = true;
             }
 
-            // Correction 2: Fix visibility state drift (state is SETTLED but visibility not SPENDABLE)
-            // NOTE: settlement_transactions table has no visibility_state column, so this correction
-            // only updates in-memory context. No DB call is made since it would be a no-op.
+            // Internal settlement state is not evidence of external availability or spendability.
             if (string.Equals(currentState, "SETTLED", StringComparison.OrdinalIgnoreCase) &&
                 !string.Equals(ctx.UnifiedView.VisibilityState, "SPENDABLE", StringComparison.OrdinalIgnoreCase))
             {
                 _logger.LogDebug(
-                    "NostroReconSettlement: Visibility drift on {PaymentId} — SETTLED but visibility={Visibility} (in-memory fix only)",
+                    "NostroReconSettlement: Payment {PaymentId} remains visibility={Visibility} pending external confirmation",
                     paymentId, ctx.UnifiedView.VisibilityState);
 
-                ctx.UnifiedView.CorrectionReason = $"Visibility state drift: SETTLED but visibility was {ctx.UnifiedView.VisibilityState}";
-                ctx.UnifiedView.CorrectionAction = "Corrected visibility to SPENDABLE (in-memory only, no DB column)";
-                ctx.UnifiedView.VisibilityState = "SPENDABLE";
-                // Don't set corrected = true — this is a cosmetic in-memory fix, not a real DB correction
+                ctx.UnifiedView.CorrectionReason = "External confirmation and reconciliation evidence required for visibility promotion";
+                ctx.UnifiedView.CorrectionAction = "No visibility promotion performed";
             }
 
             // Correction 3: Fix payments in CLEARING that never completed
