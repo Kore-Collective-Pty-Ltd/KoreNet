@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import os
@@ -24,6 +25,8 @@ WORKSPACE_ID = "f57e12c3-9665-42da-8de8-e3b19bf3dd35"
 CAPACITY_ID = "b580ed50-b31f-4401-8ab6-a14510f65b4c"
 LAKEHOUSE_ID = "751692aa-538d-4d4d-83da-84c00e47f016"
 SQL_ENDPOINT_ID = "a7bccf30-9293-4fd4-a21f-346dbf1a1d97"
+LEDGER_POSTGRES_HOST = "korenetprog.postgres.database.azure.com"
+LEDGER_POSTGRES_DATABASE = "korenet_fabric"
 NAMESPACE = "default"
 DEPLOYMENT = "microsoftfabric-integration"
 SERVICE = "microsoftfabric-integration"
@@ -153,7 +156,7 @@ def arm_deploy(root: Path, what_if: bool) -> dict[str, Any]:
     template = json.loads((root / ARM_TEMPLATE).read_text(encoding="utf-8-sig"))
     parameters = {
         "location": {"value": "eastus"},
-        "identityName": {"value": "uami-microsoftfabric-integration-korenet-prod"},
+        "identityName": {"value": "uami-msfabric-integration-korenet-prod"},
         "oidcIssuer": {
             "value": "https://eastus.oic.prod-aks.azure.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/8bed9bfc-568e-4ab7-b0f1-566e87288a6d/"
         },
@@ -173,9 +176,33 @@ def arm_deploy(root: Path, what_if: bool) -> dict[str, Any]:
             "parameters": parameters,
         }
     }
-    return rest_json(
+    result = rest_json(
         "POST" if what_if else "PUT", url, "https://management.azure.com/.default", body
     )
+    if what_if:
+        return result
+
+    get_url = (
+        f"https://management.azure.com/subscriptions/{subscription_id}/resourceGroups/{RESOURCE_GROUP}"
+        f"/providers/Microsoft.Resources/deployments/{RUNBOOK_ID.lower()}"
+        "?api-version=2025-04-01"
+    )
+    deadline = time.monotonic() + 300
+    state = (result or {}).get("properties", {}).get("provisioningState")
+    while state not in ("Succeeded", "Failed", "Canceled"):
+        if time.monotonic() > deadline:
+            raise RunbookError(
+                f"ARM deployment {RUNBOOK_ID.lower()} did not reach a terminal state within 300s "
+                f"(last provisioningState={state})"
+            )
+        time.sleep(5)
+        result = rest_json("GET", get_url, "https://management.azure.com/.default")
+        state = (result or {}).get("properties", {}).get("provisioningState")
+    if state != "Succeeded":
+        raise RunbookError(
+            f"ARM deployment {RUNBOOK_ID.lower()} finished with provisioningState={state}"
+        )
+    return result
 
 
 def preflight_authority() -> None:
@@ -185,7 +212,7 @@ def preflight_authority() -> None:
     identity_url = (
         f"https://management.azure.com/subscriptions/{subscription_id}/resourceGroups/{RESOURCE_GROUP}"
         "/providers/Microsoft.ManagedIdentity/userAssignedIdentities/"
-        "uami-microsoftfabric-integration-korenet-prod?api-version=2023-01-31"
+        "uami-msfabric-integration-korenet-prod?api-version=2023-01-31"
     )
     try:
         rest_json("GET", identity_url, "https://management.azure.com/.default")
@@ -203,6 +230,47 @@ def preflight_authority() -> None:
             "Executor cannot manage Fabric workspace roles. Bootstrap requires workspace Admin "
             "or a pre-created Viewer assignment for the integration identity."
         ) from error
+
+
+def verify_postgres_ledger_secret() -> dict[str, Any]:
+    result = run(
+        [
+            "kubectl",
+            "get",
+            "secret",
+            "korenet-secrets",
+            "-n",
+            NAMESPACE,
+            "-o",
+            "json",
+        ]
+    )
+    secret = json.loads(require(result, "PostgreSQL ledger secret preflight"))
+    encoded = secret.get("data", {}).get("LEDGER_DB_CONNECTION_STRING")
+    if not isinstance(encoded, str) or not encoded:
+        raise RunbookError("LEDGER_DB_CONNECTION_STRING is required")
+    try:
+        connection_string = base64.b64decode(encoded, validate=True).decode("utf-8")
+    except (ValueError, UnicodeDecodeError) as error:
+        raise RunbookError("LEDGER_DB_CONNECTION_STRING is malformed") from error
+    properties = {
+        key.strip().lower(): value.strip()
+        for item in connection_string.split(";")
+        if "=" in item
+        for key, value in [item.split("=", 1)]
+    }
+    host = properties.get("host") or properties.get("server")
+    database = properties.get("database") or properties.get("initial catalog")
+    if host != LEDGER_POSTGRES_HOST or database != LEDGER_POSTGRES_DATABASE:
+        raise RunbookError(
+            "PostgreSQL ledger secret must target the approved Azure PostgreSQL database"
+        )
+    return {
+        "provider": "AzurePostgreSQL",
+        "server": host,
+        "database": database,
+        "secretKey": "LEDGER_DB_CONNECTION_STRING",
+    }
 
 
 def role_assignment(principal_id: str) -> dict[str, Any] | None:
@@ -355,6 +423,9 @@ def main() -> int:
             "capacityId": CAPACITY_ID,
             "image": image,
             "workspaceRole": "Viewer",
+            "ledgerServer": LEDGER_POSTGRES_HOST,
+            "ledgerDatabase": LEDGER_POSTGRES_DATABASE,
+            "ledgerAccess": "secret-backed read-only reconciliation",
         }
         if parameters.get("execute") is not True:
             emit(
@@ -367,6 +438,7 @@ def main() -> int:
             return 0
 
         preflight_authority()
+        ledger_database_evidence = verify_postgres_ledger_secret()
         arm_deploy(root, what_if=True)
         deployment = arm_deploy(root, what_if=False)
         outputs = deployment["properties"]["outputs"]
@@ -469,6 +541,7 @@ def main() -> int:
             mode="EXECUTE",
             plan=plan,
             evidence=evidence,
+            ledgerDatabaseEvidence=ledger_database_evidence,
             ledgerEvidence=ledger_evidence,
         )
         return 0

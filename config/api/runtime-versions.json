@@ -21,6 +21,12 @@
     "backend": "KoreNet.API (.NET/YARP) unified gateway",
     "pythonRouting": "FastAPI fallback through YARP",
     "approvedBackendOrigin": "https://api-origin.korenet.cloud",
+    "v13": {
+      "path": "/v13",
+      "backend": "https://v13api.korenet.cloud",
+      "backendPrefix": "/api/v13",
+      "settlementAuthority": false
+    },
     "approvedDiagnostics": {
       "name": "korenetai",
       "resourceId": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/KoreNet/providers/microsoft.insights/components/korenetai",

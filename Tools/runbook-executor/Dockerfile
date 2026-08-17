@@ -1,4 +1,4 @@
-﻿# Stage 1: Build
+# Stage 1: Build
 FROM node:20-alpine AS builder
 WORKDIR /app
 # Increase Node.js heap for TypeScript compilation with large dep trees
@@ -50,6 +50,8 @@ COPY Scripts/rb_portal_pack_auth_rollout_001.py ./Scripts/rb_portal_pack_auth_ro
 COPY config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml ./config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml
 COPY Scripts/rb_argo_appset_multicluster_release_001.py ./Scripts/rb_argo_appset_multicluster_release_001.py
 COPY config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml ./config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml
+COPY Scripts/rb_admin_ingress_duplicate_cleanup_001.py ./Scripts/rb_admin_ingress_duplicate_cleanup_001.py
+COPY config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml ./config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml
 COPY Scripts/rb_crm_benjii_search_rollout_001.py ./Scripts/rb_crm_benjii_search_rollout_001.py
 COPY config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml ./config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml
 COPY config/pipeline-project-domain-map.yaml ./config/pipeline-project-domain-map.yaml
@@ -131,6 +133,9 @@ COPY Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py ./Scripts/rb_sa_bank_edge
 COPY Scripts/rb_sa_bank_edge_postgres_infra_001.py ./Scripts/rb_sa_bank_edge_postgres_infra_001.py
 COPY Scripts/rb_globalpipelines_image_build_001.py ./Scripts/rb_globalpipelines_image_build_001.py
 COPY Scripts/rb_globalpipelines_rollout_001.py ./Scripts/rb_globalpipelines_rollout_001.py
+COPY Scripts/rb_tier_one_trading_rollout_001.py ./Scripts/rb_tier_one_trading_rollout_001.py
+COPY deploy/k8s/tier-one-trading/deployment.yaml ./deploy/k8s/tier-one-trading/deployment.yaml
+COPY clients/kcm1-trading/ingress.yaml ./clients/kcm1-trading/ingress.yaml
 COPY Scripts/rb_portal_aad_callbacks_001.py ./Scripts/rb_portal_aad_callbacks_001.py
 COPY Scripts/rb_koretradex_operational_rollout_001.py ./Scripts/rb_koretradex_operational_rollout_001.py
 COPY Scripts/rb_korenet_cloud_m365_signin_001.py ./Scripts/rb_korenet_cloud_m365_signin_001.py
@@ -154,6 +159,7 @@ COPY Scripts/rb_microsoft_fabric_e2e_001.py ./Scripts/rb_microsoft_fabric_e2e_00
 COPY config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml ./config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml
 COPY infra/microsoft-fabric-integration/main.bicep ./infra/microsoft-fabric-integration/main.bicep
 COPY infra/microsoft-fabric-integration/main.bicepparam ./infra/microsoft-fabric-integration/main.bicepparam
+COPY infra/microsoft-fabric-integration/main.json ./infra/microsoft-fabric-integration/main.json
 COPY MicrosoftFabric.Integration.Module/k8s.yaml ./MicrosoftFabric.Integration.Module/k8s.yaml
 COPY Scripts/rb_benjii_dashboard_rollout_001.py ./Scripts/rb_benjii_dashboard_rollout_001.py
 COPY deploy/k8s/globalpipelines/deployment.yaml ./deploy/k8s/globalpipelines/deployment.yaml
