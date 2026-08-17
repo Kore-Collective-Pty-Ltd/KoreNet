@@ -10,6 +10,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application code and shared infrastructure package
 COPY api/fastapi/ .
 COPY korenet_infrastructure/ korenet_infrastructure/
+COPY config/runbooks/rb-autonomous-operator-access-v1.yaml config/runbooks/rb-autonomous-operator-access-v1.yaml
 
 # Expose port
 EXPOSE 8080
