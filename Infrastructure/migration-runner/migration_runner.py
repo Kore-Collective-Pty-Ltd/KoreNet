@@ -96,6 +96,13 @@ EF_MIGRATION_SCRIPT_NAME = "efcore-all-contexts"
 # Full registry of all EF Core projects — each has an IDesignTimeDbContextFactory.
 # The runner iterates this list and calls 'dotnet ef database update' per project.
 EF_PROJECTS = [
+    {"id": "efcore-aliedbcontext",                 "rel_path": "ALIE.Module/ALIE.Module.csproj",                                                                                                   "context": "AlieDbContext"},
+    {"id": "efcore-block07dbcontext",              "rel_path": "Block07.Module/Block07.Module.csproj",                                                                                             "context": "Block07DbContext"},
+    {"id": "efcore-blockchainmonitordbcontext",    "rel_path": "BlockchainMonitor.Module/BlockchainMonitor.Module.csproj",                                                                         "context": "BlockchainMonitorDbContext"},
+    {"id": "efcore-cardmanagementportaldbcontext", "rel_path": "CardManagementPortal.Module/CardManagementPortal.Module.csproj",                                                                   "context": "CardManagementPortalDbContext"},
+    {"id": "efcore-escrowdbcontext",               "rel_path": "Escrow.Module/Escrow.Module.csproj",                                                                                               "context": "EscrowDbContext"},
+    {"id": "efcore-eternalgatewaydbcontext",       "rel_path": "EternalGateway.Module/EternalGateway.Module.csproj",                                                                               "context": "EternalGatewayDbContext"},
+    {"id": "efcore-fxdbcontext",                   "rel_path": "FX.Module/FX.Module.csproj",                                                                                                       "context": "FXDbContext"},
     {"id": "efcore-fabricdbcontext",              "rel_path": "Fabric.Data/Fabric.Data.csproj",                                                                                                    "context": "FabricDbContext"},
     {"id": "efcore-gsscdbcontext",                 "rel_path": "GSSC.Module/GSSC.Module.csproj",                                                                                                   "context": "GSSCDbContext"},
     {"id": "efcore-cardorchestratordbcontext",     "rel_path": "KoreCardOrchestrator.Module/KoreCardOrchestrator.Module.csproj",                                                                   "context": "CardOrchestratorDbContext"},
@@ -131,6 +138,129 @@ EF_PROJECTS = [
     {"id": "efcore-treasurydbcontext",            "rel_path": "src/modules/KoreNet.Treasury.SA/KoreNet.Treasury.SA.Infrastructure/KoreNet.Treasury.SA.Infrastructure.csproj",                  "context": "TreasuryDbContext"},
     {"id": "efcore-visibilityenginedbcontext",    "rel_path": "src/modules/KoreNet.VisibilityEngine.SA/KoreNet.VisibilityEngine.SA.Infrastructure/KoreNet.VisibilityEngine.SA.Infrastructure.csproj", "context": "VisibilityEngineDbContext"},
 ]
+
+# Directories holding EF migrations that intentionally have no entry above.
+EF_PROJECTS_EXEMPT = {
+    # No DbContext, no design-time factory and no .csproj - an orphaned Migrations
+    # folder rather than a migratable project.
+    "src/Integrations/Currencycloud.KoreNet/Currencycloud.KoreNet.Persistence",
+}
+
+# Repo-relative directories scanned for raw .sql / .py migration scripts.
+SQL_MIGRATION_SOURCES = [
+    "ops/scripts",
+    "db/migrations",
+    "symbolic/migrations",
+    "Fabric.Data/Migrations",
+    "korenet_infrastructure/scripts",
+    "ops/db",
+    "artifacts/genesis_preprep",
+    "KoreNet.Governance/Migrations",
+    "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Infrastructure/Persistence/Migrations",
+    "Infrastructure/k8s/migrations",
+    "Sentinel/KoreNet.Sentinel.Worker/Migrations",
+]
+
+# SQL migration directories deliberately not scanned, each with the reason. Nothing may
+# sit outside both lists: assert_sql_source_coverage() fails when a directory holding
+# migration SQL is in neither, so a new source cannot be silently ignored.
+SQL_SOURCES_DEFERRED: Dict[str, str] = {
+    # T-SQL, not PostgreSQL: NVARCHAR / UNIQUEIDENTIFIER / DATETIME2 / RAISERROR / GO /
+    # CREATE OR ALTER / sys.*. These cannot execute against the PostgreSQL estate at all -
+    # they are SQL Server legacy and need porting or retiring, not scheduling.
+    "Scripts/migrations": "T-SQL dialect (NVARCHAR, UNIQUEIDENTIFIER, DATETIME2, RAISERROR, GO, CREATE OR ALTER, sys.*) - cannot run on PostgreSQL",
+    "src/KoreNet.Data/Migrations/Scripts": "T-SQL dialect (SET NOCOUNT, RAISERROR, GO, sys.*, NVARCHAR) - cannot run on PostgreSQL; 002 is also a validation script, not a migration",
+    "migrations-sql": "17 'dotnet ef migrations script --idempotent' outputs, one per DbContext, whose only DML is __EFMigrationsHistory bookkeeping; the same migrations are applied through EF_PROJECTS via 'dotnet ef database update', so scanning these would apply them a second time outside EF's own ordering",
+}
+
+
+def find_sql_migration_dirs(root: str) -> List[str]:
+    """Repo-relative directories that hold migration .sql files."""
+    found = set()
+    skip = ("bin", "obj", "node_modules", ".git", ".stubs", "_publish", ".artifacts", "helm")
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in skip]
+        rel = os.path.relpath(dirpath, root).replace(os.sep, "/")
+        if "/migrations" not in f"/{rel.lower()}":
+            continue
+        if any(f.endswith(".sql") for f in filenames):
+            found.add(rel)
+    return sorted(found)
+
+
+def assert_sql_source_coverage(root: str) -> None:
+    """Fail when a directory holding migration SQL is neither scanned nor deferred."""
+    accounted = set(SQL_MIGRATION_SOURCES) | set(SQL_SOURCES_DEFERRED)
+    unaccounted = []
+    for directory in find_sql_migration_dirs(root):
+        # A subdirectory of a scanned source is already covered by os.walk.
+        if any(directory == a or directory.startswith(a + "/") for a in accounted):
+            continue
+        unaccounted.append(directory)
+    if unaccounted:
+        raise RuntimeError(
+            "SQL migration coverage gap - these directories hold migration SQL but are "
+            "neither scanned nor deferred, so their schemas are never applied: "
+            + ", ".join(unaccounted)
+            + ". Add each to SQL_MIGRATION_SOURCES, or to SQL_SOURCES_DEFERRED with a reason."
+        )
+
+
+def find_ef_migration_owners(root: str, max_depth: int = 5) -> Dict[str, int]:
+    """Directories owning EF migrations, keyed by the project dir relative to root."""
+    owners: Dict[str, int] = {}
+    skip = {"bin", "obj", "node_modules", ".git", ".stubs", "_publish", ".artifacts"}
+    root_depth = root.rstrip(os.sep).count(os.sep)
+
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in skip]
+        if dirpath.count(os.sep) - root_depth >= max_depth:
+            dirnames[:] = []
+            continue
+        if os.path.basename(dirpath) != "Migrations":
+            continue
+
+        count = sum(
+            1
+            for f in filenames
+            if f.endswith(".cs") and "Designer" not in f and "ModelSnapshot" not in f
+        )
+        if count == 0:
+            continue
+
+        # The owning project is the nearest ancestor holding a .csproj.
+        candidate = os.path.dirname(dirpath)
+        for _ in range(3):
+            if any(f.endswith(".csproj") for f in os.listdir(candidate)):
+                rel = os.path.relpath(candidate, root).replace(os.sep, "/")
+                owners[rel] = owners.get(rel, 0) + count
+                break
+            parent = os.path.dirname(candidate)
+            if parent == candidate:
+                break
+            candidate = parent
+        else:
+            rel = os.path.relpath(os.path.dirname(dirpath), root).replace(os.sep, "/")
+            owners.setdefault(rel, count)
+
+    return owners
+
+
+def assert_ef_project_coverage(root: str) -> None:
+    """Fail when a project owning EF migrations is absent from EF_PROJECTS."""
+    registered = {os.path.dirname(p["rel_path"]) for p in EF_PROJECTS}
+    unregistered = sorted(
+        owner
+        for owner in find_ef_migration_owners(root)
+        if owner not in registered and owner not in EF_PROJECTS_EXEMPT
+    )
+    if unregistered:
+        raise RuntimeError(
+            "EF migration coverage gap - these projects own migrations but are not in "
+            "EF_PROJECTS, so their schemas are never migrated: "
+            + ", ".join(unregistered)
+            + ". Add each to EF_PROJECTS, or to EF_PROJECTS_EXEMPT with a reason."
+        )
 
 if PROMETHEUS_AVAILABLE:
     migration_counter = Counter(
@@ -606,7 +736,7 @@ def _ensure_dotnet_ef(env: Dict[str, str]) -> Optional[str]:
 def execute_ef_migrations(
     conn_parts: Dict[str, str], dry_run: bool = False
 ) -> Dict[str, Any]:
-    """Apply EF Core migrations for all 34 DbContext projects.
+    """Apply EF Core migrations for every registered DbContext project.
 
     Iterates EF_PROJECTS, running 'dotnet ef database update' for each.
     Failures are collected but do not abort subsequent projects.
@@ -737,15 +867,7 @@ def find_migration_scripts() -> List[str]:
     """Find all migration scripts in the baked-in repository"""
     scripts = []
 
-    search_dirs = [
-        os.path.join(SCRIPTS_DIR, "ops/scripts"),
-        os.path.join(SCRIPTS_DIR, "db/migrations"),
-        os.path.join(SCRIPTS_DIR, "symbolic/migrations"),
-        os.path.join(SCRIPTS_DIR, "Fabric.Data/Migrations"),
-        os.path.join(SCRIPTS_DIR, "korenet_infrastructure/scripts"),
-        os.path.join(SCRIPTS_DIR, "ops/db"),
-        os.path.join(SCRIPTS_DIR, "artifacts/genesis_preprep"),
-    ]
+    search_dirs = [os.path.join(SCRIPTS_DIR, d.replace("/", os.sep)) for d in SQL_MIGRATION_SOURCES]
 
     standalone_files = [
         os.path.join(SCRIPTS_DIR, "deploy_ull_schema.sql"),
@@ -784,6 +906,24 @@ def main():
     monitoring.start_metrics_server()
     monitoring.start_health_server()
 
+    try:
+        assert_ef_project_coverage(SCRIPTS_DIR)
+        logger.info("EF project coverage OK - %d projects registered", len(EF_PROJECTS))
+    except RuntimeError as exc:
+        logger.error("%s", exc)
+        sys.exit(1)
+
+    try:
+        assert_sql_source_coverage(SCRIPTS_DIR)
+        logger.info(
+            "SQL source coverage OK - %d scanned, %d deferred",
+            len(SQL_MIGRATION_SOURCES),
+            len(SQL_SOURCES_DEFERRED),
+        )
+    except RuntimeError as exc:
+        logger.error("%s", exc)
+        sys.exit(1)
+
     if not POSTGRES_CONNECTION_STRING:
         logger.error(
             "DATABASE_CONNECTION_STRING/POSTGRES_CONNECTION_STRING is not configured; "
@@ -806,7 +946,7 @@ def main():
     validator = MigrationValidator(conn_parts)
 
     if ENABLE_EF_MIGRATIONS:
-        logger.info("Running EF Core migration orchestration for all 34 DbContext projects")
+        logger.info(f"Running EF Core migration orchestration for all {len(EF_PROJECTS)} DbContext projects")
         ef_result = execute_ef_migrations(conn_parts, DRY_RUN)
 
         # Publish a per-project event summary
