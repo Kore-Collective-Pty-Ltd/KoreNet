@@ -10,6 +10,8 @@ COPY ["MicrosoftFabric.Integration.Module/MicrosoftFabric.Integration.Module.csp
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+COPY ["KoreChain.Validators/KoreChain.Validators.csproj", "KoreChain.Validators/"]
+COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
 RUN dotnet restore "MicrosoftFabric.Integration.Module/MicrosoftFabric.Integration.Module.csproj"
 COPY . .
 WORKDIR "/src/MicrosoftFabric.Integration.Module"
