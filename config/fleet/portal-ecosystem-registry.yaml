@@ -309,6 +309,16 @@ portals:
     peers: [trading, dex, admin]
     apexElite: true
 
+  - key: trading
+    service: tier-one-trading
+    host: trading.korenet.cloud
+    healthPath: /health
+    integrationPath: /api/panels
+    auth: korenet_auth
+    peers: [exchange, dex, treasury, settlements, vault, admin]
+    sovereignProfile: true
+    apexElite: true
+
   - key: dex
     service: dex-dashboard
     host: dex.korenet.cloud
