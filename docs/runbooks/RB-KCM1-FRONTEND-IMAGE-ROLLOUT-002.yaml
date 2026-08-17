@@ -1,0 +1,53 @@
+apiVersion: korenet.cloud/v1
+kind: Runbook
+metadata:
+  name: RB-KCM1-FRONTEND-IMAGE-ROLLOUT-002
+  title: KCM1 and KCM2 Payroll Readiness Frontend Image Rollout
+  classification: infrastructure-customer-visible
+  status: ACTIVE
+spec:
+  armed: false
+  moneyMovement: false
+  payrollExecution: false
+  customerVisible: true
+  severity: HIGH
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KCM1-FRONTEND-IMAGE-ROLLOUT-002"
+  gates:
+    pnrPreflight: required
+    killSwitchClear: required
+    rs256ApprovalEnvelope: required
+    trustedAuthorityRegistry: required
+    singleUseNonce: required
+    changeFreeze: required
+    exactConfirmationPhrase: required
+  target:
+    namespace: default
+    deployment: kcm1-frontend
+    container: kcm1-frontend
+    sourceCommit: ff3c0909eafdd1ae6074a2f5ae32dc0cfd91739f
+    imageRepository: korenetsacr.azurecr.io/korenet/kcm1-frontend
+    replicas: 2
+  validation:
+    immutableTargetDigest: required
+    readyPodRollbackDigestAttestation: required
+    serverSideDryRun: required
+    rolloutReadiness: 2/2
+    publicPath: /payroll-readiness
+    requiredBundleSignals:
+      - payroll-readiness
+      - KCM1 & KCM2 Payroll Readiness
+      - RB-KCM1-PAYROLL-READINESS-001
+      - STOP CONDITION
+    forbiddenBundleSignals:
+      - trading.korenet.cloud
+  rollback:
+    enabled: true
+    immutableDigestRequired: true
+    restoreOnRolloutOrPublicVerificationFailure: true
+  audit:
+    topic: korenet-infrastructure-errors
+    teamsAlert: true
+    events:
+      - RUNBOOK_EXECUTION_AUTHORIZED
+      - RUNBOOK_EXECUTION_FAILED
+      - RUNBOOK_EXECUTION_COMPLETED

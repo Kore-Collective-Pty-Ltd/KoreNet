@@ -1,0 +1,198 @@
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: tier-one-trading-keyvault
+  namespace: default
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "false"
+    clientID: "REPLACE_WITH_TIER_ONE_CLIENT_ID"
+    keyvaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    objects: |
+      array:
+        - |
+          objectName: TEAMS-WEBHOOK-URL
+          objectType: secret
+  secretObjects:
+    - secretName: tier-one-trading-secrets
+      type: Opaque
+      data:
+        - objectName: TEAMS-WEBHOOK-URL
+          key: TEAMS_WEBHOOK_URL
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: tier-one-trading
+  namespace: default
+  labels:
+    app.kubernetes.io/name: tier-one-trading
+    app.kubernetes.io/part-of: tier-one-trading-platform
+  annotations:
+    azure.workload.identity/client-id: REPLACE_WITH_TIER_ONE_CLIENT_ID
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tier-one-trading
+  namespace: default
+  labels:
+    app.kubernetes.io/name: tier-one-trading
+    app.kubernetes.io/part-of: tier-one-trading-platform
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: tier-one-trading
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: tier-one-trading
+        app.kubernetes.io/part-of: tier-one-trading-platform
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: tier-one-trading
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: tier-one-trading
+          image: korenetsacr.azurecr.io/korenet/tier-one-trading@sha256:REPLACE_WITH_APPROVED_DIGEST
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: AUTH_SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: AUTH_SESSION_SECRET
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: KORENET_JWT_SECRET
+            - name: AUTH_ALLOW_ALL_M365_USERS
+              value: "false"
+            - name: AUTH_REQUIRE_M365_DOMAIN
+              value: korenet.cloud
+            - name: AUTH_BYPASS_PATHS
+              value: /readyz,/identityz
+            - name: TIER_ONE_UPSTREAM_TIMEOUT_SECONDS
+              value: "5"
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: korenet-servicebus.servicebus.windows.net
+            - name: TEAMS_WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: tier-one-trading-secrets
+                  key: TEAMS_WEBHOOK_URL
+          envFrom:
+            - configMapRef:
+                name: tier-one-trading-upstreams
+                optional: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: secrets-store
+              mountPath: /mnt/secrets-store
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: tier-one-trading-keyvault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: tier-one-trading
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tier-one-trading
+  namespace: default
+  labels:
+    app.kubernetes.io/name: tier-one-trading
+spec:
+  selector:
+    app.kubernetes.io/name: tier-one-trading
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-trading
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: ["trading.korenet.cloud"]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: trading.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: tier-one-trading
+                port:
+                  number: 80
