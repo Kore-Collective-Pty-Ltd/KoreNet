@@ -52,6 +52,9 @@ builder.Services.AddOptions<MicrosoftFabricOptions>()
 builder.Services.AddOptions<MicrosoftFabricLedgerOptions>()
     .Bind(builder.Configuration.GetSection(MicrosoftFabricLedgerOptions.SectionName))
     .ValidateDataAnnotations()
+    .Validate(
+        options => MicrosoftFabricLedgerOptions.IsValidConnectionString(options.ConnectionString),
+        "MicrosoftFabricLedger must target Azure PostgreSQL database korenet_fabric")
     .ValidateOnStart();
 builder.Services.AddSingleton<TokenCredential>(_ => new DefaultAzureCredential());
 builder.Services.AddHttpClient("MicrosoftFabric", (services, client) =>
@@ -62,7 +65,8 @@ builder.Services.AddHttpClient("MicrosoftFabric", (services, client) =>
 });
 builder.Services.AddScoped<IMicrosoftFabricApiClient, MicrosoftFabricApiClient>();
 builder.Services.AddScoped<IMicrosoftFabricIntegrationService, MicrosoftFabricIntegrationService>();
-builder.Services.AddScoped<IFabricSqlConnectionFactory, FabricSqlConnectionFactory>();
+builder.Services.AddScoped<IPostgresLedgerConnectionFactory, PostgresLedgerConnectionFactory>();
+builder.Services.AddScoped<IPostgresLedgerReader, PostgresLedgerReader>();
 builder.Services.AddScoped<IMicrosoftFabricLedgerService, MicrosoftFabricLedgerService>();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<IFabricNotificationPublisher, FabricNotificationPublisher>();
@@ -153,7 +157,14 @@ app.MapGet("/health/ledger", async (
     var result = await ledgerService.VerifyLedgerAsync(cancellationToken);
     await notificationPublisher.PublishLedgerVerifiedAsync(
         new LedgerVerifiedNotification(
-            result.Verified, result.DigestCount, result.LastVerifiedBlockId, result.VerifiedAtUtc, result.ErrorMessage),
+            result.Verified,
+            result.EntryCount,
+            result.AccountCount,
+            result.CurrencyMismatchCount,
+            result.LatestBalanceMismatchCount,
+            result.LastEntryUtc,
+            result.VerifiedAtUtc,
+            result.ErrorMessage),
         cancellationToken);
     return result.Verified
         ? Results.Ok(result)

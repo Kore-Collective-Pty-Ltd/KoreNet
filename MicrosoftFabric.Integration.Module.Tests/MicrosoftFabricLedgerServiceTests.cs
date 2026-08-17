@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+using Common.Fabric.Audit;
 using MicrosoftFabric.Integration.Module.Services;
 using Moq;
 using Xunit;
@@ -7,40 +7,80 @@ namespace MicrosoftFabric.Integration.Module.Tests;
 
 public sealed class MicrosoftFabricLedgerServiceTests
 {
-    private sealed class ThrowingConnectionFactory : IFabricSqlConnectionFactory
+    [Fact]
+    public async Task VerifiesConsistentPostgresLedger()
     {
-        public Task<System.Data.Common.DbConnection> OpenAsync(CancellationToken cancellationToken) =>
-            throw new InvalidOperationException("Azure SQL ledger token acquisition returned an empty token");
+        var snapshot = new PostgresLedgerSnapshot(2, 5, 0, 0, DateTimeOffset.UtcNow);
+        var service = CreateService(snapshot);
+
+        var result = await service.VerifyLedgerAsync();
+
+        Assert.True(result.Verified);
+        Assert.Equal(2, result.EntryCount);
+        Assert.Equal(5, result.AccountCount);
+        Assert.Null(result.ErrorMessage);
+    }
+
+    [Fact]
+    public async Task FailsClosedWhenBalancesMismatch()
+    {
+        var service = CreateService(new PostgresLedgerSnapshot(2, 5, 0, 1, DateTimeOffset.UtcNow));
+
+        var result = await service.VerifyLedgerAsync();
+
+        Assert.False(result.Verified);
+        Assert.Equal(1, result.LatestBalanceMismatchCount);
+        Assert.Contains("mismatches", result.ErrorMessage);
+    }
+
+    [Fact]
+    public async Task FailsClosedWhenLedgerIsEmpty()
+    {
+        var service = CreateService(new PostgresLedgerSnapshot(0, 5, 0, 0, null));
+
+        var result = await service.VerifyLedgerAsync();
+
+        Assert.False(result.Verified);
+        Assert.Contains("no entries", result.ErrorMessage);
     }
 
     [Fact]
     public async Task FailsClosedWhenConnectionCannotBeEstablished()
     {
-        var service = new MicrosoftFabricLedgerService(new ThrowingConnectionFactory(), Mock.Of<Common.Fabric.Audit.IAuditTrail>());
+        var reader = new Mock<IPostgresLedgerReader>();
+        reader.Setup(item => item.ReadAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("Azure PostgreSQL connection failed"));
+        var service = new MicrosoftFabricLedgerService(reader.Object, Mock.Of<IAuditTrail>());
 
         var result = await service.VerifyLedgerAsync();
 
         Assert.False(result.Verified);
-        Assert.Equal(0, result.DigestCount);
-        Assert.Null(result.LastVerifiedBlockId);
-        Assert.Contains("token acquisition", result.ErrorMessage);
+        Assert.Equal(0, result.EntryCount);
+        Assert.Contains("PostgreSQL connection", result.ErrorMessage);
     }
 
     [Theory]
-    [InlineData("koresql0001.database.windows.net", true)]
-    [InlineData("fabricwarehouse.datawarehouse.fabric.microsoft.com", false)]
+    [InlineData("Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=test;Password=test;SSL Mode=Require", true)]
+    [InlineData("Host=korenetprog.postgres.database.azure.com;Database=postgres;Username=test;Password=test", false)]
+    [InlineData("Host=koresql0001.database.windows.net;Database=korenet_fabric;Username=test;Password=test", false)]
     [InlineData("", false)]
-    public void LedgerOptionsRequireAzureSqlDatabaseEndpoint(string server, bool expectedValid)
+    public void LedgerOptionsRequireKoreNetFabricAzurePostgres(string connectionString, bool expectedValid)
     {
-        var options = new MicrosoftFabricLedgerOptions
-        {
-            Server = server,
-            Database = "KoreNetFabricLedger",
-        };
-        var results = new List<ValidationResult>();
+        Assert.Equal(expectedValid, MicrosoftFabricLedgerOptions.IsValidConnectionString(connectionString));
+    }
 
-        var valid = Validator.TryValidateObject(options, new ValidationContext(options), results, true);
+    [Fact]
+    public void ReconciliationQueryTargetsCanonicalPostgresLedgerTables()
+    {
+        Assert.Contains("ledger.ledger_entries", PostgresLedgerReader.ReconciliationQuery);
+        Assert.Contains("ledger.ledger_accounts", PostgresLedgerReader.ReconciliationQuery);
+        Assert.DoesNotContain("sys.database_ledger", PostgresLedgerReader.ReconciliationQuery);
+    }
 
-        Assert.Equal(expectedValid, valid);
+    private static MicrosoftFabricLedgerService CreateService(PostgresLedgerSnapshot snapshot)
+    {
+        var reader = new Mock<IPostgresLedgerReader>();
+        reader.Setup(item => item.ReadAsync(It.IsAny<CancellationToken>())).ReturnsAsync(snapshot);
+        return new MicrosoftFabricLedgerService(reader.Object, Mock.Of<IAuditTrail>());
     }
 }
