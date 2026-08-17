@@ -672,6 +672,20 @@
       ]
     },
     {
+      "id": "service-tier-one-trading",
+      "displayName": "KoreNet tier-one-trading API",
+      "path": "ecosystem/tier-one-trading",
+      "backendUrl": "https://trading.korenet.cloud",
+      "contract": "wildcard",
+      "openapi": null,
+      "domain": "messaging-trading",
+      "serviceKey": "tier-one-trading",
+      "aliases": [
+        "trading",
+        "multi-asset-trading"
+      ]
+    },
+    {
       "id": "service-vaults",
       "displayName": "KoreNet vaults API",
       "path": "ecosystem/vaults",
@@ -1330,6 +1344,20 @@
       ]
     },
     {
+      "id": "service-tier-one-trading",
+      "displayName": "KoreNet tier-one-trading API",
+      "path": "ecosystem/tier-one-trading",
+      "backendUrl": "https://trading.korenet.cloud",
+      "contract": "wildcard",
+      "openapi": null,
+      "domain": "messaging-trading",
+      "serviceKey": "tier-one-trading",
+      "aliases": [
+        "trading",
+        "multi-asset-trading"
+      ]
+    },
+    {
       "id": "service-vaults",
       "displayName": "KoreNet vaults API",
       "path": "ecosystem/vaults",
@@ -1347,8 +1375,8 @@
   ],
   "coverage": {
     "canonicalInventory": "config/fleet/service-inventory.option3.yaml",
-    "publicServiceCount": 46,
-    "apiCount": 52,
+    "publicServiceCount": 47,
+    "apiCount": 53,
     "requiredClasses": [
       "unified",
       "fastapi",
