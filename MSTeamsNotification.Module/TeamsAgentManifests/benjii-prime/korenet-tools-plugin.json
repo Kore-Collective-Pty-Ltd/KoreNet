@@ -71,6 +71,7 @@
         "invokeMcp",
         "getTreasuryPositions",
         "getTreasuryLiquidity",
+        "getPipelineProject",
         "queryFabricTransaction",
         "listPostgresSchemas",
         "listPostgresTables",
@@ -399,6 +400,10 @@
     {
       "name": "prepareApprovalEnvelopeSigningRequest",
       "description": "Builds the canonical parameter hash, nonce, timestamps, and unsigned RS256 envelope for an enrolled human authority to sign externally. This function has no signing key and cannot approve or execute a runbook."
+    },
+    {
+      "name": "getPipelineProject",
+      "description": "Return the operator-supplied PipelineProject domain map, authority boundary, orchestrator routing, and evidence/verification states. Read-only. Preserve VERIFIED, NOT_VERIFIED, false, and verificationRequired exactly; do not infer readiness or authority. Include correlationId when tracing."
     },
     {
       "name": "primeHealth",
