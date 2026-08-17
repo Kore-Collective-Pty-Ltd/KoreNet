@@ -11,7 +11,7 @@ data:
   KORENET_API_BASE_URL: "http://korenet-akskoreneet-korenet-api.default.svc.cluster.local:8080"
   # Entra scope for the Workload Identity token (inherited mcp-korenet-sa).
   # Defaults to ${KORENET_API_BASE_URL}/.default if unset.
-  KORENET_API_SCOPE: "api://korenet-api/.default"
+  KORENET_API_SCOPE: "api://korenet-production/.default"
 
   # Read-tool API paths (retargetable without rebuild).
   GOLIVE_DEPLOYMENT_STATUS_PATH: "/api/v1/fleet/deployments"

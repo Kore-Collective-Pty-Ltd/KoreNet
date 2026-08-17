@@ -61,9 +61,13 @@ function log(correlationId: string, severity: Severity, message: string, data?: 
 // ---------------------------------------------------------------------------
 
 const KORENET_API_BASE_URL = process.env['KORENET_API_BASE_URL'];
-const KORENET_API_SCOPE =
+const configuredKoreNetApiScope =
   process.env['KORENET_API_SCOPE'] ??
   (KORENET_API_BASE_URL ? `${KORENET_API_BASE_URL}/.default` : '');
+const KORENET_API_SCOPE =
+  configuredKoreNetApiScope === 'api://korenet-api/.default'
+    ? 'api://korenet-production/.default'
+    : configuredKoreNetApiScope;
 const KORE_LICK_HMAC_KEY = process.env['KORE_LICK_HMAC_KEY'];
 const PNR_PREFLIGHT_URL = process.env['PNR_PREFLIGHT_URL'];
 const PNR_PREFLIGHT_DISABLED = process.env['PNR_PREFLIGHT_DISABLED'] === 'true';
@@ -83,6 +87,13 @@ for (const [name, value] of [
     log('startup', 'CRITICAL', `${name} env var is required (fail-closed)`);
     process.exit(1);
   }
+}
+
+if (configuredKoreNetApiScope !== KORENET_API_SCOPE) {
+  log('startup', 'MEDIUM', 'Normalized retired KoreNet API Entra scope', {
+    configuredScope: configuredKoreNetApiScope,
+    effectiveScope: KORENET_API_SCOPE,
+  });
 }
 
 if (!PNR_PREFLIGHT_URL && !PNR_PREFLIGHT_DISABLED) {
