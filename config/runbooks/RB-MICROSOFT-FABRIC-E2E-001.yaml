@@ -24,5 +24,7 @@ spec:
     - server-side Kubernetes dry-run
     - workspace, capacity, Lakehouse, and SQL endpoint verification
     - real-time SignalR notification hub (/hubs/fabric-notifications) for ledger and job status events
-    - Fabric Warehouse ledger digest verification (sys.database_ledger_digest_locations, sys.sp_verify_database_ledger)
+    - fail-closed Azure SQL database preflight requiring status Online and isLedgerOn true
+    - dedicated Azure SQL ledger verification via Microsoft Entra Workload Identity (sys.database_ledger_digest_locations, sys.sp_verify_database_ledger_from_digest_storage)
+    - Azure SQL contained user is pre-provisioned with read and ledger-verification permissions only
     - Kubernetes and Fabric-role rollback on failure
