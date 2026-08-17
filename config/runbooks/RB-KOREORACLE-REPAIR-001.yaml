@@ -1,0 +1,28 @@
+apiVersion: korenet.cloud/v1
+kind: GovernedRunbook
+metadata:
+  id: RB-KOREORACLE-REPAIR-001
+  name: KoreOracle Entra and MCP Repair
+spec:
+  risk: HIGH
+  movesMoney: false
+  shadowModeOnly: true
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KOREORACLE-REPAIR-001"
+  approvalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  scriptPath: Scripts/rb_koreoracle_repair_001.py
+  requiredParameters:
+    - backendImage
+    - mcpImage
+    - manifestSha256
+    - executionIntentObject
+  optionalParameters:
+    - execute
+  controls:
+    - immutable ACR digest validation
+    - exact Entra tenant, application, managed identity, and app-role identifiers
+    - read-only KoreOracle.Read application role
+    - Kubernetes and Entra snapshots before mutation
+    - backend and MCP rollout health gates
+    - MCP price-feed protocol verification
+    - automatic rollback on any failed gate
