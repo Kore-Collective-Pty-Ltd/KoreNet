@@ -1,0 +1,26 @@
+apiVersion: korenet.cloud/v1
+kind: GovernedRunbook
+metadata:
+  id: RB-MICROSOFT-FABRIC-E2E-001
+  name: Microsoft Fabric E2E Integration Rollout
+spec:
+  risk: HIGH
+  movesMoney: false
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MICROSOFT-FABRIC-E2E-001"
+  approvalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  scriptPath: Scripts/rb_microsoft_fabric_e2e_001.py
+  requiredParameters:
+    - image
+    - manifestSha256
+    - executionIntentObject
+  optionalParameters:
+    - execute
+  controls:
+    - Bicep what-if before identity provisioning
+    - dedicated AKS Workload Identity with no client secret
+    - Microsoft Fabric workspace Viewer role only
+    - immutable ACR digest
+    - server-side Kubernetes dry-run
+    - workspace, capacity, Lakehouse, and SQL endpoint verification
+    - Kubernetes and Fabric-role rollback on failure
