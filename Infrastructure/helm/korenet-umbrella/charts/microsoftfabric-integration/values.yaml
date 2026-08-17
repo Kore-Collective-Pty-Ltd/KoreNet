@@ -59,10 +59,11 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: microsoft-fabric-warehouse-name
-  - name: MicrosoftFabricLedger__Server
-    value: koresql0001.database.windows.net
-  - name: MicrosoftFabricLedger__Database
-    value: KoreNetFabricLedger
+  - name: MicrosoftFabricLedger__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: LEDGER_DB_CONNECTION_STRING
   - name: IntegrationDependencies__Payments__wise__Endpoint
     value: http://wise.default.svc.cluster.local
   - name: IntegrationDependencies__Payments__okx__Endpoint

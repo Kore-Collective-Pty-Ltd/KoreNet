@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import os
@@ -24,10 +25,8 @@ WORKSPACE_ID = "f57e12c3-9665-42da-8de8-e3b19bf3dd35"
 CAPACITY_ID = "b580ed50-b31f-4401-8ab6-a14510f65b4c"
 LAKEHOUSE_ID = "751692aa-538d-4d4d-83da-84c00e47f016"
 SQL_ENDPOINT_ID = "a7bccf30-9293-4fd4-a21f-346dbf1a1d97"
-LEDGER_RESOURCE_GROUP = "KoreNet"
-LEDGER_SQL_SERVER_NAME = "koresql0001"
-LEDGER_SQL_SERVER = f"{LEDGER_SQL_SERVER_NAME}.database.windows.net"
-LEDGER_DATABASE = "KoreNetFabricLedger"
+LEDGER_POSTGRES_HOST = "korenetprog.postgres.database.azure.com"
+LEDGER_POSTGRES_DATABASE = "korenet_fabric"
 NAMESPACE = "default"
 DEPLOYMENT = "microsoftfabric-integration"
 SERVICE = "microsoftfabric-integration"
@@ -233,31 +232,44 @@ def preflight_authority() -> None:
         ) from error
 
 
-def verify_ledger_database() -> dict[str, Any]:
-    subscription_id = os.getenv("AZURE_SUBSCRIPTION_ID")
-    if not subscription_id:
-        raise RunbookError("AZURE_SUBSCRIPTION_ID is required")
-    url = (
-        f"https://management.azure.com/subscriptions/{subscription_id}"
-        f"/resourceGroups/{LEDGER_RESOURCE_GROUP}/providers/Microsoft.Sql/servers/"
-        f"{LEDGER_SQL_SERVER_NAME}/databases/{LEDGER_DATABASE}?api-version=2023-08-01-preview"
+def verify_postgres_ledger_secret() -> dict[str, Any]:
+    result = run(
+        [
+            "kubectl",
+            "get",
+            "secret",
+            "korenet-secrets",
+            "-n",
+            NAMESPACE,
+            "-o",
+            "json",
+        ]
     )
-    database = rest_json("GET", url, "https://management.azure.com/.default")
-    properties = (database or {}).get("properties", {})
-    if properties.get("status") != "Online":
+    secret = json.loads(require(result, "PostgreSQL ledger secret preflight"))
+    encoded = secret.get("data", {}).get("LEDGER_DB_CONNECTION_STRING")
+    if not isinstance(encoded, str) or not encoded:
+        raise RunbookError("LEDGER_DB_CONNECTION_STRING is required")
+    try:
+        connection_string = base64.b64decode(encoded, validate=True).decode("utf-8")
+    except (ValueError, UnicodeDecodeError) as error:
+        raise RunbookError("LEDGER_DB_CONNECTION_STRING is malformed") from error
+    properties = {
+        key.strip().lower(): value.strip()
+        for item in connection_string.split(";")
+        if "=" in item
+        for key, value in [item.split("=", 1)]
+    }
+    host = properties.get("host") or properties.get("server")
+    database = properties.get("database") or properties.get("initial catalog")
+    if host != LEDGER_POSTGRES_HOST or database != LEDGER_POSTGRES_DATABASE:
         raise RunbookError(
-            f"Azure SQL ledger database must be Online; status={properties.get('status')}"
-        )
-    if properties.get("isLedgerOn") is not True:
-        raise RunbookError(
-            "Azure SQL ledger database must have properties.isLedgerOn=true"
+            "PostgreSQL ledger secret must target the approved Azure PostgreSQL database"
         )
     return {
-        "resourceId": database.get("id"),
-        "server": LEDGER_SQL_SERVER,
-        "database": LEDGER_DATABASE,
-        "status": properties["status"],
-        "isLedgerOn": properties["isLedgerOn"],
+        "provider": "AzurePostgreSQL",
+        "server": host,
+        "database": database,
+        "secretKey": "LEDGER_DB_CONNECTION_STRING",
     }
 
 
@@ -411,9 +423,9 @@ def main() -> int:
             "capacityId": CAPACITY_ID,
             "image": image,
             "workspaceRole": "Viewer",
-            "ledgerServer": LEDGER_SQL_SERVER,
-            "ledgerDatabase": LEDGER_DATABASE,
-            "ledgerAccess": "Microsoft Entra workload identity; read and verify only",
+            "ledgerServer": LEDGER_POSTGRES_HOST,
+            "ledgerDatabase": LEDGER_POSTGRES_DATABASE,
+            "ledgerAccess": "secret-backed read-only reconciliation",
         }
         if parameters.get("execute") is not True:
             emit(
@@ -426,7 +438,7 @@ def main() -> int:
             return 0
 
         preflight_authority()
-        ledger_database_evidence = verify_ledger_database()
+        ledger_database_evidence = verify_postgres_ledger_secret()
         arm_deploy(root, what_if=True)
         deployment = arm_deploy(root, what_if=False)
         outputs = deployment["properties"]["outputs"]
