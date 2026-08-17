@@ -145,6 +145,7 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-portal-pack-auth-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-crm-benjii-search-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-argo-appset-release.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-microsoftfabric-postgres-rollout.yaml
           kubectl apply -f Infrastructure/rbac/korenet-api-rollout-executor-rbac.yaml
           test "$(kubectl auth can-i create deployments.apps \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
@@ -230,6 +231,15 @@ jobs:
           test "$(kubectl auth can-i watch deployment/crm-portal \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
+          test "$(kubectl auth can-i get deployment/korenet-akskoreneet-microsoftfabric-integration \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch deployment/korenet-akskoreneet-microsoftfabric-integration \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i watch deployment/korenet-akskoreneet-microsoftfabric-integration \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
           test "$(kubectl auth can-i get deployment/korenet-akskoreneet-korenet-api \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "yes"
