@@ -173,9 +173,33 @@ def arm_deploy(root: Path, what_if: bool) -> dict[str, Any]:
             "parameters": parameters,
         }
     }
-    return rest_json(
+    result = rest_json(
         "POST" if what_if else "PUT", url, "https://management.azure.com/.default", body
     )
+    if what_if:
+        return result
+
+    get_url = (
+        f"https://management.azure.com/subscriptions/{subscription_id}/resourceGroups/{RESOURCE_GROUP}"
+        f"/providers/Microsoft.Resources/deployments/{RUNBOOK_ID.lower()}"
+        "?api-version=2025-04-01"
+    )
+    deadline = time.monotonic() + 300
+    state = (result or {}).get("properties", {}).get("provisioningState")
+    while state not in ("Succeeded", "Failed", "Canceled"):
+        if time.monotonic() > deadline:
+            raise RunbookError(
+                f"ARM deployment {RUNBOOK_ID.lower()} did not reach a terminal state within 300s "
+                f"(last provisioningState={state})"
+            )
+        time.sleep(5)
+        result = rest_json("GET", get_url, "https://management.azure.com/.default")
+        state = (result or {}).get("properties", {}).get("provisioningState")
+    if state != "Succeeded":
+        raise RunbookError(
+            f"ARM deployment {RUNBOOK_ID.lower()} finished with provisioningState={state}"
+        )
+    return result
 
 
 def preflight_authority() -> None:
