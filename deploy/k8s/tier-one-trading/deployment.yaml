@@ -106,8 +106,6 @@ spec:
             - configMapRef:
                 name: tier-one-trading-upstreams
                 optional: true
-            - secretRef:
-                name: korenet-portal-auth
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
