@@ -160,6 +160,58 @@ def test_shadow_mode_skips_cleanly_without_a_dsn(
     assert result.status == "SKIPPED"
 
 
+def test_uetr_cycle_uses_verified_lowercase_transactions_contract(
+    fake_asyncpg: RecordingConnection,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    orchestrator = _orchestrator(live=False, monkeypatch=monkeypatch)
+
+    result = asyncio.run(orchestrator._cycle_uetr())
+
+    sql = "\n".join(fake_asyncpg.statements)
+    assert result.status == "SHADOW"
+    assert "public.transactions" in sql
+    assert "WHERE uetr IS NULL OR uetr = ''" in sql
+    assert 'public."Transactions"' not in sql
+    assert '"Uetr"' not in sql
+
+
+def test_account_unification_uses_canonical_ledger_uniqueness(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class CanonicalLedgerConnection(RecordingConnection):
+        async def fetchval(self, sql: str, *args: object) -> int | bool:
+            self.statements.append(sql)
+            if 'public."Accounts"' in sql:
+                return False
+            if "ledger.ledger_accounts') IS NOT NULL" in sql:
+                return True
+            if "GROUP BY account_id" in sql:
+                return 0
+            raise AssertionError(f"unexpected SQL: {sql}")
+
+    connection = CanonicalLedgerConnection()
+
+    async def _connect(*_args: object, **_kwargs: object) -> CanonicalLedgerConnection:
+        return connection
+
+    module = types.ModuleType("asyncpg")
+    module.connect = _connect  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "asyncpg", module)
+    orchestrator = _orchestrator(live=False, monkeypatch=monkeypatch)
+
+    result = asyncio.run(orchestrator._cycle_account_unification())
+
+    assert result.status == "SHADOW"
+    assert result.items_processed == 0
+    assert result.lick_signature
+    assert result.errors == [
+        "canonical ledger.ledger_accounts account_id uniqueness verified; "
+        "no legacy external_id merge required"
+    ]
+    assert connection.mutating_statements == []
+
+
 # --------------------------------------------------------------------------- #
 #  Non-SQL writers: schema DDL and the remote ULL sync
 # --------------------------------------------------------------------------- #
