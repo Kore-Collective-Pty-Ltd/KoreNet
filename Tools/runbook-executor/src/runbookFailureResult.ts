@@ -3,6 +3,7 @@ type ErrorWithDetails = Error & {
   code?: unknown;
   status?: unknown;
   statusCode?: unknown;
+  errors?: unknown[];
 };
 
 export type SerializedRunbookError = {
@@ -14,12 +15,13 @@ export type SerializedRunbookError = {
 };
 
 export function serializeRunbookErrorChain(error: unknown): SerializedRunbookError[] {
+  const MAX_ENTRIES = 12;
   const chain: SerializedRunbookError[] = [];
   const seen = new Set<unknown>();
-  let current: unknown = error;
 
-  for (let depth = 0; depth < 12; depth += 1) {
-    if (current === undefined || current === null || seen.has(current)) break;
+  function walk(current: unknown): void {
+    if (chain.length >= MAX_ENTRIES) return;
+    if (current === undefined || current === null || seen.has(current)) return;
     seen.add(current);
 
     if (!(current instanceof Error)) {
@@ -27,7 +29,7 @@ export function serializeRunbookErrorChain(error: unknown): SerializedRunbookErr
         name: current === null ? 'null' : typeof current,
         message: String(current),
       });
-      break;
+      return;
     }
 
     const detailed = current as ErrorWithDetails;
@@ -38,9 +40,22 @@ export function serializeRunbookErrorChain(error: unknown): SerializedRunbookErr
       ...(detailed.status !== undefined ? { status: detailed.status } : {}),
       ...(detailed.statusCode !== undefined ? { statusCode: detailed.statusCode } : {}),
     });
-    current = detailed.cause;
+
+    if (Array.isArray(detailed.errors) && detailed.errors.length > 0) {
+      // AggregateError (e.g. Promise.allSettled failures from publishAuditEvent)
+      // has no single .cause — its diagnostic detail lives in .errors[]. Without
+      // this, every Service Bus / Teams audit-delivery failure serialized as a
+      // bare "Audit event delivery failed" with innerError: null.
+      for (const sub of detailed.errors) {
+        walk(sub);
+      }
+      return;
+    }
+
+    walk(detailed.cause);
   }
 
+  walk(error);
   return chain;
 }
 
