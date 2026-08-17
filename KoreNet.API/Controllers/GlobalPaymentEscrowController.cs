@@ -44,7 +44,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("process")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<ActionResult<GlobalPaymentEscrowResult>> ProcessPaymentWithEscrow(
             [FromBody] GlobalPaymentEscrowApiRequest request,
             CancellationToken ct)
@@ -85,7 +85,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("process-auto")]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<IActionResult> ProcessPaymentWithEscrowAuto(CancellationToken ct = default)
         {
             try
