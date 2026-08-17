@@ -735,6 +735,7 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
                 conn,
                 "settlement",
                 "payment_status_view",
+                new[] { "settlement_status", "current_state", "payment_id", "kore_id", "refreshed_at" },
                 "SELECT COALESCE(settlement_status, current_state, 'UNKNOWN') " +
                 "FROM settlement.payment_status_view " +
                 "WHERE CAST(payment_id AS text) = @txId OR CAST(kore_id AS text) = @txId " +
@@ -750,6 +751,7 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
                 conn,
                 null,
                 "settlement_transactions",
+                new[] { "status", "payment_id", "settlement_reference" },
                 "SELECT COALESCE(status, 'UNKNOWN') FROM settlement_transactions " +
                 "WHERE payment_id = @txId OR settlement_reference = @txId " +
                 "ORDER BY COALESCE(settled_at, posted_at, reconciled_at, created_at) DESC LIMIT 1",
@@ -764,6 +766,7 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
                 conn,
                 "ledger_finality",
                 "transactions",
+                new[] { "CurrentState", "Id", "KoreId", "CreatedAt" },
                 "SELECT COALESCE(\"CurrentState\"::text, 'UNKNOWN') FROM ledger_finality.transactions " +
                 "WHERE CAST(\"Id\" AS text) = @txId OR \"KoreId\" = @txId " +
                 "ORDER BY \"CreatedAt\" DESC LIMIT 1",
@@ -807,6 +810,7 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
         NpgsqlConnection conn,
         string? schema,
         string relation,
+        string[] requiredColumns,
         string sql,
         CancellationToken ct,
         params NpgsqlParameter[] parameters)
@@ -814,6 +818,19 @@ public sealed class PostgresLedgerIntegrityProvider : ILedgerIntegrityProvider
         if (!await RelationExistsAsync(schema, relation, ct))
         {
             return null;
+        }
+
+        // A relation can exist while the columns this query names do not. Checking only the
+        // relation raised 42703 (undefined_column) instead of falling through to the next source.
+        foreach (var column in requiredColumns)
+        {
+            if (!await ColumnExistsAsync(schema, relation, column, ct))
+            {
+                _logger.LogDebug(
+                    "LedgerIntegrityProvider: {Schema}.{Relation} lacks column {Column}; skipping this source",
+                    schema ?? "<search_path>", relation, column);
+                return null;
+            }
         }
 
         await using var cmd = new NpgsqlCommand(sql, conn);
