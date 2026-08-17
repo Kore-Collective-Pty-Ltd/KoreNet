@@ -97,6 +97,7 @@ namespace KoreNet.API.Services.Gateway
             new() { Key = "fabric-proxy", Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_FABRIC_PROXY_URL", DefaultBaseUrl = "https://mcp-fabric-proxy.korenet.cloud/mcp", Description = "Fabric-proxy MCP (governed writes)." },
             new() { Key = "postgres",    Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_POSTGRES_URL",    DefaultBaseUrl = "https://mcp-postgres.korenet.cloud/mcp",    Description = "Postgres MCP (read-only SELECT)." },
             new() { Key = "devin",       Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_DEVIN_URL",       DefaultBaseUrl = "https://mcp-devin.korenet.cloud/mcp",       Description = "Devin automation MCP (gated session)." },
+            new() { Key = "logicapps",   Kind = SovereignSurfaceKind.Mcp, BaseUrlEnvVar = "MCP_LOGICAPPS_URL",   DefaultBaseUrl = "https://mcp-logicapps.korenet.cloud/mcp",   Description = "Logic Apps MCP (subscription-wide read discovery; triggerRun is PNR-gated)." },
 
             // ── Mesh (fleet topology + heartbeats served by this API) ────────
             new() { Key = "fleet-topology", Kind = SovereignSurfaceKind.Mesh, BaseUrlEnvVar = "MESH_TOPOLOGY_URL",

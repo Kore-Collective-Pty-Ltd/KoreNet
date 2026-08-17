@@ -26,7 +26,7 @@ const TARGET_PORT = 80;
 const REQUIRED_PATHS = ['/', '/health', '/payroll-readiness'];
 const REQUIRED_SIGNALS = [
   'payroll-readiness',
-  'KCM1 Payroll Readiness',
+  'KCM1 & KCM2 Payroll Readiness',
   'RB-KCM1-PAYROLL-READINESS-001',
   'STOP CONDITION',
 ];
