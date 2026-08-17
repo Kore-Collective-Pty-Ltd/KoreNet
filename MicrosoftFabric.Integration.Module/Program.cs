@@ -1,5 +1,6 @@
 using Azure.Core;
 using Azure.Identity;
+using MicrosoftFabric.Integration.Module.Hubs;
 using MicrosoftFabric.Integration.Module.Services;
 using OpenTelemetry.Trace;
 using Common.Fabric.Messaging;
@@ -57,6 +58,10 @@ builder.Services.AddHttpClient("MicrosoftFabric", (services, client) =>
 });
 builder.Services.AddScoped<IMicrosoftFabricApiClient, MicrosoftFabricApiClient>();
 builder.Services.AddScoped<IMicrosoftFabricIntegrationService, MicrosoftFabricIntegrationService>();
+builder.Services.AddScoped<IFabricSqlConnectionFactory, FabricSqlConnectionFactory>();
+builder.Services.AddScoped<IMicrosoftFabricLedgerService, MicrosoftFabricLedgerService>();
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<IFabricNotificationPublisher, FabricNotificationPublisher>();
 builder.Services.Configure<IntegrationDependencyOptions>(
     builder.Configuration.GetSection("IntegrationDependencies"));
 builder.Services.AddHttpClient("IntegrationDiagnostics", client =>
@@ -135,6 +140,23 @@ app.MapGet("/health/ready", async ([FromServices] IMicrosoftFabricIntegrationSer
         ? Results.Ok(health)
         : Results.Json(health, statusCode: StatusCodes.Status503ServiceUnavailable);
 }).AllowAnonymous();
+
+app.MapGet("/health/ledger", async (
+    [FromServices] IMicrosoftFabricLedgerService ledgerService,
+    [FromServices] IFabricNotificationPublisher notificationPublisher,
+    CancellationToken cancellationToken) =>
+{
+    var result = await ledgerService.VerifyLedgerAsync(cancellationToken);
+    await notificationPublisher.PublishLedgerVerifiedAsync(
+        new LedgerVerifiedNotification(
+            result.Verified, result.DigestCount, result.LatestDigestCommitTimeUtc, result.VerifiedAtUtc, result.ErrorMessage),
+        cancellationToken);
+    return result.Verified
+        ? Results.Ok(result)
+        : Results.Json(result, statusCode: StatusCodes.Status503ServiceUnavailable);
+}).AllowAnonymous();
+
+app.MapHub<FabricNotificationHub>("/hubs/fabric-notifications");
 
 app.MapPost("/api/v1/fabric/operations", async (
     [FromBody] ServiceRequest request,
