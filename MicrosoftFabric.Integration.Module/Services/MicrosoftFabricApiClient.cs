@@ -65,12 +65,8 @@ public sealed class MicrosoftFabricApiClient : IMicrosoftFabricApiClient
     public Task<FabricWorkspace> GetWorkspaceAsync(CancellationToken cancellationToken = default) =>
         GetAsync<FabricWorkspace>($"workspaces/{Encode(_options.WorkspaceId)}", cancellationToken);
 
-    public async Task<FabricCapacity> GetCapacityAsync(CancellationToken cancellationToken = default)
-    {
-        var capacities = await ListAsync<FabricCapacity>("capacities", cancellationToken);
-        return capacities.SingleOrDefault(capacity => capacity.Id == _options.CapacityId)
-            ?? throw new InvalidOperationException("Configured Microsoft Fabric capacity is not visible to this identity");
-    }
+    public Task<FabricCapacity> GetCapacityAsync(CancellationToken cancellationToken = default) =>
+        GetAsync<FabricCapacity>($"capacities/{Encode(_options.CapacityId)}", cancellationToken);
 
     public async Task<IReadOnlyList<FabricItem>> ListItemsAsync(
         string? type = null,
