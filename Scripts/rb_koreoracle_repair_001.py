@@ -1,0 +1,574 @@
+#!/usr/bin/env python3
+"""RB-KOREORACLE-REPAIR-001: Entra-gated KoreOracle backend and MCP rollout."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+RUNBOOK_ID = "RB-KOREORACLE-REPAIR-001"
+EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
+TENANT_ID = "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+API_APP_ID = "40509499-c09d-481f-ba4b-8e514efcad0f"
+API_APP_OBJECT_ID = "21c2e3f5-aa1d-47db-abae-083ca287a103"
+API_SP_OBJECT_ID = "98ad60e2-7855-48b7-8c40-5e942fda9d19"
+MCP_CLIENT_ID = "c5141087-5b19-4952-8e40-02171d4403d1"
+MCP_SP_OBJECT_ID = "40fb32b2-75ae-4e42-b87f-8e63790c34c0"
+ROLE_ID = "97251627-e0ca-58c9-a846-69a6900aca53"
+ROLE_VALUE = "KoreOracle.Read"
+BACKEND_NAMESPACE = "korenet"
+BACKEND_DEPLOYMENT = "korenet-akskoreneet-koreoracle"
+BACKEND_CONTAINER = "koreoracle"
+MCP_NAMESPACE = "korenet-copilot"
+MCP_DEPLOYMENT = "mcp-koreoracle"
+MCP_CONTAINER = "mcp-koreoracle"
+MCP_CONFIGMAP = "mcp-koreoracle-config"
+MCP_SERVICE = "mcp-koreoracle"
+MCP_CONFIG_PATH = Path("deploy/k8s/mcp-koreoracle/configmap.yaml")
+MANIFEST_PATHS = (
+    Path("KoreOracle.Module/k8s.yaml"),
+    MCP_CONFIG_PATH,
+    Path("deploy/k8s/mcp-koreoracle/deployment.yaml"),
+    Path("deploy/k8s/mcp-koreoracle/service.yaml"),
+)
+BACKEND_IMAGE_RE = re.compile(
+    r"^korenetsacr\.azurecr\.io/(?:korenet/)?koreoracle@sha256:[a-f0-9]{64}$"
+)
+MCP_IMAGE_RE = re.compile(
+    r"^korenetsacr\.azurecr\.io/mcp/koreoracle@sha256:[a-f0-9]{64}$"
+)
+
+
+class RunbookError(RuntimeError):
+    pass
+
+
+def emit(status: str, correlation_id: str, reason: str, **extra: object) -> None:
+    print(
+        json.dumps(
+            {
+                "eventType": "koreoracle.repair",
+                "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                "runbookId": RUNBOOK_ID,
+                "correlationId": correlation_id,
+                "causationId": correlation_id,
+                "status": status,
+                "reason": reason,
+                "movesMoney": False,
+                **extra,
+            },
+            indent=2,
+        ),
+        flush=True,
+    )
+
+
+def run(command: list[str], timeout: int = 600) -> subprocess.CompletedProcess[str]:
+    executable = command[0]
+    if executable == "az":
+        executable = shutil.which("az") or shutil.which("az.cmd") or "az"
+    return subprocess.run(
+        [executable, *command[1:]],
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        check=False,
+    )
+
+
+def require_success(result: subprocess.CompletedProcess[str], operation: str) -> str:
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout).strip()[-2000:]
+        raise RunbookError(f"{operation} failed: {detail}")
+    return result.stdout
+
+
+def manifest_sha256(repo_root: Path) -> str:
+    digest = hashlib.sha256()
+    for relative_path in sorted(MANIFEST_PATHS, key=str):
+        path = repo_root / relative_path
+        if not path.is_file():
+            raise RunbookError(f"Required manifest missing: {relative_path}")
+        digest.update(str(relative_path).replace("\\", "/").encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(path.read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+def load_parameters(repo_root: Path) -> dict[str, Any]:
+    try:
+        parameters = json.loads(os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}"))
+    except json.JSONDecodeError as error:
+        raise RunbookError("Invalid parameters JSON") from error
+    if not isinstance(parameters, dict):
+        raise RunbookError("Runbook parameters must be an object")
+    backend_image = parameters.get("backendImage")
+    mcp_image = parameters.get("mcpImage")
+    if not isinstance(backend_image, str) or not BACKEND_IMAGE_RE.fullmatch(
+        backend_image
+    ):
+        raise RunbookError("backendImage must be an immutable KoreOracle ACR digest")
+    if not isinstance(mcp_image, str) or not MCP_IMAGE_RE.fullmatch(mcp_image):
+        raise RunbookError("mcpImage must be an immutable MCP KoreOracle ACR digest")
+    expected_hash = manifest_sha256(repo_root)
+    if parameters.get("manifestSha256") != expected_hash:
+        raise RunbookError(f"Manifest SHA-256 mismatch; expected {expected_hash}")
+    intent = parameters.get("executionIntentObject")
+    if not isinstance(intent, dict) or intent.get("runbookId") != RUNBOOK_ID:
+        raise RunbookError("A matching executionIntentObject is required")
+    if intent.get("movesMoney") is not False:
+        raise RunbookError("executionIntentObject.movesMoney must be false")
+    if not isinstance(parameters.get("execute", False), bool):
+        raise RunbookError("execute must be a boolean")
+    return parameters
+
+
+def graph_json(method: str, path: str, body: object | None = None) -> Any:
+    command = [
+        "az",
+        "rest",
+        "--method",
+        method,
+        "--url",
+        f"https://graph.microsoft.com/v1.0/{path.lstrip('/')}",
+        "--only-show-errors",
+        "-o",
+        "json",
+    ]
+    if body is not None:
+        command.extend(
+            ["--headers", "Content-Type=application/json", "--body", json.dumps(body)]
+        )
+    output = require_success(run(command, 180), f"Graph {method} {path}")
+    return json.loads(output) if output.strip() else None
+
+
+def read_entra_state() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    application = graph_json(
+        "GET", f"applications/{API_APP_OBJECT_ID}?$select=appId,appRoles"
+    )
+    if application.get("appId") != API_APP_ID:
+        raise RunbookError(
+            "KoreNet API application object does not match the approved app ID"
+        )
+    principal = graph_json(
+        "GET",
+        f"servicePrincipals/{MCP_SP_OBJECT_ID}?$select=appId,servicePrincipalType",
+    )
+    if (
+        principal.get("appId") != MCP_CLIENT_ID
+        or principal.get("servicePrincipalType") != "ManagedIdentity"
+    ):
+        raise RunbookError(
+            "MCP KoreOracle principal is not the approved managed identity"
+        )
+    assignments = graph_json(
+        "GET", f"servicePrincipals/{MCP_SP_OBJECT_ID}/appRoleAssignments"
+    ).get("value", [])
+    return application.get("appRoles", []), assignments
+
+
+def ensure_entra_role(
+    original_roles: list[dict[str, Any]], assignments: list[dict[str, Any]]
+) -> tuple[bool, bool]:
+    conflicting_roles = [
+        role
+        for role in original_roles
+        if role.get("id") == ROLE_ID or role.get("value") == ROLE_VALUE
+    ]
+    if conflicting_roles and not any(
+        role.get("id") == ROLE_ID
+        and role.get("value") == ROLE_VALUE
+        and role.get("isEnabled") is True
+        and role.get("allowedMemberTypes") == ["Application"]
+        for role in conflicting_roles
+    ):
+        raise RunbookError(
+            "Existing KoreOracle Entra role conflicts with the approved contract"
+        )
+    role_added = not any(role.get("id") == ROLE_ID for role in original_roles)
+    if role_added:
+        updated_roles = [
+            *original_roles,
+            {
+                "allowedMemberTypes": ["Application"],
+                "description": "Read-only KoreOracle market, FX, health, and provenance access.",
+                "displayName": "KoreOracle Read",
+                "id": ROLE_ID,
+                "isEnabled": True,
+                "origin": "Application",
+                "value": ROLE_VALUE,
+            },
+        ]
+        graph_json(
+            "PATCH", f"applications/{API_APP_OBJECT_ID}", {"appRoles": updated_roles}
+        )
+        deadline = time.monotonic() + 120
+        while time.monotonic() < deadline:
+            resource = graph_json(
+                "GET", f"servicePrincipals/{API_SP_OBJECT_ID}?$select=appRoles"
+            )
+            if any(role.get("id") == ROLE_ID for role in resource.get("appRoles", [])):
+                break
+            time.sleep(3)
+        else:
+            raise RunbookError(
+                "KoreOracle.Read did not propagate to the API service principal"
+            )
+    assignment_added = not any(
+        item.get("resourceId") == API_SP_OBJECT_ID and item.get("appRoleId") == ROLE_ID
+        for item in assignments
+    )
+    if assignment_added:
+        graph_json(
+            "POST",
+            f"servicePrincipals/{MCP_SP_OBJECT_ID}/appRoleAssignments",
+            {
+                "principalId": MCP_SP_OBJECT_ID,
+                "resourceId": API_SP_OBJECT_ID,
+                "appRoleId": ROLE_ID,
+            },
+        )
+    return role_added, assignment_added
+
+
+def snapshot_resource(resource: str, name: str, namespace: str, target: Path) -> None:
+    output = require_success(
+        run(["kubectl", "get", resource, name, "-n", namespace, "-o", "json"]),
+        f"snapshot {resource}/{name}",
+    )
+    document = json.loads(output)
+    document.pop("status", None)
+    metadata = document.get("metadata", {})
+    for field in (
+        "resourceVersion",
+        "uid",
+        "creationTimestamp",
+        "generation",
+        "managedFields",
+        "selfLink",
+    ):
+        metadata.pop(field, None)
+    annotations = metadata.get("annotations", {})
+    annotations.pop("kubectl.kubernetes.io/last-applied-configuration", None)
+    annotations.pop("deployment.kubernetes.io/revision", None)
+    target.write_text(json.dumps(document, indent=2), encoding="utf-8")
+
+
+def restore_resources(snapshot_paths: list[Path]) -> list[str]:
+    outcomes: list[str] = []
+    for path in reversed(snapshot_paths):
+        result = run(["kubectl", "apply", "-f", str(path)], 300)
+        outcomes.append(f"{path.name}:{result.returncode}")
+    return outcomes
+
+
+def rollback_entra(
+    original_roles: list[dict[str, Any]], role_added: bool, assignment_added: bool
+) -> list[str]:
+    outcomes: list[str] = []
+    if assignment_added:
+        assignments = graph_json(
+            "GET", f"servicePrincipals/{MCP_SP_OBJECT_ID}/appRoleAssignments"
+        ).get("value", [])
+        for assignment in assignments:
+            if (
+                assignment.get("resourceId") == API_SP_OBJECT_ID
+                and assignment.get("appRoleId") == ROLE_ID
+            ):
+                graph_json(
+                    "DELETE",
+                    f"servicePrincipals/{MCP_SP_OBJECT_ID}/appRoleAssignments/{assignment['id']}",
+                )
+                outcomes.append("assignment-removed")
+    if role_added:
+        graph_json(
+            "PATCH", f"applications/{API_APP_OBJECT_ID}", {"appRoles": original_roles}
+        )
+        outcomes.append("app-roles-restored")
+    return outcomes
+
+
+def rollout(deployment: str, namespace: str) -> None:
+    require_success(
+        run(
+            [
+                "kubectl",
+                "rollout",
+                "status",
+                f"deployment/{deployment}",
+                "-n",
+                namespace,
+                "--timeout=600s",
+            ],
+            660,
+        ),
+        f"rollout {namespace}/{deployment}",
+    )
+
+
+def mcp_request(
+    payload: dict[str, Any], session_id: str | None = None
+) -> tuple[dict[str, Any] | None, str | None]:
+    request = urllib.request.Request(
+        "http://127.0.0.1:18082/mcp",
+        data=json.dumps(payload, separators=(",", ":")).encode("utf-8"),
+        method="POST",
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+            **({"mcp-session-id": session_id} if session_id else {}),
+        },
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        response_session = response.headers.get("mcp-session-id") or session_id
+        body = response.read().decode("utf-8")
+    data_line = next(
+        (line[6:] for line in body.splitlines() if line.startswith("data: ")),
+        None,
+    )
+    return (json.loads(data_line) if data_line else None), response_session
+
+
+def verify_mcp() -> dict[str, Any]:
+    process = subprocess.Popen(
+        [
+            "kubectl",
+            "port-forward",
+            f"service/{MCP_SERVICE}",
+            "18082:8080",
+            "-n",
+            MCP_NAMESPACE,
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        deadline = time.monotonic() + 60
+        last_error = ""
+        while time.monotonic() < deadline:
+            try:
+                with urllib.request.urlopen(
+                    "http://127.0.0.1:18082/readyz", timeout=5
+                ) as response:
+                    readiness = json.loads(response.read().decode("utf-8"))
+                if response.status == 200 and readiness.get("status") == "ready":
+                    break
+            except Exception as error:
+                last_error = str(error)
+            time.sleep(2)
+        else:
+            raise RunbookError(f"MCP /readyz verification failed: {last_error}")
+
+        initialize, session_id = mcp_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {
+                    "protocolVersion": "2025-03-26",
+                    "capabilities": {},
+                    "clientInfo": {
+                        "name": "koreoracle-repair-verifier",
+                        "version": "1.0.0",
+                    },
+                },
+            }
+        )
+        if not session_id or not initialize or "result" not in initialize:
+            raise RunbookError("MCP initialize response was invalid")
+        mcp_request(
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+            session_id,
+        )
+        tool_response, _ = mcp_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 2,
+                "method": "tools/call",
+                "params": {
+                    "name": "koreoracle_getPriceFeed",
+                    "arguments": {"assetPair": "BTC/USD"},
+                },
+            },
+            session_id,
+        )
+        result = tool_response.get("result", {}) if tool_response else {}
+        if result.get("isError") is True:
+            raise RunbookError("MCP price-feed tool returned an error result")
+        content = result.get("content", [])
+        text = next(
+            (item.get("text") for item in content if item.get("type") == "text"),
+            None,
+        )
+        evidence = json.loads(text) if isinstance(text, str) else {}
+        if (
+            not isinstance(evidence.get("twap"), (int, float))
+            or evidence["twap"] <= 0
+            or len(evidence.get("kept", [])) < 3
+            or evidence.get("stalenessSeconds", 61) > 60
+        ):
+            raise RunbookError("MCP price-feed evidence failed integrity gates")
+        return {
+            "readiness": readiness,
+            "priceFeed": {
+                "assetPair": evidence.get("assetPair"),
+                "sampleCount": len(evidence["kept"]),
+                "rejectedCount": len(evidence.get("rejected", [])),
+                "stalenessSeconds": evidence["stalenessSeconds"],
+                "correlationId": evidence.get("correlationId"),
+            },
+        }
+    finally:
+        process.terminate()
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+
+
+def main() -> int:
+    correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
+    try:
+        if os.environ.get("KORENET_RUNBOOK_ID") != RUNBOOK_ID:
+            raise RunbookError("Runbook ID mismatch")
+        if os.environ.get("KORENET_CONFIRMATION_PHRASE") != EXPECTED_PHRASE:
+            raise RunbookError("Confirmation phrase mismatch")
+        repo_root = Path(os.environ.get("REPO_ROOT", Path.cwd()))
+        parameters = load_parameters(repo_root)
+        original_roles, assignments = read_entra_state()
+        plan = {
+            "tenantId": TENANT_ID,
+            "apiAppId": API_APP_ID,
+            "mcpClientId": MCP_CLIENT_ID,
+            "roleId": ROLE_ID,
+            "roleValue": ROLE_VALUE,
+            "backendImage": parameters["backendImage"],
+            "mcpImage": parameters["mcpImage"],
+            "pnrPreflightDisabled": False,
+        }
+        if parameters.get("execute") is not True:
+            emit(
+                "COMPLETED",
+                correlation_id,
+                "KoreOracle repair dry-run completed",
+                mode="DRY_RUN",
+                plan=plan,
+            )
+            return 0
+
+        with tempfile.TemporaryDirectory(prefix="koreoracle-repair-") as temp_dir:
+            temp = Path(temp_dir)
+            snapshots = [
+                temp / "backend-deployment.yaml",
+                temp / "mcp-deployment.yaml",
+                temp / "mcp-configmap.yaml",
+            ]
+            snapshot_resource(
+                "deployment", BACKEND_DEPLOYMENT, BACKEND_NAMESPACE, snapshots[0]
+            )
+            snapshot_resource("deployment", MCP_DEPLOYMENT, MCP_NAMESPACE, snapshots[1])
+            snapshot_resource("configmap", MCP_CONFIGMAP, MCP_NAMESPACE, snapshots[2])
+            role_added = False
+            assignment_added = False
+            try:
+                role_added, assignment_added = ensure_entra_role(
+                    original_roles, assignments
+                )
+                require_success(
+                    run(["kubectl", "apply", "-f", str(repo_root / MCP_CONFIG_PATH)]),
+                    "apply MCP KoreOracle ConfigMap",
+                )
+                require_success(
+                    run(
+                        [
+                            "kubectl",
+                            "set",
+                            "env",
+                            f"deployment/{BACKEND_DEPLOYMENT}",
+                            "-n",
+                            BACKEND_NAMESPACE,
+                            f"Entra__TenantId={TENANT_ID}",
+                            "Entra__Audience=api://korenet-production",
+                            "JwtValidation__SecretKey-",
+                            "JwtValidation__Issuer-",
+                            "JwtValidation__Audience-",
+                        ]
+                    ),
+                    "configure backend Entra validation",
+                )
+                require_success(
+                    run(
+                        [
+                            "kubectl",
+                            "set",
+                            "image",
+                            f"deployment/{BACKEND_DEPLOYMENT}",
+                            f"{BACKEND_CONTAINER}={parameters['backendImage']}",
+                            "-n",
+                            BACKEND_NAMESPACE,
+                        ]
+                    ),
+                    "set backend image",
+                )
+                rollout(BACKEND_DEPLOYMENT, BACKEND_NAMESPACE)
+                require_success(
+                    run(
+                        [
+                            "kubectl",
+                            "set",
+                            "image",
+                            f"deployment/{MCP_DEPLOYMENT}",
+                            f"{MCP_CONTAINER}={parameters['mcpImage']}",
+                            "-n",
+                            MCP_NAMESPACE,
+                        ]
+                    ),
+                    "set MCP image",
+                )
+                rollout(MCP_DEPLOYMENT, MCP_NAMESPACE)
+                readiness = verify_mcp()
+            except Exception as repair_error:
+                try:
+                    kubernetes_rollback = restore_resources(snapshots)
+                except Exception as rollback_error:
+                    kubernetes_rollback = [f"rollback-error:{rollback_error}"]
+                try:
+                    entra_rollback = rollback_entra(
+                        original_roles, role_added, assignment_added
+                    )
+                except Exception as rollback_error:
+                    entra_rollback = [f"rollback-error:{rollback_error}"]
+                raise RunbookError(
+                    f"Repair failed ({repair_error}); rollback results: "
+                    f"kubernetes={kubernetes_rollback}, entra={entra_rollback}"
+                ) from repair_error
+        emit(
+            "COMPLETED",
+            correlation_id,
+            "KoreOracle Entra and MCP repair completed",
+            mode="EXECUTE",
+            plan=plan,
+            readiness=readiness,
+        )
+        return 0
+    except Exception as error:
+        emit("FAILED", correlation_id, str(error))
+        return 10
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

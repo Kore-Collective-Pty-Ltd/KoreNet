@@ -1,0 +1,25 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = path.resolve(__dirname, '..', '..', '..');
+const source = fs.readFileSync(path.join(__dirname, 'index.ts'), 'utf8');
+const dockerfile = fs.readFileSync(path.resolve(__dirname, '..', 'Dockerfile'), 'utf8');
+const spec = fs.readFileSync(
+  path.join(root, 'config', 'runbooks', 'RB-KOREORACLE-REPAIR-001.yaml'),
+  'utf8',
+);
+
+describe('KoreOracle repair runbook registration', () => {
+  test('registers, exposes, dispatches, and packages the gated repair', () => {
+    expect(source).toContain("const KOREORACLE_REPAIR_RUNBOOK_ID = 'RB-KOREORACLE-REPAIR-001'");
+    expect(source).toContain('runbookId: KOREORACLE_REPAIR_RUNBOOK_ID');
+    expect(source).toContain('runbookId === KOREORACLE_REPAIR_RUNBOOK_ID');
+    expect(source).toContain("path.join('Scripts', 'rb_koreoracle_repair_001.py')");
+    expect(source).toContain('approvalEnvelopeRequired: true');
+    expect(source).toContain('pnrPreflightRequired: true');
+    expect(dockerfile).toContain('COPY Scripts/rb_koreoracle_repair_001.py');
+    expect(spec).toContain('movesMoney: false');
+    expect(spec).toContain('approvalEnvelopeRequired: true');
+    expect(spec).toContain('pnrPreflightRequired: true');
+  });
+});
