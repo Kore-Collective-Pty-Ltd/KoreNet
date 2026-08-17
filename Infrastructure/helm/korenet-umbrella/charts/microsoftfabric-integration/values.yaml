@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/microsoftfabric-integration
-  tag: 20260817-252f3cdd6b
+  tag: 20260817-capacityfix
   pullPolicy: Always
 serviceAccount:
   create: true
