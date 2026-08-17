@@ -1,5 +1,6 @@
 import asyncio
 import json
+import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -8,10 +9,19 @@ from .korenet_v13_global_bank_integration import KoreNetV13GlobalBankRegistry
 
 app = FastAPI(title="KoreNet v13.0 API", description="Global Bank Integration API")
 
+# Starlette reflects the caller's Origin when allow_origins is "*" AND credentials are
+# allowed, which lets any site issue credentialed cross-origin calls. Credentials are
+# therefore only enabled against an explicit origin list.
+_cors_origins = [
+    origin.strip()
+    for origin in os.environ.get("KORENET_V13_CORS_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=_cors_origins or ["*"],
+    allow_credentials=bool(_cors_origins),
     allow_methods=["*"],
     allow_headers=["*"],
 )

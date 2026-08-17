@@ -23,6 +23,11 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddCommonFabric(builder.Configuration);
 
+// The validation-layer stack (syntax/semantic/cryptographic/economic/consensus),
+// KoreConsensusMechanism and every per-chain validator. Previously never called, so
+// only the two Bitcoin services below were resolvable and the rest were dead weight.
+builder.Services.AddKoreValidators();
+
 builder.Services.AddScoped<IBitcoinCoreValidatorService, BitcoinCoreValidatorService>();
 builder.Services.AddScoped<IBitcoinNodeService, BitcoinNodeService>();
 
@@ -68,5 +73,28 @@ app.MapControllers();
 
 app.MapHealthChecks("/health");
 app.MapHealthChecks("/healthz");
+
+// Reports how much of the validator fleet is actually resolvable, so a registration
+// regression shows up as a number rather than as a chain quietly being unavailable.
+app.MapGet("/readyz", (IServiceProvider sp) =>
+{
+    var discovered = KoreChain.Validators.Services.ValidatorFactory.DiscoverChainValidatorServices();
+    var unresolvable = discovered
+        .Where(pair => sp.GetService(pair.Contract) is null)
+        .Select(pair => pair.Contract.Name)
+        .ToArray();
+
+    var payload = new
+    {
+        status = unresolvable.Length == 0 ? "ready" : "degraded",
+        service = "korechain-validators",
+        chainValidators = discovered.Length,
+        unresolvable
+    };
+
+    return unresolvable.Length == 0
+        ? Results.Ok(payload)
+        : Results.Json(payload, statusCode: StatusCodes.Status503ServiceUnavailable);
+});
 
 app.Run();
