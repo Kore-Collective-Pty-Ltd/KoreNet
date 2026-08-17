@@ -178,7 +178,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("settlement")]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<IActionResult> SettlePayment([FromBody] PaymentSettlementRequest request)
         {
             var status = await _transferHandler.GetTransferStatusAsync(request.PaymentId);
