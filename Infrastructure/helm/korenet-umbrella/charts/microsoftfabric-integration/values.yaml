@@ -1,8 +1,8 @@
 enabled: true
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/microsoftfabric-integration
-  tag: 8.0.0
+  repository: korenetsacr.azurecr.io/korenet/microsoftfabric-integration
+  tag: 20260817-e2efinal
   pullPolicy: Always
 serviceAccount:
   create: true
@@ -49,6 +49,21 @@ env:
     value: 751692aa-538d-4d4d-83da-84c00e47f016
   - name: MicrosoftFabric__SqlEndpointId
     value: a7bccf30-9293-4fd4-a21f-346dbf1a1d97
+  - name: MicrosoftFabric__SqlEndpointServer
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: microsoft-fabric-sql-endpoint-server
+  - name: MicrosoftFabric__WarehouseName
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: microsoft-fabric-warehouse-name
+  - name: MicrosoftFabricLedger__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: LEDGER_DB_CONNECTION_STRING
   - name: IntegrationDependencies__Payments__wise__Endpoint
     value: http://wise.default.svc.cluster.local
   - name: IntegrationDependencies__Payments__okx__Endpoint

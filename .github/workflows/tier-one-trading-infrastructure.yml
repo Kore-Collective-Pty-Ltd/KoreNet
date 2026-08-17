@@ -1,0 +1,187 @@
+name: Tier One Trading Infrastructure
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact reviewed main commit containing the Bicep
+        required: true
+        type: string
+      correlationId:
+        description: UUID correlation ID for the deployment receipt
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact Tier One infrastructure confirmation phrase
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: tier-one-trading-infrastructure
+  cancel-in-progress: false
+
+env:
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  SERVICE_BUS_NAMESPACE: korenet-servicebus
+  KEY_VAULT: koreconfigsa
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-TIER-ONE-TRADING-INFRA-001'
+
+jobs:
+  provision:
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sourceSha }}
+
+      - name: Validate source, correlation, and confirmation
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          CORRELATION_ID: ${{ inputs.correlationId }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+        run: |
+          set -euo pipefail
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "${SOURCE_SHA}"
+          [[ "${CORRELATION_ID}" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$ ]]
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          az bicep build --file infra/bicep/tier-one-trading-infrastructure.bicep --stdout >/dev/null
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
+      - name: Get AKS credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          az aks get-credentials --resource-group "${RESOURCE_GROUP}" --name "${AKS_CLUSTER}" --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+
+      - name: Verify PNR Armed and kill-switch clear
+        shell: bash
+        run: |
+          set -euo pipefail
+          PNR_TOKEN="$(kubectl -n korenet get secret pnr-ops-auth -o jsonpath='{.data.SENTINEL_BEARER}' | base64 -d)"
+          test -n "${PNR_TOKEN}"
+          kubectl -n korenet port-forward service/koreops-pnr 18080:8080 >/tmp/tier-one-pnr-port-forward.log 2>&1 &
+          PNR_PID=$!
+          cleanup() { kill "${PNR_PID}" 2>/dev/null || true; }
+          trap cleanup EXIT
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 5 -H "Authorization: Bearer ${PNR_TOKEN}" \
+              http://127.0.0.1:18080/api/v1/pnr/go-live/status >/tmp/tier-one-pnr.json; then
+              break
+            fi
+            if [ "${attempt}" = "6" ]; then
+              cat /tmp/tier-one-pnr-port-forward.log >&2 || true
+              exit 1
+            fi
+            sleep 2
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          status = json.loads(Path('/tmp/tier-one-pnr.json').read_text())
+          if status.get('state') not in ('Armed', 1) or status.get('killSwitchArmed') is not False:
+              raise SystemExit('PNR gate closed')
+          print('PNR gate PASS')
+          PY
+
+      - name: Preview isolated additive deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          OIDC_ISSUER="$(az aks show --resource-group "${RESOURCE_GROUP}" --name "${AKS_CLUSTER}" --query oidcIssuerProfile.issuerUrl -o tsv)"
+          test -n "${OIDC_ISSUER}"
+          echo "OIDC_ISSUER=${OIDC_ISSUER}" >> "${GITHUB_ENV}"
+          az deployment group what-if \
+            --resource-group "${RESOURCE_GROUP}" \
+            --name tier-one-trading-infrastructure \
+            --template-file infra/bicep/tier-one-trading-infrastructure.bicep \
+            --parameters aksOidcIssuerUrl="${OIDC_ISSUER}" \
+            --result-format ResourceIdOnly \
+            --output json >tier-one-infrastructure-whatif.json
+
+      - name: Deploy Tier One infrastructure
+        id: deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          az deployment group create \
+            --resource-group "${RESOURCE_GROUP}" \
+            --name tier-one-trading-infrastructure \
+            --template-file infra/bicep/tier-one-trading-infrastructure.bicep \
+            --parameters aksOidcIssuerUrl="${OIDC_ISSUER}" \
+            --output json >tier-one-infrastructure-deployment.json
+          CLIENT_ID="$(python -c "import json; print(json.load(open('tier-one-infrastructure-deployment.json'))['properties']['outputs']['identityClientId']['value'])")"
+          PRINCIPAL_ID="$(python -c "import json; print(json.load(open('tier-one-infrastructure-deployment.json'))['properties']['outputs']['identityPrincipalId']['value'])")"
+          test -n "${CLIENT_ID}" && test -n "${PRINCIPAL_ID}"
+          echo "client_id=${CLIENT_ID}" >> "${GITHUB_OUTPUT}"
+          echo "principal_id=${PRINCIPAL_ID}" >> "${GITHUB_OUTPUT}"
+
+      - name: Verify federation and least-privilege roles
+        shell: bash
+        env:
+          PRINCIPAL_ID: ${{ steps.deploy.outputs.principal_id }}
+        run: |
+          set -euo pipefail
+          az identity federated-credential show --resource-group "${RESOURCE_GROUP}" --identity-name korenet-tier-one-trading-mi --name aks-tier-one-trading >/dev/null
+          for topic in quest-decision-log korenet-compliance-errors korenet-infrastructure-errors; do
+            SCOPE="$(az servicebus topic show --resource-group "${RESOURCE_GROUP}" --namespace-name "${SERVICE_BUS_NAMESPACE}" --name "${topic}" --query id -o tsv)"
+            COUNT="$(az role assignment list --assignee-object-id "${PRINCIPAL_ID}" --scope "${SCOPE}" --query "[?roleDefinitionName=='Azure Service Bus Data Sender'] | length(@)" -o tsv)"
+            test "${COUNT}" = "1"
+          done
+          VAULT_ID="$(az keyvault show --resource-group "${RESOURCE_GROUP}" --name "${KEY_VAULT}" --query id -o tsv)"
+          COUNT="$(az role assignment list --assignee-object-id "${PRINCIPAL_ID}" --scope "${VAULT_ID}" --query "[?roleDefinitionName=='Key Vault Secrets User'] | length(@)" -o tsv)"
+          test "${COUNT}" = "1"
+
+      - name: Write deployment receipt
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          CORRELATION_ID: ${{ inputs.correlationId }}
+          CLIENT_ID: ${{ steps.deploy.outputs.client_id }}
+          PRINCIPAL_ID: ${{ steps.deploy.outputs.principal_id }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          receipt = {
+              'runbookId': 'RB-TIER-ONE-TRADING-INFRA-001',
+              'correlationId': os.environ['CORRELATION_ID'],
+              'sourceSha': os.environ['SOURCE_SHA'],
+              'timestampUtc': datetime.now(timezone.utc).isoformat(),
+              'identityClientId': os.environ['CLIENT_ID'],
+              'identityPrincipalId': os.environ['PRINCIPAL_ID'],
+              'serviceAccountSubject': 'system:serviceaccount:default:tier-one-trading',
+              'topics': ['quest-decision-log', 'korenet-compliance-errors', 'korenet-infrastructure-errors'],
+              'status': 'SUCCEEDED',
+          }
+          with open('tier-one-infrastructure-receipt.json', 'w', encoding='utf-8') as handle:
+              json.dump(receipt, handle, indent=2)
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tier-one-infrastructure-${{ inputs.correlationId }}
+          path: |
+            tier-one-infrastructure-whatif.json
+            tier-one-infrastructure-deployment.json
+            tier-one-infrastructure-receipt.json
+          if-no-files-found: error
+          retention-days: 90

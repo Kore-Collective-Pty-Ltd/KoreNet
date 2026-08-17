@@ -73,22 +73,6 @@
     "networkTrunks": "NOT_VERIFIED",
     "lightingTrunks": "NOT_VERIFIED"
   },
-  "omegaFinal": {
-    "status": "SOFTWARE_INVENTORY_OBSERVED_PHYSICAL_EQUIPMENT_PENDING",
-    "contractRef": "services/shared/omegafinal_product_fabric.v1.json",
-    "observedSoftwareInventoryRef": "config/fleet/omegafinal-observed-software-inventory.v1.json",
-    "observedSoftwarePayloadSha256": "a8be71570c3e44c1114e69f01ecff4f1ae67b24fad2fa491287c55ad0bc38758",
-    "observedSoftwareCounts": {
-      "workloads": 1573,
-      "images": 1073,
-      "ingresses": 1030,
-      "cloudNodes": 308,
-      "namespaces": 33
-    },
-    "physicalEquipmentStatus": "MISSING_AUTHORITATIVE_SOURCE",
-    "missingSourceRequestCount": 12,
-    "continuousFreshnessClaimed": false
-  },
   "runbooks": {
     "QuantumLaw": true,
     "BenjiiPrime": true,
