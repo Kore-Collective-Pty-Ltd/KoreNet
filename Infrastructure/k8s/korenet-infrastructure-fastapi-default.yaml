@@ -25,6 +25,9 @@ kind: ServiceAccount
 metadata:
   name: korenet-infrastructure-fastapi
   namespace: default
+  annotations:
+    autoheal.korenet.cloud/enabled: "true"
+    autoheal.korenet.cloud/mode: "kubernetes-native"
   labels:
     app: korenet-infrastructure-fastapi
     azure.workload.identity/use: "true"
