@@ -105,6 +105,31 @@ def test_probe_failure_is_returned_as_degraded_evidence(monkeypatch):
     assert all("network unavailable" in item["error"] for item in result.values())
 
 
+def test_probe_falls_back_to_healthz_when_health_route_is_missing(monkeypatch):
+    import urllib.error
+
+    class _FakeResponse:
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_exc):
+            return False
+
+    def fake_urlopen(request, timeout=None, context=None):
+        if request.full_url.endswith("/health"):
+            raise urllib.error.HTTPError(request.full_url, 404, "Not Found", {}, None)
+        return _FakeResponse()
+
+    monkeypatch.setattr("ecosystem_control_center.urllib.request.urlopen", fake_urlopen)
+    result = probe_portals("kcm2", timeout_seconds=0.1)
+
+    assert set(result) == {"kcm1", "ncd", "trading", "koretradex"}
+    assert all(item["reachable"] is True for item in result.values())
+    assert all(item["url"].endswith("/healthz") for item in result.values())
+
+
 def test_probe_rejects_unbounded_timeout():
     with pytest.raises(ValueError, match="at most 5"):
         probe_portals("ncd", timeout_seconds=6)
