@@ -369,18 +369,7 @@ if (string.Equals(builder.Environment.EnvironmentName, "Production", StringCompa
             "[PRODUCTION-ENFORCEMENT] RabbitMQ in-cluster endpoints are forbidden. Use Azure Service Bus only.");
     }
 
-    var graphTenantId = GetFirstReal(builder.Configuration["MicrosoftGraph:TenantId"], Environment.GetEnvironmentVariable("AZURE_TENANT_ID"));
-    var graphClientId = GetFirstReal(builder.Configuration["MicrosoftGraph:ClientId"], Environment.GetEnvironmentVariable("AZURE_CLIENT_ID"));
-    var graphClientSecret = GetFirstReal(builder.Configuration["MicrosoftGraph:ClientSecret"], Environment.GetEnvironmentVariable("AZURE_CLIENT_SECRET"));
-
-    if (IsMissingOrPlaceholder(graphTenantId) ||
-        IsMissingOrPlaceholder(graphClientId) ||
-        IsMissingOrPlaceholder(graphClientSecret))
-    {
-        throw new InvalidOperationException(
-            "[PRODUCTION-ENFORCEMENT] Microsoft Graph credentials are required for production email functionality. " +
-            "Set MicrosoftGraph:TenantId/ClientId/ClientSecret or AZURE_TENANT_ID/AZURE_CLIENT_ID/AZURE_CLIENT_SECRET.");
-    }
+    KoreNet.API.Services.MicrosoftGraphCredentialFactory.ValidateConfiguration(builder.Configuration);
 }
 
 builder.Services.AddOpenTelemetry()
