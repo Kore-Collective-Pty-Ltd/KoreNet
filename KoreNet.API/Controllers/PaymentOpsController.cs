@@ -32,7 +32,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("api/universal-settlement/initiate")]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<IActionResult> InitiateUniversalSettlement(
             [FromBody] JsonElement body, CancellationToken ct)
         {
@@ -186,7 +186,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("api/v1/workflows/kip-resync")]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<IActionResult> KipResync(
             [FromBody] JsonElement body, CancellationToken ct)
         {
