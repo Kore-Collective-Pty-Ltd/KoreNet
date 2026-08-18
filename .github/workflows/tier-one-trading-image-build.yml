@@ -82,8 +82,13 @@ jobs:
           source "${TEST_VENV}/bin/activate"
           python -m pip install --upgrade pip
           python -m pip install -r services/tier-one-trading/requirements.txt pytest pyyaml
+          cp services/shared/korenet_auth.py services/tier-one-trading/korenet_auth.py
+          cleanup_test_auth() {
+            rm -f services/tier-one-trading/korenet_auth.py
+          }
+          trap cleanup_test_auth EXIT
           pushd services/tier-one-trading
-          PYTHONPATH="${GITHUB_WORKSPACE}/services/shared" python -m pytest -q
+          AUTH_SESSION_SECRET="tier-one-ci-test-session-key" python -m pytest -q
           popd
 
       - name: Azure login (OIDC)
