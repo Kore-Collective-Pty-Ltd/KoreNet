@@ -1,0 +1,11 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "KoreNet-UNASSIGNED",
+  "dataLicense": "CC0-1.0",
+  "documentNamespace": "https://korenet.cloud/sbom/UNASSIGNED",
+  "packages": [],
+  "certificationStatus": "NOT_RUN",
+  "evidence": [],
+  "comment": "This index is not a release SBOM unless the SBOM certification gate is PASS."
+}
