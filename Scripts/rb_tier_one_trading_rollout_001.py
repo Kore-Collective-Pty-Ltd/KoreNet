@@ -4,11 +4,13 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import os
 import re
 import subprocess
 import tempfile
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -110,6 +112,75 @@ def rollback(directory: Path, existed: dict[tuple[str, str], bool]) -> list[str]
     return outcomes
 
 
+def validate_m365_auth_contract(
+    status_code: int,
+    status_payload: dict[str, Any],
+    redirect_status: int,
+    redirect_location: str,
+) -> dict[str, Any]:
+    if status_code != 200 or status_payload.get("m365_configured") is not True:
+        raise RuntimeError("Tier One M365 authentication is not configured")
+    if (
+        status_payload.get("allow_all_m365_users") is not False
+        or status_payload.get("required_domain") != "korenet.cloud"
+        or not str(status_payload.get("tenant_id") or "").strip()
+    ):
+        raise RuntimeError("Tier One M365 tenant/domain posture is invalid")
+    if redirect_status not in {301, 302, 303, 307, 308}:
+        raise RuntimeError("Tier One M365 login did not return an authorization redirect")
+    parsed = urllib.parse.urlparse(redirect_location)
+    query = urllib.parse.parse_qs(parsed.query)
+    redirect_uri = (query.get("redirect_uri") or [""])[0]
+    client_id = (query.get("client_id") or [""])[0]
+    if (
+        parsed.scheme != "https"
+        or parsed.hostname != "login.microsoftonline.com"
+        or not client_id
+        or redirect_uri != "https://trading.korenet.cloud/auth/callback"
+    ):
+        raise RuntimeError("Tier One M365 authorization redirect contract failed")
+    return {
+        "configured": True,
+        "tenantId": status_payload["tenant_id"],
+        "requiredDomain": status_payload["required_domain"],
+        "callback": redirect_uri,
+    }
+
+
+def verify_m365_auth() -> dict[str, Any]:
+    connection = http.client.HTTPConnection(
+        "tier-one-trading.default.svc.cluster.local", 80, timeout=10
+    )
+    headers = {
+        "Host": "trading.korenet.cloud",
+        "X-Forwarded-Host": "trading.korenet.cloud",
+        "X-Forwarded-Proto": "https",
+    }
+    try:
+        connection.request("GET", "/auth/status", headers=headers)
+        status_response = connection.getresponse()
+        status_code = status_response.status
+        status_payload = json.loads(status_response.read().decode("utf-8"))
+        connection.close()
+
+        connection = http.client.HTTPConnection(
+            "tier-one-trading.default.svc.cluster.local", 80, timeout=10
+        )
+        connection.request("GET", "/auth/login/m365", headers=headers)
+        login_response = connection.getresponse()
+        redirect_status = login_response.status
+        redirect_location = login_response.getheader("Location", "")
+        login_response.read()
+    finally:
+        connection.close()
+    return validate_m365_auth_contract(
+        status_code,
+        status_payload,
+        redirect_status,
+        redirect_location,
+    )
+
+
 def verify_service() -> dict[str, Any]:
     with urllib.request.urlopen(
         "http://tier-one-trading.default.svc.cluster.local/readyz", timeout=10
@@ -155,6 +226,7 @@ def verify_service() -> dict[str, Any]:
         raise RuntimeError("Tier One root identity marker missing")
     if "KoreTradeX" in root:
         raise RuntimeError("Tier One root contains KoreTradeX identity")
+    readiness["m365"] = verify_m365_auth()
     return readiness
 
 
@@ -219,6 +291,8 @@ def main() -> int:
         "eventRoutingRequired": True,
         "rbacRequired": True,
         "orchestrationRequired": True,
+        "m365AuthenticationRequired": True,
+        "m365Callback": "https://trading.korenet.cloud/auth/callback",
         "manifestSha256": actual_manifest_hash,
         "koretradexIngressSha256": actual_koretradex_hash,
     }
