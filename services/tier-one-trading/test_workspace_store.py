@@ -84,6 +84,84 @@ def test_stale_update_fails_closed():
         )
 
 
+def test_orchestration_commands_transition_and_audit_any_workspace_record():
+    store = WorkspaceStore(dsn="", require_persistence=False)
+    record = create_record(store)
+
+    active = store.orchestrate(
+        "order-drafts",
+        record.record_id,
+        1,
+        "activate",
+        "tier-one-operator",
+        CID,
+        CID,
+        "orchestrate-activate",
+    )
+    review = store.orchestrate(
+        "order-drafts",
+        record.record_id,
+        2,
+        "request-review",
+        "tier-one-operator",
+        CID,
+        CID,
+        "orchestrate-review",
+    )
+
+    assert active.status == "ACTIVE"
+    assert review.status == "REVIEW_REQUIRED"
+    audit = store.audit(record.record_id)
+    assert [event["eventType"] for event in audit] == [
+        "tier_one.workspace.created",
+        "tier_one.workspace.orchestrated",
+        "tier_one.workspace.orchestrated",
+    ]
+    assert audit[-1]["context"] == {
+        "command": "request-review",
+        "targetStatus": "REVIEW_REQUIRED",
+    }
+
+
+def test_orchestration_retry_is_idempotent_and_invalid_command_is_rejected():
+    store = WorkspaceStore(dsn="", require_persistence=False)
+    record = create_record(store)
+    first = store.orchestrate(
+        "order-drafts",
+        record.record_id,
+        1,
+        "validate",
+        "tier-one-operator",
+        CID,
+        CID,
+        "orchestrate-same",
+    )
+    replay = store.orchestrate(
+        "order-drafts",
+        record.record_id,
+        1,
+        "validate",
+        "tier-one-operator",
+        CID,
+        CID,
+        "orchestrate-same",
+    )
+
+    assert replay == first
+    assert len(store.audit(record.record_id)) == 2
+    with pytest.raises(WorkspaceError, match="ORCHESTRATION_COMMAND_INVALID"):
+        store.orchestrate(
+            "order-drafts",
+            record.record_id,
+            2,
+            "execute",
+            "tier-one-operator",
+            CID,
+            CID,
+            "orchestrate-execute",
+        )
+
+
 @pytest.mark.parametrize("status", ["EXECUTED", "FILLED", "MINTED", "SETTLED"])
 def test_financial_terminal_states_are_forbidden(status: str):
     store = WorkspaceStore(dsn="", require_persistence=False)

@@ -54,6 +54,8 @@ verification:
   - internal readyz reports workspace.writable=true
   - internal readyz reports workspace.durable=true and backend=postgresql
   - internal readyz reports eventRouting.ready=true
+  - internal readyz reports rbac.enforced=true with tier_one_operator write access
+  - internal readyz exposes activate, validate, request-review, cancel, and reopen orchestration commands
   - Tier One root contains Tier One Trading Platform and does not contain KoreTradeX
 
 rollback:

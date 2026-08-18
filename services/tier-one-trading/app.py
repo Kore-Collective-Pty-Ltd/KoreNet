@@ -14,6 +14,7 @@ from adapters import AdapterError, TierOneUpstreamAdapter
 from contracts import ACTIONS, PANELS
 from flask import Flask, g, jsonify, render_template, request, session
 from workspace_store import (
+    ORCHESTRATION_COMMANDS,
     RESOURCE_TYPES,
     WorkspaceConflict,
     WorkspaceError,
@@ -29,6 +30,37 @@ from operational_fanout import (
 
 LOGGER = logging.getLogger("korenet.tier_one_trading")
 ROOT = Path(__file__).resolve().parent
+TIER_ONE_WRITE_ROLES = frozenset(
+    {
+        "admin",
+        "superadmin",
+        "portal_admin",
+        "service",
+        "tier_one_operator",
+        "trader",
+        "risk_operator",
+        "custody_operator",
+        "settlement_operator",
+    }
+)
+TIER_ONE_READ_ROLES = TIER_ONE_WRITE_ROLES | {"m365_user"}
+
+
+def _rbac_allows(user: object, method: str) -> bool:
+    if not isinstance(user, dict):
+        return False
+    raw_roles = user.get("roles") or [user.get("role")]
+    if isinstance(raw_roles, str):
+        raw_roles = [raw_roles]
+    if not isinstance(raw_roles, (list, tuple, set)):
+        return False
+    roles = {str(role).strip().lower() for role in raw_roles if role}
+    required = (
+        TIER_ONE_READ_ROLES
+        if method in {"GET", "HEAD", "OPTIONS"}
+        else TIER_ONE_WRITE_ROLES
+    )
+    return bool(roles & required)
 
 
 def _correlation_id() -> str:
@@ -155,6 +187,49 @@ def create_app(
         from korenet_auth import register_auth
 
         register_auth(app, service_name="Tier One Trading Platform")
+
+        @app.before_request
+        def enforce_tier_one_rbac():
+            protected = request.path.startswith(
+                "/api/workspace/"
+            ) or request.path.startswith("/api/orchestration/")
+            if not protected:
+                return None
+            user = getattr(g, "_auth_user", None) or session.get("user")
+            if _rbac_allows(user, request.method):
+                return None
+            correlation_id = _correlation_id()
+            delivered = _route_incident(
+                "tier_one.rbac.rejected",
+                "TIER_ONE_ROLE_REQUIRED",
+                correlation_id,
+                "HIGH",
+                "compliance",
+                method=request.method,
+                path=request.path,
+                roles=(user or {}).get("roles", []) if isinstance(user, dict) else [],
+            )
+            if not delivered:
+                return (
+                    jsonify(
+                        {
+                            "error": "INCIDENT_ROUTING_FAILED",
+                            "correlationId": correlation_id,
+                        }
+                    ),
+                    503,
+                )
+            return (
+                jsonify(
+                    {
+                        "error": "TIER_ONE_ROLE_REQUIRED",
+                        "correlationId": correlation_id,
+                        "requiredRoles": sorted(TIER_ONE_WRITE_ROLES),
+                    }
+                ),
+                403,
+            )
+
     else:
         app.secret_key = "test-only-secret"
 
@@ -190,6 +265,15 @@ def create_app(
                     "durable": store.durable,
                 },
                 "eventRouting": {"ready": True if register_security else None},
+                "rbac": {
+                    "requiredRoles": sorted(
+                        TIER_ONE_READ_ROLES
+                        if request.method in {"GET", "HEAD", "OPTIONS"}
+                        else TIER_ONE_WRITE_ROLES
+                    ),
+                    "writeRoles": sorted(TIER_ONE_WRITE_ROLES),
+                },
+                "orchestration": {"commands": ORCHESTRATION_COMMANDS},
                 "financialExecution": "approval-gated",
                 "configuredPanels": [
                     panel.key
@@ -229,6 +313,11 @@ def create_app(
                     for action in ACTIONS
                 ],
                 "workspaceResourceTypes": sorted(RESOURCE_TYPES),
+                "orchestrationCommands": ORCHESTRATION_COMMANDS,
+                "rbac": {
+                    "readRoles": sorted(TIER_ONE_READ_ROLES),
+                    "writeRoles": sorted(TIER_ONE_WRITE_ROLES),
+                },
             }
         )
 
@@ -409,6 +498,39 @@ def create_app(
                 error, resource_type, correlation_id, causation_id
             )
         return jsonify({**record.as_dict(), "correlationId": correlation_id})
+
+    @app.post("/api/orchestration/<resource_type>/<record_id>/commands/<command>")
+    def orchestrate_workspace(resource_type: str, record_id: str, command: str):
+        correlation_id = _correlation_id()
+        causation_id = _causation_id(correlation_id)
+        try:
+            payload = request.get_json(silent=True)
+            if not isinstance(payload, dict) or not isinstance(
+                payload.get("expectedVersion"), int
+            ):
+                raise WorkspaceError("EXPECTED_VERSION_REQUIRED")
+            record = store.orchestrate(
+                resource_type,
+                record_id,
+                payload["expectedVersion"],
+                command,
+                _identity(),
+                correlation_id,
+                causation_id,
+                _idempotency_key(),
+            )
+            publish_latest(record.record_id)
+        except Exception as error:
+            return route_workspace_error(
+                error, resource_type, correlation_id, causation_id
+            )
+        return jsonify(
+            {
+                **record.as_dict(),
+                "command": command,
+                "correlationId": correlation_id,
+            }
+        )
 
     @app.get("/api/panels/<panel_key>")
     def read_panel(panel_key: str):
