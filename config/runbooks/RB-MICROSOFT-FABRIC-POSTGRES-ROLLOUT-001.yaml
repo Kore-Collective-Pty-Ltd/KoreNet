@@ -1,7 +1,7 @@
 # Microsoft Fabric Azure PostgreSQL ledger image rollout. Fail-closed and infrastructure-only.
 runbookId: RB-MICROSOFT-FABRIC-POSTGRES-ROLLOUT-001
 title: Microsoft Fabric Azure PostgreSQL Ledger Rollout
-version: "1.0.0"
+version: "1.1.0"
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MICROSOFT-FABRIC-POSTGRES-ROLLOUT-001"
 
@@ -29,13 +29,13 @@ parameters:
   container: { required: true, exact: microsoftfabric-integration }
   image:
     required: true
-    exact: korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:c7d68ee0112459d945f7023256a0589e476f9d4ae497ea93caa5a002ef9415a0
+    exact: korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:7c521f669610847fa02a57a08e597addd27fa10ae13ab757c786fc256020305e
   sourceCommit:
     required: true
-    exact: ef53bdeadb8b4f54cf7ce7baee27c0ebd0df6f61
+    exact: 444493d39ab82e17d925615d8d76376a65c35632
   rollbackImage:
     required: true
-    exact: korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:70dded373e4b5dec9d24b41cf633a13b59cf6b3967492b323d817ec1d456dffc
+    exact: korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:c7d68ee0112459d945f7023256a0589e476f9d4ae497ea93caa5a002ef9415a0
   rollbackOnFailure: { required: true, exact: true }
   verificationUrls:
     required: true
@@ -63,7 +63,7 @@ execution:
   rollback:
     automatic: true
     trigger: any rollout, image, live, readiness, PostgreSQL reconciliation, or anti-reversion failure
-    action: restore the exact e2efinal rollback digest and verify rollout completion
+    action: restore the exact previously verified PostgreSQL ledger digest and verify rollout completion
 
 audit:
   topic: korenet-infrastructure-errors
