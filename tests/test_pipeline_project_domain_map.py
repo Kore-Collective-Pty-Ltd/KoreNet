@@ -68,8 +68,14 @@ def test_payroll_readiness_dashboard_only_lists_kcm1_and_kcm2_sites() -> None:
     dashboard = (
         ROOT / "frontend" / "src" / "components" / "PayrollReadinessDashboard.tsx"
     ).read_text(encoding="utf-8")
+    app = (ROOT / "frontend" / "src" / "App.tsx").read_text(encoding="utf-8")
+    workflow = (
+        ROOT / ".github" / "workflows" / "kcm1-frontend-build.yml"
+    ).read_text(encoding="utf-8")
 
     assert "https://kcm1.korenet.cloud" in dashboard
     assert "https://kcm2.korenet.cloud" in dashboard
     assert "https://trading.korenet.cloud" not in dashboard
+    assert "https://trading.korenet.cloud" not in app
+    assert "grep -q 'trading.korenet.cloud' build/static/js/main.*.js" in workflow
     assert "No other site is part of this payroll-readiness dashboard." in dashboard

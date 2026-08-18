@@ -47,6 +47,10 @@ jobs:
             echo 'KCM1 bundle contains the generic VIP login surface'
             exit 1
           fi
+          if grep -q 'trading.korenet.cloud' build/static/js/main.*.js; then
+            echo 'KCM1 bundle contains the separate trading application'
+            exit 1
+          fi
 
       - name: Azure login with OIDC
         uses: azure/login@v2
