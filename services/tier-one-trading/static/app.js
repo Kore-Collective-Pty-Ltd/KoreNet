@@ -64,7 +64,7 @@ function renderWorkspaceRecords() {
     workspaceRecords.innerHTML = '<div class="workspace-empty">No active records</div>';
     return;
   }
-  workspaceRecords.innerHTML = `<table><thead><tr><th>Title</th><th>Status</th><th>Version</th><th>Updated</th><th>Actions</th></tr></thead><tbody>${workspaceItems.map(item => `<tr><td>${escapeHtml(item.title)}</td><td>${escapeHtml(item.status)}</td><td>${item.version}</td><td>${escapeHtml(item.updated_at)}</td><td><div class="record-actions"><button type="button" data-action="edit" data-id="${item.record_id}" title="Edit" aria-label="Edit">✎</button><button type="button" data-action="audit" data-id="${item.record_id}" title="Audit trail" aria-label="Audit trail">≡</button><button type="button" data-action="archive" data-id="${item.record_id}" title="Archive" aria-label="Archive">×</button></div></td></tr>`).join('')}</tbody></table>`;
+  workspaceRecords.innerHTML = `<table><thead><tr><th>Title</th><th>Status</th><th>Version</th><th>Updated</th><th>Orchestrate</th><th>Actions</th></tr></thead><tbody>${workspaceItems.map(item => `<tr><td>${escapeHtml(item.title)}</td><td>${escapeHtml(item.status)}</td><td>${item.version}</td><td>${escapeHtml(item.updated_at)}</td><td><div class="orchestration-control"><select data-command-for="${item.record_id}" aria-label="Orchestration command for ${escapeHtml(item.title)}"><option value="activate">Activate</option><option value="validate">Validate</option><option value="request-review">Request review</option><option value="cancel">Cancel</option><option value="reopen">Reopen</option></select><button type="button" data-action="orchestrate" data-id="${item.record_id}" title="Run orchestration command" aria-label="Run orchestration command">▶</button></div></td><td><div class="record-actions"><button type="button" data-action="edit" data-id="${item.record_id}" title="Edit" aria-label="Edit">✎</button><button type="button" data-action="audit" data-id="${item.record_id}" title="Audit trail" aria-label="Audit trail">≡</button><button type="button" data-action="archive" data-id="${item.record_id}" title="Archive" aria-label="Archive">×</button></div></td></tr>`).join('')}</tbody></table>`;
 }
 
 function showWorkspaceFeedback(message, error = false) {
@@ -157,6 +157,21 @@ workspaceRecords.addEventListener('click', async event => {
       workspaceAudit.innerHTML = `<h3>${escapeHtml(record.title)} · audit trail</h3><pre>${escapeHtml(JSON.stringify(body.events, null, 2))}</pre>`;
     } catch (error) {
       showWorkspaceFeedback(`Audit unavailable · ${error.message}`, true);
+    }
+    return;
+  }
+  if (button.dataset.action === 'orchestrate') {
+    const command = workspaceRecords.querySelector(`select[data-command-for="${record.record_id}"]`).value;
+    try {
+      await requestJson(`/api/orchestration/${encodeURIComponent(resource)}/${record.record_id}/commands/${encodeURIComponent(command)}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey(`orchestrate-${command}`)},
+        body: JSON.stringify({expectedVersion: record.version}),
+      });
+      showWorkspaceFeedback(`Command completed · ${command}`);
+      await loadWorkspace();
+    } catch (error) {
+      showWorkspaceFeedback(`Orchestration failed · ${error.message}`, true);
     }
     return;
   }
