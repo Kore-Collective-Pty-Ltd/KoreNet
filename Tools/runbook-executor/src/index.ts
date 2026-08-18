@@ -133,6 +133,11 @@ import {
   validateInvestecPbSecretProvisionParameters,
 } from './investecPbSecretProvisionRunbook';
 import {
+  dispatchManagedDbSecretSyncRunbook,
+  MANAGED_DB_SECRET_SYNC_RUNBOOK_ID,
+  validateManagedDbSecretSyncParameters,
+} from './managedDbSecretSyncRunbook';
+import {
   dispatchNcdPortalRolloutRunbook,
   NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
 } from './ncdPortalRolloutRunbook';
@@ -2477,6 +2482,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Fixed-scope activation of the existing default/investec-pb Deployment and dormant investec-pb-spc only. Runtime cryptographically verifies the packaged sovereign quorum record before any Kubernetes call. Uses metadata-only proof of the three approved Key Vault objects, the correct CSI driver, exact 2/2 readiness, and deployment-only rollback. Never reads or logs secret values.',
+  },
+  {
+    runbookId: MANAGED_DB_SECRET_SYNC_RUNBOOK_ID,
+    title: 'KoreNet Managed PostgreSQL Secret Alias Synchronization',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MANAGED_DB_SECRET_SYNC', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'typescript-handler',
+    requiredParams: ['operatorIdentity', 'reason', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Reads only koreconfigsa/FabricDb-ConnectionString through Workload Identity and atomically replaces only korenet/korenet-secrets while preserving unrelated keys. Verifies four fixed PostgreSQL aliases, rolls back on verification failure, never logs values, and never restarts workloads.',
   },
   {
     runbookId: PROLOGIS_TENANT_PROVISION_RUNBOOK_ID,
@@ -5311,6 +5336,19 @@ function createMcpServer(): McpServer {
         throw new Error(`[RUNBOOK-VALIDATION] ${validationError}`);
       }
     }
+    if (runbookId === MANAGED_DB_SECRET_SYNC_RUNBOOK_ID) {
+      const validationError = validateManagedDbSecretSyncParameters(runbookId, parameters);
+      if (validationError) {
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_REJECTED',
+          runbookId,
+          reason: 'INVALID_RUNBOOK_PARAMETERS',
+          detail: validationError,
+          gate: 'MANAGED_DB_SECRET_SYNC_PARAMETER_VALIDATION',
+        });
+        throw new Error(`[RUNBOOK-VALIDATION] ${validationError}`);
+      }
+    }
 
     let approvalDecision;
     try {
@@ -6006,6 +6044,30 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${INVESTEC_PB_SECRET_PROVISION_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review metadata validation, readiness, and rollback evidence.`
+        );
+      }
+    } else if (runbookId === MANAGED_DB_SECRET_SYNC_RUNBOOK_ID) {
+      const dispatched = await dispatchManagedDbSecretSyncRunbook(
+        corrId,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(MANAGED_DB_SECRET_SYNC_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${MANAGED_DB_SECRET_SYNC_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review Key Vault, fixed-secret RBAC, verification, and rollback evidence.`
         );
       }
     } else if (runbookId === PROLOGIS_TENANT_PROVISION_RUNBOOK_ID) {
