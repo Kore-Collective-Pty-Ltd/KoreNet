@@ -56,6 +56,8 @@ verification:
   - internal readyz reports eventRouting.ready=true
   - internal readyz reports rbac.enforced=true with tier_one_operator write access
   - internal readyz exposes activate, validate, request-review, cancel, and reopen orchestration commands
+  - internal auth status reports m365_configured=true with the approved tenant and korenet.cloud domain restriction
+  - M365 login redirects to login.microsoftonline.com with https://trading.korenet.cloud/auth/callback
   - Tier One root contains Tier One Trading Platform and does not contain KoreTradeX
 
 rollback:

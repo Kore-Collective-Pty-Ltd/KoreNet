@@ -5,12 +5,24 @@ import json
 import os
 import subprocess
 import sys
+import importlib.util
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNBOOK_ID = "RB-TIER-ONE-TRADING-ROLLOUT-001"
 PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 IMAGE = "korenetsacr.azurecr.io/korenet/tier-one-trading@sha256:" + "a" * 64
+
+
+def load_runbook_module():
+    path = ROOT / "Scripts/rb_tier_one_trading_rollout_001.py"
+    spec = importlib.util.spec_from_file_location("tier_one_rollout", path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def invoke(parameters, phrase=PHRASE):
@@ -63,6 +75,61 @@ def test_dry_run_validates_both_hosts_without_kubectl():
     assert payload["plan"]["eventRoutingRequired"] is True
     assert payload["plan"]["rbacRequired"] is True
     assert payload["plan"]["orchestrationRequired"] is True
+    assert payload["plan"]["m365AuthenticationRequired"] is True
+    assert payload["plan"]["m365Callback"] == (
+        "https://trading.korenet.cloud/auth/callback"
+    )
+
+
+def test_m365_contract_requires_configured_tenant_domain_and_exact_callback():
+    module = load_runbook_module()
+    result = module.validate_m365_auth_contract(
+        200,
+        {
+            "m365_configured": True,
+            "allow_all_m365_users": False,
+            "required_domain": "korenet.cloud",
+            "tenant_id": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+        },
+        302,
+        "https://login.microsoftonline.com/tenant/oauth2/v2.0/authorize?"
+        "client_id=client&redirect_uri=https%3A%2F%2Ftrading.korenet.cloud%2Fauth%2Fcallback",
+    )
+
+    assert result["configured"] is True
+    assert result["callback"] == "https://trading.korenet.cloud/auth/callback"
+
+
+@pytest.mark.parametrize(
+    ("status_payload", "location", "error"),
+    [
+        (
+            {
+                "m365_configured": False,
+                "allow_all_m365_users": False,
+                "required_domain": "korenet.cloud",
+                "tenant_id": "tenant",
+            },
+            "https://login.microsoftonline.com/tenant/oauth2/v2.0/authorize?client_id=client",
+            "not configured",
+        ),
+        (
+            {
+                "m365_configured": True,
+                "allow_all_m365_users": False,
+                "required_domain": "korenet.cloud",
+                "tenant_id": "tenant",
+            },
+            "https://login.microsoftonline.com/tenant/oauth2/v2.0/authorize?"
+            "client_id=client&redirect_uri=https%3A%2F%2Fevil.example%2Fauth%2Fcallback",
+            "redirect contract",
+        ),
+    ],
+)
+def test_m365_contract_fails_closed(status_payload, location, error):
+    module = load_runbook_module()
+    with pytest.raises(RuntimeError, match=error):
+        module.validate_m365_auth_contract(200, status_payload, 302, location)
 
 
 def test_rejects_floating_image():
@@ -106,4 +173,6 @@ def test_rollout_verifies_root_identity_and_tracks_secret_provider_rollback():
     assert 'rbac.get("enforced") is not True' in script
     assert '"tier_one_operator" not in' in script
     assert '"request-review"' in script
+    assert 'status_payload.get("m365_configured") is not True' in script
+    assert 'redirect_uri != "https://trading.korenet.cloud/auth/callback"' in script
     assert "secretproviderclass/tier-one-trading-keyvault" in runbook
