@@ -38,7 +38,9 @@ test('registers the MCP catalogue sync with mandatory gates', () => {
 test('pins exact additive scope, baseline, internal verification, and rollback', () => {
   expect(handler).toContain("const NAMESPACE = 'korenet-copilot'");
   expect(handler).toContain("const CONFIG_MAP = 'chat-gateway-mcp-hub'");
-  expect(handler).toContain('const MINIMUM_BASELINE_ENTRIES = 120');
+  expect(handler).toContain("const CATALOG_REVISION = 'logicapps-v1.1'");
+  expect(handler).toContain('const MINIMUM_BASELINE_ENTRIES = 122');
+  expect(handler).toContain("key: 'logicapps'");
   expect(handler).toContain('resourceVersion');
   expect(handler).toContain('rollback restored the exact original catalog');
   expect(handler).toContain('chat-gateway.korenet-copilot.svc.cluster.local');
