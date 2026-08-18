@@ -31,9 +31,9 @@
       </section>
 
       <section class="control-strip">
-        <div><span>Execution</span><strong>Human RBAC + BPM</strong></div>
+        <div><span>Workspace</span><strong>Durable operator writes</strong></div>
         <div><span>Autonomous mint</span><strong class="blocked">Blocked</strong></div>
-        <div><span>Settlement</span><strong>BPM approval</strong></div>
+        <div><span>External execution</span><strong>BPM approval</strong></div>
         <div><span>Correlation</span><strong id="correlationValue">Pending</strong></div>
       </section>
 
@@ -41,6 +41,36 @@
         <div class="loading-line"></div><p>Loading verified upstream records</p>
       </section>
       <section id="panelData" class="data-surface" hidden></section>
+
+      <section id="workspace" class="workspace-editor">
+        <div class="section-heading">
+          <div><p class="eyebrow">OPERATOR WORKSPACE</p><h2 id="workspaceTitle">Watchlists</h2></div>
+          <button id="newWorkspaceRecord" class="command-button" type="button">New record</button>
+        </div>
+        <div id="workspaceFeedback" class="workspace-feedback" hidden></div>
+        <div id="workspaceRecords" class="workspace-records"></div>
+        <form id="workspaceForm" hidden>
+          <input id="workspaceRecordId" type="hidden">
+          <input id="workspaceVersion" type="hidden">
+          <label>Title<input id="workspaceRecordTitle" maxlength="200" autocomplete="off" required></label>
+          <label>Status
+            <select id="workspaceRecordStatus" required>
+              <option value="DRAFT">Draft</option>
+              <option value="ACTIVE">Active</option>
+              <option value="VALIDATED">Validated</option>
+              <option value="REVIEW_REQUIRED">Review required</option>
+              <option value="CANCELLED">Cancelled</option>
+              <option value="ARCHIVED">Archived</option>
+            </select>
+          </label>
+          <label class="wide">Record data<textarea id="workspaceRecordData" rows="8" spellcheck="false" required>{}</textarea></label>
+          <div class="form-actions wide">
+            <button type="submit">Save</button>
+            <button id="cancelWorkspaceEdit" class="secondary" type="button">Cancel</button>
+          </div>
+        </form>
+        <div id="workspaceAudit" class="workspace-audit" hidden></div>
+      </section>
 
       <section id="proposalWorkspace" class="proposal-workspace" hidden>
         <div class="section-heading"><div><p class="eyebrow">MAKER / CHECKER</p><h2>Approval proposal</h2></div><span class="approval-chip">BPM</span></div>

@@ -58,6 +58,9 @@ def test_dry_run_validates_both_hosts_without_kubectl():
     assert payload["movesMoney"] is False
     assert payload["plan"]["tierOneHost"] == "trading.korenet.cloud"
     assert payload["plan"]["koreTradeXHost"] == "koretradex.korenet.cloud"
+    assert payload["plan"]["requiredWorkspaceBackend"] == "postgresql"
+    assert payload["plan"]["workspaceWritesRequired"] is True
+    assert payload["plan"]["eventRoutingRequired"] is True
 
 
 def test_rejects_floating_image():
@@ -95,4 +98,7 @@ def test_rollout_verifies_root_identity_and_tracks_secret_provider_rollback():
 
     assert '"Tier One Trading Platform" not in root' in script
     assert '"KoreTradeX" in root' in script
+    assert 'workspace.get("durable") is not True' in script
+    assert 'workspace.get("backend") != "postgresql"' in script
+    assert 'event_routing.get("ready") is not True' in script
     assert "secretproviderclass/tier-one-trading-keyvault" in runbook
