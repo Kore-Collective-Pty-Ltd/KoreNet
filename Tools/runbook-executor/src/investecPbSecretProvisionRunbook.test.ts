@@ -136,7 +136,9 @@ describe('Investec PB secret projection runbook', () => {
       'QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json',
     );
     expect(ci).toContain('python -m pytest tests/test_rb_investec_pb_secret_provision_001.py -q');
-    expect(deployment).not.toContain('RUNBOOK_DISABLE_INVESTEC_PB_SECRET_PROVISION');
+    expect(deployment).toMatch(
+      /- name: RUNBOOK_DISABLE_INVESTEC_PB_SECRET_PROVISION\r?\n\s+value: "false"/,
+    );
     expect(spec).toContain('status: QUORUM_REACHED_PENDING_DEPLOYMENT');
     expect(spec).toContain('quorumRequired: true');
     expect(spec).toContain('rollbackOnFailure: true');
