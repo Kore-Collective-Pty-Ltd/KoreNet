@@ -526,6 +526,13 @@
       "serviceRefs": ["exchange", "dex", "stablecoin", "crypto", "cryptohost", "korechain", "atomic-settlement", "escrow", "payments", "koreoracle"],
       "aliases": ["trading", "multi-asset-trading"],
       "panels": ["markets", "orders", "positions", "risk", "custody", "tokenization", "mint-proposals", "settlement", "audit"],
+      "workspace": {
+        "mode": "DURABLE_OPERATOR_WRITE",
+        "backend": "postgresql",
+        "resourceTypes": ["watchlists", "order-drafts", "position-notes", "risk-scenarios", "custody-work-items", "tokenization-work-items", "settlement-work-items", "audit-notes"],
+        "controls": ["authenticated", "idempotent", "optimistic-concurrency", "event-audited", "soft-delete"],
+        "externalFinancialExecution": "BPM_APPROVAL"
+      },
       "toggles": [
         {"key": "market-data", "mode": "STATUS", "financial": false},
         {"key": "trading-workflow", "mode": "HUMAN_RBAC", "financial": true, "autonomous": false},
