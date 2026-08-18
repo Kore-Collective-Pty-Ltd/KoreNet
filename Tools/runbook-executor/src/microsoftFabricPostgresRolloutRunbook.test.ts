@@ -9,6 +9,8 @@ const targetImage =
   'korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:c7d68ee0112459d945f7023256a0589e476f9d4ae497ea93caa5a002ef9415a0';
 const rollbackImage =
   'korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:70dded373e4b5dec9d24b41cf633a13b59cf6b3967492b323d817ec1d456dffc';
+const attestedRollbackTag =
+  'korenetsacr.azurecr.io/korenet/microsoftfabric-integration:20260817-e2efinal';
 const urls = [
   'https://microsoftfabric-integration.korenet.cloud/health/live',
   'https://microsoftfabric-integration.korenet.cloud/health/ready',
@@ -80,7 +82,7 @@ function kubectl(initialImage = rollbackImage): {
 }
 
 test('rolls the exact Fabric deployment and verifies PostgreSQL ledger health', () => {
-  const kube = kubectl();
+  const kube = kubectl(attestedRollbackTag);
   const result = dispatchMicrosoftFabricPostgresRolloutRunbook(
     'corr-success', MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID,
     parameters(), kube.runner, healthyHttp(),
