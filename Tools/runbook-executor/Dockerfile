@@ -147,6 +147,8 @@ COPY Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py ./Scripts/rb_sa_bank_edge
 COPY Scripts/rb_sa_bank_edge_postgres_infra_001.py ./Scripts/rb_sa_bank_edge_postgres_infra_001.py
 COPY Scripts/rb_globalpipelines_image_build_001.py ./Scripts/rb_globalpipelines_image_build_001.py
 COPY Scripts/rb_globalpipelines_rollout_001.py ./Scripts/rb_globalpipelines_rollout_001.py
+COPY Scripts/rb_tier_one_trading_image_build_001.py ./Scripts/rb_tier_one_trading_image_build_001.py
+COPY config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml ./config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml
 COPY Scripts/rb_tier_one_trading_rollout_001.py ./Scripts/rb_tier_one_trading_rollout_001.py
 COPY deploy/k8s/tier-one-trading/deployment.yaml ./deploy/k8s/tier-one-trading/deployment.yaml
 COPY clients/kcm1-trading/ingress.yaml ./clients/kcm1-trading/ingress.yaml
