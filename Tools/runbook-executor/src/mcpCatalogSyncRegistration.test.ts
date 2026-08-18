@@ -15,6 +15,10 @@ const bootstrap = readFileSync(
   resolve(__dirname, '..', '..', '..', '.github', 'workflows', 'runbook-executor-bootstrap-rollout.yml'),
   'utf8',
 );
+const deployment = readFileSync(
+  resolve(__dirname, '..', '..', '..', 'deploy', 'k8s', 'mcp-runbook-executor', 'deployment.yaml'),
+  'utf8',
+);
 
 test('registers the MCP catalogue sync with mandatory gates', () => {
   const start = source.indexOf('runbookId: MCP_CATALOG_SYNC_RUNBOOK_ID,');
@@ -55,4 +59,8 @@ test('documents governance and grants only exact ConfigMap RBAC', () => {
   expect(bootstrap).toContain('kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-mcp-catalog-sync.yaml');
   expect(bootstrap).toContain('get configmap/chat-gateway-mcp-hub');
   expect(bootstrap).toContain('patch configmap/chat-gateway-mcp-hub');
+  expect(bootstrap).toContain('"revisionHistoryLimit": 0');
+  expect(bootstrap).toContain('"${CONTAINER}=${PREVIOUS_IMAGE}"');
+  expect(bootstrap).not.toContain('rollout undo');
+  expect(deployment).toContain('revisionHistoryLimit: 0');
 });
