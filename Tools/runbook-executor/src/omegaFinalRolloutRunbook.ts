@@ -4,6 +4,8 @@ export const FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID =
   'RB-FASTAPI-AUTONOMY-OMEGAFINAL-ROLLOUT-001';
 export const MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-GOLIVE-SCOPE-ROLLOUT-001';
+export const MCP_GITHUB_ROLLOUT_RUNBOOK_ID =
+  'RB-MCP-GITHUB-ROLLOUT-001';
 
 export type OmegaFinalRolloutResult = {
   status: 'COMPLETED' | 'FAILED';
@@ -75,6 +77,21 @@ const DEFINITIONS: Record<string, RolloutDefinition> = {
       name: 'mcp-golive-config',
       key: 'KORENET_API_SCOPE',
       value: 'api://korenet-production/.default',
+    },
+  },
+  [MCP_GITHUB_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_MCP_GITHUB',
+    namespace: 'korenet-copilot',
+    deployment: 'mcp-github',
+    container: 'mcp-github',
+    imagePattern: /^korenetsacr\.azurecr\.io\/mcp\/github@sha256:[a-f0-9]{64}$/,
+    verificationUrl: 'https://mcp-github.korenet.cloud/readyz',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'ready' && payload['githubAppAuthenticated'] === true
+        ? null
+        : 'mcp-github readiness must report status=ready and githubAppAuthenticated=true';
     },
   },
 };
