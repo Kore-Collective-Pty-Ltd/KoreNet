@@ -91,6 +91,12 @@ def test_build_workflow_and_spec_are_immutable_build_only():
     assert "tier-one-trading-image-build-receipt" in workflow
     assert 'python -m venv "${TEST_VENV}"' in workflow
     assert 'source "${TEST_VENV}/bin/activate"' in workflow
+    assert "pushd services/tier-one-trading" in workflow
+    assert (
+        'PYTHONPATH="${GITHUB_WORKSPACE}/services/shared" python -m pytest -q'
+        in workflow
+    )
+    assert "python -m pytest services/tier-one-trading -q" not in workflow
     assert "--break-system-packages" not in workflow
     assert "kubectl apply" not in workflow
     assert "kubectl set image" not in workflow
