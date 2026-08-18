@@ -61,6 +61,8 @@ def test_dry_run_validates_both_hosts_without_kubectl():
     assert payload["plan"]["requiredWorkspaceBackend"] == "postgresql"
     assert payload["plan"]["workspaceWritesRequired"] is True
     assert payload["plan"]["eventRoutingRequired"] is True
+    assert payload["plan"]["rbacRequired"] is True
+    assert payload["plan"]["orchestrationRequired"] is True
 
 
 def test_rejects_floating_image():
@@ -101,4 +103,7 @@ def test_rollout_verifies_root_identity_and_tracks_secret_provider_rollback():
     assert 'workspace.get("durable") is not True' in script
     assert 'workspace.get("backend") != "postgresql"' in script
     assert 'event_routing.get("ready") is not True' in script
+    assert 'rbac.get("enforced") is not True' in script
+    assert '"tier_one_operator" not in' in script
+    assert '"request-review"' in script
     assert "secretproviderclass/tier-one-trading-keyvault" in runbook
