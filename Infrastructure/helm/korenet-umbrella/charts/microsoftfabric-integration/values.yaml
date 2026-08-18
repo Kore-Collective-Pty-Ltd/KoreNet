@@ -3,6 +3,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/microsoftfabric-integration
   tag: 20260817-e2efinal
+  digest: sha256:c7d68ee0112459d945f7023256a0589e476f9d4ae497ea93caa5a002ef9415a0
   pullPolicy: Always
 serviceAccount:
   create: true
