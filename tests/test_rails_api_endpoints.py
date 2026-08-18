@@ -55,6 +55,7 @@ def test_sentinel_bearer_allows_rails_health_auth(rails_client: TestClient) -> N
             "amount": 100.0,
             "currency": "ZAR",
             "reference": "PAYROLL-TEST",
+            "uetr": "11111111-1111-4111-8111-111111111111",
             "lickSignature": "SOVEREIGN_PAYROLL",
         },
         headers={"Authorization": "Bearer test-sentinel-token"},
@@ -78,6 +79,7 @@ def test_rails_rtgs_requires_auth(rails_client: TestClient) -> None:
             "amount": 100.0,
             "currency": "ZAR",
             "reference": "PAYROLL-TEST",
+            "uetr": "22222222-2222-4222-8222-222222222222",
         },
     )
     assert response.status_code == 401
@@ -91,6 +93,7 @@ def test_swift_pacs008_generate_with_sentinel(rails_client: TestClient) -> None:
             "currency": "EUR",
             "senderBic": "FIRNZAJJ",
             "beneficiaryBic": "DEUTDEFF",
+            "uetr": "33333333-3333-4333-8333-333333333333",
         },
         headers={"Authorization": "Bearer test-sentinel-token"},
     )
