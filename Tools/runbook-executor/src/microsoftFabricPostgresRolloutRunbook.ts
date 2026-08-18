@@ -6,13 +6,11 @@ export const MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID =
 const NAMESPACE = 'korenet';
 const DEPLOYMENT = 'korenet-akskoreneet-microsoftfabric-integration';
 const CONTAINER = 'microsoftfabric-integration';
-const SOURCE_COMMIT = 'ef53bdeadb8b4f54cf7ce7baee27c0ebd0df6f61';
+const SOURCE_COMMIT = '444493d39ab82e17d925615d8d76376a65c35632';
 const TARGET_IMAGE =
-  'korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:c7d68ee0112459d945f7023256a0589e476f9d4ae497ea93caa5a002ef9415a0';
+  'korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:7c521f669610847fa02a57a08e597addd27fa10ae13ab757c786fc256020305e';
 const ROLLBACK_IMAGE =
-  'korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:70dded373e4b5dec9d24b41cf633a13b59cf6b3967492b323d817ec1d456dffc';
-const ATTESTED_ROLLBACK_TAG =
-  'korenetsacr.azurecr.io/korenet/microsoftfabric-integration:20260817-e2efinal';
+  'korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:c7d68ee0112459d945f7023256a0589e476f9d4ae497ea93caa5a002ef9415a0';
 const VERIFICATION_URLS = [
   'https://microsoftfabric-integration.korenet.cloud/health/live',
   'https://microsoftfabric-integration.korenet.cloud/health/ready',
@@ -213,7 +211,6 @@ export function dispatchMicrosoftFabricPostgresRolloutRunbook(
   }
   if (
     current.image !== ROLLBACK_IMAGE
-    && current.image !== ATTESTED_ROLLBACK_TAG
     && current.image !== TARGET_IMAGE
   ) {
     return failed(correlationId, `refusing unexpected current image ${current.image}`);
