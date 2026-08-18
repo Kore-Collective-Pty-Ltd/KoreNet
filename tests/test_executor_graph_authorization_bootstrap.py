@@ -45,12 +45,52 @@ def test_execution_gate_rejects_wrong_workflow_actor(monkeypatch):
         "GITHUB_REF": "refs/heads/main",
         "GITHUB_REPOSITORY": MODULE.EXPECTED_REPOSITORY,
         "GITHUB_ACTOR": "not-approved",
-        "RUNNER_NAME": MODULE.EXPECTED_RUNNER,
+        "RUNNER_NAME": "FX-5",
         "GITHUB_WORKFLOW_REF": MODULE.EXPECTED_WORKFLOW_REF,
         "GITHUB_SHA": "a" * 40,
     }
     for name, value in expected_environment.items():
         monkeypatch.setenv(name, value)
+
+    with pytest.raises(MODULE.BootstrapError, match="workflow identity"):
+        MODULE.require_execution_gate(MODULE.EXPECTED_CONFIRMATION, "a" * 40, "b" * 64)
+
+
+@pytest.mark.parametrize("runner_name", ["FX-4", "FX-5", "FX-12"])
+def test_execution_gate_accepts_fx_runner_pool(monkeypatch, runner_name):
+    expected_environment = {
+        "GITHUB_ACTIONS": "true",
+        "GITHUB_REF": "refs/heads/main",
+        "GITHUB_REPOSITORY": MODULE.EXPECTED_REPOSITORY,
+        "GITHUB_ACTOR": MODULE.EXPECTED_ACTOR,
+        "RUNNER_NAME": runner_name,
+        "GITHUB_WORKFLOW_REF": MODULE.EXPECTED_WORKFLOW_REF,
+        "GITHUB_SHA": "a" * 40,
+    }
+    for name, value in expected_environment.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.setattr(MODULE, "current_source_sha", lambda: "a" * 40)
+    monkeypatch.setattr(MODULE, "current_script_sha256", lambda: "b" * 64)
+    monkeypatch.setattr(
+        MODULE,
+        "azure_account",
+        lambda: {
+            "tenantId": MODULE.TENANT_ID,
+            "user": {"type": "servicePrincipal", "name": MODULE.BOOTSTRAP_CLIENT_ID},
+        },
+    )
+
+    MODULE.require_execution_gate(MODULE.EXPECTED_CONFIRMATION, "a" * 40, "b" * 64)
+
+
+@pytest.mark.parametrize("runner_name", ["Bryan-2", "FX-prod", "FX-4-evil", ""])
+def test_execution_gate_rejects_non_fx_runner_pool(monkeypatch, runner_name):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
+    monkeypatch.setenv("GITHUB_REPOSITORY", MODULE.EXPECTED_REPOSITORY)
+    monkeypatch.setenv("GITHUB_ACTOR", MODULE.EXPECTED_ACTOR)
+    monkeypatch.setenv("RUNNER_NAME", runner_name)
+    monkeypatch.setenv("GITHUB_WORKFLOW_REF", MODULE.EXPECTED_WORKFLOW_REF)
 
     with pytest.raises(MODULE.BootstrapError, match="workflow identity"):
         MODULE.require_execution_gate(MODULE.EXPECTED_CONFIRMATION, "a" * 40, "b" * 64)
