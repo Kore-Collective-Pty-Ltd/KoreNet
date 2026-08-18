@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using ControlPlaneEvents.Models;
+using ControlPlaneEvents.Publisher;
 using KoreOrchestrator.Module.Models;
 
 namespace KoreOrchestrator.Module.Services;
@@ -8,6 +10,13 @@ namespace KoreOrchestrator.Module.Services;
 public interface IOmegaMasterControlPlane
 {
     OmegaOperationResult Evaluate(OmegaOperationRequest request);
+}
+
+public interface IOmegaControlPlaneDecisionService
+{
+    Task<OmegaControlPlaneReceipt> EvaluateAndPublishAsync(
+        OmegaOperationRequest request,
+        CancellationToken cancellationToken = default);
 }
 
 public sealed class OmegaMasterControlPlane : IOmegaMasterControlPlane
@@ -99,6 +108,7 @@ public sealed class OmegaMasterControlPlane : IOmegaMasterControlPlane
             [nameof(request.CommandId)] = request.CommandId,
             [nameof(request.CorrelationId)] = request.CorrelationId,
             [nameof(request.CausationId)] = request.CausationId,
+            [nameof(request.TenantId)] = request.TenantId,
             [nameof(request.ActorId)] = request.ActorId,
             [nameof(request.PolicyVersion)] = request.PolicyVersion,
             [nameof(request.AuthorizationReference)] = request.AuthorizationReference
@@ -215,5 +225,97 @@ public sealed class OmegaMasterControlPlane : IOmegaMasterControlPlane
         var material = string.Join('|', request.CommandId, request.CorrelationId, request.PolicyVersion, payloadHash, decision);
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(material))).ToLowerInvariant();
         return $"omega-audit-{hash[..24]}";
+    }
+}
+
+public sealed class OmegaControlPlaneDecisionService(
+    IOmegaMasterControlPlane controlPlane,
+    IControlPlaneEventPublisher eventPublisher,
+    TimeProvider timeProvider) : IOmegaControlPlaneDecisionService
+{
+    private static readonly IReadOnlyDictionary<OmegaControlPlaneNode, OmegaOrchestrationStage[]> NodeStages =
+        new Dictionary<OmegaControlPlaneNode, OmegaOrchestrationStage[]>
+        {
+            [OmegaControlPlaneNode.KoreNet] = [OmegaOrchestrationStage.Observe, OmegaOrchestrationStage.Identify],
+            [OmegaControlPlaneNode.Omega] = [OmegaOrchestrationStage.Authenticate, OmegaOrchestrationStage.Validate],
+            [OmegaControlPlaneNode.Krpt] = [OmegaOrchestrationStage.Correlate, OmegaOrchestrationStage.AssessRisk],
+            [OmegaControlPlaneNode.LogicApps] = [OmegaOrchestrationStage.ResolvePolicy],
+            [OmegaControlPlaneNode.Sentinel] = [OmegaOrchestrationStage.Authorize],
+            [OmegaControlPlaneNode.Frontliners] = [OmegaOrchestrationStage.CheckQuorum],
+            [OmegaControlPlaneNode.SettlementTruth] =
+                [OmegaOrchestrationStage.Execute, OmegaOrchestrationStage.Verify, OmegaOrchestrationStage.ConfirmExternally],
+            [OmegaControlPlaneNode.Reconciliation] = [OmegaOrchestrationStage.Reconcile],
+            [OmegaControlPlaneNode.Audit] = [OmegaOrchestrationStage.SealEvidence],
+            [OmegaControlPlaneNode.Governance] =
+                [OmegaOrchestrationStage.UpdateState, OmegaOrchestrationStage.PublishEvent,
+                    OmegaOrchestrationStage.Monitor, OmegaOrchestrationStage.Learn]
+        };
+
+    public async Task<OmegaControlPlaneReceipt> EvaluateAndPublishAsync(
+        OmegaOperationRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var result = controlPlane.Evaluate(request);
+        var eventId = Guid.NewGuid().ToString("D");
+        var publishedAtUtc = timeProvider.GetUtcNow();
+        var nodes = CreateNodeReceipts(request, result);
+        var evidenceRefs = request.StageEvidence
+            .Select(item => item.EvidenceReference)
+            .Where(reference => !string.IsNullOrWhiteSpace(reference))
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+
+        await eventPublisher.PublishAsync(new ControlPlaneEvent
+        {
+            EventId = eventId,
+            CorrelationId = request.CorrelationId,
+            CausationId = request.CausationId,
+            TenantId = request.TenantId,
+            IdempotencyKey = request.CommandId,
+            SchemaVersion = 1,
+            EventType = ControlPlaneEventTypes.OmegaControlPlaneDecision,
+            Severity = result.Accepted ? "INFO" : "HIGH",
+            Source = "KoreOrchestrator-OmegaControlPlane",
+            Timestamp = publishedAtUtc,
+            Topic = ControlPlaneTopics.ControlPlane,
+            EvidenceRefs = evidenceRefs,
+            PolicyVersion = request.PolicyVersion,
+            AuthorizationReference = request.AuthorizationReference,
+            Payload = new OmegaControlPlaneDecision(
+                request.CommandId,
+                request.ActorId,
+                result.Accepted,
+                result.Decision,
+                result.DecisionReason,
+                result.PayloadHash,
+                result.AuditId,
+                result.TruthState.ToString(),
+                result.FailedStage?.ToString(),
+                nodes)
+        }, cancellationToken).ConfigureAwait(false);
+
+        return new OmegaControlPlaneReceipt(eventId, publishedAtUtc, nodes, result);
+    }
+
+    private static IReadOnlyList<OmegaControlPlaneNodeReceipt> CreateNodeReceipts(
+        OmegaOperationRequest request,
+        OmegaOperationResult result)
+    {
+        var completed = result.CompletedStages.ToHashSet();
+        return NodeStages.Select(pair =>
+        {
+            var evidenceRefs = request.StageEvidence
+                .Where(item => pair.Value.Contains(item.Stage))
+                .Select(item => item.EvidenceReference)
+                .Where(reference => !string.IsNullOrWhiteSpace(reference))
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
+            var status = pair.Value.All(completed.Contains)
+                ? OmegaControlPlaneNodeStatus.Verified
+                : result.FailedStage is not null && pair.Value.Contains(result.FailedStage.Value)
+                    ? OmegaControlPlaneNodeStatus.Blocked
+                    : OmegaControlPlaneNodeStatus.NotReached;
+            return new OmegaControlPlaneNodeReceipt(pair.Key, status, evidenceRefs);
+        }).ToArray();
     }
 }

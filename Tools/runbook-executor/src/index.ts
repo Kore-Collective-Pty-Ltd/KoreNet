@@ -242,6 +242,8 @@ const SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID =
 const GLOBALPIPELINES_IMAGE_BUILD_RUNBOOK_ID = 'RB-GLOBALPIPELINES-IMAGE-BUILD-001';
 const OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID =
   'RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001';
+const OMEGA_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID =
+  'RB-OMEGA-CONTROL-PLANE-ROLLOUT-001';
 const GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID = 'RB-GLOBALPIPELINES-ROLLOUT-001';
 const TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-IMAGE-BUILD-001';
 const TIER_ONE_TRADING_ROLLOUT_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-ROLLOUT-001';
@@ -3324,6 +3326,31 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Builds exact-current-main KoreOrchestrator and KoreAudit images, verifies immutable digests plus SPDX SBOM/provenance evidence, and exposes no deployment API.',
+  },
+  {
+    runbookId: OMEGA_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID,
+    title: 'OMEGA Control Plane and Audit Convergence Rollout',
+    registered: true,
+    disabledForExecution: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: false,
+    executionPath: 'registration-only',
+    requiredParams: [
+      'orchestratorImage',
+      'auditImage',
+      'manifestSha256',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: false,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml',
+    registrationStatus: 'PENDING_IMPLEMENTATION',
+    implementationStatus: 'PENDING',
+    note: 'REGISTERED-DISABLED: the targets are Argo-owned, so direct Kubernetes image mutation is prohibited. Enable only after immutable digests are promoted through reviewed GitOps desired state with health and rollback verification.',
   },
   {
     runbookId: GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID,
