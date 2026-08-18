@@ -69,12 +69,28 @@ def test_hub_control_plane_defaults_resolve_to_live_service_namespaces() -> None
 
     assert (
         servers["apex-elite"]["defaultBaseUrl"]
-        == "http://apex-elite-console.default.svc.cluster.local"
+        == "https://apex.korenet.cloud"
     )
+    assert servers["apex-elite"]["statusPath"] == "/health"
     assert (
         servers["pnr"]["defaultBaseUrl"]
         == "http://koreops-pnr.korenet.svc.cluster.local:8080"
     )
+    assert servers["pnr"]["statusPath"] == "/health"
+    assert servers["sentinel"]["defaultBaseUrl"] == (
+        "http://mcp-sentinel.korenet-copilot.svc.cluster.local:8080"
+    )
+    assert servers["koreoracle"]["defaultBaseUrl"] == (
+        "http://koreoracle.korenet.svc.cluster.local:8080"
+    )
+    assert servers["koreoracle"]["statusPath"] == "/health/ready"
+    assert servers["koreops"]["defaultBaseUrl"] == (
+        "http://korenet-akskoreneet-koreops.korenet.svc.cluster.local"
+    )
+    assert servers["watchdog"]["defaultBaseUrl"] == (
+        "http://korenet-watchdog.korenet.svc.cluster.local:8080"
+    )
+    assert servers["watchdog"]["statusPath"] == "/health/ready"
     assert servers["korenet-platform"] == {
         "key": "korenet-platform",
         "kind": "ControlPlane",
@@ -100,9 +116,13 @@ def test_hub_control_plane_defaults_resolve_to_live_service_namespaces() -> None
         REPO / "KoreNet.API" / "Services" / "Gateway" / "SovereignEndpointRegistry.cs"
     ).read_text(encoding="utf-8")
     for endpoint in (
-        "http://apex-elite-console.default.svc.cluster.local",
+        "https://apex.korenet.cloud",
         "http://koreops-pnr.korenet.svc.cluster.local:8080",
         "http://korenet-platform.korenet-copilot.svc.cluster.local:8080",
+        "http://mcp-sentinel.korenet-copilot.svc.cluster.local:8080",
+        "http://koreoracle.korenet.svc.cluster.local:8080",
+        "http://korenet-akskoreneet-koreops.korenet.svc.cluster.local",
+        "http://korenet-watchdog.korenet.svc.cluster.local:8080",
     ):
         assert endpoint in compiled_registry
     assert "http://apex-elite.default.svc.cluster.local" not in compiled_registry
