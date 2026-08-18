@@ -7,6 +7,7 @@ os.environ.setdefault("TEAMS_WEBHOOK_URL", "https://example.invalid/teams")
 
 from app import create_app
 from operational_fanout import FanoutError
+from workspace_store import WorkspaceStore
 
 
 def _record_fanout(monkeypatch):
@@ -17,6 +18,16 @@ def _record_fanout(monkeypatch):
         "app.publish_decision", lambda **kwargs: decisions.append(kwargs)
     )
     return incidents, decisions
+
+
+def _writable_client(monkeypatch):
+    incidents, decisions = _record_fanout(monkeypatch)
+    store = WorkspaceStore(dsn="", require_persistence=False)
+    client = create_app(
+        register_security=False,
+        workspace_store=store,
+    ).test_client()
+    return client, incidents, decisions
 
 
 def test_root_renders_all_canonical_panels():
@@ -114,3 +125,96 @@ def test_incident_delivery_failure_fails_closed(monkeypatch):
 
     assert response.status_code == 503
     assert response.get_json()["error"] == "INCIDENT_ROUTING_FAILED"
+
+
+def test_workspace_crud_is_writable_audited_and_published(monkeypatch):
+    client, incidents, decisions = _writable_client(monkeypatch)
+    created_response = client.post(
+        "/api/workspace/order-drafts",
+        json={
+            "title": "Buy KUSD",
+            "data": {"side": "BUY", "quantity": "10"},
+        },
+        headers={"Idempotency-Key": "create-order-1"},
+    )
+    assert created_response.status_code == 201
+    created = created_response.get_json()
+
+    listed = client.get("/api/workspace/order-drafts").get_json()["items"]
+    assert [item["record_id"] for item in listed] == [created["record_id"]]
+
+    updated_response = client.patch(
+        f"/api/workspace/order-drafts/{created['record_id']}",
+        json={"expectedVersion": 1, "status": "VALIDATED"},
+        headers={"Idempotency-Key": "update-order-1"},
+    )
+    assert updated_response.status_code == 200
+    assert updated_response.get_json()["version"] == 2
+
+    audit = client.get(
+        f"/api/workspace/order-drafts/{created['record_id']}/audit"
+    ).get_json()["events"]
+    assert [event["eventType"] for event in audit] == [
+        "tier_one.workspace.created",
+        "tier_one.workspace.updated",
+    ]
+
+    deleted_response = client.delete(
+        f"/api/workspace/order-drafts/{created['record_id']}",
+        json={"expectedVersion": 2},
+        headers={"Idempotency-Key": "delete-order-1"},
+    )
+    assert deleted_response.status_code == 200
+    assert (
+        client.get(f"/api/workspace/order-drafts/{created['record_id']}").status_code
+        == 404
+    )
+    assert incidents[-1]["message"] == "WORKSPACE_RECORD_NOT_FOUND"
+    assert [decision["event_type"] for decision in decisions] == [
+        "tier_one.workspace.created",
+        "tier_one.workspace.updated",
+        "tier_one.workspace.deleted",
+    ]
+
+
+def test_workspace_write_requires_idempotency_key(monkeypatch):
+    client, incidents, _ = _writable_client(monkeypatch)
+    response = client.post(
+        "/api/workspace/risk-scenarios",
+        json={"title": "Stress test", "data": {}},
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "IDEMPOTENCY_KEY_REQUIRED"
+    assert incidents[0]["event_type"] == "tier_one.workspace.failed"
+
+
+def test_workspace_stale_version_returns_conflict(monkeypatch):
+    client, _, _ = _writable_client(monkeypatch)
+    created = client.post(
+        "/api/workspace/watchlists",
+        json={"title": "Rates", "data": {}},
+        headers={"Idempotency-Key": "create-watchlist-1"},
+    ).get_json()
+
+    response = client.patch(
+        f"/api/workspace/watchlists/{created['record_id']}",
+        json={"expectedVersion": 0, "title": "Stale"},
+        headers={"Idempotency-Key": "update-watchlist-stale"},
+    )
+
+    assert response.status_code == 409
+    assert response.get_json()["error"] == "WORKSPACE_VERSION_CONFLICT"
+
+
+def test_workspace_rejects_executed_state(monkeypatch):
+    client, incidents, _ = _writable_client(monkeypatch)
+    response = client.post(
+        "/api/workspace/settlement-work-items",
+        json={"title": "Settle", "status": "SETTLED", "data": {}},
+        headers={"Idempotency-Key": "settled-1"},
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "FINANCIAL_TERMINAL_STATE_FORBIDDEN"
+    assert incidents[0]["category"] == "settlement"
