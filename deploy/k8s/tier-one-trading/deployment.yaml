@@ -82,6 +82,21 @@ spec:
                 secretKeyRef:
                   name: korenet-portal-auth
                   key: AUTH_SESSION_SECRET
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: AZURE_CLIENT_ID
+            - name: AZURE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: AZURE_CLIENT_SECRET
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: AZURE_TENANT_ID
             - name: KORENET_JWT_SECRET
               valueFrom:
                 secretKeyRef:
