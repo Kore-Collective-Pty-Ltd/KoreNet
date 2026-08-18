@@ -11,7 +11,7 @@ const rollbackImage = `korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:${'b'
 const parameters = {
   image: targetImage,
   rollbackImage,
-  sourceCommit: 'ff3c0909eafdd1ae6074a2f5ae32dc0cfd91739f',
+  sourceCommit: '3145e389ac1f6ff1f1b3098922705387b626d112',
   autoRollbackOnFailure: true,
   execute: true,
   executionIntentObject: {
