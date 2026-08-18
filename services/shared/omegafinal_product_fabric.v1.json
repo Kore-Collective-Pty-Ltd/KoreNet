@@ -530,7 +530,9 @@
         "mode": "DURABLE_OPERATOR_WRITE",
         "backend": "postgresql",
         "resourceTypes": ["watchlists", "order-drafts", "position-notes", "risk-scenarios", "custody-work-items", "tokenization-work-items", "settlement-work-items", "audit-notes"],
-        "controls": ["authenticated", "idempotent", "optimistic-concurrency", "event-audited", "soft-delete"],
+        "controls": ["rbac-enforced", "idempotent", "optimistic-concurrency", "event-audited", "soft-delete", "command-orchestrated"],
+        "writeRoles": ["admin", "superadmin", "portal_admin", "service", "tier_one_operator", "trader", "risk_operator", "custody_operator", "settlement_operator"],
+        "orchestrationCommands": ["activate", "validate", "request-review", "cancel", "reopen"],
         "externalFinancialExecution": "BPM_APPROVAL"
       },
       "toggles": [

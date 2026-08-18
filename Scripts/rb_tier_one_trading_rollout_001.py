@@ -119,6 +119,8 @@ def verify_service() -> dict[str, Any]:
         raise RuntimeError("Tier One readiness contract failed")
     workspace = readiness.get("workspace")
     event_routing = readiness.get("eventRouting")
+    rbac = readiness.get("rbac")
+    orchestration = readiness.get("orchestration")
     if (
         not isinstance(workspace, dict)
         or workspace.get("writable") is not True
@@ -126,8 +128,14 @@ def verify_service() -> dict[str, Any]:
         or workspace.get("backend") != "postgresql"
         or not isinstance(event_routing, dict)
         or event_routing.get("ready") is not True
+        or not isinstance(rbac, dict)
+        or rbac.get("enforced") is not True
+        or "tier_one_operator" not in (rbac.get("writeRoles") or [])
+        or not isinstance(orchestration, dict)
+        or set((orchestration.get("commands") or {}).keys())
+        != {"activate", "validate", "request-review", "cancel", "reopen"}
     ):
-        raise RuntimeError("Tier One durable writable readiness contract failed")
+        raise RuntimeError("Tier One writable RBAC/orchestration readiness failed")
     with urllib.request.urlopen(
         "http://tier-one-trading.default.svc.cluster.local/identityz", timeout=10
     ) as response:
@@ -209,6 +217,8 @@ def main() -> int:
         "requiredWorkspaceBackend": "postgresql",
         "workspaceWritesRequired": True,
         "eventRoutingRequired": True,
+        "rbacRequired": True,
+        "orchestrationRequired": True,
         "manifestSha256": actual_manifest_hash,
         "koretradexIngressSha256": actual_koretradex_hash,
     }
