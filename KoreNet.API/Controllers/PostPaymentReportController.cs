@@ -16,7 +16,7 @@ namespace KoreNet.API.Controllers
         string Status, string KoreId, object Artifacts, object Events, object Meta, string PdfUri, string Filename);
     [ApiController]
     [Route("api/postpaymentreport")]
-    [AllowAnonymous]
+    [Authorize]
     public class PostPaymentReportController : ControllerBase
     {
         private readonly SettlementCompletionService _settlement;
