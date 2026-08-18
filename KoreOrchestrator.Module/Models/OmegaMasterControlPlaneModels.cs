@@ -63,7 +63,8 @@ public sealed record OmegaOperationRequest(
     string AuthorizationReference,
     string RawPayload,
     OmegaSettlementTruthState RequestedTruthState,
-    IReadOnlyList<OmegaStageEvidence> StageEvidence);
+    IReadOnlyList<OmegaStageEvidence> StageEvidence,
+    string TenantId);
 
 public sealed record OmegaOperationResult(
     bool Accepted,
@@ -74,3 +75,9 @@ public sealed record OmegaOperationResult(
     OmegaSettlementTruthState TruthState,
     OmegaOrchestrationStage? FailedStage,
     IReadOnlyList<OmegaOrchestrationStage> CompletedStages);
+
+public sealed record OmegaControlPlaneReceipt(
+    string EventId,
+    DateTimeOffset PublishedAtUtc,
+    IReadOnlyList<ControlPlaneEvents.Models.OmegaControlPlaneNodeReceipt> Nodes,
+    OmegaOperationResult Result);

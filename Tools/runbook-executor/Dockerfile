@@ -1,4 +1,4 @@
-﻿# Stage 1: Build
+# Stage 1: Build
 FROM node:20-alpine AS builder
 WORKDIR /app
 # Increase Node.js heap for TypeScript compilation with large dep trees
@@ -131,6 +131,7 @@ COPY Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py ./Scripts/rb_sa_bank_edge
 COPY Scripts/rb_sa_bank_edge_postgres_infra_001.py ./Scripts/rb_sa_bank_edge_postgres_infra_001.py
 COPY Scripts/rb_globalpipelines_image_build_001.py ./Scripts/rb_globalpipelines_image_build_001.py
 COPY Scripts/rb_globalpipelines_rollout_001.py ./Scripts/rb_globalpipelines_rollout_001.py
+COPY clients/kcm1-trading/ingress.yaml ./clients/kcm1-trading/ingress.yaml
 COPY Scripts/rb_portal_aad_callbacks_001.py ./Scripts/rb_portal_aad_callbacks_001.py
 COPY Scripts/rb_koretradex_operational_rollout_001.py ./Scripts/rb_koretradex_operational_rollout_001.py
 COPY Scripts/rb_korenet_cloud_m365_signin_001.py ./Scripts/rb_korenet_cloud_m365_signin_001.py
@@ -144,6 +145,8 @@ COPY Infrastructure/k8s/abnamro-credentials-page.yaml ./Infrastructure/k8s/abnam
 COPY config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml ./config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml
 COPY Scripts/rb_search_discovery_catalog_image_build_001.py ./Scripts/rb_search_discovery_catalog_image_build_001.py
 COPY Scripts/rb_search_discovery_catalog_rollout_001.py ./Scripts/rb_search_discovery_catalog_rollout_001.py
+COPY Scripts/rb_omega_control_plane_image_build_001.py ./Scripts/rb_omega_control_plane_image_build_001.py
+COPY config/releases/omega-control-plane-production.v1.yaml ./config/releases/omega-control-plane-production.v1.yaml
 COPY services/search-events/searchevents/pipeline-project-discovery-catalog.json ./services/search-events/searchevents/pipeline-project-discovery-catalog.json
 COPY Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py ./Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py
 COPY services/benjii-prime/ingress.yaml ./services/benjii-prime/ingress.yaml
@@ -152,8 +155,17 @@ COPY Scripts/rb_treasury_mirror_rollout_001.py ./Scripts/rb_treasury_mirror_roll
 COPY Scripts/rb_koreoracle_repair_001.py ./Scripts/rb_koreoracle_repair_001.py
 COPY Scripts/rb_microsoft_fabric_e2e_001.py ./Scripts/rb_microsoft_fabric_e2e_001.py
 COPY config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml ./config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml
+COPY Scripts/rb_rtgs_private_egress_001.py ./Scripts/rb_rtgs_private_egress_001.py
+COPY config/runbooks/RB-RTGS-PRIVATE-EGRESS-001.yaml ./config/runbooks/RB-RTGS-PRIVATE-EGRESS-001.yaml
+COPY infra/generated/rtgs-private-egress.json ./infra/generated/rtgs-private-egress.json
+COPY infra/generated/rtgs-private-egress.prod.parameters.json ./infra/generated/rtgs-private-egress.prod.parameters.json
+COPY RTGSConnector.Module/k8s.yaml ./RTGSConnector.Module/k8s.yaml
+COPY Scripts/rb_ledgergraph_postgres_001.py ./Scripts/rb_ledgergraph_postgres_001.py
+COPY config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml ./config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml
+COPY db/migrations/2026_02_21_ledger_graph_materialization.sql ./db/migrations/2026_02_21_ledger_graph_materialization.sql
 COPY infra/microsoft-fabric-integration/main.bicep ./infra/microsoft-fabric-integration/main.bicep
 COPY infra/microsoft-fabric-integration/main.bicepparam ./infra/microsoft-fabric-integration/main.bicepparam
+COPY infra/microsoft-fabric-integration/main.json ./infra/microsoft-fabric-integration/main.json
 COPY MicrosoftFabric.Integration.Module/k8s.yaml ./MicrosoftFabric.Integration.Module/k8s.yaml
 COPY Scripts/rb_benjii_dashboard_rollout_001.py ./Scripts/rb_benjii_dashboard_rollout_001.py
 COPY deploy/k8s/globalpipelines/deployment.yaml ./deploy/k8s/globalpipelines/deployment.yaml
