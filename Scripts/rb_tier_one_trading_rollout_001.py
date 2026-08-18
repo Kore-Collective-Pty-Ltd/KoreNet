@@ -117,6 +117,17 @@ def verify_service() -> dict[str, Any]:
         readiness = json.loads(response.read().decode("utf-8"))
     if response.status != 200 or readiness.get("ready") is not True:
         raise RuntimeError("Tier One readiness contract failed")
+    workspace = readiness.get("workspace")
+    event_routing = readiness.get("eventRouting")
+    if (
+        not isinstance(workspace, dict)
+        or workspace.get("writable") is not True
+        or workspace.get("durable") is not True
+        or workspace.get("backend") != "postgresql"
+        or not isinstance(event_routing, dict)
+        or event_routing.get("ready") is not True
+    ):
+        raise RuntimeError("Tier One durable writable readiness contract failed")
     with urllib.request.urlopen(
         "http://tier-one-trading.default.svc.cluster.local/identityz", timeout=10
     ) as response:
@@ -195,6 +206,9 @@ def main() -> int:
         "workloadIdentityClientId": workload_identity_client_id,
         "tierOneHost": "trading.korenet.cloud",
         "koreTradeXHost": "koretradex.korenet.cloud",
+        "requiredWorkspaceBackend": "postgresql",
+        "workspaceWritesRequired": True,
+        "eventRoutingRequired": True,
         "manifestSha256": actual_manifest_hash,
         "koretradexIngressSha256": actual_koretradex_hash,
     }
