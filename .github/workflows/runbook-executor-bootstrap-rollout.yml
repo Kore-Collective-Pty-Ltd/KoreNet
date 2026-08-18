@@ -362,9 +362,7 @@ jobs:
             -o jsonpath='{.data.GITHUB_APP_PRIVATE_KEY}')"
           PREVIOUS_IMAGE="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
             -o jsonpath="{.spec.template.spec.containers[?(@.name=='${CONTAINER}')].image}")"
-          PREVIOUS_REVISION="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
-            -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}')"
-          test -n "${PREVIOUS_REVISION}"
+          test -n "${PREVIOUS_IMAGE}"
           CSI_SNAPSHOT=/tmp/runbook-executor-governance-spc.json
           printf '{"spec":' > "${CSI_SNAPSHOT}"
           kubectl -n "${NAMESPACE}" get secretproviderclass runbook-executor-governance \
@@ -379,8 +377,8 @@ jobs:
                 --type=merge --patch-file "${CSI_SNAPSHOT}"
             fi
             if [ "${ROLLOUT_STARTED}" = "true" ]; then
-              kubectl -n "${NAMESPACE}" rollout undo \
-                "deployment/${DEPLOYMENT}" --to-revision="${PREVIOUS_REVISION}"
+              kubectl -n "${NAMESPACE}" set image \
+                "deployment/${DEPLOYMENT}" "${CONTAINER}=${PREVIOUS_IMAGE}"
               kubectl -n "${NAMESPACE}" rollout status \
                 "deployment/${DEPLOYMENT}" --timeout=10m
             fi
@@ -397,7 +395,7 @@ jobs:
 
           kubectl -n "${NAMESPACE}" patch "deployment/${DEPLOYMENT}" --type=strategic -p "$(cat <<JSON
           {
-            "spec": {"template": {"spec": {"containers": [{
+            "spec": {"revisionHistoryLimit": 0, "template": {"spec": {"containers": [{
               "name": "${CONTAINER}",
               "image": "${REQUESTED_IMAGE}",
               "env": [
