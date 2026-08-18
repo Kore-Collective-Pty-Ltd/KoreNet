@@ -13,6 +13,13 @@ from pathlib import Path
 from adapters import AdapterError, TierOneUpstreamAdapter
 from contracts import ACTIONS, PANELS
 from flask import Flask, g, jsonify, render_template, request, session
+from workspace_store import (
+    RESOURCE_TYPES,
+    WorkspaceConflict,
+    WorkspaceError,
+    WorkspaceNotFound,
+    WorkspaceStore,
+)
 from operational_fanout import (
     FanoutError,
     publish_decision,
@@ -44,6 +51,23 @@ def _identity() -> str:
         or user.get("sub")
         or "unknown"
     )
+
+
+def _causation_id(correlation_id: str) -> str:
+    supplied = request.headers.get("X-Causation-ID", "").strip()
+    if supplied:
+        try:
+            return str(uuid.UUID(supplied))
+        except ValueError:
+            pass
+    return correlation_id
+
+
+def _idempotency_key() -> str:
+    value = request.headers.get("Idempotency-Key", "").strip()
+    if not value or len(value) > 200:
+        raise WorkspaceError("IDEMPOTENCY_KEY_REQUIRED")
+    return value
 
 
 def _validate_proposal_payload(payload: dict[str, object]) -> dict[str, object]:
@@ -110,7 +134,11 @@ def _route_incident(
     return True
 
 
-def create_app(*, register_security: bool = True) -> Flask:
+def create_app(
+    *,
+    register_security: bool = True,
+    workspace_store: WorkspaceStore | None = None,
+) -> Flask:
     app = Flask(
         __name__,
         template_folder=str(ROOT / "templates"),
@@ -120,6 +148,7 @@ def create_app(*, register_security: bool = True) -> Flask:
     adapter = TierOneUpstreamAdapter(
         timeout_seconds=float(os.getenv("TIER_ONE_UPSTREAM_TIMEOUT_SECONDS", "5"))
     )
+    store = workspace_store or WorkspaceStore()
 
     if register_security:
         validate_fanout_config()
@@ -141,22 +170,34 @@ def create_app(*, register_security: bool = True) -> Flask:
                 "service": "tier-one-trading",
                 "financialExecution": False,
                 "autonomousMint": False,
+                "workspaceWrites": True,
             }
         )
 
     @app.get("/readyz")
     def ready():
+        production_required = (
+            os.getenv("TIER_ONE_REQUIRE_PERSISTENCE", "false").lower() == "true"
+        )
+        ready_state = not production_required or store.durable
         return jsonify(
             {
-                "ready": True,
+                "ready": ready_state,
                 "service": "tier-one-trading",
+                "workspace": {
+                    "writable": True,
+                    "backend": store.backend,
+                    "durable": store.durable,
+                },
+                "eventRouting": {"ready": True if register_security else None},
+                "financialExecution": "approval-gated",
                 "configuredPanels": [
                     panel.key
                     for panel in PANELS
                     if os.getenv(panel.environment_variable, "").strip()
                 ],
             }
-        )
+        ), (200 if ready_state else 503)
 
     @app.get("/identityz")
     def identity():
@@ -187,8 +228,187 @@ def create_app(*, register_security: bool = True) -> Flask:
                     }
                     for action in ACTIONS
                 ],
+                "workspaceResourceTypes": sorted(RESOURCE_TYPES),
             }
         )
+
+    def route_workspace_error(
+        error: Exception,
+        resource_type: str,
+        correlation_id: str,
+        causation_id: str,
+    ):
+        if isinstance(error, WorkspaceNotFound):
+            status_code = 404
+        elif isinstance(error, WorkspaceConflict):
+            status_code = 409
+        elif isinstance(error, WorkspaceError):
+            status_code = 400
+        else:
+            status_code = 503
+        code = (
+            str(error)
+            if isinstance(error, WorkspaceError)
+            else "WORKSPACE_WRITE_FAILED"
+        )
+        category = (
+            "settlement"
+            if resource_type == "settlement-work-items"
+            else "infrastructure"
+        )
+        delivered = _route_incident(
+            "tier_one.workspace.failed",
+            str(error),
+            correlation_id,
+            "MEDIUM" if status_code < 500 else "HIGH",
+            category,
+            resourceType=resource_type,
+            method=request.method,
+            causationId=causation_id,
+        )
+        if not delivered:
+            status_code = 503
+            code = "ERROR_ROUTING_FAILED"
+        return jsonify({"error": code, "correlationId": correlation_id}), status_code
+
+    def publish_latest(record_id: str) -> None:
+        events = store.audit(record_id)
+        if not events:
+            raise WorkspaceError("WORKSPACE_AUDIT_EVENT_MISSING")
+        event = events[-1]
+        publish_decision(
+            event_type=event["eventType"],
+            correlation_id=event["correlationId"],
+            context={
+                "recordId": event["recordId"],
+                "resourceType": event["resourceType"],
+                "version": event["version"],
+                "actor": event["actor"],
+                "causationId": event["causationId"],
+            },
+        )
+
+    @app.get("/api/workspace/<resource_type>")
+    def list_workspace(resource_type: str):
+        correlation_id = _correlation_id()
+        causation_id = _causation_id(correlation_id)
+        try:
+            records = [record.as_dict() for record in store.list(resource_type)]
+        except Exception as error:
+            return route_workspace_error(
+                error, resource_type, correlation_id, causation_id
+            )
+        return jsonify({"items": records, "correlationId": correlation_id})
+
+    @app.get("/api/workspace/<resource_type>/<record_id>")
+    def get_workspace(resource_type: str, record_id: str):
+        correlation_id = _correlation_id()
+        causation_id = _causation_id(correlation_id)
+        try:
+            record = store.get(resource_type, record_id)
+        except Exception as error:
+            return route_workspace_error(
+                error, resource_type, correlation_id, causation_id
+            )
+        return jsonify({**record.as_dict(), "correlationId": correlation_id})
+
+    @app.get("/api/workspace/<resource_type>/<record_id>/audit")
+    def audit_workspace(resource_type: str, record_id: str):
+        correlation_id = _correlation_id()
+        causation_id = _causation_id(correlation_id)
+        try:
+            store.get(resource_type, record_id)
+            events = store.audit(record_id)
+        except Exception as error:
+            return route_workspace_error(
+                error, resource_type, correlation_id, causation_id
+            )
+        return jsonify({"events": events, "correlationId": correlation_id})
+
+    @app.post("/api/workspace/<resource_type>")
+    def create_workspace(resource_type: str):
+        correlation_id = _correlation_id()
+        causation_id = _causation_id(correlation_id)
+        try:
+            payload = request.get_json(silent=True)
+            if not isinstance(payload, dict):
+                raise WorkspaceError("WORKSPACE_PAYLOAD_REQUIRED")
+            record = store.create(
+                resource_type,
+                str(payload.get("title", "")),
+                payload.get("status", "DRAFT"),
+                payload.get("data", {}),
+                _identity(),
+                correlation_id,
+                causation_id,
+                _idempotency_key(),
+            )
+            publish_latest(record.record_id)
+        except Exception as error:
+            return route_workspace_error(
+                error, resource_type, correlation_id, causation_id
+            )
+        return jsonify({**record.as_dict(), "correlationId": correlation_id}), 201
+
+    @app.patch("/api/workspace/<resource_type>/<record_id>")
+    def update_workspace(resource_type: str, record_id: str):
+        correlation_id = _correlation_id()
+        causation_id = _causation_id(correlation_id)
+        try:
+            payload = request.get_json(silent=True)
+            if not isinstance(payload, dict) or not isinstance(
+                payload.get("expectedVersion"), int
+            ):
+                raise WorkspaceError("EXPECTED_VERSION_REQUIRED")
+            changes = {
+                key: payload[key]
+                for key in ("title", "status", "data")
+                if key in payload
+            }
+            if not changes:
+                raise WorkspaceError("WORKSPACE_CHANGES_REQUIRED")
+            record = store.update(
+                resource_type,
+                record_id,
+                payload["expectedVersion"],
+                changes,
+                _identity(),
+                correlation_id,
+                causation_id,
+                _idempotency_key(),
+            )
+            publish_latest(record.record_id)
+        except Exception as error:
+            return route_workspace_error(
+                error, resource_type, correlation_id, causation_id
+            )
+        return jsonify({**record.as_dict(), "correlationId": correlation_id})
+
+    @app.delete("/api/workspace/<resource_type>/<record_id>")
+    def delete_workspace(resource_type: str, record_id: str):
+        correlation_id = _correlation_id()
+        causation_id = _causation_id(correlation_id)
+        try:
+            payload = request.get_json(silent=True)
+            if not isinstance(payload, dict) or not isinstance(
+                payload.get("expectedVersion"), int
+            ):
+                raise WorkspaceError("EXPECTED_VERSION_REQUIRED")
+            record = store.delete(
+                resource_type,
+                record_id,
+                payload["expectedVersion"],
+                _identity(),
+                correlation_id,
+                causation_id,
+                _idempotency_key(),
+            )
+            publish_latest(record.record_id)
+        except Exception as error:
+            return route_workspace_error(
+                error, resource_type, correlation_id, causation_id
+            )
+        return jsonify({**record.as_dict(), "correlationId": correlation_id})
 
     @app.get("/api/panels/<panel_key>")
     def read_panel(panel_key: str):

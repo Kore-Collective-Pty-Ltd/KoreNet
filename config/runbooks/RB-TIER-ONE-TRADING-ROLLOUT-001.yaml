@@ -51,6 +51,9 @@ verification:
   - server-side Kubernetes dry-run succeeds
   - deployment rollout completes
   - internal readyz reports ready=true
+  - internal readyz reports workspace.writable=true
+  - internal readyz reports workspace.durable=true and backend=postgresql
+  - internal readyz reports eventRouting.ready=true
   - Tier One root contains Tier One Trading Platform and does not contain KoreTradeX
 
 rollback:

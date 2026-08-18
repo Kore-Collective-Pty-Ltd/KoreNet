@@ -120,3 +120,25 @@ def test_upstream_config_is_optional_and_never_fabricated_in_manifest():
     config = next(item["configMapRef"] for item in env_from if "configMapRef" in item)
     assert config == {"name": "tier-one-trading-upstreams", "optional": True}
     assert "TIER_ONE_MARKET_DATA_URL" not in MANIFEST.read_text()
+
+
+def test_production_writes_require_postgres_eventbus_and_teams():
+    deployment = next(
+        document
+        for document in load_documents(MANIFEST)
+        if document["kind"] == "Deployment"
+    )
+    env = {
+        item["name"]: item
+        for item in deployment["spec"]["template"]["spec"]["containers"][0]["env"]
+    }
+
+    assert env["TIER_ONE_REQUIRE_PERSISTENCE"]["value"] == "true"
+    assert env["TIER_ONE_REQUIRE_EVENTBUS"]["value"] == "true"
+    assert env["TIER_ONE_REQUIRE_TEAMS"]["value"] == "true"
+    assert env["KORENET_PG_CONNECTION_STRING"]["valueFrom"]["secretKeyRef"] == {
+        "name": "mcp-postgres-db",
+        "key": "POSTGRES_CONNECTION_STRING",
+    }
+    assert env["SERVICE_BUS_NAMESPACE_FQDN"]["value"]
+    assert env["TEAMS_WEBHOOK_URL"]["valueFrom"]["secretKeyRef"]
