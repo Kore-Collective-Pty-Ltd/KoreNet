@@ -14,6 +14,7 @@ PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 SCRIPT = ROOT / "Scripts/rb_tier_one_trading_image_build_001.py"
 SPEC = ROOT / "config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml"
 WORKFLOW = ROOT / ".github/workflows/tier-one-trading-image-build.yml"
+REQUIREMENTS = ROOT / "services/tier-one-trading/requirements.txt"
 
 
 def invoke(parameters: dict, phrase: str = PHRASE):
@@ -96,3 +97,19 @@ def test_build_workflow_and_spec_are_immutable_build_only():
     assert spec["contract"]["deploysResources"] is False
     assert spec["contract"]["immutableDigestOutputRequired"] is True
     assert spec["contract"]["pnrPreflightRequired"] is True
+
+
+def test_runtime_dependencies_have_unique_fleet_standard_pins():
+    requirements = [
+        line.strip()
+        for line in REQUIREMENTS.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    package_names = [
+        line.split("[", 1)[0].split("=", 1)[0].split(">", 1)[0].lower()
+        for line in requirements
+    ]
+
+    assert len(package_names) == len(set(package_names))
+    assert "azure-identity==1.19.0" in requirements
+    assert "azure-servicebus==7.12.3" in requirements
