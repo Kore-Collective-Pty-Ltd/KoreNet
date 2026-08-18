@@ -1,0 +1,106 @@
+name: omega-control-plane-image-build
+run-name: OMEGA control plane build ${{ inputs.sourceSha }} (${{ inputs.correlationId }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact current main commit SHA
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact governed build-only confirmation phrase
+        required: true
+        type: string
+      correlationId:
+        description: Correlation UUID from the runbook executor
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  ACR_NAME: korenetsacr
+  REGISTRY: korenetsacr.azurecr.io
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001'
+  AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  build-only:
+    runs-on: [self-hosted, korenet]
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate exact source and governed request
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+          CORRELATION_ID: ${{ inputs.correlationId }}
+        run: |
+          set -euo pipefail
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "${SOURCE_SHA}"
+          git checkout --detach "${SOURCE_SHA}"
+          test -f KoreOrchestrator.Module/Dockerfile
+          test -f KoreAudit.Module/Dockerfile
+          echo "SOURCE_SHA=${SOURCE_SHA}" >> "${GITHUB_ENV}"
+          echo "CORRELATION_ID=${CORRELATION_ID}" >> "${GITHUB_ENV}"
+      - name: Azure login with OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Build exact-source images in ACR
+        shell: bash
+        run: |
+          set -euo pipefail
+          az acr build --registry "${ACR_NAME}" --image "koreorchestrator:${SOURCE_SHA}" --file KoreOrchestrator.Module/Dockerfile .
+          az acr build --registry "${ACR_NAME}" --image "koreaudit:${SOURCE_SHA}" --file KoreAudit.Module/Dockerfile .
+      - name: Resolve immutable digests
+        shell: bash
+        run: |
+          set -euo pipefail
+          ORCHESTRATOR_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "koreorchestrator:${SOURCE_SHA}" --query digest -o tsv)"
+          AUDIT_DIGEST="$(az acr repository show --name "${ACR_NAME}" --image "koreaudit:${SOURCE_SHA}" --query digest -o tsv)"
+          [[ "${ORCHESTRATOR_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          [[ "${AUDIT_DIGEST}" =~ ^sha256:[a-f0-9]{64}$ ]]
+          export ORCHESTRATOR_IMAGE="${REGISTRY}/koreorchestrator@${ORCHESTRATOR_DIGEST}"
+          export AUDIT_IMAGE="${REGISTRY}/koreaudit@${AUDIT_DIGEST}"
+          python - <<'PY'
+          import json
+          import os
+          from datetime import datetime, timezone
+
+          receipt = {
+              "eventType": "omega.control-plane.images.built",
+              "timestampUtc": datetime.now(timezone.utc).isoformat(),
+              "runbookId": "RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001",
+              "correlationId": os.environ["CORRELATION_ID"],
+              "causationId": os.environ["CORRELATION_ID"],
+              "sourceSha": os.environ["SOURCE_SHA"],
+              "movesMoney": False,
+              "deploymentPerformed": False,
+              "images": {
+                  "orchestratorImage": os.environ["ORCHESTRATOR_IMAGE"],
+                  "auditImage": os.environ["AUDIT_IMAGE"],
+              },
+          }
+          with open("omega-control-plane-image-build-receipt.json", "w", encoding="utf-8") as handle:
+              json.dump(receipt, handle, indent=2)
+          PY
+      - name: Upload immutable build receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: omega-control-plane-image-build-receipt-${{ inputs.correlationId }}
+          path: omega-control-plane-image-build-receipt.json
+          if-no-files-found: error
+          retention-days: 90
