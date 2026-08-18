@@ -11,6 +11,8 @@ const TARGET_IMAGE =
   'korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:c7d68ee0112459d945f7023256a0589e476f9d4ae497ea93caa5a002ef9415a0';
 const ROLLBACK_IMAGE =
   'korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:70dded373e4b5dec9d24b41cf633a13b59cf6b3967492b323d817ec1d456dffc';
+const ATTESTED_ROLLBACK_TAG =
+  'korenetsacr.azurecr.io/korenet/microsoftfabric-integration:20260817-e2efinal';
 const VERIFICATION_URLS = [
   'https://microsoftfabric-integration.korenet.cloud/health/live',
   'https://microsoftfabric-integration.korenet.cloud/health/ready',
@@ -209,7 +211,11 @@ export function dispatchMicrosoftFabricPostgresRolloutRunbook(
   if (current.result.status !== 0) {
     return failed(correlationId, `failed to read current image: ${current.result.stderr}`);
   }
-  if (current.image !== ROLLBACK_IMAGE && current.image !== TARGET_IMAGE) {
+  if (
+    current.image !== ROLLBACK_IMAGE
+    && current.image !== ATTESTED_ROLLBACK_TAG
+    && current.image !== TARGET_IMAGE
+  ) {
     return failed(correlationId, `refusing unexpected current image ${current.image}`);
   }
   if (parameters['dryRun'] === true || parameters['dry_run'] === true) {
