@@ -69,7 +69,7 @@ jobs:
           az acr build \
             --registry "${ACR_NAME}" \
             --image "${IMAGE_REPOSITORY}:${SOURCE_SHA}" \
-            --file Dockerfile \
+            --file Tools/mcp-github-server/Dockerfile \
             Tools/mcp-github-server
 
       - name: Resolve digest and emit build receipt
