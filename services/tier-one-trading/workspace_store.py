@@ -33,6 +33,13 @@ ALLOWED_STATUSES = frozenset(
 FORBIDDEN_STATUSES = frozenset(
     {"EXECUTED", "FILLED", "MINTED", "BURNED", "BRIDGED", "SETTLED", "PAID"}
 )
+ORCHESTRATION_COMMANDS = {
+    "activate": "ACTIVE",
+    "validate": "VALIDATED",
+    "request-review": "REVIEW_REQUIRED",
+    "cancel": "CANCELLED",
+    "reopen": "DRAFT",
+}
 MAX_PAYLOAD_BYTES = 65_536
 
 
@@ -255,7 +262,12 @@ class WorkspaceStore:
         correlation_id: str,
         causation_id: str,
         idempotency_key: str,
+        *,
+        operation: str = "updated",
+        event_context: dict[str, Any] | None = None,
     ) -> WorkspaceRecord:
+        if operation not in {"updated", "orchestrated"}:
+            raise WorkspaceError("WORKSPACE_OPERATION_INVALID")
         resource_type = _validate_resource_type(resource_type)
         if self._pg_ready:
             return self._update_postgres(
@@ -267,9 +279,11 @@ class WorkspaceStore:
                 correlation_id,
                 causation_id,
                 idempotency_key,
+                operation,
+                event_context,
             )
         with self._lock:
-            replay = self._replay_memory(idempotency_key, "updated")
+            replay = self._replay_memory(idempotency_key, operation)
             if replay:
                 return replay
             current = self.get(resource_type, record_id)
@@ -293,9 +307,46 @@ class WorkspaceStore:
             )
             self._records[record_id] = updated
             self._append_memory_event(
-                updated, "updated", actor, correlation_id, causation_id, idempotency_key
+                updated,
+                operation,
+                actor,
+                correlation_id,
+                causation_id,
+                idempotency_key,
+                event_context,
             )
             return copy.deepcopy(updated)
+
+    def orchestrate(
+        self,
+        resource_type: str,
+        record_id: str,
+        expected_version: int,
+        command: str,
+        actor: str,
+        correlation_id: str,
+        causation_id: str,
+        idempotency_key: str,
+    ) -> WorkspaceRecord:
+        normalized_command = command.strip().lower()
+        target_status = ORCHESTRATION_COMMANDS.get(normalized_command)
+        if target_status is None:
+            raise WorkspaceError("ORCHESTRATION_COMMAND_INVALID")
+        return self.update(
+            resource_type,
+            record_id,
+            expected_version,
+            {"status": target_status},
+            actor,
+            correlation_id,
+            causation_id,
+            idempotency_key,
+            operation="orchestrated",
+            event_context={
+                "command": normalized_command,
+                "targetStatus": target_status,
+            },
+        )
 
     def delete(
         self,
@@ -354,8 +405,9 @@ class WorkspaceStore:
         correlation_id: str,
         causation_id: str,
         idempotency_key: str,
+        context: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        return {
+        event = {
             "eventId": str(uuid.uuid4()),
             "eventType": f"tier_one.workspace.{operation}",
             "recordId": record.record_id,
@@ -368,6 +420,9 @@ class WorkspaceStore:
             "idempotencyKey": idempotency_key,
             "record": record.as_dict(),
         }
+        if context:
+            event["context"] = copy.deepcopy(context)
+        return event
 
     def _append_memory_event(
         self,
@@ -377,9 +432,16 @@ class WorkspaceStore:
         correlation_id: str,
         causation_id: str,
         idempotency_key: str,
+        context: dict[str, Any] | None = None,
     ) -> None:
         event = self._event(
-            record, operation, actor, correlation_id, causation_id, idempotency_key
+            record,
+            operation,
+            actor,
+            correlation_id,
+            causation_id,
+            idempotency_key,
+            context,
         )
         self._events.setdefault(record.record_id, []).append(event)
         self._idempotency[idempotency_key] = (operation, record.record_id)
@@ -542,9 +604,11 @@ class WorkspaceStore:
         correlation_id: str,
         causation_id: str,
         key: str,
+        operation: str,
+        event_context: dict[str, Any] | None,
     ) -> WorkspaceRecord:
         with self._connect() as connection:
-            replay = self._idempotent_postgres(connection, key, "updated")
+            replay = self._idempotent_postgres(connection, key, operation)
             if replay:
                 return replay
             connection.execute(
@@ -595,7 +659,13 @@ class WorkspaceStore:
             self._insert_event(
                 connection,
                 self._event(
-                    updated, "updated", actor, correlation_id, causation_id, key
+                    updated,
+                    operation,
+                    actor,
+                    correlation_id,
+                    causation_id,
+                    key,
+                    event_context,
                 ),
             )
             connection.commit()
