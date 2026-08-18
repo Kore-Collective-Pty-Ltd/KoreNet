@@ -2840,7 +2840,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executable: true,
     executionPath: 'in-process-kubernetes-configmap-sync',
     requiredParams: [
-      'namespace', 'configMap', 'dataKey', 'sourceCommit', 'minimumBaselineEntries',
+      'namespace', 'configMap', 'dataKey', 'sourceCommit', 'catalogRevision', 'minimumBaselineEntries',
       'preserveUnknownEntries', 'rollbackOnFailure', 'executionIntentObject',
     ],
     optionalParams: ['dryRun', 'dry_run'],
@@ -2851,7 +2851,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/RB-MCP-CATALOG-SYNC-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'Additively reconciles Verification, Skills, and Testing in the exact chat-gateway MCP ConfigMap, preserves all unknown entries, uses resourceVersion conflict protection, verifies the internal catalogue endpoint, and restores the byte-exact original catalog on failure. PNR, RS256 approval, execution intent, change freeze, EventBus audit, and Teams failure alerting remain mandatory.',
+    note: 'Additively reconciles Verification, Skills, Testing, and Logic Apps in the exact chat-gateway MCP ConfigMap, preserves all unknown entries, uses resourceVersion conflict protection, verifies the internal catalogue endpoint, and restores the byte-exact original catalog on failure. PNR, RS256 approval, execution intent, change freeze, EventBus audit, and Teams failure alerting remain mandatory.',
   },
   {
     runbookId: KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
