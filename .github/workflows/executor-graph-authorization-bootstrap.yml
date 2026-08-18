@@ -26,7 +26,7 @@ permissions:
 
 env:
   BOOTSTRAP_CLIENT_ID: ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288
-  EXPECTED_RUNNER: FX-5
+  EXPECTED_RUNNER_PATTERN: '^FX-[0-9]+$'
   RESOURCE_GROUP: korenetprod
   AKS_CLUSTER: akskoreneet
   SERVICE_BUS_NAMESPACE: korenet-servicebus
@@ -51,7 +51,7 @@ jobs:
           CORRELATION_ID: ${{ inputs.correlationId }}
         run: |
           set -euo pipefail
-          if [ "${RUNNER_NAME}" != "${EXPECTED_RUNNER}" ]; then
+          if [[ ! "${RUNNER_NAME}" =~ ${EXPECTED_RUNNER_PATTERN} ]]; then
             printf '{"correlationId":"%s","runbookId":"RB-EXECUTOR-GRAPH-AUTHORIZATION-BOOTSTRAP-001","status":"REJECTED","reason":"RUNNER_NOT_ALLOWLISTED"}\n' \
               "${CORRELATION_ID}" >"${RUNNER_TEMP}/executor-graph-receipt.json"
             exit 1
@@ -152,7 +152,7 @@ jobs:
           retention-days: 90
 
       - name: Route critical failure to EventBus and Teams
-        if: failure() && runner.name == 'FX-5'
+        if: failure() && startsWith(runner.name, 'FX-')
         shell: bash
         env:
           CORRELATION_ID: ${{ inputs.correlationId }}

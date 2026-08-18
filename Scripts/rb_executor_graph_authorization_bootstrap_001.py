@@ -31,7 +31,7 @@ EXPECTED_CONFIRMATION = (
 )
 EXPECTED_REPOSITORY = "Kore-Collective-Pty-Ltd/KoreNet"
 EXPECTED_ACTOR = "Bryankore"
-EXPECTED_RUNNER = "FX-5"
+EXPECTED_RUNNER_PATTERN = r"^FX-[0-9]+$"
 EXPECTED_WORKFLOW_REF = (
     "Kore-Collective-Pty-Ltd/KoreNet/"
     ".github/workflows/executor-graph-authorization-bootstrap.yml@refs/heads/main"
@@ -166,7 +166,7 @@ def require_execution_gate(
         or os.getenv("GITHUB_REF") != "refs/heads/main"
         or os.getenv("GITHUB_REPOSITORY") != EXPECTED_REPOSITORY
         or os.getenv("GITHUB_ACTOR") != EXPECTED_ACTOR
-        or os.getenv("RUNNER_NAME") != EXPECTED_RUNNER
+        or not re.fullmatch(EXPECTED_RUNNER_PATTERN, os.getenv("RUNNER_NAME", ""))
         or os.getenv("GITHUB_WORKFLOW_REF") != EXPECTED_WORKFLOW_REF
     ):
         raise BootstrapError(
