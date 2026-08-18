@@ -20,6 +20,7 @@ permissions:
 env:
   ACR_NAME: korenetsacr
   IMAGE_REPOSITORY: korenet/kcm1-frontend
+  AZURE_CONFIG_DIR: ${{ runner.temp }}/.azure-kcm1-${{ github.run_id }}
 
 jobs:
   build:
