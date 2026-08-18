@@ -25,6 +25,16 @@ REQUIRED_PRODUCTS = {
     "pipeline-project",
     "pog",
 }
+HUMAN_OPERATOR_PRODUCTS = {
+    "kcm1",
+    "kcm2",
+    "crm",
+    "treasury",
+    "settlement",
+    "compliance-security",
+}
+HUMAN_OPERATOR_CAPABILITIES = {"rails", "corridors", "toggles", "control-panes"}
+HUMAN_ONLY_EXTERNAL_INTEGRATIONS = {"euroclear"}
 REQUIRED_TRUNKS = {
     "servicebus",
     "eventhub",
@@ -65,6 +75,7 @@ REQUIRED_PROVIDERS_AND_DOMAINS = {
     "vale-liquidity-bridge",
     "infinity-foundation-accounts",
     "omega-platform",
+    "euroclear",
 }
 ALLOWED_INTEGRATION_MATURITY = {
     "DEPLOYED_INTERNAL",
@@ -196,8 +207,44 @@ def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[st
         human_ui.get("approvalActions") == "BPM_APPROVAL",
         "approval actions must use BPM",
     )
+    operator_authority = governance.get("operatorAuthority") or {}
+    _require(
+        operator_authority
+        == {
+            "mode": "HUMAN_ONLY",
+            "sovereigntyTier": "QUANTUM_MASTER_SOVEREIGN",
+            "humanAuthentication": "ENTRA_RBAC",
+            "financialApproval": "BPM_MAKER_CHECKER",
+            "aiOperationalAuthority": "NONE",
+            "aiWriteAccess": False,
+            "aiApprovalParticipation": False,
+            "aiExecutionAccess": False,
+        },
+        "operator authority must remain human-only with no AI action authority",
+    )
 
     shared = document.get("sharedIntegration") or {}
+    operator_plane = shared.get("humanOperatorPlane") or {}
+    _require(
+        operator_plane.get("mode") == "HUMAN_ONLY",
+        "human operator plane mode must be HUMAN_ONLY",
+    )
+    _require(
+        set(operator_plane.get("products") or []) == HUMAN_OPERATOR_PRODUCTS,
+        "human operator plane product coverage is incomplete",
+    )
+    _require(
+        set(operator_plane.get("capabilities") or []) == HUMAN_OPERATOR_CAPABILITIES,
+        "human operator plane capability coverage is incomplete",
+    )
+    _require(
+        operator_plane.get("ordinaryCommands") == "HUMAN_RBAC"
+        and operator_plane.get("sensitiveCommands") == "BPM_APPROVAL"
+        and operator_plane.get("makerCheckerRequired") is True
+        and operator_plane.get("auditRequired") is True
+        and operator_plane.get("aiActionDisposition") == "DENY",
+        "human operator plane controls are not fail-closed",
+    )
     trunks = shared.get("transportTrunks") or {}
     required_trunks = set(trunks.get("required") or [])
     _require(
@@ -410,6 +457,34 @@ def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[st
                     bool(entry.get("blockingGaps")),
                     f"{key} must disclose blockers for maturity {maturity}",
                 )
+            if key in HUMAN_ONLY_EXTERNAL_INTEGRATIONS:
+                autonomy = entry.get("autonomyScope") or {}
+                _require(
+                    entry.get("operatorMode") == "HUMAN_ONLY"
+                    and entry.get("executionMode") == "BPM_APPROVAL"
+                    and entry.get("autonomous") is True,
+                    f"{key} must enable bounded autonomy under human-only execution",
+                )
+                _require(
+                    autonomy
+                    == {
+                        "observability": True,
+                        "statusPolling": True,
+                        "evidenceCapture": True,
+                        "anomalyDetection": True,
+                        "reconciliationProposals": True,
+                        "instructionSubmission": False,
+                        "approvalParticipation": False,
+                        "settlementExecution": False,
+                        "custodyTruthPromotion": False,
+                    },
+                    f"{key} autonomy scope must remain non-executing",
+                )
+                _require(
+                    entry.get("externalTruthPolicy")
+                    == "EUROCLEAR_ISSUED_REFERENCE_AND_INDEPENDENT_RECONCILIATION_REQUIRED",
+                    f"{key} external truth policy is incomplete",
+                )
 
     products = document.get("products") or []
     product_keys = [str(product.get("key")) for product in products]
@@ -454,6 +529,11 @@ def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[st
                 _require(
                     toggle.get("autonomous") is False,
                     f"{key}.{toggle_key} financial control must set autonomous=false",
+                )
+            if key in HUMAN_OPERATOR_PRODUCTS and mode != "STATUS":
+                _require(
+                    toggle.get("autonomous") is False,
+                    f"{key}.{toggle_key} human operator control must set autonomous=false",
                 )
             if toggle_key in BPM_TOGGLES:
                 _require(
