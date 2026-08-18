@@ -76,6 +76,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          TEST_VENV="${RUNNER_TEMP}/tier-one-test-venv-${GITHUB_RUN_ID}"
+          rm -rf "${TEST_VENV}"
+          python -m venv "${TEST_VENV}"
+          source "${TEST_VENV}/bin/activate"
+          python -m pip install --upgrade pip
           python -m pip install -r services/tier-one-trading/requirements.txt pytest pyyaml
           python -m pytest services/tier-one-trading -q
 

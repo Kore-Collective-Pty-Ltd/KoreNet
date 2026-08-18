@@ -88,6 +88,9 @@ def test_build_workflow_and_spec_are_immutable_build_only():
     assert "az acr build" in workflow
     assert "az acr repository show" in workflow
     assert "tier-one-trading-image-build-receipt" in workflow
+    assert 'python -m venv "${TEST_VENV}"' in workflow
+    assert 'source "${TEST_VENV}/bin/activate"' in workflow
+    assert "--break-system-packages" not in workflow
     assert "kubectl apply" not in workflow
     assert "kubectl set image" not in workflow
     assert spec["contract"]["deploysResources"] is False
