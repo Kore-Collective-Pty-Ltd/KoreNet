@@ -134,6 +134,11 @@ import {
   KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
   KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID,
 } from './portalDeploymentRolloutRunbook';
+import {
+  dispatchOmegaFinalRolloutRunbook,
+  FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
+  MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
+} from './omegaFinalRolloutRunbook';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -218,6 +223,10 @@ const SEARCH_DISCOVERY_CATALOG_IMAGE_BUILD_RUNBOOK_ID =
   'RB-SEARCH-DISCOVERY-CATALOG-IMAGE-BUILD-001';
 const SEARCH_DISCOVERY_CATALOG_ROLLOUT_RUNBOOK_ID =
   'RB-SEARCH-DISCOVERY-CATALOG-ROLLOUT-001';
+const OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID =
+  'RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001';
+const OMEGA_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID =
+  'RB-OMEGA-CONTROL-PLANE-ROLLOUT-001';
 const PORTAL_PACK_AUTH_ROLLOUT_RUNBOOK_ID =
   'RB-PORTAL-PACK-AUTH-ROLLOUT-001';
 const CRM_BENJII_SEARCH_ROLLOUT_RUNBOOK_ID =
@@ -230,6 +239,8 @@ const TREASURY_MIRROR_IMAGE_BUILD_RUNBOOK_ID = 'RB-TREASURY-MIRROR-IMAGE-BUILD-0
 const TREASURY_MIRROR_ROLLOUT_RUNBOOK_ID = 'RB-TREASURY-MIRROR-ROLLOUT-001';
 const KOREORACLE_REPAIR_RUNBOOK_ID = 'RB-KOREORACLE-REPAIR-001';
 const MICROSOFT_FABRIC_E2E_RUNBOOK_ID = 'RB-MICROSOFT-FABRIC-E2E-001';
+const RTGS_PRIVATE_EGRESS_RUNBOOK_ID = 'RB-RTGS-PRIVATE-EGRESS-001';
+const LEDGERGRAPH_POSTGRES_RUNBOOK_ID = 'RB-LEDGERGRAPH-POSTGRES-001';
 const BENJII_DASHBOARD_ROLLOUT_RUNBOOK_ID = 'RB-BENJII-DASHBOARD-ROLLOUT-001';
 const ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID = 'RB-ADO-MCP-FLEET-PIPELINE-SETUP-001';
 const COPILOT_PRIME_CATALOG_DEPLOY_RUNBOOK_ID = 'RB-COPILOT-PRIME-CATALOG-DEPLOY-001';
@@ -2819,6 +2830,64 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Bound to src/portalDeploymentRolloutRunbook.ts. Restricts mutation to default/koretradex-platform and one exact container, accepts only commit-addressed images, verifies health/readiness plus the Trading control-center marker, performs an anti-reversion image check, and restores the exact reviewed image after any post-mutation failure. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
   },
   {
+    runbookId: FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
+    title: 'FastAPI Autonomy OmegaFinal Immutable Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: [
+      'image',
+      'rollbackImage',
+      'sourceCommit',
+      'rollbackOnFailure',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-FASTAPI-AUTONOMY-OMEGAFINAL-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Exact target default/korenet-infrastructure-fastapi only. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, autonomy READY evidence, and automatic rollback.',
+  },
+  {
+    runbookId: MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
+    title: 'MCP Go-Live Entra Scope Immutable Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_MCP_GOLIVE_SCOPE_ROLLOUT',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: [
+      'image',
+      'rollbackImage',
+      'sourceCommit',
+      'rollbackOnFailure',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-MCP-GOLIVE-SCOPE-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Exact target korenet-copilot/mcp-golive only. Atomically converges KORENET_API_SCOPE to api://korenet-production/.default and rolls an immutable image, with Ready-pod rollback attestation, health gate, and restoration of both image and ConfigMap on failure.',
+  },
+  {
     runbookId: API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID,
     title: 'API Deployment Rollout - kore-net-api',
     registered: true,
@@ -3146,6 +3215,54 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Requires an immutable Search image and exact catalog hash, verifies all ten domains through catalog export and read-only result queries, and restores the exact prior Deployment revision on failure.',
   },
   {
+    runbookId: OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID,
+    title: 'OMEGA Control Plane Images Build Only',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_OMEGA_CONTROL_PLANE_IMAGE_BUILD',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['sourceSha', 'executionIntentObject'],
+    optionalParams: ['execute', 'timeoutSeconds'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Builds exact-current-main KoreOrchestrator and KoreAudit images, verifies digest receipts, and grants no deployment authority.',
+  },
+  {
+    runbookId: OMEGA_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID,
+    title: 'OMEGA Control Plane and Audit Convergence Rollout',
+    registered: true,
+    disabledForExecution: true,
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: false,
+    executionPath: 'registration-only',
+    requiredParams: [
+      'orchestratorImage',
+      'auditImage',
+      'manifestSha256',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: false,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml',
+    registrationStatus: 'PENDING_IMPLEMENTATION',
+    implementationStatus: 'PENDING',
+    note: 'REGISTERED-DISABLED: the targets are Argo-owned, so direct Kubernetes image mutation is prohibited. Enable only after immutable digests are promoted through reviewed GitOps desired state with health and rollback verification.',
+  },
+  {
     runbookId: PORTAL_PACK_AUTH_ROLLOUT_RUNBOOK_ID,
     title: 'KoreNet Portal Welcome-Pack Download Auth Rollout',
     registered: true,
@@ -3306,6 +3423,46 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Provisions a dedicated AKS Workload Identity, assigns Viewer on the verified KoreNet Fabric workspace, rolls an immutable module image, verifies workspace/capacity/Lakehouse/SQL evidence, and rolls back Kubernetes plus the Fabric role on failure.',
+  },
+  {
+    runbookId: RTGS_PRIVATE_EGRESS_RUNBOOK_ID,
+    title: 'Private RTGS Dedicated Egress and mTLS Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_RTGS_PRIVATE_EGRESS', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['image', 'infrastructureSha256', 'manifestSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-RTGS-PRIVATE-EGRESS-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Provisions only the reviewed RTGS static egress, isolated node pool, exact Workload Identity federation, vault-scoped secret-reader role, and immutable mTLS connector rollout; fails closed on missing peer secrets, scope drift, or health failure.',
+  },
+  {
+    runbookId: LEDGERGRAPH_POSTGRES_RUNBOOK_ID,
+    title: 'PostgreSQL LedgerGraph Read-Only View Deployment',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_LEDGERGRAPH_POSTGRES', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['migrationSha256', 'expectSchemaAbsent', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Verifies the measured ledger source contract, creates only deterministic read-only graph views, excludes sensitive source fields, and removes the new schema if post-commit verification fails.',
   },
   {
     runbookId: BENJII_DASHBOARD_ROLLOUT_RUNBOOK_ID,
@@ -4576,6 +4733,23 @@ function createMcpServer(): McpServer {
               note: 'DRY-RUN by default. Digest-pinned, catalog-hash-bound Search rollout with all-ten-domain validation and exact-revision rollback.',
             },
             {
+              runbookId: OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID,
+              title: 'OMEGA Control Plane Images Build Only',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_omega_control_plane_image_build_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001',
+              requiredParams: ['sourceSha', 'executionIntentObject'],
+              optionalParams: ['execute', 'timeoutSeconds'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Exact-current-main OIDC build of two immutable images with a correlation-bound receipt; no deployment API.',
+            },
+            {
               runbookId: PORTAL_PACK_AUTH_ROLLOUT_RUNBOOK_ID,
               title: 'KoreNet Portal Welcome-Pack Download Auth Rollout',
               executable: true,
@@ -4710,6 +4884,42 @@ function createMcpServer(): McpServer {
               autoRollbackOnFailure: true,
               risk: 'HIGH',
               note: 'Viewer-only Fabric authorization and immutable Workload Identity deployment with real workspace, capacity, Lakehouse, and SQL endpoint evidence.',
+            },
+            {
+              runbookId: RTGS_PRIVATE_EGRESS_RUNBOOK_ID,
+              title: 'Private RTGS Dedicated Egress and mTLS Rollout',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_rtgs_private_egress_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-RTGS-PRIVATE-EGRESS-001',
+              requiredParams: ['image', 'infrastructureSha256', 'manifestSha256', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Create-only dedicated RTGS egress, exact Workload Identity federation, vault-scoped secret access, immutable mTLS image, server dry-run, health gate, and bounded rollback.',
+            },
+            {
+              runbookId: LEDGERGRAPH_POSTGRES_RUNBOOK_ID,
+              title: 'PostgreSQL LedgerGraph Read-Only View Deployment',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_ledgergraph_postgres_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-LEDGERGRAPH-POSTGRES-001',
+              requiredParams: ['migrationSha256', 'expectSchemaAbsent', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Exact-hash additive PostgreSQL schema deployment with source-contract, privacy, queryability, and rollback verification.',
             },
             {
               runbookId: BENJII_DASHBOARD_ROLLOUT_RUNBOOK_ID,
@@ -6121,6 +6331,37 @@ function createMcpServer(): McpServer {
             `Verify kubeconfig path, PNR Armed, helm/kubectl reachability. Review stdout/stderr tails.`
         );
       }
+    } else if (
+      runbookId === FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID
+      || runbookId === MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID
+    ) {
+      const dispatched = dispatchOmegaFinalRolloutRunbook(
+        corrId,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). `
+          + 'Review exact-target rollout, public health, and rollback diagnostics.'
+        );
+      }
     } else if (runbookId === API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchApiDeploymentRolloutRunbook(
         corrId,
@@ -6414,6 +6655,16 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Search image-build workflow and receipt diagnostics.`);
       }
+    } else if (runbookId === OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_omega_control_plane_image_build_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review OMEGA image-build workflow and receipt diagnostics.`);
+      }
     } else if (runbookId === PORTAL_PACK_AUTH_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
         path.join('Scripts', 'rb_portal_pack_auth_rollout_001.py'), corrId,
@@ -6503,6 +6754,26 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Microsoft Fabric identity, workspace authorization, rollout, and rollback diagnostics.`);
+      }
+    } else if (runbookId === RTGS_PRIVATE_EGRESS_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_rtgs_private_egress_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review RTGS artifact hashes, peer secrets, ARM scope, mTLS identity, rollout, and rollback diagnostics.`);
+      }
+    } else if (runbookId === LEDGERGRAPH_POSTGRES_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_ledgergraph_postgres_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review LedgerGraph source-contract, migration, verification, and rollback diagnostics.`);
       }
     } else if (runbookId === BENJII_DASHBOARD_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
