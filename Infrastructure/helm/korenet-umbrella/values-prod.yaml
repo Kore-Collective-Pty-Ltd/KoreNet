@@ -11,6 +11,11 @@ images:
   pdfRenderer: korenetsacr.azurecr.io/umbrella-pdf-renderer:77.7.7
   snapshotter: korenetsacr.azurecr.io/umbrella-snapshotter:77.7.7
 
+# The kcm1-launch image is a one-shot launcher, not an HTTP workload. The
+# dedicated default/kcm1-frontend deployment owns the live KCM1 surface.
+kcm1-launch:
+  enabled: false
+
 replicaCounts:
   api: 2
   dashboard: 2
