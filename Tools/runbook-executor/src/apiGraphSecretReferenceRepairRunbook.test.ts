@@ -4,20 +4,9 @@ import {
   API_GRAPH_SECRET_REFERENCE_REPAIR_RUNBOOK_ID,
   dispatchApiGraphSecretReferenceRepairRunbook,
   graphReferencesMatch,
-  graphSecretKeysArePopulated,
 } from './apiGraphSecretReferenceRepairRunbook';
 
 describe('KoreNet API Graph secret-reference repair runbook', () => {
-  test('accepts only populated Graph secret keys', () => {
-    const data = {
-      MicrosoftGraph__TenantId: Buffer.from('tenant').toString('base64'),
-      MicrosoftGraph__ClientId: Buffer.from('client').toString('base64'),
-      MicrosoftGraph__ClientSecret: Buffer.from('secret').toString('base64'),
-    };
-    expect(graphSecretKeysArePopulated({ data })).toBe(true);
-    expect(graphSecretKeysArePopulated({ data: { ...data, MicrosoftGraph__ClientSecret: '' } })).toBe(false);
-  });
-
   test('verifies exact non-optional secret references', () => {
     const env = ['TenantId', 'ClientId', 'ClientSecret'].map((suffix) => ({
       name: `MicrosoftGraph__${suffix}`,
@@ -64,6 +53,8 @@ describe('KoreNet API Graph secret-reference repair runbook', () => {
     expect(source).toContain("const SECRET = 'korenet-secrets'");
     expect(source).not.toContain("parameters['namespace']");
     expect(source).not.toContain("parameters['deployment']");
+    expect(source).not.toContain("'get', 'secret'");
+    expect(source).not.toContain('Buffer.from');
     expect(source).toContain("'--dry-run=server'");
     expect(source).toContain('rollbackPatch');
     expect(source).toContain('https://api.korenet.cloud/api/health');
