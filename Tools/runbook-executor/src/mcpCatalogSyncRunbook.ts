@@ -5,8 +5,9 @@ export const MCP_CATALOG_SYNC_RUNBOOK_ID = 'RB-MCP-CATALOG-SYNC-001';
 const NAMESPACE = 'korenet-copilot';
 const CONFIG_MAP = 'chat-gateway-mcp-hub';
 const DATA_KEY = 'mcp-hub.json';
-const SOURCE_COMMIT = 'd798d9540de573e08df19d16bb29660cbb2ca55a';
-const MINIMUM_BASELINE_ENTRIES = 120;
+const SOURCE_COMMIT = '8c3d1e71de8444f1bf445ac96450870c63453f40';
+const CATALOG_REVISION = 'logicapps-v1.1';
+const MINIMUM_BASELINE_ENTRIES = 122;
 const CATALOG_URL = 'http://chat-gateway.korenet-copilot.svc.cluster.local:8080/api/tools/catalog';
 const DESIRED_SERVERS = [
   {
@@ -23,6 +24,11 @@ const DESIRED_SERVERS = [
     key: 'testing', kind: 'Mcp', baseUrlEnvVar: 'MCP_TESTING_URL',
     defaultBaseUrl: 'https://mcp-testing.korenet.cloud/mcp', tier: 'WriteGated',
     deployed: true, description: 'Testing MCP (read results; execution and result recording remain gated writes).',
+  },
+  {
+    key: 'logicapps', kind: 'Mcp', baseUrlEnvVar: 'MCP_LOGICAPPS_URL',
+    defaultBaseUrl: 'https://mcp-logicapps.korenet.cloud/mcp', tier: 'WriteGated',
+    deployed: true, description: 'Azure Logic Apps MCP: subscription-wide read-only discovery (list/get/getRunHistory/getRun/listTriggers via Azure Resource Graph + ARM) plus triggerRun, a PNR-gated write. Associations: writes route through the same PNR preflight gate as fabric-proxy/koreoracle; many KoreNet Logic Apps (settlement callbacks, treasury dispatch, sentinel escalation) are the ARM-side counterpart of events fabric-proxy/eventbus already observe.',
   },
 ] as const;
 
@@ -79,7 +85,8 @@ function completed(
     status: 'COMPLETED', exitCode: 0,
     stdoutTail: JSON.stringify({
       correlationId, mode, namespace: NAMESPACE, configMap: CONFIG_MAP,
-      preservedServerCount: serverCount, reconciledKeys: DESIRED_SERVERS.map((server) => server.key),
+      catalogRevision: CATALOG_REVISION, preservedServerCount: serverCount,
+      reconciledKeys: DESIRED_SERVERS.map((server) => server.key),
     }),
     stderrTail: '',
   };
@@ -94,6 +101,9 @@ function validateParameters(parameters: Record<string, unknown>): string | null 
   if (parameters['configMap'] !== CONFIG_MAP) return `configMap must be ${CONFIG_MAP}`;
   if (parameters['dataKey'] !== DATA_KEY) return `dataKey must be ${DATA_KEY}`;
   if (parameters['sourceCommit'] !== SOURCE_COMMIT) return `sourceCommit must be ${SOURCE_COMMIT}`;
+  if (parameters['catalogRevision'] !== CATALOG_REVISION) {
+    return `catalogRevision must be ${CATALOG_REVISION}`;
+  }
   if (parameters['minimumBaselineEntries'] !== MINIMUM_BASELINE_ENTRIES) {
     return `minimumBaselineEntries must be ${MINIMUM_BASELINE_ENTRIES}`;
   }
