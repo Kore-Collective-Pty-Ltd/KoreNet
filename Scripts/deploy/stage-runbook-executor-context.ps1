@@ -100,6 +100,10 @@ $scriptFiles = @(
     "Scripts/rb_kcm_host_swap_001.py",
     "Scripts/rb_bofa_prologis_edge_converge_001.py",
     "Scripts/rb_standardbank_edge_letsencrypt_001.py",
+    "Scripts/rb_admin_ingress_duplicate_cleanup_001.py",
+    "Scripts/rb_koreoracle_repair_001.py",
+    "Scripts/rb_ledgergraph_postgres_001.py",
+    "Scripts/rb_microsoft_fabric_e2e_001.py",
     "Scripts/execute_pnr_golive_route_repair_20260612.py",
     "Scripts/rb_prologis_tenant_provision_001.py",
     "Scripts/rb_deploy_001.py",
@@ -176,6 +180,11 @@ Copy-RepoPath "korenet_infrastructure/middleware/event_bus_singleton.py"
 Copy-RepoPath "symbolic/core/koreid_display_service.py"
 Copy-RepoPath "_all_employees_extracted.json"
 Copy-RepoPath "Fabric.Data/Migrations/20260723021000_AddKoreIdForcedSettlementAttempts.sql"
+Copy-RepoPath "db/migrations/2026_02_21_ledger_graph_materialization.sql"
+Copy-RepoPath "infra/microsoft-fabric-integration/main.bicep"
+Copy-RepoPath "infra/microsoft-fabric-integration/main.bicepparam"
+Copy-RepoPath "infra/microsoft-fabric-integration/main.json"
+Copy-RepoPath "MicrosoftFabric.Integration.Module/k8s.yaml"
 Copy-RepoPath "infra/agent-registry/agents.yaml"
 Copy-RepoPath "ops/ingress/crm.korenet.cloud.yaml"
 Copy-RepoPath "deploy/k8s/ingress/korenet-kcm1.ingress.json"
@@ -196,6 +205,9 @@ Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-IMAGES-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml"
 Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-POSTGRES-INFRA-001.yaml"
+Copy-RepoPath "config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml"
+Copy-RepoPath "config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml"
+Copy-RepoPath "config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml"
 Copy-RepoPath "config/vaults" -Recurse
 Copy-RepoPath "config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml"
 Copy-RepoPath "korenet_portal/visibility_settlements.json"
