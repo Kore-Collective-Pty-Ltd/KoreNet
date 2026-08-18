@@ -86,6 +86,16 @@ def test_hub_control_plane_defaults_resolve_to_live_service_namespaces() -> None
         "description": "Unified Platform and Agent control plane (Tool Hub, MCP catalogue, governed agent registry).",
     }
 
+    for key, tier in {
+        "verification": "Read",
+        "skills": "WriteGated",
+        "testing": "WriteGated",
+    }.items():
+        assert servers[key]["kind"] == "Mcp"
+        assert servers[key]["tier"] == tier
+        assert servers[key]["deployed"] is True
+        assert servers[key]["defaultBaseUrl"] == f"https://mcp-{key}.korenet.cloud/mcp"
+
     compiled_registry = (
         REPO / "KoreNet.API" / "Services" / "Gateway" / "SovereignEndpointRegistry.cs"
     ).read_text(encoding="utf-8")
