@@ -120,6 +120,10 @@ import {
 } from './korebankSiteRolloutRunbook';
 import { dispatchApiDeploymentRolloutRunbook } from './apiDeploymentRolloutRunbook';
 import {
+  API_GRAPH_SECRET_REFERENCE_REPAIR_RUNBOOK_ID,
+  dispatchApiGraphSecretReferenceRepairRunbook,
+} from './apiGraphSecretReferenceRepairRunbook';
+import {
   dispatchWildcardTlsRefreshRunbook,
   WILDCARD_TLS_REFRESH_RUNBOOK_ID,
 } from './wildcardTlsRefreshRunbook';
@@ -2951,6 +2955,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Restricts mutation to korenet/korenet-akskoreneet-korenet-api and container korenet-api, requires immutable target and Ready-pod-attested rollback digests, reconciles the release-scoped Vector Zulu CSI secret contract, verifies rollout plus public /api/health, and restores the attested rollback image on any failure.',
+  },
+  {
+    runbookId: API_GRAPH_SECRET_REFERENCE_REPAIR_RUNBOOK_ID,
+    title: 'KoreNet API Microsoft Graph Secret Reference Repair',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_API_GRAPH_SECRET_REFERENCE_REPAIR', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-repair',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KORENET-API-GRAPH-SECRET-REFERENCES-REPAIR-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Fixed to korenet/korenet-akskoreneet-korenet-api and korenet-secrets. Verifies populated MicrosoftGraph keys, server-dry-runs the three secret references, verifies rollout and public health, and restores the exact prior environment entries on failure.',
   },
   {
     runbookId: CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID,
@@ -6443,6 +6467,34 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review kubectl output in stdout/stderr tails.`
+        );
+      }
+    } else if (runbookId === API_GRAPH_SECRET_REFERENCE_REPAIR_RUNBOOK_ID) {
+      const dispatched = dispatchApiGraphSecretReferenceRepairRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(API_GRAPH_SECRET_REFERENCE_REPAIR_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${API_GRAPH_SECRET_REFERENCE_REPAIR_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
+            `Review secret-reference, rollout, health, and rollback diagnostics.`
         );
       }
     } else if (runbookId === CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID) {
