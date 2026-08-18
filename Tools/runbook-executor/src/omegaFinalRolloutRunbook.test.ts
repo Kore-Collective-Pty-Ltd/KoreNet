@@ -1,6 +1,7 @@
 import {
   dispatchOmegaFinalRolloutRunbook,
   FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
+  MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
   MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
   type CommandResult,
 } from './omegaFinalRolloutRunbook';
@@ -16,9 +17,10 @@ function parameters(runbookId: string, image: string, rollbackImage: string) {
     rollbackOnFailure: true,
     executionIntentObject: {
       runbookId,
-      requestedAction:
-        runbookId === FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID
-          ? 'ROLLOUT_FASTAPI_AUTONOMY_OMEGAFINAL'
+      requestedAction: runbookId === FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID
+        ? 'ROLLOUT_FASTAPI_AUTONOMY_OMEGAFINAL'
+        : runbookId === MCP_GITHUB_ROLLOUT_RUNBOOK_ID
+          ? 'ROLLOUT_MCP_GITHUB'
           : 'ROLLOUT_MCP_GOLIVE_SCOPE_REPAIR',
       verificationOnly: false,
       movesMoney: false,
@@ -64,6 +66,7 @@ describe('OmegaFinal exact-target rollouts', () => {
       'korenet-infrastructure-fastapi',
     ],
     [MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID, 'mcp/golive', 'mcp-golive'],
+    [MCP_GITHUB_ROLLOUT_RUNBOOK_ID, 'mcp/github', 'mcp-github'],
   ])('accepts a valid immutable dry-run for %s', (runbookId, repo, container) => {
     const image = digest(repo, 'a');
     const rollbackImage = digest(repo, 'b');
@@ -148,5 +151,29 @@ describe('OmegaFinal exact-target rollouts', () => {
     expect(result.status).toBe('FAILED');
     expect(calls.some((args) => args.includes(`${'mcp-golive'}=${rollbackImage}`))).toBe(true);
     expect(calls.filter((args) => args.includes('configmap') && args.includes('patch')).length).toBeGreaterThanOrEqual(3);
+  });
+
+  test('rolls back GitHub MCP when authenticated readiness fails', () => {
+    const image = digest('mcp/github', 'a');
+    const rollbackImage = digest('mcp/github', 'b');
+    const calls: string[][] = [];
+    const base = runnerFor('mcp-github', rollbackImage);
+    const runner = (args: string[]) => {
+      calls.push(args);
+      return base(args);
+    };
+    const result = dispatchOmegaFinalRolloutRunbook(
+      'corr',
+      MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
+      { ...parameters(MCP_GITHUB_ROLLOUT_RUNBOOK_ID, image, rollbackImage), execute: true },
+      runner,
+      () => ({
+        status: 0,
+        stdout: JSON.stringify({ status: 'not ready', githubAppAuthenticated: false }),
+        stderr: '',
+      }),
+    );
+    expect(result.status).toBe('FAILED');
+    expect(calls.some((args) => args.includes(`mcp-github=${rollbackImage}`))).toBe(true);
   });
 });
