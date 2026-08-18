@@ -158,6 +158,7 @@ import {
 import {
   dispatchOmegaFinalRolloutRunbook,
   FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
+  MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
   MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
 } from './omegaFinalRolloutRunbook';
 
@@ -2989,6 +2990,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Exact target korenet-copilot/mcp-golive only. Atomically converges KORENET_API_SCOPE to api://korenet-production/.default and rolls an immutable image, with Ready-pod rollback attestation, health gate, and restoration of both image and ConfigMap on failure.',
+  },
+  {
+    runbookId: MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
+    title: 'GitHub MCP Immutable Digest Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MCP_GITHUB_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: [
+      'image', 'rollbackImage', 'sourceCommit', 'rollbackOnFailure',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-MCP-GITHUB-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Exact target korenet-copilot/mcp-github only. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, authenticated GitHub App readiness, and automatic rollback.',
   },
   {
     runbookId: API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID,
@@ -6563,6 +6587,7 @@ function createMcpServer(): McpServer {
     } else if (
       runbookId === FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID
+      || runbookId === MCP_GITHUB_ROLLOUT_RUNBOOK_ID
     ) {
       const dispatched = dispatchOmegaFinalRolloutRunbook(
         corrId,
