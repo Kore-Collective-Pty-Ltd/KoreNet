@@ -91,11 +91,18 @@ def test_build_workflow_and_spec_are_immutable_build_only():
     assert "tier-one-trading-image-build-receipt" in workflow
     assert 'python -m venv "${TEST_VENV}"' in workflow
     assert 'source "${TEST_VENV}/bin/activate"' in workflow
+    assert (
+        "cp services/shared/korenet_auth.py "
+        "services/tier-one-trading/korenet_auth.py" in workflow
+    )
+    assert "rm -f services/tier-one-trading/korenet_auth.py" in workflow
     assert "pushd services/tier-one-trading" in workflow
     assert (
-        'PYTHONPATH="${GITHUB_WORKSPACE}/services/shared" python -m pytest -q'
+        'AUTH_SESSION_SECRET="tier-one-ci-test-session-key" python -m pytest -q'
         in workflow
     )
+    assert "AUTH_SESSION_SECRET_ALLOW_EPHEMERAL" not in workflow
+    assert "PYTHONPATH=" not in workflow
     assert "python -m pytest services/tier-one-trading -q" not in workflow
     assert "--break-system-packages" not in workflow
     assert "kubectl apply" not in workflow
