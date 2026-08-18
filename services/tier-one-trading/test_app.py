@@ -5,7 +5,7 @@ import os
 os.environ.setdefault("SERVICE_BUS_NAMESPACE_FQDN", "example.servicebus.windows.net")
 os.environ.setdefault("TEAMS_WEBHOOK_URL", "https://example.invalid/teams")
 
-from app import create_app
+from app import _rbac_allows, create_app
 from operational_fanout import FanoutError
 from workspace_store import WorkspaceStore
 
@@ -218,3 +218,46 @@ def test_workspace_rejects_executed_state(monkeypatch):
     assert response.status_code == 400
     assert response.get_json()["error"] == "FINANCIAL_TERMINAL_STATE_FORBIDDEN"
     assert incidents[0]["category"] == "settlement"
+
+
+def test_tier_one_rbac_allows_reads_but_limits_mutations_to_operator_roles():
+    assert _rbac_allows({"roles": ["m365_user"]}, "GET") is True
+    assert _rbac_allows({"roles": ["m365_user"]}, "POST") is False
+    assert _rbac_allows({"roles": ["tier_one_operator"]}, "POST") is True
+    assert _rbac_allows({"roles": ["superadmin"]}, "DELETE") is True
+    assert _rbac_allows({"roles": ["unrelated"]}, "GET") is False
+    assert _rbac_allows({"roles": "trader"}, "PATCH") is True
+    assert _rbac_allows({"role": "risk_operator"}, "POST") is True
+
+
+def test_workspace_orchestration_is_versioned_audited_and_rejects_execute(monkeypatch):
+    client, incidents, decisions = _writable_client(monkeypatch)
+    created = client.post(
+        "/api/workspace/custody-work-items",
+        json={"title": "Custody review", "data": {"asset": "KUSD"}},
+        headers={"Idempotency-Key": "create-custody-1"},
+    ).get_json()
+
+    orchestrated = client.post(
+        f"/api/orchestration/custody-work-items/{created['record_id']}/commands/activate",
+        json={"expectedVersion": 1},
+        headers={"Idempotency-Key": "activate-custody-1"},
+    )
+
+    assert orchestrated.status_code == 200
+    assert orchestrated.get_json()["status"] == "ACTIVE"
+    audit = client.get(
+        f"/api/workspace/custody-work-items/{created['record_id']}/audit"
+    ).get_json()["events"]
+    assert audit[-1]["eventType"] == "tier_one.workspace.orchestrated"
+    assert audit[-1]["context"]["command"] == "activate"
+    assert decisions[-1]["event_type"] == "tier_one.workspace.orchestrated"
+
+    rejected = client.post(
+        f"/api/orchestration/custody-work-items/{created['record_id']}/commands/execute",
+        json={"expectedVersion": 2},
+        headers={"Idempotency-Key": "execute-custody-1"},
+    )
+    assert rejected.status_code == 400
+    assert rejected.get_json()["error"] == "ORCHESTRATION_COMMAND_INVALID"
+    assert incidents[-1]["event_type"] == "tier_one.workspace.failed"
