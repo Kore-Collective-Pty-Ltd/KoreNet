@@ -78,5 +78,6 @@ def test_payroll_readiness_dashboard_only_lists_kcm1_and_kcm2_sites() -> None:
     assert "https://trading.korenet.cloud" not in dashboard
     assert "https://trading.korenet.cloud" not in app
     assert "grep -q 'trading.korenet.cloud' build/static/js/main.*.js" in workflow
-    assert "AZURE_CONFIG_DIR: ${{ runner.temp }}/.azure-kcm1-${{ github.run_id }}" in workflow
+    assert 'AZURE_CONFIG_DIR="${RUNNER_TEMP}/.azure-kcm1-${GITHUB_RUN_ID}"' in workflow
+    assert 'echo "AZURE_CONFIG_DIR=${AZURE_CONFIG_DIR}" >> "${GITHUB_ENV}"' in workflow
     assert "No other site is part of this payroll-readiness dashboard." in dashboard

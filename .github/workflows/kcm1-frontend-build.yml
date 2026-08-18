@@ -20,7 +20,6 @@ permissions:
 env:
   ACR_NAME: korenetsacr
   IMAGE_REPOSITORY: korenet/kcm1-frontend
-  AZURE_CONFIG_DIR: ${{ runner.temp }}/.azure-kcm1-${{ github.run_id }}
 
 jobs:
   build:
@@ -34,6 +33,13 @@ jobs:
           node-version: '20'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+
+      - name: Prepare isolated Azure CLI cache
+        shell: bash
+        run: |
+          AZURE_CONFIG_DIR="${RUNNER_TEMP}/.azure-kcm1-${GITHUB_RUN_ID}"
+          mkdir -p "${AZURE_CONFIG_DIR}"
+          echo "AZURE_CONFIG_DIR=${AZURE_CONFIG_DIR}" >> "${GITHUB_ENV}"
 
       - name: Validate KCM1 variant
         working-directory: frontend
