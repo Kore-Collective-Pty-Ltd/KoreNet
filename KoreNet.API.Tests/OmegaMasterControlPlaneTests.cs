@@ -1,6 +1,12 @@
 using System.Text.Json;
+using ControlPlaneEvents.Models;
+using ControlPlaneEvents.Publisher;
+using KoreOrchestrator.Module.Controllers;
 using KoreOrchestrator.Module.Models;
 using KoreOrchestrator.Module.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 using Xunit;
 
 namespace KoreNet.API.Tests;
@@ -98,6 +104,99 @@ public sealed class OmegaMasterControlPlaneTests
         Assert.Equal(first.PayloadHash, second.PayloadHash);
     }
 
+    [Fact]
+    public async Task EvaluateAndPublish_AcceptedDecision_EmitsCanonicalReceipt()
+    {
+        ControlPlaneEvent? published = null;
+        var publisher = new Mock<IControlPlaneEventPublisher>();
+        publisher
+            .Setup(item => item.PublishAsync(It.IsAny<ControlPlaneEvent>(), It.IsAny<CancellationToken>()))
+            .Callback<ControlPlaneEvent, CancellationToken>((item, _) => published = item)
+            .Returns(Task.CompletedTask);
+        var service = new OmegaControlPlaneDecisionService(
+            new OmegaMasterControlPlane(), publisher.Object, new FixedTimeProvider(CommandTimestamp));
+
+        var receipt = await service.EvaluateAndPublishAsync(BuildRequest());
+
+        Assert.True(receipt.Result.Accepted);
+        Assert.Equal(Enum.GetValues<OmegaControlPlaneNode>(), receipt.Nodes.Select(item => item.Node));
+        Assert.All(receipt.Nodes, item => Assert.Equal(OmegaControlPlaneNodeStatus.Verified, item.Status));
+        Assert.NotNull(published);
+        Assert.Equal(ControlPlaneEventTypes.OmegaControlPlaneDecision, published.EventType);
+        Assert.Equal("corr-001", published.CorrelationId);
+        Assert.Equal(receipt.EventId, published.EventId);
+        Assert.Equal("cause-001", published.CausationId);
+        Assert.Equal("tenant-001", published.TenantId);
+        Assert.Equal("cmd-001", published.IdempotencyKey);
+        Assert.Equal("policy-1.0", published.PolicyVersion);
+        Assert.Equal("approval-001", published.AuthorizationReference);
+        Assert.Equal(18, published.EvidenceRefs.Count);
+        Assert.IsType<OmegaControlPlaneDecision>(published.Payload);
+    }
+
+    [Fact]
+    public async Task EvaluateAndPublish_DeniedDecision_PublishesNotVisibleTruth()
+    {
+        ControlPlaneEvent? published = null;
+        var publisher = new Mock<IControlPlaneEventPublisher>();
+        publisher
+            .Setup(item => item.PublishAsync(It.IsAny<ControlPlaneEvent>(), It.IsAny<CancellationToken>()))
+            .Callback<ControlPlaneEvent, CancellationToken>((item, _) => published = item)
+            .Returns(Task.CompletedTask);
+        var service = new OmegaControlPlaneDecisionService(
+            new OmegaMasterControlPlane(), publisher.Object, new FixedTimeProvider(CommandTimestamp));
+        var evidence = CompleteEvidence()
+            .Where(item => item.Stage != OmegaOrchestrationStage.ConfirmExternally)
+            .ToArray();
+
+        var receipt = await service.EvaluateAndPublishAsync(BuildRequest(evidence));
+
+        Assert.False(receipt.Result.Accepted);
+        Assert.Equal(OmegaSettlementTruthState.NotVisible, receipt.Result.TruthState);
+        Assert.Equal("HIGH", published?.Severity);
+        var decision = Assert.IsType<OmegaControlPlaneDecision>(published?.Payload);
+        Assert.Equal(receipt.Result.AuditId, decision.AuditId);
+        Assert.Equal(
+            OmegaControlPlaneNodeStatus.Blocked,
+            receipt.Nodes.Single(item => item.Node == OmegaControlPlaneNode.SettlementTruth).Status);
+        Assert.All(
+            receipt.Nodes.Where(item => item.Node > OmegaControlPlaneNode.SettlementTruth),
+            item => Assert.Equal(OmegaControlPlaneNodeStatus.NotReached, item.Status));
+    }
+
+    [Fact]
+    public async Task EvaluateEndpoint_InvalidTenant_ReturnsBadRequest()
+    {
+        var service = new Mock<IOmegaControlPlaneDecisionService>();
+        service
+            .Setup(item => item.EvaluateAndPublishAsync(It.IsAny<OmegaOperationRequest>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new ArgumentException("TenantId is required."));
+        var controller = new OmegaControlPlaneController(
+            service.Object,
+            NullLogger<OmegaControlPlaneController>.Instance);
+
+        var response = await controller.EvaluateAsync(BuildRequest() with { TenantId = "" }, CancellationToken.None);
+
+        Assert.IsType<BadRequestObjectResult>(response.Result);
+    }
+
+    [Fact]
+    public async Task EvaluateEndpoint_PublicationFailure_ReturnsServiceUnavailable()
+    {
+        var service = new Mock<IOmegaControlPlaneDecisionService>();
+        service
+            .Setup(item => item.EvaluateAndPublishAsync(It.IsAny<OmegaOperationRequest>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("Event publisher unavailable."));
+        var controller = new OmegaControlPlaneController(
+            service.Object,
+            NullLogger<OmegaControlPlaneController>.Instance);
+
+        var response = await controller.EvaluateAsync(BuildRequest(), CancellationToken.None);
+
+        var unavailable = Assert.IsType<ObjectResult>(response.Result);
+        Assert.Equal(503, unavailable.StatusCode);
+    }
+
     private static OmegaOperationRequest BuildRequest(IReadOnlyList<OmegaStageEvidence>? evidence = null) =>
         new(
             "cmd-001",
@@ -109,7 +208,8 @@ public sealed class OmegaMasterControlPlaneTests
             "approval-001",
             "{\"amount\":100,\"currency\":\"ZAR\"}",
             OmegaSettlementTruthState.Spendable,
-            evidence ?? CompleteEvidence());
+            evidence ?? CompleteEvidence(),
+            "tenant-001");
 
     private static OmegaStageEvidence[] CompleteEvidence() =>
         Enum.GetValues<OmegaOrchestrationStage>()
@@ -131,4 +231,9 @@ public sealed class OmegaMasterControlPlaneTests
         OmegaOrchestrationStage.SealEvidence => OmegaEvidenceSource.EvidenceStore,
         _ => OmegaEvidenceSource.InternalSystem
     };
+
+    private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
 }

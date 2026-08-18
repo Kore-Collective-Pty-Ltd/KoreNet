@@ -3,6 +3,7 @@ image:
   repository: korenetsacr.azurecr.io/orchestrator
   pullPolicy: Always
   tag: 20260429-live1
+  digest: ""
 imagePullSecrets:
 - name: acr-secret
 service:
