@@ -50,7 +50,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("execute-payment")]
-        [AllowAnonymous] // Superadmin override + LICK sig provides security
+        [Authorize] // Superadmin override header/body flag alone is client-controlled and not a security boundary
         public async Task<IActionResult> ExecutePayment([FromBody] KipPaymentExecutionRequest request)
         {
             try
@@ -136,7 +136,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("resync-global")]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<IActionResult> GlobalKipResync([FromBody] GlobalKipResyncRequest request)
         {
             try
@@ -200,7 +200,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("resync")]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<IActionResult> ExecuteKipResync([FromBody] KipResyncRequest request, CancellationToken ct = default)
         {
             try
