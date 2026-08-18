@@ -9,6 +9,7 @@ const desired = [
   { key: 'verification', kind: 'Mcp', baseUrlEnvVar: 'MCP_VERIFICATION_URL', defaultBaseUrl: 'https://mcp-verification.korenet.cloud/mcp', tier: 'Read', deployed: true, description: 'KoreNet Verification Suite MCP (read-only platform verification).' },
   { key: 'skills', kind: 'Mcp', baseUrlEnvVar: 'MCP_SKILLS_URL', defaultBaseUrl: 'https://mcp-skills.korenet.cloud/mcp', tier: 'WriteGated', deployed: true, description: 'Skills MCP (read catalog; authoring operations remain gated writes).' },
   { key: 'testing', kind: 'Mcp', baseUrlEnvVar: 'MCP_TESTING_URL', defaultBaseUrl: 'https://mcp-testing.korenet.cloud/mcp', tier: 'WriteGated', deployed: true, description: 'Testing MCP (read results; execution and result recording remain gated writes).' },
+  { key: 'logicapps', kind: 'Mcp', baseUrlEnvVar: 'MCP_LOGICAPPS_URL', defaultBaseUrl: 'https://mcp-logicapps.korenet.cloud/mcp', tier: 'WriteGated', deployed: true, description: 'Azure Logic Apps MCP: subscription-wide read-only discovery (list/get/getRunHistory/getRun/listTriggers via Azure Resource Graph + ARM) plus triggerRun, a PNR-gated write. Associations: writes route through the same PNR preflight gate as fabric-proxy/koreoracle; many KoreNet Logic Apps (settlement callbacks, treasury dispatch, sentinel escalation) are the ARM-side counterpart of events fabric-proxy/eventbus already observe.' },
 ];
 
 function parameters(): Record<string, unknown> {
@@ -16,8 +17,9 @@ function parameters(): Record<string, unknown> {
     namespace: 'korenet-copilot',
     configMap: 'chat-gateway-mcp-hub',
     dataKey: 'mcp-hub.json',
-    sourceCommit: 'd798d9540de573e08df19d16bb29660cbb2ca55a',
-    minimumBaselineEntries: 120,
+    sourceCommit: '8c3d1e71de8444f1bf445ac96450870c63453f40',
+    catalogRevision: 'logicapps-v1.1',
+    minimumBaselineEntries: 122,
     preserveUnknownEntries: true,
     rollbackOnFailure: true,
     executionIntentObject: {
@@ -34,7 +36,7 @@ function baseline(): Record<string, unknown> {
     { length: 119 },
     (_, index) => ({ key: `existing-${index}`, deployed: true }),
   );
-  servers.push({ key: 'verification', kind: 'Mcp', deployed: false });
+  servers.push(...desired.slice(0, 3));
   return { version: '2.0.0', custom: { preserved: true }, servers };
 }
 
@@ -80,7 +82,7 @@ function mounted(catalog: () => Record<string, unknown>): CatalogHttpRunner {
   return () => ({ status: 0, stdout: JSON.stringify(catalog()), stderr: '' });
 }
 
-test('additively reconciles three MCP entries and preserves all existing records', () => {
+test('additively adds Logic Apps and preserves all existing records', () => {
   const kube = harness();
   const result = dispatchMcpCatalogSyncRunbook(
     'corr-applied', MCP_CATALOG_SYNC_RUNBOOK_ID, parameters(), kube.runner, mounted(kube.catalog),
@@ -89,7 +91,7 @@ test('additively reconciles three MCP entries and preserves all existing records
   expect(result.status).toBe('COMPLETED');
   expect(result.stdoutTail).toContain('APPLIED');
   expect(catalog.custom).toEqual({ preserved: true });
-  expect(catalog.servers).toHaveLength(122);
+  expect(catalog.servers).toHaveLength(123);
   for (const entry of desired) expect(catalog.servers).toContainEqual(entry);
   expect(catalog.servers).toContainEqual({ key: 'existing-0', deployed: true });
 });
@@ -99,7 +101,8 @@ test.each([
   ['configMap', { configMap: 'other' }],
   ['dataKey', { dataKey: 'other.json' }],
   ['sourceCommit', { sourceCommit: '0'.repeat(40) }],
-  ['minimumBaselineEntries', { minimumBaselineEntries: 119 }],
+  ['catalogRevision', { catalogRevision: 'logicapps-v1.0' }],
+  ['minimumBaselineEntries', { minimumBaselineEntries: 121 }],
   ['preserveUnknownEntries', { preserveUnknownEntries: false }],
   ['rollbackOnFailure', { rollbackOnFailure: false }],
   ['executionIntentObject', { executionIntentObject: null }],
@@ -126,13 +129,13 @@ test('dry run reads only and does not patch', () => {
   expect(kube.calls).toHaveLength(1);
 });
 
-test('rejects a baseline below 120 entries without mutation', () => {
+test('rejects a baseline below 122 entries without mutation', () => {
   const kube = harness({ servers: [{ key: 'verification', deployed: false }] });
   const result = dispatchMcpCatalogSyncRunbook(
     'corr-small', MCP_CATALOG_SYNC_RUNBOOK_ID, parameters(), kube.runner, mounted(kube.catalog),
   );
   expect(result.status).toBe('FAILED');
-  expect(result.stderrTail).toContain('at least 120');
+  expect(result.stderrTail).toContain('at least 122');
   expect(kube.patches).toHaveLength(0);
 });
 
@@ -165,7 +168,8 @@ test('restores the byte-exact original catalog when chat gateway verification fa
 
 test('is idempotent when all desired entries are already present', () => {
   const original = baseline() as { servers: Array<Record<string, unknown>> };
-  original.servers = original.servers.filter((server) => server.key !== 'verification');
+  const desiredKeys = new Set(desired.map((server) => server.key));
+  original.servers = original.servers.filter((server) => !desiredKeys.has(String(server.key)));
   original.servers.push(...desired);
   const kube = harness(original);
   const result = dispatchMcpCatalogSyncRunbook(
