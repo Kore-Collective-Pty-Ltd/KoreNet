@@ -86,6 +86,29 @@ def test_fanout_uses_workload_identity_and_key_vault_csi():
     }
 
 
+def test_m365_login_uses_shared_portal_auth_credentials():
+    deployment = next(
+        document
+        for document in load_documents(MANIFEST)
+        if document["kind"] == "Deployment"
+    )
+    environment = {
+        item["name"]: item
+        for item in deployment["spec"]["template"]["spec"]["containers"][0]["env"]
+    }
+
+    for name in (
+        "AUTH_SESSION_SECRET",
+        "AZURE_CLIENT_ID",
+        "AZURE_CLIENT_SECRET",
+        "AZURE_TENANT_ID",
+    ):
+        assert environment[name]["valueFrom"]["secretKeyRef"] == {
+            "name": "korenet-portal-auth",
+            "key": name,
+        }
+
+
 def test_upstream_config_is_optional_and_never_fabricated_in_manifest():
     deployment = next(
         document
