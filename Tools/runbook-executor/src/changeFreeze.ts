@@ -21,6 +21,10 @@ const PHASE_ZERO_ALLOWED_RUNBOOKS = new Set([
   // Infrastructure-only self-update. Still requires a fresh RS256 envelope,
   // exact phrase, PNR Armed/kill-switch clear, and execution intent.
   'RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03',
+  // Exact ConfigMap-only catalogue reconciliation. It preserves unknown MCP
+  // entries, cannot delete resources, and restores the byte-exact original
+  // catalogue on failure. PNR, RS256, nonce, phrase, and intent remain required.
+  'RB-MCP-CATALOG-SYNC-001',
   // Build-only: creates two reviewed, SHA-tagged ACR images and an immutable
   // receipt. It exposes no deployment path and remains PNR/RS256/intent gated.
   'RB-GLOBALPIPELINES-IMAGE-BUILD-001',
