@@ -40,19 +40,6 @@ type EnvironmentEntry = {
   valueFrom?: unknown;
 };
 
-export function graphSecretKeysArePopulated(document: unknown): boolean {
-  const secret = document as { data?: Record<string, string> };
-  return GRAPH_REFERENCES.every(({ key }) => {
-    const encoded = secret.data?.[key];
-    if (!encoded) return false;
-    try {
-      return Buffer.from(encoded, 'base64').length > 0;
-    } catch {
-      return false;
-    }
-  });
-}
-
 export function graphReferencesMatch(document: unknown): boolean {
   const deployment = document as {
     spec?: { template?: { spec?: { containers?: Array<{ name?: string; env?: EnvironmentEntry[] }> } } };
@@ -102,18 +89,6 @@ export function dispatchApiGraphSecretReferenceRepairRunbook(
     KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
     KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
   };
-  const secretResult = run(['-n', NAMESPACE, 'get', 'secret', SECRET, '-o', 'json'], 60_000, childEnv);
-  if (secretResult.status !== 0) {
-    return fail(String(secretResult.stderr ?? secretResult.error?.message ?? 'secret metadata query failed'), secretResult.status ?? 1);
-  }
-  try {
-    if (!graphSecretKeysArePopulated(JSON.parse(String(secretResult.stdout ?? '{}')))) {
-      return fail('required MicrosoftGraph secret keys are missing or empty');
-    }
-  } catch (error) {
-    return fail(`secret JSON invalid: ${String(error)}`);
-  }
-
   const currentResult = run(['-n', NAMESPACE, 'get', 'deployment', DEPLOYMENT, '-o', 'json'], 60_000, childEnv);
   if (currentResult.status !== 0) {
     return fail(String(currentResult.stderr ?? currentResult.error?.message ?? 'deployment query failed'), currentResult.status ?? 1);

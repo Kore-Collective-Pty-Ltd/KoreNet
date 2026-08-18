@@ -2974,7 +2974,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/RB-KORENET-API-GRAPH-SECRET-REFERENCES-REPAIR-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Fixed to korenet/korenet-akskoreneet-korenet-api and korenet-secrets. Verifies populated MicrosoftGraph keys, server-dry-runs the three secret references, verifies rollout and public health, and restores the exact prior environment entries on failure.',
+    note: 'DRY-RUN by default. Fixed to korenet/korenet-akskoreneet-korenet-api and korenet-secrets. Never reads Secret values. Server-dry-runs the three references, verifies replacement-pod readiness, exact references and public health, and restores the exact prior environment entries on failure.',
   },
   {
     runbookId: CRYPTOHOST_SERVICE_IMAGE_REPAIR_RUNBOOK_ID,
