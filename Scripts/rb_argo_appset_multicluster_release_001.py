@@ -26,6 +26,9 @@ RECOVERY_NAMESPACE = "korenet-umbrella"
 TARGET_REVISION = "81ef43a488f158ad8f9252361289efcb03d579a3"
 ROLLBACK_REVISION = "3fe8c20c1bde29b4abaa894a3d60233e85cc4a7d"
 LEGACY_RECONCILIATION_REVISION = "c2fdc85a64448c5942573acfba03e5d0b973d2f2"
+BASELINE_REQUIRED_CONSECUTIVE_SAMPLES = 3
+BASELINE_MAX_SAMPLES = 5
+BASELINE_SAMPLE_INTERVAL_SECONDS = 2
 KUBERNETES_NAME = re.compile(r"^[a-z0-9](?:[-a-z0-9.]*[a-z0-9])?$")
 REGISTERED_DESTINATION_SERVERS = {"https://kubernetes.default.svc"}
 KNOWN_RETIRED_DESTINATION_DRIFT = {
@@ -692,6 +695,43 @@ def namespace_health() -> dict[str, Any]:
     }
 
 
+def stable_release_baseline(approved_names: list[str]) -> dict[str, Any]:
+    consecutive = 0
+    previous_state: tuple[tuple[str, ...], int] | None = None
+    observations: list[dict[str, object]] = []
+
+    for sample_number in range(1, BASELINE_MAX_SAMPLES + 1):
+        health = namespace_health()
+        names = health["unavailableDeploymentNames"]
+        state = (tuple(names), health["nonRunningPods"])
+        observations.append(
+            {
+                "sample": sample_number,
+                "unavailableDeploymentNames": names,
+                "nonRunningPods": health["nonRunningPods"],
+            }
+        )
+
+        if names == approved_names and state == previous_state:
+            consecutive += 1
+        elif names == approved_names:
+            consecutive = 1
+        else:
+            consecutive = 0
+
+        if consecutive >= BASELINE_REQUIRED_CONSECUTIVE_SAMPLES:
+            return health
+
+        previous_state = state
+        if sample_number < BASELINE_MAX_SAMPLES:
+            time.sleep(BASELINE_SAMPLE_INTERVAL_SECONDS)
+
+    raise RuntimeError(
+        "Pre-release unavailable deployment baseline did not stabilize: "
+        f"approved={approved_names}, observations={observations}"
+    )
+
+
 def wait_for_release(
     revision: str,
     timeout_seconds: int,
@@ -1036,13 +1076,7 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
 
     patch_revision(TARGET_REVISION, dry_run=True)
     appset_baseline = require_application_set_reconcilable()
-    baseline = namespace_health()
-    if baseline["unavailableDeploymentNames"] != approved_unavailable_names:
-        raise RuntimeError(
-            "Pre-release unavailable deployment baseline drifted: "
-            f"approved={approved_unavailable_names}, "
-            f"observed={baseline['unavailableDeploymentNames']}"
-        )
+    baseline = stable_release_baseline(approved_unavailable_names)
     plan = {
         "applicationSet": f"{APPSET_NAMESPACE}/{APPSET_NAME}",
         "application": f"{APPSET_NAMESPACE}/{APPLICATION_NAME}",
