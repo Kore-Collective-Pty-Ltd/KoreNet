@@ -28,6 +28,18 @@ vectorZuluCredentials:
   # Key Vault object name; synchronized into the dedicated Kubernetes secret.
   lickSecretName: VECTOR-ZULU-LICK-KEY
   agentAuthSecretName: AGENT-AUTH-KEY
+trueLayerCredentials:
+  enabled: false
+  useKeyVaultCsi: false
+  keyVaultName: ''
+  tenantId: ''
+  userAssignedIdentityID: ''
+  secretName: ''
+  clientIdKey: ''
+  clientSecretKey: ''
+  redirectUriKey: ''
+  signingPrivateKeyKey: ''
+  signingKeyIdKey: ''
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
