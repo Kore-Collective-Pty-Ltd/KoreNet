@@ -196,6 +196,8 @@ const STANDARD_BANK_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
   'RB-STANDARD-BANK-OP-TREASURY-H2H-INTRACOMPANY-LIQUIDITY-6030000000-20260603';
 const INGRESS_WAVE1_PARALLEL30_RUNBOOK_ID = 'RB-INGRESS-WAVE1-PARALLEL30-2026-06-02';
 const KCM_HOST_SWAP_RUNBOOK_ID = 'RB-KCM-HOST-SWAP-001';
+const ADMIN_CONTROLCENTRE_DEPLOY_RUNBOOK_ID = 'RB-ADMIN-CONTROLCENTRE-DEPLOY-001';
+const VAULT_OWNERSHIP_BACKFILL_RUNBOOK_ID = 'RB-VAULT-OWNERSHIP-BACKFILL-001';
 const BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID = 'RB-BOFA-PROLOGIS-EDGE-CONVERGE-001';
 const STANDARDBANK_EDGE_LETSENCRYPT_RUNBOOK_ID = 'RB-STANDARDBANK-EDGE-LETSENCRYPT-001';
 const API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID = 'RB-API-DEPLOYMENT-ROLLOUT-KORENET-API-2026-06-03';
@@ -2486,7 +2488,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
   },
   {
     runbookId: KCM_HOST_SWAP_RUNBOOK_ID,
-    title: 'KCM Host Swap — KCM1 to CRM and KCM2 to CardPortal',
+    title: 'KCM Host Swap — KCM2 to CardPortal; KCM1 CRM Route Retired',
     registered: true,
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KCM_HOST_SWAP', false),
     eligibleOnlyAfterArming: true,
@@ -2505,7 +2507,51 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/rb-kcm-host-swap-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Hash-bound exact ingress swap with live verification and automatic restoration of both prior ingress snapshots on failure.',
+    note: 'DRY-RUN by default. Reaffirms KCM2 to CardPortal, keeps the retired KCM1-to-CRM route absent, and automatically restores both prior ingress snapshots on failure.',
+  },
+  {
+    runbookId: ADMIN_CONTROLCENTRE_DEPLOY_RUNBOOK_ID,
+    title: 'Admin, Approvals, Control Center, and Superadmin Portal Repair',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ADMIN_CONTROLCENTRE_DEPLOY', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['uiImage', 'authImage', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Digest-pinned portal rollout with Entra callback preflight, exact ingress ownership, public authentication checks, and image/routing rollback.',
+  },
+  {
+    runbookId: VAULT_OWNERSHIP_BACKFILL_RUNBOOK_ID,
+    title: 'Vault Ownership and Custody Backfill',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_VAULT_OWNERSHIP_BACKFILL', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: [
+      'mappingWorkbookSha256',
+      'evidenceManifestSha256',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute', 'tierFilter', 'includeSlugResolution'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'PENDING',
+    note: 'Disabled until migrations 20260813000001_AddVaultOwnershipStructure and 20260814000001_AddVaultOwnershipSnapshots are applied. Writes ownership metadata only; balance, limits, signers, currency, and lock columns remain guarded.',
   },
   {
     runbookId: EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID,
@@ -3321,7 +3367,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executable: true,
     executionPath: 'python-script',
     requiredParams: ['targetRevision', 'rollbackRevision', 'executionIntentObject'],
-    optionalParams: ['execute', 'timeoutSeconds'],
+    optionalParams: ['execute', 'preExistingUnavailableDeployments', 'timeoutSeconds'],
     movesMoney: false,
     setsCustomerVisible: true,
     directExecutionSupported: true,
@@ -3329,7 +3375,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Releases the reviewed immutable umbrella SHA, repins its recovery SHA, or reconciles retained resources through exact tracking-ID and replacement gates; broad pruning stays disabled.',
+    note: 'DRY-RUN by default. Releases the reviewed immutable umbrella SHA only from an approval-bound exact-name failure baseline, requires strict post-sync improvement and final zero unavailable deployments, and automatically repins the verified recovery SHA on any new failure; broad pruning stays disabled.',
   },
   {
     runbookId: OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID,
@@ -4481,7 +4527,7 @@ function createMcpServer(): McpServer {
             },
             {
               runbookId: KCM_HOST_SWAP_RUNBOOK_ID,
-              title: 'KCM Host Swap — KCM1 to CRM and KCM2 to CardPortal',
+              title: 'KCM Host Swap — KCM2 to CardPortal; KCM1 CRM Route Retired',
               executable: true,
               executionPath: 'python-script',
               scriptPath: 'Scripts/rb_kcm_host_swap_001.py',
@@ -4495,7 +4541,43 @@ function createMcpServer(): McpServer {
               approvalEnvelopeRequired: true,
               autoRollbackOnFailure: true,
               risk: 'HIGH',
-              note: 'DRY-RUN by default. Applies only the reviewed crm-portal and korenet-kcm1 ingress manifests, verifies exact host ownership, and restores both prior snapshots on failure.',
+              note: 'DRY-RUN by default. Applies only the reviewed crm-portal and korenet-kcm1 ingress manifests, keeps KCM1 absent from CRM, verifies exact host ownership, and restores both prior snapshots on failure.',
+            },
+            {
+              runbookId: ADMIN_CONTROLCENTRE_DEPLOY_RUNBOOK_ID,
+              title: 'Admin, Approvals, Control Center, and Superadmin Portal Repair',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_admin_controlcentre_deploy_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-ADMIN-CONTROLCENTRE-DEPLOY-001',
+              requiredParams: ['uiImage', 'authImage', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Digest-pinned portal rollout with Entra callback preflight, exact ingress ownership, public authentication checks, and image/routing rollback.',
+            },
+            {
+              runbookId: VAULT_OWNERSHIP_BACKFILL_RUNBOOK_ID,
+              title: 'Vault Ownership and Custody Backfill',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_vault_ownership_backfill_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-VAULT-OWNERSHIP-BACKFILL-001',
+              requiredParams: ['mappingWorkbookSha256', 'evidenceManifestSha256', 'executionIntentObject'],
+              optionalParams: ['execute', 'tierFilter', 'includeSlugResolution'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Disabled-by-default pending both ownership migrations. Backfills only reviewed ownership/custody metadata and guards every money-bearing column.',
             },
             {
               runbookId: BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID,
@@ -4792,14 +4874,14 @@ function createMcpServer(): McpServer {
               scriptPath: 'Scripts/rb_argo_appset_multicluster_release_001.py',
               confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001',
               requiredParams: ['targetRevision', 'rollbackRevision', 'executionIntentObject'],
-              optionalParams: ['execute', 'timeoutSeconds'],
+              optionalParams: ['execute', 'preExistingUnavailableDeployments', 'timeoutSeconds'],
               movesMoney: false,
               setsCustomerVisible: true,
               idempotent: true,
               pnrPreflightRequired: true,
               approvalEnvelopeRequired: true,
               risk: 'HIGH',
-              note: 'DRY-RUN by default. Immutable, prune-disabled umbrella release with Secret data preservation, automatic recovery, and approval-bound exact retained-resource reconciliation.',
+              note: 'DRY-RUN by default. Immutable, prune-disabled umbrella release with Secret data preservation, approval-bound exact-name baseline validation, strict improvement, final zero unavailable deployments, and automatic recovery on any new failure.',
             },
             {
               runbookId: OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID,
@@ -5968,6 +6050,58 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${KCM_HOST_SWAP_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `Review ingress validation, apply, verification, and rollback evidence.`
+        );
+      }
+    } else if (runbookId === ADMIN_CONTROLCENTRE_DEPLOY_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_admin_controlcentre_deploy_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
+            `Review callback, rollout, public verification, and rollback diagnostics.`
+        );
+      }
+    } else if (runbookId === VAULT_OWNERSHIP_BACKFILL_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_vault_ownership_backfill_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
+            `Review migration gates, immutable-column checks, and whether the transaction was rolled back.`
         );
       }
     } else if (runbookId === ONBOARDING_BACKFILL_PURGE_RUNBOOK_ID) {
