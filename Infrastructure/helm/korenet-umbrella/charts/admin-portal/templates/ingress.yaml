@@ -42,11 +42,12 @@ spec:
       http:
         paths:
           {{- range .paths }}
+          {{- $path := .path }}
           - path: {{ .path }}
             pathType: {{ .pathType }}
             backend:
               service:
-                {{- if eq $host "approvals.korenet.cloud" }}
+                {{- if or (eq $host "approvals.korenet.cloud") (eq $path "/auth") }}
                 name: {{ $.Values.ingress.approvalsBackend.serviceName }}
                 port:
                   number: {{ $.Values.ingress.approvalsBackend.servicePort }}

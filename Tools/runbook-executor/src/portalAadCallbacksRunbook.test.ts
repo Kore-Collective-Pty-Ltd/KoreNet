@@ -8,6 +8,7 @@ describe('portal Entra callbacks runbook registration', () => {
     'utf8'
   );
   const runbookId = 'RB-PORTAL-AAD-CALLBACKS-001';
+  const onboardingCallback = 'https://onboarddashboard.korenet.cloud/auth/callback';
 
   it('registers the exact executable fail-closed contract', () => {
     expect(source).toContain(`const PORTAL_AAD_CALLBACKS_RUNBOOK_ID = '${runbookId}'`);
@@ -25,6 +26,7 @@ describe('portal Entra callbacks runbook registration', () => {
     const dispatch = source.slice(start, start + 1600);
     expect(start).toBeGreaterThan(0);
     expect(dispatch).toContain("path.join('Scripts', 'rb_portal_aad_callbacks_001.py')");
+    expect(script).toContain(onboardingCallback);
     expect(dispatch).toContain("event: 'RUNBOOK_EXECUTION_FAILED'");
     expect(script).toContain('APP_ID = "806affba-91cf-427b-b5bd-2442e24b4961"');
     expect(script).toContain('"https://kcm1.korenet.cloud/auth/callback"');
