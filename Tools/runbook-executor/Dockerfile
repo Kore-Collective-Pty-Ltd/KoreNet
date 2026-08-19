@@ -54,6 +54,31 @@ COPY Scripts/rb_crm_benjii_search_rollout_001.py ./Scripts/rb_crm_benjii_search_
 COPY config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml ./config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml
 COPY config/pipeline-project-domain-map.yaml ./config/pipeline-project-domain-map.yaml
 COPY config/fleet/service-inventory.option3.yaml ./config/fleet/service-inventory.option3.yaml
+COPY Scripts/rb_kcm_host_swap_001.py ./Scripts/rb_kcm_host_swap_001.py
+COPY config/runbooks/rb-kcm-host-swap-001.yaml ./config/runbooks/rb-kcm-host-swap-001.yaml
+COPY Scripts/rb_admin_controlcentre_deploy_001.py ./Scripts/rb_admin_controlcentre_deploy_001.py
+COPY config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml ./config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml
+COPY Scripts/rb_vault_ownership_backfill_001.py ./Scripts/rb_vault_ownership_backfill_001.py
+COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml ./config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml
+COPY Scripts/rb_koreoracle_repair_001.py ./Scripts/rb_koreoracle_repair_001.py
+COPY Scripts/rb_microsoft_fabric_e2e_001.py ./Scripts/rb_microsoft_fabric_e2e_001.py
+COPY config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml ./config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml
+COPY Scripts/rb_ledgergraph_postgres_001.py ./Scripts/rb_ledgergraph_postgres_001.py
+COPY config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml ./config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml
+COPY db/migrations/2026_02_21_ledger_graph_materialization.sql ./db/migrations/2026_02_21_ledger_graph_materialization.sql
+COPY infra/microsoft-fabric-integration/main.bicep ./infra/microsoft-fabric-integration/main.bicep
+COPY infra/microsoft-fabric-integration/main.bicepparam ./infra/microsoft-fabric-integration/main.bicepparam
+COPY infra/microsoft-fabric-integration/main.json ./infra/microsoft-fabric-integration/main.json
+COPY MicrosoftFabric.Integration.Module/k8s.yaml ./MicrosoftFabric.Integration.Module/k8s.yaml
+COPY Scripts/rb_benjii_dashboard_rollout_001.py ./Scripts/rb_benjii_dashboard_rollout_001.py
+COPY deploy/k8s/globalpipelines/deployment.yaml ./deploy/k8s/globalpipelines/deployment.yaml
+COPY services/koretreasury/k8s.yaml ./services/koretreasury/k8s.yaml
+COPY deploy/omega10/treasury-os/k8s.yaml ./deploy/omega10/treasury-os/k8s.yaml
+COPY Scripts/rb_rtgs_private_egress_001.py ./Scripts/rb_rtgs_private_egress_001.py
+COPY config/runbooks/RB-RTGS-PRIVATE-EGRESS-001.yaml ./config/runbooks/RB-RTGS-PRIVATE-EGRESS-001.yaml
+COPY infra/generated/rtgs-private-egress.json ./infra/generated/rtgs-private-egress.json
+COPY infra/generated/rtgs-private-egress.prod.parameters.json ./infra/generated/rtgs-private-egress.prod.parameters.json
+COPY RTGSConnector.Module/k8s.yaml ./RTGSConnector.Module/k8s.yaml
 
 # Stage 2: Runtime
 FROM node:20-alpine AS runtime
@@ -152,25 +177,6 @@ COPY Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py ./Scripts/rb_omegaf
 COPY services/benjii-prime/ingress.yaml ./services/benjii-prime/ingress.yaml
 COPY Scripts/rb_treasury_mirror_image_build_001.py ./Scripts/rb_treasury_mirror_image_build_001.py
 COPY Scripts/rb_treasury_mirror_rollout_001.py ./Scripts/rb_treasury_mirror_rollout_001.py
-COPY Scripts/rb_koreoracle_repair_001.py ./Scripts/rb_koreoracle_repair_001.py
-COPY Scripts/rb_microsoft_fabric_e2e_001.py ./Scripts/rb_microsoft_fabric_e2e_001.py
-COPY config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml ./config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml
-COPY Scripts/rb_rtgs_private_egress_001.py ./Scripts/rb_rtgs_private_egress_001.py
-COPY config/runbooks/RB-RTGS-PRIVATE-EGRESS-001.yaml ./config/runbooks/RB-RTGS-PRIVATE-EGRESS-001.yaml
-COPY infra/generated/rtgs-private-egress.json ./infra/generated/rtgs-private-egress.json
-COPY infra/generated/rtgs-private-egress.prod.parameters.json ./infra/generated/rtgs-private-egress.prod.parameters.json
-COPY RTGSConnector.Module/k8s.yaml ./RTGSConnector.Module/k8s.yaml
-COPY Scripts/rb_ledgergraph_postgres_001.py ./Scripts/rb_ledgergraph_postgres_001.py
-COPY config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml ./config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml
-COPY db/migrations/2026_02_21_ledger_graph_materialization.sql ./db/migrations/2026_02_21_ledger_graph_materialization.sql
-COPY infra/microsoft-fabric-integration/main.bicep ./infra/microsoft-fabric-integration/main.bicep
-COPY infra/microsoft-fabric-integration/main.bicepparam ./infra/microsoft-fabric-integration/main.bicepparam
-COPY infra/microsoft-fabric-integration/main.json ./infra/microsoft-fabric-integration/main.json
-COPY MicrosoftFabric.Integration.Module/k8s.yaml ./MicrosoftFabric.Integration.Module/k8s.yaml
-COPY Scripts/rb_benjii_dashboard_rollout_001.py ./Scripts/rb_benjii_dashboard_rollout_001.py
-COPY deploy/k8s/globalpipelines/deployment.yaml ./deploy/k8s/globalpipelines/deployment.yaml
-COPY services/koretreasury/k8s.yaml ./services/koretreasury/k8s.yaml
-COPY deploy/omega10/treasury-os/k8s.yaml ./deploy/omega10/treasury-os/k8s.yaml
 COPY deploy/k8s/bofa-prologis-edge.yaml ./deploy/k8s/bofa-prologis-edge.yaml
 COPY deploy/k8s/standardbank-edge.yaml ./deploy/k8s/standardbank-edge.yaml
 COPY config/runbooks/rb-standardbank-edge-letsencrypt-001.yaml ./config/runbooks/rb-standardbank-edge-letsencrypt-001.yaml
