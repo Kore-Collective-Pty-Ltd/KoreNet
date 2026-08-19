@@ -37,11 +37,13 @@ CALLBACKS = (
     "https://approvals.korenet.cloud/auth/callback",
     "https://control.korenet.cloud/auth/callback",
     "https://controlcenter.korenet.cloud/auth/callback",
+    "https://onboarddashboard.korenet.cloud/auth/callback",
 )
 PORTAL_HOSTS = (
     "approvals.korenet.cloud",
     "control.korenet.cloud",
     "controlcenter.korenet.cloud",
+    "onboarddashboard.korenet.cloud",
 )
 
 
@@ -268,10 +270,22 @@ def verify_public() -> None:
     if approvals_status != 200 or "application/json" not in approvals_type:
         raise RunbookError("Approvals auth/status is not served by the authentication gateway")
 
-    for host in ("control.korenet.cloud", "controlcenter.korenet.cloud"):
+    for host in (
+        "control.korenet.cloud",
+        "controlcenter.korenet.cloud",
+        "onboarddashboard.korenet.cloud",
+    ):
         status, _, shell = fetch(f"https://{host}/")
         if status != 200 or "Admin.korenet - Unified Administration Portal" not in shell:
             raise RunbookError(f"{host} does not serve the operational portal shell")
+
+    onboarding_status, onboarding_type, _ = fetch(
+        "https://onboarddashboard.korenet.cloud/auth/status"
+    )
+    if onboarding_status != 200 or "application/json" not in onboarding_type:
+        raise RunbookError(
+            "Onboarding dashboard auth/status is not served by the authentication gateway"
+        )
 
     status, _, body = fetch("https://superadmin.korenet.cloud/health/ready")
     if status != 200 or "ready" not in body.lower():
