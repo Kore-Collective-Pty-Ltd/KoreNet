@@ -240,6 +240,8 @@ const SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID =
 const SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-POSTGRES-INFRA-001';
 const GLOBALPIPELINES_IMAGE_BUILD_RUNBOOK_ID = 'RB-GLOBALPIPELINES-IMAGE-BUILD-001';
+const OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID =
+  'RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001';
 const GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID = 'RB-GLOBALPIPELINES-ROLLOUT-001';
 const TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-IMAGE-BUILD-001';
 const TIER_ONE_TRADING_ROLLOUT_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-ROLLOUT-001';
@@ -3150,7 +3152,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executable: true,
     executionPath: 'governed-github-workflow',
     requiredParams: ['sourceSha', 'manifestSha256', 'executionIntentObject'],
-    optionalParams: ['execute', 'timeoutSeconds'],
+    optionalParams: ['execute', 'preExistingUnavailableDeployments', 'timeoutSeconds'],
     movesMoney: false,
     setsCustomerVisible: false,
     directExecutionSupported: true,
@@ -3299,6 +3301,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     setsCustomerVisible: false,
     risk: 'HIGH',
     note: 'DRY-RUN by default. Dispatches only globalpipelines-image-build.yml for the exact current main SHA, waits for success, and verifies the immutable digest receipt. It cannot deploy either image.',
+  },
+  {
+    runbookId: OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID,
+    title: 'OMEGA Control Plane Images Build Only',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_OMEGA_CONTROL_PLANE_IMAGE_BUILD',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['sourceSha', 'executionIntentObject'],
+    optionalParams: ['execute', 'timeoutSeconds'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Builds exact-current-main KoreOrchestrator and KoreAudit images, verifies immutable digests plus SPDX SBOM/provenance evidence, and exposes no deployment API.',
   },
   {
     runbookId: GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID,
@@ -3468,7 +3493,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Releases the reviewed immutable umbrella SHA, repins its recovery SHA, or reconciles retained resources through exact tracking-ID and replacement gates; broad pruning stays disabled.',
+    note: 'DRY-RUN by default. Releases the reviewed immutable umbrella SHA only from an approval-bound exact-name failure baseline, requires strict post-sync improvement and final zero unavailable deployments, and automatically repins the verified recovery SHA on any new failure; broad pruning stays disabled.',
   },
   {
     runbookId: OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID,
@@ -4696,7 +4721,7 @@ function createMcpServer(): McpServer {
               scriptPath: 'Scripts/rb_mcp_bob_first_deploy_001.py',
               confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-MCP-BOB-FIRST-DEPLOY-001',
               requiredParams: ['sourceSha', 'manifestSha256', 'executionIntentObject'],
-              optionalParams: ['execute', 'timeoutSeconds'],
+              optionalParams: ['execute', 'preExistingUnavailableDeployments', 'timeoutSeconds'],
               movesMoney: false,
               setsCustomerVisible: false,
               idempotent: true,
@@ -4826,6 +4851,24 @@ function createMcpServer(): McpServer {
               approvalEnvelopeRequired: true,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Dispatches one correlation-bound build-only workflow for the exact current main SHA and verifies its immutable digest receipt. No deployment API is available.',
+            },
+            {
+              runbookId: OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID,
+              title: 'OMEGA Control Plane Images Build Only',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_omega_control_plane_image_build_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001',
+              requiredParams: ['sourceSha', 'executionIntentObject'],
+              optionalParams: ['execute', 'timeoutSeconds'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              deploymentPerformed: false,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Builds exact-current-main immutable images and requires digest, SPDX SBOM, and GitHub provenance evidence. No deployment API is available.',
             },
             {
               runbookId: GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID,
@@ -4959,7 +5002,7 @@ function createMcpServer(): McpServer {
               pnrPreflightRequired: true,
               approvalEnvelopeRequired: true,
               risk: 'HIGH',
-              note: 'DRY-RUN by default. Immutable, prune-disabled umbrella release with Secret data preservation, automatic recovery, and approval-bound exact retained-resource reconciliation.',
+              note: 'DRY-RUN by default. Immutable, prune-disabled umbrella release with Secret data preservation, approval-bound exact-name baseline validation, strict improvement, final zero unavailable deployments, and automatic recovery on any new failure.',
             },
             {
               runbookId: OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID,
@@ -6915,6 +6958,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review GlobalPipelines image-build diagnostics.`);
+      }
+    } else if (runbookId === OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_omega_control_plane_image_build_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review OMEGA image-build and supply-chain evidence diagnostics.`);
       }
     } else if (runbookId === GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
