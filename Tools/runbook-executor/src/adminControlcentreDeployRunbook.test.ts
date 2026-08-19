@@ -30,5 +30,7 @@ describe('Admin Control Center deploy runbook registration', () => {
     expect(script).toContain('def desired_superadmin_rules');
     expect(script).toContain('rollbackErrors');
     expect(script).toContain('Required Entra callbacks are not registered');
+    expect(script).toContain('onboarddashboard.korenet.cloud');
+    expect(script).toContain('Onboarding dashboard auth/status');
   });
 });
