@@ -40,7 +40,13 @@ preExistingFailureBaseline:
   requiredForAction: RELEASE_KORENET_UMBRELLA_IMMUTABLE_SHA
   scope: exact deployment names in namespace korenet
   approvalEnvelopeBound: true
-  preMutationComparison: exact-name-set
+  preMutationComparison: stable-exact-name-set
+  stabilization:
+    requiredConsecutiveSamples: 3
+    maximumSamples: 5
+    intervalSeconds: 2
+    stableFields: [unavailableDeploymentNames, nonRunningPods]
+    onInstability: reject-before-mutation
   rejectNewNamesImmediately: true
   rejectCountRegression: true
   requirePostSyncStrictDecrease: true
