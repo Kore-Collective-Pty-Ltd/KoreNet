@@ -3467,8 +3467,8 @@ teams-approval-integration:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/teams-approval-integration
-    tag: "7.7.7"
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: deploy-20260613-prime-infinity
     pullPolicy: Always
   serviceAccount:
     create: false
