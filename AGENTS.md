@@ -465,6 +465,7 @@ The `github_commentOnIssue` WRITE tool is gated — it can post comments under t
 GitHub App identity, which a viewer cannot distinguish from a human owner of the
 App. It is restricted to:
 
+- Benjii Prime        (owner-approved strategic orchestration comments; correlationId required)
 - The Scribe          (audit-trail comments on PRs)
 - Inspector Gadget    (compliance evidence comments)
 
