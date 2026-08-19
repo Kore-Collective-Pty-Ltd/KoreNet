@@ -137,6 +137,8 @@ builder.Services.AddScoped<IEscrowService, EscrowService>();
 builder.Services.AddScoped<IAIEnhancementService, AIEnhancementService>();
 builder.Services.AddScoped<IMonitoringService, MonitoringService>();
 builder.Services.AddScoped<IValidationService, ValidationService>();
+builder.Services.AddSingleton<IOmegaMasterControlPlane, OmegaMasterControlPlane>();
+builder.Services.AddScoped<IOmegaControlPlaneDecisionService, OmegaControlPlaneDecisionService>();
 
 builder.Services.AddKoreOrchestratorServices(builder.Configuration);
 
