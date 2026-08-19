@@ -16,7 +16,13 @@ describe('OMEGA control-plane build-only registration', () => {
     expect(source).toContain('RUNBOOK_DISABLE_OMEGA_CONTROL_PLANE_IMAGE_BUILD');
     expect(source).toContain("path.join('Scripts', 'rb_omega_control_plane_image_build_001.py')");
     expect(source).toContain("implementationStatus: 'READY'");
-    expect(source).not.toContain('RB-OMEGA-CONTROL-PLANE-ROLLOUT-001');
+    const rolloutStart = source.indexOf('runbookId: OMEGA_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID');
+    const rolloutRegistration = source.slice(rolloutStart, rolloutStart + 1800);
+    expect(rolloutStart).toBeGreaterThan(0);
+    expect(rolloutRegistration).toContain('disabledForExecution: true');
+    expect(rolloutRegistration).toContain('executable: false');
+    expect(rolloutRegistration).toContain("executionPath: 'registration-only'");
+    expect(source).not.toContain("path.join('Scripts', 'rb_omega_control_plane_rollout_001.py')");
     expect(dockerfile).toContain(
       'COPY Scripts/rb_omega_control_plane_image_build_001.py ./Scripts/rb_omega_control_plane_image_build_001.py',
     );
