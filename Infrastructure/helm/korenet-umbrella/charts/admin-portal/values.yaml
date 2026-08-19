@@ -82,12 +82,19 @@ ingress:
           name: admin-portal
           port:
             number: 80
+  - host: onboarddashboard.korenet.cloud
+    paths:
+    - path: /auth
+      pathType: Prefix
+    - path: /
+      pathType: Prefix
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
     - adminportal.korenet.cloud
     - admin.korenet.cloud
     - approvals.korenet.cloud
+    - onboarddashboard.korenet.cloud
 resources:
   limits:
     cpu: 500m

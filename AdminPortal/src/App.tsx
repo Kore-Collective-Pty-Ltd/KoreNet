@@ -17,6 +17,7 @@ import { OpsHub } from './components/OpsHub';
 import { TransferApprovalDashboard } from './components/TransferApprovalDashboard';
 import { ApprovalsHub } from './components/ApprovalsHub';
 import { InstrumentSearchability } from './components/InstrumentSearchability';
+import { OnboardingBundleDashboard } from './components/OnboardingBundleDashboard';
 import { dashboards } from './dashboards';
 import './App.css';
 
@@ -333,6 +334,8 @@ const App: React.FC = () => {
                         <OpsHub user={authState.user!} />
                       ) : dashboard.id === 'approvals' ? (
                         <ApprovalsHub user={authState.user!} token={authState.token!} />
+                      ) : dashboard.id === 'onboarding-bundles' ? (
+                        <OnboardingBundleDashboard />
                       ) : (
                         <DashboardEmbed 
                           url={dashboard.url} 

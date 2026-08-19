@@ -122,6 +122,7 @@ steps:
         - https://approvals.korenet.cloud/auth/callback
         - https://control.korenet.cloud/auth/callback
         - https://controlcenter.korenet.cloud/auth/callback
+        - https://onboarddashboard.korenet.cloud/auth/callback
       registered: true
     note: >-
       Guards against the unify failure mode - assert the redirect_uri the app
@@ -138,6 +139,13 @@ steps:
       - host: controlcenter.korenet.cloud
         path: /
         status: 200
+      - host: onboarddashboard.korenet.cloud
+        path: /
+        status: 200
+      - host: onboarddashboard.korenet.cloud
+        path: /auth/status
+        status: 200
+        contentType: application/json
       - host: superadmin.korenet.cloud
         path: /health/ready
         status: 200
