@@ -480,8 +480,9 @@ def test_unapproved_baseline_drift_blocks_release_before_mutation(monkeypatch):
         "require_application_set_reconcilable",
         lambda: {"resourcesUpToDate": True, "errors": []},
     )
+    monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
 
-    with pytest.raises(RuntimeError, match="baseline drifted"):
+    with pytest.raises(RuntimeError, match="did not stabilize"):
         runbook.execute(parameters(execute=True, baseline=["existing-a"]), "corr-drift")
 
     assert calls == [(runbook.TARGET_REVISION, True)]
@@ -506,6 +507,57 @@ def health(names, non_running=0):
         "unavailableDeployments": len(names),
         "nonRunningPods": non_running,
     }
+
+
+def test_stable_baseline_tolerates_one_transient_extra_name(monkeypatch):
+    states = iter(
+        [
+            health(["existing-a", "transient"]),
+            health(["existing-a"]),
+            health(["existing-a"]),
+            health(["existing-a"]),
+        ]
+    )
+    monkeypatch.setattr(runbook, "namespace_health", lambda: next(states))
+    monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
+
+    result = runbook.stable_release_baseline(["existing-a"])
+
+    assert result["unavailableDeploymentNames"] == ["existing-a"]
+
+
+def test_stable_baseline_rejects_flapping_names(monkeypatch):
+    states = iter(
+        [
+            health(["existing-a"]),
+            health(["existing-a", "transient"]),
+            health(["existing-a"]),
+            health(["existing-a", "transient"]),
+            health(["existing-a"]),
+        ]
+    )
+    monkeypatch.setattr(runbook, "namespace_health", lambda: next(states))
+    monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
+
+    with pytest.raises(RuntimeError, match="did not stabilize"):
+        runbook.stable_release_baseline(["existing-a"])
+
+
+def test_stable_baseline_rejects_flapping_non_running_pods(monkeypatch):
+    states = iter(
+        [
+            health(["existing-a"], 0),
+            health(["existing-a"], 1),
+            health(["existing-a"], 0),
+            health(["existing-a"], 1),
+            health(["existing-a"], 0),
+        ]
+    )
+    monkeypatch.setattr(runbook, "namespace_health", lambda: next(states))
+    monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
+
+    with pytest.raises(RuntimeError, match="did not stabilize"):
+        runbook.stable_release_baseline(["existing-a"])
 
 
 def test_release_requires_strict_decrease_then_final_zero(monkeypatch):
