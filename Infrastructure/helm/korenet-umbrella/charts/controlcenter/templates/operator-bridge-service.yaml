@@ -1,0 +1,14 @@
+{{- if .Values.operatorBridge.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ required "operatorBridge.name is required when operatorBridge is enabled" .Values.operatorBridge.name }}
+  labels: {{ include "controlcenter.labels" . | nindent 4 }}
+spec:
+  type: ExternalName
+  externalName: {{ required "operatorBridge.externalName is required when operatorBridge is enabled" .Values.operatorBridge.externalName }}
+  ports:
+    - name: http
+      port: {{ .Values.operatorBridge.port }}
+      protocol: TCP
+{{- end }}
