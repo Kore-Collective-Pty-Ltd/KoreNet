@@ -9,6 +9,12 @@ serviceAccount:
 service:
   type: ClusterIP
   port: 8080
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+  hosts: []
+  tls: []
 resources:
   requests:
     cpu: 100m
