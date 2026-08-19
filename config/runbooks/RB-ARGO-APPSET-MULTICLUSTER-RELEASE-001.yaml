@@ -1,5 +1,5 @@
 runbookId: RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: KoreNet Umbrella Immutable Argo Release
 risk: HIGH
@@ -19,8 +19,11 @@ target:
   applicationSet: argocd/korenet-umbrella-multicluster
   application: argocd/korenet-akskoreneet
   workloadNamespace: korenet
-  targetRevision: 27feddec4e319b936519937423c4aa19ae269832
-  rollbackRevision: c2fdc85a64448c5942573acfba03e5d0b973d2f2
+  registeredDestinations:
+    - cluster: akskoreneet
+      server: https://kubernetes.default.svc
+  targetRevision: 81ef43a488f158ad8f9252361289efcb03d579a3
+  reviewedRecoveryRevision: 3fe8c20c1bde29b4abaa894a3d60233e85cc4a7d
 
 requiredParameters:
   - targetRevision
@@ -29,7 +32,19 @@ requiredParameters:
 
 optionalParameters:
   - execute
+  - preExistingUnavailableDeployments
   - timeoutSeconds
+
+preExistingFailureBaseline:
+  parameter: preExistingUnavailableDeployments
+  requiredForAction: RELEASE_KORENET_UMBRELLA_IMMUTABLE_SHA
+  scope: exact deployment names in namespace korenet
+  approvalEnvelopeBound: true
+  preMutationComparison: exact-name-set
+  rejectNewNamesImmediately: true
+  rejectCountRegression: true
+  requirePostSyncStrictDecrease: true
+  finalUnavailableCount: 0
 
 executionIntent:
   runbookId: RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001
@@ -39,6 +54,8 @@ executionIntent:
     - RECONCILE_KORENET_UMBRELLA_RETAINED_RESOURCES
 
 verification:
+  - applicationSetResourcesUpToDate
+  - applicationSetHasNoErrorCondition
   - applicationSetServerDryRun
   - pruneDisabled
   - secretDataIgnorePreserved
@@ -46,32 +63,28 @@ verification:
   - applicationHealthy
   - operationSucceeded
   - noDegradedOrMissingTrackedResources
+  - approvedPreExistingFailureBaselineMatches
+  - postSyncUnavailableCountStrictlyDecreases
+  - noNewUnavailableDeployments
   - zeroUnavailableDeployments
   - zeroNonRunningPods
 
 rollback:
   strategy: restore-applicationSet-targetRevision
-  revision: c2fdc85a64448c5942573acfba03e5d0b973d2f2
-  trigger: any sync or namespace health gate failure
+  revision: 3fe8c20c1bde29b4abaa894a3d60233e85cc4a7d
+  trigger: any new failure, count regression, non-decreasing post-sync count, or final health gate failure
   explicitRecoveryAction: RECOVER_KORENET_UMBRELLA_RECOVERY_PIN
   allowedCurrentRevisions:
-    - 27feddec4e319b936519937423c4aa19ae269832
-    - c2fdc85a64448c5942573acfba03e5d0b973d2f2
+    - 81ef43a488f158ad8f9252361289efcb03d579a3
+    - 3fe8c20c1bde29b4abaa894a3d60233e85cc4a7d
   verification:
     - applicationTargetMatchesRecoveryRevision
     - applicationRevisionMatchesRecoveryRevision
-    - zeroDegradedOrMissingWorkloadResources
-    - zeroUnavailableDeployments
-    - zeroNonRunningPods
+    - noUnavailableDeploymentsOutsideApprovedBaseline
+    - noIncreaseInNonRunningPods
   cleanup:
-    strategy: exact-name-target-only-resources
-    requireArgoTrackingIdMatch: true
-    resources:
-      - apps/Deployment:korenet/korenet-akskoreneet-kcm1-launch
-      - apps/Deployment:korenet/korenet-akskoreneet-teams-approval-integration
-      - core/Service:korenet/korenet-akskoreneet-kcm1-launch
-      - core/Service:korenet/korenet-akskoreneet-teams-approval-integration
-      - networking.k8s.io/Ingress:korenet/korenet-akskoreneet-teams-approval-integration
+    strategy: none
+    reason: rollback revision does not use cleanup written for the obsolete c2fdc85a recovery pin
 
 implementation:
   executionPath: python-script
@@ -81,6 +94,7 @@ implementation:
 reconciliation:
   requestedAction: RECONCILE_KORENET_UMBRELLA_RETAINED_RESOURCES
   requiresRecoveryRevision: c2fdc85a64448c5942573acfba03e5d0b973d2f2
+  legacyOnly: true
   diplomatRepair:
     namespace: korenet-umbrella
     deployment: korenet-akskoreneet-diplomat
