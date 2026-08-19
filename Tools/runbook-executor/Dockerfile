@@ -13,6 +13,7 @@ RUN npm run build
 # staging workflow still resolves every explicit source before ACR sees it.
 FROM scratch AS runtime-payload
 WORKDIR /payload
+COPY config/releases/omega-control-plane-production.v1.yaml ./config/releases/omega-control-plane-production.v1.yaml
 COPY korenet_infrastructure/__init__.py ./korenet_infrastructure/__init__.py
 COPY korenet_infrastructure/sovereign/__init__.py ./korenet_infrastructure/sovereign/__init__.py
 COPY korenet_infrastructure/sovereign/standard_bank_h2h_orchestrator.py ./korenet_infrastructure/sovereign/standard_bank_h2h_orchestrator.py
@@ -51,9 +52,10 @@ COPY Scripts/rb_portal_pack_auth_rollout_001.py ./Scripts/rb_portal_pack_auth_ro
 COPY config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml ./config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml
 COPY Scripts/rb_argo_appset_multicluster_release_001.py ./Scripts/rb_argo_appset_multicluster_release_001.py
 COPY config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml ./config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml
+COPY Scripts/rb_vault_ownership_backfill_001.py Scripts/rb_admin_controlcentre_deploy_001.py Scripts/rb_kcm_host_swap_001.py Scripts/rb_crm_benjii_search_rollout_001.py ./Scripts/
+COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml config/runbooks/rb-kcm-host-swap-001.yaml ./config/runbooks/
 COPY Scripts/rb_admin_ingress_duplicate_cleanup_001.py ./Scripts/rb_admin_ingress_duplicate_cleanup_001.py
 COPY config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml ./config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml
-COPY Scripts/rb_crm_benjii_search_rollout_001.py ./Scripts/rb_crm_benjii_search_rollout_001.py
 COPY config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml ./config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml
 COPY config/pipeline-project-domain-map.yaml ./config/pipeline-project-domain-map.yaml
 COPY config/fleet/service-inventory.option3.yaml ./config/fleet/service-inventory.option3.yaml
