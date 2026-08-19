@@ -25,6 +25,7 @@ target:
     - https://approvals.korenet.cloud/auth/callback
     - https://control.korenet.cloud/auth/callback
     - https://controlcenter.korenet.cloud/auth/callback
+    - https://onboarddashboard.korenet.cloud/auth/callback
     - https://trading.korenet.cloud/auth/callback
 
 requiredParameters:
