@@ -232,6 +232,39 @@ spec:
                   name: korenet-secrets
                   key: KRAKEN_API_SECRET
                   optional: true
+            {{- if .Values.trueLayerCredentials.enabled }}
+            - name: OpenBanking__TrueLayer__ClientId
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "trueLayerCredentials.secretName is required when TrueLayer credentials are enabled" .Values.trueLayerCredentials.secretName }}
+                  key: OpenBanking__TrueLayer__ClientId
+            - name: OpenBanking__TrueLayer__ClientSecret
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "trueLayerCredentials.secretName is required when TrueLayer credentials are enabled" .Values.trueLayerCredentials.secretName }}
+                  key: OpenBanking__TrueLayer__ClientSecret
+            {{- if .Values.trueLayerCredentials.redirectUriKey }}
+            - name: OpenBanking__TrueLayer__RedirectUri
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.trueLayerCredentials.secretName }}
+                  key: OpenBanking__TrueLayer__RedirectUri
+            {{- end }}
+            {{- if .Values.trueLayerCredentials.signingPrivateKeyKey }}
+            - name: OpenBanking__TrueLayer__SigningPrivateKeyPem
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.trueLayerCredentials.secretName }}
+                  key: OpenBanking__TrueLayer__SigningPrivateKeyPem
+            {{- end }}
+            {{- if .Values.trueLayerCredentials.signingKeyIdKey }}
+            - name: OpenBanking__TrueLayer__SigningKeyId
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.trueLayerCredentials.secretName }}
+                  key: OpenBanking__TrueLayer__SigningKeyId
+            {{- end }}
+            {{- end }}
             - name: Kraken__ApiKey
               valueFrom:
                 secretKeyRef:
@@ -683,6 +716,11 @@ spec:
               mountPath: /mnt/vector-zulu-credentials
               readOnly: true
             {{- end }}
+            {{- if and .Values.trueLayerCredentials.enabled .Values.trueLayerCredentials.useKeyVaultCsi }}
+            - name: truelayer-credentials-store
+              mountPath: /mnt/truelayer-credentials
+              readOnly: true
+            {{- end }}
       volumes:
         - name: krpt-config
           configMap:
@@ -757,6 +795,14 @@ spec:
             readOnly: true
             volumeAttributes:
               secretProviderClass: {{ include "korenet-api.fullname" . }}-vector-zulu-credentials
+        {{- end }}
+        {{- if and .Values.trueLayerCredentials.enabled .Values.trueLayerCredentials.useKeyVaultCsi }}
+        - name: truelayer-credentials-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ include "korenet-api.fullname" . }}-truelayer-credentials
         {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
