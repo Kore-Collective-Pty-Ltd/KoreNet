@@ -98,6 +98,8 @@ $scriptFiles = @(
     "Scripts/rb_portal_aad_callbacks_001.py",
     "Scripts/rb_standardbank_credential_identity_provision_001.py",
     "Scripts/rb_kcm_host_swap_001.py",
+    "Scripts/rb_admin_controlcentre_deploy_001.py",
+    "Scripts/rb_vault_ownership_backfill_001.py",
     "Scripts/rb_bofa_prologis_edge_converge_001.py",
     "Scripts/rb_standardbank_edge_letsencrypt_001.py",
     "Scripts/execute_pnr_golive_route_repair_20260612.py",
@@ -183,6 +185,9 @@ Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml"
 Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-POSTGRES-INFRA-001.yaml"
 Copy-RepoPath "config/vaults" -Recurse
 Copy-RepoPath "config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml"
+Copy-RepoPath "config/runbooks/rb-kcm-host-swap-001.yaml"
+Copy-RepoPath "config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml"
+Copy-RepoPath "config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml"
 Copy-RepoPath "korenet_portal/visibility_settlements.json"
 Copy-RepoPath "Infrastructure/apim/korenet-api-gateway/generated/main.json"
 Copy-RepoPath "Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json"
