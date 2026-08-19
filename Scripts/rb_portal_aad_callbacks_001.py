@@ -21,6 +21,7 @@ REQUIRED_URIS = (
     "https://approvals.korenet.cloud/auth/callback",
     "https://control.korenet.cloud/auth/callback",
     "https://controlcenter.korenet.cloud/auth/callback",
+    "https://onboarddashboard.korenet.cloud/auth/callback",
     "https://trading.korenet.cloud/auth/callback",
 )
 GRAPH_ROOT = "https://graph.microsoft.com/v1.0"
