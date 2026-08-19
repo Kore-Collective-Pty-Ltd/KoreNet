@@ -48,10 +48,10 @@ spec:
         resources:
           requests:
             cpu: 200m
-            memory: 512Mi
-          limits:
-            cpu: 1000m
             memory: 2Gi
+          limits:
+            cpu: "2"
+            memory: 8Gi
         livenessProbe:
           httpGet:
             path: /-/healthy
@@ -63,6 +63,13 @@ spec:
             path: /-/ready
             port: 9090
           initialDelaySeconds: 30
+          timeoutSeconds: 10
+        startupProbe:
+          httpGet:
+            path: /-/ready
+            port: 9090
+          periodSeconds: 10
+          failureThreshold: 18
           timeoutSeconds: 10
       volumes:
       - name: prometheus-config
