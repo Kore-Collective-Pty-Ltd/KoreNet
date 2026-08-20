@@ -13,8 +13,10 @@ type OperationalPanel = {
   label: string;
   domain: string;
   description: string;
-  source: string;
-  href?: string;
+};
+
+type TradingReadiness = {
+  configuredPanels?: string[];
 };
 
 const AGGREGATES = [
@@ -26,17 +28,15 @@ const AGGREGATES = [
 ] as const;
 
 const OPERATIONAL_PANELS: OperationalPanel[] = [
-  { id: 'markets', label: 'Markets', domain: 'Trading', description: 'Market data and instrument discovery.', source: 'Trading Platform', href: 'https://trading.korenet.cloud' },
-  { id: 'signals', label: 'Signals', domain: 'Observability', description: 'Verified operational and market signal records.', source: 'Source not connected' },
-  { id: 'trunks', label: 'Trunks', domain: 'Connectivity', description: 'Read-only transport and route health.', source: 'Source not connected' },
-  { id: 'lights', label: 'Lights', domain: 'Observability', description: 'Service-state indicators derived from verified health evidence.', source: 'Source not connected' },
-  { id: 'modes', label: 'Modes', domain: 'Operations', description: 'Workspace modes and governed operating posture.', source: 'KCM1 policy surface' },
-  { id: 'supernodes', label: 'Supernodes', domain: 'Network', description: 'Read-only supernode topology and availability.', source: 'Source not connected' },
-  { id: 'minting', label: 'Minting', domain: 'Issuance', description: 'Maker-checker mint proposal intake.', source: 'Approvals service', href: '/issuance-controls' },
-  { id: 'tokenization', label: 'Tokenization', domain: 'Issuance', description: 'Asset tokenization proposal intake.', source: 'Approvals service', href: '/issuance-controls' },
-  { id: 'bonds', label: 'Bonds', domain: 'Capital markets', description: 'Bond lifecycle and inventory workspace.', source: 'Universal Portal', href: '/bonds' },
-  { id: 'payments', label: 'Payments', domain: 'Payments', description: 'Authenticated payment operations workspace.', source: 'Universal Portal', href: '/payments' },
-  { id: 'approvals', label: 'Approvals', domain: 'Governance', description: 'Human review, maker-checker and audit records.', source: 'Approvals service', href: 'https://approvals.korenet.cloud' },
+  { id: 'markets', label: 'Markets', domain: 'Trading', description: 'KoreOracle market summaries and instrument discovery.' },
+  { id: 'orders', label: 'Orders', domain: 'Trading', description: 'Authenticated order workspace records.' },
+  { id: 'positions', label: 'Positions', domain: 'Portfolio', description: 'Source-backed position records.' },
+  { id: 'risk', label: 'Risk', domain: 'Controls', description: 'Trading and portfolio risk evidence.' },
+  { id: 'custody', label: 'Custody', domain: 'Assets', description: 'Custody inventory and control evidence.' },
+  { id: 'tokenization', label: 'Tokenization', domain: 'Issuance', description: 'Asset tokenization proposal records.' },
+  { id: 'mint-proposals', label: 'Mint proposals', domain: 'Issuance', description: 'Maker-checker mint proposal intake.' },
+  { id: 'settlement', label: 'Settlement', domain: 'Post-trade', description: 'Settlement status and exception evidence.' },
+  { id: 'audit', label: 'Audit', domain: 'Governance', description: 'Correlated trading audit records.' },
 ];
 
 const Kcm1OperationsDashboard: React.FC = () => {
@@ -212,16 +212,40 @@ export const Kcm1IssuanceControls: React.FC = () => (
 
 export const Kcm1ApexOperations: React.FC = () => {
   const [selectedPanelId, setSelectedPanelId] = useState(OPERATIONAL_PANELS[0].id);
+  const [configuredPanelIds, setConfiguredPanelIds] = useState<string[]>([]);
+  const [readiness, setReadiness] = useState<ProbeState>('checking');
   const selectedPanel = OPERATIONAL_PANELS.find((panel) => panel.id === selectedPanelId)
     ?? OPERATIONAL_PANELS[0];
+  const selectedPanelConfigured = configuredPanelIds.includes(selectedPanel.id);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/trading/readiness', { signal: controller.signal })
+      .then(async (response) => {
+        const body = await response.json() as TradingReadiness;
+        const allowedPanels = new Set(OPERATIONAL_PANELS.map((panel) => panel.id));
+        setConfiguredPanelIds(
+          Array.isArray(body.configuredPanels)
+            ? body.configuredPanels.filter((panel) => allowedPanels.has(panel))
+            : [],
+        );
+        setReadiness(response.ok ? 'available' : 'degraded');
+      })
+      .catch((error: Error) => {
+        if (error.name !== 'AbortError') {
+          setReadiness('degraded');
+        }
+      });
+    return () => controller.abort();
+  }, []);
 
   return (
     <section className="kcm1-panel kcm1-detail-page" aria-labelledby="apex-operations-title">
       <span className="kcm1-section-label">Apex Elite operational catalogue</span>
       <h2 id="apex-operations-title">Trading, capital markets and network command surfaces</h2>
       <p>
-        Each workspace keeps its evidence boundary explicit. Unconnected signals, trunks and lights are
-        reported as unavailable rather than represented as healthy or empty.
+        Tier One publishes the canonical workspace catalogue. KCM1 shows configuration evidence only;
+        authenticated records remain in the Trading Platform and KCM2 control plane.
       </p>
       <div className="kcm1-operation-layout">
         <div className="kcm1-operation-tabs" role="tablist" aria-label="KCM1 operational panels">
@@ -243,14 +267,10 @@ export const Kcm1ApexOperations: React.FC = () => {
           <h3>{selectedPanel.label}</h3>
           <p>{selectedPanel.description}</p>
           <dl>
-            <div><dt>Evidence source</dt><dd>{selectedPanel.source}</dd></div>
-            <div><dt>Current state</dt><dd>{selectedPanel.source === 'Source not connected' ? 'UNAVAILABLE' : 'DISCOVERABLE'}</dd></div>
+            <div><dt>Evidence source</dt><dd>{selectedPanelConfigured ? 'Tier One Trading Platform' : 'Source not connected'}</dd></div>
+            <div><dt>Current state</dt><dd>{readiness === 'checking' ? 'CHECKING' : selectedPanelConfigured ? 'CONFIGURED' : 'UNAVAILABLE'}</dd></div>
           </dl>
-          {selectedPanel.href && (
-            selectedPanel.href.startsWith('/')
-              ? <Link to={selectedPanel.href}>Open {selectedPanel.label}</Link>
-              : <a href={selectedPanel.href}>Open {selectedPanel.label}</a>
-          )}
+          <a href="https://trading.korenet.cloud">Open authenticated Trading Platform</a>
         </article>
       </div>
     </section>

@@ -25,8 +25,14 @@ API_APP_OBJECT_ID = "21c2e3f5-aa1d-47db-abae-083ca287a103"
 API_SP_OBJECT_ID = "98ad60e2-7855-48b7-8c40-5e942fda9d19"
 MCP_CLIENT_ID = "c5141087-5b19-4952-8e40-02171d4403d1"
 MCP_SP_OBJECT_ID = "40fb32b2-75ae-4e42-b87f-8e63790c34c0"
+TIER_ONE_CLIENT_ID = "5d840fb2-3819-45ca-b8ca-4448f49942b1"
+TIER_ONE_SP_OBJECT_ID = "89cc3dee-d58f-4da2-a63a-1e52366a8364"
 ROLE_ID = "97251627-e0ca-58c9-a846-69a6900aca53"
 ROLE_VALUE = "KoreOracle.Read"
+ROLE_CONSUMERS = (
+    ("mcp-koreoracle", MCP_CLIENT_ID, MCP_SP_OBJECT_ID),
+    ("tier-one-trading", TIER_ONE_CLIENT_ID, TIER_ONE_SP_OBJECT_ID),
+)
 BACKEND_NAMESPACE = "korenet"
 BACKEND_DEPLOYMENT = "korenet-akskoreneet-koreoracle"
 BACKEND_CONTAINER = "koreoracle"
@@ -155,7 +161,9 @@ def graph_json(method: str, path: str, body: object | None = None) -> Any:
     return json.loads(output) if output.strip() else None
 
 
-def read_entra_state() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+def read_entra_state() -> tuple[
+    list[dict[str, Any]], dict[str, list[dict[str, Any]]]
+]:
     application = graph_json(
         "GET", f"applications/{API_APP_OBJECT_ID}?$select=appId,appRoles"
     )
@@ -163,26 +171,29 @@ def read_entra_state() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         raise RunbookError(
             "KoreNet API application object does not match the approved app ID"
         )
-    principal = graph_json(
-        "GET",
-        f"servicePrincipals/{MCP_SP_OBJECT_ID}?$select=appId,servicePrincipalType",
-    )
-    if (
-        principal.get("appId") != MCP_CLIENT_ID
-        or principal.get("servicePrincipalType") != "ManagedIdentity"
-    ):
-        raise RunbookError(
-            "MCP KoreOracle principal is not the approved managed identity"
+    assignments: dict[str, list[dict[str, Any]]] = {}
+    for consumer_name, client_id, principal_id in ROLE_CONSUMERS:
+        principal = graph_json(
+            "GET",
+            f"servicePrincipals/{principal_id}?$select=appId,servicePrincipalType",
         )
-    assignments = graph_json(
-        "GET", f"servicePrincipals/{MCP_SP_OBJECT_ID}/appRoleAssignments"
-    ).get("value", [])
+        if (
+            principal.get("appId") != client_id
+            or principal.get("servicePrincipalType") != "ManagedIdentity"
+        ):
+            raise RunbookError(
+                f"{consumer_name} principal is not the approved managed identity"
+            )
+        assignments[principal_id] = graph_json(
+            "GET", f"servicePrincipals/{principal_id}/appRoleAssignments"
+        ).get("value", [])
     return application.get("appRoles", []), assignments
 
 
 def ensure_entra_role(
-    original_roles: list[dict[str, Any]], assignments: list[dict[str, Any]]
-) -> tuple[bool, bool]:
+    original_roles: list[dict[str, Any]],
+    assignments: dict[str, list[dict[str, Any]]],
+) -> tuple[bool, list[str]]:
     conflicting_roles = [
         role
         for role in original_roles
@@ -227,21 +238,25 @@ def ensure_entra_role(
             raise RunbookError(
                 "KoreOracle.Read did not propagate to the API service principal"
             )
-    assignment_added = not any(
-        item.get("resourceId") == API_SP_OBJECT_ID and item.get("appRoleId") == ROLE_ID
-        for item in assignments
-    )
-    if assignment_added:
-        graph_json(
-            "POST",
-            f"servicePrincipals/{MCP_SP_OBJECT_ID}/appRoleAssignments",
-            {
-                "principalId": MCP_SP_OBJECT_ID,
-                "resourceId": API_SP_OBJECT_ID,
-                "appRoleId": ROLE_ID,
-            },
+    assignments_added: list[str] = []
+    for _, _, principal_id in ROLE_CONSUMERS:
+        assignment_added = not any(
+            item.get("resourceId") == API_SP_OBJECT_ID
+            and item.get("appRoleId") == ROLE_ID
+            for item in assignments[principal_id]
         )
-    return role_added, assignment_added
+        if assignment_added:
+            graph_json(
+                "POST",
+                f"servicePrincipals/{principal_id}/appRoleAssignments",
+                {
+                    "principalId": principal_id,
+                    "resourceId": API_SP_OBJECT_ID,
+                    "appRoleId": ROLE_ID,
+                },
+            )
+            assignments_added.append(principal_id)
+    return role_added, assignments_added
 
 
 def snapshot_resource(resource: str, name: str, namespace: str, target: Path) -> None:
@@ -276,12 +291,14 @@ def restore_resources(snapshot_paths: list[Path]) -> list[str]:
 
 
 def rollback_entra(
-    original_roles: list[dict[str, Any]], role_added: bool, assignment_added: bool
+    original_roles: list[dict[str, Any]],
+    role_added: bool,
+    assignments_added: list[str],
 ) -> list[str]:
     outcomes: list[str] = []
-    if assignment_added:
+    for principal_id in assignments_added:
         assignments = graph_json(
-            "GET", f"servicePrincipals/{MCP_SP_OBJECT_ID}/appRoleAssignments"
+            "GET", f"servicePrincipals/{principal_id}/appRoleAssignments"
         ).get("value", [])
         for assignment in assignments:
             if (
@@ -290,9 +307,9 @@ def rollback_entra(
             ):
                 graph_json(
                     "DELETE",
-                    f"servicePrincipals/{MCP_SP_OBJECT_ID}/appRoleAssignments/{assignment['id']}",
+                    f"servicePrincipals/{principal_id}/appRoleAssignments/{assignment['id']}",
                 )
-                outcomes.append("assignment-removed")
+                outcomes.append(f"assignment-removed:{principal_id}")
     if role_added:
         graph_json(
             "PATCH", f"applications/{API_APP_OBJECT_ID}", {"appRoles": original_roles}
@@ -454,6 +471,7 @@ def main() -> int:
             "tenantId": TENANT_ID,
             "apiAppId": API_APP_ID,
             "mcpClientId": MCP_CLIENT_ID,
+            "tierOneClientId": TIER_ONE_CLIENT_ID,
             "roleId": ROLE_ID,
             "roleValue": ROLE_VALUE,
             "backendImage": parameters["backendImage"],
@@ -483,9 +501,9 @@ def main() -> int:
             snapshot_resource("deployment", MCP_DEPLOYMENT, MCP_NAMESPACE, snapshots[1])
             snapshot_resource("configmap", MCP_CONFIGMAP, MCP_NAMESPACE, snapshots[2])
             role_added = False
-            assignment_added = False
+            assignments_added: list[str] = []
             try:
-                role_added, assignment_added = ensure_entra_role(
+                role_added, assignments_added = ensure_entra_role(
                     original_roles, assignments
                 )
                 require_success(
@@ -548,7 +566,7 @@ def main() -> int:
                     kubernetes_rollback = [f"rollback-error:{rollback_error}"]
                 try:
                     entra_rollback = rollback_entra(
-                        original_roles, role_added, assignment_added
+                        original_roles, role_added, assignments_added
                     )
                 except Exception as rollback_error:
                     entra_rollback = [f"rollback-error:{rollback_error}"]
