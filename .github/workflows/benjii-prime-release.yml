@@ -325,15 +325,42 @@ jobs:
           done
           kubectl get --raw "/api/v1/namespaces/${{ env.NAMESPACE }}/services/http:${{ env.RELEASE_NAME }}:80/proxy/api/v1/runtime/health" \
             | grep -q '"status":"healthy"'
+          probe_json() {
+            local url="$1"
+            local expected="$2"
+            local body=""
+            for attempt in $(seq 1 24); do
+              if body="$(curl --fail --silent --show-error "$url")" \
+                && grep -q "$expected" <<<"$body"; then
+                return 0
+              fi
+              echo "Waiting for ingress reconciliation: ${url} (attempt ${attempt}/24)" >&2
+              sleep 5
+            done
+            echo "::error::Canary JSON probe failed after ingress reconciliation: ${url}"
+            return 1
+          }
+          probe_status() {
+            local url="$1"
+            local expected="$2"
+            local status=""
+            for attempt in $(seq 1 24); do
+              status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+                --request POST --header 'Content-Type: application/json' \
+                --data '{"intent":"canary-auth-check","steps":[]}' "$url")"
+              if [ "$status" = "$expected" ]; then
+                return 0
+              fi
+              echo "Waiting for ingress reconciliation: ${url} returned ${status} (attempt ${attempt}/24)" >&2
+              sleep 5
+            done
+            echo "::error::Canary status probe failed: ${url} returned ${status}; expected ${expected}"
+            return 1
+          }
           for host in benjii-prime.korenet.cloud benjiiprime.korenet.cloud; do
-            curl --fail --silent --show-error "https://${host}/healthz" | grep -q '"status":"healthy"'
-            curl --fail --silent --show-error "https://${host}/api/v1/prime/autonomy-policy" \
-              | grep -q '"mode":"BOUNDED_SHADOW_AUTONOMY"'
-            status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
-              --request POST --header 'Content-Type: application/json' \
-              --data '{"intent":"canary-auth-check","steps":[]}' \
-              "https://${host}/api/v1/prime/orchestrate")"
-            test "$status" = "401"
+            probe_json "https://${host}/healthz" '"status":"healthy"'
+            probe_json "https://${host}/api/v1/prime/autonomy-policy" '"mode":"BOUNDED_SHADOW_AUTONOMY"'
+            probe_status "https://${host}/api/v1/prime/orchestrate" "401"
           done
       - name: Logout
         if: always()

@@ -257,6 +257,11 @@ def test_release_workflow_isolates_staging_from_production() -> None:
     assert "if: steps.tag.outputs.build_required == 'false'" in workflow
     assert "Verify prebuilt release image" in workflow
     assert "az acr repository show" in workflow
+    assert "probe_json()" in workflow
+    assert "probe_status()" in workflow
+    assert "for attempt in $(seq 1 24)" in workflow
+    assert "Canary JSON probe failed after ingress reconciliation" in workflow
+    assert "Canary status probe failed" in workflow
 
 
 def test_verify_lineage_accepts_direct_genesis_anchor(client_and_app) -> None:
