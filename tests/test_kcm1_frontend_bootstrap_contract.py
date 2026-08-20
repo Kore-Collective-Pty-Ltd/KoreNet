@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "deploy" / "k8s" / "kcm1-frontend" / "deployment.yaml"
 INGRESS = ROOT / "deploy" / "k8s" / "ingress" / "korenet-kcm1.ingress.json"
 WORKFLOW = ROOT / ".github" / "workflows" / "kcm1-frontend-bootstrap.yml"
+DOCKERFILE = ROOT / "frontend" / "Dockerfile"
+KCM1_NGINX = ROOT / "frontend" / "nginx.kcm1.conf"
 
 
 def test_kcm1_manifest_is_digest_pinned_and_two_replica() -> None:
@@ -43,6 +45,19 @@ def test_kcm1_desired_ingress_targets_dedicated_service() -> None:
     backend = ingress["spec"]["rules"][0]["http"]["paths"][0]["backend"]["service"]
 
     assert backend == {"name": "kcm1-frontend", "port": {"number": 80}}
+
+
+def test_kcm1_image_selects_kcm_proxy_and_keeps_other_api_paths_closed() -> None:
+    dockerfile = DOCKERFILE.read_text(encoding="utf-8")
+    nginx = KCM1_NGINX.read_text(encoding="utf-8")
+
+    assert "ARG PORTAL_VARIANT=default" in dockerfile
+    assert 'if [ "$PORTAL_VARIANT" = "kcm1" ]' in dockerfile
+    assert "cp /tmp/nginx.kcm1.conf /etc/nginx/conf.d/default.conf" in dockerfile
+    assert "location = /api/korenet/orchestrator/kcm1-go-live/health" in nginx
+    assert "proxy_pass https://api.korenet.cloud;" in nginx
+    assert "location /api/" in nginx
+    assert "KCM1_DEPENDENCY_API_NOT_CONFIGURED" in nginx
 
 
 def test_kcm1_bootstrap_is_hash_bound_pnr_gated_and_rolls_back() -> None:
