@@ -40,9 +40,9 @@ on:
         required: false
         default: ""
       canary_weight:
-        description: "Canary traffic weight percent"
+        description: "Compatibility input; SINGLE_AUTHORITY rollout must remain 100"
         required: false
-        default: "10"
+        default: "100"
       rollback_revision:
         description: "Helm revision to roll back to (for the rollback action)"
         required: false
@@ -113,6 +113,19 @@ jobs:
             helm template ${{ env.RELEASE_NAME }} ${{ env.CHART_DIR }} \
               -f ${{ env.CHART_DIR }}/values-$e.yaml > /tmp/benjii-$e.yaml
             test -s /tmp/benjii-$e.yaml
+          done
+      - name: Verify production fail-closed environment
+        run: |
+          for setting in \
+            'BENJII_REQUIRE_SERVICE_BUS true' \
+            'QUEST_ENFORCE true' \
+            'SQGA_ENFORCE true' \
+            'RUNTIME_ENV production' \
+            'SAFE_MODE true'; do
+            name="${setting%% *}"
+            value="${setting#* }"
+            grep -A1 -- "- name: ${name}" /tmp/benjii-production.yaml \
+              | grep -q "value: \"${value}\""
           done
       - name: Upload rendered manifests
         uses: actions/upload-artifact@v4
@@ -246,6 +259,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: azure/setup-helm@v4
+      - name: Reject unsupported percentage traffic split
+        run: |
+          if [ "${{ github.event.inputs.canary_weight }}" != "100" ]; then
+            echo "::error::Benjii Prime is SINGLE_AUTHORITY. This chart cannot safely run a percentage traffic split without creating a second authority."
+            exit 1
+          fi
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
@@ -273,9 +292,29 @@ jobs:
       - name: Validate canary health
         run: |
           kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=600s
-          POD="$(kubectl get pods -n ${{ env.NAMESPACE }} -l app=benjii-prime -o jsonpath='{.items[0].metadata.name}')"
-          kubectl exec -n ${{ env.NAMESPACE }} "$POD" -- \
-            python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8080/api/v1/runtime/health').read().decode())"
+          for setting in \
+            'BENJII_REQUIRE_SERVICE_BUS true' \
+            'QUEST_ENFORCE true' \
+            'SQGA_ENFORCE true' \
+            'RUNTIME_ENV production' \
+            'SAFE_MODE true'; do
+            name="${setting%% *}"
+            expected="${setting#* }"
+            actual="$(kubectl get deploy/${{ env.RELEASE_NAME }} -n ${{ env.NAMESPACE }} -o jsonpath="{.spec.template.spec.containers[0].env[?(@.name=='${name}')].value}")"
+            test "$actual" = "$expected"
+          done
+          kubectl get --raw "/api/v1/namespaces/${{ env.NAMESPACE }}/services/http:${{ env.RELEASE_NAME }}:80/proxy/api/v1/runtime/health" \
+            | grep -q '"status":"healthy"'
+          for host in benjii-prime.korenet.cloud benjiiprime.korenet.cloud; do
+            curl --fail --silent --show-error "https://${host}/healthz" | grep -q '"status":"healthy"'
+            curl --fail --silent --show-error "https://${host}/api/v1/prime/autonomy-policy" \
+              | grep -q '"mode":"BOUNDED_SHADOW_AUTONOMY"'
+            status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+              --request POST --header 'Content-Type: application/json' \
+              --data '{"intent":"canary-auth-check","steps":[]}' \
+              "https://${host}/api/v1/prime/orchestrate")"
+            test "$status" = "401"
+          done
       - name: Logout
         if: always()
         run: az logout || true
