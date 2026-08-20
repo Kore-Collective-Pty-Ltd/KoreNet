@@ -54,6 +54,7 @@ jobs:
             echo 'KCM1 bundle contains the generic VIP login surface'
             exit 1
           fi
+          test "$(grep -o '<title>KoreNet VIP Portal</title>' public/index.html | wc -l)" = "1"
 
       - name: Azure login with OIDC
         uses: azure/login@v2
