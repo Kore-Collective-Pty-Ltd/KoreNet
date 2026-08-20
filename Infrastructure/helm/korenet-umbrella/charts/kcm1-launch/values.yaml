@@ -4,6 +4,7 @@ image:
   repository: korenetsacr.azurecr.io/kcm1-launch
   pullPolicy: IfNotPresent
   tag: "1.0.0"
+  digest: ""
 
 imagePullSecrets:
   - name: korenetsacr-secret
