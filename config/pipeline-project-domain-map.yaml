@@ -80,7 +80,7 @@ treasuryRegistration:
   domain: Treasury
   koreId: KORE-PIPELINE-TREASURY-20260805-001
   vaultId: VAULT-PIPELINE-TREASURY-20260805-001
-  registrationState: DECLARED_NOT_INDEPENDENTLY_VERIFIED
+  registrationState: ADOPTED_CONTROL_REFERENCE
 
 packages:
   payroll_website_korebank_cloud:

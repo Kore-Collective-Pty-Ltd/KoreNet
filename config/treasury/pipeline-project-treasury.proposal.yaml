@@ -11,8 +11,8 @@ koreId: KORE-PIPELINE-TREASURY-20260805-001
 vaultId: VAULT-PIPELINE-TREASURY-20260805-001
 vaultName: Pipeline Project Treasury Vault
 treasuryType: PERPETUAL_SOVEREIGN_TREASURY
-status: PROPOSED
-registrationState: DECLARED_NOT_INDEPENDENTLY_VERIFIED
+status: ADOPTED_CONTROL_REFERENCE
+registrationState: ADOPTED_CONTROL_REFERENCE
 
 registrationEvidence:
   source: user-supplied Teams transcript excerpt
@@ -31,6 +31,8 @@ registrationEvidence:
 mirror:
   sourceRegistry: config/treasury/treasury-accounts-global.yaml
   sourceTreasury: masterTreasury
+  sourceTreasuryAlias: mainTreasury
+  sourceTreasuryName: KoreNet Master Treasury
   sourceVaultId: KORENET-MASTER-VAULT-001
   mode: CONTROL_POSTURE_ONLY
   baseCurrency: USD
@@ -43,8 +45,9 @@ mirror:
 masterVaultSync:
   requested: true
   masterVaultId: KORENET-MASTER-VAULT-001
+  targetVaultId: VAULT-PIPELINE-TREASURY-20260805-001
   mode: READ_ONLY_CONTROL_POSTURE_REFERENCE
-  status: PROPOSED_NOT_EXECUTED
+  status: ADOPTED_NOT_EXECUTED
   synchronizedAt: null
 
 lifecycle:
