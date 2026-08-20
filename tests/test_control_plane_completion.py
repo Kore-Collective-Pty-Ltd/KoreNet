@@ -412,14 +412,41 @@ def test_sentinel_omniview_is_digest_ready_and_build_only() -> None:
 def test_kcm1_launch_is_persistent_and_digest_ready() -> None:
     chart = REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "kcm1-launch"
     values = yaml.safe_load((chart / "values.yaml").read_text(encoding="utf-8"))
+    production_values = yaml.safe_load(
+        (
+            REPO
+            / "Infrastructure"
+            / "helm"
+            / "korenet-umbrella"
+            / "values-prod.yaml"
+        ).read_text(encoding="utf-8")
+    )
     deployment = (chart / "templates" / "deployment.yaml").read_text(encoding="utf-8")
     server = (REPO / "KCM1_LAUNCH" / "app" / "server.js").read_text(encoding="utf-8")
 
+    assert production_values["kcm1-launch"]["enabled"] is True
     assert values["image"]["digest"].startswith("sha256:")
     assert ".Values.image.digest" in deployment
     assert 'app.get("/health"' in server
     assert 'if (require.main === module)' in server
     assert "process.exitCode = 1" not in server
+
+
+def test_fleet_persona_modules_use_private_registry_pull_secret() -> None:
+    chart = (
+        REPO
+        / "Infrastructure"
+        / "helm"
+        / "korenet-umbrella"
+        / "charts"
+        / "fleet-persona-modules"
+    )
+    values = yaml.safe_load((chart / "values.yaml").read_text(encoding="utf-8"))
+    workloads = (chart / "templates" / "workloads.yaml").read_text(encoding="utf-8")
+
+    assert values["imagePullSecrets"] == [{"name": "acr-secret"}]
+    assert "imagePullSecrets:" in workloads
+    assert "$.Values.imagePullSecrets" in workloads
 
 
 def test_omegafinal_recovery_images_are_digest_pinned() -> None:
