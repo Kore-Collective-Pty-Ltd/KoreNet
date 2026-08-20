@@ -7601,7 +7601,7 @@ def get_payroll_sovereign_purpose():
 
 @app.route("/api/payroll/funding-account", methods=["GET"])
 def get_payroll_funding_account():
-    """Return the vault designated as the payroll funding account (vault_type='VAULT_PAYROLL')."""
+    """Return the vault used as payroll funding source (treasury-first, card-vault fallback)."""
 
     async def _q():
         async with _pool.acquire() as conn:
@@ -7631,7 +7631,7 @@ def set_payroll_funding_account():
     """
     Link a vault as the payroll funding account.
     Body: { "vault_id": "VLT-..." }
-    Clears previous VAULT_PAYROLL vaults and sets the new one.
+    Clears previous VAULT_PAYROLL vault labels and sets the selected vault.
     """
     body = request.get_json(force=True, silent=True) or {}
     vault_id = body.get("vault_id", "").strip()
@@ -18711,16 +18711,25 @@ KORE_PAYROLL_USD_SOURCE_ACCOUNT = os.environ.get(
 )
 _PAYROLL_SSI_PREFIXES = ("KORE-", "SSI-", "NOSTRO-", "VAULT-")
 
-# Payroll may only be funded from a payroll vault that is backed by a live card
-# instrument, so a disbursement can never debit an unbacked vault balance.
+# Payroll funding is treasury-first, with legacy card-backed payroll vault
+# records still accepted as fallback for compatibility.
 PAYROLL_CARD_VAULT_SQL = (
     "SELECT v.* FROM crm_vaults v "
-    "JOIN crm_instruments i ON i.id = v.instrument_id "
-    "WHERE v.vault_type='VAULT_PAYROLL' AND v.status='ACTIVE' "
+    "LEFT JOIN crm_instruments i ON i.id = v.instrument_id "
+    "WHERE v.status='ACTIVE' "
+    "AND ("
+    "v.vault_type IN ('VAULT_TREASURY','TREASURY_VAULT') "
+    "OR ("
+    "v.vault_type='VAULT_PAYROLL' "
     "AND i.status='ACTIVE' "
     "AND (i.instrument_type LIKE 'CARD_%' "
-    "OR i.instrument_type IN ('ISSUED_CARD','VAULT_BINDING')) "
-    "ORDER BY v.created_at ASC LIMIT 1"
+    "OR i.instrument_type IN ('ISSUED_CARD','VAULT_BINDING'))"
+    ")"
+    ") "
+    "ORDER BY "
+    "CASE WHEN v.vault_type IN ('VAULT_TREASURY','TREASURY_VAULT') THEN 0 ELSE 1 END, "
+    "v.updated_at DESC NULLS LAST, v.created_at DESC "
+    "LIMIT 1"
 )
 
 
