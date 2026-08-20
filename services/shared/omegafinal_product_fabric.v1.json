@@ -43,6 +43,16 @@
       "makerCheckerSupported": true,
       "auditRequired": true
     },
+    "operatorAuthority": {
+      "mode": "HUMAN_ONLY",
+      "sovereigntyTier": "QUANTUM_MASTER_SOVEREIGN",
+      "humanAuthentication": "ENTRA_RBAC",
+      "financialApproval": "BPM_MAKER_CHECKER",
+      "aiOperationalAuthority": "NONE",
+      "aiWriteAccess": false,
+      "aiApprovalParticipation": false,
+      "aiExecutionAccess": false
+    },
     "agentAuthorityMutation": false,
     "frontmatterMode": "inherit-and-discover-only"
   },
@@ -91,6 +101,17 @@
     }
   },
   "sharedIntegration": {
+    "humanOperatorPlane": {
+      "mode": "HUMAN_ONLY",
+      "products": ["kcm1", "kcm2", "crm", "treasury", "settlement", "compliance-security"],
+      "capabilities": ["rails", "corridors", "toggles", "control-panes"],
+      "controlCenter": "https://kcm1.korenet.cloud/control-center",
+      "ordinaryCommands": "HUMAN_RBAC",
+      "sensitiveCommands": "BPM_APPROVAL",
+      "makerCheckerRequired": true,
+      "auditRequired": true,
+      "aiActionDisposition": "DENY"
+    },
     "clientSurfaces": {
       "m365-copilot": {
         "registry": "infra/agent-registry/agents.yaml",
@@ -428,6 +449,42 @@
         "blockingGaps": ["No ClearBank API contract, connector, deployment, credentials, or tests were found"]
       },
       {
+        "key": "euroclear",
+        "label": "Euroclear Bank ICSD",
+        "maturity": "BLOCKED_EVIDENCE_INTEGRITY",
+        "evidenceRefs": [
+          "korenet_infrastructure/banking_rails/euroclear_connector.py",
+          "services/shared/custody_registration_guard.py",
+          "tests/test_euroclear_connector_contract.py",
+          "services/shared/test_custody_registration_guard.py",
+          "docs/integrations/euroclear-omegafinal.md",
+          "docs/depository/README.md"
+        ],
+        "panels": ["connectivity", "securities", "custody", "dvp-instructions", "confirmations", "reconciliation", "exceptions", "audit"],
+        "eventTopics": ["korenet-settlement-errors", "korenet-compliance-errors", "korenet-infrastructure-errors", "korenet-vault-errors"],
+        "operatorMode": "HUMAN_ONLY",
+        "executionMode": "BPM_APPROVAL",
+        "autonomous": true,
+        "autonomyScope": {
+          "observability": true,
+          "statusPolling": true,
+          "evidenceCapture": true,
+          "anomalyDetection": true,
+          "reconciliationProposals": true,
+          "instructionSubmission": false,
+          "approvalParticipation": false,
+          "settlementExecution": false,
+          "custodyTruthPromotion": false
+        },
+        "externalTruthPolicy": "EUROCLEAR_ISSUED_REFERENCE_AND_INDEPENDENT_RECONCILIATION_REQUIRED",
+        "blockingGaps": [
+          "No approved Euroclear endpoint, OAuth client, mTLS certificate, participant admission, or sandbox attestation was supplied",
+          "No Euroclear-issued instruction, confirmation, position, or custody reference was retrieved during this validation",
+          "Generated KoreNet Euroclear reports are internal artifacts and cannot establish external registration, custody, or settlement",
+          "Inbound settlement confirmation and independent position reconciliation are not deployed end-to-end"
+        ]
+      },
+      {
         "key": "uma",
         "label": "Universal Money Address",
         "maturity": "DEPLOYED_EXTERNAL_CONNECTIVITY_UNVERIFIED",
@@ -622,8 +679,8 @@
       "aliases": ["customer-operations"],
       "panels": ["contacts", "institutions", "beneficiaries", "cases", "m365", "audit"],
       "toggles": [
-        {"key": "crm-workflows", "mode": "HUMAN_RBAC", "financial": false},
-        {"key": "m365-provisioning", "mode": "HUMAN_RBAC", "financial": false}
+        {"key": "crm-workflows", "mode": "HUMAN_RBAC", "financial": false, "autonomous": false},
+        {"key": "m365-provisioning", "mode": "HUMAN_RBAC", "financial": false, "autonomous": false}
       ],
       "eventTopics": ["korenet-compliance-errors", "korenet-infrastructure-errors"],
       "inherits": "sharedIntegration"
@@ -652,7 +709,7 @@
       "aliases": ["card-management"],
       "panels": ["cards", "pairing", "limits", "transactions", "exceptions", "audit"],
       "toggles": [
-        {"key": "card-controls", "mode": "HUMAN_RBAC", "financial": false},
+        {"key": "card-controls", "mode": "HUMAN_RBAC", "financial": false, "autonomous": false},
         {"key": "card-issuance", "mode": "BPM_APPROVAL", "financial": true, "autonomous": false}
       ],
       "eventTopics": ["korenet-payment-errors", "korenet-compliance-errors", "korenet-infrastructure-errors"],
@@ -667,7 +724,7 @@
       "aliases": ["compliance", "security"],
       "panels": ["policy", "aml-kyc", "sanctions", "threats", "evidence", "exceptions", "audit"],
       "toggles": [
-        {"key": "policy-enforcement", "mode": "HUMAN_RBAC", "financial": false},
+        {"key": "policy-enforcement", "mode": "HUMAN_RBAC", "financial": false, "autonomous": false},
         {"key": "kill-switch-status", "mode": "STATUS", "financial": false}
       ],
       "eventTopics": ["korenet-compliance-errors", "korenet-vault-errors", "korenet-infrastructure-errors", "sentinel-events"],

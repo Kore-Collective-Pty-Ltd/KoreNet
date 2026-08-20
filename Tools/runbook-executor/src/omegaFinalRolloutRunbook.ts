@@ -1,0 +1,373 @@
+import { spawnSync } from 'node:child_process';
+
+export const FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID =
+  'RB-FASTAPI-AUTONOMY-OMEGAFINAL-ROLLOUT-001';
+export const MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID =
+  'RB-MCP-GOLIVE-SCOPE-ROLLOUT-001';
+export const MCP_GITHUB_ROLLOUT_RUNBOOK_ID =
+  'RB-MCP-GITHUB-ROLLOUT-001';
+
+export type OmegaFinalRolloutResult = {
+  status: 'COMPLETED' | 'FAILED';
+  exitCode: number | null;
+  stdoutTail: string;
+  stderrTail: string;
+};
+
+export type CommandResult = {
+  status: number | null;
+  stdout: string;
+  stderr: string;
+};
+
+export type KubectlRunner = (args: string[]) => CommandResult;
+export type HttpRunner = (url: string) => CommandResult;
+
+type RolloutDefinition = {
+  runbookId: string;
+  requestedAction: string;
+  namespace: string;
+  deployment: string;
+  container: string;
+  imagePattern: RegExp;
+  verificationUrl: string;
+  verify: (body: string) => string | null;
+  configMap?: {
+    name: string;
+    key: string;
+    value: string;
+  };
+};
+
+const DEFINITIONS: Record<string, RolloutDefinition> = {
+  [FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_FASTAPI_AUTONOMY_OMEGAFINAL',
+    namespace: 'default',
+    deployment: 'korenet-infrastructure-fastapi',
+    container: 'korenet-infrastructure-fastapi',
+    imagePattern:
+      /^korenetsacr\.azurecr\.io\/korenet\/korenet-infrastructure-fastapi@sha256:[a-f0-9]{64}$/,
+    verificationUrl: 'https://api.korenet.cloud/api/v1/operator/health',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['success'] === true
+        && payload['status'] === 'READY'
+        && payload['service'] === 'autonomous-operator'
+        && payload['signingConfigured'] === true
+        ? null
+        : 'autonomy health must report success=true, status=READY, and signingConfigured=true';
+    },
+  },
+  [MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_MCP_GOLIVE_SCOPE_REPAIR',
+    namespace: 'korenet-copilot',
+    deployment: 'mcp-golive',
+    container: 'mcp-golive',
+    imagePattern: /^korenetsacr\.azurecr\.io\/mcp\/golive@sha256:[a-f0-9]{64}$/,
+    verificationUrl: 'https://mcp-golive.korenet.cloud/healthz',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'healthy' || payload['status'] === 'ok'
+        ? null
+        : 'mcp-golive health must report status=healthy or status=ok';
+    },
+    configMap: {
+      name: 'mcp-golive-config',
+      key: 'KORENET_API_SCOPE',
+      value: 'api://korenet-production/.default',
+    },
+  },
+  [MCP_GITHUB_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_MCP_GITHUB',
+    namespace: 'korenet-copilot',
+    deployment: 'mcp-github',
+    container: 'mcp-github',
+    imagePattern: /^korenetsacr\.azurecr\.io\/mcp\/github@sha256:[a-f0-9]{64}$/,
+    verificationUrl: 'https://mcp-github.korenet.cloud/readyz',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['status'] === 'ready' && payload['githubAppAuthenticated'] === true
+        ? null
+        : 'mcp-github readiness must report status=ready and githubAppAuthenticated=true';
+    },
+  },
+};
+
+const defaultKubectlRunner: KubectlRunner = (args) => {
+  const process = spawnSync('kubectl', args, {
+    encoding: 'utf8',
+    timeout: args.includes('rollout') ? 660_000 : 120_000,
+    env: { ...processEnv() },
+  });
+  return {
+    status: process.status,
+    stdout: String(process.stdout ?? ''),
+    stderr: String(process.stderr ?? process.error?.message ?? ''),
+  };
+};
+
+const defaultHttpRunner: HttpRunner = (url) => {
+  const process = spawnSync('wget', ['--timeout=20', '--tries=1', '-qO-', url], {
+    encoding: 'utf8',
+    timeout: 25_000,
+    env: { ...processEnv() },
+  });
+  return {
+    status: process.status,
+    stdout: String(process.stdout ?? ''),
+    stderr: String(process.stderr ?? process.error?.message ?? ''),
+  };
+};
+
+function processEnv(): NodeJS.ProcessEnv {
+  return process.env;
+}
+
+function failed(detail: string, output = '', exitCode = 2): OmegaFinalRolloutResult {
+  return {
+    status: 'FAILED',
+    exitCode,
+    stdoutTail: output.slice(-3_000),
+    stderrTail: detail.slice(-3_000),
+  };
+}
+
+function completed(detail: Record<string, unknown>): OmegaFinalRolloutResult {
+  return {
+    status: 'COMPLETED',
+    exitCode: 0,
+    stdoutTail: JSON.stringify(detail),
+    stderrTail: '',
+  };
+}
+
+export function readyPodAttestsImage(
+  document: unknown,
+  definition: Pick<RolloutDefinition, 'container'>,
+  image: string,
+): boolean {
+  const podList = document as {
+    items?: Array<{
+      status?: {
+        conditions?: Array<{ type?: string; status?: string }>;
+        containerStatuses?: Array<{ name?: string; ready?: boolean; imageID?: string }>;
+      };
+    }>;
+  };
+  return (podList.items ?? [])
+    .filter((pod) =>
+      pod.status?.conditions?.some(
+        (condition) => condition.type === 'Ready' && condition.status === 'True',
+      ),
+    )
+    .flatMap((pod) => pod.status?.containerStatuses ?? [])
+    .filter((container) => container.name === definition.container && container.ready === true)
+    .map((container) => String(container.imageID ?? '').replace(/^docker-pullable:\/\//, ''))
+    .includes(image);
+}
+
+function validateParameters(
+  definition: RolloutDefinition,
+  parameters: Record<string, unknown>,
+): string | null {
+  const image = typeof parameters['image'] === 'string' ? parameters['image'] : '';
+  const rollbackImage =
+    typeof parameters['rollbackImage'] === 'string' ? parameters['rollbackImage'] : '';
+  if (!definition.imagePattern.test(image)) return 'image is not an approved immutable digest';
+  if (!definition.imagePattern.test(rollbackImage)) {
+    return 'rollbackImage is not an approved immutable digest';
+  }
+  if (image === rollbackImage) return 'image and rollbackImage must differ';
+  if (parameters['rollbackOnFailure'] !== true) return 'rollbackOnFailure must be true';
+  const sourceCommit = parameters['sourceCommit'];
+  if (typeof sourceCommit !== 'string' || !/^[a-f0-9]{40}$/.test(sourceCommit)) {
+    return 'sourceCommit must be a 40-character lowercase hex commit';
+  }
+  const intent = parameters['executionIntentObject'];
+  if (!intent || typeof intent !== 'object' || Array.isArray(intent)) {
+    return 'executionIntentObject is required';
+  }
+  const intentObject = intent as Record<string, unknown>;
+  if (
+    intentObject['runbookId'] !== definition.runbookId
+    || intentObject['requestedAction'] !== definition.requestedAction
+    || intentObject['verificationOnly'] !== false
+    || intentObject['movesMoney'] !== false
+  ) {
+    return 'executionIntentObject mismatch';
+  }
+  for (const field of ['namespace', 'deployment', 'container']) {
+    if (field in parameters) return `${field} is fixed by the runbook and must not be supplied`;
+  }
+  return null;
+}
+
+function readCurrentImage(
+  definition: RolloutDefinition,
+  runner: KubectlRunner,
+): CommandResult {
+  return runner([
+    '-n', definition.namespace, 'get', 'deployment', definition.deployment, '-o',
+    `jsonpath={.spec.template.spec.containers[?(@.name=="${definition.container}")].image}`,
+  ]);
+}
+
+function setImage(
+  definition: RolloutDefinition,
+  runner: KubectlRunner,
+  image: string,
+  dryRun = false,
+): CommandResult {
+  const args = [
+    '-n', definition.namespace, 'set', 'image', `deployment/${definition.deployment}`,
+    `${definition.container}=${image}`,
+  ];
+  if (dryRun) args.push('--dry-run=server', '-o', 'name');
+  return runner(args);
+}
+
+function waitForRollout(definition: RolloutDefinition, runner: KubectlRunner): CommandResult {
+  return runner([
+    '-n', definition.namespace, 'rollout', 'status', `deployment/${definition.deployment}`,
+    '--timeout=600s',
+  ]);
+}
+
+function readConfig(
+  definition: RolloutDefinition,
+  runner: KubectlRunner,
+): { result: CommandResult; value: string | null } {
+  if (!definition.configMap) return { result: { status: 0, stdout: '', stderr: '' }, value: null };
+  const result = runner([
+    '-n', definition.namespace, 'get', 'configmap', definition.configMap.name, '-o',
+    `jsonpath={.data.${definition.configMap.key}}`,
+  ]);
+  return { result, value: result.status === 0 ? result.stdout.trim() : null };
+}
+
+function patchConfig(
+  definition: RolloutDefinition,
+  runner: KubectlRunner,
+  value: string,
+  dryRun = false,
+): CommandResult {
+  if (!definition.configMap) return { status: 0, stdout: '', stderr: '' };
+  const patch = JSON.stringify({ data: { [definition.configMap.key]: value } });
+  const args = [
+    '-n', definition.namespace, 'patch', 'configmap', definition.configMap.name,
+    '--type=merge', '--patch', patch,
+  ];
+  if (dryRun) args.push('--dry-run=server', '-o', 'name');
+  return runner(args);
+}
+
+function verifyPublic(definition: RolloutDefinition, http: HttpRunner): string | null {
+  const response = http(definition.verificationUrl);
+  if (response.status !== 0) {
+    return `${definition.verificationUrl} failed: ${response.stderr || response.stdout}`;
+  }
+  try {
+    return definition.verify(response.stdout);
+  } catch (error: unknown) {
+    return `health response is invalid JSON: ${error instanceof Error ? error.message : String(error)}`;
+  }
+}
+
+export function dispatchOmegaFinalRolloutRunbook(
+  correlationId: string,
+  runbookId: string,
+  parameters: Record<string, unknown>,
+  kubectl: KubectlRunner = defaultKubectlRunner,
+  http: HttpRunner = defaultHttpRunner,
+): OmegaFinalRolloutResult {
+  const definition = DEFINITIONS[runbookId];
+  if (!definition) return failed('runbookId is not permitted');
+  const invalid = validateParameters(definition, parameters);
+  if (invalid) return failed(invalid);
+
+  const image = parameters['image'] as string;
+  const rollbackImage = parameters['rollbackImage'] as string;
+  const pods = kubectl([
+    '-n', definition.namespace, 'get', 'pods', '-l', `app=${definition.deployment}`, '-o', 'json',
+  ]);
+  if (pods.status !== 0) return failed('ready pod query failed', pods.stderr, pods.status ?? 1);
+  try {
+    if (!readyPodAttestsImage(JSON.parse(pods.stdout), definition, rollbackImage)) {
+      return failed('rollbackImage is not attested by a Ready target deployment pod');
+    }
+  } catch (error: unknown) {
+    return failed(`pod JSON invalid: ${String(error)}`);
+  }
+
+  const current = readCurrentImage(definition, kubectl);
+  if (current.status !== 0) return failed('current image query failed', current.stderr);
+
+  const config = readConfig(definition, kubectl);
+  if (config.result.status !== 0) return failed('ConfigMap read failed', config.result.stderr);
+  const dryImage = setImage(definition, kubectl, image, true);
+  if (dryImage.status !== 0) return failed('image server-side dry-run failed', dryImage.stderr);
+  if (definition.configMap) {
+    const dryConfig = patchConfig(definition, kubectl, definition.configMap.value, true);
+    if (dryConfig.status !== 0) return failed('ConfigMap server-side dry-run failed', dryConfig.stderr);
+  }
+
+  if (parameters['execute'] !== true) {
+    return completed({
+      correlationId,
+      mode: 'DRY_RUN',
+      namespace: definition.namespace,
+      deployment: definition.deployment,
+      image,
+      rollbackImage,
+    });
+  }
+
+  const output: string[] = [];
+  let mutated = false;
+  try {
+    if (definition.configMap) {
+      const patched = patchConfig(definition, kubectl, definition.configMap.value);
+      output.push(patched.stdout, patched.stderr);
+      if (patched.status !== 0) throw new Error('ConfigMap patch failed');
+      mutated = true;
+    }
+    const applied = setImage(definition, kubectl, image);
+    output.push(applied.stdout, applied.stderr);
+    if (applied.status !== 0) throw new Error('image rollout patch failed');
+    mutated = true;
+    const rollout = waitForRollout(definition, kubectl);
+    output.push(rollout.stdout, rollout.stderr);
+    if (rollout.status !== 0) throw new Error('rollout health gate failed');
+    const observed = readCurrentImage(definition, kubectl);
+    if (observed.status !== 0 || observed.stdout.trim() !== image) {
+      throw new Error('target image verification failed');
+    }
+    if (definition.configMap) {
+      const observedConfig = readConfig(definition, kubectl);
+      if (observedConfig.result.status !== 0 || observedConfig.value !== definition.configMap.value) {
+        throw new Error('ConfigMap verification failed');
+      }
+    }
+    const publicError = verifyPublic(definition, http);
+    if (publicError) throw new Error(publicError);
+    return completed({ correlationId, mode: 'APPLIED', image, health: 'PASS' });
+  } catch (error: unknown) {
+    if (mutated) {
+      if (definition.configMap && config.value !== null) {
+        const restoredConfig = patchConfig(definition, kubectl, config.value);
+        output.push(restoredConfig.stdout, restoredConfig.stderr);
+      }
+      const restored = setImage(definition, kubectl, rollbackImage);
+      output.push(restored.stdout, restored.stderr);
+      const rollbackRollout = waitForRollout(definition, kubectl);
+      output.push(rollbackRollout.stdout, rollbackRollout.stderr);
+    }
+    return failed(
+      `${error instanceof Error ? error.message : String(error)}; rollback attempted`,
+      output.join('\n'),
+    );
+  }
+}

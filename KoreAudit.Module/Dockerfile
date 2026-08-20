@@ -10,6 +10,7 @@ COPY ["KoreAudit.Module/KoreAudit.Module.csproj", "KoreAudit.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
 RUN dotnet restore "KoreAudit.Module/KoreAudit.Module.csproj"
 COPY . .
 WORKDIR "/src/KoreAudit.Module"
