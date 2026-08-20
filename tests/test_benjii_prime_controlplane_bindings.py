@@ -237,6 +237,20 @@ def test_chart_renders_config_as_authoritative_container_environment() -> None:
     assert "value: {{ $envValue | quote }}" in deployment
 
 
+def test_release_workflow_isolates_staging_from_production() -> None:
+    root = Path(__file__).resolve().parents[1]
+    workflow = (root / ".github" / "workflows" / "benjii-prime-release.yml").read_text(
+        encoding="utf-8"
+    )
+
+    assert "STAGING_NAMESPACE: benjii-prime-staging" in workflow
+    assert "STAGING_RELEASE_NAME: benjii-prime-staging" in workflow
+    assert "helm upgrade --install ${{ env.STAGING_RELEASE_NAME }}" in workflow
+    assert "-n ${{ env.STAGING_NAMESPACE }}" in workflow
+    assert "--set config.AKS_NAMESPACE=${{ env.STAGING_NAMESPACE }}" in workflow
+    assert "--set config.AKS_RELEASE_NAME=${{ env.STAGING_RELEASE_NAME }}" in workflow
+
+
 def test_verify_lineage_accepts_direct_genesis_anchor(client_and_app) -> None:
     client, bpa = client_and_app
     payload = {"tenant": "vector-zulu", "purpose": "agent-lineage"}
