@@ -344,16 +344,17 @@ def test_banking_portal_required_policy_is_secret_backed() -> None:
     chart = REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "banking"
     values = yaml.safe_load((chart / "values.yaml").read_text(encoding="utf-8"))
     deployment = (chart / "templates" / "deployment.yaml").read_text(encoding="utf-8")
+    secret_provider = (chart / "templates" / "secret-provider-policy.yaml").read_text(encoding="utf-8")
 
     assert "authorizedEmails" not in values["bankingPortal"]
     assert "whitelistedIps" not in values["bankingPortal"]
     assert values["bankingPortal"]["canonicalHost"] == "banking.korenet.cloud"
-    assert values["securityPolicy"] == {
-        "secretName": "banking-portal-access-policy",
-        "authorizedEmailsKey": "BANKING_AUTHORIZED_EMAILS",
-        "whitelistedIpsKey": "BANKING_WHITELISTED_IPS",
-        "teamsWebhookKey": "TEAMS_WEBHOOK_URL",
-    }
+    policy = values["securityPolicy"]
+    assert policy["secretName"] == "banking-portal-access-policy"
+    assert policy["authorizedEmailsKey"] == "BANKING_AUTHORIZED_EMAILS"
+    assert policy["whitelistedIpsKey"] == "BANKING_WHITELISTED_IPS"
+    assert policy["teamsWebhookKey"] == "TEAMS_WEBHOOK_URL"
+    assert policy["keyVaultCsi"]["enabled"] is True
     for name in (
         "LICK_HMAC_KEY",
         "BANKING_AUTHORIZED_EMAILS",
@@ -363,6 +364,24 @@ def test_banking_portal_required_policy_is_secret_backed() -> None:
         "TEAMS_WEBHOOK_URL",
     ):
         assert f"- name: {name}" in deployment
+    assert "driver: secrets-store.csi.k8s.io" in deployment
+    assert "secretProviderClass:" in deployment
+    assert "mountPath: /mnt/banking-policy" in deployment
+    assert policy["keyVaultCsi"]["authorizedEmailsObjectName"] == "BANKING-AUTHORIZED-EMAILS"
+    assert policy["keyVaultCsi"]["whitelistedIpsObjectName"] == "BANKING-WHITELISTED-IPS"
+    assert policy["keyVaultCsi"]["teamsWebhookObjectName"] == "teams-webhook-url"
+    for value_name in (
+        "authorizedEmailsObjectName",
+        "whitelistedIpsObjectName",
+        "teamsWebhookObjectName",
+    ):
+        assert f".Values.securityPolicy.keyVaultCsi.{value_name}" in secret_provider
+    for value_name in (
+        "authorizedEmailsKey",
+        "whitelistedIpsKey",
+        "teamsWebhookKey",
+    ):
+        assert f".Values.securityPolicy.{value_name}" in secret_provider
     assert "0.0.0.0/0" not in deployment
 
 
