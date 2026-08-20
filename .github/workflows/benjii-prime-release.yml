@@ -324,7 +324,7 @@ jobs:
             test "$actual" = "$expected"
           done
           kubectl get --raw "/api/v1/namespaces/${{ env.NAMESPACE }}/services/http:${{ env.RELEASE_NAME }}:80/proxy/api/v1/runtime/health" \
-            | grep -q '"status":"healthy"'
+            | grep -q '"status":"ok"'
           probe_json() {
             local url="$1"
             local expected="$2"
