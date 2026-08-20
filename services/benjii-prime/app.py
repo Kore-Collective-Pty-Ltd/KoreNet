@@ -268,6 +268,7 @@ _QUEST_OPEN_PATHS = {
     # (/api/v1/prime/orchestrate, /api/v1/docs/sync, memory writes) stay
     # Quest-enforced, so they require the LICK-signed path.
     "/api/v1/prime/status",
+    "/api/v1/prime/autonomy-policy",
     "/api/v1/prime/desks",
     "/api/v1/prime/desk-brief",
     "/api/v1/mesh/records",
@@ -1203,10 +1204,18 @@ _READ_VERBS = {
     "shadow",
 }
 _COMMIT_WORDS = {
+    "deploy",
     "execute",
+    "patch",
     "pay",
     "payout",
+    "provision",
+    "restart",
+    "rollout",
+    "rotate",
+    "scale",
     "settle",
+    "sign",
     "transfer",
     "approve",
     "release",
@@ -1224,8 +1233,55 @@ _COMMIT_WORDS = {
     "credit",
     "commit",
 }
+_MUTATION_WORDS = {"create", "mutate", "replace", "update", "write"}
+_SENSITIVE_STATE_WORDS = {
+    "account",
+    "balance",
+    "credential",
+    "deployment",
+    "infrastructure",
+    "ledger",
+    "payment",
+    "secret",
+    "settlement",
+    "vault",
+}
 _ARM_WORDS = {"arm", "golive", "launch", "livefire"}
 _ARM_PHRASES = ("go-live", "go live", "live-fire", "live fire")
+
+_AUTONOMY_POLICY = {
+    "enabled": True,
+    "mode": "BOUNDED_SHADOW_AUTONOMY",
+    "autonomousCapabilities": [
+        "monitor",
+        "observe",
+        "query",
+        "diagnose",
+        "validate",
+        "simulate",
+        "rehearse",
+        "test",
+        "collect-evidence",
+        "route-alerts",
+        "prepare-remediation-proposals",
+    ],
+    "gatedCapabilities": [
+        "mint-or-burn",
+        "money-movement",
+        "payment-or-settlement",
+        "ledger-or-vault-mutation",
+        "deployment-or-infrastructure-mutation",
+        "credential-provisioning-or-rotation",
+        "signing-or-approval",
+        "go-live-arming-or-launch",
+    ],
+    "stateChangeGate": {
+        "confirmationPhraseRequired": True,
+        "pnrPreflightRequired": True,
+        "killSwitchSupreme": True,
+        "selfConfirmationForbidden": True,
+    },
+}
 
 
 def _classify_step(action: str, declared_kind: Optional[str]) -> str:
@@ -1235,19 +1291,31 @@ def _classify_step(action: str, declared_kind: Optional[str]) -> str:
     (e.g. "settlement" must NOT match the commit verb "settle"). Precedence is
     arm > commit > read > shadow so the highest-stakes classification wins.
     """
-    if declared_kind:
-        k = declared_kind.strip().lower()
-        if k in {"read", "shadow", "commit", "arm"}:
-            return k
     a = action.lower()
     toks = set(re.findall(r"[a-z]+", a))
     if (toks & _ARM_WORDS) or any(p in a for p in _ARM_PHRASES):
         return "arm"
-    if toks & _COMMIT_WORDS:
+    if (toks & _COMMIT_WORDS) or (
+        (toks & _MUTATION_WORDS) and (toks & _SENSITIVE_STATE_WORDS)
+    ):
         return "commit"
+    if declared_kind:
+        k = declared_kind.strip().lower()
+        if k in {"read", "shadow", "commit", "arm"}:
+            return k
     if toks & _READ_VERBS:
         return "read"
     return "shadow"
+
+
+@app.get("/api/v1/prime/autonomy-policy")
+def autonomy_policy() -> Dict[str, Any]:
+    """Return Benjii Prime's enforceable bounded-autonomy contract."""
+    return {
+        **_AUTONOMY_POLICY,
+        "authorityKoreId": PRIME.authority_kore_id,
+        "timestampUtc": datetime.now(timezone.utc).isoformat(),
+    }
 
 
 class OrchestrateStepIn(BaseModel):
@@ -1322,6 +1390,11 @@ def orchestrate(req: OrchestrateReq) -> Dict[str, Any]:
         "stepCount": len(plan),
         "gatedStepCount": gated,
         "requiresHumanConfirmation": gated > 0,
+        "autonomyPolicy": {
+            "enabled": _AUTONOMY_POLICY["enabled"],
+            "mode": _AUTONOMY_POLICY["mode"],
+            "stateChangeGate": _AUTONOMY_POLICY["stateChangeGate"],
+        },
         "plan": plan,
         "authority_kore_id": PRIME.authority_kore_id,
         "generatedAt": datetime.now(timezone.utc).isoformat(),
@@ -1330,6 +1403,8 @@ def orchestrate(req: OrchestrateReq) -> Dict[str, Any]:
         {
             "eventType": "benjii.orchestration.planned",
             "correlationId": correlation_id,
+            "causationId": correlation_id,
+            "timestampUtc": datetime.now(timezone.utc).isoformat(),
             "objective": req.objective,
             "stepCount": len(plan),
             "gatedStepCount": gated,
