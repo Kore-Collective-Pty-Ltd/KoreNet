@@ -143,7 +143,11 @@ def test_market_upstream_is_exact_allowlisted_koreoracle_contract():
     assert config == {"name": "tier-one-trading-upstreams", "optional": False}
     assert configmap["data"] == {
         "TIER_ONE_MARKET_DATA_URL": "http://koreoracle.korenet.svc.cluster.local:8080",
-        "TIER_ONE_ALLOWED_UPSTREAM_HOSTS": "koreoracle.korenet.svc.cluster.local",
+        "TIER_ONE_DATA_SOURCES_URL": "http://korenet-akskoreneet-cardportal.korenet.svc.cluster.local",
+        "TIER_ONE_ALLOWED_UPSTREAM_HOSTS": (
+            "koreoracle.korenet.svc.cluster.local,"
+            "korenet-akskoreneet-cardportal.korenet.svc.cluster.local"
+        ),
         "TIER_ONE_UPSTREAM_TOKEN_SCOPE": "api://korenet-production/.default",
     }
 

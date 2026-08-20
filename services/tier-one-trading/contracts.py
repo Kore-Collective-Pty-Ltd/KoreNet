@@ -25,6 +25,12 @@ class ActionContract:
 
 PANELS: Final[tuple[PanelContract, ...]] = (
     PanelContract(
+        "data-sources",
+        "Data sources",
+        "TIER_ONE_DATA_SOURCES_URL",
+        "/api/bff/orchestration/data-sources",
+    ),
+    PanelContract(
         "markets",
         "Markets",
         "TIER_ONE_MARKET_DATA_URL",
