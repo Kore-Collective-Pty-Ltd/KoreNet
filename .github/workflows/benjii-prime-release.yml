@@ -215,6 +215,7 @@ jobs:
           # This job generates an offline release/rollback plan. The deployed
           # production overlay still requires the real Service Bus.
           BENJII_ALLOW_INMEMORY: "true"
+          SQGA_ENFORCE: "false"
           AKS_CLUSTER_NAME: akskoreneet
         run: |
           python - <<'PY'
