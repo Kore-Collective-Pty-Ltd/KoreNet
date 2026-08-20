@@ -278,6 +278,7 @@ def create_app(
                 },
                 "eventRouting": {"ready": True if register_security else None},
                 "rbac": {
+                    "enforced": register_security,
                     "requiredRoles": sorted(
                         TIER_ONE_READ_ROLES
                         if request.method in {"GET", "HEAD", "OPTIONS"}
