@@ -106,6 +106,8 @@ def test_kcm1_exposes_only_canonical_read_only_trading_panels() -> None:
     nginx = KCM1_NGINX.read_text(encoding="utf-8")
 
     assert "location = /api/trading/panels" in nginx
+    assert "location = /api/trading/readiness" in nginx
+    assert "tier-one-trading.default.svc.cluster.local/readyz" in nginx
     assert "limit_except GET HEAD { deny all; }" in nginx
     assert (
         "(markets|orders|positions|risk|custody|tokenization|mint-proposals|settlement|audit)"
@@ -114,6 +116,11 @@ def test_kcm1_exposes_only_canonical_read_only_trading_panels() -> None:
     assert "tier-one-trading.default.svc.cluster.local/api/panels/$1" in nginx
     assert "/api/trading/proposals" not in nginx
     assert "/api/trading/workspace" not in nginx
+
+    dashboard = KCM1_DASHBOARD.read_text(encoding="utf-8")
+    assert "fetch('/api/trading/readiness'" in dashboard
+    assert "configuredPanels" in dashboard
+    assert "authenticated records remain in the Trading Platform" in dashboard
 
 
 def test_kcm1_image_has_an_explicit_build_identity_marker() -> None:
