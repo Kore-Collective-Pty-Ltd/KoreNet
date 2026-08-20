@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from datetime import timedelta
 
 os.environ.setdefault("SERVICE_BUS_NAMESPACE_FQDN", "example.servicebus.windows.net")
 os.environ.setdefault("TEAMS_WEBHOOK_URL", "https://example.invalid/teams")
@@ -47,6 +48,21 @@ def test_root_renders_all_canonical_panels():
         b"Audit",
     ):
         assert label in response.data
+
+
+def test_m365_session_uses_bounded_sliding_lifetime(monkeypatch):
+    monkeypatch.setenv("AUTH_SESSION_LIFETIME_HOURS", "8")
+    app = create_app(register_security=False)
+
+    assert app.config["PERMANENT_SESSION_LIFETIME"] == timedelta(hours=8)
+    assert app.config["SESSION_REFRESH_EACH_REQUEST"] is True
+
+
+def test_invalid_m365_session_lifetime_falls_back_to_eight_hours(monkeypatch):
+    monkeypatch.setenv("AUTH_SESSION_LIFETIME_HOURS", "not-a-number")
+    app = create_app(register_security=False)
+
+    assert app.config["PERMANENT_SESSION_LIFETIME"] == timedelta(hours=8)
 
 
 def test_health_declares_no_financial_execution():
