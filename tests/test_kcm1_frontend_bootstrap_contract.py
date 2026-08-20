@@ -10,6 +10,9 @@ INGRESS = ROOT / "deploy" / "k8s" / "ingress" / "korenet-kcm1.ingress.json"
 WORKFLOW = ROOT / ".github" / "workflows" / "kcm1-frontend-bootstrap.yml"
 DOCKERFILE = ROOT / "frontend" / "Dockerfile"
 KCM1_NGINX = ROOT / "frontend" / "nginx.kcm1.conf"
+APP = ROOT / "frontend" / "src" / "App.tsx"
+KCM1_DASHBOARD = ROOT / "frontend" / "src" / "components" / "Kcm1OperationsDashboard.tsx"
+BUILD_WORKFLOW = ROOT / ".github" / "workflows" / "kcm1-frontend-build.yml"
 
 
 def test_kcm1_manifest_is_digest_pinned_and_two_replica() -> None:
@@ -58,6 +61,32 @@ def test_kcm1_image_selects_kcm_proxy_and_keeps_other_api_paths_closed() -> None
     assert "proxy_pass https://api.korenet.cloud;" in nginx
     assert "location /api/" in nginx
     assert "KCM1_DEPENDENCY_API_NOT_CONFIGURED" in nginx
+
+
+def test_kcm1_build_contains_the_complete_operational_route_surface() -> None:
+    app = APP.read_text(encoding="utf-8")
+    dashboard = KCM1_DASHBOARD.read_text(encoding="utf-8")
+    workflow = BUILD_WORKFLOW.read_text(encoding="utf-8")
+
+    for route in (
+        "/monetary-aggregates",
+        "/issuance-controls",
+        "/apex-operations",
+        "/payroll-readiness",
+    ):
+        assert f'path="{route}"' in app
+
+    for marker in (
+        "Monetary operations, treasury and workforce control",
+        "M0-M4 aggregate register",
+        "Mint, burn and tokenization proposals",
+        "Apex Elite operational catalogue",
+        "CryptoHost operations",
+        "Liquidity and positions",
+        "Approvals and audit",
+    ):
+        assert marker in dashboard
+        assert marker in workflow
 
 
 def test_kcm1_bootstrap_is_hash_bound_pnr_gated_and_rolls_back() -> None:
