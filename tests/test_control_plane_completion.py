@@ -372,7 +372,7 @@ def test_sentinel_omniview_is_digest_ready_and_build_only() -> None:
     deployment = (chart / "templates" / "deployment.yaml").read_text(encoding="utf-8")
     workflow = (REPO / ".github" / "workflows" / "sentinel-omniview-console-ci.yml").read_text(encoding="utf-8")
 
-    assert values["image"]["digest"] == ""
+    assert values["image"]["digest"].startswith("sha256:")
     assert ".Values.image.digest" in deployment
     assert values["livenessProbe"]["httpGet"]["path"] == "/health/live"
     assert values["readinessProbe"]["httpGet"]["path"] == "/health/ready"
@@ -391,8 +391,22 @@ def test_kcm1_launch_is_persistent_and_digest_ready() -> None:
     deployment = (chart / "templates" / "deployment.yaml").read_text(encoding="utf-8")
     server = (REPO / "KCM1_LAUNCH" / "app" / "server.js").read_text(encoding="utf-8")
 
-    assert values["image"]["digest"] == ""
+    assert values["image"]["digest"].startswith("sha256:")
     assert ".Values.image.digest" in deployment
     assert 'app.get("/health"' in server
     assert 'if (require.main === module)' in server
     assert "process.exitCode = 1" not in server
+
+
+def test_omegafinal_recovery_images_are_digest_pinned() -> None:
+    charts = REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "charts"
+    expected = {
+        "kcm1-launch": "sha256:ba13189ed31c818e561d85daf6dc68d64a1e7935908bee15cff361544574f292",
+        "sentinel-omniview": "sha256:ca56aeddb4ad3b7f4f7e95f33628d7de9031638576229670babc65165821df4a",
+        "banking": "sha256:3b40a5ef02e0e8c521c0e03384e0de7597e23692e34ac9cb9e1e96c385584769",
+    }
+    for chart, digest in expected.items():
+        values = yaml.safe_load((charts / chart / "values.yaml").read_text(encoding="utf-8"))
+        deployment = (charts / chart / "templates" / "deployment.yaml").read_text(encoding="utf-8")
+        assert values["image"]["digest"] == digest
+        assert ".Values.image.digest" in deployment
