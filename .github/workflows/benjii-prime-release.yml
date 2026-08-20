@@ -63,6 +63,8 @@ env:
   CHART_DIR: Infrastructure/helm/benjii-prime
   NAMESPACE: default
   RELEASE_NAME: benjii-prime
+  STAGING_NAMESPACE: benjii-prime-staging
+  STAGING_RELEASE_NAME: benjii-prime-staging
   CLUSTER: akskoreneet
 
 jobs:
@@ -191,18 +193,21 @@ jobs:
           kubelogin convert-kubeconfig -l azurecli
       - name: Helm upgrade (staging overlay)
         run: |
-          helm upgrade --install ${{ env.RELEASE_NAME }} ${{ env.CHART_DIR }} \
-            -n ${{ env.NAMESPACE }} \
+          helm upgrade --install ${{ env.STAGING_RELEASE_NAME }} ${{ env.CHART_DIR }} \
+            -n ${{ env.STAGING_NAMESPACE }} \
+            --create-namespace \
             -f ${{ env.CHART_DIR }}/values-staging.yaml \
             --set image.tag=${{ needs.build.outputs.image_tag }} \
+            --set config.AKS_NAMESPACE=${{ env.STAGING_NAMESPACE }} \
+            --set config.AKS_RELEASE_NAME=${{ env.STAGING_RELEASE_NAME }} \
             --take-ownership \
             --force-conflicts \
             --wait --timeout 12m
       - name: Staging smoke ╬ô├ç├╢ runtime health + simulation suite
         run: |
-          kubectl -n ${{ env.NAMESPACE }} rollout status deploy/${{ env.RELEASE_NAME }} --timeout=600s
-          POD="$(kubectl get pods -n ${{ env.NAMESPACE }} -l app=benjii-prime -o jsonpath='{.items[0].metadata.name}')"
-          kubectl exec -n ${{ env.NAMESPACE }} "$POD" -- \
+          kubectl -n ${{ env.STAGING_NAMESPACE }} rollout status deploy/${{ env.STAGING_RELEASE_NAME }} --timeout=600s
+          POD="$(kubectl get pods -n ${{ env.STAGING_NAMESPACE }} -l app=benjii-prime -o jsonpath='{.items[0].metadata.name}')"
+          kubectl exec -n ${{ env.STAGING_NAMESPACE }} "$POD" -- \
             python -c "import urllib.request,json; print(urllib.request.urlopen('http://localhost:8080/api/v1/runtime/health').read().decode())"
       - name: Logout
         if: always()
