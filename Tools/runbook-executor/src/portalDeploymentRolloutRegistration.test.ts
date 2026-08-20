@@ -8,8 +8,8 @@ const cases = [
     disable: 'RUNBOOK_DISABLE_KCM2_CARDPORTAL_ROLLOUT_001',
     deployment: 'cardportal',
     container: 'cardportal',
-    imagePrefix: 'korenetsacr.azurecr.io/korenet/cardportal:',
-    rollback: 'korenetsacr.azurecr.io/korenet/cardportal:m365-20260727',
+    imagePrefix: 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:',
+    rollback: 'korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede9',
     spec: 'rb-kcm2-cardportal-rollout-001.yaml',
   },
   {
