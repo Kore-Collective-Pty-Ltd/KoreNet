@@ -44,7 +44,7 @@ namespace KoreNet.API.Controllers
         /// Supports escrow settlements, wire transfers, SWIFT payments with full orchestration
         /// </summary>
         [HttpPost("process-payment")]
-        [AllowAnonymous]
+        [Authorize]
         [ProducesResponseType(typeof(PaymentGatewayResponse), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]

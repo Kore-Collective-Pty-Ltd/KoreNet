@@ -1,0 +1,57 @@
+runbookId: RB-MCP-GOLIVE-SCOPE-ROLLOUT-001
+title: MCP Go-Live Entra Scope Immutable Rollout
+version: "1.0.0"
+status: ACTIVE
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MCP-GOLIVE-SCOPE-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  immutableImageRequired: true
+  rollbackOnFailure: true
+
+target:
+  namespace: korenet-copilot
+  deployment: mcp-golive
+  container: mcp-golive
+  configMap: mcp-golive-config
+  imageRepository: korenetsacr.azurecr.io/mcp/golive
+  desiredScope: api://korenet-production/.default
+
+requiredParameters:
+  - image
+  - rollbackImage
+  - sourceCommit
+  - rollbackOnFailure
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+executionIntent:
+  requestedAction: ROLLOUT_MCP_GOLIVE_SCOPE_REPAIR
+  verificationOnly: false
+  movesMoney: false
+
+verification:
+  - rollbackDigestAttestedByReadyPod
+  - serverSideImageDryRun
+  - serverSideConfigMapDryRun
+  - rolloutStatus
+  - exactTargetDigest
+  - exactKoreNetApiScope
+  - https://mcp-golive.korenet.cloud/healthz
+
+rollback:
+  restoreImage: rollbackImage
+  restoreConfigMapValue: true
+  verifyRollout: true
+
+implementation:
+  executionPath: in-process-exact-target-rollout
+  module: Tools/runbook-executor/src/omegaFinalRolloutRunbook.ts

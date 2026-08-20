@@ -7,6 +7,14 @@ describe('Platform control-plane rollout runbook', () => {
   const source = fs.readFileSync(path.join(__dirname, 'index.ts'), 'utf8');
   const handler = fs.readFileSync(path.join(__dirname, 'platformRolloutRunbook.ts'), 'utf8');
   const dockerfile = fs.readFileSync(path.resolve(__dirname, '..', 'Dockerfile'), 'utf8');
+  const rolloutScript = fs.readFileSync(
+    path.resolve(__dirname, '..', '..', '..', 'Scripts', 'rb_control_planes_rollout_001.py'),
+    'utf8',
+  );
+  const watchdogRelease = fs.readFileSync(
+    path.resolve(__dirname, '..', '..', '..', 'Infrastructure', 'helm', 'releases', 'watchdog.yaml'),
+    'utf8',
+  );
 
   test('registers and dispatches an enabled HIGH non-money runbook', () => {
     expect(source).toContain('runbookId: PLATFORM_ROLLOUT_RUNBOOK_ID');
@@ -65,5 +73,15 @@ describe('Platform control-plane rollout runbook', () => {
       /^COPY Infrastructure\/helm\/korenet-umbrella\/charts\/watchdog \.\/Infrastructure/m,
     );
     expect(dockerfile).toContain('COPY docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml');
+  });
+
+  test('pins Watchdog dry-run and live apply operations to the korenet namespace', () => {
+    expect(rolloutScript).toMatch(
+      /\["kubectl", "-n", WATCHDOG_NAMESPACE, "apply", "--dry-run=server", "-f", "-"\]/,
+    );
+    expect(rolloutScript).toMatch(
+      /\["kubectl", "-n", WATCHDOG_NAMESPACE, "apply", "-f", "-"\]/,
+    );
+    expect(watchdogRelease).toMatch(/service:\r?\n  type: ClusterIP\r?\n  port: 8080\r?\n/);
   });
 });
