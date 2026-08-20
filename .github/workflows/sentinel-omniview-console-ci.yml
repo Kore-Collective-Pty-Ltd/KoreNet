@@ -23,6 +23,8 @@ env:
 jobs:
   build-only:
     runs-on: self-hosted
+    env:
+      AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -45,8 +47,6 @@ jobs:
 
       - name: Azure login (OIDC)
         uses: azure/login@v2
-        env:
-          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
