@@ -241,6 +241,24 @@
   font-size: 0.82rem;
 }
 
+.kcm1-source-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1px;
+  margin-top: 1rem;
+  background: #d9d2c3;
+  border: 1px solid #d9d2c3;
+}
+
+.kcm1-source-grid article { padding: 0.9rem; background: #fffdf8; }
+.kcm1-source-grid strong,
+.kcm1-source-grid span,
+.kcm1-source-grid small { display: block; }
+.kcm1-source-grid span { margin: 0.45rem 0; font-size: 0.7rem; font-weight: 800; }
+.kcm1-source-grid span.active { color: #0b6547; }
+.kcm1-source-grid span.unavailable { color: #9b3d2a; }
+.kcm1-source-grid small { color: #64716c; }
+
 .kcm1-detail-page {
   min-height: 420px;
 }
