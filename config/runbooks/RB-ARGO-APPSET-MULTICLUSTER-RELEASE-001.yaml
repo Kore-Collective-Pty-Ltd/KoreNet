@@ -1,5 +1,5 @@
 runbookId: RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001
-version: "1.2.0"
+version: "1.3.0"
 status: ACTIVE
 title: KoreNet Umbrella Immutable Argo Release
 risk: HIGH
@@ -22,8 +22,8 @@ target:
   registeredDestinations:
     - cluster: akskoreneet
       server: https://kubernetes.default.svc
-  targetRevision: 1ab3e1dcc70b1accbc249079b9594bec8643eda0
-  reviewedRecoveryRevision: a06dcd37fa89dfeb963d6f82860689193f37bfbb
+  targetRevision: ba0ce7ff6824e34e36b48f8cf9edf78ebad2c21d
+  reviewedRecoveryRevision: 8b3eb68e76b8e68274e22efdbe41b3aa6002b974
 
 requiredParameters:
   - targetRevision
@@ -77,12 +77,12 @@ verification:
 
 rollback:
   strategy: restore-applicationSet-targetRevision
-  revision: a06dcd37fa89dfeb963d6f82860689193f37bfbb
+  revision: 8b3eb68e76b8e68274e22efdbe41b3aa6002b974
   trigger: any new failure, count regression, non-decreasing post-sync count, or final health gate failure
   explicitRecoveryAction: RECOVER_KORENET_UMBRELLA_RECOVERY_PIN
   allowedCurrentRevisions:
-    - 1ab3e1dcc70b1accbc249079b9594bec8643eda0
-    - a06dcd37fa89dfeb963d6f82860689193f37bfbb
+    - ba0ce7ff6824e34e36b48f8cf9edf78ebad2c21d
+    - 8b3eb68e76b8e68274e22efdbe41b3aa6002b974
   verification:
     - applicationTargetMatchesRecoveryRevision
     - applicationRevisionMatchesRecoveryRevision
