@@ -21,5 +21,6 @@ describe('KoreOracle repair runbook registration', () => {
     expect(spec).toContain('movesMoney: false');
     expect(spec).toContain('approvalEnvelopeRequired: true');
     expect(spec).toContain('pnrPreflightRequired: true');
+    expect(spec).toContain('Tier One identity');
   });
 });
