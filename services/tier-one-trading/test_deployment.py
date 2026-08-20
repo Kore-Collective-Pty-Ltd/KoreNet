@@ -137,8 +137,8 @@ def test_production_writes_require_postgres_eventbus_and_teams():
     assert env["TIER_ONE_REQUIRE_EVENTBUS"]["value"] == "true"
     assert env["TIER_ONE_REQUIRE_TEAMS"]["value"] == "true"
     assert env["KORENET_PG_CONNECTION_STRING"]["valueFrom"]["secretKeyRef"] == {
-        "name": "mcp-postgres-db",
-        "key": "POSTGRES_CONNECTION_STRING",
+        "name": "korenet-secrets",
+        "key": "KORENET_PG_CONNECTION_STRING",
     }
     assert env["SERVICE_BUS_NAMESPACE_FQDN"]["value"]
     assert env["TEAMS_WEBHOOK_URL"]["valueFrom"]["secretKeyRef"]
