@@ -315,6 +315,7 @@ def main() -> int:
             [
                 "kubectl",
                 "apply",
+                "--server-side",
                 "--dry-run=server",
                 "-f",
                 str(rendered_manifest),
@@ -336,6 +337,7 @@ def main() -> int:
             [
                 "kubectl",
                 "apply",
+                "--server-side",
                 "-f",
                 str(rendered_manifest),
                 "-f",
