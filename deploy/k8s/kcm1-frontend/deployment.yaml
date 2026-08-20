@@ -84,7 +84,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: kcm1-frontend
-          image: korenetsacr.azurecr.io/korenet/controlcenter-frontend@sha256:cd1dc13deede15b119b17d692e4d89da214e8cc5563c3a01bbab514d5253c1c7
+          image: korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:c5cc74fe3386c2c1a5298d1d184df37a67dd27eb283ff9d870203c4e40ef18eb
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -102,9 +102,14 @@ spec:
               cpu: 300m
               memory: 256Mi
           readinessProbe:
-            httpGet:
-              path: /health
-              port: http
+            exec:
+              command:
+                - /bin/sh
+                - -ec
+                - >-
+                  wget -qO- http://127.0.0.1/health | grep -qx healthy &&
+                  ! grep -q 'KoreNet VIP Portal' /usr/share/nginx/html/index.html &&
+                  grep -qi 'KCM1' /usr/share/nginx/html/index.html
             initialDelaySeconds: 3
             periodSeconds: 10
             timeoutSeconds: 3
