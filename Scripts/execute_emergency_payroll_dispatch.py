@@ -208,8 +208,8 @@ def _identity_gate(roster: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def _funding_source(parameters: Dict[str, Any]) -> dict[str, Any]:
-    """Payroll debit must originate from the card-backed vault."""
-    raw = parameters.get("cardsVault")
+    """Payroll debit is treasury-first, with card-backed vault fallback."""
+    raw = parameters.get("treasuryVault") or parameters.get("cardsVault")
     vault = raw if isinstance(raw, dict) else {}
     account = resolve_payroll_source_account(
         str(parameters.get("currency") or "ZAR"),
@@ -219,7 +219,7 @@ def _funding_source(parameters: Dict[str, Any]) -> dict[str, Any]:
         is_ssi_ref=lambda ref: ref.upper().startswith("KORE-STD-SETTLEMENT"),
     )
     return {
-        "required": "CARDS_VAULT",
+        "required": "TREASURY_OR_CARDS_VAULT",
         "vaultId": str(vault.get("vault_id") or "").strip(),
         "resolvedSource": account,
         "resolved": bool(account),
@@ -317,7 +317,7 @@ def _final_trial_plan(
             "Roster identity gate failed (KoreID/passport/biometrics/eSIM/treaty registrations)"
         )
     if not funding["resolved"]:
-        blockers.append("Payroll funding source must resolve to the cards vault")
+        blockers.append("Payroll funding source must resolve to treasury vault (or card vault fallback)")
     if not funding["masterSynced"]:
         blockers.append("Cards vault is not confirmed synced with master")
     if not funding["pairedAndMirrored"]:
@@ -359,9 +359,9 @@ def _final_trial_plan(
             "scope": "ALL_EMPLOYEES",
         },
         {
-            "name": "cards_vault_funding_and_vault_mirror",
+            "name": "treasury_or_cards_vault_funding_and_vault_mirror",
             "status": "READY" if funding["resolved"] and funding["masterSynced"] and funding["pairedAndMirrored"] else "BLOCKED",
-            "fundingSource": "CARDS_VAULT",
+            "fundingSource": "TREASURY_OR_CARDS_VAULT",
         },
         {"name": "canonical_koreid_and_empno", "status": "BLOCKED" if not employee["canonicalKoreIdValid"] else "READY", "mutates": False},
         {"name": "route_choice", "status": "CHOICE_REQUIRED" if route == "CHOICE_REQUIRED" else "READY", "choices": ["KOREID", "ACCOUNT"]},

@@ -50,6 +50,7 @@ if _app_dir not in _sys.path:
     _sys.path.insert(0, _app_dir)
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+from portal_sync_contract import build_sync_summary, sync_http_status  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from flask import Flask, g, jsonify, render_template, request, send_file
 from flask_cors import CORS
@@ -7600,7 +7601,7 @@ def get_payroll_sovereign_purpose():
 
 @app.route("/api/payroll/funding-account", methods=["GET"])
 def get_payroll_funding_account():
-    """Return the vault designated as the payroll funding account (vault_type='VAULT_PAYROLL')."""
+    """Return the vault used as payroll funding source (treasury-first, card-vault fallback)."""
 
     async def _q():
         async with _pool.acquire() as conn:
@@ -7630,7 +7631,7 @@ def set_payroll_funding_account():
     """
     Link a vault as the payroll funding account.
     Body: { "vault_id": "VLT-..." }
-    Clears previous VAULT_PAYROLL vaults and sets the new one.
+    Clears previous VAULT_PAYROLL vault labels and sets the selected vault.
     """
     body = request.get_json(force=True, silent=True) or {}
     vault_id = body.get("vault_id", "").strip()
@@ -18282,6 +18283,39 @@ def _crm_korenet_post(path: str, payload: dict, timeout: int = 8) -> dict:
     return {}
 
 
+def _crm_korenet_post_checked(path: str, payload: dict, timeout: int = 8) -> dict:
+    try:
+        headers = {**_crm_korenet_auth_headers(), "Content-Type": "application/json"}
+        resp = requests.post(
+            f"{_KORENET_API_URL}{path}", json=payload, headers=headers, timeout=timeout
+        )
+        try:
+            body = resp.json()
+        except ValueError:
+            body = {}
+        result = {
+            "name": "korenet-api",
+            "path": path,
+            "ok": resp.ok,
+            "http_status": resp.status_code,
+            "body": body if resp.ok else {},
+        }
+        if not resp.ok:
+            result["error"] = f"KoreNet API returned HTTP {resp.status_code}"
+            log.error("crm sync target rejected path=%s status=%d", path, resp.status_code)
+        return result
+    except Exception as exc:
+        log.error("crm sync target unavailable path=%s error=%s", path, exc)
+        return {
+            "name": "korenet-api",
+            "path": path,
+            "ok": False,
+            "http_status": 0,
+            "body": {},
+            "error": str(exc),
+        }
+
+
 def _crm_korenet_patch(path: str, payload: dict, timeout: int = 8) -> dict:
     try:
         headers = {**_crm_korenet_auth_headers(), "Content-Type": "application/json"}
@@ -18598,7 +18632,8 @@ def _crm_sync_ncd_instruments_blocking() -> dict:
     if not items:
         return {"ok": False, "error": "no NCD instruments available", "upserted": 0}
     upserted, errors = run_async(_crm_upsert_ncd_instruments(items), timeout=300.0)
-    _crm_korenet_post(
+    targets = [
+        _crm_korenet_post_checked(
         "/api/v1/crm/sync/ncd-instruments",
         {
             "source": "crm-portal",
@@ -18608,7 +18643,8 @@ def _crm_sync_ncd_instruments_blocking() -> dict:
                 if i.get("ncd_id") or i.get("isin")
             ],
         },
-    )
+        )
+    ]
     essl_items = []
     for item in items:
         ben = item.get("crm_beneficiary_id") or item.get("beneficiary_id")
@@ -18625,21 +18661,37 @@ def _crm_sync_ncd_instruments_blocking() -> dict:
             }
         )
     if essl_items:
-        _crm_korenet_post(
-            "/api/v1/crm/sync/essl-from-ncd-instruments",
-            {"instruments": essl_items},
+        targets.append(
+            _crm_korenet_post_checked(
+                "/api/v1/crm/sync/essl-from-ncd-instruments",
+                {"instruments": essl_items},
+            )
         )
+    summary = build_sync_summary(
+        attempted=len(items),
+        succeeded=upserted,
+        failures=errors,
+        targets=targets,
+    )
     _crm_audit_log(
         "NCD_INSTRUMENTS_SYNCED",
         "crm-portal",
-        {"fetched": len(items), "upserted": upserted, "errors": len(errors)},
+        {
+            "fetched": len(items),
+            "upserted": upserted,
+            "errors": len(errors),
+            "synchronized": summary["synchronized"],
+            "targets": targets,
+        },
     )
     return {
-        "ok": True,
+        "ok": summary["success"],
         "fetched": len(items),
         "upserted": upserted,
         "errors": errors[:10],
         "error_count": len(errors),
+        "synchronized": summary["synchronized"],
+        "targets": targets,
     }
 
 
@@ -18659,16 +18711,25 @@ KORE_PAYROLL_USD_SOURCE_ACCOUNT = os.environ.get(
 )
 _PAYROLL_SSI_PREFIXES = ("KORE-", "SSI-", "NOSTRO-", "VAULT-")
 
-# Payroll may only be funded from a payroll vault that is backed by a live card
-# instrument, so a disbursement can never debit an unbacked vault balance.
+# Payroll funding is treasury-first, with legacy card-backed payroll vault
+# records still accepted as fallback for compatibility.
 PAYROLL_CARD_VAULT_SQL = (
     "SELECT v.* FROM crm_vaults v "
-    "JOIN crm_instruments i ON i.id = v.instrument_id "
-    "WHERE v.vault_type='VAULT_PAYROLL' AND v.status='ACTIVE' "
+    "LEFT JOIN crm_instruments i ON i.id = v.instrument_id "
+    "WHERE v.status='ACTIVE' "
+    "AND ("
+    "v.vault_type IN ('VAULT_TREASURY','TREASURY_VAULT') "
+    "OR ("
+    "v.vault_type='VAULT_PAYROLL' "
     "AND i.status='ACTIVE' "
     "AND (i.instrument_type LIKE 'CARD_%' "
-    "OR i.instrument_type IN ('ISSUED_CARD','VAULT_BINDING')) "
-    "ORDER BY v.created_at ASC LIMIT 1"
+    "OR i.instrument_type IN ('ISSUED_CARD','VAULT_BINDING'))"
+    ")"
+    ") "
+    "ORDER BY "
+    "CASE WHEN v.vault_type IN ('VAULT_TREASURY','TREASURY_VAULT') THEN 0 ELSE 1 END, "
+    "v.updated_at DESC NULLS LAST, v.created_at DESC "
+    "LIMIT 1"
 )
 
 
@@ -20289,7 +20350,12 @@ def api_ncd_instruments():
 def api_ncd_import():
     """Import/sync all NCD instruments into CRM (portal API or registry file fallback)."""
     result = _crm_sync_ncd_instruments_blocking()
-    status = 200 if result.get("ok") else 503
+    status = sync_http_status(
+        {
+            "success": result.get("ok"),
+            "attempted": result.get("fetched", 0),
+        }
+    )
     return jsonify({"success": result.get("ok", False), **result}), status
 
 
@@ -20297,7 +20363,12 @@ def api_ncd_import():
 def api_sync_ncd_instruments():
     """Full sync of NCD portal instruments into CRM."""
     result = _crm_sync_ncd_instruments_blocking()
-    status = 200 if result.get("ok") else 503
+    status = sync_http_status(
+        {
+            "success": result.get("ok"),
+            "attempted": result.get("fetched", 0),
+        }
+    )
     return jsonify(result), status
 
 
