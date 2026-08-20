@@ -320,6 +320,10 @@
       "type": "http",
       "url": "https://mcp-fabric-proxy.korenet.cloud/mcp"
     },
+    "logicapps-mcp": {
+      "type": "http",
+      "url": "https://mcp-logicapps.korenet.cloud/mcp"
+    },
     "devin-mcp": {
       "type": "http",
       "url": "https://mcp-devin.korenet.cloud/mcp"

@@ -55,7 +55,10 @@ public class AgentApiKeyAuthenticationHandlerTests
         var result = await handler.AuthenticateAsync();
 
         Assert.True(result.Succeeded);
+        Assert.Equal(AgentApiKeyAuthenticationHandler.SchemeName, result.Principal!.Identity!.AuthenticationType);
+        Assert.Equal("agent-api-key", result.Principal.FindFirstValue("auth_method"));
         Assert.Equal("agent-hub-readonly", result.Principal!.FindFirstValue(ClaimTypes.Role));
+        Assert.Equal("hub.read", result.Principal.FindFirstValue("permission"));
     }
 
     [Fact]

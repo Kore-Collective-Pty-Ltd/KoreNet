@@ -351,11 +351,14 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Sending bank notification for transaction: {TransactionId}", request.TransactionId);
 
-                return Ok(new
+                // No real bank notification channel is wired to this endpoint; reporting
+                // notification_sent=true would assert a dispatch that never happened.
+                return StatusCode(501, new
                 {
-                    success = true,
+                    success = false,
+                    error = "NOTIFICATION_CHANNEL_NOT_WIRED",
                     transaction_id = request.TransactionId,
-                    notification_sent = true,
+                    message = "No real bank notification channel is configured; nothing was sent.",
                     timestamp = DateTime.UtcNow.ToString("O")
                 });
             }
@@ -796,25 +799,30 @@ namespace KoreNet.API.Controllers
         public IActionResult RetrieveDepositSlip([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving Deposit Slip for UETR: {Uetr}", request.Uetr);
+            var settlement = GetVerifiedSettlement(request.Uetr, request.KoreId);
+            if (settlement == null)
+            {
+                return SettlementNotVerified(request.Uetr, request.KoreId);
+            }
+
             var docId = $"DS-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             return Ok(new
             {
                 success = true,
                 documentType = "DEPOSIT_SLIP",
                 documentId = docId,
-                uetr = request.Uetr,
-                koreId = request.KoreId,
+                uetr = settlement.Uetr,
+                koreId = settlement.PaymentId,
                 slipNumber = $"DEP-{DateTime.UtcNow:yyyyMMdd}-{docId}",
                 depositType = "INCOMING SWIFT TRANSFER",
-                accountName = request.BeneficiaryName,
-                accountNumber = request.BeneficiaryAccount,
-                amount = request.Amount,
-                currency = request.Currency ?? "CHF",
-                valueDate = request.ValueDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
-                branch = "Makati - Paseo de Roxas",
-                processedBy = request.BankOfficer ?? "CHESKA BUAN",
-                remarks = "CHF NOSTRO CREDIT - NO FX CONVERSION",
-                status = "DEPOSITED",
+                accountName = settlement.CustomerName,
+                accountNumber = settlement.AccountNumber,
+                amount = settlement.Amount,
+                currency = settlement.Currency,
+                valueDate = (settlement.SettledAt ?? settlement.PostedAt ?? settlement.CreatedAt).ToString("yyyy-MM-dd"),
+                processedBy = request.BankOfficer ?? "KORENET OPERATIONS",
+                remarks = settlement.Description ?? "NOSTRO CREDIT",
+                status = settlement.Status,
                 issuedAt = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
             });
@@ -826,28 +834,34 @@ namespace KoreNet.API.Controllers
         public IActionResult RetrieveSwiftScreen([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving SWIFT Screen for UETR: {Uetr}", request.Uetr);
+            var settlement = GetVerifiedSettlement(request.Uetr, request.KoreId);
+            if (settlement == null)
+            {
+                return SettlementNotVerified(request.Uetr, request.KoreId);
+            }
+
             var docId = $"SWS-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             return Ok(new
             {
                 success = true,
                 documentType = "SWIFT_SCREEN",
                 documentId = docId,
-                uetr = request.Uetr,
-                koreId = request.KoreId,
+                uetr = settlement.Uetr,
+                koreId = settlement.PaymentId,
                 screenType = "SWIFT ALLIANCE LITE2 TERMINAL",
                 messageDirection = "OUTGOING",
                 messageType = "MT103",
-                senderBic = request.SenderBic ?? "ABORMETROBANK",
-                receiverBic = request.ReceiverBic ?? "MBTCPHMMXXX",
+                senderBic = request.SenderBic,
+                receiverBic = settlement.BankSwift ?? request.ReceiverBic,
                 networkStatus = "DELIVERED",
                 ackStatus = "ACK RECEIVED",
-                deliveryTime = DateTime.UtcNow.ToString("O"),
+                deliveryTime = (settlement.SettledAt ?? settlement.PostedAt ?? settlement.CreatedAt).ToString("O"),
                 priority = "NORMAL",
-                messageReference = $"SWREF-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                amount = request.Amount,
-                currency = request.Currency ?? "CHF",
-                beneficiaryName = request.BeneficiaryName,
-                status = "SCREEN_CAPTURED",
+                messageReference = settlement.SettlementReference,
+                amount = settlement.Amount,
+                currency = settlement.Currency,
+                beneficiaryName = settlement.CustomerName,
+                status = settlement.Status,
                 issuedAt = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
             });
@@ -859,8 +873,7 @@ namespace KoreNet.API.Controllers
         public IActionResult RetrieveMt900([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving MT900 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
-            var ctx = ResolveBankSideContext(request);
-            if (ctx.BankSide != "sender")
+            if ((request.BankSide ?? "receiver").Trim().ToLowerInvariant() != "sender")
             {
                 return BadRequest(new
                 {
@@ -870,35 +883,41 @@ namespace KoreNet.API.Controllers
                 });
             }
 
+            var settlement = GetVerifiedSettlement(request.Uetr, request.KoreId);
+            if (settlement == null)
+            {
+                return SettlementNotVerified(request.Uetr, request.KoreId);
+            }
+
             var docId = $"MT900-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-            var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
+            var bank = ResolveBankFromBic(settlement.BankSwift);
             var body = new
             {
                 success = true,
                 documentType = "MT900_CONFIRMATION_OF_DEBIT",
                 documentId = docId,
-                bankSide = ctx.BankSide,
-                uetr = request.Uetr,
-                koreId = request.KoreId,
+                bankSide = "sender",
+                uetr = settlement.Uetr,
+                koreId = settlement.PaymentId,
                 messageType = "MT900",
                 documentRole = "ORDERING_DEBIT",
                 retrievalSource = "BANKBRIDGE_RETRIEVE",
-                issuedBy = ctx.Bank.BankName,
-                bankStamp = ctx.Bank.Stamp,
-                bankConnector = ctx.Bank.Connector,
-                accountOwnerBic = ctx.Bic,
-                accountServicerBic = request.SenderBic ?? ctx.Bic,
-                accountId = ctx.AccountNumber,
-                accountName = ctx.AccountName,
+                issuedBy = bank.BankName,
+                bankStamp = bank.Stamp,
+                bankConnector = bank.Connector,
+                accountOwnerBic = settlement.BankSwift,
+                accountServicerBic = settlement.BankSwift ?? request.SenderBic,
+                accountId = settlement.AccountNumber,
+                accountName = settlement.CustomerName,
                 entryDirection = "DEBIT",
                 creditAmount = "0.00",
-                debitAmount = request.Amount,
-                currency,
-                valueDate = request.ValueDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                debitAmount = settlement.Amount,
+                currency = settlement.Currency,
+                valueDate = (settlement.SettledAt ?? settlement.PostedAt ?? settlement.CreatedAt).ToString("yyyy-MM-dd"),
                 entryDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
                 senderReference = request.TransactionRef,
-                relatedReference = request.Reference,
-                status = "DEBIT_CONFIRMED",
+                relatedReference = settlement.SettlementReference,
+                status = settlement.Status,
                 sovereignMode = true,
                 issuedAt = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
@@ -934,7 +953,7 @@ namespace KoreNet.API.Controllers
                 body.sovereignMode,
                 body.issuedAt,
                 body.service,
-                sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
+                sovereignSeal = BuildSovereignSeal(docId, settlement.PaymentId, settlement.Uetr ?? request.Uetr, payloadJson)
             });
         }
         /// <summary>
@@ -944,8 +963,7 @@ namespace KoreNet.API.Controllers
         public IActionResult RetrieveMt910([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving MT910 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
-            var ctx = ResolveBankSideContext(request);
-            if (ctx.BankSide != "receiver")
+            if ((request.BankSide ?? "receiver").Trim().ToLowerInvariant() != "receiver")
             {
                 return BadRequest(new
                 {
@@ -955,35 +973,41 @@ namespace KoreNet.API.Controllers
                 });
             }
 
+            var settlement = GetVerifiedSettlement(request.Uetr, request.KoreId);
+            if (settlement == null)
+            {
+                return SettlementNotVerified(request.Uetr, request.KoreId);
+            }
+
             var docId = $"MT910-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-            var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
+            var bank = ResolveBankFromBic(settlement.BankSwift);
             var body = new
             {
                 success = true,
                 documentType = "MT910_CONFIRMATION_OF_CREDIT",
                 documentId = docId,
-                bankSide = ctx.BankSide,
-                uetr = request.Uetr,
-                koreId = request.KoreId,
+                bankSide = "receiver",
+                uetr = settlement.Uetr,
+                koreId = settlement.PaymentId,
                 messageType = "MT910",
                 documentRole = "BENEFICIARY_CREDIT",
                 retrievalSource = "BANKBRIDGE_RETRIEVE",
-                issuedBy = ctx.Bank.BankName,
-                bankStamp = ctx.Bank.Stamp,
-                bankConnector = ctx.Bank.Connector,
-                accountOwnerBic = ctx.Bic,
-                accountServicerBic = request.SenderBic ?? ctx.Bic,
-                accountId = ctx.AccountNumber,
-                accountName = ctx.AccountName,
+                issuedBy = bank.BankName,
+                bankStamp = bank.Stamp,
+                bankConnector = bank.Connector,
+                accountOwnerBic = settlement.BankSwift,
+                accountServicerBic = settlement.BankSwift ?? request.SenderBic,
+                accountId = settlement.AccountNumber,
+                accountName = settlement.CustomerName,
                 entryDirection = "CREDIT",
-                creditAmount = request.Amount,
+                creditAmount = settlement.Amount,
                 debitAmount = "0.00",
-                currency,
-                valueDate = request.ValueDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                currency = settlement.Currency,
+                valueDate = (settlement.SettledAt ?? settlement.PostedAt ?? settlement.CreatedAt).ToString("yyyy-MM-dd"),
                 entryDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
                 senderReference = request.TransactionRef,
-                relatedReference = request.Reference,
-                status = "CREDIT_CONFIRMED",
+                relatedReference = settlement.SettlementReference,
+                status = settlement.Status,
                 sovereignMode = true,
                 issuedAt = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
@@ -1019,7 +1043,7 @@ namespace KoreNet.API.Controllers
                 body.sovereignMode,
                 body.issuedAt,
                 body.service,
-                sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
+                sovereignSeal = BuildSovereignSeal(docId, settlement.PaymentId, settlement.Uetr ?? request.Uetr, payloadJson)
             });
         }
         /// <summary>
@@ -1029,33 +1053,50 @@ namespace KoreNet.API.Controllers
         public IActionResult RetrieveMt950([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving MT950 for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
+            var settlement = GetVerifiedSettlement(request.Uetr, request.KoreId);
+            if (settlement == null)
+            {
+                return SettlementNotVerified(request.Uetr, request.KoreId);
+            }
+
             var docId = $"MT950-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-            var ctx = ResolveBankSideContext(request);
-            var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
-            var fin = BuildMt950Fin(ctx, request, currency);
+            var bank = ResolveBankFromBic(settlement.BankSwift);
+            var isReceiver = (request.BankSide ?? "receiver").Trim().ToLowerInvariant() != "sender";
+            var entryDirection = isReceiver ? "CREDIT" : "DEBIT";
+            var bankSide = isReceiver ? "receiver" : "sender";
+            var verifiedRequest = new BankBridgeDocumentRequest
+            {
+                Uetr = settlement.Uetr ?? request.Uetr,
+                Amount = settlement.Amount.ToString("F2"),
+                Reference = settlement.SettlementReference,
+                TransactionRef = settlement.SettlementReference,
+                ValueDate = (settlement.SettledAt ?? settlement.PostedAt ?? settlement.CreatedAt).ToString("yyyy-MM-dd"),
+            };
+            var verifiedCtx = new BankSideContext(bankSide, bank, settlement.AccountNumber ?? string.Empty, settlement.CustomerName ?? string.Empty, settlement.BankSwift ?? "FIRNZAJJ", entryDirection);
+            var fin = BuildMt950Fin(verifiedCtx, verifiedRequest, settlement.Currency);
             var body = new
             {
                 success = true,
                 documentType = "MT950_STATEMENT",
                 documentId = docId,
-                bankSide = ctx.BankSide,
-                uetr = request.Uetr,
-                koreId = request.KoreId,
+                bankSide,
+                uetr = settlement.Uetr,
+                koreId = settlement.PaymentId,
                 messageType = "MT950",
-                issuedBy = ctx.Bank.BankName,
-                bankStamp = ctx.Bank.Stamp,
-                bankConnector = ctx.Bank.Connector,
-                accountNumber = ctx.AccountNumber,
-                accountName = ctx.AccountName,
-                accountBic = ctx.Bic,
-                currency,
-                entryDirection = ctx.EntryDirection,
-                statementNumber = $"STM950-{DateTime.UtcNow:yyyyMMdd}-{ctx.BankSide.ToUpper()}",
+                issuedBy = bank.BankName,
+                bankStamp = bank.Stamp,
+                bankConnector = bank.Connector,
+                accountNumber = settlement.AccountNumber,
+                accountName = settlement.CustomerName,
+                accountBic = settlement.BankSwift,
+                currency = settlement.Currency,
+                entryDirection,
+                statementNumber = $"STM950-{DateTime.UtcNow:yyyyMMdd}-{bankSide.ToUpper()}",
                 statementDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
                 swiftFinBlock = fin,
-                creditTotal = ctx.EntryDirection == "CREDIT" ? request.Amount : "0.00",
-                debitTotal = ctx.EntryDirection == "DEBIT" ? request.Amount : "0.00",
-                status = "STATEMENT_ISSUED",
+                creditTotal = entryDirection == "CREDIT" ? settlement.Amount : 0m,
+                debitTotal = entryDirection == "DEBIT" ? settlement.Amount : 0m,
+                status = settlement.Status,
                 sovereignMode = true,
                 issuedAt = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
@@ -1101,10 +1142,14 @@ namespace KoreNet.API.Controllers
                 "Retrieving Payroll MT910 for UETR: {Uetr} Employee: {EmployeeId} Runbook: {RunbookId}",
                 request.Uetr, request.EmployeeId, request.PayrollRunbookId);
 
-            request.BankSide = "receiver";
-            var ctx = ResolveBankSideContext(request);
+            var settlement = GetVerifiedSettlement(request.Uetr, request.KoreId);
+            if (settlement == null)
+            {
+                return SettlementNotVerified(request.Uetr, request.KoreId);
+            }
+
+            var bank = ResolveBankFromBic(settlement.BankSwift);
             var docId = $"MT910-PAY-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-            var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
             var payrollPeriod = request.PayrollPeriod ?? DateTime.UtcNow.ToString("yyyy-MM");
             var employerOfRecord = request.EmployerOfRecord ?? "KORE COLLECTIVE (PTY) LTD";
             var purposeCode = request.PayrollPurposeCode ?? "SOV-SALARY";
@@ -1115,36 +1160,36 @@ namespace KoreNet.API.Controllers
                 documentType = "MT910_CONFIRMATION_OF_CREDIT_PAYROLL",
                 documentId = docId,
                 bankSide = "receiver",
-                uetr = request.Uetr,
-                koreId = request.KoreId,
+                uetr = settlement.Uetr,
+                koreId = settlement.PaymentId,
                 messageType = "MT910",
                 documentRole = "BENEFICIARY_CREDIT_PAYROLL",
                 retrievalSource = "BANKBRIDGE_RETRIEVE_PAYROLL",
-                issuedBy = ctx.Bank.BankName,
-                bankStamp = ctx.Bank.Stamp,
-                bankConnector = ctx.Bank.Connector,
-                accountOwnerBic = ctx.Bic,
-                accountServicerBic = request.SenderBic ?? ctx.Bic,
-                accountId = ctx.AccountNumber,
-                accountName = ctx.AccountName,
+                issuedBy = bank.BankName,
+                bankStamp = bank.Stamp,
+                bankConnector = bank.Connector,
+                accountOwnerBic = settlement.BankSwift,
+                accountServicerBic = settlement.BankSwift ?? request.SenderBic,
+                accountId = settlement.AccountNumber,
+                accountName = settlement.CustomerName,
                 entryDirection = "CREDIT",
-                creditAmount = request.Amount,
+                creditAmount = settlement.Amount,
                 debitAmount = "0.00",
-                currency,
-                valueDate = request.ValueDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                currency = settlement.Currency,
+                valueDate = (settlement.SettledAt ?? settlement.PostedAt ?? settlement.CreatedAt).ToString("yyyy-MM-dd"),
                 entryDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
                 senderReference = request.TransactionRef,
-                relatedReference = request.Reference,
+                relatedReference = settlement.SettlementReference,
                 payrollRunbookId = request.PayrollRunbookId,
                 employeeId = request.EmployeeId,
-                beneficiaryName = request.BeneficiaryName,
-                beneficiaryAccount = request.BeneficiaryAccount,
+                beneficiaryName = settlement.CustomerName,
+                beneficiaryAccount = settlement.AccountNumber,
                 employerOfRecord,
                 payrollPurposeCode = purposeCode,
                 payrollPeriod,
                 t0Settlement = true,
                 settlementClass = "T+0 PAYROLL SOVEREIGN",
-                status = "CREDIT_CONFIRMED_PAYROLL",
+                status = settlement.Status,
                 sovereignMode = true,
                 issuedAt = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
@@ -1189,7 +1234,7 @@ namespace KoreNet.API.Controllers
                 body.sovereignMode,
                 body.issuedAt,
                 body.service,
-                sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
+                sovereignSeal = BuildSovereignSeal(docId, settlement.PaymentId, settlement.Uetr ?? request.Uetr, payloadJson)
             });
         }
 
@@ -1205,48 +1250,66 @@ namespace KoreNet.API.Controllers
                 "Retrieving Payroll MT950 for UETR: {Uetr} Employee: {EmployeeId} Runbook: {RunbookId}",
                 request.Uetr, request.EmployeeId, request.PayrollRunbookId);
 
-            var ctx = ResolveBankSideContext(request);
+            var settlement = GetVerifiedSettlement(request.Uetr, request.KoreId);
+            if (settlement == null)
+            {
+                return SettlementNotVerified(request.Uetr, request.KoreId);
+            }
+
+            var bank = ResolveBankFromBic(settlement.BankSwift);
             var docId = $"MT950-PAY-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-            var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
             var payrollPeriod = request.PayrollPeriod ?? DateTime.UtcNow.ToString("yyyy-MM");
             var employerOfRecord = request.EmployerOfRecord ?? "KORE COLLECTIVE (PTY) LTD";
             var purposeCode = request.PayrollPurposeCode ?? "SOV-SALARY";
-            var fin = BuildPayrollMt950Fin(ctx, request, currency, purposeCode, employerOfRecord, payrollPeriod);
+            var bankSide = (request.BankSide ?? "receiver").Trim().ToLowerInvariant() == "sender" ? "sender" : "receiver";
+            var entryDirection = bankSide == "receiver" ? "CREDIT" : "DEBIT";
+            var verifiedRequest = new PayrollBankBridgeDocumentRequest
+            {
+                Uetr = settlement.Uetr ?? request.Uetr,
+                Amount = settlement.Amount.ToString("F2"),
+                Reference = settlement.SettlementReference,
+                TransactionRef = settlement.SettlementReference,
+                ValueDate = (settlement.SettledAt ?? settlement.PostedAt ?? settlement.CreatedAt).ToString("yyyy-MM-dd"),
+                EmployeeId = request.EmployeeId,
+                BeneficiaryName = settlement.CustomerName,
+            };
+            var verifiedCtx = new BankSideContext(bankSide, bank, settlement.AccountNumber ?? string.Empty, settlement.CustomerName ?? string.Empty, settlement.BankSwift ?? "FIRNZAJJ", entryDirection);
+            var fin = BuildPayrollMt950Fin(verifiedCtx, verifiedRequest, settlement.Currency, purposeCode, employerOfRecord, payrollPeriod);
 
             var body = new
             {
                 success = true,
                 documentType = "MT950_STATEMENT_PAYROLL",
                 documentId = docId,
-                bankSide = ctx.BankSide,
-                uetr = request.Uetr,
-                koreId = request.KoreId,
+                bankSide,
+                uetr = settlement.Uetr,
+                koreId = settlement.PaymentId,
                 messageType = "MT950",
                 documentRole = "PAYROLL_STATEMENT",
                 retrievalSource = "BANKBRIDGE_RETRIEVE_PAYROLL",
-                issuedBy = ctx.Bank.BankName,
-                bankStamp = ctx.Bank.Stamp,
-                bankConnector = ctx.Bank.Connector,
-                accountNumber = ctx.AccountNumber,
-                accountName = ctx.AccountName,
-                accountBic = ctx.Bic,
-                currency,
-                entryDirection = ctx.EntryDirection,
-                statementNumber = $"STM950-PAY-{DateTime.UtcNow:yyyyMMdd}-{ctx.BankSide.ToUpper()}",
+                issuedBy = bank.BankName,
+                bankStamp = bank.Stamp,
+                bankConnector = bank.Connector,
+                accountNumber = settlement.AccountNumber,
+                accountName = settlement.CustomerName,
+                accountBic = settlement.BankSwift,
+                currency = settlement.Currency,
+                entryDirection,
+                statementNumber = $"STM950-PAY-{DateTime.UtcNow:yyyyMMdd}-{bankSide.ToUpper()}",
                 statementDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
                 swiftFinBlock = fin,
-                creditTotal = ctx.EntryDirection == "CREDIT" ? request.Amount : "0.00",
-                debitTotal = ctx.EntryDirection == "DEBIT" ? request.Amount : "0.00",
+                creditTotal = entryDirection == "CREDIT" ? settlement.Amount : 0m,
+                debitTotal = entryDirection == "DEBIT" ? settlement.Amount : 0m,
                 payrollRunbookId = request.PayrollRunbookId,
                 employeeId = request.EmployeeId,
-                beneficiaryName = request.BeneficiaryName,
-                beneficiaryAccount = request.BeneficiaryAccount,
+                beneficiaryName = settlement.CustomerName,
+                beneficiaryAccount = settlement.AccountNumber,
                 employerOfRecord,
                 payrollPurposeCode = purposeCode,
                 payrollPeriod,
                 t0Settlement = true,
                 settlementClass = "T+0 PAYROLL SOVEREIGN",
-                status = "STATEMENT_ISSUED_PAYROLL",
+                status = settlement.Status,
                 sovereignMode = true,
                 issuedAt = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
@@ -1289,7 +1352,7 @@ namespace KoreNet.API.Controllers
                 body.sovereignMode,
                 body.issuedAt,
                 body.service,
-                sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
+                sovereignSeal = BuildSovereignSeal(docId, settlement.PaymentId, settlement.Uetr ?? request.Uetr, payloadJson)
             });
         }
 
@@ -1336,42 +1399,46 @@ namespace KoreNet.API.Controllers
         public IActionResult RetrieveStatementExtract([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving Statement Extract for UETR: {Uetr} side: {Side}", request.Uetr, request.BankSide);
+            var settlement = GetVerifiedSettlement(request.Uetr, request.KoreId);
+            if (settlement == null)
+            {
+                return SettlementNotVerified(request.Uetr, request.KoreId);
+            }
+
             var docId = $"STX-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-            var ctx = ResolveBankSideContext(request);
-            var currency = string.IsNullOrWhiteSpace(request.Currency) ? ctx.Bank.DefaultCurrency : request.Currency;
-            var statementLine = ctx.EntryDirection == "CREDIT"
-                ? (string.IsNullOrWhiteSpace(request.Reference)
-                    ? $"CREDIT {request.Amount} {currency}"
-                    : request.Reference)
-                : (string.IsNullOrWhiteSpace(request.Reference)
-                    ? $"DEBIT {request.Amount} {currency}"
-                    : $"DEBIT {request.Reference}");
+            var bank = ResolveBankFromBic(settlement.BankSwift);
+            var isReceiver = (request.BankSide ?? "receiver").Trim().ToLowerInvariant() != "sender";
+            var bankSide = isReceiver ? "receiver" : "sender";
+            var entryDirection = isReceiver ? "CREDIT" : "DEBIT";
+            var statementLine = string.IsNullOrWhiteSpace(settlement.SettlementReference)
+                ? $"{entryDirection} {settlement.Amount} {settlement.Currency}"
+                : settlement.SettlementReference;
             var body = new
             {
                 success = true,
                 documentType = "STATEMENT_EXTRACT",
                 documentId = docId,
-                bankSide = ctx.BankSide,
-                uetr = request.Uetr,
-                koreId = request.KoreId,
-                statementNumber = $"STM-{DateTime.UtcNow:yyyyMMdd}-{ctx.BankSide.ToUpper()}",
-                accountNumber = ctx.AccountNumber,
-                accountName = ctx.AccountName,
-                accountBic = ctx.Bic,
+                bankSide,
+                uetr = settlement.Uetr,
+                koreId = settlement.PaymentId,
+                statementNumber = $"STM-{DateTime.UtcNow:yyyyMMdd}-{bankSide.ToUpper()}",
+                accountNumber = settlement.AccountNumber,
+                accountName = settlement.CustomerName,
+                accountBic = settlement.BankSwift,
                 statementDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
                 statementLineDescription = statementLine,
-                entryDirection = ctx.EntryDirection,
+                entryDirection,
                 openingBalance = request.BalanceBefore,
                 closingBalance = request.BalanceAfter,
-                currency,
+                currency = settlement.Currency,
                 entryCount = 1,
-                creditTotal = ctx.EntryDirection == "CREDIT" ? request.Amount : "0.00",
-                debitTotal = ctx.EntryDirection == "DEBIT" ? request.Amount : "0.00",
-                bankName = ctx.Bank.BankName,
-                bankStamp = ctx.Bank.Stamp,
-                bankConnector = ctx.Bank.Connector,
+                creditTotal = entryDirection == "CREDIT" ? settlement.Amount : 0m,
+                debitTotal = entryDirection == "DEBIT" ? settlement.Amount : 0m,
+                bankName = bank.BankName,
+                bankStamp = bank.Stamp,
+                bankConnector = bank.Connector,
                 sovereignMode = true,
-                status = "STATEMENT_ISSUED",
+                status = settlement.Status,
                 issuedAt = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
             };
@@ -1404,7 +1471,7 @@ namespace KoreNet.API.Controllers
                 body.status,
                 body.issuedAt,
                 body.service,
-                sovereignSeal = BuildSovereignSeal(docId, request.KoreId, request.Uetr, payloadJson)
+                sovereignSeal = BuildSovereignSeal(docId, settlement.PaymentId, settlement.Uetr ?? request.Uetr, payloadJson)
             });
         }
         /// <summary>
@@ -1414,28 +1481,33 @@ namespace KoreNet.API.Controllers
         public IActionResult RetrieveTransferSlip([FromBody] BankBridgeDocumentRequest? request)
         {
             request ??= new BankBridgeDocumentRequest();
-            request.ApplyDocumentDefaults();
             _logger.LogInformation("Retrieving Transfer Slip for UETR: {Uetr}", request.Uetr);
+            var settlement = GetVerifiedSettlement(request.Uetr, request.KoreId);
+            if (settlement == null)
+            {
+                return SettlementNotVerified(request.Uetr, request.KoreId);
+            }
+
             var docId = $"TS-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             return Ok(new
             {
                 success = true,
                 documentType = "TRANSFER_SLIP",
                 documentId = docId,
-                uetr = request.Uetr,
-                koreId = request.KoreId,
+                uetr = settlement.Uetr,
+                koreId = settlement.PaymentId,
                 slipNumber = $"TRF-{DateTime.UtcNow:yyyyMMdd}-{docId}",
                 transferType = request.SettlementType ?? "NOSTRO INTRABANK",
                 senderName = request.SenderName ?? "KORE COLLECTIVE (PTY) LTD",
-                senderAccount = request.SenderAccount ?? "KORENET-METROBANK-NOSTRO-CHF-001",
-                beneficiaryName = request.BeneficiaryName,
-                beneficiaryAccount = request.BeneficiaryAccount,
-                amount = request.Amount,
-                currency = request.Currency ?? "CHF",
-                valueDate = request.ValueDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
-                reference = request.Reference ?? "Payment for purchase of securities",
-                bankOfficer = request.BankOfficer ?? "CHESKA BUAN",
-                status = "TRANSFER_COMPLETED",
+                senderAccount = request.SenderAccount,
+                beneficiaryName = settlement.CustomerName,
+                beneficiaryAccount = settlement.AccountNumber,
+                amount = settlement.Amount,
+                currency = settlement.Currency,
+                valueDate = (settlement.SettledAt ?? settlement.PostedAt ?? settlement.CreatedAt).ToString("yyyy-MM-dd"),
+                reference = settlement.SettlementReference,
+                bankOfficer = request.BankOfficer ?? "KORENET OPERATIONS",
+                status = settlement.Status,
                 issuedAt = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
             });
@@ -1447,28 +1519,33 @@ namespace KoreNet.API.Controllers
         public IActionResult RetrieveBankSlip([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving Bank Slip for UETR: {Uetr}", request.Uetr);
+            var settlement = GetVerifiedSettlement(request.Uetr, request.KoreId);
+            if (settlement == null)
+            {
+                return SettlementNotVerified(request.Uetr, request.KoreId);
+            }
+
             var docId = $"BS-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             return Ok(new
             {
                 success = true,
                 documentType = "BANK_SLIP",
                 documentId = docId,
-                uetr = request.Uetr,
-                koreId = request.KoreId,
+                uetr = settlement.Uetr,
+                koreId = settlement.PaymentId,
                 slipType = "CREDIT ADVICE / BANK SLIP",
                 slipNumber = $"BSLIP-{DateTime.UtcNow:yyyyMMdd}-{docId}",
-                accountName = request.BeneficiaryName,
-                accountNumber = request.BeneficiaryAccount,
-                creditAmount = request.Amount,
-                currency = request.Currency ?? "CHF",
-                valueDate = request.ValueDate ?? DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                accountName = settlement.CustomerName,
+                accountNumber = settlement.AccountNumber,
+                creditAmount = settlement.Amount,
+                currency = settlement.Currency,
+                valueDate = (settlement.SettledAt ?? settlement.PostedAt ?? settlement.CreatedAt).ToString("yyyy-MM-dd"),
                 senderName = request.SenderName ?? "KORE COLLECTIVE (PTY) LTD",
-                reference = request.Reference ?? "Payment for purchase of securities",
+                reference = settlement.SettlementReference,
                 transactionRef = request.TransactionRef,
-                bankOfficer = request.BankOfficer ?? "CHESKA BUAN",
-                branch = "Makati - Paseo de Roxas",
-                notice = "Funds received in CHF as instructed. NO automatic foreign exchange conversion applied.",
-                status = "CREDITED",
+                bankOfficer = request.BankOfficer ?? "KORENET OPERATIONS",
+                notice = "Funds received as instructed.",
+                status = settlement.Status,
                 issuedAt = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
             });
@@ -1480,24 +1557,30 @@ namespace KoreNet.API.Controllers
         public IActionResult RetrieveAckReply([FromBody] BankBridgeDocumentRequest request)
         {
             _logger.LogInformation("Retrieving ACK Reply for UETR: {Uetr}", request.Uetr);
+            var settlement = GetVerifiedSettlement(request.Uetr, request.KoreId);
+            if (settlement == null)
+            {
+                return SettlementNotVerified(request.Uetr, request.KoreId);
+            }
+
             var docId = $"ACK-{Guid.NewGuid().ToString()[..8].ToUpper()}";
             return Ok(new
             {
                 success = true,
                 documentType = "ACK_REPLY",
                 documentId = docId,
-                uetr = request.Uetr,
-                koreId = request.KoreId,
+                uetr = settlement.Uetr,
+                koreId = settlement.PaymentId,
                 ackType = "SWIFT NETWORK ACK",
                 originalMessageType = "MT103",
-                senderBic = request.SenderBic ?? "ABORMETROBANK",
-                receiverBic = request.ReceiverBic ?? "MBTCPHMMXXX",
-                networkReference = $"ACK-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                ackTimestamp = DateTime.UtcNow.ToString("O"),
+                senderBic = request.SenderBic,
+                receiverBic = settlement.BankSwift ?? request.ReceiverBic,
+                networkReference = settlement.SettlementReference,
+                ackTimestamp = (settlement.SettledAt ?? settlement.PostedAt ?? settlement.CreatedAt).ToString("O"),
                 deliveryStatus = "DELIVERED",
                 reasonCode = "000",
                 reasonDescription = "Message accepted and delivered to receiver",
-                status = "ACK_CONFIRMED",
+                status = settlement.Status,
                 issuedAt = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
             });
@@ -1642,19 +1725,17 @@ namespace KoreNet.API.Controllers
         public IActionResult VerifyAccount([FromBody] AccountVerificationRequest request)
         {
             _logger.LogInformation("Verifying account: {AccountNumber} at {BankCode}", request.AccountNumber, request.BankCode);
-            return Ok(new
+            // No real account-verification service (bank lookup / account-name-match API) is wired
+            // here; reporting status=VERIFIED for whatever the caller supplied would fabricate a
+            // verification that never happened.
+            return StatusCode(501, new
             {
-                success = true,
+                success = false,
+                error = "ACCOUNT_VERIFICATION_NOT_WIRED",
                 accountNumber = request.AccountNumber,
-                accountName = request.AccountName ?? "VERIFIED ACCOUNT HOLDER",
                 bankCode = request.BankCode,
-                bankName = request.BankName ?? "Verified Bank",
-                swiftCode = request.SwiftCode ?? request.BankCode,
-                country = request.Country ?? "ZA",
-                accountType = request.AccountType ?? "CURRENT",
-                currency = request.Currency ?? "ZAR",
-                status = "VERIFIED",
-                verifiedAt = DateTime.UtcNow.ToString("O"),
+                message = "No real account-verification service is configured; this account has not been verified.",
+                timestamp = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
             });
         }
@@ -1711,19 +1792,15 @@ namespace KoreNet.API.Controllers
         public IActionResult ForcePosting([FromBody] ForcePostingRequest request)
         {
             _logger.LogInformation("Force posting transaction: {TransactionId}", request.TransactionId);
-            return Ok(new
+            // No real GL-posting write path exists behind this endpoint; reporting
+            // postingStatus=POSTED/glPosted=true with a minted ledgerEntry would assert a real
+            // general-ledger mutation that never occurred.
+            return StatusCode(501, new
             {
-                success = true,
+                success = false,
+                error = "GL_POSTING_NOT_WIRED",
                 transactionId = request.TransactionId,
-                postingStatus = "POSTED",
-                glPosted = true,
-                postedAt = DateTime.UtcNow.ToString("O"),
-                ledgerEntry = $"GL-{Guid.NewGuid().ToString()[..8].ToUpper()}",
-                debitAccount = request.DebitAccount ?? "NOSTRO-MAIN",
-                creditAccount = request.CreditAccount ?? "CLIENT-SETTLEMENT",
-                amount = request.Amount ?? "0.00",
-                currency = request.Currency ?? "ZAR",
-                reference = request.Reference ?? "FORCE_POSTED",
+                message = "No real GL-posting service is configured; no ledger entry was created.",
                 service = "BankBridge"
             });
         }
@@ -1734,16 +1811,26 @@ namespace KoreNet.API.Controllers
         public IActionResult GetVisibility(string transactionId)
         {
             _logger.LogInformation("Checking visibility for transaction: {TransactionId}", transactionId);
+            var settlement = _dbContext.SettlementTransactions
+                .FirstOrDefault(t => t.Id.ToString() == transactionId || t.Uetr == transactionId || t.PaymentId == transactionId);
+            if (settlement == null)
+            {
+                return NotFound(new { success = false, error = "transaction_not_found", transactionId });
+            }
+
+            var apoState = settlement.GlPosted && string.Equals(settlement.Status, "SETTLED", StringComparison.OrdinalIgnoreCase)
+                ? "SPENDABLE"
+                : settlement.GlPosted ? "AVAILABLE" : "DEPENDABLE";
             return Ok(new
             {
                 success = true,
                 transactionId,
                 visible = true,
-                apoState = "SPENDABLE",
+                apoState,
                 pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-                bankVisible = true,
-                ledgerVisible = true,
-                clientVisible = true,
+                bankVisible = settlement.GlPosted,
+                ledgerVisible = settlement.GlPosted,
+                clientVisible = settlement.GlPosted,
                 lastChecked = DateTime.UtcNow.ToString("O"),
                 service = "BankBridge"
             });

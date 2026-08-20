@@ -1091,7 +1091,8 @@ sentinel-omniview:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/sentinel-omniview
-    tag: 77.7.7
+    tag: 7.7.7
+    digest: "sha256:ca56aeddb4ad3b7f4f7e95f33628d7de9031638576229670babc65165821df4a"
   service:
     type: ClusterIP
     httpPort: 80
@@ -3467,8 +3468,8 @@ teams-approval-integration:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/teams-approval-integration
-    tag: "7.7.7"
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: deploy-20260613-prime-infinity
     pullPolicy: Always
   serviceAccount:
     create: false
