@@ -1,0 +1,172 @@
+schema: korenet.first13.proposals.reg-exec.pack/v1
+createdAtUtc: "2026-08-20T00:00:00Z"
+mode: FAIL_CLOSED
+summary:
+  requestedAction: "register and execute first 13 proposals"
+  actualActionFromWorkspace: "prepared registration+execution pack only"
+  executionPerformed: false
+  reasonExecutionNotPerformed: "Tier-2/state-changing runbook execution requires external runbook-executor gate (confirmation phrase + PNR preflight + signed approval envelope)."
+
+first13:
+  - order: 1
+    file: config/migration/rb-krn-cont-migration-001.step9-import.proposal.yaml
+    proposalId: RB-KRN-CONT-MIGRATION-001.step9.import
+    runbookId: RB-KRN-CONT-MIGRATION-001
+    status: DRAFT
+    registeredInExecutor: false
+    confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KRN-CONT-MIGRATION-001"
+    executableNow: false
+    blockers:
+      - orchestrator_ratified_by_human_via_PR=false
+      - runbook_registered_in_executor=false
+      - pnr_preflight_required
+
+  - order: 2
+    file: config/migration/rb-krn-cont-migration-001.executor-deploy.proposal.yaml
+    proposalId: RB-KRN-CONT-MIGRATION-001.executor.deploy
+    runbookId: RB-KRN-EXECUTOR-DEPLOY-001
+    status: DRAFT
+    registeredInExecutor: false
+    confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KRN-EXECUTOR-DEPLOY-001"
+    executableNow: false
+    blockers:
+      - executor_image_built_and_pushed=false
+      - image_digest_pinned=false
+      - pnr_preflight_required
+
+  - order: 3
+    file: config/vaults/koreid-vault-provisioning.proposal.yaml
+    proposalId: KOREID-VAULT-PROVISIONING-001
+    status: DRAFT
+    reviewStatus: UNDER_REVIEW
+    runbookId: null
+    registeredInExecutor: false
+    executableNow: false
+    blockers:
+      - proposal_only_no_bound_runbook
+      - human_ratification_via_PR=false
+
+  - order: 4
+    file: config/runbooks/RB-DOCS-SHAREPOINT-MIGRATION-001.yaml
+    runbookId: RB-DOCS-SHAREPOINT-MIGRATION-001
+    status: PROPOSED_NOT_REGISTERED
+    registration:
+      executorRegistered: false
+      executable: false
+    confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DOCS-SHAREPOINT-MIGRATION-001"
+    executableNow: false
+    blockers:
+      - executorRegistered=false
+      - executable=false
+      - pnr_preflight_required
+
+  - order: 5
+    file: config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml
+    runbookId: RB-VAULT-OWNERSHIP-BACKFILL-001
+    status: PROPOSED
+    confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-VAULT-OWNERSHIP-BACKFILL-001"
+    executableNow: false
+    blockers:
+      - proposal_state_not_executable
+      - pnr_preflight_required
+
+  - order: 6
+    file: config/runbooks/treasury-funding-executor.contract.yaml
+    contractId: TREASURY-FUNDING-EXECUTOR-CONTRACT-001
+    status: DRAFT
+    runbookId: null
+    executableNow: false
+    blockers:
+      - contract_spec_only
+      - no_direct_executor_binding
+
+  - order: 7
+    file: config/runbooks/RB-CARD-NONACTIVE-ARCHIVE-001.yaml
+    runbookId: RB-CARD-NONACTIVE-ARCHIVE-001
+    status: DRAFT
+    executable: false
+    disabledForExecution: true
+    confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CARD-NONACTIVE-ARCHIVE-001"
+    executableNow: false
+    blockers:
+      - executable=false
+      - disabledForExecution=true
+
+  - order: 8
+    file: config/runbooks/rb-card-sync-evidence-001.yaml
+    runbookId: RB-CARD-SYNC-EVIDENCE-001
+    status: DRAFT
+    executable: false
+    disabledForExecution: true
+    confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CARD-SYNC-EVIDENCE-001"
+    executableNow: false
+    blockers:
+      - executable=false
+      - disabledForExecution=true
+
+  - order: 9
+    file: config/runbooks/RB-CRONJOB-SUSPEND-DUPLICATE-001.yaml
+    runbookId: RB-CRONJOB-SUSPEND-DUPLICATE-001
+    status: DRAFT
+    confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CRONJOB-SUSPEND-DUPLICATE-001"
+    executableNow: false
+    blockers:
+      - proposal_state_not_executable
+      - pnr_preflight_required
+
+  - order: 10
+    file: config/runbooks/rb-krn-cont-migration-001.yaml
+    runbookId: RB-KRN-CONT-MIGRATION-001
+    status: DRAFT
+    executable: false
+    disabledForExecution: true
+    confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KRN-CONT-MIGRATION-001"
+    executableNow: false
+    blockers:
+      - executable=false
+      - disabledForExecution=true
+
+  - order: 11
+    file: config/runbooks/rb-krn-domain-migration-001.yaml
+    runbookId: RB-KRN-DOMAIN-MIGRATION-001
+    status: DRAFT
+    executable: false
+    disabledForExecution: true
+    confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KRN-DOMAIN-MIGRATION-001"
+    executableNow: false
+    blockers:
+      - executable=false
+      - disabledForExecution=true
+
+  - order: 12
+    file: config/runbooks/rb-krn-split-brain-converge-001.yaml
+    runbookId: RB-KRN-SPLIT-BRAIN-CONVERGE-001
+    status: DRAFT
+    registrationOnly: true
+    disabledForExecution: true
+    confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KRN-SPLIT-BRAIN-CONVERGE-001"
+    executableNow: false
+    blockers:
+      - registrationOnly=true
+      - disabledForExecution=true
+
+  - order: 13
+    file: config/runbooks/rb-krn-vault-fund-001.execution-checklist.yaml
+    checklistId: RB-KRN-VAULT-FUND-001-EXECUTION-CHECKLIST-001
+    status: DRAFT
+    runbookId: RB-KRN-VAULT-FUND-001
+    executableNow: false
+    blockers:
+      - checklist_only
+      - requires separate runbook enablement and external gate
+
+requiredExternalGateForAnyExecution:
+  - exact_confirmation_phrase_per_runbook
+  - pnr_preflight_pass
+  - kill_switch_clear
+  - valid_signed_approval_envelope
+  - runbook_registered_and_enabled_in_executor
+
+notes:
+  - "This pack does not certify execution; it prepares deterministic operator handoff."
+  - "No money movement, settlement mutation, or vault mutation was executed from this workspace."
