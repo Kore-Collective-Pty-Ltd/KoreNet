@@ -249,6 +249,8 @@ def test_release_workflow_isolates_staging_from_production() -> None:
     assert "-n ${{ env.STAGING_NAMESPACE }}" in workflow
     assert "--set config.AKS_NAMESPACE=${{ env.STAGING_NAMESPACE }}" in workflow
     assert "--set config.AKS_RELEASE_NAME=${{ env.STAGING_RELEASE_NAME }}" in workflow
+    assert "rollout status deploy/benjii-prime --timeout=600s" in workflow
+    assert "rollout status deploy/${{ env.STAGING_RELEASE_NAME }}" not in workflow
 
 
 def test_verify_lineage_accepts_direct_genesis_anchor(client_and_app) -> None:
