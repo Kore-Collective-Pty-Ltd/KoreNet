@@ -119,8 +119,8 @@ spec:
             - name: KORENET_PG_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
-                  name: mcp-postgres-db
-                  key: POSTGRES_CONNECTION_STRING
+                  name: korenet-secrets
+                  key: KORENET_PG_CONNECTION_STRING
             - name: SERVICE_BUS_NAMESPACE_FQDN
               value: korenet-servicebus.servicebus.windows.net
             - name: TEAMS_WEBHOOK_URL
