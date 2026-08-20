@@ -44,6 +44,10 @@ const Kcm1OperationsDashboard: React.FC = () => {
     state: 'checking',
     detail: 'Checking the KCM1 platform health contract',
   });
+  const [orchestrator, setOrchestrator] = useState<PlatformProbe>({
+    state: 'checking',
+    detail: 'Checking the Unify orchestration contract',
+  });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -63,6 +67,21 @@ const Kcm1OperationsDashboard: React.FC = () => {
         }
       });
 
+    fetch('/api/unify/health', { signal: controller.signal })
+      .then(async (response) => {
+        const body = (await response.text()).trim().toLowerCase();
+        if (response.ok && body.includes('healthy')) {
+          setOrchestrator({ state: 'available', detail: 'Unify accounts orchestrator verified' });
+          return;
+        }
+        setOrchestrator({ state: 'degraded', detail: `Unify returned HTTP ${response.status}` });
+      })
+      .catch((error: Error) => {
+        if (error.name !== 'AbortError') {
+          setOrchestrator({ state: 'degraded', detail: 'Unify orchestration evidence is unavailable' });
+        }
+      });
+
     return () => controller.abort();
   }, []);
 
@@ -77,9 +96,15 @@ const Kcm1OperationsDashboard: React.FC = () => {
             controlled issuance proposals and payroll readiness.
           </p>
         </div>
-        <div className={`kcm1-platform-state ${platform.state}`}>
-          <span>{platform.state === 'available' ? 'AVAILABLE' : platform.state.toUpperCase()}</span>
-          <strong>{platform.detail}</strong>
+        <div className="kcm1-state-stack">
+          <div className={`kcm1-platform-state ${platform.state}`}>
+            <span>KCM1 {platform.state === 'available' ? 'AVAILABLE' : platform.state.toUpperCase()}</span>
+            <strong>{platform.detail}</strong>
+          </div>
+          <div className={`kcm1-platform-state ${orchestrator.state}`}>
+            <span>UNIFY {orchestrator.state === 'available' ? 'AVAILABLE' : orchestrator.state.toUpperCase()}</span>
+            <strong>{orchestrator.detail}</strong>
+          </div>
         </div>
       </section>
 
