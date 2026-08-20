@@ -22,6 +22,22 @@ def test_kcm1_manifest_is_digest_pinned_and_two_replica() -> None:
     assert service["metadata"]["name"] == "kcm1-frontend"
 
 
+def test_kcm1_readiness_rejects_generic_vip_portal_content() -> None:
+    documents = [
+        item
+        for item in yaml.safe_load_all(MANIFEST.read_text(encoding="utf-8"))
+        if item
+    ]
+    deployment = next(item for item in documents if item["kind"] == "Deployment")
+    readiness = deployment["spec"]["template"]["spec"]["containers"][0][
+        "readinessProbe"
+    ]
+    command = " ".join(readiness["exec"]["command"])
+
+    assert "KoreNet VIP Portal" in command
+    assert "grep -qi 'KCM1'" in command
+
+
 def test_kcm1_desired_ingress_targets_dedicated_service() -> None:
     ingress = json.loads(INGRESS.read_text(encoding="utf-8"))
     backend = ingress["spec"]["rules"][0]["http"]["paths"][0]["backend"]["service"]
