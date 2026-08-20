@@ -44,7 +44,10 @@ def test_deployment_is_immutable_nonroot_and_resource_bounded():
     pod = deployment["spec"]["template"]["spec"]
     container = pod["containers"][0]
 
-    assert "@sha256:REPLACE_WITH_APPROVED_DIGEST" in container["image"]
+    assert container["image"].startswith(
+        "korenetsacr.azurecr.io/korenet/tier-one-trading@sha256:"
+    )
+    assert "REPLACE_WITH" not in container["image"]
     assert pod["securityContext"]["runAsNonRoot"] is True
     assert container["securityContext"]["readOnlyRootFilesystem"] is True
     assert container["securityContext"]["capabilities"]["drop"] == ["ALL"]
@@ -107,6 +110,21 @@ def test_m365_login_uses_shared_portal_auth_credentials():
             "name": "korenet-portal-auth",
             "key": name,
         }
+
+
+def test_deployment_configures_durable_m365_sessions():
+    deployment = next(
+        document
+        for document in load_documents(MANIFEST)
+        if document["kind"] == "Deployment"
+    )
+    environment = {
+        item["name"]: item.get("value")
+        for item in deployment["spec"]["template"]["spec"]["containers"][0]["env"]
+    }
+
+    assert environment["AUTH_SESSION_LIFETIME_HOURS"] == "8"
+    assert environment["AUTH_SESSION_COOKIE_SAMESITE"] == "Lax"
 
 
 def test_upstream_config_is_optional_and_never_fabricated_in_manifest():
