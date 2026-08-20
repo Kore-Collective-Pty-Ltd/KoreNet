@@ -19,12 +19,11 @@ env:
   REGISTRY: korenetsacr.azurecr.io
   IMAGE_NAME: sentinel-omniview
   IMAGE_TAG: ${{ github.sha }}
+  AZURE_CONFIG_DIR: /tmp/azcli-${{ github.run_id }}
 
 jobs:
   build-only:
     runs-on: self-hosted
-    env:
-      AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
