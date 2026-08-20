@@ -251,6 +251,12 @@ def test_release_workflow_isolates_staging_from_production() -> None:
     assert "--set config.AKS_RELEASE_NAME=${{ env.STAGING_RELEASE_NAME }}" in workflow
     assert "rollout status deploy/benjii-prime --timeout=600s" in workflow
     assert "rollout status deploy/${{ env.STAGING_RELEASE_NAME }}" not in workflow
+    assert 'echo "build_required=true" >> "$GITHUB_OUTPUT"' in workflow
+    assert 'echo "build_required=false" >> "$GITHUB_OUTPUT"' in workflow
+    assert "if: steps.tag.outputs.build_required == 'true'" in workflow
+    assert "if: steps.tag.outputs.build_required == 'false'" in workflow
+    assert "Verify prebuilt release image" in workflow
+    assert "az acr repository show" in workflow
 
 
 def test_verify_lineage_accepts_direct_genesis_anchor(client_and_app) -> None:
