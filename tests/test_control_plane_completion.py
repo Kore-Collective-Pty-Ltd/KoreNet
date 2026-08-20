@@ -338,3 +338,61 @@ def test_graph_workloads_use_dedicated_secret_contracts() -> None:
                 rf"key: {re.escape(key)}"
             )
             assert binding.search(deployment)
+
+
+def test_banking_portal_required_policy_is_secret_backed() -> None:
+    chart = REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "banking"
+    values = yaml.safe_load((chart / "values.yaml").read_text(encoding="utf-8"))
+    deployment = (chart / "templates" / "deployment.yaml").read_text(encoding="utf-8")
+
+    assert "authorizedEmails" not in values["bankingPortal"]
+    assert "whitelistedIps" not in values["bankingPortal"]
+    assert values["bankingPortal"]["canonicalHost"] == "banking.korenet.cloud"
+    assert values["securityPolicy"] == {
+        "secretName": "banking-portal-access-policy",
+        "authorizedEmailsKey": "BANKING_AUTHORIZED_EMAILS",
+        "whitelistedIpsKey": "BANKING_WHITELISTED_IPS",
+        "teamsWebhookKey": "TEAMS_WEBHOOK_URL",
+    }
+    for name in (
+        "LICK_HMAC_KEY",
+        "BANKING_AUTHORIZED_EMAILS",
+        "BANKING_WHITELISTED_IPS",
+        "KOREBANK_CANONICAL_HOST",
+        "SERVICE_BUS_CONNECTION_STRING",
+        "TEAMS_WEBHOOK_URL",
+    ):
+        assert f"- name: {name}" in deployment
+    assert "0.0.0.0/0" not in deployment
+
+
+def test_sentinel_omniview_is_digest_ready_and_build_only() -> None:
+    chart = REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "sentinel-omniview"
+    values = yaml.safe_load((chart / "values.yaml").read_text(encoding="utf-8"))
+    deployment = (chart / "templates" / "deployment.yaml").read_text(encoding="utf-8")
+    workflow = (REPO / ".github" / "workflows" / "sentinel-omniview-console-ci.yml").read_text(encoding="utf-8")
+
+    assert values["image"]["digest"] == ""
+    assert ".Values.image.digest" in deployment
+    assert values["livenessProbe"]["httpGet"]["path"] == "/health/live"
+    assert values["readinessProbe"]["httpGet"]["path"] == "/health/ready"
+    assert values["startupProbe"]["httpGet"]["path"] == "/health/live"
+    for probe in ("livenessProbe:", "readinessProbe:", "startupProbe:"):
+        assert probe in deployment
+    assert "helm upgrade" not in workflow
+    assert "kubectl " not in workflow
+    assert "continue-on-error: true\n        run: dotnet test" not in workflow
+    assert "deploymentPerformed:false" in workflow
+
+
+def test_kcm1_launch_is_persistent_and_digest_ready() -> None:
+    chart = REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "kcm1-launch"
+    values = yaml.safe_load((chart / "values.yaml").read_text(encoding="utf-8"))
+    deployment = (chart / "templates" / "deployment.yaml").read_text(encoding="utf-8")
+    server = (REPO / "KCM1_LAUNCH" / "app" / "server.js").read_text(encoding="utf-8")
+
+    assert values["image"]["digest"] == ""
+    assert ".Values.image.digest" in deployment
+    assert 'app.get("/health"' in server
+    assert 'if (require.main === module)' in server
+    assert "process.exitCode = 1" not in server
