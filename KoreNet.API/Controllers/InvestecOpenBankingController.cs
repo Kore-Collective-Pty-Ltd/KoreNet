@@ -44,7 +44,7 @@ namespace KoreNet.API.Controllers
         /// Authenticate with Investec Open Banking API using OAuth2
         /// </summary>
         [HttpPost("auth")]
-        [AllowAnonymous]
+        [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
         [ProducesResponseType(typeof(InvestecAuthResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -183,6 +183,7 @@ namespace KoreNet.API.Controllers
         /// Initiate a payment
         /// </summary>
         [HttpPost("payments")]
+        [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
         [ProducesResponseType(typeof(InvestecPaymentResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(401)]
@@ -267,7 +268,7 @@ namespace KoreNet.API.Controllers
         /// Start Investec Open Banking onboarding process
         /// </summary>
         [HttpPost("onboarding/start")]
-        [AllowAnonymous]
+        [Authorize]
         [ProducesResponseType(typeof(InvestecOnboardingResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -306,7 +307,7 @@ namespace KoreNet.API.Controllers
         /// Submit documents for onboarding
         /// </summary>
         [HttpPost("onboarding/{onboardingId}/documents")]
-        [AllowAnonymous]
+        [Authorize]
         [ProducesResponseType(typeof(InvestecOnboardingResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]
@@ -342,7 +343,7 @@ namespace KoreNet.API.Controllers
         /// Get onboarding status
         /// </summary>
         [HttpGet("onboarding/{onboardingId}/status")]
-        [AllowAnonymous]
+        [Authorize]
         [ProducesResponseType(typeof(InvestecOnboardingStatusResult), 200)]
         [ProducesResponseType(404)]
         [ProducesResponseType(500)]
@@ -369,7 +370,7 @@ namespace KoreNet.API.Controllers
         /// Activate account after successful onboarding
         /// </summary>
         [HttpPost("onboarding/{onboardingId}/activate")]
-        [AllowAnonymous]
+        [Authorize]
         [ProducesResponseType(typeof(InvestecAccountActivationResult), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(500)]

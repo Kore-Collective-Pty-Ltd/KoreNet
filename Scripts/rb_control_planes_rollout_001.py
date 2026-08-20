@@ -160,11 +160,17 @@ def main() -> int:
     platform_manifest = render_platform(platform_image)
     watchdog_manifest = render_watchdog(watchdog_digest)
     run(["kubectl", "apply", "--dry-run=server", "-f", "-"], stdin=platform_manifest)
-    run(["kubectl", "apply", "--dry-run=server", "-f", "-"], stdin=watchdog_manifest)
+    run(
+        ["kubectl", "-n", WATCHDOG_NAMESPACE, "apply", "--dry-run=server", "-f", "-"],
+        stdin=watchdog_manifest,
+    )
 
     try:
         run(["kubectl", "apply", "-f", "-"], stdin=platform_manifest)
-        run(["kubectl", "apply", "-f", "-"], stdin=watchdog_manifest)
+        run(
+            ["kubectl", "-n", WATCHDOG_NAMESPACE, "apply", "-f", "-"],
+            stdin=watchdog_manifest,
+        )
         wait_rollout(PLATFORM_NAMESPACE, PLATFORM_DEPLOYMENT)
         wait_rollout(WATCHDOG_NAMESPACE, WATCHDOG_DEPLOYMENT)
 
