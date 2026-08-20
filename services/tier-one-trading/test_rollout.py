@@ -176,3 +176,10 @@ def test_rollout_verifies_root_identity_and_tracks_secret_provider_rollback():
     assert 'status_payload.get("m365_configured") is not True' in script
     assert 'redirect_uri != "https://trading.korenet.cloud/auth/callback"' in script
     assert "secretproviderclass/tier-one-trading-keyvault" in runbook
+
+
+def test_rollout_uses_server_side_apply_for_validation_and_commit():
+    script = (ROOT / "Scripts/rb_tier_one_trading_rollout_001.py").read_text()
+
+    assert script.count('"--server-side"') == 2
+    assert '"--dry-run=server"' in script
