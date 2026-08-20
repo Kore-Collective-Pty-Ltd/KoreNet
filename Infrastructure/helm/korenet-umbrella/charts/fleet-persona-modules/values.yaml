@@ -2,6 +2,8 @@ enabled: true
 registry: korenetsacr.azurecr.io
 tag: "7.7.7"
 pullPolicy: Always
+imagePullSecrets:
+  - name: acr-secret
 productionEnv:
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
