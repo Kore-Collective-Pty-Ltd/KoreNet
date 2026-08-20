@@ -212,6 +212,9 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/services/shared
           RUNTIME_ENV: production
+          # This job generates an offline release/rollback plan. The deployed
+          # production overlay still requires the real Service Bus.
+          BENJII_ALLOW_INMEMORY: "true"
           AKS_CLUSTER_NAME: akskoreneet
         run: |
           python - <<'PY'
