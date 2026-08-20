@@ -9,15 +9,50 @@
 // eventbus MUST be required first — it installs global.sendToEventBus /
 // notifyTeams / handleError used by every runbook.
 require("./eventbus");
+const express = require("express");
 const startSystem = require("./orchestrator");
 
-(async () => {
+function createRuntime(orchestrate = startSystem) {
+  const app = express();
+  const state = { status: "initializing", result: null, error: null };
+
+  app.get("/health", (_req, res) => {
+    if (state.status !== "healthy") {
+      return res.status(503).json({ status: state.status });
+    }
+    return res.json({ status: "healthy", orchestrationComplete: true });
+  });
+
+  const orchestration = Promise.resolve()
+    .then(() => orchestrate())
+    .then((result) => {
+      state.status = "healthy";
+      state.result = result;
+      console.log("KCM1 launch result:", JSON.stringify(result));
+      return result;
+    })
+    .catch((error) => {
+      state.status = "unhealthy";
+      state.error = error;
+      console.error("KCM1 shadow orchestration failed:", error.message);
+    });
+
+  return { app, state, orchestration };
+}
+
+function startServer() {
   console.log("Starting KCM1 (shadow-mode launch orchestrator)...");
-  try {
-    const result = await startSystem();
-    console.log("KCM1 launch result:", JSON.stringify(result));
-  } catch (err) {
-    // Fail-closed: a failed launch exits non-zero so CI/operators see it.
-    process.exitCode = 1;
-  }
-})();
+  const runtime = createRuntime();
+  const port = Number(process.env.PORT || 3000);
+  const server = runtime.app.listen(port, () => {
+    console.log(`KCM1 health server listening on port ${port}`);
+  });
+  process.on("SIGTERM", () => server.close());
+  return { ...runtime, server };
+}
+
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = { createRuntime, startServer };
