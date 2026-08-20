@@ -6,6 +6,7 @@ from workspace_store import (
     WorkspaceError,
     WorkspaceNotFound,
     WorkspaceStore,
+    _normalize_postgres_dsn,
 )
 
 CID = "00000000-0000-4000-8000-000000000001"
@@ -182,3 +183,24 @@ def test_financial_terminal_states_are_forbidden(status: str):
 def test_production_mode_requires_postgres_configuration():
     with pytest.raises(WorkspaceError, match="WORKSPACE_PERSISTENCE_REQUIRED"):
         WorkspaceStore(dsn="", require_persistence=True)
+
+
+def test_npgsql_connection_string_is_normalized_for_psycopg():
+    normalized = _normalize_postgres_dsn(
+        'Host=postgres.example;Port=5432;Database=korenet;Username=operator;'
+        'Password="value with spaces;and semicolon";SSL Mode=Require;'
+        "Trust Server Certificate=true"
+    )
+
+    assert "host=postgres.example" in normalized
+    assert "port=5432" in normalized
+    assert "dbname=korenet" in normalized
+    assert "user=operator" in normalized
+    assert "password='value with spaces;and semicolon'" in normalized
+    assert "sslmode=require" in normalized
+    assert "Trust Server Certificate" not in normalized
+
+
+def test_invalid_npgsql_connection_string_fails_closed():
+    with pytest.raises(WorkspaceError, match="WORKSPACE_PERSISTENCE_DSN_INVALID"):
+        _normalize_postgres_dsn("Host=postgres.example;Database=korenet")
