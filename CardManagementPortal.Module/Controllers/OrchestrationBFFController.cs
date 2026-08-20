@@ -13,6 +13,28 @@ namespace CardManagementPortal.Module.Controllers;
 [AllowAnonymous]
 public class OrchestrationBFFController : ControllerBase
 {
+    private sealed record DataSourceProbe(
+        string Id,
+        string Name,
+        string Domain,
+        string ClientName,
+        string HealthPath,
+        bool Required);
+
+    private static readonly DataSourceProbe[] DataSourceProbes =
+    [
+        new("router", "KoreRouter", "Connectivity", "KoreRouterAPI", "/health", true),
+        new("oracle", "KoreOracle", "Market data", "KoreOracleAPI", "/health", false),
+        new("pulse", "KorePulse", "Monitoring", "KorePulseAPI", "/health", false),
+        new("orchestrator", "KoreOrchestrator", "Orchestration", "KoreOrchestratorAPI", "/health", false),
+        new("money-supply", "Money Supply", "M0-M4", "MoneySupplyAPI", "/health", false),
+        new("vault", "KoreVault", "Custody", "KoreVaultAPI", "/health", true),
+        new("ledger", "KoreLedger", "Ledger", "KoreLedgerAPI", "/health", true),
+        new("settlement", "KoreSettlement", "Settlement", "SettlementAPI", "/health", true),
+        new("corridors", "Corridor Management", "Connectivity", "CorridorAPI", "/health", true),
+        new("trading", "Tier One Trading", "Trading", "TierOneTradingAPI", "/health", true),
+    ];
+
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<OrchestrationBFFController> _logger;
     private readonly IConfiguration _configuration;
@@ -563,6 +585,66 @@ public class OrchestrationBFFController : ControllerBase
     #endregion
 
     #region Monitoring & Validation
+
+    [HttpGet("data-sources")]
+    public async Task<IActionResult> GetDataSources(CancellationToken cancellationToken)
+    {
+        var correlationId = HttpContext.Request.Headers["X-Correlation-ID"].FirstOrDefault()
+            ?? Guid.NewGuid().ToString();
+        var tasks = DataSourceProbes.Select(async source =>
+        {
+            try
+            {
+                var client = CreateAuthenticatedClient(source.ClientName);
+                using var response = await client.GetAsync(source.HealthPath, cancellationToken);
+                return new
+                {
+                    source.Id,
+                    source.Name,
+                    source.Domain,
+                    source.Required,
+                    State = response.IsSuccessStatusCode ? "ACTIVE" : "UNAVAILABLE",
+                    StatusCode = (int)response.StatusCode,
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Datasource probe failed for {SourceId} with correlation {CorrelationId}",
+                    source.Id,
+                    correlationId);
+                return new
+                {
+                    source.Id,
+                    source.Name,
+                    source.Domain,
+                    source.Required,
+                    State = "UNAVAILABLE",
+                    StatusCode = 0,
+                };
+            }
+        });
+
+        var sources = await Task.WhenAll(tasks);
+        return Ok(new
+        {
+            correlationId,
+            observedAtUtc = DateTime.UtcNow,
+            sources,
+            monetaryAggregates = new[]
+            {
+                new { code = "M0", state = "CALCULATOR_AVAILABLE_SOURCE_REQUIRED", valueProvided = false, sourceIds = new[] { "money-supply" } },
+                new { code = "M1", state = "CALCULATOR_AVAILABLE_SOURCE_REQUIRED", valueProvided = false, sourceIds = new[] { "ledger", "vault" } },
+                new { code = "M2", state = "CALCULATOR_AVAILABLE_SOURCE_REQUIRED", valueProvided = false, sourceIds = new[] { "ledger", "vault" } },
+                new { code = "M3", state = "CALCULATOR_AVAILABLE_SOURCE_REQUIRED", valueProvided = false, sourceIds = new[] { "ledger", "vault" } },
+                new { code = "M4", state = "CALCULATOR_AVAILABLE_SOURCE_REQUIRED", valueProvided = false, sourceIds = new[] { "ledger", "vault", "oracle" } },
+            },
+            allRequiredActive = sources.Where(source => source.Required).All(source => source.State == "ACTIVE"),
+            financialMutationEnabled = false,
+            autonomousMintingEnabled = false,
+        });
+    }
 
     /// <summary>
     /// </summary>

@@ -5,7 +5,8 @@ metadata:
   namespace: default
 data:
   TIER_ONE_MARKET_DATA_URL: http://koreoracle.korenet.svc.cluster.local:8080
-  TIER_ONE_ALLOWED_UPSTREAM_HOSTS: koreoracle.korenet.svc.cluster.local
+  TIER_ONE_DATA_SOURCES_URL: http://korenet-akskoreneet-cardportal.korenet.svc.cluster.local
+  TIER_ONE_ALLOWED_UPSTREAM_HOSTS: koreoracle.korenet.svc.cluster.local,korenet-akskoreneet-cardportal.korenet.svc.cluster.local
   TIER_ONE_UPSTREAM_TOKEN_SCOPE: api://korenet-production/.default
 ---
 apiVersion: networking.k8s.io/v1
