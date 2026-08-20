@@ -207,6 +207,10 @@ def test_production_chart_owns_the_same_path_restricted_ingress() -> None:
     chart_paths = {item["path"]: item["pathType"] for item in values["ingress"]["paths"]}
 
     assert production["ingress"]["enabled"] is True
+    assert values["replicaCount"] == 1
+    assert values["strategy"]["type"] == "Recreate"
+    assert production["canary"]["weight"] == 100
+    assert production["canary"]["steps"] == [100]
     assert values["ingress"]["enabled"] is False
     assert values["ingress"]["hosts"] == [
         "benjii-prime.korenet.cloud",
@@ -216,6 +220,21 @@ def test_production_chart_owns_the_same_path_restricted_ingress() -> None:
     assert chart_paths["/api/v1/prime/orchestrate"] == "Prefix"
     assert "/api/v1/prime/instances" not in chart_paths
     assert "/api/v1/runtime/command" not in chart_paths
+
+
+def test_chart_renders_config_as_authoritative_container_environment() -> None:
+    root = Path(__file__).resolve().parents[1]
+    deployment = (
+        root
+        / "Infrastructure"
+        / "helm"
+        / "benjii-prime"
+        / "templates"
+        / "deployment.yaml"
+    ).read_text(encoding="utf-8")
+
+    assert "range $envName, $envValue := .Values.config" in deployment
+    assert "value: {{ $envValue | quote }}" in deployment
 
 
 def test_verify_lineage_accepts_direct_genesis_anchor(client_and_app) -> None:
