@@ -41,6 +41,20 @@ ORCHESTRATION_COMMANDS = {
     "reopen": "DRAFT",
 }
 MAX_PAYLOAD_BYTES = 65_536
+_NPGSQL_KEY_MAP = {
+    "host": "host",
+    "server": "host",
+    "port": "port",
+    "database": "dbname",
+    "username": "user",
+    "user id": "user",
+    "userid": "user",
+    "uid": "user",
+    "password": "password",
+    "pwd": "password",
+    "ssl mode": "sslmode",
+    "sslmode": "sslmode",
+}
 
 
 class WorkspaceError(RuntimeError):
@@ -85,6 +99,75 @@ def _validate_payload(payload: object) -> dict[str, Any]:
     if len(encoded) > MAX_PAYLOAD_BYTES:
         raise WorkspaceError("WORKSPACE_DATA_TOO_LARGE")
     return copy.deepcopy(payload)
+
+
+def _split_npgsql_connection_string(dsn: str) -> list[str]:
+    parts: list[str] = []
+    current: list[str] = []
+    quote = ""
+    index = 0
+    while index < len(dsn):
+        character = dsn[index]
+        if quote:
+            if character == quote:
+                if index + 1 < len(dsn) and dsn[index + 1] == quote:
+                    current.append(character)
+                    index += 1
+                else:
+                    quote = ""
+            else:
+                current.append(character)
+        elif character in {"'", '"'}:
+            quote = character
+        elif character == ";":
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(character)
+        index += 1
+    if quote:
+        raise WorkspaceError("WORKSPACE_PERSISTENCE_DSN_INVALID")
+    parts.append("".join(current))
+    return parts
+
+
+def _normalize_postgres_dsn(dsn: str) -> str:
+    normalized = dsn.strip()
+    first_segment = normalized.split(";", 1)[0].lower()
+    if "://" in normalized or not any(
+        first_segment.startswith(f"{key}=") for key in ("host", "server")
+    ):
+        return normalized
+
+    parameters: dict[str, str] = {}
+    for segment in _split_npgsql_connection_string(normalized):
+        if not segment.strip():
+            continue
+        raw_key, separator, raw_value = segment.partition("=")
+        if not separator:
+            raise WorkspaceError("WORKSPACE_PERSISTENCE_DSN_INVALID")
+        mapped_key = _NPGSQL_KEY_MAP.get(raw_key.strip().lower())
+        if mapped_key and raw_value.strip():
+            value = raw_value.strip()
+            if mapped_key == "sslmode":
+                compact = value.lower().replace(" ", "").replace("-", "")
+                value = {
+                    "disable": "disable",
+                    "allow": "allow",
+                    "prefer": "prefer",
+                    "require": "require",
+                    "verifyca": "verify-ca",
+                    "verifyfull": "verify-full",
+                }.get(compact, "require")
+            parameters[mapped_key] = value
+
+    if not {"host", "dbname", "user"}.issubset(parameters):
+        raise WorkspaceError("WORKSPACE_PERSISTENCE_DSN_INVALID")
+    parameters.setdefault("sslmode", "require")
+
+    from psycopg.conninfo import make_conninfo
+
+    return make_conninfo(**parameters)
 
 
 @dataclass(frozen=True)
@@ -140,7 +223,7 @@ class WorkspaceStore:
         try:
             import psycopg
 
-            with psycopg.connect(self._dsn) as connection:
+            with psycopg.connect(_normalize_postgres_dsn(self._dsn)) as connection:
                 connection.execute("CREATE SCHEMA IF NOT EXISTS tier_one")
                 connection.execute(
                     """CREATE TABLE IF NOT EXISTS tier_one.workspace_records (

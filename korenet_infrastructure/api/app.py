@@ -2526,6 +2526,7 @@ def create_app(
         open_banking_router,
         vault_pairing_router,
     )
+    from korenet_infrastructure.api.kcm1_go_live_router import kcm1_go_live_router
     from korenet_infrastructure.api.orchestrator_router import orchestrator_router
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
     from korenet_infrastructure.api.vector_zulu_proxy_router import (
@@ -2536,6 +2537,7 @@ def create_app(
         orchestrator_router,
         dependencies=[Depends(auth_mw.require_auth)],
     )
+    app.include_router(kcm1_go_live_router)
     app.include_router(bank_connector_router)
     app.include_router(swift_compat_router)
     app.include_router(accounts_compat_router)
