@@ -11,7 +11,7 @@ const rollbackImage = `korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:${'b'
 const parameters = {
   image: targetImage,
   rollbackImage,
-  sourceCommit: '3145e389ac1f6ff1f1b3098922705387b626d112',
+  sourceCommit: '7e364a7b4ede2c7dfa92ff1007502030725a5597',
   autoRollbackOnFailure: true,
   execute: true,
   executionIntentObject: {
@@ -55,7 +55,7 @@ test('applies the digest, requires 2/2 readiness, and verifies the public bundle
     if (command === 'wget') {
       return {
         status: 0,
-        stdout: 'payroll-readiness KCM1 & KCM2 Payroll Readiness RB-KCM1-PAYROLL-READINESS-001 STOP CONDITION',
+        stdout: 'payroll-readiness KCM1 & KCM2 Payroll Readiness RB-KCM1-PAYROLL-READINESS-001 STOP CONDITION /api/trading/readiness authenticated records remain in the Trading Platform trading.korenet.cloud',
         stderr: '',
       };
     }
@@ -120,7 +120,7 @@ test('rolls back to the attested digest when public verification fails', () => {
     if (command === 'wget' && args.at(-1)?.endsWith('/payroll-readiness')) {
       return { status: 0, stdout: '<script src="/static/js/main.hash.js"></script>', stderr: '' };
     }
-    if (command === 'wget') return { status: 0, stdout: 'trading.korenet.cloud', stderr: '' };
+    if (command === 'wget') return { status: 0, stdout: 'incomplete bundle', stderr: '' };
     return { status: 0, stdout: 'ok', stderr: '' };
   };
 
