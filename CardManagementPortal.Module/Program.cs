@@ -227,6 +227,21 @@ builder.Services.AddHttpClient("KoreLedgerAPI", client =>
     client.BaseAddress = new Uri(builder.Configuration["KORELEDGER_API_URL"] ?? "https://koreledger.korenet.cloud");
 });
 
+builder.Services.AddHttpClient("MoneySupplyAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["MONEY_SUPPLY_API_URL"] ?? "http://korenet-akskoreneet-moneysupply.korenet.svc.cluster.local");
+});
+
+builder.Services.AddHttpClient("CorridorAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["CORRIDOR_API_URL"] ?? "http://korenet-akskoreneet-corridor-management.korenet.svc.cluster.local");
+});
+
+builder.Services.AddHttpClient("TierOneTradingAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["TIER_ONE_TRADING_API_URL"] ?? "http://tier-one-trading.default.svc.cluster.local");
+});
+
 builder.Services.AddHttpClient("KoreAuditAPI", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["KOREAUDIT_API_URL"] ?? "https://koreaudit.korenet.cloud");
