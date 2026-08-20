@@ -11,7 +11,7 @@ const rollbackImage = `korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:${'b'
 const parameters = {
   image: targetImage,
   rollbackImage,
-  sourceCommit: '7e364a7b4ede2c7dfa92ff1007502030725a5597',
+  sourceCommit: 'cadf6b5b4a141c2a9035c20f61576eb31bdd20ba',
   autoRollbackOnFailure: true,
   execute: true,
   executionIntentObject: {
@@ -55,7 +55,7 @@ test('applies the digest, requires 2/2 readiness, and verifies the public bundle
     if (command === 'wget') {
       return {
         status: 0,
-        stdout: 'payroll-readiness KCM1 & KCM2 Payroll Readiness RB-KCM1-PAYROLL-READINESS-001 STOP CONDITION /api/trading/readiness authenticated records remain in the Trading Platform trading.korenet.cloud',
+        stdout: 'payroll-readiness KCM1 & KCM2 Payroll Readiness RB-KCM1-PAYROLL-READINESS-001 STOP CONDITION /api/trading/readiness /api/kcm2/data-sources Monitored datasource status Aggregate values remain undisclosed authenticated records remain in the Trading Platform trading.korenet.cloud',
         stderr: '',
       };
     }
