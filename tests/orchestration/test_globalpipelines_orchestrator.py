@@ -127,10 +127,10 @@ def test_pipeline_treasury_mirrors_master_controls_without_execution():
         "vault_id": "VAULT-PIPELINE-TREASURY-20260805-001",
         "vault_name": "Pipeline Project Treasury Vault",
         "treasury_type": "PERPETUAL_SOVEREIGN_TREASURY",
-        "status": "PROPOSED",
-        "registration_state": "DECLARED_NOT_INDEPENDENTLY_VERIFIED",
+        "status": "ADOPTED_CONTROL_REFERENCE",
+        "registration_state": "ADOPTED_CONTROL_REFERENCE",
         "master_vault_id": "KORENET-MASTER-VAULT-001",
-        "master_vault_sync_status": "PROPOSED_NOT_EXECUTED",
+        "master_vault_sync_status": "ADOPTED_NOT_EXECUTED",
         "execution_enabled": False,
         "movement_executed": False,
     }
@@ -139,7 +139,11 @@ def test_pipeline_treasury_mirrors_master_controls_without_execution():
 @pytest.mark.parametrize(
     ("path", "value", "message"),
     [
-        (("status",), "ACTIVE", "must remain PROPOSED"),
+        (
+            ("status",),
+            "ACTIVE",
+            "status must remain PROPOSED or ADOPTED_CONTROL_REFERENCE",
+        ),
         (("registrationState",), "VERIFIED", "registrationState"),
         (("masterVaultSync", "status"), "COMPLETED", "must remain unexecuted"),
         (
@@ -328,6 +332,30 @@ def test_readiness_fails_closed_on_required_core_cycle_blocker(monkeypatch):
             "errors": ["canonical UETR source relation is unavailable"],
         }
     ]
+
+
+def test_globalpipelines_uses_verified_korenet_fabric_secret_binding() -> None:
+    repo_root = Path(__file__).resolve().parents[2]
+    manifests = list(
+        yaml.safe_load_all(
+            (repo_root / "deploy/k8s/globalpipelines/deployment.yaml").read_text(
+                encoding="utf-8"
+            )
+        )
+    )
+    deployment = next(item for item in manifests if item.get("kind") == "Deployment")
+    env = {
+        item["name"]: item
+        for item in deployment["spec"]["template"]["spec"]["containers"][0]["env"]
+    }
+    binding = env["KORENET_PG_CONNECTION_STRING"]["valueFrom"]["secretKeyRef"]
+    assert binding == {
+        "name": "mcp-postgres-db",
+        "key": "POSTGRES_CONNECTION_STRING",
+    }
+    assert env["GLOBALPIPELINES_CORE_CYCLES"]["value"] == "true"
+    assert env["SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT"]["value"] == "false"
+    assert env["GLOBALPIPELINES_LIVE_EFFECT"]["value"] == "false"
 
 
 def test_liveness_responds_while_runtime_initializes(monkeypatch):
