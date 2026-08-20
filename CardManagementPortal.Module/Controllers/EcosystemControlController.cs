@@ -83,6 +83,30 @@ public sealed class EcosystemControlController : ControllerBase
         });
     }
 
+    [HttpGet("integration-topology")]
+    public async Task<IActionResult> GetIntegrationTopology(
+        [FromQuery] bool probe = false,
+        CancellationToken cancellationToken = default)
+    {
+        var correlationId = CorrelationId();
+        var integrations = IntegrationTopology();
+        var rows = await Task.WhenAll(integrations.Select(integration =>
+            BuildIntegrationRow(integration, probe, correlationId, cancellationToken)));
+
+        return Ok(new
+        {
+            correlationId,
+            causationId = CausationId(),
+            timestampUtc = DateTimeOffset.UtcNow,
+            eventType = "korenet.portal.integration.topology.v1",
+            contractVersion = "1.0.0",
+            portal = Portals.Single(portal => portal.Key == "kcm2"),
+            executionMode = "human-rbac-and-bpm",
+            trunks = new[] { "servicebus", "eventhub", "eventgrid", "graph", "signalr", "mcp", "fabric", "koremesh" },
+            integrations = rows
+        });
+    }
+
     [HttpPost("autoheal/proposals")]
     public IActionResult ProposeAutoheal([FromBody] AutohealProposalRequest request)
     {
@@ -172,6 +196,99 @@ public sealed class EcosystemControlController : ControllerBase
         return await Task.WhenAll(tasks);
     }
 
+    private async Task<IntegrationStatus> BuildIntegrationRow(
+        IntegrationSurface integration,
+        bool probe,
+        string correlationId,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(integration.HealthUrl))
+        {
+            return new IntegrationStatus(
+                integration.Key,
+                integration.Label,
+                integration.Domain,
+                integration.Trunk,
+                "CONFIGURATION_REQUIRED",
+                "health-url-not-configured",
+                null,
+                integration.Panels);
+        }
+
+        if (!probe)
+        {
+            return new IntegrationStatus(
+                integration.Key,
+                integration.Label,
+                integration.Domain,
+                integration.Trunk,
+                "UNKNOWN",
+                "configured-not-probed",
+                null,
+                integration.Panels);
+        }
+
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(1.5));
+            using var response = await _httpClientFactory.CreateClient().GetAsync(integration.HealthUrl, timeout.Token);
+            var available = (int)response.StatusCode is >= 200 and < 400;
+            return new IntegrationStatus(
+                integration.Key,
+                integration.Label,
+                integration.Domain,
+                integration.Trunk,
+                available ? "AVAILABLE" : "DEGRADED",
+                "bounded-health-probe",
+                (int)response.StatusCode,
+                integration.Panels);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            _logger.LogError(
+                exception,
+                "Integration probe failed. CorrelationId={CorrelationId} Source=kcm2 Target={Target} EventType={EventType}",
+                correlationId,
+                integration.Key,
+                "korenet.portal.integration.probe.failed.v1");
+            return new IntegrationStatus(
+                integration.Key,
+                integration.Label,
+                integration.Domain,
+                integration.Trunk,
+                "DEGRADED",
+                "bounded-health-probe",
+                null,
+                integration.Panels);
+        }
+    }
+
+    private IReadOnlyList<IntegrationSurface> IntegrationTopology() =>
+    [
+        Integration("fleet", "Fleet mesh", "fleet", "koremesh", "fleet-heartbeats", "agents", "topology"),
+        Integration("control-planes", "Control planes", "control-plane", "mcp", "health", "readiness", "audit"),
+        Integration("payments", "Payments and settlement", "payments", "servicebus", "payments", "settlement", "exceptions"),
+        Integration("crypto", "Crypto and blockchain", "crypto", "eventhub", "wallets", "chains", "bridges"),
+        Integration("bonds", "Bonds and NCDs", "capital-markets", "fabric", "bonds", "ncds", "reporting"),
+        Integration("crm", "CRM and tenant operations", "crm", "graph", "accounts", "tenants", "cases"),
+        Integration("messaging", "Messaging and signals", "communications", "signalr", "signals", "lights", "notifications"),
+        Integration("data", "Data and Fabric", "data", "fabric", "lakehouse", "warehouse", "lineage")
+    ];
+
+    private IntegrationSurface Integration(
+        string key,
+        string label,
+        string domain,
+        string trunk,
+        params string[] panels) => new(
+        key,
+        label,
+        domain,
+        trunk,
+        _configuration[$"PortalControl:Integrations:{key}:HealthUrl"],
+        panels);
+
     private static object CapabilityGroups() => new
     {
         controlPlanes = new[] { "apex-elite", "banking", "cards", "compliance", "ecosystem", "payments", "settlement", "trading", "treasury", "vault" },
@@ -186,6 +303,7 @@ public sealed class EcosystemControlController : ControllerBase
         Capability("controlCenter", "/control-center"),
         Capability("overview", "/api/ecosystem-control/overview"),
         Capability("gaps", "/api/ecosystem-control/gaps"),
+        Capability("integrationTopology", "/api/ecosystem-control/integration-topology"),
         Capability("autohealProposal", "/api/ecosystem-control/autoheal/proposals")
     ];
 
@@ -226,5 +344,21 @@ public sealed record PortalStatus(
     string Evidence,
     int? StatusCode,
     string? Error);
+public sealed record IntegrationSurface(
+    string Key,
+    string Label,
+    string Domain,
+    string Trunk,
+    string? HealthUrl,
+    IReadOnlyList<string> Panels);
+public sealed record IntegrationStatus(
+    string Key,
+    string Label,
+    string Domain,
+    string Trunk,
+    string Status,
+    string Evidence,
+    int? StatusCode,
+    IReadOnlyList<string> Panels);
 public sealed record AutohealProposalRequest(IReadOnlyList<AutohealSignal>? Signals);
 public sealed record AutohealSignal(string? Component, string? Status, string? Detail);
