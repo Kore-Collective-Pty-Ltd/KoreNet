@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -20,6 +21,7 @@ EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 WORKFLOW_FILE = "omega-control-plane-image-build.yml"
 WORKFLOW_REF = "main"
 COMMIT_RE = re.compile(r"^[a-f0-9]{40}$")
+SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
 IMAGE_PATTERNS = {
     "orchestratorImage": re.compile(
         r"^korenetsacr\.azurecr\.io/koreorchestrator@sha256:[a-f0-9]{64}$"
@@ -81,6 +83,11 @@ def load_parameters() -> dict[str, Any]:
 
 def workflow_title(source_sha: str, correlation_id: str) -> str:
     return f"OMEGA control plane build {source_sha} ({correlation_id})"
+
+
+def require_source_is_current_main(token: str, source_sha: str) -> None:
+    if github.resolve_current_main(token) != source_sha:
+        raise RunbookError("sourceSha is not exact current main", 15)
 
 
 def find_workflow_run(
@@ -146,9 +153,7 @@ def wait_for_workflow(
     raise RunbookError("Timed out waiting for OMEGA image build", 13)
 
 
-def download_receipt(
-    token: str, run_id: int, correlation_id: str
-) -> dict[str, Any]:
+def download_receipt(token: str, run_id: int, correlation_id: str) -> dict[str, Any]:
     response = github.github_json(
         "GET",
         f"/repos/{github.GITHUB_REPOSITORY}/actions/runs/{run_id}/artifacts",
@@ -173,11 +178,48 @@ def download_receipt(
     )
     try:
         with zipfile.ZipFile(BytesIO(archive)) as receipt_zip:
-            return json.loads(
-                receipt_zip.read(
-                    "omega-control-plane-image-build-receipt.json"
-                ).decode("utf-8")
+            receipt = json.loads(
+                receipt_zip.read("omega-control-plane-image-build-receipt.json").decode(
+                    "utf-8"
+                )
             )
+            supply_chain = receipt.get("supplyChain")
+            if not isinstance(supply_chain, dict):
+                raise RunbookError(
+                    "OMEGA image-build supply-chain evidence is missing", 14
+                )
+            for component, expected_path in (
+                ("orchestrator", "koreorchestrator.spdx.json"),
+                ("audit", "koreaudit.spdx.json"),
+            ):
+                evidence = supply_chain.get(component)
+                sbom = evidence.get("sbom") if isinstance(evidence, dict) else None
+                if not isinstance(sbom, dict) or sbom.get("path") != expected_path:
+                    raise RunbookError(
+                        f"Receipt {component} SBOM metadata is invalid", 14
+                    )
+                sbom_bytes = receipt_zip.read(expected_path)
+                if hashlib.sha256(sbom_bytes).hexdigest() != sbom.get("sha256"):
+                    raise RunbookError(f"Receipt {component} SBOM hash mismatch", 14)
+                provenance = evidence.get("provenance")
+                verification_path = (
+                    provenance.get("verificationPath")
+                    if isinstance(provenance, dict)
+                    else None
+                )
+                if not isinstance(verification_path, str):
+                    raise RunbookError(
+                        f"Receipt {component} provenance verification is missing", 14
+                    )
+                verification_bytes = receipt_zip.read(verification_path)
+                if hashlib.sha256(verification_bytes).hexdigest() != provenance.get(
+                    "verificationSha256"
+                ):
+                    raise RunbookError(
+                        f"Receipt {component} provenance verification hash mismatch",
+                        14,
+                    )
+            return receipt
     except (
         KeyError,
         UnicodeDecodeError,
@@ -189,7 +231,7 @@ def download_receipt(
 
 def validate_receipt(
     receipt: dict[str, Any], source_sha: str, correlation_id: str
-) -> dict[str, str]:
+) -> dict[str, Any]:
     try:
         timestamp = datetime.fromisoformat(
             receipt["timestampUtc"].replace("Z", "+00:00")
@@ -197,6 +239,7 @@ def validate_receipt(
     except (KeyError, AttributeError, TypeError, ValueError) as error:
         raise RunbookError("Receipt timestamp is invalid", 14) from error
     images = receipt.get("images")
+    supply_chain = receipt.get("supplyChain")
     if (
         receipt.get("eventType") != "omega.control-plane.images.built"
         or receipt.get("runbookId") != RUNBOOK_ID
@@ -207,14 +250,45 @@ def validate_receipt(
         or receipt.get("movesMoney") is not False
         or receipt.get("deploymentPerformed") is not False
         or not isinstance(images, dict)
+        or not isinstance(supply_chain, dict)
     ):
         raise RunbookError("Receipt does not match the approved OMEGA build", 14)
     for name, pattern in IMAGE_PATTERNS.items():
         if not isinstance(images.get(name), str) or not pattern.fullmatch(images[name]):
-            raise RunbookError(
-                f"Receipt {name} is not an immutable approved image", 14
-            )
-    return {name: images[name] for name in IMAGE_PATTERNS}
+            raise RunbookError(f"Receipt {name} is not an immutable approved image", 14)
+    for component, expected_path in (
+        ("orchestrator", "koreorchestrator.spdx.json"),
+        ("audit", "koreaudit.spdx.json"),
+    ):
+        evidence = supply_chain.get(component)
+        sbom = evidence.get("sbom") if isinstance(evidence, dict) else None
+        provenance = evidence.get("provenance") if isinstance(evidence, dict) else None
+        if (
+            not isinstance(sbom, dict)
+            or sbom.get("format") != "spdx-json"
+            or sbom.get("path") != expected_path
+            or not isinstance(sbom.get("sha256"), str)
+            or not SHA256_RE.fullmatch(sbom["sha256"])
+        ):
+            raise RunbookError(f"Receipt {component} SBOM metadata is invalid", 14)
+        if (
+            not isinstance(provenance, dict)
+            or provenance.get("provider") != "github-artifact-attestations"
+            or not isinstance(provenance.get("attestationId"), str)
+            or not provenance["attestationId"]
+            or not isinstance(provenance.get("url"), str)
+            or not provenance["url"].startswith("https://github.com/")
+            or provenance.get("verified") is not True
+            or provenance.get("verificationPath")
+            != f"kore{component}.provenance-verification.json"
+            or not isinstance(provenance.get("verificationSha256"), str)
+            or not SHA256_RE.fullmatch(provenance["verificationSha256"])
+        ):
+            raise RunbookError(f"Receipt {component} provenance is invalid", 14)
+    return {
+        "images": {name: images[name] for name in IMAGE_PATTERNS},
+        "supplyChain": supply_chain,
+    }
 
 
 def main() -> int:
@@ -247,8 +321,7 @@ def main() -> int:
             return 0
         app_id, installation_id, private_key = github.require_github_app_credentials()
         token = github.mint_installation_token(app_id, installation_id, private_key)
-        if github.resolve_current_main(token) != parameters["sourceSha"]:
-            raise RunbookError("sourceSha is not exact current main", 15)
+        require_source_is_current_main(token, parameters["sourceSha"])
         workflow_run = wait_for_workflow(
             token,
             parameters["sourceSha"],
@@ -258,7 +331,7 @@ def main() -> int:
         run_id = workflow_run.get("id")
         if not isinstance(run_id, int):
             raise RunbookError("Workflow run ID is malformed", 13)
-        images = validate_receipt(
+        evidence = validate_receipt(
             download_receipt(token, run_id, correlation_id),
             parameters["sourceSha"],
             correlation_id,
@@ -271,7 +344,9 @@ def main() -> int:
             plan=plan,
             workflowRunId=run_id,
             workflowRunUrl=workflow_run.get("html_url"),
-            images=images,
+            sourceSha=parameters["sourceSha"],
+            images=evidence["images"],
+            supplyChain=evidence["supplyChain"],
         )
         return 0
     except (RunbookError, github.RunbookError) as error:
