@@ -344,6 +344,7 @@ def test_banking_portal_required_policy_is_secret_backed() -> None:
     chart = REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "banking"
     values = yaml.safe_load((chart / "values.yaml").read_text(encoding="utf-8"))
     deployment = (chart / "templates" / "deployment.yaml").read_text(encoding="utf-8")
+    ingress = (chart / "templates" / "ingress.yaml").read_text(encoding="utf-8")
     secret_provider = (chart / "templates" / "secret-provider-policy.yaml").read_text(encoding="utf-8")
 
     assert "authorizedEmails" not in values["bankingPortal"]
@@ -382,6 +383,10 @@ def test_banking_portal_required_policy_is_secret_backed() -> None:
         "teamsWebhookKey",
     ):
         assert f".Values.securityPolicy.{value_name}" in secret_provider
+    assert '{{- if .Values.ingress.enabled -}}' in ingress
+    assert 'more_set_input_headers "X-Forwarded-For: $remote_addr";' in ingress
+    assert 'more_set_input_headers "X-Real-IP: $remote_addr";' in ingress
+    assert '.Release.Name "banking-portal"' not in ingress
     assert "0.0.0.0/0" not in deployment
 
 
