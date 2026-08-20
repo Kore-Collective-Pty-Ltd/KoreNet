@@ -1,6 +1,6 @@
-# KCM2 CardPortal Deployment rollout. Fail-closed and infrastructure-only.
+# KCM2 dedicated portal image rollout. Fail-closed and infrastructure-only.
 runbookId: RB-KCM2-CARDPORTAL-ROLLOUT-001
-title: KCM2 CardPortal Deployment Rollout
+title: KCM2 Dedicated Portal Image Rollout
 version: "1.0.0"
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KCM2-CARDPORTAL-ROLLOUT-001"
@@ -29,13 +29,13 @@ parameters:
   container: { required: true, exact: cardportal }
   image:
     required: true
-    pattern: "^korenetsacr\\.azurecr\\.io/korenet/cardportal:[0-9a-f]{40}$"
+    pattern: "^korenetsacr\\.azurecr\\.io/korenet/kcm2-portal@sha256:[a-f0-9]{64}$"
   sourceCommit:
     required: true
     rule: exact 40-character lowercase hex image tag
   rollbackImage:
     required: true
-    exact: "korenetsacr.azurecr.io/korenet/cardportal:m365-20260727"
+    exact: "korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede9"
   rollbackOnFailure: { required: true, exact: true }
   verificationUrls:
     required: true
