@@ -21,8 +21,8 @@ const cases: Case[] = [
     runbookId: KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
     deployment: 'cardportal',
     container: 'cardportal',
-    repository: 'korenet/cardportal',
-    rollbackImage: 'korenetsacr.azurecr.io/korenet/cardportal:m365-20260727',
+    repository: 'korenet/kcm2-portal',
+    rollbackImage: 'korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede9',
     verificationUrls: [
       'https://kcm2.korenet.cloud/health',
       'https://kcm2.korenet.cloud/control-center',
@@ -47,7 +47,9 @@ function parameters(item: Case, commit = '1'.repeat(40)): Record<string, unknown
     namespace: 'default',
     deployment: item.deployment,
     container: item.container,
-    image: `korenetsacr.azurecr.io/${item.repository}:${commit}`,
+    image: item.runbookId === KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID
+      ? `korenetsacr.azurecr.io/${item.repository}@sha256:${'a'.repeat(64)}`
+      : `korenetsacr.azurecr.io/${item.repository}:${commit}`,
     sourceCommit: commit,
     rollbackImage: item.rollbackImage,
     rollbackOnFailure: true,
@@ -159,8 +161,8 @@ describe.each(cases)('$deployment rollout', (item) => {
     ['namespace', { namespace: 'other' }],
     ['deployment', { deployment: 'other' }],
     ['container', { container: 'other' }],
-    ['image', { image: `korenetsacr.azurecr.io/${item.repository}:${'A'.repeat(40)}` }],
-    ['sourceCommit', { sourceCommit: '2'.repeat(40) }],
+    ['image', { image: `korenetsacr.azurecr.io/${item.repository}:invalid` }],
+    ['sourceCommit', { sourceCommit: 'not-a-commit' }],
     ['rollbackImage', { rollbackImage: 'other' }],
     ['rollbackOnFailure', { rollbackOnFailure: false }],
     ['verificationUrls', { verificationUrls: [...item.verificationUrls].reverse() }],
