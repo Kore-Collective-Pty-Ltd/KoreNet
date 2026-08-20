@@ -73,6 +73,17 @@ def test_health_declares_no_financial_execution():
     assert body["autonomousMint"] is False
 
 
+def test_readiness_reports_whether_rbac_is_enforced(monkeypatch):
+    monkeypatch.setattr("app.validate_fanout_config", lambda: None)
+    monkeypatch.setattr("korenet_auth.register_auth", lambda *_args, **_kwargs: None)
+
+    secured = create_app(register_security=True).test_client().get("/readyz").get_json()
+    unsecured = create_app(register_security=False).test_client().get("/readyz").get_json()
+
+    assert secured["rbac"]["enforced"] is True
+    assert unsecured["rbac"]["enforced"] is False
+
+
 def test_identity_separates_tier_one_from_koretradex():
     client = create_app(register_security=False).test_client()
     body = client.get("/identityz").get_json()
