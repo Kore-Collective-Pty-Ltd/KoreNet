@@ -197,13 +197,40 @@ def test_prometheus_source_preserves_wal_replay_headroom() -> None:
         "requests": {"cpu": "200m", "memory": "2Gi"},
         "limits": {"cpu": "2", "memory": "8Gi"},
     }
-    assert "--storage.tsdb.retention.time=30d" in container["args"]
+    assert "--storage.tsdb.retention.time=7d" in container["args"]
+    assert "--storage.tsdb.retention.size=6GB" in container["args"]
+    storage = next(
+        volume
+        for volume in deployment["spec"]["template"]["spec"]["volumes"]
+        if volume["name"] == "prometheus-storage"
+    )
+    assert storage["emptyDir"] == {"sizeLimit": "8Gi"}
     assert container["startupProbe"] == {
         "httpGet": {"path": "/-/ready", "port": 9090},
         "periodSeconds": 10,
         "failureThreshold": 18,
         "timeoutSeconds": 10,
     }
+
+
+def test_inward_collector_maps_key_vault_secret_keys_explicitly() -> None:
+    documents = load_documents(REPO / "deploy" / "inward-collector" / "k8s.yaml")
+    deployment = resource(documents, "Deployment", "inward-collector")
+    environment = {
+        item["name"]: item
+        for item in deployment["spec"]["template"]["spec"]["containers"][0]["env"]
+    }
+
+    expected = {
+        "INVESTEC_CLIENT_ID": "clientId",
+        "INVESTEC_CLIENT_SECRET": "clientSecret",
+        "INVESTEC_API_KEY": "apiKey",
+    }
+    for name, key in expected.items():
+        assert environment[name]["valueFrom"]["secretKeyRef"] == {
+            "name": "investec-pb-secrets",
+            "key": key,
+        }
 
 
 def test_release_prerequisites_use_verified_runtime_contracts() -> None:

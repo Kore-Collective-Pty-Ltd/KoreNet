@@ -50,6 +50,21 @@ spec:
             - name: http
               containerPort: 8080
           env:
+            - name: INVESTEC_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: investec-pb-secrets
+                  key: clientId
+            - name: INVESTEC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: investec-pb-secrets
+                  key: clientSecret
+            - name: INVESTEC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: investec-pb-secrets
+                  key: apiKey
             - name: COLLECTOR_ICI_URL
               value: http://inward-confirmation-ingestor.default.svc.cluster.local
             - name: COLLECTOR_LOOKBACK_DAYS
@@ -61,10 +76,6 @@ spec:
             - name: COLLECTOR_SCHEDULE_ENABLED
               value: "false"
           envFrom:
-            # Investec OAuth2 credentials (Key Vault -> CSI).
-            - secretRef:
-                name: investec-pb-secrets
-                optional: true
             # Shared HMAC secret used to sign deliveries to the ingestor.
             - secretRef:
                 name: inward-confirmation-ingestor-secrets
