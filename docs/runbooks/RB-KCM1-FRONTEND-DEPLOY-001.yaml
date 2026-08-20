@@ -42,7 +42,7 @@ spec:
       - /payroll-readiness
     requiredBundleSignals:
       - payroll-readiness
-      - KCM1 Payroll Readiness
+      - KCM1 & KCM2 Payroll Readiness
       - RB-KCM1-PAYROLL-READINESS-001
       - STOP CONDITION
     propagationWindowSeconds: 180

@@ -290,6 +290,24 @@ def build_autoheal_proposal(
     }
 
 
+def _probe_one_portal(
+    key: str, url: str, timeout_seconds: float, ssl_context: ssl.SSLContext
+) -> Dict[str, Any]:
+    request = urllib.request.Request(
+        url,
+        method="GET",
+        headers={"Accept": "application/json", "User-Agent": "KoreNet-Control/1.0"},
+    )
+    with urllib.request.urlopen(
+        request, timeout=timeout_seconds, context=ssl_context
+    ) as response:
+        return {
+            "reachable": 200 <= response.status < 400,
+            "statusCode": response.status,
+            "url": url,
+        }
+
+
 def probe_portals(
     portal_key: str, *, timeout_seconds: float = 1.5
 ) -> Dict[str, Dict[str, Any]]:
@@ -304,52 +322,48 @@ def probe_portals(
     for key, portal in PORTALS.items():
         if key == portal_key:
             continue
-        url = f"{portal['url'].rstrip('/')}/health"
-        try:
-            request = urllib.request.Request(
-                url,
-                method="GET",
-                headers={
-                    "Accept": "application/json",
-                    "User-Agent": "KoreNet-Control/1.0",
-                },
-            )
-            with urllib.request.urlopen(
-                request, timeout=timeout_seconds, context=ssl_context
-            ) as response:
+        base = portal["url"].rstrip("/")
+        # Peers advertise either path (see required_routes["health"]); try both
+        # so a peer that only implements /healthz isn't reported unreachable.
+        candidates = [f"{base}/health", f"{base}/healthz"]
+        for attempt, url in enumerate(candidates):
+            is_last_candidate = attempt == len(candidates) - 1
+            try:
+                result[key] = _probe_one_portal(key, url, timeout_seconds, ssl_context)
+                break
+            except urllib.error.HTTPError as exc:
+                if exc.code == 404 and not is_last_candidate:
+                    continue
                 result[key] = {
-                    "reachable": 200 <= response.status < 400,
-                    "statusCode": response.status,
+                    "reachable": False,
+                    "statusCode": exc.code,
                     "url": url,
+                    "error": str(exc.reason)[:200],
                 }
-        except urllib.error.HTTPError as exc:
-            result[key] = {
-                "reachable": False,
-                "statusCode": exc.code,
-                "url": url,
-                "error": str(exc.reason)[:200],
-            }
-        except Exception as exc:  # bounded probe failure is returned as evidence
-            result[key] = {
-                "reachable": False,
-                "statusCode": None,
-                "url": url,
-                "error": str(exc)[:200],
-            }
-            logger.error(
-                json.dumps(
-                    {
-                        "correlationId": str(uuid.uuid4()),
-                        "causationId": "ecosystem-health-probe",
-                        "timestampUtc": _utcnow(),
-                        "eventType": "korenet.portal.peer.probe.failed.v1",
-                        "severity": "MEDIUM",
-                        "source": portal_key,
-                        "target": key,
-                        "error": str(exc)[:200],
-                    }
+                break
+            except Exception as exc:  # bounded probe failure is returned as evidence
+                if not is_last_candidate:
+                    continue
+                result[key] = {
+                    "reachable": False,
+                    "statusCode": None,
+                    "url": url,
+                    "error": str(exc)[:200],
+                }
+                logger.error(
+                    json.dumps(
+                        {
+                            "correlationId": str(uuid.uuid4()),
+                            "causationId": "ecosystem-health-probe",
+                            "timestampUtc": _utcnow(),
+                            "eventType": "korenet.portal.peer.probe.failed.v1",
+                            "severity": "MEDIUM",
+                            "source": portal_key,
+                            "target": key,
+                            "error": str(exc)[:200],
+                        }
+                    )
                 )
-            )
     return result
 
 

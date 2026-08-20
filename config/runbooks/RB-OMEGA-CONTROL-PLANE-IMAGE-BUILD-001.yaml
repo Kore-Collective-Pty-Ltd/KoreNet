@@ -14,7 +14,12 @@ contract:
   executionIntentRequired: true
   dryRunByDefault: true
   exactCurrentMainRequired: true
+  governedDispatcherActor: korenet-mcp-github[bot]
+  immutableActionCommitPinsRequired: true
   immutableDigestReceiptRequired: true
+  spdxSbomRequired: true
+  githubBuildProvenanceRequired: true
+  cryptographicProvenanceVerificationRequired: true
 
 requiredParameters:
   - sourceSha
