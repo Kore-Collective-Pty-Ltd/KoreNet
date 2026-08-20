@@ -159,6 +159,11 @@ spec:
                   name: korenet-secrets
                   key: KORENET_SERVICE_SECRET
           volumeMounts:
+            {{- if .Values.securityPolicy.keyVaultCsi.enabled }}
+            - name: banking-policy-secrets
+              mountPath: /mnt/banking-policy
+              readOnly: true
+            {{- end }}
             - name: sentinel-config
               mountPath: /app/config/sentinel
               readOnly: true
@@ -187,6 +192,14 @@ spec:
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
       volumes:
+        {{- if .Values.securityPolicy.keyVaultCsi.enabled }}
+        - name: banking-policy-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ include "banking.fullname" . }}-policy
+        {{- end }}
         - name: krpt-config
           configMap:
             name: krpt-config-files
