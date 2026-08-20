@@ -1,4 +1,17 @@
 steps:
+  - task: UseDotNet@2
+    displayName: Use .NET 10 for Omega truth controls
+    inputs:
+      packageType: sdk
+      version: '10.0.x'
+
+  - script: |
+      set -euo pipefail
+      dotnet test tests/Omega.MasterStateMachine.Tests/Omega.MasterStateMachine.Tests.csproj \
+        --configuration Release \
+        --verbosity minimal
+    displayName: Validate Omega truth, evidence and replay controls
+
   - task: UsePythonVersion@0
     displayName: Use Python 3.11 for OmegaFinal validation
     inputs:
@@ -9,6 +22,7 @@ steps:
       python -m pip install --disable-pip-version-check --no-cache-dir pyyaml pytest
       python Scripts/verify_omegafinal_product_fabric.py
       python -m pytest -q \
+        tests/test_omega_certification.py \
         tests/test_omegafinal_product_fabric.py \
         tests/test_ecosystem_control_center.py \
         tests/test_fleet_option3_profiles.py \
@@ -34,8 +48,20 @@ steps:
       PY
     displayName: Render immutable OmegaFinal ConfigMap
 
+  - script: |
+      set -euo pipefail
+      mkdir -p "$(Build.ArtifactStagingDirectory)/omegafinal/certification"
+      python Scripts/generate_omega_certification.py \
+        --output-dir "$(Build.ArtifactStagingDirectory)/omegafinal/certification" || status=$?
+      test "${status:-0}" -eq 0 || {
+        echo "Omega certification is fail-closed; inspect the published certification artifact."
+        exit "${status}"
+      }
+    displayName: Generate and enforce Omega certification
+
   - task: PublishPipelineArtifact@1
     displayName: Publish OmegaFinal ConfigMap artifact
+    condition: succeededOrFailed()
     inputs:
       targetPath: '$(Build.ArtifactStagingDirectory)/omegafinal'
       artifact: omegafinal-product-fabric

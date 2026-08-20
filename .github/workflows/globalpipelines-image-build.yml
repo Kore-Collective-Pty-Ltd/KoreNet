@@ -28,6 +28,9 @@ env:
   CORRELATION_ID: ${{ inputs.correlationId }}
   # How far behind main a dispatched sourceSha may be before it is treated as stale.
   MAX_COMMITS_BEHIND_MAIN: '25'
+  # Set for real via GITHUB_ENV in the "Emit build receipt" step; declared here
+  # so ${{ env.RECEIPT_PATH }} resolves as a known context in later steps.
+  RECEIPT_PATH: ''
 
 jobs:
   build-only:
