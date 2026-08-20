@@ -6,7 +6,7 @@ import json
 import logging
 import os
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -44,6 +44,16 @@ TIER_ONE_WRITE_ROLES = frozenset(
     }
 )
 TIER_ONE_READ_ROLES = TIER_ONE_WRITE_ROLES | {"m365_user"}
+
+
+def _session_lifetime() -> timedelta:
+    try:
+        hours = int(os.getenv("AUTH_SESSION_LIFETIME_HOURS", "8"))
+    except ValueError:
+        hours = 8
+    if hours < 1 or hours > 24:
+        hours = 8
+    return timedelta(hours=hours)
 
 
 def _rbac_allows(user: object, method: str) -> bool:
@@ -177,6 +187,8 @@ def create_app(
         static_folder=str(ROOT / "static"),
     )
     app.config["JSON_SORT_KEYS"] = False
+    app.config["PERMANENT_SESSION_LIFETIME"] = _session_lifetime()
+    app.config["SESSION_REFRESH_EACH_REQUEST"] = True
     adapter = TierOneUpstreamAdapter(
         timeout_seconds=float(os.getenv("TIER_ONE_UPSTREAM_TIMEOUT_SECONDS", "5"))
     )
