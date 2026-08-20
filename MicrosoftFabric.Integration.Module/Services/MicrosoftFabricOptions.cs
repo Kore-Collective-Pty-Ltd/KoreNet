@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Npgsql;
 
 namespace MicrosoftFabric.Integration.Module.Services;
 
@@ -31,5 +32,27 @@ public sealed class MicrosoftFabricOptions
 
     public string Scope { get; init; } = "https://api.fabric.microsoft.com/.default";
 
-    public string SqlScope { get; init; } = "https://database.windows.net/.default";
+}
+
+public sealed class MicrosoftFabricLedgerOptions
+{
+    public const string SectionName = "MicrosoftFabricLedger";
+
+    [Required]
+    public string ConnectionString { get; init; } = string.Empty;
+
+    public static bool IsValidConnectionString(string value)
+    {
+        try
+        {
+            var connection = new NpgsqlConnectionStringBuilder(value);
+            return !string.IsNullOrWhiteSpace(connection.Host)
+                && connection.Host.EndsWith(".postgres.database.azure.com", StringComparison.OrdinalIgnoreCase)
+                && string.Equals(connection.Database, "korenet_fabric", StringComparison.Ordinal);
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
 }

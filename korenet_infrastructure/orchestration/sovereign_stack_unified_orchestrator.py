@@ -51,6 +51,7 @@ logger = logging.getLogger(__name__)
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -67,6 +68,7 @@ def _correlation_id() -> str:
 # ---------------------------------------------------------------------------
 # ISIN / CUSIP / CINS validators
 # ---------------------------------------------------------------------------
+
 
 def _isin_luhn(isin: str) -> bool:
     """ISO 6166 check-digit validation."""
@@ -118,6 +120,7 @@ def _cins_valid(cins: str) -> bool:
 # Domain cycle implementations
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class CycleResult:
     domain: str
@@ -148,7 +151,9 @@ class SovereignStackUnifiedOrchestrator:
     def __init__(self) -> None:
         self._pg_dsn = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
         self._sb_fqdn = os.environ.get("SERVICE_BUS_NAMESPACE_FQDN", "")
-        self._api_base = os.environ.get("KORENET_API_BASE_URL", "https://api.korenet.cloud")
+        self._api_base = os.environ.get(
+            "KORENET_API_BASE_URL", "https://api.korenet.cloud"
+        )
         self._ull_endpoint = os.environ.get("ULL_ENDPOINT", "http://ull.korenet.svc:80")
         self._cycle_s = int(os.environ.get("SOVEREIGN_ORCHESTRATOR_CYCLE_S", "60"))
         # Fail-closed: only the literal "true" enables writes. Anything else --
@@ -221,8 +226,13 @@ class SovereignStackUnifiedOrchestrator:
                 )
                 result.seal(self._lick_key)
                 return result
-            from korenet_infrastructure.migrations.apply_settlement_status_column import run as apply_migration
-            outcome = await asyncio.get_event_loop().run_in_executor(None, apply_migration)
+            from korenet_infrastructure.migrations.apply_settlement_status_column import (
+                run as apply_migration,
+            )
+
+            outcome = await asyncio.get_event_loop().run_in_executor(
+                None, apply_migration
+            )
             result.items_processed = len(outcome.get("applied", []))
             result.status = outcome.get("status", "OK")
         except Exception as exc:
@@ -243,7 +253,11 @@ class SovereignStackUnifiedOrchestrator:
                     result, "TopologyHydrationOrchestrator.hydrate_all()"
                 )
             import importlib
-            topo = importlib.import_module("korenet_infrastructure.services.topology_hydration_orchestrator", package=None)
+
+            topo = importlib.import_module(
+                "korenet_infrastructure.services.topology_hydration_orchestrator",
+                package=None,
+            )
             hydrator = topo.TopologyHydrationOrchestrator()
             report = await hydrator.hydrate_all()
             result.items_processed = report.get("total_corridors", 0)
@@ -269,7 +283,10 @@ class SovereignStackUnifiedOrchestrator:
                     result, "AiMlPipelineOrchestrator.run_inference_cycle()"
                 )
             import importlib
-            ml = importlib.import_module("korenet_infrastructure.services.ai_ml_pipeline_orchestrator")
+
+            ml = importlib.import_module(
+                "korenet_infrastructure.services.ai_ml_pipeline_orchestrator"
+            )
             pipeline = ml.AiMlPipelineOrchestrator()
             stats = await pipeline.run_inference_cycle()
             result.items_processed = stats.get("scored", 0)
@@ -293,7 +310,10 @@ class SovereignStackUnifiedOrchestrator:
                     result, "AccountHydrationOrchestrator.hydrate()"
                 )
             import importlib
-            h = importlib.import_module("korenet_infrastructure.services.account_hydration_orchestrator")
+
+            h = importlib.import_module(
+                "korenet_infrastructure.services.account_hydration_orchestrator"
+            )
             hydrator = h.AccountHydrationOrchestrator()
             count = await hydrator.hydrate()
             result.items_processed = count
@@ -339,7 +359,9 @@ class SovereignStackUnifiedOrchestrator:
             )
 
             with tempfile.TemporaryDirectory() as tmpdir:
-                store = UetrStateStore(path=__import__("pathlib").Path(tmpdir) / "state.json")
+                store = UetrStateStore(
+                    path=__import__("pathlib").Path(tmpdir) / "state.json"
+                )
                 orch = GlobalLedgerSyncOrchestrator(state_store=store)
                 report = await orch.run_sync_cycle()
                 result.items_processed = report.get("synced", 0)
@@ -362,6 +384,7 @@ class SovereignStackUnifiedOrchestrator:
                 result.seal(self._lick_key)
                 return result
             import asyncpg
+
             conn = await asyncpg.connect(self._pg_dsn)
             try:
                 if not self._live_effect:
@@ -369,8 +392,8 @@ class SovereignStackUnifiedOrchestrator:
                         result,
                         await self._shadow_count(
                             conn,
-                            'SELECT COUNT(*) FROM public."Transactions" '
-                            'WHERE "Uetr" IS NULL OR "Uetr" = \'\'',
+                            "SELECT COUNT(*) FROM public.transactions "
+                            "WHERE uetr IS NULL OR uetr = ''",
                         ),
                     )
                 # Assign missing UETRs using ISO 20022 URN format.
@@ -378,24 +401,25 @@ class SovereignStackUnifiedOrchestrator:
                 # id, which would be reported as if it were the repaired-row count.
                 repaired_rows = await conn.fetch("""
                     WITH missing AS (
-                        SELECT id FROM public."Transactions"
-                        WHERE "Uetr" IS NULL OR "Uetr" = ''
+                        SELECT id FROM public.transactions
+                        WHERE uetr IS NULL OR uetr = ''
                         LIMIT 500
                     )
-                    UPDATE public."Transactions" t
-                    SET "Uetr" = 'urn:uuid:' || gen_random_uuid()::text
-                    FROM missing WHERE t."Id" = missing.id
-                    RETURNING t."Id"
+                    UPDATE public.transactions t
+                    SET uetr = 'urn:uuid:' || gen_random_uuid()::text,
+                        updated_at = NOW()
+                    FROM missing WHERE t.id = missing.id
+                    RETURNING t.id
                 """)
                 repaired = len(repaired_rows)
                 # Sync UETR to transaction_legs
                 await conn.execute("""
                     UPDATE transaction_legs tl
-                    SET reconciliation_ref = t."Uetr"
-                    FROM public."Transactions" t
-                    WHERE tl.transaction_id = t."Id"
+                                        SET reconciliation_ref = t.uetr
+                                        FROM public.transactions t
+                                        WHERE tl.transaction_id = t.id
                       AND (tl.reconciliation_ref IS NULL OR tl.reconciliation_ref = '')
-                      AND t."Uetr" IS NOT NULL
+                                            AND t.uetr IS NOT NULL
                 """)
                 result.items_processed = repaired
             finally:
@@ -425,10 +449,14 @@ class SovereignStackUnifiedOrchestrator:
                 result.seal(self._lick_key)
                 return result
             import aiohttp
+
             async with aiohttp.ClientSession() as session:
                 async with session.post(
                     f"{self._ull_endpoint}/api/UniversalLiquidityLedger/sync",
-                    json={"trigger": "SOVEREIGN_ORCHESTRATOR", "correlation_id": result.correlation_id},
+                    json={
+                        "trigger": "SOVEREIGN_ORCHESTRATOR",
+                        "correlation_id": result.correlation_id,
+                    },
                     timeout=aiohttp.ClientTimeout(total=30),
                 ) as resp:
                     if resp.status in (200, 202):
@@ -454,7 +482,10 @@ class SovereignStackUnifiedOrchestrator:
                 return self._sealed_delegate_shadow(
                     result, "RailDispatcher.repair_routing_tables()"
                 )
-            from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher
+            from korenet_infrastructure.banking_rails.rail_dispatcher import (
+                RailDispatcher,
+            )
+
             dispatcher = RailDispatcher()
             stats = await dispatcher.repair_routing_tables()
             result.items_processed = stats.get("repaired", 0)
@@ -476,8 +507,51 @@ class SovereignStackUnifiedOrchestrator:
                 result.seal(self._lick_key)
                 return result
             import asyncpg
+
             conn = await asyncpg.connect(self._pg_dsn)
             try:
+                legacy_accounts = await conn.fetchval(
+                    "SELECT to_regclass('public.\"Accounts\"') IS NOT NULL"
+                )
+                canonical_accounts = await conn.fetchval(
+                    "SELECT to_regclass('ledger.ledger_accounts') IS NOT NULL"
+                )
+                if not legacy_accounts and canonical_accounts:
+                    duplicate_count = await self._shadow_count(
+                        conn,
+                        """
+                        SELECT COUNT(*)
+                        FROM (
+                            SELECT account_id
+                            FROM ledger.ledger_accounts
+                            GROUP BY account_id
+                            HAVING COUNT(*) > 1
+                        ) duplicate_accounts
+                        """,
+                    )
+                    if duplicate_count:
+                        result.status = "ERROR"
+                        result.errors.append(
+                            "ledger.ledger_accounts violates its unique account_id contract"
+                        )
+                        result.items_processed = duplicate_count
+                        result.seal(self._lick_key)
+                        return result
+                    result.items_processed = 0
+                    result.status = "SHADOW" if not self._live_effect else "OK"
+                    result.errors.append(
+                        "canonical ledger.ledger_accounts account_id uniqueness verified; "
+                        "no legacy external_id merge required"
+                    )
+                    result.seal(self._lick_key)
+                    return result
+                if not legacy_accounts:
+                    result.status = "ERROR"
+                    result.errors.append(
+                        'neither public."Accounts" nor ledger.ledger_accounts exists'
+                    )
+                    result.seal(self._lick_key)
+                    return result
                 if not self._live_effect:
                     return self._sealed_shadow(
                         result,
@@ -537,6 +611,7 @@ class SovereignStackUnifiedOrchestrator:
                 result.seal(self._lick_key)
                 return result
             import asyncpg
+
             conn = await asyncpg.connect(self._pg_dsn)
             try:
                 if not self._live_effect:
@@ -600,6 +675,7 @@ class SovereignStackUnifiedOrchestrator:
                 result.seal(self._lick_key)
                 return result
             import asyncpg
+
             conn = await asyncpg.connect(self._pg_dsn)
             try:
                 if not self._live_effect:
@@ -657,6 +733,7 @@ class SovereignStackUnifiedOrchestrator:
                 result.seal(self._lick_key)
                 return result
             import asyncpg
+
             conn = await asyncpg.connect(self._pg_dsn)
             try:
                 if not self._live_effect:
@@ -685,7 +762,8 @@ class SovereignStackUnifiedOrchestrator:
                     await conn.execute(
                         "UPDATE transaction_legs SET ledger_hash = $1, ledger_truth = 'ANCHORED', "
                         "updated_at = NOW() WHERE id = $2",
-                        h, row["id"],
+                        h,
+                        row["id"],
                     )
                 result.items_processed = len(rows)
 
@@ -723,6 +801,7 @@ class SovereignStackUnifiedOrchestrator:
                 result.seal(self._lick_key)
                 return result
             import asyncpg
+
             conn = await asyncpg.connect(self._pg_dsn)
             try:
                 if not self._live_effect:
@@ -752,14 +831,20 @@ class SovereignStackUnifiedOrchestrator:
                     all_ok = isin_ok and cusip_ok and cins_ok
                     await conn.execute(
                         "UPDATE ncd_issuances SET isin_validated = $1, updated_at = NOW() WHERE id = $2",
-                        all_ok, row["id"],
+                        all_ok,
+                        row["id"],
                     )
                     if all_ok:
                         valid += 1
                     else:
                         invalid += 1
-                        logger.warning("[isin] invalid identifier for NCD %s isin=%s cusip=%s cins=%s",
-                                       row["id"], row["isin"], row["cusip"], row["cins"])
+                        logger.warning(
+                            "[isin] invalid identifier for NCD %s isin=%s cusip=%s cins=%s",
+                            row["id"],
+                            row["isin"],
+                            row["cusip"],
+                            row["cins"],
+                        )
                 result.items_processed = valid + invalid
                 if invalid:
                     result.errors.append(f"{invalid} invalid identifiers")
@@ -792,6 +877,7 @@ class SovereignStackUnifiedOrchestrator:
                 sender = client.get_topic_sender("korenet-infrastructure-events")
                 async with sender:
                     from azure.servicebus import ServiceBusMessage
+
                     payload = {
                         "source": "sovereign-stack-unified-orchestrator",
                         "cycle": self._cycle_count,
@@ -813,11 +899,15 @@ class SovereignStackUnifiedOrchestrator:
 
     async def run(self) -> None:
         self._running = True
-        logger.info("SovereignStackUnifiedOrchestrator starting — cycle=%ds", self._cycle_s)
+        logger.info(
+            "SovereignStackUnifiedOrchestrator starting — cycle=%ds", self._cycle_s
+        )
         while self._running:
             t0 = time.monotonic()
             self._cycle_count += 1
-            logger.info("[cycle %d] starting all 13 domains in parallel", self._cycle_count)
+            logger.info(
+                "[cycle %d] starting all 13 domains in parallel", self._cycle_count
+            )
 
             tasks = [
                 self._cycle_migrations(),
@@ -834,20 +924,28 @@ class SovereignStackUnifiedOrchestrator:
                 self._cycle_ledger_truth(),
                 self._cycle_instrument_validation(),
             ]
-            results: list[CycleResult] = await asyncio.gather(*tasks, return_exceptions=False)
+            results: list[CycleResult] = await asyncio.gather(
+                *tasks, return_exceptions=False
+            )
             for r in results:
                 self._last_results[r.domain] = r
                 status_str = f"{r.status} ({r.items_processed} items)"
                 if r.errors:
-                    logger.warning("[%s] %s  errors=%s", r.domain, status_str, r.errors[:2])
+                    logger.warning(
+                        "[%s] %s  errors=%s", r.domain, status_str, r.errors[:2]
+                    )
                 else:
                     logger.info("[%s] %s", r.domain, status_str)
 
             await self._publish_results(results)
 
             elapsed = time.monotonic() - t0
-            logger.info("[cycle %d] finished in %.1fs — sleeping %ds",
-                        self._cycle_count, elapsed, max(0, self._cycle_s - elapsed))
+            logger.info(
+                "[cycle %d] finished in %.1fs — sleeping %ds",
+                self._cycle_count,
+                elapsed,
+                max(0, self._cycle_s - elapsed),
+            )
             await asyncio.sleep(max(0, self._cycle_s - elapsed))
 
     def stop(self) -> None:
