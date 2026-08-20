@@ -107,6 +107,20 @@ def test_unknown_panel_is_rejected(monkeypatch):
     assert incidents[0]["category"] == "compliance"
 
 
+def test_detailed_panel_reads_require_authenticated_tier_one_role(monkeypatch):
+    incidents, _ = _record_fanout(monkeypatch)
+    monkeypatch.setattr("app.validate_fanout_config", lambda: None)
+    monkeypatch.setattr("korenet_auth.register_auth", lambda *_args, **_kwargs: None)
+    client = create_app(register_security=True).test_client()
+
+    assert client.get("/api/panels").status_code == 200
+    response = client.get("/api/panels/markets")
+
+    assert response.status_code == 403
+    assert response.get_json()["error"] == "TIER_ONE_ROLE_REQUIRED"
+    assert incidents[0]["event_type"] == "tier_one.rbac.rejected"
+
+
 def test_empty_proposal_is_rejected_before_upstream_call(monkeypatch):
     incidents, _ = _record_fanout(monkeypatch)
     client = create_app(register_security=False).test_client()
