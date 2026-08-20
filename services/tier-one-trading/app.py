@@ -204,7 +204,9 @@ def create_app(
         def enforce_tier_one_rbac():
             protected = request.path.startswith(
                 "/api/workspace/"
-            ) or request.path.startswith("/api/orchestration/")
+            ) or request.path.startswith("/api/orchestration/") or request.path.startswith(
+                "/api/panels/"
+            )
             if not protected:
                 return None
             user = getattr(g, "_auth_user", None) or session.get("user")
