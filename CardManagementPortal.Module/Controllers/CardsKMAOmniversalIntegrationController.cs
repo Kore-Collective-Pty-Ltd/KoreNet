@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using CardManagementPortal.Module.Services;
@@ -29,6 +30,7 @@ namespace CardManagementPortal.Module.Controllers
     /// - Automated PDF generation for all card transactions
     /// </summary>
     [ApiController]
+    [Authorize]
     [Route("api/cards-kma")]
     [Produces("application/json")]
     public class CardsKMAOmniversalIntegrationController : ControllerBase
@@ -53,6 +55,8 @@ namespace CardManagementPortal.Module.Controllers
             [FromBody] CardsIntegrationRequest request,
             CancellationToken ct = default)
         {
+            if (IntegrationExecutionIsDisabled()) return IntegrationAdapterRequired();
+
             _logger.LogInformation(
                 "Executing Cards-KMA Omniversal Integration: Parallel={Parallel}, Rounds={Rounds}",
                 request.ParallelConcurrency, request.ExecutionRounds);
@@ -70,6 +74,8 @@ namespace CardManagementPortal.Module.Controllers
             [FromBody] CardsExecuteRoundsRequest request,
             CancellationToken ct = default)
         {
+            if (IntegrationExecutionIsDisabled()) return IntegrationAdapterRequired();
+
             _logger.LogInformation(
                 "Executing {Rounds} rounds with parallel {Concurrency}",
                 request.Rounds, request.ParallelConcurrency);
@@ -99,6 +105,8 @@ namespace CardManagementPortal.Module.Controllers
             [FromBody] CardsExecute5xParallel80Request? request = null,
             CancellationToken ct = default)
         {
+            if (IntegrationExecutionIsDisabled()) return IntegrationAdapterRequired();
+
             _logger.LogInformation("Executing 5x Parallel 80 Cards-KMA Omniversal Integration");
 
             var integrationRequest = new CardsIntegrationRequest
@@ -128,6 +136,8 @@ namespace CardManagementPortal.Module.Controllers
             [FromBody] CardsEnhanceRequest request,
             CancellationToken ct = default)
         {
+            if (IntegrationExecutionIsDisabled()) return IntegrationAdapterRequired();
+
             _logger.LogInformation(
                 "Integrating Cards with KMA: Parallel={Concurrency}",
                 request.ParallelConcurrency);
@@ -148,6 +158,8 @@ namespace CardManagementPortal.Module.Controllers
             [FromBody] CardsEnhanceRequest request,
             CancellationToken ct = default)
         {
+            if (IntegrationExecutionIsDisabled()) return IntegrationAdapterRequired();
+
             _logger.LogInformation(
                 "Validating all card networks with parallel {Concurrency}",
                 request.ParallelConcurrency);
@@ -168,6 +180,8 @@ namespace CardManagementPortal.Module.Controllers
             [FromBody] CardsValidateVariantsRequest request,
             CancellationToken ct = default)
         {
+            if (IntegrationExecutionIsDisabled()) return IntegrationAdapterRequired();
+
             _logger.LogInformation(
                 "Validating all LICK variants with parallel {Concurrency}",
                 request.ParallelConcurrency);
@@ -188,6 +202,8 @@ namespace CardManagementPortal.Module.Controllers
             [FromBody] CardsValidateVariantsRequest request,
             CancellationToken ct = default)
         {
+            if (IntegrationExecutionIsDisabled()) return IntegrationAdapterRequired();
+
             _logger.LogInformation(
                 "Validating all UV variants with parallel {Concurrency}",
                 request.ParallelConcurrency);
@@ -208,6 +224,8 @@ namespace CardManagementPortal.Module.Controllers
             [FromBody] CardsCrossIntegrateRequest request,
             CancellationToken ct = default)
         {
+            if (IntegrationExecutionIsDisabled()) return IntegrationAdapterRequired();
+
             _logger.LogInformation(
                 "Cross-integrating all modules with parallel {Concurrency}",
                 request.ParallelConcurrency);
@@ -228,6 +246,8 @@ namespace CardManagementPortal.Module.Controllers
             [FromBody] CardsMonitorRequest request,
             CancellationToken ct = default)
         {
+            if (IntegrationExecutionIsDisabled()) return IntegrationAdapterRequired();
+
             _logger.LogInformation(
                 "Monitoring all components with parallel {Concurrency}",
                 request.ParallelConcurrency);
@@ -262,42 +282,25 @@ namespace CardManagementPortal.Module.Controllers
             {
                 service = "Cards-KMA Omniversal Integration Service",
                 version = "7.7.7",
-                status = "operational",
-                orchestrationState = "CARDS_KMA_OMNIVERSAL_INTEGRATION",
-                orchestrationLevel = "PARALLEL_80_REPEAT_5_OMNIVERSAL_FINAL_STATE",
-                defaultParallelConcurrency = 80,
-                defaultExecutionRounds = 5,
-                cardNetworks = 20,
-                kmaComponents = 16,
-                modules = 120,
-                lickVariants = 75,
-                uvVariants = 30,
-                blockchainNetworks = 20,
-                settlementRails = 16,
-                complianceFrameworks = 16,
-                cardOperations = 40,
-                pdfGenerationTypes = 12,
-                domains = new[]
-                {
-                    "cards.korenet.cloud",
-                    "kma.korenet.cloud"
-                },
-                integrationVariants = new[]
-                {
-                    "LICK", "UV", "OmniVision", "Celestial", "Sovereign", "Quantum",
-                    "Audit", "Global", "Omega", "Ultra", "Infinity", "Prime",
-                    "Genesis", "Transcendental", "Passport", "Symbolic", "WorldExpert", "Military"
-                },
-                cardNetworksList = new[]
-                {
-                    "Visa", "MasterCard", "Amex", "Discover", "UnionPay",
-                    "JCB", "DinersClub", "Maestro", "RuPay", "Elo",
-                    "Mir", "Troy", "Verve", "Interac", "NSPK",
-                    "Cartes Bancaires", "Dankort", "BC Card", "Hipercard", "KoreCard"
-                },
+                status = "adapter-required",
+                executionEnabled = false,
+                reason = "No verified external integration adapter is configured for this route family.",
+                topology = "/api/ecosystem-control/integration-topology",
                 timestamp = DateTime.UtcNow
             });
         }
+
+        private ActionResult<CardsIntegrationResult> IntegrationAdapterRequired()
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                error = "INTEGRATION_ADAPTER_REQUIRED",
+                message = "This endpoint is disabled until a verified adapter is configured and its downstream contract is validated.",
+                topology = "/api/ecosystem-control/integration-topology"
+            });
+        }
+
+        private static bool IntegrationExecutionIsDisabled() => true;
     }
 
     #region Request Models
