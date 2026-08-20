@@ -30,8 +30,8 @@ FINAL_RUN_ID = "RB-EMERGENCY-PAYRUN-FINAL-001"
 MORGAN_PATTERN = re.compile(r"^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$")
 ZA_STANDARD_PATTERN = re.compile(r"^RB-EMERGENCY-PAYROLL-ZA_STANDARD-\d{14}$")
 
-# Canonical KoreID and card-backed payroll debit rules live in the CRM policy
-# module, so this dispatcher never defines a second identity or funding rule.
+# Canonical KoreID and payroll funding rules live in the CRM policy module, so
+# this dispatcher never defines a second identity or funding rule.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "services" / "crm-portal"))
 from payroll_card_vault_policy import (  # noqa: E402
     normalize_employee_kore_id,
@@ -208,18 +208,24 @@ def _identity_gate(roster: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def _funding_source(parameters: Dict[str, Any]) -> dict[str, Any]:
-    """Payroll debit must originate from the card-backed vault."""
-    raw = parameters.get("cardsVault")
-    vault = raw if isinstance(raw, dict) else {}
-    account = resolve_payroll_source_account(
-        str(parameters.get("currency") or "ZAR"),
-        vault or None,
-        usd_fallback="",
-        default_fallback="",
-        is_ssi_ref=lambda ref: ref.upper().startswith("KORE-STD-SETTLEMENT"),
-    )
+    """Payroll debit is treasury-first, with card-backed vault fallback."""
+    treasury = parameters.get("treasuryVault")
+    cards = parameters.get("cardsVault")
+    treasury_vault = treasury if isinstance(treasury, dict) else {}
+    cards_vault = cards if isinstance(cards, dict) else {}
+    resolve_kwargs = {
+        "usd_fallback": "",
+        "default_fallback": "",
+        "is_ssi_ref": lambda ref: ref.upper().startswith("KORE-STD-SETTLEMENT"),
+    }
+    currency = str(parameters.get("currency") or "ZAR")
+    account = resolve_payroll_source_account(currency, treasury_vault or None, **resolve_kwargs)
+    vault = treasury_vault
+    if not account:
+        account = resolve_payroll_source_account(currency, cards_vault or None, **resolve_kwargs)
+        vault = cards_vault
     return {
-        "required": "CARDS_VAULT",
+        "required": "TREASURY_OR_CARDS_VAULT",
         "vaultId": str(vault.get("vault_id") or "").strip(),
         "resolvedSource": account,
         "resolved": bool(account),
@@ -317,7 +323,7 @@ def _final_trial_plan(
             "Roster identity gate failed (KoreID/passport/biometrics/eSIM/treaty registrations)"
         )
     if not funding["resolved"]:
-        blockers.append("Payroll funding source must resolve to the cards vault")
+        blockers.append("Payroll funding source must resolve to treasury vault (or card vault fallback)")
     if not funding["masterSynced"]:
         blockers.append("Cards vault is not confirmed synced with master")
     if not funding["pairedAndMirrored"]:
@@ -359,9 +365,9 @@ def _final_trial_plan(
             "scope": "ALL_EMPLOYEES",
         },
         {
-            "name": "cards_vault_funding_and_vault_mirror",
+            "name": "treasury_or_cards_vault_funding_and_vault_mirror",
             "status": "READY" if funding["resolved"] and funding["masterSynced"] and funding["pairedAndMirrored"] else "BLOCKED",
-            "fundingSource": "CARDS_VAULT",
+            "fundingSource": "TREASURY_OR_CARDS_VAULT",
         },
         {"name": "canonical_koreid_and_empno", "status": "BLOCKED" if not employee["canonicalKoreIdValid"] else "READY", "mutates": False},
         {"name": "route_choice", "status": "CHOICE_REQUIRED" if route == "CHOICE_REQUIRED" else "READY", "choices": ["KOREID", "ACCOUNT"]},
