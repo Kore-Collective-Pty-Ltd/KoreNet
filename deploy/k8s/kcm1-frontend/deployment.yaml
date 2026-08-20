@@ -14,15 +14,43 @@
 # are namespace-local and `korenet-kcm1` is in `default` — pointing the ingress
 # here lets the ExternalName bridge be retired entirely.
 #
-# Image is pinned by immutable digest, not a mutable tag.
-#   korenetsacr.azurecr.io/korenet/kcm1-frontend:kcm1-own-202608030143
-#   -> sha256:d050853f9c05b0776b41999d3935188855a4c52dd37f3af14bf4b5f3ea6bda37
+# 2026-08-16: the standalone build tagged `kcm1-own-202608030143` (digest
+# d050853f...) turned out to serve the wrong content (VIP/Universal Portal, not
+# the payroll dashboard) — there is no Dockerfile/build source for it in this
+# repo to reproduce or fix it. This manifest was briefly changed to point at
+# `controlcenter-frontend:20260725-kcm1payroll` (digest cd1dc13d...) on the
+# assumption — based on the paragraph above — that tag was known-good.
 #
-# APPLYING THIS IS SAFE ON ITS OWN: it only adds a new Deployment + Service and
-# changes no routing. kcm1.korenet.cloud keeps serving via the existing bridge
-# until the ingress backend is switched — that cutover is customer-visible and
-# is governed by RB-KCM1-FRONTEND-DEPLOY-001 (confirmation phrase + PNR preflight
-# + RS256 approval envelope), NOT by this file.
+# THAT ASSUMPTION WAS VERIFIED FALSE the same day: a live pod running that
+# exact image/digest was port-forwarded directly and curled with explicit
+# `Host:` headers for kcm1/control/controlcenter/command.korenet.cloud — all
+# four rendered the identical generic `KoreNet VIP Portal` / "KoreNet Universal
+# Portal" login screen, confirmed with a real browser render (Playwright), not
+# a payroll dashboard. A second candidate image
+# (`controlcenter-frontend:deploy-20260602-retry2`, running live in `default`
+# ns) was tested the same way with the same result. See repo memory
+# `controlcenter-frontend-image-serves-wrong-content-all-hosts.md` for the full
+# verification trail — do not trust the "known-good" claim in the paragraph
+# above without re-verifying by port-forward + Host header first.
+#
+# NEITHER known image has been confirmed to contain KCM1's payroll dashboard.
+# The digest below is kept only because it is a real, pullable image (not
+# because it is correct) — do not roll this out expecting it to fix
+# kcm1.korenet.cloud; the underlying content bug is still OPEN and needs the
+# actual correct source located or rebuilt.
+#
+# Image is pinned by immutable digest, not a mutable tag.
+#   korenetsacr.azurecr.io/korenet/controlcenter-frontend:20260725-kcm1payroll
+#   -> sha256:cd1dc13deede15b119b17d692e4d89da214e8cc5563c3a01bbab514d5253c1c7
+#
+# NOTE: the `korenet-kcm1` ingress (ns default) ALREADY points directly at the
+# kcm1-frontend Service (the ExternalName-bridge cutover already happened).
+# Rolling out ANY image change here is therefore immediately customer-visible
+# on kcm1.korenet.cloud and must go through the same governance as any other
+# production image swap (confirmation phrase + PNR preflight) — and per the
+# above, rolling out the CURRENT image reference would not actually fix the
+# reported bug, so do not roll out without first finding a genuinely verified
+# correct image.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -56,7 +84,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: kcm1-frontend
-          image: korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:d050853f9c05b0776b41999d3935188855a4c52dd37f3af14bf4b5f3ea6bda37
+          image: korenetsacr.azurecr.io/korenet/controlcenter-frontend@sha256:cd1dc13deede15b119b17d692e4d89da214e8cc5563c3a01bbab514d5253c1c7
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

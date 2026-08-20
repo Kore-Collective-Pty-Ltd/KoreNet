@@ -1,0 +1,263 @@
+from __future__ import annotations
+
+import os
+
+os.environ.setdefault("SERVICE_BUS_NAMESPACE_FQDN", "example.servicebus.windows.net")
+os.environ.setdefault("TEAMS_WEBHOOK_URL", "https://example.invalid/teams")
+
+from app import _rbac_allows, create_app
+from operational_fanout import FanoutError
+from workspace_store import WorkspaceStore
+
+
+def _record_fanout(monkeypatch):
+    incidents = []
+    decisions = []
+    monkeypatch.setattr("app.route_incident", lambda **kwargs: incidents.append(kwargs))
+    monkeypatch.setattr(
+        "app.publish_decision", lambda **kwargs: decisions.append(kwargs)
+    )
+    return incidents, decisions
+
+
+def _writable_client(monkeypatch):
+    incidents, decisions = _record_fanout(monkeypatch)
+    store = WorkspaceStore(dsn="", require_persistence=False)
+    client = create_app(
+        register_security=False,
+        workspace_store=store,
+    ).test_client()
+    return client, incidents, decisions
+
+
+def test_root_renders_all_canonical_panels():
+    client = create_app(register_security=False).test_client()
+    response = client.get("/")
+
+    assert response.status_code == 200
+    for label in (
+        b"Markets",
+        b"Orders",
+        b"Positions",
+        b"Risk",
+        b"Custody",
+        b"Tokenization",
+        b"Mint proposals",
+        b"Settlement",
+        b"Audit",
+    ):
+        assert label in response.data
+
+
+def test_health_declares_no_financial_execution():
+    client = create_app(register_security=False).test_client()
+    body = client.get("/health").get_json()
+
+    assert body["financialExecution"] is False
+    assert body["autonomousMint"] is False
+
+
+def test_identity_separates_tier_one_from_koretradex():
+    client = create_app(register_security=False).test_client()
+    body = client.get("/identityz").get_json()
+
+    assert body == {
+        "product": "tier-one-trading",
+        "label": "Tier One Trading Platform",
+        "host": "trading.korenet.cloud",
+        "koreTradeXHost": "koretradex.korenet.cloud",
+        "financialExecution": False,
+    }
+
+
+def test_unknown_panel_is_rejected(monkeypatch):
+    incidents, _ = _record_fanout(monkeypatch)
+    client = create_app(register_security=False).test_client()
+    response = client.get("/api/panels/not-real")
+
+    assert response.status_code == 404
+    assert response.get_json()["error"] == "UNKNOWN_PANEL"
+    assert incidents[0]["category"] == "compliance"
+
+
+def test_empty_proposal_is_rejected_before_upstream_call(monkeypatch):
+    incidents, _ = _record_fanout(monkeypatch)
+    client = create_app(register_security=False).test_client()
+    response = client.post("/api/proposals/asset-mint", json={})
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "PAYLOAD_REQUIRED"
+    assert incidents[0]["event_type"] == "tier_one.proposal.rejected"
+
+
+def test_negative_proposal_amount_is_rejected_before_upstream_call(monkeypatch):
+    _record_fanout(monkeypatch)
+    client = create_app(register_security=False).test_client()
+    response = client.post(
+        "/api/proposals/asset-mint",
+        json={"asset": "KUSD", "amount": "-1.00", "purpose": "test"},
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "PROPOSAL_AMOUNT_INVALID"
+
+
+def test_overprecision_proposal_amount_is_rejected_before_upstream_call(monkeypatch):
+    _record_fanout(monkeypatch)
+    client = create_app(register_security=False).test_client()
+    response = client.post(
+        "/api/proposals/asset-mint",
+        json={"asset": "KUSD", "amount": "1.000000001", "purpose": "test"},
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "PROPOSAL_AMOUNT_INVALID"
+
+
+def test_incident_delivery_failure_fails_closed(monkeypatch):
+    monkeypatch.setattr(
+        "app.route_incident",
+        lambda **_kwargs: (_ for _ in ()).throw(FanoutError("fanout down")),
+    )
+    client = create_app(register_security=False).test_client()
+
+    response = client.post("/api/proposals/asset-mint", json={})
+
+    assert response.status_code == 503
+    assert response.get_json()["error"] == "INCIDENT_ROUTING_FAILED"
+
+
+def test_workspace_crud_is_writable_audited_and_published(monkeypatch):
+    client, incidents, decisions = _writable_client(monkeypatch)
+    created_response = client.post(
+        "/api/workspace/order-drafts",
+        json={
+            "title": "Buy KUSD",
+            "data": {"side": "BUY", "quantity": "10"},
+        },
+        headers={"Idempotency-Key": "create-order-1"},
+    )
+    assert created_response.status_code == 201
+    created = created_response.get_json()
+
+    listed = client.get("/api/workspace/order-drafts").get_json()["items"]
+    assert [item["record_id"] for item in listed] == [created["record_id"]]
+
+    updated_response = client.patch(
+        f"/api/workspace/order-drafts/{created['record_id']}",
+        json={"expectedVersion": 1, "status": "VALIDATED"},
+        headers={"Idempotency-Key": "update-order-1"},
+    )
+    assert updated_response.status_code == 200
+    assert updated_response.get_json()["version"] == 2
+
+    audit = client.get(
+        f"/api/workspace/order-drafts/{created['record_id']}/audit"
+    ).get_json()["events"]
+    assert [event["eventType"] for event in audit] == [
+        "tier_one.workspace.created",
+        "tier_one.workspace.updated",
+    ]
+
+    deleted_response = client.delete(
+        f"/api/workspace/order-drafts/{created['record_id']}",
+        json={"expectedVersion": 2},
+        headers={"Idempotency-Key": "delete-order-1"},
+    )
+    assert deleted_response.status_code == 200
+    assert (
+        client.get(f"/api/workspace/order-drafts/{created['record_id']}").status_code
+        == 404
+    )
+    assert incidents[-1]["message"] == "WORKSPACE_RECORD_NOT_FOUND"
+    assert [decision["event_type"] for decision in decisions] == [
+        "tier_one.workspace.created",
+        "tier_one.workspace.updated",
+        "tier_one.workspace.deleted",
+    ]
+
+
+def test_workspace_write_requires_idempotency_key(monkeypatch):
+    client, incidents, _ = _writable_client(monkeypatch)
+    response = client.post(
+        "/api/workspace/risk-scenarios",
+        json={"title": "Stress test", "data": {}},
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "IDEMPOTENCY_KEY_REQUIRED"
+    assert incidents[0]["event_type"] == "tier_one.workspace.failed"
+
+
+def test_workspace_stale_version_returns_conflict(monkeypatch):
+    client, _, _ = _writable_client(monkeypatch)
+    created = client.post(
+        "/api/workspace/watchlists",
+        json={"title": "Rates", "data": {}},
+        headers={"Idempotency-Key": "create-watchlist-1"},
+    ).get_json()
+
+    response = client.patch(
+        f"/api/workspace/watchlists/{created['record_id']}",
+        json={"expectedVersion": 0, "title": "Stale"},
+        headers={"Idempotency-Key": "update-watchlist-stale"},
+    )
+
+    assert response.status_code == 409
+    assert response.get_json()["error"] == "WORKSPACE_VERSION_CONFLICT"
+
+
+def test_workspace_rejects_executed_state(monkeypatch):
+    client, incidents, _ = _writable_client(monkeypatch)
+    response = client.post(
+        "/api/workspace/settlement-work-items",
+        json={"title": "Settle", "status": "SETTLED", "data": {}},
+        headers={"Idempotency-Key": "settled-1"},
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "FINANCIAL_TERMINAL_STATE_FORBIDDEN"
+    assert incidents[0]["category"] == "settlement"
+
+
+def test_tier_one_rbac_allows_reads_but_limits_mutations_to_operator_roles():
+    assert _rbac_allows({"roles": ["m365_user"]}, "GET") is True
+    assert _rbac_allows({"roles": ["m365_user"]}, "POST") is False
+    assert _rbac_allows({"roles": ["tier_one_operator"]}, "POST") is True
+    assert _rbac_allows({"roles": ["superadmin"]}, "DELETE") is True
+    assert _rbac_allows({"roles": ["unrelated"]}, "GET") is False
+    assert _rbac_allows({"roles": "trader"}, "PATCH") is True
+    assert _rbac_allows({"role": "risk_operator"}, "POST") is True
+
+
+def test_workspace_orchestration_is_versioned_audited_and_rejects_execute(monkeypatch):
+    client, incidents, decisions = _writable_client(monkeypatch)
+    created = client.post(
+        "/api/workspace/custody-work-items",
+        json={"title": "Custody review", "data": {"asset": "KUSD"}},
+        headers={"Idempotency-Key": "create-custody-1"},
+    ).get_json()
+
+    orchestrated = client.post(
+        f"/api/orchestration/custody-work-items/{created['record_id']}/commands/activate",
+        json={"expectedVersion": 1},
+        headers={"Idempotency-Key": "activate-custody-1"},
+    )
+
+    assert orchestrated.status_code == 200
+    assert orchestrated.get_json()["status"] == "ACTIVE"
+    audit = client.get(
+        f"/api/workspace/custody-work-items/{created['record_id']}/audit"
+    ).get_json()["events"]
+    assert audit[-1]["eventType"] == "tier_one.workspace.orchestrated"
+    assert audit[-1]["context"]["command"] == "activate"
+    assert decisions[-1]["event_type"] == "tier_one.workspace.orchestrated"
+
+    rejected = client.post(
+        f"/api/orchestration/custody-work-items/{created['record_id']}/commands/execute",
+        json={"expectedVersion": 2},
+        headers={"Idempotency-Key": "execute-custody-1"},
+    )
+    assert rejected.status_code == 400
+    assert rejected.get_json()["error"] == "ORCHESTRATION_COMMAND_INVALID"
+    assert incidents[-1]["event_type"] == "tier_one.workspace.failed"

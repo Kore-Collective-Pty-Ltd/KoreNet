@@ -2562,17 +2562,21 @@ namespace Common.Fabric.Genesis
         private async Task<EscrowContractResult> GenerateEscrowContractAsync(string escrowId, decimal amount, string currency, CancellationToken ct)
         {
             await Task.Delay(10, ct);
+            // No real escrow-contract deployment is wired: a locally-synthesized address
+            // ($"0x{Guid.NewGuid():N}") is indistinguishable from a real on-chain address and
+            // would be fabricated financial proof. Fail closed instead of faking success.
             return new EscrowContractResult
             {
                 StepName = "ESCROW_CONTRACT",
-                Success = true,
-                EscrowAddress = $"0x{Guid.NewGuid():N}",
+                Success = false,
+                EscrowAddress = string.Empty,
                 ContractHash = Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(
                     System.Text.Encoding.UTF8.GetBytes($"{escrowId}|{amount}|{currency}"))),
                 Platform = "KoreNet Escrow Framework",
                 ContractType = "Multisig Escrow with on-chain anchor + off-chain bank settlement",
                 RequiredSigners = 2,
-                SignerRoles = new[] { "Treasury", "Legal" }
+                SignerRoles = new[] { "Treasury", "Legal" },
+                Error = "Escrow contract deployment backend is not configured; no on-chain escrow address is available."
             };
         }
 

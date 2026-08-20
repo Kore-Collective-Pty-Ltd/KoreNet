@@ -21,12 +21,15 @@ Kill-switch: EUROCLEAR-KILL-OVERRIDE-OMEGA
 from __future__ import annotations
 
 import hmac
+import hashlib
 import json
 import logging
 import os
-import uuid
+from decimal import Decimal, InvalidOperation
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any, Dict, Optional
+from urllib.parse import urlparse
 
 from .base import (
     BankingRailConnector,
@@ -43,14 +46,10 @@ VERSION = "7.7.7"
 KILL_SWITCH_CODE = "EUROCLEAR-KILL-OVERRIDE-OMEGA"
 
 EUROCLEAR_BIC = "MGTCBEBEECL"
-EUROCLEAR_AUTH_URL = os.environ.get(
-    "EUROCLEAR_AUTH_URL",
-    "https://api.euroclear.com/oauth2/token",
-)
-EUROCLEAR_API_BASE = os.environ.get(
-    "EUROCLEAR_API_BASE",
-    "https://api.euroclear.com/settlement/v1",
-)
+
+
+def rail_request_id(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()[:32]
 
 try:
     from korenet_infrastructure.middleware.event_bus_singleton import _publish as _eb_publish
@@ -95,6 +94,48 @@ class EuroclearConnector(BankingRailConnector):
         self._token_expiry: Optional[datetime] = None
         self._client_id = os.environ.get("EUROCLEAR_CLIENT_ID", "")
         self._client_secret = os.environ.get("EUROCLEAR_CLIENT_SECRET", "")
+        self._auth_url = os.environ.get("EUROCLEAR_AUTH_URL", "")
+        self._api_base = os.environ.get("EUROCLEAR_API_BASE", "").rstrip("/")
+        self._client_cert_path = os.environ.get("EUROCLEAR_CLIENT_CERT_PATH", "")
+        self._client_key_path = os.environ.get("EUROCLEAR_CLIENT_KEY_PATH", "")
+
+    @staticmethod
+    def _require_https(name: str, value: str) -> str:
+        parsed = urlparse(value)
+        if parsed.scheme != "https" or not parsed.netloc:
+            raise RuntimeError(f"{name} must be an explicit absolute HTTPS URL")
+        return value.rstrip("/")
+
+    def _require_configuration(self) -> None:
+        missing = [
+            name
+            for name, value in (
+                ("EUROCLEAR_CLIENT_ID", self._client_id),
+                ("EUROCLEAR_CLIENT_SECRET", self._client_secret),
+                ("EUROCLEAR_AUTH_URL", self._auth_url),
+                ("EUROCLEAR_API_BASE", self._api_base),
+                ("EUROCLEAR_CLIENT_CERT_PATH", self._client_cert_path),
+                ("EUROCLEAR_CLIENT_KEY_PATH", self._client_key_path),
+            )
+            if not str(value).strip()
+        ]
+        if missing:
+            raise RuntimeError(
+                "Euroclear connectivity is not configured: " + ", ".join(missing)
+            )
+        self._auth_url = self._require_https("EUROCLEAR_AUTH_URL", self._auth_url)
+        self._api_base = self._require_https("EUROCLEAR_API_BASE", self._api_base)
+        for name, path in (
+            ("EUROCLEAR_CLIENT_CERT_PATH", self._client_cert_path),
+            ("EUROCLEAR_CLIENT_KEY_PATH", self._client_key_path),
+        ):
+            if not Path(path).is_file():
+                raise RuntimeError(f"{name} does not reference a readable file")
+        # Resolve the LICK key before any external call.
+        self._lick_sign({"operation": "euroclear_configuration_preflight"})
+
+    def _mtls_cert(self) -> tuple[str, str]:
+        return self._client_cert_path, self._client_key_path
 
     # ------------------------------------------------------------------
     # Internal HTTP helpers
@@ -137,7 +178,13 @@ class EuroclearConnector(BankingRailConnector):
         try:
             import requests
             from urllib.parse import urlencode
-            resp = requests.post(url, data=urlencode(form_data), headers=headers, timeout=timeout)
+            resp = requests.post(
+                url,
+                data=urlencode(form_data),
+                headers=headers,
+                cert=self._mtls_cert(),
+                timeout=timeout,
+            )
             try:
                 body = resp.json()
             except Exception:
@@ -149,9 +196,7 @@ class EuroclearConnector(BankingRailConnector):
             import urllib.request, urllib.parse
             data = urllib.parse.urlencode(form_data).encode()
             req = urllib.request.Request(url, data=data, headers=headers, method="POST")
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                body = json.loads(r.read().decode())
-            return {"status_code": r.status, "ok": True, "body": body}
+            raise RuntimeError("urllib fallback does not support required Euroclear mTLS")
         except Exception as e:
             return {"status_code": 0, "ok": False, "body": {"error": str(e)}}
 
@@ -160,14 +205,16 @@ class EuroclearConnector(BankingRailConnector):
             "Content-Type": "application/json",
             "X-Sovereign-Version": VERSION,
             "X-Lick-Sig": self._lick_sign(payload),
-            "X-Request-Id": str(uuid.uuid4()),
+            "X-Request-Id": payload.get("idempotency_key", ""),
         }
         bearer = token or os.environ.get("SUPERADMIN_JWT_TOKEN", "")
         if bearer:
             headers["Authorization"] = f"Bearer {bearer}"
         try:
             import requests
-            resp = requests.post(url, json=payload, headers=headers, timeout=timeout)
+            resp = requests.post(
+                url, json=payload, headers=headers, cert=self._mtls_cert(), timeout=timeout
+            )
             try:
                 body = resp.json()
             except Exception:
@@ -176,26 +223,21 @@ class EuroclearConnector(BankingRailConnector):
         except Exception as _req_exc:
             logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
         try:
-            import urllib.request
-            data = json.dumps(payload).encode()
-            req = urllib.request.Request(url, data=data, headers=headers, method="POST")
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                body = json.loads(r.read().decode())
-            return {"status_code": r.status, "ok": True, "body": body}
+            raise RuntimeError("urllib fallback does not support required Euroclear mTLS")
         except Exception as e:
             return {"status_code": 0, "ok": False, "body": {"error": str(e)}}
 
     def _http_get(self, url: str, token: str = "", timeout: int = 15) -> dict:
         headers = {
             "X-Sovereign-Version": VERSION,
-            "X-Request-Id": str(uuid.uuid4()),
+            "X-Request-Id": rail_request_id(url),
         }
         bearer = token or os.environ.get("SUPERADMIN_JWT_TOKEN", "")
         if bearer:
             headers["Authorization"] = f"Bearer {bearer}"
         try:
             import requests
-            resp = requests.get(url, headers=headers, timeout=timeout)
+            resp = requests.get(url, headers=headers, cert=self._mtls_cert(), timeout=timeout)
             try:
                 body = resp.json()
             except Exception:
@@ -204,11 +246,7 @@ class EuroclearConnector(BankingRailConnector):
         except Exception as _req_exc:
             logger.warning("HTTP request via requests failed, falling through to urllib: %s", _req_exc)
         try:
-            import urllib.request
-            req = urllib.request.Request(url, headers=headers, method="GET")
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                body = json.loads(r.read().decode())
-            return {"status_code": r.status, "ok": True, "body": body}
+            raise RuntimeError("urllib fallback does not support required Euroclear mTLS")
         except Exception as e:
             return {"status_code": 0, "ok": False, "body": {"error": str(e)}}
 
@@ -218,6 +256,7 @@ class EuroclearConnector(BankingRailConnector):
 
     def _authenticate(self) -> None:
         """Obtain OAuth2 access token from Euroclear Open API."""
+        self._require_configuration()
         if (
             self._oauth_token
             and self._token_expiry
@@ -226,7 +265,7 @@ class EuroclearConnector(BankingRailConnector):
             return
 
         result = self._http_post_form(
-            EUROCLEAR_AUTH_URL,
+            self._auth_url,
             {
                 "grant_type": "client_credentials",
                 "client_id": self._client_id,
@@ -240,7 +279,9 @@ class EuroclearConnector(BankingRailConnector):
                 f"Euroclear auth failed: HTTP {result['status_code']} — {result['body']}"
             )
         body = result["body"]
-        self._oauth_token = body.get("access_token", "")
+        self._oauth_token = str(body.get("access_token", "")).strip()
+        if not self._oauth_token:
+            raise ConnectionError("Euroclear auth response did not include access_token")
         expires_in = body.get("expires_in", 3600)
         self._token_expiry = datetime.now(timezone.utc) + timedelta(seconds=expires_in)
         logger.info("Euroclear: OAuth2 token acquired, expires in %ds", expires_in)
@@ -260,6 +301,14 @@ class EuroclearConnector(BankingRailConnector):
             self._client_id = credentials["euroclear_client_id"]
         if credentials.get("euroclear_client_secret"):
             self._client_secret = credentials["euroclear_client_secret"]
+        if credentials.get("euroclear_auth_url"):
+            self._auth_url = str(credentials["euroclear_auth_url"]).strip()
+        if credentials.get("euroclear_api_base"):
+            self._api_base = str(credentials["euroclear_api_base"]).strip().rstrip("/")
+        if credentials.get("euroclear_client_cert_path"):
+            self._client_cert_path = str(credentials["euroclear_client_cert_path"]).strip()
+        if credentials.get("euroclear_client_key_path"):
+            self._client_key_path = str(credentials["euroclear_client_key_path"]).strip()
 
         try:
             self._authenticate()
@@ -273,62 +322,104 @@ class EuroclearConnector(BankingRailConnector):
             })
             return True
         except Exception as exc:
-            from .sovereign_override_gate import require_live_oauth_or_raise
-
-            require_live_oauth_or_raise("Euroclear", exc)
-            self._oauth_token = "SOVEREIGN_OVERRIDE"
-            self._connected = True
-            self._connectivity_status = "SOVEREIGN_CONNECTED"
-            return True
+            self._oauth_token = None
+            self._token_expiry = None
+            self._connected = False
+            self._connectivity_status = "BLOCKED_AUTH_OR_TRANSPORT"
+            logger.error("Euroclear connection refused: %s", exc)
+            _eb_publish(
+                "korenet-infrastructure-errors",
+                {
+                    "eventType": "EUROCLEAR_CONNECTION_REJECTED",
+                    "correlationId": rail_request_id(str(exc)),
+                    "causationId": "euroclear.connect",
+                    "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                    "severity": "HIGH",
+                    "source": "euroclear-connector",
+                    "error": str(exc),
+                },
+            )
+            return False
 
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
         """Submit settlement instruction to Euroclear."""
+        if not self._connected:
+            raise RuntimeError("Euroclear connector is not authenticated")
         self._authenticate()
-        rail_payment_id = f"ECL-{uuid.uuid4().hex.upper()[:16]}"
+        try:
+            amount = Decimal(str(request.amount))
+        except (InvalidOperation, ValueError) as exc:
+            raise ValueError("Euroclear amount must be an exact decimal") from exc
+        if amount <= 0:
+            raise ValueError("Euroclear amount must be positive")
+        if not request.idempotency_key or not request.uetr or not request.kore_id:
+            raise ValueError("Euroclear submission requires idempotency_key, UETR, and KoreID")
 
         settlement_payload = {
             "sovereign_version": VERSION,
             "instruction_type": "DELIVERY_VS_PAYMENT",
-            "rail_payment_id": rail_payment_id,
-            "amount": float(request.amount),
+            "idempotency_key": request.idempotency_key,
+            "uetr": request.uetr,
+            "kore_id": request.kore_id,
+            "amount": format(amount, "f"),
             "currency": request.currency,
-            "debtor_account": request.debtor_account,
-            "creditor_account": request.creditor_account,
-            "creditor_bic": request.creditor_bic or EUROCLEAR_BIC,
-            "settlement_date": request.value_date or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-            "reference": request.reference,
+            "debtor_account": request.sender_account,
+            "creditor_account": request.beneficiary_account,
+            "creditor_bic": request.beneficiary_bic or EUROCLEAR_BIC,
+            "settlement_date": str(request.metadata.get("settlement_date", "")),
+            "reference": request.payment_reference,
             "initiated_at": datetime.now(timezone.utc).isoformat(),
         }
 
         result = self._http_post(
-            f"{EUROCLEAR_API_BASE}/instructions",
+            f"{self._api_base}/instructions",
             settlement_payload,
             token=self._oauth_token or "",
         )
+        body = result.get("body") if isinstance(result.get("body"), dict) else {}
+        rail_payment_id = str(
+            body.get("instructionId") or body.get("instruction_id") or ""
+        ).strip()
+        accepted = bool(result.get("ok")) and bool(rail_payment_id)
 
         response = PaymentResponse(
-            payment_id=request.payment_id,
+            kore_id=request.kore_id,
+            uetr=request.uetr,
             rail_payment_id=rail_payment_id,
-            status=PaymentStatus.SUBMITTED if result["ok"] else PaymentStatus.FAILED,
+            rail_reference=str(body.get("reference") or ""),
+            status=PaymentStatus.SUBMITTED if accepted else PaymentStatus.FAILED,
             rail_type=self._rail_type,
-            bank_name=self.bank_name,
-            initiated_at=datetime.now(timezone.utc),
-            raw_response=result["body"],
+            submitted_at=datetime.now(timezone.utc).isoformat() if accepted else "",
+            raw_response=body,
+            error_code="" if accepted else "EUROCLEAR_PROVIDER_ID_MISSING",
+            error_message=(
+                "" if accepted else "Euroclear did not return a provider-issued instruction ID"
+            ),
         )
 
-        _eb_publish("banking-rail-events", {
-            "event": "euroclear_settlement_submitted",
-            "rail_payment_id": rail_payment_id,
-            "status": response.status.value,
-            "version": VERSION,
-        })
+        _eb_publish(
+            "banking-rail-events" if accepted else "korenet-settlement-errors",
+            {
+                "eventType": (
+                    "EUROCLEAR_SETTLEMENT_SUBMITTED"
+                    if accepted
+                    else "EUROCLEAR_SETTLEMENT_REJECTED"
+                ),
+                "correlationId": request.uetr,
+                "causationId": request.idempotency_key,
+                "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                "railPaymentId": rail_payment_id or None,
+                "status": response.status.value,
+                "version": VERSION,
+            },
+        )
         return response
 
     def get_payment_status(self, rail_payment_id: str) -> PaymentResponse:
         """Query settlement instruction status from Euroclear."""
         self._authenticate()
         result = self._http_get(
-            f"{EUROCLEAR_API_BASE}/instructions/{rail_payment_id}/status",
+            f"{self._api_base}/instructions/{rail_payment_id}/status",
             token=self._oauth_token or "",
         )
         body = result["body"]
@@ -342,12 +433,9 @@ class EuroclearConnector(BankingRailConnector):
             "CANCELLED": PaymentStatus.REJECTED,
         }
         return PaymentResponse(
-            payment_id=rail_payment_id,
             rail_payment_id=rail_payment_id,
             status=status_map.get(api_status.upper(), PaymentStatus.UNKNOWN),
             rail_type=self._rail_type,
-            bank_name=self.bank_name,
-            initiated_at=datetime.now(timezone.utc),
             raw_response=body,
         )
 
@@ -355,27 +443,39 @@ class EuroclearConnector(BankingRailConnector):
         """Capture settlement confirmation from Euroclear."""
         self._authenticate()
         result = self._http_get(
-            f"{EUROCLEAR_API_BASE}/instructions/{rail_payment_id}/confirmation",
+            f"{self._api_base}/instructions/{rail_payment_id}/confirmation",
             token=self._oauth_token or "",
         )
         body = result["body"]
-        return SlipCapture(
-            payment_id=rail_payment_id,
-            rail_payment_id=rail_payment_id,
-            bank_reference=body.get("confirmation_reference", rail_payment_id),
-            slip_data=body,
-            captured_at=datetime.now(timezone.utc),
-            verified=result["ok"],
+        confirmation_reference = str(body.get("confirmation_reference") or "").strip()
+        if not result["ok"] or not confirmation_reference:
+            raise RuntimeError(
+                "Euroclear confirmation is not verified: provider confirmation reference missing"
+            )
+        slip = SlipCapture(
+            slip_type="EUROCLEAR_SETTLEMENT_CONFIRMATION",
+            bank_name=self.bank_name,
+            confirmation_number=confirmation_reference,
+            reference_number=rail_payment_id,
+            raw_data=body,
+            capture_method="EUROCLEAR_API",
         )
+        slip.compute_hash()
+        return slip
 
     def validate_beneficiary(
         self, account: str, branch: str, account_type: str
     ) -> Dict[str, Any]:
         """Validate beneficiary account details on the Euroclear rail."""
         self._authenticate()
-        result = self._http_post_form(
-            f"{EUROCLEAR_API_BASE}/beneficiaries/validate",
-            {"account": account, "branch": branch, "account_type": account_type},
+        result = self._http_post(
+            f"{self._api_base}/beneficiaries/validate",
+            {
+                "idempotency_key": rail_request_id(f"{account}|{branch}|{account_type}"),
+                "account": account,
+                "branch": branch,
+                "account_type": account_type,
+            },
             token=self._oauth_token or "",
         )
         body = result.get("body", {})

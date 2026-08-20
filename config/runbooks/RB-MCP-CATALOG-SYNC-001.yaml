@@ -1,0 +1,68 @@
+# Additive live MCP catalogue reconciliation. Fail-closed and infrastructure-only.
+runbookId: RB-MCP-CATALOG-SYNC-001
+title: MCP Chat Gateway Catalogue Sync
+version: "1.1.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MCP-CATALOG-SYNC-001"
+
+safetyBoundary:
+  scope: INFRASTRUCTURE_ONLY
+  movesMoney: false
+  setsCustomerVisible: true
+  forbidden:
+    - removal or replacement of unknown catalogue entries
+    - payment, settlement, ledger, wallet, blockchain, treasury, or vault mutation
+    - secret reads, writes, logging, or inline credentials
+
+gates:
+  pnrPreflight: required
+  rs256ApprovalEnvelope: required
+  singleUseNonce: required
+  executionIntent: required
+  exactConfirmationPhrase: required
+  changeFreezeEvaluation: required
+  dryRunFirst: required
+
+parameters:
+  namespace: { required: true, exact: korenet-copilot }
+  configMap: { required: true, exact: chat-gateway-mcp-hub }
+  dataKey: { required: true, exact: mcp-hub.json }
+  sourceCommit: { required: true, exact: 8c3d1e71de8444f1bf445ac96450870c63453f40 }
+  catalogRevision: { required: true, exact: logicapps-v1.1 }
+  minimumBaselineEntries: { required: true, exact: 122 }
+  preserveUnknownEntries: { required: true, exact: true }
+  rollbackOnFailure: { required: true, exact: true }
+  executionIntentObject:
+    required: true
+    type: object
+    nullable: false
+    approvalBinding: included in approval parameter hash
+  dryRun: { required: false, default: true }
+
+execution:
+  dryRunBehavior: read and validate the exact ConfigMap only; no mutation or HTTP calls
+  apply:
+    - require at least 122 uniquely keyed baseline entries
+    - use Kubernetes resourceVersion as a concurrent-write precondition
+    - retain Verification, Skills, and Testing and append Logic Apps only when absent
+    - preserve every unknown entry and all top-level catalogue metadata
+  verification:
+    configMap: desired entries present, unique keys, entry count never decreases
+    chatGateway: internal /api/tools/catalog loads all four reconciled entries within 120 seconds
+  rollback:
+    automatic: true
+    trigger: any patch, ConfigMap verification, or chat-gateway verification failure
+    action: restore the byte-exact original mcp-hub.json using a fresh resourceVersion
+
+audit:
+  topic: korenet-infrastructure-errors
+  correlationId: required
+  teamsAlertOnFailure: required
+  events:
+    - RUNBOOK_EXECUTION_AUTHORIZED
+    - RUNBOOK_EXECUTION_COMPLETED
+    - RUNBOOK_EXECUTION_FAILED
+
+secrets:
+  inline: forbidden
+  required: []
