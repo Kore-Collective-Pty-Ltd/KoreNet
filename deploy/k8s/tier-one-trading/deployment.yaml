@@ -1,0 +1,163 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tier-one-trading
+  namespace: default
+  labels:
+    app.kubernetes.io/name: tier-one-trading
+    app.kubernetes.io/part-of: tier-one-trading-platform
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: tier-one-trading
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: tier-one-trading
+        app.kubernetes.io/part-of: tier-one-trading-platform
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: tier-one-trading
+          image: korenetsacr.azurecr.io/korenet/tier-one-trading@sha256:7e55612427a34acf7112019e31530496de10bba74e9746c833a186a008c1f464
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: AUTH_SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: AUTH_SESSION_SECRET
+            - name: AZURE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: AZURE_CLIENT_ID
+            - name: AZURE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: AZURE_CLIENT_SECRET
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: AZURE_TENANT_ID
+            - name: KORENET_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-portal-auth
+                  key: KORENET_JWT_SECRET
+            - name: AUTH_ALLOW_ALL_M365_USERS
+              value: "false"
+            - name: AUTH_REQUIRE_M365_DOMAIN
+              value: korenet.cloud
+            - name: AUTH_SESSION_LIFETIME_HOURS
+              value: "8"
+            - name: AUTH_SESSION_COOKIE_SAMESITE
+              value: Lax
+            - name: AUTH_BYPASS_PATHS
+              value: /readyz,/identityz
+            - name: TIER_ONE_UPSTREAM_TIMEOUT_SECONDS
+              value: "5"
+          envFrom:
+            - configMapRef:
+                name: tier-one-trading-upstreams
+                optional: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: tier-one-trading
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tier-one-trading
+  namespace: default
+  labels:
+    app.kubernetes.io/name: tier-one-trading
+spec:
+  selector:
+    app.kubernetes.io/name: tier-one-trading
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-trading
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: ["trading.korenet.cloud"]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: trading.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: tier-one-trading
+                port:
+                  number: 80
