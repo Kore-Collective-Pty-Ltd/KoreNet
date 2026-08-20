@@ -24,6 +24,19 @@ public sealed class EcosystemControlController : ControllerBase
         new("trading", "KoreTradeX", "koretradex-platform", "https://trading.korenet.cloud")
     ];
 
+    private static readonly HashSet<string> TradingPanels = new(StringComparer.Ordinal)
+    {
+        "markets",
+        "orders",
+        "positions",
+        "risk",
+        "custody",
+        "tokenization",
+        "mint-proposals",
+        "settlement",
+        "audit"
+    };
+
     public EcosystemControlController(
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
@@ -105,6 +118,27 @@ public sealed class EcosystemControlController : ControllerBase
             trunks = new[] { "servicebus", "eventhub", "eventgrid", "graph", "signalr", "mcp", "fabric", "koremesh" },
             integrations = rows
         });
+    }
+
+    [HttpGet("trading/panels")]
+    public Task<IActionResult> GetTradingPanels(CancellationToken cancellationToken = default) =>
+        RelayTradingRead("api/panels", cancellationToken);
+
+    [HttpGet("trading/panels/{panelKey}")]
+    public Task<IActionResult> GetTradingPanel(
+        string panelKey,
+        CancellationToken cancellationToken = default)
+    {
+        if (!TradingPanels.Contains(panelKey))
+        {
+            return Task.FromResult<IActionResult>(NotFound(new
+            {
+                error = "UNKNOWN_TRADING_PANEL",
+                correlationId = CorrelationId()
+            }));
+        }
+
+        return RelayTradingRead($"api/panels/{panelKey}", cancellationToken);
     }
 
     [HttpPost("autoheal/proposals")]
@@ -264,6 +298,43 @@ public sealed class EcosystemControlController : ControllerBase
         }
     }
 
+    private async Task<IActionResult> RelayTradingRead(
+        string path,
+        CancellationToken cancellationToken)
+    {
+        var correlationId = CorrelationId();
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, path);
+            request.Headers.TryAddWithoutValidation("X-Correlation-Id", correlationId);
+            request.Headers.TryAddWithoutValidation("X-Causation-Id", CausationId());
+            using var response = await _httpClientFactory
+                .CreateClient("TierOneTradingAPI")
+                .SendAsync(request, cancellationToken);
+            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            return new ContentResult
+            {
+                Content = body,
+                ContentType = response.Content.Headers.ContentType?.ToString() ?? "application/json",
+                StatusCode = (int)response.StatusCode
+            };
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            _logger.LogError(
+                exception,
+                "Tier One read failed. CorrelationId={CorrelationId} Source=kcm2 Path={Path} EventType={EventType}",
+                correlationId,
+                path,
+                "korenet.portal.trading.read.failed.v1");
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                error = "TIER_ONE_TRADING_UNAVAILABLE",
+                correlationId
+            });
+        }
+    }
+
     private IReadOnlyList<IntegrationSurface> IntegrationTopology() =>
     [
         Integration("fleet", "Fleet mesh", "fleet", "koremesh", "fleet-heartbeats", "agents", "topology"),
@@ -304,6 +375,7 @@ public sealed class EcosystemControlController : ControllerBase
         Capability("overview", "/api/ecosystem-control/overview"),
         Capability("gaps", "/api/ecosystem-control/gaps"),
         Capability("integrationTopology", "/api/ecosystem-control/integration-topology"),
+        Capability("tradingPanels", "/api/ecosystem-control/trading/panels"),
         Capability("autohealProposal", "/api/ecosystem-control/autoheal/proposals")
     ];
 
