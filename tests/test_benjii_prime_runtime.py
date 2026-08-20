@@ -44,7 +44,9 @@ def test_offline_production_readiness_requires_explicit_inmemory_opt_in(
 ):
     monkeypatch.setenv("RUNTIME_ENV", "production")
     monkeypatch.setenv("BENJII_ALLOW_INMEMORY", "true")
+    monkeypatch.setenv("SQGA_ENFORCE", "false")
     monkeypatch.delenv("SERVICE_BUS_NAMESPACE_FQDN", raising=False)
+    monkeypatch.delenv("KORENET_LICK_HMAC_KEY", raising=False)
 
     runtime = build_runtime(force_in_memory=True)
 
