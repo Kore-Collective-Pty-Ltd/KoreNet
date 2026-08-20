@@ -94,6 +94,11 @@
   padding: 0.2rem 0 0.2rem 1rem;
 }
 
+.kcm1-state-stack {
+  display: grid;
+  gap: 10px;
+}
+
 .kcm1-platform-state span,
 .kcm1-platform-state strong {
   display: block;
