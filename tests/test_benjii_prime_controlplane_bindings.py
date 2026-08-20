@@ -77,6 +77,74 @@ def test_bindings_endpoint_is_read_only_open_path(client_and_app) -> None:
     # Must be an observability-open path so it stays diagnosable under the gate.
     assert "/api/v1/controlplane/bindings" in bpa._QUEST_OPEN_PATHS
     assert "/api/v1/koreid/verify-lineage" in bpa._QUEST_OPEN_PATHS
+    assert "/api/v1/prime/autonomy-policy" in bpa._QUEST_OPEN_PATHS
+    assert "/api/v1/prime/orchestrate" not in bpa._QUEST_OPEN_PATHS
+
+
+def test_benjii_autonomy_policy_is_bounded_and_machine_readable(
+    client_and_app,
+) -> None:
+    client, _bpa = client_and_app
+    response = client.get("/api/v1/prime/autonomy-policy")
+
+    assert response.status_code == 200
+    policy = response.json()
+    assert policy["enabled"] is True
+    assert policy["mode"] == "BOUNDED_SHADOW_AUTONOMY"
+    assert "diagnose" in policy["autonomousCapabilities"]
+    assert "money-movement" in policy["gatedCapabilities"]
+    assert policy["stateChangeGate"] == {
+        "confirmationPhraseRequired": True,
+        "pnrPreflightRequired": True,
+        "killSwitchSupreme": True,
+        "selfConfirmationForbidden": True,
+    }
+
+
+@pytest.mark.parametrize(
+    ("action", "declared_kind", "expected_kind"),
+    [
+        ("monitor settlement health", "read", "read"),
+        ("simulate liquidity rebalance", "shadow", "shadow"),
+        ("create evidence report", "shadow", "shadow"),
+        ("mint KORE assets", "read", "commit"),
+        ("deploy treasury service", "read", "commit"),
+        ("update settlement ledger", "read", "commit"),
+        ("rotate vault credentials", "shadow", "commit"),
+        ("arm live-fire corridor", "read", "arm"),
+    ],
+)
+def test_declared_kind_cannot_downgrade_sensitive_actions(
+    client_and_app, action: str, declared_kind: str, expected_kind: str
+) -> None:
+    _client, bpa = client_and_app
+    assert bpa._classify_step(action, declared_kind) == expected_kind
+
+
+def test_orchestration_keeps_sensitive_steps_proposal_only(client_and_app) -> None:
+    client, _bpa = client_and_app
+    response = client.post(
+        "/api/v1/prime/orchestrate",
+        json={
+            "objective": "Observe and propose remediation",
+            "correlation_id": "COR-BOUNDED-AUTONOMY",
+            "steps": [
+                {"action": "diagnose payment latency", "kind": "read"},
+                {"action": "settle payment", "kind": "read"},
+                {"action": "self arm live-fire corridor", "kind": "read"},
+            ],
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["mode"] == "SHADOW"
+    assert body["gatedStepCount"] == 2
+    assert body["plan"][0]["autoExecutable"] is True
+    for step in body["plan"][1:]:
+        assert step["autoExecutable"] is False
+        assert step["status"] == "PROPOSED_AWAITING_CONFIRMATION"
+        assert step["pnrPreflightRequired"] is True
 
 
 def test_service_index_is_honest_and_read_only(client_and_app) -> None:
@@ -110,6 +178,8 @@ def test_public_ingress_contains_only_real_safe_routes() -> None:
     assert paths["/"] == "Exact"
     assert paths["/healthz"] == "Exact"
     assert paths["/api/v1/controlplane/bindings"] == "Exact"
+    assert paths["/api/v1/prime/autonomy-policy"] == "Exact"
+    assert paths["/api/v1/prime/orchestrate"] == "Prefix"
     assert "/api/v1/prime/desks" not in paths
     assert "/api/v1/prime/desk-brief" not in paths
     assert "/api/v1/docs/sync" not in paths
