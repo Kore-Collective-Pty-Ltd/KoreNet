@@ -385,20 +385,39 @@ def _load_pipeline_treasury_proposal(
         "domain": "Treasury",
         "koreId": "KORE-PIPELINE-TREASURY-20260805-001",
         "vaultId": "VAULT-PIPELINE-TREASURY-20260805-001",
-        "registrationState": "DECLARED_NOT_INDEPENDENTLY_VERIFIED",
     }
     for field, expected in expected_identity.items():
         if registration.get(field) != expected or proposal.get(field) != expected:
             raise RuntimeError(
                 f"Pipeline Project treasury {field} must be {expected!r}"
             )
+    allowed_registration_states = {
+        "DECLARED_NOT_INDEPENDENTLY_VERIFIED",
+        "ADOPTED_CONTROL_REFERENCE",
+    }
+    if (
+        registration.get("registrationState") not in allowed_registration_states
+        or proposal.get("registrationState") not in allowed_registration_states
+    ):
+        raise RuntimeError(
+            "Pipeline Project treasury registrationState is unsupported"
+        )
+    if registration.get("registrationState") != proposal.get("registrationState"):
+        raise RuntimeError(
+            "Pipeline Project treasury registrationState must match between map and proposal"
+        )
     if (
         registration.get("configRef")
         != "config/treasury/pipeline-project-treasury.proposal.yaml"
     ):
         raise RuntimeError("Pipeline Project treasury configRef is unsupported")
-    if proposal.get("status") != "PROPOSED":
-        raise RuntimeError("Pipeline Project treasury must remain PROPOSED")
+    if proposal.get("status") not in {
+        "PROPOSED",
+        "ADOPTED_CONTROL_REFERENCE",
+    }:
+        raise RuntimeError(
+            "Pipeline Project treasury status must remain PROPOSED or ADOPTED_CONTROL_REFERENCE"
+        )
     if proposal.get("treasuryType") != "PERPETUAL_SOVEREIGN_TREASURY":
         raise RuntimeError(
             "Pipeline Project treasury must declare PERPETUAL_SOVEREIGN_TREASURY"
@@ -442,7 +461,7 @@ def _load_pipeline_treasury_proposal(
         raise RuntimeError(
             "Pipeline Project Master Vault ID must match Master Treasury"
         )
-    if sync.get("status") != "PROPOSED_NOT_EXECUTED":
+    if sync.get("status") not in {"PROPOSED_NOT_EXECUTED", "ADOPTED_NOT_EXECUTED"}:
         raise RuntimeError("Pipeline Project Master Vault sync must remain unexecuted")
     if sync.get("synchronizedAt") is not None:
         raise RuntimeError(
