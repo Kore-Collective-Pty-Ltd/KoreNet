@@ -77,11 +77,33 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: encryption-key
-            - name: HMAC_KEY
+            - name: LICK_HMAC_KEY
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
+            - name: BANKING_AUTHORIZED_EMAILS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.securityPolicy.secretName | quote }}
+                  key: {{ .Values.securityPolicy.authorizedEmailsKey | quote }}
+            - name: BANKING_WHITELISTED_IPS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.securityPolicy.secretName | quote }}
+                  key: {{ .Values.securityPolicy.whitelistedIpsKey | quote }}
+            - name: KOREBANK_CANONICAL_HOST
+              value: {{ .Values.bankingPortal.canonicalHost | quote }}
+            - name: SERVICE_BUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: SERVICEBUS_CONNECTION_STRING
+            - name: TEAMS_WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.securityPolicy.secretName | quote }}
+                  key: {{ .Values.securityPolicy.teamsWebhookKey | quote }}
             - name: AZURE_TENANT_ID
               valueFrom:
                 secretKeyRef:
