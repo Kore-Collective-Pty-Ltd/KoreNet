@@ -1,10 +1,10 @@
-# Benjii Prime — STAGING overlay. Real Service Bus, gates enforced, safe mode on.
+# Benjii Prime — STAGING overlay. In-memory bus, gates enforced, safe mode on.
 config:
   RUNTIME_ENV: "staging"
   SAFE_MODE: "true"
   BENJII_GATE_ENFORCE: "true"
   QUEST_ENFORCE: "false"
-  BENJII_REQUIRE_SERVICE_BUS: "true"
+  BENJII_REQUIRE_SERVICE_BUS: "false"
   BENJII_LIVE_CONNECTORS: "false"
   AKS_NAMESPACE: "default"
 
