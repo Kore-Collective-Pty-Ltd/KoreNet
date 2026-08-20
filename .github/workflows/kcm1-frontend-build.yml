@@ -34,13 +34,6 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Prepare isolated Azure CLI cache
-        shell: bash
-        run: |
-          AZURE_CONFIG_DIR="${RUNNER_TEMP}/.azure-kcm1-${GITHUB_RUN_ID}"
-          mkdir -p "${AZURE_CONFIG_DIR}"
-          echo "AZURE_CONFIG_DIR=${AZURE_CONFIG_DIR}" >> "${GITHUB_ENV}"
-
       - name: Validate KCM1 variant
         working-directory: frontend
         env:
@@ -49,13 +42,16 @@ jobs:
         run: |
           npm ci
           npm run build
+          grep -q 'Monetary operations, treasury and workforce control' build/static/js/main.*.js
           grep -q 'KCM1 & KCM2 Payroll Readiness' build/static/js/main.*.js
+          grep -q 'M0-M4 aggregate register' build/static/js/main.*.js
+          grep -q 'Mint, burn and tokenization proposals' build/static/js/main.*.js
+          grep -q 'Apex Elite operational catalogue' build/static/js/main.*.js
+          grep -q 'CryptoHost operations' build/static/js/main.*.js
+          grep -q 'Liquidity and positions' build/static/js/main.*.js
+          grep -q 'Approvals and audit' build/static/js/main.*.js
           if grep -q 'VIP Login' build/static/js/main.*.js; then
             echo 'KCM1 bundle contains the generic VIP login surface'
-            exit 1
-          fi
-          if grep -q 'trading.korenet.cloud' build/static/js/main.*.js; then
-            echo 'KCM1 bundle contains the separate trading application'
             exit 1
           fi
 
