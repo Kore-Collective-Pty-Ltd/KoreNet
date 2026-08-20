@@ -19,6 +19,29 @@ type TradingReadiness = {
   configuredPanels?: string[];
 };
 
+type DataSourceState = {
+  id: string;
+  name: string;
+  domain: string;
+  required: boolean;
+  state: 'ACTIVE' | 'UNAVAILABLE';
+  statusCode: number;
+};
+
+type MonetaryAggregateState = {
+  code: string;
+  state: string;
+  valueProvided: boolean;
+  sourceIds: string[];
+};
+
+type DataSourceCatalog = {
+  observedAtUtc?: string;
+  sources?: DataSourceState[];
+  monetaryAggregates?: MonetaryAggregateState[];
+  allRequiredActive?: boolean;
+};
+
 const AGGREGATES = [
   { code: 'M0', label: 'Physical currency and central-bank money' },
   { code: 'M1', label: 'M0 plus immediately accessible deposits' },
@@ -28,6 +51,7 @@ const AGGREGATES = [
 ] as const;
 
 const OPERATIONAL_PANELS: OperationalPanel[] = [
+  { id: 'data-sources', label: 'Data sources', domain: 'Observability', description: 'Live upstream and monitor source health from KCM2.' },
   { id: 'markets', label: 'Markets', domain: 'Trading', description: 'KoreOracle market summaries and instrument discovery.' },
   { id: 'orders', label: 'Orders', domain: 'Trading', description: 'Authenticated order workspace records.' },
   { id: 'positions', label: 'Positions', domain: 'Portfolio', description: 'Source-backed position records.' },
@@ -48,6 +72,7 @@ const Kcm1OperationsDashboard: React.FC = () => {
     state: 'checking',
     detail: 'Checking the Unify orchestration contract',
   });
+  const [catalog, setCatalog] = useState<DataSourceCatalog>({});
 
   useEffect(() => {
     const controller = new AbortController();
@@ -80,6 +105,15 @@ const Kcm1OperationsDashboard: React.FC = () => {
         if (error.name !== 'AbortError') {
           setOrchestrator({ state: 'degraded', detail: 'Unify orchestration evidence is unavailable' });
         }
+      });
+
+    fetch('/api/kcm2/data-sources', { signal: controller.signal })
+      .then(async (response) => {
+        const body = await response.json() as DataSourceCatalog;
+        setCatalog(response.ok ? body : {});
+      })
+      .catch((error: Error) => {
+        if (error.name !== 'AbortError') setCatalog({});
       });
 
     return () => controller.abort();
@@ -158,37 +192,61 @@ const Kcm1OperationsDashboard: React.FC = () => {
           {AGGREGATES.map((aggregate) => (
             <article key={aggregate.code}>
               <strong>{aggregate.code}</strong>
-              <span>NOT PROVIDED</span>
+              <span>{catalog.monetaryAggregates?.find((item) => item.code === aggregate.code)?.state ?? 'NOT PROVIDED'}</span>
               <small>{aggregate.label}</small>
             </article>
           ))}
         </div>
         <p className="kcm1-source-note">
-          No approved aggregate data source is connected to this frontend. Values remain undisclosed
-          until a dated, attributable source is available.
+          {catalog.sources?.length
+            ? `${catalog.sources.filter((source) => source.state === 'ACTIVE').length}/${catalog.sources.length} monitored sources active. Aggregate values remain undisclosed until an attributable monetary feed provides them.`
+            : 'Datasource catalogue unavailable. Values remain undisclosed until a dated, attributable source is available.'}
         </p>
+        <div className="kcm1-source-grid" aria-label="Monitored datasource status">
+          {catalog.sources?.map((source) => (
+            <article key={source.id}>
+              <strong>{source.name}</strong>
+              <span className={source.state === 'ACTIVE' ? 'active' : 'unavailable'}>{source.state}</span>
+              <small>{source.domain}{source.required ? ' · required' : ' · optional'}</small>
+            </article>
+          ))}
+        </div>
       </section>
     </div>
   );
 };
 
-export const Kcm1MonetaryAggregates: React.FC = () => (
-  <section className="kcm1-panel kcm1-detail-page">
+export const Kcm1MonetaryAggregates: React.FC = () => {
+  const [catalog, setCatalog] = useState<DataSourceCatalog>({});
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/kcm2/data-sources', { signal: controller.signal })
+      .then(async (response) => setCatalog(response.ok ? await response.json() as DataSourceCatalog : {}))
+      .catch((error: Error) => { if (error.name !== 'AbortError') setCatalog({}); });
+    return () => controller.abort();
+  }, []);
+
+  return <section className="kcm1-panel kcm1-detail-page">
     <span className="kcm1-section-label">Monetary intelligence</span>
     <h2>M0-M4 aggregate register</h2>
     <p>Coverage is reported separately from value. Missing observations are never represented as zero.</p>
     <div className="kcm1-aggregate-table" role="table" aria-label="M0 to M4 reporting coverage">
       {AGGREGATES.map((aggregate) => (
         <div role="row" key={aggregate.code}>
+          {(() => {
+            const observation = catalog.monetaryAggregates?.find((item) => item.code === aggregate.code);
+            return <>
           <strong role="cell">{aggregate.code}</strong>
           <span role="cell">{aggregate.label}</span>
-          <span role="cell" className="not-provided">NOT PROVIDED</span>
-          <span role="cell">Source not connected</span>
+          <span role="cell" className="not-provided">{observation?.valueProvided ? 'REPORTED' : 'NOT PROVIDED'}</span>
+          <span role="cell">{observation?.state ?? 'CATALOG UNAVAILABLE'}</span>
+            </>;
+          })()}
         </div>
       ))}
     </div>
-  </section>
-);
+  </section>;
+};
 
 export const Kcm1IssuanceControls: React.FC = () => (
   <section className="kcm1-panel kcm1-detail-page">
