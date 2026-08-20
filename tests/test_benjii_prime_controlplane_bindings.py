@@ -186,6 +186,38 @@ def test_public_ingress_contains_only_real_safe_routes() -> None:
     assert "/api/v1/crm" not in paths
 
 
+def test_production_chart_owns_the_same_path_restricted_ingress() -> None:
+    import yaml
+
+    root = Path(__file__).resolve().parents[1]
+    values = yaml.safe_load(
+        (root / "Infrastructure" / "helm" / "benjii-prime" / "values.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    production = yaml.safe_load(
+        (
+            root
+            / "Infrastructure"
+            / "helm"
+            / "benjii-prime"
+            / "values-production.yaml"
+        ).read_text(encoding="utf-8")
+    )
+    chart_paths = {item["path"]: item["pathType"] for item in values["ingress"]["paths"]}
+
+    assert production["ingress"]["enabled"] is True
+    assert values["ingress"]["enabled"] is False
+    assert values["ingress"]["hosts"] == [
+        "benjii-prime.korenet.cloud",
+        "benjiiprime.korenet.cloud",
+    ]
+    assert chart_paths["/api/v1/prime/autonomy-policy"] == "Exact"
+    assert chart_paths["/api/v1/prime/orchestrate"] == "Prefix"
+    assert "/api/v1/prime/instances" not in chart_paths
+    assert "/api/v1/runtime/command" not in chart_paths
+
+
 def test_verify_lineage_accepts_direct_genesis_anchor(client_and_app) -> None:
     client, bpa = client_and_app
     payload = {"tenant": "vector-zulu", "purpose": "agent-lineage"}
