@@ -25,6 +25,7 @@
       <section><h2>Control domains</h2><div id="domains"></div></section>
       <section><h2>Governance</h2><div id="governance"></div></section>
     </div>
+    <section><h2>Unified integration topology</h2><div id="topology" class="grid"></div></section>
     <section><h2>Integration gaps</h2><div id="gaps"></div></section>
     <section><h2>Autoheal proposal</h2><div class="bar"><button id="propose">Prepare proposal from current gaps</button><span class="muted">Execution requires the registered runbook, exact confirmation phrase and PNR preflight.</span></div><pre id="proposal">No proposal prepared.</pre></section>
   </main>
@@ -34,6 +35,8 @@
     async function load(){const response=await fetch(`${api}/overview?probe=true`,{credentials:'same-origin'});if(!response.ok)throw new Error(`overview HTTP ${response.status}`);current=await response.json();
       portals.innerHTML=current.portals.map(item=>row(item.label,item.status,item.evidence)).join('');local.innerHTML=current.localCapabilities.map(item=>row(item.name,item.status,(item.evidence||[]).join(', '))).join('');
       domains.innerHTML=Object.entries(current.capabilityGroups).map(([key,value])=>`<h3>${key}</h3><p>${value.join(' · ')}</p>`).join('');governance.innerHTML=Object.entries(current.governance).map(([key,value])=>row(key,String(value))).join('');stamp.textContent=current.timestampUtc;
+      const topologyResponse=await fetch(`${api}/integration-topology?probe=true`,{credentials:'same-origin'});if(!topologyResponse.ok)throw new Error(`topology HTTP ${topologyResponse.status}`);const topologyData=await topologyResponse.json();
+      topology.innerHTML=topologyData.integrations.map(item=>`<section><h3>${item.label}</h3><p class="muted">${item.domain} · trunk: ${item.trunk}</p>${row('status',item.status,`${item.evidence}${item.statusCode?` · HTTP ${item.statusCode}`:''}`)}<p>${item.panels.join(' · ')}</p></section>`).join('');
       const gapResponse=await fetch(`${api}/gaps?probe=true`,{credentials:'same-origin'});const data=await gapResponse.json();gaps.innerHTML=data.count?data.gaps.concat(data.peerGaps).map(item=>row(item.name||item.label,item.status,item.evidence||'')).join(''):'<p class="AVAILABLE">No reported gaps.</p>';}
     async function prepare(){if(!current)return;const signals=current.localCapabilities.filter(item=>item.status!=='AVAILABLE').concat(current.portals.filter(item=>item.status!=='AVAILABLE')).map(item=>({component:item.name||item.key,status:item.status,detail:item.evidence}));
       const response=await fetch(`${api}/autoheal/proposals`,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Correlation-Id':current.correlationId},body:JSON.stringify({signals})});proposal.textContent=JSON.stringify(await response.json(),null,2);}
