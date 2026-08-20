@@ -1092,7 +1092,7 @@ sentinel-omniview:
   image:
     repository: korenetsacr.azurecr.io/sentinel-omniview
     tag: 7.7.7
-    digest: ""
+    digest: "sha256:ca56aeddb4ad3b7f4f7e95f33628d7de9031638576229670babc65165821df4a"
   service:
     type: ClusterIP
     httpPort: 80

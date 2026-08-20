@@ -18,6 +18,7 @@ image:
   repository: korenetsacr.azurecr.io/banking-portal
   pullPolicy: Always
   tag: 20260524-bff-full
+  digest: "sha256:3b40a5ef02e0e8c521c0e03384e0de7597e23692e34ac9cb9e1e96c385584769"
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
