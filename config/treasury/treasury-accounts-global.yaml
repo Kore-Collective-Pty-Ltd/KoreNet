@@ -20,6 +20,33 @@ masterTreasury:
 
 # Treasury Accounts by Region
 treasuryAccounts:
+  - treasuryId: "TREASURY-PIPELINE-PROJECT-USD-001"
+    name: "Pipeline Project Treasury (Mirrored Main Treasury)"
+    region: "GLOBAL"
+    currency: "USD"
+    status: "ACTIVE"
+    accountType: "PROJECT_TREASURY_MIRROR"
+    custodianBank: "KoreNet Master Treasury Mirror"
+    custodianSwift: "KORENETXXXX"
+    limits:
+      minimumReserve: 0
+      maximumBalance: 0
+      dailyOutflowLimit: 0
+    reconciliation:
+      mode: "REAL_TIME"
+      schedule: "CONTINUOUS"
+    mirror:
+      sourceTreasuryRef: "masterTreasury"
+      sourceVaultId: "KORENET-MASTER-VAULT-001"
+      mode: "CONTROL_POSTURE_ONLY"
+      signerAuthorityCopied: false
+      balanceCopied: false
+      movementAllowed: false
+    authorizedOperations:
+      - "READ_BALANCE"
+      - "READ_POLICY"
+      - "READ_RECONCILIATION"
+
   # ============================================================
   # AFRICA TREASURY
   # ============================================================
