@@ -30,8 +30,8 @@ FINAL_RUN_ID = "RB-EMERGENCY-PAYRUN-FINAL-001"
 MORGAN_PATTERN = re.compile(r"^RB-EMERGENCY-PAYROLL-MORGAN_US_CA-\d{14}$")
 ZA_STANDARD_PATTERN = re.compile(r"^RB-EMERGENCY-PAYROLL-ZA_STANDARD-\d{14}$")
 
-# Canonical KoreID and card-backed payroll debit rules live in the CRM policy
-# module, so this dispatcher never defines a second identity or funding rule.
+# Canonical KoreID and payroll funding rules live in the CRM policy module, so
+# this dispatcher never defines a second identity or funding rule.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "services" / "crm-portal"))
 from payroll_card_vault_policy import (  # noqa: E402
     normalize_employee_kore_id,
@@ -209,15 +209,21 @@ def _identity_gate(roster: list[dict[str, Any]]) -> dict[str, Any]:
 
 def _funding_source(parameters: Dict[str, Any]) -> dict[str, Any]:
     """Payroll debit is treasury-first, with card-backed vault fallback."""
-    raw = parameters.get("treasuryVault") or parameters.get("cardsVault")
-    vault = raw if isinstance(raw, dict) else {}
-    account = resolve_payroll_source_account(
-        str(parameters.get("currency") or "ZAR"),
-        vault or None,
-        usd_fallback="",
-        default_fallback="",
-        is_ssi_ref=lambda ref: ref.upper().startswith("KORE-STD-SETTLEMENT"),
-    )
+    treasury = parameters.get("treasuryVault")
+    cards = parameters.get("cardsVault")
+    treasury_vault = treasury if isinstance(treasury, dict) else {}
+    cards_vault = cards if isinstance(cards, dict) else {}
+    resolve_kwargs = {
+        "usd_fallback": "",
+        "default_fallback": "",
+        "is_ssi_ref": lambda ref: ref.upper().startswith("KORE-STD-SETTLEMENT"),
+    }
+    currency = str(parameters.get("currency") or "ZAR")
+    account = resolve_payroll_source_account(currency, treasury_vault or None, **resolve_kwargs)
+    vault = treasury_vault
+    if not account:
+        account = resolve_payroll_source_account(currency, cards_vault or None, **resolve_kwargs)
+        vault = cards_vault
     return {
         "required": "TREASURY_OR_CARDS_VAULT",
         "vaultId": str(vault.get("vault_id") or "").strip(),
