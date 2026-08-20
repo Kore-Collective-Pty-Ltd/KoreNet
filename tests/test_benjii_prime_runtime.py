@@ -39,6 +39,25 @@ def runtime(monkeypatch):
     return build_runtime(force_in_memory=True)
 
 
+def test_offline_production_readiness_requires_explicit_inmemory_opt_in(
+    monkeypatch,
+):
+    monkeypatch.setenv("RUNTIME_ENV", "production")
+    monkeypatch.setenv("BENJII_ALLOW_INMEMORY", "true")
+    monkeypatch.delenv("SERVICE_BUS_NAMESPACE_FQDN", raising=False)
+
+    runtime = build_runtime(force_in_memory=True)
+
+    readiness = runtime.handle_command(
+        {
+            "command": "VALIDATE_DEPLOYMENT_READINESS",
+            "correlationId": "test-offline-production-readiness",
+            "params": {},
+        }
+    )
+    assert readiness["status"] == "SUCCESS"
+
+
 # ------------------------------------------------------------------- policy
 def test_unknown_action_is_denied_default_deny():
     eng = PolicyEngine(environment=Environment.STAGING, safe_mode=False)
