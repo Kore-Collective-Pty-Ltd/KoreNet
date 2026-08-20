@@ -73,7 +73,6 @@ function AppContent() {
             </div>
             <nav className="main-nav kcm1-nav" aria-label="KCM1 navigation">
               <a href="/" className="nav-link">Readiness</a>
-              <a href="https://trading.korenet.cloud" className="nav-link">Trading Platform</a>
             </nav>
           </div>
         </header>

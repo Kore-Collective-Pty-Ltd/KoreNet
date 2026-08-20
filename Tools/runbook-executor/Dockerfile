@@ -13,6 +13,7 @@ RUN npm run build
 # staging workflow still resolves every explicit source before ACR sees it.
 FROM scratch AS runtime-payload
 WORKDIR /payload
+COPY config/releases/omega-control-plane-production.v1.yaml ./config/releases/omega-control-plane-production.v1.yaml
 COPY korenet_infrastructure/__init__.py ./korenet_infrastructure/__init__.py
 COPY korenet_infrastructure/sovereign/__init__.py ./korenet_infrastructure/sovereign/__init__.py
 COPY korenet_infrastructure/sovereign/standard_bank_h2h_orchestrator.py ./korenet_infrastructure/sovereign/standard_bank_h2h_orchestrator.py
@@ -45,21 +46,19 @@ COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/serviceaccou
 COPY docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml ./docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml
 COPY Scripts/rb_korebank_site_rollout_001.py ./Scripts/rb_korebank_site_rollout_001.py
 COPY config/runbooks/RB-KOREBANK-SITE-ROLLOUT-001.yaml ./config/runbooks/RB-KOREBANK-SITE-ROLLOUT-001.yaml
+COPY config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml ./config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml
 COPY config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml ./config/runbooks/RB-WILDCARD-TLS-REFRESH-001.yaml
 COPY Scripts/rb_portal_pack_auth_rollout_001.py ./Scripts/rb_portal_pack_auth_rollout_001.py
 COPY config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml ./config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml
 COPY Scripts/rb_argo_appset_multicluster_release_001.py ./Scripts/rb_argo_appset_multicluster_release_001.py
 COPY config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml ./config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml
-COPY Scripts/rb_crm_benjii_search_rollout_001.py ./Scripts/rb_crm_benjii_search_rollout_001.py
+COPY Scripts/rb_vault_ownership_backfill_001.py Scripts/rb_admin_controlcentre_deploy_001.py Scripts/rb_kcm_host_swap_001.py Scripts/rb_crm_benjii_search_rollout_001.py ./Scripts/
+COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml config/runbooks/rb-kcm-host-swap-001.yaml ./config/runbooks/
+COPY Scripts/rb_admin_ingress_duplicate_cleanup_001.py ./Scripts/rb_admin_ingress_duplicate_cleanup_001.py
+COPY config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml ./config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml
 COPY config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml ./config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml
 COPY config/pipeline-project-domain-map.yaml ./config/pipeline-project-domain-map.yaml
 COPY config/fleet/service-inventory.option3.yaml ./config/fleet/service-inventory.option3.yaml
-COPY Scripts/rb_kcm_host_swap_001.py ./Scripts/rb_kcm_host_swap_001.py
-COPY config/runbooks/rb-kcm-host-swap-001.yaml ./config/runbooks/rb-kcm-host-swap-001.yaml
-COPY Scripts/rb_admin_controlcentre_deploy_001.py ./Scripts/rb_admin_controlcentre_deploy_001.py
-COPY config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml ./config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml
-COPY Scripts/rb_vault_ownership_backfill_001.py ./Scripts/rb_vault_ownership_backfill_001.py
-COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml ./config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml
 COPY Scripts/rb_koreoracle_repair_001.py ./Scripts/rb_koreoracle_repair_001.py
 COPY Scripts/rb_microsoft_fabric_e2e_001.py ./Scripts/rb_microsoft_fabric_e2e_001.py
 COPY config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml ./config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml
@@ -74,11 +73,6 @@ COPY Scripts/rb_benjii_dashboard_rollout_001.py ./Scripts/rb_benjii_dashboard_ro
 COPY deploy/k8s/globalpipelines/deployment.yaml ./deploy/k8s/globalpipelines/deployment.yaml
 COPY services/koretreasury/k8s.yaml ./services/koretreasury/k8s.yaml
 COPY deploy/omega10/treasury-os/k8s.yaml ./deploy/omega10/treasury-os/k8s.yaml
-COPY Scripts/rb_rtgs_private_egress_001.py ./Scripts/rb_rtgs_private_egress_001.py
-COPY config/runbooks/RB-RTGS-PRIVATE-EGRESS-001.yaml ./config/runbooks/RB-RTGS-PRIVATE-EGRESS-001.yaml
-COPY infra/generated/rtgs-private-egress.json ./infra/generated/rtgs-private-egress.json
-COPY infra/generated/rtgs-private-egress.prod.parameters.json ./infra/generated/rtgs-private-egress.prod.parameters.json
-COPY RTGSConnector.Module/k8s.yaml ./RTGSConnector.Module/k8s.yaml
 
 # Stage 2: Runtime
 FROM node:20-alpine AS runtime
@@ -155,7 +149,13 @@ COPY Scripts/rb_sa_bank_edge_observers_rollout_001.py ./Scripts/rb_sa_bank_edge_
 COPY Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py ./Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py
 COPY Scripts/rb_sa_bank_edge_postgres_infra_001.py ./Scripts/rb_sa_bank_edge_postgres_infra_001.py
 COPY Scripts/rb_globalpipelines_image_build_001.py ./Scripts/rb_globalpipelines_image_build_001.py
+COPY Scripts/rb_omega_control_plane_image_build_001.py ./Scripts/rb_omega_control_plane_image_build_001.py
+COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml ./config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml
 COPY Scripts/rb_globalpipelines_rollout_001.py ./Scripts/rb_globalpipelines_rollout_001.py
+COPY Scripts/rb_tier_one_trading_image_build_001.py ./Scripts/rb_tier_one_trading_image_build_001.py
+COPY config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml ./config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml
+COPY Scripts/rb_tier_one_trading_rollout_001.py ./Scripts/rb_tier_one_trading_rollout_001.py
+COPY deploy/k8s/tier-one-trading/deployment.yaml ./deploy/k8s/tier-one-trading/deployment.yaml
 COPY clients/kcm1-trading/ingress.yaml ./clients/kcm1-trading/ingress.yaml
 COPY Scripts/rb_portal_aad_callbacks_001.py ./Scripts/rb_portal_aad_callbacks_001.py
 COPY Scripts/rb_koretradex_operational_rollout_001.py ./Scripts/rb_koretradex_operational_rollout_001.py
@@ -170,8 +170,6 @@ COPY Infrastructure/k8s/abnamro-credentials-page.yaml ./Infrastructure/k8s/abnam
 COPY config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml ./config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml
 COPY Scripts/rb_search_discovery_catalog_image_build_001.py ./Scripts/rb_search_discovery_catalog_image_build_001.py
 COPY Scripts/rb_search_discovery_catalog_rollout_001.py ./Scripts/rb_search_discovery_catalog_rollout_001.py
-COPY Scripts/rb_omega_control_plane_image_build_001.py ./Scripts/rb_omega_control_plane_image_build_001.py
-COPY config/releases/omega-control-plane-production.v1.yaml ./config/releases/omega-control-plane-production.v1.yaml
 COPY services/search-events/searchevents/pipeline-project-discovery-catalog.json ./services/search-events/searchevents/pipeline-project-discovery-catalog.json
 COPY Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py ./Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py
 COPY services/benjii-prime/ingress.yaml ./services/benjii-prime/ingress.yaml

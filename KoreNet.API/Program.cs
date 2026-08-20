@@ -369,18 +369,7 @@ if (string.Equals(builder.Environment.EnvironmentName, "Production", StringCompa
             "[PRODUCTION-ENFORCEMENT] RabbitMQ in-cluster endpoints are forbidden. Use Azure Service Bus only.");
     }
 
-    var graphTenantId = GetFirstReal(builder.Configuration["MicrosoftGraph:TenantId"], Environment.GetEnvironmentVariable("AZURE_TENANT_ID"));
-    var graphClientId = GetFirstReal(builder.Configuration["MicrosoftGraph:ClientId"], Environment.GetEnvironmentVariable("AZURE_CLIENT_ID"));
-    var graphClientSecret = GetFirstReal(builder.Configuration["MicrosoftGraph:ClientSecret"], Environment.GetEnvironmentVariable("AZURE_CLIENT_SECRET"));
-
-    if (IsMissingOrPlaceholder(graphTenantId) ||
-        IsMissingOrPlaceholder(graphClientId) ||
-        IsMissingOrPlaceholder(graphClientSecret))
-    {
-        throw new InvalidOperationException(
-            "[PRODUCTION-ENFORCEMENT] Microsoft Graph credentials are required for production email functionality. " +
-            "Set MicrosoftGraph:TenantId/ClientId/ClientSecret or AZURE_TENANT_ID/AZURE_CLIENT_ID/AZURE_CLIENT_SECRET.");
-    }
+    KoreNet.API.Services.MicrosoftGraphCredentialFactory.ValidateConfiguration(builder.Configuration);
 }
 
 builder.Services.AddOpenTelemetry()
@@ -1343,6 +1332,7 @@ builder.Services.AddHttpClient("github", client =>
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetRegistry, KoreNet.API.Services.Fleet.JsonFleetRegistry>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.FleetHeartbeatStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFabricFleetRouteStore, KoreNet.API.Services.Fleet.FabricFleetRouteStore>();
+builder.Services.AddSingleton<KoreNet.API.Services.Gateway.IFabricTransactionStoreQueryService, KoreNet.API.Services.Gateway.FabricTransactionStoreQueryService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetCommunicationHealthService, KoreNet.API.Services.Fleet.FleetCommunicationHealthService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetManifestHealthService, KoreNet.API.Services.Fleet.FleetManifestHealthService>();
 builder.Services.AddSingleton<KoreNet.API.Services.Graph.IGraphSubscriptionService, KoreNet.API.Services.Graph.GraphSubscriptionService>();
@@ -3472,6 +3462,12 @@ app.Use(async (context, next) =>
 app.UseHttpMetrics();
 
 app.UseAuthentication();
+
+// M365 ApiKeyPluginVault endpoints opt into AgentApiKey explicitly. Endpoint-
+// specific schemes normally run in UseAuthorization below ZeroTrust, so run
+// this one minimal read-only scheme early enough for ZeroTrust evaluation.
+// Endpoints that do not declare AgentApiKey are never considered by the bridge.
+app.UseMiddleware<KoreNet.API.Auth.AgentApiKeyZeroTrustBridgeMiddleware>();
 
 app.UseWhen(
     context => !IsInternalClusterRequest(context) &&

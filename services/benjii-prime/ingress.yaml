@@ -79,6 +79,9 @@ spec:
           - path: /api/v1/prime/status
             pathType: Exact
             backend: *benjiiPrime
+          - path: /api/v1/prime/autonomy-policy
+            pathType: Exact
+            backend: *benjiiPrime
           # ---- gated-proposal planning (returns proposals; never executes) ----
           - path: /api/v1/prime/orchestrate
             pathType: Prefix

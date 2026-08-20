@@ -44,6 +44,7 @@ image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
   tag: 20260804-8275b4021a7b
+  digest: sha256:b375ae3d62c441064f118d797cb2302d58ce96b9f0da22648c23e2ea460e730a
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''
