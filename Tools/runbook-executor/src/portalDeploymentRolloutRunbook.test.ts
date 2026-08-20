@@ -22,7 +22,7 @@ const cases: Case[] = [
     deployment: 'cardportal',
     container: 'cardportal',
     repository: 'korenet/kcm2-portal',
-    rollbackImage: 'korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede9',
+    rollbackImage: 'korenetsacr.azurecr.io/korenet/cardportal@sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c',
     verificationUrls: [
       'https://kcm2.korenet.cloud/health',
       'https://kcm2.korenet.cloud/control-center',
@@ -245,6 +245,27 @@ describe.each(cases)('$deployment rollout', (item) => {
     expect(result.stderrTail).toContain('refusing unexpected current image');
     expect(kubectl.calls).toHaveLength(1);
   });
+});
+
+test('KCM2 accepts the attested legacy portal tag and never treats the sidecar as rollback', () => {
+  const item = cases[0];
+  const kubectl = successfulKubectl(
+    item,
+    'korenetsacr.azurecr.io/korenet/cardportal:m365-20260727',
+  );
+
+  const result = dispatchPortalDeploymentRolloutRunbook(
+    'corr-kcm2-current',
+    item.runbookId,
+    { ...parameters(item), dryRun: true },
+    kubectl.runner,
+    successfulHttp(item),
+  );
+
+  expect(result.status).toBe('COMPLETED');
+  expect(result.stdoutTail).toContain('DRY_RUN');
+  expect(item.rollbackImage).toContain('/korenet/cardportal@sha256:');
+  expect(item.rollbackImage).not.toContain('african-ai-engine');
 });
 
 test('rejects unknown runbooks before Kubernetes', () => {
