@@ -844,9 +844,14 @@ spec:
 # vectormesh  (read-only semantic search over the VectorMesh pgvector corpus)
 #   Sovereign durable-memory retrieval tier. Read-only: similarity search,
 #   collection discovery/describe, fetch-by-id. NO write surface (ingest is the
-#   compulsory-KoreID cycle's, not this server's). Reuses mcp-brain-config for
-#   PG (PGHOST/PGDATABASE/PGUSER + AAD scope) + Service Bus error routing via
-#   Workload Identity; VectorMesh table defaults are baked into the image.
+#   compulsory-KoreID cycle's, not this server's).
+#   NOT unified with mcp-brain-config's PG (korenet_brain): its own
+#   mcp-vectormesh-db secret provides POSTGRES_CONNECTION_STRING targeting the
+#   separate korenet_fabric DB, which src/index.ts always prefers over
+#   mcp-brain-config's PGHOST/PGDATABASE/PGUSER (those are present but dead for
+#   this deployment -- do not read them as evidence of which DB is really used).
+#   mcp-brain-config is kept here only for SERVICE_BUS_NAMESPACE_FQDN (error
+#   routing); it contributes nothing to this server's PG connection.
 # -----------------------------------------------------------------------------
 ---
 apiVersion: apps/v1

@@ -151,6 +151,7 @@
       "url": "https://mcp-github.korenet.cloud/mcp",
       "healthEndpoint": "https://mcp-github.korenet.cloud/health",
       "applyToAgents": [
+        "benjii-prime",
         "sovereign-cloud",
         "copilot-prime",
         "emperor-satoshi",

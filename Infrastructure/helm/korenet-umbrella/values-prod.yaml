@@ -11,6 +11,10 @@ images:
   pdfRenderer: korenetsacr.azurecr.io/umbrella-pdf-renderer:77.7.7
   snapshotter: korenetsacr.azurecr.io/umbrella-snapshotter:77.7.7
 
+# KCM1 now runs as a persistent, fail-closed HTTP shadow-health workload.
+kcm1-launch:
+  enabled: true
+
 replicaCounts:
   api: 2
   dashboard: 2

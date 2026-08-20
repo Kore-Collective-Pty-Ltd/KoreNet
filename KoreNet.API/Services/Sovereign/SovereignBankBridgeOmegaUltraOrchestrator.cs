@@ -221,8 +221,20 @@ public sealed class SovereignBankBridgeOmegaUltraOrchestrator : ISovereignBankBr
         switch (phase)
         {
             case "ENHANCE":
+            {
                 await _auditTrail.LogAsync("OmniFinal.ENHANCE", new { koreId, uetr, swift, correlationId });
-                return (swift.Length >= 8, new { enhanced = true, swift }, 200);
+                // FAIL-CLOSED: a well-formed SWIFT/BIC code is not settlement evidence; require the
+                // same verified settlement standard as every other phase in this switch.
+                var enhanceSettlement = await _settlementRepo.GetByPaymentIdAsync(koreId);
+                var enhanceVerified = IsSettlementVerified(enhanceSettlement);
+                return (enhanceVerified, new
+                {
+                    enhanced = enhanceVerified,
+                    glPosted = enhanceSettlement?.GlPosted,
+                    settlementStatus = enhanceSettlement?.Status,
+                    swift,
+                }, enhanceVerified ? 200 : 422);
+            }
             case "ORCHESTRATE":
             {
                 var existing = await _settlementRepo.GetByPaymentIdAsync(koreId);

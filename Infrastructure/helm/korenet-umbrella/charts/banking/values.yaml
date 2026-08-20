@@ -1,19 +1,32 @@
 replicaCount: 10
 bankingPortal:
-  authorizedEmails: "@korenet.cloud,bryan@korenet.cloud"
-  whitelistedIps: "0.0.0.0/0"
   # BFF routes (/api/banking/*) on korenet-api. In-cluster URL avoids ingress TLS hairpin.
   apiUrl: "http://korenet-api.default.svc.cluster.local:8080"
+  canonicalHost: "banking.korenet.cloud"
   publicApiUrl: "https://bank-api.korenet.cloud"
   # Sovereign Banking.Module (REST/gRPC) — health + future delegated transfers via BFF.
   bankingModuleUrl: "http://banking-module.default.svc.cluster.local"
   # Rewrites legacy /api/korepayx/* paths in the running image until a new portal build ships.
   routePatch:
     enabled: true
+securityPolicy:
+  secretName: banking-portal-access-policy
+  authorizedEmailsKey: BANKING_AUTHORIZED_EMAILS
+  whitelistedIpsKey: BANKING_WHITELISTED_IPS
+  teamsWebhookKey: TEAMS_WEBHOOK_URL
+  keyVaultCsi:
+    enabled: true
+    keyVaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
+    authorizedEmailsObjectName: BANKING-AUTHORIZED-EMAILS
+    whitelistedIpsObjectName: BANKING-WHITELISTED-IPS
+    teamsWebhookObjectName: teams-webhook-url
 image:
   repository: korenetsacr.azurecr.io/banking-portal
   pullPolicy: Always
   tag: 20260524-bff-full
+  digest: "sha256:3b40a5ef02e0e8c521c0e03384e0de7597e23692e34ac9cb9e1e96c385584769"
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -31,7 +44,11 @@ ingress:
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
-  - host: korebank.korenet.cloud
+  # This chart's live ingress serves banking.korenet.cloud (a distinct BFF-role
+  # deployment named "banking"). korebank.korenet.cloud is exclusively owned by
+  # the separate banking-portal deployment/ingress - do NOT claim it here, that
+  # would create a second, conflicting ingress for the same host.
+  - host: banking.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
@@ -40,7 +57,7 @@ ingress:
   # Do NOT use wildcardcloudcert-fullchain (private CA) or wildcardcloudcert-fullchain (GoDaddy leaf is revoked).
   - secretName: wildcardcloudcert-fullchain
     hosts:
-    - korebank.korenet.cloud
+    - banking.korenet.cloud
 resources:
   limits:
     cpu: 1000m
