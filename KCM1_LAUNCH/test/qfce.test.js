@@ -13,6 +13,38 @@ const treasury = require("../app/treasury");
 const failure = require("../app/failure");
 const runbooks = require("../app/runbooks");
 const startSystem = require("../app/orchestrator");
+const { createRuntime } = require("../app/server");
+
+async function health(app) {
+  const server = app.listen(0);
+  try {
+    const { port } = server.address();
+    return await fetch(`http://127.0.0.1:${port}/health`);
+  } finally {
+    server.close();
+  }
+}
+
+test("health stays fail-closed until shadow orchestration succeeds", async () => {
+  let complete;
+  const runtime = createRuntime(
+    () => new Promise((resolve) => { complete = resolve; })
+  );
+
+  assert.strictEqual((await health(runtime.app)).status, 503);
+  complete({ status: "LIVE" });
+  await runtime.orchestration;
+  assert.strictEqual((await health(runtime.app)).status, 200);
+});
+
+test("health remains unavailable after shadow orchestration failure", async () => {
+  const runtime = createRuntime(async () => { throw new Error("shadow failed"); });
+  await runtime.orchestration;
+
+  const response = await health(runtime.app);
+  assert.strictEqual(response.status, 503);
+  assert.deepStrictEqual(await response.json(), { status: "unhealthy" });
+});
 
 test("orchestrator brings all 10 runbooks live in QFCE order", async () => {
   const result = await startSystem();
