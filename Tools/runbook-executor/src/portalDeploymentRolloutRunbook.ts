@@ -29,6 +29,7 @@ type PortalDefinition = {
   sourceCommitPattern: RegExp;
   sourceCommitImageGroup?: number;
   rollbackImage: string;
+  allowedCurrentImages?: readonly string[];
   // Set where the service redeploys often, so rollback is validated by shape rather than a constant that goes stale after each release.
   rollbackImagePattern?: RegExp;
   verificationUrls: readonly string[];
@@ -51,11 +52,11 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
     runbookId: KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
     deployment: 'cardportal',
     container: 'cardportal',
-    imagePattern: /^korenetsacr\.azurecr\.io\/korenet\/cardportal:([0-9a-f]{40})$/,
-    imagePrefix: 'korenetsacr.azurecr.io/korenet/cardportal:',
+    imagePattern: /^korenetsacr\.azurecr\.io\/korenet\/kcm2-portal@sha256:([a-f0-9]{64})$/,
+    imagePrefix: 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:',
     sourceCommitPattern: /^[0-9a-f]{40}$/,
-    sourceCommitImageGroup: 1,
-    rollbackImage: 'korenetsacr.azurecr.io/korenet/cardportal:m365-20260727',
+    rollbackImage: 'korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede9',
+    allowedCurrentImages: ['korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3'],
     verificationUrls: [
       'https://kcm2.korenet.cloud/health',
       'https://kcm2.korenet.cloud/control-center',
@@ -370,7 +371,11 @@ export function dispatchPortalDeploymentRolloutRunbook(
       `failed to read current image: ${tail(current.result.stderr || current.result.stdout, 500)}`,
     );
   }
-  if (current.image !== rollbackImage && current.image !== targetImage) {
+  if (
+    current.image !== rollbackImage
+    && current.image !== targetImage
+    && !definition.allowedCurrentImages?.includes(current.image)
+  ) {
     return failed(correlationId, `refusing unexpected current image ${current.image}`);
   }
 
