@@ -120,6 +120,13 @@ builder.Services.AddHttpClient("KoreNetAPI", client =>
 })
 .AddHttpMessageHandler<CardManagementPortal.Module.Handlers.AuthorizationHeaderHandler>();
 
+builder.Services.AddHttpClient("TierOneTradingAPI", client =>
+{
+    client.BaseAddress = new Uri("http://tier-one-trading.default.svc.cluster.local/");
+    client.Timeout = TimeSpan.FromSeconds(6);
+})
+.AddHttpMessageHandler<CardManagementPortal.Module.Handlers.AuthorizationHeaderHandler>();
+
 builder.Services.AddHttpClient("BlockchainAPI", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["BLOCKCHAIN_API_URL"] ?? "https://korechain.korenet.cloud");

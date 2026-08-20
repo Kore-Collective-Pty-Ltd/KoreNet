@@ -127,17 +127,64 @@ def test_deployment_configures_durable_m365_sessions():
     assert environment["AUTH_SESSION_COOKIE_SAMESITE"] == "Lax"
 
 
-def test_upstream_config_is_optional_and_never_fabricated_in_manifest():
+def test_market_upstream_is_exact_allowlisted_koreoracle_contract():
+    documents = load_documents(MANIFEST)
     deployment = next(
         document
-        for document in load_documents(MANIFEST)
+        for document in documents
         if document["kind"] == "Deployment"
+    )
+    configmap = next(
+        document for document in documents if document["kind"] == "ConfigMap"
     )
     env_from = deployment["spec"]["template"]["spec"]["containers"][0]["envFrom"]
 
     config = next(item["configMapRef"] for item in env_from if "configMapRef" in item)
-    assert config == {"name": "tier-one-trading-upstreams", "optional": True}
-    assert "TIER_ONE_MARKET_DATA_URL" not in MANIFEST.read_text()
+    assert config == {"name": "tier-one-trading-upstreams", "optional": False}
+    assert configmap["data"] == {
+        "TIER_ONE_MARKET_DATA_URL": "http://koreoracle.korenet.svc.cluster.local:8080",
+        "TIER_ONE_ALLOWED_UPSTREAM_HOSTS": "koreoracle.korenet.svc.cluster.local",
+        "TIER_ONE_UPSTREAM_TOKEN_SCOPE": "api://korenet-production/.default",
+    }
+
+    environment = {
+        item["name"]: item
+        for item in deployment["spec"]["template"]["spec"]["containers"][0]["env"]
+    }
+    assert environment["TIER_ONE_UPSTREAM_CLIENT_ID"]["valueFrom"]["fieldRef"] == {
+        "fieldPath": "metadata.annotations['azure.workload.identity/client-id']"
+    }
+
+    policy = next(
+        document
+        for document in documents
+        if document["kind"] == "NetworkPolicy"
+        and document["metadata"]["name"] == "allow-tier-one-trading-to-koreoracle"
+    )
+    assert policy["metadata"]["namespace"] == "korenet"
+    assert policy["spec"]["podSelector"]["matchLabels"] == {
+        "app.kubernetes.io/instance": "koreoracle",
+        "app.kubernetes.io/name": "koreoracle",
+    }
+    assert policy["spec"]["ingress"] == [
+        {
+            "from": [
+                {
+                    "namespaceSelector": {
+                        "matchLabels": {
+                            "kubernetes.io/metadata.name": "default"
+                        }
+                    },
+                    "podSelector": {
+                        "matchLabels": {
+                            "app.kubernetes.io/name": "tier-one-trading"
+                        }
+                    },
+                }
+            ],
+            "ports": [{"protocol": "TCP", "port": 8080}],
+        }
+    ]
 
 
 def test_production_writes_require_postgres_eventbus_and_teams():

@@ -5,6 +5,19 @@ import requests
 from adapters import AdapterError, TierOneUpstreamAdapter
 
 
+class Token:
+    token = "federated-access-token"
+
+
+class Credential:
+    def __init__(self):
+        self.scopes = []
+
+    def get_token(self, scope):
+        self.scopes.append(scope)
+        return Token()
+
+
 class Response:
     def __init__(self, payload=None, status_code=200):
         self._payload = payload
@@ -56,6 +69,39 @@ def test_panel_returns_upstream_payload_without_inventing_values(monkeypatch):
 
     assert result.data is payload
     assert session.calls[0][2]["headers"]["X-Correlation-ID"] == "corr-2"
+
+
+def test_market_panel_uses_workload_identity_and_koreoracle_summary(monkeypatch):
+    monkeypatch.setenv(
+        "TIER_ONE_MARKET_DATA_URL",
+        "http://koreoracle.korenet.svc.cluster.local:8080",
+    )
+    monkeypatch.setenv(
+        "TIER_ONE_ALLOWED_UPSTREAM_HOSTS",
+        "koreoracle.korenet.svc.cluster.local",
+    )
+    monkeypatch.setenv(
+        "TIER_ONE_UPSTREAM_TOKEN_SCOPE", "api://korenet-production/.default"
+    )
+    credential = Credential()
+    session = Session(get_response=Response({"markets": []}))
+
+    result = TierOneUpstreamAdapter(
+        session=session, credential=credential
+    ).read_panel("markets", "corr-market")
+
+    method, url, options = session.calls[0]
+    assert method == "GET"
+    assert url == (
+        "http://koreoracle.korenet.svc.cluster.local:8080/api/v1/market/summary"
+        "?symbol=BTC/USD&symbol=ETH/USD&symbol=USD/ZAR"
+    )
+    assert options["headers"] == {
+        "X-Correlation-ID": "corr-market",
+        "Authorization": "Bearer federated-access-token",
+    }
+    assert credential.scopes == ["api://korenet-production/.default"]
+    assert result.status == "AVAILABLE"
 
 
 def test_mint_is_only_a_bpm_proposal(monkeypatch):
