@@ -149,7 +149,12 @@ jobs:
         id: tag
         run: |
           TAG="${{ github.event.inputs.image_tag }}"
-          [ -z "$TAG" ] && TAG="${GITHUB_SHA::12}"
+          if [ -z "$TAG" ]; then
+            TAG="${GITHUB_SHA::12}"
+            echo "build_required=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "build_required=false" >> "$GITHUB_OUTPUT"
+          fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
       - name: Azure login (OIDC)
         uses: azure/login@v2
@@ -158,12 +163,22 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Build & push to ACR (build context = services/)
+        if: steps.tag.outputs.build_required == 'true'
         run: |
           az acr build \
             --registry "${{ vars.ACR_NAME || 'korenetsacr' }}" \
             --image "${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}" \
             --file services/benjii-prime/Dockerfile \
             services
+      - name: Verify prebuilt release image
+        if: steps.tag.outputs.build_required == 'false'
+        run: |
+          DIGEST="$(az acr repository show \
+            --name "${{ vars.ACR_NAME || 'korenetsacr' }}" \
+            --image "${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}" \
+            --query digest -o tsv)"
+          test -n "$DIGEST"
+          echo "Reusing immutable image ${{ env.REGISTRY }}/${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}@$DIGEST"
       - name: Logout
         if: always()
         run: az logout || true
