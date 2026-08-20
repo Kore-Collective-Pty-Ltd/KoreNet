@@ -262,6 +262,8 @@ def test_release_workflow_isolates_staging_from_production() -> None:
     assert "for attempt in $(seq 1 24)" in workflow
     assert "Canary JSON probe failed after ingress reconciliation" in workflow
     assert "Canary status probe failed" in workflow
+    assert "services/http:${{ env.RELEASE_NAME }}:80/proxy/api/v1/runtime/health" in workflow
+    assert "| grep -q '\"status\":\"ok\"'" in workflow
 
 
 def test_verify_lineage_accepts_direct_genesis_anchor(client_and_app) -> None:
