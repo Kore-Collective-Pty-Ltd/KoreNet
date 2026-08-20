@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 NCD.korenet.cloud — Dynamic NCD Issuance Portal
 =================================================
@@ -88,6 +88,7 @@ from portal_sovereign_profile import (  # noqa: E402
     render_ncd_tier_badges_html,
     render_sovereign_banner_html,
 )
+from portal_sync_contract import build_sync_summary, sync_http_status  # noqa: E402
 
 logging.basicConfig(
     format="%(asctime)s %(levelname)s %(message)s",
@@ -6902,6 +6903,50 @@ def _korenet_api_post(path: str, payload: dict, timeout: int = 8) -> dict:
     return {}
 
 
+def _korenet_api_post_checked(path: str, payload: dict, timeout: int = 8) -> dict:
+    """POST to KoreNet API and preserve transport/application outcome."""
+    try:
+        import requests as _req
+
+        headers = (
+            {"X-Api-Key": _KORENET_API_KEY, "Content-Type": "application/json"}
+            if _KORENET_API_KEY
+            else {"Content-Type": "application/json"}
+        )
+        response = _req.post(
+            f"{_KORENET_API_URL}{path}", json=payload, headers=headers, timeout=timeout
+        )
+        try:
+            body = response.json()
+        except ValueError:
+            body = {}
+        result = {
+            "name": "korenet-api",
+            "path": path,
+            "ok": response.ok,
+            "http_status": response.status_code,
+            "body": body if response.ok else {},
+        }
+        if not response.ok:
+            result["error"] = f"KoreNet API returned HTTP {response.status_code}"
+            logging.error(
+                "ncd sync target rejected path=%s status=%d",
+                path,
+                response.status_code,
+            )
+        return result
+    except Exception as exc:
+        logging.error("ncd sync target unavailable path=%s error=%s", path, exc)
+        return {
+            "name": "korenet-api",
+            "path": path,
+            "ok": False,
+            "http_status": 0,
+            "body": {},
+            "error": str(exc),
+        }
+
+
 def _crm_api_get(path: str, timeout: int = 6) -> dict:
     """Fetch from CRM portal (best-effort)."""
     try:
@@ -7316,7 +7361,7 @@ def _build_enterprise_passport(instrument: dict) -> dict:
 
 
 def _sync_instrument_to_onekore(instrument: dict):
-    """Push instrument data to KoreNet API instruments registry."""
+    """Notify KoreNet API after canonical instrument persistence."""
     omega = _omega_stamp(
         instrument.get("ncd_id", ""),
         float(instrument.get("amount", 0)),
@@ -7324,25 +7369,25 @@ def _sync_instrument_to_onekore(instrument: dict):
         instrument.get("isin", ""),
     )
     sovereign = build_instrument_sovereign_envelope(instrument, omega=omega)
-    payload = {
-        "instrument_type": "NCD",
-        "reference": instrument.get("ncd_id"),
-        "isin": instrument.get("isin"),
-        "name": f"NCD-{instrument.get('bank_name', '')}-{instrument.get('currency', '')}-{instrument.get('amount', '')}",
-        "currency": instrument.get("currency"),
-        "face_value": instrument.get("amount"),
-        "coupon_rate": instrument.get("coupon_rate"),
-        "maturity_date": instrument.get("maturity_date"),
-        "issuer": instrument.get("bank_name"),
-        "sovereign_certified": True,
-        "omega777_id": omega.get("omega777_id"),
-        "beneficiary_swift_code": instrument.get("beneficiary_swift_code"),
-        "beneficiary_routing_code": instrument.get("beneficiary_routing_code"),
-        "sovereign_tier_label": sovereign.get("sovereign_tier_label"),
-        "quantum_global_audit": sovereign.get("quantum_global_audit"),
-        "sovereign_apex_grade": sovereign.get("sovereign_apex_grade"),
-    }
-    return _korenet_api_post("/api/v1/instruments", payload)
+    instrument_id = instrument.get("ncd_id") or instrument.get("isin")
+    if not instrument_id:
+        return {
+            "name": "korenet-api",
+            "path": "/api/v1/crm/sync/ncd-instruments",
+            "ok": False,
+            "http_status": 0,
+            "body": {},
+            "error": "instrument has no ncd_id or isin",
+        }
+    return _korenet_api_post_checked(
+        "/api/v1/crm/sync/ncd-instruments",
+        {
+            "source": "ncd-portal",
+            "instrumentIds": [str(instrument_id)],
+            "omega777Id": omega.get("omega777_id"),
+            "sovereignTierLabel": sovereign.get("sovereign_tier_label"),
+        },
+    )
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -7655,30 +7700,53 @@ def api_onekore_sync():
     with _registry_lock:
         instruments = _load_registry()
 
-    synced, failed = [], []
+    synced, failed, targets = [], [], []
     for inst in instruments:
         try:
             result = _sync_instrument_to_onekore(inst)
-            if result:
+            targets.append(result)
+            if result.get("ok") is True:
                 synced.append(inst.get("ncd_id"))
             else:
-                failed.append(inst.get("ncd_id"))
+                failed.append(
+                    {
+                        "ncd_id": inst.get("ncd_id"),
+                        "error": result.get("error") or "KoreNet API did not acknowledge sync",
+                    }
+                )
         except Exception as e:
-            failed.append(f"{inst.get('ncd_id')}:{e}")
+            failed.append({"ncd_id": inst.get("ncd_id"), "error": str(e)})
 
-    _audit_log(
-        "ONEKORE_SYNC", "ncd-portal", {"synced": len(synced), "failed": len(failed)}
+    summary = build_sync_summary(
+        attempted=len(instruments),
+        succeeded=len(synced),
+        failures=failed,
+        targets=targets,
     )
 
-    return jsonify(
+    _audit_log(
+        "ONEKORE_SYNC",
+        "ncd-portal",
         {
-            "success": True,
             "synced": len(synced),
             "failed": len(failed),
-            "synced_ids": synced,
-            "failed_ids": failed,
-            "framework": "OneKore Universal Sync v7.7.7",
-        }
+            "synchronized": summary["synchronized"],
+        },
+    )
+
+    return (
+        jsonify(
+            {
+                "success": summary["success"],
+                "synchronized": summary["synchronized"],
+                "synced": len(synced),
+                "failed": len(failed),
+                "synced_ids": synced,
+                "failed_ids": failed,
+                "framework": "OneKore Universal Sync v7.7.7",
+            }
+        ),
+        sync_http_status(summary),
     )
 
 

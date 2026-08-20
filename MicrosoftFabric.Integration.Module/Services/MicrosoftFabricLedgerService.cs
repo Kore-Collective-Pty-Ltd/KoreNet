@@ -1,73 +1,134 @@
 using System.Data.Common;
-using Azure.Core;
 using Common.Fabric.Audit;
-using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
+using Npgsql;
 
 namespace MicrosoftFabric.Integration.Module.Services;
 
 public sealed record LedgerVerificationResult(
     bool Verified,
-    int DigestCount,
-    DateTimeOffset? LatestDigestCommitTimeUtc,
+    long EntryCount,
+    long AccountCount,
+    long CurrencyMismatchCount,
+    long LatestBalanceMismatchCount,
+    DateTimeOffset? LastEntryUtc,
     DateTimeOffset VerifiedAtUtc,
     string? ErrorMessage);
+
+public sealed record PostgresLedgerSnapshot(
+    long EntryCount,
+    long AccountCount,
+    long CurrencyMismatchCount,
+    long LatestBalanceMismatchCount,
+    DateTimeOffset? LastEntryUtc);
 
 public interface IMicrosoftFabricLedgerService
 {
     Task<LedgerVerificationResult> VerifyLedgerAsync(CancellationToken cancellationToken = default);
 }
 
-/// <summary>Opens the actual Fabric Warehouse SQL analytics-endpoint connection; separated so tests can substitute a fake.</summary>
-public interface IFabricSqlConnectionFactory
+public interface IPostgresLedgerConnectionFactory
 {
     Task<DbConnection> OpenAsync(CancellationToken cancellationToken);
 }
 
-public sealed class FabricSqlConnectionFactory : IFabricSqlConnectionFactory
+public sealed class PostgresLedgerConnectionFactory : IPostgresLedgerConnectionFactory
 {
-    private readonly TokenCredential _credential;
-    private readonly MicrosoftFabricOptions _options;
+    private readonly MicrosoftFabricLedgerOptions _options;
 
-    public FabricSqlConnectionFactory(TokenCredential credential, IOptions<MicrosoftFabricOptions> options)
+    public PostgresLedgerConnectionFactory(IOptions<MicrosoftFabricLedgerOptions> options)
     {
-        _credential = credential;
         _options = options.Value;
     }
 
     public async Task<DbConnection> OpenAsync(CancellationToken cancellationToken)
     {
-        var token = await _credential.GetTokenAsync(
-            new TokenRequestContext([_options.SqlScope]),
-            cancellationToken);
-        if (string.IsNullOrWhiteSpace(token.Token))
-        {
-            throw new InvalidOperationException("Microsoft Fabric SQL token acquisition returned an empty token");
-        }
-
-        var connection = new SqlConnection(
-            $"Server=tcp:{_options.SqlEndpointServer},1433;Database={_options.WarehouseName};Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;")
-        {
-            AccessToken = token.Token,
-        };
+        var connection = new NpgsqlConnection(_options.ConnectionString);
         await connection.OpenAsync(cancellationToken);
         return connection;
     }
 }
 
+public interface IPostgresLedgerReader
+{
+    Task<PostgresLedgerSnapshot> ReadAsync(CancellationToken cancellationToken = default);
+}
+
+public sealed class PostgresLedgerReader : IPostgresLedgerReader
+{
+    public const string ReconciliationQuery = """
+        WITH latest AS (
+            SELECT DISTINCT ON (account_id)
+                account_id,
+                balance_after_cents
+            FROM ledger.ledger_entries
+            ORDER BY account_id, created_at DESC, id DESC
+        )
+        SELECT
+            (SELECT COUNT(*) FROM ledger.ledger_entries) AS entry_count,
+            (SELECT COUNT(*) FROM ledger.ledger_accounts) AS account_count,
+            (
+                SELECT COUNT(*)
+                FROM ledger.ledger_entries AS entry
+                JOIN ledger.ledger_accounts AS account USING (account_id)
+                WHERE entry.currency <> account.currency
+            ) AS currency_mismatch_count,
+            (
+                SELECT COUNT(*)
+                FROM latest
+                JOIN ledger.ledger_accounts AS account USING (account_id)
+                WHERE latest.balance_after_cents <> account.balance_cents
+            ) AS latest_balance_mismatch_count,
+            (SELECT MAX(created_at) FROM ledger.ledger_entries) AS last_entry_utc;
+        """;
+
+    private readonly IPostgresLedgerConnectionFactory _connectionFactory;
+
+    public PostgresLedgerReader(IPostgresLedgerConnectionFactory connectionFactory)
+    {
+        _connectionFactory = connectionFactory;
+    }
+
+    public async Task<PostgresLedgerSnapshot> ReadAsync(CancellationToken cancellationToken = default)
+    {
+        await using var connection = await _connectionFactory.OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = ReconciliationQuery;
+        command.CommandTimeout = 30;
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken))
+        {
+            throw new InvalidOperationException("Azure PostgreSQL ledger reconciliation returned no result");
+        }
+
+        DateTimeOffset? lastEntryUtc = null;
+        if (!reader.IsDBNull(4))
+        {
+            var value = reader.GetDateTime(4);
+            lastEntryUtc = new DateTimeOffset(DateTime.SpecifyKind(value, DateTimeKind.Utc));
+        }
+
+        return new PostgresLedgerSnapshot(
+            reader.GetInt64(0),
+            reader.GetInt64(1),
+            reader.GetInt64(2),
+            reader.GetInt64(3),
+            lastEntryUtc);
+    }
+}
+
 /// <summary>
-/// Verifies the tamper-evident ledger tables in the configured Fabric Warehouse using the
-/// SQL Server-compatible ledger digest chain (sys.database_ledger_digest_locations,
-/// sys.sp_verify_database_ledger). Read-only: never mutates ledger state.
+/// Reconciles the append-only Azure PostgreSQL ledger against current account balances.
+/// Read-only: never inserts, updates, deletes, posts, or settles ledger state.
 /// </summary>
 public sealed class MicrosoftFabricLedgerService : IMicrosoftFabricLedgerService
 {
-    private readonly IFabricSqlConnectionFactory _connectionFactory;
+    private readonly IPostgresLedgerReader _ledgerReader;
     private readonly IAuditTrail _auditTrail;
 
-    public MicrosoftFabricLedgerService(IFabricSqlConnectionFactory connectionFactory, IAuditTrail auditTrail)
+    public MicrosoftFabricLedgerService(IPostgresLedgerReader ledgerReader, IAuditTrail auditTrail)
     {
-        _connectionFactory = connectionFactory;
+        _ledgerReader = ledgerReader;
         _auditTrail = auditTrail;
     }
 
@@ -75,49 +136,36 @@ public sealed class MicrosoftFabricLedgerService : IMicrosoftFabricLedgerService
     {
         try
         {
-            await using var connection = await _connectionFactory.OpenAsync(cancellationToken);
-
-            var (digestCount, latestCommitTime) = await ReadDigestLocationsAsync(connection, cancellationToken);
-            if (digestCount == 0)
-            {
-                var noDigests = new LedgerVerificationResult(
-                    false, 0, null, DateTimeOffset.UtcNow, "No ledger digests are registered for this warehouse");
-                await _auditTrail.LogAsync("MicrosoftFabric.Ledger.NoDigests", noDigests);
-                return noDigests;
-            }
-
-            await using (var verifyCommand = connection.CreateCommand())
-            {
-                verifyCommand.CommandText = "EXEC sys.sp_verify_database_ledger;";
-                verifyCommand.CommandTimeout = 120;
-                await verifyCommand.ExecuteNonQueryAsync(cancellationToken);
-            }
-
-            var verified = new LedgerVerificationResult(true, digestCount, latestCommitTime, DateTimeOffset.UtcNow, null);
-            await _auditTrail.LogAsync("MicrosoftFabric.Ledger.Verified", verified);
-            return verified;
+            var snapshot = await _ledgerReader.ReadAsync(cancellationToken);
+            var verified = snapshot.EntryCount > 0
+                && snapshot.AccountCount > 0
+                && snapshot.CurrencyMismatchCount == 0
+                && snapshot.LatestBalanceMismatchCount == 0;
+            var error = verified
+                ? null
+                : snapshot.EntryCount == 0
+                    ? "Azure PostgreSQL ledger contains no entries"
+                    : "Azure PostgreSQL ledger reconciliation found mismatches";
+            var result = new LedgerVerificationResult(
+                verified,
+                snapshot.EntryCount,
+                snapshot.AccountCount,
+                snapshot.CurrencyMismatchCount,
+                snapshot.LatestBalanceMismatchCount,
+                snapshot.LastEntryUtc,
+                DateTimeOffset.UtcNow,
+                error);
+            await _auditTrail.LogAsync(
+                verified ? "MicrosoftFabric.PostgresLedger.Verified" : "MicrosoftFabric.PostgresLedger.ReconciliationFailed",
+                result);
+            return result;
         }
-        catch (Exception ex)
+        catch (Exception exception)
         {
-            var failed = new LedgerVerificationResult(false, 0, null, DateTimeOffset.UtcNow, ex.Message);
-            await _auditTrail.LogAsync("MicrosoftFabric.Ledger.VerificationFailed", failed);
+            var failed = new LedgerVerificationResult(
+                false, 0, 0, 0, 0, null, DateTimeOffset.UtcNow, exception.Message);
+            await _auditTrail.LogAsync("MicrosoftFabric.PostgresLedger.VerificationFailed", failed);
             return failed;
         }
-    }
-
-    private static async Task<(int Count, DateTimeOffset? LatestCommitTimeUtc)> ReadDigestLocationsAsync(
-        DbConnection connection, CancellationToken cancellationToken)
-    {
-        await using var command = connection.CreateCommand();
-        command.CommandText =
-            "SELECT COUNT(*) AS digest_count, MAX(commit_time) AS latest_commit_time FROM sys.database_ledger_digest_locations;";
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        if (!await reader.ReadAsync(cancellationToken))
-        {
-            return (0, null);
-        }
-        var count = reader.IsDBNull(0) ? 0 : reader.GetInt32(0);
-        var latest = reader.IsDBNull(1) ? (DateTimeOffset?)null : new DateTimeOffset(reader.GetDateTime(1), TimeSpan.Zero);
-        return (count, latest);
     }
 }

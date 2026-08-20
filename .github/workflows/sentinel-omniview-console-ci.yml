@@ -1,4 +1,4 @@
-name: Sentinel OmniView Console Build & Deploy
+name: Sentinel OmniView Console Build Only
 
 on:
   push:
@@ -18,13 +18,12 @@ permissions:
 env:
   REGISTRY: korenetsacr.azurecr.io
   IMAGE_NAME: sentinel-omniview
-  IMAGE_TAG: "7777.7.7"
+  IMAGE_TAG: ${{ github.sha }}
+  AZURE_CONFIG_DIR: /tmp/azcli-${{ github.run_id }}
 
 jobs:
-  build-and-deploy:
+  build-only:
     runs-on: self-hosted
-    env:
-      DEPLOY_TO_AKS: ${{ github.ref == 'refs/heads/main' }}
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -43,21 +42,17 @@ jobs:
         run: dotnet build services/sentinel-omniview/Sentinel.OmniView.Console.sln --configuration Release --no-restore
 
       - name: Run tests
-        continue-on-error: true
         run: dotnet test services/sentinel-omniview/Sentinel.OmniView.Console.sln --configuration Release --no-build --verbosity normal
 
-      - name: Azure Login
-        if: env.DEPLOY_TO_AKS == 'true'
+      - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
-          creds: ${{ secrets.AZURE_CREDENTIALS }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Login to Azure Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ secrets.ACR_USERNAME }}
-          password: ${{ secrets.ACR_PASSWORD }}
+        run: az acr login --name korenetsacr
 
       - name: Build and push Docker image
         run: |
@@ -67,57 +62,23 @@ jobs:
           docker push $IMAGE_FULL
           echo "Successfully pushed $IMAGE_FULL"
 
-      - name: Setup kubectl
-        if: env.DEPLOY_TO_AKS == 'true'
-        uses: azure/setup-kubectl@v4
+      - name: Resolve immutable digest receipt
+        run: |
+          IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}"
+          DIGEST="$(docker buildx imagetools inspect "$IMAGE" --format '{{json .Manifest.Digest}}' | tr -d '"')"
+          test -n "$DIGEST"
+          jq -n \
+            --arg sourceSha "${GITHUB_SHA}" \
+            --arg image "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${DIGEST}" \
+            '{sourceSha:$sourceSha,image:$image,deploymentPerformed:false}' \
+            > sentinel-omniview-build-receipt.json
 
-      - name: Set up Helm
-        if: env.DEPLOY_TO_AKS == 'true'
-        uses: azure/setup-helm@v4
+      - name: Upload immutable build receipt
+        uses: actions/upload-artifact@v4
         with:
-          version: '3.12.0'
-
-      - name: Install kubelogin
-        if: env.DEPLOY_TO_AKS == 'true'
-        run: |
-          az aks install-cli
-          echo "/usr/local/bin" >> $GITHUB_PATH
-          export PATH="/usr/local/bin:$PATH"
-
-      - name: Get AKS credentials
-        if: env.DEPLOY_TO_AKS == 'true'
-        run: |
-          az aks get-credentials --resource-group korenetprod --name akskoreneet --overwrite-existing
-
-      - name: Convert kubeconfig for non-interactive auth
-        if: env.DEPLOY_TO_AKS == 'true'
-        run: |
-          kubelogin convert-kubeconfig -l spn
-
-      - name: Deploy to AKS
-        if: env.DEPLOY_TO_AKS == 'true'
-        run: |
-          helm upgrade --install sentinel-omniview \
-            Infrastructure/helm/korenet-umbrella/charts/sentinel-omniview \
-            --namespace default \
-            --set image.repository=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }} \
-            --set image.tag=${{ env.IMAGE_TAG }} \
-            --set ingress.enabled=true \
-            --set ingress.hosts[0].host=sentinel-omniview.korenet.cloud \
-            --set ingress.hosts[0].paths[0].path=/ \
-            --set ingress.hosts[0].paths[0].pathType=Prefix \
-            --set ingress.tls[0].secretName=korenetcloud \
-            --set ingress.tls[0].hosts[0]=sentinel-omniview.korenet.cloud \
-            --set env[0].name=OmniView__BaseUrl \
-            --set env[0].value=https://omniview.korenet.cloud \
-            --wait --timeout 5m
-
-      - name: Verify deployment
-        if: env.DEPLOY_TO_AKS == 'true'
-        run: |
-          kubectl get pods -l app.kubernetes.io/name=sentinel-omniview -n default
-          kubectl get svc -l app.kubernetes.io/name=sentinel-omniview -n default
-          kubectl get ingress -l app.kubernetes.io/name=sentinel-omniview -n default
+          name: sentinel-omniview-build-receipt-${{ github.sha }}
+          path: sentinel-omniview-build-receipt.json
+          if-no-files-found: error
 
       - name: Notify Teams
         if: always()

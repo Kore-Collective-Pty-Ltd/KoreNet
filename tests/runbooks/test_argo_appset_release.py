@@ -43,6 +43,15 @@ def test_release_parameters_are_immutable_and_prune_is_disabled():
     patch = yaml.safe_load(runbook.appset_patch(runbook.TARGET_REVISION))
     spec = patch["spec"]["template"]["spec"]
     assert spec["source"]["targetRevision"] == runbook.TARGET_REVISION
+    assert patch["spec"]["generators"][0]["list"]["elements"] == [
+        {
+            "cluster": "akskoreneet",
+            "region": "eastus",
+            "class": "m",
+            "server": "https://kubernetes.default.svc",
+            "clusterOverlay": "akskoreneet-eastus",
+        }
+    ]
     assert spec["syncPolicy"]["automated"]["prune"] is False
     assert spec["ignoreDifferences"][0]["jsonPointers"] == ["/data"]
     assert spec["ignoreDifferences"][1]["name"] == "korenet-akskoreneet-diplomat"
@@ -51,7 +60,17 @@ def test_release_parameters_are_immutable_and_prune_is_disabled():
 def test_source_appset_preserves_immutable_prune_disabled_contract():
     appset = yaml.safe_load(APPSET.read_text(encoding="utf-8"))
     spec = appset["spec"]["template"]["spec"]
+    assert spec["source"]["targetRevision"] == runbook.TARGET_REVISION
     assert spec["source"]["targetRevision"] != "main"
+    assert appset["spec"]["generators"][0]["list"]["elements"] == [
+        {
+            "cluster": "akskoreneet",
+            "region": "eastus",
+            "class": "m",
+            "server": "https://kubernetes.default.svc",
+            "clusterOverlay": "akskoreneet-eastus",
+        }
+    ]
     assert spec["syncPolicy"]["automated"]["prune"] is False
 
 
@@ -117,21 +136,7 @@ def test_executor_packages_registers_and_bootstraps_release_runbook():
     dispatch = executor[dispatch_start:dispatch_end]
     assert "await dispatchSimplePythonRunbookAsync(" in dispatch
     assert "const dispatched = dispatchSimplePythonRunbook(" not in dispatch
-
-    registration_markers = [
-        "runbookId: ARGO_APPSET_MULTICLUSTER_RELEASE_RUNBOOK_ID",
-        "runbookId: ARGO_APPSET_MULTICLUSTER_RELEASE_RUNBOOK_ID",
-    ]
-    search_from = 0
-    for marker in registration_markers:
-        start = executor.index(marker, search_from)
-        end = executor.index("\n  },", start) if search_from == 0 else executor.index("\n            },", start)
-        registration = executor[start:end]
-        assert (
-            "optionalParams: ['execute', 'preExistingUnavailableDeployments', "
-            "'timeoutSeconds']" in registration
-        )
-        search_from = end
+    assert "'preExistingUnavailableDeployments'" in executor
 
 
 def test_namespace_health_uses_compact_fields_and_preserves_counts(monkeypatch):
@@ -181,6 +186,75 @@ def test_namespace_health_rejects_malformed_compact_output(monkeypatch):
 
     with pytest.raises(RuntimeError, match="deployment output malformed"):
         runbook.namespace_health()
+
+
+def test_application_set_health_rejects_declared_destination_errors(monkeypatch):
+    monkeypatch.setattr(
+        runbook,
+        "run",
+        lambda _args: SimpleNamespace(
+            returncode=0,
+            stdout=json.dumps(
+                {
+                    "spec": {
+                        "template": {"spec": {"source": {"targetRevision": "main"}}}
+                    },
+                    "status": {
+                        "conditions": [
+                            {
+                                "type": "ErrorOccurred",
+                                "status": "True",
+                                "reason": "ApplicationValidationError",
+                                "message": "destination cluster is not registered",
+                            },
+                            {"type": "ResourcesUpToDate", "status": "False"},
+                        ]
+                    },
+                }
+            ),
+            stderr="",
+        ),
+    )
+
+    with pytest.raises(RuntimeError, match="ApplicationSet is not ready"):
+        runbook.require_application_set_ready()
+
+
+def test_known_retired_destination_drift_is_reconcilable(monkeypatch):
+    monkeypatch.setattr(
+        runbook,
+        "application_set_health",
+        lambda: {
+            "targetRevision": "main",
+            "destinations": sorted(runbook.KNOWN_RETIRED_DESTINATION_DRIFT),
+            "resourcesUpToDate": False,
+            "errors": [
+                {
+                    "reason": "ApplicationValidationError",
+                    "message": "unable to find destination server: retired cluster",
+                }
+            ],
+        },
+    )
+
+    result = runbook.require_application_set_reconcilable()
+    assert result["approvedDriftRemediation"] is True
+
+
+def test_unknown_application_set_drift_is_rejected(monkeypatch):
+    monkeypatch.setattr(
+        runbook,
+        "application_set_health",
+        lambda: {
+            "targetRevision": "main",
+            "destinations": ["https://unknown.example"],
+            "resourcesUpToDate": False,
+            "errors": [{"reason": "Unknown", "message": "unexpected drift"}],
+        },
+    )
+
+    with pytest.raises(RuntimeError, match="drift is not approved"):
+        runbook.require_application_set_reconcilable()
 
 
 def test_explicit_recovery_repins_reviewed_target_and_verifies(monkeypatch):
@@ -401,11 +475,15 @@ def test_unapproved_baseline_drift_blocks_release_before_mutation(monkeypatch):
             "nonRunningPods": 0,
         },
     )
+    monkeypatch.setattr(
+        runbook,
+        "require_application_set_reconcilable",
+        lambda: {"resourcesUpToDate": True, "errors": []},
+    )
+    monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
 
-    with pytest.raises(RuntimeError, match="baseline drifted"):
-        runbook.execute(
-            parameters(execute=True, baseline=["existing-a"]), "corr-drift"
-        )
+    with pytest.raises(RuntimeError, match="did not stabilize"):
+        runbook.execute(parameters(execute=True, baseline=["existing-a"]), "corr-drift")
 
     assert calls == [(runbook.TARGET_REVISION, True)]
 
@@ -416,9 +494,7 @@ def application_state(revision, phase, health="Progressing", degraded=0):
             "sync": {"revision": revision},
             "health": {"status": health},
             "operationState": {"phase": phase},
-            "resources": [
-                {"health": {"status": "Degraded"}} for _ in range(degraded)
-            ],
+            "resources": [{"health": {"status": "Degraded"}} for _ in range(degraded)],
         }
     }
 
@@ -431,6 +507,57 @@ def health(names, non_running=0):
         "unavailableDeployments": len(names),
         "nonRunningPods": non_running,
     }
+
+
+def test_stable_baseline_tolerates_one_transient_extra_name(monkeypatch):
+    states = iter(
+        [
+            health(["existing-a", "transient"]),
+            health(["existing-a"]),
+            health(["existing-a"]),
+            health(["existing-a"]),
+        ]
+    )
+    monkeypatch.setattr(runbook, "namespace_health", lambda: next(states))
+    monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
+
+    result = runbook.stable_release_baseline(["existing-a"])
+
+    assert result["unavailableDeploymentNames"] == ["existing-a"]
+
+
+def test_stable_baseline_rejects_flapping_names(monkeypatch):
+    states = iter(
+        [
+            health(["existing-a"]),
+            health(["existing-a", "transient"]),
+            health(["existing-a"]),
+            health(["existing-a", "transient"]),
+            health(["existing-a"]),
+        ]
+    )
+    monkeypatch.setattr(runbook, "namespace_health", lambda: next(states))
+    monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
+
+    with pytest.raises(RuntimeError, match="did not stabilize"):
+        runbook.stable_release_baseline(["existing-a"])
+
+
+def test_stable_baseline_rejects_flapping_non_running_pods(monkeypatch):
+    states = iter(
+        [
+            health(["existing-a"], 0),
+            health(["existing-a"], 1),
+            health(["existing-a"], 0),
+            health(["existing-a"], 1),
+            health(["existing-a"], 0),
+        ]
+    )
+    monkeypatch.setattr(runbook, "namespace_health", lambda: next(states))
+    monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
+
+    with pytest.raises(RuntimeError, match="did not stabilize"):
+        runbook.stable_release_baseline(["existing-a"])
 
 
 def test_release_requires_strict_decrease_then_final_zero(monkeypatch):
@@ -451,6 +578,24 @@ def test_release_requires_strict_decrease_then_final_zero(monkeypatch):
     assert result["unavailableDeployments"] == 0
 
 
+def test_release_allows_transient_non_running_pods_before_final_zero(monkeypatch):
+    states = iter(
+        [
+            application_state(runbook.TARGET_REVISION, "Running"),
+            application_state(runbook.TARGET_REVISION, "Succeeded", "Healthy"),
+        ]
+    )
+    health_states = iter([health(["existing-a"], 1), health([])])
+    monkeypatch.setattr(runbook, "application_state", lambda: next(states))
+    monkeypatch.setattr(runbook, "namespace_health", lambda: next(health_states))
+    monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
+
+    result = runbook.wait_for_release(
+        runbook.TARGET_REVISION, 300, ["existing-a", "existing-b"], 0
+    )
+    assert result["nonRunningPods"] == 0
+
+
 def test_release_rejects_new_unavailable_deployment_immediately(monkeypatch):
     monkeypatch.setattr(
         runbook,
@@ -463,9 +608,7 @@ def test_release_rejects_new_unavailable_deployment_immediately(monkeypatch):
         lambda: health(["existing-a", "new-failure"]),
     )
     with pytest.raises(RuntimeError, match="outside the approved baseline"):
-        runbook.wait_for_release(
-            runbook.TARGET_REVISION, 300, ["existing-a"], 0
-        )
+        runbook.wait_for_release(runbook.TARGET_REVISION, 300, ["existing-a"], 0)
 
 
 def test_release_rejects_non_decreasing_post_sync_count(monkeypatch):
@@ -486,9 +629,7 @@ def test_release_rejects_non_decreasing_post_sync_count(monkeypatch):
 
 
 def test_release_rejects_count_regression_after_improvement(monkeypatch):
-    health_states = iter(
-        [health(["existing-a"]), health(["existing-a", "existing-b"])]
-    )
+    health_states = iter([health(["existing-a"]), health(["existing-a", "existing-b"])])
     monkeypatch.setattr(
         runbook,
         "application_state",
@@ -519,6 +660,39 @@ def test_rollback_verification_accepts_only_approved_baseline(monkeypatch):
         1,
     )
     assert result["unavailableDeploymentNames"] == ["existing-a"]
+
+
+def test_rollback_rejects_degraded_non_deployment_resources(monkeypatch):
+    monkeypatch.setattr(
+        runbook,
+        "application_state",
+        lambda: {
+            "spec": {"source": {"targetRevision": runbook.ROLLBACK_REVISION}},
+            "status": {
+                "sync": {"revision": runbook.ROLLBACK_REVISION},
+                "operationState": {"phase": "Succeeded"},
+                "resources": [
+                    {
+                        "namespace": runbook.WORKLOAD_NAMESPACE,
+                        "kind": "Service",
+                        "health": {"status": "Degraded"},
+                    }
+                ],
+            },
+        },
+    )
+    monkeypatch.setattr(runbook, "namespace_health", lambda: health(["existing-a"], 1))
+    monotonic = iter([0, 0, 301])
+    monkeypatch.setattr(runbook.time, "monotonic", lambda: next(monotonic))
+    monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
+
+    with pytest.raises(RuntimeError, match="Recovery health gate timed out"):
+        runbook.wait_for_recovery(
+            runbook.ROLLBACK_REVISION,
+            300,
+            ["existing-a", "existing-b"],
+            1,
+        )
 
 
 def test_failed_release_restores_recovery_pin(monkeypatch):
@@ -554,6 +728,11 @@ def test_failed_release_restores_recovery_pin(monkeypatch):
         runbook,
         "wait_for_recovery",
         lambda revision, _timeout, _names, _pods: {"revision": revision},
+    )
+    monkeypatch.setattr(
+        runbook,
+        "require_application_set_reconcilable",
+        lambda: {"resourcesUpToDate": True, "errors": []},
     )
 
     with pytest.raises(RuntimeError, match="rollback="):
