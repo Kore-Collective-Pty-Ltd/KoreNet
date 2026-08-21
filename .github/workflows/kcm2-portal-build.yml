@@ -38,6 +38,16 @@ jobs:
           dotnet build CardManagementPortal.Module/CardManagementPortal.Module.csproj \
             --configuration Release \
             --no-restore
+          grep -Fq 'KCM2 | Card Operations Platform' CardManagementPortal.Module/wwwroot/index.html
+          grep -Fq 'Card operations, controls and settlement evidence' CardManagementPortal.Module/wwwroot/index.html
+          grep -Fq 'KCM2 | Control Center' CardManagementPortal.Module/wwwroot/control-center.html
+          grep -Fq 'Fleet, topology and recovery evidence' CardManagementPortal.Module/wwwroot/control-center.html
+          grep -Fq -- '--kcm-forest: #123d32' CardManagementPortal.Module/wwwroot/css/kcm-suite.css
+          grep -Fq -- '--kcm-gold: #c99d43' CardManagementPortal.Module/wwwroot/css/kcm-suite.css
+          if grep -Fq 'World Expert Omniversal' CardManagementPortal.Module/wwwroot/index.html; then
+            echo 'KCM2 root reverted to the legacy visual shell'
+            exit 1
+          fi
 
       - name: Azure login with OIDC
         uses: azure/login@v2
