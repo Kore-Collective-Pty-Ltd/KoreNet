@@ -19,6 +19,7 @@ export type PortalDeploymentCommandResult = {
 
 export type PortalDeploymentKubectlRunner = (args: string[]) => PortalDeploymentCommandResult;
 export type PortalDeploymentHttpRunner = (url: string) => PortalDeploymentCommandResult;
+export type PortalDeploymentSleepRunner = (milliseconds: number) => void;
 
 type PortalDefinition = {
   runbookId: string;
@@ -34,6 +35,7 @@ type PortalDefinition = {
   rollbackImagePattern?: RegExp;
   verificationUrls: readonly string[];
   verificationAttempts?: number;
+  verificationDelayMs?: number;
   verify: (responses: ReadonlyMap<string, string>) => string | null;
 };
 
@@ -63,6 +65,7 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
       'https://kcm2.korenet.cloud/control-center',
     ],
     verificationAttempts: 5,
+    verificationDelayMs: 5_000,
     verify: (responses) => {
       const health = parseJsonObject('health', responses.get('https://kcm2.korenet.cloud/health') ?? '');
       if (health['status'] !== 'healthy' || health['module'] !== 'CardManagementPortal') {
@@ -153,6 +156,10 @@ const defaultHttpRunner: PortalDeploymentHttpRunner = (url) => {
     stdout: String(proc.stdout ?? ''),
     stderr: String(proc.stderr ?? proc.error?.message ?? ''),
   };
+};
+
+const defaultSleepRunner: PortalDeploymentSleepRunner = (milliseconds) => {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, milliseconds);
 };
 
 function tail(value: string, length = 2_000): string {
@@ -280,6 +287,7 @@ function waitForRollout(
 function verifyPublicSurface(
   definition: PortalDefinition,
   http: PortalDeploymentHttpRunner,
+  sleep: PortalDeploymentSleepRunner,
 ): { ok: boolean; detail: string } {
   const attempts = definition.verificationAttempts ?? 1;
   let lastSemanticError = 'public verification did not run';
@@ -305,6 +313,9 @@ function verifyPublicSurface(
       lastSemanticError = error;
     } catch (error: unknown) {
       lastSemanticError = `public response was invalid: ${error instanceof Error ? error.message : String(error)}`;
+    }
+    if (attempt < attempts && definition.verificationDelayMs) {
+      sleep(definition.verificationDelayMs);
     }
   }
   return { ok: false, detail: `${lastSemanticError} after ${attempts} attempts` };
@@ -368,6 +379,7 @@ export function dispatchPortalDeploymentRolloutRunbook(
   parameters: Record<string, unknown>,
   kubectlRunner: PortalDeploymentKubectlRunner = defaultKubectlRunner,
   httpRunner: PortalDeploymentHttpRunner = defaultHttpRunner,
+  sleepRunner: PortalDeploymentSleepRunner = defaultSleepRunner,
 ): PortalDeploymentRolloutResult {
   const definition = DEFINITIONS[runbookId];
   if (!definition) return failed(correlationId, 'runbookId is not permitted');
@@ -400,7 +412,7 @@ export function dispatchPortalDeploymentRolloutRunbook(
     if (rollout.status !== 0) {
       return failed(correlationId, `idempotent rollout verification failed: ${tail(rollout.stderr || rollout.stdout, 500)}`);
     }
-    const publicCheck = verifyPublicSurface(definition, httpRunner);
+    const publicCheck = verifyPublicSurface(definition, httpRunner, sleepRunner);
     if (!publicCheck.ok) return failed(correlationId, `idempotent public verification failed: ${publicCheck.detail}`);
     const finalImage = readCurrentImage(definition, kubectlRunner);
     return finalImage.result.status === 0 && finalImage.image === targetImage
@@ -422,7 +434,7 @@ export function dispatchPortalDeploymentRolloutRunbook(
   if (verifiedImage.result.status !== 0 || verifiedImage.image !== targetImage) {
     return failAfterMutation(correlationId, `post-rollout image verification failed: expected ${targetImage}, got ${verifiedImage.image || '<unreadable>'}`, definition, kubectlRunner, output, rollbackImage);
   }
-  const publicCheck = verifyPublicSurface(definition, httpRunner);
+  const publicCheck = verifyPublicSurface(definition, httpRunner, sleepRunner);
   if (!publicCheck.ok) {
     return failAfterMutation(correlationId, `public verification failed: ${publicCheck.detail}`, definition, kubectlRunner, output, rollbackImage);
   }
