@@ -3,44 +3,124 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>KCM2 Control Center</title>
-  <style>
-    :root{--ink:#12212b;--paper:#f5f7f4;--panel:#fff;--line:#cbd5cf;--ok:#13795b;--warn:#a15c00;--bad:#b42318}
-    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 "Segoe UI",sans-serif}
-    header{background:#102a33;color:#fff;padding:18px 24px;border-bottom:4px solid #e2b93b}h1{margin:0;font-size:24px;letter-spacing:0}header p{margin:4px 0 0;color:#cfe2e5}
-    main{max-width:1440px;margin:auto;padding:18px;display:grid;gap:14px}.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-    button{border:1px solid #174d63;background:#fff;color:#174d63;padding:8px 12px;font-weight:700;cursor:pointer}.pill{padding:3px 7px;border:1px solid var(--line);font-size:12px;font-weight:700}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}section{background:var(--panel);border:1px solid var(--line);padding:14px}h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:0}
-    .row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #e7ece9}.row:first-child{border-top:0}.AVAILABLE{color:var(--ok)}.DEGRADED,.UNKNOWN{color:var(--warn)}.MISSING{color:var(--bad)}
-    pre{white-space:pre-wrap;overflow:auto;max-height:260px;background:#eef2ef;padding:10px;margin:0}.muted{color:#64736d}@media(max-width:600px){header{padding:14px}main{padding:10px}}
-  </style>
+  <meta name="description" content="KCM2 operational control center">
+  <title>KCM2 | Control Center</title>
+  <link rel="stylesheet" href="/css/kcm-suite.css">
 </head>
 <body>
-  <header><h1>KCM2 Control Center</h1><p>Cross-portal operations, fleet visibility, control planes and governed recovery</p></header>
-  <main>
-    <div class="bar"><button id="refresh">Refresh &amp; probe</button><span class="pill">observe-and-propose-only</span><span id="stamp" class="muted"></span></div>
-    <div class="grid">
-      <section><h2>Portal mesh</h2><div id="portals"></div></section>
-      <section><h2>Local capabilities</h2><div id="local"></div></section>
-      <section><h2>Control domains</h2><div id="domains"></div></section>
-      <section><h2>Governance</h2><div id="governance"></div></section>
-    </div>
-    <section><h2>Unified integration topology</h2><div id="topology" class="grid"></div></section>
-    <section><h2>Integration gaps</h2><div id="gaps"></div></section>
-    <section><h2>Autoheal proposal</h2><div class="bar"><button id="propose">Prepare proposal from current gaps</button><span class="muted">Execution requires the registered runbook, exact confirmation phrase and PNR preflight.</span></div><pre id="proposal">No proposal prepared.</pre></section>
-  </main>
+  <div class="kcm-app">
+    <header class="kcm-header">
+      <div class="kcm-header-content">
+        <div>
+          <span class="kcm-eyebrow">Internal operational platform</span>
+          <h1>KCM2</h1>
+        </div>
+        <nav class="kcm-nav" aria-label="KCM2 navigation">
+          <a href="/">Overview</a>
+          <a href="/mycards">Cards</a>
+          <a href="/payments">Payments</a>
+          <a href="/vaults">Vaults</a>
+          <a href="/control-center">Control Center</a>
+          <a href="https://kcm1.korenet.cloud">KCM1</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="kcm-main">
+      <section class="kcm-intro" aria-labelledby="control-title">
+        <div>
+          <span class="kcm-section-label">Operational control</span>
+          <h2 id="control-title">Fleet, topology and recovery evidence</h2>
+          <p>Correlated portal status, local capabilities, integration topology and governed recovery proposals.</p>
+        </div>
+        <div class="kcm-state-stack">
+          <div id="control-state" class="kcm-state">
+            <span>CONTROL CENTER CHECKING</span>
+            <strong>Checking the KCM2 control contract</strong>
+          </div>
+          <div id="gap-state" class="kcm-state">
+            <span>GAPS CHECKING</span>
+            <strong>Checking integration evidence</strong>
+          </div>
+        </div>
+      </section>
+
+      <div class="kcm-toolbar">
+        <button id="refresh" class="kcm-button" type="button">Refresh evidence</button>
+        <span id="stamp" class="kcm-meta">Awaiting correlated snapshot</span>
+      </div>
+
+      <section class="kcm-panel" aria-labelledby="mesh-title">
+        <span class="kcm-section-label">Portal estate</span>
+        <h2 id="mesh-title">Portal mesh</h2>
+        <div id="portals" class="kcm-grid"><article><strong>Snapshot</strong><span class="kcm-status">CHECKING</span><small>Awaiting evidence</small></article></div>
+      </section>
+
+      <section class="kcm-panel" aria-labelledby="capabilities-title">
+        <span class="kcm-section-label">Local service</span>
+        <h2 id="capabilities-title">Capabilities and governance</h2>
+        <div class="kcm-grid">
+          <section><h3>Local capabilities</h3><div id="local"></div></section>
+          <section><h3>Control domains</h3><div id="domains"></div></section>
+          <section><h3>Governance</h3><div id="governance"></div></section>
+        </div>
+      </section>
+
+      <section class="kcm-panel" aria-labelledby="topology-title">
+        <span class="kcm-section-label">Integration fabric</span>
+        <h2 id="topology-title">Unified integration topology</h2>
+        <div id="topology" class="kcm-grid"><article><strong>Topology</strong><span class="kcm-status">CHECKING</span><small>Awaiting evidence</small></article></div>
+      </section>
+
+      <section class="kcm-panel" aria-labelledby="gaps-title">
+        <span class="kcm-section-label">Recovery posture</span>
+        <h2 id="gaps-title">Integration gaps</h2>
+        <div id="gaps" class="kcm-empty">Checking integration evidence.</div>
+      </section>
+
+      <section class="kcm-panel" aria-labelledby="proposal-title">
+        <span class="kcm-section-label">Governed recovery</span>
+        <h2 id="proposal-title">Autoheal proposal</h2>
+        <button id="propose" class="kcm-button" type="button">Prepare proposal from current gaps</button>
+        <pre id="proposal" class="kcm-output">No proposal prepared.</pre>
+      </section>
+    </main>
+
+    <footer class="kcm-footer">KCM2 Control Center</footer>
+  </div>
+
   <script>
     const api='/api/ecosystem-control';let current=null;
-    const row=(label,status,detail='')=>`<div class="row"><span>${label}</span><span class="${status}"><strong>${status}</strong>${detail?`<br><small>${detail}</small>`:''}</span></div>`;
-    async function load(){const response=await fetch(`${api}/overview?probe=true`,{credentials:'same-origin'});if(!response.ok)throw new Error(`overview HTTP ${response.status}`);current=await response.json();
-      portals.innerHTML=current.portals.map(item=>row(item.label,item.status,item.evidence)).join('');local.innerHTML=current.localCapabilities.map(item=>row(item.name,item.status,(item.evidence||[]).join(', '))).join('');
-      domains.innerHTML=Object.entries(current.capabilityGroups).map(([key,value])=>`<h3>${key}</h3><p>${value.join(' · ')}</p>`).join('');governance.innerHTML=Object.entries(current.governance).map(([key,value])=>row(key,String(value))).join('');stamp.textContent=current.timestampUtc;
+    const escapeHtml=value=>String(value??'').replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
+    const statusClass=status=>['AVAILABLE','ACTIVE'].includes(String(status))?'AVAILABLE':['DEGRADED','MISSING','UNAVAILABLE'].includes(String(status))?'DEGRADED':'UNKNOWN';
+    const card=(label,status,detail='')=>`<article><strong>${escapeHtml(label)}</strong><span class="kcm-status ${statusClass(status)}">${escapeHtml(status)}</span><small>${escapeHtml(detail)}</small></article>`;
+    const row=(label,status,detail='')=>`<div class="kcm-row"><span>${escapeHtml(label)}</span><span><strong class="kcm-status ${statusClass(status)}">${escapeHtml(status)}</strong>${detail?`<small>${escapeHtml(detail)}</small>`:''}</span></div>`;
+    const setState=(id,label,detail,state)=>{const node=document.getElementById(id);node.className=`kcm-state ${state}`;node.innerHTML=`<span>${escapeHtml(label)}</span><strong>${escapeHtml(detail)}</strong>`;};
+    async function load(){
+      const response=await fetch(`${api}/overview?probe=true`,{credentials:'same-origin'});if(!response.ok)throw new Error(`overview HTTP ${response.status}`);current=await response.json();
+      portals.innerHTML=current.portals.map(item=>card(item.label,item.status,item.evidence)).join('');
+      local.innerHTML=current.localCapabilities.map(item=>row(item.name,item.status,(item.evidence||[]).join(', '))).join('');
+      domains.innerHTML=Object.entries(current.capabilityGroups).map(([key,value])=>row(key,'AVAILABLE',value.join(', '))).join('');
+      governance.innerHTML=Object.entries(current.governance).map(([key,value])=>row(key,String(value))).join('');
+      stamp.textContent=`Snapshot ${current.timestampUtc} - ${current.correlationId}`;
+      setState('control-state','CONTROL CENTER AVAILABLE','KCM2 operational snapshot verified','available');
+
       const topologyResponse=await fetch(`${api}/integration-topology?probe=true`,{credentials:'same-origin'});if(!topologyResponse.ok)throw new Error(`topology HTTP ${topologyResponse.status}`);const topologyData=await topologyResponse.json();
-      topology.innerHTML=topologyData.integrations.map(item=>`<section><h3>${item.label}</h3><p class="muted">${item.domain} · trunk: ${item.trunk}</p>${row('status',item.status,`${item.evidence}${item.statusCode?` · HTTP ${item.statusCode}`:''}`)}<p>${item.panels.join(' · ')}</p></section>`).join('');
-      const gapResponse=await fetch(`${api}/gaps?probe=true`,{credentials:'same-origin'});const data=await gapResponse.json();gaps.innerHTML=data.count?data.gaps.concat(data.peerGaps).map(item=>row(item.name||item.label,item.status,item.evidence||'')).join(''):'<p class="AVAILABLE">No reported gaps.</p>';}
-    async function prepare(){if(!current)return;const signals=current.localCapabilities.filter(item=>item.status!=='AVAILABLE').concat(current.portals.filter(item=>item.status!=='AVAILABLE')).map(item=>({component:item.name||item.key,status:item.status,detail:item.evidence}));
-      const response=await fetch(`${api}/autoheal/proposals`,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Correlation-Id':current.correlationId},body:JSON.stringify({signals})});proposal.textContent=JSON.stringify(await response.json(),null,2);}
-    refresh.onclick=()=>load().catch(error=>gaps.textContent=error.message);propose.onclick=prepare;load().catch(error=>gaps.textContent=error.message);
+      topology.innerHTML=topologyData.integrations.map(item=>card(item.label,item.status,`${item.domain} - ${item.trunk} - ${item.evidence}${item.statusCode?` - HTTP ${item.statusCode}`:''}`)).join('');
+
+      const gapResponse=await fetch(`${api}/gaps?probe=true`,{credentials:'same-origin'});if(!gapResponse.ok)throw new Error(`gaps HTTP ${gapResponse.status}`);const data=await gapResponse.json();const allGaps=[...(data.gaps||[]),...(data.peerGaps||[])];
+      gaps.innerHTML=allGaps.length?allGaps.map(item=>row(item.name||item.label,item.status,item.evidence||'')).join(''):'<span class="kcm-status AVAILABLE">NO REPORTED GAPS</span>';
+      setState('gap-state',allGaps.length?'GAPS DEGRADED':'GAPS AVAILABLE',allGaps.length?`${allGaps.length} evidence-backed gaps reported`:'No reported integration gaps',allGaps.length?'degraded':'available');
+    }
+    async function prepare(){
+      if(!current)return;const signals=current.localCapabilities.filter(item=>item.status!=='AVAILABLE').concat(current.portals.filter(item=>item.status!=='AVAILABLE')).map(item=>({component:item.name||item.key,status:item.status,detail:item.evidence}));
+      if(!signals.length){proposal.textContent='No degraded or unavailable signals to propose.';return;}
+      const response=await fetch(`${api}/autoheal/proposals`,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Correlation-Id':current.correlationId},body:JSON.stringify({signals})});proposal.textContent=JSON.stringify(await response.json(),null,2);
+    }
+    const showError=error=>{setState('control-state','CONTROL CENTER DEGRADED',error.message,'degraded');gaps.textContent=error.message;};
+    refresh.addEventListener('click',()=>load().catch(showError));
+    propose.addEventListener('click',()=>prepare().catch(showError));
+    load().catch(showError);
   </script>
 </body>
 </html>
