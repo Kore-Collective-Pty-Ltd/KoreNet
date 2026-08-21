@@ -43,6 +43,7 @@ import { runbookExecuteInputSchema } from './runbookExecuteSchema';
 import { postTeamsAlert, requiresTeamsAlert } from './teamsAlert';
 import { handleStatelessMcpHttpRequest } from './statelessMcpHttp';
 import { runAsyncProcess } from './asyncProcess';
+import { sanitizedRunbookReason } from './runbookDiagnostic';
 import {
   INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID,
   executeInstitutionalWalletAccessRunbook,
@@ -7372,7 +7373,8 @@ function createMcpServer(): McpServer {
       result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review KoreOracle Entra, backend, MCP, and rollback diagnostics.`);
+        const reason = sanitizedRunbookReason(dispatched.stdoutTail);
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}): ${reason}`);
       }
     } else if (runbookId === MICROSOFT_FABRIC_E2E_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
