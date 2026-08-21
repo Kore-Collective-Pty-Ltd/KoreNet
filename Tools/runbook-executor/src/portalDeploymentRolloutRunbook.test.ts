@@ -236,6 +236,41 @@ describe.each(cases)('$deployment rollout', (item) => {
     expect(kubectl.setImages.at(-1)).toBe(item.rollbackImage);
   });
 
+  test('retries a stale KCM2 public shell before accepting the current marker', () => {
+    if (item.runbookId !== KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID) return;
+    const kubectl = successfulKubectl(item);
+    let controlCenterCalls = 0;
+
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-ingress-propagation',
+      item.runbookId,
+      parameters(item),
+      kubectl.runner,
+      (url) => {
+        if (url.endsWith('/health')) {
+          return {
+            status: 0,
+            stdout: JSON.stringify({ status: 'healthy', module: 'CardManagementPortal' }),
+            stderr: '',
+          };
+        }
+        controlCenterCalls += 1;
+        return {
+          status: 0,
+          stdout: controlCenterCalls === 1
+            ? '<html>legacy card portal shell</html>'
+            : '<title>KCM2 | Control Center</title>',
+          stderr: '',
+        };
+      },
+    );
+
+    expect(result.status).toBe('COMPLETED');
+    expect(result.stdoutTail).toContain('verified on attempt 2');
+    expect(controlCenterCalls).toBe(2);
+    expect(kubectl.setImages).toEqual([parameters(item)['image']]);
+  });
+
   test('refuses an unexpected current image without mutation', () => {
     const kubectl = successfulKubectl(
       item,
