@@ -278,6 +278,63 @@ describe.each(cases)('$deployment rollout', (item) => {
     expect(kubectl.setImages).toEqual([parameters(item)['image']]);
   });
 
+  test('retries a transient KCM2 health transport failure before accepting the current surface', () => {
+    if (item.runbookId !== KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID) return;
+    const kubectl = successfulKubectl(item);
+    const fallback = successfulHttp(item);
+    let healthCalls = 0;
+    const sleepCalls: number[] = [];
+
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-ingress-transport-recovery',
+      item.runbookId,
+      parameters(item),
+      kubectl.runner,
+      (url) => {
+        if (url.endsWith('/health')) {
+          healthCalls += 1;
+          if (healthCalls === 1) {
+            return { status: 1, stdout: '', stderr: 'connection refused' };
+          }
+        }
+        return fallback(url);
+      },
+      (milliseconds) => sleepCalls.push(milliseconds),
+    );
+
+    expect(result.status).toBe('COMPLETED');
+    expect(result.stdoutTail).toContain('verified on attempt 2');
+    expect(healthCalls).toBe(2);
+    expect(sleepCalls).toEqual([5_000]);
+    expect(kubectl.setImages).toEqual([parameters(item)['image']]);
+  });
+
+  test('rolls KCM2 back after bounded transport retries are exhausted', () => {
+    if (item.runbookId !== KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID) return;
+    const kubectl = successfulKubectl(item);
+    let healthCalls = 0;
+    const sleepCalls: number[] = [];
+
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-ingress-transport-exhausted',
+      item.runbookId,
+      parameters(item),
+      kubectl.runner,
+      (url) => {
+        if (url.endsWith('/health')) healthCalls += 1;
+        return { status: 1, stdout: '', stderr: 'connection refused' };
+      },
+      (milliseconds) => sleepCalls.push(milliseconds),
+    );
+
+    expect(result.status).toBe('FAILED');
+    expect(result.stderrTail).toContain('connection refused after 5 attempts');
+    expect(result.stderrTail).toContain('rollback succeeded');
+    expect(healthCalls).toBe(5);
+    expect(sleepCalls).toEqual([5_000, 5_000, 5_000, 5_000]);
+    expect(kubectl.setImages.at(-1)).toBe(item.rollbackImage);
+  });
+
   test('refuses an unexpected current image without mutation', () => {
     const kubectl = successfulKubectl(
       item,

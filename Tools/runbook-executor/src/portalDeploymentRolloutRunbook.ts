@@ -293,26 +293,32 @@ function verifyPublicSurface(
   let lastSemanticError = 'public verification did not run';
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     const responses = new Map<string, string>();
+    let transportError: string | null = null;
     for (const url of definition.verificationUrls) {
       const result = http(url);
       if (result.status !== 0) {
-        return { ok: false, detail: `${url} request failed: ${tail(result.stderr || result.stdout, 500)}` };
+        transportError = `${url} request failed: ${tail(result.stderr || result.stdout, 500)}`;
+        break;
       }
       responses.set(url, result.stdout);
     }
-    try {
-      const error = definition.verify(responses);
-      if (!error) {
-        return {
-          ok: true,
-          detail: attempt === 1
-            ? 'public surface verified'
-            : `public surface verified on attempt ${attempt}`,
-        };
+    if (transportError) {
+      lastSemanticError = transportError;
+    } else {
+      try {
+        const error = definition.verify(responses);
+        if (!error) {
+          return {
+            ok: true,
+            detail: attempt === 1
+              ? 'public surface verified'
+              : `public surface verified on attempt ${attempt}`,
+          };
+        }
+        lastSemanticError = error;
+      } catch (error: unknown) {
+        lastSemanticError = `public response was invalid: ${error instanceof Error ? error.message : String(error)}`;
       }
-      lastSemanticError = error;
-    } catch (error: unknown) {
-      lastSemanticError = `public response was invalid: ${error instanceof Error ? error.message : String(error)}`;
     }
     if (attempt < attempts && definition.verificationDelayMs) {
       sleep(definition.verificationDelayMs);
