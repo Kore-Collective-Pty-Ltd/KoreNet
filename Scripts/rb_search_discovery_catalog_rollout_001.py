@@ -21,7 +21,9 @@ EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 NAMESPACE = "default"
 DEPLOYMENT = "search-events"
 SERVICE = "search-events"
+SERVICE_ACCOUNT = "search-events"
 CONTAINER = "search-events"
+SERVICE_BUS_NAMESPACE_FQDN = "korenet-servicebus.servicebus.windows.net"
 CATALOG = Path(
     "services/search-events/searchevents/pipeline-project-discovery-catalog.json"
 )
@@ -132,10 +134,25 @@ def verify_catalog() -> dict[str, Any]:
                         "searchResultValidatorStatus"
                     ) != "PASS":
                         raise RuntimeError(f"search result validation failed for {domain}")
+                status = _get_json("http://127.0.0.1:18082/status")
+                readiness = _get_json("http://127.0.0.1:18082/readyz")
+                if not (
+                    status.get("busRequired") is True
+                    and status.get("busConfigured") is True
+                    and status.get("searchTopic") == "search-events"
+                    and status.get("auditTopic") == "audit-events"
+                    and readiness.get("status") == "ready"
+                    and readiness.get("busRequired") is True
+                    and readiness.get("busConfigured") is True
+                ):
+                    raise RuntimeError("search event and audit publisher readiness failed")
                 return {
                     "catalogId": export.get("catalogId"),
                     "recordCount": len(records),
                     "validatedDomains": list(EXPECTED_DOMAINS),
+                    "busConfigured": True,
+                    "searchTopic": status.get("searchTopic"),
+                    "auditTopic": status.get("auditTopic"),
                 }
             except Exception as exc:
                 last_error = str(exc)
@@ -202,20 +219,62 @@ def main() -> int:
         emit("COMPLETED", correlation_id, "Catalog rollout dry-run completed", mode="DRY_RUN", plan=plan)
         return 0
 
+    service_account_result = run(
+        ["kubectl", "get", "serviceaccount", SERVICE_ACCOUNT, "-n", NAMESPACE, "-o", "json"]
+    )
+    if service_account_result.returncode != 0:
+        emit("REJECTED", correlation_id, "Search service account not readable", error=_detail(service_account_result))
+        return 9
+    service_account = json.loads(service_account_result.stdout)
+    workload_identity_client_id = (
+        service_account.get("metadata", {})
+        .get("annotations", {})
+        .get("azure.workload.identity/client-id", "")
+        .strip()
+    )
+    if not workload_identity_client_id:
+        emit("REJECTED", correlation_id, "Search workload identity is not configured")
+        return 10
+    plan["serviceBusNamespaceFqdn"] = SERVICE_BUS_NAMESPACE_FQDN
+    plan["workloadIdentityClientId"] = workload_identity_client_id
+
     current = run(["kubectl", "get", "deployment", DEPLOYMENT, "-n", NAMESPACE, "-o", "json"])
     if current.returncode != 0:
         emit("REJECTED", correlation_id, "Target deployment not readable", error=_detail(current))
-        return 9
+        return 11
     deployment = json.loads(current.stdout)
     previous_revision = deployment.get("metadata", {}).get("annotations", {}).get(
         "deployment.kubernetes.io/revision"
     )
     if not previous_revision:
         emit("REJECTED", correlation_id, "Target deployment revision is missing")
-        return 10
+        return 12
 
     patch = json.dumps(
-        {"spec": {"template": {"spec": {"containers": [{"name": CONTAINER, "image": image}]}}}}
+        {
+            "spec": {
+                "template": {
+                    "spec": {
+                        "containers": [
+                            {
+                                "name": CONTAINER,
+                                "image": image,
+                                "env": [
+                                    {
+                                        "name": "SERVICE_BUS_NAMESPACE_FQDN",
+                                        "value": SERVICE_BUS_NAMESPACE_FQDN,
+                                    },
+                                    {
+                                        "name": "SEARCHEVENTS_REQUIRE_BUS",
+                                        "value": "true",
+                                    },
+                                ],
+                            }
+                        ]
+                    }
+                }
+            }
+        }
     )
     server_dry_run = run(
         [
@@ -235,17 +294,19 @@ def main() -> int:
     )
     if server_dry_run.returncode != 0:
         emit("REJECTED", correlation_id, "Server-side dry-run failed", error=_detail(server_dry_run))
-        return 11
+        return 13
 
     changed = run(
         [
             "kubectl",
-            "set",
-            "image",
-            f"deployment/{DEPLOYMENT}",
-            f"{CONTAINER}={image}",
+            "patch",
+            "deployment",
+            DEPLOYMENT,
             "-n",
             NAMESPACE,
+            "--type=strategic",
+            "--patch",
+            patch,
         ]
     )
     mutated = changed.returncode == 0
@@ -296,7 +357,7 @@ def main() -> int:
                 {"action": "verify", "exitCode": restored.returncode, "error": _detail(restored)},
             ]
         emit("FAILED", correlation_id, "Catalog rollout failed; rollback attempted", error=str(exc), rollback=rollback)
-        return 12
+        return 14
 
     emit("COMPLETED", correlation_id, "Search discovery catalog rollout completed", mode="EXECUTE", plan=plan, validation=validation)
     return 0
