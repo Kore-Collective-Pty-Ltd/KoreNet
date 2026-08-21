@@ -127,6 +127,7 @@ $scriptFiles = @(
     "Scripts/rb_koretradex_operational_rollout_001.py",
     "Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py",
     "Scripts/rb_portal_pack_auth_rollout_001.py",
+    "Scripts/rb_search_discovery_catalog_infra_001.py",
     "Scripts/rb_search_discovery_catalog_image_build_001.py",
     "Scripts/rb_search_discovery_catalog_rollout_001.py",
     "Scripts/rb_tier_one_trading_rollout_001.py"

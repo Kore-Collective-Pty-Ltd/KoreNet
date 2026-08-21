@@ -49,6 +49,8 @@ spec:
               value: "audit-events"
             - name: SEARCHEVENTS_ERROR_TOPIC
               value: "korenet-infrastructure-errors"
+            - name: SEARCHEVENTS_REQUIRE_BUS
+              value: "true"
           resources:
             requests:
               cpu: "50m"

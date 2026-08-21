@@ -78,12 +78,28 @@ def test_status_and_health():
     st = c.get("/status").json()
     assert st["service"] == "search-events"
     assert st["busConfigured"] is False
+    assert st["busRequired"] is False
     assert st["catalogConfigured"] is True
     assert st["catalogEntryCount"] == 10
     assert c.get("/healthz").json()["status"] == "ok"
     readiness = c.get("/readyz").json()
     assert readiness["status"] == "ready"
+    assert readiness["busRequired"] is False
+    assert readiness["busConfigured"] is False
     assert readiness["catalogEntryCount"] == 10
+
+
+def test_readiness_fails_when_required_bus_is_unconfigured():
+    c = TestClient(create_app(Settings(require_bus=True, recent_capacity=10)))
+    response = c.get("/readyz")
+    assert response.status_code == 503
+    assert response.json() == {
+        "status": "not-ready",
+        "catalogStatus": "ready",
+        "catalogEntryCount": 10,
+        "busRequired": True,
+        "busConfigured": False,
+    }
 
 
 def test_catalog_export_has_all_pipeline_domains():
