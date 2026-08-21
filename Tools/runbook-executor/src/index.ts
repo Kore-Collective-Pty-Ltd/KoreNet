@@ -251,6 +251,8 @@ const TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-IMAGE-BUILD
 const TIER_ONE_TRADING_ROLLOUT_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-ROLLOUT-001';
 const SEARCH_DISCOVERY_CATALOG_IMAGE_BUILD_RUNBOOK_ID =
   'RB-SEARCH-DISCOVERY-CATALOG-IMAGE-BUILD-001';
+const SEARCH_DISCOVERY_CATALOG_INFRA_RUNBOOK_ID =
+  'RB-SEARCH-DISCOVERY-CATALOG-INFRA-001';
 const SEARCH_DISCOVERY_CATALOG_ROLLOUT_RUNBOOK_ID =
   'RB-SEARCH-DISCOVERY-CATALOG-ROLLOUT-001';
 const PORTAL_PACK_AUTH_ROLLOUT_RUNBOOK_ID =
@@ -3454,6 +3456,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Separates trading.korenet.cloud (Tier One) from koretradex.korenet.cloud, requires an immutable image and two reviewed artifact hashes, verifies identity/readiness, and restores every prior resource on failure. It deploys UI/proposal routing only and cannot mint, burn, bridge, trade, or settle assets.',
   },
   {
+    runbookId: SEARCH_DISCOVERY_CATALOG_INFRA_RUNBOOK_ID,
+    title: 'Search Discovery Catalog Event Infrastructure Bootstrap',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_SEARCH_DISCOVERY_CATALOG_INFRA',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['sourceSha', 'bicepSha256', 'executionIntentObject'],
+    optionalParams: ['execute', 'timeoutSeconds'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-SEARCH-DISCOVERY-CATALOG-INFRA-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Creates only the search-events topic and default/search-events federation on the existing namespace sender identity, then binds only that service account. It creates no identity or role assignment.',
+  },
+  {
     runbookId: SEARCH_DISCOVERY_CATALOG_IMAGE_BUILD_RUNBOOK_ID,
     title: 'Search Discovery Catalog Image Build Only',
     registered: true,
@@ -5026,6 +5051,24 @@ function createMcpServer(): McpServer {
               autoRollbackOnFailure: true,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Immutable-image, dual-manifest-hash host separation with server-side validation, health/identity gates, and full rollback. Financial actions remain BPM proposals outside this runbook.',
+            },
+            {
+              runbookId: SEARCH_DISCOVERY_CATALOG_INFRA_RUNBOOK_ID,
+              title: 'Search Discovery Catalog Event Infrastructure Bootstrap',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_search_discovery_catalog_infra_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SEARCH-DISCOVERY-CATALOG-INFRA-001',
+              requiredParams: ['sourceSha', 'bicepSha256', 'executionIntentObject'],
+              optionalParams: ['execute', 'timeoutSeconds'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Exact-current-main OIDC workflow with Bicep what-if, fixed topic/federation/service-account scope, pre-existing sender-role verification, and rollback of newly created state.',
             },
             {
               runbookId: SEARCH_DISCOVERY_CATALOG_IMAGE_BUILD_RUNBOOK_ID,
@@ -7159,6 +7202,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Tier One rollout and rollback diagnostics.`);
+      }
+    } else if (runbookId === SEARCH_DISCOVERY_CATALOG_INFRA_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_search_discovery_catalog_infra_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Search infrastructure workflow, rollback, and receipt diagnostics.`);
       }
     } else if (runbookId === SEARCH_DISCOVERY_CATALOG_IMAGE_BUILD_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
