@@ -1,4 +1,6 @@
 import importlib.util
+import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -50,6 +52,26 @@ def test_dry_run_does_not_mutate(monkeypatch):
     result = MODULE.execute("00000000-0000-4000-8000-000000000001", False)
     assert result["status"] == "DRY_RUN_VALIDATED"
     assert result["plan"]["graphRoles"] == sorted(MODULE.GRAPH_ROLES)
+
+
+def test_main_emits_single_dry_run_status(monkeypatch, capsys):
+    correlation_id = "00000000-0000-4000-8000-000000000001"
+    monkeypatch.setattr(sys, "argv", [str(SCRIPT), "--correlation-id", correlation_id])
+    monkeypatch.setattr(
+        MODULE,
+        "execute",
+        lambda supplied, apply: {
+            "status": "DRY_RUN_VALIDATED",
+            "plan": {"identityName": MODULE.IDENTITY_NAME},
+            "existing": False,
+        },
+    )
+
+    assert MODULE.main() == 0
+    receipt = json.loads(capsys.readouterr().out)
+    assert receipt["status"] == "DRY_RUN_VALIDATED"
+    assert receipt["correlationId"] == correlation_id
+    assert receipt["plan"]["identityName"] == MODULE.IDENTITY_NAME
 
 
 def test_verification_rejects_fic_drift(monkeypatch):
