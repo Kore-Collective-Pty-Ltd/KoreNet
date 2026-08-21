@@ -357,6 +357,7 @@ builder.Services.AddDbContext<CardManagementPortalDbContext>(options =>
     options.UseNpgsql(cardMgmtConnectionString, npgsqlOptions =>
         npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "cardmgmt")));
 builder.Services.AddScoped<ICardManagementPortalService, CardManagementPortalService>();
+builder.Services.AddSingleton<IKcmProjectInventoryCatalog, KcmProjectInventoryCatalog>();
 
 // Fail fast if the canonical mesh IMessageBus wiring got shadowed by a later registration.
 // KoreID-enforcement rollout Stage 1 - Warn (non-breaking): logs any publish lacking a
@@ -430,6 +431,7 @@ var rewriteOptions = new RewriteOptions()
     .AddRewrite("^(governance)/?$", "governance.html", skipRemainingRules: true)
     .AddRewrite("^(korenation)/?$", "korenation.html", skipRemainingRules: true)
     .AddRewrite("^(omniversal)/?$", "omniversal.html", skipRemainingRules: true)
+    .AddRewrite("^(inventory)/?$", "inventory.html", skipRemainingRules: true)
     .AddRewrite("^(cryptohost)/?$", "cryptohost.html", skipRemainingRules: true)
     .AddRewrite("^(kesf)/?$", "kesf.html", skipRemainingRules: true)
     .AddRewrite("^(korenow)/?$", "korenow.html", skipRemainingRules: true);
