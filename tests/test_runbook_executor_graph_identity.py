@@ -80,6 +80,9 @@ def test_workflow_and_spec_keep_confirmation_and_pnr_gate():
     assert "BOOTSTRAP_CLIENT_ID: ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288" in workflow
     assert all("${{ runner.temp }}" not in value for value in workflow_document["env"].values())
     assert "${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}" in workflow
+    assert "ref: ${{ inputs.sourceSha }}" in workflow
+    assert 'test "$(git rev-parse HEAD)" = "${SOURCE_SHA}"' in workflow
+    assert "git fetch origin main" not in workflow
     assert spec["contract"]["changesRbac"] is True
     assert spec["contract"]["autoRollbackOnFailure"] is True
 
