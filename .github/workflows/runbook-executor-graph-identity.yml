@@ -1,0 +1,120 @@
+name: Runbook Executor Graph Identity
+run-name: Graph identity ${{ inputs.sourceSha }} (${{ inputs.correlationId }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        required: true
+        type: string
+      scriptSha256:
+        required: true
+        type: string
+      confirmationPhrase:
+        required: true
+        type: string
+      correlationId:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: runbook-executor-graph-identity
+  cancel-in-progress: false
+
+env:
+  SCRIPT: Scripts/rb_runbook_executor_graph_identity_001.py
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-RUNBOOK-EXECUTOR-GRAPH-IDENTITY-001'
+  BOOTSTRAP_CLIENT_ID: ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+  KUBECONFIG: ${{ runner.temp }}/kube-${{ github.run_id }}
+
+jobs:
+  provision:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux]
+    environment: production
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate reviewed source and confirmation
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.sourceSha }}
+          SCRIPT_SHA256: ${{ inputs.scriptSha256 }}
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+          CORRELATION_ID: ${{ inputs.correlationId }}
+          AZURE_LOGIN_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+        run: |
+          set -euo pipefail
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          test "${AZURE_LOGIN_CLIENT_ID}" = "${BOOTSTRAP_CLIENT_ID}"
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${SCRIPT_SHA256}" =~ ^[a-f0-9]{64}$ ]]
+          [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
+          git fetch origin main
+          git merge-base --is-ancestor "${SOURCE_SHA}" origin/main
+          git checkout --detach "${SOURCE_SHA}"
+          test "$(sha256sum "${SCRIPT}" | awk '{print $1}')" = "${SCRIPT_SHA256}"
+
+      - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: azure/use-kubelogin@76597ae0fcbaace21b05e13a2cbf8daee2c6e820
+        with:
+          kubelogin-version: v0.0.30
+
+      - name: Get AKS credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          az aks get-credentials -g "${RESOURCE_GROUP}" -n "${AKS_CLUSTER}" --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+
+      - name: Validate fixed plan
+        shell: bash
+        run: python "${SCRIPT}" --correlation-id "${{ inputs.correlationId }}"
+
+      - name: Apply and verify dedicated identity
+        shell: bash
+        env:
+          PNR_PREFLIGHT_URL: http://127.0.0.1:28080
+        run: |
+          set -euo pipefail
+          PNR_LOG="${RUNNER_TEMP}/graph-identity-pnr.log"
+          kubectl -n korenet port-forward service/koreops-pnr 28080:8080 >"${PNR_LOG}" 2>&1 &
+          PNR_PID=$!
+          trap 'kill "${PNR_PID}" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if python -c 'import socket; s=socket.create_connection(("127.0.0.1",28080),1); s.close()' 2>/dev/null; then break; fi
+            if ! kill -0 "${PNR_PID}" 2>/dev/null || [ "${attempt}" = "20" ]; then cat "${PNR_LOG}"; exit 1; fi
+            sleep 1
+          done
+          PNR_PREFLIGHT_TOKEN="$(kubectl -n korenet-copilot get secret pnr-ops-auth -o jsonpath='{.data.SENTINEL_BEARER}' | base64 --decode)"
+          test -n "${PNR_PREFLIGHT_TOKEN}"
+          echo "::add-mask::${PNR_PREFLIGHT_TOKEN}"
+          export PNR_PREFLIGHT_TOKEN
+          python "${SCRIPT}" \
+            --correlation-id "${{ inputs.correlationId }}" \
+            --execute \
+            --confirmation-phrase "${{ inputs.confirmationPhrase }}" \
+            | tee "${RUNNER_TEMP}/graph-identity-receipt.json"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: runbook-executor-graph-identity-${{ inputs.correlationId }}
+          path: ${{ runner.temp }}/graph-identity-receipt.json
+          if-no-files-found: error
+          retention-days: 90
