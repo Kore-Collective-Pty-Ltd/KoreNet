@@ -73,7 +73,7 @@ function successfulHttp(item: Case, calls: string[] = []): PortalDeploymentHttpR
       };
     }
     if (url === 'https://kcm2.korenet.cloud/control-center') {
-      return { status: 0, stdout: '<h1>KCM2 Control Center</h1>', stderr: '' };
+      return { status: 0, stdout: '<title>KCM2 | Control Center</title>', stderr: '' };
     }
     if (url === 'https://trading.korenet.cloud/healthz') {
       return {
@@ -228,7 +228,11 @@ describe.each(cases)('$deployment rollout', (item) => {
     );
 
     expect(result.status).toBe('FAILED');
-    expect(result.stderrTail).toContain('control-center response must contain');
+    expect(result.stderrTail).toContain(
+      item.runbookId === KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID
+        ? 'KCM2 | Control Center marker'
+        : 'KoreTradeX Control Center marker',
+    );
     expect(kubectl.setImages.at(-1)).toBe(item.rollbackImage);
   });
 
