@@ -168,9 +168,7 @@ COPY Infrastructure/k8s/abnamro-ingress.yaml ./Infrastructure/k8s/abnamro-ingres
 COPY Scripts/rb_abnamro_account_information_rollout_001.py ./Scripts/rb_abnamro_account_information_rollout_001.py
 COPY Infrastructure/k8s/abnamro-credentials-page.yaml ./Infrastructure/k8s/abnamro-credentials-page.yaml
 COPY config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml ./config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml
-COPY Scripts/rb_search_discovery_catalog_infra_001.py ./Scripts/rb_search_discovery_catalog_infra_001.py
-COPY Scripts/rb_search_discovery_catalog_image_build_001.py ./Scripts/rb_search_discovery_catalog_image_build_001.py
-COPY Scripts/rb_search_discovery_catalog_rollout_001.py ./Scripts/rb_search_discovery_catalog_rollout_001.py
+COPY Scripts/rb_search_discovery_catalog_infra_001.py Scripts/rb_search_discovery_catalog_image_build_001.py Scripts/rb_search_discovery_catalog_rollout_001.py ./Scripts/
 COPY services/search-events/searchevents/pipeline-project-discovery-catalog.json ./services/search-events/searchevents/pipeline-project-discovery-catalog.json
 COPY Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py ./Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py
 COPY services/benjii-prime/ingress.yaml ./services/benjii-prime/ingress.yaml
