@@ -17,6 +17,8 @@ using CardManagementPortal.Module.Data;
 using CardManagementPortal.Module.Services;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
+using Azure.Identity;
+using Azure.Security.KeyVault.Secrets;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -97,6 +99,22 @@ builder.Services.AddSingleton<ILickSigner, LickSigner>();
 
 // Register AuditTrail service
 builder.Services.AddSingleton<IAuditTrail, ConsoleAuditTrail>();
+
+builder.Services.AddSingleton(sp =>
+{
+    var configuration = sp.GetRequiredService<IConfiguration>();
+    var options = new DefaultAzureCredentialOptions();
+    var managedIdentityClientId = configuration["AZURE_CLIENT_ID"];
+    if (!string.IsNullOrWhiteSpace(managedIdentityClientId))
+    {
+        options.ManagedIdentityClientId = managedIdentityClientId;
+    }
+
+    var vaultUrl = configuration["KORECONFIGSA_VAULT_URL"]
+        ?? "https://koreconfigsa.vault.azure.net/";
+    return new SecretClient(new Uri(vaultUrl), new DefaultAzureCredential(options));
+});
+builder.Services.AddSingleton<ISecretSettingsService, SecretSettingsService>();
 
 // Register Cards-KMA Omniversal Integration Service
 // Version 7.7.7 - Genesis Celestial Quantum State with Parallel 80 and 5x Execution Cycles
@@ -427,6 +445,7 @@ var rewriteOptions = new RewriteOptions()
     .AddRewrite("^(dex)/?$", "dex.html", skipRemainingRules: true)
     .AddRewrite("^(exchange)/?$", "exchange.html", skipRemainingRules: true)
     .AddRewrite("^(configuration)/?$", "configuration.html", skipRemainingRules: true)
+    .AddRewrite("^(secret-settings)/?$", "configuration.html", skipRemainingRules: true)
     .AddRewrite("^(governance)/?$", "governance.html", skipRemainingRules: true)
     .AddRewrite("^(korenation)/?$", "korenation.html", skipRemainingRules: true)
     .AddRewrite("^(omniversal)/?$", "omniversal.html", skipRemainingRules: true)
