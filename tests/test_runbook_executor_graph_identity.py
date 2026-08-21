@@ -72,11 +72,14 @@ def test_verification_rejects_fic_drift(monkeypatch):
 
 def test_workflow_and_spec_keep_confirmation_and_pnr_gate():
     workflow = WORKFLOW.read_text(encoding="utf-8")
+    workflow_document = yaml.safe_load(workflow)
     spec = yaml.safe_load(SPEC_FILE.read_text(encoding="utf-8"))
     assert MODULE.CONFIRMATION in workflow
     assert "PNR_PREFLIGHT_URL" in workflow
     assert "environment: production" in workflow
     assert "BOOTSTRAP_CLIENT_ID: ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288" in workflow
+    assert all("${{ runner.temp }}" not in value for value in workflow_document["env"].values())
+    assert "${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}" in workflow
     assert spec["contract"]["changesRbac"] is True
     assert spec["contract"]["autoRollbackOnFailure"] is True
 
