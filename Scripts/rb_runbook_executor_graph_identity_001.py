@@ -345,7 +345,8 @@ def main() -> int:
         if args.execute and args.confirmation_phrase != CONFIRMATION:
             raise RunbookError("Exact confirmation phrase is required")
         result = execute(args.correlation_id, args.execute)
-        emit(result["status"], args.correlation_id, "Graph identity runbook completed", **result)
+        status = result.pop("status")
+        emit(status, args.correlation_id, "Graph identity runbook completed", **result)
         return 0
     except Exception as error:
         emit("FAILED", args.correlation_id, str(error))
