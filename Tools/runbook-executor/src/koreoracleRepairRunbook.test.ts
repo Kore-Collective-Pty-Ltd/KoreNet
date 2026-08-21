@@ -30,7 +30,9 @@ describe('KoreOracle repair runbook registration', () => {
     expect(spec).toContain('approvalEnvelopeRequired: true');
     expect(spec).toContain('pnrPreflightRequired: true');
     expect(spec).toContain('Tier One identity');
-    expect(script).toContain('DefaultAzureCredential');
+    expect(script).toContain('WorkloadIdentityCredential');
+    expect(script).toContain('KOREORACLE_GRAPH_CLIENT_ID');
+    expect(script).not.toContain('DefaultAzureCredential');
     expect(script).toContain('https://graph.microsoft.com/.default');
     expect(script).not.toContain('"az",\n        "rest"');
   });

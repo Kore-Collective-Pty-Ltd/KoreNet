@@ -31,24 +31,31 @@ class Response:
 
 def install_credential(monkeypatch, token="workload-token"):
     calls = []
+    configurations = []
 
     class Credential:
+        def __init__(self, **kwargs):
+            configurations.append(kwargs)
+
         def get_token(self, scope):
             calls.append(scope)
             return types.SimpleNamespace(token=token)
 
     identity = types.ModuleType("azure.identity")
-    identity.DefaultAzureCredential = Credential
+    identity.WorkloadIdentityCredential = Credential
     azure = types.ModuleType("azure")
     azure.identity = identity
     monkeypatch.setitem(sys.modules, "azure", azure)
     monkeypatch.setitem(sys.modules, "azure.identity", identity)
+    monkeypatch.setenv(MODULE.GRAPH_CLIENT_ID_ENV, "graph-client-id")
+    monkeypatch.setenv("AZURE_TENANT_ID", "tenant-id")
+    monkeypatch.setenv("AZURE_FEDERATED_TOKEN_FILE", "/tokens/oidc")
     MODULE._graph_credential = None
-    return calls
+    return calls, configurations
 
 
 def test_graph_json_uses_workload_identity_and_encodes_patch(monkeypatch):
-    token_calls = install_credential(monkeypatch)
+    token_calls, configurations = install_credential(monkeypatch)
     captured = []
 
     def fake_urlopen(request, timeout):
@@ -61,6 +68,13 @@ def test_graph_json_uses_workload_identity_and_encodes_patch(monkeypatch):
     request, timeout = captured[0]
     assert result == {"updated": True}
     assert token_calls == ["https://graph.microsoft.com/.default"]
+    assert configurations == [
+        {
+            "tenant_id": "tenant-id",
+            "client_id": "graph-client-id",
+            "token_file_path": "/tokens/oidc",
+        }
+    ]
     assert request.full_url == "https://graph.microsoft.com/v1.0/applications/app-id"
     assert request.method == "PATCH"
     assert request.headers["Authorization"] == "Bearer workload-token"
@@ -70,7 +84,7 @@ def test_graph_json_uses_workload_identity_and_encodes_patch(monkeypatch):
 
 
 def test_graph_json_reuses_credential_and_handles_empty_response(monkeypatch):
-    token_calls = install_credential(monkeypatch)
+    token_calls, configurations = install_credential(monkeypatch)
     monkeypatch.setattr(
         MODULE.urllib.request,
         "urlopen",
@@ -80,6 +94,7 @@ def test_graph_json_reuses_credential_and_handles_empty_response(monkeypatch):
     assert MODULE.graph_json("GET", "applications/app-id") is None
     assert MODULE.graph_json("GET", "applications/app-id") is None
     assert token_calls == [MODULE.GRAPH_SCOPE, MODULE.GRAPH_SCOPE]
+    assert len(configurations) == 1
 
 
 def test_graph_json_fails_closed_on_token_error(monkeypatch):
@@ -88,11 +103,13 @@ def test_graph_json_fails_closed_on_token_error(monkeypatch):
             raise RuntimeError("token detail")
 
     identity = types.ModuleType("azure.identity")
-    identity.DefaultAzureCredential = Credential
+    identity.WorkloadIdentityCredential = Credential
     azure = types.ModuleType("azure")
     azure.identity = identity
     monkeypatch.setitem(sys.modules, "azure", azure)
     monkeypatch.setitem(sys.modules, "azure.identity", identity)
+    monkeypatch.setenv(MODULE.GRAPH_CLIENT_ID_ENV, "graph-client-id")
+    monkeypatch.setenv("AZURE_FEDERATED_TOKEN_FILE", "/tokens/oidc")
     MODULE._graph_credential = None
 
     with pytest.raises(MODULE.RunbookError, match="token acquisition failed"):
@@ -117,6 +134,21 @@ def test_graph_json_fails_closed_on_http_and_malformed_json(monkeypatch):
         lambda request, timeout: Response(b"not-json"),
     )
     with pytest.raises(MODULE.RunbookError, match="malformed JSON"):
+        MODULE.graph_json("GET", "applications/app-id")
+
+
+def test_graph_json_requires_dedicated_identity_configuration(monkeypatch):
+    identity = types.ModuleType("azure.identity")
+    identity.WorkloadIdentityCredential = object
+    azure = types.ModuleType("azure")
+    azure.identity = identity
+    monkeypatch.setitem(sys.modules, "azure", azure)
+    monkeypatch.setitem(sys.modules, "azure.identity", identity)
+    monkeypatch.delenv(MODULE.GRAPH_CLIENT_ID_ENV, raising=False)
+    monkeypatch.setenv("AZURE_FEDERATED_TOKEN_FILE", "/tokens/oidc")
+    MODULE._graph_credential = None
+
+    with pytest.raises(MODULE.RunbookError, match="Dedicated KoreOracle Graph"):
         MODULE.graph_json("GET", "applications/app-id")
 
 

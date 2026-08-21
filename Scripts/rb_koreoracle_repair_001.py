@@ -29,6 +29,7 @@ TIER_ONE_SP_OBJECT_ID = "89cc3dee-d58f-4da2-a63a-1e52366a8364"
 ROLE_ID = "97251627-e0ca-58c9-a846-69a6900aca53"
 ROLE_VALUE = "KoreOracle.Read"
 GRAPH_SCOPE = "https://graph.microsoft.com/.default"
+GRAPH_CLIENT_ID_ENV = "KOREORACLE_GRAPH_CLIENT_ID"
 ROLE_CONSUMERS = (
     ("mcp-koreoracle", MCP_CLIENT_ID, MCP_SP_OBJECT_ID),
     ("tier-one-trading", TIER_ONE_CLIENT_ID, TIER_ONE_SP_OBJECT_ID),
@@ -144,11 +145,24 @@ def load_parameters(repo_root: Path) -> dict[str, Any]:
 def graph_json(method: str, path: str, body: object | None = None) -> Any:
     global _graph_credential
     try:
-        from azure.identity import DefaultAzureCredential
+        from azure.identity import WorkloadIdentityCredential
 
         if _graph_credential is None:
-            _graph_credential = DefaultAzureCredential()
+            client_id = os.environ.get(GRAPH_CLIENT_ID_ENV)
+            tenant_id = os.environ.get("AZURE_TENANT_ID", TENANT_ID)
+            token_file = os.environ.get("AZURE_FEDERATED_TOKEN_FILE")
+            if not client_id or not token_file:
+                raise RunbookError(
+                    "Dedicated KoreOracle Graph Workload Identity is not configured"
+                )
+            _graph_credential = WorkloadIdentityCredential(
+                tenant_id=tenant_id,
+                client_id=client_id,
+                token_file_path=token_file,
+            )
         token = _graph_credential.get_token(GRAPH_SCOPE).token
+    except RunbookError:
+        raise
     except Exception as error:
         raise RunbookError("Microsoft Graph Workload Identity token acquisition failed") from error
 
