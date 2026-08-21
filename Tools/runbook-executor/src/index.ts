@@ -346,6 +346,7 @@ const ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID =
 const STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID =
   'RB-STANDARDBANK-CREDENTIAL-IDENTITY-PROVISION-001';
 const PROLOGIS_TENANT_PROVISION_RUNBOOK_ID = 'RB-PROLOGIS-TENANT-PROVISION-001';
+const TYGENPAY_TENANT_ONBOARD_RUNBOOK_ID = 'RB-TYGENPAY-TENANT-ONBOARD-001';
 // Onboarding backfill/seed row purge (bank + entity applications). DATA
 // MAINTENANCE only; DRY-RUN by default; internal-submitter-ONLY eligibility with
 // a fail-closed external-domain abort guard. Transactional with in-transaction
@@ -2530,6 +2531,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Idempotently provisions only the fixed Prologis tenant and verifies the persisted institution, slug, operator, and domains. Does not accept or handle bank credentials.',
+  },
+  {
+    runbookId: TYGENPAY_TENANT_ONBOARD_RUNBOOK_ID,
+    title: 'TygenPay Tenant and Rails Onboarding',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_TYGENPAY_TENANT_ONBOARD', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: [
+      'applicationId', 'institutionName', 'bankSlug', 'operatorEmail',
+      'workloadIdentityClientId', 'manifestSha256', 'executionIntentObject',
+    ],
+    optionalParams: ['apiBaseUrl', 'execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Provisions only TENANT-TYGENPAY, binds a dedicated Workload Identity, enforces mTLS plus Entra RS256 JWT, applies the fixed digest-bound gateway manifest, and verifies 2/2 readiness. It cannot create accounts, assign limits, move money, settle, or mutate a ledger.',
   },
   {
     runbookId: KCM_HOST_SWAP_RUNBOOK_ID,
@@ -4720,6 +4744,27 @@ function createMcpServer(): McpServer {
               note: 'DRY-RUN by default. Provisions only TENANT-PROLOGIS / Prologis / prologis / shaun@korenet.cloud through the tenant API and verifies the persisted tenant before completion. Bank credentials remain a separate Key Vault upload.',
             },
             {
+              runbookId: TYGENPAY_TENANT_ONBOARD_RUNBOOK_ID,
+              title: 'TygenPay Tenant and Rails Onboarding',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_tygenpay_tenant_onboard_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-TYGENPAY-TENANT-ONBOARD-001',
+              requiredParams: [
+                'applicationId', 'institutionName', 'bankSlug', 'operatorEmail',
+                'workloadIdentityClientId', 'manifestSha256', 'executionIntentObject',
+              ],
+              optionalParams: ['apiBaseUrl', 'execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Uses Workload Identity for an Entra RS256 access token, applies only the digest-bound TygenPay mTLS gateway manifest, and verifies exact immutable image, service account, and 2/2 readiness.',
+            },
+            {
               runbookId: KCM_HOST_SWAP_RUNBOOK_ID,
               title: 'KCM Host Swap — KCM2 to CardPortal; KCM1 CRM Route Retired',
               executable: true,
@@ -6270,6 +6315,32 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${PROLOGIS_TENANT_PROVISION_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review tenant API and persistence verification evidence.`
+        );
+      }
+    } else if (runbookId === TYGENPAY_TENANT_ONBOARD_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_tygenpay_tenant_onboard_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(TYGENPAY_TENANT_ONBOARD_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${TYGENPAY_TENANT_ONBOARD_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review Workload Identity, Key Vault mTLS objects, tenant API, Kubernetes rollout, and rollback evidence.`
         );
       }
     } else if (runbookId === KCM_HOST_SWAP_RUNBOOK_ID) {
