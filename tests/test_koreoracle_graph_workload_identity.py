@@ -1,4 +1,5 @@
 import importlib.util
+import io
 import json
 import sys
 import types
@@ -135,6 +136,35 @@ def test_graph_json_fails_closed_on_http_and_malformed_json(monkeypatch):
     )
     with pytest.raises(MODULE.RunbookError, match="malformed JSON"):
         MODULE.graph_json("GET", "applications/app-id")
+
+
+def test_graph_json_surfaces_only_sanitized_error_fields(monkeypatch):
+    install_credential(monkeypatch, token="must-not-appear")
+    body = json.dumps(
+        {
+            "error": {
+                "code": "Request_BadRequest",
+                "message": "Assignment failed\nfor this role",
+                "innerError": {"request-id": "must-not-appear"},
+            },
+            "access_token": "must-not-appear",
+        }
+    ).encode("utf-8")
+
+    def reject(request, timeout):
+        raise urllib.error.HTTPError(
+            request.full_url, 400, "Bad Request", {}, io.BytesIO(body)
+        )
+
+    monkeypatch.setattr(MODULE.urllib.request, "urlopen", reject)
+    with pytest.raises(MODULE.RunbookError) as error:
+        MODULE.graph_json("POST", "servicePrincipals/id/appRoleAssignments", {})
+
+    message = str(error.value)
+    assert "Request_BadRequest: Assignment failed for this role" in message
+    assert "request-id" not in message
+    assert "access_token" not in message
+    assert "must-not-appear" not in message
 
 
 def test_graph_json_requires_dedicated_identity_configuration(monkeypatch):
