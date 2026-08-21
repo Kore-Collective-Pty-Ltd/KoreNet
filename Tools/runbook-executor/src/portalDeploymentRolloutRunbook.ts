@@ -33,6 +33,7 @@ type PortalDefinition = {
   // Set where the service redeploys often, so rollback is validated by shape rather than a constant that goes stale after each release.
   rollbackImagePattern?: RegExp;
   verificationUrls: readonly string[];
+  verificationAttempts?: number;
   verify: (responses: ReadonlyMap<string, string>) => string | null;
 };
 
@@ -61,6 +62,7 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
       'https://kcm2.korenet.cloud/health',
       'https://kcm2.korenet.cloud/control-center',
     ],
+    verificationAttempts: 5,
     verify: (responses) => {
       const health = parseJsonObject('health', responses.get('https://kcm2.korenet.cloud/health') ?? '');
       if (health['status'] !== 'healthy' || health['module'] !== 'CardManagementPortal') {
@@ -279,23 +281,33 @@ function verifyPublicSurface(
   definition: PortalDefinition,
   http: PortalDeploymentHttpRunner,
 ): { ok: boolean; detail: string } {
-  const responses = new Map<string, string>();
-  for (const url of definition.verificationUrls) {
-    const result = http(url);
-    if (result.status !== 0) {
-      return { ok: false, detail: `${url} request failed: ${tail(result.stderr || result.stdout, 500)}` };
+  const attempts = definition.verificationAttempts ?? 1;
+  let lastSemanticError = 'public verification did not run';
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    const responses = new Map<string, string>();
+    for (const url of definition.verificationUrls) {
+      const result = http(url);
+      if (result.status !== 0) {
+        return { ok: false, detail: `${url} request failed: ${tail(result.stderr || result.stdout, 500)}` };
+      }
+      responses.set(url, result.stdout);
     }
-    responses.set(url, result.stdout);
+    try {
+      const error = definition.verify(responses);
+      if (!error) {
+        return {
+          ok: true,
+          detail: attempt === 1
+            ? 'public surface verified'
+            : `public surface verified on attempt ${attempt}`,
+        };
+      }
+      lastSemanticError = error;
+    } catch (error: unknown) {
+      lastSemanticError = `public response was invalid: ${error instanceof Error ? error.message : String(error)}`;
+    }
   }
-  try {
-    const error = definition.verify(responses);
-    return error ? { ok: false, detail: error } : { ok: true, detail: 'public surface verified' };
-  } catch (error: unknown) {
-    return {
-      ok: false,
-      detail: `public response was invalid: ${error instanceof Error ? error.message : String(error)}`,
-    };
-  }
+  return { ok: false, detail: `${lastSemanticError} after ${attempts} attempts` };
 }
 
 function rollback(
