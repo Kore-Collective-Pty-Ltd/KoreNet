@@ -67,9 +67,9 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
         return 'health response must report status=healthy and module=CardManagementPortal';
       }
       const page = responses.get('https://kcm2.korenet.cloud/control-center') ?? '';
-      return page.includes('KCM2 Control Center')
+      return page.includes('KCM2 | Control Center')
         ? null
-        : 'control-center response must contain the KCM2 Control Center marker';
+        : 'control-center response must contain the KCM2 | Control Center marker';
     },
   },
   [KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID]: {
