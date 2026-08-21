@@ -18,6 +18,10 @@ describe('KoreOracle repair runbook registration', () => {
     expect(source).toContain('approvalEnvelopeRequired: true');
     expect(source).toContain('pnrPreflightRequired: true');
     expect(dockerfile).toContain('COPY Scripts/rb_koreoracle_repair_001.py');
+    expect(dockerfile).toContain('COPY KoreOracle.Module/k8s.yaml');
+    expect(dockerfile).toContain('COPY deploy/k8s/mcp-koreoracle/configmap.yaml');
+    expect(dockerfile).toContain('COPY deploy/k8s/mcp-koreoracle/deployment.yaml');
+    expect(dockerfile).toContain('COPY deploy/k8s/mcp-koreoracle/service.yaml');
     expect(spec).toContain('movesMoney: false');
     expect(spec).toContain('approvalEnvelopeRequired: true');
     expect(spec).toContain('pnrPreflightRequired: true');
