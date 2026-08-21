@@ -180,7 +180,20 @@ def graph_json(method: str, path: str, body: object | None = None) -> Any:
         with urllib.request.urlopen(request, timeout=180) as response:
             output = response.read()
     except urllib.error.HTTPError as error:
-        raise RunbookError(f"Graph {method} {path} returned HTTP {error.code}") from error
+        detail = "diagnostic-unavailable"
+        try:
+            payload = json.loads(error.read().decode("utf-8"))
+            graph_error = payload.get("error", {}) if isinstance(payload, dict) else {}
+            code = graph_error.get("code")
+            message = graph_error.get("message")
+            if isinstance(code, str) and isinstance(message, str):
+                sanitized = f"{code}: {message}"
+                detail = re.sub(r"[\x00-\x1f\x7f]", " ", sanitized)[:500]
+        except (UnicodeDecodeError, json.JSONDecodeError, AttributeError):
+            pass
+        raise RunbookError(
+            f"Graph {method} {path} returned HTTP {error.code}: {detail}"
+        ) from error
     except urllib.error.URLError as error:
         raise RunbookError(f"Graph {method} {path} is unreachable") from error
     if not output:
