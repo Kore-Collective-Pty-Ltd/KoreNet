@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using CardManagementPortal.Module.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,6 +15,7 @@ public sealed class EcosystemControlController : ControllerBase
     private const string AutohealRunbook = "RB-PORTAL-AUTOHEAL-001";
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
+    private readonly IKcmProjectInventoryCatalog _projectInventory;
     private readonly ILogger<EcosystemControlController> _logger;
 
     private static readonly PortalSurface[] Portals =
@@ -40,10 +42,12 @@ public sealed class EcosystemControlController : ControllerBase
     public EcosystemControlController(
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
+        IKcmProjectInventoryCatalog projectInventory,
         ILogger<EcosystemControlController> logger)
     {
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
+        _projectInventory = projectInventory;
         _logger = logger;
     }
 
@@ -123,6 +127,28 @@ public sealed class EcosystemControlController : ControllerBase
     [HttpGet("trading/panels")]
     public Task<IActionResult> GetTradingPanels(CancellationToken cancellationToken = default) =>
         RelayTradingRead("api/panels", cancellationToken);
+
+    [HttpGet("project-inventory")]
+    public IActionResult GetProjectInventory()
+    {
+        var snapshot = _projectInventory.GetSnapshot();
+        return Ok(new
+        {
+            correlationId = CorrelationId(),
+            causationId = CausationId(),
+            timestampUtc = DateTimeOffset.UtcNow,
+            eventType = "korenet.kcm.project.inventory.v1",
+            contractVersion = "1.0.0",
+            evidencePolicy = "configuration-is-not-availability",
+            snapshot.Counts,
+            snapshot.Panels,
+            snapshot.DataSources,
+            snapshot.Software,
+            snapshot.Equipment,
+            snapshot.EquipmentState,
+            snapshot.EquipmentEvidence
+        });
+    }
 
     [HttpGet("trading/panels/{panelKey}")]
     public Task<IActionResult> GetTradingPanel(
@@ -376,6 +402,7 @@ public sealed class EcosystemControlController : ControllerBase
         Capability("gaps", "/api/ecosystem-control/gaps"),
         Capability("integrationTopology", "/api/ecosystem-control/integration-topology"),
         Capability("tradingPanels", "/api/ecosystem-control/trading/panels"),
+        Capability("projectInventory", "/api/ecosystem-control/project-inventory"),
         Capability("autohealProposal", "/api/ecosystem-control/autoheal/proposals")
     ];
 
