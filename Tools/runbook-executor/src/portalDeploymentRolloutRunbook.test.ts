@@ -5,6 +5,7 @@ import {
   KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID,
   type PortalDeploymentHttpRunner,
   type PortalDeploymentKubectlRunner,
+  type PortalDeploymentSleepRunner,
 } from './portalDeploymentRolloutRunbook';
 
 type Case = {
@@ -240,6 +241,10 @@ describe.each(cases)('$deployment rollout', (item) => {
     if (item.runbookId !== KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID) return;
     const kubectl = successfulKubectl(item);
     let controlCenterCalls = 0;
+    const sleepCalls: number[] = [];
+    const sleep: PortalDeploymentSleepRunner = (milliseconds) => {
+      sleepCalls.push(milliseconds);
+    };
 
     const result = dispatchPortalDeploymentRolloutRunbook(
       'corr-ingress-propagation',
@@ -263,11 +268,13 @@ describe.each(cases)('$deployment rollout', (item) => {
           stderr: '',
         };
       },
+      sleep,
     );
 
     expect(result.status).toBe('COMPLETED');
     expect(result.stdoutTail).toContain('verified on attempt 2');
     expect(controlCenterCalls).toBe(2);
+    expect(sleepCalls).toEqual([5_000]);
     expect(kubectl.setImages).toEqual([parameters(item)['image']]);
   });
 
