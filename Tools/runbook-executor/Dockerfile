@@ -13,6 +13,10 @@ RUN npm run build
 # staging workflow still resolves every explicit source before ACR sees it.
 FROM scratch AS runtime-payload
 WORKDIR /payload
+COPY KoreOracle.Module/k8s.yaml ./KoreOracle.Module/k8s.yaml
+COPY deploy/k8s/mcp-koreoracle/configmap.yaml ./deploy/k8s/mcp-koreoracle/configmap.yaml
+COPY deploy/k8s/mcp-koreoracle/deployment.yaml ./deploy/k8s/mcp-koreoracle/deployment.yaml
+COPY deploy/k8s/mcp-koreoracle/service.yaml ./deploy/k8s/mcp-koreoracle/service.yaml
 COPY Scripts/rb_tygenpay_tenant_onboard_001.py ./Scripts/rb_tygenpay_tenant_onboard_001.py
 COPY deploy/k8s/tygenpay-tenant.yaml ./deploy/k8s/tygenpay-tenant.yaml
 COPY config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml ./config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml
