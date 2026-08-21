@@ -7,7 +7,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import subprocess
 import tempfile
 import time
@@ -29,6 +28,7 @@ TIER_ONE_CLIENT_ID = "5d840fb2-3819-45ca-b8ca-4448f49942b1"
 TIER_ONE_SP_OBJECT_ID = "89cc3dee-d58f-4da2-a63a-1e52366a8364"
 ROLE_ID = "97251627-e0ca-58c9-a846-69a6900aca53"
 ROLE_VALUE = "KoreOracle.Read"
+GRAPH_SCOPE = "https://graph.microsoft.com/.default"
 ROLE_CONSUMERS = (
     ("mcp-koreoracle", MCP_CLIENT_ID, MCP_SP_OBJECT_ID),
     ("tier-one-trading", TIER_ONE_CLIENT_ID, TIER_ONE_SP_OBJECT_ID),
@@ -60,6 +60,9 @@ class RunbookError(RuntimeError):
     pass
 
 
+_graph_credential: Any | None = None
+
+
 def emit(status: str, correlation_id: str, reason: str, **extra: object) -> None:
     print(
         json.dumps(
@@ -81,11 +84,8 @@ def emit(status: str, correlation_id: str, reason: str, **extra: object) -> None
 
 
 def run(command: list[str], timeout: int = 600) -> subprocess.CompletedProcess[str]:
-    executable = command[0]
-    if executable == "az":
-        executable = shutil.which("az") or shutil.which("az.cmd") or "az"
     return subprocess.run(
-        [executable, *command[1:]],
+        command,
         capture_output=True,
         text=True,
         timeout=timeout,
@@ -142,23 +142,39 @@ def load_parameters(repo_root: Path) -> dict[str, Any]:
 
 
 def graph_json(method: str, path: str, body: object | None = None) -> Any:
-    command = [
-        "az",
-        "rest",
-        "--method",
-        method,
-        "--url",
+    global _graph_credential
+    try:
+        from azure.identity import DefaultAzureCredential
+
+        if _graph_credential is None:
+            _graph_credential = DefaultAzureCredential()
+        token = _graph_credential.get_token(GRAPH_SCOPE).token
+    except Exception as error:
+        raise RunbookError("Microsoft Graph Workload Identity token acquisition failed") from error
+
+    data = None if body is None else json.dumps(body).encode("utf-8")
+    request = urllib.request.Request(
         f"https://graph.microsoft.com/v1.0/{path.lstrip('/')}",
-        "--only-show-errors",
-        "-o",
-        "json",
-    ]
-    if body is not None:
-        command.extend(
-            ["--headers", "Content-Type=application/json", "--body", json.dumps(body)]
-        )
-    output = require_success(run(command, 180), f"Graph {method} {path}")
-    return json.loads(output) if output.strip() else None
+        data=data,
+        method=method,
+    )
+    request.add_header("Authorization", f"Bearer {token}")
+    request.add_header("Accept", "application/json")
+    if data is not None:
+        request.add_header("Content-Type", "application/json")
+    try:
+        with urllib.request.urlopen(request, timeout=180) as response:
+            output = response.read()
+    except urllib.error.HTTPError as error:
+        raise RunbookError(f"Graph {method} {path} returned HTTP {error.code}") from error
+    except urllib.error.URLError as error:
+        raise RunbookError(f"Graph {method} {path} is unreachable") from error
+    if not output:
+        return None
+    try:
+        return json.loads(output.decode("utf-8"))
+    except json.JSONDecodeError as error:
+        raise RunbookError(f"Graph {method} {path} returned malformed JSON") from error
 
 
 def read_entra_state() -> tuple[
