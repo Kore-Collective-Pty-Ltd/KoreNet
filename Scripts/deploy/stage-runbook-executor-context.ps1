@@ -86,6 +86,7 @@ $scriptFiles = @(
     "Scripts/rb_globalpipelines_image_build_001.py",
     "Scripts/rb_globalpipelines_rollout_001.py",
     "Scripts/rb_tier_one_trading_image_build_001.py",
+    "Scripts/rb_omega_control_plane_image_build_001.py",
     "Scripts/rb_treasury_mirror_image_build_001.py",
     "Scripts/rb_treasury_mirror_rollout_001.py",
     "Scripts/rb_benjii_dashboard_rollout_001.py",
@@ -109,6 +110,7 @@ $scriptFiles = @(
     "Scripts/rb_microsoft_fabric_e2e_001.py",
     "Scripts/execute_pnr_golive_route_repair_20260612.py",
     "Scripts/rb_prologis_tenant_provision_001.py",
+    "Scripts/rb_tygenpay_tenant_onboard_001.py",
     "Scripts/rb_deploy_001.py",
     "Scripts/rb_bob_m365_hub_plugin_publish_001.py",
     "Scripts/rb_bob_teams_twoway_repair_001.py",
@@ -201,6 +203,7 @@ Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-standardbank-edge.yaml"
 Copy-RepoPath "deploy/k8s/bofa-prologis-edge.yaml"
 Copy-RepoPath "deploy/k8s/standardbank-edge.yaml"
+Copy-RepoPath "deploy/k8s/tygenpay-tenant.yaml"
 Copy-RepoPath "config/runbooks/rb-bofa-prologis-edge-converge-001.yaml"
 Copy-RepoPath "config/runbooks/rb-standardbank-edge-letsencrypt-001.yaml"
 Copy-RepoPath "config/runbooks/rb-bofa-prologis-h2h-submit-001.yaml"
@@ -212,6 +215,9 @@ Copy-RepoPath "config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml"
 Copy-RepoPath "config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml"
 Copy-RepoPath "config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml"
+Copy-RepoPath "config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml"
+Copy-RepoPath "config/releases/omega-control-plane-production.v1.yaml"
 Copy-RepoPath "config/vaults" -Recurse
 Copy-RepoPath "config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml"
 Copy-RepoPath "config/runbooks/rb-kcm-host-swap-001.yaml"
@@ -232,6 +238,7 @@ Copy-RepoPath "config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml"
 Copy-RepoPath "config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml"
+Copy-RepoPath "config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREBANK-SITE-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KORENET-CLOUD-M365-SIGNIN-001.yaml"
 Copy-RepoPath "config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml"
