@@ -31,8 +31,8 @@ env:
   BOOTSTRAP_CLIENT_ID: ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288
   RESOURCE_GROUP: korenetprod
   AKS_CLUSTER: akskoreneet
-  AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
-  KUBECONFIG: ${{ runner.temp }}/kube-${{ github.run_id }}
+  AZURE_CONFIG_DIR: ${{ github.workspace }}/.azure-${{ github.run_id }}-${{ github.run_attempt }}
+  KUBECONFIG: ${{ github.workspace }}/.kube-graph-identity-${{ github.run_id }}-${{ github.run_attempt }}
 
 jobs:
   provision:
