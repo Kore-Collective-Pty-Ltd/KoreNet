@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Threading;
 using Common.Fabric.Audit;
 using Common.Fabric.Auth;
+using Common.Fabric.Security;
 
 namespace CardManagementPortal.Module.Controllers;
 
@@ -18,17 +19,26 @@ public class CardPortalBFFController : ControllerBase
     private readonly ILogger<CardPortalBFFController> _logger;
     private readonly IConfiguration _configuration;
     private readonly IAuditTrail _auditTrail;
+    private readonly ILickSigner _lickSigner;
 
     public CardPortalBFFController(
         IHttpClientFactory httpClientFactory,
         ILogger<CardPortalBFFController> logger,
         IConfiguration configuration,
-        IAuditTrail auditTrail)
+        IAuditTrail auditTrail,
+        ILickSigner lickSigner)
     {
         _httpClientFactory = httpClientFactory;
         _logger = logger;
         _configuration = configuration;
         _auditTrail = auditTrail;
+        _lickSigner = lickSigner;
+    }
+
+    private string CreateLickSignature(string operation, object payload, long timestamp)
+    {
+        var canonicalPayload = JsonSerializer.Serialize(new { operation, payload });
+        return _lickSigner.Sign(canonicalPayload, timestamp);
     }
 
     /// <summary>
@@ -2058,15 +2068,8 @@ public class CardPortalBFFController : ControllerBase
                 _logger.LogWarning(ex, "Failed to fetch card from KoreCardAPI, using defaults");
             }
 
-            // Generate LICK timestamp and signature for enhanced security
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var lickSignature = $"LICK-{cardId}-{lickTimestamp:X}";
-            // PRODUCTION: UV signature and Sentinel trace generation requires KoreIdService integration
-            // No Guid.NewGuid() allowed for production signatures/traces
-
-#pragma warning disable CS0162 // Unreachable code detected
-            var uvSignature = "PRODUCTION_REQUIRED";
-            var sentinelTrace = "PRODUCTION_REQUIRED";
+            var lickSignature = CreateLickSignature("card.settings", cardId, lickTimestamp);
 
             return Ok(new
             {
@@ -2199,16 +2202,18 @@ public class CardPortalBFFController : ControllerBase
                     },
                     timestamp = lickTimestamp,
                     signature = lickSignature,
-                    uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
-                    sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
+                    uvSignaturesAvailable = false,
+                    uvSignature = (string?)null,
+                    uvPrimeSignature = (string?)null,
+                    uvQuantumSignature = (string?)null,
+                    uvCelestialSignature = (string?)null,
+                    uvOmegaSignature = (string?)null,
+                    tracesAvailable = false,
+                    sentinelTrace = (string?)null,
+                    omegaTrace = (string?)null,
+                    omegaCelestialTrace = (string?)null,
+                    quantumTrace = (string?)null,
+                    sovereignTrace = (string?)null
                 },
 
                 // Cross-Module Integration Status - FINAL Omega Celestial Sovereign
@@ -2611,11 +2616,8 @@ public class CardPortalBFFController : ControllerBase
                 userEmail = "bryan@korenet.cloud"; // Default for portal access
             }
 
-            // Generate LICK timestamp and signature for enhanced security
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var lickSignature = $"LICK-BANK-{accountId}-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
+            var lickSignature = CreateLickSignature("bank-account.settings", accountId, lickTimestamp);
 
             return Ok(new
             {
@@ -2724,16 +2726,18 @@ public class CardPortalBFFController : ControllerBase
                     },
                     timestamp = lickTimestamp,
                     signature = lickSignature,
-                    uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
-                    sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
+                    uvSignaturesAvailable = false,
+                    uvSignature = (string?)null,
+                    uvPrimeSignature = (string?)null,
+                    uvQuantumSignature = (string?)null,
+                    uvCelestialSignature = (string?)null,
+                    uvOmegaSignature = (string?)null,
+                    tracesAvailable = false,
+                    sentinelTrace = (string?)null,
+                    omegaTrace = (string?)null,
+                    omegaCelestialTrace = (string?)null,
+                    quantumTrace = (string?)null,
+                    sovereignTrace = (string?)null
                 },
 
                 // Cross-Module Integration Status - FINAL Omega Celestial Sovereign
@@ -2866,11 +2870,8 @@ public class CardPortalBFFController : ControllerBase
                 userEmail = "bryan@korenet.cloud"; // Default for portal access
             }
 
-            // Generate LICK timestamp and signature for enhanced security
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var lickSignature = $"LICK-CRYPTO-{walletId}-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
+            var lickSignature = CreateLickSignature("crypto-wallet.settings", walletId, lickTimestamp);
 
             return Ok(new
             {
@@ -2984,16 +2985,18 @@ public class CardPortalBFFController : ControllerBase
                     },
                     timestamp = lickTimestamp,
                     signature = lickSignature,
-                    uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
-                    sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
+                    uvSignaturesAvailable = false,
+                    uvSignature = (string?)null,
+                    uvPrimeSignature = (string?)null,
+                    uvQuantumSignature = (string?)null,
+                    uvCelestialSignature = (string?)null,
+                    uvOmegaSignature = (string?)null,
+                    tracesAvailable = false,
+                    sentinelTrace = (string?)null,
+                    omegaTrace = (string?)null,
+                    omegaCelestialTrace = (string?)null,
+                    quantumTrace = (string?)null,
+                    sovereignTrace = (string?)null
                 },
 
                 // Cross-Module Integration Status - FINAL Omega Celestial Sovereign
@@ -3425,11 +3428,8 @@ public class CardPortalBFFController : ControllerBase
                 userEmail = "bryan@korenet.cloud"; // Default for portal access
             }
 
-            // Generate LICK timestamp and signature for enhanced security
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var lickSignature = $"LICK-PAYMENT-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
+            var lickSignature = CreateLickSignature("payment.settings", userEmail, lickTimestamp);
 
             return Ok(new
             {
@@ -3525,16 +3525,18 @@ public class CardPortalBFFController : ControllerBase
                     },
                     timestamp = lickTimestamp,
                     signature = lickSignature,
-                    uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
-                    sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
+                    uvSignaturesAvailable = false,
+                    uvSignature = (string?)null,
+                    uvPrimeSignature = (string?)null,
+                    uvQuantumSignature = (string?)null,
+                    uvCelestialSignature = (string?)null,
+                    uvOmegaSignature = (string?)null,
+                    tracesAvailable = false,
+                    sentinelTrace = (string?)null,
+                    omegaTrace = (string?)null,
+                    omegaCelestialTrace = (string?)null,
+                    quantumTrace = (string?)null,
+                    sovereignTrace = (string?)null
                 },
 
                 // Cross-Module Integration Status - Omega Celestial Sovereign
@@ -4103,12 +4105,9 @@ public class CardPortalBFFController : ControllerBase
                 _logger.LogWarning(ex, "Failed to fetch identity/sovereign data from services, using defaults");
             }
 
-            // Generate LICK/UV authentication signatures
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var passportId = $"KORE-PASS-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
-            var lickSignature = $"LICK-PASSPORT-{passportId}-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
+            var lickSignature = CreateLickSignature("passport.settings", userEmail, lickTimestamp);
 
             var passport = new
             {
@@ -4242,16 +4241,18 @@ public class CardPortalBFFController : ControllerBase
                     },
                     timestamp = lickTimestamp,
                     signature = lickSignature,
-                    uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
-                    sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
+                    uvSignaturesAvailable = false,
+                    uvSignature = (string?)null,
+                    uvPrimeSignature = (string?)null,
+                    uvQuantumSignature = (string?)null,
+                    uvCelestialSignature = (string?)null,
+                    uvOmegaSignature = (string?)null,
+                    tracesAvailable = false,
+                    sentinelTrace = (string?)null,
+                    omegaTrace = (string?)null,
+                    omegaCelestialTrace = (string?)null,
+                    quantumTrace = (string?)null,
+                    sovereignTrace = (string?)null
                 },
 
                 // Cross-Module Integration - Omega Celestial Sovereign
@@ -4522,11 +4523,8 @@ public class CardPortalBFFController : ControllerBase
                 userEmail = "bryan@korenet.cloud"; // Default for portal access
             }
 
-            // Generate LICK timestamp and signature for enhanced security
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var lickSignature = $"LICK-ORCH-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
+            var lickSignature = CreateLickSignature("orchestration.settings", userEmail, lickTimestamp);
 
             return Ok(new
             {
@@ -4632,16 +4630,18 @@ public class CardPortalBFFController : ControllerBase
                     },
                     timestamp = lickTimestamp,
                     signature = lickSignature,
-                    uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
-                    sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
+                    uvSignaturesAvailable = false,
+                    uvSignature = (string?)null,
+                    uvPrimeSignature = (string?)null,
+                    uvQuantumSignature = (string?)null,
+                    uvCelestialSignature = (string?)null,
+                    uvOmegaSignature = (string?)null,
+                    tracesAvailable = false,
+                    sentinelTrace = (string?)null,
+                    omegaTrace = (string?)null,
+                    omegaCelestialTrace = (string?)null,
+                    quantumTrace = (string?)null,
+                    sovereignTrace = (string?)null
                 },
 
                 // Cross-Module Integration Status - Omega Celestial Sovereign
@@ -4720,11 +4720,8 @@ public class CardPortalBFFController : ControllerBase
                 userEmail = "bryan@korenet.cloud"; // Default for portal access
             }
 
-            // Generate LICK timestamp and signature for enhanced security
             var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var lickSignature = $"LICK-ORCH-EXEC-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
+            var lickSignature = CreateLickSignature("orchestration.execute", request, lickTimestamp);
             var orchestrationId = $"KORE-ORCH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
 
             var orchestratorClient = _httpClientFactory.CreateClient("KoreOrchestratorAPI");
@@ -4745,8 +4742,10 @@ public class CardPortalBFFController : ControllerBase
                     variants = new[] { "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0" },
                     timestamp = lickTimestamp,
                     signature = lickSignature,
-                    uvSignature = uvSignature,
-                    sentinelTrace = sentinelTrace
+                    uvSignaturesAvailable = false,
+                    uvSignature = (string?)null,
+                    tracesAvailable = false,
+                    sentinelTrace = (string?)null
                 },
                 timestamp = DateTime.UtcNow
             };
@@ -4790,8 +4789,10 @@ public class CardPortalBFFController : ControllerBase
                     variants = new[] { "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0" },
                     timestamp = lickTimestamp,
                     signature = lickSignature,
-                    uvSignature = uvSignature,
-                    sentinelTrace = sentinelTrace
+                    uvSignaturesAvailable = false,
+                    uvSignature = (string?)null,
+                    tracesAvailable = false,
+                    sentinelTrace = (string?)null
                 },
                 integration = new
                 {
