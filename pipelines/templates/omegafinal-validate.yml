@@ -1,3 +1,11 @@
+parameters:
+  - name: validateKoreBankPayrollRelease
+    type: boolean
+    default: false
+  - name: koreBankPayrollInventoryPath
+    type: string
+    default: ''
+
 steps:
   - task: UseDotNet@2
     displayName: Use .NET 10 for Omega truth controls
@@ -22,6 +30,7 @@ steps:
       python -m pip install --disable-pip-version-check --no-cache-dir pyyaml pytest
       python Scripts/verify_omegafinal_product_fabric.py
       python -m pytest -q \
+        tests/test_korebank_payroll_release.py \
         tests/test_omega_certification.py \
         tests/test_omegafinal_product_fabric.py \
         tests/test_ecosystem_control_center.py \
@@ -29,6 +38,38 @@ steps:
         tests/test_v777_fabric_spec.py \
         tests/test_uetr_propagation_contract.py
     displayName: Validate OmegaFinal product, fleet and fabric contracts
+
+  - ${{ if eq(parameters.validateKoreBankPayrollRelease, true) }}:
+      - task: NodeTool@0
+        displayName: Use Node.js 20 for runbook governance tests
+        inputs:
+          versionSpec: '20.x'
+
+      - script: |
+          set -euo pipefail
+          python -m pytest -q \
+            tests/test_korebank_payroll_release.py \
+            tests/test_korebank_payroll_release_rbac.py \
+            tests/scripts/test_rb_korebank_payroll_ingress_consolidate_001.py \
+            tests/scripts/test_rb_korebank_payroll_release_rollout_001.py
+          inventory_args=()
+          if [ -n "${KOREBANK_PAYROLL_INVENTORY_PATH}" ]; then
+            inventory_args=(--inventory "${KOREBANK_PAYROLL_INVENTORY_PATH}")
+          fi
+          python Scripts/verify_korebank_payroll_release.py "${inventory_args[@]}"
+        displayName: Enforce KoreBank payroll predeployment gate
+        env:
+          KOREBANK_PAYROLL_INVENTORY_PATH: ${{ parameters.koreBankPayrollInventoryPath }}
+
+      - script: |
+          set -euo pipefail
+          cd Tools/runbook-executor
+          npm ci --ignore-scripts
+          npx jest --runInBand --runTestsByPath \
+            src/korebankPayrollIngressConsolidateRegistration.test.ts \
+            src/korebankPayrollReleaseRolloutRegistration.test.ts
+          npm run typecheck
+        displayName: Validate KoreBank payroll runbook registrations
 
   - script: |
       set -euo pipefail

@@ -1,0 +1,59 @@
+runbookId: RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001
+version: "1.0.0"
+status: ACTIVE
+title: KoreBank UMA KMA KoreChain Payroll Surface Rollout
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+
+requiredParameters:
+  - images
+  - rollbackImages
+  - sourceCommit
+  - rollbackOnFailure
+  - executionIntentObject
+optionalParameters:
+  - execute
+
+executionIntent:
+  runbookId: RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001
+  requestedAction: ROLLOUT_KOREBANK_PAYROLL_RELEASE_SURFACES
+  movesMoney: false
+  setsCustomerVisible: true
+
+scope:
+  fixedTargets:
+    - default/kcm1-frontend:kcm1-frontend
+    - default/banking-portal:banking-portal
+    - default/compliance-dashboard:compliance-dashboard
+    - default/treasury-dashboard:treasury-dashboard
+    - korenet/kma:kma
+    - korenet/settlements-dashboard:settlements-dashboard
+    - korenet/uma:uma
+  sidecarsMutable: false
+  arbitraryTargetsAllowed: false
+  financialExecutionAllowed: false
+
+verification:
+  - immutableTargetAndRollbackDigests
+  - readyPodAttestsRollbackDigest
+  - deploymentFullyReadyBeforeMutation
+  - serverSideSetImageDryRun
+  - sequentialRolloutHealth
+  - publicEndpointNon5xxBeforeAndAfter
+
+rollback:
+  strategy: restore-attested-images-in-reverse-order
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_korebank_payroll_release_rollout_001.py

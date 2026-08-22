@@ -39,11 +39,37 @@ def test_inventory_is_deterministic_and_separates_cloud_nodes_from_assets() -> N
             "conditions": [{"type": "Ready", "status": "True"}],
         },
     }
+    ingress = {
+        "metadata": {"namespace": "default", "name": "banking-portal"},
+        "spec": {
+            "ingressClassName": "nginx",
+            "rules": [
+                {
+                    "host": "korebank.korenet.cloud",
+                    "http": {
+                        "paths": [
+                            {
+                                "path": "/",
+                                "pathType": "Prefix",
+                                "backend": {
+                                    "service": {
+                                        "name": "banking-portal",
+                                        "port": {"number": 8080},
+                                    }
+                                },
+                            }
+                        ]
+                    },
+                }
+            ],
+            "tls": [{"hosts": ["korebank.korenet.cloud"]}],
+        },
+    }
     kwargs = {
         "context": "test",
         "captured_at_utc": "2026-08-17T00:00:00+00:00",
         "workloads_payload": {"items": [workload]},
-        "ingresses_payload": {"items": []},
+        "ingresses_payload": {"items": [ingress]},
         "nodes_payload": {"items": [node]},
     }
     first = module.build_inventory(**kwargs)
@@ -53,7 +79,7 @@ def test_inventory_is_deterministic_and_separates_cloud_nodes_from_assets() -> N
     assert first["counts"] == {
         "workloads": 1,
         "images": 1,
-        "ingresses": 0,
+        "ingresses": 1,
         "cloudNodes": 1,
         "namespaces": 1,
     }
@@ -61,3 +87,12 @@ def test_inventory_is_deterministic_and_separates_cloud_nodes_from_assets() -> N
         "LOGICAL_CLOUD_NODE_NOT_PHYSICAL_ASSET_EVIDENCE"
     )
     assert "providerID" not in first["cloudNodes"][0]
+    assert first["ingresses"][0]["routes"] == [
+        {
+            "host": "korebank.korenet.cloud",
+            "path": "/",
+            "pathType": "Prefix",
+            "service": "banking-portal",
+            "port": 8080,
+        }
+    ]
