@@ -2025,7 +2025,7 @@ public class CardPortalBFFController : ControllerBase
     /// Supports military-grade security, sovereign access, and omniversal features.
     /// </summary>
     [HttpGet("bff/cards/{cardId}/settings")]
-    [AllowAnonymous]
+    [NonAction]
     public async Task<IActionResult> GetCardSettings(string cardId)
     {
         try
@@ -2614,7 +2614,7 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/banks/{accountId}/settings")]
-    [AllowAnonymous]
+    [NonAction]
     public async Task<IActionResult> GetBankAccountSettings(string accountId)
     {
         try
@@ -2868,7 +2868,7 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/crypto/{walletId}/settings")]
-    [AllowAnonymous]
+    [NonAction]
     public async Task<IActionResult> GetCryptoWalletSettings(string walletId)
     {
         try
@@ -3426,7 +3426,7 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/payments/settings")]
-    [AllowAnonymous]
+    [NonAction]
     public async Task<IActionResult> GetPaymentSettings()
     {
         try
@@ -4069,7 +4069,7 @@ public class CardPortalBFFController : ControllerBase
     /// Supports military-grade security, LICK/UV authentication, and cross-module integration.
     /// </summary>
     [HttpGet("bff/passport/omniversal")]
-    [AllowAnonymous]
+    [NonAction]
     public async Task<IActionResult> GetOmniversalPassport()
     {
         try
@@ -4521,7 +4521,7 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/orchestration/settings")]
-    [AllowAnonymous]
+    [NonAction]
     public async Task<IActionResult> GetOrchestrationSettings()
     {
         try
@@ -4718,7 +4718,7 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/cardportal-orchestration/execute")]
-    [AllowAnonymous]
+    [NonAction]
     public async Task<IActionResult> ExecuteOrchestration([FromBody] JsonElement request)
     {
         try
