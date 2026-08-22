@@ -3,63 +3,76 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
+using Common.Fabric.Messaging;
 
 namespace CardManagementPortal.Module.Services
 {
     public class ConsoleAuditTrail : IAuditTrail
     {
         private readonly ILogger<ConsoleAuditTrail> _logger;
+        private readonly IMessageBus _messageBus;
 
-        public ConsoleAuditTrail(ILogger<ConsoleAuditTrail> logger)
+        public ConsoleAuditTrail(ILogger<ConsoleAuditTrail> logger, IMessageBus messageBus)
         {
             _logger = logger;
+            _messageBus = messageBus;
         }
 
-        public Task LogAsync(string action, object data)
+        public async Task LogAsync(string action, object data)
         {
-            var auditEntry = new
-            {
-                Timestamp = DateTime.UtcNow,
-                Action = action,
-                Data = data,
-                TraceId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}"
-            };
-
-            _logger.LogInformation("AUDIT: {Action} - {Data}", action, JsonSerializer.Serialize(data));
-            return Task.CompletedTask;
+            await PublishAsync("korenet-audit-events", "AUDIT", action, data);
         }
 
-        public Task LogAsync(AuditEntry entry)
+        public async Task LogAsync(AuditEntry entry)
         {
             if (entry == null)
             {
-                _logger.LogWarning("AUDIT: null AuditEntry received");
-                return Task.CompletedTask;
+                throw new ArgumentNullException(nameof(entry));
             }
-
-            _logger.LogInformation("AUDIT: {Action} - {Details}", entry.Action, entry.Details);
-            return Task.CompletedTask;
+            await PublishAsync("korenet-audit-events", "AUDIT", entry.Action, entry);
         }
 
         public Task LogSecurityEventAsync(string eventType, string userId, object details)
         {
-            _logger.LogWarning("SECURITY: {EventType} User={UserId} Details={Details}", 
-                eventType, userId, JsonSerializer.Serialize(details));
-            return Task.CompletedTask;
+            return PublishAsync("sentinel-events", "SECURITY", eventType, new { userId, details });
         }
 
         public Task LogVaultOperationAsync(string vaultId, string operation, object details)
         {
-            _logger.LogInformation("VAULT: {VaultId} Operation={Operation} Details={Details}", 
-                vaultId, operation, JsonSerializer.Serialize(details));
-            return Task.CompletedTask;
+            return PublishAsync("korenet-vault-events", "VAULT", operation, new { vaultId, details });
         }
 
         public Task LogComplianceEventAsync(string complianceType, object data)
         {
-            _logger.LogInformation("COMPLIANCE: {ComplianceType} Data={Data}", 
-                complianceType, JsonSerializer.Serialize(data));
-            return Task.CompletedTask;
+            return PublishAsync("korenet-compliance-events", "COMPLIANCE", complianceType, data);
+        }
+
+        private async Task PublishAsync(string topic, string category, string action, object data)
+        {
+            if (string.IsNullOrWhiteSpace(action)) throw new ArgumentException("Action is required.", nameof(action));
+            ArgumentNullException.ThrowIfNull(data);
+
+            var envelope = new
+            {
+                correlationId = Guid.NewGuid().ToString(),
+                causationId = (string?)null,
+                koreId = $"audit-{Guid.NewGuid():N}",
+                predecessorKoreId = "card-management-portal",
+                timestampUtc = DateTimeOffset.UtcNow,
+                eventType = $"korenet.cardportal.{category.ToLowerInvariant()}.{action.ToLowerInvariant()}",
+                source = "CardManagementPortal.Module",
+                category,
+                action,
+                data
+            };
+
+            _logger.LogInformation(
+                "Audit event publishing. CorrelationId={CorrelationId} Topic={Topic} Category={Category} Action={Action}",
+                envelope.correlationId,
+                topic,
+                category,
+                action);
+            await _messageBus.PublishAsync(topic, envelope);
         }
     }
 }
