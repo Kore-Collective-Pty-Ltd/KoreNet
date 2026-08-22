@@ -8,6 +8,7 @@ using System.Threading;
 using Common.Fabric.Audit;
 using Common.Fabric.Auth;
 using Common.Fabric.Security;
+using CardManagementPortal.Module.Services;
 
 namespace CardManagementPortal.Module.Controllers;
 
@@ -20,19 +21,45 @@ public class CardPortalBFFController : ControllerBase
     private readonly IConfiguration _configuration;
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
+    private readonly IPayrollReadinessService _payrollReadiness;
 
     public CardPortalBFFController(
         IHttpClientFactory httpClientFactory,
         ILogger<CardPortalBFFController> logger,
         IConfiguration configuration,
         IAuditTrail auditTrail,
-        ILickSigner lickSigner)
+        ILickSigner lickSigner,
+        IPayrollReadinessService payrollReadiness)
     {
         _httpClientFactory = httpClientFactory;
         _logger = logger;
         _configuration = configuration;
         _auditTrail = auditTrail;
         _lickSigner = lickSigner;
+        _payrollReadiness = payrollReadiness;
+    }
+
+    [HttpGet("bff/payroll/readiness-summary")]
+    [Authorize]
+    public async Task<IActionResult> GetPayrollReadinessSummary(CancellationToken cancellationToken)
+    {
+        var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? HttpContext.TraceIdentifier;
+        try
+        {
+            Response.Headers["X-Correlation-Id"] = correlationId;
+            return Ok(await _payrollReadiness.GetAsync(cancellationToken));
+        }
+        catch (PayrollReadinessException exception)
+        {
+            _logger.LogError(exception, "CRM payroll readiness unavailable; correlationId={CorrelationId}", correlationId);
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+            {
+                status = "UNAVAILABLE",
+                source = "crm-portal",
+                correlationId,
+                error = "CRM_PAYROLL_READINESS_UNAVAILABLE"
+            });
+        }
     }
 
     private string SignPayload(object payload, long timestamp)
