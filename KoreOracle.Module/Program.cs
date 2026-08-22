@@ -1,16 +1,28 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using KoreOracle.Module;
 using KoreOracle.Module.Services;
-using Common.Fabric.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Common.Fabric.Security;
+using KoreNet.Messaging.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
-builder.Services.AddGrpc();
-builder.Services.AddGrpcReflection();
-builder.Services.AddScoped<IKoreIdService, KoreIdService>();
+builder.Services.AddHttpClient("KoreOracle.Kraken", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KoreOracle:KrakenEndpoint"] ?? "https://api.kraken.com/0/public/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
+builder.Services.AddHttpClient("KoreOracle.Coinbase", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KoreOracle:CoinbaseEndpoint"] ?? "https://api.coinbase.com/v2/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
+builder.Services.AddScoped<IOracleProviderClient, OracleProviderClient>();
+builder.Services.AddScoped<IBlockchainReadClient, BlockchainReadClient>();
+builder.Services.AddScoped<IOracleProvenanceStore, PostgresOracleProvenanceStore>();
+builder.Services.AddKoreNetMessaging(builder.Configuration);
 builder.Services.AddLogging();
 builder.Services.AddSingleton<LickSigner>();
 
@@ -18,12 +30,32 @@ builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        var jwtSection = builder.Configuration.GetSection("JwtValidation");
-        var jwtOpts = jwtSection.Get<Common.Fabric.Auth.JwtValidationOptions>() ?? new Common.Fabric.Auth.JwtValidationOptions();
+        var tenantId = builder.Configuration["Entra:TenantId"]
+            ?? throw new InvalidOperationException("Entra:TenantId is required");
+        var audience = builder.Configuration["Entra:Audience"]
+            ?? throw new InvalidOperationException("Entra:Audience is required");
+        options.Authority = $"https://login.microsoftonline.com/{tenantId}/v2.0";
+        options.Audience = audience;
         options.RequireHttpsMetadata = true;
-        options.TokenValidationParameters = Common.Fabric.Auth.JwtValidationOptions.CreateTokenValidationParameters(jwtOpts);
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidAudience = audience,
+            ValidateIssuerSigningKey = true,
+            ValidateLifetime = true,
+            RequireExpirationTime = true,
+            RequireSignedTokens = true,
+            RoleClaimType = "roles",
+            ClockSkew = TimeSpan.FromMinutes(2)
+        };
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("KoreOracle.Read", policy =>
+    {
+        policy.RequireAuthenticatedUser();
+        policy.RequireRole("KoreOracle.Read");
+    });
 builder.Services.AddHealthChecks();
 
 // Military-Grade Security
@@ -55,9 +87,22 @@ app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapHealthChecks("/health/live");
-app.MapHealthChecks("/health/ready");
-app.MapGrpcReflectionService();
-app.MapGrpcService<OracleDataService>();
+app.MapGet("/health/live", () => Results.Ok(new { status = "live", service = "KoreOracle", timestampUtc = DateTime.UtcNow })).AllowAnonymous();
+app.MapGet("/healthz", () => Results.Ok(new { status = "live", service = "KoreOracle", timestampUtc = DateTime.UtcNow })).AllowAnonymous();
+app.MapGet("/health/ready", async (IOracleProviderClient provider, CancellationToken cancellationToken) =>
+{
+    try
+    {
+        var market = await provider.GetMarketDataAsync("BTC/USD", cancellationToken);
+        var fxRate = await provider.GetExchangeRateAsync("USD", "ZAR", cancellationToken);
+        return Results.Ok(new { status = "ready", service = "KoreOracle", providers = new { market = market.Source, fx = "Coinbase" }, checkedAtUtc = DateTime.UtcNow, evidence = new { market.Timestamp, fxRatePositive = fxRate > 0 } });
+    }
+    catch (Exception exception) when (exception is OracleProviderException or HttpRequestException or TaskCanceledException)
+    {
+        logger.LogError(exception, "KoreOracle readiness provider check failed");
+        return Results.Json(new { status = "not-ready", service = "KoreOracle", reason = "required provider unavailable", checkedAtUtc = DateTime.UtcNow }, statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+}).AllowAnonymous();
+app.MapKoreOracleApi();
 
 await app.RunAsync();
