@@ -87,6 +87,16 @@ builder.Services.AddHttpClient("KoreCardAPI", client =>
     client.BaseAddress = new Uri(builder.Configuration["KORECARD_API_URL"] ?? "https://korecard.korenet.cloud");
 });
 
+builder.Services.AddHttpClient("KMAAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KMA_API_URL"] ?? "https://kma.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("UVAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["UV_API_URL"] ?? "https://uv.korenet.cloud");
+});
+
 builder.Services.AddHttpClient("QuantumAPI", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["QUANTUM_API_URL"] ?? "https://quantum-handshake.korenet.cloud");
