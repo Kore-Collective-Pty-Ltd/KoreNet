@@ -51,6 +51,31 @@ REQUIRED_SURFACES = {
     "teams",
     "chat.korenet.cloud",
 }
+REQUIRED_CONTROL_PLANES = {
+    "apex-elite",
+    "koreops",
+    "pnr",
+    "kors",
+    "gbcc",
+    "sentinel",
+    "watchdog",
+}
+REQUIRED_GATEWAYS = {
+    "api.korenet.cloud",
+    "mcp-hub",
+    "fabric-proxy-mcp",
+    "graph-mcp",
+    "eventbus-mcp",
+}
+REQUIRED_PANELS = {
+    "health",
+    "readiness",
+    "integrations",
+    "features",
+    "events",
+    "audit",
+    "exceptions",
+}
 REQUIRED_REGULATORS = {
     "sarb",
     "pasa",
@@ -494,6 +519,128 @@ def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[st
         f"product coverage mismatch: {sorted(set(product_keys) ^ REQUIRED_PRODUCTS)}",
     )
 
+    _require(
+        set(shared.get("controlPlanes") or []) == REQUIRED_CONTROL_PLANES,
+        "control plane coverage is incomplete",
+    )
+    _require(
+        set(shared.get("gateways") or []) == REQUIRED_GATEWAYS,
+        "gateway coverage is incomplete",
+    )
+    _require(
+        set((shared.get("boards") or {}).get("requiredPanels") or [])
+        == REQUIRED_PANELS,
+        "control panel coverage is incomplete",
+    )
+    control_graph = shared.get("controlGraph") or {}
+    _require(
+        control_graph.get("schema") == "korenet.omegafinal-control-graph/v1",
+        "unsupported OmegaFinal control graph schema",
+    )
+    _require(
+        control_graph.get("status") == "CONTRACT_DEFINED_RUNTIME_EVIDENCE_REQUIRED",
+        "control graph cannot claim unverified runtime deployment",
+    )
+    master = control_graph.get("masterControlPlane") or {}
+    _require(
+        master.get("id") == "apex-elite"
+        and set(master.get("childControlPlanes") or [])
+        == REQUIRED_CONTROL_PLANES - {"apex-elite"}
+        and master.get("authority") == "OBSERVE_COORDINATE_PROPOSE"
+        and master.get("financialExecution") is False,
+        "master control plane must remain non-executing and cover every child plane",
+    )
+    _require(
+        control_graph.get("signalDisposition") == "OBSERVE_AUDIT_PROPOSE"
+        and control_graph.get("directExecution") is False,
+        "control graph must remain observe-audit-propose only",
+    )
+    _require(
+        set(control_graph.get("fanOut") or [])
+        == set((shared.get("autonomyOrchestration") or {}).get("fanOut") or []),
+        "control graph fan-out must match autonomous operator fan-out",
+    )
+    audit_passport = control_graph.get("auditPassport") or {}
+    _require(
+        audit_passport.get("required") is True
+        and audit_passport.get("runtimeEvidenceRequired") is True
+        and set(audit_passport.get("fields") or [])
+        == {
+            "correlationId",
+            "causationId",
+            "timestampUtc",
+            "eventType",
+            "source",
+            "subject",
+        }
+        and set(audit_passport.get("anchors") or []) == {"KorePassport", "KoreChain"},
+        "audit passport contract is incomplete",
+    )
+    monitoring = control_graph.get("monitoring") or {}
+    _require(
+        monitoring
+        == {
+            "heartbeatRequired": True,
+            "healthPanelRequired": True,
+            "readinessPanelRequired": True,
+            "exceptionsPanelRequired": True,
+            "runtimeEvidenceRequired": True,
+        },
+        "control graph monitoring contract is incomplete",
+    )
+    product_map = {str(product["key"]): product for product in products}
+    routes = control_graph.get("routes") or []
+    route_products = [str(route.get("product")) for route in routes]
+    _require(
+        len(route_products) == len(set(route_products))
+        and set(route_products) == REQUIRED_PRODUCTS,
+        "every product requires exactly one control graph route",
+    )
+    routed_gateways: set[str] = set()
+    routed_planes: set[str] = set()
+    routed_panels: set[str] = set()
+    routed_trunks: set[str] = set()
+    for route in routes:
+        product_key = str(route["product"])
+        gateway = str(route.get("gateway"))
+        control_plane = str(route.get("controlPlane"))
+        route_panels = set(route.get("panels") or [])
+        route_trunks = set(route.get("trunks") or [])
+        _require(
+            gateway in REQUIRED_GATEWAYS, f"{product_key} route has unknown gateway"
+        )
+        _require(
+            control_plane in REQUIRED_CONTROL_PLANES,
+            f"{product_key} route has unknown control plane",
+        )
+        _require(
+            bool(route_panels) and route_panels <= REQUIRED_PANELS,
+            f"{product_key} route has unknown or empty panels",
+        )
+        _require(
+            bool(route_trunks) and route_trunks <= REQUIRED_TRUNKS,
+            f"{product_key} route has unknown or empty trunks",
+        )
+        _require(
+            route.get("linkedSignals") == product_map[product_key].get("eventTopics"),
+            f"{product_key} route signals must exactly match product EventBus topics",
+        )
+        routed_gateways.add(gateway)
+        routed_planes.add(control_plane)
+        routed_panels.update(route_panels)
+        routed_trunks.update(route_trunks)
+    _require(routed_gateways == REQUIRED_GATEWAYS, "one or more gateways are orphaned")
+    _require(
+        routed_planes == REQUIRED_CONTROL_PLANES,
+        "one or more control planes are orphaned",
+    )
+    _require(
+        routed_panels == REQUIRED_PANELS, "one or more control panels are orphaned"
+    )
+    _require(
+        routed_trunks == REQUIRED_TRUNKS, "one or more transport trunks are orphaned"
+    )
+
     toggle_count = 0
     for product in products:
         key = str(product["key"])
@@ -546,6 +693,7 @@ def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[st
         "products": len(products),
         "toggles": toggle_count,
         "trunks": len(required_trunks),
+        "controlRoutes": len(routes),
         "clientSurfaces": len(surfaces),
         "integrations": integration_count,
         "serviceReferences": len(
