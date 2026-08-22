@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KoreNet Bonds - World Expert Bond Portal</title>
     <link rel="stylesheet" href="/css/kore.css">
@@ -172,14 +171,10 @@
                 // Try to get user info with redirectOnError: false to prevent automatic redirect
                 let user = await KoreCore.whoAmI({ redirectOnError: false });
                 
-                // If no user returned (auth failed), use fallback user
+                // Bond operations require an authenticated identity. Never synthesize one.
                 if (!user) {
-                    console.warn('Auth check failed or user not authenticated, using fallback user');
-                    user = {
-                        authenticated: true,
-                        email: 'bryan@korenet.cloud',
-                        roles: ['SuperAdmin', 'Operations', 'CorporateAdmin']
-                    };
+                    window.location.assign('/login.html');
+                    return;
                 }
                 
                 // Initialize OmegaPortalSDK with current user
@@ -210,30 +205,26 @@
                 
             } catch (error) {
                 console.error('Initialization error:', error);
-                // Don't show error toast - just log it
-                console.warn('Portal initialization had issues but continuing:', error);
+                document.getElementById('alertContainer').innerHTML = '<div class="alert alert-error">Bond portal initialization failed. No financial values or actions are available.</div>';
             }
         }
         
+        let bondRecords = new Map();
+
+        function escapeHtml(value) {
+            const element = document.createElement('span');
+            element.textContent = value == null ? '' : String(value);
+            return element.innerHTML;
+        }
+
         async function loadBonds() {
             try {
                 const container = document.getElementById('bondsContainer');
-                let bonds = [];
-                
-                try {
-                    bonds = await KoreCore.bffFetch('/bonds');
-                } catch (fetchError) {
-                    console.warn('Bonds fetch failed, using sample data:', fetchError);
-                    // Use sample bonds data when API fails
-                    bonds = [
-                        { id: 'KORE-BOND-001', name: 'KoreNet Corporate Bond A', faceValue: 1000000, currency: 'USD', interestRate: 5.5, status: 'active' },
-                        { id: 'KORE-BOND-002', name: 'KoreNet Treasury Bond', faceValue: 5000000, currency: 'USD', interestRate: 4.25, status: 'active' },
-                        { id: 'KORE-BOND-003', name: 'KoreNet Sovereign Bond', faceValue: 10000000, currency: 'EUR', interestRate: 3.75, status: 'active' }
-                    ];
-                }
+                const bonds = await KoreCore.bffFetch('/bonds');
+                bondRecords = new Map(bonds.map(bond => [String(bond.id || bond.bondId), bond]));
                 
                 if (!bonds || bonds.length === 0) {
-                    container.innerHTML = '<div class="empty-state">No bonds found. Click "Issue New Bond" to create one.</div>';
+                    container.innerHTML = '<div class="empty-state">No bonds were returned by the verified portfolio source.</div>';
                     return;
                 }
                 
@@ -242,71 +233,53 @@
                         <div style="display: flex; justify-content: space-between; align-items: start;">
                             <div>
                                 <div style="font-size: 18px; font-weight: 700; color: var(--kore-gray-700);">
-                                    ${bond.name || 'N/A'}
+                                    ${escapeHtml(bond.name || bond.bondName || 'Unnamed bond')}
                                 </div>
                                 <div style="color: var(--kore-gray-500); font-size: 14px; margin-top: 5px;">
-                                    ${bond.faceValue ? KoreCore.formatCurrency(bond.faceValue, bond.currency) : 'N/A'} • ${bond.interestRate || 0}% interest
+                                    ${bond.faceValue != null ? KoreCore.formatCurrency(bond.faceValue, bond.currency) : 'Value not provided'} · ${bond.interestRate != null ? `${escapeHtml(bond.interestRate)}% interest` : 'Rate not provided'}
                                 </div>
                             </div>
-                            <div>${KoreUI.renderStatusBadge(bond.status || 'active')}</div>
+                            <div>${KoreUI.renderStatusBadge(bond.status || 'unknown')}</div>
                         </div>
                         <div style="margin-top: 15px;">
-                            <button class="btn btn-small" onclick="viewBond('${bond.id}')">View Details</button>
+                            <button class="btn btn-small" onclick="viewBond('${escapeHtml(bond.id || bond.bondId)}')">View Details</button>
                         </div>
                     </div>
                 `).join('');
                 
             } catch (error) {
                 console.error('Bonds loading error:', error);
-                document.getElementById('bondsContainer').innerHTML = '<div class="empty-state">No bonds available. Click "Issue New Bond" to create one.</div>';
+                bondRecords.clear();
+                document.getElementById('bondsContainer').innerHTML = '<div class="alert alert-error">Bond portfolio source unavailable. No values are displayed.</div>';
             }
         }
         
         async function loadCustody() {
             try {
                 const container = document.getElementById('custodyContainer');
-                let custody = { totalBonds: 3, totalValue: 16000000, securityLevel: 'Military-Grade' };
-                
-                try {
-                    custody = await KoreCore.bffFetch('/bonds/custody');
-                } catch (fetchError) {
-                    console.warn('Custody fetch failed, using default data:', fetchError);
-                }
+                const custody = await KoreCore.bffFetch('/bonds/custody');
                 
                 container.innerHTML = `
-                    <div class="alert alert-info">
-                        All bonds are held in secure custody with military-grade protection and blockchain verification.
-                    </div>
                     <div class="kore-card">
                         <h4 style="color: var(--kore-gray-700); margin-bottom: 15px;">Custody Statistics</h4>
                         <div style="font-size: 14px; color: var(--kore-gray-600);">
-                            Total bonds in custody: ${custody.totalBonds || 0}<br>
-                            Total value: ${KoreCore.formatCurrency(custody.totalValue || 0, 'USD')}<br>
-                            Security level: ${custody.securityLevel || 'Military-Grade'}
+                            Total bonds in custody: ${escapeHtml(custody.totalBonds)}<br>
+                            Total value: ${KoreCore.formatCurrency(custody.totalValue, custody.currency)}<br>
+                            Custodian: ${escapeHtml(custody.custodian || 'Not provided')}
                         </div>
                     </div>
                 `;
                 
             } catch (error) {
                 console.error('Custody loading error:', error);
-                document.getElementById('custodyContainer').innerHTML = `
-                    <div class="alert alert-info">
-                        All bonds are held in secure custody with military-grade protection and blockchain verification.
-                    </div>
-                `;
+                document.getElementById('custodyContainer').innerHTML = '<div class="alert alert-warning">Custody source unavailable. No custody values or assurance claims are provided.</div>';
             }
         }
         
         async function loadRedemption() {
             try {
                 const container = document.getElementById('redemptionContainer');
-                let redemption = [];
-                
-                try {
-                    redemption = await KoreCore.bffFetch('/bonds/redemption');
-                } catch (fetchError) {
-                    console.warn('Redemption fetch failed:', fetchError);
-                }
+                const redemption = await KoreCore.bffFetch('/bonds/redemption');
                 
                 if (!redemption || redemption.length === 0) {
                     container.innerHTML = '<div class="empty-state">No bonds currently eligible for redemption</div>';
@@ -325,32 +298,25 @@
                 
             } catch (error) {
                 console.error('Redemption loading error:', error);
-                document.getElementById('redemptionContainer').innerHTML = '<div class="empty-state">No bonds currently eligible for redemption</div>';
+                document.getElementById('redemptionContainer').innerHTML = '<div class="alert alert-warning">Redemption eligibility source unavailable. Eligibility is unknown.</div>';
             }
         }
         
         async function loadStatistics() {
             try {
-                let stats = { totalBonds: 3, totalValue: 16000000, activeBonds: 3, maturedBonds: 0 };
+                const stats = await KoreCore.bffFetch('/bonds/statistics');
                 
-                try {
-                    stats = await KoreCore.bffFetch('/bonds/statistics');
-                } catch (fetchError) {
-                    console.warn('Statistics fetch failed, using default data:', fetchError);
-                }
-                
-                document.getElementById('totalBonds').textContent = stats.totalBonds || 0;
-                document.getElementById('totalValue').textContent = KoreCore.formatCurrency(stats.totalValue || 0, 'USD');
-                document.getElementById('activeBonds').textContent = stats.activeBonds || 0;
-                document.getElementById('maturedBonds').textContent = stats.maturedBonds || 0;
+                document.getElementById('totalBonds').textContent = stats.totalBonds;
+                document.getElementById('totalValue').textContent = KoreCore.formatCurrency(stats.totalValue, stats.currency);
+                document.getElementById('activeBonds').textContent = stats.activeBonds;
+                document.getElementById('maturedBonds').textContent = stats.maturedBonds;
                 
             } catch (error) {
                 console.error('Statistics loading error:', error);
-                // Set default values
-                document.getElementById('totalBonds').textContent = '0';
-                document.getElementById('totalValue').textContent = '$0.00';
-                document.getElementById('activeBonds').textContent = '0';
-                document.getElementById('maturedBonds').textContent = '0';
+                document.getElementById('totalBonds').textContent = 'UNAVAILABLE';
+                document.getElementById('totalValue').textContent = 'UNAVAILABLE';
+                document.getElementById('activeBonds').textContent = 'UNAVAILABLE';
+                document.getElementById('maturedBonds').textContent = 'UNAVAILABLE';
             }
         }
         
@@ -392,7 +358,28 @@
         }
         
         function viewBond(bondId) {
-            window.location.href = `/bonds/${bondId}`;
+            const bond = bondRecords.get(String(bondId));
+            if (!bond) {
+                KoreUI.Toast.error('Bond record is not available in the verified portfolio response');
+                return;
+            }
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            const content = document.createElement('div');
+            content.className = 'modal-content';
+            const heading = document.createElement('h3');
+            heading.textContent = bond.name || bond.bondName || 'Bond details';
+            const details = document.createElement('pre');
+            details.style.whiteSpace = 'pre-wrap';
+            details.textContent = JSON.stringify(bond, null, 2);
+            const close = document.createElement('button');
+            close.className = 'btn';
+            close.type = 'button';
+            close.textContent = 'Close';
+            close.addEventListener('click', () => modal.remove());
+            content.append(heading, details, close);
+            modal.appendChild(content);
+            document.body.appendChild(modal);
         }
         
         async function redeemBond(bondId) {
@@ -423,45 +410,6 @@
 <div id="kn-toast-container" class="kn-toast-c"></div>
 <div class="kn-eco-bar" id="kn-ecosystem-section">
   <h3>KoreNet Ecosystem Integration</h3>
-  <div class="kn-sentinel-bar">
-    <span class="kn-tier kn-t0">T0: OBSERVE 24h</span>
-    <span class="kn-tier kn-t1">T1: NUDGE 48h</span>
-    <span class="kn-tier kn-t2">T2: OPS 72h</span>
-    <span class="kn-tier kn-t3">T3: COMPLIANCE 120h</span>
-    <span class="kn-tier kn-t4">T4: EXECUTIVE 168h</span>
-    <span class="kn-tier kn-t5">T5: REGULATORY</span>
-  </div>
-  <div class="kn-apo-bar">
-    <div class="kn-apo-stage kn-apo-v">VISIBLE</div>
-    <div class="kn-apo-stage kn-apo-d">DEPENDABLE</div>
-    <div class="kn-apo-stage kn-apo-a">AVAILABLE</div>
-    <div class="kn-apo-stage kn-apo-s">SPENDABLE</div>
-  </div>
-  <div class="kn-quest-bar">
-    <span class="kn-quest-item">General Benjii</span>
-    <span class="kn-quest-item">Admiral Togo</span>
-    <span class="kn-quest-item">Captain Benton</span>
-    <span class="kn-quest-item">King Kong</span>
-    <span class="kn-quest-item">Hachiko</span>
-    <span class="kn-quest-item">MASS</span>
-    <span class="kn-quest-item">QuantumSatelliteMesh</span>
-    <span class="kn-quest-item">KoreMesh</span>
-  </div>
-  <div class="kn-gbcc-mini">
-    <div class="kn-gbcc-bank"><span>FNB</span><span class="risk risk-h">HIGH 6h</span></div>
-    <div class="kn-gbcc-bank"><span>ABSA</span><span class="risk risk-m">MED 24h</span></div>
-    <div class="kn-gbcc-bank"><span>CAPITEC</span><span class="risk risk-vh">VHIGH 2h</span></div>
-    <div class="kn-gbcc-bank"><span>DEUTSCHE</span><span class="risk risk-ml">M-LOW 24h</span></div>
-    <div class="kn-gbcc-bank"><span>ABN AMRO</span><span class="risk risk-l">LOW 36h</span></div>
-    <div class="kn-gbcc-bank"><span>JPMORGAN</span><span class="risk risk-m">MED 6h</span></div>
-    <div class="kn-gbcc-bank"><span>CITIBANK</span><span class="risk risk-h">HIGH 24h</span></div>
-  </div>
-  <div class="kn-lick-mini">
-    <div class="kn-lick-op">GFO-01</div><div class="kn-lick-op">GFO-02</div><div class="kn-lick-op">GFO-03</div><div class="kn-lick-op">GFO-04</div>
-    <div class="kn-lick-op">GFO-05</div><div class="kn-lick-op">GFO-06</div><div class="kn-lick-op">GFO-07</div><div class="kn-lick-op">GFO-08</div>
-    <div class="kn-lick-op">GFO-09</div><div class="kn-lick-op">GFO-10</div><div class="kn-lick-op">GFO-11</div><div class="kn-lick-op">GFO-12</div>
-    <div class="kn-lick-op">GFO-13</div><div class="kn-lick-op">GFO-14</div><div class="kn-lick-op">GFO-15</div><div class="kn-lick-op">GFO-16</div>
-  </div>
   <h3>Ecosystem Health (30s auto-refresh)</h3>
   <div class="kn-eco-grid" id="kn-eco-grid"></div>
   <div class="kn-refresh-ts" id="kn-eco-ts">Checking...</div>
@@ -530,7 +478,7 @@ knRefresh();
 }
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',knRender)}else{knRender()}
 setInterval(knRefresh,30000);
-knToast('Ecosystem integration loaded','success');
+knToast('Ecosystem health probes started','info');
 })();
 </script>
 
