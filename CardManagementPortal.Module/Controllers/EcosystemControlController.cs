@@ -16,6 +16,7 @@ public sealed class EcosystemControlController : ControllerBase
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
     private readonly IKcmProjectInventoryCatalog _projectInventory;
+    private readonly IOmegaFinalHealthService _omegaFinalHealth;
     private readonly ILogger<EcosystemControlController> _logger;
 
     private static readonly PortalSurface[] Portals =
@@ -43,11 +44,13 @@ public sealed class EcosystemControlController : ControllerBase
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
         IKcmProjectInventoryCatalog projectInventory,
+        IOmegaFinalHealthService omegaFinalHealth,
         ILogger<EcosystemControlController> logger)
     {
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
         _projectInventory = projectInventory;
+        _omegaFinalHealth = omegaFinalHealth;
         _logger = logger;
     }
 
@@ -86,6 +89,30 @@ public sealed class EcosystemControlController : ControllerBase
         var peerGaps = portalRows
             .Where(portal => portal.Status is "DEGRADED" or "UNKNOWN")
             .ToArray();
+        var localHealth = await _omegaFinalHealth.GetAsync("omniversal", cancellationToken);
+        var localGaps = localHealth.Dependencies
+            .Where(dependency => !dependency.Available)
+            .Select(dependency => new
+            {
+                component = dependency.Name,
+                status = "DEGRADED",
+                evidence = "bounded-live-probe",
+                dependency.StatusCode,
+                dependency.Error
+            })
+            .Cast<object>()
+            .ToList();
+        if (!AutohealRunbookRegistered())
+        {
+            localGaps.Add(new
+            {
+                component = AutohealRunbook,
+                status = "MISSING",
+                evidence = "configuration",
+                StatusCode = (int?)null,
+                Error = "runbook-not-registered"
+            });
+        }
 
         return Ok(new
         {
@@ -94,9 +121,9 @@ public sealed class EcosystemControlController : ControllerBase
             timestampUtc = DateTimeOffset.UtcNow,
             eventType = "korenet.portal.control.gaps.v1",
             portal = Portals.Single(portal => portal.Key == "kcm2"),
-            gaps = Array.Empty<object>(),
+            gaps = localGaps,
             peerGaps,
-            count = peerGaps.Length
+            count = peerGaps.Length + localGaps.Count
         });
     }
 
@@ -409,7 +436,8 @@ public sealed class EcosystemControlController : ControllerBase
     private static object Capability(string name, string route) => new
     {
         name,
-        status = "AVAILABLE",
+        status = "ROUTE_REGISTERED",
+        evidencePolicy = "route-registration-is-not-runtime-availability",
         evidence = new[] { route }
     };
 

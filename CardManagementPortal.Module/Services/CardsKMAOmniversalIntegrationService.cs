@@ -203,8 +203,10 @@ namespace CardManagementPortal.Module.Services
             result.Duration = DateTime.UtcNow - startTime;
 
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var lickSignature = _lickSigner.Sign($"cards-kma-omniversal-{traceId}-{koreId}-{result.TotalOperations}", timestamp);
-            result.LickSignature = lickSignature;
+            var signaturePayload = $"cards-kma-omniversal-{traceId}-{koreId}-{result.TotalOperations}";
+            result.LickSignature = _lickSigner.Sign(signaturePayload, timestamp);
+            result.LickSignaturePayload = signaturePayload;
+            result.LickSignatureTimestamp = timestamp;
 
             _logger.LogInformation(
                 "Completed Cards-KMA Omniversal Integration: TraceId={TraceId}, Success={Success}, Operations={Operations}, Duration={Duration}ms",
@@ -329,28 +331,7 @@ namespace CardManagementPortal.Module.Services
 
         private async Task<CardsPhaseResult> ExecuteLickVariantsPhaseAsync(string koreId, int parallelConcurrency, CancellationToken ct)
         {
-            var verified = new ConcurrentBag<string>();
-            var failures = new ConcurrentBag<string>();
-            await Parallel.ForEachAsync(
-                AllLickVariants,
-                new ParallelOptions { MaxDegreeOfParallelism = parallelConcurrency, CancellationToken = ct },
-                async (variant, token) =>
-                {
-                    token.ThrowIfCancellationRequested();
-                    var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                    var signature = _lickSigner.Sign($"cards-lick-{variant}-{koreId}", ts);
-                    if (!string.IsNullOrWhiteSpace(signature)
-                        && _lickSigner.Verify($"cards-lick-{variant}-{koreId}", ts, signature))
-                    {
-                        verified.Add(variant);
-                    }
-                    else
-                    {
-                        failures.Add(variant);
-                    }
-                    await Task.CompletedTask;
-                });
-            return BuildPhaseResult("LickVariantsValidation", AllLickVariants.Length, verified.Count, failures);
+            return await VerifyCapabilitiesAsync("LickVariantsValidation", "LICKAPI", "/api/capabilities/variants", AllLickVariants, ct);
         }
 
         private async Task<CardsPhaseResult> ExecuteUVVariantsPhaseAsync(string koreId, int parallelConcurrency, CancellationToken ct)
@@ -571,14 +552,29 @@ namespace CardManagementPortal.Module.Services
 
         public async Task<CardsEcosystemStatus> GetEcosystemStatusAsync(CancellationToken ct = default)
         {
-            var koreId = $"health-{Guid.NewGuid():N}";
-            var monitor = await MonitorAllComponentsAsync(koreId, DEFAULT_PARALLEL_CONCURRENCY, ct);
+            var probes = new[]
+            {
+                (Client: "KMAAPI", Path: "/health"),
+                (Client: "KoreCardAPI", Path: "/health"),
+                (Client: "KoreCardGatewayAPI", Path: "/health"),
+                (Client: "LICKAPI", Path: "/health"),
+                (Client: "UVAPI", Path: "/health"),
+                (Client: "KoreOrchestratorAPI", Path: "/health"),
+                (Client: "BlockchainAPI", Path: "/health"),
+                (Client: "SettlementAPI", Path: "/health"),
+                (Client: "ComplianceAPI", Path: "/health"),
+                (Client: "KoreAuditAPI", Path: "/health")
+            };
+            var probeResults = await Task.WhenAll(probes.Select(probe => ProbeHealthAsync(probe.Client, probe.Path, ct)));
+            var dependenciesAvailable = probeResults.All(result => result);
             return new CardsEcosystemStatus
             {
-                Status = monitor.Success ? "operational" : "degraded",
+                Status = dependenciesAvailable ? "operational" : "degraded",
                 Version = "7.7.7",
-                OrchestrationState = monitor.Success ? "VERIFIED" : "INCOMPLETE",
-                OrchestrationLevel = "SOURCE_BACKED_ADAPTERS",
+                OrchestrationState = dependenciesAvailable ? "DEPENDENCIES_PROBED" : "UNVERIFIED",
+                OrchestrationLevel = "CONFIGURED_CONTRACT_WITH_LIVE_DEPENDENCY_PROBES",
+                EvidencePolicy = "counts-are-configured-requirements-not-discovered-availability",
+                InventoryVerified = false,
                 DefaultParallelConcurrency = DEFAULT_PARALLEL_CONCURRENCY,
                 DefaultExecutionRounds = DEFAULT_EXECUTION_ROUNDS,
                 LickVariantsCount = AllLickVariants.Length,
@@ -646,6 +642,8 @@ namespace CardManagementPortal.Module.Services
         public int ParallelConcurrency { get; set; }
         public TimeSpan Duration { get; set; }
         public string LickSignature { get; set; } = string.Empty;
+        public string LickSignaturePayload { get; set; } = string.Empty;
+        public long? LickSignatureTimestamp { get; set; }
         public string? QuantumSignature { get; set; }
         public DateTime Timestamp { get; set; }
     }
@@ -680,6 +678,8 @@ namespace CardManagementPortal.Module.Services
         public string Version { get; set; } = string.Empty;
         public string OrchestrationState { get; set; } = string.Empty;
         public string OrchestrationLevel { get; set; } = string.Empty;
+        public string EvidencePolicy { get; set; } = string.Empty;
+        public bool InventoryVerified { get; set; }
         public int DefaultParallelConcurrency { get; set; }
         public int DefaultExecutionRounds { get; set; }
         public int LickVariantsCount { get; set; }
