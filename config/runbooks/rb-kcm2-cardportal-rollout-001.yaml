@@ -35,7 +35,8 @@ parameters:
     rule: exact 40-character lowercase hex image tag
   rollbackImage:
     required: true
-    exact: "korenetsacr.azurecr.io/korenet/cardportal@sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c"
+    pattern: "^(korenetsacr\\.azurecr\\.io/korenet/kcm2-portal@sha256:[a-f0-9]{64}|korenetsacr\\.azurecr\\.io/korenet/cardportal@sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c)$"
+    rule: current live dedicated KCM2 digest, or the attested legacy digest for the first dedicated rollout
   rollbackOnFailure: { required: true, exact: true }
   verificationUrls:
     required: true
@@ -61,7 +62,7 @@ execution:
   rollback:
     automatic: true
     trigger: any rollout, image, health, marker, or anti-reversion failure after mutation
-    action: restore exact rollbackImage and verify rollback completion
+    action: restore the exact approved rollbackImage and verify rollback completion
 
 audit:
   topic: korenet-infrastructure-errors
