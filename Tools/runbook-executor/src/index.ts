@@ -264,6 +264,8 @@ const ARGO_APPSET_MULTICLUSTER_RELEASE_RUNBOOK_ID =
   'RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001';
 const OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID =
   'RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001';
+const OMEGAFINAL_PRODUCT_FABRIC_DEPLOY_RUNBOOK_ID =
+  'RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001';
 const TREASURY_MIRROR_IMAGE_BUILD_RUNBOOK_ID = 'RB-TREASURY-MIRROR-IMAGE-BUILD-001';
 const TREASURY_MIRROR_ROLLOUT_RUNBOOK_ID = 'RB-TREASURY-MIRROR-ROLLOUT-001';
 const KOREORACLE_REPAIR_RUNBOOK_ID = 'RB-KOREORACLE-REPAIR-001';
@@ -3646,6 +3648,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. One health-gated, rollback-capable rollout for Benjii Prime, Search catalog, and Approvals M365 authentication.',
   },
   {
+    runbookId: OMEGAFINAL_PRODUCT_FABRIC_DEPLOY_RUNBOOK_ID,
+    title: 'OmegaFinal Product Fabric Immutable ConfigMap Deployment',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_OMEGAFINAL_PRODUCT_FABRIC_DEPLOY',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['sourceCommit', 'contractSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Creates only default/omegafinal-product-fabric-v1 from the exact merged payload hash, verifies immutable graph integrity, and refuses replacement of a different existing object.',
+  },
+  {
     runbookId: TREASURY_MIRROR_IMAGE_BUILD_RUNBOOK_ID,
     title: 'Treasury Mirror Images Build Only',
     registered: true,
@@ -5275,6 +5300,23 @@ function createMcpServer(): McpServer {
               autoRollbackOnFailure: true,
               risk: 'HIGH',
               note: 'Single immutable-digest rollout with dual-host Benjii HTML, ten-domain Search, approvals OAuth, latest-pod, and rollback gates.',
+            },
+            {
+              runbookId: OMEGAFINAL_PRODUCT_FABRIC_DEPLOY_RUNBOOK_ID,
+              title: 'OmegaFinal Product Fabric Immutable ConfigMap Deployment',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_omegafinal_product_fabric_deploy_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001',
+              requiredParams: ['sourceCommit', 'contractSha256', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: true,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Hash-bound create-only deployment for the immutable default namespace product-fabric ConfigMap.',
             },
             {
               runbookId: TREASURY_MIRROR_IMAGE_BUILD_RUNBOOK_ID,
@@ -7400,6 +7442,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review bulk portal/Search rollout and rollback diagnostics.`);
+      }
+    } else if (runbookId === OMEGAFINAL_PRODUCT_FABRIC_DEPLOY_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_omegafinal_product_fabric_deploy_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review immutable product-fabric ConfigMap diagnostics.`);
       }
     } else if (runbookId === TREASURY_MIRROR_IMAGE_BUILD_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
