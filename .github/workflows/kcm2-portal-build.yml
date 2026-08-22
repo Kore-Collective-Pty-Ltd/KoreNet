@@ -58,6 +58,25 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
+      - name: Prepare minimal KCM2 build context
+        shell: bash
+        run: |
+          set -euo pipefail
+          CONTEXT="${RUNNER_TEMP}/kcm2-acr-context-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          rm -rf "$CONTEXT"
+          mkdir -p "$CONTEXT/Fabric.Data"
+          cp -a CardManagementPortal.Module "$CONTEXT/"
+          cp -a Common.Fabric "$CONTEXT/"
+          cp -a KoreNet.Common "$CONTEXT/"
+          cp -a Fabric.Data/Protos "$CONTEXT/Fabric.Data/"
+          find "$CONTEXT" -type d \( -name bin -o -name obj \) -prune -exec rm -rf {} +
+          test -f "$CONTEXT/CardManagementPortal.Module/Dockerfile"
+          test -f "$CONTEXT/Common.Fabric/Common.Fabric.csproj"
+          test -f "$CONTEXT/KoreNet.Common/KoreNet.Common.csproj"
+          test -d "$CONTEXT/Fabric.Data/Protos"
+          echo "KCM2_ACR_CONTEXT=$CONTEXT" >> "$GITHUB_ENV"
+          du -sh "$CONTEXT"
+
       - name: Build dedicated KCM2 image in ACR
         shell: bash
         env:
@@ -68,7 +87,7 @@ jobs:
             --registry "$ACR_NAME" \
             --image "$IMAGE_REPOSITORY:${{ github.sha }}" \
             --file CardManagementPortal.Module/Dockerfile \
-            .
+            "$KCM2_ACR_CONTEXT"
 
       - name: Resolve immutable digest
         shell: bash
