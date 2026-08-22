@@ -210,6 +210,13 @@ builder.Services.AddHttpClient("KorePulseAPI", client =>
     client.BaseAddress = new Uri(builder.Configuration["KOREPULSE_API_URL"] ?? "https://korepulse.korenet.cloud");
 });
 
+builder.Services.AddHttpClient("CrmPayrollAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["CRM_PAYROLL_API_URL"] ?? "http://crm-portal.default.svc.cluster.local:8080/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
+builder.Services.AddScoped<CardManagementPortal.Module.Services.IPayrollReadinessService, CardManagementPortal.Module.Services.PayrollReadinessService>();
+
 builder.Services.AddHttpClient("PayLockXAPI", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["PAYLOCKX_API_URL"] ?? "https://paylockx.korenet.cloud");
