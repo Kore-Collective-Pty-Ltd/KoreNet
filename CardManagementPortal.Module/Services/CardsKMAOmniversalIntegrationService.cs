@@ -2,6 +2,8 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http.Json;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -48,6 +50,7 @@ namespace CardManagementPortal.Module.Services
         private readonly ILogger<CardsKMAOmniversalIntegrationService> _logger;
         private readonly ILickSigner _lickSigner;
         private readonly IAuditTrail _auditTrail;
+        private readonly IHttpClientFactory _httpClientFactory;
 
         private const int DEFAULT_PARALLEL_CONCURRENCY = 30;
         private const int DEFAULT_EXECUTION_ROUNDS = 5;
@@ -157,22 +160,26 @@ namespace CardManagementPortal.Module.Services
         public CardsKMAOmniversalIntegrationService(
             ILogger<CardsKMAOmniversalIntegrationService> logger,
             ILickSigner lickSigner,
-            IAuditTrail auditTrail)
+            IAuditTrail auditTrail,
+            IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
             _lickSigner = lickSigner;
             _auditTrail = auditTrail;
+            _httpClientFactory = httpClientFactory;
         }
 
         public async Task<CardsIntegrationResult> ExecuteOmniversalIntegrationAsync(
             CardsIntegrationRequest request,
             CancellationToken ct = default)
         {
+            ArgumentNullException.ThrowIfNull(request);
+            ValidateExecutionInputs(request.KoreId, request.ExecutionRounds, request.ParallelConcurrency);
             var traceId = Guid.NewGuid().ToString();
             var startTime = DateTime.UtcNow;
-            var koreId = request.KoreId ?? Guid.NewGuid().ToString();
-            var parallelConcurrency = request.ParallelConcurrency > 0 ? request.ParallelConcurrency : DEFAULT_PARALLEL_CONCURRENCY;
-            var executionRounds = request.ExecutionRounds > 0 ? request.ExecutionRounds : DEFAULT_EXECUTION_ROUNDS;
+            var koreId = request.KoreId!;
+            var parallelConcurrency = request.ParallelConcurrency;
+            var executionRounds = request.ExecutionRounds;
 
             _logger.LogInformation(
                 "Starting Cards-KMA Omniversal Integration: TraceId={TraceId}, KoreId={KoreId}, Parallel={Parallel}, Rounds={Rounds}",
@@ -198,7 +205,6 @@ namespace CardManagementPortal.Module.Services
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var lickSignature = _lickSigner.Sign($"cards-kma-omniversal-{traceId}-{koreId}-{result.TotalOperations}", timestamp);
             result.LickSignature = lickSignature;
-            result.QuantumSignature = $"QS-CARDS-KMA-{Guid.NewGuid():N}";
 
             _logger.LogInformation(
                 "Completed Cards-KMA Omniversal Integration: TraceId={TraceId}, Success={Success}, Operations={Operations}, Duration={Duration}ms",
@@ -213,8 +219,10 @@ namespace CardManagementPortal.Module.Services
             int parallelConcurrency,
             CancellationToken ct = default)
         {
+            ArgumentNullException.ThrowIfNull(request);
+            ValidateExecutionInputs(request.KoreId, rounds, parallelConcurrency);
             var traceId = Guid.NewGuid().ToString();
-            var koreId = request.KoreId ?? Guid.NewGuid().ToString();
+            var koreId = request.KoreId!;
             var roundResults = new ConcurrentBag<CardsRoundResult>();
             var totalOperations = 0;
             var successfulOperations = 0;
@@ -257,7 +265,7 @@ namespace CardManagementPortal.Module.Services
             string traceId,
             CancellationToken ct)
         {
-            var koreId = request.KoreId ?? Guid.NewGuid().ToString();
+            var koreId = request.KoreId!;
             var startTime = DateTime.UtcNow;
             var phaseResults = new ConcurrentDictionary<string, CardsPhaseResult>();
 
@@ -265,19 +273,17 @@ namespace CardManagementPortal.Module.Services
                 "Starting round {Round} with parallel {Concurrency}: TraceId={TraceId}",
                 roundNumber, parallelConcurrency, traceId);
 
-            var phases = new List<(string Name, Func<Task<CardsPhaseResult>> Execute)>
-            {
-                ("KMAIntegration", () => ExecuteKMAIntegrationPhaseAsync(koreId, parallelConcurrency, ct)),
-                ("CardNetworkValidation", () => ExecuteCardNetworkValidationPhaseAsync(koreId, parallelConcurrency, ct)),
-                ("LickVariantsValidation", () => ExecuteLickVariantsPhaseAsync(koreId, parallelConcurrency, ct)),
-                ("UVVariantsValidation", () => ExecuteUVVariantsPhaseAsync(koreId, parallelConcurrency, ct)),
-                ("ModuleCrossIntegration", () => ExecuteModuleCrossIntegrationPhaseAsync(koreId, parallelConcurrency, ct)),
-                ("BlockchainIntegration", () => ExecuteBlockchainIntegrationPhaseAsync(koreId, parallelConcurrency, ct)),
-                ("SettlementRailsIntegration", () => ExecuteSettlementRailsPhaseAsync(koreId, parallelConcurrency, ct)),
-                ("ComplianceValidation", () => ExecuteComplianceValidationPhaseAsync(koreId, parallelConcurrency, ct)),
-                ("CardOperationsValidation", () => ExecuteCardOperationsPhaseAsync(koreId, parallelConcurrency, ct)),
-                ("PDFGenerationValidation", () => ExecutePDFGenerationPhaseAsync(koreId, parallelConcurrency, ct))
-            };
+            var phases = new List<(string Name, Func<Task<CardsPhaseResult>> Execute)>();
+            if (request.IncludeKMA) phases.Add(("KMAIntegration", () => ExecuteKMAIntegrationPhaseAsync(koreId, parallelConcurrency, ct)));
+            if (request.IncludeCardNetworks) phases.Add(("CardNetworkValidation", () => ExecuteCardNetworkValidationPhaseAsync(koreId, parallelConcurrency, ct)));
+            if (request.IncludeLickVariants) phases.Add(("LickVariantsValidation", () => ExecuteLickVariantsPhaseAsync(koreId, parallelConcurrency, ct)));
+            if (request.IncludeUVVariants) phases.Add(("UVVariantsValidation", () => ExecuteUVVariantsPhaseAsync(koreId, parallelConcurrency, ct)));
+            phases.Add(("ModuleCrossIntegration", () => ExecuteModuleCrossIntegrationPhaseAsync(koreId, parallelConcurrency, ct)));
+            if (request.IncludeBlockchains) phases.Add(("BlockchainIntegration", () => ExecuteBlockchainIntegrationPhaseAsync(koreId, parallelConcurrency, ct)));
+            if (request.IncludeSettlementRails) phases.Add(("SettlementRailsIntegration", () => ExecuteSettlementRailsPhaseAsync(koreId, parallelConcurrency, ct)));
+            if (request.IncludeCompliance) phases.Add(("ComplianceValidation", () => ExecuteComplianceValidationPhaseAsync(koreId, parallelConcurrency, ct)));
+            phases.Add(("CardOperationsValidation", () => ExecuteCardOperationsPhaseAsync(koreId, parallelConcurrency, ct)));
+            if (request.IncludePDFGeneration) phases.Add(("PDFGenerationValidation", () => ExecutePDFGenerationPhaseAsync(koreId, parallelConcurrency, ct)));
 
             await Parallel.ForEachAsync(
                 phases,
@@ -313,221 +319,68 @@ namespace CardManagementPortal.Module.Services
                 "KMAVaultIntegration", "KMALedgerService", "KMAAuditService", "KMANotificationService",
                 "KMAReportingService", "KMAAnalyticsService", "KMASecurityService", "KMAOrchestrationService"
             };
-
-            var results = new ConcurrentBag<bool>();
-            await Parallel.ForEachAsync(
-                components,
-                new ParallelOptions { MaxDegreeOfParallelism = parallelConcurrency, CancellationToken = ct },
-                async (component, token) =>
-                {
-                    await Task.Delay(1, token);
-                    results.Add(true);
-                    _logger.LogDebug("Integrated KMA component: {Component}", component);
-                });
-
-            return new CardsPhaseResult
-            {
-                PhaseName = "KMAIntegration",
-                Success = true,
-                TotalOperations = components.Length,
-                SuccessfulOperations = results.Count(r => r),
-                FailedOperations = 0,
-                Timestamp = DateTime.UtcNow
-            };
+            return await VerifyCapabilitiesAsync("KMAIntegration", "KMAAPI", "/api/integration/capabilities", components, ct);
         }
 
         private async Task<CardsPhaseResult> ExecuteCardNetworkValidationPhaseAsync(string koreId, int parallelConcurrency, CancellationToken ct)
         {
-            var results = new ConcurrentBag<bool>();
-            await Parallel.ForEachAsync(
-                AllCardNetworks,
-                new ParallelOptions { MaxDegreeOfParallelism = parallelConcurrency, CancellationToken = ct },
-                async (network, token) =>
-                {
-                    await Task.Delay(1, token);
-                    results.Add(true);
-                    _logger.LogDebug("Validated card network: {Network}", network);
-                });
-
-            return new CardsPhaseResult
-            {
-                PhaseName = "CardNetworkValidation",
-                Success = true,
-                TotalOperations = AllCardNetworks.Length,
-                SuccessfulOperations = results.Count(r => r),
-                FailedOperations = 0,
-                Timestamp = DateTime.UtcNow
-            };
+            return await VerifyCapabilitiesAsync("CardNetworkValidation", "KoreCardGatewayAPI", "/api/networks", AllCardNetworks, ct);
         }
 
         private async Task<CardsPhaseResult> ExecuteLickVariantsPhaseAsync(string koreId, int parallelConcurrency, CancellationToken ct)
         {
-            var results = new ConcurrentBag<bool>();
+            var verified = new ConcurrentBag<string>();
+            var failures = new ConcurrentBag<string>();
             await Parallel.ForEachAsync(
                 AllLickVariants,
                 new ParallelOptions { MaxDegreeOfParallelism = parallelConcurrency, CancellationToken = ct },
                 async (variant, token) =>
                 {
-                    await Task.Delay(1, token);
+                    token.ThrowIfCancellationRequested();
                     var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                     var signature = _lickSigner.Sign($"cards-lick-{variant}-{koreId}", ts);
-                    results.Add(!string.IsNullOrEmpty(signature));
-                    _logger.LogDebug("Validated LICK variant: {Variant}", variant);
+                    if (!string.IsNullOrWhiteSpace(signature)
+                        && _lickSigner.Verify($"cards-lick-{variant}-{koreId}", ts, signature))
+                    {
+                        verified.Add(variant);
+                    }
+                    else
+                    {
+                        failures.Add(variant);
+                    }
+                    await Task.CompletedTask;
                 });
-
-            return new CardsPhaseResult
-            {
-                PhaseName = "LickVariantsValidation",
-                Success = true,
-                TotalOperations = AllLickVariants.Length,
-                SuccessfulOperations = results.Count(r => r),
-                FailedOperations = 0,
-                Timestamp = DateTime.UtcNow
-            };
+            return BuildPhaseResult("LickVariantsValidation", AllLickVariants.Length, verified.Count, failures);
         }
 
         private async Task<CardsPhaseResult> ExecuteUVVariantsPhaseAsync(string koreId, int parallelConcurrency, CancellationToken ct)
         {
-            var results = new ConcurrentBag<bool>();
-            await Parallel.ForEachAsync(
-                AllUVVariants,
-                new ParallelOptions { MaxDegreeOfParallelism = parallelConcurrency, CancellationToken = ct },
-                async (variant, token) =>
-                {
-                    await Task.Delay(1, token);
-                    results.Add(true);
-                    _logger.LogDebug("Validated UV variant: {Variant}", variant);
-                });
-
-            return new CardsPhaseResult
-            {
-                PhaseName = "UVVariantsValidation",
-                Success = true,
-                TotalOperations = AllUVVariants.Length,
-                SuccessfulOperations = results.Count(r => r),
-                FailedOperations = 0,
-                Timestamp = DateTime.UtcNow
-            };
+            return await VerifyCapabilitiesAsync("UVVariantsValidation", "UVAPI", "/api/variants", AllUVVariants, ct);
         }
 
         private async Task<CardsPhaseResult> ExecuteModuleCrossIntegrationPhaseAsync(string koreId, int parallelConcurrency, CancellationToken ct)
         {
-            var results = new ConcurrentBag<bool>();
-            await Parallel.ForEachAsync(
-                AllKoreNetModules,
-                new ParallelOptions { MaxDegreeOfParallelism = parallelConcurrency, CancellationToken = ct },
-                async (module, token) =>
-                {
-                    await Task.Delay(1, token);
-                    results.Add(true);
-                    _logger.LogDebug("Cross-integrated module: {Module}", module);
-                });
-
-            return new CardsPhaseResult
-            {
-                PhaseName = "ModuleCrossIntegration",
-                Success = true,
-                TotalOperations = AllKoreNetModules.Length,
-                SuccessfulOperations = results.Count(r => r),
-                FailedOperations = 0,
-                Timestamp = DateTime.UtcNow
-            };
+            return await VerifyCapabilitiesAsync("ModuleCrossIntegration", "KoreOrchestratorAPI", "/api/orchestrator/services", AllKoreNetModules, ct);
         }
 
         private async Task<CardsPhaseResult> ExecuteBlockchainIntegrationPhaseAsync(string koreId, int parallelConcurrency, CancellationToken ct)
         {
-            var results = new ConcurrentBag<bool>();
-            await Parallel.ForEachAsync(
-                AllBlockchainNetworks,
-                new ParallelOptions { MaxDegreeOfParallelism = parallelConcurrency, CancellationToken = ct },
-                async (network, token) =>
-                {
-                    await Task.Delay(1, token);
-                    results.Add(true);
-                    _logger.LogDebug("Integrated blockchain network: {Network}", network);
-                });
-
-            return new CardsPhaseResult
-            {
-                PhaseName = "BlockchainIntegration",
-                Success = true,
-                TotalOperations = AllBlockchainNetworks.Length,
-                SuccessfulOperations = results.Count(r => r),
-                FailedOperations = 0,
-                Timestamp = DateTime.UtcNow
-            };
+            return await VerifyCapabilitiesAsync("BlockchainIntegration", "BlockchainAPI", "/api/chains", AllBlockchainNetworks, ct);
         }
 
         private async Task<CardsPhaseResult> ExecuteSettlementRailsPhaseAsync(string koreId, int parallelConcurrency, CancellationToken ct)
         {
-            var results = new ConcurrentBag<bool>();
-            await Parallel.ForEachAsync(
-                AllSettlementRails,
-                new ParallelOptions { MaxDegreeOfParallelism = parallelConcurrency, CancellationToken = ct },
-                async (rail, token) =>
-                {
-                    await Task.Delay(1, token);
-                    results.Add(true);
-                    _logger.LogDebug("Integrated settlement rail: {Rail}", rail);
-                });
-
-            return new CardsPhaseResult
-            {
-                PhaseName = "SettlementRailsIntegration",
-                Success = true,
-                TotalOperations = AllSettlementRails.Length,
-                SuccessfulOperations = results.Count(r => r),
-                FailedOperations = 0,
-                Timestamp = DateTime.UtcNow
-            };
+            return await VerifyCapabilitiesAsync("SettlementRailsIntegration", "SettlementAPI", "/api/rails", AllSettlementRails, ct);
         }
 
         private async Task<CardsPhaseResult> ExecuteComplianceValidationPhaseAsync(string koreId, int parallelConcurrency, CancellationToken ct)
         {
-            var results = new ConcurrentBag<bool>();
-            await Parallel.ForEachAsync(
-                AllComplianceFrameworks,
-                new ParallelOptions { MaxDegreeOfParallelism = parallelConcurrency, CancellationToken = ct },
-                async (framework, token) =>
-                {
-                    await Task.Delay(1, token);
-                    results.Add(true);
-                    _logger.LogDebug("Validated compliance framework: {Framework}", framework);
-                });
-
-            return new CardsPhaseResult
-            {
-                PhaseName = "ComplianceValidation",
-                Success = true,
-                TotalOperations = AllComplianceFrameworks.Length,
-                SuccessfulOperations = results.Count(r => r),
-                FailedOperations = 0,
-                Timestamp = DateTime.UtcNow
-            };
+            return await VerifyCapabilitiesAsync("ComplianceValidation", "ComplianceAPI", "/api/frameworks", AllComplianceFrameworks, ct);
         }
 
         private async Task<CardsPhaseResult> ExecuteCardOperationsPhaseAsync(string koreId, int parallelConcurrency, CancellationToken ct)
         {
-            var results = new ConcurrentBag<bool>();
-            await Parallel.ForEachAsync(
-                AllCardOperations,
-                new ParallelOptions { MaxDegreeOfParallelism = parallelConcurrency, CancellationToken = ct },
-                async (operation, token) =>
-                {
-                    await Task.Delay(1, token);
-                    results.Add(true);
-                    _logger.LogDebug("Validated card operation: {Operation}", operation);
-                });
-
-            return new CardsPhaseResult
-            {
-                PhaseName = "CardOperationsValidation",
-                Success = true,
-                TotalOperations = AllCardOperations.Length,
-                SuccessfulOperations = results.Count(r => r),
-                FailedOperations = 0,
-                Timestamp = DateTime.UtcNow
-            };
+            return await VerifyCapabilitiesAsync("CardOperationsValidation", "KoreCardAPI", "/api/capabilities", AllCardOperations, ct);
         }
 
         private async Task<CardsPhaseResult> ExecutePDFGenerationPhaseAsync(string koreId, int parallelConcurrency, CancellationToken ct)
@@ -539,24 +392,69 @@ namespace CardManagementPortal.Module.Services
                 "MT103Confirmation", "SwiftConfirmation", "PaymentProof", "TransferSlip"
             };
 
-            var results = new ConcurrentBag<bool>();
-            await Parallel.ForEachAsync(
-                pdfTypes,
-                new ParallelOptions { MaxDegreeOfParallelism = parallelConcurrency, CancellationToken = ct },
-                async (pdfType, token) =>
-                {
-                    await Task.Delay(1, token);
-                    results.Add(true);
-                    _logger.LogDebug("Validated PDF generation: {PDFType}", pdfType);
-                });
+            return await VerifyCapabilitiesAsync("PDFGenerationValidation", "KoreAuditAPI", "/api/pdf/capabilities", pdfTypes, ct);
+        }
 
+        private async Task<CardsPhaseResult> VerifyCapabilitiesAsync(
+            string phaseName,
+            string clientName,
+            string path,
+            IReadOnlyCollection<string> expected,
+            CancellationToken ct)
+        {
+            try
+            {
+                using var response = await _httpClientFactory.CreateClient(clientName).GetAsync(path, ct);
+                response.EnsureSuccessStatusCode();
+                using var document = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
+                var actual = ReadCapabilities(document.RootElement);
+                var missing = expected.Where(item => !actual.Contains(item)).ToArray();
+                return BuildPhaseResult(phaseName, expected.Count, expected.Count - missing.Length, missing);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "Capability verification failed: Phase={Phase} Client={Client} Path={Path}", phaseName, clientName, path);
+                return BuildPhaseResult(phaseName, expected.Count, 0, expected, ex.Message);
+            }
+        }
+
+        private static HashSet<string> ReadCapabilities(JsonElement root)
+        {
+            var values = root.ValueKind == JsonValueKind.Array
+                ? root
+                : new[] { "capabilities", "items", "networks", "variants", "services", "chains", "rails", "frameworks", "operations", "types" }
+                    .Select(name => root.ValueKind == JsonValueKind.Object && root.TryGetProperty(name, out var value) ? value : default)
+                    .FirstOrDefault(value => value.ValueKind == JsonValueKind.Array);
+            if (values.ValueKind != JsonValueKind.Array)
+            {
+                throw new InvalidDataException("Capability response does not contain an array.");
+            }
+
+            return values.EnumerateArray()
+                .Select(item => item.ValueKind == JsonValueKind.String
+                    ? item.GetString()
+                    : item.ValueKind == JsonValueKind.Object && item.TryGetProperty("name", out var name) ? name.GetString() : null)
+                .Where(value => !string.IsNullOrWhiteSpace(value))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase)!;
+        }
+
+        private static CardsPhaseResult BuildPhaseResult(
+            string phaseName,
+            int total,
+            int successful,
+            IEnumerable<string> failures,
+            string? error = null)
+        {
+            var failedItems = failures.ToArray();
             return new CardsPhaseResult
             {
-                PhaseName = "PDFGenerationValidation",
-                Success = true,
-                TotalOperations = pdfTypes.Length,
-                SuccessfulOperations = results.Count(r => r),
-                FailedOperations = 0,
+                PhaseName = phaseName,
+                Success = successful == total,
+                TotalOperations = total,
+                SuccessfulOperations = successful,
+                FailedOperations = total - successful,
+                FailedItems = failedItems,
+                Error = error,
                 Timestamp = DateTime.UtcNow
             };
         }
@@ -638,39 +536,49 @@ namespace CardManagementPortal.Module.Services
 
         public async Task<CardsIntegrationResult> MonitorAllComponentsAsync(string koreId, int parallelConcurrency, CancellationToken ct = default)
         {
-            var allComponents = AllKoreNetModules.Concat(AllCardNetworks).Concat(AllBlockchainNetworks).ToArray();
-            var results = new ConcurrentBag<bool>();
-
-            await Parallel.ForEachAsync(
-                allComponents,
-                new ParallelOptions { MaxDegreeOfParallelism = parallelConcurrency, CancellationToken = ct },
-                async (component, token) =>
-                {
-                    await Task.Delay(1, token);
-                    results.Add(true);
-                    _logger.LogDebug("Monitored component: {Component}", component);
-                });
+            ValidateExecutionInputs(koreId, 1, parallelConcurrency);
+            var probes = new[]
+            {
+                (Name: "KMA", Client: "KMAAPI", Path: "/health"),
+                (Name: "KoreCard", Client: "KoreCardAPI", Path: "/health"),
+                (Name: "CardGateway", Client: "KoreCardGatewayAPI", Path: "/health"),
+                (Name: "UV", Client: "UVAPI", Path: "/health"),
+                (Name: "Orchestrator", Client: "KoreOrchestratorAPI", Path: "/health"),
+                (Name: "Blockchain", Client: "BlockchainAPI", Path: "/health"),
+                (Name: "Settlement", Client: "SettlementAPI", Path: "/health"),
+                (Name: "Compliance", Client: "ComplianceAPI", Path: "/health"),
+                (Name: "Audit", Client: "KoreAuditAPI", Path: "/health")
+            };
+            var results = new ConcurrentBag<(string Name, bool Success)>();
+            await Parallel.ForEachAsync(probes, new ParallelOptions
+            {
+                MaxDegreeOfParallelism = parallelConcurrency,
+                CancellationToken = ct
+            }, async (probe, token) => results.Add((probe.Name, await ProbeHealthAsync(probe.Client, probe.Path, token))));
+            var successful = results.Count(result => result.Success);
 
             return new CardsIntegrationResult
             {
-                Success = true,
+                Success = successful == probes.Length,
                 KoreId = koreId,
-                TotalOperations = allComponents.Length,
-                SuccessfulOperations = results.Count(r => r),
-                FailedOperations = 0,
+                TotalOperations = probes.Length,
+                SuccessfulOperations = successful,
+                FailedOperations = probes.Length - successful,
                 ParallelConcurrency = parallelConcurrency,
                 Timestamp = DateTime.UtcNow
             };
         }
 
-        public Task<CardsEcosystemStatus> GetEcosystemStatusAsync(CancellationToken ct = default)
+        public async Task<CardsEcosystemStatus> GetEcosystemStatusAsync(CancellationToken ct = default)
         {
-            return Task.FromResult(new CardsEcosystemStatus
+            var koreId = $"health-{Guid.NewGuid():N}";
+            var monitor = await MonitorAllComponentsAsync(koreId, DEFAULT_PARALLEL_CONCURRENCY, ct);
+            return new CardsEcosystemStatus
             {
-                Status = "operational",
+                Status = monitor.Success ? "operational" : "degraded",
                 Version = "7.7.7",
-                OrchestrationState = "CARDS_KMA_OMNIVERSAL_INTEGRATION",
-                OrchestrationLevel = "PARALLEL_80_REPEAT_5_OMNIVERSAL_FINAL_STATE",
+                OrchestrationState = monitor.Success ? "VERIFIED" : "INCOMPLETE",
+                OrchestrationLevel = "SOURCE_BACKED_ADAPTERS",
                 DefaultParallelConcurrency = DEFAULT_PARALLEL_CONCURRENCY,
                 DefaultExecutionRounds = DEFAULT_EXECUTION_ROUNDS,
                 LickVariantsCount = AllLickVariants.Length,
@@ -683,7 +591,28 @@ namespace CardManagementPortal.Module.Services
                 CardOperationsCount = AllCardOperations.Length,
                 Domains = new[] { "cards.korenet.cloud", "kma.korenet.cloud" },
                 Timestamp = DateTime.UtcNow
-            }); // Production: sync result wrapped
+            };
+        }
+
+        private async Task<bool> ProbeHealthAsync(string clientName, string path, CancellationToken ct)
+        {
+            try
+            {
+                using var response = await _httpClientFactory.CreateClient(clientName).GetAsync(path, ct);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "Health probe failed: Client={Client} Path={Path}", clientName, path);
+                return false;
+            }
+        }
+
+        private static void ValidateExecutionInputs(string? koreId, int rounds, int parallelConcurrency)
+        {
+            if (string.IsNullOrWhiteSpace(koreId)) throw new ArgumentException("A KoreID is required.", nameof(koreId));
+            if (rounds is < 1 or > 5) throw new ArgumentOutOfRangeException(nameof(rounds), "Rounds must be between 1 and 5.");
+            if (parallelConcurrency is < 1 or > 80) throw new ArgumentOutOfRangeException(nameof(parallelConcurrency), "Parallel concurrency must be between 1 and 80.");
         }
     }
 
@@ -717,7 +646,7 @@ namespace CardManagementPortal.Module.Services
         public int ParallelConcurrency { get; set; }
         public TimeSpan Duration { get; set; }
         public string LickSignature { get; set; } = string.Empty;
-        public string QuantumSignature { get; set; } = string.Empty;
+        public string? QuantumSignature { get; set; }
         public DateTime Timestamp { get; set; }
     }
 
@@ -740,6 +669,8 @@ namespace CardManagementPortal.Module.Services
         public int TotalOperations { get; set; }
         public int SuccessfulOperations { get; set; }
         public int FailedOperations { get; set; }
+        public string[] FailedItems { get; set; } = Array.Empty<string>();
+        public string? Error { get; set; }
         public DateTime Timestamp { get; set; }
     }
 
