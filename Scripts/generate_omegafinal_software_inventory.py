@@ -87,6 +87,23 @@ def build_inventory(
         spec = item.get("spec") or {}
         namespace = str(metadata.get("namespace") or "default")
         namespaces.add(namespace)
+        routes = []
+        for rule in spec.get("rules") or []:
+            host = str(rule.get("host") or "")
+            for path in (rule.get("http") or {}).get("paths") or []:
+                backend = path.get("backend") or {}
+                service = backend.get("service") or {}
+                service_port = service.get("port") or {}
+                routes.append(
+                    {
+                        "host": host,
+                        "path": str(path.get("path") or "/"),
+                        "pathType": path.get("pathType"),
+                        "service": service.get("name"),
+                        "port": service_port.get("number", service_port.get("name")),
+                    }
+                )
+        routes.sort(key=lambda row: (row["host"], row["path"], str(row["service"])))
         ingresses.append(
             {
                 "namespace": namespace,
@@ -104,6 +121,7 @@ def build_inventory(
                         for host in tls.get("hosts") or []
                     }
                 ),
+                "routes": routes,
             }
         )
     ingresses.sort(key=lambda row: (row["namespace"], row["name"]))
