@@ -425,11 +425,12 @@ function createMcpServer(): McpServer {
     async ({ assetPair }: { assetPair: string }) => {
       const correlationId = uuidv4();
       try {
-        const raw = await oracleGet<{ samples: RawSample[] }>(
-          `/api/v1/price-feed/${encodeURIComponent(assetPair)}/samples`,
+        const params = new URLSearchParams({ pair: assetPair });
+        const raw = await oracleGet<{ feeds: Record<string, { samples: RawSample[] }> }>(
+          `/api/v1/price-feed/batch?${params}`,
           correlationId
         );
-        const cleaned = applyMadFilter(raw.samples ?? [], correlationId);
+        const cleaned = applyMadFilter(raw.feeds?.[assetPair]?.samples ?? [], correlationId);
         log(correlationId, 'LOW', 'koreoracle.getPriceFeed', { assetPair });
         return {
           content: [
