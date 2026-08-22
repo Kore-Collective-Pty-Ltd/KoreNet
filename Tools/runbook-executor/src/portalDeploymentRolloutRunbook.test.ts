@@ -371,6 +371,44 @@ test('KCM2 accepts the attested legacy portal tag and never treats the sidecar a
   expect(item.rollbackImage).not.toContain('african-ai-engine');
 });
 
+test('KCM2 accepts only the attested African AI migration digest', () => {
+  const item = cases[0];
+  const attestedDigest =
+    'korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede9';
+
+  const accepted = dispatchPortalDeploymentRolloutRunbook(
+    'corr-kcm2-african-source',
+    item.runbookId,
+    { ...parameters(item), dryRun: true },
+    successfulKubectl(item, attestedDigest).runner,
+    successfulHttp(item),
+  );
+  const mutableTag = dispatchPortalDeploymentRolloutRunbook(
+    'corr-kcm2-african-tag',
+    item.runbookId,
+    { ...parameters(item), dryRun: true },
+    successfulKubectl(item, 'korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3').runner,
+    successfulHttp(item),
+  );
+  const otherDigest = dispatchPortalDeploymentRolloutRunbook(
+    'corr-kcm2-african-other',
+    item.runbookId,
+    { ...parameters(item), dryRun: true },
+    successfulKubectl(
+      item,
+      'korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede8',
+    ).runner,
+    successfulHttp(item),
+  );
+
+  expect(accepted.status).toBe('COMPLETED');
+  expect(accepted.stdoutTail).toContain('DRY_RUN');
+  expect(mutableTag.status).toBe('FAILED');
+  expect(mutableTag.stderrTail).toContain('refusing unexpected current image');
+  expect(otherDigest.status).toBe('FAILED');
+  expect(otherDigest.stderrTail).toContain('refusing unexpected current image');
+});
+
 test('KCM2 accepts the current dedicated digest as rollback and restores it on failure', () => {
   const item = cases[0];
   const liveDigest = `korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:${'c'.repeat(64)}`;
