@@ -22,11 +22,16 @@ ALLOCATION_PATH = ROOT / "config/fleet/universal-validator-regional-allocation.o
 CATALOGUE_PATH = ROOT / "Infrastructure/blockchain/mainnets-109.yaml"
 CENTRAL_TEMPLATE_PATH = ROOT / "Infrastructure/blockchain/universal-node-mesh-omegafinal.template.yaml"
 REGIONAL_TEMPLATE_PATH = ROOT / "Infrastructure/blockchain/universal-validator-regional.template.yaml"
+REGIONAL_CORE_ALLOCATION_PATH = ROOT / "config/fleet/universal-core-regional-allocation.omegafinal.json"
+REGIONAL_CORE_TEMPLATE_PATH = ROOT / "Infrastructure/blockchain/universal-core-regional.template.yaml"
 CLIENT_ID_PATTERN = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$")
 KOREID_PATTERN = re.compile(r"^KID-[A-Z0-9]+-[A-Z0-9]+-[0-9]{8}-[A-F0-9]{16}$")
 PLACEHOLDER_PATTERN = re.compile(r"__[A-Z0-9_]+__")
 EXPECTED_VALIDATORS = 77
 REQUESTED_MAINNETS = 109
+EXPECTED_REGIONAL_CORE_GROUPS = 6
+EXPECTED_REGIONAL_CORE_REPLICAS = 6
+EXPECTED_REGIONAL_NODE_REPLICAS = 42
 
 
 def azure_cli() -> str:
@@ -79,6 +84,45 @@ def validate_inputs(allocation: dict[str, Any], catalogue: dict[str, Any]) -> li
                     f"mainnet {entry.get('name')} uses cluster-local endpoint {host}; "
                     "a per-region adapter or globally resolvable endpoint is required"
                 )
+    return blockers
+
+
+def load_regional_core_inputs() -> tuple[dict[str, Any], str]:
+    allocation = json.loads(REGIONAL_CORE_ALLOCATION_PATH.read_text(encoding="utf-8"))
+    template = REGIONAL_CORE_TEMPLATE_PATH.read_text(encoding="utf-8")
+    return allocation, template
+
+
+def validate_regional_core_allocation(allocation: dict[str, Any]) -> list[str]:
+    blockers: list[str] = []
+    regions = allocation.get("regions", [])
+    core_replicas = len(regions) * int(allocation.get("coreReplicasPerRegion", 0))
+    node_replicas = len(regions) * int(allocation.get("universalNodeReplicasPerRegion", 0))
+    if len(regions) != EXPECTED_REGIONAL_CORE_GROUPS:
+        blockers.append(
+            f"regional core allocation contains {len(regions)} groups, expected {EXPECTED_REGIONAL_CORE_GROUPS}"
+        )
+    if core_replicas != EXPECTED_REGIONAL_CORE_REPLICAS:
+        blockers.append(f"regional core replica total is {core_replicas}, expected {EXPECTED_REGIONAL_CORE_REPLICAS}")
+    if node_replicas != EXPECTED_REGIONAL_NODE_REPLICAS:
+        blockers.append(f"regional universal node total is {node_replicas}, expected {EXPECTED_REGIONAL_NODE_REPLICAS}")
+    if len({entry.get("region") for entry in regions}) != len(regions):
+        blockers.append("regional core allocation contains duplicate regions")
+    if len({entry.get("cluster") for entry in regions}) != len(regions):
+        blockers.append("regional core allocation contains duplicate clusters")
+    for entry in regions:
+        if not entry.get("workloadIdentityEnabled") or not entry.get("oidcIssuer"):
+            blockers.append(f"regional core target {entry.get('cluster')} lacks measured Workload Identity")
+        if not entry.get("premiumZrsFileStorage"):
+            blockers.append(f"regional core target {entry.get('region')} lacks Premium ZRS FileStorage")
+        if entry.get("networkPolicy") in (None, "none"):
+            blockers.append(f"regional core target {entry.get('cluster')} has no enforced network policy")
+        if not entry.get("requiresDedicatedPool"):
+            required = allocation.get("resourceRequestsPerGroup", {})
+            if float(entry.get("observedFreeCpu", 0)) < float(required.get("cpu", 0)):
+                blockers.append(f"regional core target {entry.get('cluster')} lacks measured CPU headroom")
+            if float(entry.get("observedFreeMemoryGi", 0)) < float(required.get("memoryGi", 0)):
+                blockers.append(f"regional core target {entry.get('cluster')} lacks measured memory headroom")
     return blockers
 
 
@@ -161,6 +205,40 @@ def validate_live_allocation(
     return blockers
 
 
+def validate_live_regional_cores(
+    allocation: dict[str, Any], live: dict[str, dict[str, Any]]
+) -> list[str]:
+    blockers: list[str] = []
+    for target in allocation["regions"]:
+        observed = live.get(target["cluster"])
+        if observed is None:
+            blockers.append(f"regional core cluster {target['cluster']} does not exist")
+            continue
+        if observed["region"] != target["region"] or observed["resourceGroup"] != target["resourceGroup"]:
+            blockers.append(f"regional core cluster {target['cluster']} metadata drifted: {observed}")
+        if observed["provisioningState"] != "Succeeded" or observed["powerState"] != "Running":
+            blockers.append(f"regional core cluster {target['cluster']} is not healthy: {observed}")
+        if not observed["oidcEnabled"] or not observed["workloadIdentityEnabled"]:
+            blockers.append(f"regional core cluster {target['cluster']} lacks live OIDC/Workload Identity")
+        if target.get("requiresDedicatedPool"):
+            pool_name = target["dedicatedPool"]["name"]
+            result = subprocess.run(
+                [
+                    azure_cli(), "aks", "nodepool", "list",
+                    "--resource-group", target["resourceGroup"],
+                    "--cluster-name", target["cluster"],
+                    "--output", "json",
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            pools = json.loads(result.stdout)
+            if not any(pool.get("name") == pool_name and pool.get("provisioningState") == "Succeeded" for pool in pools):
+                blockers.append(f"regional core cluster {target['cluster']} is missing dedicated pool {pool_name}")
+    return blockers
+
+
 def validate_live_images(image_tag: str) -> list[str]:
     blockers: list[str] = []
     for repository in ("universal-core", "universal-node", "universal-validator"):
@@ -188,11 +266,14 @@ def validate_live_images(image_tag: str) -> list[str]:
 
 def render(args: argparse.Namespace) -> dict[str, Any]:
     allocation, catalogue, catalogue_text, central_template, regional_template = load_inputs()
+    regional_core_allocation, regional_core_template = load_regional_core_inputs()
     blockers = validate_inputs(allocation, catalogue)
+    blockers.extend(validate_regional_core_allocation(regional_core_allocation))
     live_clusters: dict[str, dict[str, Any]] | None = None
     if args.live_discovery:
         live_clusters = discover_live_clusters()
         blockers.extend(validate_live_allocation(allocation, live_clusters))
+        blockers.extend(validate_live_regional_cores(regional_core_allocation, live_clusters))
         blockers.extend(validate_live_images(args.image_tag))
 
     output_dir = args.output_dir.resolve()
@@ -230,6 +311,36 @@ def render(args: argparse.Namespace) -> dict[str, Any]:
         path.write_text(manifest, encoding="utf-8")
         rendered_regions.append(target)
 
+    rendered_core_groups: list[dict[str, Any]] = []
+    for target in regional_core_allocation["regions"]:
+        if target.get("requiresDedicatedPool"):
+            scheduling_constraints = "\n".join(
+                [
+                    "nodeSelector:",
+                    "        korenet.cloud/workload: universal-core",
+                    "      tolerations:",
+                    "        - key: korenet.cloud/workload",
+                    "          operator: Equal",
+                    "          value: universal-core",
+                    "          effect: NoSchedule",
+                ]
+            )
+        else:
+            scheduling_constraints = "nodeSelector: {}"
+        values = common | {
+            "REGION": target["region"],
+            "CLUSTER": target["cluster"],
+            "SCHEDULING_CONSTRAINTS": scheduling_constraints,
+        }
+        manifest = replace_tokens(regional_core_template, values)
+        manifest = "\n---\n".join(
+            [catalogue_configmap("universal-core-mesh", catalogue_text), manifest]
+        )
+        validate_yaml(manifest, f"regional core {target['cluster']}")
+        path = output_dir / f"universal-core-group-{target['region']}.yaml"
+        path.write_text(manifest, encoding="utf-8")
+        rendered_core_groups.append(target)
+
     report = {
         "status": "BLOCKED" if blockers else "READY_FOR_GOVERNED_ROLLOUT",
         "mode": "RENDER_ONLY",
@@ -238,6 +349,10 @@ def render(args: argparse.Namespace) -> dict[str, Any]:
         "regionalClusters": len(rendered_regions),
         "declaredMainnets": len(catalogue.get("mainnets", [])),
         "requestedMainnets": REQUESTED_MAINNETS,
+        "regionalCoreGroups": len(rendered_core_groups),
+        "regionalCoreReplicas": len(rendered_core_groups),
+        "regionalUniversalNodeReplicas": len(rendered_core_groups) * 7,
+        "regionalStorageTiB": len(rendered_core_groups) * 32,
         "blockers": sorted(set(blockers)),
     }
     (output_dir / "render-report.json").write_text(
@@ -257,6 +372,15 @@ def render(args: argparse.Namespace) -> dict[str, Any]:
                         "cluster": target["cluster"],
                     }
                 )
+        for target in regional_core_allocation["regions"]:
+            bindings.append(
+                {
+                    "issuer": target["oidcIssuer"],
+                    "namespace": "universal-core-mesh",
+                    "serviceAccount": "universal-node",
+                    "cluster": target["cluster"],
+                }
+            )
         eastus = next(target for target in allocation["regions"] if target["region"] == "eastus")
         eastus_issuer = live_clusters.get(eastus["cluster"], {}).get("issuerUrl")
         if eastus_issuer:
