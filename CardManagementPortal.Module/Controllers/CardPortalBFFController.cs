@@ -5840,7 +5840,6 @@ public class CardPortalBFFController : ControllerBase
             {
                 return Content(bonds.GetRawText(), "application/json");
             }
-
             return StatusCode(502, new { error = "BOND_PORTFOLIO_SCHEMA_INVALID", source = "GovernanceAPI" });
         }
         catch (Exception ex)
@@ -6208,27 +6207,36 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/payment-tracking/{trackingId}")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<IActionResult> TrackPayment(string trackingId)
     {
         try
         {
-            return Ok(new
+            if (string.IsNullOrWhiteSpace(trackingId))
             {
-                trackingId = trackingId,
-                status = "completed",
-                amount = 1000m,
-                currency = "USD",
-                beneficiaryName = "Sample Beneficiary",
-                reference = "REF-" + trackingId.Substring(0, 8).ToUpper(),
-                createdAt = DateTime.UtcNow.AddHours(-1),
-                completedAt = DateTime.UtcNow
-            });
+                return BadRequest(new { error = "TRACKING_ID_REQUIRED" });
+            }
+            var client = CreateAuthenticatedClient("KoreNetAPI");
+            using var response = await client.GetAsync(
+                $"/api/v1/swift/iso20022/track/{Uri.EscapeDataString(trackingId)}");
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = response.StatusCode == System.Net.HttpStatusCode.NotFound
+                        ? "PAYMENT_TRACKING_NOT_FOUND"
+                        : "PAYMENT_TRACKING_UNAVAILABLE",
+                    source = "SwiftGpiTracker",
+                    statusCode = (int)response.StatusCode
+                });
+            }
+            var payload = await response.Content.ReadAsStringAsync();
+            return Content(payload, "application/json");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error tracking payment");
-            return StatusCode(404, new { error = "Payment not found" });
+            return StatusCode(503, new { error = "PAYMENT_TRACKING_UNAVAILABLE", source = "SwiftGpiTracker" });
         }
     }
 
