@@ -185,6 +185,7 @@ jobs:
           az acr build \
             --registry "${ACR_NAME}" \
             --image "mcp/runbook-executor:${SOURCE_SHA}" \
+            --build-arg "SOURCE_SHA=${SOURCE_SHA}" \
             --file Tools/runbook-executor/Dockerfile \
             "${EXECUTOR_CONTEXT}"
 
