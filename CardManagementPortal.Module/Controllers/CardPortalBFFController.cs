@@ -61,6 +61,23 @@ public class CardPortalBFFController : ControllerBase
         return client;
     }
 
+    private IActionResult? ValidateOwnerAccess(string ownerEmail)
+    {
+        var callerEmail = GetEmailFromClaims();
+        if (string.IsNullOrWhiteSpace(callerEmail))
+        {
+            return Unauthorized(new { error = "User email not found in token" });
+        }
+
+        if (!string.Equals(callerEmail, ownerEmail, StringComparison.OrdinalIgnoreCase)
+            && !User.IsInRole("SuperAdmin"))
+        {
+            return Forbid();
+        }
+
+        return null;
+    }
+
     /// <summary>
     /// </summary>
     [HttpPost("auth/activation/validate")]
@@ -393,22 +410,20 @@ public class CardPortalBFFController : ControllerBase
     }
 
     /// <summary>
-    /// Anonymous access endpoint for bryan@korenet.cloud managed cards
-    /// No token required - cards are displayed based on owner email
+    /// Get cards managed by the authenticated owner or a SuperAdmin.
     /// </summary>
     [HttpGet("bff/cards/managed/{ownerEmail}")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<IActionResult> GetManagedCards(string ownerEmail)
     {
         try
         {
             _logger.LogInformation("Fetching managed cards for {OwnerEmail}", ownerEmail);
 
-            // Whitelist of allowed owner emails for anonymous access
-            var allowedOwners = new[] { "bryan@korenet.cloud", "bryan@korechain.cloud" };
-            if (!allowedOwners.Contains(ownerEmail.ToLower()))
+            var accessFailure = ValidateOwnerAccess(ownerEmail);
+            if (accessFailure is not null)
             {
-                return Unauthorized(new { error = "Anonymous access not permitted for this email" });
+                return accessFailure;
             }
 
             var client = CreateAuthenticatedClient("KoreCardAPI");
@@ -419,7 +434,7 @@ public class CardPortalBFFController : ControllerBase
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError("KoreCard API error: {StatusCode}", response.StatusCode);
-                return Ok(new { cards = new object[] { }, message = "No cards found" });
+                return StatusCode((int)response.StatusCode, new { error = "Failed to fetch managed cards" });
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -471,7 +486,7 @@ public class CardPortalBFFController : ControllerBase
                 cards = managedCards,
                 count = managedCards.Count,
                 ownerEmail = ownerEmail,
-                accessType = "anonymous",
+                accessType = "authenticated",
                 message = $"Found {managedCards.Count} cards managed by {ownerEmail}"
             });
         }
@@ -483,21 +498,20 @@ public class CardPortalBFFController : ControllerBase
     }
 
     /// <summary>
-    /// Anonymous access to specific card details with DCVV generation
+    /// Get managed card details for the authenticated owner or a SuperAdmin.
     /// </summary>
     [HttpGet("bff/cards/managed/{ownerEmail}/{cardId}")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<IActionResult> GetManagedCardDetails(string ownerEmail, string cardId)
     {
         try
         {
             _logger.LogInformation("Fetching card {CardId} for owner {OwnerEmail}", cardId, ownerEmail);
 
-            // Whitelist of allowed owner emails for anonymous access
-            var allowedOwners = new[] { "bryan@korenet.cloud", "bryan@korechain.cloud" };
-            if (!allowedOwners.Contains(ownerEmail.ToLower()))
+            var accessFailure = ValidateOwnerAccess(ownerEmail);
+            if (accessFailure is not null)
             {
-                return Unauthorized(new { error = "Anonymous access not permitted for this email" });
+                return accessFailure;
             }
 
             var client = CreateAuthenticatedClient("KoreCardAPI");
@@ -565,7 +579,7 @@ public class CardPortalBFFController : ControllerBase
                 dcvv = dcvv,
                 dcvvExpiresAt = dcvvExpires,
                 ownerEmail = ownerEmail,
-                accessType = "anonymous"
+                accessType = "authenticated"
             });
         }
         catch (Exception ex)
@@ -576,27 +590,26 @@ public class CardPortalBFFController : ControllerBase
     }
 
     /// <summary>
-    /// Get user cards - allows anonymous access with default email for bryan@korenet.cloud
+    /// Get cards for the authenticated user.
     /// </summary>
     [HttpGet("bff/cards")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<IActionResult> GetUserCards()
     {
         try
         {
             var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrWhiteSpace(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
 
             var client = CreateAuthenticatedClient("KoreCardAPI");
-            var response = await client.GetAsync($"/v1/cards?email={userEmail}");
+            var response = await client.GetAsync($"/v1/cards?email={Uri.EscapeDataString(userEmail)}");
 
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError($"KoreCard API error: {response.StatusCode}");
-
-                if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
-                {
-                    return Ok(new { cards = new object[] { } });
-                }
 
                 return StatusCode((int)response.StatusCode, new { error = "Failed to fetch cards" });
             }
@@ -1131,15 +1144,19 @@ public class CardPortalBFFController : ControllerBase
     }
 
     /// <summary>
-    /// Request a new card - allows anonymous access with default email for bryan@korenet.cloud
+    /// Request a card for the authenticated user.
     /// </summary>
     [HttpPost("bff/cards")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<IActionResult> RequestCard([FromBody] RequestCardRequest request)
     {
         try
         {
             var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrWhiteSpace(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
 
             var supportedCurrencies = new[] { "USD", "EUR", "ZAR", "USDT", "USDC", "BTC", "ETH", "BNB", "SOL" };
             var currency = request.Currency?.ToUpper() ?? "USD";
@@ -1791,27 +1808,26 @@ public class CardPortalBFFController : ControllerBase
     }
 
     /// <summary>
-    /// Get user bank accounts - allows anonymous access with default email for bryan@korenet.cloud
+    /// Get bank accounts for the authenticated user.
     /// </summary>
     [HttpGet("bff/accounts")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<IActionResult> GetUserAccounts()
     {
         try
         {
             var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrWhiteSpace(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
 
             var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
-            var response = await koreNetClient.GetAsync($"/v1/accounts?email={userEmail}");
+            var response = await koreNetClient.GetAsync($"/v1/accounts?email={Uri.EscapeDataString(userEmail)}");
 
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError($"Quantum API error: {response.StatusCode}");
-
-                if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
-                {
-                    return Ok(new { accounts = new object[] { } });
-                }
 
                 return StatusCode((int)response.StatusCode, new { error = "Failed to fetch accounts" });
             }
@@ -1859,27 +1875,26 @@ public class CardPortalBFFController : ControllerBase
     }
 
     /// <summary>
-    /// Get user vaults - allows anonymous access with default email for bryan@korenet.cloud
+    /// Get vaults for the authenticated user.
     /// </summary>
     [HttpGet("bff/vaults")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<IActionResult> GetUserVaults()
     {
         try
         {
             var userEmail = GetEmailFromClaims();
+            if (string.IsNullOrWhiteSpace(userEmail))
+            {
+                return Unauthorized(new { error = "User email not found in token" });
+            }
 
             var koreNetClient = _httpClientFactory.CreateClient("KoreNetAPI");
-            var response = await koreNetClient.GetAsync($"/vault/get-vaults?email={userEmail}");
+            var response = await koreNetClient.GetAsync($"/vault/get-vaults?email={Uri.EscapeDataString(userEmail)}");
 
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError($"Quantum API error: {response.StatusCode}");
-
-                if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
-                {
-                    return Ok(new { vaults = new object[] { } });
-                }
 
                 return StatusCode((int)response.StatusCode, new { error = "Failed to fetch vaults" });
             }
