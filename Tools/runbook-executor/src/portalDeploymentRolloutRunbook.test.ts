@@ -371,6 +371,38 @@ test('KCM2 accepts the attested legacy portal tag and never treats the sidecar a
   expect(item.rollbackImage).not.toContain('african-ai-engine');
 });
 
+test('KCM2 accepts the current dedicated digest as rollback and restores it on failure', () => {
+  const item = cases[0];
+  const liveDigest = `korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:${'c'.repeat(64)}`;
+  let currentImage = liveDigest;
+  let rolloutCalls = 0;
+  const setImages: string[] = [];
+  const runner: PortalDeploymentKubectlRunner = (args) => {
+    if (args.includes('get')) return { status: 0, stdout: currentImage, stderr: '' };
+    if (args.includes('set')) {
+      currentImage = (args.at(-1) ?? '').split('=', 2)[1] ?? '';
+      setImages.push(currentImage);
+      return { status: 0, stdout: 'set', stderr: '' };
+    }
+    rolloutCalls += 1;
+    return rolloutCalls === 1
+      ? { status: 1, stdout: '', stderr: 'target rollout failed' }
+      : { status: 0, stdout: 'rollback complete', stderr: '' };
+  };
+
+  const result = dispatchPortalDeploymentRolloutRunbook(
+    'corr-kcm2-repeat-rollout',
+    item.runbookId,
+    { ...parameters(item), rollbackImage: liveDigest },
+    runner,
+    successfulHttp(item),
+  );
+
+  expect(result.status).toBe('FAILED');
+  expect(result.stderrTail).toContain('rollback succeeded');
+  expect(setImages).toEqual([parameters(item)['image'], liveDigest]);
+});
+
 test('rejects unknown runbooks before Kubernetes', () => {
   let calls = 0;
   const result = dispatchPortalDeploymentRolloutRunbook(
