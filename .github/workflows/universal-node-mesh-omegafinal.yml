@@ -8,8 +8,10 @@ on:
       - 'Infrastructure/docker/Dockerfile.universal-node'
       - 'UniversalBridges.Module/**'
       - 'config/fleet/universal-validator-regional-allocation.omegafinal.json'
+      - 'config/fleet/universal-core-regional-allocation.omegafinal.json'
       - 'config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml'
       - 'infra/bicep/universal-node-*'
+      - 'infra/bicep/universal-core-regional-*'
       - 'infra/bicep/modules/universal-node-*'
       - 'Infrastructure/blockchain/tools/render_universal_omegafinal.py'
       - 'tests/test_universal_node_mesh_omegafinal.py'
@@ -52,7 +54,10 @@ jobs:
       - name: Validate allocation, storage, security, and render contracts
         run: python -m pytest tests/test_universal_node_mesh_omegafinal.py -q
       - name: Compile identity IaC
-        run: az bicep build --file infra/bicep/universal-node-mesh-identity.bicep --stdout > /dev/null
+        run: |
+          az bicep build --file infra/bicep/universal-node-mesh-identity.bicep --stdout > /dev/null
+          az bicep build --file infra/bicep/universal-core-regional-nodepool.bicep --stdout > /dev/null
+          az bicep build-params --file infra/bicep/universal-core-regional-nodepool.australiaeast.bicepparam --stdout > /dev/null
   build-candidates:
     if: github.event_name == 'workflow_dispatch' && inputs.action == 'build-candidates'
     needs: validate
