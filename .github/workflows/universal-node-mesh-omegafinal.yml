@@ -1,0 +1,88 @@
+name: Universal Node Mesh OmegaFinal
+
+on:
+  pull_request:
+    paths:
+      - 'Infrastructure/blockchain/**'
+      - 'Infrastructure/docker/Dockerfile.universal-core'
+      - 'Infrastructure/docker/Dockerfile.universal-node'
+      - 'UniversalBridges.Module/**'
+      - 'config/fleet/universal-validator-regional-allocation.omegafinal.json'
+      - 'config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml'
+      - 'infra/bicep/universal-node-*'
+      - 'infra/bicep/modules/universal-node-*'
+      - 'Infrastructure/blockchain/tools/render_universal_omegafinal.py'
+      - 'tests/test_universal_node_mesh_omegafinal.py'
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Candidate action; this workflow never deploys to AKS
+        required: true
+        default: validate
+        type: choice
+        options: [validate, build-candidates]
+      imageTag:
+        description: Immutable candidate tag (required for build-candidates)
+        required: false
+        type: string
+      confirmationPhrase:
+        description: Exact runbook confirmation required for ACR candidate builds
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  validate:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install validation dependencies
+        run: python -m pip install --disable-pip-version-check pytest PyYAML
+      - name: Build fail-closed universal topology runtime
+        run: dotnet build UniversalBridges.Module/UniversalBridges.Module.csproj -c Release
+      - name: Validate allocation, storage, security, and render contracts
+        run: python -m pytest tests/test_universal_node_mesh_omegafinal.py -q
+      - name: Compile identity IaC
+        run: az bicep build --file infra/bicep/universal-node-mesh-identity.bicep --stdout > /dev/null
+  build-candidates:
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'build-candidates'
+    needs: validate
+    runs-on: self-hosted
+    environment: production-build
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify candidate-build gate
+        env:
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+          IMAGE_TAG: ${{ inputs.imageTag }}
+        run: |
+          test "$CONFIRMATION_PHRASE" = 'CONFIRM RUNBOOK EXECUTION: RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001'
+          echo "$IMAGE_TAG" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Build immutable candidate images
+        env:
+          IMAGE_TAG: ${{ inputs.imageTag }}
+        run: |
+          az acr build --registry korenetsacr --file Infrastructure/docker/Dockerfile.universal-core --image universal-core:${IMAGE_TAG} .
+          az acr build --registry korenetsacr --file Infrastructure/docker/Dockerfile.universal-node --image universal-node:${IMAGE_TAG} .
+          az acr build --registry korenetsacr --file Infrastructure/blockchain/Dockerfile.universal-validator --image universal-validator:${IMAGE_TAG} .
+      - name: Record image digests
+        env:
+          IMAGE_TAG: ${{ inputs.imageTag }}
+        run: |
+          for repository in universal-core universal-node universal-validator; do
+            az acr manifest show-metadata --registry korenetsacr --name ${repository}:${IMAGE_TAG} --query '{repository:repository,digest:digest,tags:tags}' -o json
+          done

@@ -315,13 +315,15 @@ mainnets:
   - name: quorum
     chain_id: 1337
     symbol: ETH
-    rpc_url: https://quorum.example.com
+    rpc_url: null
+    status: BLOCKED_UNVERIFIED_ENDPOINT
     confirmations: 1
     
   - name: hyperledger_besu
     chain_id: 2018
     symbol: ETH
-    rpc_url: https://besu.example.com
+    rpc_url: null
+    status: BLOCKED_UNVERIFIED_ENDPOINT
     confirmations: 1
   
   - name: zilliqa
