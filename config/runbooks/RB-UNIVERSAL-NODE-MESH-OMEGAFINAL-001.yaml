@@ -1,6 +1,6 @@
 runbookId: RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001
-title: Universal Core, Seven Nodes, and 77 Regional Validators OmegaFinal Rollout
-version: "1.0.0"
+title: Seven Universal Core Groups, 49 Nodes, and 77 Regional Validators OmegaFinal Rollout
+version: "1.1.0"
 status: BLOCKED_PENDING_PREREQUISITES_AND_REGISTRATION
 risk: HIGH
 executionModel: PHASED_CONFIRMED_RUNBOOK
@@ -23,6 +23,14 @@ intent:
     replicas: 77
     eligibleRegions: 38
     allocation: config/fleet/universal-validator-regional-allocation.omegafinal.json
+  regionalCoreGroups:
+    groups: 6
+    coreNodes: 6
+    universalNodes: 42
+    dedicatedCoreStorage: 96Ti
+    sharedNodeStorage: 96Ti
+    totalStorage: 192Ti
+    allocation: config/fleet/universal-core-regional-allocation.omegafinal.json
   mainnets:
     requested: 109
     declared: 99
@@ -75,13 +83,22 @@ phases:
       - deploy one core node and seven universal nodes
     gate: both 16Ti claims Bound; core 1/1 Ready; nodes 7/7 Ready
   - order: 6
+    name: deploy-six-regional-core-groups
+    operations:
+      - deploy infra/bicep/universal-core-regional-nodepool.bicep for the Australia East uvcore user pool after confirmed runbook execution
+      - enable an enforced AKS network policy or equivalent service-mesh isolation on all six targets
+      - server-side dry-run each regional core group manifest
+      - provision one retained 16Ti dedicated core claim and one retained 16Ti shared node claim per region
+      - deploy one core and seven universal nodes per region in allocation order
+    gate: six core deployments 1/1 Ready; six node deployments 7/7 Ready; twelve PVCs Bound
+  - order: 7
     name: deploy-regional-validators
     operations:
       - server-side dry-run each regional manifest
       - apply one region at a time in allocation order
       - require per-region Service Bus/Event Hub/Event Grid receipts
     gate: 77/77 Ready across 38 regions with no omitted target
-  - order: 7
+  - order: 8
     name: global-audit-acceptance
     operations:
       - verify receipt lineage and KoreChain audit anchors
@@ -90,8 +107,9 @@ phases:
     gate: all measured criteria PASS; otherwise aggregate verdict NOT_READY
 rollback:
   - scale regional validator deployments to zero in reverse allocation order
+  - scale six regional universal-node deployments and core deployments to zero in reverse allocation order
   - scale central universal nodes and core to zero
-  - retain both PVCs and all audit receipts
+  - retain the two central PVCs, all twelve regional PVCs, and all audit receipts
   - do not delete UAMI, federated credentials, or RBAC automatically
 blockers:
   - runbook is not registered in runbook-executor
@@ -102,3 +120,6 @@ blockers:
   - local Docker daemon was unresponsive during packaging validation; candidate builds must run through the gated ACR workflow
   - universal node KoreID has not been issued
   - 16Ti Premium_ZRS Azure Files quota and provisionability have not passed deployment what-if
+  - all six selected regional clusters currently report networkPolicy=none
+  - Australia East requires the declared uvcore dedicated user pool before scheduling
+  - twelve additional 16Ti Premium_ZRS claims require quota and provisionability validation in six regions
