@@ -138,6 +138,13 @@ env:
     value: https://koreid.korenet.cloud
   - name: KOREPULSE_API_URL
     value: https://korepulse.korenet.cloud
+  - name: CRM_PAYROLL_API_URL
+    value: http://crm-portal.default.svc.cluster.local:8080/
+  - name: CRM_PAYROLL_SERVICE_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: CRM_PAYROLL_SERVICE_KEY
   - name: PAYLOCKX_API_URL
     value: https://paylockx.korenet.cloud
   - name: FRAUD_API_URL
