@@ -10,7 +10,7 @@ namespace CardManagementPortal.Module.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/bff/orchestration")]
-[AllowAnonymous]
+[Authorize]
 public class OrchestrationBFFController : ControllerBase
 {
     private sealed record DataSourceProbe(
@@ -67,6 +67,42 @@ public class OrchestrationBFFController : ControllerBase
         }
         
         return client;
+    }
+
+    private IActionResult EmptyUpstreamResponse(string operation, string source) =>
+        StatusCode(StatusCodes.Status502BadGateway, new
+        {
+            error = "UPSTREAM_RESPONSE_EMPTY",
+            operation,
+            source,
+            success = false
+        });
+
+    private new IActionResult Content(string content, string contentType)
+    {
+        if (string.IsNullOrWhiteSpace(content))
+        {
+            return EmptyUpstreamResponse("orchestration-response", "downstream-service");
+        }
+
+        if (string.Equals(contentType, "application/json", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                using var _ = JsonDocument.Parse(content);
+            }
+            catch (JsonException)
+            {
+                return StatusCode(StatusCodes.Status502BadGateway, new
+                {
+                    error = "UPSTREAM_RESPONSE_INVALID_JSON",
+                    source = "downstream-service",
+                    success = false
+                });
+            }
+        }
+
+        return base.Content(content, contentType);
     }
 
     #region Orchestration Core
@@ -202,7 +238,7 @@ public class OrchestrationBFFController : ControllerBase
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return Ok(new { success = true, message = "Routing completed", data = new { } });
+                return EmptyUpstreamResponse("intelligent-routing", "KoreOrchestratorAPI");
             }
             return Content(result, "application/json");
         }
@@ -245,7 +281,7 @@ public class OrchestrationBFFController : ControllerBase
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return Ok(new { success = true, message = "Enrichment completed", data = new { } });
+                return EmptyUpstreamResponse("oracle-enrichment", "KoreOracleAPI");
             }
             return Content(result, "application/json");
         }
@@ -277,28 +313,9 @@ public class OrchestrationBFFController : ControllerBase
             var payload = new
             {
                 koreId = koreId ?? request.KoreId,
-                passportType = "SOVEREIGN_GLOBAL_MILITARY",
-                attributes = new
-                {
-                    level = "PrimeSovereignInfinityPlusPlusPlus",
-                    expertStatus = "World Expert Omniversal Military Global Sovereign",
-                    globalAccess = true,
-                    militaryGrade = true,
-                    universalRights = true,
-                    omniversalCapabilities = true,
-                    citizenshipLevel = "FULL_CITIZEN",
-                    omegaCelestialUltraEnabled = true,
-                    quantumSecurityEnabled = true
-                },
                 verifiableCredentials = true,
                 biometricRequired = request.BiometricRequired,
-                crossReferenceCheck = true,
-                omegaSecurityLevel = "PrimeSovereignInfinityPlusPlusPlus",
-                enableOmegaCelestialUltra = true,
-                enableQuantumSecurity = true,
-                lickEnabled = true,
-                uvEnabled = true,
-                omnivisionEnabled = true
+                crossReferenceCheck = true
             };
 
             var response = await orchestratorClient.PostAsync(
@@ -314,7 +331,7 @@ public class OrchestrationBFFController : ControllerBase
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return Ok(new { success = true, message = "Passport issued", data = new { } });
+                return EmptyUpstreamResponse("passport-issuance", "KoreOrchestratorAPI");
             }
             return Content(result, "application/json");
         }
@@ -354,7 +371,7 @@ public class OrchestrationBFFController : ControllerBase
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return Ok(new { success = true, message = "Citizenship validated", data = new { } });
+                return EmptyUpstreamResponse("citizenship-validation", "KoreNationAPI");
             }
             return Content(result, "application/json");
         }
@@ -404,7 +421,7 @@ public class OrchestrationBFFController : ControllerBase
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return Ok(new { success = true, message = "Escrow created", data = new { } });
+                return EmptyUpstreamResponse("escrow-create", "KoreOrchestratorAPI");
             }
             return Content(result, "application/json");
         }
@@ -445,7 +462,7 @@ public class OrchestrationBFFController : ControllerBase
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return Ok(new { success = true, message = "Escrow released", data = new { } });
+                return EmptyUpstreamResponse("escrow-release", "EscrowAPI");
             }
             return Content(result, "application/json");
         }
@@ -496,7 +513,7 @@ public class OrchestrationBFFController : ControllerBase
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return Ok(new { success = true, message = "Blockchain transaction executed", data = new { } });
+                return EmptyUpstreamResponse("blockchain-execute", "KoreOrchestratorAPI");
             }
             return Content(result, "application/json");
         }
@@ -525,7 +542,7 @@ public class OrchestrationBFFController : ControllerBase
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return Ok(new { success = true, message = "Blockchain status retrieved", status = "unknown", data = new { } });
+                return EmptyUpstreamResponse("blockchain-status", "BlockchainAPI");
             }
             return Content(result, "application/json");
         }
@@ -571,7 +588,7 @@ public class OrchestrationBFFController : ControllerBase
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return Ok(new { success = true, message = "Instant processing completed", data = new { } });
+                return EmptyUpstreamResponse("instant-processing", "KoreOrchestratorAPI");
             }
             return Content(result, "application/json");
         }
@@ -727,7 +744,7 @@ public class OrchestrationBFFController : ControllerBase
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return Ok(new { success = true, message = "Request validated", data = new { } });
+                return EmptyUpstreamResponse("request-validation", "KoreOrchestratorAPI");
             }
             return Content(result, "application/json");
         }
@@ -838,7 +855,7 @@ public class OrchestrationBFFController : ControllerBase
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return Ok(new { success = true, message = "Cross-module coordination completed", data = new { } });
+                return EmptyUpstreamResponse("cross-module-coordination", "KoreOrchestratorAPI");
             }
             return Content(result, "application/json");
         }
