@@ -30,7 +30,6 @@ def test_bond_portfolio_and_issuance_use_governance_api_without_fallback_success
     assert "UV-QUANTUM-" not in settings
     assert "status = \"active\"" not in settings
     assert "userEmail = \"bryan@korenet.cloud\"" not in settings
-
     for issuance in (create, expert):
         assert "/api/bonds/issue" in issuance
         assert "CreateAuthenticatedClient(\"GovernanceAPI\")" in issuance
@@ -59,7 +58,6 @@ def test_unsupported_bond_surfaces_fail_explicitly_without_values_or_mutation() 
 
 def test_bond_page_never_substitutes_sample_or_default_financial_values() -> None:
     page = BONDS_PAGE.read_text(encoding="utf-8-sig")
-
     forbidden = (
         "KORE-BOND-001",
         "KORE-BOND-002",
@@ -82,3 +80,16 @@ def test_bond_page_never_substitutes_sample_or_default_financial_values() -> Non
     assert "window.location.assign('/login.html')" in page
     assert "Ecosystem health probes started" in page
     assert page.count("'UNAVAILABLE'") >= 4
+
+
+def test_payment_tracking_proxies_swift_gpi_without_synthetic_completion() -> None:
+    source = CONTROLLER.read_text(encoding="utf-8-sig")
+    tracking = method_slice(source, "public async Task<IActionResult> TrackPayment", "public async Task<IActionResult> IssueBondExpert")
+
+    assert "CreateAuthenticatedClient(\"KoreNetAPI\")" in tracking
+    assert "/api/v1/swift/iso20022/track/" in tracking
+    assert "PAYMENT_TRACKING_NOT_FOUND" in tracking
+    assert "PAYMENT_TRACKING_UNAVAILABLE" in tracking
+    assert "Sample Beneficiary" not in tracking
+    assert "amount = 1000m" not in tracking
+    assert 'status = "completed"' not in tracking
