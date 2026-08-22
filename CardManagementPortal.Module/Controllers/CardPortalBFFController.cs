@@ -6074,25 +6074,15 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/payment-statistics")]
-    [AllowAnonymous]
-    public async Task<IActionResult> GetPaymentStatistics()
+    [Authorize]
+    public IActionResult GetPaymentStatistics()
     {
-        try
+        return StatusCode(501, new
         {
-            return Ok(new
-            {
-                totalPaymentsToday = 0,
-                totalVolumeToday = 0m,
-                pendingPayments = 0,
-                successRate = 100m,
-                currency = "USD"
-            });
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error fetching payment statistics");
-            return Ok(new { totalPaymentsToday = 0, totalVolumeToday = 0m, pendingPayments = 0, successRate = 100m });
-        }
+            error = "PAYMENT_STATISTICS_SOURCE_NOT_CONFIGURED",
+            state = "UNAVAILABLE",
+            valuesProvided = false
+        });
     }
 
     /// <summary>
@@ -6104,19 +6094,19 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/payment-history")]
-    [AllowAnonymous]
-    public async Task<IActionResult> GetPaymentHistory([FromQuery] int limit = 20)
+    [Authorize]
+    public IActionResult GetPaymentHistory([FromQuery] int limit = 20)
     {
-        try
+        if (limit is < 1 or > 100)
         {
-            // Return empty array - no payment history yet
-            return Ok(new object[] { });
+            return BadRequest(new { error = "PAYMENT_HISTORY_LIMIT_INVALID", minimum = 1, maximum = 100 });
         }
-        catch (Exception ex)
+        return StatusCode(501, new
         {
-            _logger.LogError(ex, "Error fetching payment history");
-            return Ok(new object[] { });
-        }
+            error = "PAYMENT_HISTORY_SOURCE_NOT_CONFIGURED",
+            state = "UNAVAILABLE",
+            recordsProvided = false
+        });
     }
 
     /// <summary>
@@ -6129,7 +6119,7 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/initiate-payment")]
-    [AllowAnonymous]
+    [Authorize(Roles = "SuperAdmin,Operations,CorporateAdmin")]
     public async Task<IActionResult> InitiatePaymentBff([FromBody] JsonElement request)
     {
         try
@@ -6137,33 +6127,83 @@ public class CardPortalBFFController : ControllerBase
             var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
-                userEmail = "bryan@korenet.cloud";
+                return Unauthorized(new { error = "USER_IDENTITY_REQUIRED" });
+            }
+            if (request.ValueKind != JsonValueKind.Object
+                || !request.TryGetProperty("amount", out var amountProperty)
+                || !amountProperty.TryGetDecimal(out var amount)
+                || amount <= 0)
+            {
+                return BadRequest(new { error = "PAYMENT_AMOUNT_INVALID" });
+            }
+            var currency = request.TryGetProperty("currency", out var currencyProperty)
+                ? currencyProperty.GetString()
+                : null;
+            if (string.IsNullOrWhiteSpace(currency))
+            {
+                return BadRequest(new { error = "PAYMENT_CURRENCY_REQUIRED" });
             }
 
-            var uetr = Guid.NewGuid().ToString();
-            var pid = $"PID-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
-            var amount = request.TryGetProperty("amount", out var amountProp) ? amountProp.GetDecimal() : 0m;
-            var currency = request.TryGetProperty("currency", out var currencyProp) ? currencyProp.GetString() : "USD";
+            string? GetString(string propertyName) =>
+                request.TryGetProperty(propertyName, out var property) && property.ValueKind == JsonValueKind.String
+                    ? property.GetString()
+                    : null;
 
-            await LogAuditEvent("PAYMENT_INITIATED", $"{amount} {currency}", userEmail);
-
-            return Ok(new
+            var paymentRequest = new
             {
-                success = true,
-                uetr = uetr,
-                pid = pid,
-                amount = amount,
-                currency = currency,
-                status = "pending",
-                pdfJobId = request.TryGetProperty("generatePdf", out var pdfProp) && pdfProp.GetBoolean() ? Guid.NewGuid().ToString() : null,
-                message = "Payment initiated successfully",
-                timestamp = DateTime.UtcNow
-            });
+                koreId = GetString("koreId"),
+                uetr = GetString("uetr"),
+                trn = GetString("reference"),
+                rail = GetString("rail") ?? "SWIFT",
+                amount,
+                currency,
+                beneficiaryName = GetString("beneficiaryName"),
+                beneficiaryAccount = GetString("beneficiaryAccount"),
+                receiverInstitution = GetString("beneficiarySwift"),
+                metadata = new
+                {
+                    purpose = GetString("purpose"),
+                    notes = GetString("notes")
+                },
+                createdBy = userEmail
+            };
+
+            var client = CreateAuthenticatedClient("KoreNetAPI");
+            using var response = await client.PostAsync(
+                "/api/payment/initiate",
+                new StringContent(JsonSerializer.Serialize(paymentRequest), Encoding.UTF8, "application/json"));
+            if (!response.IsSuccessStatusCode)
+            {
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = "PAYMENT_INITIATION_REJECTED",
+                    source = "PaymentFinality",
+                    statusCode = (int)response.StatusCode
+                });
+            }
+
+            var payload = await response.Content.ReadAsStringAsync();
+            if (string.IsNullOrWhiteSpace(payload))
+            {
+                return StatusCode(502, new { error = "PAYMENT_INITIATION_RESPONSE_EMPTY", source = "PaymentFinality" });
+            }
+            using var document = JsonDocument.Parse(payload);
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                return StatusCode(502, new { error = "PAYMENT_INITIATION_SCHEMA_INVALID", source = "PaymentFinality" });
+            }
+            await LogAuditEvent("PAYMENT_INITIATION_ACCEPTED", $"{amount} {currency}", userEmail);
+            return new ContentResult
+            {
+                Content = document.RootElement.GetRawText(),
+                ContentType = "application/json",
+                StatusCode = (int)response.StatusCode
+            };
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error initiating payment");
-            return StatusCode(500, new { error = "Internal server error" });
+            return StatusCode(503, new { error = "PAYMENT_INITIATION_UNAVAILABLE", source = "PaymentFinality" });
         }
     }
 
@@ -6177,24 +6217,16 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/payment-pdf-status/{jobId}")]
-    [AllowAnonymous]
-    public async Task<IActionResult> GetPaymentPdfStatus(string jobId)
+    [Authorize]
+    public IActionResult GetPaymentPdfStatus(string jobId)
     {
-        try
+        return StatusCode(501, new
         {
-            return Ok(new
-            {
-                jobId = jobId,
-                status = "completed",
-                progress = 100,
-                pdfUrl = $"/api/bff/postpaymentreport?jobId={jobId}"
-            });
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error fetching PDF status");
-            return Ok(new { jobId = jobId, status = "completed", progress = 100 });
-        }
+            error = "PAYMENT_PDF_JOB_SOURCE_NOT_CONFIGURED",
+            state = "UNAVAILABLE",
+            jobId,
+            statusProvided = false
+        });
     }
 
     /// <summary>
