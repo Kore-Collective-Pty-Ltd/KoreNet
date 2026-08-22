@@ -1,0 +1,302 @@
+#!/usr/bin/env python3
+"""Render and validate the governed universal node/validator release manifests."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from urllib.parse import urlparse
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+
+ROOT = Path(__file__).resolve().parents[3]
+ALLOCATION_PATH = ROOT / "config/fleet/universal-validator-regional-allocation.omegafinal.json"
+CATALOGUE_PATH = ROOT / "Infrastructure/blockchain/mainnets-109.yaml"
+CENTRAL_TEMPLATE_PATH = ROOT / "Infrastructure/blockchain/universal-node-mesh-omegafinal.template.yaml"
+REGIONAL_TEMPLATE_PATH = ROOT / "Infrastructure/blockchain/universal-validator-regional.template.yaml"
+CLIENT_ID_PATTERN = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$")
+KOREID_PATTERN = re.compile(r"^KID-[A-Z0-9]+-[A-Z0-9]+-[0-9]{8}-[A-F0-9]{16}$")
+PLACEHOLDER_PATTERN = re.compile(r"__[A-Z0-9_]+__")
+EXPECTED_VALIDATORS = 77
+REQUESTED_MAINNETS = 109
+
+
+def azure_cli() -> str:
+    configured = os.environ.get("AZURE_CLI")
+    resolved = configured or shutil.which("az.cmd") or shutil.which("az")
+    if not resolved:
+        raise RuntimeError("Azure CLI was not found; set AZURE_CLI to its executable path")
+    return resolved
+
+
+def load_inputs() -> tuple[dict[str, Any], dict[str, Any], str, str, str]:
+    allocation = json.loads(ALLOCATION_PATH.read_text(encoding="utf-8"))
+    catalogue_text = CATALOGUE_PATH.read_text(encoding="utf-8-sig")
+    catalogue = yaml.safe_load(catalogue_text)
+    central_template = CENTRAL_TEMPLATE_PATH.read_text(encoding="utf-8")
+    regional_template = REGIONAL_TEMPLATE_PATH.read_text(encoding="utf-8")
+    return allocation, catalogue, catalogue_text, central_template, regional_template
+
+
+def validate_inputs(allocation: dict[str, Any], catalogue: dict[str, Any]) -> list[str]:
+    blockers: list[str] = []
+    regions = allocation.get("regions", [])
+    replica_total = sum(int(region.get("replicas", 0)) for region in regions)
+    unique_regions = {region.get("region") for region in regions}
+    unique_clusters = {region.get("cluster") for region in regions}
+    if replica_total != EXPECTED_VALIDATORS:
+        blockers.append(f"validator allocation is {replica_total}, expected {EXPECTED_VALIDATORS}")
+    if len(unique_regions) != len(regions) or len(unique_clusters) != len(regions):
+        blockers.append("regional allocation contains duplicate regions or clusters")
+    if allocation.get("eligibleRegionCount") != len(regions):
+        blockers.append("eligibleRegionCount does not match the regional allocation")
+
+    mainnets = catalogue.get("mainnets", []) if isinstance(catalogue, dict) else []
+    if len(mainnets) != REQUESTED_MAINNETS:
+        blockers.append(f"mainnet catalogue contains {len(mainnets)} records, requested target is {REQUESTED_MAINNETS}")
+    names = [entry.get("name") for entry in mainnets]
+    if len(set(names)) != len(names):
+        blockers.append("mainnet catalogue contains duplicate names")
+    for entry in mainnets:
+        endpoint = entry.get("rpc_url")
+        status = entry.get("status")
+        if not endpoint:
+            blockers.append(f"mainnet {entry.get('name')} has no verified RPC endpoint ({status or 'status missing'})")
+        elif "example.com" in str(endpoint).lower():
+            blockers.append(f"mainnet {entry.get('name')} uses a placeholder RPC endpoint")
+        else:
+            host = urlparse(str(endpoint)).hostname or ""
+            if host and "." not in host and host not in {"localhost"}:
+                blockers.append(
+                    f"mainnet {entry.get('name')} uses cluster-local endpoint {host}; "
+                    "a per-region adapter or globally resolvable endpoint is required"
+                )
+    return blockers
+
+
+def replace_tokens(template: str, values: dict[str, str]) -> str:
+    rendered = template
+    for key, value in values.items():
+        rendered = rendered.replace(f"__{key}__", value)
+    unresolved = sorted(set(PLACEHOLDER_PATTERN.findall(rendered)))
+    if unresolved:
+        raise ValueError(f"unresolved template placeholders: {', '.join(unresolved)}")
+    return rendered
+
+
+def catalogue_configmap(namespace: str, catalogue_text: str) -> str:
+    document = {
+        "apiVersion": "v1",
+        "kind": "ConfigMap",
+        "metadata": {
+            "name": "universal-mainnet-catalog",
+            "namespace": namespace,
+            "labels": {"app.kubernetes.io/part-of": "universal-node-mesh"},
+        },
+        "data": {"mainnets-109.yaml": catalogue_text},
+    }
+    return yaml.safe_dump(document, sort_keys=False).rstrip()
+
+
+def validate_yaml(text: str, source: str) -> None:
+    documents = list(yaml.safe_load_all(text))
+    if not documents or any(document is None for document in documents):
+        raise ValueError(f"{source} contains an empty YAML document")
+    for document in documents:
+        if not isinstance(document, dict) or "apiVersion" not in document or "kind" not in document:
+            raise ValueError(f"{source} contains a non-Kubernetes document")
+
+
+def discover_live_clusters() -> dict[str, dict[str, Any]]:
+    result = subprocess.run(
+        [azure_cli(), "aks", "list", "--output", "json"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    clusters = json.loads(result.stdout)
+    return {
+        cluster["name"]: {
+            "region": cluster["location"],
+            "resourceGroup": cluster["resourceGroup"],
+            "provisioningState": cluster["provisioningState"],
+            "powerState": (cluster.get("powerState") or {}).get("code", "Unknown"),
+            "oidcEnabled": bool((cluster.get("oidcIssuerProfile") or {}).get("enabled")),
+            "workloadIdentityEnabled": bool(
+                ((cluster.get("securityProfile") or {}).get("workloadIdentity") or {}).get("enabled")
+            ),
+            "issuerUrl": (cluster.get("oidcIssuerProfile") or {}).get("issuerUrl"),
+        }
+        for cluster in clusters
+    }
+
+
+def validate_live_allocation(
+    allocation: dict[str, Any], live: dict[str, dict[str, Any]] | None = None
+) -> list[str]:
+    blockers: list[str] = []
+    live = live or discover_live_clusters()
+    for target in allocation["regions"]:
+        observed = live.get(target["cluster"])
+        if observed is None:
+            blockers.append(f"cluster {target['cluster']} does not exist")
+            continue
+        if observed["region"] != target["region"] or observed["resourceGroup"] != target["resourceGroup"]:
+            blockers.append(f"cluster {target['cluster']} metadata drifted: {observed}")
+        if observed["provisioningState"] != "Succeeded" or observed["powerState"] != "Running":
+            blockers.append(f"cluster {target['cluster']} is not healthy: {observed}")
+        if not observed["oidcEnabled"] or not observed["workloadIdentityEnabled"]:
+            blockers.append(
+                f"cluster {target['cluster']} lacks OIDC/Workload Identity: "
+                f"oidc={observed['oidcEnabled']}, workloadIdentity={observed['workloadIdentityEnabled']}"
+            )
+    return blockers
+
+
+def validate_live_images(image_tag: str) -> list[str]:
+    blockers: list[str] = []
+    for repository in ("universal-core", "universal-node", "universal-validator"):
+        result = subprocess.run(
+            [
+                azure_cli(),
+                "acr",
+                "repository",
+                "show-tags",
+                "--name",
+                "korenetsacr",
+                "--repository",
+                repository,
+                "--output",
+                "json",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        if image_tag not in json.loads(result.stdout):
+            blockers.append(f"ACR image tag is missing: {repository}:{image_tag}")
+    return blockers
+
+
+def render(args: argparse.Namespace) -> dict[str, Any]:
+    allocation, catalogue, catalogue_text, central_template, regional_template = load_inputs()
+    blockers = validate_inputs(allocation, catalogue)
+    live_clusters: dict[str, dict[str, Any]] | None = None
+    if args.live_discovery:
+        live_clusters = discover_live_clusters()
+        blockers.extend(validate_live_allocation(allocation, live_clusters))
+        blockers.extend(validate_live_images(args.image_tag))
+
+    output_dir = args.output_dir.resolve()
+    output_dir.mkdir(parents=True, exist_ok=True)
+    common = {
+        "UNIVERSAL_NODE_CLIENT_ID": args.client_id,
+        "UNIVERSAL_NODE_KOREID": args.koreid,
+        "UNIVERSAL_IMAGE_TAG": args.image_tag,
+    }
+    central = replace_tokens(central_template, common)
+    central = "\n---\n".join(
+        [
+            catalogue_configmap("universal-core", catalogue_text),
+            catalogue_configmap("universal-nodes", catalogue_text),
+            central,
+        ]
+    )
+    validate_yaml(central, "central manifest")
+    (output_dir / "universal-node-mesh.yaml").write_text(central, encoding="utf-8")
+
+    rendered_regions: list[dict[str, Any]] = []
+    for target in allocation["regions"]:
+        values = common | {
+            "REGION": target["region"],
+            "CLUSTER": target["cluster"],
+            "REPLICAS": str(target["replicas"]),
+            "MIN_AVAILABLE": str(max(1, int(target["replicas"]) - 1)),
+        }
+        manifest = replace_tokens(regional_template, values)
+        manifest = "\n---\n".join(
+            [catalogue_configmap("universal-validators", catalogue_text), manifest]
+        )
+        validate_yaml(manifest, target["cluster"])
+        path = output_dir / f"universal-validator-{target['region']}.yaml"
+        path.write_text(manifest, encoding="utf-8")
+        rendered_regions.append(target)
+
+    report = {
+        "status": "BLOCKED" if blockers else "READY_FOR_GOVERNED_ROLLOUT",
+        "mode": "RENDER_ONLY",
+        "outputDirectory": str(output_dir),
+        "validatorReplicas": sum(item["replicas"] for item in rendered_regions),
+        "regionalClusters": len(rendered_regions),
+        "declaredMainnets": len(catalogue.get("mainnets", [])),
+        "requestedMainnets": REQUESTED_MAINNETS,
+        "blockers": sorted(set(blockers)),
+    }
+    (output_dir / "render-report.json").write_text(
+        json.dumps(report, indent=2) + "\n", encoding="utf-8"
+    )
+    if live_clusters is not None:
+        bindings: list[dict[str, str]] = []
+        for target in allocation["regions"]:
+            observed = live_clusters.get(target["cluster"], {})
+            issuer = observed.get("issuerUrl")
+            if issuer:
+                bindings.append(
+                    {
+                        "issuer": issuer,
+                        "namespace": "universal-validators",
+                        "serviceAccount": "universal-validator",
+                        "cluster": target["cluster"],
+                    }
+                )
+        eastus = next(target for target in allocation["regions"] if target["region"] == "eastus")
+        eastus_issuer = live_clusters.get(eastus["cluster"], {}).get("issuerUrl")
+        if eastus_issuer:
+            for namespace in ("universal-core", "universal-nodes"):
+                bindings.append(
+                    {
+                        "issuer": eastus_issuer,
+                        "namespace": namespace,
+                        "serviceAccount": "universal-node",
+                        "cluster": eastus["cluster"],
+                    }
+                )
+        (output_dir / "federated-bindings.json").write_text(
+            json.dumps(bindings, indent=2) + "\n", encoding="utf-8"
+        )
+    return report
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--client-id", required=True)
+    parser.add_argument("--koreid", required=True)
+    parser.add_argument("--image-tag", required=True)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--live-discovery", action="store_true")
+    args = parser.parse_args()
+    if not CLIENT_ID_PATTERN.fullmatch(args.client_id):
+        parser.error("--client-id must be a GUID")
+    if not KOREID_PATTERN.fullmatch(args.koreid):
+        parser.error("--koreid must match KID-<TYPE>-<DOMAIN>-<YYYYMMDD>-<HASH16>")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", args.image_tag):
+        parser.error("--image-tag is invalid")
+    return args
+
+
+def main() -> int:
+    report = render(parse_args())
+    print(json.dumps(report, indent=2))
+    return 2 if report["status"] == "BLOCKED" else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
