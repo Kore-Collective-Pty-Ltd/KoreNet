@@ -386,6 +386,7 @@ builder.Services.AddDbContext<CardManagementPortalDbContext>(options =>
         npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "cardmgmt")));
 builder.Services.AddScoped<ICardManagementPortalService, CardManagementPortalService>();
 builder.Services.AddSingleton<IKcmProjectInventoryCatalog, KcmProjectInventoryCatalog>();
+builder.Services.AddSingleton<IOmegaFinalHealthService, OmegaFinalHealthService>();
 
 // Fail fast if the canonical mesh IMessageBus wiring got shadowed by a later registration.
 // KoreID-enforcement rollout Stage 1 - Warn (non-breaking): logs any publish lacking a
@@ -498,89 +499,18 @@ app.MapGet("/health/live", () => Results.Ok(new {
     version = "7.7.7",
     grandmasterMode = true
 }));
-app.MapGet("/health/omniversal", () => Results.Ok(new {
-    status = "omniversal",
-    module = "CardManagementPortal",
-    version = "7.7.7",
-    aiMlEnabled = true,
-    monitoringEnabled = true,
-    orchestrationEnabled = true,
-    validationEnabled = true,
-    crossModuleIntegration = true,
-    questEnabled = true,
-    grandmasterMode = true,
-    symbolicPassport = true,
-    primevalAudit = true,
-    imaxVisualization = true,
-    totalityMode = true,
-    quantumSignatures = true,
-    militaryGradeSecurity = true,
-    worldExpertLevel = true,
-    dltIntegration = new {
-        ullEnabled = true,
-        ublEnabled = true,
-        ualEnabled = true,
-        uvEnabled = true,
-        ledgerSyncActive = true
-    },
-    paymentProviders = new {
-        stripeEnabled = true,
-        wiseEnabled = true,
-        okxEnabled = true,
-        binanceEnabled = true,
-        coinbaseEnabled = true,
-        valeEnabled = true,
-        krakenEnabled = true,
-        ovexEnabled = true,
-        vertofxEnabled = true,
-        korePayEnabled = true,
-        korePayXEnabled = true
-    }
-}));
-app.MapGet("/health/quantum", () => Results.Ok(new {
-    status = "quantum-ready",
-    module = "CardManagementPortal",
-    version = "7.7.7",
-    entanglementState = "coherent",
-    quantumSignatureVerification = true,
-    postQuantumCryptography = true,
-    quantumKeyDistribution = true
-}));
-app.MapGet("/health/grandmaster", () => Results.Ok(new {
-    status = "grandmaster-active",
-    module = "CardManagementPortal",
-    version = "7.7.7",
-    aiOrchestration = true,
-    totalityControl = true,
-    omniversalIntegration = true,
-    symbolicPassportValidation = true,
-    primevalAuditTrail = true
-}));
-app.MapGet("/health/dlt", () => Results.Ok(new {
-    status = "dlt-integrated",
-    module = "CardManagementPortal",
-    version = "7.7.7",
-    universalLiquidityLedger = new { enabled = true, syncStatus = "active", broadcastReady = true },
-    universalBankingLedger = new { enabled = true, syncStatus = "active", reconciliationActive = true },
-    universalAssetLedger = new { enabled = true, syncStatus = "active", assetTrackingEnabled = true },
-    universalVisibility = new { enabled = true, syncStatus = "active", realTimeTracking = true }
-}));
-app.MapGet("/health/payments", () => Results.Ok(new {
-    status = "payments-integrated",
-    module = "CardManagementPortal",
-    version = "7.7.7",
-    stripe = new { enabled = true, webhooksActive = true, settlementReady = true },
-    wise = new { enabled = true, apiConnected = true, multiCurrencyEnabled = true },
-    okx = new { enabled = true, tradingEnabled = true, withdrawalsEnabled = true },
-    binance = new { enabled = true, spotEnabled = true, futuresEnabled = true },
-    coinbase = new { enabled = true, primeEnabled = true, custodyEnabled = true },
-    vale = new { enabled = true, bridgeActive = true, liquidityPoolEnabled = true },
-    kraken = new { enabled = true, tradingEnabled = true, stakingEnabled = true },
-    ovex = new { enabled = true, otcEnabled = true, institutionalEnabled = true },
-    vertofx = new { enabled = true, fxEnabled = true, hedgingEnabled = true },
-    korePay = new { enabled = true, instantSettlement = true, crossBorderEnabled = true },
-    korePayX = new { enabled = true, enterpriseEnabled = true, bulkPaymentsEnabled = true }
-}));
+foreach (var surface in new[] { "omniversal", "quantum", "grandmaster", "dlt", "payments" })
+{
+    app.MapGet($"/health/{surface}", async (
+        IOmegaFinalHealthService healthService,
+        CancellationToken cancellationToken) =>
+    {
+        var snapshot = await healthService.GetAsync(surface, cancellationToken);
+        return snapshot.Verified
+            ? Results.Ok(snapshot)
+            : Results.Json(snapshot, statusCode: StatusCodes.Status503ServiceUnavailable);
+    });
+}
 
 
 // LICK Authentication Endpoint with Real Verification and Total Visibility
@@ -620,7 +550,7 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
         }
     }
 
-    return Results.Ok(new {
+    return Results.Json(new {
         status = isAuthenticated ? "lick-authenticated" : "lick-capabilities",
         authenticated = isAuthenticated,
         authMessage,
@@ -628,20 +558,10 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
         module = "CardManagementPortal",
         version = "7.7.7-omega-celestial-sovereign",
         lickVariant,
-        lickVariants = new {
-            standardLick = new { enabled = true, hmacSha256 = true, azureKeyVaultIntegration = true },
-            uvLick = new { enabled = true, universalVisibility = true, realTimeTracking = true },
-            omniViewLick = new { enabled = true, omniVisionIntegration = true, crossLayerVisibility = true },
-            omegaCelestialLick = new { enabled = true, sovereignLevel = true, quantumSignatures = true },
-            omegaUltraPrimeInfinityLick = new { enabled = true, enhancedSovereignTier = true, militaryGrade = true },
-            sovereignLick = new { enabled = true, zeroTrust = true, primevalAudit = true },
-            liquidityLick = new { enabled = true, liquidityBridge = true, cryptoMovement = true },
-            settlementLick = new { enabled = true, universalSettlement = true, t0Settlement = true }
-        },
         authentication = new {
             required = !isAuthenticated,
             algorithm = "HMAC-SHA256",
-            hmacSecret = "azure-key-vault://koreconfigsa/KORE-LICK-HMAC-KEY",
+            keyStorage = "Azure Key Vault via Workload Identity",
             timestampHeader = "x-lick-ts",
             signatureHeader = "x-lick-sig",
             traceHeader = "x-sentinel-trace",
@@ -650,21 +570,8 @@ app.MapGet("/health/lick", async (HttpContext context, [FromServices] ILickSigne
             signatureFormat = "hex",
             messageFormat = "body + newline + timestamp"
         },
-        visibility = new {
-            totalVisibility = true,
-            apoStates = new[] { "VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE" },
-            realTimeTracking = true,
-            auditTrailEnabled = true,
-            crossLayerVisibility = true
-        },
-        keyDomains = new {
-            standard = "lick.korenet.cloud",
-            uv = "uv.lick.korenet.cloud",
-            omniView = "omniview.lick.korenet.cloud",
-            omegaCelestial = "omega.lick.korenet.cloud",
-            sovereign = "sovereign.lick.korenet.cloud"
-        }
-    });
+        evidenceProvided = isAuthenticated
+    }, statusCode: isAuthenticated ? StatusCodes.Status200OK : StatusCodes.Status401Unauthorized);
 });
 
 app.Run();
