@@ -8,18 +8,13 @@ EXPOSE 8332 8545 8575 8576 8547 8548 9650
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-
-# Copy project files
-COPY ["UniversalBridges.Service/UniversalBridges.Service.csproj", "UniversalBridges.Service/"]
-RUN dotnet restore "UniversalBridges.Service/UniversalBridges.Service.csproj"
-
-# Copy source code
 COPY . .
-WORKDIR "/src/UniversalBridges.Service"
-RUN dotnet build "UniversalBridges.Service.csproj" -c Release -o /app/build
+WORKDIR "/src/UniversalBridges.Module"
+RUN dotnet restore "UniversalBridges.Module.csproj"
+RUN dotnet build "UniversalBridges.Module.csproj" -c Release -o /app/build --no-restore
 
 FROM build AS publish
-RUN dotnet publish "UniversalBridges.Service.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "UniversalBridges.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false --no-restore
 
 FROM base AS final
 WORKDIR /app
@@ -120,4 +115,4 @@ ENV RPC_BATCH_SIZE=100
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
   CMD curl -f http://localhost:8080/health || exit 1
 
-ENTRYPOINT ["dotnet", "UniversalBridges.Service.dll"]
+ENTRYPOINT ["dotnet", "UniversalBridges.Module.dll"]
