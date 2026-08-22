@@ -73,6 +73,12 @@
         <div id="topology" class="kcm-grid"><article><strong>Topology</strong><span class="kcm-status">CHECKING</span><small>Awaiting evidence</small></article></div>
       </section>
 
+      <section class="kcm-panel" aria-labelledby="payroll-title">
+        <span class="kcm-section-label">CRM source of truth</span>
+        <h2 id="payroll-title">Payroll readiness</h2>
+        <div id="payroll" class="kcm-grid"><article><strong>CRM payroll</strong><span class="kcm-status">CHECKING</span><small>Awaiting authenticated evidence</small></article></div>
+      </section>
+
       <section class="kcm-panel" aria-labelledby="gaps-title">
         <span class="kcm-section-label">Recovery posture</span>
         <h2 id="gaps-title">Integration gaps</h2>
@@ -93,7 +99,7 @@
   <script>
     const api='/api/ecosystem-control';let current=null;
     const escapeHtml=value=>String(value??'').replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
-    const statusClass=status=>['AVAILABLE','ACTIVE'].includes(String(status))?'AVAILABLE':['DEGRADED','MISSING','UNAVAILABLE'].includes(String(status))?'DEGRADED':'UNKNOWN';
+    const statusClass=status=>['AVAILABLE','ACTIVE'].includes(String(status))?'AVAILABLE':['DEGRADED','BLOCKED','MISSING','UNAVAILABLE'].includes(String(status))?'DEGRADED':'UNKNOWN';
     const card=(label,status,detail='')=>`<article><strong>${escapeHtml(label)}</strong><span class="kcm-status ${statusClass(status)}">${escapeHtml(status)}</span><small>${escapeHtml(detail)}</small></article>`;
     const row=(label,status,detail='')=>`<div class="kcm-row"><span>${escapeHtml(label)}</span><span><strong class="kcm-status ${statusClass(status)}">${escapeHtml(status)}</strong>${detail?`<small>${escapeHtml(detail)}</small>`:''}</span></div>`;
     const setState=(id,label,detail,state)=>{const node=document.getElementById(id);node.className=`kcm-state ${state}`;node.innerHTML=`<span>${escapeHtml(label)}</span><strong>${escapeHtml(detail)}</strong>`;};
@@ -108,6 +114,9 @@
 
       const topologyResponse=await fetch(`${api}/integration-topology?probe=true`,{credentials:'same-origin'});if(!topologyResponse.ok)throw new Error(`topology HTTP ${topologyResponse.status}`);const topologyData=await topologyResponse.json();
       topology.innerHTML=topologyData.integrations.map(item=>card(item.label,item.status,`${item.domain} - ${item.trunk} - ${item.evidence}${item.statusCode?` - HTTP ${item.statusCode}`:''}`)).join('');
+
+      const payrollResponse=await fetch('/api/bff/payroll/readiness-summary',{credentials:'same-origin',headers:{'X-Correlation-Id':current.correlationId}});if(!payrollResponse.ok)throw new Error(`CRM payroll HTTP ${payrollResponse.status}`);const payrollData=await payrollResponse.json();
+      payroll.innerHTML=payrollData.tiles.map(item=>card(item.label,item.status,item.detail)).join('');
 
       const gapResponse=await fetch(`${api}/gaps?probe=true`,{credentials:'same-origin'});if(!gapResponse.ok)throw new Error(`gaps HTTP ${gapResponse.status}`);const data=await gapResponse.json();const allGaps=[...(data.gaps||[]),...(data.peerGaps||[])];
       gaps.innerHTML=allGaps.length?allGaps.map(item=>row(item.name||item.label,item.status,item.evidence||'')).join(''):'<span class="kcm-status AVAILABLE">NO REPORTED GAPS</span>';
