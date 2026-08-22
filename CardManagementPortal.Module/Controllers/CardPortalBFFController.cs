@@ -1210,10 +1210,7 @@ public class CardPortalBFFController : ControllerBase
                         { "cardholderName", request.CardholderName ?? userEmail },
                         { "cardType", request.CardType ?? "KoreOne Black Physical" },
                         { "requestedBy", userEmail },
-                        { "isPhysical", "True" },
-                        { "omegaSecurityLevel", "PrimeSovereignInfinityPlusPlusPlus" },
-                        { "omegaCelestialUltraEnabled", "True" },
-                        { "quantumSecurityEnabled", "True" }
+                        { "isPhysical", "True" }
                     }
                 };
             }
@@ -1230,10 +1227,7 @@ public class CardPortalBFFController : ControllerBase
                         { "cardholderName", request.CardholderName ?? userEmail },
                         { "cardType", request.CardType ?? "KoreOne Black Virtual" },
                         { "requestedBy", userEmail },
-                        { "isPhysical", "False" },
-                        { "omegaSecurityLevel", "PrimeSovereignInfinityPlusPlusPlus" },
-                        { "omegaCelestialUltraEnabled", "True" },
-                        { "quantumSecurityEnabled", "True" }
+                        { "isPhysical", "False" }
                     }
                 };
             }
