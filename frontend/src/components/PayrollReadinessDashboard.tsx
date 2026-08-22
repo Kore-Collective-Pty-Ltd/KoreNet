@@ -114,6 +114,28 @@ const PayrollReadinessDashboard: React.FC = () => {
       updateTile('payroll-dependency', { state: 'yellow', detail: 'dependency surface not reachable from this view' });
     }
 
+    try {
+      const res = await fetch('/api/kcm2/payroll/readiness-summary', {
+        method: 'GET',
+        credentials: 'same-origin',
+        headers: { 'X-Correlation-Id': correlationId },
+      });
+      if (!res.ok) throw new Error(`CRM payroll readiness HTTP ${res.status}`);
+      const data = await res.json();
+      const crmTiles = Array.isArray(data?.tiles) ? data.tiles : [];
+      for (const tile of crmTiles) {
+        const state: TileState = tile.status === 'AVAILABLE' ? 'green' : tile.status === 'DEGRADED' ? 'yellow' : 'red';
+        updateTile(tile.id, { state, detail: tile.detail });
+      }
+      if (crmTiles.some((tile: { status?: string }) => tile.status === 'BLOCKED')) setBlocked(true);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : 'CRM payroll readiness unavailable';
+      for (const id of ['payroll-readiness', 'employee-records', 'benefits-links', 'mailer-readiness', 'receipt-audit']) {
+        updateTile(id, { state: 'red', detail });
+      }
+      setBlocked(true);
+    }
+
     setCheckedAt(new Date().toISOString());
   }, [correlationId, updateTile]);
 
