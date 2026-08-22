@@ -59,6 +59,7 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
     imagePrefix: 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:',
     sourceCommitPattern: /^[0-9a-f]{40}$/,
     rollbackImage: 'korenetsacr.azurecr.io/korenet/cardportal@sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c',
+    rollbackImagePattern: /^(?:korenetsacr\.azurecr\.io\/korenet\/kcm2-portal@sha256:[a-f0-9]{64}|korenetsacr\.azurecr\.io\/korenet\/cardportal@sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c)$/,
     allowedCurrentImages: ['korenetsacr.azurecr.io/korenet/cardportal:m365-20260727'],
     verificationUrls: [
       'https://kcm2.korenet.cloud/health',
