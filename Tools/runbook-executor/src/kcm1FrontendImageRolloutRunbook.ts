@@ -19,21 +19,16 @@ const DEPLOYMENT = 'kcm1-frontend';
 const CONTAINER = 'kcm1-frontend';
 const SELECTOR = 'app=kcm1-frontend';
 const PUBLIC_ORIGIN = 'https://kcm1.korenet.cloud';
-const REQUIRED_SOURCE_COMMIT = 'cadf6b5b4a141c2a9035c20f61576eb31bdd20ba';
+const REQUIRED_SOURCE_COMMIT = '5e457ddab594ea6f88db72c041e56fe965111848';
 const IMAGE = /^korenetsacr\.azurecr\.io\/korenet\/kcm1-frontend@sha256:[a-f0-9]{64}$/;
 const REQUIRED_SIGNALS = [
   'payroll-readiness',
   'KCM1 & KCM2 Payroll Readiness',
   'RB-KCM1-PAYROLL-READINESS-001',
   'STOP CONDITION',
-  '/api/trading/readiness',
-  '/api/kcm2/data-sources',
-  'Monitored datasource status',
-  'Aggregate values remain undisclosed',
-  'authenticated records remain in the Trading Platform',
-  'trading.korenet.cloud',
+  '/api/kcm2/payroll/readiness-summary',
 ];
-const FORBIDDEN_SIGNALS: string[] = [];
+const FORBIDDEN_SIGNALS = ['trading.korenet.cloud'];
 const VERIFY_ATTEMPTS = 37;
 const VERIFY_DELAY_MS = 5_000;
 
