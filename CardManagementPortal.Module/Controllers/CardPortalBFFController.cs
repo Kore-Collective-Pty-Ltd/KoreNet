@@ -5753,7 +5753,7 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/bonds/settings")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<IActionResult> GetBondSettings()
     {
         try
@@ -5761,178 +5761,35 @@ public class CardPortalBFFController : ControllerBase
             var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
-                userEmail = "bryan@korenet.cloud"; // Default for portal access
+                return Unauthorized(new { error = "USER_IDENTITY_REQUIRED" });
             }
 
-            // Generate LICK timestamp and signature for enhanced security
-            var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var lickSignature = $"LICK-BOND-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
-
-            return Ok(new
+            var client = CreateAuthenticatedClient("GovernanceAPI");
+            using var response = await client.GetAsync(
+                $"/api/bonds/settings?email={Uri.EscapeDataString(userEmail)}");
+            if (!response.IsSuccessStatusCode)
             {
-                holderKoreId = userEmail,
-                bondStatus = "ACTIVE",
-
-                // Supported Bond Types
-                bondTypes = new[]
+                return StatusCode((int)response.StatusCode, new
                 {
-                    new { type = "corporate", description = "Corporate Bonds", enabled = true, minAmount = 10000m, maxAmount = 10000000000m },
-                    new { type = "government", description = "Government Bonds", enabled = true, minAmount = 1000m, maxAmount = 100000000000m },
-                    new { type = "municipal", description = "Municipal Bonds", enabled = true, minAmount = 5000m, maxAmount = 50000000000m },
-                    new { type = "treasury", description = "Treasury Bonds", enabled = true, minAmount = 100m, maxAmount = 100000000000m },
-                    new { type = "sovereign", description = "Sovereign Bonds", enabled = true, minAmount = 100000m, maxAmount = 1000000000000m },
-                    new { type = "convertible", description = "Convertible Bonds", enabled = true, minAmount = 10000m, maxAmount = 5000000000m },
-                    new { type = "zero_coupon", description = "Zero Coupon Bonds", enabled = true, minAmount = 1000m, maxAmount = 10000000000m },
-                    new { type = "callable", description = "Callable Bonds", enabled = true, minAmount = 10000m, maxAmount = 10000000000m }
-                },
+                    error = "BOND_SETTINGS_UNAVAILABLE",
+                    source = "GovernanceAPI",
+                    statusCode = (int)response.StatusCode
+                });
+            }
 
-                // Supported Currencies
-                currencies = new[] { "USD", "EUR", "GBP", "ZAR", "CHF", "JPY", "AUD", "CAD", "SGD", "AED" },
+            var payload = await response.Content.ReadAsStringAsync();
+            using var document = JsonDocument.Parse(payload);
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                return StatusCode(502, new { error = "BOND_SETTINGS_SCHEMA_INVALID", source = "GovernanceAPI" });
+            }
 
-                // Enhanced Limits with Military-Grade Controls
-                limits = new
-                {
-                    minIssuanceAmount = 1000m,
-                    maxIssuanceAmount = 1000000000000m,
-                    minMaturityDays = 30,
-                    maxMaturityYears = 100,
-                    minInterestRate = 0.0m,
-                    maxInterestRate = 50.0m
-                },
-
-                // Interest Rate Configuration
-                interestRates = new
-                {
-                    fixedRate = new { enabled = true, minRate = 0.0m, maxRate = 25.0m },
-                    floatingRate = new { enabled = true, benchmark = "SOFR", spread = 0.5m },
-                    zeroCoupon = new { enabled = true, discountRate = true }
-                },
-
-                // Maturity Options
-                maturityOptions = new
-                {
-                    shortTerm = new { enabled = true, minDays = 30, maxDays = 365 },
-                    mediumTerm = new { enabled = true, minYears = 1, maxYears = 10 },
-                    longTerm = new { enabled = true, minYears = 10, maxYears = 30 },
-                    perpetual = new { enabled = true, callable = true }
-                },
-
-                // Security Features - Omega Celestial Sovereign Level
-                security = new
-                {
-                    omegaSecurityLevel = "OmegaCelestialSovereignUltraPrimeInfinityPlusPlusPlus",
-                    omegaCelestialEnabled = true,
-                    omegaCelestialUltraEnabled = true,
-                    omegaCelestialSovereignEnabled = true,
-                    omegaCelestialPrimeEnabled = true,
-                    quantumSecurityEnabled = true,
-                    quantumEntanglementEnabled = true,
-                    militaryGradeEncryption = true,
-                    sovereignAccessEnabled = true,
-                    omniversalAccessEnabled = true,
-                    blockchainAnchoring = true,
-                    smartContractEnforcement = true,
-                    complianceVerification = true,
-                    amlScreening = true,
-                    zeroTrustEnabled = true,
-                    aiPoweredSecurity = true
-                },
-
-                // LICK/UV Authentication - Omega Celestial Sovereign with ALL variants
-                lickAuthentication = new
-                {
-                    enabled = true,
-                    level = "OmegaCelestialSovereign",
-                    variants = new[] {
-                        // Core LICK variants
-                        "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0",
-                        // Quantum variants
-                        "omega-quantum-sovereign", "omega-celestial-prime-ultra", "omega-infinity-sovereign-prime",
-                        // Universal variants
-                        "omega-universal-omniversal", "omega-military-grade", "omega-zero-trust",
-                        // Omega Celestial variants
-                        "omega-celestial-ultra", "omega-celestial-prime", "omega-celestial-sovereign",
-                        "omega-celestial-infinity", "omega-celestial-quantum", "omega-celestial-military",
-                        // Sovereign variants
-                        "sovereign-prime", "sovereign-ultra", "sovereign-infinity", "sovereign-omniversal"
-                    },
-                    uvVariants = new[] {
-                        "UV-Prime", "UV-Omniversal", "UV-Quantum", "UV-Sentinel", "UV-Military", "UV-Sovereign",
-                        "UV-Celestial", "UV-Omega", "UV-Infinity", "UV-Universal", "UV-Zero-Trust", "UV-Biometric"
-                    },
-                    omegaCelestialVariants = new[] {
-                        "OC-Prime", "OC-Ultra", "OC-Sovereign", "OC-Infinity", "OC-Quantum", "OC-Military", "OC-Universal"
-                    },
-                    timestamp = lickTimestamp,
-                    signature = lickSignature,
-                    uvSignature = uvSignature,
-                    uvPrimeSignature = $"UV-PRIME-{Guid.NewGuid():N}",
-                    uvQuantumSignature = $"UV-QUANTUM-{Guid.NewGuid():N}",
-                    uvCelestialSignature = $"UV-CELESTIAL-{Guid.NewGuid():N}",
-                    uvOmegaSignature = $"UV-OMEGA-{Guid.NewGuid():N}",
-                    sentinelTrace = sentinelTrace,
-                    omegaTrace = $"OMEGA-{Guid.NewGuid():N}",
-                    omegaCelestialTrace = $"OMEGA-CELESTIAL-{Guid.NewGuid():N}",
-                    quantumTrace = $"QUANTUM-{Guid.NewGuid():N}",
-                    sovereignTrace = $"SOVEREIGN-{Guid.NewGuid():N}"
-                },
-
-                // Cross-Module Integration Status - Omega Celestial Sovereign
-                integration = new
-                {
-                    koreRouter = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    koreOracle = new { enabled = true, status = "active", version = "7.7.7", priceFeeds = true, omegaCelestial = true },
-                    korePulse = new { enabled = true, status = "active", version = "7.7.7", realTimeMonitoring = true, omegaCelestial = true },
-                    koreNation = new { enabled = true, status = "active", version = "7.7.7", sovereignAccess = true, omegaCelestial = true },
-                    escrowSmartContract = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    ullBroadcast = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    balkLedger = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    governanceModule = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    treasuryModule = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    complianceModule = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    koreGuard = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    koreSafe = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    koreHQ = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true },
-                    sentinelMonitor = new { enabled = true, status = "active", version = "7.7.7", omegaCelestial = true }
-                },
-
-                // Bond Features
-                features = new
-                {
-                    issuance = true,
-                    trading = true,
-                    redemption = true,
-                    couponPayments = true,
-                    callableOptions = true,
-                    convertibleOptions = true,
-                    collateralization = true,
-                    tokenization = true,
-                    fractionalOwnership = true,
-                    automatedPdfGeneration = true,
-                    certificateGeneration = true,
-                    releaseCodeGeneration = true
-                },
-
-                // Notifications
-                notifications = new
-                {
-                    issuanceAlerts = true,
-                    maturityAlerts = true,
-                    couponPaymentAlerts = true,
-                    priceAlerts = true,
-                    complianceAlerts = true,
-                    deliveryMethod = "email_sms_push"
-                },
-
-                timestamp = DateTime.UtcNow
-            });
+            return Content(document.RootElement.GetRawText(), "application/json");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error fetching bond settings");
-            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            return StatusCode(503, new { error = "BOND_SETTINGS_UNAVAILABLE", source = "GovernanceAPI" });
         }
     }
 
@@ -5947,7 +5804,7 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/bonds")]
-    [AllowAnonymous]
+    [Authorize]
     public async Task<IActionResult> GetBonds()
     {
         try
@@ -5955,23 +5812,41 @@ public class CardPortalBFFController : ControllerBase
             var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
-                userEmail = "bryan@korenet.cloud";
+                return Unauthorized(new { error = "USER_IDENTITY_REQUIRED" });
             }
 
-            // Return sample bonds data for portal display
-            var bonds = new[]
+            var client = CreateAuthenticatedClient("GovernanceAPI");
+            using var response = await client.GetAsync(
+                $"/api/bonds/portfolio?email={Uri.EscapeDataString(userEmail)}");
+            if (!response.IsSuccessStatusCode)
             {
-                new { id = "KORE-BOND-001", name = "KoreNet Corporate Bond A", faceValue = 1000000m, currency = "USD", interestRate = 5.5m, status = "active", issueDate = DateTime.UtcNow.AddMonths(-6), maturityDate = DateTime.UtcNow.AddYears(5) },
-                new { id = "KORE-BOND-002", name = "KoreNet Treasury Bond", faceValue = 5000000m, currency = "USD", interestRate = 4.25m, status = "active", issueDate = DateTime.UtcNow.AddMonths(-3), maturityDate = DateTime.UtcNow.AddYears(10) },
-                new { id = "KORE-BOND-003", name = "KoreNet Sovereign Bond", faceValue = 10000000m, currency = "EUR", interestRate = 3.75m, status = "active", issueDate = DateTime.UtcNow.AddMonths(-1), maturityDate = DateTime.UtcNow.AddYears(20) }
-            };
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = "BOND_PORTFOLIO_UNAVAILABLE",
+                    source = "GovernanceAPI",
+                    statusCode = (int)response.StatusCode
+                });
+            }
 
-            return Ok(bonds);
+            var payload = await response.Content.ReadAsStringAsync();
+            using var document = JsonDocument.Parse(payload);
+            if (document.RootElement.ValueKind == JsonValueKind.Array)
+            {
+                return Content(document.RootElement.GetRawText(), "application/json");
+            }
+            if (document.RootElement.ValueKind == JsonValueKind.Object
+                && document.RootElement.TryGetProperty("bonds", out var bonds)
+                && bonds.ValueKind == JsonValueKind.Array)
+            {
+                return Content(bonds.GetRawText(), "application/json");
+            }
+
+            return StatusCode(502, new { error = "BOND_PORTFOLIO_SCHEMA_INVALID", source = "GovernanceAPI" });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error fetching bonds");
-            return Ok(new object[] { });
+            return StatusCode(503, new { error = "BOND_PORTFOLIO_UNAVAILABLE", source = "GovernanceAPI" });
         }
     }
 
@@ -5985,7 +5860,7 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/bonds")]
-    [AllowAnonymous]
+    [Authorize(Roles = "SuperAdmin,Operations,CorporateAdmin")]
     public async Task<IActionResult> CreateBond([FromBody] JsonElement request)
     {
         try
@@ -5993,26 +5868,40 @@ public class CardPortalBFFController : ControllerBase
             var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
-                userEmail = "bryan@korenet.cloud";
+                return Unauthorized(new { error = "USER_IDENTITY_REQUIRED" });
             }
 
-            var bondId = $"KORE-BOND-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
-
-            await LogAuditEvent("BOND_CREATED", bondId, userEmail);
-
-            return Ok(new
+            var client = CreateAuthenticatedClient("GovernanceAPI");
+            using var response = await client.PostAsync(
+                "/api/bonds/issue",
+                new StringContent(request.GetRawText(), Encoding.UTF8, "application/json"));
+            if (!response.IsSuccessStatusCode)
             {
-                success = true,
-                bondId = bondId,
-                status = "active",
-                message = "Bond created successfully",
-                timestamp = DateTime.UtcNow
-            });
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = "BOND_ISSUANCE_REJECTED",
+                    source = "GovernanceAPI",
+                    statusCode = (int)response.StatusCode
+                });
+            }
+
+            var payload = await response.Content.ReadAsStringAsync();
+            if (string.IsNullOrWhiteSpace(payload))
+            {
+                return StatusCode(502, new { error = "BOND_ISSUANCE_RESPONSE_EMPTY", source = "GovernanceAPI" });
+            }
+            using var document = JsonDocument.Parse(payload);
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                return StatusCode(502, new { error = "BOND_ISSUANCE_SCHEMA_INVALID", source = "GovernanceAPI" });
+            }
+            await LogAuditEvent("BOND_ISSUANCE_ACCEPTED", "GovernanceAPI", userEmail);
+            return Content(document.RootElement.GetRawText(), "application/json");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating bond");
-            return StatusCode(500, new { error = "Internal server error" });
+            return StatusCode(503, new { error = "BOND_ISSUANCE_UNAVAILABLE", source = "GovernanceAPI" });
         }
     }
 
@@ -6025,26 +5914,15 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/bonds/custody")]
-    [AllowAnonymous]
-    public async Task<IActionResult> GetBondsCustody()
+    [Authorize]
+    public IActionResult GetBondsCustody()
     {
-        try
+        return StatusCode(501, new
         {
-            return Ok(new
-            {
-                totalBonds = 3,
-                totalValue = 16000000m,
-                securityLevel = "Military-Grade",
-                custodian = "KoreNet Custody Services",
-                blockchainVerified = true,
-                lastAudit = DateTime.UtcNow.AddDays(-7)
-            });
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error fetching bonds custody");
-            return Ok(new { totalBonds = 0, totalValue = 0m, securityLevel = "Military-Grade" });
-        }
+            error = "BOND_CUSTODY_SOURCE_NOT_CONFIGURED",
+            state = "UNAVAILABLE",
+            valuesProvided = false
+        });
     }
 
     /// <summary>
@@ -6056,19 +5934,15 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/bonds/redemption")]
-    [AllowAnonymous]
-    public async Task<IActionResult> GetBondsRedemption()
+    [Authorize]
+    public IActionResult GetBondsRedemption()
     {
-        try
+        return StatusCode(501, new
         {
-            // Return empty array - no bonds currently eligible for redemption
-            return Ok(new object[] { });
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error fetching bonds redemption");
-            return Ok(new object[] { });
-        }
+            error = "BOND_REDEMPTION_SOURCE_NOT_CONFIGURED",
+            state = "UNAVAILABLE",
+            eligibilityProvided = false
+        });
     }
 
     /// <summary>
@@ -6081,33 +5955,16 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/bonds/{bondId}/redeem")]
-    [AllowAnonymous]
-    public async Task<IActionResult> RedeemBond(string bondId)
+    [Authorize(Roles = "SuperAdmin,Operations,CorporateAdmin")]
+    public IActionResult RedeemBond(string bondId)
     {
-        try
+        return StatusCode(501, new
         {
-            var userEmail = GetEmailFromClaims();
-            if (string.IsNullOrEmpty(userEmail))
-            {
-                userEmail = "bryan@korenet.cloud";
-            }
-
-            await LogAuditEvent("BOND_REDEEMED", bondId, userEmail);
-
-            return Ok(new
-            {
-                success = true,
-                bondId = bondId,
-                status = "redeemed",
-                message = "Bond redeemed successfully",
-                timestamp = DateTime.UtcNow
-            });
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error redeeming bond");
-            return StatusCode(500, new { error = "Internal server error" });
-        }
+            error = "BOND_REDEMPTION_SOURCE_NOT_CONFIGURED",
+            state = "UNAVAILABLE",
+            bondId,
+            mutationPerformed = false
+        });
     }
 
     /// <summary>
@@ -6119,26 +5976,15 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("bff/bonds/statistics")]
-    [AllowAnonymous]
-    public async Task<IActionResult> GetBondsStatistics()
+    [Authorize]
+    public IActionResult GetBondsStatistics()
     {
-        try
+        return StatusCode(501, new
         {
-            return Ok(new
-            {
-                totalBonds = 3,
-                totalValue = 16000000m,
-                activeBonds = 3,
-                maturedBonds = 0,
-                averageInterestRate = 4.5m,
-                currency = "USD"
-            });
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error fetching bonds statistics");
-            return Ok(new { totalBonds = 0, totalValue = 0m, activeBonds = 0, maturedBonds = 0 });
-        }
+            error = "BOND_STATISTICS_SOURCE_NOT_CONFIGURED",
+            state = "UNAVAILABLE",
+            valuesProvided = false
+        });
     }
 
     // ==================== Crypto Portal Endpoints ====================
@@ -6396,7 +6242,7 @@ public class CardPortalBFFController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("bff/expert/bonds/issue")]
-    [AllowAnonymous]
+    [Authorize(Roles = "SuperAdmin,Operations,CorporateAdmin")]
     public async Task<IActionResult> IssueBondExpert([FromBody] BondIssuanceRequest request)
     {
         try
@@ -6404,104 +6250,44 @@ public class CardPortalBFFController : ControllerBase
             var userEmail = GetEmailFromClaims();
             if (string.IsNullOrEmpty(userEmail))
             {
-                userEmail = "bryan@korenet.cloud"; // Default for portal access
+                return Unauthorized(new { error = "USER_IDENTITY_REQUIRED" });
             }
 
-            // Generate LICK timestamp and signature for enhanced security
-            var lickTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            var lickSignature = $"LICK-BOND-ISSUE-{lickTimestamp:X}";
-            var uvSignature = $"UV-{Guid.NewGuid():N}";
-            var sentinelTrace = Guid.NewGuid().ToString();
-            var bondId = $"KORE-BOND-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
-            var certificateHash = $"CERT-{Guid.NewGuid():N}";
-            var releaseCode = $"RC-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString().Substring(0, 8).ToUpper()}";
-
-            var governanceClient = _httpClientFactory.CreateClient("GovernanceAPI");
+            var governanceClient = CreateAuthenticatedClient("GovernanceAPI");
 
             var bondData = new
             {
-                bondId = bondId,
                 issuer = userEmail,
                 amount = request.Amount,
                 currency = request.Currency ?? "USD",
                 maturityDate = request.MaturityDate,
                 interestRate = request.InterestRate,
-                bondType = request.BondType ?? "corporate",
-                expertLevel = true,
-                militaryGrade = true,
-                omegaSecurityLevel = "PrimeSovereignInfinityPlusPlusPlus",
-                lickAuthentication = new
-                {
-                    enabled = true,
-                    variants = new[] { "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0" },
-                    timestamp = lickTimestamp,
-                    signature = lickSignature,
-                    uvSignature = uvSignature,
-                    sentinelTrace = sentinelTrace
-                },
-                timestamp = DateTime.UtcNow
+                bondType = request.BondType ?? "corporate"
             };
 
-            var response = await governanceClient.PostAsync(
+            using var response = await governanceClient.PostAsync(
                 "/api/bonds/issue",
                 new StringContent(JsonSerializer.Serialize(bondData), Encoding.UTF8, "application/json")
             );
 
-            if (response.IsSuccessStatusCode)
+            if (!response.IsSuccessStatusCode)
             {
-                await LogAuditEvent("BOND_ISSUED", $"{request.Amount} {request.Currency}", userEmail);
-                var result = await response.Content.ReadAsStringAsync();
-                return Content(result, "application/json");
+                return StatusCode((int)response.StatusCode, new
+                {
+                    error = "BOND_ISSUANCE_REJECTED",
+                    source = "GovernanceAPI",
+                    statusCode = (int)response.StatusCode
+                });
             }
 
-            // Return comprehensive bond issuance response even if governance API is unavailable
-            await LogAuditEvent("BOND_ISSUED", $"{request.Amount} {request.Currency}", userEmail);
-
-            return Ok(new
-            {
-                success = true,
-                bondId = bondId,
-                issuer = userEmail,
-                amount = request.Amount,
-                currency = request.Currency ?? "USD",
-                maturityDate = request.MaturityDate,
-                interestRate = request.InterestRate,
-                bondType = request.BondType ?? "corporate",
-                status = "ISSUED",
-                certificateHash = certificateHash,
-                releaseCode = releaseCode,
-                security = new
-                {
-                    omegaSecurityLevel = "PrimeSovereignInfinityPlusPlusPlus",
-                    omegaCelestialUltraEnabled = true,
-                    quantumSecurityEnabled = true,
-                    militaryGradeEncryption = true,
-                    blockchainAnchored = true
-                },
-                lickAuthentication = new
-                {
-                    enabled = true,
-                    variants = new[] { "any", "uv", "omni-view", "omega-celestial", "omega-ultra-prime-infinity++", "omega-celestial-sovereign0" },
-                    timestamp = lickTimestamp,
-                    signature = lickSignature,
-                    uvSignature = uvSignature,
-                    sentinelTrace = sentinelTrace
-                },
-                integration = new
-                {
-                    escrowSmartContract = true,
-                    ullBroadcast = true,
-                    balkLedger = true,
-                    governanceModule = true,
-                    treasuryModule = true
-                },
-                timestamp = DateTime.UtcNow
-            });
+            await LogAuditEvent("BOND_ISSUANCE_ACCEPTED", $"{request.Amount} {request.Currency}", userEmail);
+            var result = await response.Content.ReadAsStringAsync();
+            return Content(result, "application/json");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error issuing bond");
-            return StatusCode(500, new { error = "Internal server error", message = ex.Message });
+            return StatusCode(503, new { error = "BOND_ISSUANCE_UNAVAILABLE", source = "GovernanceAPI" });
         }
     }
 
