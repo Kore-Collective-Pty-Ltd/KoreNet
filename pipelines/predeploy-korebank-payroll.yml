@@ -1,0 +1,39 @@
+trigger: none
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  RESOURCE_GROUP: korenetprod
+  AKS_CLUSTER: akskoreneet
+  LIVE_INVENTORY: $(Pipeline.Workspace)/korebank-payroll-live-inventory.json
+
+stages:
+  - stage: Validate
+    displayName: Validate KoreBank UMA KMA KoreChain Payroll release
+    jobs:
+      - job: PreDeployment
+        displayName: Run fail-closed OmegaFinal predeployment checks
+        steps:
+          - checkout: self
+            clean: true
+          - task: AzureCLI@2
+            displayName: Capture fresh read-only AKS inventory
+            inputs:
+              azureSubscription: $(AZURE_SERVICE_CONNECTION)
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                set -euo pipefail
+                az aks get-credentials \
+                  --resource-group "$(RESOURCE_GROUP)" \
+                  --name "$(AKS_CLUSTER)" \
+                  --overwrite-existing
+                python Scripts/generate_omegafinal_software_inventory.py \
+                  --context "$(AKS_CLUSTER)" \
+                  --output "$(LIVE_INVENTORY)"
+          - template: templates/omegafinal-validate.yml
+            parameters:
+              validateKoreBankPayrollRelease: true
+              koreBankPayrollInventoryPath: $(LIVE_INVENTORY)

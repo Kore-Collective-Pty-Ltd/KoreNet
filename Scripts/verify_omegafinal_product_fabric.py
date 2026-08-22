@@ -51,6 +51,16 @@ REQUIRED_SURFACES = {
     "teams",
     "chat.korenet.cloud",
 }
+RELEASE_SCOPE_INGRESS_HOSTS = {
+    "compliance.korenet.cloud",
+    "kcm1.korenet.cloud",
+    "kma.korenet.cloud",
+    "korebank.korenet.cloud",
+    "korechain.korenet.cloud",
+    "settlements.korenet.cloud",
+    "treasury.korenet.cloud",
+    "uma.korenet.cloud",
+}
 REQUIRED_REGULATORS = {
     "sarb",
     "pasa",
@@ -143,6 +153,29 @@ def _canonical_sha256(value: object) -> str:
     return hashlib.sha256(
         json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()
+
+
+def _validate_release_ingress_exclusivity(
+    ingresses: list[dict[str, Any]],
+) -> dict[str, list[str]]:
+    owners: dict[str, set[str]] = {host: set() for host in RELEASE_SCOPE_INGRESS_HOSTS}
+    for ingress in ingresses:
+        owner = f"{ingress.get('namespace') or 'default'}/{ingress.get('name') or ''}"
+        for host in ingress.get("hosts") or []:
+            normalized_host = str(host).strip().lower()
+            if normalized_host in owners:
+                owners[normalized_host].add(owner)
+
+    collisions = {
+        host: sorted(host_owners)
+        for host, host_owners in owners.items()
+        if len(host_owners) > 1
+    }
+    _require(
+        not collisions,
+        f"release-scope ingress ownership collision: {collisions}",
+    )
+    return {host: sorted(host_owners) for host, host_owners in sorted(owners.items())}
 
 
 def validate(repo_root: Path, contract: dict[str, Any] | None = None) -> dict[str, Any]:

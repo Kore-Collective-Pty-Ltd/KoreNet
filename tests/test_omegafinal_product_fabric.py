@@ -56,6 +56,43 @@ def test_complete_product_fabric_validates() -> None:
     }
 
 
+def test_release_scope_ingress_ownership_is_exclusive() -> None:
+    owners = verifier._validate_release_ingress_exclusivity(
+        [
+            {
+                "namespace": "default",
+                "name": "banking-portal",
+                "hosts": ["korebank.korenet.cloud"],
+            },
+            {
+                "namespace": "default",
+                "name": "treasury",
+                "hosts": ["treasury.korenet.cloud"],
+            },
+        ]
+    )
+    assert owners["korebank.korenet.cloud"] == ["default/banking-portal"]
+    assert owners["treasury.korenet.cloud"] == ["default/treasury"]
+
+
+def test_release_scope_ingress_collision_fails_closed() -> None:
+    with pytest.raises(ValueError, match="ingress ownership collision"):
+        verifier._validate_release_ingress_exclusivity(
+            [
+                {
+                    "namespace": "default",
+                    "name": "banking-portal",
+                    "hosts": ["korebank.korenet.cloud"],
+                },
+                {
+                    "namespace": "korenet",
+                    "name": "legacy-banking",
+                    "hosts": ["korebank.korenet.cloud"],
+                },
+            ]
+        )
+
+
 def test_human_ui_controls_use_rbac_or_bpm() -> None:
     document = _contract()
     assert document["governance"]["humanUi"] == {
