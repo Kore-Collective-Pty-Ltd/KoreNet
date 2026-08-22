@@ -32,7 +32,7 @@ parameters:
     pattern: "^korenetsacr\\.azurecr\\.io/korenet/kcm2-portal@sha256:[a-f0-9]{64}$"
   sourceCommit:
     required: true
-    rule: exact 40-character lowercase hex image tag
+    rule: exact reviewed 40-character lowercase source commit bound into the approval parameter hash
   rollbackImage:
     required: true
     pattern: "^(korenetsacr\\.azurecr\\.io/korenet/kcm2-portal@sha256:[a-f0-9]{64}|korenetsacr\\.azurecr\\.io/korenet/cardportal@sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c)$"
