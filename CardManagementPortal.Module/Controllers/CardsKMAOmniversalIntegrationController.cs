@@ -55,14 +55,12 @@ namespace CardManagementPortal.Module.Controllers
             [FromBody] CardsIntegrationRequest request,
             CancellationToken ct = default)
         {
-            if (IntegrationExecutionIsDisabled()) return IntegrationAdapterRequired();
-
             _logger.LogInformation(
                 "Executing Cards-KMA Omniversal Integration: Parallel={Parallel}, Rounds={Rounds}",
                 request.ParallelConcurrency, request.ExecutionRounds);
 
             var result = await _integrationService.ExecuteOmniversalIntegrationAsync(request, ct);
-            return Ok(result);
+            return IntegrationResponse(result);
         }
 
         /// <summary>
@@ -74,8 +72,6 @@ namespace CardManagementPortal.Module.Controllers
             [FromBody] CardsExecuteRoundsRequest request,
             CancellationToken ct = default)
         {
-            if (IntegrationExecutionIsDisabled()) return IntegrationAdapterRequired();
-
             _logger.LogInformation(
                 "Executing {Rounds} rounds with parallel {Concurrency}",
                 request.Rounds, request.ParallelConcurrency);
@@ -93,7 +89,7 @@ namespace CardManagementPortal.Module.Controllers
                 request.ParallelConcurrency,
                 ct);
 
-            return Ok(result);
+            return IntegrationResponse(result);
         }
 
         /// <summary>
@@ -105,8 +101,6 @@ namespace CardManagementPortal.Module.Controllers
             [FromBody] CardsExecute5xParallel80Request? request = null,
             CancellationToken ct = default)
         {
-            if (IntegrationExecutionIsDisabled()) return IntegrationAdapterRequired();
-
             _logger.LogInformation("Executing 5x Parallel 80 Cards-KMA Omniversal Integration");
 
             var integrationRequest = new CardsIntegrationRequest
@@ -125,7 +119,7 @@ namespace CardManagementPortal.Module.Controllers
             };
 
             var result = await _integrationService.ExecuteOmniversalIntegrationAsync(integrationRequest, ct);
-            return Ok(result);
+            return IntegrationResponse(result);
         }
 
         /// <summary>
@@ -136,18 +130,16 @@ namespace CardManagementPortal.Module.Controllers
             [FromBody] CardsEnhanceRequest request,
             CancellationToken ct = default)
         {
-            if (IntegrationExecutionIsDisabled()) return IntegrationAdapterRequired();
-
             _logger.LogInformation(
                 "Integrating Cards with KMA: Parallel={Concurrency}",
                 request.ParallelConcurrency);
 
             var result = await _integrationService.IntegrateWithKMAAsync(
-                request.KoreId ?? Guid.NewGuid().ToString(),
+                request.KoreId ?? string.Empty,
                 request.ParallelConcurrency,
                 ct);
 
-            return Ok(result);
+            return IntegrationResponse(result);
         }
 
         /// <summary>
@@ -158,18 +150,16 @@ namespace CardManagementPortal.Module.Controllers
             [FromBody] CardsEnhanceRequest request,
             CancellationToken ct = default)
         {
-            if (IntegrationExecutionIsDisabled()) return IntegrationAdapterRequired();
-
             _logger.LogInformation(
                 "Validating all card networks with parallel {Concurrency}",
                 request.ParallelConcurrency);
 
             var result = await _integrationService.ValidateAllCardNetworksAsync(
-                request.KoreId ?? Guid.NewGuid().ToString(),
+                request.KoreId ?? string.Empty,
                 request.ParallelConcurrency,
                 ct);
 
-            return Ok(result);
+            return IntegrationResponse(result);
         }
 
         /// <summary>
@@ -180,18 +170,16 @@ namespace CardManagementPortal.Module.Controllers
             [FromBody] CardsValidateVariantsRequest request,
             CancellationToken ct = default)
         {
-            if (IntegrationExecutionIsDisabled()) return IntegrationAdapterRequired();
-
             _logger.LogInformation(
                 "Validating all LICK variants with parallel {Concurrency}",
                 request.ParallelConcurrency);
 
             var result = await _integrationService.ValidateAllLickVariantsAsync(
-                request.KoreId ?? Guid.NewGuid().ToString(),
+                request.KoreId ?? string.Empty,
                 request.ParallelConcurrency,
                 ct);
 
-            return Ok(result);
+            return IntegrationResponse(result);
         }
 
         /// <summary>
@@ -202,18 +190,16 @@ namespace CardManagementPortal.Module.Controllers
             [FromBody] CardsValidateVariantsRequest request,
             CancellationToken ct = default)
         {
-            if (IntegrationExecutionIsDisabled()) return IntegrationAdapterRequired();
-
             _logger.LogInformation(
                 "Validating all UV variants with parallel {Concurrency}",
                 request.ParallelConcurrency);
 
             var result = await _integrationService.ValidateAllUVVariantsAsync(
-                request.KoreId ?? Guid.NewGuid().ToString(),
+                request.KoreId ?? string.Empty,
                 request.ParallelConcurrency,
                 ct);
 
-            return Ok(result);
+            return IntegrationResponse(result);
         }
 
         /// <summary>
@@ -224,18 +210,16 @@ namespace CardManagementPortal.Module.Controllers
             [FromBody] CardsCrossIntegrateRequest request,
             CancellationToken ct = default)
         {
-            if (IntegrationExecutionIsDisabled()) return IntegrationAdapterRequired();
-
             _logger.LogInformation(
                 "Cross-integrating all modules with parallel {Concurrency}",
                 request.ParallelConcurrency);
 
             var result = await _integrationService.CrossIntegrateAllModulesAsync(
-                request.KoreId ?? Guid.NewGuid().ToString(),
+                request.KoreId ?? string.Empty,
                 request.ParallelConcurrency,
                 ct);
 
-            return Ok(result);
+            return IntegrationResponse(result);
         }
 
         /// <summary>
@@ -246,18 +230,16 @@ namespace CardManagementPortal.Module.Controllers
             [FromBody] CardsMonitorRequest request,
             CancellationToken ct = default)
         {
-            if (IntegrationExecutionIsDisabled()) return IntegrationAdapterRequired();
-
             _logger.LogInformation(
                 "Monitoring all components with parallel {Concurrency}",
                 request.ParallelConcurrency);
 
             var result = await _integrationService.MonitorAllComponentsAsync(
-                request.KoreId ?? Guid.NewGuid().ToString(),
+                request.KoreId ?? string.Empty,
                 request.ParallelConcurrency,
                 ct);
 
-            return Ok(result);
+            return IntegrationResponse(result);
         }
 
         /// <summary>
@@ -276,31 +258,16 @@ namespace CardManagementPortal.Module.Controllers
         /// Health check endpoint for Cards-KMA Omniversal Integration
         /// </summary>
         [HttpGet("health")]
-        public ActionResult<object> GetHealth()
+        public async Task<ActionResult<CardsEcosystemStatus>> GetHealth(CancellationToken ct)
         {
-            return Ok(new
-            {
-                service = "Cards-KMA Omniversal Integration Service",
-                version = "7.7.7",
-                status = "adapter-required",
-                executionEnabled = false,
-                reason = "No verified external integration adapter is configured for this route family.",
-                topology = "/api/ecosystem-control/integration-topology",
-                timestamp = DateTime.UtcNow
-            });
+            var status = await _integrationService.GetEcosystemStatusAsync(ct);
+            return status.Status == "operational" ? Ok(status) : StatusCode(StatusCodes.Status503ServiceUnavailable, status);
         }
 
-        private ActionResult<CardsIntegrationResult> IntegrationAdapterRequired()
+        private ActionResult<CardsIntegrationResult> IntegrationResponse(CardsIntegrationResult result)
         {
-            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
-            {
-                error = "INTEGRATION_ADAPTER_REQUIRED",
-                message = "This endpoint is disabled until a verified adapter is configured and its downstream contract is validated.",
-                topology = "/api/ecosystem-control/integration-topology"
-            });
+            return result.Success ? Ok(result) : StatusCode(StatusCodes.Status502BadGateway, result);
         }
-
-        private static bool IntegrationExecutionIsDisabled() => true;
     }
 
     #region Request Models
