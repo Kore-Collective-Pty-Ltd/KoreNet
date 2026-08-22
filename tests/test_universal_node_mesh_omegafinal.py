@@ -45,8 +45,39 @@ def test_central_template_has_requested_storage_and_node_counts() -> None:
     assert "replicas: 7" in template
     assert "kind: Ingress" not in template
     assert "readOnlyRootFilesystem: true" in template
+    nodepool = (ROOT / "infra/bicep/universal-core-regional-nodepool.bicep").read_text()
+    assert "Microsoft.ContainerService/managedClusters/agentPools@2024-05-01" in nodepool
+    assert "korenet.cloud/workload=universal-core:NoSchedule" in nodepool
+    assert "enableAutoScaling: true" in nodepool
     assert "runAsNonRoot: true" in template
     assert "TRANSPORT_VERIFIED_ADAPTER_REQUIRED" in template
+
+
+def test_six_regional_core_groups_are_exact_and_capacity_grounded() -> None:
+    allocation = json.loads(
+        (ROOT / "config/fleet/universal-core-regional-allocation.omegafinal.json").read_text()
+    )
+    regions = allocation["regions"]
+    assert len(regions) == 6
+    assert allocation["totalCoreReplicas"] == 6
+    assert allocation["totalUniversalNodeReplicas"] == 42
+    assert allocation["totalRequestedStorageTiB"] == 192
+    assert len({region["cluster"] for region in regions}) == 6
+    assert all(region["workloadIdentityEnabled"] for region in regions)
+    assert all(region["premiumZrsFileStorage"] for region in regions)
+    dedicated = [region for region in regions if region["requiresDedicatedPool"]]
+    assert [region["cluster"] for region in dedicated] == ["akskoreneet-australiaeast"]
+    assert dedicated[0]["dedicatedPool"]["name"] == "uvcore"
+
+    template = (ROOT / "Infrastructure/blockchain/universal-core-regional.template.yaml").read_text()
+    assert template.count("storage: 16Ti") == 2
+    assert "replicas: 1" in template
+    assert "replicas: 7" in template
+    assert "requests: { cpu: \"1\", memory: 2Gi }" in template
+    assert "requests: { cpu: 500m, memory: 1Gi }" in template
+    assert "kind: Ingress" not in template
+    assert "LoadBalancer" not in template
+    assert "readOnlyRootFilesystem: true" in template
 
 
 def test_validator_runtime_is_fail_closed_topology_module() -> None:
@@ -84,13 +115,17 @@ def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(tmp_path: P
     assert report["regionalClusters"] == 38
     assert report["declaredMainnets"] == 99
     assert report["requestedMainnets"] == 109
+    assert report["regionalCoreGroups"] == 6
+    assert report["regionalCoreReplicas"] == 6
+    assert report["regionalUniversalNodeReplicas"] == 42
+    assert report["regionalStorageTiB"] == 192
     assert any("requested target is 109" in blocker for blocker in report["blockers"])
     assert any("quorum has no verified RPC endpoint" in blocker for blocker in report["blockers"])
     assert any("hyperledger_besu has no verified RPC endpoint" in blocker for blocker in report["blockers"])
     assert any("uses cluster-local endpoint bitcoin-validator" in blocker for blocker in report["blockers"])
 
     manifests = sorted(tmp_path.glob("*.yaml"))
-    assert len(manifests) == 39
+    assert len(manifests) == 45
     for manifest in manifests:
         text = manifest.read_text()
         assert re.search(r"__[A-Z0-9_]+__", text) is None
@@ -131,6 +166,7 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert "production-build" in workflow
     assert "ubuntu-latest" not in workflow
     assert workflow.count("runs-on: self-hosted") == 2
+    assert "universal-core-regional-nodepool.bicep" in workflow
     assert "CONFIRM RUNBOOK EXECUTION: RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001" in workflow
 
     runbook = yaml.safe_load(
@@ -140,3 +176,7 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert runbook["pnrPreflightRequired"] is True
     assert runbook["financialAuthority"] is False
     assert runbook["intent"]["regionalValidators"]["replicas"] == 77
+    assert runbook["intent"]["regionalCoreGroups"]["groups"] == 6
+    assert runbook["intent"]["regionalCoreGroups"]["coreNodes"] == 6
+    assert runbook["intent"]["regionalCoreGroups"]["universalNodes"] == 42
+    assert runbook["intent"]["regionalCoreGroups"]["totalStorage"] == "192Ti"
