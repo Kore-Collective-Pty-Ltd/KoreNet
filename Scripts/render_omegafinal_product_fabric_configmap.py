@@ -38,6 +38,7 @@ def render(repo_root: Path, namespace: str) -> dict[str, object]:
             "annotations": {
                 "korenet.io/validated-products": str(validation["products"]),
                 "korenet.io/validated-trunks": str(validation["trunks"]),
+                "korenet.io/validated-control-routes": str(validation["controlRoutes"]),
                 "korenet.io/software-inventory-sha256": software["payloadSha256"],
                 "korenet.io/observed-workloads": str(software["counts"]["workloads"]),
                 "korenet.io/physical-equipment-status": validation[
