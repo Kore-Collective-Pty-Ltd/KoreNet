@@ -1,0 +1,84 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace KoreOracle.Module.Services;
+
+public sealed record OraclePriceSample(decimal Price, DateTime Timestamp);
+public sealed record OracleMarketSnapshot(string Symbol, decimal Last, decimal Bid, decimal Ask, decimal Volume24h, decimal High24h, decimal Low24h, decimal Open24h, string Source, DateTime Timestamp);
+public sealed class OracleProviderException(string message, Exception? innerException = null) : Exception(message, innerException);
+
+public interface IOracleProviderClient
+{
+    Task<IReadOnlyList<OraclePriceSample>> GetPriceSamplesAsync(string assetPair, CancellationToken cancellationToken);
+    Task<OraclePriceSample> GetHistoricalPriceAsync(string assetPair, DateTime timestamp, CancellationToken cancellationToken);
+    Task<OracleMarketSnapshot> GetMarketDataAsync(string symbol, CancellationToken cancellationToken);
+    Task<decimal> GetExchangeRateAsync(string fromCurrency, string toCurrency, CancellationToken cancellationToken);
+}
+
+public sealed partial class OracleProviderClient(IHttpClientFactory httpClientFactory) : IOracleProviderClient
+{
+    public async Task<IReadOnlyList<OraclePriceSample>> GetPriceSamplesAsync(string assetPair, CancellationToken cancellationToken)
+    {
+        using var response = await httpClientFactory.CreateClient("KoreOracle.Kraken").GetAsync($"OHLC?pair={Uri.EscapeDataString(NormalizeAssetPair(assetPair))}&interval=1", cancellationToken);
+        using var document = await ReadProviderResponseAsync(response, "Kraken OHLC", cancellationToken);
+        var rows = GetKrakenResult(document.RootElement).EnumerateArray().ToArray();
+        if (rows.Length < 3) throw new OracleProviderException($"Kraken returned only {rows.Length} samples for {assetPair}");
+        return rows.TakeLast(10).Select(ParseOhlcSample).ToArray();
+    }
+
+    public async Task<OraclePriceSample> GetHistoricalPriceAsync(string assetPair, DateTime timestamp, CancellationToken cancellationToken)
+    {
+        timestamp = timestamp.Kind == DateTimeKind.Unspecified ? DateTime.SpecifyKind(timestamp, DateTimeKind.Utc) : timestamp.ToUniversalTime();
+        var since = new DateTimeOffset(timestamp.AddMinutes(-1)).ToUnixTimeSeconds();
+        using var response = await httpClientFactory.CreateClient("KoreOracle.Kraken").GetAsync($"OHLC?pair={Uri.EscapeDataString(NormalizeAssetPair(assetPair))}&interval=1&since={since}", cancellationToken);
+        using var document = await ReadProviderResponseAsync(response, "Kraken historical OHLC", cancellationToken);
+        var samples = GetKrakenResult(document.RootElement).EnumerateArray().Select(ParseOhlcSample).ToArray();
+        if (samples.Length == 0) throw new OracleProviderException($"Kraken returned no historical samples for {assetPair}");
+        return samples.MinBy(sample => Math.Abs((sample.Timestamp - timestamp).Ticks))!;
+    }
+
+    public async Task<OracleMarketSnapshot> GetMarketDataAsync(string symbol, CancellationToken cancellationToken)
+    {
+        using var response = await httpClientFactory.CreateClient("KoreOracle.Kraken").GetAsync($"Ticker?pair={Uri.EscapeDataString(NormalizeAssetPair(symbol))}", cancellationToken);
+        using var document = await ReadProviderResponseAsync(response, "Kraken ticker", cancellationToken);
+        var ticker = GetKrakenResult(document.RootElement);
+        return new(symbol.ToUpperInvariant(), ParseDecimal(ticker.GetProperty("c")[0]), ParseDecimal(ticker.GetProperty("b")[0]), ParseDecimal(ticker.GetProperty("a")[0]), ParseDecimal(ticker.GetProperty("v")[1]), ParseDecimal(ticker.GetProperty("h")[1]), ParseDecimal(ticker.GetProperty("l")[1]), ParseDecimal(ticker.GetProperty("o")), "Kraken", DateTime.UtcNow);
+    }
+
+    public async Task<decimal> GetExchangeRateAsync(string fromCurrency, string toCurrency, CancellationToken cancellationToken)
+    {
+        var from = NormalizeCurrency(fromCurrency); var to = NormalizeCurrency(toCurrency);
+        if (from == to) return 1m;
+        using var response = await httpClientFactory.CreateClient("KoreOracle.Coinbase").GetAsync($"exchange-rates?currency={Uri.EscapeDataString(from)}", cancellationToken);
+        using var document = await ReadProviderResponseAsync(response, "Coinbase exchange rates", cancellationToken);
+        if (!document.RootElement.GetProperty("data").GetProperty("rates").TryGetProperty(to, out var rateElement)) throw new OracleProviderException($"Coinbase returned no {from}/{to} rate");
+        var rate = ParseDecimal(rateElement);
+        if (rate <= 0) throw new OracleProviderException($"Coinbase returned a non-positive {from}/{to} rate");
+        return rate;
+    }
+
+    private static async Task<JsonDocument> ReadProviderResponseAsync(HttpResponseMessage response, string provider, CancellationToken cancellationToken)
+    {
+        if (!response.IsSuccessStatusCode) throw new OracleProviderException($"{provider} returned HTTP {(int)response.StatusCode}");
+        try { return await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken); }
+        catch (JsonException exception) { throw new OracleProviderException($"{provider} returned malformed JSON", exception); }
+    }
+
+    private static JsonElement GetKrakenResult(JsonElement root)
+    {
+        var errors = root.GetProperty("error");
+        if (errors.GetArrayLength() > 0) throw new OracleProviderException($"Kraken rejected the request: {errors[0].GetString()}");
+        foreach (var property in root.GetProperty("result").EnumerateObject()) if (!property.NameEquals("last")) return property.Value;
+        throw new OracleProviderException("Kraken response did not contain a result payload");
+    }
+
+    private static OraclePriceSample ParseOhlcSample(JsonElement row) => row.GetArrayLength() >= 5 && row[0].TryGetInt64(out var seconds)
+        ? new(ParseDecimal(row[4]), DateTimeOffset.FromUnixTimeSeconds(seconds).UtcDateTime)
+        : throw new OracleProviderException("Kraken returned a malformed OHLC sample");
+    private static decimal ParseDecimal(JsonElement element) => decimal.TryParse(element.ValueKind == JsonValueKind.String ? element.GetString() : element.GetRawText(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : throw new OracleProviderException("Provider returned a non-numeric value");
+    private static string NormalizeAssetPair(string value) { var normalized = Uri.UnescapeDataString(value).Trim().ToUpperInvariant(); if (!AssetPairPattern().IsMatch(normalized)) throw new ArgumentException("Asset pair must use BASE/QUOTE format", nameof(value)); var parts = normalized.Split('/'); return $"{(parts[0] == "BTC" ? "XBT" : parts[0])}{parts[1]}"; }
+    private static string NormalizeCurrency(string value) { var normalized = value.Trim().ToUpperInvariant(); return CurrencyPattern().IsMatch(normalized) ? normalized : throw new ArgumentException("Currency must be a three-letter ISO code", nameof(value)); }
+    [GeneratedRegex("^[A-Z0-9]{2,10}/[A-Z0-9]{2,10}$", RegexOptions.CultureInvariant)] private static partial Regex AssetPairPattern();
+    [GeneratedRegex("^[A-Z]{3}$", RegexOptions.CultureInvariant)] private static partial Regex CurrencyPattern();
+}
