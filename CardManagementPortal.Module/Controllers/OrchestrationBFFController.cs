@@ -69,39 +69,69 @@ public class OrchestrationBFFController : ControllerBase
         return client;
     }
 
-    private IActionResult EmptyUpstreamResponse(string operation, string source) =>
-        StatusCode(StatusCodes.Status502BadGateway, new
-        {
-            error = "UPSTREAM_RESPONSE_EMPTY",
-            operation,
-            source,
-            success = false
-        });
+    private string GetCorrelationId()
+    {
+        var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault();
+        correlationId = string.IsNullOrWhiteSpace(correlationId)
+            ? Guid.NewGuid().ToString()
+            : correlationId;
+        Response.Headers["X-Correlation-Id"] = correlationId;
+        return correlationId;
+    }
 
-    private new IActionResult Content(string content, string contentType)
+    private IActionResult UpstreamFailure(
+        HttpResponseMessage response,
+        string source,
+        string error,
+        string responseBody)
+    {
+        return StatusCode((int)response.StatusCode, new
+        {
+            error,
+            source,
+            correlationId = GetCorrelationId(),
+            details = string.IsNullOrWhiteSpace(responseBody) ? response.ReasonPhrase : responseBody
+        });
+    }
+
+    private IActionResult EmptyUpstreamResponse(string source)
+    {
+        return StatusCode(StatusCodes.Status502BadGateway, new
+        {
+            error = "UPSTREAM_EMPTY_RESPONSE",
+            source,
+            correlationId = GetCorrelationId()
+        });
+    }
+
+    private IActionResult ValidatedJsonResponse(HttpResponseMessage response, string source, string content)
     {
         if (string.IsNullOrWhiteSpace(content))
         {
-            return EmptyUpstreamResponse("orchestration-response", "downstream-service");
+            return StatusCode(StatusCodes.Status502BadGateway, new
+            {
+                error = "UPSTREAM_RESPONSE_EMPTY",
+                source,
+                correlationId = GetCorrelationId()
+            });
         }
 
-        if (string.Equals(contentType, "application/json", StringComparison.OrdinalIgnoreCase))
+        try
         {
-            try
+            using var document = JsonDocument.Parse(content);
+        }
+        catch (JsonException exception)
+        {
+            _logger.LogError(exception, "Invalid upstream JSON. Source={Source} CorrelationId={CorrelationId}", source, GetCorrelationId());
+            return StatusCode(StatusCodes.Status502BadGateway, new
             {
-                using var _ = JsonDocument.Parse(content);
-            }
-            catch (JsonException)
-            {
-                return StatusCode(StatusCodes.Status502BadGateway, new
-                {
-                    error = "UPSTREAM_RESPONSE_INVALID_JSON",
-                    source = "downstream-service",
-                    success = false
-                });
-            }
+                error = "UPSTREAM_RESPONSE_INVALID_JSON",
+                source,
+                correlationId = GetCorrelationId()
+            });
         }
 
+        var contentType = response.Content.Headers.ContentType?.ToString() ?? "application/json";
         return base.Content(content, contentType);
     }
 
@@ -114,39 +144,35 @@ public class OrchestrationBFFController : ControllerBase
     {
         try
         {
+            if (request is null || string.IsNullOrWhiteSpace(request.OrchestrationType))
+            {
+                return BadRequest(new { error = "ORCHESTRATION_TYPE_REQUIRED" });
+            }
             var userEmail = User.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
             var userId = User.Claims.FirstOrDefault(c => c.Type == "sub")?.Value;
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return Unauthorized(new { error = "USER_IDENTITY_REQUIRED" });
+            }
+            var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
 
-            _logger.LogInformation("Executing orchestration for user {Email}, type {Type}", userEmail, request.OrchestrationType);
+            _logger.LogInformation(
+                "Executing orchestration. CorrelationId={CorrelationId} User={Email} Type={Type}",
+                correlationId,
+                userEmail,
+                request.OrchestrationType);
 
             var orchestratorClient = CreateAuthenticatedClient("KoreOrchestratorAPI");
             
             var orchestrationPayload = new
             {
-                requestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                requestId = Guid.NewGuid().ToString(),
+                correlationId,
+                causationId = Request.Headers["X-Causation-Id"].FirstOrDefault(),
                 userId = userId,
                 userEmail = userEmail,
-                level = "PrimeSovereignInfinityPlusPlusPlus",
                 orchestrationType = request.OrchestrationType,
-                enableBlockchainIntegration = true,
-                enableCrossLevelIntegration = true,
-                enableCrossModuleIntegration = true,
-                enableAIIntegration = true,
-                enableKorePulseIntegration = true,
-                enableKoreIDIntegration = true,
-                enableKoreRouterIntegration = true,
-                enableKoreNowIntegration = true,
-                enablePassportIntegration = true,
-                enableSymbolicIntegration = true,
-                enableOmegaCelestialUltra = true,
-                enableQuantumSecurity = true,
-                enableSovereignMode = true,
-                omegaSecurityLevel = "PrimeSovereignInfinityPlusPlusPlus",
-                lickEnabled = true,
-                uvEnabled = true,
-                omnivisionEnabled = true,
-                omegaCelestialUltraEnabled = true,
-                parameters = request.Parameters
+                parameters = request.Parameters ?? new Dictionary<string, object>()
             };
 
             var response = await orchestratorClient.PostAsync(
@@ -162,7 +188,7 @@ public class OrchestrationBFFController : ControllerBase
             }
 
             var result = await response.Content.ReadAsStringAsync();
-            return Content(result, "application/json");
+            return ValidatedJsonResponse(response, "KoreOrchestratorAPI", result);
         }
         catch (Exception ex)
         {
@@ -211,18 +237,7 @@ public class OrchestrationBFFController : ControllerBase
             
             var payload = new
             {
-                routingData = request.RoutingData,
-                optimizationStrategy = "ai_powered",
-                loadBalancing = true,
-                intelligentFailover = true,
-                crossModuleRouting = true,
-                performanceMonitoring = true,
-                omegaSecurityLevel = "PrimeSovereignInfinityPlusPlusPlus",
-                enableOmegaCelestialUltra = true,
-                enableQuantumSecurity = true,
-                lickEnabled = true,
-                uvEnabled = true,
-                omnivisionEnabled = true
+                routingData = request.RoutingData
             };
 
             var response = await orchestratorClient.PostAsync(
@@ -234,11 +249,11 @@ public class OrchestrationBFFController : ControllerBase
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError("Intelligent routing failed with status {StatusCode}: {Error}", response.StatusCode, result);
-                return StatusCode((int)response.StatusCode, new { error = "Intelligent routing failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+                return UpstreamFailure(response, "KoreOrchestratorAPI", "INTELLIGENT_ROUTING_FAILED", result);
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return EmptyUpstreamResponse("intelligent-routing", "KoreOrchestratorAPI");
+                return EmptyUpstreamResponse("KoreOrchestratorAPI");
             }
             return Content(result, "application/json");
         }
@@ -277,11 +292,11 @@ public class OrchestrationBFFController : ControllerBase
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError("Oracle enrichment failed with status {StatusCode}: {Error}", response.StatusCode, result);
-                return StatusCode((int)response.StatusCode, new { error = "Oracle enrichment failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+                return UpstreamFailure(response, "KoreOracleAPI", "ORACLE_ENRICHMENT_FAILED", result);
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return EmptyUpstreamResponse("oracle-enrichment", "KoreOracleAPI");
+                return EmptyUpstreamResponse("KoreOracleAPI");
             }
             return Content(result, "application/json");
         }
@@ -306,6 +321,11 @@ public class OrchestrationBFFController : ControllerBase
             var userEmail = User.Claims.FirstOrDefault(c => c.Type == "email")?.Value;
             var koreId = User.Claims.FirstOrDefault(c => c.Type == "kore_id")?.Value;
 
+            if (string.IsNullOrWhiteSpace(koreId) && string.IsNullOrWhiteSpace(request.KoreId))
+            {
+                return BadRequest(new { error = "KORE_ID_REQUIRED", correlationId = GetCorrelationId() });
+            }
+
             _logger.LogInformation("Issuing sovereign passport for {Email}", userEmail);
 
             var orchestratorClient = CreateAuthenticatedClient("KoreOrchestratorAPI");
@@ -313,9 +333,7 @@ public class OrchestrationBFFController : ControllerBase
             var payload = new
             {
                 koreId = koreId ?? request.KoreId,
-                verifiableCredentials = true,
-                biometricRequired = request.BiometricRequired,
-                crossReferenceCheck = true
+                biometricRequired = request.BiometricRequired
             };
 
             var response = await orchestratorClient.PostAsync(
@@ -327,11 +345,11 @@ public class OrchestrationBFFController : ControllerBase
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError("Passport issuance failed with status {StatusCode}: {Error}", response.StatusCode, result);
-                return StatusCode((int)response.StatusCode, new { error = "Passport issuance failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+                return UpstreamFailure(response, "KoreOrchestratorAPI", "PASSPORT_ISSUANCE_FAILED", result);
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return EmptyUpstreamResponse("passport-issuance", "KoreOrchestratorAPI");
+                return EmptyUpstreamResponse("passport-issuance");
             }
             return Content(result, "application/json");
         }
@@ -367,11 +385,11 @@ public class OrchestrationBFFController : ControllerBase
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError("Citizenship validation failed with status {StatusCode}: {Error}", response.StatusCode, result);
-                return StatusCode((int)response.StatusCode, new { error = "Citizenship validation failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+                return UpstreamFailure(response, "KoreNationAPI", "CITIZENSHIP_VALIDATION_FAILED", result);
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return EmptyUpstreamResponse("citizenship-validation", "KoreNationAPI");
+                return EmptyUpstreamResponse("KoreNationAPI");
             }
             return Content(result, "application/json");
         }
@@ -417,11 +435,11 @@ public class OrchestrationBFFController : ControllerBase
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError("Escrow creation failed with status {StatusCode}: {Error}", response.StatusCode, result);
-                return StatusCode((int)response.StatusCode, new { error = "Escrow creation failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+                return UpstreamFailure(response, "KoreOrchestratorAPI", "ESCROW_CREATION_FAILED", result);
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return EmptyUpstreamResponse("escrow-create", "KoreOrchestratorAPI");
+                return EmptyUpstreamResponse("KoreOrchestratorAPI");
             }
             return Content(result, "application/json");
         }
@@ -458,11 +476,11 @@ public class OrchestrationBFFController : ControllerBase
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError("Escrow release failed with status {StatusCode}: {Error}", response.StatusCode, result);
-                return StatusCode((int)response.StatusCode, new { error = "Escrow release failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+                return UpstreamFailure(response, "EscrowAPI", "ESCROW_RELEASE_FAILED", result);
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return EmptyUpstreamResponse("escrow-release", "EscrowAPI");
+                return EmptyUpstreamResponse("EscrowAPI");
             }
             return Content(result, "application/json");
         }
@@ -509,11 +527,11 @@ public class OrchestrationBFFController : ControllerBase
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError("Blockchain transaction failed with status {StatusCode}: {Error}", response.StatusCode, result);
-                return StatusCode((int)response.StatusCode, new { error = "Blockchain transaction failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+                return UpstreamFailure(response, "KoreOrchestratorAPI", "BLOCKCHAIN_TRANSACTION_FAILED", result);
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return EmptyUpstreamResponse("blockchain-execute", "KoreOrchestratorAPI");
+                return EmptyUpstreamResponse("KoreOrchestratorAPI");
             }
             return Content(result, "application/json");
         }
@@ -538,11 +556,11 @@ public class OrchestrationBFFController : ControllerBase
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError("Blockchain status fetch failed with status {StatusCode}: {Error}", response.StatusCode, result);
-                return StatusCode((int)response.StatusCode, new { error = "Blockchain status fetch failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+                return UpstreamFailure(response, "BlockchainAPI", "BLOCKCHAIN_STATUS_FETCH_FAILED", result);
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return EmptyUpstreamResponse("blockchain-status", "BlockchainAPI");
+                return EmptyUpstreamResponse("BlockchainAPI");
             }
             return Content(result, "application/json");
         }
@@ -584,11 +602,11 @@ public class OrchestrationBFFController : ControllerBase
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError("Instant processing failed with status {StatusCode}: {Error}", response.StatusCode, result);
-                return StatusCode((int)response.StatusCode, new { error = "Instant processing failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+                return UpstreamFailure(response, "KoreOrchestratorAPI", "INSTANT_PROCESSING_FAILED", result);
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return EmptyUpstreamResponse("instant-processing", "KoreOrchestratorAPI");
+                return EmptyUpstreamResponse("KoreOrchestratorAPI");
             }
             return Content(result, "application/json");
         }
@@ -740,11 +758,11 @@ public class OrchestrationBFFController : ControllerBase
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError("Request validation failed with status {StatusCode}: {Error}", response.StatusCode, result);
-                return StatusCode((int)response.StatusCode, new { error = "Request validation failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+                return UpstreamFailure(response, "KoreOrchestratorAPI", "REQUEST_VALIDATION_FAILED", result);
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return EmptyUpstreamResponse("request-validation", "KoreOrchestratorAPI");
+                return EmptyUpstreamResponse("KoreOrchestratorAPI");
             }
             return Content(result, "application/json");
         }
@@ -797,19 +815,11 @@ public class OrchestrationBFFController : ControllerBase
 
             return Ok(new
             {
+                correlationId = GetCorrelationId(),
+                source = "ServiceHealthProbes",
                 timestamp = DateTime.UtcNow,
                 services = status,
-                overallHealth = status.Values.All(h => h) ? "healthy" : "degraded",
-                integrationStatus = new
-                {
-                    crossModuleIntegration = "enabled",
-                    crossLevelIntegration = "enabled",
-                    blockchainIntegration = "enabled",
-                    aiIntegration = "enabled",
-                    symbolicIntegration = "enabled",
-                    universalCapabilities = "enabled",
-                    omniversalCapabilities = "enabled"
-                }
+                overallHealth = status.Values.All(h => h) ? "healthy" : "degraded"
             });
         }
         catch (Exception ex)
@@ -851,11 +861,11 @@ public class OrchestrationBFFController : ControllerBase
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError("Cross-module coordination failed with status {StatusCode}: {Error}", response.StatusCode, result);
-                return StatusCode((int)response.StatusCode, new { error = "Cross-module coordination failed", details = string.IsNullOrWhiteSpace(result) ? response.ReasonPhrase : result });
+                return UpstreamFailure(response, "KoreOrchestratorAPI", "CROSS_MODULE_COORDINATION_FAILED", result);
             }
             if (string.IsNullOrWhiteSpace(result))
             {
-                return EmptyUpstreamResponse("cross-module-coordination", "KoreOrchestratorAPI");
+                return EmptyUpstreamResponse("KoreOrchestratorAPI");
             }
             return Content(result, "application/json");
         }
