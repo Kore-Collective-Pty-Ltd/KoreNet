@@ -94,6 +94,10 @@ PYEOF
 
 start_bitcoin() {
     if [ "$(is_chain_enabled bitcoin)" = "true" ]; then
+        if [ -z "${BITCOIN_RPC_PASSWORD:-}" ]; then
+            error "BITCOIN_RPC_PASSWORD is required"
+            return 1
+        fi
         log "Starting Bitcoin validator..."
         bitcoind \
             -datadir=/var/lib/bitcoin \
@@ -105,7 +109,7 @@ start_bitcoin() {
             -par=32 \
             -maxconnections=500 \
             -rpcuser=validator \
-            -rpcpassword=S!exy123!@# \
+            -rpcpassword="${BITCOIN_RPC_PASSWORD}" \
             -rpcallowip=0.0.0.0/0 \
             -rpcbind=0.0.0.0 \
             -printtoconsole=0
@@ -230,7 +234,7 @@ health_check() {
     
     if [ "$(is_chain_enabled bitcoin)" = "true" ]; then
         total=$((total + 1))
-        if bitcoin-cli -rpcuser=validator -rpcpassword=S!exy123!@# getblockchaininfo &>/dev/null; then
+        if [ -n "${BITCOIN_RPC_PASSWORD:-}" ] && bitcoin-cli -rpcuser=validator -rpcpassword="${BITCOIN_RPC_PASSWORD}" getblockchaininfo &>/dev/null; then
             healthy=$((healthy + 1))
             info "✓ Bitcoin validator healthy"
         else
