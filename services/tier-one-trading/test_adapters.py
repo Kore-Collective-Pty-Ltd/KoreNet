@@ -104,6 +104,43 @@ def test_market_panel_uses_workload_identity_and_koreoracle_summary(monkeypatch)
     assert result.status == "AVAILABLE"
 
 
+def test_source_panel_selects_one_record_from_project_inventory(monkeypatch):
+    monkeypatch.setenv("TIER_ONE_DATA_SOURCES_URL", "https://kcm2.example")
+    monkeypatch.setenv("TIER_ONE_ALLOWED_UPSTREAM_HOSTS", "kcm2.example")
+    payload = {
+        "dataSources": [
+            {"key": "crm", "name": "CRM", "state": "CONFIGURED"},
+            {"key": "ncd", "name": "NCD", "state": "CONFIGURED"},
+        ]
+    }
+    session = Session(get_response=Response(payload))
+
+    result = TierOneUpstreamAdapter(session).read_panel("source-crm", "corr-source")
+
+    assert result.status == "AVAILABLE"
+    assert result.data == payload["dataSources"][0]
+    assert session.calls[0][1] == (
+        "https://kcm2.example/api/ecosystem-control/project-inventory"
+    )
+
+
+def test_source_panel_fails_closed_for_missing_or_invalid_inventory(monkeypatch):
+    monkeypatch.setenv("TIER_ONE_DATA_SOURCES_URL", "https://kcm2.example")
+    monkeypatch.setenv("TIER_ONE_ALLOWED_UPSTREAM_HOSTS", "kcm2.example")
+
+    invalid = TierOneUpstreamAdapter(
+        Session(get_response=Response({"sources": []}))
+    ).read_panel("source-crm", "corr-invalid")
+    missing = TierOneUpstreamAdapter(
+        Session(get_response=Response({"dataSources": []}))
+    ).read_panel("source-crm", "corr-missing")
+
+    assert invalid.status == "UNAVAILABLE"
+    assert invalid.reason == "UPSTREAM_SOURCE_SCHEMA_INVALID"
+    assert missing.status == "UNAVAILABLE"
+    assert missing.reason == "UPSTREAM_SOURCE_NOT_FOUND"
+
+
 def test_mint_is_only_a_bpm_proposal(monkeypatch):
     monkeypatch.setenv("TIER_ONE_BPM_URL", "https://bpm.example")
     monkeypatch.setenv("TIER_ONE_ALLOWED_UPSTREAM_HOSTS", "bpm.example")
