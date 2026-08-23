@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import subprocess
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -121,16 +122,33 @@ def verify_configmap(document: dict[str, Any], expected_sha256: str) -> None:
     validate_contract(payload.encode("utf-8"), expected_sha256)
 
 
-def create_args(contract_path: Path, dry_run: bool) -> list[str]:
+def build_configmap_manifest(
+    payload: str, source_commit: str, contract_sha256: str
+) -> dict[str, Any]:
+    return {
+        "apiVersion": "v1",
+        "kind": "ConfigMap",
+        "metadata": {
+            "name": CONFIG_MAP,
+            "namespace": NAMESPACE,
+            "annotations": {
+                "korenet.io/source-commit": source_commit,
+                "korenet.io/contract-sha256": contract_sha256,
+            },
+        },
+        "immutable": True,
+        "data": {CONTRACT_KEY: payload},
+    }
+
+
+def create_args(manifest_path: Path, dry_run: bool) -> list[str]:
     args = [
         "kubectl",
         "-n",
         NAMESPACE,
         "create",
-        "configmap",
-        CONFIG_MAP,
-        f"--from-file={CONTRACT_KEY}={contract_path}",
-        "--immutable",
+        "-f",
+        str(manifest_path),
         "-o",
         "json",
     ]
@@ -164,6 +182,9 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
     contract_path = repo_root / CONTRACT_PATH
     payload = contract_path.read_bytes()
     validate_contract(payload, expected_sha256)
+    manifest = build_configmap_manifest(
+        payload.decode("utf-8"), source_commit, expected_sha256
+    )
 
     existing = get_configmap()
     if existing is not None:
@@ -179,26 +200,32 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
         )
         return 0
 
-    dry_run = run(create_args(contract_path, True))
-    if dry_run.returncode != 0:
-        raise RunbookError(
-            f"server-side dry-run failed: {(dry_run.stderr or dry_run.stdout)[-2000:]}"
-        )
-    if parameters.get("execute") is not True:
-        emit(
-            "COMPLETED",
-            correlation_id,
-            "server-side dry-run passed",
-            mode="DRY_RUN",
-            namespace=NAMESPACE,
-            configMap=CONFIG_MAP,
-            contractSha256=expected_sha256,
-        )
-        return 0
+    with tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", suffix=".json", delete=False
+    ) as manifest_file:
+        json.dump(manifest, manifest_file, separators=(",", ":"))
+        manifest_path = Path(manifest_file.name)
 
     created_uid: str | None = None
     try:
-        applied = run(create_args(contract_path, False))
+        dry_run = run(create_args(manifest_path, True))
+        if dry_run.returncode != 0:
+            raise RunbookError(
+                f"server-side dry-run failed: {(dry_run.stderr or dry_run.stdout)[-2000:]}"
+            )
+        if parameters.get("execute") is not True:
+            emit(
+                "COMPLETED",
+                correlation_id,
+                "server-side dry-run passed",
+                mode="DRY_RUN",
+                namespace=NAMESPACE,
+                configMap=CONFIG_MAP,
+                contractSha256=expected_sha256,
+            )
+            return 0
+
+        applied = run(create_args(manifest_path, False))
         if applied.returncode != 0:
             raise RunbookError(
                 f"ConfigMap create failed: {(applied.stderr or applied.stdout)[-2000:]}"
@@ -214,11 +241,13 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
         if observed is None:
             raise RunbookError("ConfigMap was not observable after creation")
         if str(observed.get("metadata", {}).get("uid", "")).strip() != created_uid:
-            raise RunbookError("observed ConfigMap UID does not match the created object")
+            raise RunbookError(
+                "observed ConfigMap UID does not match the created object"
+            )
         verify_configmap(observed, expected_sha256)
-    except Exception:
+    except Exception as error:
         if created_uid:
-            run(
+            deleted = run(
                 [
                     "kubectl",
                     "-n",
@@ -229,7 +258,14 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
                     f"--preconditions=uid={created_uid}",
                 ]
             )
+            if deleted.returncode != 0:
+                raise RunbookError(
+                    "post-create verification failed and UID-bound rollback failed: "
+                    f"{(deleted.stderr or deleted.stdout)[-2000:]}"
+                ) from error
         raise
+    finally:
+        manifest_path.unlink(missing_ok=True)
 
     emit(
         "COMPLETED",

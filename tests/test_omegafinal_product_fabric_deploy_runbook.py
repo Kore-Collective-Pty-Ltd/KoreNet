@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 
 import pytest
@@ -8,10 +9,7 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / "Scripts" / "rb_omegafinal_product_fabric_deploy_001.py"
 SPEC = (
-    REPO_ROOT
-    / "config"
-    / "runbooks"
-    / "RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001.yaml"
+    REPO_ROOT / "config" / "runbooks" / "RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001.yaml"
 )
 
 
@@ -85,6 +83,34 @@ def test_create_verifies_exact_immutable_payload(monkeypatch, capsys) -> None:
     assert '"mode": "APPLIED"' in capsys.readouterr().out
 
 
+def test_create_uses_structured_immutable_manifest(monkeypatch) -> None:
+    payload = (REPO_ROOT / runbook.CONTRACT_PATH).read_text(encoding="utf-8")
+    captured = {}
+
+    def fake_run(args):
+        if "--dry-run=server" not in args:
+            manifest_path = Path(args[args.index("-f") + 1])
+            captured.update(json.loads(manifest_path.read_text(encoding="utf-8")))
+        return runbook.subprocess.CompletedProcess(
+            args, 0, '{"metadata":{"uid":"uid-1"}}', ""
+        )
+
+    observations = iter([None, _configmap(payload)])
+    monkeypatch.setattr(runbook, "get_configmap", lambda: next(observations))
+    monkeypatch.setattr(runbook, "run", fake_run)
+    monkeypatch.setenv("REPO_ROOT", str(REPO_ROOT))
+    monkeypatch.setenv("KORENET_IMAGE_SOURCE_SHA", SOURCE_COMMIT)
+
+    assert runbook.execute(_parameters(), "corr") == 0
+    assert captured["immutable"] is True
+    assert captured["metadata"]["namespace"] == "default"
+    assert captured["metadata"]["annotations"] == {
+        "korenet.io/source-commit": SOURCE_COMMIT,
+        "korenet.io/contract-sha256": CONTRACT_SHA256,
+    }
+    assert captured["data"][runbook.CONTRACT_KEY] == payload
+
+
 def test_existing_different_payload_fails_closed(monkeypatch) -> None:
     monkeypatch.setattr(runbook, "get_configmap", lambda: _configmap("{}"))
     monkeypatch.setenv("REPO_ROOT", str(REPO_ROOT))
@@ -97,9 +123,9 @@ def test_contract_invariants_and_registration_are_explicit() -> None:
     payload = (REPO_ROOT / runbook.CONTRACT_PATH).read_bytes()
     document = runbook.validate_contract(payload, CONTRACT_SHA256)
     assert len(document["sharedIntegration"]["controlGraph"]["routes"]) == 14
-    source = (
-        REPO_ROOT / "Tools" / "runbook-executor" / "src" / "index.ts"
-    ).read_text(encoding="utf-8")
+    source = (REPO_ROOT / "Tools" / "runbook-executor" / "src" / "index.ts").read_text(
+        encoding="utf-8"
+    )
     dockerfile = (REPO_ROOT / "Tools" / "runbook-executor" / "Dockerfile").read_text(
         encoding="utf-8"
     )
@@ -127,7 +153,9 @@ def test_duplicate_or_incomplete_control_routes_fail_closed() -> None:
     document["sharedIntegration"]["controlGraph"]["routes"][0]["gateway"] = ""
     incomplete_payload = runbook.json.dumps(document).encode("utf-8")
     with pytest.raises(runbook.RunbookError, match="control graph"):
-        runbook.validate_contract(incomplete_payload, runbook.sha256(incomplete_payload))
+        runbook.validate_contract(
+            incomplete_payload, runbook.sha256(incomplete_payload)
+        )
 
 
 def test_post_create_failure_rolls_back_only_created_uid(monkeypatch) -> None:
@@ -152,6 +180,25 @@ def test_post_create_failure_rolls_back_only_created_uid(monkeypatch) -> None:
     assert any(
         "delete" in call and "--preconditions=uid=uid-1" in call for call in calls
     )
+
+
+def test_rollback_failure_is_reported(monkeypatch) -> None:
+    observations = iter([None, _configmap("{}", "uid-1")])
+
+    def fake_run(args):
+        if "delete" in args:
+            return runbook.subprocess.CompletedProcess(args, 1, "", "denied")
+        return runbook.subprocess.CompletedProcess(
+            args, 0, '{"metadata":{"uid":"uid-1"}}', ""
+        )
+
+    monkeypatch.setattr(runbook, "get_configmap", lambda: next(observations))
+    monkeypatch.setattr(runbook, "run", fake_run)
+    monkeypatch.setenv("REPO_ROOT", str(REPO_ROOT))
+    monkeypatch.setenv("KORENET_IMAGE_SOURCE_SHA", SOURCE_COMMIT)
+
+    with pytest.raises(runbook.RunbookError, match="rollback failed: denied"):
+        runbook.execute(_parameters(), "corr")
 
 
 def test_source_provenance_and_hash_mismatch_fail_closed(monkeypatch) -> None:
