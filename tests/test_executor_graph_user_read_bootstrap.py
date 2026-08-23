@@ -17,6 +17,45 @@ MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
 
+def test_execution_gate_accepts_only_approved_runner(monkeypatch):
+    environment = {
+        "GITHUB_ACTIONS": "true",
+        "GITHUB_REF": "refs/heads/main",
+        "GITHUB_REPOSITORY": MODULE.EXPECTED_REPOSITORY,
+        "GITHUB_ACTOR": MODULE.EXPECTED_ACTOR,
+        "RUNNER_NAME": "Bryan",
+        "GITHUB_WORKFLOW_REF": MODULE.EXPECTED_WORKFLOW_REF,
+        "GITHUB_SHA": "a" * 40,
+    }
+    for name, value in environment.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.setattr(MODULE, "current_source_sha", lambda: "a" * 40)
+    monkeypatch.setattr(MODULE, "current_script_sha256", lambda: "b" * 64)
+    monkeypatch.setattr(
+        MODULE,
+        "azure_account",
+        lambda: {
+            "tenantId": MODULE.TENANT_ID,
+            "user": {"type": "servicePrincipal", "name": MODULE.BOOTSTRAP_CLIENT_ID},
+        },
+    )
+
+    MODULE.require_execution_gate(MODULE.EXPECTED_CONFIRMATION, "a" * 40, "b" * 64)
+
+
+@pytest.mark.parametrize("runner_name", ["FX-4", "Bryan-2", "bryan", ""])
+def test_execution_gate_rejects_other_runners(monkeypatch, runner_name):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
+    monkeypatch.setenv("GITHUB_REPOSITORY", MODULE.EXPECTED_REPOSITORY)
+    monkeypatch.setenv("GITHUB_ACTOR", MODULE.EXPECTED_ACTOR)
+    monkeypatch.setenv("RUNNER_NAME", runner_name)
+    monkeypatch.setenv("GITHUB_WORKFLOW_REF", MODULE.EXPECTED_WORKFLOW_REF)
+
+    with pytest.raises(MODULE.BootstrapError, match="workflow identity"):
+        MODULE.require_execution_gate(MODULE.EXPECTED_CONFIRMATION, "a" * 40, "b" * 64)
+
+
 def graph_state():
     return {"assignments": [], "deleted": [], "hide_reads": 0}
 
