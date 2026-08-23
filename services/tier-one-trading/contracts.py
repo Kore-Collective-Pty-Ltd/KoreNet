@@ -28,12 +28,21 @@ class ActionContract:
     autonomous: bool = False
 
 
-def _manifest_path() -> Path:
+def _manifest_candidates(module_file: str) -> tuple[Path, ...]:
+    module_path = Path(module_file).resolve()
+    candidates = [module_path.parent / "config/kcm-upstream-sources.v1.json"]
+    if len(module_path.parents) > 2:
+        candidates.append(
+            module_path.parents[2] / "config/fleet/kcm-upstream-sources.v1.json"
+        )
+    return tuple(candidates)
+
+
+def _manifest_path(module_file: str = __file__) -> Path:
     configured = os.getenv("KCM_UPSTREAM_SOURCES_MANIFEST", "").strip()
-    candidates = [Path(configured)] if configured else [
-        Path(__file__).resolve().parents[2] / "config/fleet/kcm-upstream-sources.v1.json",
-        Path(__file__).resolve().parent / "config/kcm-upstream-sources.v1.json",
-    ]
+    candidates = (
+        (Path(configured),) if configured else _manifest_candidates(module_file)
+    )
     for candidate in candidates:
         if candidate.is_file():
             return candidate

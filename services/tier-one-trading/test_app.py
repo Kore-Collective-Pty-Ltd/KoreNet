@@ -11,7 +11,7 @@ os.environ.setdefault("SERVICE_BUS_NAMESPACE_FQDN", "example.servicebus.windows.
 os.environ.setdefault("TEAMS_WEBHOOK_URL", "https://example.invalid/teams")
 
 from app import _rbac_allows, create_app
-from contracts import _load_source_panels
+from contracts import _load_source_panels, _manifest_candidates, _manifest_path
 from operational_fanout import FanoutError
 from workspace_store import WorkspaceStore
 
@@ -84,6 +84,16 @@ def test_manifest_loader_fails_closed_when_explicit_file_is_missing(monkeypatch)
 
     with pytest.raises(RuntimeError, match="KCM_UPSTREAM_SOURCES_MANIFEST_MISSING"):
         _load_source_panels()
+
+
+def test_manifest_path_handles_shallow_container_layout(monkeypatch):
+    monkeypatch.delenv("KCM_UPSTREAM_SOURCES_MANIFEST", raising=False)
+
+    bundled_candidate = _manifest_candidates("/app/contracts.py")[0]
+    assert bundled_candidate.name == "kcm-upstream-sources.v1.json"
+    assert bundled_candidate.parent.name == "config"
+    with pytest.raises(RuntimeError, match="KCM_UPSTREAM_SOURCES_MANIFEST_MISSING"):
+        _manifest_path("/app/contracts.py")
 
 
 @pytest.mark.parametrize("mutation", ["duplicate", "unsafe-url", "empty"])
