@@ -15,7 +15,10 @@ def test_workflow_is_dispatch_only_and_source_bound():
     assert "workflow_dispatch" in parsed[True]
     assert "sourceSha" in parsed[True]["workflow_dispatch"]["inputs"]
     assert "scriptSha256" in parsed[True]["workflow_dispatch"]["inputs"]
-    assert "git rev-parse origin/main" in text
+    assert 'test "${GITHUB_SHA}" = "${SOURCE_SHA}"' in text
+    assert 'test "$(git rev-parse HEAD)" = "${SOURCE_SHA}"' in text
+    assert "git fetch origin main" not in text
+    assert "SOURCE_OR_CONFIRMATION_VALIDATION_FAILED" in text
     assert "sha256sum" in text
     assert "PNR_PREFLIGHT_DISABLED: 'false'" in text
     assert "EXPECTED_RUNNER_PATTERN: '^(Bryan(-[0-9]+)?|FX-[0-9]+)$'" in text
