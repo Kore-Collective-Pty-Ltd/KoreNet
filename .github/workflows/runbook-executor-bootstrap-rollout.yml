@@ -152,6 +152,7 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-microsoftfabric-postgres-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-mcp-catalog-sync.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-kcm1-frontend-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-omegafinal-product-fabric-consumers.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-koreoracle-repair.yaml
           kubectl apply -f Infrastructure/rbac/korenet-api-rollout-executor-rbac.yaml
           test "$(kubectl auth can-i create deployments.apps \
