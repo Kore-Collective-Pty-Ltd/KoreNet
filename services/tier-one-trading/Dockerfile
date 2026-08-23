@@ -4,6 +4,7 @@ COPY services/tier-one-trading/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY services/tier-one-trading/ .
 COPY services/shared/korenet_auth.py ./korenet_auth.py
+COPY config/fleet/kcm-upstream-sources.v1.json ./config/kcm-upstream-sources.v1.json
 RUN useradd --create-home --uid 10001 appuser && chown -R appuser:appuser /app
 USER 10001
 EXPOSE 8080
