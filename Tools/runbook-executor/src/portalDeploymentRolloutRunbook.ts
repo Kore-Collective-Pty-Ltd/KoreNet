@@ -31,6 +31,8 @@ type PortalDefinition = {
   sourceCommitImageGroup?: number;
   rollbackImage: string;
   allowedCurrentImages?: readonly string[];
+  attestedCurrentImages?: Readonly<Record<string, string>>;
+  podSelector?: string;
   // Set where the service redeploys often, so rollback is validated by shape rather than a constant that goes stale after each release.
   rollbackImagePattern?: RegExp;
   verificationUrls: readonly string[];
@@ -64,6 +66,11 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
       'korenetsacr.azurecr.io/korenet/cardportal:m365-20260727',
       'korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede9',
     ],
+    attestedCurrentImages: {
+      'korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3':
+        'korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede9',
+    },
+    podSelector: 'app=cardportal',
     verificationUrls: [
       'https://kcm2.korenet.cloud/health',
       'https://kcm2.korenet.cloud/control-center',
@@ -267,6 +274,43 @@ function readCurrentImage(
   return { image: result.stdout.trim(), result };
 }
 
+function readyPodAttestsImage(
+  definition: PortalDefinition,
+  runner: PortalDeploymentKubectlRunner,
+  expectedImage: string,
+): { attested: boolean; result: PortalDeploymentCommandResult } {
+  const result = runner([
+    '-n', NAMESPACE, 'get', 'pods', '-l', definition.podSelector ?? '', '-o', 'json',
+  ]);
+  if (result.status !== 0) return { attested: false, result };
+
+  try {
+    const document = JSON.parse(result.stdout) as {
+      items?: Array<{
+        status?: {
+          conditions?: Array<{ type?: string; status?: string }>;
+          containerStatuses?: Array<{
+            name?: string;
+            ready?: boolean;
+            imageID?: string;
+          }>;
+        };
+      }>;
+    };
+    const attested = (document.items ?? [])
+      .filter((pod) => pod.status?.conditions?.some(
+        (condition) => condition.type === 'Ready' && condition.status === 'True',
+      ))
+      .flatMap((pod) => pod.status?.containerStatuses ?? [])
+      .filter((container) => container.name === definition.container && container.ready === true)
+      .map((container) => String(container.imageID ?? '').replace(/^docker-pullable:\/\//, ''))
+      .includes(expectedImage);
+    return { attested, result };
+  } catch {
+    return { attested: false, result };
+  }
+}
+
 function setImage(
   definition: PortalDefinition,
   runner: PortalDeploymentKubectlRunner,
@@ -405,7 +449,17 @@ export function dispatchPortalDeploymentRolloutRunbook(
       `failed to read current image: ${tail(current.result.stderr || current.result.stdout, 500)}`,
     );
   }
-  if (
+  const expectedRuntimeImage = definition.attestedCurrentImages?.[current.image];
+  if (expectedRuntimeImage) {
+    const runtime = readyPodAttestsImage(definition, kubectlRunner, expectedRuntimeImage);
+    if (!runtime.attested) {
+      return failed(
+        correlationId,
+        `refusing current image ${current.image}: Ready pod does not attest ${expectedRuntimeImage}`,
+        runtime.result.stdout,
+      );
+    }
+  } else if (
     current.image !== rollbackImage
     && current.image !== targetImage
     && !definition.allowedCurrentImages?.includes(current.image)
