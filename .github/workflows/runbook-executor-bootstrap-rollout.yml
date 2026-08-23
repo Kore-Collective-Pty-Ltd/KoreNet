@@ -261,6 +261,15 @@ jobs:
           test "$(kubectl auth can-i patch ingress/koretradex \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
+          test "$(kubectl auth can-i patch networkpolicy/allow-tier-one-trading-to-koreoracle \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i create networkpolicies.networking.k8s.io \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "no"
+          test "$(kubectl auth can-i delete networkpolicy/allow-tier-one-trading-to-koreoracle \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "no"
           test "$(kubectl auth can-i patch ingress/korenet-admin-portal \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
