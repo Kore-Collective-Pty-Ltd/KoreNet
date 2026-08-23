@@ -59,6 +59,10 @@ COPY Scripts/rb_portal_pack_auth_rollout_001.py ./Scripts/rb_portal_pack_auth_ro
 COPY config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml ./config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml
 COPY Scripts/rb_argo_appset_multicluster_release_001.py ./Scripts/rb_argo_appset_multicluster_release_001.py
 COPY config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml ./config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml
+COPY Scripts/rb_missing_image_remediation_001.py ./Scripts/rb_missing_image_remediation_001.py
+COPY Scripts/missing_image_remediation_worker.py ./Scripts/missing_image_remediation_worker.py
+COPY config/runbooks/RB-MISSING-IMAGE-REMEDIATION-001.yaml ./config/runbooks/RB-MISSING-IMAGE-REMEDIATION-001.yaml
+COPY config/releases/missing-image-remediation.v1.json ./config/releases/missing-image-remediation.v1.json
 COPY Scripts/rb_vault_ownership_backfill_001.py Scripts/rb_admin_controlcentre_deploy_001.py Scripts/rb_kcm_host_swap_001.py Scripts/rb_crm_benjii_search_rollout_001.py ./Scripts/
 COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml config/runbooks/rb-kcm-host-swap-001.yaml ./config/runbooks/
 COPY Scripts/rb_admin_ingress_duplicate_cleanup_001.py ./Scripts/rb_admin_ingress_duplicate_cleanup_001.py
