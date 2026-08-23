@@ -1,5 +1,5 @@
 from pathlib import Path
-import re
+import json
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,17 +14,22 @@ KCM2_CATALOG = (
 KCM2_CONTROL = (
     ROOT / "CardManagementPortal.Module" / "wwwroot" / "control-center.html"
 )
+MANIFEST = ROOT / "config" / "fleet" / "kcm-upstream-sources.v1.json"
 
 
 def test_tier_one_and_kcm2_share_the_complete_upstream_key_set() -> None:
     tier_one = TIER_ONE.read_text(encoding="utf-8")
     kcm2 = KCM2_CATALOG.read_text(encoding="utf-8")
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
 
-    tier_one_keys = set(re.findall(r'\("([a-z0-9-]+)", "[^"]+"\)', tier_one))
-    kcm2_keys = set(re.findall(r'Source\("([a-z0-9-]+)"', kcm2))
+    keys = {source["key"] for source in manifest["sources"]}
 
-    assert len(kcm2_keys) == 73
-    assert tier_one_keys == kcm2_keys
+    assert len(keys) == 73
+    assert len(keys) == len(manifest["sources"])
+    assert "_load_source_panels()" in tier_one
+    assert "LoadDataSources(configuration, environment)" in kcm2
+    assert 'Source("' not in kcm2
+    assert "(\"kore-card\", \"KoreCard\")" not in tier_one
     assert {
         "compliance",
         "treasury",
@@ -54,7 +59,32 @@ def test_tier_one_and_kcm2_share_the_complete_upstream_key_set() -> None:
         "elite-bank",
         "morrisonbank",
         "omega777",
-    } <= kcm2_keys
+    } <= keys
+
+
+def test_manifest_has_complete_safe_source_and_signal_contracts() -> None:
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+
+    assert manifest["version"] == 1
+    assert manifest["contract"] == "korenet.kcm.upstream-sources.v1"
+    assert manifest["evidencePolicy"] == "configuration-is-not-availability"
+    assert len({source["clientName"] for source in manifest["sources"]}) == 73
+    assert sum(len(source["signals"]) for source in manifest["sources"]) == 79
+    for source in manifest["sources"]:
+        assert source["defaultUrl"].startswith(("http://", "https://"))
+        assert source["screenUrl"].startswith(("http://", "https://"))
+        assert source["signals"]
+        assert all(signal["type"] for signal in source["signals"])
+        assert all(
+            signal["url"].startswith(("http://", "https://"))
+            for signal in source["signals"]
+        )
+
+    sources = {source["key"]: source for source in manifest["sources"]}
+    assert sources["swift-dashboard"]["signals"][0]["url"] == (
+        "https://swift-dashboard.korenet.cloud/health"
+    )
+    assert sources["uma-me"]["signals"][0]["type"] == "reachability"
 
 
 def test_kcm1_and_kcm2_render_the_inventory_contract() -> None:
