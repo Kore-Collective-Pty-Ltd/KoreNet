@@ -29,7 +29,7 @@ RUNBOOK_ID = "RB-EXECUTOR-GRAPH-USER-READ-BOOTSTRAP-001"
 EXPECTED_CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 EXPECTED_REPOSITORY = "Kore-Collective-Pty-Ltd/KoreNet"
 EXPECTED_ACTOR = "Bryankore"
-EXPECTED_RUNNER_PATTERN = r"^FX-[0-9]+$"
+EXPECTED_RUNNER_PATTERN = r"^Bryan$"
 EXPECTED_WORKFLOW_REF = (
     "Kore-Collective-Pty-Ltd/KoreNet/"
     ".github/workflows/executor-graph-user-read-bootstrap.yml@refs/heads/main"
