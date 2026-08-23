@@ -29,6 +29,7 @@ type PortalDefinition = {
   imagePrefix: string;
   sourceCommitPattern: RegExp;
   sourceCommitImageGroup?: number;
+  approvedSourceImages?: Readonly<Record<string, string>>;
   rollbackImage: string;
   allowedCurrentImages?: readonly string[];
   attestedCurrentImages?: Readonly<Record<string, string>>;
@@ -60,6 +61,12 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
     imagePattern: /^korenetsacr\.azurecr\.io\/korenet\/kcm2-portal@sha256:([a-f0-9]{64})$/,
     imagePrefix: 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:',
     sourceCommitPattern: /^[0-9a-f]{40}$/,
+    approvedSourceImages: {
+      '80e8713767fe433360ed2651049a6213816c7b20':
+        'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:4100735f2d4d5cf572b5069bafab56ca7a2840f15a5d128cdecd0d78d138382c',
+      '5e457ddab594ea6f88db72c041e56fe965111848':
+        'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:e55408f4fdd83e918115849ed6e12e9a532cd7206b2fb64eaeaf03f48e339b6c',
+    },
     rollbackImage: 'korenetsacr.azurecr.io/korenet/cardportal@sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c',
     rollbackImagePattern: /^(?:korenetsacr\.azurecr\.io\/korenet\/kcm2-portal@sha256:[a-f0-9]{64}|korenetsacr\.azurecr\.io\/korenet\/cardportal@sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c)$/,
     allowedCurrentImages: [
@@ -246,6 +253,12 @@ function validateParameters(
     && sourceCommit !== imageMatch[definition.sourceCommitImageGroup]
   ) {
     return 'sourceCommit must exactly match the 40-character image commit tag';
+  }
+  if (
+    definition.approvedSourceImages !== undefined
+    && definition.approvedSourceImages[sourceCommit] !== image
+  ) {
+    return 'image must exactly match the reviewed digest for sourceCommit';
   }
   const rollbackImage = parameters['rollbackImage'];
   if (definition.rollbackImagePattern) {
