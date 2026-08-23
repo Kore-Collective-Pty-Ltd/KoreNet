@@ -23,9 +23,8 @@ APPSET_NAME = "korenet-umbrella-multicluster"
 APPLICATION_NAME = "korenet-akskoreneet"
 WORKLOAD_NAMESPACE = "korenet"
 RECOVERY_NAMESPACE = "korenet-umbrella"
-TARGET_REVISION = "161b77524ee37567a9b763935feaa788acfd1358"
-ROLLBACK_REVISION = "b54d702ee464def16e4d636ca0f50c31458d6a33"
 LEGACY_RECONCILIATION_REVISION = "c2fdc85a64448c5942573acfba03e5d0b973d2f2"
+IMMUTABLE_REVISION = re.compile(r"^[a-f0-9]{40}$")
 BASELINE_REQUIRED_CONSECUTIVE_SAMPLES = 3
 BASELINE_MAX_SAMPLES = 5
 BASELINE_SAMPLE_INTERVAL_SECONDS = 2
@@ -350,7 +349,9 @@ def require_application_set_ready() -> dict[str, Any]:
     return health
 
 
-def require_application_set_reconcilable() -> dict[str, Any]:
+def require_application_set_reconcilable(
+    allowed_revisions: set[str],
+) -> dict[str, Any]:
     health = application_set_health()
     if (
         not health["errors"]
@@ -367,7 +368,7 @@ def require_application_set_reconcilable() -> dict[str, Any]:
         known_destination_error
         and not health["resourcesUpToDate"]
         and set(health["destinations"]) == KNOWN_RETIRED_DESTINATION_DRIFT
-        and health["targetRevision"] in {"main", TARGET_REVISION, ROLLBACK_REVISION}
+        and health["targetRevision"] in allowed_revisions
     ):
         return {**health, "approvedDriftRemediation": True}
     raise RuntimeError(
@@ -857,11 +858,19 @@ def wait_for_recovery(
 
 def validate_parameters(
     parameters: dict[str, Any],
-) -> tuple[bool, int, str, list[str]]:
-    if parameters.get("targetRevision") != TARGET_REVISION:
-        raise RuntimeError("targetRevision does not match the validated immutable SHA")
-    if parameters.get("rollbackRevision") != ROLLBACK_REVISION:
-        raise RuntimeError("rollbackRevision does not match the live recovery pin")
+) -> tuple[bool, int, str, list[str], str, str]:
+    target_revision = parameters.get("targetRevision")
+    rollback_revision = parameters.get("rollbackRevision")
+    if not isinstance(target_revision, str) or not IMMUTABLE_REVISION.fullmatch(
+        target_revision
+    ):
+        raise RuntimeError("targetRevision must be an approval-bound immutable SHA")
+    if not isinstance(rollback_revision, str) or not IMMUTABLE_REVISION.fullmatch(
+        rollback_revision
+    ):
+        raise RuntimeError("rollbackRevision must be an approval-bound immutable SHA")
+    if target_revision == rollback_revision:
+        raise RuntimeError("targetRevision and rollbackRevision must differ")
     intent = parameters.get("executionIntentObject")
     if not isinstance(intent, dict):
         raise RuntimeError("executionIntentObject is required")
@@ -906,15 +915,21 @@ def validate_parameters(
         timeout_seconds,
         requested_action,
         baseline or [],
+        target_revision,
+        rollback_revision,
     )
 
 
 def execute_recovery(
-    execute_requested: bool, timeout_seconds: int, correlation_id: str
+    execute_requested: bool,
+    timeout_seconds: int,
+    correlation_id: str,
+    target_revision: str,
+    rollback_revision: str,
 ) -> int:
-    patch_revision(ROLLBACK_REVISION, dry_run=True)
+    patch_revision(rollback_revision, dry_run=True)
     current_revision = application_set_revision()
-    if current_revision not in {TARGET_REVISION, ROLLBACK_REVISION}:
+    if current_revision not in {target_revision, rollback_revision}:
         raise RuntimeError(
             "ApplicationSet recovery refused from unreviewed revision "
             f"{current_revision}"
@@ -924,7 +939,7 @@ def execute_recovery(
         "applicationSet": f"{APPSET_NAMESPACE}/{APPSET_NAME}",
         "application": f"{APPSET_NAMESPACE}/{APPLICATION_NAME}",
         "currentRevision": current_revision,
-        "recoveryRevision": ROLLBACK_REVISION,
+        "recoveryRevision": rollback_revision,
         "prune": False,
         "baseline": baseline,
     }
@@ -939,11 +954,11 @@ def execute_recovery(
         return 0
 
     try:
-        if current_revision != ROLLBACK_REVISION:
-            patch_revision(ROLLBACK_REVISION)
+        if current_revision != rollback_revision:
+            patch_revision(rollback_revision)
         refresh_application()
         verification = wait_for_recovery(
-            ROLLBACK_REVISION,
+            rollback_revision,
             timeout_seconds,
             baseline["unavailableDeploymentNames"],
             baseline["nonRunningPods"],
@@ -1066,22 +1081,37 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
         timeout_seconds,
         requested_action,
         approved_unavailable_names,
+        target_revision,
+        rollback_revision,
     ) = validate_parameters(parameters)
     if requested_action == RECOVERY_ACTION:
-        return execute_recovery(execute_requested, timeout_seconds, correlation_id)
+        return execute_recovery(
+            execute_requested,
+            timeout_seconds,
+            correlation_id,
+            target_revision,
+            rollback_revision,
+        )
     if requested_action == RECONCILE_ACTION:
         return execute_reconciliation(
             execute_requested, timeout_seconds, correlation_id
         )
 
-    patch_revision(TARGET_REVISION, dry_run=True)
-    appset_baseline = require_application_set_reconcilable()
+    current_revision = application_set_revision()
+    if current_revision != rollback_revision:
+        raise RuntimeError(
+            "rollbackRevision must equal the live ApplicationSet targetRevision"
+        )
+    patch_revision(target_revision, dry_run=True)
+    appset_baseline = require_application_set_reconcilable(
+        {target_revision, rollback_revision}
+    )
     baseline = stable_release_baseline(approved_unavailable_names)
     plan = {
         "applicationSet": f"{APPSET_NAMESPACE}/{APPSET_NAME}",
         "application": f"{APPSET_NAMESPACE}/{APPLICATION_NAME}",
-        "targetRevision": TARGET_REVISION,
-        "rollbackRevision": ROLLBACK_REVISION,
+        "targetRevision": target_revision,
+        "rollbackRevision": rollback_revision,
         "prune": False,
         "applicationSetBaseline": appset_baseline,
         "baseline": baseline,
@@ -1098,11 +1128,11 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
 
     mutated = False
     try:
-        patch_revision(TARGET_REVISION)
+        patch_revision(target_revision)
         mutated = True
         refresh_application()
         verification = wait_for_release(
-            TARGET_REVISION,
+            target_revision,
             timeout_seconds,
             approved_unavailable_names,
             baseline["nonRunningPods"],
@@ -1112,10 +1142,10 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
         rollback: dict[str, object] = {"attempted": mutated}
         if mutated:
             try:
-                patch_revision(ROLLBACK_REVISION)
+                patch_revision(rollback_revision)
                 refresh_application()
                 rollback["verification"] = wait_for_recovery(
-                    ROLLBACK_REVISION,
+                    rollback_revision,
                     timeout_seconds,
                     approved_unavailable_names,
                     baseline["nonRunningPods"],
