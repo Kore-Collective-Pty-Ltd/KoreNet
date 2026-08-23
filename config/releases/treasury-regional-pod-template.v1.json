@@ -110,8 +110,7 @@
     ],
     "imagePullSecrets": null,
     "nodeSelector": {
-      "kubernetes.io/arch": "amd64",
-      "node-type": null
+      "kubernetes.io/arch": "amd64"
     },
     "securityContext": {
       "fsGroup": 1000,
