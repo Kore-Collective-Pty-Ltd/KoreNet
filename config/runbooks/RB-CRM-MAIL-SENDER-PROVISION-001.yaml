@@ -28,7 +28,7 @@ scope:
   deployment: crm-portal
   container: crm-portal
   environmentVariable: MAIL_SENDER_UPN
-  healthUrl: http://crm-portal.default.svc.cluster.local:8080/health
+  healthUrl: kubernetes://default/endpoints/crm-portal?port=8080
   publicHealthUrl: https://crm.korenet.cloud/health
 
 approvalBoundParameters:
@@ -60,7 +60,7 @@ executionPlan:
   - write the Key Vault secret through DefaultAzureCredential
   - replace only default/korenet-secrets while preserving every unrelated key and field
   - patch only crm-portal MAIL_SENDER_UPN to the fixed Secret key reference
-  - wait for the crm-portal rollout and verify in-cluster service health plus exact Key Vault, Secret, environment, and image state
+  - wait for the crm-portal rollout and verify exact ready Endpoints evidence plus Key Vault, Secret, environment, and image state
   - require the orchestrator to verify publicHealthUrl before declaring closeout
 
 evidence:

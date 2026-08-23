@@ -2,6 +2,7 @@ import {
   CRM_MAIL_SENDER_PROVISION_METADATA,
   CRM_MAIL_SENDER_PROVISION_RUNBOOK_ID,
   dispatchCrmMailSenderProvisionRunbook,
+  evaluateCrmEndpointHealth,
   validateCrmMailSenderProvisionParameters,
 } from './crmMailSenderProvisionRunbook';
 import type {
@@ -206,6 +207,30 @@ class Harness {
 }
 
 describe('CRM mail sender provisioning runbook', () => {
+  it('accepts only the exact ready CRM endpoint on port 8080', () => {
+    const base = {
+      kind: 'Endpoints',
+      metadata: { name: 'crm-portal', namespace: 'default' },
+    };
+    expect(evaluateCrmEndpointHealth(JSON.stringify({
+      ...base,
+      subsets: [{ addresses: [{ ip: '10.0.0.1' }], ports: [{ port: 8080 }] }],
+    }))).toBe(200);
+    expect(evaluateCrmEndpointHealth(JSON.stringify({
+      ...base,
+      subsets: [{ notReadyAddresses: [{ ip: '10.0.0.1' }], ports: [{ port: 8080 }] }],
+    }))).toBe(503);
+    expect(evaluateCrmEndpointHealth(JSON.stringify({
+      ...base,
+      subsets: [{ addresses: [{ ip: '10.0.0.1' }], ports: [{ port: 8081 }] }],
+    }))).toBe(503);
+    expect(() => evaluateCrmEndpointHealth(JSON.stringify({
+      ...base,
+      metadata: { name: 'other', namespace: 'default' },
+      subsets: [{ addresses: [{ ip: '10.0.0.1' }], ports: [{ port: 8080 }] }],
+    }))).toThrow(/contract is invalid/);
+  });
+
   it('pins the complete fixed scope', () => {
     expect(CRM_MAIL_SENDER_PROVISION_METADATA).toEqual({
       keyVaultUrl: 'https://koreconfigsa.vault.azure.net',
@@ -216,7 +241,7 @@ describe('CRM mail sender provisioning runbook', () => {
       deployment: 'crm-portal',
       container: 'crm-portal',
       environmentVariable: 'MAIL_SENDER_UPN',
-      healthUrl: 'http://crm-portal.default.svc.cluster.local:8080/health',
+      healthUrl: 'kubernetes://default/endpoints/crm-portal?port=8080',
       publicHealthUrl: 'https://crm.korenet.cloud/health',
     });
   });
@@ -278,7 +303,7 @@ describe('CRM mail sender provisioning runbook', () => {
       mode: 'EXECUTE', verified: true, healthStatus: 200, secretValuesExposed: false,
     });
     expect(harness.healthUrls).toEqual([
-      'http://crm-portal.default.svc.cluster.local:8080/health',
+      'kubernetes://default/endpoints/crm-portal?port=8080',
     ]);
     expect(harness.keyVaultValue).toBe(senderUpn);
     expect(harness.currentSecret.data.unrelated).toBe(Buffer.from('preserve-me').toString('base64'));
