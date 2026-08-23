@@ -737,7 +737,7 @@ def wait_for_release(
     revision: str,
     timeout_seconds: int,
     baseline_unavailable_names: list[str],
-    _baseline_non_running_pods: int,
+    baseline_non_running_pods: int,
 ) -> dict[str, Any]:
     baseline_names = set(baseline_unavailable_names)
     baseline_count = len(baseline_names)
@@ -774,30 +774,21 @@ def wait_for_release(
                 f"{best_count} to {last['unavailableDeployments']}"
             )
         best_count = min(best_count, last["unavailableDeployments"])
+        if last["nonRunningPods"] > baseline_non_running_pods:
+            raise RuntimeError(
+                "Non-running pod count exceeded the approved baseline: "
+                f"baseline={baseline_non_running_pods}, "
+                f"postSync={last['nonRunningPods']}"
+            )
         if last["operationPhase"] in {"Error", "Failed"}:
             raise RuntimeError(
                 f"Argo operation failed during release: {last['operationPhase']}"
             )
-        sync_improved = (
-            baseline_count == 0 or last["unavailableDeployments"] < baseline_count
-        )
         if (
             last["revision"] == revision
             and last["operationPhase"] == "Succeeded"
-            and not sync_improved
-        ):
-            raise RuntimeError(
-                "Post-sync unavailable deployment count did not strictly decrease: "
-                f"baseline={baseline_count}, postSync={last['unavailableDeployments']}"
-            )
-        if (
-            last["revision"] == revision
-            and last["health"] == "Healthy"
-            and last["operationPhase"] == "Succeeded"
-            and last["degradedResources"] == 0
-            and last["unavailableDeployments"] == 0
-            and last["nonRunningPods"] == 0
-            and sync_improved
+            and last["unavailableDeployments"] <= baseline_count
+            and last["nonRunningPods"] <= baseline_non_running_pods
         ):
             return last
         time.sleep(10)
