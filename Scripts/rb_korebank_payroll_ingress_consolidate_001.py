@@ -203,6 +203,7 @@ def verify_argo_no_longer_desires_obsolete(runner: Runner) -> str:
         for resource in application.get("status", {}).get("resources", [])
         if resource.get("kind") == "Ingress"
         and (resource.get("namespace"), resource.get("name")) in obsolete
+        and resource.get("requiresPruning") is not True
     )
     if still_desired:
         raise RunbookError(
