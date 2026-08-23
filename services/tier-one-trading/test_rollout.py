@@ -9,6 +9,7 @@ import importlib.util
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNBOOK_ID = "RB-TIER-ONE-TRADING-ROLLOUT-001"
@@ -181,5 +182,69 @@ def test_rollout_verifies_root_identity_and_tracks_secret_provider_rollback():
 def test_rollout_uses_server_side_apply_for_validation_and_commit():
     script = (ROOT / "Scripts/rb_tier_one_trading_rollout_001.py").read_text()
 
-    assert script.count('"--server-side"') == 2
+    assert script.count('"--server-side"') == 4
+    assert script.count('"--force-conflicts"') == 3
+    assert 'f"--field-manager={FIELD_MANAGER}"' in script
     assert '"--dry-run=server"' in script
+
+
+def test_reconciliation_manifest_limits_forced_field_ownership():
+    module = load_runbook_module()
+    manifest = (ROOT / "deploy/k8s/tier-one-trading/deployment.yaml").read_text()
+    rendered = module.render_manifest(
+        manifest, IMAGE, "11111111-1111-4111-8111-111111111111"
+    )
+    documents = [
+        document
+        for document in __import__("yaml").safe_load_all(
+            module.build_reconciliation_manifest(rendered)
+        )
+        if document
+    ]
+
+    assert [document["kind"] for document in documents] == [
+        "ConfigMap",
+        "SecretProviderClass",
+        "ServiceAccount",
+        "Deployment",
+    ]
+    deployment = documents[3]
+    container = deployment["spec"]["template"]["spec"]["containers"][0]
+    assert set(container) == {"name", "image", "envFrom"}
+    assert container["image"] == IMAGE
+    assert documents[1]["spec"] == {
+        "parameters": {"clientID": "11111111-1111-4111-8111-111111111111"}
+    }
+
+
+def test_manifest_requires_runtime_image_substitution_and_optional_configmap():
+    manifest = (ROOT / "deploy/k8s/tier-one-trading/deployment.yaml").read_text()
+
+    assert "REPLACE_WITH_APPROVED_DIGEST" not in manifest
+    module = load_runbook_module()
+    rendered = module.render_manifest(
+        manifest, IMAGE, "11111111-1111-4111-8111-111111111111"
+    )
+    rendered_documents = [
+        document for document in yaml.safe_load_all(rendered) if document
+    ]
+    rendered_deployment = next(
+        document for document in rendered_documents if document["kind"] == "Deployment"
+    )
+    assert (
+        rendered_deployment["spec"]["template"]["spec"]["containers"][0]["image"]
+        == IMAGE
+    )
+    documents = [document for document in yaml.safe_load_all(manifest) if document]
+    deployment = next(
+        document for document in documents if document["kind"] == "Deployment"
+    )
+    container = deployment["spec"]["template"]["spec"]["containers"][0]
+    assert container["envFrom"] == [
+        {
+            "configMapRef": {
+                "name": "tier-one-trading-upstreams",
+                "optional": False,
+            }
+        }
+    ]
