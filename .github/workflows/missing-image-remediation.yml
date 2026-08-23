@@ -1,0 +1,139 @@
+name: Missing Image Canonical Digest Remediation
+run-name: Missing image remediation ${{ inputs.sourceSha }} (${{ inputs.correlationId }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Exact current main commit containing the approved contract
+        required: true
+        type: string
+      contractSha256:
+        description: SHA-256 of the approved remediation contract
+        required: true
+        type: string
+      confirmationPhrase:
+        description: Exact remediation confirmation phrase
+        required: true
+        type: string
+      correlationId:
+        description: UUID binding executor approval, workflow, and receipt
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: missing-image-remediation-production
+  cancel-in-progress: false
+
+env:
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-MISSING-IMAGE-REMEDIATION-001'
+  CONTRACT_PATH: config/releases/missing-image-remediation.v1.json
+  CORRELATION_ID: ${{ inputs.correlationId }}
+  SOURCE_SHA: ${{ inputs.sourceSha }}
+  CONTRACT_SHA256: ${{ inputs.contractSha256 }}
+  ACR_NAME: korenetsacr
+  RECEIPT_PATH: ''
+
+jobs:
+  remediate:
+    runs-on: self-hosted
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate immutable request
+        shell: bash
+        env:
+          CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          [[ "${CONTRACT_SHA256}" =~ ^[a-f0-9]{64}$ ]]
+          [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
+          git fetch origin main
+          test "${SOURCE_SHA}" = "$(git rev-parse origin/main)"
+          git checkout --detach "${SOURCE_SHA}"
+          test "$(sha256sum "${CONTRACT_PATH}" | cut -d' ' -f1)" = "${CONTRACT_SHA256}"
+          python Scripts/missing_image_remediation_worker.py \
+            --contract "${CONTRACT_PATH}" \
+            --contract-sha256 "${CONTRACT_SHA256}" \
+            --validate-only
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Verify target image digests
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python - <<'PY' > "${RUNNER_TEMP}/target-images.txt"
+          import json
+          import os
+          from pathlib import Path
+          contract = json.loads(Path(os.environ["CONTRACT_PATH"]).read_text())
+          for image in sorted({target["targetImage"] for target in contract["targets"]}):
+              print(image.split("korenetsacr.azurecr.io/", 1)[1])
+          PY
+          while IFS= read -r image; do
+            az acr repository show --name "${ACR_NAME}" --image "${image}" --output none
+          done < "${RUNNER_TEMP}/target-images.txt"
+
+      - name: Acquire bounded cluster contexts
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+          KUBECONFIG: ${{ runner.temp }}/missing-image-remediation-kubeconfig
+        run: |
+          set -euo pipefail
+          : > "${KUBECONFIG}"
+          for cluster in akskoreneet akskoreneet-australiaeast akskoreneet-canadacentral akskoreneet-eastus2; do
+            az aks get-credentials --resource-group korenetprod --name "${cluster}" \
+              --file "${KUBECONFIG}" --context "${cluster}" --overwrite-existing
+          done
+          kubelogin convert-kubeconfig -l azurecli --kubeconfig "${KUBECONFIG}"
+          chmod 600 "${KUBECONFIG}"
+
+      - name: Apply sequential rollout with automatic rollback
+        shell: bash
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+          KUBECONFIG: ${{ runner.temp }}/missing-image-remediation-kubeconfig
+        run: |
+          set -euo pipefail
+          RECEIPT_PATH="${RUNNER_TEMP}/missing-image-remediation-receipt.json"
+          python Scripts/missing_image_remediation_worker.py \
+            --contract "${CONTRACT_PATH}" \
+            --receipt "${RECEIPT_PATH}" \
+            --source-sha "${SOURCE_SHA}" \
+            --contract-sha256 "${CONTRACT_SHA256}" \
+            --correlation-id "${CORRELATION_ID}"
+          echo "RECEIPT_PATH=${RECEIPT_PATH}" >> "${GITHUB_ENV}"
+
+      - name: Upload immutable remediation receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: missing-image-remediation-receipt-${{ inputs.correlationId }}
+          path: ${{ env.RECEIPT_PATH }}
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Remove cluster credentials
+        if: always()
+        shell: bash
+        run: rm -f "${RUNNER_TEMP}/missing-image-remediation-kubeconfig"
