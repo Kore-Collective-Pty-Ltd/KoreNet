@@ -32,6 +32,12 @@ def test_treasury_targets_bind_canonical_image_and_template() -> None:
         "7556d1fb46fe17900f87287abfaf1e9b3e25dea3f82fac9822a26f5e92908440"
     }
     assert all(target["approvedPodTemplate"] for target in treasury_targets)
+    assert all(
+        value is not None
+        for value in treasury_targets[0]["approvedPodTemplate"]["spec"]
+        .get("nodeSelector", {})
+        .values()
+    )
     assert (
         worker.canonical_json_sha256(json.loads(PATCH_PATH.read_text(encoding="utf-8")))
         == treasury_targets[0]["podTemplatePatchSha256"]
