@@ -82,9 +82,10 @@ export type CrmMailSenderProvisionResult = {
 
 export type KubectlResult = { status: number; stdout: string; stderr: string };
 export type KubectlRunner = (args: string[], stdin?: string) => Promise<KubectlResult>;
-export type KeyVaultSnapshot = { exists: boolean; value?: string };
+export type KeyVaultSnapshot = { exists: boolean; recoverable?: boolean; value?: string };
 export type KeyVaultPort = {
   read: () => Promise<KeyVaultSnapshot>;
+  recover: () => Promise<void>;
   write: (value: string) => Promise<void>;
   beginDelete: () => Promise<void>;
 };
@@ -126,9 +127,21 @@ function defaultKeyVaultPort(): KeyVaultPort {
         const secret = await client.getSecret(CRM_MAIL_SENDER_PROVISION_METADATA.keyVaultSecret);
         return { exists: true, value: secret.value };
       } catch (error) {
-        if (isNotFound(error)) return { exists: false };
-        throw error;
+        if (!isNotFound(error)) throw error;
       }
+      try {
+        await client.getDeletedSecret(CRM_MAIL_SENDER_PROVISION_METADATA.keyVaultSecret);
+        return { exists: false, recoverable: true };
+      } catch (error) {
+        if (!isNotFound(error)) throw error;
+        return { exists: false, recoverable: false };
+      }
+    },
+    recover: async () => {
+      const poller = await client.beginRecoverDeletedSecret(
+        CRM_MAIL_SENDER_PROVISION_METADATA.keyVaultSecret,
+      );
+      await poller.pollUntilDone();
     },
     write: async (value) => {
       await client.setSecret(CRM_MAIL_SENDER_PROVISION_METADATA.keyVaultSecret, value);
@@ -509,6 +522,11 @@ export async function dispatchCrmMailSenderProvisionRunbook(
       };
     }
 
+    if (keyVaultSnapshot.recoverable) {
+      stage = 'key-vault-recover';
+      keyVaultMutationAttempted = true;
+      await keyVault.recover();
+    }
     stage = 'key-vault-write';
     keyVaultMutationAttempted = true;
     await keyVault.write(senderUpn);
