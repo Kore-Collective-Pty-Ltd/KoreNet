@@ -1,12 +1,17 @@
 from __future__ import annotations
 
+import json
 import os
 from datetime import timedelta
+from pathlib import Path
+
+import pytest
 
 os.environ.setdefault("SERVICE_BUS_NAMESPACE_FQDN", "example.servicebus.windows.net")
 os.environ.setdefault("TEAMS_WEBHOOK_URL", "https://example.invalid/teams")
 
 from app import _rbac_allows, create_app
+from contracts import _load_source_panels
 from operational_fanout import FanoutError
 from workspace_store import WorkspaceStore
 
@@ -72,6 +77,36 @@ def test_panel_contracts_cover_every_upstream_source():
         "source-elite-bank", "source-morrisonbank", "source-omega777",
     ):
         assert key in keys
+
+
+def test_manifest_loader_fails_closed_when_explicit_file_is_missing(monkeypatch):
+    monkeypatch.setenv("KCM_UPSTREAM_SOURCES_MANIFEST", "not-present.json")
+
+    with pytest.raises(RuntimeError, match="KCM_UPSTREAM_SOURCES_MANIFEST_MISSING"):
+        _load_source_panels()
+
+
+@pytest.mark.parametrize("mutation", ["duplicate", "unsafe-url", "empty"])
+def test_manifest_loader_rejects_invalid_catalogues(monkeypatch, tmp_path, mutation):
+    source_path = (
+        Path(__file__).resolve().parents[2]
+        / "config"
+        / "fleet"
+        / "kcm-upstream-sources.v1.json"
+    )
+    manifest = json.loads(source_path.read_text(encoding="utf-8"))
+    if mutation == "duplicate":
+        manifest["sources"].append(dict(manifest["sources"][0]))
+    elif mutation == "unsafe-url":
+        manifest["sources"][0]["screenUrl"] = "javascript:alert(1)"
+    else:
+        manifest["sources"] = []
+    candidate = tmp_path / "manifest.json"
+    candidate.write_text(json.dumps(manifest), encoding="utf-8")
+    monkeypatch.setenv("KCM_UPSTREAM_SOURCES_MANIFEST", str(candidate))
+
+    with pytest.raises(RuntimeError):
+        _load_source_panels()
 
 
 def test_m365_session_uses_bounded_sliding_lifetime(monkeypatch):
