@@ -111,6 +111,8 @@
     const escapeHtml=value=>String(value??'').replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
     const statusClass=status=>['AVAILABLE','ACTIVE'].includes(String(status))?'AVAILABLE':['DEGRADED','BLOCKED','MISSING','UNAVAILABLE'].includes(String(status))?'DEGRADED':'UNKNOWN';
     const card=(label,status,detail='')=>`<article><strong>${escapeHtml(label)}</strong><span class="kcm-status ${statusClass(status)}">${escapeHtml(status)}</span><small>${escapeHtml(detail)}</small></article>`;
+    const safeUrl=value=>{try{const url=new URL(value);return ['http:','https:'].includes(url.protocol)?url.toString():null;}catch{return null;}};
+    const sourceCard=item=>{const screen=safeUrl(item.screenUrl);return `<article><strong>${escapeHtml(item.name)}</strong><span class="kcm-status ${statusClass(item.state)}">${escapeHtml(item.state)}</span><small>${escapeHtml(item.domain)} - ${escapeHtml(item.configurationSource)}</small><small>${(item.signals||[]).map(signal=>`${escapeHtml(signal.type)}: ${escapeHtml(signal.url)}`).join(' | ')}</small>${screen?`<a href="${escapeHtml(screen)}">Open screen</a>`:''}</article>`;};
     const row=(label,status,detail='')=>`<div class="kcm-row"><span>${escapeHtml(label)}</span><span><strong class="kcm-status ${statusClass(status)}">${escapeHtml(status)}</strong>${detail?`<small>${escapeHtml(detail)}</small>`:''}</span></div>`;
     const setState=(id,label,detail,state)=>{const node=document.getElementById(id);node.className=`kcm-state ${state}`;node.innerHTML=`<span>${escapeHtml(label)}</span><strong>${escapeHtml(detail)}</strong>`;};
     async function load(){
@@ -127,7 +129,7 @@
 
       const inventoryResponse=await fetch(`${api}/project-inventory`,{credentials:'same-origin'});if(!inventoryResponse.ok)throw new Error(`inventory HTTP ${inventoryResponse.status}`);const inventoryData=await inventoryResponse.json();
       document.getElementById('inventory-summary').textContent=`${inventoryData.counts.dataSources} data sources - ${inventoryData.counts.panels} packaged panels - configuration is not availability`;
-      document.getElementById('data-sources').innerHTML=inventoryData.dataSources.map(item=>card(item.name,item.state,`${item.domain} - ${item.configurationSource} - ${item.evidence}`)).join('');
+      document.getElementById('data-sources').innerHTML=inventoryData.dataSources.map(sourceCard).join('');
       document.getElementById('packaged-panels').innerHTML=inventoryData.panels.map(item=>card(item.name,item.state,`${item.route} - ${item.evidence}`)).join('');
 
       const payrollResponse=await fetch('/api/bff/payroll/readiness-summary',{credentials:'same-origin',headers:{'X-Correlation-Id':current.correlationId}});if(!payrollResponse.ok)throw new Error(`CRM payroll HTTP ${payrollResponse.status}`);const payrollData=await payrollResponse.json();

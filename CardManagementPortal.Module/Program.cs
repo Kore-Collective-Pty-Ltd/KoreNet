@@ -262,6 +262,31 @@ builder.Services.AddHttpClient("KoreOneAPI", client =>
     client.BaseAddress = new Uri(builder.Configuration["KOREONE_API_URL"] ?? "https://koreone.korenet.cloud");
 });
 
+foreach (var source in new[]
+{
+    ("AdminPortalAPI", "ADMIN_PORTAL_URL", "https://admin.korenet.cloud"),
+    ("SuperAdminAPI", "SUPERADMIN_URL", "https://superadmin.korenet.cloud"),
+    ("KoreAcademyAPI", "KOREACADEMY_URL", "https://academy.korenet.cloud"),
+    ("KoreSuiteAPI", "KORE_SUITE_URL", "https://suite.korenet.cloud"),
+    ("OnePortalAPI", "ONE_PORTAL_URL", "https://one.korenet.cloud"),
+    ("CardsPortalAPI", "CARDS_PORTAL_URL", "https://cards.korenet.cloud"),
+    ("CardPairingAPI", "CARDPAIRING_URL", "https://cardpairing.korenet.cloud"),
+    ("OmniviewAPI", "OMNIVIEW_URL", "https://omniview.korenet.cloud"),
+    ("SettlementsDashboardAPI", "SETTLEMENTS_DASHBOARD_URL", "https://settlements.korenet.cloud"),
+    ("ExchangeDashboardAPI", "EXCHANGE_DASHBOARD_URL", "https://exchange.korenet.cloud"),
+    ("TradingDashboardAPI", "TRADING_DASHBOARD_URL", "https://trading.korenet.cloud"),
+    ("DexDashboardAPI", "DEX_DASHBOARD_URL", "https://dex.korenet.cloud"),
+    ("EliteBankAPI", "ELITE_BANK_URL", "https://elite.korenet.cloud"),
+    ("MorrisonBankAPI", "MORRISON_BANK_URL", "https://morrison.korenet.cloud"),
+    ("Omega777API", "OMEGA777_URL", "https://omega777.korenet.cloud")
+})
+{
+    builder.Services.AddHttpClient(source.Item1, client =>
+    {
+        client.BaseAddress = new Uri(builder.Configuration[source.Item2] ?? source.Item3);
+    });
+}
+
 builder.Services.AddHttpClient("PayLockXAPI", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["PAYLOCKX_API_URL"] ?? "https://paylockx.korenet.cloud");
