@@ -1,0 +1,147 @@
+{
+  "metadata": {
+    "annotations": {
+      "prometheus.io/path": "/metrics",
+      "prometheus.io/port": "8080",
+      "prometheus.io/scrape": "true"
+    },
+    "labels": {
+      "app": "korenet",
+      "component": "treasury",
+      "version": "2024.1"
+    }
+  },
+  "spec": {
+    "affinity": null,
+    "containers": [
+      {
+        "env": [
+          {
+            "name": "ASPNETCORE_ENVIRONMENT",
+            "value": "Production"
+          },
+          {
+            "name": "ASPNETCORE_HTTP_PORTS",
+            "value": "8080"
+          }
+        ],
+        "envFrom": [
+          {
+            "secretRef": {
+              "name": "korenet-secrets",
+              "optional": false
+            }
+          }
+        ],
+        "image": "korenetsacr.azurecr.io/korenet/treasury@sha256:7556d1fb46fe17900f87287abfaf1e9b3e25dea3f82fac9822a26f5e92908440",
+        "imagePullPolicy": "IfNotPresent",
+        "livenessProbe": {
+          "failureThreshold": 3,
+          "httpGet": {
+            "path": "/health/live",
+            "port": 8080,
+            "scheme": "HTTP"
+          },
+          "initialDelaySeconds": 30,
+          "periodSeconds": 20,
+          "timeoutSeconds": 5
+        },
+        "name": "treasury",
+        "ports": [
+          {
+            "containerPort": 8080,
+            "name": "http",
+            "protocol": "TCP"
+          }
+        ],
+        "readinessProbe": {
+          "failureThreshold": 3,
+          "httpGet": {
+            "path": "/health/ready",
+            "port": 8080,
+            "scheme": "HTTP"
+          },
+          "initialDelaySeconds": 15,
+          "periodSeconds": 10,
+          "timeoutSeconds": 5
+        },
+        "resources": {
+          "limits": {
+            "cpu": "1",
+            "memory": "1Gi"
+          },
+          "requests": {
+            "cpu": "200m",
+            "memory": "256Mi"
+          }
+        },
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {
+            "drop": [
+              "ALL"
+            ]
+          },
+          "readOnlyRootFilesystem": true,
+          "runAsNonRoot": true,
+          "runAsUser": 1000,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
+        "startupProbe": {
+          "failureThreshold": 18,
+          "httpGet": {
+            "path": "/health/ready",
+            "port": 8080,
+            "scheme": "HTTP"
+          },
+          "initialDelaySeconds": 20,
+          "periodSeconds": 10,
+          "timeoutSeconds": 5
+        },
+        "volumeMounts": [
+          {
+            "mountPath": "/tmp",
+            "name": "tmp-dir"
+          }
+        ]
+      }
+    ],
+    "imagePullSecrets": null,
+    "nodeSelector": {
+      "kubernetes.io/arch": "amd64",
+      "node-type": null
+    },
+    "securityContext": {
+      "fsGroup": 1000,
+      "runAsGroup": 1000,
+      "runAsNonRoot": true,
+      "runAsUser": 1000,
+      "seccompProfile": {
+        "type": "RuntimeDefault"
+      }
+    },
+    "serviceAccount": null,
+    "serviceAccountName": "default",
+    "tolerations": null,
+    "topologySpreadConstraints": [
+      {
+        "labelSelector": {
+          "matchLabels": {
+            "component": "treasury"
+          }
+        },
+        "maxSkew": 1,
+        "topologyKey": "kubernetes.io/hostname",
+        "whenUnsatisfiable": "ScheduleAnyway"
+      }
+    ],
+    "volumes": [
+      {
+        "emptyDir": {},
+        "name": "tmp-dir"
+      }
+    ]
+  }
+}
