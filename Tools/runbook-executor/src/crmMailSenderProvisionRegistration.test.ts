@@ -40,6 +40,12 @@ describe('CRM mail sender provisioning registration', () => {
     expect(index.slice(dispatch, dispatch + 1800)).toContain(
       "publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors'",
     );
+    expect(index.slice(dispatch, dispatch + 1800)).toContain(
+      'const diagnostic = dispatched.stderrTail.slice(-2000)',
+    );
+    expect(index.slice(dispatch, dispatch + 1800)).toContain(
+      'Diagnostic: ${diagnostic}',
+    );
   });
 
   it('uses the exact least-privilege Role and RoleBinding', () => {
