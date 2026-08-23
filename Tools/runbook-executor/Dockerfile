@@ -84,6 +84,8 @@ COPY Scripts/rb_benjii_dashboard_rollout_001.py ./Scripts/rb_benjii_dashboard_ro
 COPY deploy/k8s/globalpipelines/deployment.yaml ./deploy/k8s/globalpipelines/deployment.yaml
 COPY services/koretreasury/k8s.yaml ./services/koretreasury/k8s.yaml
 COPY deploy/omega10/treasury-os/k8s.yaml ./deploy/omega10/treasury-os/k8s.yaml
+COPY Scripts/rb_omegafinal_product_fabric_deploy_001.py ./Scripts/rb_omegafinal_product_fabric_deploy_001.py
+COPY services/shared/omegafinal_product_fabric.v1.json ./services/shared/omegafinal_product_fabric.v1.json
 
 # Stage 2: Runtime
 FROM node:20-alpine AS runtime
@@ -184,8 +186,6 @@ COPY config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml ./config/ru
 COPY Scripts/rb_search_discovery_catalog_infra_001.py Scripts/rb_search_discovery_catalog_image_build_001.py Scripts/rb_search_discovery_catalog_rollout_001.py ./Scripts/
 COPY services/search-events/searchevents/pipeline-project-discovery-catalog.json ./services/search-events/searchevents/pipeline-project-discovery-catalog.json
 COPY Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py ./Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py
-COPY Scripts/rb_omegafinal_product_fabric_deploy_001.py ./Scripts/rb_omegafinal_product_fabric_deploy_001.py
-COPY services/shared/omegafinal_product_fabric.v1.json ./services/shared/omegafinal_product_fabric.v1.json
 COPY services/benjii-prime/ingress.yaml ./services/benjii-prime/ingress.yaml
 COPY Scripts/rb_treasury_mirror_image_build_001.py ./Scripts/rb_treasury_mirror_image_build_001.py
 COPY Scripts/rb_treasury_mirror_rollout_001.py ./Scripts/rb_treasury_mirror_rollout_001.py
