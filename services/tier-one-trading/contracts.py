@@ -63,6 +63,14 @@ UPSTREAM_SOURCE_PANELS: Final[tuple[PanelContract, ...]] = tuple(
         ("kma", "KMA"), ("uma", "UMA"), ("uma-me", "UMA.me"),
         ("vaults", "Vaults"), ("payments", "Payments"),
         ("crypto", "Crypto"), ("koreone", "KoreOne"),
+        ("admin", "Admin Portal"), ("superadmin", "SuperAdmin"),
+        ("academy", "KoreAcademy"), ("suite", "KoreNet Suite"),
+        ("one", "One Portal"), ("cards", "Cards Portal"),
+        ("cardpairing", "Card Pairing"), ("omniview", "Omniview"),
+        ("settlements", "Settlements Dashboard"), ("exchange", "Exchange Dashboard"),
+        ("trading", "Trading Dashboard"), ("dex", "DEX Dashboard"),
+        ("elite-bank", "Elite Bank"), ("morrisonbank", "Morrison Bank"),
+        ("omega777", "Omega777"),
     )
 )
 
