@@ -368,7 +368,10 @@ cards-portal:
 sovereign-core:
   metrics:
     enabled: false
+compliance:
+  enabled: false
 treasury:
+  enabled: false
   metrics:
     enabled: false
 
