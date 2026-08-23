@@ -268,6 +268,8 @@ def _build_depository_additional_data(
         "okx_ref": okx_ref,
         "binance_account_id": metadata.get("binance_account_id"),
         "okx_account_id": metadata.get("okx_account_id"),
+        "owner_name": metadata.get("owner_name"),
+        "crm_owner_id": metadata.get("crm_owner_id"),
         "beneficiary_name": metadata.get("beneficiary_name"),
         "beneficiary_bank": metadata.get("beneficiary_bank"),
         "beneficiary_account_name": metadata.get("beneficiary_account_name"),
