@@ -56,6 +56,7 @@ executionPlan:
   - snapshot the complete default/korenet-secrets object and crm-portal pod template
   - server-dry-run the preserved Secret replacement and exact Deployment environment patch
   - return without mutation when execute is not true
+  - recover CRM-MAIL-SENDER-UPN when it is soft-deleted and recoverable
   - write the Key Vault secret through DefaultAzureCredential
   - replace only default/korenet-secrets while preserving every unrelated key and field
   - patch only crm-portal MAIL_SENDER_UPN to the fixed Secret key reference
