@@ -17,7 +17,9 @@ MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
 
-@pytest.mark.parametrize("runner_name", ["Bryan", "FX-4", "FX-6", "FX-12"])
+@pytest.mark.parametrize(
+    "runner_name", ["Bryan", "Bryan-2", "Bryan-4", "Bryan-12", "FX-4", "FX-6"]
+)
 def test_execution_gate_accepts_only_approved_runner_pool(monkeypatch, runner_name):
     environment = {
         "GITHUB_ACTIONS": "true",
@@ -45,7 +47,8 @@ def test_execution_gate_accepts_only_approved_runner_pool(monkeypatch, runner_na
 
 
 @pytest.mark.parametrize(
-    "runner_name", ["FX", "FX-prod", "FX-4-evil", "Bryan-2", "bryan", ""]
+    "runner_name",
+    ["FX", "FX-prod", "FX-4-evil", "Bryan-prod", "Bryan-4-evil", "bryan", ""],
 )
 def test_execution_gate_rejects_other_runners(monkeypatch, runner_name):
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
