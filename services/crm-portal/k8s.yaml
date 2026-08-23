@@ -108,6 +108,12 @@ spec:
                   name: korenet-secrets
                   key: CRM_PAYROLL_SERVICE_KEY
                   optional: true
+            - name: MAIL_SENDER_UPN
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: CRM_MAIL_SENDER_UPN
+                  optional: false
             - name: KORENET_OMEGAFINAL_PRODUCT_FABRIC_PATH
               value: /etc/korenet/product-fabric/omegafinal_product_fabric.v1.json
           resources:
