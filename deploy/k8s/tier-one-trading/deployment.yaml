@@ -247,8 +247,13 @@ metadata:
   name: korenet-trading
   namespace: default
   annotations:
+    nginx.ingress.kubernetes.io/affinity: "cookie"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/session-cookie-name: "tier-one-route"
+    nginx.ingress.kubernetes.io/session-cookie-path: "/"
+    nginx.ingress.kubernetes.io/session-cookie-samesite: "Lax"
+    nginx.ingress.kubernetes.io/session-cookie-secure: "true"
 spec:
   ingressClassName: nginx
   tls:
