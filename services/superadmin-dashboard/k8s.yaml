@@ -48,7 +48,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: superadmin-dashboard
-          image: korenetsacr.azurecr.io/superadmin-dashboard:latest
+          image: korenetsacr.azurecr.io/superadmin-dashboard:c8a8f9a55e379bc5b5ecbcd671d43e3346cad704
           imagePullPolicy: Always
           ports:
             - name: http
