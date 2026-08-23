@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using CardManagementPortal.Module.Services;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -18,35 +19,34 @@ public class OrchestrationBFFController : ControllerBase
         string Name,
         string Domain,
         string ClientName,
-        string HealthPath,
+        string HealthUrl,
         bool Required);
 
-    private static readonly DataSourceProbe[] DataSourceProbes =
-    [
-        new("router", "KoreRouter", "Connectivity", "KoreRouterAPI", "/health", true),
-        new("oracle", "KoreOracle", "Market data", "KoreOracleAPI", "/health", false),
-        new("pulse", "KorePulse", "Monitoring", "KorePulseAPI", "/health", false),
-        new("orchestrator", "KoreOrchestrator", "Orchestration", "KoreOrchestratorAPI", "/health", false),
-        new("money-supply", "Money Supply", "M0-M4", "MoneySupplyAPI", "/health", false),
-        new("vault", "KoreVault", "Custody", "KoreVaultAPI", "/health", true),
-        new("ledger", "KoreLedger", "Ledger", "KoreLedgerAPI", "/health", true),
-        new("settlement", "KoreSettlement", "Settlement", "SettlementAPI", "/health", true),
-        new("corridors", "Corridor Management", "Connectivity", "CorridorAPI", "/health", true),
-        new("trading", "Tier One Trading", "Trading", "TierOneTradingAPI", "/health", true),
-    ];
+    private static readonly HashSet<string> RequiredDataSources = new(StringComparer.Ordinal)
+    {
+        "kore-router",
+        "kore-vault",
+        "kore-ledger",
+        "settlement",
+        "corridor",
+        "tier-one-trading",
+    };
 
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<OrchestrationBFFController> _logger;
     private readonly IConfiguration _configuration;
+    private readonly IKcmProjectInventoryCatalog _inventoryCatalog;
 
     public OrchestrationBFFController(
         IHttpClientFactory httpClientFactory,
         ILogger<OrchestrationBFFController> logger,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IKcmProjectInventoryCatalog inventoryCatalog)
     {
         _httpClientFactory = httpClientFactory;
         _logger = logger;
         _configuration = configuration;
+        _inventoryCatalog = inventoryCatalog;
     }
 
     /// <summary>
@@ -626,12 +626,24 @@ public class OrchestrationBFFController : ControllerBase
     {
         var correlationId = HttpContext.Request.Headers["X-Correlation-ID"].FirstOrDefault()
             ?? Guid.NewGuid().ToString();
-        var tasks = DataSourceProbes.Select(async source =>
+        var probes = _inventoryCatalog.GetSnapshot().DataSources.Select(source =>
+        {
+            var healthUrl = source.Signals.FirstOrDefault(signal => signal.Type == "health")?.Url
+                ?? source.Signals.First().Url;
+            return new DataSourceProbe(
+                source.Key,
+                source.Name,
+                source.Domain,
+                source.ClientName,
+                healthUrl,
+                RequiredDataSources.Contains(source.Key));
+        }).ToArray();
+        var tasks = probes.Select(async source =>
         {
             try
             {
                 var client = CreateAuthenticatedClient(source.ClientName);
-                using var response = await client.GetAsync(source.HealthPath, cancellationToken);
+                using var response = await client.GetAsync(source.HealthUrl, cancellationToken);
                 return new
                 {
                     source.Id,
@@ -670,10 +682,10 @@ public class OrchestrationBFFController : ControllerBase
             monetaryAggregates = new[]
             {
                 new { code = "M0", state = "CALCULATOR_AVAILABLE_SOURCE_REQUIRED", valueProvided = false, sourceIds = new[] { "money-supply" } },
-                new { code = "M1", state = "CALCULATOR_AVAILABLE_SOURCE_REQUIRED", valueProvided = false, sourceIds = new[] { "ledger", "vault" } },
-                new { code = "M2", state = "CALCULATOR_AVAILABLE_SOURCE_REQUIRED", valueProvided = false, sourceIds = new[] { "ledger", "vault" } },
-                new { code = "M3", state = "CALCULATOR_AVAILABLE_SOURCE_REQUIRED", valueProvided = false, sourceIds = new[] { "ledger", "vault" } },
-                new { code = "M4", state = "CALCULATOR_AVAILABLE_SOURCE_REQUIRED", valueProvided = false, sourceIds = new[] { "ledger", "vault", "oracle" } },
+                new { code = "M1", state = "CALCULATOR_AVAILABLE_SOURCE_REQUIRED", valueProvided = false, sourceIds = new[] { "kore-ledger", "kore-vault" } },
+                new { code = "M2", state = "CALCULATOR_AVAILABLE_SOURCE_REQUIRED", valueProvided = false, sourceIds = new[] { "kore-ledger", "kore-vault" } },
+                new { code = "M3", state = "CALCULATOR_AVAILABLE_SOURCE_REQUIRED", valueProvided = false, sourceIds = new[] { "kore-ledger", "kore-vault" } },
+                new { code = "M4", state = "CALCULATOR_AVAILABLE_SOURCE_REQUIRED", valueProvided = false, sourceIds = new[] { "kore-ledger", "kore-vault", "kore-oracle" } },
             },
             allRequiredActive = sources.Where(source => source.Required).All(source => source.State == "ACTIVE"),
             financialMutationEnabled = false,
