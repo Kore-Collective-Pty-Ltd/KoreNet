@@ -122,6 +122,30 @@ class TierOneUpstreamAdapter:
                 source=source,
                 reason="UPSTREAM_READ_FAILED",
             )
+        if panel_key.startswith("source-"):
+            source_key = panel_key.removeprefix("source-")
+            if not isinstance(payload, dict) or not isinstance(
+                payload.get("dataSources"), list
+            ):
+                return UpstreamResult(
+                    status="UNAVAILABLE",
+                    panel=panel_key,
+                    source=source,
+                    reason="UPSTREAM_SOURCE_SCHEMA_INVALID",
+                )
+            matching = [
+                item
+                for item in payload["dataSources"]
+                if isinstance(item, dict) and item.get("key") == source_key
+            ]
+            if len(matching) != 1:
+                return UpstreamResult(
+                    status="UNAVAILABLE",
+                    panel=panel_key,
+                    source=source,
+                    reason="UPSTREAM_SOURCE_NOT_FOUND",
+                )
+            payload = matching[0]
         return UpstreamResult(
             status="AVAILABLE",
             panel=panel_key,
