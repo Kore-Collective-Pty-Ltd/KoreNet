@@ -141,6 +141,8 @@ spec:
               value: "false"
             - name: RUNBOOK_DISABLE_MANAGED_DB_SECRET_SYNC
               value: "false"
+            - name: RUNBOOK_DISABLE_CRM_MAIL_SENDER_PROVISION
+              value: "false"
             # Present on the live deployment but previously undeclared here, so a
             # kubectl apply would have removed them. Values copied verbatim from the
             # running pod; this codifies existing state rather than changing it.
