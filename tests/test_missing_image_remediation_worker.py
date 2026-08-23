@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKER_PATH = ROOT / "Scripts/missing_image_remediation_worker.py"
 CONTRACT_PATH = ROOT / "config/releases/missing-image-remediation.v1.json"
 PATCH_PATH = ROOT / "config/releases/treasury-regional-pod-template.v1.json"
+TEAMS_PATCH_PATH = ROOT / "config/releases/teams-approval-pod-template.v1.json"
 
 SPEC = importlib.util.spec_from_file_location("missing_image_worker", WORKER_PATH)
 assert SPEC and SPEC.loader
@@ -32,9 +33,54 @@ def test_treasury_targets_bind_canonical_image_and_template() -> None:
     }
     assert all(target["approvedPodTemplate"] for target in treasury_targets)
     assert (
-        hashlib.sha256(PATCH_PATH.read_bytes()).hexdigest()
+        worker.canonical_json_sha256(json.loads(PATCH_PATH.read_text(encoding="utf-8")))
         == treasury_targets[0]["podTemplatePatchSha256"]
     )
+
+
+def test_teams_target_binds_current_image_and_canonical_graph_keys() -> None:
+    contract = worker.load_pod_template_patches(
+        worker.load_contract(CONTRACT_PATH), CONTRACT_PATH
+    )
+    target = next(
+        item
+        for item in contract["targets"]
+        if item["workload"] == "korenet-akskoreneet-teams-approval-integration"
+    )
+    container = target["approvedPodTemplate"]["spec"]["containers"][0]
+    graph_keys = {
+        item["valueFrom"]["secretKeyRef"]["key"]
+        for item in container["env"]
+        if item["name"].startswith("MicrosoftGraph__")
+    }
+
+    assert target["currentImage"] == (
+        "korenetsacr.azurecr.io/korenet-api:deploy-20260613-prime-infinity"
+    )
+    assert graph_keys == {
+        "MicrosoftGraph__TenantId",
+        "MicrosoftGraph__ClientId",
+        "MicrosoftGraph__ClientSecret",
+    }
+    assert (
+        worker.canonical_json_sha256(
+            json.loads(TEAMS_PATCH_PATH.read_text(encoding="utf-8"))
+        )
+        == target["podTemplatePatchSha256"]
+    )
+
+
+def test_unapproved_workload_cannot_request_template_mutation(tmp_path: Path) -> None:
+    contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+    contract["targets"][0][
+        "podTemplatePatch"
+    ] = "config/releases/teams-approval-pod-template.v1.json"
+    contract["targets"][0]["podTemplatePatchSha256"] = "0" * 64
+    contract_path = tmp_path / "contract.json"
+    contract_path.write_text(json.dumps(contract), encoding="utf-8")
+
+    with pytest.raises(worker.RemediationError, match="patch contract is invalid"):
+        worker.load_contract(contract_path)
 
 
 def test_tampered_template_is_rejected(tmp_path: Path) -> None:
@@ -45,6 +91,9 @@ def test_tampered_template_is_rejected(tmp_path: Path) -> None:
     contract_path = contract_dir / CONTRACT_PATH.name
     contract_path.write_text(json.dumps(contract), encoding="utf-8")
     (contract_dir / PATCH_PATH.name).write_text("{}", encoding="utf-8")
+    (contract_dir / TEAMS_PATCH_PATH.name).write_text(
+        TEAMS_PATCH_PATH.read_text(encoding="utf-8"), encoding="utf-8"
+    )
 
     with pytest.raises(worker.RemediationError, match="SHA-256 mismatch"):
         worker.load_pod_template_patches(contract, contract_path)
