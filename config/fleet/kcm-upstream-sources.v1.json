@@ -1,0 +1,1126 @@
+{
+  "version": 1,
+  "contract": "korenet.kcm.upstream-sources.v1",
+  "evidencePolicy": "configuration-is-not-availability",
+  "sources": [
+    {
+      "key": "kore-card",
+      "name": "KoreCard",
+      "domain": "cards",
+      "clientName": "KoreCardAPI",
+      "configurationKey": "KORECARD_API_URL",
+      "defaultUrl": "https://korecard.korenet.cloud",
+      "screenUrl": "https://korecard.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://korecard.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "quantum",
+      "name": "Quantum Handshake",
+      "domain": "security",
+      "clientName": "QuantumAPI",
+      "configurationKey": "QUANTUM_API_URL",
+      "defaultUrl": "https://quantum-handshake.korenet.cloud",
+      "screenUrl": "https://quantum-handshake.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://quantum-handshake.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "korenet-api",
+      "name": "KoreNet API",
+      "domain": "platform",
+      "clientName": "KoreNetAPI",
+      "configurationKey": "KORENET_API_URL",
+      "defaultUrl": "https://api.korenet.cloud/api",
+      "screenUrl": "https://api.korenet.cloud/api",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://api.korenet.cloud/api/health"
+        }
+      ]
+    },
+    {
+      "key": "tier-one-trading",
+      "name": "Tier One Trading",
+      "domain": "trading",
+      "clientName": "TierOneTradingAPI",
+      "configurationKey": "TIER_ONE_TRADING_API_URL",
+      "defaultUrl": "http://tier-one-trading.default.svc.cluster.local",
+      "screenUrl": "http://tier-one-trading.default.svc.cluster.local",
+      "signals": [
+        {
+          "type": "health",
+          "url": "http://tier-one-trading.default.svc.cluster.local/health"
+        }
+      ]
+    },
+    {
+      "key": "blockchain",
+      "name": "KoreChain",
+      "domain": "blockchain",
+      "clientName": "BlockchainAPI",
+      "configurationKey": "BLOCKCHAIN_API_URL",
+      "defaultUrl": "https://korechain.korenet.cloud",
+      "screenUrl": "https://korechain.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://korechain.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "oracle",
+      "name": "Oracle",
+      "domain": "market-data",
+      "clientName": "OracleAPI",
+      "configurationKey": "ORACLE_API_URL",
+      "defaultUrl": "https://koreoracle.korenet.cloud",
+      "screenUrl": "https://koreoracle.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://koreoracle.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "settlement",
+      "name": "Settlement",
+      "domain": "settlement",
+      "clientName": "SettlementAPI",
+      "configurationKey": "SETTLEMENT_API_URL",
+      "defaultUrl": "https://settlement.korenet.cloud",
+      "screenUrl": "https://settlement.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://settlement.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "treasury",
+      "name": "Treasury",
+      "domain": "treasury",
+      "clientName": "TreasuryAPI",
+      "configurationKey": "TREASURY_API_URL",
+      "defaultUrl": "https://treasury.korenet.cloud",
+      "screenUrl": "https://treasury.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://treasury.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "governance",
+      "name": "Governance",
+      "domain": "governance",
+      "clientName": "GovernanceAPI",
+      "configurationKey": "GOVERNANCE_API_URL",
+      "defaultUrl": "https://governance.korenet.cloud",
+      "screenUrl": "https://governance.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://governance.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "compliance",
+      "name": "Compliance",
+      "domain": "compliance",
+      "clientName": "ComplianceAPI",
+      "configurationKey": "COMPLIANCE_API_URL",
+      "defaultUrl": "https://compliance.korenet.cloud",
+      "screenUrl": "https://compliance.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://compliance.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "crm",
+      "name": "CRM",
+      "domain": "crm",
+      "clientName": "CrmPayrollAPI",
+      "configurationKey": "CRM_PAYROLL_API_URL",
+      "defaultUrl": "https://crm.korenet.cloud",
+      "screenUrl": "https://crm.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://crm.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "ncd",
+      "name": "NCD",
+      "domain": "capital-markets",
+      "clientName": "NcdAPI",
+      "configurationKey": "NCD_API_URL",
+      "defaultUrl": "https://ncd.korenet.cloud",
+      "screenUrl": "https://ncd.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://ncd.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "escrow",
+      "name": "Escrow",
+      "domain": "settlement",
+      "clientName": "EscrowAPI",
+      "configurationKey": "ESCROW_API_URL",
+      "defaultUrl": "https://escrow.korenet.cloud",
+      "screenUrl": "https://escrow.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://escrow.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "kore-router",
+      "name": "KoreRouter",
+      "domain": "routing",
+      "clientName": "KoreRouterAPI",
+      "configurationKey": "KOREROUTER_API_URL",
+      "defaultUrl": "https://korerouter.korenet.cloud",
+      "screenUrl": "https://korerouter.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://korerouter.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "kore-now",
+      "name": "KoreNow",
+      "domain": "real-time",
+      "clientName": "KoreNowAPI",
+      "configurationKey": "KORENOW_API_URL",
+      "defaultUrl": "https://korenow.korenet.cloud",
+      "screenUrl": "https://korenow.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://korenow.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "kore-id",
+      "name": "KoreID",
+      "domain": "identity",
+      "clientName": "KoreIDAPI",
+      "configurationKey": "KOREID_API_URL",
+      "defaultUrl": "https://koreid.korenet.cloud",
+      "screenUrl": "https://koreid.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://koreid.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "kore-pulse",
+      "name": "KorePulse",
+      "domain": "analytics",
+      "clientName": "KorePulseAPI",
+      "configurationKey": "KOREPULSE_API_URL",
+      "defaultUrl": "https://korepulse.korenet.cloud",
+      "screenUrl": "https://korepulse.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://korepulse.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "paylockx",
+      "name": "PayLockX",
+      "domain": "payments",
+      "clientName": "PayLockXAPI",
+      "configurationKey": "PAYLOCKX_API_URL",
+      "defaultUrl": "https://paylockx.korenet.cloud",
+      "screenUrl": "https://paylockx.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://paylockx.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "fraud-detection",
+      "name": "Fraud Detection",
+      "domain": "risk",
+      "clientName": "FraudDetectionAPI",
+      "configurationKey": "FRAUD_API_URL",
+      "defaultUrl": "https://card-fraud-detection.korenet.cloud",
+      "screenUrl": "https://card-fraud-detection.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://card-fraud-detection.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "kore-orchestrator",
+      "name": "KoreOrchestrator",
+      "domain": "orchestration",
+      "clientName": "KoreOrchestratorAPI",
+      "configurationKey": "KOREORCHESTRATOR_API_URL",
+      "defaultUrl": "https://orchestrator.korenet.cloud",
+      "screenUrl": "https://orchestrator.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://orchestrator.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "kore-nation",
+      "name": "KoreNation",
+      "domain": "sovereign",
+      "clientName": "KoreNationAPI",
+      "configurationKey": "KORENATION_API_URL",
+      "defaultUrl": "https://korenation.korenet.cloud",
+      "screenUrl": "https://korenation.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://korenation.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "kore-oracle",
+      "name": "KoreOracle",
+      "domain": "market-data",
+      "clientName": "KoreOracleAPI",
+      "configurationKey": "KOREORACLE_API_URL",
+      "defaultUrl": "https://koreoracle.korenet.cloud",
+      "screenUrl": "https://koreoracle.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://koreoracle.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "kore-vault",
+      "name": "KoreVault",
+      "domain": "custody",
+      "clientName": "KoreVaultAPI",
+      "configurationKey": "KOREVAULT_API_URL",
+      "defaultUrl": "https://vault.korenet.cloud",
+      "screenUrl": "https://vault.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://vault.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "kore-pay",
+      "name": "KorePay",
+      "domain": "payments",
+      "clientName": "KorePayAPI",
+      "configurationKey": "KOREPAY_API_URL",
+      "defaultUrl": "https://korepay.korenet.cloud",
+      "screenUrl": "https://korepay.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://korepay.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "kore-treasury",
+      "name": "KoreTreasury",
+      "domain": "treasury",
+      "clientName": "KoreTreasuryAPI",
+      "configurationKey": "KORETREASURY_API_URL",
+      "defaultUrl": "https://koretreasury.korenet.cloud",
+      "screenUrl": "https://koretreasury.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://koretreasury.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "kore-ledger",
+      "name": "KoreLedger",
+      "domain": "ledger",
+      "clientName": "KoreLedgerAPI",
+      "configurationKey": "KORELEDGER_API_URL",
+      "defaultUrl": "https://koreledger.korenet.cloud",
+      "screenUrl": "https://koreledger.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://koreledger.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "money-supply",
+      "name": "Money Supply",
+      "domain": "monetary",
+      "clientName": "MoneySupplyAPI",
+      "configurationKey": "MONEY_SUPPLY_API_URL",
+      "defaultUrl": "http://korenet-akskoreneet-moneysupply.korenet.svc.cluster.local",
+      "screenUrl": "http://korenet-akskoreneet-moneysupply.korenet.svc.cluster.local",
+      "signals": [
+        {
+          "type": "health",
+          "url": "http://korenet-akskoreneet-moneysupply.korenet.svc.cluster.local/health"
+        }
+      ]
+    },
+    {
+      "key": "corridor",
+      "name": "Corridor Management",
+      "domain": "routing",
+      "clientName": "CorridorAPI",
+      "configurationKey": "CORRIDOR_API_URL",
+      "defaultUrl": "http://korenet-akskoreneet-corridor-management.korenet.svc.cluster.local",
+      "screenUrl": "http://korenet-akskoreneet-corridor-management.korenet.svc.cluster.local",
+      "signals": [
+        {
+          "type": "health",
+          "url": "http://korenet-akskoreneet-corridor-management.korenet.svc.cluster.local/health"
+        }
+      ]
+    },
+    {
+      "key": "kore-audit",
+      "name": "KoreAudit",
+      "domain": "audit",
+      "clientName": "KoreAuditAPI",
+      "configurationKey": "KOREAUDIT_API_URL",
+      "defaultUrl": "https://koreaudit.korenet.cloud",
+      "screenUrl": "https://koreaudit.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://koreaudit.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "kore-bridge",
+      "name": "KoreBridge",
+      "domain": "bridge",
+      "clientName": "KoreBridgeAPI",
+      "configurationKey": "KOREBRIDGE_API_URL",
+      "defaultUrl": "https://korebridge.korenet.cloud",
+      "screenUrl": "https://korebridge.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://korebridge.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "swift-bridge",
+      "name": "SWIFT Bridge",
+      "domain": "messaging",
+      "clientName": "SwiftBridgeAPI",
+      "configurationKey": "SWIFTBRIDGE_API_URL",
+      "defaultUrl": "https://swiftbridge.korenet.cloud",
+      "screenUrl": "https://swiftbridge.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://swiftbridge.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "atomic-swap",
+      "name": "Atomic Swap",
+      "domain": "digital-assets",
+      "clientName": "AtomicSwapAPI",
+      "configurationKey": "ATOMICSWAP_API_URL",
+      "defaultUrl": "https://atomicswap.korenet.cloud",
+      "screenUrl": "https://atomicswap.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://atomicswap.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "stablecoin",
+      "name": "Stablecoin",
+      "domain": "digital-assets",
+      "clientName": "StablecoinAPI",
+      "configurationKey": "STABLECOIN_API_URL",
+      "defaultUrl": "https://stablecoin.korenet.cloud",
+      "screenUrl": "https://stablecoin.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://stablecoin.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "kore-dex",
+      "name": "KoreDEX",
+      "domain": "trading",
+      "clientName": "KoreDexAPI",
+      "configurationKey": "KOREDEX_API_URL",
+      "defaultUrl": "https://koredex.korenet.cloud",
+      "screenUrl": "https://koredex.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://koredex.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "kore-exchange",
+      "name": "KoreExchange",
+      "domain": "trading",
+      "clientName": "KoreExchangeAPI",
+      "configurationKey": "KOREEXCHANGE_API_URL",
+      "defaultUrl": "https://koreexchange.korenet.cloud",
+      "screenUrl": "https://koreexchange.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://koreexchange.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "sahara-sands",
+      "name": "Sahara Sands",
+      "domain": "markets",
+      "clientName": "SaharaSandsAPI",
+      "configurationKey": "SAHARASANDS_API_URL",
+      "defaultUrl": "https://sahara.korenet.cloud",
+      "screenUrl": "https://sahara.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://sahara.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "afro-nexus",
+      "name": "AfroNexus",
+      "domain": "platform",
+      "clientName": "AfroNexusAPI",
+      "configurationKey": "AFRONEXUS_API_URL",
+      "defaultUrl": "https://afronexus.korenet.cloud",
+      "screenUrl": "https://afronexus.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://afronexus.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "commodity-hub",
+      "name": "Commodity Hub",
+      "domain": "markets",
+      "clientName": "CommodityHubAPI",
+      "configurationKey": "COMMODITYHUB_API_URL",
+      "defaultUrl": "https://commodityhub.korenet.cloud",
+      "screenUrl": "https://commodityhub.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://commodityhub.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "ual",
+      "name": "Universal Asset Ledger",
+      "domain": "ledger",
+      "clientName": "UALAPI",
+      "configurationKey": "UAL_API_URL",
+      "defaultUrl": "https://ual.korenet.cloud",
+      "screenUrl": "https://ual.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://ual.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "ull",
+      "name": "Universal Liquidity Ledger",
+      "domain": "liquidity",
+      "clientName": "ULLAPI",
+      "configurationKey": "ULL_API_URL",
+      "defaultUrl": "https://ull.korenet.cloud",
+      "screenUrl": "https://ull.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://ull.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "kore-card-gateway",
+      "name": "KoreCard Gateway",
+      "domain": "cards",
+      "clientName": "KoreCardGatewayAPI",
+      "configurationKey": "KORECARDGATEWAY_API_URL",
+      "defaultUrl": "https://korecardgateway.korenet.cloud",
+      "screenUrl": "https://korecardgateway.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://korecardgateway.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "quest",
+      "name": "Q.U.E.S.T.",
+      "domain": "query",
+      "clientName": "QuestAPI",
+      "configurationKey": "QUEST_API_URL",
+      "defaultUrl": "https://quest.korenet.cloud",
+      "screenUrl": "https://quest.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://quest.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "one-kore",
+      "name": "OneKore",
+      "domain": "platform",
+      "clientName": "OneKoreAPI",
+      "configurationKey": "ONEKORE_API_URL",
+      "defaultUrl": "https://onekore.korenet.cloud",
+      "screenUrl": "https://onekore.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://onekore.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "kore-hq",
+      "name": "KoreHQ",
+      "domain": "operations",
+      "clientName": "KoreHQAPI",
+      "configurationKey": "KOREHQ_API_URL",
+      "defaultUrl": "https://korehq.korenet.cloud",
+      "screenUrl": "https://korehq.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://korehq.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "sentinel",
+      "name": "Sentinel",
+      "domain": "security",
+      "clientName": "SentinelAPI",
+      "configurationKey": "SENTINEL_API_URL",
+      "defaultUrl": "https://sentinel.korenet.cloud",
+      "screenUrl": "https://sentinel.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://sentinel.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "kore-guard",
+      "name": "KoreGuard",
+      "domain": "security",
+      "clientName": "KoreGuardAPI",
+      "configurationKey": "KOREGUARD_API_URL",
+      "defaultUrl": "https://koreguard.korenet.cloud",
+      "screenUrl": "https://koreguard.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://koreguard.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "smart-contracts",
+      "name": "Smart Contracts",
+      "domain": "digital-assets",
+      "clientName": "SmartContractsAPI",
+      "configurationKey": "SMARTCONTRACTS_API_URL",
+      "defaultUrl": "https://smartcontracts.korenet.cloud",
+      "screenUrl": "https://smartcontracts.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://smartcontracts.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "lick",
+      "name": "LICK Signing",
+      "domain": "signing",
+      "clientName": "LICKAPI",
+      "configurationKey": "LICK_API_URL",
+      "defaultUrl": "https://lick.korenet.cloud",
+      "screenUrl": "https://lick.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://lick.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "kore-iso20022",
+      "name": "KoreISO 20022",
+      "domain": "messaging",
+      "clientName": "KoreISO20022API",
+      "configurationKey": "KOREISO20022_API_URL",
+      "defaultUrl": "https://koreiso.korenet.cloud",
+      "screenUrl": "https://koreiso.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://koreiso.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "korebank",
+      "name": "KoreBank",
+      "domain": "banking",
+      "clientName": "KoreBankAPI",
+      "configurationKey": "KOREBANK_API_URL",
+      "defaultUrl": "https://korebank.korenet.cloud",
+      "screenUrl": "https://korebank.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://korebank.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "swift-dashboard",
+      "name": "SWIFT Dashboard",
+      "domain": "messaging",
+      "clientName": "SwiftDashboardAPI",
+      "configurationKey": "SWIFT_DASHBOARD_URL",
+      "defaultUrl": "https://api.korenet.cloud/swift-dashboard.html",
+      "screenUrl": "https://api.korenet.cloud/swift-dashboard.html",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://swift-dashboard.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "kma",
+      "name": "KMA",
+      "domain": "payments",
+      "clientName": "KMAAPI",
+      "configurationKey": "KMA_API_URL",
+      "defaultUrl": "https://kma.korenet.cloud",
+      "screenUrl": "https://kma.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://kma.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "uma",
+      "name": "UMA",
+      "domain": "payments",
+      "clientName": "UMAAPI",
+      "configurationKey": "UMA_API_URL",
+      "defaultUrl": "https://uma.korenet.cloud",
+      "screenUrl": "https://uma.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://uma.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "uma-me",
+      "name": "UMA.me",
+      "domain": "external-standard",
+      "clientName": "UmaMeAPI",
+      "configurationKey": "UMA_ME_URL",
+      "defaultUrl": "https://www.uma.me",
+      "screenUrl": "https://www.uma.me",
+      "signals": [
+        {
+          "type": "reachability",
+          "url": "https://www.uma.me/"
+        }
+      ]
+    },
+    {
+      "key": "vaults",
+      "name": "Vaults",
+      "domain": "custody",
+      "clientName": "VaultsAPI",
+      "configurationKey": "VAULTS_API_URL",
+      "defaultUrl": "https://vaults.korenet.cloud",
+      "screenUrl": "https://vaults.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://vaults.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "payments",
+      "name": "Payments",
+      "domain": "payments",
+      "clientName": "PaymentsAPI",
+      "configurationKey": "PAYMENTS_API_URL",
+      "defaultUrl": "https://payments.korenet.cloud",
+      "screenUrl": "https://payments.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://payments.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "crypto",
+      "name": "Crypto",
+      "domain": "digital-assets",
+      "clientName": "CryptoAPI",
+      "configurationKey": "CRYPTO_API_URL",
+      "defaultUrl": "https://crypto.korenet.cloud",
+      "screenUrl": "https://crypto.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://crypto.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "koreone",
+      "name": "KoreOne",
+      "domain": "platform",
+      "clientName": "KoreOneAPI",
+      "configurationKey": "KOREONE_API_URL",
+      "defaultUrl": "https://koreone.korenet.cloud",
+      "screenUrl": "https://koreone.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://koreone.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "admin",
+      "name": "Admin Portal",
+      "domain": "operations",
+      "clientName": "AdminPortalAPI",
+      "configurationKey": "ADMIN_PORTAL_URL",
+      "defaultUrl": "https://admin.korenet.cloud",
+      "screenUrl": "https://admin.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://admin.korenet.cloud/health"
+        },
+        {
+          "type": "integration",
+          "url": "https://admin.korenet.cloud/api/apex/integration-status"
+        }
+      ]
+    },
+    {
+      "key": "superadmin",
+      "name": "SuperAdmin",
+      "domain": "operations",
+      "clientName": "SuperAdminAPI",
+      "configurationKey": "SUPERADMIN_URL",
+      "defaultUrl": "https://superadmin.korenet.cloud",
+      "screenUrl": "https://superadmin.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://superadmin.korenet.cloud/health"
+        },
+        {
+          "type": "integration",
+          "url": "https://superadmin.korenet.cloud/api/apex/integration-status"
+        }
+      ]
+    },
+    {
+      "key": "academy",
+      "name": "KoreAcademy",
+      "domain": "learning",
+      "clientName": "KoreAcademyAPI",
+      "configurationKey": "KOREACADEMY_URL",
+      "defaultUrl": "https://academy.korenet.cloud",
+      "screenUrl": "https://academy.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://academy.korenet.cloud/health"
+        },
+        {
+          "type": "integration",
+          "url": "https://academy.korenet.cloud/api/apex/integration-status"
+        }
+      ]
+    },
+    {
+      "key": "suite",
+      "name": "KoreNet Suite",
+      "domain": "platform",
+      "clientName": "KoreSuiteAPI",
+      "configurationKey": "KORE_SUITE_URL",
+      "defaultUrl": "https://suite.korenet.cloud",
+      "screenUrl": "https://suite.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://suite.korenet.cloud/health"
+        },
+        {
+          "type": "integration",
+          "url": "https://suite.korenet.cloud/api/apex/integration-status"
+        }
+      ]
+    },
+    {
+      "key": "one",
+      "name": "One Portal",
+      "domain": "platform",
+      "clientName": "OnePortalAPI",
+      "configurationKey": "ONE_PORTAL_URL",
+      "defaultUrl": "https://one.korenet.cloud",
+      "screenUrl": "https://one.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://one.korenet.cloud/health"
+        },
+        {
+          "type": "integration",
+          "url": "https://one.korenet.cloud/api/apex/integration-status"
+        }
+      ]
+    },
+    {
+      "key": "cards",
+      "name": "Cards Portal",
+      "domain": "cards",
+      "clientName": "CardsPortalAPI",
+      "configurationKey": "CARDS_PORTAL_URL",
+      "defaultUrl": "https://cards.korenet.cloud",
+      "screenUrl": "https://cards.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://cards.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "cardpairing",
+      "name": "Card Pairing",
+      "domain": "cards",
+      "clientName": "CardPairingAPI",
+      "configurationKey": "CARDPAIRING_URL",
+      "defaultUrl": "https://cardpairing.korenet.cloud",
+      "screenUrl": "https://cardpairing.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://cardpairing.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "omniview",
+      "name": "Omniview",
+      "domain": "observability",
+      "clientName": "OmniviewAPI",
+      "configurationKey": "OMNIVIEW_URL",
+      "defaultUrl": "https://omniview.korenet.cloud",
+      "screenUrl": "https://omniview.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://omniview.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "settlements",
+      "name": "Settlements Dashboard",
+      "domain": "settlement",
+      "clientName": "SettlementsDashboardAPI",
+      "configurationKey": "SETTLEMENTS_DASHBOARD_URL",
+      "defaultUrl": "https://settlements.korenet.cloud",
+      "screenUrl": "https://settlements.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://settlements.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "exchange",
+      "name": "Exchange Dashboard",
+      "domain": "trading",
+      "clientName": "ExchangeDashboardAPI",
+      "configurationKey": "EXCHANGE_DASHBOARD_URL",
+      "defaultUrl": "https://exchange.korenet.cloud",
+      "screenUrl": "https://exchange.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://exchange.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "trading",
+      "name": "Trading Dashboard",
+      "domain": "trading",
+      "clientName": "TradingDashboardAPI",
+      "configurationKey": "TRADING_DASHBOARD_URL",
+      "defaultUrl": "https://trading.korenet.cloud",
+      "screenUrl": "https://trading.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://trading.korenet.cloud/health"
+        },
+        {
+          "type": "integration",
+          "url": "https://trading.korenet.cloud/api/panels"
+        }
+      ]
+    },
+    {
+      "key": "dex",
+      "name": "DEX Dashboard",
+      "domain": "trading",
+      "clientName": "DexDashboardAPI",
+      "configurationKey": "DEX_DASHBOARD_URL",
+      "defaultUrl": "https://dex.korenet.cloud",
+      "screenUrl": "https://dex.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://dex.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "elite-bank",
+      "name": "Elite Bank",
+      "domain": "banking",
+      "clientName": "EliteBankAPI",
+      "configurationKey": "ELITE_BANK_URL",
+      "defaultUrl": "https://elite.korenet.cloud",
+      "screenUrl": "https://elite.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://elite.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "morrisonbank",
+      "name": "Morrison Bank",
+      "domain": "banking",
+      "clientName": "MorrisonBankAPI",
+      "configurationKey": "MORRISON_BANK_URL",
+      "defaultUrl": "https://morrison.korenet.cloud",
+      "screenUrl": "https://morrison.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://morrison.korenet.cloud/health"
+        }
+      ]
+    },
+    {
+      "key": "omega777",
+      "name": "Omega777",
+      "domain": "operations",
+      "clientName": "Omega777API",
+      "configurationKey": "OMEGA777_URL",
+      "defaultUrl": "https://omega777.korenet.cloud",
+      "screenUrl": "https://omega777.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://omega777.korenet.cloud/health"
+        }
+      ]
+    }
+  ]
+}
