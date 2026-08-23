@@ -243,6 +243,7 @@ const SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID =
 const SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-POSTGRES-INFRA-001';
 const GLOBALPIPELINES_IMAGE_BUILD_RUNBOOK_ID = 'RB-GLOBALPIPELINES-IMAGE-BUILD-001';
+const MISSING_IMAGE_REMEDIATION_RUNBOOK_ID = 'RB-MISSING-IMAGE-REMEDIATION-001';
 const OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID =
   'RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001';
 const OMEGA_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID =
@@ -3384,6 +3385,31 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     setsCustomerVisible: false,
     risk: 'HIGH',
     note: 'DRY-RUN by default. Dispatches only globalpipelines-image-build.yml for the exact current main SHA, waits for success, and verifies the immutable digest receipt. It cannot deploy either image.',
+  },
+  {
+    runbookId: MISSING_IMAGE_REMEDIATION_RUNBOOK_ID,
+    title: 'Missing Image Canonical Digest Remediation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MISSING_IMAGE_REMEDIATION', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'governed-github-workflow',
+    requiredParams: ['sourceSha', 'contractSha256', 'executionIntentObject'],
+    optionalParams: ['execute', 'timeoutSeconds'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-MISSING-IMAGE-REMEDIATION-001',
+    idempotent: true,
+    autoRollbackOnFailure: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-MISSING-IMAGE-REMEDIATION-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Dispatches one hash-bound GitHub OIDC workflow for 19 allowlisted Deployment image repoints across four AKS clusters. Preflights every target before mutation, requires immutable ACR digests, refuses drift, and restores exact prior images on failure.',
   },
   {
     runbookId: OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID,
@@ -7374,6 +7400,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review GlobalPipelines image-build diagnostics.`);
+      }
+    } else if (runbookId === MISSING_IMAGE_REMEDIATION_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_missing_image_remediation_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review missing-image remediation workflow and rollback diagnostics.`);
       }
     } else if (runbookId === OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
