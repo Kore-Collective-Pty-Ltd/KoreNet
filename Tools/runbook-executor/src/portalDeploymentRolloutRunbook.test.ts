@@ -17,6 +17,9 @@ type Case = {
   verificationUrls: string[];
 };
 
+const KCM2_REVIEWED_SOURCE = '5e457ddab594ea6f88db72c041e56fe965111848';
+const KCM2_REVIEWED_IMAGE = 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:e55408f4fdd83e918115849ed6e12e9a532cd7206b2fb64eaeaf03f48e339b6c';
+
 const cases: Case[] = [
   {
     runbookId: KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
@@ -43,13 +46,18 @@ const cases: Case[] = [
   },
 ];
 
-function parameters(item: Case, commit = '1'.repeat(40)): Record<string, unknown> {
+function parameters(
+  item: Case,
+  commit = item.runbookId === KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID
+    ? KCM2_REVIEWED_SOURCE
+    : '1'.repeat(40),
+): Record<string, unknown> {
   return {
     namespace: 'default',
     deployment: item.deployment,
     container: item.container,
     image: item.runbookId === KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID
-      ? `korenetsacr.azurecr.io/${item.repository}@sha256:${'a'.repeat(64)}`
+      ? KCM2_REVIEWED_IMAGE
       : `korenetsacr.azurecr.io/${item.repository}:${commit}`,
     sourceCommit: commit,
     rollbackImage: item.rollbackImage,
@@ -494,6 +502,37 @@ test('KCM2 accepts the current dedicated digest as rollback and restores it on f
   expect(result.status).toBe('FAILED');
   expect(result.stderrTail).toContain('rollback succeeded');
   expect(setImages).toEqual([parameters(item)['image'], liveDigest]);
+});
+
+test('KCM2 accepts only reviewed source commit and digest pairs', () => {
+  const item = cases[0];
+  const reviewedImage = 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:e55408f4fdd83e918115849ed6e12e9a532cd7206b2fb64eaeaf03f48e339b6c';
+  const reviewedSource = '5e457ddab594ea6f88db72c041e56fe965111848';
+  const current = 'korenetsacr.azurecr.io/korenet/cardportal:m365-20260727';
+
+  const accepted = dispatchPortalDeploymentRolloutRunbook(
+    'corr-reviewed-kcm2',
+    item.runbookId,
+    { ...parameters(item), image: reviewedImage, sourceCommit: reviewedSource, execute: false },
+    successfulKubectl(item, current).runner,
+    successfulHttp(item),
+  );
+  expect(accepted.status).toBe('COMPLETED');
+
+  const rejected = dispatchPortalDeploymentRolloutRunbook(
+    'corr-mismatched-kcm2',
+    item.runbookId,
+    {
+      ...parameters(item),
+      image: 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:4100735f2d4d5cf572b5069bafab56ca7a2840f15a5d128cdecd0d78d138382c',
+      sourceCommit: reviewedSource,
+      execute: false,
+    },
+    successfulKubectl(item, current).runner,
+    successfulHttp(item),
+  );
+  expect(rejected.status).toBe('FAILED');
+  expect(rejected.stderrTail).toContain('reviewed digest for sourceCommit');
 });
 
 test('rejects unknown runbooks before Kubernetes', () => {
