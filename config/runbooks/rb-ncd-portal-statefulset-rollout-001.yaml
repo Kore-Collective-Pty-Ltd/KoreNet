@@ -43,7 +43,7 @@ parameters:
     rule: exact 40-character lowercase hex image tag
   rollbackImage:
     required: true
-    exact: "korenetsacr.azurecr.io/korenet/ncd-portal:8fbd02785255c02ecf681b2f2b6c9f56f7c902c2"
+    exact: "korenetsacr.azurecr.io/korenet/ncd-portal:581fcda5ae35ea9b6c07cb7b62959b04fa249828"
   rollbackOnFailure:
     required: true
     exact: true
@@ -64,6 +64,7 @@ parameters:
 execution:
   dryRunBehavior: read current StatefulSet image only; no mutation or public HTTP calls
   apply:
+    - set AUTH_ALLOW_ALL_M365_USERS=true and remove AUTH_REQUIRE_M365_DOMAIN on the ncd-portal container
     - set the exact ncd-portal container image
     - wait up to 600 seconds for StatefulSet rollout completion
     - re-read and verify the exact target image
@@ -73,7 +74,7 @@ execution:
   rollback:
     automatic: true
     trigger: any rollout, image, health, or readiness failure after target set-image succeeds
-    action: restore the exact rollbackImage and wait for rollback rollout completion
+    action: restore the exact rollbackImage and prior domain-restricted access settings, then wait for rollback rollout completion
 
 audit:
   topic: korenet-infrastructure-errors
