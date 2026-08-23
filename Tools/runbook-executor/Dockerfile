@@ -85,6 +85,8 @@ COPY deploy/k8s/globalpipelines/deployment.yaml ./deploy/k8s/globalpipelines/dep
 COPY services/koretreasury/k8s.yaml ./services/koretreasury/k8s.yaml
 COPY deploy/omega10/treasury-os/k8s.yaml ./deploy/omega10/treasury-os/k8s.yaml
 COPY Scripts/rb_omegafinal_product_fabric_deploy_001.py ./Scripts/rb_omegafinal_product_fabric_deploy_001.py
+COPY Scripts/rb_omegafinal_product_fabric_consumers_rollout_001.py ./Scripts/rb_omegafinal_product_fabric_consumers_rollout_001.py
+COPY config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-CONSUMERS-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-CONSUMERS-ROLLOUT-001.yaml
 COPY services/shared/omegafinal_product_fabric.v1.json ./services/shared/omegafinal_product_fabric.v1.json
 
 # Stage 2: Runtime
