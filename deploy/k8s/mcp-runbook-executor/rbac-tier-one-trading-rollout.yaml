@@ -46,3 +46,28 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
   name: tier-one-trading-rollout-executor
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: tier-one-trading-networkpolicy-executor
+  namespace: korenet
+rules:
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["networkpolicies"]
+    resourceNames: ["allow-tier-one-trading-to-koreoracle"]
+    verbs: ["get", "update", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: tier-one-trading-networkpolicy-executor
+  namespace: korenet
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: tier-one-trading-networkpolicy-executor
