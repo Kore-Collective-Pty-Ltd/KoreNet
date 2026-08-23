@@ -26,7 +26,7 @@ permissions:
 
 env:
   BOOTSTRAP_CLIENT_ID: ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288
-  EXPECTED_RUNNER_PATTERN: '^Bryan$'
+  EXPECTED_RUNNER_PATTERN: '^(Bryan|FX-[0-9]+)$'
   RESOURCE_GROUP: korenetprod
   AKS_CLUSTER: akskoreneet
   SERVICE_BUS_NAMESPACE: korenet-servicebus
@@ -152,7 +152,7 @@ jobs:
           retention-days: 90
 
       - name: Route critical failure to EventBus and Teams
-        if: failure() && runner.name == 'Bryan'
+        if: failure() && (runner.name == 'Bryan' || startsWith(runner.name, 'FX-'))
         shell: bash
         env:
           CORRELATION_ID: ${{ inputs.correlationId }}
