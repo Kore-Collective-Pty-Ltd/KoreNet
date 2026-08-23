@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import json
+import os
+import re
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Final
+from urllib.parse import urlparse
 
 
 @dataclass(frozen=True)
@@ -23,56 +28,85 @@ class ActionContract:
     autonomous: bool = False
 
 
-def _source_panel(key: str, label: str) -> PanelContract:
-    return PanelContract(
-        f"source-{key}",
-        label,
-        "TIER_ONE_DATA_SOURCES_URL",
-        "/api/ecosystem-control/project-inventory",
-    )
+def _manifest_path() -> Path:
+    configured = os.getenv("KCM_UPSTREAM_SOURCES_MANIFEST", "").strip()
+    candidates = [Path(configured)] if configured else [
+        Path(__file__).resolve().parents[2] / "config/fleet/kcm-upstream-sources.v1.json",
+        Path(__file__).resolve().parent / "config/kcm-upstream-sources.v1.json",
+    ]
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    raise RuntimeError("KCM_UPSTREAM_SOURCES_MANIFEST_MISSING")
 
 
-UPSTREAM_SOURCE_PANELS: Final[tuple[PanelContract, ...]] = tuple(
-    _source_panel(key, label)
-    for key, label in (
-        ("kore-card", "KoreCard"), ("quantum", "Quantum Handshake"),
-        ("korenet-api", "KoreNet API"), ("tier-one-trading", "Tier One Trading"),
-        ("blockchain", "KoreChain"), ("oracle", "Oracle"),
-        ("settlement", "Settlement source"), ("treasury", "Treasury"),
-        ("governance", "Governance"), ("compliance", "Compliance"),
-        ("crm", "CRM"), ("ncd", "NCD"), ("escrow", "Escrow"),
-        ("kore-router", "KoreRouter"), ("kore-now", "KoreNow"),
-        ("kore-id", "KoreID"), ("kore-pulse", "KorePulse"),
-        ("paylockx", "PayLockX"), ("fraud-detection", "Fraud Detection"),
-        ("kore-orchestrator", "KoreOrchestrator"), ("kore-nation", "KoreNation"),
-        ("kore-oracle", "KoreOracle"), ("kore-vault", "KoreVault"),
-        ("kore-pay", "KorePay"), ("kore-treasury", "KoreTreasury"),
-        ("kore-ledger", "KoreLedger"), ("money-supply", "Money Supply"),
-        ("corridor", "Corridor Management"), ("kore-audit", "KoreAudit"),
-        ("kore-bridge", "KoreBridge"), ("swift-bridge", "SWIFT Bridge"),
-        ("atomic-swap", "Atomic Swap"), ("stablecoin", "Stablecoin"),
-        ("kore-dex", "KoreDEX"), ("kore-exchange", "KoreExchange"),
-        ("sahara-sands", "Sahara Sands"), ("afro-nexus", "AfroNexus"),
-        ("commodity-hub", "Commodity Hub"), ("ual", "Universal Asset Ledger"),
-        ("ull", "Universal Liquidity Ledger"), ("kore-card-gateway", "KoreCard Gateway"),
-        ("quest", "Q.U.E.S.T."), ("one-kore", "OneKore"),
-        ("kore-hq", "KoreHQ"), ("sentinel", "Sentinel"),
-        ("kore-guard", "KoreGuard"), ("smart-contracts", "Smart Contracts"),
-        ("lick", "LICK Signing"), ("kore-iso20022", "KoreISO 20022"),
-        ("korebank", "KoreBank"), ("swift-dashboard", "SWIFT Dashboard"),
-        ("kma", "KMA"), ("uma", "UMA"), ("uma-me", "UMA.me"),
-        ("vaults", "Vaults"), ("payments", "Payments"),
-        ("crypto", "Crypto"), ("koreone", "KoreOne"),
-        ("admin", "Admin Portal"), ("superadmin", "SuperAdmin"),
-        ("academy", "KoreAcademy"), ("suite", "KoreNet Suite"),
-        ("one", "One Portal"), ("cards", "Cards Portal"),
-        ("cardpairing", "Card Pairing"), ("omniview", "Omniview"),
-        ("settlements", "Settlements Dashboard"), ("exchange", "Exchange Dashboard"),
-        ("trading", "Trading Dashboard"), ("dex", "DEX Dashboard"),
-        ("elite-bank", "Elite Bank"), ("morrisonbank", "Morrison Bank"),
-        ("omega777", "Omega777"),
-    )
-)
+def _load_source_panels() -> tuple[PanelContract, ...]:
+    try:
+        document = json.loads(_manifest_path().read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise RuntimeError("KCM_UPSTREAM_SOURCES_MANIFEST_INVALID") from error
+    if (
+        document.get("version") != 1
+        or document.get("contract") != "korenet.kcm.upstream-sources.v1"
+        or document.get("evidencePolicy") != "configuration-is-not-availability"
+        or not isinstance(document.get("sources"), list)
+    ):
+        raise RuntimeError("KCM_UPSTREAM_SOURCES_SCHEMA_INVALID")
+    panels: list[PanelContract] = []
+    keys: set[str] = set()
+    clients: set[str] = set()
+    for source in document["sources"]:
+        if not isinstance(source, dict):
+            raise RuntimeError("KCM_UPSTREAM_SOURCE_INVALID")
+        key = source.get("key")
+        label = source.get("name")
+        client_name = source.get("clientName")
+        if not isinstance(key, str) or re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key) is None:
+            raise RuntimeError("KCM_UPSTREAM_SOURCE_KEY_INVALID")
+        if (
+            key in keys
+            or not isinstance(label, str)
+            or not label.strip()
+            or not isinstance(source.get("domain"), str)
+            or not source["domain"].strip()
+            or not isinstance(client_name, str)
+            or not client_name.strip()
+            or client_name in clients
+            or not isinstance(source.get("configurationKey"), str)
+            or not source["configurationKey"].strip()
+        ):
+            raise RuntimeError("KCM_UPSTREAM_SOURCE_DUPLICATE_OR_LABEL_INVALID")
+        for url_key in ("defaultUrl", "screenUrl"):
+            parsed = urlparse(str(source.get(url_key, "")))
+            if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+                raise RuntimeError("KCM_UPSTREAM_SOURCE_URL_INVALID")
+        signals = source.get("signals")
+        if not isinstance(signals, list) or not signals:
+            raise RuntimeError("KCM_UPSTREAM_SOURCE_SIGNALS_REQUIRED")
+        for signal in signals:
+            parsed = urlparse(str(signal.get("url", ""))) if isinstance(signal, dict) else None
+            if (
+                parsed is None
+                or not isinstance(signal.get("type"), str)
+                or not signal["type"].strip()
+                or parsed.scheme not in {"http", "https"}
+                or not parsed.netloc
+            ):
+                raise RuntimeError("KCM_UPSTREAM_SOURCE_SIGNAL_INVALID")
+        keys.add(key)
+        clients.add(client_name)
+        panels.append(PanelContract(
+            f"source-{key}",
+            label,
+            "TIER_ONE_DATA_SOURCES_URL",
+            "/api/ecosystem-control/project-inventory",
+        ))
+    if not panels:
+        raise RuntimeError("KCM_UPSTREAM_SOURCES_EMPTY")
+    return tuple(panels)
+
+
+UPSTREAM_SOURCE_PANELS: Final[tuple[PanelContract, ...]] = _load_source_panels()
 
 
 PANELS: Final[tuple[PanelContract, ...]] = (

@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 import re
 
 
@@ -8,6 +9,7 @@ CATALOG = MODULE / "Services" / "KcmProjectInventoryCatalog.cs"
 CONTROLLER = MODULE / "Controllers" / "EcosystemControlController.cs"
 PROGRAM = MODULE / "Program.cs"
 WWWROOT = MODULE / "wwwroot"
+MANIFEST = ROOT / "config" / "fleet" / "kcm-upstream-sources.v1.json"
 
 
 def test_inventory_catalog_covers_every_packaged_panel() -> None:
@@ -23,10 +25,15 @@ def test_inventory_catalog_covers_every_packaged_panel() -> None:
 
 def test_datasources_are_unique_and_not_claimed_available() -> None:
     source = CATALOG.read_text(encoding="utf-8")
-    client_names = re.findall(r'Source\("[^"]+", "[^"]+", "[^"]+", "([^"]+)"', source)
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    client_names = [item["clientName"] for item in manifest["sources"]]
 
     assert len(client_names) == 73
     assert len(client_names) == len(set(client_names))
+    assert manifest["contract"] == "korenet.kcm.upstream-sources.v1"
+    assert manifest["evidencePolicy"] == "configuration-is-not-availability"
+    assert "LoadDataSources(configuration, environment)" in source
+    assert 'Source("' not in source
     assert '"CONFIGURED"' in source
     assert '"AddHttpClient registration; availability not inferred"' in source
     assert '"configuration-is-not-availability"' in CONTROLLER.read_text(encoding="utf-8")
@@ -34,7 +41,7 @@ def test_datasources_are_unique_and_not_claimed_available() -> None:
     assert "string? ScreenUrl" in source
     assert "IReadOnlyList<DataSourceSignal> Signals" in source
     assert 'new("health",' not in source
-    assert 'healthSignalType = "health"' in source
+    assert all(item["signals"] for item in manifest["sources"])
     assert '"CONFIGURATION_INVALID"' in source
 
 
@@ -68,7 +75,8 @@ def test_inventory_endpoint_and_page_are_wired_into_kcm2() -> None:
 
 
 def test_inventory_includes_requested_financial_and_operational_sources() -> None:
-    source = CATALOG.read_text(encoding="utf-8")
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    keys = {item["key"] for item in manifest["sources"]}
 
     for key in (
         "compliance", "treasury", "crm", "ncd", "korebank", "swift-dashboard",
@@ -77,7 +85,7 @@ def test_inventory_includes_requested_financial_and_operational_sources() -> Non
         "cardpairing", "omniview", "settlements", "exchange", "trading", "dex",
         "elite-bank", "morrisonbank", "omega777",
     ):
-        assert f'Source("{key}"' in source
+        assert key in keys
 
 
 def test_trading_relay_accepts_canonical_panel_keys_without_stale_allowlist() -> None:
