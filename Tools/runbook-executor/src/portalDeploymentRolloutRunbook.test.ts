@@ -17,8 +17,8 @@ type Case = {
   verificationUrls: string[];
 };
 
-const KCM2_REVIEWED_SOURCE = '5e457ddab594ea6f88db72c041e56fe965111848';
-const KCM2_REVIEWED_IMAGE = 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:e55408f4fdd83e918115849ed6e12e9a532cd7206b2fb64eaeaf03f48e339b6c';
+const KCM2_REVIEWED_SOURCE = '6739a9f2be804159b8509af37e34f1f42de1f7b0';
+const KCM2_REVIEWED_IMAGE = 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:b451e749607ef3b0f6052669d51e87dcce341dab38c597d0d0378f90a43703b6';
 
 const cases: Case[] = [
   {
@@ -26,7 +26,7 @@ const cases: Case[] = [
     deployment: 'cardportal',
     container: 'cardportal',
     repository: 'korenet/kcm2-portal',
-    rollbackImage: 'korenetsacr.azurecr.io/korenet/cardportal@sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c',
+    rollbackImage: 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:1dce3695698d692a8b4f41aa23b05f24981a265b44def33350b52afcb3093638',
     verificationUrls: [
       'https://kcm2.korenet.cloud/health',
       'https://kcm2.korenet.cloud/control-center',
@@ -397,7 +397,7 @@ test('KCM2 accepts the attested legacy portal tag and never treats the sidecar a
 
   expect(result.status).toBe('COMPLETED');
   expect(result.stdoutTail).toContain('DRY_RUN');
-  expect(item.rollbackImage).toContain('/korenet/cardportal@sha256:');
+  expect(item.rollbackImage).toContain('/korenet/kcm2-portal@sha256:');
   expect(item.rollbackImage).not.toContain('african-ai-engine');
 });
 
