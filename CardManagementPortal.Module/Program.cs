@@ -217,6 +217,51 @@ builder.Services.AddHttpClient("CrmPayrollAPI", client =>
 });
 builder.Services.AddScoped<CardManagementPortal.Module.Services.IPayrollReadinessService, CardManagementPortal.Module.Services.PayrollReadinessService>();
 
+builder.Services.AddHttpClient("NcdAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["NCD_API_URL"] ?? "https://ncd.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KoreBankAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KOREBANK_API_URL"] ?? "https://korebank.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("SwiftDashboardAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["SWIFT_DASHBOARD_URL"] ?? "https://api.korenet.cloud/swift-dashboard.html");
+});
+
+builder.Services.AddHttpClient("UMAAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["UMA_API_URL"] ?? "https://uma.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("UmaMeAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["UMA_ME_URL"] ?? "https://www.uma.me");
+});
+
+builder.Services.AddHttpClient("VaultsAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["VAULTS_API_URL"] ?? "https://vaults.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("PaymentsAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["PAYMENTS_API_URL"] ?? "https://payments.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("CryptoAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["CRYPTO_API_URL"] ?? "https://crypto.korenet.cloud");
+});
+
+builder.Services.AddHttpClient("KoreOneAPI", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["KOREONE_API_URL"] ?? "https://koreone.korenet.cloud");
+});
+
 builder.Services.AddHttpClient("PayLockXAPI", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["PAYLOCKX_API_URL"] ?? "https://paylockx.korenet.cloud");

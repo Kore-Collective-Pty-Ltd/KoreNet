@@ -27,19 +27,6 @@ public sealed class EcosystemControlController : ControllerBase
         new("trading", "KoreTradeX", "koretradex-platform", "https://trading.korenet.cloud")
     ];
 
-    private static readonly HashSet<string> TradingPanels = new(StringComparer.Ordinal)
-    {
-        "markets",
-        "orders",
-        "positions",
-        "risk",
-        "custody",
-        "tokenization",
-        "mint-proposals",
-        "settlement",
-        "audit"
-    };
-
     public EcosystemControlController(
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
@@ -182,7 +169,9 @@ public sealed class EcosystemControlController : ControllerBase
         string panelKey,
         CancellationToken cancellationToken = default)
     {
-        if (!TradingPanels.Contains(panelKey))
+        if (string.IsNullOrWhiteSpace(panelKey)
+            || panelKey.Length > 100
+            || panelKey.Any(character => !char.IsAsciiLetterOrDigit(character) && character != '-'))
         {
             return Task.FromResult<IActionResult>(NotFound(new
             {
@@ -429,6 +418,7 @@ public sealed class EcosystemControlController : ControllerBase
         Capability("gaps", "/api/ecosystem-control/gaps"),
         Capability("integrationTopology", "/api/ecosystem-control/integration-topology"),
         Capability("tradingPanels", "/api/ecosystem-control/trading/panels"),
+        Capability("upstreamDataSources", "/api/ecosystem-control/project-inventory"),
         Capability("projectInventory", "/api/ecosystem-control/project-inventory"),
         Capability("autohealProposal", "/api/ecosystem-control/autoheal/proposals")
     ];
