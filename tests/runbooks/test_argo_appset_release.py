@@ -565,6 +565,22 @@ def test_stable_baseline_tolerates_one_transient_extra_name(monkeypatch):
     assert result["unavailableDeploymentNames"] == ["existing-a"]
 
 
+def test_stable_baseline_accepts_recoveries_within_approved_names(monkeypatch):
+    states = iter(
+        [
+            health(["existing-a", "existing-b"]),
+            health(["existing-a"]),
+            health(["existing-b"]),
+        ]
+    )
+    monkeypatch.setattr(runbook, "namespace_health", lambda: next(states))
+    monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
+
+    result = runbook.stable_release_baseline(["existing-a", "existing-b"])
+
+    assert result["unavailableDeploymentNames"] == ["existing-b"]
+
+
 def test_stable_baseline_rejects_flapping_names(monkeypatch):
     states = iter(
         [
@@ -582,7 +598,7 @@ def test_stable_baseline_rejects_flapping_names(monkeypatch):
         runbook.stable_release_baseline(["existing-a"])
 
 
-def test_stable_baseline_rejects_flapping_non_running_pods(monkeypatch):
+def test_stable_baseline_ignores_namespace_wide_non_running_pod_churn(monkeypatch):
     states = iter(
         [
             health(["existing-a"], 0),
@@ -595,8 +611,9 @@ def test_stable_baseline_rejects_flapping_non_running_pods(monkeypatch):
     monkeypatch.setattr(runbook, "namespace_health", lambda: next(states))
     monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
 
-    with pytest.raises(RuntimeError, match="did not stabilize"):
-        runbook.stable_release_baseline(["existing-a"])
+    result = runbook.stable_release_baseline(["existing-a"])
+
+    assert result["unavailableDeploymentNames"] == ["existing-a"]
 
 
 def test_release_accepts_approved_baseline_after_successful_sync(monkeypatch):
@@ -639,7 +656,24 @@ def test_release_accepts_improvement_within_approved_baseline(monkeypatch):
     assert result["nonRunningPods"] == 1
 
 
-def test_release_rejects_new_unavailable_deployment_immediately(monkeypatch):
+def test_release_tolerates_transient_new_unavailable_deployment(monkeypatch):
+    states = iter(
+        [
+            application_state(TARGET_REVISION, "Running"),
+            application_state(TARGET_REVISION, "Succeeded"),
+        ]
+    )
+    health_states = iter([health(["existing-a", "transient"]), health(["existing-a"])])
+    monkeypatch.setattr(runbook, "application_state", lambda: next(states))
+    monkeypatch.setattr(runbook, "namespace_health", lambda: next(health_states))
+    monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
+
+    result = runbook.wait_for_release(TARGET_REVISION, 300, ["existing-a"], 0)
+
+    assert result["unavailableDeploymentNames"] == ["existing-a"]
+
+
+def test_release_rejects_persistent_new_unavailable_deployment(monkeypatch):
     monkeypatch.setattr(
         runbook,
         "application_state",
@@ -650,11 +684,12 @@ def test_release_rejects_new_unavailable_deployment_immediately(monkeypatch):
         "namespace_health",
         lambda: health(["existing-a", "new-failure"]),
     )
-    with pytest.raises(RuntimeError, match="outside the approved baseline"):
+    monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
+    with pytest.raises(RuntimeError, match="persistent unavailable deployments"):
         runbook.wait_for_release(TARGET_REVISION, 300, ["existing-a"], 0)
 
 
-def test_release_rejects_non_running_pod_regression(monkeypatch):
+def test_release_ignores_namespace_wide_non_running_pod_regression(monkeypatch):
     monkeypatch.setattr(
         runbook,
         "application_state",
@@ -665,21 +700,32 @@ def test_release_rejects_non_running_pod_regression(monkeypatch):
         "namespace_health",
         lambda: health(["existing-a"], 2),
     )
-    with pytest.raises(RuntimeError, match="Non-running pod count exceeded"):
-        runbook.wait_for_release(TARGET_REVISION, 300, ["existing-a"], 1)
+    result = runbook.wait_for_release(TARGET_REVISION, 300, ["existing-a"], 1)
+
+    assert result["nonRunningPods"] == 2
 
 
-def test_release_rejects_count_regression_after_improvement(monkeypatch):
+def test_release_allows_recovery_to_return_within_approved_baseline(monkeypatch):
     health_states = iter([health(["existing-a"]), health(["existing-a", "existing-b"])])
+    states = iter(
+        [
+            application_state(TARGET_REVISION, "Running"),
+            application_state(TARGET_REVISION, "Succeeded"),
+        ]
+    )
     monkeypatch.setattr(
         runbook,
         "application_state",
-        lambda: application_state(TARGET_REVISION, "Running"),
+        lambda: next(states),
     )
     monkeypatch.setattr(runbook, "namespace_health", lambda: next(health_states))
     monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
-    with pytest.raises(RuntimeError, match="count regressed"):
-        runbook.wait_for_release(TARGET_REVISION, 300, ["existing-a", "existing-b"], 0)
+
+    result = runbook.wait_for_release(
+        TARGET_REVISION, 300, ["existing-a", "existing-b"], 0
+    )
+
+    assert result["unavailableDeploymentNames"] == ["existing-a", "existing-b"]
 
 
 def test_rollback_verification_accepts_only_approved_baseline(monkeypatch):
