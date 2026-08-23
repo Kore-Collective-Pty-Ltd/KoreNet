@@ -115,16 +115,23 @@ def test_m365_login_uses_shared_portal_auth_credentials():
         for item in deployment["spec"]["template"]["spec"]["containers"][0]["env"]
     }
 
-    for name in (
-        "AUTH_SESSION_SECRET",
-        "AZURE_CLIENT_ID",
-        "AZURE_CLIENT_SECRET",
-        "AZURE_TENANT_ID",
-    ):
-        assert environment[name]["valueFrom"]["secretKeyRef"] == {
+    assert environment["AUTH_SESSION_SECRET"]["valueFrom"]["secretKeyRef"] == {
+        "name": "korenet-portal-auth",
+        "key": "AUTH_SESSION_SECRET",
+    }
+    for name in ("CLIENT_ID", "CLIENT_SECRET", "TENANT_ID"):
+        assert environment[f"M365_{name}"]["valueFrom"]["secretKeyRef"] == {
             "name": "korenet-portal-auth",
-            "key": name,
+            "key": f"AZURE_{name}",
         }
+        assert f"AZURE_{name}" not in environment
+
+    assert (
+        deployment["spec"]["template"]["metadata"]["labels"][
+            "azure.workload.identity/use"
+        ]
+        == "true"
+    )
 
 
 def test_deployment_configures_durable_m365_sessions():
