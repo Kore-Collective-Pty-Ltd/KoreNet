@@ -14,6 +14,13 @@ from pathlib import Path
 from typing import Any
 
 RUNBOOK_ID = "RB-MISSING-IMAGE-REMEDIATION-001"
+APPROVED_TEMPLATE_PATCHES = {
+    ("treasury", "treasury"): "config/releases/treasury-regional-pod-template.v1.json",
+    (
+        "korenet-akskoreneet-teams-approval-integration",
+        "teams-approval-integration",
+    ): "config/releases/teams-approval-pod-template.v1.json",
+}
 ALLOWED_CLUSTERS = {
     "akskoreneet",
     "akskoreneet-australiaeast",
@@ -27,6 +34,11 @@ SHA256 = re.compile(r"^[a-f0-9]{64}$")
 
 class RemediationError(RuntimeError):
     pass
+
+
+def canonical_json_sha256(value: Any) -> str:
+    payload = json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
 
 
 def run(args: list[str], timeout: int = 180) -> subprocess.CompletedProcess[str]:
@@ -84,10 +96,10 @@ def load_contract(path: Path) -> dict[str, Any]:
         patch_sha256 = target.get("podTemplatePatchSha256")
         if patch_path is not None or patch_sha256 is not None:
             if (
-                target.get("workload") != "treasury"
-                or target.get("container") != "treasury"
-                or patch_path
-                != "config/releases/treasury-regional-pod-template.v1.json"
+                patch_path
+                != APPROVED_TEMPLATE_PATCHES.get(
+                    (target.get("workload"), target.get("container"))
+                )
                 or not isinstance(patch_sha256, str)
                 or not SHA256.fullmatch(patch_sha256)
             ):
@@ -116,7 +128,7 @@ def load_pod_template_patches(
             raise RemediationError(
                 "pod-template patch is unreadable or malformed"
             ) from error
-        if hashlib.sha256(patch_bytes).hexdigest() != target["podTemplatePatchSha256"]:
+        if canonical_json_sha256(pod_template) != target["podTemplatePatchSha256"]:
             raise RemediationError("pod-template patch SHA-256 mismatch")
         containers = pod_template.get("spec", {}).get("containers", [])
         matches = [
