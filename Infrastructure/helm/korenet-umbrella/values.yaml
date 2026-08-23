@@ -789,10 +789,7 @@ superadmin-dashboard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/superadmin-dashboard
-    # 77.7.41 was never published to ACR (ImagePullBackOff: not found). Pin to
-    # the known-good published tag that the serving pod already runs.
-    # (SOV-FIX-IMGTAG-20260624)
-    tag: "sso-20260623a"
+    tag: "c8a8f9a55e379bc5b5ecbcd671d43e3346cad704"
   autoscaling:
     enabled: false
   service:
