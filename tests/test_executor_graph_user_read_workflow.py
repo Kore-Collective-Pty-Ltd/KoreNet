@@ -18,8 +18,8 @@ def test_workflow_is_dispatch_only_and_source_bound():
     assert "git rev-parse origin/main" in text
     assert "sha256sum" in text
     assert "PNR_PREFLIGHT_DISABLED: 'false'" in text
-    assert "EXPECTED_RUNNER_PATTERN: '^(Bryan|FX-[0-9]+)$'" in text
-    assert "runner.name == 'Bryan'" in text
+    assert "EXPECTED_RUNNER_PATTERN: '^(Bryan(-[0-9]+)?|FX-[0-9]+)$'" in text
+    assert "startsWith(runner.name, 'Bryan')" in text
     assert "startsWith(runner.name, 'FX-')" in text
 
 
