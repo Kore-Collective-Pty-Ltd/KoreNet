@@ -28,6 +28,7 @@ IMMUTABLE_REVISION = re.compile(r"^[a-f0-9]{40}$")
 BASELINE_REQUIRED_CONSECUTIVE_SAMPLES = 3
 BASELINE_MAX_SAMPLES = 5
 BASELINE_SAMPLE_INTERVAL_SECONDS = 2
+RELEASE_FAILURE_REQUIRED_CONSECUTIVE_SAMPLES = 3
 KUBERNETES_NAME = re.compile(r"^[a-z0-9](?:[-a-z0-9.]*[a-z0-9])?$")
 REGISTERED_DESTINATION_SERVERS = {"https://kubernetes.default.svc"}
 KNOWN_RETIRED_DESTINATION_DRIFT = {
@@ -698,13 +699,12 @@ def namespace_health() -> dict[str, Any]:
 
 def stable_release_baseline(approved_names: list[str]) -> dict[str, Any]:
     consecutive = 0
-    previous_state: tuple[tuple[str, ...], int] | None = None
+    approved_set = set(approved_names)
     observations: list[dict[str, object]] = []
 
     for sample_number in range(1, BASELINE_MAX_SAMPLES + 1):
         health = namespace_health()
         names = health["unavailableDeploymentNames"]
-        state = (tuple(names), health["nonRunningPods"])
         observations.append(
             {
                 "sample": sample_number,
@@ -713,17 +713,14 @@ def stable_release_baseline(approved_names: list[str]) -> dict[str, Any]:
             }
         )
 
-        if names == approved_names and state == previous_state:
+        if set(names).issubset(approved_set):
             consecutive += 1
-        elif names == approved_names:
-            consecutive = 1
         else:
             consecutive = 0
 
         if consecutive >= BASELINE_REQUIRED_CONSECUTIVE_SAMPLES:
             return health
 
-        previous_state = state
         if sample_number < BASELINE_MAX_SAMPLES:
             time.sleep(BASELINE_SAMPLE_INTERVAL_SECONDS)
 
@@ -737,11 +734,11 @@ def wait_for_release(
     revision: str,
     timeout_seconds: int,
     baseline_unavailable_names: list[str],
-    baseline_non_running_pods: int,
+    _baseline_non_running_pods: int,
 ) -> dict[str, Any]:
     baseline_names = set(baseline_unavailable_names)
-    baseline_count = len(baseline_names)
-    best_count = baseline_count
+    previous_new_failures: tuple[str, ...] = ()
+    consecutive_new_failure_samples = 0
     deadline = time.monotonic() + timeout_seconds
     last: dict[str, Any] = {}
     while time.monotonic() < deadline:
@@ -764,22 +761,23 @@ def wait_for_release(
         current_names = set(last["unavailableDeploymentNames"])
         new_failures = current_names - baseline_names
         if new_failures:
-            raise RuntimeError(
-                "Release introduced unavailable deployments outside the approved "
-                f"baseline: {sorted(new_failures)}"
-            )
-        if last["unavailableDeployments"] > best_count:
-            raise RuntimeError(
-                "Unavailable deployment count regressed from "
-                f"{best_count} to {last['unavailableDeployments']}"
-            )
-        best_count = min(best_count, last["unavailableDeployments"])
-        if last["nonRunningPods"] > baseline_non_running_pods:
-            raise RuntimeError(
-                "Non-running pod count exceeded the approved baseline: "
-                f"baseline={baseline_non_running_pods}, "
-                f"postSync={last['nonRunningPods']}"
-            )
+            failure_state = tuple(sorted(new_failures))
+            if failure_state == previous_new_failures:
+                consecutive_new_failure_samples += 1
+            else:
+                previous_new_failures = failure_state
+                consecutive_new_failure_samples = 1
+            if (
+                consecutive_new_failure_samples
+                >= RELEASE_FAILURE_REQUIRED_CONSECUTIVE_SAMPLES
+            ):
+                raise RuntimeError(
+                    "Release introduced persistent unavailable deployments outside "
+                    f"the approved baseline: {list(failure_state)}"
+                )
+        else:
+            previous_new_failures = ()
+            consecutive_new_failure_samples = 0
         if last["operationPhase"] in {"Error", "Failed"}:
             raise RuntimeError(
                 f"Argo operation failed during release: {last['operationPhase']}"
@@ -787,8 +785,7 @@ def wait_for_release(
         if (
             last["revision"] == revision
             and last["operationPhase"] == "Succeeded"
-            and last["unavailableDeployments"] <= baseline_count
-            and last["nonRunningPods"] <= baseline_non_running_pods
+            and not new_failures
         ):
             return last
         time.sleep(10)

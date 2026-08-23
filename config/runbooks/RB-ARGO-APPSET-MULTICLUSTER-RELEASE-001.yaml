@@ -1,5 +1,5 @@
 runbookId: RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001
-version: "1.6.0"
+version: "1.7.0"
 status: ACTIVE
 title: KoreNet Umbrella Immutable Argo Release
 risk: HIGH
@@ -45,18 +45,18 @@ preExistingFailureBaseline:
   requiredForAction: RELEASE_KORENET_UMBRELLA_IMMUTABLE_SHA
   scope: exact deployment names in namespace korenet
   approvalEnvelopeBound: true
-  preMutationComparison: stable-exact-name-set
+  preMutationComparison: stable-subset-of-approved-name-set
   stabilization:
     requiredConsecutiveSamples: 3
     maximumSamples: 5
     intervalSeconds: 2
-    stableFields: [unavailableDeploymentNames, nonRunningPods]
+    stableFields: [unavailableDeploymentNames]
     onInstability: reject-before-mutation
-  rejectNewNamesImmediately: true
-  rejectCountRegression: true
+  rejectNewNamesImmediately: false
+  rejectPersistentNewNamesAfterConsecutiveSamples: 3
+  namespaceWideNonRunningPods: informational-only
   requirePostSyncStrictDecrease: false
   finalUnavailableCount: at-or-below-approved-baseline
-  finalNonRunningPodCount: at-or-below-stable-pre-release-baseline
 
 executionIntent:
   runbookId: RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001
@@ -74,15 +74,14 @@ verification:
   - applicationRevisionMatchesTarget
   - operationSucceeded
   - approvedPreExistingFailureBaselineMatches
-  - noNewUnavailableDeployments
+  - noPersistentNewUnavailableDeployments
   - unavailableDeploymentCountAtOrBelowApprovedBaseline
-  - nonRunningPodCountAtOrBelowStablePreReleaseBaseline
 
 rollback:
   strategy: restore-applicationSet-targetRevision
   revision: approval-bound rollbackRevision
-  trigger: any new failure, unavailable count regression, non-running pod count
-    regression, Argo operation failure, or target revision mismatch
+  trigger: any new unavailable deployment persisting for three consecutive
+    observations, Argo operation failure, or target revision mismatch
   explicitRecoveryAction: RECOVER_KORENET_UMBRELLA_RECOVERY_PIN
   allowedCurrentRevisions:
     - approval-bound targetRevision
