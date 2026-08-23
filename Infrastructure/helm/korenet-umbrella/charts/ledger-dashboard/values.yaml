@@ -3,6 +3,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/ledger-dashboard
   tag: 78.0.0
+  digest: ""
   pullPolicy: Always
 
 service:
@@ -61,12 +62,6 @@ env:
     value: "api.korenet.cloud"
   - name: BLOCKCHAIN_MODE
     value: "SHADOW"
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: storage-connection-string
-
 livenessProbe:
   httpGet:
     path: /health/live
