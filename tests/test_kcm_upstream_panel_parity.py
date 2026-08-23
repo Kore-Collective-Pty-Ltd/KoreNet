@@ -23,7 +23,7 @@ def test_tier_one_and_kcm2_share_the_complete_upstream_key_set() -> None:
     tier_one_keys = set(re.findall(r'\("([a-z0-9-]+)", "[^"]+"\)', tier_one))
     kcm2_keys = set(re.findall(r'Source\("([a-z0-9-]+)"', kcm2))
 
-    assert len(kcm2_keys) == 58
+    assert len(kcm2_keys) == 73
     assert tier_one_keys == kcm2_keys
     assert {
         "compliance",
@@ -39,6 +39,21 @@ def test_tier_one_and_kcm2_share_the_complete_upstream_key_set() -> None:
         "payments",
         "crypto",
         "koreone",
+        "admin",
+        "superadmin",
+        "academy",
+        "suite",
+        "one",
+        "cards",
+        "cardpairing",
+        "omniview",
+        "settlements",
+        "exchange",
+        "trading",
+        "dex",
+        "elite-bank",
+        "morrisonbank",
+        "omega777",
     } <= kcm2_keys
 
 
@@ -52,3 +67,7 @@ def test_kcm1_and_kcm2_render_the_inventory_contract() -> None:
     assert "inventoryData.dataSources.map" in kcm2
     assert "inventoryData.panels.map" in kcm2
     assert "configuration is not availability" in kcm2
+    assert "source.screenUrl" in kcm1
+    assert "item.signals" in kcm2
+    assert "safeExternalUrl" in kcm1
+    assert "safeUrl" in kcm2
