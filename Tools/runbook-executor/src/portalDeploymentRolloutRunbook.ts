@@ -66,8 +66,10 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
         'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:4100735f2d4d5cf572b5069bafab56ca7a2840f15a5d128cdecd0d78d138382c',
       '5e457ddab594ea6f88db72c041e56fe965111848':
         'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:e55408f4fdd83e918115849ed6e12e9a532cd7206b2fb64eaeaf03f48e339b6c',
+      '6739a9f2be804159b8509af37e34f1f42de1f7b0':
+        'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:b451e749607ef3b0f6052669d51e87dcce341dab38c597d0d0378f90a43703b6',
     },
-    rollbackImage: 'korenetsacr.azurecr.io/korenet/cardportal@sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c',
+    rollbackImage: 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:1dce3695698d692a8b4f41aa23b05f24981a265b44def33350b52afcb3093638',
     rollbackImagePattern: /^(?:korenetsacr\.azurecr\.io\/korenet\/kcm2-portal@sha256:[a-f0-9]{64}|korenetsacr\.azurecr\.io\/korenet\/cardportal@sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c)$/,
     allowedCurrentImages: [
       'korenetsacr.azurecr.io/korenet/cardportal:m365-20260727',
