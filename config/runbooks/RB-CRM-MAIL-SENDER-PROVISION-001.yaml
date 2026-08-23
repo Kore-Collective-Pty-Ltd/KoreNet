@@ -1,0 +1,86 @@
+runbookId: RB-CRM-MAIL-SENDER-PROVISION-001
+version: v1
+status: ACTIVE
+title: CRM mail sender provisioning and activation
+risk: HIGH
+
+gates:
+  pnrPreflightRequired: true
+  rs256ApprovalEnvelopeRequired: true
+  approvalNonceRequired: true
+  confirmationPhraseRequired: true
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CRM-MAIL-SENDER-PROVISION-001"
+  executionIntentRequired: true
+  failClosed: true
+  killSwitchHonored: true
+
+financialBoundary:
+  movesMoney: false
+  financialExecution: false
+  verificationOnly: false
+
+scope:
+  keyVaultUrl: https://koreconfigsa.vault.azure.net
+  keyVaultSecret: CRM-MAIL-SENDER-UPN
+  namespace: default
+  kubernetesSecret: korenet-secrets
+  kubernetesSecretKey: CRM_MAIL_SENDER_UPN
+  deployment: crm-portal
+  container: crm-portal
+  environmentVariable: MAIL_SENDER_UPN
+  healthUrl: https://crm.korenet.cloud/health
+
+approvalBoundParameters:
+  required:
+    - senderUpn
+    - operatorIdentity
+    - reason
+    - executionIntentObject
+  optional:
+    - execute
+  additionalProperties: false
+  senderUpn:
+    lowercase: true
+    suffix: "@korenet.cloud"
+  executionIntentObject:
+    runbookId: RB-CRM-MAIL-SENDER-PROVISION-001
+    requestedAction: PROVISION_CRM_MAIL_SENDER
+    movesMoney: false
+    financialExecution: false
+    verificationOnly: false
+
+executionPlan:
+  - verify through Microsoft Graph that senderUpn is enabled, licensed, and exactly matches both mail and userPrincipalName
+  - snapshot the prior Key Vault secret value or confirmed absence
+  - snapshot the complete default/korenet-secrets object and crm-portal pod template
+  - server-dry-run the preserved Secret replacement and exact Deployment environment patch
+  - return without mutation when execute is not true
+  - write the Key Vault secret through DefaultAzureCredential
+  - replace only default/korenet-secrets while preserving every unrelated key and field
+  - patch only crm-portal MAIL_SENDER_UPN to the fixed Secret key reference
+  - wait for the crm-portal rollout and verify public health plus exact Key Vault, Secret, environment, and image state
+
+evidence:
+  graphSenderVerified: required
+  senderValue: prohibited
+  senderBase64: prohibited
+  senderSha256: required
+  senderLength: required
+  secretValuesExposed: false
+
+rollback:
+  automatic: true
+  order:
+    - restore the complete prior crm-portal pod template and wait for rollout
+    - restore the complete prior Kubernetes Secret using the current resourceVersion
+    - restore the prior Key Vault value or begin deletion when the secret was newly created
+  reportEveryFailure: true
+
+prohibitions:
+  - no embedded sender UPN
+  - no Key Vault or Kubernetes mutation when Microsoft Graph sender verification fails
+  - no sender or base64 secret values in logs, events, command output, or responses
+  - no create or delete permission on Kubernetes Secrets
+  - no access to Kubernetes resources outside the exact fixed scope
+  - no image change or unrelated pod-template change
+  - no Key Vault, Kubernetes, or workload mutation in dry-run mode
