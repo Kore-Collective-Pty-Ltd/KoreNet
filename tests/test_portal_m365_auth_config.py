@@ -5,6 +5,7 @@ from pathlib import Path
 
 import jwt
 import pytest
+import yaml
 from flask import Flask
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +29,27 @@ _CLUSTER_SITE_AUTH_MODULES = [
     for auth_path in sorted((REPO_ROOT / "services").glob("*/korenet_auth.py"))
     if auth_path.parent.name not in {"crm-portal", "ncd-portal", "shared"}
 ]
+
+
+def _workload_env(manifest_path: Path, kind: str, name: str) -> dict[str, str]:
+    documents = yaml.safe_load_all(manifest_path.read_text(encoding="utf-8"))
+    workload = next(
+        document
+        for document in documents
+        if document
+        and document.get("kind") == kind
+        and document.get("metadata", {}).get("name") == name
+    )
+    container = next(
+        item
+        for item in workload["spec"]["template"]["spec"]["containers"]
+        if item["name"] == name
+    )
+    return {
+        item["name"]: item["value"]
+        for item in container["env"]
+        if "value" in item
+    }
 
 
 def _load_auth_module(name: str, path: Path):
@@ -98,6 +120,25 @@ def test_portal_auth_defaults_to_all_m365_users(monkeypatch, module_name, module
         "required_domain": None,
         "tenant_id": "tenant-from-azuread",
     }
+
+
+def test_crm_and_ncd_deployments_require_m365_without_domain_restriction():
+    crm_env = _workload_env(
+        REPO_ROOT / "services" / "crm-portal" / "k8s.yaml",
+        "Deployment",
+        "crm-portal",
+    )
+    ncd_env = _workload_env(
+        REPO_ROOT / "services" / "ncd-portal" / "k8s.yaml",
+        "StatefulSet",
+        "ncd-portal",
+    )
+
+    assert crm_env["AUTH_ALLOW_ALL_M365_USERS"] == "true"
+    assert ncd_env["AUTH_ALLOW_ALL_M365_USERS"] == "true"
+    assert ncd_env["AUTH_BYPASS_PATHS"] == "/api/internal/migration"
+    assert "/" not in ncd_env["AUTH_BYPASS_PATHS"].split(",")
+    assert "/api" not in ncd_env["AUTH_BYPASS_PATHS"].split(",")
 
 
 @pytest.mark.parametrize(("module_name", "module_path"), _AUTH_MODULES)
