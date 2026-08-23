@@ -599,40 +599,44 @@ def test_stable_baseline_rejects_flapping_non_running_pods(monkeypatch):
         runbook.stable_release_baseline(["existing-a"])
 
 
-def test_release_requires_strict_decrease_then_final_zero(monkeypatch):
-    states = iter(
-        [
-            application_state(TARGET_REVISION, "Running"),
-            application_state(TARGET_REVISION, "Succeeded", "Healthy"),
-        ]
+def test_release_accepts_approved_baseline_after_successful_sync(monkeypatch):
+    monkeypatch.setattr(
+        runbook,
+        "application_state",
+        lambda: application_state(TARGET_REVISION, "Succeeded", "Degraded", 3),
     )
-    health_states = iter([health(["existing-a"]), health([])])
-    monkeypatch.setattr(runbook, "application_state", lambda: next(states))
-    monkeypatch.setattr(runbook, "namespace_health", lambda: next(health_states))
-    monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
+    monkeypatch.setattr(
+        runbook,
+        "namespace_health",
+        lambda: health(["existing-a", "existing-b"], 2),
+    )
 
     result = runbook.wait_for_release(
-        TARGET_REVISION, 300, ["existing-a", "existing-b"], 0
+        TARGET_REVISION, 300, ["existing-a", "existing-b"], 2
     )
-    assert result["unavailableDeployments"] == 0
+
+    assert result["unavailableDeploymentNames"] == ["existing-a", "existing-b"]
+    assert result["nonRunningPods"] == 2
 
 
-def test_release_allows_transient_non_running_pods_before_final_zero(monkeypatch):
-    states = iter(
-        [
-            application_state(TARGET_REVISION, "Running"),
-            application_state(TARGET_REVISION, "Succeeded", "Healthy"),
-        ]
+def test_release_accepts_improvement_within_approved_baseline(monkeypatch):
+    monkeypatch.setattr(
+        runbook,
+        "application_state",
+        lambda: application_state(TARGET_REVISION, "Succeeded", "Degraded", 1),
     )
-    health_states = iter([health(["existing-a"], 1), health([])])
-    monkeypatch.setattr(runbook, "application_state", lambda: next(states))
-    monkeypatch.setattr(runbook, "namespace_health", lambda: next(health_states))
-    monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
+    monkeypatch.setattr(
+        runbook,
+        "namespace_health",
+        lambda: health(["existing-a"], 1),
+    )
 
     result = runbook.wait_for_release(
-        TARGET_REVISION, 300, ["existing-a", "existing-b"], 0
+        TARGET_REVISION, 300, ["existing-a", "existing-b"], 2
     )
-    assert result["nonRunningPods"] == 0
+
+    assert result["unavailableDeploymentNames"] == ["existing-a"]
+    assert result["nonRunningPods"] == 1
 
 
 def test_release_rejects_new_unavailable_deployment_immediately(monkeypatch):
@@ -650,7 +654,7 @@ def test_release_rejects_new_unavailable_deployment_immediately(monkeypatch):
         runbook.wait_for_release(TARGET_REVISION, 300, ["existing-a"], 0)
 
 
-def test_release_rejects_non_decreasing_post_sync_count(monkeypatch):
+def test_release_rejects_non_running_pod_regression(monkeypatch):
     monkeypatch.setattr(
         runbook,
         "application_state",
@@ -659,10 +663,10 @@ def test_release_rejects_non_decreasing_post_sync_count(monkeypatch):
     monkeypatch.setattr(
         runbook,
         "namespace_health",
-        lambda: health(["existing-a", "existing-b"]),
+        lambda: health(["existing-a"], 2),
     )
-    with pytest.raises(RuntimeError, match="did not strictly decrease"):
-        runbook.wait_for_release(TARGET_REVISION, 300, ["existing-a", "existing-b"], 0)
+    with pytest.raises(RuntimeError, match="Non-running pod count exceeded"):
+        runbook.wait_for_release(TARGET_REVISION, 300, ["existing-a"], 1)
 
 
 def test_release_rejects_count_regression_after_improvement(monkeypatch):
