@@ -83,6 +83,7 @@ class Harness {
   keyVaultValue: string | undefined = 'previous@korenet.cloud';
   readonly calls: string[] = [];
   readonly failures = new Set<FailurePoint>();
+  readonly healthUrls: string[] = [];
   keyVaultWriteCount = 0;
   liveSecretWriteCount = 0;
   liveDeploymentPatchCount = 0;
@@ -107,7 +108,8 @@ class Harness {
     },
   };
 
-  readonly health: HealthChecker = async () => {
+  readonly health: HealthChecker = async (url) => {
+    this.healthUrls.push(url);
     this.calls.push('health');
     return this.failures.has('health') ? 503 : 200;
   };
@@ -203,7 +205,8 @@ describe('CRM mail sender provisioning runbook', () => {
       deployment: 'crm-portal',
       container: 'crm-portal',
       environmentVariable: 'MAIL_SENDER_UPN',
-      healthUrl: 'https://crm.korenet.cloud/health',
+      healthUrl: 'http://crm-portal.default.svc.cluster.local:8080/health',
+      publicHealthUrl: 'https://crm.korenet.cloud/health',
     });
   });
 
@@ -263,6 +266,9 @@ describe('CRM mail sender provisioning runbook', () => {
     expect(JSON.parse(result.stdoutTail)).toMatchObject({
       mode: 'EXECUTE', verified: true, healthStatus: 200, secretValuesExposed: false,
     });
+    expect(harness.healthUrls).toEqual([
+      'http://crm-portal.default.svc.cluster.local:8080/health',
+    ]);
     expect(harness.keyVaultValue).toBe(senderUpn);
     expect(harness.currentSecret.data.unrelated).toBe(Buffer.from('preserve-me').toString('base64'));
     expect(harness.currentSecret.data.CRM_MAIL_SENDER_UPN).toBe(senderBase64);
