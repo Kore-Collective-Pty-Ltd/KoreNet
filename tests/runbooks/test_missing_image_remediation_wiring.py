@@ -32,3 +32,5 @@ def test_executor_registers_packages_and_dispatches_runbook():
     assert "COPY Scripts/rb_missing_image_remediation_001.py" in dockerfile
     assert "COPY Scripts/missing_image_remediation_worker.py" in dockerfile
     assert "COPY config/releases/missing-image-remediation.v1.json" in dockerfile
+    assert "COPY config/releases/teams-approval-pod-template.v1.json" in dockerfile
+    assert "COPY config/releases/treasury-regional-pod-template.v1.json" in dockerfile
