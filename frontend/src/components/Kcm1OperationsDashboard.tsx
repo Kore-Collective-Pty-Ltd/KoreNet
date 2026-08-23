@@ -42,6 +42,10 @@ type DataSourceCatalog = {
   allRequiredActive?: boolean;
 };
 
+type ProjectInventory = {
+  dataSources?: Array<{ key: string; name: string; domain: string }>;
+};
+
 const AGGREGATES = [
   { code: 'M0', label: 'Physical currency and central-bank money' },
   { code: 'M1', label: 'M0 plus immediately accessible deposits' },
@@ -53,6 +57,9 @@ const AGGREGATES = [
 const OPERATIONAL_PANELS: OperationalPanel[] = [
   { id: 'data-sources', label: 'Data sources', domain: 'Observability', description: 'Live upstream and monitor source health from KCM2.' },
   { id: 'markets', label: 'Markets', domain: 'Trading', description: 'KoreOracle market summaries and instrument discovery.' },
+  { id: 'signals', label: 'Signals', domain: 'Observability', description: 'Verified operational and market signal records.' },
+  { id: 'trunks', label: 'Trunks', domain: 'Connectivity', description: 'Transport and route health evidence.' },
+  { id: 'lights', label: 'Lights', domain: 'Observability', description: 'Service-state indicators derived from health evidence.' },
   { id: 'orders', label: 'Orders', domain: 'Trading', description: 'Authenticated order workspace records.' },
   { id: 'positions', label: 'Positions', domain: 'Portfolio', description: 'Source-backed position records.' },
   { id: 'risk', label: 'Risk', domain: 'Controls', description: 'Trading and portfolio risk evidence.' },
@@ -271,9 +278,18 @@ export const Kcm1IssuanceControls: React.FC = () => (
 export const Kcm1ApexOperations: React.FC = () => {
   const [selectedPanelId, setSelectedPanelId] = useState(OPERATIONAL_PANELS[0].id);
   const [configuredPanelIds, setConfiguredPanelIds] = useState<string[]>([]);
+  const [inventorySources, setInventorySources] = useState<NonNullable<ProjectInventory['dataSources']>>([]);
   const [readiness, setReadiness] = useState<ProbeState>('checking');
-  const selectedPanel = OPERATIONAL_PANELS.find((panel) => panel.id === selectedPanelId)
-    ?? OPERATIONAL_PANELS[0];
+  const panels: OperationalPanel[] = [
+    ...OPERATIONAL_PANELS,
+    ...inventorySources.map((source) => ({
+      id: `source-${source.key}`,
+      label: source.name,
+      domain: source.domain,
+      description: `${source.name} upstream datasource. Configuration is not represented as runtime availability.`,
+    })),
+  ];
+  const selectedPanel = panels.find((panel) => panel.id === selectedPanelId) ?? panels[0];
   const selectedPanelConfigured = configuredPanelIds.includes(selectedPanel.id);
 
   useEffect(() => {
@@ -294,6 +310,14 @@ export const Kcm1ApexOperations: React.FC = () => {
           setReadiness('degraded');
         }
       });
+    fetch('/api/kcm2/api/ecosystem-control/project-inventory', { signal: controller.signal })
+      .then(async (response) => {
+        const body = await response.json() as ProjectInventory;
+        setInventorySources(response.ok && Array.isArray(body.dataSources) ? body.dataSources : []);
+      })
+      .catch((error: Error) => {
+        if (error.name !== 'AbortError') setInventorySources([]);
+      });
     return () => controller.abort();
   }, []);
 
@@ -307,7 +331,7 @@ export const Kcm1ApexOperations: React.FC = () => {
       </p>
       <div className="kcm1-operation-layout">
         <div className="kcm1-operation-tabs" role="tablist" aria-label="KCM1 operational panels">
-          {OPERATIONAL_PANELS.map((panel) => (
+          {panels.map((panel) => (
             <button
               key={panel.id}
               type="button"

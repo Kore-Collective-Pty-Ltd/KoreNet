@@ -25,7 +25,7 @@ def test_datasources_are_unique_and_not_claimed_available() -> None:
     source = CATALOG.read_text(encoding="utf-8")
     client_names = re.findall(r'Source\("[^"]+", "[^"]+", "[^"]+", "([^"]+)"', source)
 
-    assert len(client_names) == 47
+    assert len(client_names) == 58
     assert len(client_names) == len(set(client_names))
     assert '"CONFIGURED"' in source
     assert '"AddHttpClient registration; availability not inferred"' in source
@@ -56,3 +56,26 @@ def test_inventory_endpoint_and_page_are_wired_into_kcm2() -> None:
     assert "kcm-suite.css" in inventory
     assert 'href="/inventory"' in overview
     assert 'href="/inventory"' in control_center
+    assert 'id="data-sources"' in control_center
+    assert 'id="packaged-panels"' in control_center
+    assert "inventoryData.dataSources.map" in control_center
+    assert "inventoryData.panels.map" in control_center
+
+
+def test_inventory_includes_requested_financial_and_operational_sources() -> None:
+    source = CATALOG.read_text(encoding="utf-8")
+
+    for key in (
+        "compliance", "treasury", "crm", "ncd", "korebank", "swift-dashboard",
+        "kma", "uma", "uma-me", "vaults", "payments", "crypto", "koreone",
+    ):
+        assert f'Source("{key}"' in source
+
+
+def test_trading_relay_accepts_canonical_panel_keys_without_stale_allowlist() -> None:
+    controller = CONTROLLER.read_text(encoding="utf-8")
+
+    assert "private static readonly HashSet<string> TradingPanels" not in controller
+    assert "panelKey.Length > 100" in controller
+    assert "char.IsAsciiLetterOrDigit" in controller
+    assert 'RelayTradingRead($"api/panels/{panelKey}"' in controller
