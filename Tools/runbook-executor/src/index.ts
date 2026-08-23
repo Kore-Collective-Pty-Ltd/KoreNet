@@ -6578,9 +6578,11 @@ function createMcpServer(): McpServer {
           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
           status: dispatched.status, script: dispatched,
         });
+        const diagnostic = dispatched.stderrTail.slice(-2000) ||
+          '{"stage":"unknown","error":"redacted diagnostic unavailable"}';
         throw new Error(
           `[RUNBOOK] ${CRM_MAIL_SENDER_PROVISION_RUNBOOK_ID} failed ` +
-            `(exit ${dispatched.exitCode}). Review fixed-scope provisioning, health verification, and rollback evidence.`
+            `(exit ${dispatched.exitCode}). Diagnostic: ${diagnostic}`
         );
       }
     } else if (runbookId === PROLOGIS_TENANT_PROVISION_RUNBOOK_ID) {
