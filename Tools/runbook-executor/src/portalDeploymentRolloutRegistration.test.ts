@@ -9,7 +9,7 @@ const cases = [
     deployment: 'cardportal',
     container: 'cardportal',
     imagePrefix: 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:',
-    rollback: 'korenetsacr.azurecr.io/korenet/cardportal@sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c',
+    rollback: 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:1dce3695698d692a8b4f41aa23b05f24981a265b44def33350b52afcb3093638',
     spec: 'rb-kcm2-cardportal-rollout-001.yaml',
   },
   {
