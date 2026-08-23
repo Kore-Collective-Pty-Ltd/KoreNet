@@ -153,10 +153,18 @@ def test_worker_rolls_back_target_when_rollout_fails(monkeypatch):
     )
     target = json.loads(CONTRACT.read_text())["targets"][0]
     observed = {**target, "observedImage": target["currentImage"]}
+    original_template = {"metadata": {"labels": {"app": "validator"}}, "spec": {}}
+    observed["originalPodTemplate"] = original_template
     patched: list[str] = []
+    restored_templates: list[dict] = []
     monkeypatch.setattr(worker, "preflight", lambda _contract: [observed])
     monkeypatch.setattr(
         worker, "patch_image", lambda _target, image: patched.append(image)
+    )
+    monkeypatch.setattr(
+        worker,
+        "patch_pod_template",
+        lambda _target, pod_template: restored_templates.append(pod_template),
     )
     monkeypatch.setattr(
         worker,
@@ -171,4 +179,5 @@ def test_worker_rolls_back_target_when_rollout_fails(monkeypatch):
     with pytest.raises(worker.RemediationError, match="rollout failed"):
         worker.apply({"targets": [target]})
 
-    assert patched == [target["targetImage"], target["currentImage"]]
+    assert patched == [target["targetImage"]]
+    assert restored_templates == [original_template]
