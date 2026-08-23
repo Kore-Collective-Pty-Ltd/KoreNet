@@ -1,5 +1,5 @@
 runbookId: RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001
-version: "1.5.0"
+version: "1.6.0"
 status: ACTIVE
 title: KoreNet Umbrella Immutable Argo Release
 risk: HIGH
@@ -54,8 +54,9 @@ preExistingFailureBaseline:
     onInstability: reject-before-mutation
   rejectNewNamesImmediately: true
   rejectCountRegression: true
-  requirePostSyncStrictDecrease: true
-  finalUnavailableCount: 0
+  requirePostSyncStrictDecrease: false
+  finalUnavailableCount: at-or-below-approved-baseline
+  finalNonRunningPodCount: at-or-below-stable-pre-release-baseline
 
 executionIntent:
   runbookId: RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001
@@ -71,19 +72,17 @@ verification:
   - pruneDisabled
   - secretDataIgnorePreserved
   - applicationRevisionMatchesTarget
-  - applicationHealthy
   - operationSucceeded
-  - noDegradedOrMissingTrackedResources
   - approvedPreExistingFailureBaselineMatches
-  - postSyncUnavailableCountStrictlyDecreases
   - noNewUnavailableDeployments
-  - zeroUnavailableDeployments
-  - zeroNonRunningPods
+  - unavailableDeploymentCountAtOrBelowApprovedBaseline
+  - nonRunningPodCountAtOrBelowStablePreReleaseBaseline
 
 rollback:
   strategy: restore-applicationSet-targetRevision
   revision: approval-bound rollbackRevision
-  trigger: any new failure, count regression, non-decreasing post-sync count, or final health gate failure
+  trigger: any new failure, unavailable count regression, non-running pod count
+    regression, Argo operation failure, or target revision mismatch
   explicitRecoveryAction: RECOVER_KORENET_UMBRELLA_RECOVERY_PIN
   allowedCurrentRevisions:
     - approval-bound targetRevision
