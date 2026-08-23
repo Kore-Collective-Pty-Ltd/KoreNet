@@ -62,6 +62,10 @@ rules:
     resources: ["secrets"]
     resourceNames: ["korenet-secrets"]
     verbs: ["get", "update"]
+  - apiGroups: [""]
+    resources: ["endpoints"]
+    resourceNames: ["crm-portal"]
+    verbs: ["get"]
   - apiGroups: ["apps"]
     resources: ["deployments"]
     resourceNames: ["crm-portal"]
@@ -94,6 +98,7 @@ roleRef:
     expect(bootstrap).toContain('get deployment/crm-portal');
     expect(bootstrap).toContain('patch deployment/crm-portal');
     expect(bootstrap).toContain('watch deployment/crm-portal');
+    expect(bootstrap).toContain('get endpoints/crm-portal');
   });
 
   it('packages the governed spec without increasing runtime layers beyond budget', () => {
