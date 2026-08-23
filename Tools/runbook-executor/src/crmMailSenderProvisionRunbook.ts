@@ -31,7 +31,7 @@ export const CRM_MAIL_SENDER_PROVISION_METADATA = Object.freeze({
   deployment: 'crm-portal',
   container: 'crm-portal',
   environmentVariable: 'MAIL_SENDER_UPN',
-  healthUrl: 'http://crm-portal.default.svc.cluster.local:8080/health',
+  healthUrl: 'kubernetes://default/endpoints/crm-portal?port=8080',
   publicHealthUrl: 'https://crm.korenet.cloud/health',
 });
 
@@ -152,13 +152,43 @@ function defaultKeyVaultPort(): KeyVaultPort {
   };
 }
 
+export function evaluateCrmEndpointHealth(raw: string): number {
+  const endpoints = JSON.parse(raw) as {
+    kind?: string;
+    metadata?: { name?: string; namespace?: string };
+    subsets?: Array<{
+      addresses?: unknown[];
+      ports?: Array<{ port?: number }>;
+    }>;
+  };
+  if (
+    endpoints.kind !== 'Endpoints' ||
+    endpoints.metadata?.name !== CRM_MAIL_SENDER_PROVISION_METADATA.deployment ||
+    endpoints.metadata.namespace !== CRM_MAIL_SENDER_PROVISION_METADATA.namespace
+  ) {
+    throw new Error('CRM Endpoints health evidence contract is invalid');
+  }
+  const ready = endpoints.subsets?.some(
+    (subset) =>
+      (subset.addresses?.length ?? 0) > 0 &&
+      subset.ports?.some((port) => port.port === 8080),
+  );
+  return ready ? 200 : 503;
+}
+
 const defaultHealthChecker: HealthChecker = async (url) => {
-  const response = await fetch(url, {
-    method: 'GET',
-    headers: { accept: 'application/json' },
-    signal: AbortSignal.timeout(15_000),
-  });
-  return response.status;
+  if (url !== CRM_MAIL_SENDER_PROVISION_METADATA.healthUrl) {
+    throw new Error('CRM health evidence target is outside the fixed scope');
+  }
+  const response = await defaultKubectlRunner([
+    '-n', CRM_MAIL_SENDER_PROVISION_METADATA.namespace,
+    'get', 'endpoints', CRM_MAIL_SENDER_PROVISION_METADATA.deployment,
+    '-o', 'json',
+  ]);
+  if (response.status !== 0) {
+    throw new Error(`CRM Endpoints health read failed: ${response.stderr.slice(-1000)}`);
+  }
+  return evaluateCrmEndpointHealth(response.stdout);
 };
 
 const defaultSenderDirectoryChecker: SenderDirectoryChecker = async (senderUpn) => {
