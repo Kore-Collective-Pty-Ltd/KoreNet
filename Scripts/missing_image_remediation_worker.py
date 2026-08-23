@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Apply a hash-bound, fail-closed multicluster image remediation contract."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+RUNBOOK_ID = "RB-MISSING-IMAGE-REMEDIATION-001"
+ALLOWED_CLUSTERS = {
+    "akskoreneet",
+    "akskoreneet-australiaeast",
+    "akskoreneet-canadacentral",
+    "akskoreneet-eastus2",
+}
+DNS_NAME = re.compile(r"^[a-z0-9](?:[-a-z0-9.]*[a-z0-9])?$")
+IMAGE = re.compile(r"^korenetsacr\.azurecr\.io/[a-z0-9._/-]+@sha256:[a-f0-9]{64}$")
+
+
+class RemediationError(RuntimeError):
+    pass
+
+
+def run(args: list[str], timeout: int = 180) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+
+
+def command(args: list[str], timeout: int = 180) -> str:
+    result = run(args, timeout)
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout or "command failed").strip()[-2000:]
+        raise RemediationError(f"{' '.join(args[:6])}: {detail}")
+    return result.stdout
+
+
+def load_contract(path: Path) -> dict[str, Any]:
+    try:
+        contract = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise RemediationError("contract is unreadable or malformed") from error
+    if not isinstance(contract, dict):
+        raise RemediationError("contract must be an object")
+    targets = contract.get("targets")
+    if (
+        contract.get("schemaVersion") != "1.0"
+        or contract.get("runbookId") != RUNBOOK_ID
+        or contract.get("resourceGroup") != "korenetprod"
+        or contract.get("registry") != "korenetsacr.azurecr.io"
+        or not isinstance(targets, list)
+        or len(targets) != 19
+    ):
+        raise RemediationError("contract identity or target count is invalid")
+    seen: set[tuple[str, str, str, str]] = set()
+    for target in targets:
+        if not isinstance(target, dict):
+            raise RemediationError("target must be an object")
+        cluster = target.get("cluster")
+        fields = [target.get(key) for key in ("namespace", "workload", "container")]
+        if cluster not in ALLOWED_CLUSTERS or not all(
+            isinstance(value, str) and DNS_NAME.fullmatch(value) for value in fields
+        ):
+            raise RemediationError(
+                "target has an unapproved cluster or Kubernetes name"
+            )
+        current = target.get("currentImage")
+        desired = target.get("targetImage")
+        if (
+            not isinstance(current, str)
+            or not current.startswith("korenetsacr.azurecr.io/")
+            or not isinstance(desired, str)
+            or not IMAGE.fullmatch(desired)
+            or current == desired
+        ):
+            raise RemediationError("target image contract is invalid")
+        key = (cluster, *fields)
+        if key in seen:
+            raise RemediationError("contract contains a duplicate target")
+        seen.add(key)
+    return contract
+
+
+def kubectl(target: dict[str, Any], args: list[str], timeout: int = 180) -> str:
+    return command(
+        [
+            "kubectl",
+            "--context",
+            target["cluster"],
+            "-n",
+            target["namespace"],
+            *args,
+        ],
+        timeout,
+    )
+
+
+def deployment(target: dict[str, Any]) -> dict[str, Any]:
+    try:
+        return json.loads(
+            kubectl(target, ["get", "deployment", target["workload"], "-o", "json"])
+        )
+    except json.JSONDecodeError as error:
+        raise RemediationError("deployment query returned malformed JSON") from error
+
+
+def deployment_image(body: dict[str, Any], container_name: str) -> str:
+    containers = (
+        body.get("spec", {}).get("template", {}).get("spec", {}).get("containers", [])
+    )
+    matches = [
+        item.get("image") for item in containers if item.get("name") == container_name
+    ]
+    if len(matches) != 1 or not isinstance(matches[0], str):
+        raise RemediationError(f"container {container_name} is missing or ambiguous")
+    return matches[0]
+
+
+def require_ready(target: dict[str, Any]) -> None:
+    body = deployment(target)
+    if deployment_image(body, target["container"]) != target["targetImage"]:
+        raise RemediationError("deployment did not retain the approved target digest")
+    desired = int(body.get("spec", {}).get("replicas", 1))
+    status = body.get("status", {})
+    if desired < 1 or int(status.get("availableReplicas", 0)) < desired:
+        raise RemediationError(
+            "deployment does not have all desired replicas available"
+        )
+    if int(status.get("observedGeneration", 0)) < int(
+        body.get("metadata", {}).get("generation", 0)
+    ):
+        raise RemediationError(
+            "deployment controller has not observed the approved generation"
+        )
+
+
+def preflight(contract: dict[str, Any]) -> list[dict[str, Any]]:
+    plan: list[dict[str, Any]] = []
+    for target in contract["targets"]:
+        allowed = kubectl(
+            target,
+            ["auth", "can-i", "patch", f"deployment/{target['workload']}"],
+        ).strip()
+        if allowed != "yes":
+            raise RemediationError(
+                "workflow identity is not allowed to patch an approved deployment"
+            )
+        body = deployment(target)
+        current = deployment_image(body, target["container"])
+        if current not in (target["currentImage"], target["targetImage"]):
+            raise RemediationError(
+                f"current image drift for {target['cluster']}/{target['namespace']}/{target['workload']}"
+            )
+        if int(body.get("spec", {}).get("replicas", 1)) < 1:
+            raise RemediationError("approved live deployment is now scaled to zero")
+        plan.append({**target, "observedImage": current})
+    return plan
+
+
+def patch_image(target: dict[str, Any], image: str) -> None:
+    kubectl(
+        target,
+        [
+            "set",
+            "image",
+            f"deployment/{target['workload']}",
+            f"{target['container']}={image}",
+        ],
+    )
+
+
+def wait_for_rollout(target: dict[str, Any]) -> None:
+    kubectl(
+        target,
+        ["rollout", "status", f"deployment/{target['workload']}", "--timeout=90s"],
+        120,
+    )
+
+
+def apply(contract: dict[str, Any]) -> dict[str, Any]:
+    plan = preflight(contract)
+    changed: list[dict[str, Any]] = []
+    try:
+        for target in plan:
+            if target["observedImage"] == target["targetImage"]:
+                require_ready(target)
+                continue
+            current = deployment_image(deployment(target), target["container"])
+            if current != target["currentImage"]:
+                raise RemediationError(
+                    f"current image changed after preflight for {target['cluster']}/{target['namespace']}/{target['workload']}"
+                )
+            changed.append(target)
+            patch_image(target, target["targetImage"])
+            wait_for_rollout(target)
+            require_ready(target)
+    except Exception as error:
+        rollback_errors: list[str] = []
+        for target in reversed(changed):
+            try:
+                patch_image(target, target["currentImage"])
+                wait_for_rollout(target)
+            except Exception as rollback_error:  # noqa: BLE001
+                rollback_errors.append(
+                    f"{target['cluster']}/{target['namespace']}/{target['workload']}: {rollback_error}"
+                )
+        detail = f"rollout failed: {error}; rollbackErrors={rollback_errors}"
+        raise RemediationError(detail) from error
+    return {
+        "status": "COMPLETED",
+        "targetCount": len(plan),
+        "changedCount": len(changed),
+        "alreadyCurrentCount": len(plan) - len(changed),
+        "rolledBack": False,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--contract", required=True, type=Path)
+    parser.add_argument("--validate-only", action="store_true")
+    parser.add_argument("--receipt", type=Path)
+    parser.add_argument("--source-sha")
+    parser.add_argument("--contract-sha256", required=True)
+    parser.add_argument("--correlation-id")
+    args = parser.parse_args()
+    try:
+        if not re.fullmatch(r"[a-f0-9]{64}", args.contract_sha256):
+            raise RemediationError("contract SHA-256 is malformed")
+        if (
+            hashlib.sha256(args.contract.read_bytes()).hexdigest()
+            != args.contract_sha256
+        ):
+            raise RemediationError("contract SHA-256 mismatch")
+        contract = load_contract(args.contract)
+        if args.validate_only:
+            print(
+                json.dumps({"status": "VALID", "targetCount": len(contract["targets"])})
+            )
+            return 0
+        if not all((args.receipt, args.source_sha, args.correlation_id)):
+            raise RemediationError("execution receipt arguments are required")
+        outcome = apply(contract)
+        receipt = {
+            "eventType": "missing_image.remediation.completed",
+            "timestampUtc": datetime.now(timezone.utc).isoformat(),
+            "runbookId": RUNBOOK_ID,
+            "correlationId": args.correlation_id,
+            "causationId": args.correlation_id,
+            "sourceSha": args.source_sha,
+            "contractSha256": args.contract_sha256,
+            "movesMoney": False,
+            "setsCustomerVisible": True,
+            **outcome,
+        }
+        assert args.receipt is not None
+        args.receipt.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(receipt))
+        return 0
+    except RemediationError as error:
+        print(json.dumps({"status": "FAILED", "reason": str(error)}))
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
