@@ -21,12 +21,15 @@ assert SPEC and SPEC.loader
 runbook = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(runbook)
 
+TARGET_REVISION = "a" * 40
+ROLLBACK_REVISION = "b" * 40
+
 
 def parameters(execute=False, requested_action=None, baseline=None):
     action = requested_action or runbook.REQUESTED_ACTION
     result = {
-        "targetRevision": runbook.TARGET_REVISION,
-        "rollbackRevision": runbook.ROLLBACK_REVISION,
+        "targetRevision": TARGET_REVISION,
+        "rollbackRevision": ROLLBACK_REVISION,
         "execute": execute,
         "executionIntentObject": {
             "runbookId": runbook.RUNBOOK_ID,
@@ -40,9 +43,9 @@ def parameters(execute=False, requested_action=None, baseline=None):
 
 def test_release_parameters_are_immutable_and_prune_is_disabled():
     runbook.validate_parameters(parameters())
-    patch = yaml.safe_load(runbook.appset_patch(runbook.TARGET_REVISION))
+    patch = yaml.safe_load(runbook.appset_patch(TARGET_REVISION))
     spec = patch["spec"]["template"]["spec"]
-    assert spec["source"]["targetRevision"] == runbook.TARGET_REVISION
+    assert spec["source"]["targetRevision"] == TARGET_REVISION
     assert patch["spec"]["generators"][0]["list"]["elements"] == [
         {
             "cluster": "akskoreneet",
@@ -57,10 +60,17 @@ def test_release_parameters_are_immutable_and_prune_is_disabled():
     assert spec["ignoreDifferences"][1]["name"] == "korenet-akskoreneet-diplomat"
 
 
+def test_release_runbook_has_no_compiled_in_target_or_rollback_sha():
+    source = SCRIPT.read_text(encoding="utf-8")
+    assert "TARGET_REVISION =" not in source
+    assert "ROLLBACK_REVISION =" not in source
+    assert "rollbackRevision must equal the live ApplicationSet" in source
+
+
 def test_source_appset_preserves_immutable_prune_disabled_contract():
     appset = yaml.safe_load(APPSET.read_text(encoding="utf-8"))
     spec = appset["spec"]["template"]["spec"]
-    assert spec["source"]["targetRevision"] == runbook.TARGET_REVISION
+    assert runbook.IMMUTABLE_REVISION.fullmatch(spec["source"]["targetRevision"])
     assert spec["source"]["targetRevision"] != "main"
     assert appset["spec"]["generators"][0]["list"]["elements"] == [
         {
@@ -225,7 +235,7 @@ def test_known_retired_destination_drift_is_reconcilable(monkeypatch):
         runbook,
         "application_set_health",
         lambda: {
-            "targetRevision": "main",
+            "targetRevision": ROLLBACK_REVISION,
             "destinations": sorted(runbook.KNOWN_RETIRED_DESTINATION_DRIFT),
             "resourcesUpToDate": False,
             "errors": [
@@ -237,7 +247,9 @@ def test_known_retired_destination_drift_is_reconcilable(monkeypatch):
         },
     )
 
-    result = runbook.require_application_set_reconcilable()
+    result = runbook.require_application_set_reconcilable(
+        {TARGET_REVISION, ROLLBACK_REVISION}
+    )
     assert result["approvedDriftRemediation"] is True
 
 
@@ -254,7 +266,9 @@ def test_unknown_application_set_drift_is_rejected(monkeypatch):
     )
 
     with pytest.raises(RuntimeError, match="drift is not approved"):
-        runbook.require_application_set_reconcilable()
+        runbook.require_application_set_reconcilable(
+            {TARGET_REVISION, ROLLBACK_REVISION}
+        )
 
 
 def test_explicit_recovery_repins_reviewed_target_and_verifies(monkeypatch):
@@ -264,9 +278,7 @@ def test_explicit_recovery_repins_reviewed_target_and_verifies(monkeypatch):
         "patch_revision",
         lambda revision, dry_run=False: calls.append((revision, dry_run)),
     )
-    monkeypatch.setattr(
-        runbook, "application_set_revision", lambda: runbook.TARGET_REVISION
-    )
+    monkeypatch.setattr(runbook, "application_set_revision", lambda: TARGET_REVISION)
     monkeypatch.setattr(
         runbook,
         "namespace_health",
@@ -298,10 +310,10 @@ def test_explicit_recovery_repins_reviewed_target_and_verifies(monkeypatch):
         == 0
     )
     assert calls == [
-        (runbook.ROLLBACK_REVISION, True),
-        (runbook.ROLLBACK_REVISION, False),
+        (ROLLBACK_REVISION, True),
+        (ROLLBACK_REVISION, False),
         ("refresh", False),
-        ("wait", runbook.ROLLBACK_REVISION, ["existing"], 1),
+        ("wait", ROLLBACK_REVISION, ["existing"], 1),
     ]
 
 
@@ -320,7 +332,7 @@ def test_explicit_recovery_refuses_unreviewed_current_revision(monkeypatch):
             "corr-unreviewed",
         )
 
-    assert calls == [(runbook.ROLLBACK_REVISION, True)]
+    assert calls == [(ROLLBACK_REVISION, True)]
 
 
 @pytest.mark.parametrize(
@@ -354,12 +366,31 @@ def test_reconciliation_contract_is_exact_and_disjoint():
     cleanup = {(kind, name) for kind, name, _ in runbook.RECONCILE_CLEANUP_RESOURCES}
     retained = {(kind, name) for kind, name, _ in runbook.RECONCILE_RETAINED_RESOURCES}
     assert cleanup.isdisjoint(retained)
-    _, _, action, baseline = runbook.validate_parameters(
-        parameters(requested_action=runbook.RECONCILE_ACTION)
+    _, _, action, baseline, target_revision, rollback_revision = (
+        runbook.validate_parameters(
+            parameters(requested_action=runbook.RECONCILE_ACTION)
+        )
     )
     assert action == runbook.RECONCILE_ACTION
     assert baseline == []
-    assert runbook.LEGACY_RECONCILIATION_REVISION != runbook.ROLLBACK_REVISION
+    assert target_revision == TARGET_REVISION
+    assert rollback_revision == ROLLBACK_REVISION
+    assert runbook.LEGACY_RECONCILIATION_REVISION != ROLLBACK_REVISION
+
+
+@pytest.mark.parametrize(
+    "field,value,message",
+    [
+        ("targetRevision", "main", "approval-bound immutable SHA"),
+        ("rollbackRevision", "not-a-sha", "approval-bound immutable SHA"),
+        ("rollbackRevision", TARGET_REVISION, "must differ"),
+    ],
+)
+def test_revision_parameters_fail_closed(field, value, message):
+    candidate = parameters()
+    candidate[field] = value
+    with pytest.raises(RuntimeError, match=message):
+        runbook.validate_parameters(candidate)
 
 
 def test_diplomat_repair_adds_service_bus_environment(monkeypatch):
@@ -459,6 +490,7 @@ def test_reconciliation_orders_repair_before_cleanup(monkeypatch):
 
 def test_unapproved_baseline_drift_blocks_release_before_mutation(monkeypatch):
     calls = []
+    monkeypatch.setattr(runbook, "application_set_revision", lambda: ROLLBACK_REVISION)
     monkeypatch.setattr(
         runbook,
         "patch_revision",
@@ -478,14 +510,21 @@ def test_unapproved_baseline_drift_blocks_release_before_mutation(monkeypatch):
     monkeypatch.setattr(
         runbook,
         "require_application_set_reconcilable",
-        lambda: {"resourcesUpToDate": True, "errors": []},
+        lambda _allowed: {"resourcesUpToDate": True, "errors": []},
     )
     monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
 
     with pytest.raises(RuntimeError, match="did not stabilize"):
         runbook.execute(parameters(execute=True, baseline=["existing-a"]), "corr-drift")
 
-    assert calls == [(runbook.TARGET_REVISION, True)]
+    assert calls == [(TARGET_REVISION, True)]
+
+
+def test_release_refuses_rollback_revision_that_is_not_live(monkeypatch):
+    monkeypatch.setattr(runbook, "application_set_revision", lambda: "c" * 40)
+
+    with pytest.raises(RuntimeError, match="must equal the live ApplicationSet"):
+        runbook.execute(parameters(), "corr-wrong-rollback")
 
 
 def application_state(revision, phase, health="Progressing", degraded=0):
@@ -563,8 +602,8 @@ def test_stable_baseline_rejects_flapping_non_running_pods(monkeypatch):
 def test_release_requires_strict_decrease_then_final_zero(monkeypatch):
     states = iter(
         [
-            application_state(runbook.TARGET_REVISION, "Running"),
-            application_state(runbook.TARGET_REVISION, "Succeeded", "Healthy"),
+            application_state(TARGET_REVISION, "Running"),
+            application_state(TARGET_REVISION, "Succeeded", "Healthy"),
         ]
     )
     health_states = iter([health(["existing-a"]), health([])])
@@ -573,7 +612,7 @@ def test_release_requires_strict_decrease_then_final_zero(monkeypatch):
     monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
 
     result = runbook.wait_for_release(
-        runbook.TARGET_REVISION, 300, ["existing-a", "existing-b"], 0
+        TARGET_REVISION, 300, ["existing-a", "existing-b"], 0
     )
     assert result["unavailableDeployments"] == 0
 
@@ -581,8 +620,8 @@ def test_release_requires_strict_decrease_then_final_zero(monkeypatch):
 def test_release_allows_transient_non_running_pods_before_final_zero(monkeypatch):
     states = iter(
         [
-            application_state(runbook.TARGET_REVISION, "Running"),
-            application_state(runbook.TARGET_REVISION, "Succeeded", "Healthy"),
+            application_state(TARGET_REVISION, "Running"),
+            application_state(TARGET_REVISION, "Succeeded", "Healthy"),
         ]
     )
     health_states = iter([health(["existing-a"], 1), health([])])
@@ -591,7 +630,7 @@ def test_release_allows_transient_non_running_pods_before_final_zero(monkeypatch
     monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
 
     result = runbook.wait_for_release(
-        runbook.TARGET_REVISION, 300, ["existing-a", "existing-b"], 0
+        TARGET_REVISION, 300, ["existing-a", "existing-b"], 0
     )
     assert result["nonRunningPods"] == 0
 
@@ -600,7 +639,7 @@ def test_release_rejects_new_unavailable_deployment_immediately(monkeypatch):
     monkeypatch.setattr(
         runbook,
         "application_state",
-        lambda: application_state(runbook.TARGET_REVISION, "Running"),
+        lambda: application_state(TARGET_REVISION, "Running"),
     )
     monkeypatch.setattr(
         runbook,
@@ -608,14 +647,14 @@ def test_release_rejects_new_unavailable_deployment_immediately(monkeypatch):
         lambda: health(["existing-a", "new-failure"]),
     )
     with pytest.raises(RuntimeError, match="outside the approved baseline"):
-        runbook.wait_for_release(runbook.TARGET_REVISION, 300, ["existing-a"], 0)
+        runbook.wait_for_release(TARGET_REVISION, 300, ["existing-a"], 0)
 
 
 def test_release_rejects_non_decreasing_post_sync_count(monkeypatch):
     monkeypatch.setattr(
         runbook,
         "application_state",
-        lambda: application_state(runbook.TARGET_REVISION, "Succeeded"),
+        lambda: application_state(TARGET_REVISION, "Succeeded"),
     )
     monkeypatch.setattr(
         runbook,
@@ -623,9 +662,7 @@ def test_release_rejects_non_decreasing_post_sync_count(monkeypatch):
         lambda: health(["existing-a", "existing-b"]),
     )
     with pytest.raises(RuntimeError, match="did not strictly decrease"):
-        runbook.wait_for_release(
-            runbook.TARGET_REVISION, 300, ["existing-a", "existing-b"], 0
-        )
+        runbook.wait_for_release(TARGET_REVISION, 300, ["existing-a", "existing-b"], 0)
 
 
 def test_release_rejects_count_regression_after_improvement(monkeypatch):
@@ -633,14 +670,12 @@ def test_release_rejects_count_regression_after_improvement(monkeypatch):
     monkeypatch.setattr(
         runbook,
         "application_state",
-        lambda: application_state(runbook.TARGET_REVISION, "Running"),
+        lambda: application_state(TARGET_REVISION, "Running"),
     )
     monkeypatch.setattr(runbook, "namespace_health", lambda: next(health_states))
     monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
     with pytest.raises(RuntimeError, match="count regressed"):
-        runbook.wait_for_release(
-            runbook.TARGET_REVISION, 300, ["existing-a", "existing-b"], 0
-        )
+        runbook.wait_for_release(TARGET_REVISION, 300, ["existing-a", "existing-b"], 0)
 
 
 def test_rollback_verification_accepts_only_approved_baseline(monkeypatch):
@@ -648,13 +683,13 @@ def test_rollback_verification_accepts_only_approved_baseline(monkeypatch):
         runbook,
         "application_state",
         lambda: {
-            "spec": {"source": {"targetRevision": runbook.ROLLBACK_REVISION}},
-            **application_state(runbook.ROLLBACK_REVISION, "Succeeded"),
+            "spec": {"source": {"targetRevision": ROLLBACK_REVISION}},
+            **application_state(ROLLBACK_REVISION, "Succeeded"),
         },
     )
     monkeypatch.setattr(runbook, "namespace_health", lambda: health(["existing-a"], 1))
     result = runbook.wait_for_recovery(
-        runbook.ROLLBACK_REVISION,
+        ROLLBACK_REVISION,
         300,
         ["existing-a", "existing-b"],
         1,
@@ -667,9 +702,9 @@ def test_rollback_rejects_degraded_non_deployment_resources(monkeypatch):
         runbook,
         "application_state",
         lambda: {
-            "spec": {"source": {"targetRevision": runbook.ROLLBACK_REVISION}},
+            "spec": {"source": {"targetRevision": ROLLBACK_REVISION}},
             "status": {
-                "sync": {"revision": runbook.ROLLBACK_REVISION},
+                "sync": {"revision": ROLLBACK_REVISION},
                 "operationState": {"phase": "Succeeded"},
                 "resources": [
                     {
@@ -688,7 +723,7 @@ def test_rollback_rejects_degraded_non_deployment_resources(monkeypatch):
 
     with pytest.raises(RuntimeError, match="Recovery health gate timed out"):
         runbook.wait_for_recovery(
-            runbook.ROLLBACK_REVISION,
+            ROLLBACK_REVISION,
             300,
             ["existing-a", "existing-b"],
             1,
@@ -697,6 +732,7 @@ def test_rollback_rejects_degraded_non_deployment_resources(monkeypatch):
 
 def test_failed_release_restores_recovery_pin(monkeypatch):
     calls = []
+    monkeypatch.setattr(runbook, "application_set_revision", lambda: ROLLBACK_REVISION)
     monkeypatch.setattr(
         runbook,
         "patch_revision",
@@ -732,7 +768,7 @@ def test_failed_release_restores_recovery_pin(monkeypatch):
     monkeypatch.setattr(
         runbook,
         "require_application_set_reconcilable",
-        lambda: {"resourcesUpToDate": True, "errors": []},
+        lambda _allowed: {"resourcesUpToDate": True, "errors": []},
     )
 
     with pytest.raises(RuntimeError, match="rollback="):
@@ -741,9 +777,9 @@ def test_failed_release_restores_recovery_pin(monkeypatch):
         )
 
     assert calls == [
-        (runbook.TARGET_REVISION, True),
-        (runbook.TARGET_REVISION, False),
+        (TARGET_REVISION, True),
+        (TARGET_REVISION, False),
         ("refresh", False),
-        (runbook.ROLLBACK_REVISION, False),
+        (ROLLBACK_REVISION, False),
         ("refresh", False),
     ]
