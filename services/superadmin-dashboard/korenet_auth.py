@@ -208,6 +208,7 @@ _DEFAULT_BYPASS = {
     "/health/ready",
     "/healthz",
     "/ready",
+    "/readyz",
     "/metrics",
     "/favicon.ico",
     "/robots.txt",
