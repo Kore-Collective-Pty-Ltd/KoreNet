@@ -55,6 +55,8 @@ execution:
   acceptedMigrationSources:
     - korenetsacr.azurecr.io/korenet/cardportal:m365-20260727
     - korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede9
+    - spec: korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3
+      requiresReadyPodImageId: korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede9
   migrationSourceRule: exact allowlist only; mutable or unlisted African AI references are rejected before mutation
   apply:
     - set only the exact cardportal container image
