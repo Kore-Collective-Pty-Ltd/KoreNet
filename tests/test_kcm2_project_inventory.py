@@ -25,12 +25,17 @@ def test_datasources_are_unique_and_not_claimed_available() -> None:
     source = CATALOG.read_text(encoding="utf-8")
     client_names = re.findall(r'Source\("[^"]+", "[^"]+", "[^"]+", "([^"]+)"', source)
 
-    assert len(client_names) == 58
+    assert len(client_names) == 73
     assert len(client_names) == len(set(client_names))
     assert '"CONFIGURED"' in source
     assert '"AddHttpClient registration; availability not inferred"' in source
     assert '"configuration-is-not-availability"' in CONTROLLER.read_text(encoding="utf-8")
     assert '"AVAILABLE"' not in source
+    assert "string? ScreenUrl" in source
+    assert "IReadOnlyList<DataSourceSignal> Signals" in source
+    assert 'new("health",' not in source
+    assert 'healthSignalType = "health"' in source
+    assert '"CONFIGURATION_INVALID"' in source
 
 
 def test_equipment_requires_an_approved_source_record() -> None:
@@ -68,6 +73,9 @@ def test_inventory_includes_requested_financial_and_operational_sources() -> Non
     for key in (
         "compliance", "treasury", "crm", "ncd", "korebank", "swift-dashboard",
         "kma", "uma", "uma-me", "vaults", "payments", "crypto", "koreone",
+        "admin", "superadmin", "academy", "suite", "one", "cards",
+        "cardpairing", "omniview", "settlements", "exchange", "trading", "dex",
+        "elite-bank", "morrisonbank", "omega777",
     ):
         assert f'Source("{key}"' in source
 
