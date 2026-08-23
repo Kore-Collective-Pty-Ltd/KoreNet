@@ -73,6 +73,16 @@
         <div id="topology" class="kcm-grid"><article><strong>Topology</strong><span class="kcm-status">CHECKING</span><small>Awaiting evidence</small></article></div>
       </section>
 
+      <section class="kcm-panel" aria-labelledby="sources-title">
+        <span class="kcm-section-label">Upstream catalogue</span>
+        <h2 id="sources-title">All data sources and packaged panels</h2>
+        <div id="inventory-summary" class="kcm-meta">Awaiting inventory evidence</div>
+        <h3>Data sources</h3>
+        <div id="data-sources" class="kcm-grid"><article><strong>Data sources</strong><span class="kcm-status">CHECKING</span><small>Awaiting configuration evidence</small></article></div>
+        <h3>Packaged panels</h3>
+        <div id="packaged-panels" class="kcm-grid"><article><strong>Panels</strong><span class="kcm-status">CHECKING</span><small>Awaiting package evidence</small></article></div>
+      </section>
+
       <section class="kcm-panel" aria-labelledby="payroll-title">
         <span class="kcm-section-label">CRM source of truth</span>
         <h2 id="payroll-title">Payroll readiness</h2>
@@ -114,6 +124,11 @@
 
       const topologyResponse=await fetch(`${api}/integration-topology?probe=true`,{credentials:'same-origin'});if(!topologyResponse.ok)throw new Error(`topology HTTP ${topologyResponse.status}`);const topologyData=await topologyResponse.json();
       topology.innerHTML=topologyData.integrations.map(item=>card(item.label,item.status,`${item.domain} - ${item.trunk} - ${item.evidence}${item.statusCode?` - HTTP ${item.statusCode}`:''}`)).join('');
+
+      const inventoryResponse=await fetch(`${api}/project-inventory`,{credentials:'same-origin'});if(!inventoryResponse.ok)throw new Error(`inventory HTTP ${inventoryResponse.status}`);const inventoryData=await inventoryResponse.json();
+      document.getElementById('inventory-summary').textContent=`${inventoryData.counts.dataSources} data sources - ${inventoryData.counts.panels} packaged panels - configuration is not availability`;
+      document.getElementById('data-sources').innerHTML=inventoryData.dataSources.map(item=>card(item.name,item.state,`${item.domain} - ${item.configurationSource} - ${item.evidence}`)).join('');
+      document.getElementById('packaged-panels').innerHTML=inventoryData.panels.map(item=>card(item.name,item.state,`${item.route} - ${item.evidence}`)).join('');
 
       const payrollResponse=await fetch('/api/bff/payroll/readiness-summary',{credentials:'same-origin',headers:{'X-Correlation-Id':current.correlationId}});if(!payrollResponse.ok)throw new Error(`CRM payroll HTTP ${payrollResponse.status}`);const payrollData=await payrollResponse.json();
       payroll.innerHTML=payrollData.tiles.map(item=>card(item.label,item.status,item.detail)).join('');
