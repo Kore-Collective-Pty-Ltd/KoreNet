@@ -64,14 +64,29 @@ public sealed class KcmProjectInventoryCatalog : IKcmProjectInventoryCatalog
         Source("lick", "LICK Signing", "signing", "LICKAPI", "LICK_API_URL", "https://lick.korenet.cloud"),
         Source("kore-iso20022", "KoreISO 20022", "messaging", "KoreISO20022API", "KOREISO20022_API_URL", "https://koreiso.korenet.cloud"),
         Source("korebank", "KoreBank", "banking", "KoreBankAPI", "KOREBANK_API_URL", "https://korebank.korenet.cloud"),
-        Source("swift-dashboard", "SWIFT Dashboard", "messaging", "SwiftDashboardAPI", "SWIFT_DASHBOARD_URL", "https://api.korenet.cloud/swift-dashboard.html"),
+        Source("swift-dashboard", "SWIFT Dashboard", "messaging", "SwiftDashboardAPI", "SWIFT_DASHBOARD_URL", "https://api.korenet.cloud/swift-dashboard.html", healthUrl: "https://swift-dashboard.korenet.cloud/health"),
         Source("kma", "KMA", "payments", "KMAAPI", "KMA_API_URL", "https://kma.korenet.cloud"),
         Source("uma", "UMA", "payments", "UMAAPI", "UMA_API_URL", "https://uma.korenet.cloud"),
-        Source("uma-me", "UMA.me", "external-standard", "UmaMeAPI", "UMA_ME_URL", "https://www.uma.me"),
+        Source("uma-me", "UMA.me", "external-standard", "UmaMeAPI", "UMA_ME_URL", "https://www.uma.me", healthUrl: "https://www.uma.me/", healthSignalType: "reachability"),
         Source("vaults", "Vaults", "custody", "VaultsAPI", "VAULTS_API_URL", "https://vaults.korenet.cloud"),
         Source("payments", "Payments", "payments", "PaymentsAPI", "PAYMENTS_API_URL", "https://payments.korenet.cloud"),
         Source("crypto", "Crypto", "digital-assets", "CryptoAPI", "CRYPTO_API_URL", "https://crypto.korenet.cloud"),
-        Source("koreone", "KoreOne", "platform", "KoreOneAPI", "KOREONE_API_URL", "https://koreone.korenet.cloud")
+        Source("koreone", "KoreOne", "platform", "KoreOneAPI", "KOREONE_API_URL", "https://koreone.korenet.cloud"),
+        Source("admin", "Admin Portal", "operations", "AdminPortalAPI", "ADMIN_PORTAL_URL", "https://admin.korenet.cloud", integrationUrl: "https://admin.korenet.cloud/api/apex/integration-status"),
+        Source("superadmin", "SuperAdmin", "operations", "SuperAdminAPI", "SUPERADMIN_URL", "https://superadmin.korenet.cloud", integrationUrl: "https://superadmin.korenet.cloud/api/apex/integration-status"),
+        Source("academy", "KoreAcademy", "learning", "KoreAcademyAPI", "KOREACADEMY_URL", "https://academy.korenet.cloud", integrationUrl: "https://academy.korenet.cloud/api/apex/integration-status"),
+        Source("suite", "KoreNet Suite", "platform", "KoreSuiteAPI", "KORE_SUITE_URL", "https://suite.korenet.cloud", integrationUrl: "https://suite.korenet.cloud/api/apex/integration-status"),
+        Source("one", "One Portal", "platform", "OnePortalAPI", "ONE_PORTAL_URL", "https://one.korenet.cloud", integrationUrl: "https://one.korenet.cloud/api/apex/integration-status"),
+        Source("cards", "Cards Portal", "cards", "CardsPortalAPI", "CARDS_PORTAL_URL", "https://cards.korenet.cloud"),
+        Source("cardpairing", "Card Pairing", "cards", "CardPairingAPI", "CARDPAIRING_URL", "https://cardpairing.korenet.cloud"),
+        Source("omniview", "Omniview", "observability", "OmniviewAPI", "OMNIVIEW_URL", "https://omniview.korenet.cloud"),
+        Source("settlements", "Settlements Dashboard", "settlement", "SettlementsDashboardAPI", "SETTLEMENTS_DASHBOARD_URL", "https://settlements.korenet.cloud"),
+        Source("exchange", "Exchange Dashboard", "trading", "ExchangeDashboardAPI", "EXCHANGE_DASHBOARD_URL", "https://exchange.korenet.cloud"),
+        Source("trading", "Trading Dashboard", "trading", "TradingDashboardAPI", "TRADING_DASHBOARD_URL", "https://trading.korenet.cloud", healthUrl: "https://trading.korenet.cloud/health", integrationUrl: "https://trading.korenet.cloud/api/panels"),
+        Source("dex", "DEX Dashboard", "trading", "DexDashboardAPI", "DEX_DASHBOARD_URL", "https://dex.korenet.cloud"),
+        Source("elite-bank", "Elite Bank", "banking", "EliteBankAPI", "ELITE_BANK_URL", "https://elite.korenet.cloud"),
+        Source("morrisonbank", "Morrison Bank", "banking", "MorrisonBankAPI", "MORRISON_BANK_URL", "https://morrison.korenet.cloud"),
+        Source("omega777", "Omega777", "operations", "Omega777API", "OMEGA777_URL", "https://omega777.korenet.cloud")
     ];
 
     private static readonly SoftwareInventoryItem[] CoreSoftware =
@@ -111,15 +126,22 @@ public sealed class KcmProjectInventoryCatalog : IKcmProjectInventoryCatalog
             var configuredValue = string.IsNullOrWhiteSpace(definition.ConfigurationKey)
                 ? null
                 : _configuration[definition.ConfigurationKey];
+            var effectiveUrl = configuredValue ?? definition.DefaultUrl;
+            var validConfiguration = IsAbsoluteHttpUrl(effectiveUrl);
+            var screenUrl = validConfiguration
+                ? NormalizeUrl(definition.ScreenUrl ?? effectiveUrl)
+                : null;
             return new DataSourceInventoryItem(
                 definition.Key,
                 definition.Name,
                 definition.Domain,
                 definition.ClientName,
                 definition.ConfigurationKey,
-                configuredValue ?? definition.DefaultUrl,
+                validConfiguration ? effectiveUrl : null,
+                screenUrl,
+                validConfiguration ? BuildSignals(definition, effectiveUrl) : [],
                 string.IsNullOrWhiteSpace(configuredValue) ? "REVIEWED_DEFAULT" : "EXPLICIT_CONFIGURATION",
-                "CONFIGURED",
+                validConfiguration ? "CONFIGURED" : "CONFIGURATION_INVALID",
                 "AddHttpClient registration; availability not inferred");
         }).ToArray();
 
@@ -150,8 +172,33 @@ public sealed class KcmProjectInventoryCatalog : IKcmProjectInventoryCatalog
         string domain,
         string clientName,
         string configurationKey,
-        string defaultUrl) =>
-        new(key, name, domain, clientName, configurationKey, defaultUrl);
+        string defaultUrl,
+        string? screenUrl = null,
+        string? healthUrl = null,
+        string? integrationUrl = null,
+        string healthSignalType = "health") =>
+        new(key, name, domain, clientName, configurationKey, defaultUrl, screenUrl, healthUrl, integrationUrl, healthSignalType);
+
+    private static IReadOnlyList<DataSourceSignal> BuildSignals(
+        DataSourceDefinition definition,
+        string configuredUrl)
+    {
+        var healthUrl = definition.HealthUrl ?? new Uri(new Uri(configuredUrl.TrimEnd('/') + "/"), "health").ToString();
+        var signals = new List<DataSourceSignal> { new(definition.HealthSignalType, healthUrl) };
+        if (!string.IsNullOrWhiteSpace(definition.IntegrationUrl))
+        {
+            signals.Add(new("integration", definition.IntegrationUrl));
+        }
+        return signals;
+    }
+
+    private static bool IsAbsoluteHttpUrl(string value) =>
+        Uri.TryCreate(value, UriKind.Absolute, out var uri)
+        && uri.Scheme is "http" or "https"
+        && !string.IsNullOrWhiteSpace(uri.Host);
+
+    private static string? NormalizeUrl(string value) =>
+        IsAbsoluteHttpUrl(value) ? new Uri(value).ToString() : null;
 
     private static string PanelLabel(string key) => key switch
     {
@@ -179,7 +226,13 @@ public sealed record DataSourceDefinition(
     string Domain,
     string ClientName,
     string ConfigurationKey,
-    string DefaultUrl);
+    string DefaultUrl,
+    string? ScreenUrl,
+    string? HealthUrl,
+    string? IntegrationUrl,
+    string HealthSignalType);
+
+public sealed record DataSourceSignal(string Type, string Url);
 
 public sealed record PanelInventoryItem(
     string Key,
@@ -194,7 +247,9 @@ public sealed record DataSourceInventoryItem(
     string Domain,
     string ClientName,
     string ConfigurationKey,
-    string Url,
+    string? Url,
+    string? ScreenUrl,
+    IReadOnlyList<DataSourceSignal> Signals,
     string ConfigurationSource,
     string State,
     string Evidence);
