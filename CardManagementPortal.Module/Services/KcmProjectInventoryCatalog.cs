@@ -24,6 +24,8 @@ public sealed class KcmProjectInventoryCatalog : IKcmProjectInventoryCatalog
         Source("treasury", "Treasury", "treasury", "TreasuryAPI", "TREASURY_API_URL", "https://treasury.korenet.cloud"),
         Source("governance", "Governance", "governance", "GovernanceAPI", "GOVERNANCE_API_URL", "https://governance.korenet.cloud"),
         Source("compliance", "Compliance", "compliance", "ComplianceAPI", "COMPLIANCE_API_URL", "https://compliance.korenet.cloud"),
+        Source("crm", "CRM", "crm", "CrmPayrollAPI", "CRM_PAYROLL_API_URL", "https://crm.korenet.cloud"),
+        Source("ncd", "NCD", "capital-markets", "NcdAPI", "NCD_API_URL", "https://ncd.korenet.cloud"),
         Source("escrow", "Escrow", "settlement", "EscrowAPI", "ESCROW_API_URL", "https://escrow.korenet.cloud"),
         Source("kore-router", "KoreRouter", "routing", "KoreRouterAPI", "KOREROUTER_API_URL", "https://korerouter.korenet.cloud"),
         Source("kore-now", "KoreNow", "real-time", "KoreNowAPI", "KORENOW_API_URL", "https://korenow.korenet.cloud"),
@@ -60,7 +62,16 @@ public sealed class KcmProjectInventoryCatalog : IKcmProjectInventoryCatalog
         Source("kore-guard", "KoreGuard", "security", "KoreGuardAPI", "KOREGUARD_API_URL", "https://koreguard.korenet.cloud"),
         Source("smart-contracts", "Smart Contracts", "digital-assets", "SmartContractsAPI", "SMARTCONTRACTS_API_URL", "https://smartcontracts.korenet.cloud"),
         Source("lick", "LICK Signing", "signing", "LICKAPI", "LICK_API_URL", "https://lick.korenet.cloud"),
-        Source("kore-iso20022", "KoreISO 20022", "messaging", "KoreISO20022API", "KOREISO20022_API_URL", "https://koreiso.korenet.cloud")
+        Source("kore-iso20022", "KoreISO 20022", "messaging", "KoreISO20022API", "KOREISO20022_API_URL", "https://koreiso.korenet.cloud"),
+        Source("korebank", "KoreBank", "banking", "KoreBankAPI", "KOREBANK_API_URL", "https://korebank.korenet.cloud"),
+        Source("swift-dashboard", "SWIFT Dashboard", "messaging", "SwiftDashboardAPI", "SWIFT_DASHBOARD_URL", "https://api.korenet.cloud/swift-dashboard.html"),
+        Source("kma", "KMA", "payments", "KMAAPI", "KMA_API_URL", "https://kma.korenet.cloud"),
+        Source("uma", "UMA", "payments", "UMAAPI", "UMA_API_URL", "https://uma.korenet.cloud"),
+        Source("uma-me", "UMA.me", "external-standard", "UmaMeAPI", "UMA_ME_URL", "https://www.uma.me"),
+        Source("vaults", "Vaults", "custody", "VaultsAPI", "VAULTS_API_URL", "https://vaults.korenet.cloud"),
+        Source("payments", "Payments", "payments", "PaymentsAPI", "PAYMENTS_API_URL", "https://payments.korenet.cloud"),
+        Source("crypto", "Crypto", "digital-assets", "CryptoAPI", "CRYPTO_API_URL", "https://crypto.korenet.cloud"),
+        Source("koreone", "KoreOne", "platform", "KoreOneAPI", "KOREONE_API_URL", "https://koreone.korenet.cloud")
     ];
 
     private static readonly SoftwareInventoryItem[] CoreSoftware =
