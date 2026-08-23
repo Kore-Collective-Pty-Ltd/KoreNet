@@ -25,6 +25,21 @@ def test_manifest_owns_exact_tier_one_host_with_dedicated_service():
     assert service["metadata"]["name"] == "tier-one-trading"
 
 
+def test_ingress_keeps_m365_callback_on_the_login_replica():
+    ingress = next(
+        document
+        for document in load_documents(MANIFEST)
+        if document["kind"] == "Ingress"
+    )
+
+    annotations = ingress["metadata"]["annotations"]
+    assert annotations["nginx.ingress.kubernetes.io/affinity"] == "cookie"
+    assert annotations["nginx.ingress.kubernetes.io/session-cookie-name"] == "tier-one-route"
+    assert annotations["nginx.ingress.kubernetes.io/session-cookie-path"] == "/"
+    assert annotations["nginx.ingress.kubernetes.io/session-cookie-samesite"] == "Lax"
+    assert annotations["nginx.ingress.kubernetes.io/session-cookie-secure"] == "true"
+
+
 def test_koretradex_remains_on_its_separate_host():
     ingress = load_documents(KORETRADEX_INGRESS)[0]
 
