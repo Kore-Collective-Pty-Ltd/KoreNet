@@ -139,6 +139,11 @@ import {
   validateManagedDbSecretSyncParameters,
 } from './managedDbSecretSyncRunbook';
 import {
+  CRM_MAIL_SENDER_PROVISION_RUNBOOK_ID,
+  dispatchCrmMailSenderProvisionRunbook,
+  validateCrmMailSenderProvisionParameters,
+} from './crmMailSenderProvisionRunbook';
+import {
   dispatchNcdPortalRolloutRunbook,
   NCD_PORTAL_ROLLOUT_RUNBOOK_ID,
 } from './ncdPortalRolloutRunbook';
@@ -2524,6 +2529,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Reads only koreconfigsa/FabricDb-ConnectionString through Workload Identity and atomically replaces only korenet/korenet-secrets while preserving unrelated keys. Verifies four fixed PostgreSQL aliases, rolls back on verification failure, never logs values, and never restarts workloads.',
   },
   {
+    runbookId: CRM_MAIL_SENDER_PROVISION_RUNBOOK_ID,
+    title: 'CRM Mail Sender Provisioning and Activation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CRM_MAIL_SENDER_PROVISION', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'typescript-handler',
+    requiredParams: ['senderUpn', 'operatorIdentity', 'reason', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Writes only the hash-bound approved sender to koreconfigsa/CRM-MAIL-SENDER-UPN and default/korenet-secrets, then patches only crm-portal MAIL_SENDER_UPN to the fixed Secret reference. Preserves unrelated Secret keys, image and pod configuration; verifies public health and exact state; restores every prior surface on failure; never logs the sender value.',
+  },
+  {
     runbookId: PROLOGIS_TENANT_PROVISION_RUNBOOK_ID,
     title: 'Prologis Tenant Provisioning',
     registered: true,
@@ -4883,6 +4908,26 @@ function createMcpServer(): McpServer {
               note: 'Fixed-scope, metadata-only activation of the existing Investec PB SecretProviderClass with exact 2/2 readiness and deployment-only rollback. Human quorum is documented externally and this runbook remains disabled until it is resolved. Secret values are never retrieved or logged.',
             },
             {
+              runbookId: CRM_MAIL_SENDER_PROVISION_RUNBOOK_ID,
+              title: 'CRM Mail Sender Provisioning and Activation',
+              executable: true,
+              executionPath: 'typescript-handler',
+              confirmationPhrase:
+                'CONFIRM RUNBOOK EXECUTION: RB-CRM-MAIL-SENDER-PROVISION-001',
+              requiredParams: [
+                'senderUpn', 'operatorIdentity', 'reason', 'executionIntentObject',
+              ],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Fixed-scope Workload Identity provisioning of the CRM sender across one Key Vault secret, one existing Kubernetes Secret key, and one Deployment environment reference. Server-dry-runs Kubernetes changes, health-gates the rollout, preserves unrelated state, rolls back all completed writes, and emits only sender SHA-256 and length.',
+            },
+            {
               runbookId: PROLOGIS_TENANT_PROVISION_RUNBOOK_ID,
               title: 'Prologis Tenant Provisioning',
               executable: true,
@@ -5780,6 +5825,19 @@ function createMcpServer(): McpServer {
         throw new Error(`[RUNBOOK-VALIDATION] ${validationError}`);
       }
     }
+    if (runbookId === CRM_MAIL_SENDER_PROVISION_RUNBOOK_ID) {
+      const validationError = validateCrmMailSenderProvisionParameters(runbookId, parameters);
+      if (validationError) {
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_REJECTED',
+          runbookId,
+          reason: 'INVALID_RUNBOOK_PARAMETERS',
+          detail: validationError,
+          gate: 'CRM_MAIL_SENDER_PROVISION_PARAMETER_VALIDATION',
+        });
+        throw new Error(`[RUNBOOK-VALIDATION] ${validationError}`);
+      }
+    }
 
     let approvalDecision;
     try {
@@ -6499,6 +6557,30 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${MANAGED_DB_SECRET_SYNC_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review Key Vault, fixed-secret RBAC, verification, and rollback evidence.`
+        );
+      }
+    } else if (runbookId === CRM_MAIL_SENDER_PROVISION_RUNBOOK_ID) {
+      const dispatched = await dispatchCrmMailSenderProvisionRunbook(
+        corrId,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(CRM_MAIL_SENDER_PROVISION_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${CRM_MAIL_SENDER_PROVISION_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review fixed-scope provisioning, health verification, and rollback evidence.`
         );
       }
     } else if (runbookId === PROLOGIS_TENANT_PROVISION_RUNBOOK_ID) {
