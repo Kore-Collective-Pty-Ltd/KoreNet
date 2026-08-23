@@ -19,7 +19,8 @@ const DEPLOYMENT = 'kcm1-frontend';
 const CONTAINER = 'kcm1-frontend';
 const SELECTOR = 'app=kcm1-frontend';
 const PUBLIC_ORIGIN = 'https://kcm1.korenet.cloud';
-const REQUIRED_SOURCE_COMMIT = '5e457ddab594ea6f88db72c041e56fe965111848';
+const REQUIRED_SOURCE_COMMIT = '6739a9f2be804159b8509af37e34f1f42de1f7b0';
+const REQUIRED_IMAGE = 'korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:fe38b17350fb6f02e22067f0fa1a422f2260b3c7a6856f4eb9bef1f4d87b9eeb';
 const IMAGE = /^korenetsacr\.azurecr\.io\/korenet\/kcm1-frontend@sha256:[a-f0-9]{64}$/;
 const REQUIRED_SIGNALS = [
   'payroll-readiness',
@@ -129,6 +130,7 @@ export function dispatchKcm1FrontendImageRolloutRunbook(
     ? parameters['rollbackImage'].trim()
     : '';
   if (!IMAGE.test(image)) return fail('image must be an immutable korenetsacr KCM1 frontend digest');
+  if (image !== REQUIRED_IMAGE) return fail(`image must be ${REQUIRED_IMAGE}`);
   if (!IMAGE.test(rollbackImage)) {
     return fail('rollbackImage must be an immutable korenetsacr KCM1 frontend digest');
   }
