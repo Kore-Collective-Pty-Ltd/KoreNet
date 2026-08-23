@@ -53,6 +53,7 @@ parameters:
 execution:
   dryRunBehavior: read current Deployment image only; no mutation or public HTTP calls
   apply:
+    - set AUTH_ALLOW_ALL_M365_USERS=true and remove AUTH_REQUIRE_M365_DOMAIN on the crm-portal container
     - set only the exact crm-portal container image
     - wait up to 600 seconds for Deployment rollout completion
     - verify the immutable target digest before and after public checks
@@ -61,7 +62,7 @@ execution:
   rollback:
     automatic: true
     trigger: any rollout, image, health, or anti-reversion failure after mutation
-    action: restore the exact rollbackImage digest and verify rollback completion
+    action: restore the exact rollbackImage digest and prior domain-restricted access settings, then verify rollback completion
 
 audit:
   topic: korenet-infrastructure-errors
