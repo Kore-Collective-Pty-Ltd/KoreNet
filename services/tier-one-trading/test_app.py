@@ -37,7 +37,11 @@ def test_root_renders_all_canonical_panels():
 
     assert response.status_code == 200
     for label in (
+        b"Data sources",
         b"Markets",
+        b"Signals",
+        b"Trunks",
+        b"Lights",
         b"Orders",
         b"Positions",
         b"Risk",
@@ -48,6 +52,22 @@ def test_root_renders_all_canonical_panels():
         b"Audit",
     ):
         assert label in response.data
+
+
+def test_panel_contracts_cover_every_upstream_source():
+    client = create_app(register_security=False).test_client()
+    body = client.get("/api/panels").get_json()
+    keys = [panel["key"] for panel in body["panels"]]
+
+    assert len(keys) == 71
+    assert len(keys) == len(set(keys))
+    for key in (
+        "signals", "trunks", "lights", "source-compliance", "source-treasury",
+        "source-crm", "source-ncd", "source-korebank", "source-swift-dashboard",
+        "source-kma", "source-uma", "source-uma-me", "source-vaults",
+        "source-payments", "source-crypto", "source-koreone",
+    ):
+        assert key in keys
 
 
 def test_m365_session_uses_bounded_sliding_lifetime(monkeypatch):
