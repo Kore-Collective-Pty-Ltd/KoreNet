@@ -55,7 +55,7 @@ def test_teams_target_binds_current_image_and_canonical_graph_keys() -> None:
     }
 
     assert target["currentImage"] == (
-        "korenetsacr.azurecr.io/korenet-api:deploy-20260613-prime-infinity"
+        "korenetsacr.azurecr.io/teams-approval-integration:7.7.7"
     )
     assert graph_keys == {
         "MicrosoftGraph__TenantId",
