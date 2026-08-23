@@ -28,7 +28,7 @@ def _source_panel(key: str, label: str) -> PanelContract:
         f"source-{key}",
         label,
         "TIER_ONE_DATA_SOURCES_URL",
-        f"/api/data-sources/{key}",
+        "/api/ecosystem-control/project-inventory",
     )
 
 
