@@ -148,6 +148,7 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-portal-pack-auth-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-crm-benjii-search-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-argo-appset-release.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korebank-payroll-release.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-microsoftfabric-postgres-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-mcp-catalog-sync.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-kcm1-frontend-rollout.yaml
@@ -186,6 +187,18 @@ jobs:
           test "$(kubectl auth can-i patch deployments.apps/korenet-akskoreneet-watchdog \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "yes"
+          test "$(kubectl auth can-i get services/compliance-dashboard \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
+          test "$(kubectl auth can-i delete ingresses.networking.k8s.io/kma \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i delete ingresses.networking.k8s.io/korenet-akskoreneet-compliance \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet-umbrella)" = "yes"
+          test "$(kubectl auth can-i get applications.argoproj.io/korenet-akskoreneet \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n argocd)" = "yes"
           test "$(kubectl auth can-i get secret/korenet-secrets \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "yes"

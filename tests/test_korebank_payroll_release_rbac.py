@@ -4,6 +4,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 RBAC = ROOT / "deploy/k8s/mcp-runbook-executor/rbac-korebank-payroll-release.yaml"
+BOOTSTRAP = ROOT / ".github/workflows/runbook-executor-bootstrap-rollout.yml"
 
 
 def test_release_rbac_is_namespace_scoped_and_fixed_target() -> None:
@@ -48,3 +49,19 @@ def test_release_rbac_is_namespace_scoped_and_fixed_target() -> None:
             "verbs": ["get"],
         }
     ]
+
+
+def test_bootstrap_applies_and_verifies_release_rbac() -> None:
+    workflow = BOOTSTRAP.read_text("utf-8")
+
+    assert (
+        "kubectl apply -f deploy/k8s/mcp-runbook-executor/"
+        "rbac-korebank-payroll-release.yaml"
+    ) in workflow
+    for permission in (
+        "get services/compliance-dashboard",
+        "delete ingresses.networking.k8s.io/kma",
+        "delete ingresses.networking.k8s.io/korenet-akskoreneet-compliance",
+        "get applications.argoproj.io/korenet-akskoreneet",
+    ):
+        assert f"kubectl auth can-i {permission}" in workflow
