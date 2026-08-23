@@ -141,3 +141,35 @@ def test_preflight_blocks_argo_desired_obsolete_ingress() -> None:
 
     with pytest.raises(module.RunbookError, match="Argo desired state"):
         module.preflight(still_desired, lambda _: 200)
+
+
+def test_preflight_allows_argo_prune_candidate_obsolete_ingress() -> None:
+    def requires_pruning(args: list[str]) -> subprocess.CompletedProcess[str]:
+        if args[:2] == ["get", "application.argoproj.io"]:
+            return completed(
+                args,
+                json.dumps(
+                    {
+                        "spec": {"source": {"targetRevision": "a" * 40}},
+                        "status": {
+                            "sync": {"revision": "a" * 40},
+                            "resources": [
+                                {
+                                    "kind": "Ingress",
+                                    "namespace": "korenet-umbrella",
+                                    "name": "korenet-akskoreneet-treasury",
+                                    "requiresPruning": True,
+                                }
+                            ],
+                        },
+                    }
+                ),
+            )
+        return fake_runner(args)
+
+    obsolete, _ = module.preflight(requires_pruning, lambda _: 200)
+
+    assert any(
+        owner.key == "korenet-umbrella/korenet-akskoreneet-treasury"
+        for _, owner, _ in obsolete
+    )
