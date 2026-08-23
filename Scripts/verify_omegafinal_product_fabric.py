@@ -60,6 +60,7 @@ RELEASE_SCOPE_INGRESS_HOSTS = {
     "settlements.korenet.cloud",
     "treasury.korenet.cloud",
     "uma.korenet.cloud",
+}
 REQUIRED_CONTROL_PLANES = {
     "apex-elite",
     "koreops",
