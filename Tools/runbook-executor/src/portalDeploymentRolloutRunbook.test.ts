@@ -94,7 +94,11 @@ function successfulHttp(item: Case, calls: string[] = []): PortalDeploymentHttpR
   };
 }
 
-function successfulKubectl(item: Case, initialImage = item.rollbackImage): {
+function successfulKubectl(
+  item: Case,
+  initialImage = item.rollbackImage,
+  runtimeImage = initialImage,
+): {
   runner: PortalDeploymentKubectlRunner;
   calls: string[][];
   setImages: string[];
@@ -104,6 +108,24 @@ function successfulKubectl(item: Case, initialImage = item.rollbackImage): {
   const setImages: string[] = [];
   const runner: PortalDeploymentKubectlRunner = (args) => {
     calls.push(args);
+    if (args.includes('pods')) {
+      return {
+        status: 0,
+        stdout: JSON.stringify({
+          items: [{
+            status: {
+              conditions: [{ type: 'Ready', status: 'True' }],
+              containerStatuses: [{
+                name: item.container,
+                ready: true,
+                imageID: `docker-pullable://${runtimeImage}`,
+              }],
+            },
+          }],
+        }),
+        stderr: '',
+      };
+    }
     if (args.includes('get')) return { status: 0, stdout: currentImage, stderr: '' };
     if (args.includes('set')) {
       currentImage = (args.at(-1) ?? '').split('=', 2)[1] ?? '';
@@ -404,9 +426,42 @@ test('KCM2 accepts only the attested African AI migration digest', () => {
   expect(accepted.status).toBe('COMPLETED');
   expect(accepted.stdoutTail).toContain('DRY_RUN');
   expect(mutableTag.status).toBe('FAILED');
-  expect(mutableTag.stderrTail).toContain('refusing unexpected current image');
+  expect(mutableTag.stderrTail).toContain('Ready pod does not attest');
   expect(otherDigest.status).toBe('FAILED');
   expect(otherDigest.stderrTail).toContain('refusing unexpected current image');
+});
+
+test('KCM2 accepts the African AI tag only when a Ready pod attests the approved digest', () => {
+  const item = cases[0];
+  const mutableTag = 'korenetsacr.azurecr.io/korenet/african-ai-engine:2.0.3';
+  const attestedDigest =
+    'korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede9';
+  const wrongDigest =
+    'korenetsacr.azurecr.io/korenet/african-ai-engine@sha256:8b88fc8ea847647cc97ce841db22ddc5f5b9066f7f5564d5839736699655ede8';
+
+  const acceptedKubectl = successfulKubectl(item, mutableTag, attestedDigest);
+  const accepted = dispatchPortalDeploymentRolloutRunbook(
+    'corr-kcm2-african-tag-attested',
+    item.runbookId,
+    { ...parameters(item), dryRun: true },
+    acceptedKubectl.runner,
+    successfulHttp(item),
+  );
+  const rejectedKubectl = successfulKubectl(item, mutableTag, wrongDigest);
+  const rejected = dispatchPortalDeploymentRolloutRunbook(
+    'corr-kcm2-african-tag-wrong-digest',
+    item.runbookId,
+    { ...parameters(item), dryRun: true },
+    rejectedKubectl.runner,
+    successfulHttp(item),
+  );
+
+  expect(accepted.status).toBe('COMPLETED');
+  expect(accepted.stdoutTail).toContain('DRY_RUN');
+  expect(acceptedKubectl.calls.filter((call) => call.includes('pods'))).toHaveLength(1);
+  expect(rejected.status).toBe('FAILED');
+  expect(rejected.stderrTail).toContain('Ready pod does not attest');
+  expect(rejectedKubectl.calls.filter((call) => call.includes('set'))).toHaveLength(0);
 });
 
 test('KCM2 accepts the current dedicated digest as rollback and restores it on failure', () => {
