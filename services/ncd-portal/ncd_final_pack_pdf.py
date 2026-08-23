@@ -486,6 +486,7 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
     _gl_suffix = ctx.get("gl_suffix", "NCD")
     _liability_label = ctx.get("liability_label", "NCD Payable")
     ben_name = ctx.get("beneficiary_name") or "Kore Collective Pty Ltd"
+    owner_name = ctx.get("owner_name") or ben_name
     ben_bank = ctx.get("beneficiary_bank") or ""
     ben_swift = ctx.get("beneficiary_swift_code") or ""
     ben_routing = ctx.get("beneficiary_routing_code") or ""
@@ -577,10 +578,11 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
     fn = f"{instr_short}_Ownership_Certificate_{ts}.pdf"
     els = _cert_elements(
         "Certificate of Ownership",
-        f"Beneficial owner: {ben_name}",
+        f"Beneficial owner: {owner_name}",
         [],
         [
-            ["Owner:", ben_name],
+            ["Owner:", owner_name],
+            ["Beneficiary:", ben_name],
             ["Holder Bank:", ben_bank or "N/A"],
             ["Holder SWIFT/BIC:", ben_swift or "N/A"],
             ["Holder Routing No:", ben_routing or "N/A"],
