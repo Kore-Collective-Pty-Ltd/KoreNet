@@ -8,7 +8,7 @@ import {
 const commit = '1'.repeat(40);
 const targetImage = `korenetsacr.azurecr.io/korenet/ncd-portal:${commit}`;
 const rollbackImage =
-  'korenetsacr.azurecr.io/korenet/ncd-portal:8fbd02785255c02ecf681b2f2b6c9f56f7c902c2';
+  'korenetsacr.azurecr.io/korenet/ncd-portal:581fcda5ae35ea9b6c07cb7b62959b04fa249828';
 const parameters = {
   namespace: 'default',
   statefulSet: 'ncd-portal',
@@ -58,7 +58,7 @@ function successfulKubectl(initialImage = rollbackImage): {
   const runner: NcdPortalKubectlRunner = (args) => {
     calls.push(args);
     if (args.includes('get')) return { status: 0, stdout: currentImage, stderr: '' };
-    if (args.includes('set')) {
+    if (args.includes('set') && args.includes('image')) {
       currentImage = (args.at(-1) ?? '').split('=', 2)[1] ?? '';
       return { status: 0, stdout: `image set to ${currentImage}`, stderr: '' };
     }
@@ -159,7 +159,11 @@ test('idempotent target still verifies rollout and both public endpoints', () =>
 
   expect(result.status).toBe('COMPLETED');
   expect(result.stdoutTail).toContain('IDEMPOTENT');
-  expect(kubectl.calls.some((call) => call.includes('set'))).toBe(false);
+  expect(kubectl.calls.some((call) => call.includes('set') && call.includes('image'))).toBe(false);
+  expect(kubectl.calls).toContainEqual([
+    '-n', 'default', 'set', 'env', 'statefulset/ncd-portal',
+    '--containers=ncd-portal', 'AUTH_ALLOW_ALL_M365_USERS=true', 'AUTH_REQUIRE_M365_DOMAIN-',
+  ]);
   expect(kubectl.calls.some((call) => call.includes('rollout'))).toBe(true);
   expect(httpCalls).toEqual(parameters.verificationUrls);
 });
@@ -170,10 +174,13 @@ test('rollout failure automatically restores the verified rollback image', () =>
   const setImages: string[] = [];
   const runner: NcdPortalKubectlRunner = (args) => {
     if (args.includes('get')) return { status: 0, stdout: currentImage, stderr: '' };
-    if (args.includes('set')) {
+    if (args.includes('set') && args.includes('image')) {
       currentImage = (args.at(-1) ?? '').split('=', 2)[1] ?? '';
       setImages.push(currentImage);
       return { status: 0, stdout: 'set', stderr: '' };
+    }
+    if (args.includes('set') && args.includes('env')) {
+      return { status: 0, stdout: 'env set', stderr: '' };
     }
     rolloutCalls += 1;
     return rolloutCalls === 1
@@ -214,7 +221,7 @@ test('unrelated healthy service automatically restores the rollback image', () =
   expect(result.stderrTail).toContain('public verification failed');
   expect(result.stderrTail).toContain('serviceName/service containing ncd-portal');
   expect(result.stderrTail).toContain('rollback succeeded');
-  const setCalls = kubectl.calls.filter((call) => call.includes('set'));
+  const setCalls = kubectl.calls.filter((call) => call.includes('set') && call.includes('image'));
   expect(setCalls).toHaveLength(2);
   expect(setCalls[0]?.at(-1)).toBe(`ncd-portal=${targetImage}`);
   expect(setCalls.at(-1)?.at(-1)).toBe(`ncd-portal=${rollbackImage}`);

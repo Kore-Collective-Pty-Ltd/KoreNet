@@ -127,6 +127,11 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
     rollbackImage:
       'korenetsacr.azurecr.io/crm-portal@sha256:2b67cea6e9fd22910e7fb5f5b4f08c432ce64c9d630164bc295c91aeefae8311',
     rollbackImagePattern: /^korenetsacr\.azurecr\.io\/crm-portal@sha256:[a-f0-9]{64}$/,
+    attestedCurrentImages: {
+      'korenetsacr.azurecr.io/crm-portal:3731d1111f9a15f3fc82ad1166510fa2ae0c50cb':
+        'korenetsacr.azurecr.io/crm-portal@sha256:f2cdcd8f2960c994b24eb49a2b427216545bb54a43efb8a83ea0ce14182294ce',
+    },
+    podSelector: 'app=crm-portal',
     verificationUrls: ['https://crm.korenet.cloud/health'],
     verify: (responses) => {
       const health = parseJsonObject(
@@ -322,6 +327,22 @@ function setImage(
   ]);
 }
 
+function setCrmAccess(
+  definition: PortalDefinition,
+  runner: PortalDeploymentKubectlRunner,
+  allowAll: boolean,
+): PortalDeploymentCommandResult {
+  if (definition.runbookId !== CRM_PORTAL_ROLLOUT_RUNBOOK_ID) {
+    return { status: 0, stdout: '', stderr: '' };
+  }
+  return runner([
+    '-n', NAMESPACE, 'set', 'env', `deployment/${definition.deployment}`,
+    `--containers=${definition.container}`,
+    `AUTH_ALLOW_ALL_M365_USERS=${allowAll ? 'true' : 'false'}`,
+    ...(allowAll ? ['AUTH_REQUIRE_M365_DOMAIN-'] : ['AUTH_REQUIRE_M365_DOMAIN=korenet.cloud']),
+  ]);
+}
+
 function waitForRollout(
   definition: PortalDefinition,
   runner: PortalDeploymentKubectlRunner,
@@ -380,12 +401,13 @@ function rollback(
   runner: PortalDeploymentKubectlRunner,
   rollbackImage: string,
 ): { ok: boolean; detail: string; output: string } {
+  const access = setCrmAccess(definition, runner, false);
   const restored = setImage(definition, runner, rollbackImage);
-  if (restored.status !== 0) {
+  if (access.status !== 0 || restored.status !== 0) {
     return {
       ok: false,
-      detail: `rollback set-image failed: ${tail(restored.stderr || restored.stdout, 500)}`,
-      output: restored.stdout,
+      detail: `rollback mutation failed: ${tail(access.stderr || restored.stderr || restored.stdout, 500)}`,
+      output: [access.stdout, restored.stdout].filter(Boolean).join('\n'),
     };
   }
   const rollout = waitForRollout(definition, runner);
@@ -471,21 +493,34 @@ export function dispatchPortalDeploymentRolloutRunbook(
     return completed(correlationId, 'DRY_RUN', current.image, `target=${targetImage}`);
   }
 
+  const access = setCrmAccess(definition, kubectlRunner, true);
+  if (access.status !== 0) {
+    setCrmAccess(definition, kubectlRunner, false);
+    return failed(correlationId, `set-env failed before image mutation: ${tail(access.stderr || access.stdout, 500)}`);
+  }
+
   if (current.image === targetImage) {
     const rollout = waitForRollout(definition, kubectlRunner);
     if (rollout.status !== 0) {
+      setCrmAccess(definition, kubectlRunner, false);
       return failed(correlationId, `idempotent rollout verification failed: ${tail(rollout.stderr || rollout.stdout, 500)}`);
     }
     const publicCheck = verifyPublicSurface(definition, httpRunner, sleepRunner);
-    if (!publicCheck.ok) return failed(correlationId, `idempotent public verification failed: ${publicCheck.detail}`);
+    if (!publicCheck.ok) {
+      setCrmAccess(definition, kubectlRunner, false);
+      return failed(correlationId, `idempotent public verification failed: ${publicCheck.detail}`);
+    }
     const finalImage = readCurrentImage(definition, kubectlRunner);
-    return finalImage.result.status === 0 && finalImage.image === targetImage
-      ? completed(correlationId, 'IDEMPOTENT', targetImage, publicCheck.detail)
-      : failed(correlationId, `idempotent anti-reversion check failed: got ${finalImage.image || '<unreadable>'}`);
+    if (finalImage.result.status !== 0 || finalImage.image !== targetImage) {
+      setCrmAccess(definition, kubectlRunner, false);
+      return failed(correlationId, `idempotent anti-reversion check failed: got ${finalImage.image || '<unreadable>'}`);
+    }
+    return completed(correlationId, 'IDEMPOTENT', targetImage, `tenant-wide M365 access applied; ${publicCheck.detail}`);
   }
 
   const applied = setImage(definition, kubectlRunner, targetImage);
   if (applied.status !== 0) {
+    setCrmAccess(definition, kubectlRunner, false);
     return failed(correlationId, `set-image failed before mutation was established: ${tail(applied.stderr || applied.stdout, 500)}`, applied.stdout);
   }
   const rollout = waitForRollout(definition, kubectlRunner);
@@ -507,5 +542,5 @@ export function dispatchPortalDeploymentRolloutRunbook(
     return failAfterMutation(correlationId, `anti-reversion image verification failed: expected ${targetImage}, got ${finalImage.image || '<unreadable>'}`, definition, kubectlRunner, output, rollbackImage);
   }
 
-  return completed(correlationId, 'APPLIED', targetImage, publicCheck.detail);
+  return completed(correlationId, 'APPLIED', targetImage, `tenant-wide M365 access applied; ${publicCheck.detail}`);
 }
