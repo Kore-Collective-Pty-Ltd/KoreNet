@@ -66,7 +66,7 @@ def graph_state():
     return {"assignments": [], "deleted": [], "hide_reads": 0}
 
 
-def fake_graph(state, fail_verification=False):
+def fake_graph(state, verification_delay_reads=0):
     def call(method, path, body=None):
         if path.startswith(f"servicePrincipals/{MODULE.EXECUTOR_SP_OBJECT_ID}?"):
             return {
@@ -94,7 +94,7 @@ def fake_graph(state, fail_verification=False):
         if path.endswith("/appRoleAssignments") and method == "POST":
             assignment = {"id": "assignment-1", **body}
             state["assignments"].append(assignment)
-            state["hide_reads"] = 2 if fail_verification else 0
+            state["hide_reads"] = verification_delay_reads
             return assignment
         if "/appRoleAssignments/" in path and method == "DELETE":
             state["assignments"].clear()
@@ -168,6 +168,19 @@ def test_created_role_requires_pnr(monkeypatch):
     assert pnr_checks == ["checked"]
 
 
+def test_execute_waits_for_eventual_consistency(monkeypatch):
+    state = graph_state()
+    allow_execution(monkeypatch)
+    monkeypatch.setattr(
+        MODULE, "graph_json", fake_graph(state, verification_delay_reads=2)
+    )
+
+    result = MODULE.execute("11111111-1111-4111-8111-111111111111", False)
+
+    assert result["status"] == "VERIFIED"
+    assert len(state["assignments"]) == 1
+
+
 def test_wrong_role_id_fails_closed(monkeypatch):
     state = graph_state()
     graph_call = fake_graph(state)
@@ -187,13 +200,27 @@ def test_wrong_role_id_fails_closed(monkeypatch):
 def test_verification_failure_rolls_back_created_role(monkeypatch):
     state = graph_state()
     allow_execution(monkeypatch)
-    monkeypatch.setattr(MODULE, "graph_json", fake_graph(state, fail_verification=True))
+    monkeypatch.setattr(
+        MODULE, "graph_json", fake_graph(state, verification_delay_reads=100)
+    )
 
     with pytest.raises(MODULE.BootstrapError, match="verification failed"):
         MODULE.execute("11111111-1111-4111-8111-111111111111", False)
 
     assert state["deleted"] == ["assignment"]
     assert state["assignments"] == []
+
+
+def test_remove_assignment_treats_not_found_as_idempotent(monkeypatch):
+    monkeypatch.setattr(
+        MODULE,
+        "graph_json",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            MODULE.BootstrapError("Graph DELETE failed (404): absent")
+        ),
+    )
+
+    MODULE.remove_assignment("already-removed")
 
 
 def test_timeout_after_commit_is_reconciled(monkeypatch):

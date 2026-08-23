@@ -257,26 +257,50 @@ def current_assignment(
 
 
 def remove_assignment(assignment_id: str) -> None:
-    graph_json(
-        "DELETE",
-        f"servicePrincipals/{EXECUTOR_SP_OBJECT_ID}/appRoleAssignments/{assignment_id}",
-    )
+    try:
+        graph_json(
+            "DELETE",
+            f"servicePrincipals/{EXECUTOR_SP_OBJECT_ID}/appRoleAssignments/{assignment_id}",
+        )
+    except BootstrapError as error:
+        if "(404)" not in str(error):
+            raise
+
+
+def wait_for_assignment(
+    graph_principal: dict[str, Any], role_id: str, timeout_seconds: int = 120
+) -> dict[str, Any] | None:
+    deadline = time.monotonic() + timeout_seconds
+    while time.monotonic() < deadline:
+        assignment = current_assignment(graph_principal, role_id)
+        if assignment is not None:
+            return assignment
+        time.sleep(5)
+    return current_assignment(graph_principal, role_id)
 
 
 def reconcile_rollback(
     graph_principal: dict[str, Any],
     role_id: str,
     original_assignment: dict[str, Any] | None,
+    created_assignment_id: str | None = None,
 ) -> list[str]:
     errors: list[str] = []
+    if original_assignment is None and created_assignment_id:
+        try:
+            remove_assignment(created_assignment_id)
+        except Exception as error:
+            errors.append(f"direct assignment rollback failed: {error}")
     deadline = time.monotonic() + 120
     while time.monotonic() < deadline:
         try:
             live_assignment = current_assignment(graph_principal, role_id)
             if original_assignment is None and live_assignment is not None:
                 remove_assignment(live_assignment["id"])
+            elif original_assignment is None:
+                break
         except Exception as error:
-            errors.append(f"rollback reconciliation failed: {error}")
+            errors = [f"rollback reconciliation failed: {error}"]
         time.sleep(5)
     try:
         final_assignment = current_assignment(graph_principal, role_id)
@@ -285,6 +309,8 @@ def reconcile_rollback(
         return errors
     if original_assignment is None and final_assignment is not None:
         errors.append("assignment remained after reconciliation window")
+    elif final_assignment is None:
+        errors = []
     return errors
 
 
@@ -314,6 +340,7 @@ def execute(
     if dry_run:
         result["status"] = "DRY_RUN_VALIDATED"
         return result
+    created_assignment_id = None
     try:
         pnr_check = None
         if original_assignment is None:
@@ -329,7 +356,8 @@ def execute(
             )
             if not assignment or not assignment.get("id"):
                 raise BootstrapError("Graph role assignment returned no identifier")
-        verified_assignment = current_assignment(graph_principal, role_id)
+            created_assignment_id = str(assignment["id"])
+        verified_assignment = wait_for_assignment(graph_principal, role_id)
         if verified_assignment is None:
             raise BootstrapError("Post-write authorization verification failed")
         result.update(
@@ -343,7 +371,7 @@ def execute(
         return result
     except Exception as error:
         rollback_errors = reconcile_rollback(
-            graph_principal, role_id, original_assignment
+            graph_principal, role_id, original_assignment, created_assignment_id
         )
         if rollback_errors:
             raise BootstrapError(
