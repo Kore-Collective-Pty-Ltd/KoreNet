@@ -17,13 +17,14 @@ MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 
 
-def test_execution_gate_accepts_only_approved_runner(monkeypatch):
+@pytest.mark.parametrize("runner_name", ["Bryan", "FX-4", "FX-6", "FX-12"])
+def test_execution_gate_accepts_only_approved_runner_pool(monkeypatch, runner_name):
     environment = {
         "GITHUB_ACTIONS": "true",
         "GITHUB_REF": "refs/heads/main",
         "GITHUB_REPOSITORY": MODULE.EXPECTED_REPOSITORY,
         "GITHUB_ACTOR": MODULE.EXPECTED_ACTOR,
-        "RUNNER_NAME": "Bryan",
+        "RUNNER_NAME": runner_name,
         "GITHUB_WORKFLOW_REF": MODULE.EXPECTED_WORKFLOW_REF,
         "GITHUB_SHA": "a" * 40,
     }
@@ -43,7 +44,9 @@ def test_execution_gate_accepts_only_approved_runner(monkeypatch):
     MODULE.require_execution_gate(MODULE.EXPECTED_CONFIRMATION, "a" * 40, "b" * 64)
 
 
-@pytest.mark.parametrize("runner_name", ["FX-4", "Bryan-2", "bryan", ""])
+@pytest.mark.parametrize(
+    "runner_name", ["FX", "FX-prod", "FX-4-evil", "Bryan-2", "bryan", ""]
+)
 def test_execution_gate_rejects_other_runners(monkeypatch, runner_name):
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
