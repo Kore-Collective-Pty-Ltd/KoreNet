@@ -13,6 +13,7 @@ type OperationalPanel = {
   label: string;
   domain: string;
   description: string;
+  href?: string;
 };
 
 type TradingReadiness = {
@@ -43,7 +44,13 @@ type DataSourceCatalog = {
 };
 
 type ProjectInventory = {
-  dataSources?: Array<{ key: string; name: string; domain: string }>;
+  dataSources?: Array<{
+    key: string;
+    name: string;
+    domain: string;
+    screenUrl?: string;
+    signals: Array<{ type: string; url: string }>;
+  }>;
 };
 
 const AGGREGATES = [
@@ -53,6 +60,16 @@ const AGGREGATES = [
   { code: 'M3', label: 'M2 plus broader institutional deposits' },
   { code: 'M4', label: 'Broad liquidity and market instruments' },
 ] as const;
+
+const safeExternalUrl = (value?: string) => {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol) ? url.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+};
 
 const OPERATIONAL_PANELS: OperationalPanel[] = [
   { id: 'data-sources', label: 'Data sources', domain: 'Observability', description: 'Live upstream and monitor source health from KCM2.' },
@@ -287,6 +304,7 @@ export const Kcm1ApexOperations: React.FC = () => {
       label: source.name,
       domain: source.domain,
       description: `${source.name} upstream datasource. Configuration is not represented as runtime availability.`,
+      href: safeExternalUrl(source.screenUrl),
     })),
   ];
   const selectedPanel = panels.find((panel) => panel.id === selectedPanelId) ?? panels[0];
@@ -352,7 +370,9 @@ export const Kcm1ApexOperations: React.FC = () => {
             <div><dt>Evidence source</dt><dd>{selectedPanelConfigured ? 'Tier One Trading Platform' : 'Source not connected'}</dd></div>
             <div><dt>Current state</dt><dd>{readiness === 'checking' ? 'CHECKING' : selectedPanelConfigured ? 'CONFIGURED' : 'UNAVAILABLE'}</dd></div>
           </dl>
-          <a href="https://trading.korenet.cloud">Open authenticated Trading Platform</a>
+          <a href={selectedPanel.href ?? 'https://trading.korenet.cloud'}>
+            Open {selectedPanel.href ? selectedPanel.label : 'authenticated Trading Platform'}
+          </a>
         </article>
       </div>
     </section>
