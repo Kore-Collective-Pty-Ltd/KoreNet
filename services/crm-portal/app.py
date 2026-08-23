@@ -2083,6 +2083,17 @@ def _graph_post(
     return {"error": resp.status_code, "message": resp.text[:500]}
 
 
+def _configured_mail_sender_upn() -> Optional[str]:
+    return (os.environ.get("MAIL_SENDER_UPN") or "").strip() or None
+
+
+def _required_mail_sender_upn() -> str:
+    sender = _configured_mail_sender_upn()
+    if not sender:
+        raise RuntimeError("MAIL_SENDER_UPN is required for Microsoft Graph mail")
+    return sender
+
+
 # ─────────────────────────── Route Helpers ──────────────────────────────────
 
 
@@ -2666,7 +2677,7 @@ def _notify_desk_email(case, event, actor, note=None):
         if not token:
             log.info("CRM case notify: no Graph token, skipping email for %s", case.get("reference"))
             return
-        sender = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+        sender = _required_mail_sender_upn()
         recipients = [{"emailAddress": {"address": to}}]
         cc = []
         assignee = case.get("assignee_email")
@@ -3136,7 +3147,8 @@ def api_cases_config():
             "email_notify": str(os.environ.get("CRM_CASE_EMAIL_NOTIFY", "true")).lower()
             in ("1", "true", "yes", "on"),
             "teams_webhook_configured": bool((os.environ.get("CRM_CASE_TEAMS_WEBHOOK") or "").strip()),
-            "mail_sender": os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud"),
+            "mail_sender": _configured_mail_sender_upn(),
+            "mail_sender_configured": _configured_mail_sender_upn() is not None,
             "graph_configured": bool((os.environ.get("AZURE_CLIENT_ID") or "").strip()),
             "statuses": list(_CASE_STATUSES),
             "priorities": list(_CASE_PRIORITIES),
@@ -8872,7 +8884,10 @@ def _send_employee_graph_mail(emp_dict: dict, subject: str, html_body: str) -> d
     token = _get_graph_token()
     if not token:
         return {"error": "no_token", "message": "M365 not configured"}
-    sender_upn = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+    try:
+        sender_upn = _required_mail_sender_upn()
+    except RuntimeError as error:
+        return {"error": "sender_not_configured", "message": str(error)}
     mail_payload = {
         "message": {
             "subject": subject,
@@ -10461,7 +10476,8 @@ def m365_portal_status():
             "graph_reachable": True,
             "tenant": orgs[0].get("displayName", ""),
             "tenant_id": orgs[0].get("id", ""),
-            "mail_sender": os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud"),
+            "mail_sender": _configured_mail_sender_upn(),
+            "mail_sender_configured": _configured_mail_sender_upn() is not None,
             "employees": {
                 "total": total,
                 "m365_provisioned": provisioned,
@@ -19849,7 +19865,7 @@ def _crm_email_forensic_report(subject: dict, result: dict) -> bool:
     """Queue + email the forensic pack PDF via M365 Graph (best-effort)."""
     try:
         recipient = os.environ.get("FORENSIC_REPORT_RECIPIENT", "compliance@korenet.cloud")
-        sender_upn = os.environ.get("MAIL_SENDER_UPN", "noreply@korenet.cloud")
+        sender_upn = _required_mail_sender_upn()
         import base64 as _b64
 
         with open(result["pdf_path"], "rb") as fh:
