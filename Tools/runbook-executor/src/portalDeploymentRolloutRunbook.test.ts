@@ -127,7 +127,7 @@ function successfulKubectl(
       };
     }
     if (args.includes('get')) return { status: 0, stdout: currentImage, stderr: '' };
-    if (args.includes('set')) {
+    if (args.includes('set') && args.includes('image')) {
       currentImage = (args.at(-1) ?? '').split('=', 2)[1] ?? '';
       setImages.push(currentImage);
       return { status: 0, stdout: `image set to ${currentImage}`, stderr: '' };
@@ -214,7 +214,7 @@ describe.each(cases)('$deployment rollout', (item) => {
     const setImages: string[] = [];
     const runner: PortalDeploymentKubectlRunner = (args) => {
       if (args.includes('get')) return { status: 0, stdout: currentImage, stderr: '' };
-      if (args.includes('set')) {
+      if (args.includes('set') && args.includes('image')) {
         currentImage = (args.at(-1) ?? '').split('=', 2)[1] ?? '';
         setImages.push(currentImage);
         return { status: 0, stdout: 'set', stderr: '' };
@@ -472,7 +472,7 @@ test('KCM2 accepts the current dedicated digest as rollback and restores it on f
   const setImages: string[] = [];
   const runner: PortalDeploymentKubectlRunner = (args) => {
     if (args.includes('get')) return { status: 0, stdout: currentImage, stderr: '' };
-    if (args.includes('set')) {
+    if (args.includes('set') && args.includes('image')) {
       currentImage = (args.at(-1) ?? '').split('=', 2)[1] ?? '';
       setImages.push(currentImage);
       return { status: 0, stdout: 'set', stderr: '' };
@@ -560,6 +560,57 @@ describe('CRM Portal rollout', () => {
     expect(result.stdoutTail).toContain('APPLIED');
     expect(kubectl.setImages).toEqual([targetImage]);
     expect(kubectl.calls.filter((call) => call.includes('get'))).toHaveLength(3);
+    expect(kubectl.calls).toContainEqual([
+      '-n', 'default', 'set', 'env', 'deployment/crm-portal',
+      '--containers=crm-portal', 'AUTH_ALLOW_ALL_M365_USERS=true', 'AUTH_REQUIRE_M365_DOMAIN-',
+    ]);
+  });
+
+  test('accepts the attested current CRM tag and applies the reviewed digest', () => {
+    const currentTag =
+      'korenetsacr.azurecr.io/crm-portal:3731d1111f9a15f3fc82ad1166510fa2ae0c50cb';
+    const currentDigest =
+      'korenetsacr.azurecr.io/crm-portal@sha256:f2cdcd8f2960c994b24eb49a2b427216545bb54a43efb8a83ea0ce14182294ce';
+    const kubectl = successfulKubectl(item, currentTag, currentDigest);
+
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-crm-tag-attested',
+      CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
+      request(),
+      kubectl.runner,
+      healthy,
+    );
+
+    expect(result.status).toBe('COMPLETED');
+    expect(kubectl.setImages).toEqual([targetImage]);
+    expect(kubectl.calls.filter((call) => call.includes('pods'))).toHaveLength(1);
+  });
+
+  test('restores domain-restricted access when image mutation fails', () => {
+    const calls: string[][] = [];
+    const runner: PortalDeploymentKubectlRunner = (args) => {
+      calls.push(args);
+      if (args.includes('get')) return { status: 0, stdout: rollbackImage, stderr: '' };
+      if (args.includes('set') && args.includes('image')) {
+        return { status: 1, stdout: '', stderr: 'image mutation refused' };
+      }
+      return { status: 0, stdout: 'env set', stderr: '' };
+    };
+
+    const result = dispatchPortalDeploymentRolloutRunbook(
+      'corr-crm-image-refused',
+      CRM_PORTAL_ROLLOUT_RUNBOOK_ID,
+      request(),
+      runner,
+      healthy,
+    );
+
+    expect(result.status).toBe('FAILED');
+    expect(calls).toContainEqual([
+      '-n', 'default', 'set', 'env', 'deployment/crm-portal',
+      '--containers=crm-portal', 'AUTH_ALLOW_ALL_M365_USERS=false',
+      'AUTH_REQUIRE_M365_DOMAIN=korenet.cloud',
+    ]);
   });
 
   test.each([
@@ -605,10 +656,13 @@ describe('CRM Portal rollout', () => {
     const setImages: string[] = [];
     const runner: PortalDeploymentKubectlRunner = (args) => {
       if (args.includes('get')) return { status: 0, stdout: currentImage, stderr: '' };
-      if (args.includes('set')) {
+      if (args.includes('set') && args.includes('image')) {
         currentImage = (args.at(-1) ?? '').split('=', 2)[1] ?? '';
         setImages.push(currentImage);
         return { status: 0, stdout: 'set', stderr: '' };
+      }
+      if (args.includes('set') && args.includes('env')) {
+        return { status: 0, stdout: 'env set', stderr: '' };
       }
       rolloutCalls += 1;
       return rolloutCalls === 1
