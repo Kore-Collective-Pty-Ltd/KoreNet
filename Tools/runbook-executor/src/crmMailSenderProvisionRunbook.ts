@@ -31,7 +31,8 @@ export const CRM_MAIL_SENDER_PROVISION_METADATA = Object.freeze({
   deployment: 'crm-portal',
   container: 'crm-portal',
   environmentVariable: 'MAIL_SENDER_UPN',
-  healthUrl: 'https://crm.korenet.cloud/health',
+  healthUrl: 'http://crm-portal.default.svc.cluster.local:8080/health',
+  publicHealthUrl: 'https://crm.korenet.cloud/health',
 });
 
 type KubernetesSecret = {
