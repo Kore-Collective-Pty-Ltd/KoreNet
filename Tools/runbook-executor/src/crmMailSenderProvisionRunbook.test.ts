@@ -80,6 +80,7 @@ class Harness {
   currentSecret = secret();
   currentDeployment = deployment();
   keyVaultExists = true;
+  keyVaultRecoverable = false;
   keyVaultValue: string | undefined = 'previous@korenet.cloud';
   readonly calls: string[] = [];
   readonly failures = new Set<FailurePoint>();
@@ -89,7 +90,16 @@ class Harness {
   liveDeploymentPatchCount = 0;
 
   readonly keyVault: KeyVaultPort = {
-    read: async () => ({ exists: this.keyVaultExists, value: this.keyVaultValue }),
+    read: async () => ({
+      exists: this.keyVaultExists,
+      recoverable: this.keyVaultRecoverable,
+      value: this.keyVaultValue,
+    }),
+    recover: async () => {
+      this.calls.push('key-vault-recover');
+      this.keyVaultExists = true;
+      this.keyVaultRecoverable = false;
+    },
     write: async (value) => {
       this.keyVaultWriteCount += 1;
       const rollback = this.keyVaultWriteCount > 1;
@@ -104,6 +114,7 @@ class Harness {
       this.calls.push('key-vault-delete-rollback');
       if (this.failures.has('key-vault-rollback')) throw new Error('key-vault-rollback failed');
       this.keyVaultExists = false;
+      this.keyVaultRecoverable = true;
       this.keyVaultValue = undefined;
     },
   };
@@ -327,6 +338,28 @@ describe('CRM mail sender provisioning runbook', () => {
     expect(result.status).toBe('FAILED');
     expect(harness.calls).toContain('key-vault-delete-rollback');
     expect(harness.keyVaultExists).toBe(false);
+  });
+
+  it('recovers a soft-deleted secret before writing and restores deleted state on rollback', async () => {
+    const harness = new Harness();
+    harness.keyVaultExists = false;
+    harness.keyVaultRecoverable = true;
+    harness.keyVaultValue = undefined;
+    harness.failures.add('secret-write');
+    const result = await dispatchCrmMailSenderProvisionRunbook(
+      '45454545-4545-4545-8545-454545454545',
+      CRM_MAIL_SENDER_PROVISION_RUNBOOK_ID,
+      { ...parameters, execute: true },
+      harness.kubectl,
+      harness.keyVault,
+      harness.health,
+      harness.directory,
+    );
+    expect(result.status).toBe('FAILED');
+    expect(harness.calls).toContain('key-vault-recover');
+    expect(harness.calls).toContain('key-vault-delete-rollback');
+    expect(harness.keyVaultExists).toBe(false);
+    expect(harness.keyVaultRecoverable).toBe(true);
   });
 
   it('reports every rollback failure explicitly', async () => {
