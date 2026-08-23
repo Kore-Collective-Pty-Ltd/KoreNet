@@ -24,7 +24,7 @@ const ALLOWED_CONTAINER = 'ncd-portal';
 const IMAGE_PREFIX = 'korenetsacr.azurecr.io/korenet/ncd-portal:';
 const TARGET_IMAGE_PATTERN = /^korenetsacr\.azurecr\.io\/korenet\/ncd-portal:([0-9a-f]{40})$/;
 const ROLLBACK_IMAGE =
-  'korenetsacr.azurecr.io/korenet/ncd-portal:8fbd02785255c02ecf681b2f2b6c9f56f7c902c2';
+  'korenetsacr.azurecr.io/korenet/ncd-portal:581fcda5ae35ea9b6c07cb7b62959b04fa249828';
 const VERIFICATION_URLS = [
   'https://ncd.korenet.cloud/health',
   'https://ncd.korenet.cloud/ready',
@@ -160,6 +160,15 @@ function setImage(runner: NcdPortalKubectlRunner, image: string): NcdPortalComma
   ]);
 }
 
+function setAccess(runner: NcdPortalKubectlRunner, allowAll: boolean): NcdPortalCommandResult {
+  return runner([
+    '-n', ALLOWED_NAMESPACE, 'set', 'env', `statefulset/${ALLOWED_STATEFUL_SET}`,
+    `--containers=${ALLOWED_CONTAINER}`,
+    `AUTH_ALLOW_ALL_M365_USERS=${allowAll ? 'true' : 'false'}`,
+    ...(allowAll ? ['AUTH_REQUIRE_M365_DOMAIN-'] : ['AUTH_REQUIRE_M365_DOMAIN=korenet.cloud']),
+  ]);
+}
+
 function waitForRollout(runner: NcdPortalKubectlRunner): NcdPortalCommandResult {
   return runner([
     '-n',
@@ -227,12 +236,13 @@ function verifyPublicSurface(http: NcdPortalHttpRunner): { ok: boolean; detail: 
 }
 
 function rollback(runner: NcdPortalKubectlRunner): { ok: boolean; detail: string; output: string } {
+  const access = setAccess(runner, false);
   const restored = setImage(runner, ROLLBACK_IMAGE);
-  if (restored.status !== 0) {
+  if (access.status !== 0 || restored.status !== 0) {
     return {
       ok: false,
-      detail: `rollback set-image failed: ${tail(restored.stderr || restored.stdout, 500)}`,
-      output: restored.stdout,
+      detail: `rollback mutation failed: ${tail(access.stderr || restored.stderr || restored.stdout, 500)}`,
+      output: [access.stdout, restored.stdout].filter(Boolean).join('\n'),
     };
   }
   const rollout = waitForRollout(runner);
@@ -301,9 +311,16 @@ export function dispatchNcdPortalRolloutRunbook(
     return completed(correlationId, 'DRY_RUN', current.image, `target=${targetImage}`);
   }
 
+  const access = setAccess(kubectlRunner, true);
+  if (access.status !== 0) {
+    setAccess(kubectlRunner, false);
+    return failed(correlationId, `set-env failed before image mutation: ${tail(access.stderr || access.stdout, 500)}`);
+  }
+
   if (current.image === targetImage) {
     const rollout = waitForRollout(kubectlRunner);
     if (rollout.status !== 0) {
+      setAccess(kubectlRunner, false);
       return failed(
         correlationId,
         `target image is already configured but rollout verification failed: ${tail(rollout.stderr || rollout.stdout, 500)}`,
@@ -311,17 +328,20 @@ export function dispatchNcdPortalRolloutRunbook(
       );
     }
     const publicCheck = verifyPublicSurface(httpRunner);
-    return publicCheck.ok
-      ? completed(correlationId, 'IDEMPOTENT', targetImage, publicCheck.detail)
-      : failed(
-          correlationId,
-          `target image is already configured but public verification failed: ${publicCheck.detail}`,
-          rollout.stdout,
-        );
+    if (!publicCheck.ok) {
+      setAccess(kubectlRunner, false);
+      return failed(
+        correlationId,
+        `target image is already configured but public verification failed: ${publicCheck.detail}`,
+        rollout.stdout,
+      );
+    }
+    return completed(correlationId, 'IDEMPOTENT', targetImage, `tenant-wide M365 access applied; ${publicCheck.detail}`);
   }
 
   const applied = setImage(kubectlRunner, targetImage);
   if (applied.status !== 0) {
+    setAccess(kubectlRunner, false);
     return failed(
       correlationId,
       `set-image failed before mutation was established: ${tail(applied.stderr || applied.stdout, 500)}`,
@@ -360,5 +380,5 @@ export function dispatchNcdPortalRolloutRunbook(
     );
   }
 
-  return completed(correlationId, 'APPLIED', targetImage, publicCheck.detail);
+  return completed(correlationId, 'APPLIED', targetImage, `tenant-wide M365 access applied; ${publicCheck.detail}`);
 }
