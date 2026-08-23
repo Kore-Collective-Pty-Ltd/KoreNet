@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import json
 import re
@@ -21,6 +22,7 @@ ALLOWED_CLUSTERS = {
 }
 DNS_NAME = re.compile(r"^[a-z0-9](?:[-a-z0-9.]*[a-z0-9])?$")
 IMAGE = re.compile(r"^korenetsacr\.azurecr\.io/[a-z0-9._/-]+@sha256:[a-f0-9]{64}$")
+SHA256 = re.compile(r"^[a-f0-9]{64}$")
 
 
 class RemediationError(RuntimeError):
@@ -78,11 +80,55 @@ def load_contract(path: Path) -> dict[str, Any]:
             or current == desired
         ):
             raise RemediationError("target image contract is invalid")
+        patch_path = target.get("podTemplatePatch")
+        patch_sha256 = target.get("podTemplatePatchSha256")
+        if patch_path is not None or patch_sha256 is not None:
+            if (
+                target.get("workload") != "treasury"
+                or target.get("container") != "treasury"
+                or patch_path
+                != "config/releases/treasury-regional-pod-template.v1.json"
+                or not isinstance(patch_sha256, str)
+                or not SHA256.fullmatch(patch_sha256)
+            ):
+                raise RemediationError("target pod-template patch contract is invalid")
         key = (cluster, *fields)
         if key in seen:
             raise RemediationError("contract contains a duplicate target")
         seen.add(key)
     return contract
+
+
+def load_pod_template_patches(
+    contract: dict[str, Any], contract_path: Path
+) -> dict[str, Any]:
+    repository_root = contract_path.resolve().parents[2]
+    hydrated = copy.deepcopy(contract)
+    for target in hydrated["targets"]:
+        relative_path = target.get("podTemplatePatch")
+        if relative_path is None:
+            continue
+        patch_path = repository_root / relative_path
+        try:
+            patch_bytes = patch_path.read_bytes()
+            pod_template = json.loads(patch_bytes)
+        except (OSError, json.JSONDecodeError) as error:
+            raise RemediationError(
+                "pod-template patch is unreadable or malformed"
+            ) from error
+        if hashlib.sha256(patch_bytes).hexdigest() != target["podTemplatePatchSha256"]:
+            raise RemediationError("pod-template patch SHA-256 mismatch")
+        containers = pod_template.get("spec", {}).get("containers", [])
+        matches = [
+            item
+            for item in containers
+            if item.get("name") == target["container"]
+            and item.get("image") == target["targetImage"]
+        ]
+        if len(matches) != 1 or not isinstance(pod_template.get("metadata"), dict):
+            raise RemediationError("pod-template patch does not bind the target image")
+        target["approvedPodTemplate"] = pod_template
+    return hydrated
 
 
 def kubectl(target: dict[str, Any], args: list[str], timeout: int = 180) -> str:
@@ -157,7 +203,13 @@ def preflight(contract: dict[str, Any]) -> list[dict[str, Any]]:
             )
         if int(body.get("spec", {}).get("replicas", 1)) < 1:
             raise RemediationError("approved live deployment is now scaled to zero")
-        plan.append({**target, "observedImage": current})
+        plan.append(
+            {
+                **target,
+                "observedImage": current,
+                "originalPodTemplate": copy.deepcopy(body["spec"]["template"]),
+            }
+        )
     return plan
 
 
@@ -169,6 +221,28 @@ def patch_image(target: dict[str, Any], image: str) -> None:
             "image",
             f"deployment/{target['workload']}",
             f"{target['container']}={image}",
+        ],
+    )
+
+
+def patch_pod_template(target: dict[str, Any], pod_template: dict[str, Any]) -> None:
+    kubectl(
+        target,
+        [
+            "patch",
+            f"deployment/{target['workload']}",
+            "--type=json",
+            "-p",
+            json.dumps(
+                [
+                    {
+                        "op": "replace",
+                        "path": "/spec/template",
+                        "value": pod_template,
+                    }
+                ],
+                separators=(",", ":"),
+            ),
         ],
     )
 
@@ -195,14 +269,18 @@ def apply(contract: dict[str, Any]) -> dict[str, Any]:
                     f"current image changed after preflight for {target['cluster']}/{target['namespace']}/{target['workload']}"
                 )
             changed.append(target)
-            patch_image(target, target["targetImage"])
+            approved_template = target.get("approvedPodTemplate")
+            if approved_template is not None:
+                patch_pod_template(target, approved_template)
+            else:
+                patch_image(target, target["targetImage"])
             wait_for_rollout(target)
             require_ready(target)
     except Exception as error:
         rollback_errors: list[str] = []
         for target in reversed(changed):
             try:
-                patch_image(target, target["currentImage"])
+                patch_pod_template(target, target["originalPodTemplate"])
                 wait_for_rollout(target)
             except Exception as rollback_error:  # noqa: BLE001
                 rollback_errors.append(
@@ -236,7 +314,9 @@ def main() -> int:
             != args.contract_sha256
         ):
             raise RemediationError("contract SHA-256 mismatch")
-        contract = load_contract(args.contract)
+        contract = load_pod_template_patches(
+            load_contract(args.contract), args.contract
+        )
         if args.validate_only:
             print(
                 json.dumps({"status": "VALID", "targetCount": len(contract["targets"])})
