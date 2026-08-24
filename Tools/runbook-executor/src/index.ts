@@ -248,6 +248,7 @@ const SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID =
 const SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-POSTGRES-INFRA-001';
 const GLOBALPIPELINES_IMAGE_BUILD_RUNBOOK_ID = 'RB-GLOBALPIPELINES-IMAGE-BUILD-001';
+const KOREBANK_PAYROLL_IMAGES_BUILD_RUNBOOK_ID = 'RB-KOREBANK-PAYROLL-IMAGES-BUILD-001';
 const MISSING_IMAGE_REMEDIATION_RUNBOOK_ID = 'RB-MISSING-IMAGE-REMEDIATION-001';
 const OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID =
   'RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001';
@@ -3413,6 +3414,21 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Dispatches only globalpipelines-image-build.yml for the exact current main SHA, waits for success, and verifies the immutable digest receipt. It cannot deploy either image.',
   },
   {
+    runbookId: KOREBANK_PAYROLL_IMAGES_BUILD_RUNBOOK_ID,
+    title: 'KoreBank Payroll Seven Images Build Only',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KOREBANK_PAYROLL_IMAGES_BUILD', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['sourceSha', 'executionIntentObject'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    risk: 'HIGH',
+    note: 'DRY-RUN by default. Builds exactly seven KoreBank payroll release repositories and verifies a correlation-bound immutable digest receipt. It cannot deploy any image.',
+  },
+  {
     runbookId: MISSING_IMAGE_REMEDIATION_RUNBOOK_ID,
     title: 'Missing Image Canonical Digest Remediation',
     registered: true,
@@ -5229,6 +5245,23 @@ function createMcpServer(): McpServer {
               approvalEnvelopeRequired: true,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Dispatches one correlation-bound build-only workflow for the exact current main SHA and verifies its immutable digest receipt. No deployment API is available.',
+            },
+            {
+              runbookId: KOREBANK_PAYROLL_IMAGES_BUILD_RUNBOOK_ID,
+              title: 'KoreBank Payroll Seven Images Build Only',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_korebank_payroll_images_build_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-KOREBANK-PAYROLL-IMAGES-BUILD-001',
+              requiredParams: ['sourceSha', 'executionIntentObject'],
+              optionalParams: ['execute', 'timeoutSeconds'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Builds exactly seven reviewed release repositories and verifies their immutable digest receipt. No deployment API is available.',
             },
             {
               runbookId: KOREORACLE_IMAGE_BUILD_RUNBOOK_ID,
@@ -7523,6 +7556,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review GlobalPipelines image-build diagnostics.`);
+      }
+    } else if (runbookId === KOREBANK_PAYROLL_IMAGES_BUILD_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_korebank_payroll_images_build_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review KoreBank payroll image-build diagnostics.`);
       }
     } else if (runbookId === MISSING_IMAGE_REMEDIATION_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(
