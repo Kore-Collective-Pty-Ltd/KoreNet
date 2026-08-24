@@ -28,7 +28,7 @@ def test_datasources_are_unique_and_not_claimed_available() -> None:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     client_names = [item["clientName"] for item in manifest["sources"]]
 
-    assert len(client_names) == 73
+    assert len(client_names) == 74
     assert len(client_names) == len(set(client_names))
     assert manifest["contract"] == "korenet.kcm.upstream-sources.v1"
     assert manifest["evidencePolicy"] == "configuration-is-not-availability"
@@ -79,7 +79,7 @@ def test_inventory_includes_requested_financial_and_operational_sources() -> Non
     keys = {item["key"] for item in manifest["sources"]}
 
     for key in (
-        "compliance", "treasury", "crm", "ncd", "korebank", "swift-dashboard",
+        "compliance", "watchlists", "treasury", "crm", "ncd", "korebank", "swift-dashboard",
         "kma", "uma", "uma-me", "vaults", "payments", "crypto", "koreone",
         "admin", "superadmin", "academy", "suite", "one", "cards",
         "cardpairing", "omniview", "settlements", "exchange", "trading", "dex",
