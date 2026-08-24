@@ -64,10 +64,10 @@ def test_panel_contracts_cover_every_upstream_source():
     body = client.get("/api/panels").get_json()
     keys = [panel["key"] for panel in body["panels"]]
 
-    assert len(keys) == 86
+    assert len(keys) == 87
     assert len(keys) == len(set(keys))
     for key in (
-        "signals", "trunks", "lights", "source-compliance", "source-treasury",
+        "signals", "trunks", "lights", "source-compliance", "source-watchlists", "source-treasury",
         "source-crm", "source-ncd", "source-korebank", "source-swift-dashboard",
         "source-kma", "source-uma", "source-uma-me", "source-vaults",
         "source-payments", "source-crypto", "source-koreone",
