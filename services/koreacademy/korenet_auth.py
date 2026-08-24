@@ -82,7 +82,6 @@ _JWKS_CACHE_TTL = 3600  # seconds
 
 _PUBLIC_METHODS = {"OPTIONS"}
 _DEFAULT_SUPERADMIN_EMAILS = {
-    "zintle@zintle.org",
     "bryan@korenet.cloud",
     "bryan.maiden@korenet.cloud",
     "millicent@korenet.cloud",
@@ -92,8 +91,10 @@ _DEFAULT_SUPERADMIN_EMAILS = {
     "buddy@korenet.cloud",
     "buddyf@korenet.cloud",
     "brett@korenet.cloud",
+    "brett.riley@korenet.cloud",
     "francis@korenet.cloud",
     "sarah@korenet.cloud",
+    "sarah.thompson@korenet.cloud",
     "lara@korenet.cloud",
     "benjii@korenet.cloud",
     "luke@korenet.cloud",
@@ -101,6 +102,8 @@ _DEFAULT_SUPERADMIN_EMAILS = {
     "kris@korenet.cloud",
     "quyen@korenet.cloud",
     "petrus@korenet.cloud",
+    "corne@korenet.cloud",
+    "shaun@korenet.cloud",
     "zaheer@korenet.cloud",
     "thabiso@korenet.cloud",
 }
