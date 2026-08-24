@@ -46,9 +46,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip install -r services/ledger-dashboard/requirements.txt pytest
+          python -m venv "${RUNNER_TEMP}/ledger-dashboard-venv"
+          "${RUNNER_TEMP}/ledger-dashboard-venv/bin/python" -m pip install \
+            -r services/ledger-dashboard/requirements.txt pytest
           pushd services/ledger-dashboard
-          python -m pytest test_app.py -q
+          "${RUNNER_TEMP}/ledger-dashboard-venv/bin/python" -m pytest test_app.py -q
           popd
       - name: Azure login (OIDC)
         uses: azure/login@v2
