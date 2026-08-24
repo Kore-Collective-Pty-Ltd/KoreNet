@@ -84,12 +84,20 @@ def load_contract(path: Path) -> dict[str, Any]:
             )
         current = target.get("currentImage")
         desired = target.get("targetImage")
+        service_account = target.get("serviceAccountName")
         if (
             not isinstance(current, str)
             or not current.startswith("korenetsacr.azurecr.io/")
             or not isinstance(desired, str)
             or not IMAGE.fullmatch(desired)
             or current == desired
+            or (
+                service_account is not None
+                and (
+                    not isinstance(service_account, str)
+                    or not DNS_NAME.fullmatch(service_account)
+                )
+            )
         ):
             raise RemediationError("target image contract is invalid")
         patch_path = target.get("podTemplatePatch")
@@ -139,6 +147,15 @@ def load_pod_template_patches(
         ]
         if len(matches) != 1 or not isinstance(pod_template.get("metadata"), dict):
             raise RemediationError("pod-template patch does not bind the target image")
+        service_account = target.get("serviceAccountName")
+        if (
+            service_account is not None
+            and pod_template.get("spec", {}).get("serviceAccountName")
+            != service_account
+        ):
+            raise RemediationError(
+                "pod-template patch does not bind the approved service account"
+            )
         target["approvedPodTemplate"] = pod_template
     return hydrated
 
@@ -178,6 +195,63 @@ def deployment_image(body: dict[str, Any], container_name: str) -> str:
     return matches[0]
 
 
+def service_account_exists(target: dict[str, Any]) -> bool:
+    service_account = target.get("serviceAccountName")
+    if service_account is None:
+        return True
+    result = run(
+        [
+            "kubectl",
+            "--context",
+            target["cluster"],
+            "-n",
+            target["namespace"],
+            "get",
+            "serviceaccount",
+            service_account,
+            "-o",
+            "name",
+        ]
+    )
+    if result.returncode == 0:
+        return True
+    if "NotFound" in result.stderr or "not found" in result.stderr:
+        return False
+    detail = (result.stderr or result.stdout or "service account query failed").strip()
+    raise RemediationError(detail[-2000:])
+
+
+def create_service_account(target: dict[str, Any]) -> None:
+    service_account = target["serviceAccountName"]
+    kubectl(target, ["create", "serviceaccount", service_account])
+    try:
+        kubectl(
+            target,
+            [
+                "label",
+                "serviceaccount",
+                service_account,
+                "app.kubernetes.io/managed-by=korenet-remediation",
+                f"korenet.cloud/runbook-id={RUNBOOK_ID}",
+            ],
+        )
+    except Exception:
+        delete_service_account(target)
+        raise
+
+
+def delete_service_account(target: dict[str, Any]) -> None:
+    kubectl(
+        target,
+        [
+            "delete",
+            "serviceaccount",
+            target["serviceAccountName"],
+            "--ignore-not-found=true",
+        ],
+    )
+
+
 def require_ready(target: dict[str, Any]) -> None:
     body = deployment(target)
     if deployment_image(body, target["container"]) != target["targetImage"]:
@@ -215,11 +289,30 @@ def preflight(contract: dict[str, Any]) -> list[dict[str, Any]]:
             )
         if int(body.get("spec", {}).get("replicas", 1)) < 1:
             raise RemediationError("approved live deployment is now scaled to zero")
+        service_account = target.get("serviceAccountName")
+        live_service_account = (
+            body.get("spec", {})
+            .get("template", {})
+            .get("spec", {})
+            .get("serviceAccountName", "default")
+        )
+        if service_account is not None and live_service_account != service_account:
+            raise RemediationError(
+                f"service account drift for {target['cluster']}/{target['namespace']}/{target['workload']}"
+            )
+        service_account_missing = not service_account_exists(target)
+        if service_account_missing:
+            allowed = kubectl(target, ["auth", "can-i", "create", "serviceaccounts"])
+            if allowed.strip() != "yes":
+                raise RemediationError(
+                    "workflow identity is not allowed to create an approved service account"
+                )
         plan.append(
             {
                 **target,
                 "observedImage": current,
                 "originalPodTemplate": copy.deepcopy(body["spec"]["template"]),
+                "serviceAccountMissing": service_account_missing,
             }
         )
     return plan
@@ -270,17 +363,25 @@ def wait_for_rollout(target: dict[str, Any]) -> None:
 def apply(contract: dict[str, Any]) -> dict[str, Any]:
     plan = preflight(contract)
     changed: list[dict[str, Any]] = []
+    created_service_accounts: list[dict[str, Any]] = []
     try:
         for target in plan:
             if target["observedImage"] == target["targetImage"]:
-                require_ready(target)
-                continue
+                try:
+                    require_ready(target)
+                    continue
+                except RemediationError:
+                    if target.get("approvedPodTemplate") is None:
+                        raise
             current = deployment_image(deployment(target), target["container"])
-            if current != target["currentImage"]:
+            if current not in (target["currentImage"], target["targetImage"]):
                 raise RemediationError(
                     f"current image changed after preflight for {target['cluster']}/{target['namespace']}/{target['workload']}"
                 )
             changed.append(target)
+            if target.get("serviceAccountMissing"):
+                create_service_account(target)
+                created_service_accounts.append(target)
             approved_template = target.get("approvedPodTemplate")
             if approved_template is not None:
                 patch_pod_template(target, approved_template)
@@ -297,6 +398,13 @@ def apply(contract: dict[str, Any]) -> dict[str, Any]:
             except Exception as rollback_error:  # noqa: BLE001
                 rollback_errors.append(
                     f"{target['cluster']}/{target['namespace']}/{target['workload']}: {rollback_error}"
+                )
+        for target in reversed(created_service_accounts):
+            try:
+                delete_service_account(target)
+            except Exception as rollback_error:  # noqa: BLE001
+                rollback_errors.append(
+                    f"{target['cluster']}/{target['namespace']}/{target['serviceAccountName']}: {rollback_error}"
                 )
         detail = f"rollout failed: {error}; rollbackErrors={rollback_errors}"
         raise RemediationError(detail) from error
