@@ -43,6 +43,11 @@ RESOURCES = (
     ("ingress", "korenet-trading"),
     ("ingress", "koretradex"),
 )
+LEGACY_AZURE_CREDENTIAL_ENV = (
+    "AZURE_CLIENT_ID",
+    "AZURE_CLIENT_SECRET",
+    "AZURE_TENANT_ID",
+)
 
 
 def emit(status: str, correlation_id: str, reason: str, **extra: object) -> None:
@@ -151,6 +156,21 @@ def build_reconciliation_manifest(rendered: str) -> str:
         },
     ]
     return yaml.safe_dump_all(reconciliation, sort_keys=False)
+
+
+def legacy_azure_env_cleanup_args(*, dry_run: bool) -> list[str]:
+    args = [
+        "kubectl",
+        "set",
+        "env",
+        f"deployment/{DEPLOYMENT}",
+        *(f"{name}-" for name in LEGACY_AZURE_CREDENTIAL_ENV),
+        "-n",
+        NAMESPACE,
+    ]
+    if dry_run:
+        args.extend(["--dry-run=server", "-o", "name"])
+    return args
 
 
 def snapshot(directory: Path) -> dict[tuple[str, str], bool]:
@@ -418,6 +438,9 @@ def main() -> int:
                 "name",
             ]
         )
+        credential_cleanup_dry_run = run(
+            legacy_azure_env_cleanup_args(dry_run=True)
+        )
         full_dry_run = run(
             [
                 "kubectl",
@@ -434,12 +457,20 @@ def main() -> int:
                 "name",
             ]
         )
-        if reconciliation_dry_run.returncode != 0 or full_dry_run.returncode != 0:
+        if (
+            reconciliation_dry_run.returncode != 0
+            or credential_cleanup_dry_run.returncode != 0
+            or full_dry_run.returncode != 0
+        ):
             emit(
                 "REJECTED",
                 correlation_id,
                 "Server-side dry-run failed",
-                stderr=(reconciliation_dry_run.stderr or full_dry_run.stderr)[-3000:],
+                stderr=(
+                    reconciliation_dry_run.stderr
+                    or credential_cleanup_dry_run.stderr
+                    or full_dry_run.stderr
+                )[-3000:],
             )
             return 10
         try:
@@ -456,6 +487,13 @@ def main() -> int:
             )
             if reconciled.returncode != 0:
                 raise RuntimeError((reconciled.stderr or reconciled.stdout)[-3000:])
+            credential_cleanup = run(
+                legacy_azure_env_cleanup_args(dry_run=False)
+            )
+            if credential_cleanup.returncode != 0:
+                raise RuntimeError(
+                    (credential_cleanup.stderr or credential_cleanup.stdout)[-3000:]
+                )
             applied = run(
                 [
                     "kubectl",
