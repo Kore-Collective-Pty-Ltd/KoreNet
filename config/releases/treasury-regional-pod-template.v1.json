@@ -121,8 +121,8 @@
         "type": "RuntimeDefault"
       }
     },
-    "serviceAccount": null,
-    "serviceAccountName": "default",
+    "serviceAccount": "treasury-sa",
+    "serviceAccountName": "treasury-sa",
     "tolerations": null,
     "topologySpreadConstraints": [
       {

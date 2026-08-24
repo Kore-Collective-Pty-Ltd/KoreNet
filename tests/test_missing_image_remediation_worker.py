@@ -68,6 +68,15 @@ def test_teams_target_binds_current_image_and_canonical_graph_keys() -> None:
         "MicrosoftGraph__ClientId",
         "MicrosoftGraph__ClientSecret",
     }
+    postgres = next(
+        item
+        for item in container["env"]
+        if item["name"] == "ConnectionStrings__PostgresConnection"
+    )
+    assert postgres["valueFrom"]["secretKeyRef"] == {
+        "name": "korenet-secrets",
+        "key": "postgres-connection-string",
+    }
     assert (
         worker.canonical_json_sha256(
             json.loads(TEAMS_PATCH_PATH.read_text(encoding="utf-8"))
@@ -87,6 +96,20 @@ def test_unapproved_workload_cannot_request_template_mutation(tmp_path: Path) ->
 
     with pytest.raises(worker.RemediationError, match="patch contract is invalid"):
         worker.load_contract(contract_path)
+
+
+def test_contract_binds_all_missing_service_accounts() -> None:
+    contract = worker.load_contract(CONTRACT_PATH)
+    bindings = {
+        (target["cluster"], target["workload"]): target.get("serviceAccountName")
+        for target in contract["targets"]
+        if target.get("serviceAccountName")
+    }
+
+    assert len(bindings) == 16
+    assert bindings[("akskoreneet-australiaeast", "treasury")] == "treasury-sa"
+    assert bindings[("akskoreneet-canadacentral", "omniview")] == "omniview-sa"
+    assert bindings[("akskoreneet-eastus2", "ull")] == "ull-sa"
 
 
 def test_tampered_template_is_rejected(tmp_path: Path) -> None:
@@ -151,3 +174,62 @@ def test_apply_rolls_back_exact_template_after_failure(
         worker.apply({"targets": [target]})
 
     assert patches == [approved_template, original_template]
+
+
+def test_apply_rolls_back_created_service_account_after_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    target = {
+        "cluster": "akskoreneet-canadacentral",
+        "namespace": "korenet-prod",
+        "workload": "omniview",
+        "container": "omniview",
+        "currentImage": "old",
+        "targetImage": "new",
+        "observedImage": "old",
+        "originalPodTemplate": {
+            "metadata": {"labels": {"component": "omniview"}},
+            "spec": {
+                "containers": [{"name": "omniview", "image": "old"}],
+                "serviceAccountName": "omniview-sa",
+            },
+        },
+        "serviceAccountName": "omniview-sa",
+        "serviceAccountMissing": True,
+    }
+    created: list[str] = []
+    deleted: list[str] = []
+    monkeypatch.setattr(worker, "preflight", lambda contract: [copy.deepcopy(target)])
+    monkeypatch.setattr(
+        worker,
+        "deployment",
+        lambda _: {
+            "spec": {
+                "template": copy.deepcopy(target["originalPodTemplate"]),
+            }
+        },
+    )
+    monkeypatch.setattr(worker, "patch_image", lambda *_: None)
+    monkeypatch.setattr(worker, "patch_pod_template", lambda *_: None)
+    monkeypatch.setattr(worker, "wait_for_rollout", lambda _: None)
+    monkeypatch.setattr(
+        worker,
+        "create_service_account",
+        lambda item: created.append(item["serviceAccountName"]),
+    )
+    monkeypatch.setattr(
+        worker,
+        "delete_service_account",
+        lambda item: deleted.append(item["serviceAccountName"]),
+    )
+    monkeypatch.setattr(
+        worker,
+        "require_ready",
+        lambda _: (_ for _ in ()).throw(worker.RemediationError("not ready")),
+    )
+
+    with pytest.raises(worker.RemediationError, match="rollout failed"):
+        worker.apply({"targets": [target]})
+
+    assert created == ["omniview-sa"]
+    assert deleted == ["omniview-sa"]
