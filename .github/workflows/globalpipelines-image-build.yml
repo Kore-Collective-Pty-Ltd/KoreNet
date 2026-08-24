@@ -1,5 +1,5 @@
 name: GlobalPipelines Images - Build Only
-run-name: GlobalPipelines build ${{ inputs.sourceSha }} (${{ inputs.correlationId }})
+run-name: GlobalPipelines build ${{ inputs.sourceSha }} (${{ inputs.correlationId || github.run_id }})
 
 on:
   workflow_dispatch:
@@ -9,12 +9,12 @@ on:
         required: true
         type: string
       confirmationPhrase:
-        description: Exact image-build confirmation phrase
-        required: true
+        description: Required only for governed bot/app dispatch; direct authenticated human dispatch leaves this blank
+        required: false
         type: string
       correlationId:
-        description: UUID linking approval, executor audit, workflow, and receipt
-        required: true
+        description: Optional UUID; generated for direct human dispatch when omitted
+        required: false
         type: string
 
 permissions:
@@ -25,7 +25,7 @@ env:
   ACR_NAME: korenetsacr
   REGISTRY: korenetsacr.azurecr.io
   EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-GLOBALPIPELINES-IMAGE-BUILD-001'
-  CORRELATION_ID: ${{ inputs.correlationId }}
+  REQUESTED_CORRELATION_ID: ${{ inputs.correlationId }}
   # How far behind main a dispatched sourceSha may be before it is treated as stale.
   MAX_COMMITS_BEHIND_MAIN: '25'
   # Set for real via GITHUB_ENV in the "Emit build receipt" step; declared here
@@ -40,17 +40,29 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Validate source SHA and confirmation
+      - name: Validate source SHA and caller boundary
         shell: bash
         env:
           SOURCE_SHA: ${{ inputs.sourceSha }}
           CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+          DISPATCH_ACTOR: ${{ github.actor }}
+          DISPATCH_ACTOR_TYPE: ${{ github.event.sender.type }}
         run: |
           set -euo pipefail
           # self-hosted runner work dirs can be owned by another uid; git aborts without this
           git config --global --add safe.directory "${GITHUB_WORKSPACE}"
-          test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+          if [ "${DISPATCH_ACTOR_TYPE}" = "User" ] && [[ "${DISPATCH_ACTOR}" != *"[bot]" ]]; then
+            INVOCATION_MODE="AUTHENTICATED_HUMAN"
+          else
+            test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
+            INVOCATION_MODE="GOVERNED_AUTOMATION"
+          fi
           [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
+          if [ -n "${REQUESTED_CORRELATION_ID}" ]; then
+            CORRELATION_ID="${REQUESTED_CORRELATION_ID}"
+          else
+            CORRELATION_ID="$(python -c 'import uuid; print(uuid.uuid4())')"
+          fi
           [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
           git fetch origin main
           git cat-file -e "${SOURCE_SHA}^{commit}"
@@ -67,7 +79,13 @@ jobs:
           fi
           echo "sourceSha is ${behind} commit(s) behind origin/main - within the allowed window."
           git checkout --detach "${SOURCE_SHA}"
-          echo "SOURCE_SHA=${SOURCE_SHA}" >> "${GITHUB_ENV}"
+          {
+            echo "SOURCE_SHA=${SOURCE_SHA}"
+            echo "CORRELATION_ID=${CORRELATION_ID}"
+            echo "INVOCATION_MODE=${INVOCATION_MODE}"
+            echo "DISPATCH_ACTOR=${DISPATCH_ACTOR}"
+            echo "DISPATCH_ACTOR_TYPE=${DISPATCH_ACTOR_TYPE}"
+          } >> "${GITHUB_ENV}"
 
       - name: Verify exact build inputs
         shell: bash
@@ -225,6 +243,9 @@ jobs:
               "causationId": os.environ["CORRELATION_ID"],
               "timestampUtc": datetime.now(timezone.utc).isoformat(),
               "sourceSha": os.environ["SOURCE_SHA"],
+              "invocationMode": os.environ["INVOCATION_MODE"],
+              "dispatchActor": os.environ["DISPATCH_ACTOR"],
+              "dispatchActorType": os.environ["DISPATCH_ACTOR_TYPE"],
               "movesMoney": False,
               "deploymentPerformed": False,
               "images": {
