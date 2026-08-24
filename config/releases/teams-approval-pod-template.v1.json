@@ -46,6 +46,15 @@
             }
           },
           {
+            "name": "ConnectionStrings__PostgresConnection",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "postgres-connection-string",
+                "name": "korenet-secrets"
+              }
+            }
+          },
+          {
             "name": "MicrosoftGraph__TenantId",
             "valueFrom": {
               "secretKeyRef": {
