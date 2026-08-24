@@ -116,9 +116,12 @@ def validate_parameters(parameters: dict[str, Any]) -> None:
 def validate_mapping_contracts() -> dict[str, Any]:
     pipeline = yaml.safe_load(PIPELINE_MAP.read_text(encoding="utf-8"))
     fleet = yaml.safe_load(FLEET_INVENTORY.read_text(encoding="utf-8"))
-    banking_domains = pipeline.get("ownership", {}).get("Banking")
-    if banking_domains != ["CRM", "KCM1", "KCM2"]:
-        raise RunbookError("Pipeline Project must map Banking to CRM, KCM1, and KCM2")
+    banking_domains = pipeline.get("ownership", {}).get("KoreBank")
+    expected_domains = ["CRM", "KCM1", "KCM2", "Trading", "NCD"]
+    if banking_domains != expected_domains:
+        raise RunbookError(
+            "Pipeline Project must map KoreBank to CRM, KCM1, KCM2, Trading, and NCD"
+        )
     if pipeline.get("ownership", {}).get("Cards") != ["CRM"]:
         raise RunbookError("Pipeline Project must map Cards to CRM")
     korebank_package = (
@@ -126,9 +129,9 @@ def validate_mapping_contracts() -> dict[str, Any]:
         .get("payroll_website_korebank_cloud", {})
         .get("owningDomains")
     )
-    if korebank_package != ["CRM", "KCM1", "KCM2", "NCD"]:
+    if korebank_package != expected_domains:
         raise RunbookError(
-            "Pipeline Project KoreBank package must include CRM, KCM1, KCM2, and NCD"
+            "Pipeline Project KoreBank package must include CRM, KCM1, KCM2, Trading, and NCD"
         )
 
     def contains_host(value: Any) -> bool:
@@ -146,7 +149,7 @@ def validate_mapping_contracts() -> dict[str, Any]:
         "pipelineMapSha256": file_sha256(PIPELINE_MAP),
         "fleetInventorySha256": file_sha256(FLEET_INVENTORY),
         "bankingOwner": "CRM",
-        "bankingIntegrations": ["KCM1", "KCM2"],
+        "bankingIntegrations": ["KCM1", "KCM2", "Trading", "NCD"],
         "cardsOwner": "CRM",
         "host": HOST,
     }
