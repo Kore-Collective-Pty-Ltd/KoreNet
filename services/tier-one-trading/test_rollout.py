@@ -217,6 +217,27 @@ def test_reconciliation_manifest_limits_forced_field_ownership():
     }
 
 
+def test_rollout_removes_only_legacy_azure_credentials():
+    module = load_runbook_module()
+
+    assert module.legacy_azure_env_cleanup_args(dry_run=False) == [
+        "kubectl",
+        "set",
+        "env",
+        "deployment/tier-one-trading",
+        "AZURE_CLIENT_ID-",
+        "AZURE_CLIENT_SECRET-",
+        "AZURE_TENANT_ID-",
+        "-n",
+        "default",
+    ]
+    assert module.legacy_azure_env_cleanup_args(dry_run=True)[-3:] == [
+        "--dry-run=server",
+        "-o",
+        "name",
+    ]
+
+
 def test_manifest_requires_runtime_image_substitution_and_optional_configmap():
     manifest = (ROOT / "deploy/k8s/tier-one-trading/deployment.yaml").read_text()
 
