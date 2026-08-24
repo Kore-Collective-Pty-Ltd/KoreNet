@@ -22,6 +22,7 @@ COPY --from=dependencies /usr/local/bin /usr/local/bin
 COPY korenet_infrastructure/ /app/korenet_infrastructure/
 COPY config/pipeline-project-domain-map.yaml /app/config/pipeline-project-domain-map.yaml
 COPY config/pipeline-project-m365.json /app/config/pipeline-project-m365.json
+COPY config/releases/korebank-uma-kma-korechain-payroll.v1.yaml /app/config/releases/korebank-uma-kma-korechain-payroll.v1.yaml
 COPY config/fleet/omegafinal-observed-software-inventory.v1.json /app/config/fleet/omegafinal-observed-software-inventory.v1.json
 COPY services/shared/omegafinal_product_fabric.v1.json /app/services/shared/omegafinal_product_fabric.v1.json
 COPY config/treasury/pipeline-project-treasury.proposal.yaml /app/config/treasury/pipeline-project-treasury.proposal.yaml
