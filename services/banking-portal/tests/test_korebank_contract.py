@@ -47,6 +47,8 @@ def test_korebank_uses_pipeline_project_brand_and_navigation_only():
         "/cards",
         "/vaults",
         "/wallets",
+        "/payroll-readiness",
+        "/pipeline-project",
     ):
         assert f'href="{path}"' in sidebar
     assert 'href="/fx"' not in sidebar
@@ -93,6 +95,9 @@ def test_user_submission_creates_review_without_ledger_execution():
     assert "Additional human approvals:" in source
     assert "INSERT INTO ledger_finality.transactions" not in controller
     assert "financialExecution = false" in controller
+    assert "Decimal(amount_text)" in source
+    assert '"amount": format(amount, "f")' in source
+    assert "amount = float(amount_text)" not in source
     assert "register_apex_elite" not in source
     assert "register_ux" not in source
     assert "KoreObservability" not in source
@@ -119,6 +124,12 @@ def test_portal_read_routes_exist_in_the_backend_controller():
         assert route in route_source
         assert route.lstrip("/") in controller
 
+    assert 'PIPELINE_PROJECT = "/api/v1/pipeline-project"' in route_source
+    assert (
+        'PAYROLL_READINESS = "/api/korenet/orchestrator/kcm1-go-live/health"'
+        in route_source
+    )
+
 
 def test_manifest_targets_live_gateway_and_dependency_readiness():
     deployment, _ = _deployment_and_ingress()
@@ -130,14 +141,45 @@ def test_manifest_targets_live_gateway_and_dependency_readiness():
     assert container["readinessProbe"]["httpGet"]["path"] == "/health/ready"
 
 
+def test_public_capability_contract_includes_new_read_only_views():
+    source = (SERVICE_ROOT / "app.py").read_text(encoding="utf-8")
+
+    for capability in (
+        '"payroll-readiness.read"',
+        '"pipeline-project.read"',
+    ):
+        assert capability in source
+    for route in ('"/payroll-readiness"', '"/pipeline-project"'):
+        assert route in source
+
+
+def test_mobile_layout_removes_fixed_sidebar_and_horizontal_overflow():
+    source = (SERVICE_ROOT / "app.py").read_text(encoding="utf-8")
+
+    assert "@media (max-width:720px)" in source
+    assert ".sidebar{{position:static;width:100%" in source
+    assert ".main{{margin-left:0" in source
+    assert ".col2{{grid-template-columns:minmax(0,1fr)}}" in source
+
+
 def test_pipeline_project_binds_bank_to_crm_and_kcm():
     pipeline = yaml.safe_load(
         (REPO_ROOT / "config" / "pipeline-project-domain-map.yaml").read_text(
             encoding="utf-8"
         )
     )
-    assert pipeline["ownership"]["Banking"] == ["CRM", "KCM1", "KCM2"]
+    assert pipeline["ownership"]["KoreBank"] == [
+        "CRM",
+        "KCM1",
+        "KCM2",
+        "Trading",
+        "NCD",
+    ]
     assert pipeline["ownership"]["Cards"] == ["CRM"]
-    assert pipeline["packages"]["payroll_website_korebank_cloud"][
-        "owningDomains"
-    ] == ["CRM", "KCM1", "KCM2", "NCD"]
+    assert pipeline["packages"]["payroll_website_korebank_cloud"]["owningDomains"] == [
+        "CRM",
+        "KCM1",
+        "KCM2",
+        "Trading",
+        "NCD",
+    ]
