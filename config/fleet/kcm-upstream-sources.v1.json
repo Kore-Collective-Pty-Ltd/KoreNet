@@ -154,6 +154,21 @@
       ]
     },
     {
+      "key": "watchlists",
+      "name": "Watchlists",
+      "domain": "compliance",
+      "clientName": "WatchlistsAPI",
+      "configurationKey": "WATCHLISTS_API_URL",
+      "defaultUrl": "https://watchlists.korenet.cloud",
+      "screenUrl": "https://watchlists.korenet.cloud",
+      "signals": [
+        {
+          "type": "health",
+          "url": "https://watchlists.korenet.cloud/health"
+        }
+      ]
+    },
+    {
       "key": "crm",
       "name": "CRM",
       "domain": "crm",
