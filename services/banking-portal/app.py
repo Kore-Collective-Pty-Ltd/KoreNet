@@ -30,6 +30,7 @@ import time
 import urllib.request
 import uuid
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal, InvalidOperation
 from functools import wraps
 
 import jwt as pyjwt
@@ -49,7 +50,7 @@ from werkzeug.exceptions import HTTPException
 class _JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         payload: dict = {
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "level":     record.levelname,
             "source":    "banking-portal",
             "message":   record.getMessage(),
@@ -342,6 +343,8 @@ from api_routes import (
     FX_CONVERT,
     FX_RATES,
     PAYMENT_RAILS,
+    PAYROLL_READINESS,
+    PIPELINE_PROJECT,
     TRANSFERS,
     accounts_params,
     accounts_path,
@@ -885,6 +888,18 @@ tr:last-child td{{border-bottom:none}}
 .alert{{padding:12px 16px;border-radius:6px;margin-bottom:16px;font-size:13px}}
 .alert-error{{background:#3a1212;border:1px solid #f85149;color:#f85149}}
 .alert-ok{{background:#1b3a20;border:1px solid {_GREEN};color:{_GREEN}}}
+@media (max-width:720px){{
+  .topbar{{padding:12px 16px;align-items:flex-start;gap:12px;flex-wrap:wrap}}
+  .topbar .user-area{{width:100%;justify-content:space-between;gap:8px;flex-wrap:wrap}}
+  .sidebar{{position:static;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 0;overflow:visible;border-right:0;border-bottom:1px solid {_BORDER}}}
+  .sidebar .section-label{{grid-column:1/-1;padding:10px 16px 4px}}
+  .sidebar a{{min-width:0;padding:9px 14px;font-size:12px;overflow-wrap:anywhere}}
+  .main{{margin-left:0;padding:20px 16px;min-width:0}}
+  .col2{{grid-template-columns:minmax(0,1fr)}}
+  .stat-grid{{grid-template-columns:minmax(0,1fr)}}
+  .card{{padding:16px;overflow:auto}}
+  pre{{max-width:100%;overflow:auto}}
+}}
 """
 
 _TOPBAR = f"""<div class="topbar">
@@ -906,7 +921,47 @@ _SIDEBAR = """<nav class="sidebar">
   <div class="section-label">Vaults &amp; Wallets</div>
   <a href="/vaults" {% if active=='vaults' %}class="active"{% endif %}>&#9632; Personal Vault</a>
   <a href="/wallets" {% if active=='wallets' %}class="active"{% endif %}>&#9632; KoreSafe &amp; Mirrors</a>
+  <div class="section-label">Operations</div>
+  <a href="/payroll-readiness" {% if active=='payroll' %}class="active"{% endif %}>&#9632; Payroll Readiness</a>
+  <a href="/pipeline-project" {% if active=='pipeline' %}class="active"{% endif %}>&#9632; Pipeline Project</a>
 </nav>"""
+
+PIPELINE_PROJECT_TEMPLATE = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreBank — Pipeline Project</title><style>""" + _BASE_CSS + """</style></head><body>
+""" + _TOPBAR + _SIDEBAR + """
+<div class="main">
+  <div class="page-title">Pipeline Project</div>
+  <div class="page-subtitle">Authoritative planning and ownership metadata.</div>
+  {% if available %}
+  <div class="stat-grid">
+    <div class="stat-card"><div class="num" style="font-size:18px;color:#c9a96e">{{ project.project|default('PipelineProject') }}</div><div class="lbl">Project</div></div>
+    <div class="stat-card"><div class="num" style="font-size:18px;color:#58a6ff">{{ project.status|default('planning') }}</div><div class="lbl">Status</div></div>
+    <div class="stat-card"><div class="num" style="font-size:18px;color:#3fb950">{{ project.version|default('—') }}</div><div class="lbl">Version</div></div>
+  </div>
+  <div class="card"><div class="card-title">Ownership and Verification</div>
+    <pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#c8d6e5;font-size:12px">{{ project|tojson(indent=2) }}</pre>
+  </div>
+  {% else %}
+  <div class="alert alert-error">Pipeline Project metadata is unavailable. Correlation: {{ correlation_id }}</div>
+  {% endif %}
+</div></body></html>"""
+
+PAYROLL_READINESS_TEMPLATE = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreBank — Payroll Readiness</title><style>""" + _BASE_CSS + """</style></head><body>
+""" + _TOPBAR + _SIDEBAR + """
+<div class="main">
+  <div class="page-title">Payroll Readiness</div>
+  <div class="page-subtitle">KCM1 release status. This view does not execute payroll.</div>
+  {% if available %}
+  <div class="card"><div class="card-title">Current Contract <span class="badge-status s-{{ readiness.status|default('pending')|lower }}">{{ readiness.status|default('UNKNOWN')|upper }}</span></div>
+    <pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#c8d6e5;font-size:12px">{{ readiness|tojson(indent=2) }}</pre>
+  </div>
+  {% else %}
+  <div class="alert alert-error">Payroll readiness data is unavailable. Correlation: {{ correlation_id }}</div>
+  {% endif %}
+</div></body></html>"""
 
 LOGIN_TEMPLATE = f"""<!DOCTYPE html>
 <html lang="en">
@@ -1887,10 +1942,10 @@ def transfer_submit():
     swift_bic = (request.form.get("swift_bic") or "").strip().upper()
 
     try:
-        amount = float(amount_text)
-        if amount <= 0 or not all((rail, beneficiary, beneficiary_name, currency)):
+      amount = Decimal(amount_text)
+      if not amount.is_finite() or amount <= 0 or not all((rail, beneficiary, beneficiary_name, currency)):
             raise ValueError
-    except (TypeError, ValueError):
+    except (InvalidOperation, TypeError, ValueError):
         return jsonify(
             {
                 "error": "Valid rail, beneficiary, amount, and currency are required",
@@ -1905,7 +1960,7 @@ def transfer_submit():
                 "rail": rail,
                 "beneficiary": beneficiary,
                 "beneficiary_name": beneficiary_name,
-                "amount": amount,
+                "amount": format(amount, "f"),
                 "currency": currency,
                 "reference": reference,
                 "swift_bic": swift_bic,
@@ -1929,6 +1984,56 @@ def transfer_submit():
         flash_err=None,
         approval_band=result.get("approvalBand"),
         approval_count=result.get("requiredApprovalCount"),
+    )
+
+
+@app.route("/pipeline-project")
+@require_auth
+def pipeline_project():
+    correlation_id = g.get("correlation_id", "")
+    try:
+        data = _api.get(PIPELINE_PROJECT, correlation_id=correlation_id)
+        project = data.get("payload", data.get("pipelineProject", data))
+        available = isinstance(project, dict)
+    except KoreNetAPIError as exc:
+        slog("warn", "pipeline_project_unavailable", error=str(exc), correlation_id=correlation_id)
+        project = {}
+        available = False
+    return render_template_string(
+        PIPELINE_PROJECT_TEMPLATE,
+        active="pipeline",
+        user_email=request.user_email,  # type: ignore[attr-defined]
+        auth_method=request.auth_method,  # type: ignore[attr-defined]
+        project=project,
+        available=available,
+        correlation_id=correlation_id,
+    )
+
+
+@app.route("/payroll-readiness")
+@require_auth
+def payroll_readiness():
+    correlation_id = g.get("correlation_id", "")
+    try:
+        readiness = _api.get(PAYROLL_READINESS, correlation_id=correlation_id)
+        available = isinstance(readiness, dict)
+        if available and "status" not in readiness:
+            readiness = {
+                **readiness,
+                "status": "ready" if readiness.get("success") is True else "unavailable",
+            }
+    except KoreNetAPIError as exc:
+        slog("warn", "payroll_readiness_unavailable", error=str(exc), correlation_id=correlation_id)
+        readiness = {}
+        available = False
+    return render_template_string(
+        PAYROLL_READINESS_TEMPLATE,
+        active="payroll",
+        user_email=request.user_email,  # type: ignore[attr-defined]
+        auth_method=request.auth_method,  # type: ignore[attr-defined]
+        readiness=readiness,
+        available=available,
+        correlation_id=correlation_id,
     )
 
 
@@ -2148,7 +2253,7 @@ def site_capabilities():
                 "canonicalHost": CANONICAL_HOST,
                 "pipelineProject": {
                   "owner": "CRM",
-                  "integrations": ["KCM1", "KCM2"],
+                  "integrations": ["KCM1", "KCM2", "Trading", "NCD"],
                   "capability": "Banking",
                 },
                 "navigation": [
@@ -2158,6 +2263,8 @@ def site_capabilities():
                     "wallets",
                     "transactions",
                     "transfer",
+                    "payroll-readiness",
+                    "pipeline-project",
                 ],
                 "presentation": [
                     "Cards & Vault",
@@ -2171,6 +2278,8 @@ def site_capabilities():
                     "/wallets",
                     "/transactions",
                     "/transfer",
+                    "/payroll-readiness",
+                    "/pipeline-project",
                 ],
                 "financialExecution": False,
                 "capabilities": [
@@ -2181,6 +2290,8 @@ def site_capabilities():
                   "payment-rails.read",
                   "fx.read",
                   "payment-request.submit-for-review",
+                  "payroll-readiness.read",
+                  "pipeline-project.read",
                 ],
                 "errorFanout": ["EventBus", "Teams"],
             }
