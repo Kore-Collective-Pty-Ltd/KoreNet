@@ -74,6 +74,8 @@ def test_workflow_materializes_required_inputs_from_validated_commit():
     text = WORKFLOW.read_text(encoding="utf-8")
 
     assert 'git show "${SOURCE_SHA}:${path}" > "${path}"' in text
+    assert "config/releases/korebank-uma-kma-korechain-payroll.v1.yaml" in text
+    assert '"${GLOBALPIPELINES_CONTEXT}/config/releases"' in text
     assert "config/treasury/pipeline-project-treasury.proposal.yaml" in text
     assert "config/treasury/treasury-accounts-global.yaml" in text
     assert '"${GLOBALPIPELINES_CONTEXT}/config/treasury"' in text

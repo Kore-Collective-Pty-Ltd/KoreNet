@@ -77,6 +77,7 @@ jobs:
             deploy/globalpipelines/Dockerfile
             config/pipeline-project-domain-map.yaml
             config/pipeline-project-m365.json
+            config/releases/korebank-uma-kma-korechain-payroll.v1.yaml
             config/fleet/omegafinal-observed-software-inventory.v1.json
             services/shared/omegafinal_product_fabric.v1.json
             config/treasury/pipeline-project-treasury.proposal.yaml
@@ -94,6 +95,7 @@ jobs:
           test -f deploy/globalpipelines/Dockerfile
           test -f config/pipeline-project-domain-map.yaml
           test -f config/pipeline-project-m365.json
+          test -f config/releases/korebank-uma-kma-korechain-payroll.v1.yaml
           test -f config/fleet/omegafinal-observed-software-inventory.v1.json
           test -f services/shared/omegafinal_product_fabric.v1.json
           test -f config/treasury/pipeline-project-treasury.proposal.yaml
@@ -118,6 +120,7 @@ jobs:
             "${GLOBALPIPELINES_CONTEXT}/deploy/globalpipelines" \
             "${GLOBALPIPELINES_CONTEXT}/config" \
             "${GLOBALPIPELINES_CONTEXT}/config/fleet" \
+            "${GLOBALPIPELINES_CONTEXT}/config/releases" \
             "${GLOBALPIPELINES_CONTEXT}/config/treasury" \
             "${GLOBALPIPELINES_CONTEXT}/services/shared" \
             "${GLOBALPIPELINES_CONTEXT}/artifacts/virtual_card_readiness/2026-05"
@@ -127,6 +130,8 @@ jobs:
             "${GLOBALPIPELINES_CONTEXT}/config/pipeline-project-domain-map.yaml"
           cp config/pipeline-project-m365.json \
             "${GLOBALPIPELINES_CONTEXT}/config/pipeline-project-m365.json"
+          cp config/releases/korebank-uma-kma-korechain-payroll.v1.yaml \
+            "${GLOBALPIPELINES_CONTEXT}/config/releases/korebank-uma-kma-korechain-payroll.v1.yaml"
           cp config/fleet/omegafinal-observed-software-inventory.v1.json \
             "${GLOBALPIPELINES_CONTEXT}/config/fleet/omegafinal-observed-software-inventory.v1.json"
           cp services/shared/omegafinal_product_fabric.v1.json \
