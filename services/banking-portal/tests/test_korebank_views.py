@@ -1,0 +1,136 @@
+from __future__ import annotations
+
+import importlib
+import sys
+import time
+from pathlib import Path
+
+import jwt
+import pytest
+
+SERVICE_ROOT = Path(__file__).resolve().parents[1]
+
+
+class FakeApi:
+    def __init__(self) -> None:
+        self.posts: list[tuple[str, dict]] = []
+
+    def get(self, path: str, **_kwargs) -> dict:
+        responses = {
+            "/api/v1/pipeline-project": {
+                "correlationId": "pipeline-correlation",
+                "source": "config/pipeline-project-m365.json",
+                "payload": {
+                    "project": "PipelineProject",
+                    "status": "planning",
+                    "version": "2026-08-24",
+                },
+            },
+            "/api/korenet/orchestrator/kcm1-go-live/health": {
+                "success": True,
+                "service": "kcm1-go-live",
+                "phases": ["gbcc_session", "kors_session"],
+                "gate": "pnr-preflight (fail-closed)",
+                "mode": "LIVE",
+            },
+            "/api/payment-rails": {"rails": [{"id": "internal"}]},
+            "/api/currencies": {"currencies": [{"code": "ZAR"}]},
+        }
+        return responses[path]
+
+    def post(self, path: str, *, payload: dict, **_kwargs) -> dict:
+        self.posts.append((path, payload))
+        return {
+            "requestId": "review-1",
+            "approvalBand": "BAND_1",
+            "requiredApprovalCount": 1,
+            "financialExecution": False,
+        }
+
+
+@pytest.fixture()
+def portal(monkeypatch):
+    values = {
+        "KORENET_API_URL": "http://backend.test",
+        "LICK_HMAC_KEY": "test-lick-key",
+        "JWT_SECRET_KEY": "test-jwt-secret-key-with-sufficient-length",
+        "KORENET_JWT_SECRET": "test-jwt-secret-key-with-sufficient-length",
+        "BANKING_AUTHORIZED_EMAILS": "bryan@korenet.cloud",
+        "BANKING_WHITELISTED_IPS": "127.0.0.1",
+        "BANKING_INTERNAL_TOKEN": "test-internal-token",
+        "KOREBANK_CANONICAL_HOST": "localhost",
+        "SERVICE_BUS_CONNECTION_STRING": "test-service-bus",
+        "TEAMS_WEBHOOK_URL": "https://example.invalid/teams",
+        "BANKING_MODULE_URL": "http://banking.test",
+        "AUTH_SESSION_SECRET": "test-session-secret-with-sufficient-length",
+        "AUTH_SESSION_COOKIE_SECURE": "false",
+        "AUTH_ALLOW_ALL_M365_USERS": "true",
+    }
+    for name, value in values.items():
+        monkeypatch.setenv(name, value)
+    monkeypatch.syspath_prepend(str(SERVICE_ROOT))
+    sys.modules.pop("app", None)
+    module = importlib.import_module("app")
+    fake_api = FakeApi()
+    monkeypatch.setattr(module, "_api", fake_api)
+    module.app.config.update(TESTING=True)
+    return module, fake_api
+
+
+def _auth_headers(module) -> dict[str, str]:
+    email = "bryan@korenet.cloud"
+    token = jwt.encode(
+        {
+            "sub": email,
+            "email": email,
+            "roles": ["banking_user"],
+            "exp": int(time.time()) + 300,
+        },
+        "test-jwt-secret-key-with-sufficient-length",
+        algorithm="HS256",
+    )
+    return {
+        "Host": "localhost",
+        "Authorization": f"Bearer {token}",
+    }
+
+
+def test_pipeline_and_payroll_views_render_live_contracts(portal) -> None:
+    module, _ = portal
+    client = module.app.test_client()
+
+    pipeline = client.get("/pipeline-project", headers=_auth_headers(module))
+    payroll = client.get("/payroll-readiness", headers=_auth_headers(module))
+
+    assert pipeline.status_code == 200
+    assert b"PipelineProject" in pipeline.data
+    assert b"planning" in pipeline.data
+    assert payroll.status_code == 200
+    assert b"kcm1-go-live" in payroll.data
+    assert b"READY" in payroll.data
+    assert b"This view does not execute payroll" in payroll.data
+
+
+def test_transfer_posts_exact_decimal_string_for_checker_review(portal) -> None:
+    module, fake_api = portal
+    client = module.app.test_client()
+
+    response = client.post(
+        "/transfer",
+        data={
+            "rail": "internal",
+            "beneficiary": "account-1",
+            "beneficiary_name": "Employee One",
+            "amount": "123456789.123456789",
+            "currency": "ZAR",
+            "reference": "SALARY-1",
+            "swift_bic": "FIRNZAJJ",
+        },
+        headers=_auth_headers(module),
+    )
+
+    assert response.status_code == 200
+    path, payload = fake_api.posts[0]
+    assert path == "/api/banking/transfers"
+    assert payload["amount"] == "123456789.123456789"
+    assert b"review-1" in response.data
