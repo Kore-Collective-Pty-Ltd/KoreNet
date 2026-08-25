@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       image:
-        description: Immutable banking-portal ACR image digest
+        description: Immutable KoreBank portal ACR image digest
         required: true
         type: string
 
@@ -36,7 +36,7 @@ jobs:
           set -euo pipefail
           test "${DISPATCH_ACTOR_TYPE}" = "User"
           [[ "${DISPATCH_ACTOR}" != *"[bot]" ]]
-          [[ "${TARGET_IMAGE}" =~ ^korenetsacr\.azurecr\.io/banking-portal@sha256:[a-f0-9]{64}$ ]]
+          [[ "${TARGET_IMAGE}" =~ ^korenetsacr\.azurecr\.io/korebank-portal@sha256:[a-f0-9]{64}$ ]]
 
       - name: Azure login
         uses: azure/login@v2
