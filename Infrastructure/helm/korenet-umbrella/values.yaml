@@ -889,6 +889,7 @@ benjii:
   enabled: true
 cardportal:
   enabled: true
+  workloadEnabled: false
 vip:
   enabled: true
 admin:
