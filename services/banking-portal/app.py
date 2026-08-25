@@ -2232,6 +2232,11 @@ def api_fx_convert():
 # Health / Readiness Probes
 # ─────────────────────────────────────────────────────────────────────────────
 
+@app.route("/favicon.ico")
+def favicon():
+  return "", 204
+
+
 @app.route("/health")
 def health():
   return jsonify(
