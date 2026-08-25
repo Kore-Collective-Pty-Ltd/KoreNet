@@ -252,6 +252,7 @@ def create_app(
         return render_template("index.html", panels=PANELS, actions=ACTIONS)
 
     @app.get("/health")
+    @app.get("/healthz")
     def health():
         return jsonify(
             {
