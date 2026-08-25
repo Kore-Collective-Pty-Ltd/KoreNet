@@ -114,6 +114,17 @@ describe('evaluateChangeFreeze', () => {
     });
   });
 
+  it('allows the Teams approvals image build without allowing a deploy runbook', () => {
+    expect(evaluateChangeFreeze('RB-TEAMS-APPROVALS-IMAGE-BUILD-001', 'true')).toEqual({
+      allowed: true,
+      freezeActive: true,
+    });
+    expect(evaluateChangeFreeze('RB-TEAMS-APPROVALS-DEPLOY-001', 'true')).toMatchObject({
+      allowed: false,
+      reason: 'CHANGE_FREEZE_ACTIVE',
+    });
+  });
+
   it('allows only the governed Treasury mirror image build without allowing rollout', () => {
     expect(evaluateChangeFreeze('RB-TREASURY-MIRROR-IMAGE-BUILD-001', 'true')).toEqual({
       allowed: true,
