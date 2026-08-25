@@ -136,8 +136,13 @@ def test_invalid_m365_session_lifetime_falls_back_to_eight_hours(monkeypatch):
 
 def test_health_declares_no_financial_execution():
     client = create_app(register_security=False).test_client()
-    body = client.get("/health").get_json()
+    health = client.get("/health")
+    healthz = client.get("/healthz")
+    body = healthz.get_json()
 
+    assert health.status_code == 200
+    assert healthz.status_code == 200
+    assert health.get_json() == body
     assert body["financialExecution"] is False
     assert body["autonomousMint"] is False
 
