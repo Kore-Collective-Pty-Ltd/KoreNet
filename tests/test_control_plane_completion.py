@@ -1,5 +1,6 @@
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import yaml
@@ -21,6 +22,28 @@ def resource(documents: list[dict], kind: str, name: str) -> dict:
         for document in documents
         if document["kind"] == kind and document["metadata"]["name"] == name
     )
+
+
+def render_chart_image(chart: Path, digest: str) -> str:
+    rendered = subprocess.run(
+        [
+            "helm",
+            "template",
+            "digest-contract",
+            str(chart),
+            "--set-string",
+            f"image.digest={digest}",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    deployment = next(
+        document
+        for document in yaml.safe_load_all(rendered)
+        if document and document.get("kind") == "Deployment"
+    )
+    return deployment["spec"]["template"]["spec"]["containers"][0]["image"]
 
 
 def test_watchdog_runtime_and_service_use_kestrel_http_port() -> None:
@@ -240,7 +263,8 @@ def test_release_prerequisites_use_verified_runtime_contracts() -> None:
         ).read_text(encoding="utf-8")
     )
     teams_image = umbrella["teams-approval-integration"]["image"]
-    assert teams_image["repository"] == "korenetsacr.azurecr.io/korenet-api"
+    assert teams_image["repository"] == "korenetsacr.azurecr.io/korenet/approvals-host"
+    assert teams_image["digest"] == ""
     assert teams_image["tag"] == "deploy-20260613-prime-infinity"
 
     teams_chart = yaml.safe_load(
@@ -254,7 +278,10 @@ def test_release_prerequisites_use_verified_runtime_contracts() -> None:
             / "values.yaml"
         ).read_text(encoding="utf-8")
     )
-    assert teams_chart["image"] == teams_image
+    assert teams_chart["image"]["repository"] == teams_image["repository"]
+    assert teams_chart["image"]["digest"] == teams_image["digest"]
+    assert teams_chart["image"]["tag"] == "7.7.7"
+    assert teams_chart["image"]["pullPolicy"] == teams_image["pullPolicy"]
     assert teams_chart["ingress"] == {
         "enabled": False,
         "className": "nginx",
@@ -287,6 +314,29 @@ def test_release_prerequisites_use_verified_runtime_contracts() -> None:
         'COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", '
         '"src/KoreNet.Messaging/"]'
     ) in dockerfile
+
+
+def test_payment_reconciliation_and_teams_render_validated_digests() -> None:
+    charts = REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "charts"
+    digest = "sha256:" + "a" * 64
+    expected = {
+        "payment-reconciliation": "korenetsacr.azurecr.io/paymentreconciliation",
+        "teams-approval-integration": "korenetsacr.azurecr.io/korenet/approvals-host",
+    }
+
+    for chart_name, repository in expected.items():
+        chart = charts / chart_name
+        values = yaml.safe_load((chart / "values.yaml").read_text(encoding="utf-8"))
+        deployment = (chart / "templates" / "deployment.yaml").read_text(
+            encoding="utf-8"
+        )
+        image = render_chart_image(chart, digest)
+
+        assert values["image"]["repository"] == repository
+        assert values["image"]["digest"] == ""
+        assert ".Values.image.digest" in deployment
+        assert image == f"{repository}@{digest}"
+        assert "korenet-api" not in image
 
 
 def test_graph_workloads_use_dedicated_secret_contracts() -> None:
