@@ -77,7 +77,9 @@ spec:
         app: kcm1-frontend
         app.kubernetes.io/name: kcm1-frontend
         app.kubernetes.io/part-of: kcm1
+        azure.workload.identity/use: "true"
     spec:
+      serviceAccountName: korenet-deploy
       securityContext:
         runAsNonRoot: false # nginx:alpine master binds :80 as root, workers drop to nginx
         seccompProfile:
