@@ -89,7 +89,7 @@
       "signals": [
         {
           "type": "health",
-          "url": "https://koreoracle.korenet.cloud/health"
+          "url": "http://mcp-koreoracle.korenet-copilot.svc.cluster.local:8080/health"
         }
       ]
     },
@@ -224,7 +224,7 @@
       "signals": [
         {
           "type": "health",
-          "url": "https://korerouter.korenet.cloud/health"
+          "url": "http://korenet-akskoreneet-korerouter.korenet.svc.cluster.local/health"
         }
       ]
     },
@@ -269,7 +269,7 @@
       "signals": [
         {
           "type": "health",
-          "url": "https://korepulse.korenet.cloud/health"
+          "url": "http://korepulse.korenet.svc.cluster.local:8080/health"
         }
       ]
     },
@@ -344,7 +344,7 @@
       "signals": [
         {
           "type": "health",
-          "url": "https://koreoracle.korenet.cloud/health"
+          "url": "http://mcp-koreoracle.korenet-copilot.svc.cluster.local:8080/health"
         }
       ]
     },
@@ -414,12 +414,12 @@
       "domain": "monetary",
       "clientName": "MoneySupplyAPI",
       "configurationKey": "MONEY_SUPPLY_API_URL",
-      "defaultUrl": "http://korenet-akskoreneet-moneysupply.korenet.svc.cluster.local",
-      "screenUrl": "http://korenet-akskoreneet-moneysupply.korenet.svc.cluster.local",
+      "defaultUrl": "http://moneysupply.default.svc.cluster.local",
+      "screenUrl": "http://moneysupply.default.svc.cluster.local",
       "signals": [
         {
           "type": "health",
-          "url": "http://korenet-akskoreneet-moneysupply.korenet.svc.cluster.local/health"
+          "url": "http://moneysupply.default.svc.cluster.local/health"
         }
       ]
     },
@@ -429,12 +429,12 @@
       "domain": "routing",
       "clientName": "CorridorAPI",
       "configurationKey": "CORRIDOR_API_URL",
-      "defaultUrl": "http://korenet-akskoreneet-corridor-management.korenet.svc.cluster.local",
-      "screenUrl": "http://korenet-akskoreneet-corridor-management.korenet.svc.cluster.local",
+      "defaultUrl": "http://korenet-corridor-management.default.svc.cluster.local",
+      "screenUrl": "http://korenet-corridor-management.default.svc.cluster.local",
       "signals": [
         {
           "type": "health",
-          "url": "http://korenet-akskoreneet-corridor-management.korenet.svc.cluster.local/health"
+          "url": "http://korenet-corridor-management.default.svc.cluster.local/health"
         }
       ]
     },
@@ -449,7 +449,7 @@
       "signals": [
         {
           "type": "health",
-          "url": "https://koreaudit.korenet.cloud/health"
+          "url": "http://koreaudit.korenet.svc.cluster.local/health"
         }
       ]
     },
@@ -509,7 +509,7 @@
       "signals": [
         {
           "type": "health",
-          "url": "https://stablecoin.korenet.cloud/health"
+          "url": "http://stablecoin.korenet.svc.cluster.local/health"
         }
       ]
     },
@@ -524,7 +524,7 @@
       "signals": [
         {
           "type": "health",
-          "url": "https://koredex.korenet.cloud/health"
+          "url": "http://korenet-akskoreneet-koredex.korenet.svc.cluster.local/health"
         }
       ]
     },
@@ -599,7 +599,7 @@
       "signals": [
         {
           "type": "health",
-          "url": "https://ual.korenet.cloud/health"
+          "url": "http://korenet-ual-xns.default.svc.cluster.local/health"
         }
       ]
     },
@@ -719,7 +719,7 @@
       "signals": [
         {
           "type": "health",
-          "url": "https://smartcontracts.korenet.cloud/health"
+          "url": "http://korenet-smartcontracts-xns.default.svc.cluster.local:5031/health"
         }
       ]
     },
@@ -749,7 +749,7 @@
       "signals": [
         {
           "type": "health",
-          "url": "https://koreiso.korenet.cloud/health"
+          "url": "http://koreiso.default.svc.cluster.local/healthz"
         }
       ]
     },
@@ -793,8 +793,8 @@
       "screenUrl": "https://kma.korenet.cloud",
       "signals": [
         {
-          "type": "health",
-          "url": "https://kma.korenet.cloud/health"
+          "type": "reachability",
+          "url": "https://kma.korenet.cloud/"
         }
       ]
     },
@@ -959,8 +959,8 @@
           "url": "https://suite.korenet.cloud/health"
         },
         {
-          "type": "integration",
-          "url": "https://suite.korenet.cloud/api/apex/integration-status"
+          "type": "reachability",
+          "url": "https://suite.korenet.cloud/"
         }
       ]
     },
@@ -978,8 +978,8 @@
           "url": "https://one.korenet.cloud/health"
         },
         {
-          "type": "integration",
-          "url": "https://one.korenet.cloud/api/apex/integration-status"
+          "type": "reachability",
+          "url": "https://one.korenet.cloud/"
         }
       ]
     },
@@ -1024,7 +1024,7 @@
       "signals": [
         {
           "type": "health",
-          "url": "https://omniview.korenet.cloud/health"
+          "url": "http://omniview.korenet.svc.cluster.local/health"
         }
       ]
     },
@@ -1117,8 +1117,8 @@
       "screenUrl": "https://morrison.korenet.cloud",
       "signals": [
         {
-          "type": "health",
-          "url": "https://morrison.korenet.cloud/health"
+          "type": "reachability",
+          "url": "https://morrison.korenet.cloud/"
         }
       ]
     },
