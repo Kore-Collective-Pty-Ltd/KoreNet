@@ -4,8 +4,7 @@ from pathlib import Path
 
 import yaml
 
-from Scripts.validate_gitops_contract import validate_contract
-
+from Scripts.validate_gitops_contract import validate_contract, validate_hydrated_images
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RETIRED_CLUSTER_NAMES = {
@@ -17,12 +16,20 @@ RETIRED_CLUSTER_NAMES = {
 }
 
 
-def _write_contract(tmp_path: Path, *, revision: str = "a" * 40, tag: str = "77.7.39") -> tuple[Path, Path]:
+def _write_contract(
+    tmp_path: Path, *, revision: str = "a" * 40, tag: str = "77.7.39"
+) -> tuple[Path, Path]:
     chart_root = Path("Infrastructure/helm/korenet-umbrella")
     values = tmp_path / chart_root / "charts" / "kore-aegis" / "values.yaml"
     values.parent.mkdir(parents=True)
     values.write_text(yaml.safe_dump({"image": {"tag": "old"}}), encoding="utf-8")
-    application_set = tmp_path / "deploy" / "korenet-prod" / "gitops" / "argocd-appset-multicluster.yaml"
+    application_set = (
+        tmp_path
+        / "deploy"
+        / "korenet-prod"
+        / "gitops"
+        / "argocd-appset-multicluster.yaml"
+    )
     application_set.parent.mkdir(parents=True)
     application_set.write_text(
         yaml.safe_dump(
@@ -33,7 +40,11 @@ def _write_contract(tmp_path: Path, *, revision: str = "a" * 40, tag: str = "77.
                             "source": {
                                 "path": chart_root.as_posix(),
                                 "targetRevision": revision,
-                                "helm": {"parameters": [{"name": "kore-aegis.image.tag", "value": tag}]},
+                                "helm": {
+                                    "parameters": [
+                                        {"name": "kore-aegis.image.tag", "value": tag}
+                                    ]
+                                },
                             }
                         }
                     }
@@ -45,25 +56,81 @@ def _write_contract(tmp_path: Path, *, revision: str = "a" * 40, tag: str = "77.
     return application_set, chart_root
 
 
-def test_accepts_pinned_revision_and_resolving_immutable_override(tmp_path: Path) -> None:
+def test_accepts_pinned_revision_and_resolving_immutable_override(
+    tmp_path: Path,
+) -> None:
     application_set, chart_root = _write_contract(tmp_path)
-    assert all(finding.status == "PASS" for finding in validate_contract(application_set, chart_root))
+    assert all(
+        finding.status == "PASS"
+        for finding in validate_contract(application_set, chart_root)
+    )
 
 
 def test_rejects_branch_revision(tmp_path: Path) -> None:
     application_set, chart_root = _write_contract(tmp_path, revision="main")
     findings = validate_contract(application_set, chart_root)
-    assert any(finding.control == "gitops.pinned-revision" and finding.status == "FAIL" for finding in findings)
+    assert any(
+        finding.control == "gitops.pinned-revision" and finding.status == "FAIL"
+        for finding in findings
+    )
 
 
 def test_rejects_floating_override_tag(tmp_path: Path) -> None:
     application_set, chart_root = _write_contract(tmp_path, tag="latest")
     findings = validate_contract(application_set, chart_root)
-    assert any(finding.control == "gitops.immutable-image-tag" and finding.status == "FAIL" for finding in findings)
+    assert any(
+        finding.control == "gitops.immutable-image-tag" and finding.status == "FAIL"
+        for finding in findings
+    )
+
+
+def test_hydrated_images_reject_legacy_registry_repository_and_tag(
+    tmp_path: Path,
+) -> None:
+    values_file = tmp_path / "values.yaml"
+    values_file.write_text(
+        yaml.safe_dump(
+            {
+                "global": {
+                    "services": {
+                        "chartedImages": {
+                            "legacy": {
+                                "image": "korenetsaacr.azurecr.io/umbrella/api:prod"
+                            }
+                        }
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    failed_controls = {
+        finding.control
+        for finding in validate_hydrated_images(values_file)
+        if finding.status == "FAIL"
+    }
+
+    assert failed_controls == {
+        "gitops.hydrated-registry",
+        "gitops.retired-image-repository",
+        "gitops.hydrated-image-reference",
+    }
+
+
+def test_production_hydrated_images_pass_policy() -> None:
+    values_file = (
+        REPO_ROOT / "deploy/korenet-prod/charts/korenet-umbrella/values.hydrated.yaml"
+    )
+    assert all(
+        finding.status == "PASS" for finding in validate_hydrated_images(values_file)
+    )
 
 
 def test_application_set_targets_only_in_cluster_akskoreneet() -> None:
-    application_set_path = REPO_ROOT / "deploy/korenet-prod/gitops/argocd-appset-multicluster.yaml"
+    application_set_path = (
+        REPO_ROOT / "deploy/korenet-prod/gitops/argocd-appset-multicluster.yaml"
+    )
     application_set = yaml.safe_load(application_set_path.read_text(encoding="utf-8"))
 
     elements = application_set["spec"]["generators"][0]["list"]["elements"]
@@ -77,7 +144,10 @@ def test_application_set_targets_only_in_cluster_akskoreneet() -> None:
         }
     ]
     application_set_text = application_set_path.read_text(encoding="utf-8")
-    assert all(cluster_name not in application_set_text for cluster_name in RETIRED_CLUSTER_NAMES)
+    assert all(
+        cluster_name not in application_set_text
+        for cluster_name in RETIRED_CLUSTER_NAMES
+    )
 
 
 def test_argocd_bootstrap_has_no_retired_cluster_registration() -> None:
@@ -87,8 +157,12 @@ def test_argocd_bootstrap_has_no_retired_cluster_registration() -> None:
 
     inputs = workflow[True]["workflow_dispatch"]["inputs"]
     assert inputs["cluster_target"]["options"] == ["akskoreneet"]
-    step_names = [step.get("name") for step in workflow["jobs"]["bootstrap-argocd"]["steps"]]
+    step_names = [
+        step.get("name") for step in workflow["jobs"]["bootstrap-argocd"]["steps"]
+    ]
     assert "Register remote AKS clusters with ArgoCD" not in step_names
     assert "REMOTE_CLUSTERS" not in workflow_text
     assert "argocd cluster add" not in workflow_text
-    assert all(cluster_name not in workflow_text for cluster_name in RETIRED_CLUSTER_NAMES)
+    assert all(
+        cluster_name not in workflow_text for cluster_name in RETIRED_CLUSTER_NAMES
+    )
