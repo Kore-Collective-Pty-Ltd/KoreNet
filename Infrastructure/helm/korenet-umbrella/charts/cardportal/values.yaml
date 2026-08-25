@@ -99,17 +99,17 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: AZURE_AD_TENANT_ID
+        key: azure-tenant-id
   - name: AZURE_AD_CLIENT_ID
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: AZURE_AD_CLIENT_ID
+        key: azure-client-id
   - name: AZURE_AD_CLIENT_SECRET
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: AZURE_AD_CLIENT_SECRET
+        key: azure-client-secret
   - name: KORECARD_API_URL
     value: https://korecard.korenet.cloud
   - name: QUANTUM_API_URL
