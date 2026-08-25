@@ -6,7 +6,7 @@ image:
 service:
   type: ClusterIP
   port: 5031
-  targetPort: 5031
+  targetPort: 8080
   name: http
 ingress:
   enabled: true
