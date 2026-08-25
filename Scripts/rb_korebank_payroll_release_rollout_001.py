@@ -45,8 +45,14 @@ TARGETS = (
         "default",
         "banking-portal",
         "banking-portal",
-        ("korenetsacr.azurecr.io/banking-portal",),
-        ("korenetsacr.azurecr.io/banking-portal",),
+        (
+            "korenetsacr.azurecr.io/banking-portal",
+            "korenetsacr.azurecr.io/korebank-portal",
+        ),
+        (
+            "korenetsacr.azurecr.io/banking-portal",
+            "korenetsacr.azurecr.io/korebank-portal",
+        ),
         "korebank.korenet.cloud",
     ),
     Target(
@@ -195,8 +201,6 @@ def validate_parameters(
             raise RunbookError(
                 f"rollbackImages.{key} is not an approved immutable digest"
             )
-        if images[key] == rollback[key]:
-            raise RunbookError(f"images.{key} must differ from its rollback image")
     if parameters.get("rollbackOnFailure") is not True:
         raise RunbookError("rollbackOnFailure must be true")
     if not re.fullmatch(r"[a-f0-9]{40}", str(parameters.get("sourceCommit") or "")):
@@ -342,6 +346,11 @@ def rollout(
     for target in TARGETS:
         document = deployment(runner, target)
         ready = require_fully_ready(document, target)
+        no_op = images[target.key] == rollback[target.key]
+        if no_op and deployment_image(document, target) != images[target.key]:
+            raise RunbookError(
+                f"no-op target is not the current deployment image: {target.key}"
+            )
         if not ready_pod_attests(runner, target, rollback[target.key]):
             raise RunbookError(
                 f"rollback image is not attested by a Ready pod: {target.key}"
@@ -352,13 +361,22 @@ def rollout(
             raise RunbookError(
                 f"public route is unhealthy before rollout: {target.host} HTTP {status}"
             )
-        evidence.append({"target": target.key, "ready": ready, "httpStatus": status})
+        evidence.append(
+            {
+                "target": target.key,
+                "ready": ready,
+                "httpStatus": status,
+                "noOp": no_op,
+            }
+        )
     if not execute:
         return {"mode": "DRY_RUN", "evidence": evidence}
 
     changed: list[Target] = []
     try:
         for target in TARGETS:
+            if images[target.key] == rollback[target.key]:
+                continue
             set_image(runner, target, images[target.key], dry_run=False)
             changed.append(target)
             wait_rollout(runner, target)
