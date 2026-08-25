@@ -30,6 +30,11 @@ def test_umbrella_keeps_cardportal_routing_without_duplicate_controller() -> Non
     assert "name: cardportal" in rendered
     assert "kind: Deployment" not in rendered
     assert "kind: HorizontalPodAutoscaler" not in rendered
+    documents = [document for document in yaml.safe_load_all(rendered) if document]
+    assert documents
+    assert all(
+        "apiVersion" in document and "kind" in document for document in documents
+    )
 
 
 def test_standalone_cardportal_still_renders_its_workload() -> None:
