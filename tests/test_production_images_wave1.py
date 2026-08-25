@@ -1,3 +1,5 @@
+import shutil
+import subprocess
 from pathlib import Path
 
 import yaml
@@ -17,6 +19,10 @@ def test_ledger_chart_supports_immutable_digest_and_minimal_secrets():
         / "Infrastructure/helm/korenet-umbrella/charts/ledger-dashboard/templates/deployment.yaml"
     ).read_text()
     assert "digest" in values["image"]
+    assert values["image"]["tag"] == ""
+    assert values["image"]["digest"] == (
+        "sha256:cc6e49d5fd090fe7390b0b65903799216b4aa246fe393ce26a99ca1a78c40384"
+    )
     assert "@{{ .Values.image.digest }}" in deployment
     for forbidden in (
         "AZURE_CLIENT_SECRET",
@@ -28,6 +34,36 @@ def test_ledger_chart_supports_immutable_digest_and_minimal_secrets():
         assert forbidden not in deployment
     assert "AUTH_SESSION_SECRET" in deployment
     assert "KORENET_JWT_SECRET" in deployment
+
+
+def test_retired_umbrella_workloads_do_not_render_by_default():
+    helm = shutil.which("helm")
+    assert helm is not None, "helm is required for chart policy tests"
+    chart = ROOT / "Infrastructure/helm/umbrella-controlplane"
+    rendered = subprocess.run(
+        [helm, "template", "umbrella", str(chart)],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+
+    for kind in (
+        "Deployment",
+        "Service",
+        "CronJob",
+        "Ingress",
+        "HorizontalPodAutoscaler",
+        "PodDisruptionBudget",
+    ):
+        assert f"kind: {kind}\n" not in rendered
+    for workload in (
+        "umbrella-api",
+        "umbrella-dashboard",
+        "umbrella-evidence-worker",
+        "umbrella-pdf-renderer",
+        "umbrella-snapshotter",
+    ):
+        assert workload not in rendered
 
 
 def test_ledger_build_is_manual_oidc_build_only():
