@@ -3465,7 +3465,9 @@ teams-approval-integration:
   enabled: true
   replicaCount: 2
   image:
-    repository: korenetsacr.azurecr.io/korenet-api
+    repository: korenetsacr.azurecr.io/korenet/approvals-host
+    # Populated only from a validated RB-TEAMS-APPROVALS-IMAGE-BUILD-001 receipt.
+    digest: ""
     tag: deploy-20260613-prime-infinity
     pullPolicy: Always
   serviceAccount:
