@@ -5,6 +5,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "deploy/k8s/tier-one-trading/deployment.yaml"
 KORETRADEX_INGRESS = ROOT / "clients/kcm1-trading/ingress.yaml"
+LEGACY_INGRESS = ROOT / "ops/ingress/trading.korenet.cloud.yaml"
 
 
 def load_documents(path: Path):
@@ -23,6 +24,11 @@ def test_manifest_owns_exact_tier_one_host_with_dedicated_service():
         == "tier-one-trading"
     )
     assert service["metadata"]["name"] == "tier-one-trading"
+
+
+def test_legacy_trading_ingress_no_longer_defines_a_duplicate_route():
+    assert load_documents(LEGACY_INGRESS) == []
+    assert "deploy/k8s/tier-one-trading/deployment.yaml" in LEGACY_INGRESS.read_text()
 
 
 def test_ingress_keeps_m365_callback_on_the_login_replica():
@@ -69,7 +75,7 @@ def test_deployment_is_immutable_nonroot_and_resource_bounded():
     assert container["resources"]["requests"]
     assert container["resources"]["limits"]
     assert container["readinessProbe"]["httpGet"]["path"] == "/readyz"
-    assert container["livenessProbe"]["httpGet"]["path"] == "/health"
+    assert container["livenessProbe"]["httpGet"]["path"] == "/healthz"
 
 
 def test_fanout_uses_workload_identity_and_key_vault_csi():

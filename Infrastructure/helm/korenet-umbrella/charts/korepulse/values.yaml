@@ -26,13 +26,15 @@ securityContext:
 service:
   type: ClusterIP
   http:
-    port: 8080
-    targetPort: 8080
+    port: 8081
+    targetPort: 8081
   grpc:
     port: 50051
     targetPort: 50051
 ingress:
   enabled: true
+  ownerNamespace: korenet
+  ownerRelease: korenet-akskoreneet
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
@@ -52,7 +54,7 @@ ingress:
     service:
       name: '{{ include "korepulse.fullname" . }}'
       port:
-        number: 8080
+        number: 8081
 resources:
   limits:
     cpu: 500m
@@ -72,7 +74,7 @@ env:
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: ASPNETCORE_URLS
-    value: http://+:8080
+    value: http://+:8081
   - name: Orchestration__WorkflowEnabled
     value: 'true'
   - name: Orchestration__MaxConcurrent
@@ -306,7 +308,7 @@ livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/live
-    port: 8080
+    port: 8081
   initialDelaySeconds: 3
   periodSeconds: 5
 omniversalIntegration:

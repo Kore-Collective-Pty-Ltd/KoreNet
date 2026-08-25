@@ -274,6 +274,7 @@ $Tools = @(
     @{ Key='site-health'; Tool='Site Health'; Domain='Publication'; Priority=1; Strategy='http'; Hosts=@('one','portal','bank'); Paths=@('/health','/healthz','/') ; Note='site health endpoint' }
     @{ Key='api-health'; Tool='API Health'; Domain='Publication'; Priority=1; Strategy='http'; Hosts=@('api','korenet-api','mcp-fabric-proxy'); Paths=@('/health','/healthz','/readyz') ; Note='API health endpoint' }
     @{ Key='service-availability-monitoring'; Tool='Service Availability Monitoring'; Domain='Publication'; Priority=1; Strategy='cluster'; Note='ready deployment availability across namespaces' }
+        @{ Key='tier-one-trading-health'; Tool='Tier One Trading Health'; Domain='Trading'; Priority=1; Strategy='http'; Hosts=@('trading.korenet.cloud'); Paths=@('/healthz'); Expect=@(200); Note='dedicated Tier One Trading liveness contract' }
 
   # -- Priority 1: KCM1 / Payroll (HIGHEST) --
   @{ Key='kcm1-health';            Tool='KCM1 Health';                 Domain='KCM1';     Priority=1; Strategy='http'; Hosts=@('kcm1','kcm1-launch','kcm1-portal'); Paths=@('/health','/healthz','/') ; Note='KCM1 launch/financial platform' }
