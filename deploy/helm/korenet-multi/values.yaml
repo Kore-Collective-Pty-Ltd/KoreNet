@@ -5,11 +5,11 @@
 #   values.tier2.yaml     → akskoreneet-SouithAfricaNorth
 #   values.universal.yaml → ALL 41 clusters
 #   values.production.yaml → :7.7.7 image tag override
-# ACR: korenetsaacr.azurecr.io (NOTE: double-a, not korenetsacr)
+# ACR: canonical KoreNet production registry
 # Image tag: 7.7.7 everywhere, no exceptions
 
 global:
-  registry: korenetsaacr.azurecr.io
+  registry: korenetsacr.azurecr.io
   imageTag: "7.7.7"
   namespace: korenet
   imagePullPolicy: IfNotPresent
