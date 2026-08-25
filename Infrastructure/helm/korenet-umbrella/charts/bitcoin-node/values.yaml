@@ -60,6 +60,9 @@ bitcoin:
   dbCache: 32768
   maxMempool: 16384
   maxConnections: 250
+vectorZuluJwt:
+  secretName: korenet-secrets
+  secretKey: VECTOR_ZULU_JWT_SECRET
 militaryGradeSecurity:
   enabled: true
   zeroTrust:
