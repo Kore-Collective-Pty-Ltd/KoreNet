@@ -1,4 +1,5 @@
 replicaCount: 1
+workloadEnabled: true
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
