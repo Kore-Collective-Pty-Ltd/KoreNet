@@ -158,6 +158,74 @@ def test_kma_legacy_admin_portal_digest_is_rollback_only() -> None:
         module.validate_parameters(value)
 
 
+def test_korebank_dedicated_repository_is_approved() -> None:
+    value = parameters()
+    value["images"]["korebank"] = digest("korenetsacr.azurecr.io/korebank-portal", "d")
+    value["rollbackImages"]["korebank"] = digest(
+        "korenetsacr.azurecr.io/korebank-portal", "e"
+    )
+
+    module.validate_parameters(value)
+
+
+def test_already_current_target_is_an_attested_no_op() -> None:
+    value = parameters()
+    value["images"] = dict(value["rollbackImages"])
+    images, rollback = module.validate_parameters(value)
+    set_calls: list[list[str]] = []
+    runner = fake_runner_factory(rollback)
+
+    def recording_runner(args: list[str]) -> subprocess.CompletedProcess[str]:
+        if "set" in args and "image" in args and "--dry-run=server" not in args:
+            set_calls.append(args)
+        return runner(args)
+
+    result = module.rollout(
+        images,
+        rollback,
+        execute=True,
+        runner=recording_runner,
+        probe=lambda _: 200,
+    )
+
+    assert result["mode"] == "EXECUTE"
+    assert (
+        next(item for item in result["evidence"] if item["target"] == "korebank")[
+            "noOp"
+        ]
+        is True
+    )
+    assert not any("deployment/banking-portal" in call for call in set_calls)
+
+
+def test_no_op_rejects_deployment_image_mismatch() -> None:
+    value = parameters()
+    value["images"]["korebank"] = value["rollbackImages"]["korebank"]
+    images, rollback = module.validate_parameters(value)
+    runner = fake_runner_factory(rollback)
+
+    def mismatched_runner(args: list[str]) -> subprocess.CompletedProcess[str]:
+        result = runner(args)
+        if "deployment" in args and args[-2:] == ["-o", "json"]:
+            document = json.loads(result.stdout)
+            name = args[args.index("deployment") + 1]
+            if name == "banking-portal":
+                document["spec"]["template"]["spec"]["containers"][0]["image"] = digest(
+                    "korenetsacr.azurecr.io/banking-portal", "f"
+                )
+                return completed(args, json.dumps(document))
+        return result
+
+    with pytest.raises(module.RunbookError, match="no-op target is not the current"):
+        module.rollout(
+            images,
+            rollback,
+            execute=False,
+            runner=mismatched_runner,
+            probe=lambda _: 200,
+        )
+
+
 def test_execute_rolls_back_changed_targets_in_reverse_order() -> None:
     value = parameters()
     images, rollback = module.validate_parameters(value)
