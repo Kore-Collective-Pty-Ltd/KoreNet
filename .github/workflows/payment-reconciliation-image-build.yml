@@ -67,7 +67,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          dotnet restore PaymentReconciliation.Module.Tests/PaymentReconciliation.Module.Tests.csproj
+          dotnet restore PaymentReconciliation.Module.Tests/PaymentReconciliation.Module.Tests.csproj \
+            --locked-mode
           dotnet build PaymentReconciliation.Module.Tests/PaymentReconciliation.Module.Tests.csproj \
             --configuration Release --no-restore
           dotnet test PaymentReconciliation.Module.Tests/PaymentReconciliation.Module.Tests.csproj \
@@ -78,7 +79,7 @@ jobs:
         run: |
           set -euo pipefail
           dotnet list PaymentReconciliation.Module.Tests/PaymentReconciliation.Module.Tests.csproj package \
-            --vulnerable --include-transitive --format json \
+            --vulnerable --include-transitive --format json --no-restore \
             > "${RUNNER_TEMP}/payment-reconciliation-nuget-audit.json"
           python - <<'PY'
           import json

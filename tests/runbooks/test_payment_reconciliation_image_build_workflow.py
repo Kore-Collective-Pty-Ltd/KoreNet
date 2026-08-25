@@ -32,9 +32,11 @@ def test_workflow_has_build_test_and_vulnerability_gates() -> None:
     text = WORKFLOW.read_text(encoding="utf-8")
 
     assert "dotnet restore PaymentReconciliation.Module.Tests/" in text
+    assert "--locked-mode" in text
     assert "dotnet build PaymentReconciliation.Module.Tests/" in text
     assert "dotnet test PaymentReconciliation.Module.Tests/" in text
     assert "--vulnerable --include-transitive --format json" in text
+    assert "--no-restore" in text
     assert "Vulnerable NuGet packages block PaymentReconciliation build" in text
     assert '--file PaymentReconciliation.Module/Dockerfile' in text
     assert '--image "paymentreconciliation:${SOURCE_SHA}"' in text
