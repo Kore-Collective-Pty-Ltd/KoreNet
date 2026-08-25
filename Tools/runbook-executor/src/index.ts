@@ -248,6 +248,8 @@ const SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID =
 const SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-POSTGRES-INFRA-001';
 const GLOBALPIPELINES_IMAGE_BUILD_RUNBOOK_ID = 'RB-GLOBALPIPELINES-IMAGE-BUILD-001';
+const PAYMENT_RECONCILIATION_IMAGE_BUILD_RUNBOOK_ID =
+  'RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001';
 const KOREBANK_PAYROLL_IMAGES_BUILD_RUNBOOK_ID = 'RB-KOREBANK-PAYROLL-IMAGES-BUILD-001';
 const MISSING_IMAGE_REMEDIATION_RUNBOOK_ID = 'RB-MISSING-IMAGE-REMEDIATION-001';
 const OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID =
@@ -3414,6 +3416,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Dispatches only globalpipelines-image-build.yml for the exact current main SHA, waits for success, and verifies the immutable digest receipt. It cannot deploy either image.',
   },
   {
+    runbookId: PAYMENT_RECONCILIATION_IMAGE_BUILD_RUNBOOK_ID,
+    title: 'PaymentReconciliation Image Build Only',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_PAYMENT_RECONCILIATION_IMAGE_BUILD',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['sourceSha', 'executionIntentObject'],
+    optionalParams: ['execute', 'timeoutSeconds'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Builds the exact-current-main PaymentReconciliation image, validates a correlation-bound immutable digest receipt, and exposes no deployment API.',
+  },
+  {
     runbookId: KOREBANK_PAYROLL_IMAGES_BUILD_RUNBOOK_ID,
     title: 'KoreBank Payroll Seven Images Build Only',
     registered: true,
@@ -5245,6 +5270,24 @@ function createMcpServer(): McpServer {
               approvalEnvelopeRequired: true,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Dispatches one correlation-bound build-only workflow for the exact current main SHA and verifies its immutable digest receipt. No deployment API is available.',
+            },
+            {
+              runbookId: PAYMENT_RECONCILIATION_IMAGE_BUILD_RUNBOOK_ID,
+              title: 'PaymentReconciliation Image Build Only',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_payment_reconciliation_image_build_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001',
+              requiredParams: ['sourceSha', 'executionIntentObject'],
+              optionalParams: ['execute', 'timeoutSeconds'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              deploymentPerformed: false,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Dispatches one exact-current-main build-only workflow and verifies the immutable PaymentReconciliation digest. No deployment API is available.',
             },
             {
               runbookId: KOREBANK_PAYROLL_IMAGES_BUILD_RUNBOOK_ID,
@@ -7556,6 +7599,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review GlobalPipelines image-build diagnostics.`);
+      }
+    } else if (runbookId === PAYMENT_RECONCILIATION_IMAGE_BUILD_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_payment_reconciliation_image_build_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review PaymentReconciliation image-build diagnostics.`);
       }
     } else if (runbookId === KOREBANK_PAYROLL_IMAGES_BUILD_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(
