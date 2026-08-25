@@ -17,8 +17,8 @@ type Case = {
   verificationUrls: string[];
 };
 
-const KCM2_REVIEWED_SOURCE = '6739a9f2be804159b8509af37e34f1f42de1f7b0';
-const KCM2_REVIEWED_IMAGE = 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:b451e749607ef3b0f6052669d51e87dcce341dab38c597d0d0378f90a43703b6';
+const KCM2_REVIEWED_SOURCE = '7efff63a34ceb607679df275a69f0e8131195752';
+const KCM2_REVIEWED_IMAGE = 'korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:416b3d501fd4bb6e7c224a1d067429a0af9d196ff21e79bd440340ccb69a3d8d';
 
 const cases: Case[] = [
   {
