@@ -3,6 +3,6 @@
 # Always applied last in the -f chain so it wins over any other tag.
 
 global:
-  registry: korenetsaacr.azurecr.io
+  registry: korenetsacr.azurecr.io
   imageTag: "7.7.7"
   imagePullPolicy: IfNotPresent
