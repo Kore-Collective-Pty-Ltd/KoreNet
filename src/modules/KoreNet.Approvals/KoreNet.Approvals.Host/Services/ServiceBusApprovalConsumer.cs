@@ -9,9 +9,8 @@ using Microsoft.Extensions.Options;
 namespace KoreNet.Approvals.Host.Services;
 
 /// <summary>
-/// Background consumer that drains the <c>korenet-approvals</c> Service Bus topic
-/// (<c>approval-service</c> subscription) and dispatches each message to
-/// <see cref="IApprovalsService"/>.
+/// Background consumer that drains the canonical <c>korenet-graph-events</c> Service Bus
+/// topic and maps eligible Graph notifications into approval requests.
 ///
 /// Peek-lock discipline: every message is explicitly completed, abandoned (transient
 /// failure → redelivery) or dead-lettered (poison / business-rule violation). Errors are
@@ -31,6 +30,8 @@ public sealed class ServiceBusApprovalConsumer : BackgroundService
 
     private readonly ApprovalsConsumerOptions _options;
     private readonly IServiceScopeFactory _scopeFactory;
+    private readonly GraphApprovalMapper _graphMapper;
+    private readonly ApprovalsConsumerHealthState _healthState;
     private readonly ILogger<ServiceBusApprovalConsumer> _logger;
 
     private ServiceBusClient? _client;
@@ -39,10 +40,14 @@ public sealed class ServiceBusApprovalConsumer : BackgroundService
     public ServiceBusApprovalConsumer(
         IOptions<ApprovalsConsumerOptions> options,
         IServiceScopeFactory scopeFactory,
+        GraphApprovalMapper graphMapper,
+        ApprovalsConsumerHealthState healthState,
         ILogger<ServiceBusApprovalConsumer> logger)
     {
         _options = options.Value;
         _scopeFactory = scopeFactory;
+        _graphMapper = graphMapper;
+        _healthState = healthState;
         _logger = logger;
     }
 
@@ -50,14 +55,21 @@ public sealed class ServiceBusApprovalConsumer : BackgroundService
     {
         if (string.IsNullOrWhiteSpace(_options.ConnectionString))
         {
-            _logger.LogWarning(
-                "ApprovalsConsumer dormant: no Service Bus connection string configured (topic={Topic}, subscription={Subscription}).",
+            _healthState.MarkFailed("Service Bus connection string is not configured.");
+            _logger.LogError(
+                "ApprovalsConsumer unavailable: no Service Bus connection string configured (topic={Topic}, subscription={Subscription}).",
                 _options.TopicName, _options.SubscriptionName);
             return;
         }
 
+        _healthState.MarkStarting();
         try
         {
+            using (var scope = _scopeFactory.CreateScope())
+            {
+                ApprovalsConsumerDependencies.Validate(scope.ServiceProvider);
+            }
+
             _client = new ServiceBusClient(_options.ConnectionString);
             _processor = _client.CreateProcessor(_options.TopicName, _options.SubscriptionName, new ServiceBusProcessorOptions
             {
@@ -71,6 +83,7 @@ public sealed class ServiceBusApprovalConsumer : BackgroundService
             _processor.ProcessErrorAsync += OnProcessorErrorAsync;
 
             await _processor.StartProcessingAsync(stoppingToken);
+            _healthState.MarkReady();
             _logger.LogInformation(
                 "ApprovalsConsumer started: topic={Topic}, subscription={Subscription}, maxConcurrent={MaxConcurrent}.",
                 _options.TopicName, _options.SubscriptionName, _options.MaxConcurrentCalls);
@@ -83,10 +96,9 @@ public sealed class ServiceBusApprovalConsumer : BackgroundService
         }
         catch (Exception ex)
         {
-            // A background worker must never take down the host (which also serves the API).
-            // Log, route the error, and go dormant.
+            _healthState.MarkFailed(ex.GetType().Name);
             _logger.LogCritical(ex,
-                "ApprovalsConsumer failed to start; going dormant. Host stays up. Topic={Topic}, subscription={Subscription}.",
+                "ApprovalsConsumer failed to start. Readiness is failing. Topic={Topic}, subscription={Subscription}.",
                 _options.TopicName, _options.SubscriptionName);
             await PublishErrorAsync(
                 ErrorCodes.UnhandledException,
@@ -99,15 +111,31 @@ public sealed class ServiceBusApprovalConsumer : BackgroundService
 
     private async Task OnMessageAsync(ProcessMessageEventArgs args)
     {
+        _healthState.MarkReady();
         var message = args.Message;
         var correlationId = message.CorrelationId is { Length: > 0 }
             ? message.CorrelationId
             : message.MessageId;
 
-        EventEnvelope? envelope;
+        EventEnvelope? envelope = null;
+        GraphBusEnvelope? graphEnvelope = null;
+        var rawBody = message.Body.ToString();
         try
         {
-            envelope = JsonSerializer.Deserialize<EventEnvelope>(message.Body.ToString(), JsonOptions);
+            using var document = JsonDocument.Parse(rawBody);
+            var root = document.RootElement;
+            var isGraphEnvelope = root.TryGetProperty("topic", out var topic)
+                && topic.ValueKind == JsonValueKind.String
+                && string.Equals(topic.GetString(), "korenet-graph-events", StringComparison.Ordinal);
+
+            if (isGraphEnvelope)
+            {
+                graphEnvelope = JsonSerializer.Deserialize<GraphBusEnvelope>(rawBody, JsonOptions);
+            }
+            else
+            {
+                envelope = JsonSerializer.Deserialize<EventEnvelope>(rawBody, JsonOptions);
+            }
         }
         catch (JsonException ex)
         {
@@ -115,13 +143,13 @@ public sealed class ServiceBusApprovalConsumer : BackgroundService
             return;
         }
 
-        if (envelope is null || string.IsNullOrWhiteSpace(envelope.Type))
+        if (graphEnvelope is null && (envelope is null || string.IsNullOrWhiteSpace(envelope.Type)))
         {
             await DeadLetterAsync(args, "missing-type", null, correlationId);
             return;
         }
 
-        var type = envelope.Type.Trim();
+        var type = graphEnvelope is null ? envelope!.Type.Trim() : $"graph.{graphEnvelope.ChangeType}";
         using var logScope = _logger.BeginScope(new Dictionary<string, object>
         {
             ["correlationId"] = correlationId,
@@ -156,7 +184,38 @@ public sealed class ServiceBusApprovalConsumer : BackgroundService
 
             var approvals = scope.ServiceProvider.GetRequiredService<IApprovalsService>();
 
-            var handled = await ApprovalMessageDispatcher.DispatchAsync(type, envelope, approvals, correlationId, args.CancellationToken);
+            bool handled;
+            if (graphEnvelope is not null)
+            {
+                var notification = graphEnvelope.ToNotification(rawBody);
+                var request = _graphMapper.Map(notification);
+                if (request is null)
+                {
+                    await MarkProcessedAsync(scope.ServiceProvider, idempotencyKey, correlationId, args.CancellationToken);
+                    await args.CompleteMessageAsync(message, args.CancellationToken);
+                    _logger.LogInformation("Graph notification intentionally filtered: type={EventType}.", type);
+                    return;
+                }
+
+                await approvals.RequestApprovalAsync(
+                    request.TenantId,
+                    request.SubjectType,
+                    request.SubjectId,
+                    request.PolicyKey,
+                    request.RequestedBy,
+                    request.RequestPayloadJson,
+                    correlationId,
+                    request.ExpiresAt,
+                    ApprovalMessageDispatcher.ConsumerActor,
+                    args.CancellationToken);
+                handled = true;
+            }
+            else
+            {
+                handled = await ApprovalMessageDispatcher.DispatchAsync(
+                    type, envelope!, approvals, correlationId, args.CancellationToken);
+            }
+
             if (!handled)
             {
                 await DeadLetterAsync(args, "unknown-type", null, correlationId);
@@ -202,12 +261,18 @@ public sealed class ServiceBusApprovalConsumer : BackgroundService
             cancellationToken: args.CancellationToken);
     }
 
-    private Task OnProcessorErrorAsync(ProcessErrorEventArgs args)
+    private async Task OnProcessorErrorAsync(ProcessErrorEventArgs args)
     {
+        _healthState.MarkFailed(args.Exception.GetType().Name);
         _logger.LogError(args.Exception,
             "ApprovalsConsumer processor error: source={ErrorSource}, entity={EntityPath}.",
             args.ErrorSource, args.EntityPath);
-        return Task.CompletedTask;
+        await PublishErrorAsync(
+            ErrorCodes.UnhandledException,
+            args.Exception.Message,
+            $"processor-{Guid.NewGuid():N}",
+            ErrorSeverity.Error,
+            CancellationToken.None);
     }
 
     private async Task PublishErrorAsync(
@@ -216,11 +281,7 @@ public sealed class ServiceBusApprovalConsumer : BackgroundService
         try
         {
             using var scope = _scopeFactory.CreateScope();
-            var publisher = scope.ServiceProvider.GetService<IEventPublisher>();
-            if (publisher is null)
-            {
-                return; // eventing not wired; structured log above is the record of record
-            }
+            var publisher = scope.ServiceProvider.GetRequiredService<IEventPublisher>();
 
             var error = new ErrorEvent
             {
@@ -234,8 +295,10 @@ public sealed class ServiceBusApprovalConsumer : BackgroundService
         }
         catch (Exception ex)
         {
-            // Error-publishing failure must not crash the consumer loop.
-            _logger.LogError(ex, "Failed to publish approval consumer error event. CorrelationId={CorrelationId}", correlationId);
+            _healthState.MarkFailed($"error-publisher:{ex.GetType().Name}");
+            _logger.LogCritical(ex,
+                "Failed to publish required approval consumer error event. CorrelationId={CorrelationId}",
+                correlationId);
         }
     }
 
@@ -298,43 +361,30 @@ public sealed class ServiceBusApprovalConsumer : BackgroundService
     }
 
     /// <summary>
-    /// Returns true when this message has already been fully processed. Uses the optional
-    /// <see cref="IIdempotencyStore"/>; when it is not registered, dedupe is disabled and this
-    /// returns false. Store failures fail OPEN (proceed) so a store outage cannot silently drop
-    /// approvals — the structured log is the record of record.
+    /// Returns true when this message has already been fully processed. Missing stores and
+    /// store failures throw so the message is abandoned for retry rather than processed.
     /// </summary>
     private async Task<bool> AlreadyProcessedAsync(IServiceProvider sp, string idempotencyKey, string correlationId, CancellationToken ct)
     {
-        var store = sp.GetService<IIdempotencyStore>();
-        if (store is null)
-        {
-            return false;
-        }
-
         try
         {
-            return await store.IsCompleteAsync(idempotencyKey, ct);
+            return await ApprovalsConsumerDependencies.IsCompleteAsync(sp, idempotencyKey, ct);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex,
-                "Idempotency check failed (failing open, will process). Key={IdempotencyKey}, CorrelationId={CorrelationId}",
+                "Idempotency check failed; approval processing is blocked. Key={IdempotencyKey}, CorrelationId={CorrelationId}",
                 idempotencyKey, correlationId);
-            return false;
+            throw;
         }
     }
 
     /// <summary>
     /// Records that this message has been fully processed so a redelivery is skipped.
-    /// No-op when the optional <see cref="IIdempotencyStore"/> is not registered.
     /// </summary>
     private async Task MarkProcessedAsync(IServiceProvider sp, string idempotencyKey, string correlationId, CancellationToken ct)
     {
-        var store = sp.GetService<IIdempotencyStore>();
-        if (store is null)
-        {
-            return;
-        }
+        var store = sp.GetRequiredService<IIdempotencyStore>();
 
         try
         {
@@ -345,11 +395,13 @@ public sealed class ServiceBusApprovalConsumer : BackgroundService
             _logger.LogError(ex,
                 "Idempotency mark-complete failed. Key={IdempotencyKey}, CorrelationId={CorrelationId}",
                 idempotencyKey, correlationId);
+            throw;
         }
     }
 
     public override async Task StopAsync(CancellationToken cancellationToken)
     {
+        _healthState.MarkStopped();
         if (_processor is not null)
         {
             await _processor.StopProcessingAsync(cancellationToken);
