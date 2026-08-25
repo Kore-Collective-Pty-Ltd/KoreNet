@@ -29,7 +29,7 @@ spec:
         repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
         # Immutable repair release validated by full Helm render and API-server
         # dry-runs. Never point this fleet ApplicationSet at a moving branch.
-        targetRevision: 161b77524ee37567a9b763935feaa788acfd1358
+        targetRevision: 929116a80008357956a6983b90c173a4f6393d9f
         path: Infrastructure/helm/korenet-umbrella
         helm:
           valueFiles:
@@ -50,6 +50,10 @@ spec:
               value: "77.7.39"
             - name: kore-diplomat.image.tag
               value: "77.7.39"
+            - name: sentinel-enforce.service.http.targetPort
+              value: "80"
+            - name: microsoftfabric-integration.serviceAccount.workloadIdentityClientId
+              value: "153559a8-cfd1-4b80-b370-44b03a2ba721"
       ignoreDifferences:
         - group: ""
           kind: Secret
@@ -57,6 +61,12 @@ spec:
           namespace: korenet
           jsonPointers:
             - /data
+        - group: apps
+          kind: Deployment
+          name: korenet-akskoreneet-diplomat
+          namespace: korenet-umbrella
+          jqPathExpressions:
+            - .spec.template.spec.containers[] | select(.name == "diplomat").env
       syncPolicy:
         automated:
           prune: false
