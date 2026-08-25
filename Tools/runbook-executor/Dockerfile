@@ -79,6 +79,8 @@ COPY config/pipeline-project-domain-map.yaml ./config/pipeline-project-domain-ma
 COPY config/fleet/service-inventory.option3.yaml ./config/fleet/service-inventory.option3.yaml
 COPY Scripts/rb_koreoracle_image_build_001.py ./Scripts/rb_koreoracle_image_build_001.py
 COPY config/runbooks/RB-KOREORACLE-IMAGE-BUILD-001.yaml ./config/runbooks/RB-KOREORACLE-IMAGE-BUILD-001.yaml
+COPY Scripts/rb_payment_reconciliation_image_build_001.py ./Scripts/rb_payment_reconciliation_image_build_001.py
+COPY config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml ./config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml
 COPY Scripts/rb_koreoracle_repair_001.py ./Scripts/rb_koreoracle_repair_001.py
 COPY Scripts/rb_microsoft_fabric_e2e_001.py ./Scripts/rb_microsoft_fabric_e2e_001.py
 COPY config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml ./config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml
