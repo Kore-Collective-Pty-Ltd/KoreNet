@@ -17,7 +17,8 @@ def test_human_rollout_is_manual_digest_only_and_exact_scope() -> None:
     assert "pull_request" not in workflow[True]
     assert 'DISPATCH_ACTOR_TYPE: ${{ github.event.sender.type }}' in text
     assert 'test "${DISPATCH_ACTOR_TYPE}" = "User"' in text
-    assert "korenetsacr\\.azurecr\\.io/banking-portal@sha256" in text
+    assert "korenetsacr\\.azurecr\\.io/korebank-portal@sha256" in text
+    assert "korenetsacr\\.azurecr\\.io/banking-portal@sha256" not in text
     assert "NAMESPACE: default" in text
     assert "DEPLOYMENT: banking-portal" in text
     assert "CONTAINER: banking-portal" in text
@@ -43,3 +44,5 @@ def test_runbook_matches_current_pipeline_ownership() -> None:
     assert 'get("KoreBank")' in source
     assert '["CRM", "KCM1", "KCM2", "Trading", "NCD"]' in source
     assert 'get("Banking")' not in source
+    assert "korebank-portal@sha256" in source
+    assert "banking-portal@sha256" not in source

@@ -1,8 +1,8 @@
 ﻿#!/usr/bin/env python3
 """
-KoreBank CRM Banking Portal — korebank.korenet.cloud
-===============================================
-Employee-facing personal banking dashboard.
+KoreBank personal finance portal — korebank.korenet.cloud
+=========================================================
+Standalone KoreBank experience for accounts, cards, vaults, and payment reviews.
 
 Sovereign-grade: all data sourced live from the KoreNet API backend.
 No in-memory stores. No hardcoded values. No stubs or fallbacks.
@@ -52,7 +52,7 @@ class _JsonFormatter(logging.Formatter):
         payload: dict = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "level":     record.levelname,
-            "source":    "banking-portal",
+            "source":    "korebank-portal",
             "message":   record.getMessage(),
         }
         extra = getattr(record, "ctx", {})
@@ -63,7 +63,7 @@ class _JsonFormatter(logging.Formatter):
 
 _log_handler = logging.StreamHandler()
 _log_handler.setFormatter(_JsonFormatter())
-logger = logging.getLogger("banking-portal")
+logger = logging.getLogger("korebank-portal")
 logger.setLevel(logging.INFO)
 logger.addHandler(_log_handler)
 logger.propagate = False
@@ -73,7 +73,7 @@ def slog(level: str, msg: str, **ctx: object) -> None:
     """Emit a structured JSON log entry."""
     lvl = getattr(logging, level.upper(), logging.INFO)
     record = logging.LogRecord(
-        name="banking-portal", level=lvl,
+        name="korebank-portal", level=lvl,
         pathname="", lineno=0, msg=msg, args=(), exc_info=None,
     )
     record.ctx = ctx  # type: ignore[attr-defined]
@@ -147,7 +147,7 @@ def _validate_startup_config() -> None:
     missing = [k for k in _REQUIRED_ENV if not os.getenv(k)]
     if missing:
         raise RuntimeError(
-            f"[banking-portal] Refusing to start. Missing required env vars: {', '.join(missing)}"
+            f"[korebank-portal] Refusing to start. Missing required env vars: {', '.join(missing)}"
         )
     slog("info", "startup_config_ok", vars_validated=_REQUIRED_ENV)
 
@@ -286,7 +286,7 @@ class KoreNetClient:
             "x-lick-sig":          sig,
             "x-lick-ts":           str(ts),
             "X-Correlation-ID":    correlation_id or str(uuid.uuid4()),
-            "X-Source":            "banking-portal",
+            "X-Source":            "korebank-portal",
             "Accept":              "application/json",
         }
 
@@ -373,9 +373,9 @@ CORS(
 
 register_auth(
   app,
-  service_name="KoreBank · CRM Banking",
-  brand_name="KOREBANK",
-  tagline="CRM Banking · KCM1 + KCM2",
+  service_name="KoreBank",
+  brand_name="KoreBank",
+  tagline="Your money, clearly connected",
 )
 
 
@@ -618,7 +618,7 @@ def require_auth(f):  # type: ignore[no-untyped-def]
             if request.path.startswith("/api/"):
                 return jsonify({
                     "error": "Forbidden",
-                    "detail": "Your account is not authorized for the banking portal.",
+                    "detail": "Your account is not authorized for KoreBank.",
                     "correlation_id": correlation_id,
                 }), 403
             return render_template_string(
@@ -828,9 +828,11 @@ _BASE_CSS = f"""
 *{{margin:0;padding:0;box-sizing:border-box}}
 body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:{_BRAND_DARK};color:#e6edf3;min-height:100vh}}
 .topbar{{background:{_CARD_BG};border-bottom:1px solid {_BORDER};padding:14px 32px;display:flex;justify-content:space-between;align-items:center}}
-.topbar .brand{{display:flex;align-items:center;gap:14px}}
-.topbar .brand h1{{font-size:18px;color:{_BRAND_GOLD};letter-spacing:3px;font-weight:700}}
-.topbar .brand .badge{{background:linear-gradient(135deg,{_BRAND_GOLD},#a07840);color:#0d1117;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:1px}}
+.topbar .brand{{display:flex;align-items:center;gap:12px}}
+.topbar .brand-mark{{width:34px;height:34px;display:grid;place-items:center;background:{_BRAND_GOLD};color:#0d1117;font:800 18px Georgia,serif;border-radius:6px}}
+.topbar .brand-copy{{display:flex;flex-direction:column;gap:1px}}
+.topbar .brand h1{{font:700 19px Georgia,serif;color:#f4f0e8;letter-spacing:0}}
+.topbar .brand small{{font-size:10px;color:{_TEXT_MUTED};text-transform:uppercase;letter-spacing:1.4px}}
 .topbar .user-area{{display:flex;align-items:center;gap:16px;font-size:13px}}
 .topbar .user-area .auth-tag{{font-size:10px;padding:3px 8px;border-radius:4px;background:#21262d;color:{_TEXT_MUTED};text-transform:uppercase;letter-spacing:1px}}
 .topbar .user-area .auth-tag.mtls{{background:#1b3a20;color:{_GREEN}}}
@@ -903,7 +905,7 @@ tr:last-child td{{border-bottom:none}}
 """
 
 _TOPBAR = f"""<div class="topbar">
-  <div class="brand"><h1>KOREBANK</h1><span class="badge">CRM</span></div>
+  <div class="brand"><span class="brand-mark">K</span><span class="brand-copy"><h1>KoreBank</h1><small>Personal finance</small></span></div>
   <div class="user-area">
     <span style="color:#8b949e">{{{{ user_email }}}}</span>
     <span class="auth-tag {{{{ auth_method }}}}">{{{{ auth_method|upper }}}}</span>
@@ -990,9 +992,9 @@ body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
 <body>
 <div class="wrap">
   <div class="logo">
-    <h1>KOREBANK</h1>
-    <p>CRM Banking · KCM1 + KCM2</p>
-    <div class="badge">KOREBANK ACCESS</div>
+    <h1>KoreBank</h1>
+    <p>Your money, clearly connected</p>
+    <div class="badge">SECURE ACCESS</div>
   </div>
   {{% if error %}}
   <div class="error">
@@ -2082,7 +2084,7 @@ def cards():
 def api_cards_reveal():
     """Step-up gated reveal of the full KoreOne card deal details.
 
-    The banking portal authenticates identity via M365 / session token / JWT /
+    KoreBank authenticates identity via M365 / session token / JWT /
     mTLS (no local password). Revealing the protected card deal therefore
     requires an explicit step-up: the caller must re-confirm their authorized
     email (must match the authenticated session) and acknowledge the audited
@@ -2235,7 +2237,7 @@ def health():
   return jsonify(
     {
       "status": "ok",
-      "service": "banking-portal",
+      "service": "korebank-portal",
       "canonicalHost": CANONICAL_HOST,
       "financialExecution": False,
     }
@@ -2248,7 +2250,7 @@ def site_capabilities():
     return (
         jsonify(
             {
-                "service": "banking-portal",
+                "service": "korebank-portal",
                 "status": "ok",
                 "canonicalHost": CANONICAL_HOST,
                 "pipelineProject": {
@@ -2317,7 +2319,7 @@ def ready():
     return jsonify(
       {
         "status": "not_ready",
-        "service": "banking-portal",
+        "service": "korebank-portal",
         "dependency": "korenet-api",
         "correlationId": correlation_id,
       }
@@ -2325,7 +2327,7 @@ def ready():
   return jsonify(
     {
       "status": "ready",
-      "service": "banking-portal",
+      "service": "korebank-portal",
       "dependency": backend.get("service", "banking-bff"),
       "bankingModule": module.get("module", "Banking"),
       "correlationId": correlation_id,
