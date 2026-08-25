@@ -129,6 +129,11 @@ spec:
                 secretKeyRef:
                   name: bitcoin-node-rpc-credentials
                   key: KOREBTC_RPC_PASSWORD
+            - name: VECTOR_ZULU_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "vectorZuluJwt.secretName is required" .Values.vectorZuluJwt.secretName }}
+                  key: {{ required "vectorZuluJwt.secretKey is required" .Values.vectorZuluJwt.secretKey }}
             - name: KOREBTC_NETWORK
               value: {{ .Values.bitcoin.network | quote }}
             - name: BITCOIN_DATA
