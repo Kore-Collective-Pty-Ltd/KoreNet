@@ -54,17 +54,17 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: investec-pb-secrets
-                  key: clientId
+                  key: investec-client-id
             - name: INVESTEC_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: investec-pb-secrets
-                  key: clientSecret
+                  key: investec-client-secret
             - name: INVESTEC_API_KEY
               valueFrom:
                 secretKeyRef:
                   name: investec-pb-secrets
-                  key: apiKey
+                  key: investec-api-key
             - name: COLLECTOR_ICI_URL
               value: http://inward-confirmation-ingestor.default.svc.cluster.local
             - name: COLLECTOR_LOOKBACK_DAYS
