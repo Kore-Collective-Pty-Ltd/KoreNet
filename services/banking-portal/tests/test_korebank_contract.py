@@ -27,13 +27,20 @@ def test_korebank_is_the_only_public_hostname():
     ]
 
 
-def test_korebank_uses_pipeline_project_brand_and_navigation_only():
+def test_korebank_has_standalone_identity_and_navigation():
     source = (SERVICE_ROOT / "app.py").read_text(encoding="utf-8")
     auth_source = (SERVICE_ROOT / "korenet_auth.py").read_text(encoding="utf-8")
 
-    assert 'brand_name="KOREBANK"' in source
-    assert 'tagline="CRM Banking · KCM1 + KCM2"' in source
-    assert '<h1>KOREBANK</h1><span class="badge">CRM</span>' in source
+    assert 'service_name="KoreBank"' in source
+    assert 'brand_name="KoreBank"' in source
+    assert 'tagline="Your money, clearly connected"' in source
+    assert '<span class="brand-mark">K</span>' in source
+    assert '<h1>KoreBank</h1><small>Personal finance</small>' in source
+    assert "CRM Banking" not in source
+    assert ">CRM<" not in source
+    assert '"service": "banking-portal"' not in source
+    assert '"source":    "banking-portal"' not in source
+    assert '"service": "korebank-portal"' in source
     assert "<title>KoreNet Banking" not in source
     assert '<div class="korenet-brand">KORENET</div>' not in source
     assert "{{ brand_name }} — Sign In" in auth_source
@@ -55,6 +62,13 @@ def test_korebank_uses_pipeline_project_brand_and_navigation_only():
     assert "vault.korenet.cloud" not in sidebar
     assert "koresafe.korenet.cloud" not in sidebar
     assert "korevault.korenet.cloud" not in sidebar
+
+
+def test_manifest_uses_dedicated_korebank_image():
+    deployment, _ = _deployment_and_ingress()
+    image = deployment["spec"]["template"]["spec"]["containers"][0]["image"]
+    assert image == "korenetsacr.azurecr.io/korebank-portal:latest"
+    assert "/banking-portal:" not in image
 
 
 def test_manifest_wires_mandatory_secrets():
