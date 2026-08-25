@@ -530,7 +530,7 @@ function Invoke-CatalogFlow {
     $fqdn = Resolve-Capability $T.Hosts
     if (-not $fqdn) { Request-MissingTool -Key $T.Key -Tool $T.Tool -Domain $T.Domain -Priority $T.Priority -Reason 'no search catalog host discovered' -Candidates $T.Hosts; return }
     $r = Invoke-JsonProbe -Fqdn $fqdn -Path $T.Path
-    $records = if ($r.body -and $r.body.records) { @($r.body.records) } else { @() }
+    $records = @(if ($r.body -and $r.body.records) { $r.body.records } else { @() })
     $domainChecks = [System.Collections.Generic.List[object]]::new()
     foreach ($expectedDomain in $script:ExpectedSearchDomains) {
         $record = $records | Where-Object { $_.domain -eq $expectedDomain } | Select-Object -First 1
