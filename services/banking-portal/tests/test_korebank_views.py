@@ -111,6 +111,14 @@ def test_pipeline_and_payroll_views_render_live_contracts(portal) -> None:
     assert b"This view does not execute payroll" in payroll.data
 
 
+def test_favicon_is_public_and_console_clean(portal) -> None:
+    module, _ = portal
+    response = module.app.test_client().get("/favicon.ico")
+
+    assert response.status_code == 204
+    assert response.data == b""
+
+
 def test_transfer_posts_exact_decimal_string_for_checker_review(portal) -> None:
     module, fake_api = portal
     client = module.app.test_client()
