@@ -1,6 +1,8 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/approvals-host
+  # Populated only from a validated RB-TEAMS-APPROVALS-IMAGE-BUILD-001 receipt.
+  digest: ""
   tag: 7.7.7
   pullPolicy: Always
 serviceAccount:
