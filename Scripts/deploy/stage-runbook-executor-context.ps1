@@ -85,6 +85,7 @@ $scriptFiles = @(
     "Scripts/rb_sa_bank_edge_postgres_infra_001.py",
     "Scripts/rb_globalpipelines_image_build_001.py",
     "Scripts/rb_koreoracle_image_build_001.py",
+    "Scripts/rb_payment_reconciliation_image_build_001.py",
     "Scripts/rb_globalpipelines_rollout_001.py",
     "Scripts/rb_tier_one_trading_image_build_001.py",
     "Scripts/rb_omega_control_plane_image_build_001.py",
@@ -219,6 +220,7 @@ Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml"
 Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-POSTGRES-INFRA-001.yaml"
 Copy-RepoPath "config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREORACLE-IMAGE-BUILD-001.yaml"
+Copy-RepoPath "config/runbooks/RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml"
 Copy-RepoPath "config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml"

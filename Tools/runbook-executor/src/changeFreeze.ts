@@ -28,6 +28,9 @@ const PHASE_ZERO_ALLOWED_RUNBOOKS = new Set([
   // Build-only: creates two reviewed, SHA-tagged ACR images and an immutable
   // receipt. It exposes no deployment path and remains PNR/RS256/intent gated.
   'RB-GLOBALPIPELINES-IMAGE-BUILD-001',
+  // Build-only: creates one exact-source PaymentReconciliation image and an
+  // immutable digest receipt. It exposes no Kubernetes or rollout path.
+  'RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001',
   // Build-only: creates source-bound KoreOracle backend and MCP images and an
   // immutable receipt. Deployment remains under the separate repair runbook.
   'RB-KOREORACLE-IMAGE-BUILD-001',
