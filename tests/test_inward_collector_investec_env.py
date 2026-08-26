@@ -19,17 +19,23 @@ def test_investec_environment_uses_governed_secret_keys_without_envfrom() -> Non
     container = _deployment_container()
     environment = {item["name"]: item for item in container["env"]}
     expected = {
-        "INVESTEC_CLIENT_ID": "clientId",
-        "INVESTEC_CLIENT_SECRET": "clientSecret",
-        "INVESTEC_API_KEY": "apiKey",
+        "INVESTEC_CLIENT_ID": "investec-client-id",
+        "INVESTEC_CLIENT_SECRET": "investec-client-secret",
+        "INVESTEC_API_KEY": "investec-api-key",
+        "ICI_WEBHOOK_SECRET": "ICI_WEBHOOK_SECRET",
     }
 
     for variable, key in expected.items():
+        secret_name = (
+            "inward-confirmation-ingestor-secrets"
+            if variable == "ICI_WEBHOOK_SECRET"
+            else "investec-pb-secrets"
+        )
         assert environment[variable] == {
             "name": variable,
             "valueFrom": {
                 "secretKeyRef": {
-                    "name": "investec-pb-secrets",
+                    "name": secret_name,
                     "key": key,
                 }
             },
@@ -41,3 +47,4 @@ def test_investec_environment_uses_governed_secret_keys_without_envfrom() -> Non
         if "secretRef" in item
     }
     assert "investec-pb-secrets" not in env_from_secret_names
+    assert "inward-confirmation-ingestor-secrets" not in env_from_secret_names
