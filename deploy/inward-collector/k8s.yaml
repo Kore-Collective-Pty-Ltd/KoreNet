@@ -54,17 +54,22 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: investec-pb-secrets
-                  key: clientId
+                  key: investec-client-id
             - name: INVESTEC_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: investec-pb-secrets
-                  key: clientSecret
+                  key: investec-client-secret
             - name: INVESTEC_API_KEY
               valueFrom:
                 secretKeyRef:
                   name: investec-pb-secrets
-                  key: apiKey
+                  key: investec-api-key
+            - name: ICI_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: inward-confirmation-ingestor-secrets
+                  key: ICI_WEBHOOK_SECRET
             - name: COLLECTOR_ICI_URL
               value: http://inward-confirmation-ingestor.default.svc.cluster.local
             - name: COLLECTOR_LOOKBACK_DAYS
@@ -75,11 +80,6 @@ spec:
             # so deploying never silently starts pulling from a live bank.
             - name: COLLECTOR_SCHEDULE_ENABLED
               value: "false"
-          envFrom:
-            # Shared HMAC secret used to sign deliveries to the ingestor.
-            - secretRef:
-                name: inward-confirmation-ingestor-secrets
-                optional: true
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
