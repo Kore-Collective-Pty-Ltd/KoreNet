@@ -152,10 +152,12 @@ def test_server_apply_blocker_uses_exact_resource_replace(relative_path: str) ->
 
 
 @pytest.mark.parametrize("relative_path", STRATEGIC_REPLACE_SERVICE_TEMPLATES)
-def test_service_ports_replace_stale_live_entries(relative_path: str) -> None:
+def test_service_ports_do_not_render_kustomize_patch_directives(
+    relative_path: str,
+) -> None:
     template = (UMBRELLA / relative_path).read_text(encoding="utf-8")
 
-    assert template.count("$patch: replace") == 1
+    assert "$patch" not in template
 
 
 def test_application_set_does_not_enable_broad_replace() -> None:
