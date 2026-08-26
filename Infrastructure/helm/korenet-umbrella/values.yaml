@@ -3462,13 +3462,17 @@ kore-veritas:
       cpu: "1"
       memory: 1Gi
 
+korenet-msteams:
+  ingress:
+    enabled: false
+
 teams-approval-integration:
   enabled: true
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/approvals-host
-    # Populated only from a validated RB-TEAMS-APPROVALS-IMAGE-BUILD-001 receipt.
-    digest: "sha256:b091a5957ccf23d7ed17218ab1fd7f2a6bd030244ab4407aad05713ad238c166"
+    # Receipt-verified source b18b74948a69a57220f60f7492168e4f2df4c31a, run 32948891677.
+    digest: "sha256:e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10"
     tag: deploy-20260613-prime-infinity
     pullPolicy: Always
   serviceAccount:
