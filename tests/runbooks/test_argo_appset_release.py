@@ -372,6 +372,51 @@ def test_explicit_recovery_refuses_unreviewed_current_revision(monkeypatch):
     assert calls == [(ROLLBACK_REVISION, True)]
 
 
+def test_explicit_recovery_already_on_rollback_does_not_repatch(monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        runbook,
+        "patch_revision",
+        lambda revision, dry_run=False: calls.append((revision, dry_run)),
+    )
+    monkeypatch.setattr(runbook, "application_set_revision", lambda: ROLLBACK_REVISION)
+    monkeypatch.setattr(
+        runbook,
+        "namespace_health",
+        lambda: {
+            "deployments": 2,
+            "pods": 2,
+            "unavailableDeploymentNames": [],
+            "unavailableDeployments": 0,
+            "nonRunningPods": 0,
+        },
+    )
+    monkeypatch.setattr(
+        runbook, "refresh_application", lambda: calls.append(("refresh", False))
+    )
+    monkeypatch.setattr(
+        runbook,
+        "wait_for_recovery",
+        lambda revision, _timeout, names, pods: calls.append(
+            ("wait", revision, names, pods)
+        )
+        or {"revision": revision},
+    )
+
+    assert (
+        runbook.execute(
+            parameters(execute=True, requested_action=runbook.RECOVERY_ACTION),
+            "corr-recovery-already-pinned",
+        )
+        == 0
+    )
+    assert calls == [
+        (ROLLBACK_REVISION, True),
+        ("refresh", False),
+        ("wait", ROLLBACK_REVISION, [], 0),
+    ]
+
+
 @pytest.mark.parametrize(
     "baseline, message",
     [
@@ -427,6 +472,46 @@ def test_revision_parameters_fail_closed(field, value, message):
     candidate = parameters()
     candidate[field] = value
     with pytest.raises(RuntimeError, match=message):
+        runbook.validate_parameters(candidate)
+
+
+@pytest.mark.parametrize(
+    "target_revision,rollback_revision",
+    [
+        (
+            "0123456789abcdef0123456789abcdef01234567",
+            "89abcdef0123456789abcdef0123456789abcdef",
+        ),
+        ("f" * 40, "0" * 40),
+    ],
+)
+def test_arbitrary_lowercase_immutable_revision_pairs_are_accepted(
+    target_revision, rollback_revision
+):
+    candidate = parameters()
+    candidate["targetRevision"] = target_revision
+    candidate["rollbackRevision"] = rollback_revision
+
+    *_, validated_target, validated_rollback = runbook.validate_parameters(candidate)
+
+    assert validated_target == target_revision
+    assert validated_rollback == rollback_revision
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("targetRevision", "A" * 40),
+        ("targetRevision", "a" * 39),
+        ("targetRevision", "a" * 41),
+        ("rollbackRevision", "g" * 40),
+    ],
+)
+def test_revision_parameters_reject_noncanonical_sha_values(field, value):
+    candidate = parameters()
+    candidate[field] = value
+
+    with pytest.raises(RuntimeError, match="approval-bound immutable SHA"):
         runbook.validate_parameters(candidate)
 
 
@@ -562,6 +647,66 @@ def test_release_refuses_rollback_revision_that_is_not_live(monkeypatch):
 
     with pytest.raises(RuntimeError, match="must equal the live ApplicationSet"):
         runbook.execute(parameters(), "corr-wrong-rollback")
+
+
+def test_successful_release_terminates_active_operation_before_target_patch(
+    monkeypatch,
+):
+    calls = []
+    monkeypatch.setattr(runbook, "application_set_revision", lambda: ROLLBACK_REVISION)
+    monkeypatch.setattr(
+        runbook,
+        "patch_revision",
+        lambda revision, dry_run=False: calls.append(("patch", revision, dry_run)),
+    )
+    monkeypatch.setattr(
+        runbook,
+        "require_application_set_reconcilable",
+        lambda allowed: calls.append(("reconcilable", allowed)) or {"ready": True},
+    )
+    monkeypatch.setattr(
+        runbook,
+        "stable_release_baseline",
+        lambda approved: calls.append(("baseline", approved))
+        or {
+            "unavailableDeploymentNames": approved,
+            "unavailableDeployments": len(approved),
+            "nonRunningPods": 0,
+        },
+    )
+    monkeypatch.setattr(
+        runbook,
+        "terminate_application_operation",
+        lambda: calls.append(("terminate",)),
+    )
+    monkeypatch.setattr(
+        runbook, "refresh_application", lambda: calls.append(("refresh",))
+    )
+    monkeypatch.setattr(
+        runbook,
+        "wait_for_release",
+        lambda revision, _timeout, names, pods: calls.append(
+            ("wait", revision, names, pods)
+        )
+        or {"revision": revision},
+    )
+    monkeypatch.setattr(
+        runbook,
+        "require_application_set_ready",
+        lambda: calls.append(("ready",)) or {"ready": True},
+    )
+
+    assert runbook.execute(parameters(execute=True), "corr-success") == 0
+    assert calls == [
+        ("patch", TARGET_REVISION, True),
+        ("reconcilable", {TARGET_REVISION, ROLLBACK_REVISION}),
+        ("baseline", []),
+        ("terminate",),
+        ("patch", TARGET_REVISION, False),
+        ("refresh",),
+        ("wait", TARGET_REVISION, [], 0),
+        ("ready",),
+    ]
 
 
 def application_state(revision, phase, health="Progressing", degraded=0):
