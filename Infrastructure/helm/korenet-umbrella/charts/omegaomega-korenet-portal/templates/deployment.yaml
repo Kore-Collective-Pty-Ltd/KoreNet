@@ -5,6 +5,8 @@ metadata:
   labels:
     app.kubernetes.io/name: {{ include "omegaomega-korenet-portal.name" . }}
     app.kubernetes.io/instance: {{ .Release.Name }}
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
