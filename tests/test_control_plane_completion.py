@@ -169,7 +169,7 @@ def test_watchdog_helm_owner_uses_http_and_supports_immutable_digest() -> None:
     assert release["autoscaling"]["enabled"] is False
     assert release["service"] == {
         "type": "ClusterIP",
-        "port": 80,
+        "port": 8080,
         "targetPort": 8080,
         "name": "http",
     }
