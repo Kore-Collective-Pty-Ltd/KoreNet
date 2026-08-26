@@ -29,6 +29,23 @@ APPLY_BLOCKER_DEPLOYMENTS = (
     "frontend-server",
     "korecard",
 )
+STRATEGIC_REPLACE_SERVICE_TEMPLATES = (
+    "charts/accounts-orchestrator/templates/service.yaml",
+    "charts/azureaifoundry/templates/service.yaml",
+    "charts/bankserv-sa/templates/service.yaml",
+    "charts/cardportal/templates/service.yaml",
+    "charts/cases/templates/service.yaml",
+    "charts/channel-sa/templates/service.yaml",
+    "charts/clearing-sa/templates/service.yaml",
+    "charts/compliance-sa/templates/service.yaml",
+    "charts/glcontrol-sa/templates/service.yaml",
+    "charts/korecardorchestrator/templates/service.yaml",
+    "charts/one-dashboard/templates/service.yaml",
+    "charts/one-korenet/templates/service.yaml",
+    "charts/treasury-sa/templates/service.yaml",
+    "charts/visibility-engine-sa/templates/service.yaml",
+    "charts/watchdog/templates/service.yaml",
+)
 EXPECTED_SECRET_ENV = {
     "bank-onboarding": {
         "AZURE_CLIENT_SECRET": "azure-client-secret",
@@ -46,10 +63,13 @@ EXPECTED_SECRET_ENV = {
     },
 }
 BLOCKED_TEMPLATES = (
+    "charts/acquisition-bond/templates/deployment.yaml",
+    "charts/approvals/templates/deployment.yaml",
     "charts/bank-onboarding-enhanced/templates/deployment.yaml",
     "charts/bank-onboarding/templates/deployment.yaml",
     "charts/benjii-dashboard/templates/deployment.yaml",
     "charts/compliance-dashboard/templates/deployment.yaml",
+    "charts/controlcenter/templates/deployment.yaml",
     "charts/dex-dashboard/templates/deployment.yaml",
     "charts/frontend-server/templates/deployment.yaml",
     "charts/gbcc/templates/deployment.yaml",
@@ -58,6 +78,7 @@ BLOCKED_TEMPLATES = (
     "charts/jpm-primeval-source/templates/deployment.yaml",
     "charts/jpm/templates/deployment.yaml",
     "charts/kma/templates/deployment.yaml",
+    "charts/korenet-msteams/templates/deployment.yaml",
     "charts/kore-jpm-callback-unifier/templates/deployment.yaml",
     "charts/kore-jpm-gateway-v2/templates/deployment.yaml",
     "charts/kore-jpm-ledger-oracle/templates/deployment.yaml",
@@ -70,6 +91,7 @@ BLOCKED_TEMPLATES = (
     "charts/kors-golive/templates/deployment.yaml",
     "charts/ledger-dashboard/templates/deployment.yaml",
     "charts/licksovereign/templates/deployment.yaml",
+    "charts/liquiditycard/templates/deployment.yaml",
     "charts/omegaomega-korenet-portal/templates/deployment.yaml",
     "charts/omniview/templates/deployment.yaml",
     "charts/one-dashboard/templates/deployment.yaml",
@@ -127,6 +149,13 @@ def test_server_apply_blocker_uses_exact_resource_replace(relative_path: str) ->
     template = (UMBRELLA / relative_path).read_text(encoding="utf-8")
 
     assert template.count(REPLACE_ANNOTATION) == 1
+
+
+@pytest.mark.parametrize("relative_path", STRATEGIC_REPLACE_SERVICE_TEMPLATES)
+def test_service_ports_replace_stale_live_entries(relative_path: str) -> None:
+    template = (UMBRELLA / relative_path).read_text(encoding="utf-8")
+
+    assert template.count("$patch: replace") == 1
 
 
 def test_application_set_does_not_enable_broad_replace() -> None:
