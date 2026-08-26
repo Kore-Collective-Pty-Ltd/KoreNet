@@ -3796,7 +3796,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Releases the reviewed immutable umbrella SHA only from an approval-bound exact-name failure baseline, requires strict post-sync improvement and final zero unavailable deployments, and automatically repins the verified recovery SHA on any new failure; broad pruning stays disabled.',
+    note: 'DRY-RUN by default. Releases only between the approval-envelope-bound target and rollback SHAs, requires the rollback SHA to match the live ApplicationSet pin, preserves the approved exact-name failure baseline, and automatically repins rollback on failure; broad pruning stays disabled.',
   },
   {
     runbookId: OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID,
@@ -5710,7 +5710,7 @@ function createMcpServer(): McpServer {
               pnrPreflightRequired: true,
               approvalEnvelopeRequired: true,
               risk: 'HIGH',
-              note: 'DRY-RUN by default. Immutable, prune-disabled umbrella release with Secret data preservation, approval-bound exact-name baseline validation, strict improvement, final zero unavailable deployments, and automatic recovery on any new failure.',
+              note: 'DRY-RUN by default. Approval-envelope-bound immutable revision pair with live rollback-pin validation, prune-disabled sync, Secret data preservation, stable exact-name baseline validation, active-operation termination, and automatic rollback health gates.',
             },
             {
               runbookId: OMEGAFINAL_PORTAL_SEARCH_BULK_ROLLOUT_RUNBOOK_ID,
