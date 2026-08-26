@@ -233,6 +233,26 @@ def refresh_application() -> None:
         raise RuntimeError(f"Application refresh failed: {detail(result)}")
 
 
+def terminate_application_operation() -> None:
+    result = run(
+        [
+            "kubectl",
+            "patch",
+            "application",
+            APPLICATION_NAME,
+            "-n",
+            APPSET_NAMESPACE,
+            "--type=merge",
+            "--patch",
+            '{"operation":null}',
+        ]
+    )
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"Application operation termination failed: {detail(result)}"
+        )
+
+
 def application_state() -> dict[str, Any]:
     result = run(
         [
@@ -1116,6 +1136,7 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
 
     mutated = False
     try:
+        terminate_application_operation()
         patch_revision(target_revision)
         mutated = True
         refresh_application()
@@ -1130,6 +1151,7 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
         rollback: dict[str, object] = {"attempted": mutated}
         if mutated:
             try:
+                terminate_application_operation()
                 patch_revision(rollback_revision)
                 refresh_application()
                 rollback["verification"] = wait_for_recovery(
