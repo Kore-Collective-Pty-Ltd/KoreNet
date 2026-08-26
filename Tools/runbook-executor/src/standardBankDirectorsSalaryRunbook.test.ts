@@ -144,6 +144,14 @@ describe('executeStandardBankDirectorsSalary', () => {
       path.join(repoRoot, 'config/runbooks/rb-standard-bank-directors-salary-9530500-20260626.yaml'),
       'utf8'
     );
+    const deployment = fs.readFileSync(
+      path.join(repoRoot, 'deploy/k8s/mcp-runbook-executor/deployment.yaml'),
+      'utf8'
+    );
+    const secretProvider = fs.readFileSync(
+      path.join(repoRoot, 'deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml'),
+      'utf8'
+    );
 
     expect(index).toContain("parseBooleanEnv('RUNBOOK_DISABLE_STANDARD_BANK_DIRECTORS_SALARY', true)");
     expect(index).toContain('result = await executeStandardBankDirectorsSalary({');
@@ -157,5 +165,11 @@ describe('executeStandardBankDirectorsSalary', () => {
     expect(spec).toContain('disabledByDefault: true');
     expect(spec).toContain('submissionIsNotSettlement: true');
     expect(spec).toContain('automatic retry after ambiguous outcome');
+    expect(deployment).toContain('RUNBOOK_DISABLE_STANDARD_BANK_DIRECTORS_SALARY');
+    expect(deployment).toContain('STANDARD_BANK_DIRECTORS_SALARY_API_TOKEN');
+    expect(deployment).toContain('KORENET-MASTER-SETTLEMENT-VAULT');
+    expect(deployment).toContain('STANDARD-BANK-TREASURY-ZAR-001');
+    expect(secretProvider).toContain('objectName: KORENET-PROD-TOKEN');
+    expect(secretProvider).toContain('secretName: runbook-executor-korenet-api');
   });
 });
