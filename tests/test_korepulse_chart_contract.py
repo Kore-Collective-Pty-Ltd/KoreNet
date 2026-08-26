@@ -1,9 +1,25 @@
 from pathlib import Path
+import subprocess
 
 import yaml
 
 REPO = Path(__file__).resolve().parents[1]
 CHART = REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "korepulse"
+
+
+def render_image(*extra_args: str) -> str:
+    rendered = subprocess.run(
+        ["helm", "template", "korepulse-contract", str(CHART), *extra_args],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    deployment = next(
+        document
+        for document in yaml.safe_load_all(rendered)
+        if document and document.get("kind") == "Deployment"
+    )
+    return deployment["spec"]["template"]["spec"]["containers"][0]["image"]
 
 
 def test_korepulse_listener_service_and_probes_use_port_8081() -> None:
@@ -26,6 +42,19 @@ def test_korepulse_health_probes_are_startup_readiness_and_liveness_gates() -> N
     assert "startupProbe:" in deployment
     assert "readinessProbe:" in deployment
     assert "livenessProbe:" in deployment
+
+
+def test_korepulse_uses_dedicated_digest_aware_image_contract() -> None:
+    values = yaml.safe_load((CHART / "values.yaml").read_text(encoding="utf-8"))
+    digest = "sha256:" + "a" * 64
+
+    assert values["image"]["repository"] == "korenetsacr.azurecr.io/korepulse"
+    assert values["image"]["digest"] == ""
+    assert "korenet-api" not in values["image"]["repository"]
+    assert render_image() == "korenetsacr.azurecr.io/korepulse:7.7.7"
+    assert render_image("--set-string", f"image.digest={digest}") == (
+        f"korenetsacr.azurecr.io/korepulse@{digest}"
+    )
 
 
 def test_korepulse_public_ingress_has_one_canonical_namespace_owner() -> None:
