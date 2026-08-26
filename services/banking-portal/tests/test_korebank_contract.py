@@ -67,7 +67,9 @@ def test_korebank_has_standalone_identity_and_navigation():
 def test_manifest_uses_dedicated_korebank_image():
     deployment, _ = _deployment_and_ingress()
     image = deployment["spec"]["template"]["spec"]["containers"][0]["image"]
-    assert image == "korenetsacr.azurecr.io/korebank-portal:latest"
+    assert image.startswith("korenetsacr.azurecr.io/korebank-portal@sha256:")
+    assert len(image.rsplit("@sha256:", 1)[1]) == 64
+    assert ":latest" not in image
     assert "/banking-portal:" not in image
 
 
