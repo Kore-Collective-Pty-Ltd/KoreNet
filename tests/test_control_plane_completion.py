@@ -24,16 +24,9 @@ def resource(documents: list[dict], kind: str, name: str) -> dict:
     )
 
 
-def render_chart_image(chart: Path, digest: str) -> str:
+def render_chart_image(chart: Path) -> str:
     rendered = subprocess.run(
-        [
-            "helm",
-            "template",
-            "digest-contract",
-            str(chart),
-            "--set-string",
-            f"image.digest={digest}",
-        ],
+        ["helm", "template", "digest-contract", str(chart)],
         check=True,
         capture_output=True,
         text=True,
@@ -264,7 +257,9 @@ def test_release_prerequisites_use_verified_runtime_contracts() -> None:
     )
     teams_image = umbrella["teams-approval-integration"]["image"]
     assert teams_image["repository"] == "korenetsacr.azurecr.io/korenet/approvals-host"
-    assert teams_image["digest"] == ""
+    assert teams_image["digest"] == (
+        "sha256:b091a5957ccf23d7ed17218ab1fd7f2a6bd030244ab4407aad05713ad238c166"
+    )
     assert teams_image["tag"] == "deploy-20260613-prime-infinity"
 
     teams_chart = yaml.safe_load(
@@ -318,22 +313,27 @@ def test_release_prerequisites_use_verified_runtime_contracts() -> None:
 
 def test_payment_reconciliation_and_teams_render_validated_digests() -> None:
     charts = REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "charts"
-    digest = "sha256:" + "a" * 64
     expected = {
-        "payment-reconciliation": "korenetsacr.azurecr.io/paymentreconciliation",
-        "teams-approval-integration": "korenetsacr.azurecr.io/korenet/approvals-host",
+        "payment-reconciliation": (
+            "korenetsacr.azurecr.io/paymentreconciliation",
+            "sha256:5445d54450af370659bf2f61d31a3eb4cb1516c854931f0a37345cc09bfd1d5e",
+        ),
+        "teams-approval-integration": (
+            "korenetsacr.azurecr.io/korenet/approvals-host",
+            "sha256:b091a5957ccf23d7ed17218ab1fd7f2a6bd030244ab4407aad05713ad238c166",
+        ),
     }
 
-    for chart_name, repository in expected.items():
+    for chart_name, (repository, digest) in expected.items():
         chart = charts / chart_name
         values = yaml.safe_load((chart / "values.yaml").read_text(encoding="utf-8"))
         deployment = (chart / "templates" / "deployment.yaml").read_text(
             encoding="utf-8"
         )
-        image = render_chart_image(chart, digest)
+        image = render_chart_image(chart)
 
         assert values["image"]["repository"] == repository
-        assert values["image"]["digest"] == ""
+        assert values["image"]["digest"] == digest
         assert ".Values.image.digest" in deployment
         assert image == f"{repository}@{digest}"
         assert "korenet-api" not in image
