@@ -29,7 +29,7 @@ spec:
         repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
         # Immutable repair release validated by full Helm render and API-server
         # dry-runs. Never point this fleet ApplicationSet at a moving branch.
-        targetRevision: 7c59cc35622459d29fd886bf042c3d93fccdcc54
+        targetRevision: a6c16ffe899f201afff86f9e7026f00c1145a37c
         path: Infrastructure/helm/korenet-umbrella
         helm:
           valueFiles:
