@@ -3,6 +3,7 @@ image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
   tag: 20260429-live1
+  digest: sha256:1f12cefd6c38922468dddf4b10010d5e63255fe1998ec859cb0ba4904a0bbc3f
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
