@@ -230,6 +230,43 @@ def test_application_set_health_rejects_declared_destination_errors(monkeypatch)
         runbook.require_application_set_ready()
 
 
+def test_terminate_application_operation_clears_stale_operation(monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        runbook,
+        "run",
+        lambda args: calls.append(args)
+        or SimpleNamespace(returncode=0, stdout="patched", stderr=""),
+    )
+
+    runbook.terminate_application_operation()
+
+    assert calls == [
+        [
+            "kubectl",
+            "patch",
+            "application",
+            runbook.APPLICATION_NAME,
+            "-n",
+            runbook.APPSET_NAMESPACE,
+            "--type=merge",
+            "--patch",
+            '{"operation":null}',
+        ]
+    ]
+
+
+def test_terminate_application_operation_fails_closed(monkeypatch):
+    monkeypatch.setattr(
+        runbook,
+        "run",
+        lambda _args: SimpleNamespace(returncode=1, stdout="", stderr="denied"),
+    )
+
+    with pytest.raises(RuntimeError, match="operation termination failed"):
+        runbook.terminate_application_operation()
+
+
 def test_known_retired_destination_drift_is_reconcilable(monkeypatch):
     monkeypatch.setattr(
         runbook,

@@ -4286,6 +4286,45 @@ const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = [
   note: 'REGISTRATION-ONLY: specification discovered in config/runbooks, but no reviewed executor dispatcher is bound. Execution remains disabled and unsupported until a separate implementation, tests, governance review, and executor rollout are complete.',
 }));
 
+const PIPELINE_PROJECT_INDEX_RUNBOOKS: RunbookRegistration[] = [
+  ['RB-PIPELINE-MASTER-001', 'Master Pipeline Project Authoritative Runbook'],
+  ['RB-REGISTRATION-VERSION-001', 'Registration and Version Control Runbook'],
+  ['RB-STATUS-PRECEDENCE-001', 'Status Precedence and Environment Declaration'],
+  ['RB-ORCHESTRATOR-BINDINGS-001', 'Executable Orchestrator Binding Register'],
+  ['RB-FLEET-DELEGATION-001', 'Fleet Discovery and Delegation Runbook'],
+  ['RB-FABRIC-WRITE-001', 'Fabric Gateway Write Path Runbook'],
+  ['RB-TEAMS-GRAPH-001', 'Teams and Microsoft Graph Communication Runbook'],
+  ['RB-EVENT-ROUTING-001', 'EventBus, EventHub, and Service Bus Routing Runbook'],
+  ['RB-MONITORING-HEALTH-001', 'Monitoring and Health Runbook'],
+  ['RB-INCIDENT-RECOVERY-001', 'Incident, Rollback, and Recovery Runbook'],
+  ['RB-CONTINUITY-DR-001', 'Continuity and Disaster Recovery Runbook'],
+  ['RB-KOREBANK-INTEGRATION-001', 'KoreBank Integration and API Registration Runbook'],
+  ['RB-TENANT-PROVENANCE-001', 'Tenant Provenance and System-of-Record Verification Runbook'],
+  ['RB-VECTOR-ZULU-H2H-EXECUTE-V1', 'Vector Zulu H2H Execution Registration Runbook'],
+  ['RB-OPEN-ITEMS-001', 'Open Items and Evidence Gap Register'],
+  ['RB-ACCEPTANCE-CERTIFICATION-001', 'Acceptance Testing and Operational Certification Runbook'],
+  ['RB-AI-SUPPORT-BOUNDARY-001', 'AI Assistance and Operational Support Boundary'],
+  ['RB-FLEET-MCP-GOVERNANCE-001', 'Fleet Architecture, MCP Tool Governance, and Closeout Register'],
+  ['RB-OPERATIONAL-DEPLOYMENT-001', 'Operational Deployment and Governance Boundary Runbook'],
+  ['RB-ONE-INSTALL-MANIFEST-001', 'Canonical One-Install Manifest'],
+].map(([runbookId, title]) => ({
+  runbookId,
+  title,
+  registered: true as const,
+  disabledForExecution: true,
+  eligibleOnlyAfterArming: true,
+  executionIntentRequired: true as const,
+  executable: false,
+  directExecutionSupported: false,
+  movesMoney: false,
+  setsCustomerVisible: false,
+  risk: 'LOW' as const,
+  specPath: 'config/pipeline-project-one-install.json',
+  registrationStatus: 'ACTIVE',
+  implementationStatus: 'PENDING',
+  note: 'REGISTRATION-ONLY: indexed by PIPELINE-PROJECT-ONE-INSTALL-001. No dispatcher is bound; execution and direct execution remain disabled.',
+}));
+
 function isEmergencyPayrollRunbookId(runbookId: string): boolean {
   return (
     runbookId === EMERGENCY_PAYROLL_NEW_RUN_T0_RUNBOOK_ID ||
@@ -4325,6 +4364,11 @@ function registeredRunbook(runbookId: string): RunbookRegistration | undefined {
 
   const pendingSpec = PENDING_SPEC_RUNBOOKS.find((runbook) => runbook.runbookId === runbookId);
   if (pendingSpec) return pendingSpec;
+
+  const pipelineProjectIndex = PIPELINE_PROJECT_INDEX_RUNBOOKS.find(
+    (runbook) => runbook.runbookId === runbookId
+  );
+  if (pipelineProjectIndex) return pipelineProjectIndex;
 
   if (EMERGENCY_PAYROLL_MORGAN_US_CA_RUNBOOK_PATTERN.test(runbookId)) {
     return {
@@ -4708,6 +4752,7 @@ function createMcpServer(): McpServer {
           const listedRunbooks = [
             ...EMERGENCY_PAYROLL_RUNBOOKS,
             ...PENDING_SPEC_RUNBOOKS,
+            ...PIPELINE_PROJECT_INDEX_RUNBOOKS,
             {
               runbookIdPattern: 'RB-EMERGENCY-PAYROLL-MORGAN_US_CA-<yyyyMMddHHmmss>',
               title: 'Emergency Payroll - Morgan US/CA Lane (timestamped)',
