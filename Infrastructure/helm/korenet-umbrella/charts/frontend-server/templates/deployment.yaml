@@ -4,6 +4,8 @@ metadata:
   name: frontend-server
   labels:
     app: frontend-server
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
