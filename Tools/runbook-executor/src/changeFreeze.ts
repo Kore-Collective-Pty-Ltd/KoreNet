@@ -31,6 +31,9 @@ const PHASE_ZERO_ALLOWED_RUNBOOKS = new Set([
   // Build-only: creates one exact-source PaymentReconciliation image and an
   // immutable digest receipt. It exposes no Kubernetes or rollout path.
   'RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001',
+  // Build-only: creates one exact-current-main KorePulse image and an immutable
+  // receipt. Its separately registered AKS rollout remains blocked by the freeze.
+  'RB-KOREPULSE-IMAGE-BUILD-001',
   // Build-only: creates source-bound KoreOracle backend and MCP images and an
   // immutable receipt. Deployment remains under the separate repair runbook.
   'RB-KOREORACLE-IMAGE-BUILD-001',

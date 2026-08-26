@@ -88,6 +88,8 @@ $scriptFiles = @(
     "Scripts/rb_payment_reconciliation_image_build_001.py",
     "Scripts/rb_globalpipelines_rollout_001.py",
     "Scripts/rb_tier_one_trading_image_build_001.py",
+    "Scripts/rb_korepulse_image_build_001.py",
+    "Scripts/rb_korepulse_rollout_001.py",
     "Scripts/rb_omega_control_plane_image_build_001.py",
     "Scripts/rb_treasury_mirror_image_build_001.py",
     "Scripts/rb_treasury_mirror_rollout_001.py",
@@ -241,6 +243,10 @@ Copy-RepoPath "config/runbooks/RB-TEAMS-APPROVALS-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml"
 Copy-RepoPath "config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml"
+Copy-RepoPath "config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml"
+Copy-RepoPath "Infrastructure/helm/korenet-umbrella/charts/korepulse" -Recurse
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml"
 Copy-RepoPath "config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml"
 Copy-RepoPath "config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/releases/omega-control-plane-production.v1.yaml"
