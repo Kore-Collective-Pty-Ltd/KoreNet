@@ -102,6 +102,11 @@ import {
   executeBofAPrologisH2H,
   type BofAPrologisH2HResult,
 } from './bofaPrologisH2HRunbook';
+import {
+  executeStandardBankDirectorsSalary,
+  STANDARD_BANK_DIRECTORS_SALARY_RUNBOOK_ID,
+  type StandardBankDirectorsSalaryResult,
+} from './standardBankDirectorsSalaryRunbook';
 import { buildSelfRolloutJob, selfRolloutJobName } from './selfRolloutJob';
 import {
   dispatchKcm1FrontendDeployRunbook,
@@ -1912,6 +1917,7 @@ type RunbookExecutionResult =
   | GlobalVaultPairMirrorRunbookResult
   | UniversalSovereignCascadeResult
   | BofAPrologisH2HResult
+  | StandardBankDirectorsSalaryResult
   | {
       status: string;
       message: string;
@@ -1950,6 +1956,15 @@ function isVectorZuluStandardBankH2HResult(
 ): result is VectorZuluStandardBankH2HResult {
   return (
     result.runbookId === VECTOR_ZULU_STANDARD_BANK_H2H_RUNBOOK_ID &&
+    'bankInstructionSent' in result
+  );
+}
+
+function isStandardBankDirectorsSalaryResult(
+  result: RunbookExecutionResult
+): result is StandardBankDirectorsSalaryResult {
+  return (
+    result.runbookId === STANDARD_BANK_DIRECTORS_SALARY_RUNBOOK_ID &&
     'bankInstructionSent' in result
   );
 }
@@ -2210,6 +2225,43 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Tier-2 mTLS + OAuth H2H submission. Disabled by default and fails closed unless bank-issued endpoint allowlist, OAuth credentials, API key, and PKCS#12 transport certificate are projected from Key Vault.',
+  },
+  {
+    runbookId: STANDARD_BANK_DIRECTORS_SALARY_RUNBOOK_ID,
+    title: 'Standard Bank Directors Salary ZAR 9,530,500 Submission',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_STANDARD_BANK_DIRECTORS_SALARY', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'in-process-standard-bank-h2h',
+    requiredParams: [
+      'amount',
+      'currency',
+      'beneficiaryAccount',
+      'beneficiaryBic',
+      'sourceVaultId',
+      'orderingAccountId',
+      'bankAuthorizationReference',
+      'bankAuthorizationSha256',
+      'sourceBalanceEvidenceSha256',
+      'uetr',
+      'koreId',
+      'transactionId',
+      'messageId',
+      'pain001Xml',
+      'pain001Sha256',
+      'executionIntentObject',
+    ],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-standard-bank-directors-salary-9530500-20260626.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Exact-scope Tier-2 Standard Bank H2H submission for ZAR 9,530,500.00 to account ending 5279. Disabled by default; requires hash-bound pain.001, bank authorization evidence, source-balance evidence, approved vault/account environment bindings, signed approval, exact confirmation, and PNR preflight. A bank payment ID proves submission only, never settlement or beneficiary credit.',
   },
   {
     runbookId: BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID,
@@ -4301,7 +4353,6 @@ const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = [
   ['RB-PAYROLL-VAULT-PREFUND-MULTI-001', 'Payroll Vault Prefund Multi', 'CRITICAL', 'config/runbooks/rb-payroll-vault-prefund-multi-001.yaml'],
   ['RB-RMB-FNB-BW-MAIDEN-ZAR1-PROVING-001', 'RMB Treasury to FNB BW Maiden ZAR 1.00 Proving Transaction', 'CRITICAL', 'config/runbooks/rb-rmb-fnb-bw-maiden-zar1-proving-001.yaml'],
   ['RB-STANDARD-FNB-BW-MAIDEN-ZAR1-PROVING-001', 'Standard Bank Treasury to FNB BW Maiden ZAR 1.00 Proving Transaction', 'CRITICAL', 'config/runbooks/rb-standard-fnb-bw-maiden-zar1-proving-001.yaml'],
-  ['RB-STANDARD-BANK-DIRECTORS-SALARY-9530500-20260626', 'Standard Bank Directors Salary', 'CRITICAL', 'config/runbooks/rb-standard-bank-directors-salary-9530500-20260626.yaml'],
   ['RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001', 'SWIFT RMA Wells Fargo and US Bank', 'HIGH', 'config/runbooks/rb-swift-rma-wells-fargo-us-bank-001.yaml'],
   ['RB-UNIFIED-ORCH-LIVE-ENABLE-001', 'Unified Orchestrator Live Enablement', 'CRITICAL', 'docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml'],
   ['sovereign-cutover-v1', 'Sovereign Cutover V1', 'CRITICAL', 'config/runbooks/sovereign-cutover-v1.yaml'],
@@ -4659,6 +4710,23 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
       executionStatus: result.executionStatus,
       bankPaymentId: result.bankPaymentId,
       bankStatus: result.bankStatus,
+    };
+  }
+
+  if (isStandardBankDirectorsSalaryResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      movementExecuted: result.movementExecuted,
+      bankInstructionSent: result.bankInstructionSent,
+      paymentOrSettlementTriggered: result.paymentOrSettlementTriggered,
+      executionStatus: result.executionStatus,
+      bankPaymentId: result.bankPaymentId,
+      bankStatus: result.bankStatus,
+      bankAuthorizationReference: result.bankAuthorizationReference,
     };
   }
 
@@ -8446,6 +8514,13 @@ function createMcpServer(): McpServer {
       // Tier-2 execution. All signed-approval, nonce, exact-confirmation, PNR,
       // and kill-switch gates above have passed before mTLS/OAuth submission.
       result = await executeBofAPrologisH2H({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === STANDARD_BANK_DIRECTORS_SALARY_RUNBOOK_ID) {
+      // Tier-2 execution. All signed-approval, nonce, exact-confirmation, PNR,
+      // and kill-switch gates above have passed before Standard Bank submission.
+      result = await executeStandardBankDirectorsSalary({
         parameters,
         correlationId: corrId,
       });
