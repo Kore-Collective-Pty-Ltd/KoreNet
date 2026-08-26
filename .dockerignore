@@ -236,3 +236,8 @@ artifacts/virtual_card_readiness/*
 !artifacts/virtual_card_readiness/2026-05/
 artifacts/virtual_card_readiness/2026-05/*
 !artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json
+
+# --- KoreNet.Approvals.Host build context (exact non-PII ISIN proof only) ---
+!artifacts/
+artifacts/*
+!artifacts/isin_registration_proof_20260424T121636Z.json
