@@ -141,6 +141,7 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-cryptohost-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-platform-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-managed-db-secret-sync.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-graph-client-secret-recovery.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-crm-mail-sender-provision.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-tier-one-trading-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-approvals-portal-auth.yaml
@@ -210,6 +211,12 @@ jobs:
           test "$(kubectl auth can-i delete secret/korenet-secrets \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n korenet)" = "no"
+          test "$(kubectl auth can-i patch deployments.apps/kma \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
+          test "$(kubectl auth can-i patch deployments.apps/settlements-dashboard \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n korenet)" = "yes"
           test "$(kubectl auth can-i get secret/korenet-secrets \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
