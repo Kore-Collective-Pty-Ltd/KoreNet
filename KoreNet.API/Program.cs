@@ -869,11 +869,25 @@ builder.Services.AddBankingLayers();
 // + OmegaMonitoringService background service + SentinelEscalationHandler
 var serviceBusCsRaw = builder.Configuration.GetConnectionString("ServiceBus")
     ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING");
-var serviceBusCs = Common.Fabric.Configuration.AzureServiceBusManagedPolicy.ValidateOrNull(serviceBusCsRaw)
-    ?? throw new InvalidOperationException(
-        "Azure Service Bus connection string is required (servicebus.windows.net). " +
-        "In-cluster RabbitMQ is forbidden. Set ConnectionStrings__ServiceBus or AZURE_SERVICEBUS_CONNECTION_STRING.");
-builder.Services.AddOmegaEngine(serviceBusCs);
+var serviceBusCs = Common.Fabric.Configuration.AzureServiceBusManagedPolicy.ValidateOrNull(serviceBusCsRaw);
+var serviceBusNamespace = Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_NAMESPACE");
+var serviceBusNamespaceFqdnRaw = builder.Configuration["ServiceBus:NamespaceFqdn"]
+    ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_FQDN")
+    ?? (System.Text.RegularExpressions.Regex.IsMatch(serviceBusNamespace ?? string.Empty, "^[a-z0-9-]{6,50}$")
+        ? $"{serviceBusNamespace}.servicebus.windows.net"
+        : null);
+var serviceBusNamespaceFqdn = System.Text.RegularExpressions.Regex.IsMatch(
+    serviceBusNamespaceFqdnRaw ?? string.Empty,
+    "^[a-z0-9-]{6,50}\\.servicebus\\.windows\\.net$")
+        ? serviceBusNamespaceFqdnRaw
+        : null;
+if (serviceBusCs is null && serviceBusNamespaceFqdn is null)
+{
+    throw new InvalidOperationException(
+        "Azure Service Bus authentication is required. Configure a servicebus.windows.net FQDN " +
+        "for Workload Identity or a complete managed Service Bus connection string.");
+}
+builder.Services.AddOmegaEngine(serviceBusCs, serviceBusNamespaceFqdn);
 
 // Transaction gate (SettlementReleaseGate + TransactionContextBuilder)
 builder.Services.AddTransactionGate();

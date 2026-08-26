@@ -1,3 +1,4 @@
+using Azure.Identity;
 using Azure.Messaging.ServiceBus;
 using KoreNet.Governance.Contracts;
 using KoreNet.OmegaEngine.Layers;
@@ -11,15 +12,21 @@ namespace KoreNet.OmegaEngine.Extensions;
 /// </summary>
 public static class OmegaEngineServiceCollectionExtensions
 {
-    public static IServiceCollection AddOmegaEngine(this IServiceCollection services, string serviceBusConnectionString)
+    public static IServiceCollection AddOmegaEngine(
+        this IServiceCollection services,
+        string? serviceBusConnectionString,
+        string? serviceBusNamespaceFqdn = null)
     {
         // Omega layers
         services.AddSingleton<IOmegaLayer, ReflexiveOmegaLayer>();
         services.AddSingleton<IOmegaLayer, TeleologicalOmegaLayer>();
         services.AddSingleton<IOmegaLayer, SovereignFoundationalOmegaLayer>();
 
-        // Azure Service Bus client
-        services.AddSingleton(sp => new ServiceBusClient(serviceBusConnectionString));
+        // Prefer Workload Identity; retain a validated SAS connection string for local recovery.
+        services.AddSingleton(_ => !string.IsNullOrWhiteSpace(serviceBusNamespaceFqdn)
+            ? new ServiceBusClient(serviceBusNamespaceFqdn, new DefaultAzureCredential())
+            : new ServiceBusClient(serviceBusConnectionString
+                ?? throw new InvalidOperationException("OmegaEngine Service Bus authentication is not configured.")));
 
         // System intervention via Azure Service Bus
         services.AddSingleton<ISystemIntervention, AzureServiceBusSystemIntervention>();
