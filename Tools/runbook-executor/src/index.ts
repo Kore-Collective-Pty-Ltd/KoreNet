@@ -68,6 +68,10 @@ import {
   executeCardSyncEvidenceVerification,
   type CardSyncEvidenceRunbookResult,
 } from './cardSyncEvidenceRunbook';
+import {
+  executePipelineProjectReadiness,
+  type PipelineProjectReadinessResult,
+} from './pipelineProjectReadinessRunbook';
 import { dispatchBryanFinalLaunchRunbook } from './bryanFinalLaunchRunbookController';
 import {
   BRYAN_FINAL_LAUNCH_RUNBOOK_ID,
@@ -1896,6 +1900,7 @@ type RunbookExecutionResult =
   | PhaseZeroExecutorBringupResult
   | VectorZuluStandardBankH2HResult
   | CardSyncEvidenceRunbookResult
+  | PipelineProjectReadinessResult
   | BryanFinalLaunchRunbookResult
   | ArksMicrosoftLedgerRunbookResult
   | LifeKorenetKorenationsLaunchRunbookResult
@@ -1950,6 +1955,12 @@ function isCardSyncEvidenceRunbookResult(
   return (
     result.runbookId === CARD_SYNC_EVIDENCE_RUNBOOK_ID && 'synchronizationVerified' in result
   );
+}
+
+function isPipelineProjectReadinessResult(
+  result: RunbookExecutionResult
+): result is PipelineProjectReadinessResult {
+  return 'executionStatus' in result && 'transmissionPerformed' in result;
 }
 
 function isBryanFinalLaunchRunbookResult(
@@ -4311,18 +4322,21 @@ const PIPELINE_PROJECT_INDEX_RUNBOOKS: RunbookRegistration[] = [
   runbookId,
   title,
   registered: true as const,
-  disabledForExecution: true,
+  disabledForExecution: false,
   eligibleOnlyAfterArming: true,
   executionIntentRequired: true as const,
-  executable: false,
-  directExecutionSupported: false,
+  executable: true,
+  verificationOnly: true,
+  executionPath: 'pipeline-project-readiness',
+  requiredParams: ['executionIntentObject'],
+  directExecutionSupported: true,
   movesMoney: false,
   setsCustomerVisible: false,
   risk: 'LOW' as const,
   specPath: 'config/pipeline-project-one-install.json',
   registrationStatus: 'ACTIVE',
-  implementationStatus: 'PENDING',
-  note: 'REGISTRATION-ONLY: indexed by PIPELINE-PROJECT-ONE-INSTALL-001. No dispatcher is bound; execution and direct execution remain disabled.',
+  implementationStatus: 'READY',
+  note: 'VERIFICATION-ONLY: validates readiness from PIPELINE-PROJECT-ONE-INSTALL-001. Rejects mutation/transmission flags, changes no state, moves no money, and keeps unresolved records blocked pending human approval and concrete adapters.',
 }));
 
 function isEmergencyPayrollRunbookId(runbookId: string): boolean {
@@ -4620,6 +4634,23 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
       executionStatus: result.executionStatus,
       bankPaymentId: result.bankPaymentId,
       bankStatus: result.bankStatus,
+    };
+  }
+
+  if (isPipelineProjectReadinessResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      stateChanged: result.stateChanged,
+      moneyMoved: result.moneyMoved,
+      transmissionPerformed: result.transmissionPerformed,
+      executionStatus: result.executionStatus,
+      manifestId: result.manifestId,
+      manifestVersion: result.manifestVersion,
+      blockerCount: result.blockers.length,
     };
   }
 
@@ -8341,6 +8372,13 @@ function createMcpServer(): McpServer {
       result = executeCardSyncEvidenceVerification({
         parameters,
         correlationId: corrId,
+      });
+    } else if (PIPELINE_PROJECT_INDEX_RUNBOOKS.some((runbook) => runbook.runbookId === runbookId)) {
+      result = executePipelineProjectReadiness({
+        runbookId,
+        parameters,
+        correlationId: corrId,
+        manifestPath: path.join(REPO_ROOT, 'config', 'pipeline-project-one-install.json'),
       });
     } else if (runbookId === BOFA_PROLOGIS_H2H_RUNBOOK_ID) {
       // Tier-2 execution. All signed-approval, nonce, exact-confirmation, PNR,
