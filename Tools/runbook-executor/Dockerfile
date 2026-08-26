@@ -188,6 +188,11 @@ COPY config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml ./config/runbooks/
 COPY Scripts/rb_tier_one_trading_rollout_001.py ./Scripts/rb_tier_one_trading_rollout_001.py
 COPY deploy/k8s/tier-one-trading/deployment.yaml ./deploy/k8s/tier-one-trading/deployment.yaml
 COPY clients/kcm1-trading/ingress.yaml ./clients/kcm1-trading/ingress.yaml
+COPY Scripts/rb_korepulse_image_build_001.py ./Scripts/rb_korepulse_image_build_001.py
+COPY Scripts/rb_korepulse_rollout_001.py ./Scripts/rb_korepulse_rollout_001.py
+COPY config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml ./config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml
+COPY config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml ./config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml
+COPY Infrastructure/helm/korenet-umbrella/charts/korepulse ./Infrastructure/helm/korenet-umbrella/charts/korepulse
 COPY Scripts/rb_portal_aad_callbacks_001.py ./Scripts/rb_portal_aad_callbacks_001.py
 COPY Scripts/rb_koretradex_operational_rollout_001.py ./Scripts/rb_koretradex_operational_rollout_001.py
 COPY Scripts/rb_korenet_cloud_m365_signin_001.py ./Scripts/rb_korenet_cloud_m365_signin_001.py
