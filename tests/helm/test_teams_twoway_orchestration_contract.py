@@ -68,6 +68,7 @@ def test_umbrella_values_pin_verified_approvals_digest_and_disable_msteams_ingre
     values = yaml.safe_load((UMBRELLA / "values.yaml").read_text(encoding="utf-8"))
 
     assert values["teams-approval-integration"]["image"]["digest"] == EXPECTED_APPROVALS_DIGEST
+    assert "env" not in values["teams-approval-integration"]
     assert values["korenet-msteams"]["ingress"]["enabled"] is False
 
 
@@ -80,6 +81,41 @@ def test_approvals_runs_as_the_numeric_dotnet_app_user() -> None:
     assert pod_spec["securityContext"]["runAsNonRoot"] is True
     assert container_security["runAsUser"] == 1654
     assert container_security["readOnlyRootFilesystem"] is True
+
+
+def test_approvals_inherits_all_required_secret_projections() -> None:
+    documents = _render(
+        UMBRELLA,
+        "korenet-akskoreneet",
+        "-f",
+        str(UMBRELLA / "values.yaml"),
+        "-f",
+        str(UMBRELLA / "values-prod.yaml"),
+        "-f",
+        str(UMBRELLA / "values-prod-tls.yaml"),
+        "-f",
+        str(UMBRELLA / "values-prod-endpoints.yaml"),
+        "-f",
+        str(UMBRELLA / "values-eastus.yaml"),
+        "--set",
+        "microsoftfabric-integration.serviceAccount.workloadIdentityClientId=153559a8-cfd1-4b80-b370-44b03a2ba721",
+    )
+    deployment = next(
+        doc
+        for doc in documents
+        if doc["kind"] == "Deployment"
+        and doc["metadata"]["name"] == "korenet-akskoreneet-teams-approval-integration"
+    )
+    env = _env_by_name(deployment)
+
+    expected = {
+        "POSTGRES_CONNECTION_STRING": "POSTGRES_CONNECTION_STRING",
+        "APPROVALS_SERVICEBUS_CONNECTION_STRING": "APPROVALS_SERVICEBUS_CONNECTION_STRING",
+        "KORE_LICK_HMAC_KEY": "KORE_LICK_HMAC_KEY",
+        "Azure__Storage__ConnectionString": "storage-connection-string",
+    }
+    for env_name, secret_key in expected.items():
+        assert env[env_name]["valueFrom"]["secretKeyRef"]["key"] == secret_key
 
 
 def test_omega_engine_supports_validated_workload_identity_fqdn() -> None:
