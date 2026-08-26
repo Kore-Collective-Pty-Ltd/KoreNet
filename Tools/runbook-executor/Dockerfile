@@ -66,8 +66,9 @@ COPY config/runbooks/RB-MISSING-IMAGE-REMEDIATION-001.yaml ./config/runbooks/RB-
 COPY config/releases/missing-image-remediation.v1.json ./config/releases/missing-image-remediation.v1.json
 COPY config/releases/teams-approval-pod-template.v1.json ./config/releases/teams-approval-pod-template.v1.json
 COPY config/releases/treasury-regional-pod-template.v1.json ./config/releases/treasury-regional-pod-template.v1.json
-COPY Scripts/rb_vault_ownership_backfill_001.py Scripts/rb_admin_controlcentre_deploy_001.py Scripts/rb_kcm_host_swap_001.py Scripts/rb_crm_benjii_search_rollout_001.py ./Scripts/
-COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml config/runbooks/rb-kcm-host-swap-001.yaml ./config/runbooks/
+COPY Scripts/rb_vault_ownership_backfill_001.py Scripts/rb_admin_controlcentre_deploy_001.py Scripts/rb_kcm_host_swap_001.py Scripts/rb_crm_benjii_search_rollout_001.py Scripts/rb_korepulse_image_build_001.py Scripts/rb_korepulse_rollout_001.py ./Scripts/
+COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml config/runbooks/rb-kcm-host-swap-001.yaml config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml ./config/runbooks/
+COPY Infrastructure/helm/korenet-umbrella/charts/korepulse ./Infrastructure/helm/korenet-umbrella/charts/korepulse
 COPY Scripts/rb_admin_ingress_duplicate_cleanup_001.py ./Scripts/rb_admin_ingress_duplicate_cleanup_001.py
 COPY config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml ./config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml
 COPY Scripts/rb_korebank_payroll_ingress_consolidate_001.py ./Scripts/rb_korebank_payroll_ingress_consolidate_001.py
@@ -188,11 +189,6 @@ COPY config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml ./config/runbooks/
 COPY Scripts/rb_tier_one_trading_rollout_001.py ./Scripts/rb_tier_one_trading_rollout_001.py
 COPY deploy/k8s/tier-one-trading/deployment.yaml ./deploy/k8s/tier-one-trading/deployment.yaml
 COPY clients/kcm1-trading/ingress.yaml ./clients/kcm1-trading/ingress.yaml
-COPY Scripts/rb_korepulse_image_build_001.py ./Scripts/rb_korepulse_image_build_001.py
-COPY Scripts/rb_korepulse_rollout_001.py ./Scripts/rb_korepulse_rollout_001.py
-COPY config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml ./config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml
-COPY config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml ./config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/korepulse ./Infrastructure/helm/korenet-umbrella/charts/korepulse
 COPY Scripts/rb_portal_aad_callbacks_001.py ./Scripts/rb_portal_aad_callbacks_001.py
 COPY Scripts/rb_koretradex_operational_rollout_001.py ./Scripts/rb_koretradex_operational_rollout_001.py
 COPY Scripts/rb_korenet_cloud_m365_signin_001.py ./Scripts/rb_korenet_cloud_m365_signin_001.py
