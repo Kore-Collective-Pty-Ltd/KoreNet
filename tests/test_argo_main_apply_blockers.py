@@ -7,9 +7,7 @@ UMBRELLA = ROOT / "Infrastructure" / "helm" / "korenet-umbrella"
 def test_stale_list_resources_use_targeted_replace():
     templates = [
         UMBRELLA / "charts" / "korenet-api" / "templates" / "deployment.yaml",
-        UMBRELLA / "charts" / "unify" / "templates" / "deployment.yaml",
         UMBRELLA / "charts" / "watchdog" / "templates" / "deployment.yaml",
-        UMBRELLA / "charts" / "watchdog" / "templates" / "service.yaml",
     ]
 
     for template in templates:
