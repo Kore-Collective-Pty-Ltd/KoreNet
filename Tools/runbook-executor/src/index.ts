@@ -143,6 +143,11 @@ import {
   validateManagedDbSecretSyncParameters,
 } from './managedDbSecretSyncRunbook';
 import {
+  dispatchGraphClientSecretRecoveryRunbook,
+  GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID,
+  validateGraphClientSecretRecoveryParameters,
+} from './graphClientSecretRecoveryRunbook';
+import {
   CRM_MAIL_SENDER_PROVISION_RUNBOOK_ID,
   dispatchCrmMailSenderProvisionRunbook,
   validateCrmMailSenderProvisionParameters,
@@ -2545,6 +2550,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Reads only koreconfigsa/FabricDb-ConnectionString through Workload Identity and atomically replaces only korenet/korenet-secrets while preserving unrelated keys. Verifies four fixed PostgreSQL aliases, rolls back on verification failure, never logs values, and never restarts workloads.',
+  },
+  {
+    runbookId: GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID,
+    title: 'KoreNet Microsoft Graph Client Secret Recovery',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_GRAPH_CLIENT_SECRET_RECOVERY', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'typescript-handler',
+    requiredParams: ['operatorIdentity', 'reason', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Reads only koreconfigsa/client-secret through Workload Identity, updates only korenet/korenet-secrets[azure-client-secret], preserves every unrelated key, and restarts only KMA and Settlements. Never logs the secret value.',
   },
   {
     runbookId: CRM_MAIL_SENDER_PROVISION_RUNBOOK_ID,
@@ -6133,6 +6158,19 @@ function createMcpServer(): McpServer {
         throw new Error(`[RUNBOOK-VALIDATION] ${validationError}`);
       }
     }
+    if (runbookId === GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID) {
+      const validationError = validateGraphClientSecretRecoveryParameters(runbookId, parameters);
+      if (validationError) {
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_REJECTED',
+          runbookId,
+          reason: 'INVALID_RUNBOOK_PARAMETERS',
+          detail: validationError,
+          gate: 'GRAPH_CLIENT_SECRET_RECOVERY_PARAMETER_VALIDATION',
+        });
+        throw new Error(`[RUNBOOK-VALIDATION] ${validationError}`);
+      }
+    }
     if (runbookId === CRM_MAIL_SENDER_PROVISION_RUNBOOK_ID) {
       const validationError = validateCrmMailSenderProvisionParameters(runbookId, parameters);
       if (validationError) {
@@ -6865,6 +6903,30 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${MANAGED_DB_SECRET_SYNC_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review Key Vault, fixed-secret RBAC, verification, and rollback evidence.`
+        );
+      }
+    } else if (runbookId === GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID) {
+      const dispatched = await dispatchGraphClientSecretRecoveryRunbook(
+        corrId,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${GRAPH_CLIENT_SECRET_RECOVERY_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review Key Vault, fixed-secret RBAC, and consumer rollout evidence.`
         );
       }
     } else if (runbookId === CRM_MAIL_SENDER_PROVISION_RUNBOOK_ID) {
