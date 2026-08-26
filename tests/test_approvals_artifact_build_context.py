@@ -11,6 +11,7 @@ HOST_PROJECT = (
     / "KoreNet.Approvals.Host"
     / "KoreNet.Approvals.Host.csproj"
 )
+HOST_DOCKERFILE = HOST_PROJECT.with_name("Dockerfile")
 PROOF_PATH = "artifacts/isin_registration_proof_20260424T121636Z.json"
 
 
@@ -33,3 +34,10 @@ def test_approvals_proof_is_the_only_final_artifact_reinclude():
 def test_approvals_host_dependency_exists_and_matches_allowlist():
     assert (ROOT / PROOF_PATH).is_file()
     assert PROOF_PATH.replace("/", "\\") in HOST_PROJECT.read_text(encoding="utf-8")
+
+
+def test_approvals_host_runs_as_non_root_runtime_user():
+    dockerfile = HOST_DOCKERFILE.read_text(encoding="utf-8")
+
+    assert "FROM base AS final" in dockerfile
+    assert "\nUSER app\n" in dockerfile
