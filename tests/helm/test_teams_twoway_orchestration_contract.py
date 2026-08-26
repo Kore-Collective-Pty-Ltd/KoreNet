@@ -1,0 +1,115 @@
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+import yaml
+
+
+ROOT = Path(__file__).resolve().parents[2]
+UMBRELLA = ROOT / "Infrastructure" / "helm" / "korenet-umbrella"
+EXPECTED_APPROVALS_DIGEST = (
+    "sha256:e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10"
+)
+
+
+def _render(chart: Path, release: str, *args: str) -> list[dict]:
+    result = subprocess.run(
+        ["helm", "template", release, str(chart), *args],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return [document for document in yaml.safe_load_all(result.stdout) if document]
+
+
+def _env_by_name(deployment: dict) -> dict[str, dict]:
+    env = deployment["spec"]["template"]["spec"]["containers"][0]["env"]
+    names = [entry["name"] for entry in env]
+    assert len(names) == len(set(names))
+    return {entry["name"]: entry for entry in env}
+
+
+def test_orchestration_uses_canonical_graph_and_azure_secret_keys() -> None:
+    documents = _render(UMBRELLA / "charts" / "orchestration", "orchestration")
+    deployment = next(doc for doc in documents if doc["kind"] == "Deployment")
+    env = _env_by_name(deployment)
+
+    expected_keys = {
+        "MicrosoftGraph__TenantId": "MicrosoftGraph__TenantId",
+        "MicrosoftGraph__ClientId": "MicrosoftGraph__ClientId",
+        "MicrosoftGraph__ClientSecret": "MicrosoftGraph__ClientSecret",
+        "AZURE_TENANT_ID": "AZURE_TENANT_ID",
+        "AZURE_CLIENT_ID": "AZURE_CLIENT_ID",
+        "AZURE_CLIENT_SECRET": "AZURE_CLIENT_SECRET",
+    }
+    for env_name, secret_key in expected_keys.items():
+        secret_ref = env[env_name]["valueFrom"]["secretKeyRef"]
+        assert secret_ref == {"name": "korenet-secrets", "key": secret_key}
+
+    assert all(
+        entry.get("valueFrom", {}).get("secretKeyRef", {}).get("key")
+        != "azure-client-secret"
+        for entry in env.values()
+    )
+
+
+def test_umbrella_values_pin_verified_approvals_digest_and_disable_msteams_ingress() -> None:
+    values = yaml.safe_load((UMBRELLA / "values.yaml").read_text(encoding="utf-8"))
+
+    assert values["teams-approval-integration"]["image"]["digest"] == EXPECTED_APPROVALS_DIGEST
+    assert values["korenet-msteams"]["ingress"]["enabled"] is False
+
+
+def test_default_comms_routing_releases_teams_host_but_keeps_bridge_service() -> None:
+    routing = ROOT / "k8s" / "production-comms-routing.yaml"
+    documents = [doc for doc in yaml.safe_load_all(routing.read_text(encoding="utf-8")) if doc]
+
+    teams_owners = [
+        doc
+        for doc in documents
+        if doc["kind"] == "Ingress"
+        and any(rule.get("host") == "teams.korenet.cloud" for rule in doc["spec"].get("rules", []))
+    ]
+    bridge_services = [
+        doc
+        for doc in documents
+        if doc["kind"] == "Service" and doc["metadata"]["name"] == "teams-integration-bridge"
+    ]
+
+    assert teams_owners == []
+    assert len(bridge_services) == 1
+
+
+def test_effective_ingress_ownership_is_unique_and_targets_teams_integration() -> None:
+    root_values = yaml.safe_load((UMBRELLA / "values.yaml").read_text(encoding="utf-8"))
+    msteams_enabled = str(root_values["korenet-msteams"]["ingress"]["enabled"]).lower()
+    msteams = _render(
+        UMBRELLA / "charts" / "korenet-msteams",
+        "korenet",
+        "--set",
+        f"ingress.enabled={msteams_enabled}",
+    )
+    teams = _render(
+        UMBRELLA / "charts" / "teams-integration",
+        "korenet-akskoreneet-teams",
+        "--set",
+        "ingress.enabled=true",
+        "--set",
+        "grpcIngress.enabled=false",
+    )
+
+    ingresses = [doc for doc in [*msteams, *teams] if doc["kind"] == "Ingress"]
+    teams_owners = [
+        doc
+        for doc in ingresses
+        if any(rule.get("host") == "teams.korenet.cloud" for rule in doc["spec"]["rules"])
+    ]
+
+    assert all(
+        all(rule.get("host") != "msteams.korenet.cloud" for rule in doc["spec"]["rules"])
+        for doc in ingresses
+    )
+    assert len(teams_owners) == 1
+    backend = teams_owners[0]["spec"]["rules"][0]["http"]["paths"][0]["backend"]
+    assert backend["service"]["name"] == "korenet-akskoreneet-teams-teams-integration"
