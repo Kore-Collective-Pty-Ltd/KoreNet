@@ -33,7 +33,10 @@ def test_teams_approvals_uses_dedicated_digest_and_fail_closed_dependencies() ->
 
     assert values["image"]["repository"] == "korenetsacr.azurecr.io/korenet/approvals-host"
     assert values["image"]["digest"].startswith("sha256:")
-    assert len(values["image"]["digest"]) == 71
+    assert (
+        values["image"]["digest"]
+        == "sha256:e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10"
+    )
     assert values["probes"]["readiness"]["path"] == "/health/ready"
     assert values["secretProvider"]["enabled"] is True
     assert "ApprovalsConsumer__RequireLickSignature" in str(values["env"])
