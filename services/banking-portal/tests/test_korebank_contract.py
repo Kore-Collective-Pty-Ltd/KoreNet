@@ -34,8 +34,11 @@ def test_korebank_has_standalone_identity_and_navigation():
     assert 'service_name="KoreBank"' in source
     assert 'brand_name="KoreBank"' in source
     assert 'tagline="Your money, clearly connected"' in source
+    assert 'login_template=KOREBANK_AUTH_TEMPLATE' in source
+    assert 'data-korebank-surface="independent-v2"' in source
+    assert "Money in motion." in source
     assert '<span class="brand-mark">K</span>' in source
-    assert '<h1>KoreBank</h1><small>Personal finance</small>' in source
+    assert '<h1>KoreBank</h1><small>Private banking workspace</small>' in source
     assert "CRM Banking" not in source
     assert ">CRM<" not in source
     assert '"service": "banking-portal"' not in source
@@ -43,8 +46,8 @@ def test_korebank_has_standalone_identity_and_navigation():
     assert '"service": "korebank-portal"' in source
     assert "<title>KoreNet Banking" not in source
     assert '<div class="korenet-brand">KORENET</div>' not in source
-    assert "{{ brand_name }} — Sign In" in auth_source
-    assert "{{ tagline }}" in auth_source
+    assert "login_template: str | None = None" in auth_source
+    assert "login_template or _LOGIN_HTML" in auth_source
 
     sidebar = source.split('_SIDEBAR = """', 1)[1].split('</nav>"""', 1)[0]
     for path in (
@@ -173,8 +176,9 @@ def test_mobile_layout_removes_fixed_sidebar_and_horizontal_overflow():
     source = (SERVICE_ROOT / "app.py").read_text(encoding="utf-8")
 
     assert "@media (max-width:720px)" in source
-    assert ".sidebar{{position:static;width:100%" in source
-    assert ".main{{margin-left:0" in source
+    assert ".sidebar{{padding:0 12px;overflow-x:auto}}" in source
+    assert "position:fixed;left:0" not in source
+    assert "margin-left:220px" not in source
     assert ".col2{{grid-template-columns:minmax(0,1fr)}}" in source
 
 

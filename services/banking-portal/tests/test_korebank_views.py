@@ -17,6 +17,26 @@ class FakeApi:
 
     def get(self, path: str, **_kwargs) -> dict:
         responses = {
+            "/api/banking/accounts": {
+                "accounts": [
+                    {
+                        "account_name": "Everyday account",
+                        "balance": "1250.00",
+                        "currency": "ZAR",
+                    }
+                ]
+            },
+            "/api/banking/transactions": {
+                "transactions": [
+                    {
+                        "description": "Salary",
+                        "amount": "1250.00",
+                        "currency": "ZAR",
+                        "status": "settled",
+                    }
+                ]
+            },
+            "/api/banking/fx/rates": {"rates": []},
             "/api/v1/pipeline-project": {
                 "correlationId": "pipeline-correlation",
                 "source": "config/pipeline-project-m365.json",
@@ -111,12 +131,33 @@ def test_pipeline_and_payroll_views_render_live_contracts(portal) -> None:
     assert b"This view does not execute payroll" in payroll.data
 
 
+def test_authenticated_dashboard_uses_new_workspace_shell(portal) -> None:
+    module, _ = portal
+    response = module.app.test_client().get("/", headers=_auth_headers(module))
+
+    assert response.status_code == 200
+    assert b"Private banking workspace" in response.data
+    assert b"Everyday account" in response.data
+    assert b"Salary" in response.data
+    assert b"position:fixed;left:0" not in response.data
+
+
 def test_favicon_is_public_and_console_clean(portal) -> None:
     module, _ = portal
     response = module.app.test_client().get("/favicon.ico")
 
     assert response.status_code == 204
     assert response.data == b""
+
+
+def test_korebank_uses_dedicated_login_surface(portal) -> None:
+    module, _ = portal
+    response = module.app.test_client().get("/auth/login")
+
+    assert response.status_code == 200
+    assert b'data-korebank-surface="independent-v2"' in response.data
+    assert b"Money in motion." in response.data
+    assert b"KoreNet Sovereign Platform" not in response.data
 
 
 def test_transfer_posts_exact_decimal_string_for_checker_review(portal) -> None:
