@@ -820,6 +820,7 @@ def test_rollback_rejects_degraded_non_deployment_resources(monkeypatch):
 def test_failed_release_restores_recovery_pin(monkeypatch):
     calls = []
     monkeypatch.setattr(runbook, "application_set_revision", lambda: ROLLBACK_REVISION)
+    monkeypatch.setattr(runbook, "terminate_application_operation", lambda: None)
     monkeypatch.setattr(
         runbook,
         "patch_revision",
