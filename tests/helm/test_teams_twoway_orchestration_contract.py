@@ -11,6 +11,9 @@ UMBRELLA = ROOT / "Infrastructure" / "helm" / "korenet-umbrella"
 EXPECTED_APPROVALS_DIGEST = (
     "sha256:e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10"
 )
+EXPECTED_ORCHESTRATION_DIGEST = (
+    "sha256:1f12cefd6c38922468dddf4b10010d5e63255fe1998ec859cb0ba4904a0bbc3f"
+)
 
 
 def _render(chart: Path, release: str, *args: str) -> list[dict]:
@@ -38,6 +41,9 @@ def test_orchestration_uses_canonical_graph_and_azure_secret_keys() -> None:
     assert deployment["spec"]["template"]["metadata"]["labels"][
         "azure.workload.identity/use"
     ] == "true"
+    assert deployment["spec"]["template"]["spec"]["containers"][0]["image"] == (
+        f"korenetsacr.azurecr.io/korenet-api@{EXPECTED_ORCHESTRATION_DIGEST}"
+    )
 
     expected_keys = {
         "MicrosoftGraph__TenantId": "MicrosoftGraph__TenantId",
