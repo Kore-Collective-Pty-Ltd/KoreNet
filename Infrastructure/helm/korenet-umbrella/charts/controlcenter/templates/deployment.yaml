@@ -4,6 +4,8 @@ metadata:
   name: {{ include "controlcenter.fullname" . }}-frontend
   labels: {{ include "controlcenter.labels" . | nindent 4 }}
     app: controlcenter-frontend
+  annotations:
+    argocd.argoproj.io/sync-options: Replace=true
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
