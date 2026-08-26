@@ -35,6 +35,10 @@ def test_orchestration_uses_canonical_graph_and_azure_secret_keys() -> None:
     deployment = next(doc for doc in documents if doc["kind"] == "Deployment")
     env = _env_by_name(deployment)
 
+    assert deployment["spec"]["template"]["metadata"]["labels"][
+        "azure.workload.identity/use"
+    ] == "true"
+
     expected_keys = {
         "MicrosoftGraph__TenantId": "MicrosoftGraph__TenantId",
         "MicrosoftGraph__ClientId": "MicrosoftGraph__ClientId",
@@ -84,7 +88,7 @@ def test_omega_engine_supports_validated_workload_identity_fqdn() -> None:
     assert "AZURE_SERVICEBUS_NAMESPACE" in program
     assert '^[a-z0-9-]{6,50}\\\\.servicebus\\\\.windows\\\\.net$' in program
     assert "builder.Services.AddOmegaEngine(serviceBusCs, serviceBusNamespaceFqdn)" in program
-    assert "new ServiceBusClient(serviceBusNamespaceFqdn, new DefaultAzureCredential())" in registration
+    assert "new ServiceBusClient(serviceBusNamespaceFqdn, new WorkloadIdentityCredential())" in registration
 
 
 def test_default_comms_routing_releases_teams_host_but_keeps_bridge_service() -> None:

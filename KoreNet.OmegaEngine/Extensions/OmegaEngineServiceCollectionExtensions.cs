@@ -24,7 +24,7 @@ public static class OmegaEngineServiceCollectionExtensions
 
         // Prefer Workload Identity; retain a validated SAS connection string for local recovery.
         services.AddSingleton(_ => !string.IsNullOrWhiteSpace(serviceBusNamespaceFqdn)
-            ? new ServiceBusClient(serviceBusNamespaceFqdn, new DefaultAzureCredential())
+            ? new ServiceBusClient(serviceBusNamespaceFqdn, new WorkloadIdentityCredential())
             : new ServiceBusClient(serviceBusConnectionString
                 ?? throw new InvalidOperationException("OmegaEngine Service Bus authentication is not configured.")));
 
