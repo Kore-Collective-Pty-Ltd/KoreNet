@@ -35,6 +35,10 @@ def test_orchestration_uses_canonical_graph_and_azure_secret_keys() -> None:
     deployment = next(doc for doc in documents if doc["kind"] == "Deployment")
     env = _env_by_name(deployment)
 
+    assert deployment["spec"]["template"]["metadata"]["labels"][
+        "azure.workload.identity/use"
+    ] == "true"
+
     expected_keys = {
         "MicrosoftGraph__TenantId": "MicrosoftGraph__TenantId",
         "MicrosoftGraph__ClientId": "MicrosoftGraph__ClientId",
@@ -59,6 +63,32 @@ def test_umbrella_values_pin_verified_approvals_digest_and_disable_msteams_ingre
 
     assert values["teams-approval-integration"]["image"]["digest"] == EXPECTED_APPROVALS_DIGEST
     assert values["korenet-msteams"]["ingress"]["enabled"] is False
+
+
+def test_approvals_runs_as_the_numeric_dotnet_app_user() -> None:
+    documents = _render(UMBRELLA / "charts" / "teams-approval-integration", "approvals")
+    deployment = next(doc for doc in documents if doc["kind"] == "Deployment")
+    pod_spec = deployment["spec"]["template"]["spec"]
+    container_security = pod_spec["containers"][0]["securityContext"]
+
+    assert pod_spec["securityContext"]["runAsNonRoot"] is True
+    assert container_security["runAsUser"] == 1654
+    assert container_security["readOnlyRootFilesystem"] is True
+
+
+def test_omega_engine_supports_validated_workload_identity_fqdn() -> None:
+    program = (ROOT / "KoreNet.API" / "Program.cs").read_text(encoding="utf-8")
+    registration = (
+        ROOT
+        / "KoreNet.OmegaEngine"
+        / "Extensions"
+        / "OmegaEngineServiceCollectionExtensions.cs"
+    ).read_text(encoding="utf-8")
+
+    assert "AZURE_SERVICEBUS_NAMESPACE" in program
+    assert '^[a-z0-9-]{6,50}\\\\.servicebus\\\\.windows\\\\.net$' in program
+    assert "builder.Services.AddOmegaEngine(serviceBusCs, serviceBusNamespaceFqdn)" in program
+    assert "new ServiceBusClient(serviceBusNamespaceFqdn, new WorkloadIdentityCredential())" in registration
 
 
 def test_default_comms_routing_releases_teams_host_but_keeps_bridge_service() -> None:
