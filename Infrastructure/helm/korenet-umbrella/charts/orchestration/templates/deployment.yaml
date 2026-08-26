@@ -26,6 +26,7 @@ spec:
       labels:
         app: {{ include "orchestration.name" . }}
         release: {{ .Release.Name }}
+        azure.workload.identity/use: "true"
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
