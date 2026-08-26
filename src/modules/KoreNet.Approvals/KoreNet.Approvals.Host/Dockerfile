@@ -28,4 +28,5 @@ COPY --from=publish /app/publish .
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV ASPNETCORE_URLS=http://+:8080
 ENV CATEGORY=financial
+USER app
 ENTRYPOINT ["dotnet", "KoreNet.Approvals.Host.dll"]
