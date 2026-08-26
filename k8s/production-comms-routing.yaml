@@ -56,36 +56,6 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: korenet-comms-teams
-  namespace: default
-  labels:
-    app.kubernetes.io/name: korenet-comms-teams
-    app.kubernetes.io/part-of: korenet
-  annotations:
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/backend-protocol: HTTP
-spec:
-  ingressClassName: nginx
-  tls:
-    - hosts:
-        - teams.korenet.cloud
-      secretName: wildcardcloudcert
-  rules:
-    - host: teams.korenet.cloud
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: teams-integration-bridge
-                port:
-                  number: 80
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
   name: korenet-comms-teams-bot
   namespace: default
   labels:

@@ -77,17 +77,32 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-tenant-id
+                key: AZURE_TENANT_ID
           - name: AZURE_CLIENT_ID
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-client-id
+                key: AZURE_CLIENT_ID
           - name: AZURE_CLIENT_SECRET
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-client-secret
+                key: AZURE_CLIENT_SECRET
+          - name: MicrosoftGraph__TenantId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: MicrosoftGraph__TenantId
+          - name: MicrosoftGraph__ClientId
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: MicrosoftGraph__ClientId
+          - name: MicrosoftGraph__ClientSecret
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: MicrosoftGraph__ClientSecret
           - name: ConnectionStrings__ServiceBus
             valueFrom:
               secretKeyRef:
