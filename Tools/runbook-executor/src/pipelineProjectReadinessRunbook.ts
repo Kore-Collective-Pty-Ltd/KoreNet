@@ -1,0 +1,205 @@
+import { readFileSync } from 'node:fs';
+
+export const PIPELINE_PROJECT_READINESS_ACTION = 'VALIDATE_PIPELINE_PROJECT_READINESS';
+
+const READY_RECORD_STATUSES = new Set([
+  'EXISTS',
+  'CONTENT_PREPARED_FILE_CREATED',
+]);
+
+const FORBIDDEN_TRUE_FLAGS = new Set([
+  'execute',
+  'executionEnabled',
+  'moveFunds',
+  'movesMoney',
+  'mutate',
+  'register',
+  'settle',
+  'transmit',
+  'write',
+]);
+
+const H2H_MISSING_CONTRACTS = [
+  'authorized rail adapter',
+  'bank submission endpoint and authentication contract',
+  'idempotency and duplicate-submission contract',
+  'bank ACK/NACK response schema',
+  'settlement evidence contract',
+  'reversal and recovery contract',
+] as const;
+
+type ManifestRunbook = {
+  id: string;
+  name: string;
+  recordStatus: string;
+  executionEnabled?: boolean;
+};
+
+type PipelineProjectManifest = {
+  manifestId: string;
+  manifestVersion: string;
+  status: string;
+  installation: {
+    registrationConfirmed: boolean;
+    productionDeploymentConfirmed: boolean;
+  };
+  runbooks: ManifestRunbook[];
+  readiness: {
+    overallStatus: string;
+    runtimeBindingsVerified: boolean;
+    authorizedWritePathAvailable: boolean;
+    operationalCertificationComplete: boolean;
+  };
+};
+
+export type PipelineProjectReadinessResult = {
+  status: 'COMPLETED';
+  message: string;
+  runbookId: string;
+  correlationId: string;
+  executedAt: string;
+  verificationOnly: true;
+  stateChanged: false;
+  moneyMoved: false;
+  transmissionPerformed: false;
+  executionStatus: 'READY_FOR_HUMAN_REVIEW' | 'BLOCKED_MISSING_EVIDENCE';
+  manifestId: string;
+  manifestVersion: string;
+  manifestStatus: string;
+  recordStatus: string;
+  overallStatus: string;
+  blockers: string[];
+};
+
+type ExecuteOptions = {
+  runbookId: string;
+  parameters: Record<string, unknown>;
+  correlationId: string;
+  manifestPath: string;
+};
+
+function requiredObject(value: unknown, name: string): Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Error(`Missing required parameter object: ${name}`);
+  }
+  return value as Record<string, unknown>;
+}
+
+function rejectMutationFlags(value: unknown, path = 'parameters'): void {
+  if (typeof value !== 'object' || value === null) return;
+
+  if (Array.isArray(value)) {
+    value.forEach((entry, index) => rejectMutationFlags(entry, `${path}[${index}]`));
+    return;
+  }
+
+  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+    if (FORBIDDEN_TRUE_FLAGS.has(key) && entry === true) {
+      throw new Error(`${path}.${key}=true is not permitted for a verification-only binding`);
+    }
+    rejectMutationFlags(entry, `${path}.${key}`);
+  }
+}
+
+function loadManifest(manifestPath: string): PipelineProjectManifest {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  } catch (error: unknown) {
+    throw new Error(
+      `Unable to load canonical Pipeline Project manifest: ${error instanceof Error ? error.message : String(error)}`
+    );
+  }
+
+  const manifest = requiredObject(parsed, 'manifest');
+  if (manifest['manifestId'] !== 'PIPELINE-PROJECT-ONE-INSTALL-001') {
+    throw new Error('Canonical Pipeline Project manifestId mismatch');
+  }
+  if (!Array.isArray(manifest['runbooks']) || manifest['runbooks'].length !== 20) {
+    throw new Error('Canonical Pipeline Project manifest must contain exactly 20 runbooks');
+  }
+
+  return parsed as PipelineProjectManifest;
+}
+
+export function executePipelineProjectReadiness(
+  options: ExecuteOptions
+): PipelineProjectReadinessResult {
+  const { runbookId, parameters, correlationId, manifestPath } = options;
+  rejectMutationFlags(parameters);
+
+  const executionIntent = requiredObject(
+    parameters['executionIntentObject'],
+    'executionIntentObject'
+  );
+  if (executionIntent['runbookId'] !== runbookId) {
+    throw new Error(`executionIntentObject.runbookId must be ${runbookId}`);
+  }
+  if (executionIntent['verificationOnly'] !== true) {
+    throw new Error('executionIntentObject.verificationOnly must be true');
+  }
+  if (executionIntent['requestedAction'] !== PIPELINE_PROJECT_READINESS_ACTION) {
+    throw new Error(
+      `executionIntentObject.requestedAction must be ${PIPELINE_PROJECT_READINESS_ACTION}`
+    );
+  }
+
+  const manifest = loadManifest(manifestPath);
+  const records = manifest.runbooks.filter((runbook) => runbook.id === runbookId);
+  if (records.length !== 1) {
+    throw new Error(`Runbook ${runbookId} must appear exactly once in the canonical manifest`);
+  }
+
+  const record = records[0];
+  const blockers: string[] = [];
+  if (!READY_RECORD_STATUSES.has(record.recordStatus)) {
+    blockers.push(`manifest recordStatus is ${record.recordStatus}`);
+  }
+  if (!manifest.readiness.runtimeBindingsVerified) {
+    blockers.push('manifest readiness.runtimeBindingsVerified is false');
+  }
+  if (!manifest.readiness.authorizedWritePathAvailable) {
+    blockers.push('manifest readiness.authorizedWritePathAvailable is false');
+  }
+  if (!manifest.readiness.operationalCertificationComplete) {
+    blockers.push('manifest readiness.operationalCertificationComplete is false');
+  }
+  if (!manifest.installation.registrationConfirmed) {
+    blockers.push('manifest installation.registrationConfirmed is false');
+  }
+  if (!manifest.installation.productionDeploymentConfirmed) {
+    blockers.push('manifest installation.productionDeploymentConfirmed is false');
+  }
+  if (record.executionEnabled === false) {
+    blockers.push('manifest record executionEnabled is false');
+  }
+  if (runbookId === 'RB-VECTOR-ZULU-H2H-EXECUTE-V1') {
+    blockers.push(...H2H_MISSING_CONTRACTS);
+  }
+
+  const executionStatus = blockers.length === 0
+    ? 'READY_FOR_HUMAN_REVIEW'
+    : 'BLOCKED_MISSING_EVIDENCE';
+
+  return {
+    status: 'COMPLETED',
+    message:
+      executionStatus === 'READY_FOR_HUMAN_REVIEW'
+        ? `${record.name} readiness evidence is complete and awaits human approval.`
+        : `${record.name} remains blocked; no mutation or transmission was performed.`,
+    runbookId,
+    correlationId,
+    executedAt: new Date().toISOString(),
+    verificationOnly: true,
+    stateChanged: false,
+    moneyMoved: false,
+    transmissionPerformed: false,
+    executionStatus,
+    manifestId: manifest.manifestId,
+    manifestVersion: manifest.manifestVersion,
+    manifestStatus: manifest.status,
+    recordStatus: record.recordStatus,
+    overallStatus: manifest.readiness.overallStatus,
+    blockers,
+  };
+}
