@@ -48,6 +48,11 @@ LEGACY_AZURE_CREDENTIAL_ENV = (
     "AZURE_CLIENT_SECRET",
     "AZURE_TENANT_ID",
 )
+M365_AUTH_ENV = (
+    "M365_CLIENT_ID",
+    "M365_CLIENT_SECRET",
+    "M365_TENANT_ID",
+)
 
 
 def emit(status: str, correlation_id: str, reason: str, **extra: object) -> None:
@@ -111,6 +116,7 @@ def build_reconciliation_manifest(rendered: str) -> str:
         for item in deployment["spec"]["template"]["spec"]["containers"]
         if item["name"] == DEPLOYMENT
     )
+    m365_env = [item for item in container["env"] if item["name"] in M365_AUTH_ENV]
     reconciliation = [
         config_map,
         {
@@ -148,6 +154,7 @@ def build_reconciliation_manifest(rendered: str) -> str:
                                 "name": DEPLOYMENT,
                                 "image": container["image"],
                                 "envFrom": container["envFrom"],
+                                "env": m365_env,
                             }
                         ]
                     }
@@ -156,6 +163,16 @@ def build_reconciliation_manifest(rendered: str) -> str:
         },
     ]
     return yaml.safe_dump_all(reconciliation, sort_keys=False)
+
+
+def build_remaining_manifest(rendered: str) -> str:
+    reconciled_kinds = {"ConfigMap", "SecretProviderClass", "ServiceAccount", "Deployment"}
+    documents = [
+        document
+        for document in yaml.safe_load_all(rendered)
+        if document and document["kind"] not in reconciled_kinds
+    ]
+    return yaml.safe_dump_all(documents, sort_keys=False)
 
 
 def legacy_azure_env_cleanup_args(*, dry_run: bool) -> list[str]:
@@ -419,9 +436,13 @@ def main() -> int:
         directory = Path(temp)
         rendered_manifest = directory / "tier-one.yaml"
         reconciliation_manifest = directory / "tier-one-reconciliation.yaml"
+        remaining_manifest = directory / "tier-one-remaining.yaml"
         rendered_manifest.write_text(rendered, encoding="utf-8")
         reconciliation_manifest.write_text(
             build_reconciliation_manifest(rendered), encoding="utf-8"
+        )
+        remaining_manifest.write_text(
+            build_remaining_manifest(rendered), encoding="utf-8"
         )
         existed = snapshot(directory)
         reconciliation_dry_run = run(
@@ -450,7 +471,7 @@ def main() -> int:
                 f"--field-manager={FIELD_MANAGER}",
                 "--dry-run=server",
                 "-f",
-                str(rendered_manifest),
+                str(remaining_manifest),
                 "-f",
                 str(koretradex_ingress),
                 "-o",
@@ -501,7 +522,7 @@ def main() -> int:
                     "--server-side",
                     f"--field-manager={FIELD_MANAGER}",
                     "-f",
-                    str(rendered_manifest),
+                    str(remaining_manifest),
                     "-f",
                     str(koretradex_ingress),
                 ]
