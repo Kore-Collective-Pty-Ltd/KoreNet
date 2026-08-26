@@ -103,6 +103,17 @@ describe('evaluateChangeFreeze', () => {
     });
   });
 
+  it('allows only the governed KorePulse image build without allowing rollout', () => {
+    expect(evaluateChangeFreeze('RB-KOREPULSE-IMAGE-BUILD-001', 'true')).toEqual({
+      allowed: true,
+      freezeActive: true,
+    });
+    expect(evaluateChangeFreeze('RB-KOREPULSE-ROLLOUT-001', 'true')).toMatchObject({
+      allowed: false,
+      reason: 'CHANGE_FREEZE_ACTIVE',
+    });
+  });
+
   it('allows only the KoreOracle image build without allowing repair rollout', () => {
     expect(evaluateChangeFreeze('RB-KOREORACLE-IMAGE-BUILD-001', 'true')).toEqual({
       allowed: true,
