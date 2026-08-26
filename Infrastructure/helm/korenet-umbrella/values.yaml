@@ -3508,12 +3508,3 @@ teams-approval-integration:
     minReplicas: 2
     maxReplicas: 6
     targetCPUUtilizationPercentage: 80
-  env:
-    - name: PRODUCTION_MODE
-      value: "true"
-    - name: GOVERNANCE_EMAIL
-      value: "bryan@korenet.cloud"
-    - name: LICK_ENABLED
-      value: "true"
-    - name: EVENTBUS_ENABLED
-      value: "true"
