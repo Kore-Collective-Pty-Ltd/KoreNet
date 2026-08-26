@@ -6,7 +6,8 @@ metadata:
 spec:
   type: {{ .Values.service.type }}
   ports:
-    - port: {{ .Values.service.http.port }}
+    - $patch: replace
+      port: {{ .Values.service.http.port }}
       targetPort: {{ .Values.service.http.targetPort }}
       protocol: TCP
       name: http
