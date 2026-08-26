@@ -182,18 +182,6 @@ bitcoin-node:
   image:
     repository: korenetsacr.azurecr.io/korebtc-node
     tag: "27.0-1.0.0"
-  podSecurityContext:
-    runAsUser: 0
-    runAsGroup: 0
-    fsGroup: 1000
-  securityContext:
-    runAsNonRoot: false
-    runAsUser: 0
-    runAsGroup: 0
-    readOnlyRootFilesystem: false
-    allowPrivilegeEscalation: true
-    capabilities:
-      drop: []
   persistence:
     enabled: true
     size: "16Ti"
@@ -208,14 +196,13 @@ bitcoin-node:
     limits:
       cpu: "4"
       memory: "16Gi"
-  config:
-    network: "mainnet"
-    rpcuser: "korenet"
-    rpcpassword: "korenet-btc-rpc-prod"
-    maxconnections: 125
-    dbcache: 8192
-  # Clear corrupt blocks on next start (auto-skips if block data is healthy)
-  clearCorruptBlocks: true
+  bitcoin:
+    network: mainnet
+    rpcCredentialsSecret: bitcoin-node-rpc-credentials
+    rpcUserKey: KOREBTC_RPC_USER
+    rpcPasswordKey: KOREBTC_RPC_PASSWORD
+    dbCache: 8192
+  clearCorruptBlocks: false
   command: []
 
 globalmeshDashboard:
