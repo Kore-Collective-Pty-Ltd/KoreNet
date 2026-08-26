@@ -823,6 +823,11 @@ def test_failed_release_restores_recovery_pin(monkeypatch):
     monkeypatch.setattr(runbook, "terminate_application_operation", lambda: None)
     monkeypatch.setattr(
         runbook,
+        "terminate_application_operation",
+        lambda: calls.append(("terminate", False)),
+    )
+    monkeypatch.setattr(
+        runbook,
         "patch_revision",
         lambda revision, dry_run=False: calls.append((revision, dry_run)),
     )
@@ -866,8 +871,10 @@ def test_failed_release_restores_recovery_pin(monkeypatch):
 
     assert calls == [
         (TARGET_REVISION, True),
+        ("terminate", False),
         (TARGET_REVISION, False),
         ("refresh", False),
+        ("terminate", False),
         (ROLLBACK_REVISION, False),
         ("refresh", False),
     ]
