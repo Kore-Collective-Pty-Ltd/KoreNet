@@ -532,6 +532,7 @@ def register_auth(
     service_name: str = "KoreNet Portal",
     brand_name: str = "KORENET",
     tagline: str = "Sovereign Settlement Platform",
+    login_template: str | None = None,
 ) -> None:
     """Register authentication on a Flask app.
 
@@ -705,7 +706,7 @@ def register_auth(
     def login_page():
         error = request.args.get("error", "")
         return render_template_string(
-            _LOGIN_HTML,
+            login_template or _LOGIN_HTML,
             service_name=service_name,
             brand_name=brand_name,
             tagline=tagline,

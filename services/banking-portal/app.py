@@ -371,11 +371,36 @@ CORS(
     },
 )
 
+KOREBANK_AUTH_TEMPLATE = """<!DOCTYPE html>
+<html lang="en" data-korebank-surface="independent-v2">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreBank — Sign in</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f2f5ef;color:#17332a;font-family:"Aptos","Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(120deg,rgba(18,55,42,.08),transparent 45%),repeating-linear-gradient(90deg,transparent 0 79px,rgba(18,55,42,.035) 80px);pointer-events:none}
+.shell{position:relative;width:min(1040px,100%);min-height:610px;background:#fff;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);border:1px solid #dce4dc;box-shadow:0 24px 70px rgba(24,54,43,.14)}
+.story{background:#12372a;color:#f7f3e8;padding:64px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative}
+.story:after{content:"K";position:absolute;right:-28px;bottom:-110px;font:700 340px Georgia,serif;color:rgba(232,193,112,.09)}
+.wordmark{display:flex;align-items:center;gap:12px;font:700 24px Georgia,serif}.mark{width:42px;height:42px;display:grid;place-items:center;background:#e8c170;color:#12372a;font-size:24px}
+.story h1{font:500 clamp(42px,6vw,74px)/.98 Georgia,serif;max-width:620px;margin:0;letter-spacing:0}.story p{max-width:480px;color:#bfd0c6;font-size:16px;line-height:1.6;margin:24px 0 0}
+.signals{display:flex;gap:28px;position:relative;z-index:1}.signal strong{display:block;color:#e8c170;font-size:15px}.signal span{font-size:11px;color:#9fb5a8;text-transform:uppercase;letter-spacing:1.2px}
+.access{padding:64px 54px;display:flex;flex-direction:column;justify-content:center}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:#d4563c;font-weight:700}.access h2{font:500 34px Georgia,serif;margin:12px 0 8px;color:#17332a}.access>p{color:#687a71;line-height:1.55;margin:0 0 30px}.btn{display:flex;width:100%;min-height:48px;align-items:center;justify-content:center;gap:11px;border:0;text-decoration:none;font-weight:700;font-size:14px;cursor:pointer}.btn-m365{background:#17332a;color:white}.btn-jwt{background:#fff;color:#17332a;border:1px solid #cbd7cf;margin-top:10px}.divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:#89978f;font-size:11px}.divider:before,.divider:after{content:"";height:1px;background:#dde5df;flex:1}.jwt-form{display:none;margin-top:12px}.jwt-form.show{display:block}.jwt-form input{width:100%;padding:13px;border:1px solid #bdcbc2;margin-bottom:10px;font-family:monospace}.error-msg{padding:12px;background:#fff0ed;border-left:3px solid #d4563c;color:#8e2f20;margin-bottom:20px;font-size:13px}.trust{display:flex;justify-content:space-between;gap:12px;margin-top:24px;color:#73837a;font-size:11px}.trust span:first-child{color:#2d7454;font-weight:700}
+@media(max-width:760px){body{padding:0}.shell{display:block;min-height:100vh;border:0}.story{padding:30px 24px 34px;min-height:270px}.story h1{font-size:42px;margin-top:52px}.story p{font-size:14px}.signals{display:none}.access{padding:40px 24px}.access h2{font-size:30px}}
+</style></head><body>
+<main class="shell"><section class="story"><div class="wordmark"><span class="mark">K</span>KoreBank</div><div><h1>Money in motion.<br>Clarity at rest.</h1><p>Your accounts, KoreOne card, vaults and payment requests in one focused banking workspace.</p></div><div class="signals"><div class="signal"><strong>Live</strong><span>Account data</span></div><div class="signal"><strong>Protected</strong><span>Human review</span></div><div class="signal"><strong>Connected</strong><span>KoreNet rails</span></div></div></section>
+<section class="access"><div class="eyebrow">Private access</div><h2>Welcome back</h2><p>Continue with your authorised Microsoft 365 identity or a valid KoreNet token.</p>{% if error %}<div class="error-msg">{{ error }}</div>{% endif %}
+<a href="/auth/login/m365" class="btn btn-m365">Sign in with Microsoft 365</a><div class="divider">or</div><button class="btn btn-jwt" onclick="toggleJWT()">Use KoreNet token</button><div class="jwt-form" id="jwtForm"><input type="text" id="jwtToken" placeholder="Bearer token" autocomplete="off"><button class="btn btn-m365" onclick="submitJWT()">Authenticate</button></div><div class="trust"><span>mTLS accepted</span><span>korebank.korenet.cloud</span></div></section></main>
+<script>function toggleJWT(){document.getElementById('jwtForm').classList.toggle('show')}function submitJWT(){const t=document.getElementById('jwtToken').value.trim();if(!t)return;const n=new URLSearchParams(location.search).get('next')||'/';fetch('/auth/jwt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:t,next:n})}).then(r=>r.json()).then(d=>{if(d.ok)location=d.redirect||n;else alert(d.error||'Authentication failed')}).catch(()=>alert('Network error'))}</script>
+</body></html>"""
+
+
 register_auth(
   app,
   service_name="KoreBank",
   brand_name="KoreBank",
   tagline="Your money, clearly connected",
+  login_template=KOREBANK_AUTH_TEMPLATE,
 )
 
 
@@ -815,67 +840,67 @@ def _banking_module_health() -> dict:
 # HTML Templates
 # ─────────────────────────────────────────────────────────────────────────────
 
-_BRAND_GOLD  = "#c9a96e"
-_BRAND_DARK  = "#0d1117"
-_CARD_BG     = "#161b22"
-_BORDER      = "#21262d"
-_TEXT_MUTED  = "#8b949e"
-_GREEN       = "#3fb950"
-_BLUE        = "#58a6ff"
-_PURPLE      = "#a78bfa"
+_BRAND_GOLD  = "#c59638"
+_BRAND_DARK  = "#f3f5f0"
+_CARD_BG     = "#ffffff"
+_BORDER      = "#dce4dc"
+_TEXT_MUTED  = "#6d7c74"
+_GREEN       = "#26734f"
+_BLUE        = "#276678"
+_PURPLE      = "#755a7a"
 
 _BASE_CSS = f"""
 *{{margin:0;padding:0;box-sizing:border-box}}
-body{{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:{_BRAND_DARK};color:#e6edf3;min-height:100vh}}
-.topbar{{background:{_CARD_BG};border-bottom:1px solid {_BORDER};padding:14px 32px;display:flex;justify-content:space-between;align-items:center}}
+body{{font-family:"Aptos","Segoe UI",sans-serif;background:{_BRAND_DARK};color:#17332a;min-height:100vh;background-image:repeating-linear-gradient(90deg,transparent 0 79px,rgba(18,55,42,.025) 80px)}}
+.topbar{{background:#12372a;color:#fff;padding:16px 28px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}}
 .topbar .brand{{display:flex;align-items:center;gap:12px}}
-.topbar .brand-mark{{width:34px;height:34px;display:grid;place-items:center;background:{_BRAND_GOLD};color:#0d1117;font:800 18px Georgia,serif;border-radius:6px}}
+.topbar .brand-mark{{width:38px;height:38px;display:grid;place-items:center;background:#e8c170;color:#12372a;font:800 21px Georgia,serif}}
 .topbar .brand-copy{{display:flex;flex-direction:column;gap:1px}}
-.topbar .brand h1{{font:700 19px Georgia,serif;color:#f4f0e8;letter-spacing:0}}
-.topbar .brand small{{font-size:10px;color:{_TEXT_MUTED};text-transform:uppercase;letter-spacing:1.4px}}
+.topbar .brand h1{{font:700 20px Georgia,serif;color:#fff;letter-spacing:0}}
+.topbar .brand small{{font-size:10px;color:#a9c0b3;text-transform:uppercase;letter-spacing:1.4px}}
 .topbar .user-area{{display:flex;align-items:center;gap:16px;font-size:13px}}
-.topbar .user-area .auth-tag{{font-size:10px;padding:3px 8px;border-radius:4px;background:#21262d;color:{_TEXT_MUTED};text-transform:uppercase;letter-spacing:1px}}
+.topbar .user-area .auth-tag{{font-size:10px;padding:4px 8px;background:#224b3c;color:#dbe8df;text-transform:uppercase;letter-spacing:1px}}
 .topbar .user-area .auth-tag.mtls{{background:#1b3a20;color:{_GREEN}}}
 .topbar .user-area .auth-tag.ip_whitelist{{background:#3a2d0a;color:{_BRAND_GOLD}}}
-.topbar .user-area a{{color:{_TEXT_MUTED};text-decoration:none;font-size:12px}}
-.topbar .user-area a:hover{{color:{_BRAND_GOLD}}}
-.sidebar{{position:fixed;left:0;top:57px;bottom:0;width:220px;background:{_CARD_BG};border-right:1px solid {_BORDER};padding:20px 0;overflow-y:auto}}
-.sidebar a{{display:flex;align-items:center;gap:10px;padding:11px 20px;color:{_TEXT_MUTED};text-decoration:none;font-size:14px;transition:all .15s;border-left:3px solid transparent}}
-.sidebar a:hover{{color:#e6edf3;background:#21262d}}
-.sidebar a.active{{color:{_BRAND_GOLD};border-left-color:{_BRAND_GOLD};background:rgba(201,169,110,.07)}}
-.sidebar .section-label{{padding:16px 20px 6px;font-size:10px;color:{_TEXT_MUTED};text-transform:uppercase;letter-spacing:1.5px}}
-.main{{margin-left:220px;padding:28px 32px;min-height:calc(100vh - 57px)}}
-.page-title{{font-size:22px;font-weight:700;color:#e6edf3;margin-bottom:4px}}
+.topbar .user-area a{{color:#dbe8df;text-decoration:none;font-size:12px}}
+.topbar .user-area a:hover{{color:#e8c170}}
+.sidebar{{background:#fff;border-bottom:1px solid {_BORDER};padding:0 28px;display:flex;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap}}
+.sidebar a{{display:flex;align-items:center;padding:14px 12px;color:#607068;text-decoration:none;font-size:13px;border-bottom:3px solid transparent}}
+.sidebar a:hover{{color:#17332a;background:#f7f8f5}}
+.sidebar a.active{{color:#17332a;border-bottom-color:#d4563c;font-weight:700}}
+.sidebar .section-label{{display:none}}
+.main{{width:min(1280px,100%);margin:0 auto;padding:38px 32px 60px;min-height:calc(100vh - 110px)}}
+.page-title{{font:500 34px Georgia,serif;color:#17332a;margin-bottom:5px}}
 .page-subtitle{{font-size:13px;color:{_TEXT_MUTED};margin-bottom:24px}}
-.card{{background:{_CARD_BG};border:1px solid {_BORDER};border-radius:10px;padding:20px;margin-bottom:20px}}
-.card-title{{font-size:14px;font-weight:600;color:#e6edf3;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}}
+.card{{background:{_CARD_BG};border:1px solid {_BORDER};border-radius:6px;padding:22px;margin-bottom:20px;box-shadow:0 8px 24px rgba(18,55,42,.045)}}
+.card-title{{font-size:14px;font-weight:700;color:#17332a;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}}
 .card-title .badge{{font-size:10px;padding:3px 8px;border-radius:12px;font-weight:600}}
 .badge-green{{background:#1b3a20;color:{_GREEN}}}
 .badge-gold{{background:#3a2d0a;color:{_BRAND_GOLD}}}
 .badge-blue{{background:#0d2244;color:{_BLUE}}}
 .stat-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}}
-.stat-card{{background:{_CARD_BG};border:1px solid {_BORDER};border-radius:10px;padding:20px}}
+.stat-card{{background:{_CARD_BG};border:1px solid {_BORDER};border-radius:6px;padding:22px;border-top:3px solid #e8c170}}
 .stat-card .num{{font-size:28px;font-weight:700;margin-bottom:6px}}
 .stat-card .lbl{{font-size:11px;color:{_TEXT_MUTED};text-transform:uppercase;letter-spacing:1px}}
 .stat-card .sub{{font-size:11px;color:{_TEXT_MUTED};margin-top:4px}}
 .col2{{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:20px}}
 table{{width:100%;border-collapse:collapse}}
 th{{text-align:left;padding:9px 12px;font-size:11px;color:{_TEXT_MUTED};text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid {_BORDER}}}
-td{{padding:10px 12px;font-size:13px;border-bottom:1px solid #0d1117}}
+td{{padding:10px 12px;font-size:13px;border-bottom:1px solid #edf1ed}}
 tr:last-child td{{border-bottom:none}}
 .badge-status{{display:inline-block;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:600}}
 .s-settled,.s-active,.s-completed{{background:#1b3a20;color:{_GREEN}}}
 .s-pending{{background:#2d2d0a;color:#e3b341}}
 .s-processing{{background:#0d1f3c;color:{_BLUE}}}
 .s-failed,.s-rejected{{background:#3a1212;color:#f85149}}
-.btn{{padding:8px 16px;border:none;border-radius:6px;font-size:13px;cursor:pointer;font-weight:500;transition:opacity .2s;text-decoration:none;display:inline-block}}
+.btn{{padding:9px 16px;border:none;border-radius:4px;font-size:13px;cursor:pointer;font-weight:700;transition:opacity .2s;text-decoration:none;display:inline-block}}
 .btn:hover{{opacity:.85}}
 .btn-gold{{background:linear-gradient(135deg,{_BRAND_GOLD},#a07840);color:#0d1117;font-weight:600}}
 .btn-blue{{background:{_BLUE};color:#0d1117;font-weight:600}}
-.btn-outline{{background:transparent;border:1px solid {_BORDER};color:{_TEXT_MUTED}}}
+.btn-outline{{background:#fff;border:1px solid #b8c7bd;color:#28463b}}
 .form-group{{margin-bottom:16px}}
 .form-group label{{display:block;font-size:12px;color:{_TEXT_MUTED};margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}}
-.form-group input,.form-group select,.form-group textarea{{width:100%;padding:10px 14px;background:#0d1117;border:1px solid {_BORDER};border-radius:6px;color:#e6edf3;font-size:14px;outline:none;transition:border-color .2s}}
+.form-group input,.form-group select,.form-group textarea{{width:100%;padding:10px 14px;background:#fff;border:1px solid #bdcbc2;border-radius:4px;color:#17332a;font-size:14px;outline:none;transition:border-color .2s}}
 .form-group input:focus,.form-group select:focus{{border-color:{_BRAND_GOLD}}}
 .form-group select option{{background:{_CARD_BG}}}
 .empty-state{{text-align:center;padding:40px;color:{_TEXT_MUTED}}}
@@ -883,7 +908,7 @@ tr:last-child td{{border-bottom:none}}
 .row-val{{color:#e6edf3;font-weight:500;font-size:13px}}
 .divider{{border:none;border-top:1px solid {_BORDER};margin:16px 0}}
 .fx-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}}
-.fx-card{{background:#0d1117;border:1px solid {_BORDER};border-radius:8px;padding:16px;text-align:center}}
+.fx-card{{background:#f7f9f6;border:1px solid {_BORDER};border-radius:4px;padding:16px;text-align:center}}
 .fx-card .pair{{font-size:12px;color:{_TEXT_MUTED};margin-bottom:6px;letter-spacing:1px}}
 .fx-card .rate{{font-size:20px;font-weight:700;color:{_BRAND_GOLD}}}
 .fx-card .ts{{font-size:10px;color:{_TEXT_MUTED};margin-top:4px}}
@@ -893,10 +918,9 @@ tr:last-child td{{border-bottom:none}}
 @media (max-width:720px){{
   .topbar{{padding:12px 16px;align-items:flex-start;gap:12px;flex-wrap:wrap}}
   .topbar .user-area{{width:100%;justify-content:space-between;gap:8px;flex-wrap:wrap}}
-  .sidebar{{position:static;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 0;overflow:visible;border-right:0;border-bottom:1px solid {_BORDER}}}
-  .sidebar .section-label{{grid-column:1/-1;padding:10px 16px 4px}}
-  .sidebar a{{min-width:0;padding:9px 14px;font-size:12px;overflow-wrap:anywhere}}
-  .main{{margin-left:0;padding:20px 16px;min-width:0}}
+  .sidebar{{padding:0 12px;overflow-x:auto}}
+  .sidebar a{{padding:12px 10px;font-size:12px}}
+  .main{{padding:24px 16px;min-width:0}}
   .col2{{grid-template-columns:minmax(0,1fr)}}
   .stat-grid{{grid-template-columns:minmax(0,1fr)}}
   .card{{padding:16px;overflow:auto}}
@@ -905,7 +929,7 @@ tr:last-child td{{border-bottom:none}}
 """
 
 _TOPBAR = f"""<div class="topbar">
-  <div class="brand"><span class="brand-mark">K</span><span class="brand-copy"><h1>KoreBank</h1><small>Personal finance</small></span></div>
+  <div class="brand"><span class="brand-mark">K</span><span class="brand-copy"><h1>KoreBank</h1><small>Private banking workspace</small></span></div>
   <div class="user-area">
     <span style="color:#8b949e">{{{{ user_email }}}}</span>
     <span class="auth-tag {{{{ auth_method }}}}">{{{{ auth_method|upper }}}}</span>
@@ -914,18 +938,14 @@ _TOPBAR = f"""<div class="topbar">
 </div>"""
 
 _SIDEBAR = """<nav class="sidebar">
-  <div class="section-label">Personal Banking</div>
-  <a href="/" {% if active=='dashboard' %}class="active"{% endif %}>&#9632; Overview</a>
-  <a href="/transactions" {% if active=='transactions' %}class="active"{% endif %}>&#9632; Transactions</a>
-  <a href="/transfer" {% if active=='transfer' %}class="active"{% endif %}>&#9632; Transfer</a>
-  <div class="section-label">Cards &amp; Vault</div>
-  <a href="/cards" {% if active=='cards' %}class="active"{% endif %}>&#9632; KoreOne Black</a>
-  <div class="section-label">Vaults &amp; Wallets</div>
-  <a href="/vaults" {% if active=='vaults' %}class="active"{% endif %}>&#9632; Personal Vault</a>
-  <a href="/wallets" {% if active=='wallets' %}class="active"{% endif %}>&#9632; KoreSafe &amp; Mirrors</a>
-  <div class="section-label">Operations</div>
-  <a href="/payroll-readiness" {% if active=='payroll' %}class="active"{% endif %}>&#9632; Payroll Readiness</a>
-  <a href="/pipeline-project" {% if active=='pipeline' %}class="active"{% endif %}>&#9632; Pipeline Project</a>
+  <a href="/" {% if active=='dashboard' %}class="active"{% endif %}>Overview</a>
+  <a href="/transactions" {% if active=='transactions' %}class="active"{% endif %}>Activity</a>
+  <a href="/transfer" {% if active=='transfer' %}class="active"{% endif %}>Pay</a>
+  <a href="/cards" {% if active=='cards' %}class="active"{% endif %}>KoreOne</a>
+  <a href="/vaults" {% if active=='vaults' %}class="active"{% endif %}>Vault</a>
+  <a href="/wallets" {% if active=='wallets' %}class="active"{% endif %}>Wallets</a>
+  <a href="/payroll-readiness" {% if active=='payroll' %}class="active"{% endif %}>Payroll</a>
+  <a href="/pipeline-project" {% if active=='pipeline' %}class="active"{% endif %}>Pipeline</a>
 </nav>"""
 
 PIPELINE_PROJECT_TEMPLATE = """<!DOCTYPE html>
