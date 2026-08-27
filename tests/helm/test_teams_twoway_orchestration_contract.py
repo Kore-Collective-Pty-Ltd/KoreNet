@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import subprocess
 from pathlib import Path
+from xml.etree import ElementTree
 
 import yaml
 
@@ -14,6 +15,15 @@ EXPECTED_APPROVALS_DIGEST = (
 EXPECTED_ORCHESTRATION_DIGEST = (
     "sha256:1f12cefd6c38922468dddf4b10010d5e63255fe1998ec859cb0ba4904a0bbc3f"
 )
+
+
+def _package_versions(project: Path) -> dict[str, str]:
+    root = ElementTree.parse(project).getroot()
+    return {
+        package.attrib["Include"]: package.attrib["Version"]
+        for package in root.findall(".//PackageReference")
+        if "Include" in package.attrib and "Version" in package.attrib
+    }
 
 
 def _render(chart: Path, release: str, *args: str) -> list[dict]:
@@ -155,6 +165,18 @@ def test_omega_engine_supports_validated_workload_identity_fqdn() -> None:
     assert '^[a-z0-9-]{6,50}\\\\.servicebus\\\\.windows\\\\.net$' in program
     assert "builder.Services.AddOmegaEngine(serviceBusCs, serviceBusNamespaceFqdn)" in program
     assert "new ServiceBusClient(serviceBusNamespaceFqdn, new WorkloadIdentityCredential())" in registration
+
+
+def test_api_openapi_versions_match_loaded_validator_module() -> None:
+    api_packages = _package_versions(ROOT / "KoreNet.API" / "KoreNet.API.csproj")
+    validator_packages = _package_versions(
+        ROOT / "KoreChain.Validators" / "KoreChain.Validators.csproj"
+    )
+
+    assert api_packages["Microsoft.AspNetCore.OpenApi"] == validator_packages[
+        "Microsoft.AspNetCore.OpenApi"
+    ] == "10.0.11"
+    assert api_packages["Microsoft.OpenApi"] == "2.7.5"
 
 
 def test_default_comms_routing_releases_teams_host_but_keeps_bridge_service() -> None:
