@@ -2,10 +2,10 @@ import { createHash } from 'node:crypto';
 import https from 'node:https';
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 
-export const STANDARD_BANK_DIRECTORS_SALARY_RUNBOOK_ID =
-  'RB-STANDARD-BANK-DIRECTORS-SALARY-9530500-20260626';
+export const STANDARD_BANK_OPERATIONAL_EXPENSES_RUNBOOK_ID =
+  'RB-STANDARD-BANK-OPERATIONAL-EXPENSES-9500000-001';
 
-const EXPECTED_AMOUNT_MINOR = 953_050_000n;
+const EXPECTED_AMOUNT_MINOR = 950_000_000n;
 const EXPECTED_BENEFICIARY_ACCOUNT = '10277185279';
 const EXPECTED_BENEFICIARY_BIC = 'SBZAZAJJ';
 const EXPECTED_CURRENCY = 'ZAR';
@@ -14,7 +14,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const SHA256 = /^[a-f0-9]{64}$/;
 const DECIMAL = /^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/;
 
-export type StandardBankDirectorsSalaryConfig = {
+export type StandardBankOperationalExpensesConfig = {
   apiBaseUrl: string;
   bearerToken: string;
   allowedHosts: string[];
@@ -35,9 +35,9 @@ export type StandardBankApiRequest = (
   input: StandardBankApiRequestInput
 ) => Promise<StandardBankApiRequestResult>;
 
-export type StandardBankDirectorsSalaryResult = {
+export type StandardBankOperationalExpensesResult = {
   status: 'COMPLETED';
-  runbookId: typeof STANDARD_BANK_DIRECTORS_SALARY_RUNBOOK_ID;
+  runbookId: typeof STANDARD_BANK_OPERATIONAL_EXPENSES_RUNBOOK_ID;
   correlationId: string;
   executedAt: string;
   verificationOnly: false;
@@ -56,7 +56,7 @@ export type StandardBankDirectorsSalaryResult = {
 type ExecuteOptions = {
   parameters: Record<string, unknown>;
   correlationId: string;
-  config?: StandardBankDirectorsSalaryConfig;
+  config?: StandardBankOperationalExpensesConfig;
   request?: StandardBankApiRequest;
 };
 
@@ -76,7 +76,7 @@ function requiredString(value: unknown, name: string): string {
 
 function requiredEnv(name: string): string {
   const value = process.env[name]?.trim();
-  if (!value) throw new Error(`Missing required Standard Bank directors salary configuration: ${name}`);
+  if (!value) throw new Error(`Missing required Standard Bank operational expenses configuration: ${name}`);
   return value;
 }
 
@@ -169,6 +169,11 @@ function validatePain001(
   const financialInstitution = singleXmlObject(creditorAgent, 'FinInstnId', 'CdtrAgt.FinInstnId');
   const debtorAccount = singleXmlObject(paymentInfo, 'DbtrAcct', 'PmtInf.DbtrAcct');
   const creditorAccount = singleXmlObject(transaction, 'CdtrAcct', 'CdtTrfTxInf.CdtrAcct');
+  const remittanceInformation = singleXmlObject(
+    transaction,
+    'RmtInf',
+    'CdtTrfTxInf.RmtInf'
+  );
 
   const comparisons: Array<[string, string, string]> = [
     ['GrpHdr.MsgId', xmlText(groupHeader, 'MsgId', 'GrpHdr.MsgId'), expected.messageId],
@@ -183,31 +188,37 @@ function validatePain001(
     if (actual !== expectedValue) throw new Error(`pain001Xml ${field} does not match instruction`);
   }
   if (minorUnits(xmlText(instructedAmount, '#text', 'InstdAmt.#text'), 'pain001Xml InstdAmt') !== EXPECTED_AMOUNT_MINOR) {
-    throw new Error('pain001Xml InstdAmt does not match ZAR 9,530,500.00');
+    throw new Error('pain001Xml InstdAmt does not match ZAR 9,500,000.00');
+  }
+  if (
+    xmlText(remittanceInformation, 'Ustrd', 'CdtTrfTxInf.RmtInf.Ustrd') !==
+    'Operational expenses'
+  ) {
+    throw new Error('pain001Xml remittance purpose must be Operational expenses');
   }
 }
 
-export function loadStandardBankDirectorsSalaryConfig(): StandardBankDirectorsSalaryConfig {
-  const timeoutMs = Number(process.env['STANDARD_BANK_DIRECTORS_SALARY_TIMEOUT_MS'] ?? '30000');
+export function loadStandardBankOperationalExpensesConfig(): StandardBankOperationalExpensesConfig {
+  const timeoutMs = Number(process.env['STANDARD_BANK_OPERATIONAL_EXPENSES_TIMEOUT_MS'] ?? '30000');
   if (!Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 120000) {
-    throw new Error('STANDARD_BANK_DIRECTORS_SALARY_TIMEOUT_MS must be an integer between 1000 and 120000');
+    throw new Error('STANDARD_BANK_OPERATIONAL_EXPENSES_TIMEOUT_MS must be an integer between 1000 and 120000');
   }
   return {
-    apiBaseUrl: requiredEnv('STANDARD_BANK_DIRECTORS_SALARY_API_BASE_URL'),
-    bearerToken: requiredEnv('STANDARD_BANK_DIRECTORS_SALARY_API_TOKEN'),
-    allowedHosts: requiredEnv('STANDARD_BANK_DIRECTORS_SALARY_ALLOWED_HOSTS')
+    apiBaseUrl: requiredEnv('STANDARD_BANK_OPERATIONAL_EXPENSES_API_BASE_URL'),
+    bearerToken: requiredEnv('STANDARD_BANK_OPERATIONAL_EXPENSES_API_TOKEN'),
+    allowedHosts: requiredEnv('STANDARD_BANK_OPERATIONAL_EXPENSES_ALLOWED_HOSTS')
       .split(',').map((host) => host.trim().toLowerCase()).filter(Boolean),
-    approvedSourceVaultId: requiredEnv('STANDARD_BANK_DIRECTORS_SALARY_SOURCE_VAULT_ID'),
-    approvedOrderingAccountId: requiredEnv('STANDARD_BANK_DIRECTORS_SALARY_ORDERING_ACCOUNT_ID'),
+    approvedSourceVaultId: requiredEnv('STANDARD_BANK_OPERATIONAL_EXPENSES_SOURCE_VAULT_ID'),
+    approvedOrderingAccountId: requiredEnv('STANDARD_BANK_OPERATIONAL_EXPENSES_ORDERING_ACCOUNT_ID'),
     timeoutMs,
   };
 }
 
-function validateEndpoint(config: StandardBankDirectorsSalaryConfig): URL {
+function validateEndpoint(config: StandardBankOperationalExpensesConfig): URL {
   const url = new URL('/api/v1/standardbank/iso20022/initiate', config.apiBaseUrl);
-  if (url.protocol !== 'https:') throw new Error('Standard Bank directors salary API must use HTTPS');
+  if (url.protocol !== 'https:') throw new Error('Standard Bank operational expenses API must use HTTPS');
   if (!config.allowedHosts.includes(url.hostname.toLowerCase())) {
-    throw new Error('Standard Bank directors salary API host is not allowlisted');
+    throw new Error('Standard Bank operational expenses API host is not allowlisted');
   }
   return url;
 }
@@ -229,7 +240,7 @@ export const nodeStandardBankApiRequest: StandardBankApiRequest = (input) =>
         body: Buffer.concat(chunks).toString('utf8'),
       }));
     });
-    request.on('timeout', () => request.destroy(new Error(`Standard Bank directors salary request timed out after ${input.timeoutMs}ms`)));
+    request.on('timeout', () => request.destroy(new Error(`Standard Bank operational expenses request timed out after ${input.timeoutMs}ms`)));
     request.on('error', reject);
     request.end(input.body);
   });
@@ -242,23 +253,23 @@ function parseJson(body: string): Record<string, unknown> {
   }
 }
 
-export async function executeStandardBankDirectorsSalary(
+export async function executeStandardBankOperationalExpenses(
   options: ExecuteOptions
-): Promise<StandardBankDirectorsSalaryResult> {
+): Promise<StandardBankOperationalExpensesResult> {
   const { parameters, correlationId } = options;
   if (!UUID.test(correlationId)) throw new Error('correlationId must be a UUID');
   const intent = requiredObject(parameters['executionIntentObject'], 'executionIntentObject');
-  if (intent['runbookId'] !== STANDARD_BANK_DIRECTORS_SALARY_RUNBOOK_ID) {
+  if (intent['runbookId'] !== STANDARD_BANK_OPERATIONAL_EXPENSES_RUNBOOK_ID) {
     throw new Error('executionIntentObject.runbookId mismatch');
   }
-  if (intent['requestedAction'] !== 'SUBMIT_STANDARD_BANK_DIRECTORS_SALARY') {
-    throw new Error('executionIntentObject.requestedAction must be SUBMIT_STANDARD_BANK_DIRECTORS_SALARY');
+  if (intent['requestedAction'] !== 'SUBMIT_STANDARD_BANK_OPERATIONAL_EXPENSES') {
+    throw new Error('executionIntentObject.requestedAction must be SUBMIT_STANDARD_BANK_OPERATIONAL_EXPENSES');
   }
   if (intent['movesMoney'] !== true) throw new Error('executionIntentObject.movesMoney must be true');
 
   const amount = requiredString(parameters['amount'], 'amount');
   if (minorUnits(amount, 'amount') !== EXPECTED_AMOUNT_MINOR) {
-    throw new Error('amount must be exactly 9530500.00 ZAR');
+    throw new Error('amount must be exactly 9500000.00 ZAR');
   }
   const currency = requiredString(parameters['currency'], 'currency').toUpperCase();
   if (currency !== EXPECTED_CURRENCY) throw new Error('currency must be ZAR');
@@ -269,8 +280,8 @@ export async function executeStandardBankDirectorsSalary(
   const beneficiaryBic = requiredString(parameters['beneficiaryBic'], 'beneficiaryBic').toUpperCase();
   if (beneficiaryBic !== EXPECTED_BENEFICIARY_BIC) throw new Error('beneficiaryBic must be SBZAZAJJ');
 
-  const config = options.config ?? loadStandardBankDirectorsSalaryConfig();
-  if (config.allowedHosts.length === 0) throw new Error('Standard Bank directors salary allowed host list is empty');
+  const config = options.config ?? loadStandardBankOperationalExpensesConfig();
+  if (config.allowedHosts.length === 0) throw new Error('Standard Bank operational expenses allowed host list is empty');
   const sourceVaultId = requiredString(parameters['sourceVaultId'], 'sourceVaultId');
   if (sourceVaultId !== config.approvedSourceVaultId) throw new Error('sourceVaultId is not approved');
   const orderingAccountId = requiredString(parameters['orderingAccountId'], 'orderingAccountId');
@@ -279,8 +290,11 @@ export async function executeStandardBankDirectorsSalary(
   const bankAuthorizationReference = requiredString(parameters['bankAuthorizationReference'], 'bankAuthorizationReference');
   const bankAuthorizationSha256 = requiredString(parameters['bankAuthorizationSha256'], 'bankAuthorizationSha256').toLowerCase();
   const sourceBalanceEvidenceSha256 = requiredString(parameters['sourceBalanceEvidenceSha256'], 'sourceBalanceEvidenceSha256').toLowerCase();
+  const operationalExpenseReference = requiredString(parameters['operationalExpenseReference'], 'operationalExpenseReference');
+  const operationalExpenseEvidenceSha256 = requiredString(parameters['operationalExpenseEvidenceSha256'], 'operationalExpenseEvidenceSha256').toLowerCase();
   validateSha256(bankAuthorizationSha256, 'bankAuthorizationSha256');
   validateSha256(sourceBalanceEvidenceSha256, 'sourceBalanceEvidenceSha256');
+  validateSha256(operationalExpenseEvidenceSha256, 'operationalExpenseEvidenceSha256');
 
   const uetr = requiredString(parameters['uetr'], 'uetr');
   if (!UUID.test(uetr)) throw new Error('uetr must be a UUID');
@@ -296,7 +310,7 @@ export async function executeStandardBankDirectorsSalary(
   validatePain001(pain001Xml, { uetr, messageId, transactionId, orderingAccountId });
 
   const instructionHash = createHash('sha256').update(JSON.stringify({
-    runbookId: STANDARD_BANK_DIRECTORS_SALARY_RUNBOOK_ID,
+    runbookId: STANDARD_BANK_OPERATIONAL_EXPENSES_RUNBOOK_ID,
     amount,
     currency,
     beneficiaryAccount,
@@ -311,13 +325,15 @@ export async function executeStandardBankDirectorsSalary(
     bankAuthorizationReference,
     bankAuthorizationSha256,
     sourceBalanceEvidenceSha256,
+    operationalExpenseReference,
+    operationalExpenseEvidenceSha256,
   })).digest('hex');
 
   const payload = JSON.stringify({
     pain001Xml,
     uetr,
     koreId,
-    runbookId: STANDARD_BANK_DIRECTORS_SALARY_RUNBOOK_ID,
+    runbookId: STANDARD_BANK_OPERATIONAL_EXPENSES_RUNBOOK_ID,
     transactionId,
     correlationId,
     idempotencyKey: uetr,
@@ -325,7 +341,7 @@ export async function executeStandardBankDirectorsSalary(
     beneficiaryBic,
     beneficiaryAccount,
     beneficiaryName: 'Bryan Wayne Maiden',
-    amount: 9530500,
+    amount: 9500000,
     currency,
     channel: 'HOST_TO_HOST',
     paymentType: EXPECTED_PAYMENT_TYPE,
@@ -344,18 +360,18 @@ export async function executeStandardBankDirectorsSalary(
     timeoutMs: config.timeoutMs,
   });
   if (response.statusCode < 200 || response.statusCode >= 300) {
-    throw new Error(`Standard Bank directors salary submission failed with HTTP ${response.statusCode}`);
+    throw new Error(`Standard Bank operational expenses submission failed with HTTP ${response.statusCode}`);
   }
   const result = parseJson(response.body);
   if (result['success'] !== true) {
-    throw new Error('Standard Bank directors salary API did not report success');
+    throw new Error('Standard Bank operational expenses API did not report success');
   }
   const bankPaymentId = requiredString(result['standardBankPaymentId'], 'Standard Bank payment acknowledgment standardBankPaymentId');
   const bankStatus = requiredString(result['status'], 'Standard Bank payment acknowledgment status');
 
   return {
     status: 'COMPLETED',
-    runbookId: STANDARD_BANK_DIRECTORS_SALARY_RUNBOOK_ID,
+    runbookId: STANDARD_BANK_OPERATIONAL_EXPENSES_RUNBOOK_ID,
     correlationId,
     executedAt: new Date().toISOString(),
     verificationOnly: false,
