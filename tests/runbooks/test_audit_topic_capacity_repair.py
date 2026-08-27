@@ -112,3 +112,36 @@ def test_failed_postcheck_does_not_shrink_when_data_exceeds_original(monkeypatch
         raise AssertionError("Expected post-update verification failure")
 
     assert updates == [5120]
+
+
+def test_arm_requests_are_fixed_to_the_canonical_topic(monkeypatch):
+    requests = []
+
+    class Credential:
+        def get_token(self, scope):
+            assert scope == runbook.ARM_SCOPE
+            return type("Token", (), {"token": "test-token"})()
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
+        def read(self):
+            return json.dumps({"name": runbook.TOPIC, "properties": {}}).encode()
+
+    monkeypatch.setattr("azure.identity.DefaultAzureCredential", lambda: Credential())
+    monkeypatch.setattr(
+        runbook.urllib.request,
+        "urlopen",
+        lambda request, timeout: requests.append((request, timeout)) or Response(),
+    )
+
+    runbook.arm_json("PATCH", {"properties": {"maxSizeInMegabytes": 5120}})
+
+    request, timeout = requests[0]
+    assert request.full_url == runbook.TOPIC_RESOURCE_URL
+    assert request.method == "PATCH"
+    assert timeout == 60
