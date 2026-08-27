@@ -1,7 +1,7 @@
 {
   "name": "mcp-korevaults-server",
   "version": "1.0.0",
-  "description": "KoreNet MCP server — read-only KoreVaults custody observability (vault-dashboard read endpoints)",
+  "description": "KoreNet MCP server — read-only KoreVaults custody observability (OpenAPI vault read endpoints)",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
