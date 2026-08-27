@@ -51,13 +51,18 @@ env:
   - name: APPROVALS_SERVICEBUS_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        name: teams-approval-integration-secrets
-        key: APPROVALS_SERVICEBUS_CONNECTION_STRING
+        name: korenet-secrets
+        key: SERVICEBUS_CONNECTION_STRING
   - name: KORE_LICK_HMAC_KEY
     valueFrom:
       secretKeyRef:
         name: teams-approval-integration-secrets
         key: KORE_LICK_HMAC_KEY
+  - name: JWT__SecretKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: jwt-secret
   - name: Azure__Storage__ConnectionString
     valueFrom:
       secretKeyRef:
