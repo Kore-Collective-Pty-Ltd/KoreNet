@@ -158,21 +158,6 @@ spec:
             # re-enabled in a reviewed commit rather than by an apply side effect.
             - name: RUNBOOK_DISABLE_EMERGENCY_PAYROLL
               value: "true"
-            - name: RUNBOOK_DISABLE_STANDARD_BANK_OPERATIONAL_EXPENSES
-              value: "false"
-            - name: STANDARD_BANK_OPERATIONAL_EXPENSES_API_BASE_URL
-              value: "https://api.korenet.cloud"
-            - name: STANDARD_BANK_OPERATIONAL_EXPENSES_ALLOWED_HOSTS
-              value: "api.korenet.cloud"
-            - name: STANDARD_BANK_OPERATIONAL_EXPENSES_SOURCE_VAULT_ID
-              value: "KORENET-MASTER-SETTLEMENT-VAULT"
-            - name: STANDARD_BANK_OPERATIONAL_EXPENSES_ORDERING_ACCOUNT_ID
-              value: "STANDARD-BANK-TREASURY-ZAR-001"
-            - name: STANDARD_BANK_OPERATIONAL_EXPENSES_API_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: runbook-executor-korenet-api
-                  key: KORENET_PROD_TOKEN
             - name: RUNBOOK_DISABLE_ONBOARDING_BACKFILL_PURGE_001
               value: "true"
             # Trusted approval authorities are provisioned through the governed
