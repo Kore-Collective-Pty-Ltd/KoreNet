@@ -90,6 +90,16 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: redis-password
+  - name: REDIS_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: REDIS_CONNECTION_STRING
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: REDIS_CONNECTION_STRING
   - name: SENTINEL_TRACE_URL
     value: sentinel.korenet.cloud:443
   - name: ASPNETCORE_ENVIRONMENT
