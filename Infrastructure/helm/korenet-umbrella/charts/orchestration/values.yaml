@@ -77,6 +77,16 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: KORE-LICK-HMAC-KEY
+  - name: VECTOR_ZULU_JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-api-vector-zulu-credentials
+        key: VECTOR_ZULU_JWT_SECRET
+  - name: VECTOR_ZULU_LICK_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-api-vector-zulu-credentials
+        key: VECTOR_ZULU_LICK_KEY
   - name: AZURE_SERVICEBUS_NAMESPACE
     value: korenet-servicebus
   - name: REDIS_HOST
