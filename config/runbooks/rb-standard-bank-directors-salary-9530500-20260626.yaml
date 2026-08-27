@@ -1,11 +1,11 @@
 # Exact-scope Standard Bank H2H submission. Disabled by default.
 
-runbookId: RB-STANDARD-BANK-OPERATIONAL-EXPENSES-9500000-001
-title: Standard Bank Operational Expenses ZAR 9,500,000 Submission
-version: "3.0.0"
+runbookId: RB-STANDARD-BANK-DIRECTORS-SALARY-9530500-20260626
+title: Standard Bank Directors Salary ZAR 9,530,500 Submission
+version: "2.0.0"
 status: ACTIVE
 risk: CRITICAL
-confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-STANDARD-BANK-OPERATIONAL-EXPENSES-9500000-001"
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-STANDARD-BANK-DIRECTORS-SALARY-9530500-20260626"
 
 contract:
   movesMoney: true
@@ -16,26 +16,23 @@ contract:
   signedApprovalEnvelopeRequired: true
   confirmationPhraseRequired: true
   disabledByDefault: true
-  enableFlag: RUNBOOK_DISABLE_STANDARD_BANK_OPERATIONAL_EXPENSES=false
+  enableFlag: RUNBOOK_DISABLE_STANDARD_BANK_DIRECTORS_SALARY=false
 
 fixedScope:
-  amount: "9500000.00"
+  amount: "9530500.00"
   currency: ZAR
   beneficiaryName: Bryan Wayne Maiden
   beneficiaryAccount: "10277185279"
   beneficiaryBic: SBZAZAJJ
   paymentType: INTRA
-  purpose: Operational expenses
-  requestedAction: SUBMIT_STANDARD_BANK_OPERATIONAL_EXPENSES
+  requestedAction: SUBMIT_STANDARD_BANK_DIRECTORS_SALARY
 
 requiredEvidence:
   bankAuthorizationReference: externally verifiable Standard Bank reference
   bankAuthorizationSha256: SHA-256 of authorization evidence supplied through an approved channel
   sourceBalanceEvidenceSha256: SHA-256 of bank-originated source-vault balance evidence
-  operationalExpenseReference: invoice, expense schedule, or approved operating-expense reference
-  operationalExpenseEvidenceSha256: SHA-256 of the operating-expense evidence
-  sourceVaultId: must equal STANDARD_BANK_OPERATIONAL_EXPENSES_SOURCE_VAULT_ID
-  orderingAccountId: must equal STANDARD_BANK_OPERATIONAL_EXPENSES_ORDERING_ACCOUNT_ID
+  sourceVaultId: must equal STANDARD_BANK_DIRECTORS_SALARY_SOURCE_VAULT_ID
+  orderingAccountId: must equal STANDARD_BANK_DIRECTORS_SALARY_ORDERING_ACCOUNT_ID
 
 parameters:
   required:
@@ -48,8 +45,6 @@ parameters:
     - bankAuthorizationReference
     - bankAuthorizationSha256
     - sourceBalanceEvidenceSha256
-    - operationalExpenseReference
-    - operationalExpenseEvidenceSha256
     - uetr
     - koreId
     - transactionId
@@ -64,7 +59,6 @@ submission:
   messageType: pain.001.001.09
   exactAmountRequired: true
   hashBoundXmlRequired: true
-  remittancePurpose: Operational expenses
   idempotencyKey: uetr
   bankPaymentIdRequired: true
 
@@ -88,5 +82,5 @@ forbidden:
 
 implementation:
   executionPath: in-process-standard-bank-h2h
-  handler: Tools/runbook-executor/src/standardBankOperationalExpensesRunbook.ts
+  handler: Tools/runbook-executor/src/standardBankDirectorsSalaryRunbook.ts
   statusPolling: GET /api/v1/standardbank/iso20022/acks/{uetr}
