@@ -104,7 +104,7 @@ roleRef:
   it('packages the governed spec without increasing runtime layers beyond budget', () => {
     const dockerfile = read('Tools/runbook-executor/Dockerfile');
     const copy = 'COPY config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml ./config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml';
-    const runtimeMarker = 'FROM node:20-alpine AS runtime';
+    const runtimeMarker = 'FROM node:20-bookworm-slim AS runtime';
     expect(dockerfile).toContain(copy);
     expect(dockerfile.indexOf(copy)).toBeLessThan(dockerfile.indexOf(runtimeMarker));
     const runtime = dockerfile.slice(dockerfile.indexOf(runtimeMarker));
