@@ -102,11 +102,6 @@ import {
   executeBofAPrologisH2H,
   type BofAPrologisH2HResult,
 } from './bofaPrologisH2HRunbook';
-import {
-  executeStandardBankOperationalExpenses,
-  STANDARD_BANK_OPERATIONAL_EXPENSES_RUNBOOK_ID,
-  type StandardBankOperationalExpensesResult,
-} from './standardBankOperationalExpensesRunbook';
 import { buildSelfRolloutJob, selfRolloutJobName } from './selfRolloutJob';
 import {
   dispatchKcm1FrontendDeployRunbook,
@@ -1920,7 +1915,6 @@ type RunbookExecutionResult =
   | GlobalVaultPairMirrorRunbookResult
   | UniversalSovereignCascadeResult
   | BofAPrologisH2HResult
-  | StandardBankOperationalExpensesResult
   | {
       status: string;
       message: string;
@@ -1959,15 +1953,6 @@ function isVectorZuluStandardBankH2HResult(
 ): result is VectorZuluStandardBankH2HResult {
   return (
     result.runbookId === VECTOR_ZULU_STANDARD_BANK_H2H_RUNBOOK_ID &&
-    'bankInstructionSent' in result
-  );
-}
-
-function isStandardBankOperationalExpensesResult(
-  result: RunbookExecutionResult
-): result is StandardBankOperationalExpensesResult {
-  return (
-    result.runbookId === STANDARD_BANK_OPERATIONAL_EXPENSES_RUNBOOK_ID &&
     'bankInstructionSent' in result
   );
 }
@@ -2228,45 +2213,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Tier-2 mTLS + OAuth H2H submission. Disabled by default and fails closed unless bank-issued endpoint allowlist, OAuth credentials, API key, and PKCS#12 transport certificate are projected from Key Vault.',
-  },
-  {
-    runbookId: STANDARD_BANK_OPERATIONAL_EXPENSES_RUNBOOK_ID,
-    title: 'Standard Bank Operational Expenses ZAR 9,500,000 Submission',
-    registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_STANDARD_BANK_OPERATIONAL_EXPENSES', true),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    verificationOnly: false,
-    executionPath: 'in-process-standard-bank-h2h',
-    requiredParams: [
-      'amount',
-      'currency',
-      'beneficiaryAccount',
-      'beneficiaryBic',
-      'sourceVaultId',
-      'orderingAccountId',
-      'bankAuthorizationReference',
-      'bankAuthorizationSha256',
-      'sourceBalanceEvidenceSha256',
-      'operationalExpenseReference',
-      'operationalExpenseEvidenceSha256',
-      'uetr',
-      'koreId',
-      'transactionId',
-      'messageId',
-      'pain001Xml',
-      'pain001Sha256',
-      'executionIntentObject',
-    ],
-    movesMoney: true,
-    setsCustomerVisible: false,
-    directExecutionSupported: true,
-    risk: 'CRITICAL',
-    specPath: 'config/runbooks/RB-STANDARD-BANK-OPERATIONAL-EXPENSES-9500000-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'Exact-scope Tier-2 Standard Bank H2H operational-expense submission for ZAR 9,500,000.00 to account ending 5279. Disabled by default; requires hash-bound pain.001, operational-expense evidence, bank authorization evidence, source-balance evidence, approved vault/account environment bindings, signed approval, exact confirmation, and PNR preflight. A bank payment ID proves submission only, never settlement or beneficiary credit.',
   },
   {
     runbookId: BOFA_PROLOGIS_EDGE_CONVERGE_RUNBOOK_ID,
@@ -4758,23 +4704,6 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
       executionStatus: result.executionStatus,
       bankPaymentId: result.bankPaymentId,
       bankStatus: result.bankStatus,
-    };
-  }
-
-  if (isStandardBankOperationalExpensesResult(result)) {
-    return {
-      status: result.status,
-      runbookId: result.runbookId,
-      correlationId: result.correlationId,
-      executedAt: result.executedAt,
-      verificationOnly: result.verificationOnly,
-      movementExecuted: result.movementExecuted,
-      bankInstructionSent: result.bankInstructionSent,
-      paymentOrSettlementTriggered: result.paymentOrSettlementTriggered,
-      executionStatus: result.executionStatus,
-      bankPaymentId: result.bankPaymentId,
-      bankStatus: result.bankStatus,
-      bankAuthorizationReference: result.bankAuthorizationReference,
     };
   }
 
@@ -8623,13 +8552,6 @@ function createMcpServer(): McpServer {
       // Tier-2 execution. All signed-approval, nonce, exact-confirmation, PNR,
       // and kill-switch gates above have passed before mTLS/OAuth submission.
       result = await executeBofAPrologisH2H({
-        parameters,
-        correlationId: corrId,
-      });
-    } else if (runbookId === STANDARD_BANK_OPERATIONAL_EXPENSES_RUNBOOK_ID) {
-      // Tier-2 execution. All signed-approval, nonce, exact-confirmation, PNR,
-      // and kill-switch gates above have passed before Standard Bank submission.
-      result = await executeStandardBankOperationalExpenses({
         parameters,
         correlationId: corrId,
       });
