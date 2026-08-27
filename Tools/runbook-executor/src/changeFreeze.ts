@@ -40,6 +40,9 @@ const PHASE_ZERO_ALLOWED_RUNBOOKS = new Set([
   // Build-only: creates the exact-source dedicated approvals host image and an
   // immutable receipt. It cannot run migrations or mutate AKS resources.
   'RB-TEAMS-APPROVALS-IMAGE-BUILD-001',
+  // Fixed-target repair: creates only the dedicated Teams approvals subscription
+  // after canonical namespace/topic and Workload Identity role verification.
+  'RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001',
   // Build-only: creates reviewed KoreOrchestrator and KoreAudit images with
   // immutable digest, SPDX SBOM, and GitHub provenance evidence. No deploy path.
   'RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001',
