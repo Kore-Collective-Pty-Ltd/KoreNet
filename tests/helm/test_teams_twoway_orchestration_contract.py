@@ -52,6 +52,8 @@ def test_orchestration_uses_canonical_graph_and_azure_secret_keys() -> None:
         "AZURE_TENANT_ID": "AZURE_TENANT_ID",
         "AZURE_CLIENT_ID": "AZURE_CLIENT_ID",
         "AZURE_CLIENT_SECRET": "AZURE_CLIENT_SECRET",
+        "REDIS_CONNECTION_STRING": "REDIS_CONNECTION_STRING",
+        "ConnectionStrings__Redis": "REDIS_CONNECTION_STRING",
     }
     for env_name, secret_key in expected_keys.items():
         secret_ref = env[env_name]["valueFrom"]["secretKeyRef"]
@@ -109,13 +111,29 @@ def test_approvals_inherits_all_required_secret_projections() -> None:
     env = _env_by_name(deployment)
 
     expected = {
-        "POSTGRES_CONNECTION_STRING": "POSTGRES_CONNECTION_STRING",
-        "APPROVALS_SERVICEBUS_CONNECTION_STRING": "APPROVALS_SERVICEBUS_CONNECTION_STRING",
-        "KORE_LICK_HMAC_KEY": "KORE_LICK_HMAC_KEY",
-        "Azure__Storage__ConnectionString": "storage-connection-string",
+        "POSTGRES_CONNECTION_STRING": (
+            "teams-approval-integration-secrets",
+            "POSTGRES_CONNECTION_STRING",
+        ),
+        "APPROVALS_SERVICEBUS_CONNECTION_STRING": (
+            "korenet-secrets",
+            "SERVICEBUS_CONNECTION_STRING",
+        ),
+        "KORE_LICK_HMAC_KEY": (
+            "teams-approval-integration-secrets",
+            "KORE_LICK_HMAC_KEY",
+        ),
+        "JWT__SecretKey": ("korenet-secrets", "jwt-secret"),
+        "Azure__Storage__ConnectionString": (
+            "korenet-secrets",
+            "storage-connection-string",
+        ),
     }
-    for env_name, secret_key in expected.items():
-        assert env[env_name]["valueFrom"]["secretKeyRef"]["key"] == secret_key
+    for env_name, (secret_name, secret_key) in expected.items():
+        assert env[env_name]["valueFrom"]["secretKeyRef"] == {
+            "name": secret_name,
+            "key": secret_key,
+        }
 
 
 def test_omega_engine_supports_validated_workload_identity_fqdn() -> None:
