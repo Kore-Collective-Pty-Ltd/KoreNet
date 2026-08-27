@@ -2,8 +2,8 @@
  * KoreNet MCP KoreVaults Server
  *
  * Read-only custody/vault observability. Thin HTTP client over the KoreNet API
- * vault read surface (the `vault-dashboard` GET endpoints + the OpenAPI
- * `/vaults/{vaultId}/balance` route). There is NO write/transfer surface — vault
+ * vault read surface (the OpenAPI vault-manager and vault-balance routes).
+ * There is NO write/transfer surface — vault
  * transfers and mutations go through the gated payment/runbook path, never this
  * server (fail-closed: it can only issue HTTP GET).
  *
@@ -30,14 +30,22 @@ const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
 const ERROR_TOPIC = 'korenet-infrastructure-errors';
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
-// KoreNet API base + the vault-dashboard prefix (both overridable). Defaults
-// match the deployed FastAPI routes (api/fastapi/vault_dashboard_endpoints.py).
+// KoreNet API base + independently overridable OpenAPI read paths.
 const API_BASE = (process.env['KORENET_API_URL'] ?? 'https://api.korenet.cloud').replace(/\/+$/, '');
-const DASHBOARD_PREFIX = (process.env['KOREVAULTS_DASHBOARD_PREFIX'] ?? '/api/vault-dashboard').replace(/\/+$/, '');
-// OpenAPI vault balance path template (korenet-api.yaml getVaultBalance).
-const BALANCE_PATH = process.env['KOREVAULTS_BALANCE_PATH'] ?? '/vaults/{vaultId}/balance';
+const LIST_PATH = process.env['KOREVAULTS_LIST_PATH'] ?? '/api/v1/vault-manager/list';
+const DETAIL_PATH = process.env['KOREVAULTS_DETAIL_PATH'] ?? '/api/v1/vault-manager/{vaultId}';
+const BALANCE_PATH = process.env['KOREVAULTS_BALANCE_PATH'] ?? '/api/v1/vaults/{vaultId}/balance';
+const DASHBOARD_PATH = process.env['KOREVAULTS_DASHBOARD_PATH'] ?? '/api/v1/vault-manager/dashboard';
+const OPERATIONS_PATH = process.env['KOREVAULTS_OPERATIONS_PATH'] ?? '/api/v1/vault/operations';
 const HTTP_TIMEOUT_MS = parseInt(process.env['KOREVAULTS_HTTP_TIMEOUT_MS'] ?? '15000', 10);
 const API_TOKEN = process.env['KORENET_API_TOKEN'] ?? process.env['JWT_BEARER'] ?? process.env['KORENET_PROD_TOKEN'] ?? '';
+const READ_PATHS = {
+  list: LIST_PATH,
+  detail: DETAIL_PATH,
+  balance: BALANCE_PATH,
+  dashboard: DASHBOARD_PATH,
+  operations: OPERATIONS_PATH,
+};
 
 const credential = new DefaultAzureCredential();
 const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
@@ -75,6 +83,10 @@ const SAFE_ID = /^[A-Za-z0-9_-]{1,128}$/;
 function assertSafeId(id: string): string {
   if (!SAFE_ID.test(id)) throw new Error(`Invalid vaultId '${id}': must match ${SAFE_ID.source}`);
   return id;
+}
+
+function vaultPath(template: string, vaultId: string): string {
+  return template.replace('{vaultId}', encodeURIComponent(assertSafeId(vaultId)));
 }
 
 async function httpGet(path: string, correlationId: string): Promise<{ status: number; body: unknown }> {
@@ -125,7 +137,7 @@ function createMcpServer(): McpServer {
     async ({ correlationId }: { correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return vaultTool('korevaults_listVaults', corrId, async () => {
-        const r = await httpGet(`${DASHBOARD_PREFIX}/vaults`, corrId);
+        const r = await httpGet(LIST_PATH, corrId);
         return { correlationId: corrId, status: r.status, vaults: r.body };
       });
     }
@@ -138,8 +150,7 @@ function createMcpServer(): McpServer {
     async ({ vaultId, correlationId }: { vaultId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return vaultTool('korevaults_getVault', corrId, async () => {
-        const id = assertSafeId(vaultId);
-        const r = await httpGet(`${DASHBOARD_PREFIX}/vaults/${encodeURIComponent(id)}`, corrId);
+        const r = await httpGet(vaultPath(DETAIL_PATH, vaultId), corrId);
         return { correlationId: corrId, status: r.status, vault: r.body };
       }, { vaultId });
     }
@@ -152,9 +163,7 @@ function createMcpServer(): McpServer {
     async ({ vaultId, correlationId }: { vaultId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return vaultTool('korevaults_getBalance', corrId, async () => {
-        const id = assertSafeId(vaultId);
-        const path = BALANCE_PATH.replace('{vaultId}', encodeURIComponent(id));
-        const r = await httpGet(path, corrId);
+        const r = await httpGet(vaultPath(BALANCE_PATH, vaultId), corrId);
         return { correlationId: corrId, status: r.status, balance: r.body };
       }, { vaultId });
     }
@@ -167,7 +176,7 @@ function createMcpServer(): McpServer {
     async ({ correlationId }: { correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return vaultTool('korevaults_getOverview', corrId, async () => {
-        const r = await httpGet(`${DASHBOARD_PREFIX}/overview`, corrId);
+        const r = await httpGet(DASHBOARD_PATH, corrId);
         return { correlationId: corrId, status: r.status, overview: r.body };
       });
     }
@@ -180,7 +189,7 @@ function createMcpServer(): McpServer {
     async ({ correlationId }: { correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return vaultTool('korevaults_getMetrics', corrId, async () => {
-        const r = await httpGet(`${DASHBOARD_PREFIX}/metrics`, corrId);
+        const r = await httpGet(OPERATIONS_PATH, corrId);
         return { correlationId: corrId, status: r.status, metrics: r.body };
       });
     }
@@ -193,7 +202,7 @@ function createMcpServer(): McpServer {
     async ({ correlationId }: { correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return vaultTool('korevaults_getStatus', corrId, async () => {
-        const r = await httpGet(`${DASHBOARD_PREFIX}/status`, corrId);
+        const r = await httpGet(OPERATIONS_PATH, corrId);
         return { correlationId: corrId, status: r.status, dashboardStatus: r.body };
       });
     }
@@ -254,7 +263,7 @@ async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, r
 }
 
 const app = express();
-app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, apiBase: API_BASE, timestamp: new Date().toISOString() }));
+app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, apiBase: API_BASE, readPaths: READ_PATHS, timestamp: new Date().toISOString() }));
 app.get('/readyz', (_req, res) => res.status(200).json({ status: 'ready', service: SERVICE_NAME }));
 
 async function main(): Promise<void> {
@@ -274,7 +283,7 @@ async function main(): Promise<void> {
     await server.connect(new StdioServerTransport());
   }
   app.listen(PORT, () => log('startup', 'LOW', `Health server listening on :${PORT}${httpEnabled ? ' (MCP HTTP at /mcp)' : ''}`));
-  log('startup', 'LOW', `${SERVICE_NAME} started (apiBase=${API_BASE})`);
+  log('startup', 'LOW', `${SERVICE_NAME} started`, { apiBase: API_BASE, readPaths: READ_PATHS });
 }
 
 main().catch((err: unknown) => {
