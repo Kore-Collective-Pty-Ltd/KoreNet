@@ -59,6 +59,12 @@ def test_orchestration_uses_canonical_graph_and_azure_secret_keys() -> None:
         secret_ref = env[env_name]["valueFrom"]["secretKeyRef"]
         assert secret_ref == {"name": "korenet-secrets", "key": secret_key}
 
+    for env_name in ("VECTOR_ZULU_JWT_SECRET", "VECTOR_ZULU_LICK_KEY"):
+        assert env[env_name]["valueFrom"]["secretKeyRef"] == {
+            "name": "korenet-api-vector-zulu-credentials",
+            "key": env_name,
+        }
+
     assert all(
         entry.get("valueFrom", {}).get("secretKeyRef", {}).get("key")
         != "azure-client-secret"
