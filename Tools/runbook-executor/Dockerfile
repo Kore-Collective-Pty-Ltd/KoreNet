@@ -108,7 +108,7 @@ COPY config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-CONSUMERS-ROLLOUT-001.yaml ./c
 COPY services/shared/omegafinal_product_fabric.v1.json ./services/shared/omegafinal_product_fabric.v1.json
 
 # Stage 2: Runtime
-FROM node:20-alpine AS runtime
+FROM node:20-bookworm-slim AS runtime
 ARG SOURCE_SHA
 ENV KORENET_IMAGE_SOURCE_SHA=${SOURCE_SHA}
 LABEL org.opencontainers.image.source="https://github.com/korenet/korenet"
@@ -121,14 +121,15 @@ ARG KUBELOGIN_SHA256=ebaeff02aa899c5cae6a2b954b64fc02738185319df2570f7dc053451ef
 ARG TERRAFORM_VERSION=1.13.3
 ARG TERRAFORM_SHA256=71fc43d92ea09907be5d416d2405a6a9c2d1ceaed633f5e175c0af26e8c4b365
 
-RUN apk add --no-cache python3 py3-requests py3-pip unzip
+RUN apt-get -o Acquire::Retries=5 update \
+  && apt-get -o Acquire::Retries=5 install -y --no-install-recommends ca-certificates python3 python3-pip python3-requests tar unzip wget \
+  && rm -rf /var/lib/apt/lists/*
 # Azure SDK for the corridor.scored publish path (RB-CORRIDOR-RESCORE-001).
-# musllinux wheels exist for cryptography/azure-identity so no build toolchain
-# is required. --break-system-packages is needed on PEP 668 (externally-managed)
-# alpine python.
+# Binary wheels exist for cryptography/azure-identity so no build toolchain is
+# required. --break-system-packages is needed on PEP 668 Debian Python.
 RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity cryptography pyyaml psycopg2-binary
 
-RUN addgroup -S mcpgroup && adduser -S mcpuser -G mcpgroup
+RUN addgroup --system mcpgroup && adduser --system --ingroup mcpgroup mcpuser
 
 RUN wget -qO /usr/local/bin/kubectl "https://dl.k8s.io/release/$(wget -qO- https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" \
   && chmod +x /usr/local/bin/kubectl
