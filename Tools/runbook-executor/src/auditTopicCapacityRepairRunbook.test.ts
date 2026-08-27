@@ -22,6 +22,7 @@ test('audit topic capacity repair is fixed-target, bootstrap-audited, registered
   expect(index).toContain("? 'quest-decision-log'");
   expect(freeze).toContain(`'${runbookId}'`);
   expect(dockerfile).toContain('COPY Scripts/rb_audit_topic_capacity_repair_001.py');
+  expect(dockerfile).toContain('ln -s /usr/bin/python3 /usr/local/bin/python');
   expect(dockerfile).toContain(`COPY config/runbooks/${runbookId}.yaml`);
   expect(staging).toContain('Scripts/rb_audit_topic_capacity_repair_001.py');
   expect(staging).toContain(`config/runbooks/${runbookId}.yaml`);
