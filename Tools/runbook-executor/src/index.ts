@@ -299,6 +299,7 @@ const KOREORACLE_IMAGE_BUILD_RUNBOOK_ID = 'RB-KOREORACLE-IMAGE-BUILD-001';
 const TEAMS_APPROVALS_IMAGE_BUILD_RUNBOOK_ID = 'RB-TEAMS-APPROVALS-IMAGE-BUILD-001';
 const TEAMS_APPROVALS_MESSAGING_REPAIR_RUNBOOK_ID =
   'RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001';
+const AUDIT_TOPIC_CAPACITY_REPAIR_RUNBOOK_ID = 'RB-AUDIT-TOPIC-CAPACITY-REPAIR-001';
 const KOREORACLE_REPAIR_RUNBOOK_ID = 'RB-KOREORACLE-REPAIR-001';
 const MICROSOFT_FABRIC_E2E_RUNBOOK_ID = 'RB-MICROSOFT-FABRIC-E2E-001';
 const LEDGERGRAPH_POSTGRES_RUNBOOK_ID = 'RB-LEDGERGRAPH-POSTGRES-001';
@@ -4017,6 +4018,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Reconciles only korenet-servicebus/korenet-graph-events/teams-approval-integration, verifies the fixed Workload Identity roles, reads no secrets, and deletes only a subscription created by the same failed invocation.',
   },
   {
+    runbookId: AUDIT_TOPIC_CAPACITY_REPAIR_RUNBOOK_ID,
+    title: 'Infrastructure Audit Topic Capacity Repair',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_AUDIT_TOPIC_CAPACITY_REPAIR', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-AUDIT-TOPIC-CAPACITY-REPAIR-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Expands only korenet-servicebus/korenet-infrastructure-errors from 1024 to 5120 MiB without receiving, deleting, or expiring messages.',
+  },
+  {
     runbookId: KOREORACLE_REPAIR_RUNBOOK_ID,
     title: 'KoreOracle Entra and MCP Repair',
     registered: true,
@@ -5619,6 +5640,24 @@ function createMcpServer(): McpServer {
               note: 'DRY-RUN by default. Fixed-target subscription reconciliation only; no secret access and no competing subscription reuse.',
             },
             {
+              runbookId: AUDIT_TOPIC_CAPACITY_REPAIR_RUNBOOK_ID,
+              title: 'Infrastructure Audit Topic Capacity Repair',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_audit_topic_capacity_repair_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-AUDIT-TOPIC-CAPACITY-REPAIR-001',
+              requiredParams: ['executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              bootstrapAuditTopic: 'quest-decision-log',
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Fixed-target 1024-to-5120 MiB audit topic expansion only; no message or subscription mutation.',
+            },
+            {
               runbookId: OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID,
               title: 'OMEGA Control Plane Images Build Only',
               executable: true,
@@ -6316,7 +6355,10 @@ function createMcpServer(): McpServer {
     if (!approvalDecision.allowed) {
       const rejectionMsg = `Runbook execution REJECTED: approval envelope gate closed (${approvalDecision.reason})`;
       log(corrId, 'CRITICAL', rejectionMsg, { runbookId, reason: approvalDecision.reason });
-      await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+      const failureAuditTopic = runbookId === AUDIT_TOPIC_CAPACITY_REPAIR_RUNBOOK_ID
+        ? 'quest-decision-log'
+        : 'korenet-infrastructure-errors';
+      await publishAuditEvent(corrId, 'CRITICAL', failureAuditTopic, {
         event: 'RUNBOOK_EXECUTION_REJECTED',
         runbookId,
         reason: approvalDecision.reason,
@@ -6480,7 +6522,10 @@ function createMcpServer(): McpServer {
     });
 
     // Publish audit event BEFORE execution (pre-execution record)
-    await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+    const authorizationAuditTopic = runbookId === AUDIT_TOPIC_CAPACITY_REPAIR_RUNBOOK_ID
+      ? 'quest-decision-log'
+      : 'korenet-infrastructure-errors';
+    await publishAuditEvent(corrId, severity, authorizationAuditTopic, {
       event: 'RUNBOOK_EXECUTION_AUTHORIZED',
       runbookId,
       parametersSha256: approvalEnvelope.parametersSha256,
@@ -8197,6 +8242,16 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review fixed-target Service Bus subscription and Workload Identity diagnostics.`);
       }
+    } else if (runbookId === AUDIT_TOPIC_CAPACITY_REPAIR_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_audit_topic_capacity_repair_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'quest-decision-log', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review fixed-target audit topic capacity diagnostics.`);
+      }
     } else if (runbookId === KOREORACLE_REPAIR_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
         path.join('Scripts', 'rb_koreoracle_repair_001.py'), corrId,
@@ -8659,7 +8714,10 @@ function createMcpServer(): McpServer {
           }, getApprovalReceiptSigner());
         } catch (receiptError: unknown) {
           const receiptErrorMessage = errorMessage(receiptError);
-          await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
+          const receiptAuditTopic = runbookId === AUDIT_TOPIC_CAPACITY_REPAIR_RUNBOOK_ID
+            ? 'quest-decision-log'
+            : 'korenet-infrastructure-errors';
+          await publishAuditEvent(corrId, 'CRITICAL', receiptAuditTopic, {
             event: 'RUNBOOK_COMPLETION_RECEIPT_SIGNING_FAILED',
             runbookId,
             severity: 'CRITICAL',
@@ -8671,7 +8729,10 @@ function createMcpServer(): McpServer {
           );
         }
       }
-      await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+      const completionAuditTopic = runbookId === AUDIT_TOPIC_CAPACITY_REPAIR_RUNBOOK_ID
+        ? 'quest-decision-log'
+        : 'korenet-infrastructure-errors';
+      await publishAuditEvent(corrId, severity, completionAuditTopic, {
         event: resultStatus === 'ACCEPTED'
           ? 'RUNBOOK_EXECUTION_ACCEPTED'
           : 'RUNBOOK_EXECUTION_COMPLETED',
