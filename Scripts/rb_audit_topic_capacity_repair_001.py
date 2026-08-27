@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
-import subprocess
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
 from typing import Any
 
@@ -17,6 +17,14 @@ RESOURCE_GROUP = "korenetprod"
 NAMESPACE = "korenet-servicebus"
 TOPIC = "korenet-infrastructure-errors"
 TARGET_MAX_SIZE_MIB = 5120
+SUBSCRIPTION_ID = "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
+ARM_API_VERSION = "2024-01-01"
+ARM_SCOPE = "https://management.azure.com/.default"
+TOPIC_RESOURCE_URL = (
+    f"https://management.azure.com/subscriptions/{SUBSCRIPTION_ID}"
+    f"/resourceGroups/{RESOURCE_GROUP}/providers/Microsoft.ServiceBus"
+    f"/namespaces/{NAMESPACE}/topics/{TOPIC}?api-version={ARM_API_VERSION}"
+)
 
 
 class RunbookError(RuntimeError):
@@ -38,19 +46,34 @@ def emit(status: str, correlation_id: str, reason: str, **extra: object) -> None
     }, indent=2), flush=True)
 
 
-def run(arguments: list[str]) -> subprocess.CompletedProcess[str]:
-    executable = shutil.which(arguments[0]) or arguments[0]
-    return subprocess.run(
-        [executable, *arguments[1:]], capture_output=True, text=True, timeout=180, check=False
+def arm_json(method: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
+    from azure.identity import DefaultAzureCredential
+
+    token = DefaultAzureCredential().get_token(ARM_SCOPE).token
+    payload = json.dumps(body).encode("utf-8") if body is not None else None
+    request = urllib.request.Request(
+        TOPIC_RESOURCE_URL,
+        data=payload,
+        method=method,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "x-ms-client-request-id": os.getenv("KORENET_CORRELATION_ID", ""),
+        },
     )
-
-
-def az_json(arguments: list[str]) -> Any:
-    result = run(["az", *arguments, "--output", "json"])
-    if result.returncode != 0:
-        detail = (result.stderr or result.stdout or "").strip()[-1500:]
-        raise RunbookError(f"Azure operation failed: {detail}")
-    return json.loads(result.stdout) if result.stdout.strip() else None
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            decoded = response.read().decode("utf-8")
+            result = json.loads(decoded) if decoded else {}
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", errors="replace")[-1500:]
+        raise RunbookError(f"Azure ARM operation failed ({error.code}): {detail}") from error
+    except urllib.error.URLError as error:
+        raise RunbookError(f"Azure ARM operation failed: {error.reason}") from error
+    if not isinstance(result, dict):
+        raise RunbookError("Azure ARM operation returned a non-object response")
+    return result
 
 
 def validate_context() -> tuple[str, bool]:
@@ -82,15 +105,11 @@ def validate_context() -> tuple[str, bool]:
 
 
 def get_topic() -> dict[str, Any]:
-    topic = az_json([
-        "servicebus", "topic", "show",
-        "--resource-group", RESOURCE_GROUP,
-        "--namespace-name", NAMESPACE,
-        "--name", TOPIC,
-    ])
-    if not isinstance(topic, dict):
-        raise RunbookError("Canonical audit topic was not returned")
-    return topic
+    resource = arm_json("GET")
+    properties = resource.get("properties")
+    if not isinstance(properties, dict):
+        raise RunbookError("Canonical audit topic properties were not returned")
+    return {"name": resource.get("name"), **properties}
 
 
 def verify_topic(topic: dict[str, Any], expected_max_mib: int) -> dict[str, Any]:
@@ -110,13 +129,7 @@ def verify_topic(topic: dict[str, Any], expected_max_mib: int) -> dict[str, Any]
 
 
 def update_capacity(max_size_mib: int) -> None:
-    az_json([
-        "servicebus", "topic", "update",
-        "--resource-group", RESOURCE_GROUP,
-        "--namespace-name", NAMESPACE,
-        "--name", TOPIC,
-        "--max-size", str(max_size_mib),
-    ])
+    arm_json("PATCH", {"properties": {"maxSizeInMegabytes": max_size_mib}})
 
 
 def execute(correlation_id: str, apply: bool) -> dict[str, Any]:
