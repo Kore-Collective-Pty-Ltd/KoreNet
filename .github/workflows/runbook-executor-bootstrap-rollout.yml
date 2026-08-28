@@ -335,13 +335,13 @@ jobs:
           test "$(kubectl auth can-i watch deployment/kcm1-frontend \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
-          test "$(kubectl auth can-i get deployment/korenet-api \
+          test "$(kubectl auth can-i get deployment/korenet-korenet-api \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
-          test "$(kubectl auth can-i patch deployment/korenet-api \
+          test "$(kubectl auth can-i patch deployment/korenet-korenet-api \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
-          test "$(kubectl auth can-i watch deployment/korenet-api \
+          test "$(kubectl auth can-i watch deployment/korenet-korenet-api \
             --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
             -n default)" = "yes"
           test "$(kubectl auth can-i get deployment/korenet-akskoreneet-microsoftfabric-integration \
