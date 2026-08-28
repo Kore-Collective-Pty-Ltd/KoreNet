@@ -15,7 +15,7 @@ test('grants only the default KoreNet API rollout permissions to the executor se
   expect(rbac).toContain('name: default-korenet-api-rollout-executor');
   expect(rbac).toContain('namespace: default');
   expect(rbac).toContain('resources: ["deployments"]');
-  expect(rbac).toContain('resourceNames: ["korenet-api"]');
+  expect(rbac).toContain('resourceNames: ["korenet-korenet-api"]');
   expect(rbac).toContain('verbs: ["get", "patch", "watch"]');
   expect(rbac).toContain('name: mcp-runbook-executor-sa');
   expect(rbac).toContain('namespace: korenet-copilot');
@@ -29,6 +29,6 @@ test('grants only the default KoreNet API rollout permissions to the executor se
     'kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-default-korenet-api-rollout.yaml',
   );
   for (const verb of ['get', 'patch', 'watch']) {
-    expect(workflow).toContain(`kubectl auth can-i ${verb} deployment/korenet-api`);
+    expect(workflow).toContain(`kubectl auth can-i ${verb} deployment/korenet-korenet-api`);
   }
 });
