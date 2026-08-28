@@ -73,7 +73,8 @@ $script:ExpectedSearchDomains = @(
     'pog.korenet.cloud',
     'trading.korenet.cloud',
     'trading1.korenet.cloud',
-    'korebank.cloud'
+    'korebank.cloud',
+    'verify.korenet.cloud'
 )
 
 function Write-Head([string]$t) { Write-Host "`n=== $t ===" -ForegroundColor Cyan }
