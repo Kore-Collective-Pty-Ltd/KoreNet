@@ -80,13 +80,13 @@ def test_status_and_health():
     assert st["busConfigured"] is False
     assert st["busRequired"] is False
     assert st["catalogConfigured"] is True
-    assert st["catalogEntryCount"] == 10
+    assert st["catalogEntryCount"] == 11
     assert c.get("/healthz").json()["status"] == "ok"
     readiness = c.get("/readyz").json()
     assert readiness["status"] == "ready"
     assert readiness["busRequired"] is False
     assert readiness["busConfigured"] is False
-    assert readiness["catalogEntryCount"] == 10
+    assert readiness["catalogEntryCount"] == 11
 
 
 def test_readiness_fails_when_required_bus_is_unconfigured():
@@ -96,7 +96,7 @@ def test_readiness_fails_when_required_bus_is_unconfigured():
     assert response.json() == {
         "status": "not-ready",
         "catalogStatus": "ready",
-        "catalogEntryCount": 10,
+        "catalogEntryCount": 11,
         "busRequired": True,
         "busConfigured": False,
     }
@@ -110,7 +110,7 @@ def test_catalog_export_has_all_pipeline_domains():
     )
     assert response.status_code == 200
     body = response.json()
-    assert body["recordCount"] == 10
+    assert body["recordCount"] == 11
     assert body["correlationId"] == "33333333-3333-3333-3333-333333333333"
     assert {record["domain"] for record in body["records"]} == {
         "kcm1.korenet.cloud",
@@ -123,6 +123,7 @@ def test_catalog_export_has_all_pipeline_domains():
         "trading.korenet.cloud",
         "trading1.korenet.cloud",
         "korebank.cloud",
+        "verify.korenet.cloud",
     }
 
 
@@ -135,6 +136,25 @@ def test_catalog_query_validates_real_result():
     assert body["resultCount"] == 1
     assert body["searchResultValidatorStatus"] == "PASS"
     assert body["results"][0]["sourceRecordId"] == "PIPELINE-PROJECT-DOMAIN-KOREBANK"
+
+
+def test_catalog_query_matches_embedded_verification_domain():
+    c = _client()
+    body = c.get(
+        "/api/v1/search/catalog/query",
+        params={
+            "query": "verify.korenet.cloud OmegaFinal ecosystem verification: endpoint visibility"
+        },
+    ).json()
+    assert body["resultCount"] == 1
+    assert body["searchResultValidatorStatus"] == "PASS"
+    assert body["results"] == [
+        {
+            "domain": "verify.korenet.cloud",
+            "displayName": "KoreNet Verification Portal",
+            "sourceRecordId": "KORENET-DOMAIN-VERIFY-PORTAL",
+        }
+    ]
 
 
 def test_catalog_query_fails_when_result_is_missing():
