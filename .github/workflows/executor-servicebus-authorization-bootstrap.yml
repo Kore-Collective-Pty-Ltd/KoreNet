@@ -71,8 +71,7 @@ jobs:
           [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
           [[ "${SCRIPT_SHA256}" =~ ^[a-f0-9]{64}$ ]]
           [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
-          git fetch origin main
-          test "$(git rev-parse origin/main)" = "${SOURCE_SHA}"
+          test "${GITHUB_SHA}" = "${SOURCE_SHA}"
           git checkout --detach "${SOURCE_SHA}"
           test "$(sha256sum "${SCRIPT}" | awk '{print $1}')" = "${SCRIPT_SHA256}"
 
