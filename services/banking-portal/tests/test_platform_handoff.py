@@ -14,7 +14,7 @@ def test_contract_preserves_proposed_provider_and_certification_states() -> None
     document = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
 
     assert document["platform"] == "korebank.korenet.cloud"
-    assert document["implementationStatus"] == "PROPOSED"
+    assert document["implementationStatus"] == "CORE_VERIFIED_EXTERNALS_PENDING"
     assert set(document["softwareChanges"]["payments"]) == {
         "wise", "applePay", "googlePay", "interac", "venmo", "cashApp", "bankWire"
     }
@@ -22,8 +22,27 @@ def test_contract_preserves_proposed_provider_and_certification_states() -> None
         value in {"UNKNOWN", "MISSING"}
         for value in document["handoff"]["requiredChecks"].values()
     )
-    assert document["softwareChanges"]["evidenceStatus"] == "NOT_VERIFIED"
+    assert document["softwareChanges"]["evidenceStatus"] == "PARTIALLY_VERIFIED"
     assert '"enabled": true' not in CONTRACT_PATH.read_text(encoding="utf-8")
+    assert document["verification"]["status"] == "PARTIALLY_VERIFIED"
+    assert set(document["verification"]["verifiedCapabilities"]) == {
+        "accounts.read",
+        "transactions.read",
+        "cards.read",
+        "vaults.read",
+        "payment-rails.read",
+        "fx.read",
+        "payment-request.submit-for-review",
+        "payroll-readiness.read",
+        "pipeline-project.read",
+        "platform-handoff.read",
+    }
+    assert set(document["verification"]["unresolvedExternalEvidence"]) == {
+        "provider availability",
+        "commercial agreements",
+        "security assessment",
+        "network and card-scheme certification",
+    }
 
 
 def test_equipment_is_computed_without_promoting_external_checks() -> None:
@@ -32,7 +51,7 @@ def test_equipment_is_computed_without_promoting_external_checks() -> None:
 
     assert result["handoff"]["equipmentReady"] is True
     assert result["handoff"]["productionReady"] is False
-    assert result["implementationStatus"] == "PROPOSED"
+    assert result["implementationStatus"] == "CORE_VERIFIED_EXTERNALS_PENDING"
     assert all(item["status"] == "PASS" for item in result["equipment"].values())
 
 
