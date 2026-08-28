@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "banking_platform_handoff",
+  "platform": "korebank.korenet.cloud",
+  "implementationStatus": "PROPOSED",
+  "softwareChanges": {
+    "evidenceStatus": "NOT_VERIFIED",
+    "payments": {
+      "wise": { "requested": true, "implementationStatus": "NOT_VERIFIED" },
+      "applePay": { "requested": true, "implementationStatus": "NOT_VERIFIED" },
+      "googlePay": { "requested": true, "implementationStatus": "NOT_VERIFIED" },
+      "interac": { "requested": true, "implementationStatus": "NOT_VERIFIED" },
+      "venmo": { "requested": true, "implementationStatus": "NOT_VERIFIED" },
+      "cashApp": { "requested": true, "implementationStatus": "NOT_VERIFIED" },
+      "bankWire": {
+        "requested": true,
+        "implementationStatus": "NOT_VERIFIED",
+        "types": ["domestic", "international", "SWIFT"]
+      }
+    },
+    "wallets": {
+      "multiCurrencyWallets": {
+        "requested": true,
+        "implementationStatus": "NOT_VERIFIED",
+        "supportedFeatures": [
+          "hold_multiple_currencies",
+          "currency_conversion",
+          "cross_border_payments",
+          "real_time_balances",
+          "wallet_to_wallet_transfers"
+        ],
+        "supportedCurrencies": ["USD", "CAD", "EUR", "GBP", "ZAR", "USDT"]
+      }
+    },
+    "cards": {
+      "debitCards": {
+        "requested": true,
+        "implementationStatus": "NOT_VERIFIED",
+        "physical": true,
+        "virtual": true,
+        "tokenization": true,
+        "applePay": true,
+        "googlePay": true,
+        "supportedNetworks": ["Visa", "Mastercard", "Interac"]
+      },
+      "creditCards": {
+        "requested": true,
+        "implementationStatus": "NOT_VERIFIED",
+        "physical": true,
+        "virtual": true,
+        "tokenization": true,
+        "applePay": true,
+        "googlePay": true,
+        "supportedNetworks": ["Visa", "Mastercard", "American Express"]
+      },
+      "virtualCards": {
+        "requested": true,
+        "implementationStatus": "NOT_VERIFIED",
+        "features": [
+          "single_use_cards",
+          "reloadable_cards",
+          "tokenized_payments",
+          "merchant_locked_cards",
+          "spending_limits"
+        ]
+      }
+    },
+    "fxExchange": {
+      "requested": true,
+      "implementationStatus": "NOT_VERIFIED",
+      "features": [
+        "multi_currency_conversion",
+        "real_time_rates",
+        "cross_border_settlement",
+        "rate_lock",
+        "scheduled_conversions"
+      ]
+    },
+    "accountManagement": {
+      "requested": true,
+      "implementationStatus": "NOT_VERIFIED",
+      "features": [
+        "account_overview",
+        "profile_management",
+        "transaction_history",
+        "wallet_management",
+        "payment_methods",
+        "beneficiary_management",
+        "security_settings"
+      ]
+    },
+    "api": {
+      "implementationStatus": "PROPOSED",
+      "basePath": "/api/v1",
+      "authentication": {
+        "required": true,
+        "methods": ["oauth2", "client_credentials", "mutual_tls"]
+      },
+      "idempotency": { "requiredForStateChangingRequests": true },
+      "proposedEndpoints": {
+        "accounts": "/api/v1/accounts",
+        "wallets": "/api/v1/wallets",
+        "payments": "/api/v1/payments",
+        "wires": "/api/v1/wires",
+        "fx": "/api/v1/fx",
+        "cards": "/api/v1/cards",
+        "virtualCards": "/api/v1/cards/virtual",
+        "applePay": "/api/v1/payments/apple-pay",
+        "googlePay": "/api/v1/payments/google-pay",
+        "interac": "/api/v1/payments/interac",
+        "venmo": "/api/v1/payments/venmo",
+        "cashApp": "/api/v1/payments/cashapp",
+        "wise": "/api/v1/integrations/wise"
+      }
+    }
+  },
+  "handoff": {
+    "requiredReviews": [
+      "architecture",
+      "information_security",
+      "vendor_and_network_certification",
+      "operations_and_support"
+    ],
+    "requiredChecks": {
+      "providerAvailability": "UNKNOWN",
+      "commercialAgreements": "UNKNOWN",
+      "securityAssessment": "UNKNOWN",
+      "networkCertification": "UNKNOWN",
+      "productionReadiness": "MISSING"
+    },
+    "acceptanceRule": "Do not mark production-ready unless every required check is PASS."
+  }
+}
