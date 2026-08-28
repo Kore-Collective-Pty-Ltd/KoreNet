@@ -17,6 +17,18 @@ RESOURCE_GROUP = "korenetprod"
 NAMESPACE = "korenet-servicebus"
 TOPIC = "korenet-infrastructure-errors"
 TARGET_MAX_SIZE_MIB = 5120
+WRITABLE_TOPIC_PROPERTIES = (
+    "autoDeleteOnIdle",
+    "defaultMessageTimeToLive",
+    "duplicateDetectionHistoryTimeWindow",
+    "enableBatchedOperations",
+    "enableExpress",
+    "enablePartitioning",
+    "maxMessageSizeInKilobytes",
+    "requiresDuplicateDetection",
+    "status",
+    "supportOrdering",
+)
 SUBSCRIPTION_ID = "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
 ARM_API_VERSION = "2024-01-01"
 ARM_SCOPE = "https://management.azure.com/.default"
@@ -129,7 +141,17 @@ def verify_topic(topic: dict[str, Any], expected_max_mib: int) -> dict[str, Any]
 
 
 def update_capacity(max_size_mib: int) -> None:
-    arm_json("PATCH", {"properties": {"maxSizeInMegabytes": max_size_mib}})
+    current = arm_json("GET")
+    current_properties = current.get("properties")
+    if not isinstance(current_properties, dict):
+        raise RunbookError("Canonical audit topic properties were not returned")
+    properties = {
+        key: current_properties[key]
+        for key in WRITABLE_TOPIC_PROPERTIES
+        if key in current_properties and current_properties[key] is not None
+    }
+    properties["maxSizeInMegabytes"] = max_size_mib
+    arm_json("PUT", {"properties": properties})
 
 
 def execute(correlation_id: str, apply: bool) -> dict[str, Any]:
