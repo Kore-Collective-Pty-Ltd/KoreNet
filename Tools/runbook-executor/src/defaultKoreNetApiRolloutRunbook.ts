@@ -14,11 +14,18 @@ function fail(message: string, exitCode = 2): ApiDeploymentRolloutResult {
   return { status: 'FAILED', exitCode, stdoutTail: '', stderrTail: message };
 }
 
-function run(command: string, args: string[], timeout: number, env: NodeJS.ProcessEnv) {
+function run(
+  command: string,
+  args: string[],
+  timeout: number,
+  env: NodeJS.ProcessEnv,
+  stdoutMaximumLength = 8000,
+) {
   return runAsyncProcess(command, args, {
     cwd: process.env['REPO_ROOT'] ?? process.cwd(),
     env,
     timeoutMs: timeout,
+    stdoutMaximumLength,
   });
 }
 
@@ -56,19 +63,19 @@ export async function dispatchDefaultKoreNetApiRolloutRunbook(
     KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
     KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
   };
-  const pods = await run('kubectl', ['-n', NAMESPACE, 'get', 'pods', '-l', SELECTOR, '-o', 'json'], 60_000, childEnv);
+  const pods = await run('kubectl', ['-n', NAMESPACE, 'get', 'pods', '-l', SELECTOR, '-o', 'json'], 60_000, childEnv, 1_000_000);
   if (pods.status !== 'COMPLETED') {
     return fail(pods.stderrTail || 'ready pod query failed', pods.exitCode ?? 1);
   }
   try {
-    if (!readyPodAttestsImage(JSON.parse(pods.stdoutTail || '{}'), rollbackImage)) {
+    if (!readyPodAttestsImage(JSON.parse(pods.stdoutTail || '{}'), rollbackImage, CONTAINER)) {
       return fail('rollbackImage is not attested by a Ready target deployment pod');
     }
   } catch (error) {
     return fail(`pod JSON invalid: ${String(error)}`);
   }
 
-  const current = await run('kubectl', ['-n', NAMESPACE, 'get', 'deployment', DEPLOYMENT, '-o', 'json'], 60_000, childEnv);
+  const current = await run('kubectl', ['-n', NAMESPACE, 'get', 'deployment', DEPLOYMENT, '-o', 'json'], 60_000, childEnv, 1_000_000);
   if (current.status !== 'COMPLETED') {
     return fail(current.stderrTail || 'deployment query failed', current.exitCode ?? 1);
   }
