@@ -1,0 +1,55 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from platform_handoff import CONTRACT_PATH, EQUIPMENT_ENV, evaluate_platform_handoff
+
+
+def test_contract_preserves_proposed_provider_and_certification_states() -> None:
+    document = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+
+    assert document["platform"] == "korebank.korenet.cloud"
+    assert document["implementationStatus"] == "PROPOSED"
+    assert set(document["softwareChanges"]["payments"]) == {
+        "wise", "applePay", "googlePay", "interac", "venmo", "cashApp", "bankWire"
+    }
+    assert all(
+        value in {"UNKNOWN", "MISSING"}
+        for value in document["handoff"]["requiredChecks"].values()
+    )
+
+
+def test_equipment_is_computed_without_promoting_external_checks() -> None:
+    environment = {variable: "configured" for variable in EQUIPMENT_ENV.values()}
+    result = evaluate_platform_handoff(environment)
+
+    assert result["handoff"]["equipmentReady"] is True
+    assert result["handoff"]["productionReady"] is False
+    assert result["implementationStatus"] == "PROPOSED"
+    assert all(item["status"] == "PASS" for item in result["equipment"].values())
+
+
+def test_missing_equipment_fails_closed() -> None:
+    result = evaluate_platform_handoff({})
+
+    assert result["handoff"]["equipmentReady"] is False
+    assert result["handoff"]["productionReady"] is False
+    assert all(item["status"] == "MISSING" for item in result["equipment"].values())
+
+
+def test_portal_exposes_authenticated_handoff_panel_and_api() -> None:
+    source = (Path(__file__).resolve().parents[1] / "app.py").read_text(encoding="utf-8")
+
+    assert 'href="/platform-readiness"' in source
+    assert '@app.route("/platform-readiness")\n@require_auth' in source
+    assert '@app.route("/api/v1/platform-handoff")\n@require_auth' in source
+
+
+def test_contract_path_matches_container_configuration() -> None:
+    manifest = (Path(__file__).resolve().parents[1] / "k8s.yaml").read_text(
+        encoding="utf-8"
+    )
+
+    assert 'name: KOREBANK_PLATFORM_HANDOFF_PATH' in manifest
+    assert 'value: "/app/platform_handoff.v1.json"' in manifest

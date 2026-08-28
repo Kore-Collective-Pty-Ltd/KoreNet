@@ -38,6 +38,7 @@ import requests
 from flask import Flask, g, jsonify, make_response, redirect, render_template_string, request, session
 from flask_cors import CORS
 from operational_fanout import IncidentRoutingError, route_incident, validate_fanout_config
+from platform_handoff import evaluate_platform_handoff
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 from werkzeug.exceptions import HTTPException
@@ -946,7 +947,25 @@ _SIDEBAR = """<nav class="sidebar">
   <a href="/wallets" {% if active=='wallets' %}class="active"{% endif %}>Wallets</a>
   <a href="/payroll-readiness" {% if active=='payroll' %}class="active"{% endif %}>Payroll</a>
   <a href="/pipeline-project" {% if active=='pipeline' %}class="active"{% endif %}>Pipeline</a>
+  <a href="/platform-readiness" {% if active=='platform' %}class="active"{% endif %}>Platform</a>
 </nav>"""
+
+PLATFORM_READINESS_TEMPLATE = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>KoreBank — Platform Readiness</title><style>""" + _BASE_CSS + """</style></head><body>
+""" + _TOPBAR + _SIDEBAR + """
+<div class="main">
+  <div class="page-title">Platform Readiness</div>
+  <div class="page-subtitle">Implementation, equipment, review, and certification status.</div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="num" style="font-size:18px">{{ handoff.implementationStatus }}</div><div class="lbl">Implementation</div></div>
+    <div class="stat-card"><div class="num" style="font-size:18px">{{ 'READY' if handoff.handoff.equipmentReady else 'INCOMPLETE' }}</div><div class="lbl">Equipment</div></div>
+    <div class="stat-card"><div class="num" style="font-size:18px">{{ 'READY' if handoff.handoff.productionReady else 'BLOCKED' }}</div><div class="lbl">Production</div></div>
+  </div>
+  <div class="card"><div class="card-title">Handoff Contract</div>
+    <pre style="white-space:pre-wrap;overflow-wrap:anywhere;color:#c8d6e5;font-size:12px">{{ handoff|tojson(indent=2) }}</pre>
+  </div>
+</div></body></html>"""
 
 PIPELINE_PROJECT_TEMPLATE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -2059,6 +2078,24 @@ def payroll_readiness():
     )
 
 
+@app.route("/platform-readiness")
+@require_auth
+def platform_readiness():
+    return render_template_string(
+        PLATFORM_READINESS_TEMPLATE,
+        active="platform",
+        user_email=request.user_email,  # type: ignore[attr-defined]
+        auth_method=request.auth_method,  # type: ignore[attr-defined]
+        handoff=evaluate_platform_handoff(),
+    )
+
+
+@app.route("/api/v1/platform-handoff")
+@require_auth
+def api_platform_handoff():
+    return jsonify(evaluate_platform_handoff()), 200
+
+
 @app.route("/fx")
 @require_auth
 def fx_desk():
@@ -2292,6 +2329,7 @@ def site_capabilities():
                     "transfer",
                     "payroll-readiness",
                     "pipeline-project",
+                    "platform-readiness",
                 ],
                 "presentation": [
                     "Cards & Vault",
@@ -2307,6 +2345,7 @@ def site_capabilities():
                     "/transfer",
                     "/payroll-readiness",
                     "/pipeline-project",
+                    "/platform-readiness",
                 ],
                 "financialExecution": False,
                 "capabilities": [
@@ -2319,6 +2358,7 @@ def site_capabilities():
                   "payment-request.submit-for-review",
                   "payroll-readiness.read",
                   "pipeline-project.read",
+                  "platform-handoff.read",
                 ],
                 "errorFanout": ["EventBus", "Teams"],
             }
