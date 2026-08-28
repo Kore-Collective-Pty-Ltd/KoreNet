@@ -960,6 +960,7 @@ PLATFORM_READINESS_TEMPLATE = """<!DOCTYPE html>
   <div class="stat-grid">
     <div class="stat-card"><div class="num" style="font-size:18px">{{ handoff.implementationStatus }}</div><div class="lbl">Implementation</div></div>
     <div class="stat-card"><div class="num" style="font-size:18px">{{ 'READY' if handoff.handoff.equipmentReady else 'INCOMPLETE' }}</div><div class="lbl">Equipment</div></div>
+    <div class="stat-card"><div class="num" style="font-size:18px">{{ handoff.agreementSupport.pending }}</div><div class="lbl">Agreement Support Pending</div></div>
     <div class="stat-card"><div class="num" style="font-size:18px">{{ 'READY' if handoff.handoff.productionReady else 'BLOCKED' }}</div><div class="lbl">Production</div></div>
   </div>
   <div class="card"><div class="card-title">Handoff Contract</div>
