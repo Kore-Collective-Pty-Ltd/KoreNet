@@ -63,6 +63,32 @@ def test_missing_equipment_fails_closed() -> None:
     assert all(item["status"] == "MISSING" for item in result["equipment"].values())
 
 
+def test_agreement_support_matrix_is_actionable_and_fail_closed() -> None:
+    result = evaluate_platform_handoff(
+        {variable: "configured" for variable in EQUIPMENT_ENV.values()}
+    )
+    agreements = result["agreementSupportMatrix"]
+
+    assert {item["id"] for item in agreements} == {
+        "AGR-PAYMENT-PROVIDERS",
+        "AGR-WIRE-SWIFT",
+        "AGR-CARD-SCHEMES",
+        "AGR-FX-CUSTODY",
+        "AGR-SECURITY-OPERATIONS",
+    }
+    assert all(item["status"] == "MISSING" for item in agreements)
+    assert all(item["requiredEvidence"] for item in agreements)
+    assert all(item["supportRequirements"] for item in agreements)
+    assert all(item["requiredReview"] for item in agreements)
+    assert result["agreementSupport"] == {
+        "total": 5,
+        "passed": 0,
+        "pending": 5,
+        "blockers": [item["id"] for item in agreements],
+    }
+    assert result["handoff"]["productionReady"] is False
+
+
 def test_configured_contract_path_is_used(tmp_path: Path) -> None:
     contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
     contract["platform"] = "configured.example"
@@ -86,6 +112,7 @@ def test_portal_exposes_authenticated_handoff_panel_and_api() -> None:
     assert '@app.route("/api/v1/platform-handoff")\n@require_auth' in source
     assert '"platform-handoff.read"' in source
     assert "color:#28463b" in source
+    assert "Agreement Support Pending" in source
 
 
 def test_contract_path_matches_container_configuration() -> None:
