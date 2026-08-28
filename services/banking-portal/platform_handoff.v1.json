@@ -161,6 +161,53 @@
       }
     }
   },
+  "agreementSupportMatrix": [
+    {
+      "id": "AGR-PAYMENT-PROVIDERS",
+      "category": "payment_provider",
+      "counterparties": ["Wise", "Apple Pay", "Google Pay", "Interac", "Venmo", "Cash App"],
+      "status": "MISSING",
+      "requiredEvidence": ["executed commercial agreement", "production account approval", "territory and product availability confirmation", "pricing and settlement schedule"],
+      "supportRequirements": ["named provider support owner", "L2/L3 escalation contacts", "service hours and channels", "severity acknowledgement and resolution targets", "maintenance and outage notifications"],
+      "requiredReview": "vendor_and_network_certification"
+    },
+    {
+      "id": "AGR-WIRE-SWIFT",
+      "category": "banking_rail",
+      "counterparties": ["domestic wire sponsor", "international correspondent bank", "SWIFT service bureau or direct participant"],
+      "status": "MISSING",
+      "requiredEvidence": ["executed sponsorship or participation agreement", "approved settlement accounts", "BIC and entitlement confirmation", "fee and cutoff schedule"],
+      "supportRequirements": ["operations owner", "payment investigation channel", "return and cancellation procedure", "reconciliation escalation", "business continuity contact"],
+      "requiredReview": "operations_and_support"
+    },
+    {
+      "id": "AGR-CARD-SCHEMES",
+      "category": "card_scheme",
+      "counterparties": ["Visa", "Mastercard", "American Express", "Interac"],
+      "status": "MISSING",
+      "requiredEvidence": ["issuer or program-manager agreement", "processor agreement", "scheme certification", "tokenization and wallet provisioning approval", "BIN or program identifier allocation"],
+      "supportRequirements": ["fraud and authorization escalation", "lost or compromised card support", "chargeback and dispute operations", "scheme incident channel", "processor continuity plan"],
+      "requiredReview": "vendor_and_network_certification"
+    },
+    {
+      "id": "AGR-FX-CUSTODY",
+      "category": "multi_currency_and_fx",
+      "counterparties": ["FX liquidity provider", "currency account or custody provider"],
+      "status": "MISSING",
+      "requiredEvidence": ["executed liquidity or custody agreement", "supported currency schedule", "rate source and spread terms", "safeguarding and settlement terms"],
+      "supportRequirements": ["treasury support owner", "rate dispute process", "liquidity shortfall escalation", "settlement failure procedure", "market-hours support schedule"],
+      "requiredReview": "architecture"
+    },
+    {
+      "id": "AGR-SECURITY-OPERATIONS",
+      "category": "security_and_operations",
+      "counterparties": ["all production providers"],
+      "status": "MISSING",
+      "requiredEvidence": ["security assessment approval", "data processing and privacy terms", "penetration test acceptance", "production readiness sign-off"],
+      "supportRequirements": ["joint incident bridge", "security incident notification window", "evidence exchange and RCA process", "credential and certificate expiry notifications", "disaster recovery test schedule"],
+      "requiredReview": "information_security"
+    }
+  ],
   "handoff": {
     "requiredReviews": [
       "architecture",
