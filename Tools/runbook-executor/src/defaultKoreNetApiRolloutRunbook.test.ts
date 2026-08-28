@@ -12,8 +12,8 @@ const validIntent = {
 };
 
 describe('default KoreNet API rollout adapter', () => {
-  test('rejects floating images before accessing Kubernetes', () => {
-    const result = dispatchDefaultKoreNetApiRolloutRunbook(
+  test('rejects floating images before accessing Kubernetes', async () => {
+    const result = await dispatchDefaultKoreNetApiRolloutRunbook(
       'corr',
       `CONFIRM RUNBOOK EXECUTION: ${DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID}`,
       DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID,
@@ -28,8 +28,8 @@ describe('default KoreNet API rollout adapter', () => {
     expect(result.stderrTail).toContain('immutable');
   });
 
-  test('rejects mismatched execution intent before accessing Kubernetes', () => {
-    const result = dispatchDefaultKoreNetApiRolloutRunbook(
+  test('rejects mismatched execution intent before accessing Kubernetes', async () => {
+    const result = await dispatchDefaultKoreNetApiRolloutRunbook(
       'corr',
       `CONFIRM RUNBOOK EXECUTION: ${DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID}`,
       DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID,
@@ -49,8 +49,11 @@ describe('default KoreNet API rollout adapter', () => {
     const index = fs.readFileSync(path.join(__dirname, 'index.ts'), 'utf8');
 
     expect(source).toContain("const NAMESPACE = 'default'");
-    expect(source).toContain("const DEPLOYMENT = 'korenet-api'");
-    expect(source).toContain("const SELECTOR = 'app=korenet-api'");
+    expect(source).toContain("const DEPLOYMENT = 'korenet-korenet-api'");
+    expect(source).toContain("const CONTAINER = 'korenet-korenet-api'");
+    expect(source).toContain("const SELECTOR = 'app.kubernetes.io/instance=korenet,app.kubernetes.io/name=korenet-api'");
+    expect(source).toContain("import { runAsyncProcess } from './asyncProcess'");
+    expect(source).not.toContain('spawnSync');
     expect(source).not.toContain("parameters['namespace']");
     expect(source).not.toContain("parameters['deployment']");
     expect(source).toContain("'--dry-run=server'");

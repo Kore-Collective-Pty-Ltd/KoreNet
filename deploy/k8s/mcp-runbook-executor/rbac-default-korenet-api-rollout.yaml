@@ -7,7 +7,7 @@ metadata:
 rules:
   - apiGroups: ["apps"]
     resources: ["deployments"]
-    resourceNames: ["korenet-api"]
+    resourceNames: ["korenet-korenet-api"]
     verbs: ["get", "patch", "watch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
