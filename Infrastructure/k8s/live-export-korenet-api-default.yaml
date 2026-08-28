@@ -2481,6 +2481,20 @@ spec:
             name: korenet-korenet-api
             port:
               number: 8080
+        path: /api/v1/vaults
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/vaults/KORE-VLT-INFINITY-F41C8DB1/balance
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-korenet-api
+            port:
+              number: 8080
         path: /api/v1/vaults/withdraw
         pathType: Prefix
       - backend:
