@@ -26,6 +26,7 @@ jobs:
   rollout:
     runs-on: self-hosted
     environment: production
+    timeout-minutes: 10
     steps:
       - name: Validate authenticated human and immutable scope
         shell: bash
@@ -56,13 +57,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          owner_count="$(kubectl get ingress -A -o jsonpath='{range .items[*]}{.metadata.namespace}{"\t"}{.metadata.name}{"\t"}{range .spec.rules[*]}{.host}{","}{end}{"\n"}{end}' \
+          owner_count="$(kubectl get ingress -A --request-timeout=30s -o jsonpath='{range .items[*]}{.metadata.namespace}{"\t"}{.metadata.name}{"\t"}{range .spec.rules[*]}{.host}{","}{end}{"\n"}{end}' \
             | awk -F '\t' -v host="${EXPECTED_HOST}" '$3 ~ host {count++} END {print count+0}')"
           test "${owner_count}" = "1"
-          kubectl -n "${NAMESPACE}" get ingress banking-portal \
+          kubectl -n "${NAMESPACE}" get ingress banking-portal --request-timeout=30s \
             -o jsonpath='{.spec.rules[0].host}' | grep -Fx "${EXPECTED_HOST}"
 
-          previous_image="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+          previous_image="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" --request-timeout=30s \
             -o jsonpath='{.spec.template.spec.containers[?(@.name=="banking-portal")].image}')"
           test -n "${previous_image}"
           rollback() {
@@ -76,12 +77,12 @@ jobs:
             "${CONTAINER}=${TARGET_IMAGE}"
           kubectl -n "${NAMESPACE}" rollout status "deployment/${DEPLOYMENT}" --timeout=300s
 
-          deployed_image="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" \
+          deployed_image="$(kubectl -n "${NAMESPACE}" get deployment "${DEPLOYMENT}" --request-timeout=30s \
             -o jsonpath='{.spec.template.spec.containers[?(@.name=="banking-portal")].image}')"
           test "${deployed_image}" = "${TARGET_IMAGE}"
-          curl --fail --silent --show-error --retry 6 --retry-all-errors \
+          curl --fail --silent --show-error --connect-timeout 10 --max-time 30 --retry 6 --retry-all-errors \
             "https://${EXPECTED_HOST}/health" | grep -q '"status":"ok"'
-          capabilities="$(curl --fail --silent --show-error --retry 6 --retry-all-errors \
+          capabilities="$(curl --fail --silent --show-error --connect-timeout 10 --max-time 30 --retry 6 --retry-all-errors \
             "https://${EXPECTED_HOST}/health/site-capabilities")"
           grep -q '"/pipeline-project"' <<<"${capabilities}"
           grep -q '"/payroll-readiness"' <<<"${capabilities}"
