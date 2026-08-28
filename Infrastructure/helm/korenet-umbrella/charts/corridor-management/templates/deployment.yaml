@@ -124,7 +124,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: azure-client-secret
+                  key: MicrosoftGraph__ClientSecret
             - name: LICK__HmacKey
               valueFrom:
                 secretKeyRef:

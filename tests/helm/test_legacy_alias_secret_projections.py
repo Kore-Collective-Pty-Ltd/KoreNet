@@ -20,6 +20,14 @@ LEGACY_ALIAS_CHARTS = (
     "ucc",
     "vip-portal",
 )
+GRAPH_WAVE_TWO_CHARTS = (
+    "corridor-management",
+    "korenet-msteams",
+    "omegaomega-korenet-portal",
+    "one-dashboard",
+    "sentinel-dashboard",
+    "settlements-dashboard",
+)
 SERVICE_BUS_ENV_NAMES = (
     "SERVICEBUS_CONNECTION_STRING",
     "AZURE_SERVICEBUS_CONNECTION_STRING",
@@ -64,3 +72,37 @@ def test_legacy_alias_chart_projects_verified_secret_keys(chart_name: str) -> No
         assert secret_keys[env_name] == "SERVICEBUS_CONNECTION_STRING"
     for env_name in GRAPH_SECRET_ENV_NAMES:
         assert secret_keys[env_name] == "MicrosoftGraph__ClientSecret"
+
+
+@pytest.mark.parametrize("chart_name", GRAPH_WAVE_TWO_CHARTS)
+def test_graph_wave_two_projects_canonical_client_secret(chart_name: str) -> None:
+    rendered = subprocess.run(
+        (
+            "helm",
+            "template",
+            "test",
+            str(CHARTS / chart_name),
+            "--show-only",
+            "templates/deployment.yaml",
+            "--set",
+            "enabled=true",
+            "--set-json",
+            "global={}",
+        ),
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    ).stdout
+    deployment = yaml.safe_load(rendered)
+    container = deployment["spec"]["template"]["spec"]["containers"][0]
+    secret_keys = {
+        entry["name"]: entry["valueFrom"]["secretKeyRef"]["key"]
+        for entry in container["env"]
+        if "valueFrom" in entry and "secretKeyRef" in entry["valueFrom"]
+    }
+
+    assert secret_keys["MicrosoftGraph__ClientSecret"] == "MicrosoftGraph__ClientSecret"
+    if chart_name == "korenet-msteams":
+        assert secret_keys["REDIS_CONNECTION_STRING"] == "REDIS_CONNECTION_STRING"
+        assert secret_keys["ConnectionStrings__Redis"] == "ConnectionStrings__Redis"
