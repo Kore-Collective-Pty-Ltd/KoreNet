@@ -142,6 +142,20 @@ def test_authenticated_dashboard_uses_new_workspace_shell(portal) -> None:
     assert b"position:fixed;left:0" not in response.data
 
 
+def test_authenticated_platform_handoff_routes_are_registered(portal) -> None:
+    module, _ = portal
+    client = module.app.test_client()
+    headers = _auth_headers(module)
+
+    panel = client.get("/platform-readiness", headers=headers)
+    api = client.get("/api/v1/platform-handoff", headers=headers)
+
+    assert panel.status_code == 200
+    assert b"Platform Readiness" in panel.data
+    assert api.status_code == 200
+    assert api.get_json()["implementationStatus"] == "PROPOSED"
+
+
 def test_favicon_is_public_and_console_clean(portal) -> None:
     module, _ = portal
     response = module.app.test_client().get("/favicon.ico")
