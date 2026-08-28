@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
+
+SERVICE_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SERVICE_ROOT))
 
 from platform_handoff import CONTRACT_PATH, EQUIPMENT_ENV, evaluate_platform_handoff
 
@@ -18,6 +22,8 @@ def test_contract_preserves_proposed_provider_and_certification_states() -> None
         value in {"UNKNOWN", "MISSING"}
         for value in document["handoff"]["requiredChecks"].values()
     )
+    assert document["softwareChanges"]["evidenceStatus"] == "NOT_VERIFIED"
+    assert '"enabled": true' not in CONTRACT_PATH.read_text(encoding="utf-8")
 
 
 def test_equipment_is_computed_without_promoting_external_checks() -> None:
@@ -38,12 +44,29 @@ def test_missing_equipment_fails_closed() -> None:
     assert all(item["status"] == "MISSING" for item in result["equipment"].values())
 
 
+def test_configured_contract_path_is_used(tmp_path: Path) -> None:
+    contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+    contract["platform"] = "configured.example"
+    configured_path = tmp_path / "handoff.json"
+    configured_path.write_text(json.dumps(contract), encoding="utf-8")
+    environment = {
+        **{variable: "configured" for variable in EQUIPMENT_ENV.values()},
+        "KOREBANK_PLATFORM_HANDOFF_PATH": str(configured_path),
+    }
+
+    result = evaluate_platform_handoff(environment)
+
+    assert result["platform"] == "configured.example"
+
+
 def test_portal_exposes_authenticated_handoff_panel_and_api() -> None:
     source = (Path(__file__).resolve().parents[1] / "app.py").read_text(encoding="utf-8")
 
     assert 'href="/platform-readiness"' in source
     assert '@app.route("/platform-readiness")\n@require_auth' in source
     assert '@app.route("/api/v1/platform-handoff")\n@require_auth' in source
+    assert '"platform-handoff.read"' in source
+    assert "color:#28463b" in source
 
 
 def test_contract_path_matches_container_configuration() -> None:
