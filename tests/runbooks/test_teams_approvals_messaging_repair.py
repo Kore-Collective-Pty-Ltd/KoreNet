@@ -38,7 +38,7 @@ def records(subscription=None):
     return {
         "namespace": {
             "id": "/subscriptions/test/resourceGroups/korenetprod/providers/Microsoft.ServiceBus/namespaces/korenet-servicebus",
-            "status": "Active",
+            "properties": {"status": "Active"},
         },
         "topic": {"name": runbook.TOPIC, "status": "Active"},
         "roles": [
@@ -49,27 +49,44 @@ def records(subscription=None):
     }
 
 
-def fake_az(data, calls):
-    def invoke(arguments, *, allow_not_found=False):
-        calls.append(arguments)
-        command = " ".join(arguments[:4])
-        if command == "servicebus namespace show --resource-group":
+def resource(name, properties):
+    return {"name": name, "properties": properties}
+
+
+def fake_arm(data, calls):
+    def invoke(method, url, api_version, body=None, *, allow_not_found=False):
+        calls.append((method, url, api_version, body))
+        if url == runbook.NAMESPACE_URL:
             return data["namespace"]
-        if command == "servicebus topic show --resource-group":
-            return data["topic"]
-        if command == "role assignment list --assignee-object-id":
-            return data["roles"]
-        if command == "servicebus topic subscription show":
-            return data["subscription"]
-        if command == "servicebus topic subscription create":
+        if url == runbook.TOPIC_URL:
+            return resource(runbook.TOPIC, data["topic"])
+        if "roleAssignments" in url:
+            role_ids = {
+                "Azure Service Bus Data Receiver": "4f6d3b9b-027b-4f4c-9142-0e5a2a2247e0",
+                "Azure Service Bus Data Sender": "69a216fc-b8fb-44d8-bc22-1f3c2cd27a39",
+            }
+            return {"value": [
+                {"properties": {
+                    "principalId": runbook.APPROVALS_PRINCIPAL_OBJECT_ID,
+                    "roleDefinitionId": f"/providers/Microsoft.Authorization/roleDefinitions/{role_ids[item['roleDefinitionName']]}",
+                }} for item in data["roles"]
+            ]}
+        if url == runbook.SUBSCRIPTION_URL and method == "GET":
+            if data["subscription"] is None and allow_not_found:
+                return None
+            return resource(runbook.SUBSCRIPTION, data["subscription"])
+        if url == runbook.SUBSCRIPTION_URL and method == "PUT":
             data["subscription"] = {
                 "name": runbook.SUBSCRIPTION,
                 "status": "Active",
                 "lockDuration": "PT1M",
                 "maxDeliveryCount": 10,
             }
-            return data["subscription"]
-        raise AssertionError(arguments)
+            return resource(runbook.SUBSCRIPTION, data["subscription"])
+        if url == runbook.SUBSCRIPTION_URL and method == "DELETE":
+            data["subscription"] = None
+            return {}
+        raise AssertionError((method, url, api_version, body))
 
     return invoke
 
@@ -77,32 +94,29 @@ def fake_az(data, calls):
 def test_dry_run_is_read_only(monkeypatch, capsys):
     context(monkeypatch)
     calls = []
-    monkeypatch.setattr(runbook, "az_json", fake_az(records(), calls))
+    monkeypatch.setattr(runbook, "arm_json", fake_arm(records(), calls))
 
     assert runbook.main() == 0
     result = json.loads(capsys.readouterr().out)
 
     assert result["mode"] == "DRY_RUN"
     assert result["plan"]["subscriptionExists"] is False
-    assert not any("create" in call for call in calls)
+    assert not any(call[0] == "PUT" for call in calls)
 
 
 def test_execute_creates_and_verifies_fixed_subscription(monkeypatch, capsys):
     context(monkeypatch, execute=True)
     calls = []
     data = records()
-    monkeypatch.setattr(runbook, "az_json", fake_az(data, calls))
+    monkeypatch.setattr(runbook, "arm_json", fake_arm(data, calls))
 
     assert runbook.main() == 0
     result = json.loads(capsys.readouterr().out)
 
     assert result["created"] is True
     assert result["subscription"]["name"] == runbook.SUBSCRIPTION
-    create = next(call for call in calls if "create" in call)
-    assert runbook.RESOURCE_GROUP in create
-    assert runbook.NAMESPACE in create
-    assert runbook.TOPIC in create
-    assert runbook.SUBSCRIPTION in create
+    create = next(call for call in calls if call[0] == "PUT")
+    assert create[1] == runbook.SUBSCRIPTION_URL
 
 
 def test_execute_is_idempotent_for_existing_subscription(monkeypatch, capsys):
@@ -116,13 +130,13 @@ def test_execute_is_idempotent_for_existing_subscription(monkeypatch, capsys):
             "maxDeliveryCount": 10,
         }
     )
-    monkeypatch.setattr(runbook, "az_json", fake_az(data, calls))
+    monkeypatch.setattr(runbook, "arm_json", fake_arm(data, calls))
 
     assert runbook.main() == 0
     result = json.loads(capsys.readouterr().out)
 
     assert result["created"] is False
-    assert not any("create" in call for call in calls)
+    assert not any(call[0] == "PUT" for call in calls)
 
 
 def test_missing_receiver_role_fails_closed(monkeypatch, capsys):
@@ -130,7 +144,7 @@ def test_missing_receiver_role_fails_closed(monkeypatch, capsys):
     calls = []
     data = records()
     data["roles"] = [{"roleDefinitionName": "Azure Service Bus Data Sender"}]
-    monkeypatch.setattr(runbook, "az_json", fake_az(data, calls))
+    monkeypatch.setattr(runbook, "arm_json", fake_arm(data, calls))
 
     assert runbook.main() == 1
     assert "Data Receiver" in json.loads(capsys.readouterr().out)["reason"]
@@ -146,26 +160,11 @@ def test_unexpected_target_parameter_is_rejected(monkeypatch, capsys):
     assert "Unexpected runbook parameters" in json.loads(capsys.readouterr().out)["reason"]
 
 
-def test_azure_subscription_not_found_is_treated_as_absent(monkeypatch):
-    monkeypatch.setattr(
-        runbook,
-        "run",
-        lambda _arguments: runbook.subprocess.CompletedProcess(
-            [],
-            3,
-            "",
-            "ERROR: (SubscriptionNotFound) Subscription does not exist",
-        ),
-    )
-
-    assert runbook.az_json(["servicebus", "topic", "subscription", "show"], allow_not_found=True) is None
-
-
 def test_post_create_failure_deletes_only_created_subscription(monkeypatch):
     data = records()
     calls = []
     deleted = []
-    monkeypatch.setattr(runbook, "az_json", fake_az(data, calls))
+    monkeypatch.setattr(runbook, "arm_json", fake_arm(data, calls))
     monkeypatch.setattr(runbook, "delete_created_subscription", lambda: deleted.append(True))
     monkeypatch.setattr(
         runbook,
@@ -181,3 +180,11 @@ def test_post_create_failure_deletes_only_created_subscription(monkeypatch):
         raise AssertionError("Expected post-create verification failure")
 
     assert deleted == [True]
+
+
+def test_arm_targets_are_fixed_to_canonical_resources():
+    assert runbook.NAMESPACE_URL.endswith("/namespaces/korenet-servicebus")
+    assert runbook.TOPIC_URL.endswith("/topics/korenet-graph-events")
+    assert runbook.SUBSCRIPTION_URL.endswith(
+        "/topics/korenet-graph-events/subscriptions/teams-approval-integration"
+    )
