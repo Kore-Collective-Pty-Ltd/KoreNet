@@ -33,7 +33,7 @@ HOST = "korebank.korenet.cloud"
 PIPELINE_MAP = Path("config/pipeline-project-domain-map.yaml")
 FLEET_INVENTORY = Path("config/fleet/service-inventory.option3.yaml")
 IMAGE_PATTERN = re.compile(
-    r"^korenetsacr\.azurecr\.io/korebank-portal@sha256:[a-f0-9]{64}$"
+    r"^korenetsacr\.azurecr\.io/banking-portal@sha256:[a-f0-9]{64}$"
 )
 SHA256 = re.compile(r"^[a-f0-9]{64}$")
 
@@ -83,7 +83,7 @@ def validate_parameters(parameters: dict[str, Any]) -> None:
     image = parameters.get("bankingImage")
     if not isinstance(image, str) or not IMAGE_PATTERN.fullmatch(image):
         raise RunbookError(
-            "bankingImage must be an immutable korebank-portal ACR digest"
+            "bankingImage must be an immutable banking-portal ACR digest"
         )
     for name, path in (
         ("pipelineMapSha256", PIPELINE_MAP),
