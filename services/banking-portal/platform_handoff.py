@@ -31,13 +31,24 @@ def evaluate_platform_handoff(environment: dict[str, str] | None = None) -> dict
         for name, variable in EQUIPMENT_ENV.items()
     }
     checks = result["handoff"]["requiredChecks"]
+    agreements = result.get("agreementSupportMatrix", [])
+    agreement_blockers = [
+        item["id"] for item in agreements if item.get("status") != "PASS"
+    ]
     result["equipment"] = equipment
+    result["agreementSupport"] = {
+        "total": len(agreements),
+        "passed": len(agreements) - len(agreement_blockers),
+        "pending": len(agreement_blockers),
+        "blockers": agreement_blockers,
+    }
     result["handoff"]["equipmentReady"] = all(
         item["status"] == "PASS" for item in equipment.values()
     )
     result["handoff"]["productionReady"] = (
         result["handoff"]["equipmentReady"]
         and all(value == "PASS" for value in checks.values())
+        and not agreement_blockers
     )
     result["implementationStatus"] = (
         "PRODUCTION_READY"
